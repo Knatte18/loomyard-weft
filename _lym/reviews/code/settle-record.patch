@@ -1,0 +1,3436 @@
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index 8c609a17b..657fa1225 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -61,6 +61,7 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"StageResolved",
+ 	"StageTrackedChanges",
+ 	"NewPathsIn",
++	"HeadBranchThroughGit",
+ 	"AddedFilesInCommits",
+ 	"FirstParentSHAs",
+ 	"FirstParentPathCommits",
+diff --git a/internal/fabricengine/add.go b/internal/fabricengine/add.go
+index 202324052..92c74f420 100644
+--- a/internal/fabricengine/add.go
++++ b/internal/fabricengine/add.go
+@@ -296,7 +296,7 @@ func (t *Topology) runAdd(rec *Mutations, l *lymcwd.Location, slug string, opts
+ 		return func() {}, nil
+ 	}
+ 	start := fabriccore.AddRule(fabriccore.Snapshot{Add: steps.facts})
+-	snapshot, err := runRule(fabriccore.AddRule, start, steps.read, lockPhase, steps.runners(), nil)
++	snapshot, err := runRule(fabriccore.AddRule, start, steps.reader(), lockPhase, steps.runners(), nil)
+ 	if err != nil {
+ 		return snapshot, err
+ 	}
+@@ -368,35 +368,34 @@ func (s *addSteps) verdictError(snapshot fabriccore.Snapshot) error {
+ 	return outcome.Err
+ }
+ 
+-// read reads the named fields, keeping each read's error in the facts, and copies the facts into the snapshot.
+-func (s *addSteps) read(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+-	for _, field := range fields {
+-		switch field {
+-		case fabriccore.FieldAddBranches:
+-			s.facts.BranchesErr = s.readBranches()
+-		case fabriccore.FieldAddSource:
+-			s.facts.SourceErr = s.readSource()
+-		case fabriccore.FieldAddTarget:
+-			s.readTarget()
+-		case fabriccore.FieldAddStores:
+-			s.facts.StoresErr = s.readStores()
+-		case fabriccore.FieldAddHead:
+-			s.facts.HeadErr = s.readHead()
+-		case fabriccore.FieldAddProbes:
+-			s.readProbes()
+-		case fabriccore.FieldAddOriginRecord:
++// reader returns the reader of the add's fields.
++// Each read keeps its error in the facts, and the facts are copied into the snapshot after every read.
++func (s *addSteps) reader() *snapshotReader {
++	reader := newSnapshotReader(s.l.HubPath, nil)
++	reads := map[fabriccore.Field]func(){
++		fabriccore.FieldAddBranches: func() { s.facts.BranchesErr = s.readBranches(reader) },
++		fabriccore.FieldAddSource:   func() { s.facts.SourceErr = s.readSource() },
++		fabriccore.FieldAddTarget:   s.readTarget,
++		fabriccore.FieldAddStores:   func() { s.facts.StoresErr = s.readStores(reader) },
++		fabriccore.FieldAddHead:     func() { s.facts.HeadErr = s.readHead(reader) },
++		fabriccore.FieldAddProbes:   s.readProbes,
++		fabriccore.FieldAddOriginRecord: func() {
+ 			s.facts.OriginRecord, s.facts.OriginFound, s.facts.OriginRecordErr = ReadOriginFor(s.l, s.facts.Slug)
+-		default:
+-			return fmt.Errorf("fabricengine: an add read has no field %q", field)
+-		}
+-		s.facts.Read[field] = true
++		},
+ 	}
+-	snapshot.Add = s.facts
+-	return nil
++	for field, read := range reads {
++		reader.field(field, func(*fabriccore.Snapshot) error {
++			read()
++			s.facts.Read[field] = true
++			return nil
++		})
++	}
++	reader.publishing(func(snapshot *fabriccore.Snapshot) { snapshot.Add = s.facts })
++	return reader
+ }
+ 
+-// readBranches names the pair's branches, reads whether they exist and starts the origin probes.
+-func (s *addSteps) readBranches() error {
++// readBranches names the pair's branches, reads through reader whether they exist and starts the origin probes.
++func (s *addSteps) readBranches(reader *snapshotReader) error {
+ 	l, slug, opts := s.l, s.facts.Slug, s.opts
+ 	codeBranch := s.t.cfg.BranchPrefix + slug
+ 	if opts.OriginBranch != "" {
+@@ -413,11 +412,11 @@ func (s *addSteps) readBranches() error {
+ 	weftBranch := fabriclayout.RecordsBranchName(codeBranch)
+ 
+ 	// A missing branch is not an error; a failed read is.
+-	codeExists, err := gitrepo.New(l.WorktreePath()).BranchExists(codeBranch)
++	codeExists, err := reader.branchExists(l.WorktreePath(), codeBranch)
+ 	if err != nil {
+ 		return fmt.Errorf("check whether warp branch %q exists: %w", codeBranch, err)
+ 	}
+-	weftExists := weftBranchExists(l, weftBranch)
++	weftExists := weftBranchExists(reader, l, weftBranch)
+ 	s.facts.CodeBranch, s.facts.RecordsBranch = codeBranch, weftBranch
+ 	s.facts.CodeBranchExists, s.facts.RecordsBranchExists = codeExists, weftExists
+ 
+@@ -524,9 +523,9 @@ func (s *addSteps) readTarget() {
+ 
+ // readStores reads the code remotes, the records repository, the records worktree path and a held branch.
+ // It reads each only once the one before it raises no stop.
+-func (s *addSteps) readStores() error {
++func (s *addSteps) readStores(reader *snapshotReader) error {
+ 	l, opts := s.l, s.opts
+-	remotes, err := gitrepo.New(l.WorktreePath()).RemoteNames()
++	remotes, err := reader.repo(l.WorktreePath()).RemoteNames()
+ 	if err != nil {
+ 		return fmt.Errorf("list warp remotes: %w", err)
+ 	}
+@@ -577,15 +576,14 @@ func (s *addSteps) readStores() error {
+ // readHead reads the acting worktree's HEAD, unless a parent was named or nothing is forked,
+ // and the default branch when a code branch is adopted.
+ // A detached HEAD and an unborn branch are both refusals, and neither is a read error.
+-func (s *addSteps) readHead() error {
++func (s *addSteps) readHead(reader *snapshotReader) error {
+ 	opts := s.opts
+ 	if opts.Parent == "" && !opts.AdoptOnly {
+-		repo := gitrepo.New(s.l.WorktreePath())
+-		branch, detached, err := repo.HeadRef()
++		branch, detached, err := reader.headRef(s.l.WorktreePath())
+ 		if err != nil {
+ 			return fmt.Errorf("read warp HEAD: %w", err)
+ 		}
+-		_, shaErr := repo.CurrentSHA()
++		_, shaErr := reader.headCommit(s.l.WorktreePath())
+ 		s.facts.HeadBranch = branch
+ 		if s.facts.HeadDetachedUnborn = detached || errors.Is(shaErr, gitrepo.ErrNoCommits); s.facts.HeadDetachedUnborn {
+ 			return nil
+diff --git a/internal/fabricengine/addparent.go b/internal/fabricengine/addparent.go
+index e4ac1ce57..cffdf5ad4 100644
+--- a/internal/fabricengine/addparent.go
++++ b/internal/fabricengine/addparent.go
+@@ -54,12 +54,12 @@ func resolveAddParent(l *lymcwd.Location, cfg Config, parent string) (addParent,
+ 	if err != nil {
+ 		return addParent{}, fmt.Errorf("resolve the worktree of --parent %q: %w", parent, err)
+ 	}
+-	repo := gitrepo.New(parentPath)
+-	branch, detached, err := repo.HeadRef()
++	reader := newSnapshotReader(l.HubPath, nil)
++	branch, detached, err := reader.headRef(parentPath)
+ 	if err != nil {
+ 		return addParent{}, fmt.Errorf("read HEAD of --parent %q: %w", parent, err)
+ 	}
+-	headSHA, shaErr := repo.CurrentSHA()
++	headSHA, shaErr := reader.headCommit(parentPath)
+ 	facts.HeadRead = true
+ 	facts.DetachedOrUnborn = detached || errors.Is(shaErr, gitrepo.ErrNoCommits)
+ 	if !facts.DetachedOrUnborn && shaErr != nil {
+@@ -67,7 +67,7 @@ func resolveAddParent(l *lymcwd.Location, cfg Config, parent string) (addParent,
+ 	}
+ 	facts.Branch, facts.PairNames = branch, pairBranchNames(cfg, parent)
+ 	facts.HasRecordsBranch = !facts.DetachedOrUnborn && !slices.Contains(facts.PairNames, branch) &&
+-		weftBranchExists(l, fabriclayout.RecordsBranchName(branch))
++		weftBranchExists(reader, l, fabriclayout.RecordsBranchName(branch))
+ 	if refusal := fabriccore.RefuseAddParent(facts); refusal != nil {
+ 		return addParent{}, refusal
+ 	}
+diff --git a/internal/fabricengine/anchorchange.go b/internal/fabricengine/anchorchange.go
+index d0d4760f1..25260396c 100644
+--- a/internal/fabricengine/anchorchange.go
++++ b/internal/fabricengine/anchorchange.go
+@@ -433,7 +433,7 @@ func (c *AnchorChange) settleLymDirAfterLanding(rec *Mutations) error {
+ 	}
+ 	var last error
+ 	start := fabriccore.AnchorApplyRule(fabriccore.Snapshot{AnchorChange: c.facts})
+-	snapshot, err := runRule(fabriccore.AnchorApplyRule, start, c.read, nil, keepingLastError(&last, c.runners(rec)), nil)
++	snapshot, err := runRule(fabriccore.AnchorApplyRule, start, snapshotRead(c.read), nil, keepingLastError(&last, c.runners(rec)), nil)
+ 	c.applySnapshot = snapshot
+ 	return cmp.Or(err, last)
+ }
+@@ -464,7 +464,7 @@ func (c *AnchorChange) moveWeft(rec *Mutations) (committed bool, err error) {
+ 	}
+ 
+ 	start := fabriccore.AnchorApplyRule(fabriccore.Snapshot{AnchorChange: c.facts})
+-	snapshot, err := runRule(fabriccore.AnchorApplyRule, start, c.read, takeLock, runners, nil)
++	snapshot, err := runRule(fabriccore.AnchorApplyRule, start, snapshotRead(c.read), takeLock, runners, nil)
+ 	c.applySnapshot = snapshot
+ 	if lockFailed {
+ 		return false, c.rollback(rec, err)
+@@ -603,7 +603,7 @@ func (c *AnchorChange) rollback(rec *Mutations, cause error) error {
+ 	c.recordLymDirs()
+ 	undo := fabriccore.AnchorRollback(fabriccore.Snapshot{AnchorChange: c.facts})
+ 	done := func(fabriccore.Snapshot) fabriccore.Answer { return fabriccore.Answer{} }
+-	snapshot, err := runRule(done, fabriccore.Answer{Actions: undo}, c.read, nil, c.runners(rec), nil)
++	snapshot, err := runRule(done, fabriccore.Answer{Actions: undo}, snapshotRead(c.read), nil, c.runners(rec), nil)
+ 	if err != nil {
+ 		return errors.Join(cause, err)
+ 	}
+@@ -637,7 +637,7 @@ func (c *AnchorChange) undoError(cause error, undo []fabriccore.Outcome) error {
+ func (c *AnchorChange) wireAtTarget(rec *Mutations) error {
+ 	var last error
+ 	start := fabriccore.AnchorWireRule(fabriccore.Snapshot{AnchorChange: c.facts})
+-	_, err := runRule(fabriccore.AnchorWireRule, start, c.read, nil, keepingLastError(&last, c.runners(rec)), nil)
++	_, err := runRule(fabriccore.AnchorWireRule, start, snapshotRead(c.read), nil, keepingLastError(&last, c.runners(rec)), nil)
+ 	return cmp.Or(err, last)
+ }
+ 
+diff --git a/internal/fabricengine/bolt.go b/internal/fabricengine/bolt.go
+index ac2287e69..5542b44c9 100644
+--- a/internal/fabricengine/bolt.go
++++ b/internal/fabricengine/bolt.go
+@@ -296,7 +296,7 @@ func (b *Bolt) fetchForPull() (fetchErr, err error) {
+ // It also returns the snapshot the flow ended on.
+ func (b *Bolt) runPull(rec *Mutations, fetchErr error) (fabriccore.Snapshot, *lock.FileLock, fabriclayout.BoltSkip, string, error) {
+ 	run := &boltPullSteps{b: b, rec: rec, repo: gitrepo.New(b.path), fetchErr: fetchErr, facts: fabriccore.BoltPullFacts{Path: b.path}}
+-	snapshot, err := runRule(fabriccore.BoltPullRule, fabriccore.BoltPullRule(fabriccore.Snapshot{}), run.read, run.lock, run.runners(), nil)
++	snapshot, err := runRule(fabriccore.BoltPullRule, fabriccore.BoltPullRule(fabriccore.Snapshot{}), snapshotRead(run.read), run.lock, run.runners(), nil)
+ 	var outcome fabriccore.BoltPullOutcome
+ 	if err == nil {
+ 		outcome = fabriccore.BoltPullVerdict(snapshot)
+diff --git a/internal/fabricengine/broadflows_test.go b/internal/fabricengine/broadflows_test.go
+index 987a14951..b1621646d 100644
+--- a/internal/fabricengine/broadflows_test.go
++++ b/internal/fabricengine/broadflows_test.go
+@@ -167,6 +167,7 @@ func TestAdd_WiresAPairAndRollsBackAFailedOne(t *testing.T) {
+ // The remote steps then delete origin's records branch.
+ // With origin unreachable, the local teardown still runs and the tip stays under a local archive tag.
+ // Remove then fails with ErrArchiveFailed.
++// A discard of a removed pair's unlanded task branch archives its tip on origin and deletes the branch on both sides.
+ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -236,6 +237,43 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 			t.Errorf("local archive tag %s = %q; want the records tip %s kept", tag, got, recordsTip)
+ 		}
+ 	})
++
++	t.Run("DiscardsAnUnlandedTaskBranchUnderAnArchiveTag", func(t *testing.T) {
++		t.Parallel()
++		const slug = "discard-unlanded"
++		h := newBroadHub(t)
++		l := h.Location
++		_, branch := addBroadPair(t, h, slug)
++		localTip := commitFile(t, h.PairCodeWorktree(slug), "unlanded.txt", "work no parent holds\n")
++		if _, err := h.Topology.Remove(l, slug, true, false, ""); err != nil {
++			t.Fatalf("Remove(%s) error = %v", slug, err)
++		}
++		if got := refAt(t, l.WorktreePath(), "refs/heads/"+branch); got != localTip {
++			t.Fatalf("local task branch %s = %s after Remove; want it kept at %s for the discard", branch, got, localTip)
++		}
++
++		res, err := h.Topology.DiscardTaskBranch(l, slug, "")
++		if err != nil {
++			t.Fatalf("DiscardTaskBranch(%s) error = %v", slug, err)
++		}
++
++		tag := wantArchiveTag(slug, localTip)
++		if !slices.Contains(res.ArchiveTags, tag) {
++			t.Errorf("DiscardTaskBranch() ArchiveTags = %v; want %s among them", res.ArchiveTags, tag)
++		}
++		requireBroadTagOnOrigin(t, h.CodeBare, tag, localTip)
++		for _, gone := range []struct{ repo, ref string }{
++			{l.WorktreePath(), "refs/heads/" + branch},
++			{h.CodeBare, "refs/heads/" + branch},
++		} {
++			if got := refAt(t, gone.repo, gone.ref); got != "" {
++				t.Errorf("%s in %s = %s after the discard; want it deleted", gone.ref, gone.repo, got)
++			}
++		}
++		if !res.LocalDeleted || !res.OriginDeleted {
++			t.Errorf("DiscardTaskBranch() LocalDeleted = %v, OriginDeleted = %v; want both", res.LocalDeleted, res.OriginDeleted)
++		}
++	})
+ }
+ 
+ // TestCheckoutAndDetach_SwitchAndRestoreTheCodeSide drives Checkout on a hub's prime and the detach verbs on a pair.
+diff --git a/internal/fabricengine/broadlocks_test.go b/internal/fabricengine/broadlocks_test.go
+index ebe8b96ee..d4ad05a4f 100644
+--- a/internal/fabricengine/broadlocks_test.go
++++ b/internal/fabricengine/broadlocks_test.go
+@@ -1,10 +1,11 @@
+-// broadlocks_test.go pins that each lock with an exported holder orders a verb after its holder:
+-// the test holds the lock through the holder, the verb parks on it after its pre-lock phase,
++// broadlocks_test.go pins that each lock a verb waits on orders the verb after its holder:
++// the test holds the lock, through its exported holder where it has one, the verb parks on it after its pre-lock phase,
+ // and the state the test writes before it releases is the state the verb decides on.
+ 
+ package fabricengine_test
+ 
+ import (
++	"os"
+ 	"path/filepath"
+ 	"testing"
+ 	"time"
+@@ -14,9 +15,47 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// TestTeardownLock_TakeOverMovesOntoTheTipPushedWhileItWaited holds the moved run's teardown lock.
++// TakeOverRun waits on it meanwhile.
++// TakeOverRun reads the directories it covers before the lock and fetches them under it,
++// so the commit another clone pushed to the pair's code branch during the wait is the tip it moves the local branch onto.
++func TestTeardownLock_TakeOverMovesOntoTheTipPushedWhileItWaited(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const slug = "taken-over-mid-wait"
++	b := newBroadTakeoverHub(t, slug)
++	h := b.hub
++	lockPath := fabriclayout.TeardownLockPath(h.Location.HubPath, slug)
++	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
++		t.Fatalf("make the directory of %s: %v", lockPath, err)
++	}
++	fileLock, err := lock.AcquireWriteLock(lockPath)
++	if err != nil {
++		t.Fatalf("hold %s: %v", lockPath, err)
++	}
++	req := b.request()
++	req.LockWait = time.Minute
++	finish := parkOnHeldLock(t, lockPath, fileLock.Release, func() error {
++		_, takeErr := traced(t, "TakeOverRun", func() (fabriclayout.TakeOverResult, error) { return fabricengine.TakeOverRun(h.Location, req) })
++		return takeErr
++	})
++
++	pushCommitToOrigin(t, h.CodeBare, b.codeBranch)
++
++	if err := finish(); err != nil {
++		t.Fatalf("TakeOverRun() error = %v", err)
++	}
++	originTip := refAt(t, h.CodeBare, "refs/heads/"+b.codeBranch)
++	if got := refAt(t, h.PairCodeWorktree(slug), "HEAD"); got != originTip {
++		t.Errorf("pair code HEAD after TakeOverRun = %s; want origin's commit pushed during the wait, %s", got, originTip)
++	}
++}
++
+ // TestRecordsWriteLock_MergeInRecordsTheStartsLandedWhileItWaited holds the records write lock while MergeIn waits on it.
+ // MergeIn reads both sides' starts before the lock and again under it.
+ // A commit landed on each side during the wait must be the recorded start, or an abort of the merge resets through it.
+diff --git a/internal/fabricengine/broadmerge_test.go b/internal/fabricengine/broadmerge_test.go
+index b095365d4..07ff3d48e 100644
+--- a/internal/fabricengine/broadmerge_test.go
++++ b/internal/fabricengine/broadmerge_test.go
+@@ -6,6 +6,7 @@ package fabricengine_test
+ import (
+ 	"encoding/json"
+ 	"errors"
++	"fmt"
+ 	"maps"
+ 	"os"
+ 	"path/filepath"
+@@ -541,3 +542,55 @@ func TestTakeOverRun_MovesARunToThisMachineOrRefusesWithNothingMoved(t *testing.
+ 		b.requireNoEntryOnOrigin(t)
+ 	})
+ }
++
++// TestTakeOverRun_LandsTheEntryOnATipPushedWhileItsPushWasRejected drives TakeOverRun over a pair and the prime.
++// A commit lands on both records branches on origin before each of the first two pushes of the takeover's landings.
++// The first landing's pushes are both rejected, and the second landing's first push is rejected over the same commits.
++// Each retry reads origin's fresh tip, so each branch ends with the last pushed commit under the entry.
++func TestTakeOverRun_LandsTheEntryOnATipPushedWhileItsPushWasRejected(t *testing.T) {
++	tiergate.Require(t, 1)
++	// Not parallel: the hook before the landing's push is process-global.
++
++	const slug = "rejected-landing"
++	const pushedBefore = 2
++	b := newBroadTakeoverHub(t, slug)
++	h := b.hub
++	branches := []string{b.recordsBranch, b.primeRecordsBranch}
++	// The prime's records branch needs an upstream, which its landing retries over.
++	mustGit(h.PrimeRecords(), "branch", "--set-upstream-to=origin/"+b.primeRecordsBranch)
++	lastPushed := map[string]string{}
++	pushes := 0
++	fabricengine.SetTakeoverBeforePushHookForTest(t, func(int) {
++		if pushes == pushedBefore {
++			return
++		}
++		pushes++
++		for _, branch := range branches {
++			clone := t.TempDir()
++			mustGit(clone, "clone", "--quiet", h.RecordsBare, ".")
++			mustGit(clone, "checkout", "--quiet", branch)
++			lastPushed[branch] = commitFile(t, clone, fmt.Sprintf("pushed-%d.txt", pushes), "pushed\n")
++			mustGit(clone, "push", "--quiet", "origin", branch)
++		}
++	})
++	req := b.request()
++	req.Delays = []time.Duration{time.Millisecond, time.Millisecond}
++
++	res, err := traced(t, "TakeOverRun", func() (fabriclayout.TakeOverResult, error) { return fabricengine.TakeOverRun(h.Location, req) })
++	if err != nil {
++		t.Fatalf("TakeOverRun() error = %v", err)
++	}
++
++	want := fabriclayout.TakeoverEntry{Machine: "oslo", Subject: "beam", At: "2026-11-17T10:00:00Z"}
++	for _, branch := range branches {
++		if parent := refAt(t, h.RecordsBare, "refs/heads/"+branch+"~1"); parent != lastPushed[branch] {
++			t.Errorf("origin's %s has the parent %s; want the last pushed commit %q under the entry", branch, parent, lastPushed[branch])
++		}
++		if record := b.originRecord(t, branch); record.Takeover == nil || *record.Takeover != want {
++			t.Errorf("origin's run record on %s = %+v; want the entry %+v", branch, record, want)
++		}
++	}
++	if wantRetries := pushedBefore + 1; res.Retries != wantRetries {
++		t.Errorf("TakeOverRun() Retries = %d; want %d, two for the first landing and one for the second", res.Retries, wantRetries)
++	}
++}
+diff --git a/internal/fabricengine/checkout.go b/internal/fabricengine/checkout.go
+index 0c3409fe9..88f34f778 100644
+--- a/internal/fabricengine/checkout.go
++++ b/internal/fabricengine/checkout.go
+@@ -13,7 +13,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+-	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+@@ -45,7 +44,7 @@ func (t *Topology) runCheckout(rec *Mutations, l *lymcwd.Location, branch string
+ 		Read:   map[fabriccore.Field]bool{},
+ 	}}
+ 	start := fabriccore.CheckoutRule(fabriccore.Snapshot{Checkout: steps.facts})
+-	snapshot, err := runRule(fabriccore.CheckoutRule, start, steps.read, nil, steps.runners(), nil)
++	snapshot, err := runRule(fabriccore.CheckoutRule, start, steps.reader(), nil, steps.runners(), nil)
+ 	if regenerate, _ := fabriccore.CheckoutVerdict(snapshot); regenerate {
+ 		regenerateAfterVerb(rec, l, "checkout")
+ 	}
+@@ -60,14 +59,14 @@ func (t *Topology) runCheckout(rec *Mutations, l *lymcwd.Location, branch string
+ // The refusal wraps ErrAnchorChange and names the commands that settle it, with the cost of each.
+ // The anchor change commits the new marker on the branch being left, which every machine that checks it out shares.
+ // An anchor directory the current warp checkout does not track is first brought in by a code commit on that same branch.
+-func refuseTargetAnchorChange(l *lymcwd.Location, branch string) error {
++func refuseTargetAnchorChange(reader *snapshotReader, l *lymcwd.Location, branch string) error {
+ 	weftBranch := fabriclayout.RecordsBranchName(branch)
+ 	weftRepoRoot, err := RecordsRepoRoot(l)
+ 	if err != nil {
+ 		return fmt.Errorf("resolve the weft repo to read %q: %w", weftBranch, err)
+ 	}
+ 
+-	tip, err := targetWeftTip(weftRepoRoot, weftBranch)
++	tip, err := targetWeftTip(reader, weftRepoRoot, weftBranch)
+ 	if err != nil || tip == "" {
+ 		return err
+ 	}
+@@ -85,7 +84,7 @@ func refuseTargetAnchorChange(l *lymcwd.Location, branch string) error {
+ 
+ 	tracked := targetAnchor == "."
+ 	if !tracked {
+-		tracked, err = gitrepo.New(l.WorktreePath()).TreeHasDir("HEAD", filepath.ToSlash(targetAnchor))
++		tracked, err = reader.repo(l.WorktreePath()).TreeHasDir("HEAD", filepath.ToSlash(targetAnchor))
+ 		if err != nil {
+ 			return fmt.Errorf("check whether the warp checkout tracks %q: %w", targetAnchor, err)
+ 		}
+@@ -105,15 +104,15 @@ func refuseTargetAnchorChange(l *lymcwd.Location, branch string) error {
+ // Otherwise a branch on origin is fetched into its remote-tracking ref, which is returned,
+ // and no local branch is created.
+ // A repo with no origin remote has no such branch.
+-func targetWeftTip(weftRepoRoot, weftBranch string) (string, error) {
+-	local, err := gitrepo.New(weftRepoRoot).BranchExists(weftBranch)
++func targetWeftTip(reader *snapshotReader, weftRepoRoot, weftBranch string) (string, error) {
++	local, err := reader.branchExists(weftRepoRoot, weftBranch)
+ 	if err != nil {
+ 		return "", fmt.Errorf("check whether weft branch %q exists: %w", weftBranch, err)
+ 	}
+ 	if local {
+ 		return "refs/heads/" + weftBranch, nil
+ 	}
+-	if _, urlErr := gitrepo.New(weftRepoRoot).RemoteURL(originRemoteName); urlErr != nil {
++	if _, urlErr := reader.repo(weftRepoRoot).RemoteURL(originRemoteName); urlErr != nil {
+ 		return "", nil
+ 	}
+ 	tip, err := remoteHeadTip(weftRepoRoot, weftBranch)
+@@ -125,7 +124,7 @@ func targetWeftTip(weftRepoRoot, weftBranch string) (string, error) {
+ 		return "", err
+ 	}
+ 	tracking := "refs/remotes/" + originRemoteName + "/" + weftBranch
+-	if _, err := gitrepo.New(weftRepoRoot).FetchWithArgs("--no-tags", originRemoteName, ns.Branch(weftBranch)+":"+tracking); err != nil {
++	if _, err := reader.repo(weftRepoRoot).FetchWithArgs("--no-tags", originRemoteName, ns.Branch(weftBranch)+":"+tracking); err != nil {
+ 		return "", fmt.Errorf("fetch weft branch %q from %q: %w", weftBranch, originRemoteName, err)
+ 	}
+ 	return tracking, nil
+@@ -142,23 +141,24 @@ type checkoutSteps struct {
+ 	failure error
+ }
+ 
+-// read reads the named fields, keeping each read's error in the facts, and copies the facts into the snapshot.
+-func (s *checkoutSteps) read(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+-	for _, field := range fields {
+-		switch field {
+-		case fabriccore.FieldCheckoutGuards:
+-			s.readGuards()
+-		case fabriccore.FieldCheckoutTarget:
+-			s.readTarget()
+-		case fabriccore.FieldCheckoutBranches:
+-			s.readBranches()
+-		default:
+-			return fmt.Errorf("fabricengine: a checkout read has no field %q", field)
+-		}
+-		s.facts.Read[field] = true
+-	}
+-	snapshot.Checkout = s.facts
+-	return nil
++// reader returns the reader of the checkout's fields.
++// Each read keeps its error in the facts, and the facts are copied into the snapshot after every read.
++func (s *checkoutSteps) reader() *snapshotReader {
++	reader := newSnapshotReader(s.l.HubPath, nil)
++	reads := map[fabriccore.Field]func(){
++		fabriccore.FieldCheckoutGuards:   s.readGuards,
++		fabriccore.FieldCheckoutTarget:   func() { s.readTarget(reader) },
++		fabriccore.FieldCheckoutBranches: func() { s.readBranches(reader) },
++	}
++	for field, read := range reads {
++		reader.field(field, func(*fabriccore.Snapshot) error {
++			read()
++			s.facts.Read[field] = true
++			return nil
++		})
++	}
++	reader.publishing(func(snapshot *fabriccore.Snapshot) { snapshot.Checkout = s.facts })
++	return reader
+ }
+ 
+ // readGuards reads what refuses a switch of the records worktree, each only once the one before it passed.
+@@ -196,9 +196,9 @@ func (s *checkoutSteps) readGuards() {
+ 	}
+ }
+ 
+-// readTarget compares the anchor of the target weft branch with the worktree's.
+-func (s *checkoutSteps) readTarget() {
+-	err := refuseTargetAnchorChange(s.l, s.facts.Branch)
++// readTarget compares the anchor of the target weft branch with the worktree's, reading through reader.
++func (s *checkoutSteps) readTarget(reader *snapshotReader) {
++	err := refuseTargetAnchorChange(reader, s.l, s.facts.Branch)
+ 	if errors.Is(err, ErrAnchorChange) {
+ 		s.facts.AnchorRefusal = err
+ 		return
+@@ -206,9 +206,9 @@ func (s *checkoutSteps) readTarget() {
+ 	s.facts.TargetErr = err
+ }
+ 
+-// readBranches reads the two branches a failed switch returns to.
+-func (s *checkoutSteps) readBranches() {
+-	branch, err := readBranch(s.l.WorktreePath())
++// readBranches reads, through reader, the two branches a failed switch returns to.
++func (s *checkoutSteps) readBranches(reader *snapshotReader) {
++	branch, err := readBranchFrom(reader, s.l.WorktreePath())
+ 	if err != nil {
+ 		s.facts.CodeBranchErr = fmt.Errorf("capture warp branch: %w", err)
+ 		return
+@@ -217,7 +217,7 @@ func (s *checkoutSteps) readBranches() {
+ 
+ 	// The weft read is best-effort.
+ 	// A detached weft HEAD, which readBranch reports as "HEAD", has no branch to switch back to.
+-	if weftBranch, err := readBranch(RecordsWorktree(s.l)); err == nil && weftBranch != "HEAD" {
++	if weftBranch, err := readBranchFrom(reader, RecordsWorktree(s.l)); err == nil && weftBranch != "HEAD" {
+ 		s.facts.RecordsBranch = weftBranch
+ 	}
+ }
+diff --git a/internal/fabricengine/cleanup.go b/internal/fabricengine/cleanup.go
+index e061cc3a2..897923301 100644
+--- a/internal/fabricengine/cleanup.go
++++ b/internal/fabricengine/cleanup.go
+@@ -148,21 +148,22 @@ func (r *cleanupRun) result() CleanupResult {
+ // sweep runs the rule of the orphan at index i with runners and returns the snapshot it ended on.
+ func (r *cleanupRun) sweep(i int, runners map[fabriccore.ActionKind]actionRunner) (fabriccore.Snapshot, error) {
+ 	r.facts.Current = i
+-	return runRule(fabriccore.CleanupOrphan, fabriccore.CleanupOrphan(fabriccore.Snapshot{}), r.read, nil, runners, nil)
+-}
+-
+-// read fills the snapshot of the current orphan, reading under the lock before its first action.
+-func (r *cleanupRun) read(_ fabriccore.Phase, _ []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+-	if len(snapshot.Outcomes) == 0 {
+-		r.readUnderLock()
+-	}
+-	snapshot.Cleanup = r.facts
+-	return nil
++	reader := newSnapshotReader(r.location.HubPath, nil)
++	// The orphan is read under the lock before its first action; a later read only hands on what the actions kept.
++	reader.field(fabriccore.FieldCleanup, func(snapshot *fabriccore.Snapshot) error {
++		if len(snapshot.Outcomes) == 0 {
++			r.readUnderLock(reader)
++		}
++		return nil
++	})
++	reader.publishing(func(snapshot *fabriccore.Snapshot) { snapshot.Cleanup = r.facts })
++	return runRule(fabriccore.CleanupOrphan, fabriccore.CleanupOrphan(fabriccore.Snapshot{}), reader, nil, runners, nil)
+ }
+ 
+-// readUnderLock reads the current orphan while its teardown lock is held; a failed read is a fact of the orphan.
++// readUnderLock reads the current orphan through reader while its teardown lock is held;
++// a failed read is a fact of the orphan.
+ // The live branches are read again, since the sweep listed them before an Add of the slug may have finished.
+-func (r *cleanupRun) readUnderLock() {
++func (r *cleanupRun) readUnderLock(reader *snapshotReader) {
+ 	branch := &r.facts.Branches[r.facts.Current]
+ 	orphan := &branch.Orphan
+ 	if orphan.LockBusyReason != "" || orphan.LockError != "" {
+@@ -183,11 +184,11 @@ func (r *cleanupRun) readUnderLock() {
+ 		orphan.ArchiveError = fmt.Errorf("%w: archive weft tip of %q: resolve weft repo: %w", ErrArchiveFailed, branch.Name, err).Error()
+ 		return
+ 	}
+-	if _, urlErr := gitrepo.New(root).RemoteURL(originRemoteName); urlErr != nil {
++	if _, urlErr := reader.repo(root).RemoteURL(originRemoteName); urlErr != nil {
+ 		orphan.NoOrigin, orphan.OriginError = true, urlErr.Error()
+ 		return
+ 	}
+-	if orphan.Tip, err = localBranchTip(root, branch.Name); err != nil {
++	if orphan.Tip, err = reader.branchTip(root, branch.Name); err != nil {
+ 		orphan.ArchiveError = fmt.Errorf("%w: %w", ErrArchiveFailed, err).Error()
+ 	}
+ }
+diff --git a/internal/fabricengine/cleanupremotewarp.go b/internal/fabricengine/cleanupremotewarp.go
+index 58757d5d4..5a6737c3d 100644
+--- a/internal/fabricengine/cleanupremotewarp.go
++++ b/internal/fabricengine/cleanupremotewarp.go
+@@ -155,14 +155,20 @@ func (r *remoteWarpRun) candidates() []string {
+ // sweep runs the rule of the candidate branch with runners and returns the snapshot it ended on.
+ func (r *remoteWarpRun) sweep(branch string, runners map[fabriccore.ActionKind]actionRunner) (fabriccore.Snapshot, error) {
+ 	r.facts.Current = branch
+-	return runRule(fabriccore.RemoteWarpDelete, fabriccore.RemoteWarpDelete(fabriccore.Snapshot{}), r.read, nil, runners, nil)
++	reader := newSnapshotReader(r.location.HubPath, nil)
++	// Each ask reads the candidate as far as its actions have gone, so the field is a cursor.
++	reader.cursorField(fabriccore.FieldRemoteWarp, func(snapshot *fabriccore.Snapshot) error {
++		r.readCandidate(snapshot)
++		return nil
++	})
++	reader.publishing(func(snapshot *fabriccore.Snapshot) { snapshot.RemoteWarp = r.facts })
++	return runRule(fabriccore.RemoteWarpDelete, fabriccore.RemoteWarpDelete(fabriccore.Snapshot{}), reader, nil, runners, nil)
+ }
+ 
+-// read fills the snapshot of the current candidate; a failed read is a fact of the candidate.
++// readCandidate reads the current candidate; a failed read is a fact of the candidate.
+ // The first read is of the checkouts, since the sweep's earlier read may predate an Add of the slug.
+-// The read the rule asks for after the owed tag pushes is of the landed verdict with local branches left out.
+-// A reread that names no field runs no check.
+-func (r *remoteWarpRun) read(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
++// The read after the owed tag pushes is of the landed verdict with local branches left out.
++func (r *remoteWarpRun) readCandidate(snapshot *fabriccore.Snapshot) {
+ 	branch := r.facts.Current
+ 	candidate := r.facts.Candidates[branch]
+ 	repoDir := r.location.WorktreePath()
+@@ -174,13 +180,11 @@ func (r *remoteWarpRun) read(_ fabriccore.Phase, fields []fabriccore.Field, snap
+ 			candidate.CheckoutError = err.Error()
+ 		}
+ 		candidate.CheckedOut = checkedOut[branch]
+-	case len(fields) > 0 && len(snapshot.Outcomes) == 1 && snapshot.Outcomes[0].Class == fabriccore.OutcomeDone:
++	case len(snapshot.Outcomes) == 1 && snapshot.Outcomes[0].Class == fabriccore.OutcomeDone:
+ 		candidate.LandedRead = true
+ 		candidate.Unlanded = unlandedReason(repoDir, branch, r.facts.Tips[branch], r.parent(), true)
+ 	}
+ 	r.facts.Candidates[branch] = candidate
+-	snapshot.RemoteWarp = r.facts
+-	return nil
+ }
+ 
+ // runners returns the runners of the current candidate's actions; what each did is kept on the candidate's facts.
+diff --git a/internal/fabricengine/cloneflow.go b/internal/fabricengine/cloneflow.go
+index bea61d3a9..f3720224d 100644
+--- a/internal/fabricengine/cloneflow.go
++++ b/internal/fabricengine/cloneflow.go
+@@ -32,7 +32,7 @@ func runClone(cwd string, opts fabriclayout.CloneOptions) (snapshot fabriccore.S
+ 	defer func() { res.Mutations = steps.rec.Snapshot() }()
+ 
+ 	start := fabriccore.CloneRule(fabriccore.Snapshot{Clone: steps.facts})
+-	snapshot, ruleErr := runRule(fabriccore.CloneRule, start, steps.read, nil, steps.runners(), nil)
++	snapshot, ruleErr := runRule(fabriccore.CloneRule, start, steps.reader(), nil, steps.runners(), nil)
+ 	verdict := fabriccore.CloneVerdict(snapshot)
+ 	// The teardown's error holds what ended the clone, and names a hub it could not remove.
+ 	if failed := cmp.Or(steps.teardownErr, steps.failure, verdict.Err, ruleErr); failed != nil {
+@@ -84,36 +84,32 @@ type cloneSteps struct {
+ 	teardownErr error
+ }
+ 
+-// read reads the named fields, keeping each read's error in the facts, and copies the facts into the snapshot.
+-// It returns no error of a read, so that a failure once the hub stands still reaches its teardown.
+-func (s *cloneSteps) read(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+-	for _, field := range fields {
+-		switch field {
+-		case fabriccore.FieldCloneArgs:
+-			s.readArgs()
+-		case fabriccore.FieldCloneLayout:
+-			s.readLayout()
+-		case fabriccore.FieldCloneHub:
+-			s.readHub()
+-		case fabriccore.FieldCloneProbe:
+-			s.readProbe()
+-		case fabriccore.FieldCloneSubpath:
+-			s.readSubpath()
+-		case fabriccore.FieldCloneCode:
+-			s.readCode()
+-		case fabriccore.FieldCloneBoardRecords:
+-			s.readBoardRecords()
+-		case fabriccore.FieldCloneAnchor:
+-			s.readAnchor()
+-		case fabriccore.FieldClonePrime:
+-			s.readPrime()
+-		default:
+-			return fmt.Errorf("fabricengine: a clone read has no field %q", field)
+-		}
+-		s.facts.Read[field] = true
++// reader returns the reader of the clone's fields.
++// Each read keeps its error in the facts, and the facts are copied into the snapshot after every read.
++// No read returns an error, so that a failure once the hub stands still reaches its teardown.
++// The hub is not known before the clone makes it, so the reader reads no field of the hub itself.
++func (s *cloneSteps) reader() *snapshotReader {
++	reader := newSnapshotReader("", nil)
++	reads := map[fabriccore.Field]func(){
++		fabriccore.FieldCloneArgs:         s.readArgs,
++		fabriccore.FieldCloneLayout:       s.readLayout,
++		fabriccore.FieldCloneHub:          s.readHub,
++		fabriccore.FieldCloneProbe:        s.readProbe,
++		fabriccore.FieldCloneSubpath:      s.readSubpath,
++		fabriccore.FieldCloneCode:         s.readCode,
++		fabriccore.FieldCloneBoardRecords: s.readBoardRecords,
++		fabriccore.FieldCloneAnchor:       s.readAnchor,
++		fabriccore.FieldClonePrime:        s.readPrime,
++	}
++	for field, read := range reads {
++		reader.field(field, func(*fabriccore.Snapshot) error {
++			read()
++			s.facts.Read[field] = true
++			return nil
++		})
+ 	}
+-	snapshot.Clone = s.facts
+-	return nil
++	reader.publishing(func(snapshot *fabriccore.Snapshot) { snapshot.Clone = s.facts })
++	return reader
+ }
+ 
+ // readArgs checks the directory the hub is created in and the requested subpath, before anything is fetched.
+diff --git a/internal/fabricengine/codetipsettle.go b/internal/fabricengine/codetipsettle.go
+index 75b5b224b..5d6c2f4e5 100644
+--- a/internal/fabricengine/codetipsettle.go
++++ b/internal/fabricengine/codetipsettle.go
+@@ -114,7 +114,7 @@ func ReturnToPreviousTransition(pair *lymcwd.Location, slug string) (returned bo
+ 		recordsDir: RecordsWorktree(pair),
+ 		facts:      fabriccore.CodeTipSettleFacts{Slug: slug},
+ 	}
+-	snapshot, err := runRule(fabriccore.CodeTipSettleRule, fabriccore.CodeTipSettleRule(fabriccore.Snapshot{}), run.read, nil,
++	snapshot, err := runRule(fabriccore.CodeTipSettleRule, fabriccore.CodeTipSettleRule(fabriccore.Snapshot{}), snapshotRead(run.read), nil,
+ 		keepingLastError(&run.last, run.runners()), nil)
+ 	if err != nil {
+ 		return false, err
+diff --git a/internal/fabricengine/commit.go b/internal/fabricengine/commit.go
+index e1a1209cd..86ad5b5bc 100644
+--- a/internal/fabricengine/commit.go
++++ b/internal/fabricengine/commit.go
+@@ -187,7 +187,7 @@ func (f *Fabric) runCommit(files []string, msg string, snapshotTags []string, tr
+ 		Read: map[fabriccore.Field]bool{},
+ 	}}
+ 	start := fabriccore.CommitRule(fabriccore.Snapshot{Commit: steps.facts})
+-	snapshot, err := runRule(fabriccore.CommitRule, start, steps.read, steps.lock, keepingLastError(&steps.last, steps.runners()), nil)
++	snapshot, err := runRule(fabriccore.CommitRule, start, snapshotRead(steps.read), steps.lock, keepingLastError(&steps.last, steps.runners()), nil)
+ 	return steps, snapshot, err
+ }
+ 
+diff --git a/internal/fabricengine/destroy.go b/internal/fabricengine/destroy.go
+index 5b74925b2..aa192b9ef 100644
+--- a/internal/fabricengine/destroy.go
++++ b/internal/fabricengine/destroy.go
+@@ -2279,7 +2279,7 @@ func DropLocal(rec *Mutations, l *lymcwd.Location, slug string) (res DropLocalRe
+ 		rec.Extend(res.Mutations)
+ 	}()
+ 
+-	targets, _, _, _, _, err := originTargets(l, fabriclayout.ReconcileScope{Run: slug})
++	targets, _, _, _, _, err := originTargets(newSnapshotReader(l.HubPath, nil), l, fabriclayout.ReconcileScope{Run: slug})
+ 	if err != nil {
+ 		return res, err
+ 	}
+diff --git a/internal/fabricengine/detach.go b/internal/fabricengine/detach.go
+index d5a06b6be..9ff2a150b 100644
+--- a/internal/fabricengine/detach.go
++++ b/internal/fabricengine/detach.go
+@@ -76,7 +76,10 @@ func markedWorktree(path string) (l *lymcwd.Location, branch string, marked bool
+ // markedBranchTip returns the tip of the branch the standing detach marker of l names.
+ // A marker naming no existing branch is an error naming the marker and the way forward.
+ func markedBranchTip(l *lymcwd.Location, branch string) (string, error) {
+-	tip, err := gitrepo.New(l.WorktreePath()).RefSHA("refs/heads/" + branch)
++	tip, err := newSnapshotReader(l.HubPath, nil).branchTip(l.WorktreePath(), branch)
++	if err == nil && tip == "" {
++		err = fmt.Errorf("%w: refs/heads/%s", gitrepo.ErrRefNotFound, branch)
++	}
+ 	if err != nil {
+ 		return "", fmt.Errorf("fabricengine: the detach marker %s names the branch %s, which cannot be read: %w; way forward: %s",
+ 			DetachMarkerPath(l), branch, err, detachWayForward(l))
+@@ -141,14 +144,14 @@ type DetachState struct {
+ // ReadDetachState reads the head, the detach marker and the uncommitted paths of the code worktree l.
+ // It changes nothing and leaves Restored unset.
+ func ReadDetachState(l *lymcwd.Location) (DetachState, error) {
+-	repo := gitrepo.New(l.WorktreePath())
++	reader := newSnapshotReader(l.HubPath, nil)
+ 	var state DetachState
+ 	var err error
+-	if _, state.Detached, err = repo.HeadRef(); err != nil {
++	if _, state.Detached, err = reader.headRef(l.WorktreePath()); err != nil {
+ 		return DetachState{}, fmt.Errorf("fabricengine: read the head of %s: %w", l.WorktreePath(), err)
+ 	}
+ 	if state.Detached {
+-		if state.Commit, err = repo.CurrentSHA(); err != nil {
++		if state.Commit, err = reader.headCommit(l.WorktreePath()); err != nil {
+ 			return DetachState{}, fmt.Errorf("fabricengine: read the head of %s: %w", l.WorktreePath(), err)
+ 		}
+ 	}
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index 6adaa4f66..ff009d6ef 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -739,9 +739,14 @@
+ // A runner is registered with the rule that emits its kind; a list naming an unregistered kind runs nothing.
+ //
+ // `snapshotReader` is the loop's read.
++// It holds one read function per `fabriccore.Field`: the hub-wide fields' own, and those the verb it reads for registers.
+ // A rule's request names a phase (before any lock, under the lock, or origin) and the fields to read in it,
+ // and the reader reads those alone.
+-// The fields are the `fabriccore.Field` constants.
++// Within one run of a rule it reads a field once a phase, and again in that phase only when an answer's reread names it.
++// A field asked in a later phase is read again then, under that phase's lock.
++// A cursor field, whose every ask reads the item a walk or a retry loop stands on, is read on each ask.
++// The reader opens one repository handle per directory, which its reads and the verb's lock callbacks share.
++// A verb that keeps a read function of its own passes it to the loop as a `snapshotRead`, which reads on every ask.
+ //
+ // Each store's ref storage is probed in process before its local refs are read:
+ // a `files` store is read in process, and any other through `git for-each-ref`.
+@@ -750,8 +755,8 @@
+ // **Test layout.** The package's tests are a few broad tier1 tests over real hubs.
+ // Each covers one action kind family or flow shape.
+ // The families are the pair verbs, the sync verbs, reconcile and clone, merge and takeover.
+-// The other tests cover the destruction gate, the required seams, and each lock with an exported holder.
+-// Each drives the exported API, with the lock-wait hook as its one test seam.
++// The other tests cover the destruction gate, the required seams, and each lock a verb waits on.
++// Each drives the exported API, with the lock-wait hook and the takeover landing's push hook as its test seams.
+ // Each asserts through refs, files, engine-exported errors and `internal/fabriclayout` mutation kinds.
+ // A new git effect extends the broad test of its family rather than adding a test.
+ // A test builds its hub through `internal/hubforge` only, never a package-local fixture type.
+diff --git a/internal/fabricengine/executor.go b/internal/fabricengine/executor.go
+index 094e46eaf..ae90a6bc5 100644
+--- a/internal/fabricengine/executor.go
++++ b/internal/fabricengine/executor.go
+@@ -15,11 +15,34 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ )
+ 
+-// snapshotRead reads the named fields of phase into snapshot.
++// fieldReader reads the fields a rule asks for.
+ // A read that fails for a field a rule may decide on returns a *fieldReadError, or several of them joined.
+ // Any other error ends the rule as it stands.
++type fieldReader interface {
++	// begin starts a rule run.
++	begin()
++	// read reads the fields a phase request names.
++	read(phase fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error
++	// reread reads again the fields an action list's answer names once the list ends.
++	reread(phase fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error
++}
++
++// snapshotRead reads the named fields of phase into snapshot, on every ask and every reread alike.
+ type snapshotRead func(phase fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error
+ 
++// begin implements fieldReader and does nothing.
++func (f snapshotRead) begin() {}
++
++// read implements fieldReader by calling f.
++func (f snapshotRead) read(phase fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
++	return f(phase, fields, snapshot)
++}
++
++// reread implements fieldReader by calling f.
++func (f snapshotRead) reread(phase fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
++	return f(phase, fields, snapshot)
++}
++
+ // actionRunner runs one action of the kind it is registered for.
+ type actionRunner func(action fabriccore.Action) error
+ 
+@@ -67,7 +90,7 @@ func (e *fieldReadError) Unwrap() error {
+ }
+ 
+ // runRule drives rule from an empty snapshot, taking start as its first answer, until an answer holds nothing.
+-// A refusal is returned as the error; a phase request locks and reads that phase;
++// A refusal is returned as the error; a phase request locks and reads that phase through reader;
+ // an action list runs in order until its first action that is not done, and its reread fields are then read again.
+ // A read that failed only as transport failures is recorded in the snapshot for the rule to decide on,
+ // and any other read error is returned with the snapshot as it stands.
+@@ -76,7 +99,7 @@ func (e *fieldReadError) Unwrap() error {
+ func runRule(
+ 	rule fabriccore.Rule,
+ 	start fabriccore.Answer,
+-	read snapshotRead,
++	reader fieldReader,
+ 	lock func(phase fabriccore.Phase) (release func(), err error),
+ 	runners map[fabriccore.ActionKind]actionRunner,
+ 	sleep func(time.Duration),
+@@ -91,6 +114,7 @@ func runRule(
+ 	if sleep == nil {
+ 		sleep = time.Sleep
+ 	}
++	reader.begin()
+ 
+ 	// recordTransportFailures records err as read failures of phase and reports whether it did:
+ 	// it does so only when every error err holds is a field's transport failure.
+@@ -150,7 +174,7 @@ func runRule(
+ 				releases = append(releases, release)
+ 				locked[latest] = true
+ 			}
+-			if err := read(latest, answer.Read, &snapshot); err != nil {
++			if err := reader.read(latest, answer.Read, &snapshot); err != nil {
+ 				if !recordTransportFailures(latest, err) {
+ 					return snapshot, err
+ 				}
+@@ -181,7 +205,7 @@ func runRule(
+ 					break
+ 				}
+ 			}
+-			if err := read(latest, answer.Reread, &snapshot); err != nil && !recordTransportFailures(latest, err) {
++			if err := reader.reread(latest, answer.Reread, &snapshot); err != nil && !recordTransportFailures(latest, err) {
+ 				return snapshot, err
+ 			}
+ 
+diff --git a/internal/fabricengine/export_test.go b/internal/fabricengine/export_test.go
+index be310718f..6c80f38eb 100644
+--- a/internal/fabricengine/export_test.go
++++ b/internal/fabricengine/export_test.go
+@@ -1,5 +1,6 @@
+-// export_test.go exposes to the package's broad tests the few unexported names they read:
+-// the lock-wait hook, lock paths, the merge record, the hook sentinel and the run-records seam's paths.
++// export_test.go exposes to the package's broad tests the few unexported names they read.
++// Those are the lock-wait hook, the takeover landing's push hook and lock paths.
++// They also include the merge record, the hook sentinel and the run-records seam's paths.
+ 
+ package fabricengine
+ 
+@@ -15,6 +16,29 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
++// SnapshotReaderForTest is a snapshot reader of no hub and no store, with its ref and HEAD reads exposed.
++type SnapshotReaderForTest struct{ reader *snapshotReader }
++
++// NewSnapshotReaderForTest returns a snapshot reader of no hub and no store.
++func NewSnapshotReaderForTest() *SnapshotReaderForTest {
++	return &SnapshotReaderForTest{reader: newSnapshotReader("", nil)}
++}
++
++// BranchTip returns the commit of the local branch in the repository at dir, empty when the branch does not exist.
++func (s *SnapshotReaderForTest) BranchTip(dir, branch string) (string, error) {
++	return s.reader.branchTip(dir, branch)
++}
++
++// HeadRef returns the branch the HEAD of the worktree at dir names and whether that HEAD is detached.
++func (s *SnapshotReaderForTest) HeadRef(dir string) (string, bool, error) {
++	return s.reader.headRef(dir)
++}
++
++// HeadCommit returns the commit the HEAD of the worktree at dir holds.
++func (s *SnapshotReaderForTest) HeadCommit(dir string) (string, error) {
++	return s.reader.headCommit(dir)
++}
++
+ // HookSentinelForTest is the marker line of the post-checkout hook fabric installs.
+ const HookSentinelForTest = hookSentinel
+ 
+@@ -94,6 +118,17 @@ func WireJunctions(l *lymcwd.Location, slug string, names []string) error {
+ 	return WireJunctionsWith(nil, l, slug, names)
+ }
+ 
++// SetTakeoverBeforePushHookForTest installs hook to run before each push of a takeover landing.
++// The hook receives the attempt's number.
++// It removes the hook when the test ends.
++// The hook is process-global, so a test that installs it is not parallel.
++func SetTakeoverBeforePushHookForTest(t *testing.T, hook func(attempt int)) {
++	t.Helper()
++
++	takeoverBeforePushHook = hook
++	t.Cleanup(func() { takeoverBeforePushHook = nil })
++}
++
+ // lockWaitWaiters maps a lock path to the channel its test waits on.
+ var lockWaitWaiters sync.Map
+ 
+diff --git a/internal/fabricengine/handover.go b/internal/fabricengine/handover.go
+index b7aea3b6a..cf570d4f9 100644
+--- a/internal/fabricengine/handover.go
++++ b/internal/fabricengine/handover.go
+@@ -98,7 +98,7 @@ func runHandOver(prime *lymcwd.Location, req HandOverRequest) (fabriccore.Snapsh
+ 		run.facts.PrimeRecordsDir = RecordsWorktree(req.PrimeRecords)
+ 	}
+ 
+-	snapshot, err := runRule(fabriccore.HandOverRule, fabriccore.HandOverRule(fabriccore.Snapshot{}), run.read, run.lock,
++	snapshot, err := runRule(fabriccore.HandOverRule, fabriccore.HandOverRule(fabriccore.Snapshot{}), snapshotRead(run.read), run.lock,
+ 		keepingLastError(&run.last, run.runners()), nil)
+ 	verdict := fabriccore.HandOverVerdict(snapshot)
+ 	result := HandOverResult{Tags: verdict.Tags, TipPushed: verdict.TipPushed}
+diff --git a/internal/fabricengine/hubpull.go b/internal/fabricengine/hubpull.go
+index f78619248..eb268d8ac 100644
+--- a/internal/fabricengine/hubpull.go
++++ b/internal/fabricengine/hubpull.go
+@@ -50,7 +50,7 @@ func runPullHub(rec *Mutations, prime *lymcwd.Location, opts SyncOptions, lockPa
+ 		},
+ 	}
+ 	start := fabriccore.HubPullRule(fabriccore.Snapshot{HubPull: run.facts})
+-	snapshot, err := runRule(fabriccore.HubPullRule, start, run.read, nil, run.runners(), nil)
++	snapshot, err := runRule(fabriccore.HubPullRule, start, snapshotRead(run.read), nil, run.runners(), nil)
+ 	if err != nil {
+ 		return snapshot, nil, err
+ 	}
+diff --git a/internal/fabricengine/merge.go b/internal/fabricengine/merge.go
+index c1e363211..9d1f89a62 100644
+--- a/internal/fabricengine/merge.go
++++ b/internal/fabricengine/merge.go
+@@ -131,7 +131,7 @@ func (f *Fabric) runMerge(verb, source, toldSHA string, opts fabriclayout.MergeO
+ 	if verb == fabriclayout.MergeVerbMergeIn {
+ 		rule = fabriccore.MergeInRule
+ 	}
+-	snapshot, err = runRule(rule, rule(fabriccore.Snapshot{}), run.read, run.lock, keepingLastError(&run.last, run.runners()), nil)
++	snapshot, err = runRule(rule, rule(fabriccore.Snapshot{}), snapshotRead(run.read), run.lock, keepingLastError(&run.last, run.runners()), nil)
+ 	if err == nil {
+ 		if lastFailed(snapshot) {
+ 			err = run.last
+diff --git a/internal/fabricengine/mergelifecycle.go b/internal/fabricengine/mergelifecycle.go
+index 4186da84c..80b20cad1 100644
+--- a/internal/fabricengine/mergelifecycle.go
++++ b/internal/fabricengine/mergelifecycle.go
+@@ -34,7 +34,7 @@ func (f *Fabric) runLifecycle(rec *Mutations, verb, msg string, paths []string)
+ 	run := &mergeRun{f: f, rec: rec}
+ 	run.facts = fabriccore.MergeFacts{Verb: verb, Message: msg, Paths: paths, Separator: os.PathSeparator}
+ 
+-	snapshot, err := runRule(rule, rule(fabriccore.Snapshot{Merge: run.facts}), run.read, run.lock, keepingLastError(&run.last, run.runners()), nil)
++	snapshot, err := runRule(rule, rule(fabriccore.Snapshot{Merge: run.facts}), snapshotRead(run.read), run.lock, keepingLastError(&run.last, run.runners()), nil)
+ 	// A flow that read nothing leaves the snapshot without the verb its verdict is picked by.
+ 	snapshot.Merge = run.facts
+ 	if err != nil {
+diff --git a/internal/fabricengine/originjudge.go b/internal/fabricengine/originjudge.go
+index f00202725..4dd1ce832 100644
+--- a/internal/fabricengine/originjudge.go
++++ b/internal/fabricengine/originjudge.go
+@@ -18,34 +18,26 @@ type reconcileReader struct {
+ 	targets []fabriccore.OriginTarget
+ }
+ 
+-// read fills the named fields of snapshot.
++// reader returns the snapshot reader of the reconcile's fields.
+ // Only a transport failure of the read of origin is a *fieldReadError, so that alone is retried;
+ // every other failure ends the run with its own message.
+-func (r *reconcileReader) read(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+-	facts := &snapshot.Reconcile
+-	for _, field := range fields {
+-		var err error
+-		switch field {
+-		case fabriccore.FieldSeams:
+-			snapshot.Seams = suppliedSeams()
+-		case fabriccore.FieldReconcileTargets:
+-			err = r.readTargets(facts)
+-		case fabriccore.FieldOriginRefs:
+-			err = r.readOriginHeads(snapshot)
+-		case fabriccore.FieldMovedHeads:
+-			err = r.fetchMoved(facts)
+-		case fabriccore.FieldBranchFacts:
+-			err = r.readBranches(facts)
+-		}
+-		if err != nil {
+-			return err
+-		}
+-	}
+-	return nil
++func (r *reconcileReader) reader() *snapshotReader {
++	reader := newSnapshotReader(r.l.HubPath, nil)
++	reader.field(fabriccore.FieldReconcileTargets, func(snapshot *fabriccore.Snapshot) error {
++		return r.readTargets(reader, &snapshot.Reconcile)
++	})
++	reader.field(fabriccore.FieldOriginRefs, r.readOriginHeads)
++	reader.field(fabriccore.FieldMovedHeads, func(snapshot *fabriccore.Snapshot) error {
++		return r.fetchMoved(&snapshot.Reconcile)
++	})
++	reader.field(fabriccore.FieldBranchFacts, func(snapshot *fabriccore.Snapshot) error {
++		return r.readBranches(reader, &snapshot.Reconcile)
++	})
++	return reader
+ }
+ 
+-func (r *reconcileReader) readTargets(facts *fabriccore.ReconcileFacts) error {
+-	targets, pairs, warpDir, recordsDir, pairAbsent, err := originTargets(r.l, r.scope)
++func (r *reconcileReader) readTargets(reader *snapshotReader, facts *fabriccore.ReconcileFacts) error {
++	targets, pairs, warpDir, recordsDir, pairAbsent, err := originTargets(reader, r.l, r.scope)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -116,10 +108,10 @@ func (r *reconcileReader) fetchMoved(facts *fabriccore.ReconcileFacts) error {
+ 	return nil
+ }
+ 
+-func (r *reconcileReader) readBranches(facts *fabriccore.ReconcileFacts) error {
++func (r *reconcileReader) readBranches(reader *snapshotReader, facts *fabriccore.ReconcileFacts) error {
+ 	for i, target := range r.targets {
+ 		r.opts.verdictHook()
+-		if err := judgeBranch(target.RepoDir, &facts.Targets[i]); err != nil {
++		if err := judgeBranch(reader, target.RepoDir, &facts.Targets[i]); err != nil {
+ 			return err
+ 		}
+ 	}
+diff --git a/internal/fabricengine/originreads.go b/internal/fabricengine/originreads.go
+index b457a59c2..26929e306 100644
+--- a/internal/fabricengine/originreads.go
++++ b/internal/fabricengine/originreads.go
+@@ -4,7 +4,6 @@
+ package fabricengine
+ 
+ import (
+-	"errors"
+ 	"fmt"
+ 	"path"
+ 	"path/filepath"
+@@ -55,15 +54,15 @@ func originRecordsTip(prime *lymcwd.Location, slug string) (recordsRoot, branch,
+ 	if err != nil {
+ 		return "", "", "", false, fmt.Errorf("resolve the records repository: %w", err)
+ 	}
+-	repo := gitrepo.New(recordsRoot)
++	reader := newSnapshotReader(prime.HubPath, nil)
+ 	for _, name := range pairBranchNames(cfg, slug) {
+-		tip, err := repo.RefSHA(originRefPrefix + fabriclayout.RecordsBranchName(name))
+-		if errors.Is(err, gitrepo.ErrRefNotFound) {
+-			continue
+-		}
++		tip, err := reader.refTip(recordsRoot, originRefPrefix+fabriclayout.RecordsBranchName(name))
+ 		if err != nil {
+ 			return "", "", "", false, err
+ 		}
++		if tip == "" {
++			continue
++		}
+ 		return recordsRoot, name, tip, true, nil
+ 	}
+ 	return "", "", "", false, nil
+@@ -177,10 +176,7 @@ var keptCodeTips = struct {
+ // so a caller that polls an unchanged run reads two refs and no history.
+ func readCodeTipAt(prime *lymcwd.Location, recordsRoot, recordsTip, branch, slug string) (fabriclayout.CodeTipReading, error) {
+ 	codeDir := prime.WorktreePath()
+-	originTip, err := gitrepo.New(codeDir).RefSHA(originRefPrefix + branch)
+-	if errors.Is(err, gitrepo.ErrRefNotFound) {
+-		originTip, err = "", nil
+-	}
++	originTip, err := newSnapshotReader(prime.HubPath, nil).refTip(codeDir, originRefPrefix+branch)
+ 	if err != nil {
+ 		return fabriclayout.CodeTipReading{}, err
+ 	}
+diff --git a/internal/fabricengine/originreconcile.go b/internal/fabricengine/originreconcile.go
+index cef43d195..2de4d8b6d 100644
+--- a/internal/fabricengine/originreconcile.go
++++ b/internal/fabricengine/originreconcile.go
+@@ -5,7 +5,6 @@
+ package fabricengine
+ 
+ import (
+-	"errors"
+ 	"fmt"
+ 	"path/filepath"
+ 	"slices"
+@@ -229,10 +228,11 @@ func fetchMovedHeads(dir string, heads map[string]string, judgeOnly bool, opts R
+ 	return nil
+ }
+ 
+-// judgeBranch reads into facts what the verdict on a branch of repoDir against origin's head needs.
++// judgeBranch reads into facts, through reader, what the verdict on a branch of repoDir against origin's head needs.
+ // It stops at the first read that settles the verdict, and reads nothing of a branch origin does not hold.
+ // A code branch is read through the reflog of its tracking ref.
+-func judgeBranch(repoDir string, facts *fabriccore.BranchFacts) error {
++// A branch that is absent locally is an error.
++func judgeBranch(reader *snapshotReader, repoDir string, facts *fabriccore.BranchFacts) error {
+ 	if facts.OriginHead == "" {
+ 		return nil
+ 	}
+@@ -240,11 +240,14 @@ func judgeBranch(repoDir string, facts *fabriccore.BranchFacts) error {
+ 		return fmt.Errorf("judge branch %s in %s: %w", facts.Branch, repoDir, err)
+ 	}
+ 
+-	repo := gitrepo.New(repoDir)
+-	localTip, err := repo.RefSHA("refs/heads/" + facts.Branch)
++	repo := reader.repo(repoDir)
++	localTip, err := reader.branchTip(repoDir, facts.Branch)
+ 	if err != nil {
+ 		return fail(err)
+ 	}
++	if localTip == "" {
++		return fail(fmt.Errorf("%w: refs/heads/%s", gitrepo.ErrRefNotFound, facts.Branch))
++	}
+ 	facts.LocalTip = localTip
+ 	if localTip == facts.OriginHead {
+ 		return nil
+@@ -277,12 +280,12 @@ func judgeBranch(repoDir string, facts *fabriccore.BranchFacts) error {
+ 	return nil
+ }
+ 
+-// originTargets reads what the choice of the scope's judged branches takes.
++// originTargets reads, through reader, what the choice of the scope's judged branches takes.
+ // It returns the targets fabriccore chooses that have an origin tracking ref.
+ // It also returns the slug of every pair the scope covers and the repository directories the network calls run in.
+ // The last result is whether the run scope's own pair is absent.
+ // A detached code worktree's marker that cannot be read is logged and passed on as an unread marker.
+-func originTargets(l *lymcwd.Location, scope fabriclayout.ReconcileScope) (targets []fabriccore.OriginTarget, pairs []string, warpDir, recordsDir string, absent bool, err error) {
++func originTargets(reader *snapshotReader, l *lymcwd.Location, scope fabriclayout.ReconcileScope) (targets []fabriccore.OriginTarget, pairs []string, warpDir, recordsDir string, absent bool, err error) {
+ 	facts := fabriccore.OriginTargetFacts{
+ 		Scope:            scope,
+ 		BoltDir:          fabriclayout.BoltDir(l.HubPath),
+@@ -337,13 +340,13 @@ func originTargets(l *lymcwd.Location, scope fabriclayout.ReconcileScope) (targe
+ 	}
+ 	for i := range choice.Targets {
+ 		target := &choice.Targets[i]
+-		sha, err := gitrepo.New(target.RepoDir).RefSHA(originRefPrefix + target.Branch)
+-		if errors.Is(err, gitrepo.ErrRefNotFound) {
+-			continue
+-		}
++		sha, err := reader.refTip(target.RepoDir, originRefPrefix+target.Branch)
+ 		if err != nil {
+ 			return nil, nil, "", "", false, err
+ 		}
++		if sha == "" {
++			continue
++		}
+ 		target.Tracking, target.TrackingFound = sha, true
+ 	}
+ 	return fabriccore.TrackedOriginTargets(choice.Targets), choice.Pairs, choice.CodeDir, facts.RecordsDir, choice.Absent, nil
+@@ -450,7 +453,8 @@ func ReconcileOrigin(l *lymcwd.Location, scope fabriclayout.ReconcileScope, seam
+ // The locks are held through the retries of an unreachable origin, bounded by opts' RetryBound,
+ // so it blocks every fetch and every push's tracking-ref write of both repositories for that bound.
+ func judgeAgainstOrigin(l *lymcwd.Location, scope fabriclayout.ReconcileScope, opts ReconcileOptions) (*reconcileReader, fabriccore.Snapshot, error) {
+-	reader := &reconcileReader{l: l, scope: scope, opts: opts}
++	judge := &reconcileReader{l: l, scope: scope, opts: opts}
++	reader := judge.reader()
+ 	var releases []func() error
+ 	releaseAll := func() {
+ 		for _, release := range slices.Backward(releases) {
+@@ -460,17 +464,15 @@ func judgeAgainstOrigin(l *lymcwd.Location, scope fabriclayout.ReconcileScope, o
+ 	}
+ 	// The directories to lock are the ones the pre-lock read found.
+ 	var codeDir, recordsDir string
+-	read := func(phase fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+-		err := reader.read(phase, fields, snapshot)
++	reader.publishing(func(snapshot *fabriccore.Snapshot) {
+ 		codeDir, recordsDir = snapshot.Reconcile.CodeDir, snapshot.Reconcile.RecordsDir
+-		return err
+-	}
++	})
+ 	lock := func(phase fabriccore.Phase) (func(), error) {
+ 		if phase != fabriccore.PhaseOrigin {
+ 			return func() {}, nil
+ 		}
+ 		for _, dir := range []string{codeDir, recordsDir} {
+-			release, err := gitrepo.New(dir).HoldRemoteRefs()
++			release, err := reader.repo(dir).HoldRemoteRefs()
+ 			if err != nil {
+ 				releaseAll()
+ 				return nil, err
+@@ -480,8 +482,8 @@ func judgeAgainstOrigin(l *lymcwd.Location, scope fabriclayout.ReconcileScope, o
+ 		return releaseAll, nil
+ 	}
+ 	start := fabriccore.Answer{Phase: fabriccore.PhasePreLock, Read: []fabriccore.Field{fabriccore.FieldSeams, fabriccore.FieldReconcileTargets}}
+-	snapshot, err := runRule(fabriccore.OriginJudge, start, read, lock, nil, opts.sleepFor)
+-	return reader, snapshot, err
++	snapshot, err := runRule(fabriccore.OriginJudge, start, reader, lock, nil, opts.sleepFor)
++	return judge, snapshot, err
+ }
+ 
+ // readOriginOwners asks seams.OwnerOf, once per slug, whether another machine owns the entry.
+diff --git a/internal/fabricengine/originreconcileended.go b/internal/fabricengine/originreconcileended.go
+index 6f29b3d25..f656f5886 100644
+--- a/internal/fabricengine/originreconcileended.go
++++ b/internal/fabricengine/originreconcileended.go
+@@ -12,7 +12,6 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+ 
+@@ -105,11 +104,12 @@ func pairHasLocalPart(l *lymcwd.Location, slug string) (bool, error) {
+ 	if pathPresent(WorktreePath(l, slug)) || pathPresent(RecordsWorktreePath(l, slug)) {
+ 		return true, nil
+ 	}
+-	taskBranch, err := localBranchExists(l.WorktreePath(), slug)
++	reader := newSnapshotReader(l.HubPath, nil)
++	taskBranch, err := localBranchExists(reader, l.WorktreePath(), slug)
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	return taskBranch || weftBranchExists(l, fabriclayout.RecordsBranchName(slug)), nil
++	return taskBranch || weftBranchExists(reader, l, fabriclayout.RecordsBranchName(slug)), nil
+ }
+ 
+ // reconcileEnded runs the teardown rule over the runs of ended and appends each one's entry to res.Entries.
+@@ -118,26 +118,24 @@ func pairHasLocalPart(l *lymcwd.Location, slug string) (bool, error) {
+ func reconcileEnded(l *lymcwd.Location, scope fabriclayout.ReconcileScope, seams OriginSeams, ended EndedSet, res *fabriclayout.OriginReport) error {
+ 	earlier := map[string]bool{}
+ 	reports := map[string]*fabriclayout.TeardownReport{}
+-	read := func(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+-		for _, field := range fields {
+-			switch field {
+-			case fabriccore.FieldEndedRuns:
+-				facts, err := readEndedFacts(l, scope, seams, ended)
+-				if err != nil {
+-					return err
+-				}
+-				snapshot.Ended = facts
+-				for _, run := range facts.Runs {
+-					earlier[run.Slug] = run.EarlierSnapshot
+-				}
+-			case fabriccore.FieldTeardownReports:
+-				for i := range snapshot.Ended.Runs {
+-					snapshot.Ended.Runs[i].Report = reports[snapshot.Ended.Runs[i].Slug]
+-				}
+-			}
++	reader := newSnapshotReader(l.HubPath, nil)
++	reader.field(fabriccore.FieldEndedRuns, func(snapshot *fabriccore.Snapshot) error {
++		facts, err := readEndedFacts(l, scope, seams, ended)
++		if err != nil {
++			return err
++		}
++		snapshot.Ended = facts
++		for _, run := range facts.Runs {
++			earlier[run.Slug] = run.EarlierSnapshot
+ 		}
+ 		return nil
+-	}
++	})
++	reader.field(fabriccore.FieldTeardownReports, func(snapshot *fabriccore.Snapshot) error {
++		for i := range snapshot.Ended.Runs {
++			snapshot.Ended.Runs[i].Report = reports[snapshot.Ended.Runs[i].Slug]
++		}
++		return nil
++	})
+ 	runners := map[fabriccore.ActionKind]actionRunner{
+ 		fabriccore.ActionSeamCall: func(action fabriccore.Action) error {
+ 			report, err := seams.Teardown(fabriclayout.EndedTeardown{Slug: action.Ref, EarlierSnapshot: earlier[action.Ref]})
+@@ -151,7 +149,7 @@ func reconcileEnded(l *lymcwd.Location, scope fabriclayout.ReconcileScope, seams
+ 	}
+ 
+ 	start := fabriccore.Answer{Phase: fabriccore.PhasePreLock, Read: []fabriccore.Field{fabriccore.FieldEndedRuns}}
+-	snapshot, err := runRule(fabriccore.EndedTeardowns, start, read, nil, runners, nil)
++	snapshot, err := runRule(fabriccore.EndedTeardowns, start, reader, nil, runners, nil)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -198,11 +196,12 @@ func clearStalePushFailures(hubPath string) error {
+ 		return err
+ 	}
+ 	local := map[string]bool{}
++	reader := newSnapshotReader(hubPath, nil)
+ 	for _, failure := range failures {
+ 		if _, statErr := os.Stat(failure.RepoPath); statErr != nil {
+ 			continue
+ 		}
+-		exists, err := gitrepo.New(failure.RepoPath).BranchExists(failure.Branch)
++		exists, err := reader.branchExists(failure.RepoPath, failure.Branch)
+ 		if err != nil {
+ 			return err
+ 		}
+diff --git a/internal/fabricengine/pairbranch.go b/internal/fabricengine/pairbranch.go
+index 587ef9711..7cb2f48f6 100644
+--- a/internal/fabricengine/pairbranch.go
++++ b/internal/fabricengine/pairbranch.go
+@@ -78,6 +78,7 @@ func (t *Topology) pairTaskBranchLocal(l *lymcwd.Location, slug string) (branch
+ func (t *Topology) runPairBranch(l *lymcwd.Location, slug string, mode fabriccore.PairBranchMode) (fabriccore.Snapshot, error) {
+ 	facts := fabriccore.PairBranchFacts{Mode: mode, Prefix: t.cfg.BranchPrefix, Slug: slug, Read: map[fabriccore.Field]bool{}}
+ 	names := pairBranchNames(t.cfg, slug)
++	reader := newSnapshotReader(l.HubPath, nil)
+ 
+ 	read := func(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+ 		if snapshot.PairBranch.Read == nil {
+@@ -88,11 +89,11 @@ func (t *Topology) runPairBranch(l *lymcwd.Location, slug string, mode fabriccor
+ 			var err error
+ 			switch field {
+ 			case fabriccore.FieldPairTaskWorktree:
+-				err = readPairTaskWorktree(l, slug, names, got)
++				err = readPairTaskWorktree(reader, l, slug, names, got)
+ 			case fabriccore.FieldPairRecordsWorktree:
+-				err = readPairRecordsWorktree(l, slug, got)
++				err = readPairRecordsWorktree(reader, l, slug, got)
+ 			case fabriccore.FieldPairLocalBranches:
+-				got.LocalName, err = firstLocalPairName(l, names)
++				got.LocalName, err = firstLocalPairName(reader, l, names)
+ 			case fabriccore.FieldPairOriginTask:
+ 				got.OriginTaskName, err = firstOnOrigin(l.WorktreePath(), names, func(name string) string { return name })
+ 			case fabriccore.FieldPairOriginRecords:
+@@ -115,7 +116,7 @@ func (t *Topology) runPairBranch(l *lymcwd.Location, slug string, mode fabriccor
+ 	}
+ 
+ 	start := fabriccore.PairBranchRule(fabriccore.Snapshot{PairBranch: facts})
+-	snapshot, err := runRule(fabriccore.PairBranchRule, start, read, nil, nil, nil)
++	snapshot, err := runRule(fabriccore.PairBranchRule, start, snapshotRead(read), nil, nil, nil)
+ 	if err != nil {
+ 		return snapshot, err
+ 	}
+@@ -125,9 +126,9 @@ func (t *Topology) runPairBranch(l *lymcwd.Location, slug string, mode fabriccor
+ 	return snapshot, nil
+ }
+ 
+-// readPairTaskWorktree reads the task worktree's branch into facts.
++// readPairTaskWorktree reads, through reader, the task worktree's branch into facts.
+ // It asks whether a records branch exists only for a branch that is none of names.
+-func readPairTaskWorktree(l *lymcwd.Location, slug string, names []string, facts *fabriccore.PairBranchFacts) error {
++func readPairTaskWorktree(reader *snapshotReader, l *lymcwd.Location, slug string, names []string, facts *fabriccore.PairBranchFacts) error {
+ 	target := WorktreePath(l, slug)
+ 	if !pathPresent(target) {
+ 		return nil
+@@ -138,13 +139,13 @@ func readPairTaskWorktree(l *lymcwd.Location, slug string, names []string, facts
+ 	}
+ 	facts.TaskWorktreeBranch = branch
+ 	facts.TaskWorktreeHasRecords = branch != "" && !slices.Contains(names, branch) &&
+-		weftBranchExists(l, fabriclayout.RecordsBranchName(branch))
++		weftBranchExists(reader, l, fabriclayout.RecordsBranchName(branch))
+ 	return nil
+ }
+ 
+-// readPairRecordsWorktree reads the code branch paired with the records worktree's branch into facts.
++// readPairRecordsWorktree reads, through reader, the code branch paired with the records worktree's branch into facts.
+ // An unresolvable records repository reads as none, so a half-torn pair stays readable through its local branches.
+-func readPairRecordsWorktree(l *lymcwd.Location, slug string, facts *fabriccore.PairBranchFacts) error {
++func readPairRecordsWorktree(reader *snapshotReader, l *lymcwd.Location, slug string, facts *fabriccore.PairBranchFacts) error {
+ 	target := RecordsWorktreePath(l, slug)
+ 	if !pathPresent(target) {
+ 		return nil
+@@ -161,7 +162,7 @@ func readPairRecordsWorktree(l *lymcwd.Location, slug string, facts *fabriccore.
+ 	if !ok {
+ 		return nil
+ 	}
+-	exists, err := localBranchExists(l.WorktreePath(), warp)
++	exists, err := localBranchExists(reader, l.WorktreePath(), warp)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -169,14 +170,15 @@ func readPairRecordsWorktree(l *lymcwd.Location, slug string, facts *fabriccore.
+ 	return nil
+ }
+ 
+-// firstLocalPairName returns the first of names that a local task or records branch carries, or "" when none does.
+-func firstLocalPairName(l *lymcwd.Location, names []string) (string, error) {
++// firstLocalPairName returns, reading through reader, the first of names that a local task or records branch carries.
++// It returns "" when none does.
++func firstLocalPairName(reader *snapshotReader, l *lymcwd.Location, names []string) (string, error) {
+ 	for _, name := range names {
+-		exists, err := localBranchExists(l.WorktreePath(), name)
++		exists, err := localBranchExists(reader, l.WorktreePath(), name)
+ 		if err != nil {
+ 			return "", err
+ 		}
+-		if exists || weftBranchExists(l, fabriclayout.RecordsBranchName(name)) {
++		if exists || weftBranchExists(reader, l, fabriclayout.RecordsBranchName(name)) {
+ 			return name, nil
+ 		}
+ 	}
+diff --git a/internal/fabricengine/pairparts.go b/internal/fabricengine/pairparts.go
+index b85c5d01a..e73370042 100644
+--- a/internal/fabricengine/pairparts.go
++++ b/internal/fabricengine/pairparts.go
+@@ -13,7 +13,7 @@ import (
+ 
+ // PairParts reports which parts of slug's pair are present, read locally.
+ func (t *Topology) PairParts(l *lymcwd.Location, slug string) (fabriclayout.PairParts, error) {
+-	state, err := t.inspectPair(l, slug)
++	state, err := t.inspectPair(newSnapshotReader(l.HubPath, nil), l, slug)
+ 	if err != nil {
+ 		return fabriclayout.PairParts{}, err
+ 	}
+diff --git a/internal/fabricengine/parenttips.go b/internal/fabricengine/parenttips.go
+index 1928d754b..8580a6669 100644
+--- a/internal/fabricengine/parenttips.go
++++ b/internal/fabricengine/parenttips.go
+@@ -77,7 +77,7 @@ func (f *Fabric) runParentTips(branch string, fetch bool) (fabriccore.Snapshot,
+ 		return nil
+ 	}
+ 	start := fabriccore.ParentTipsRule(fabriccore.Snapshot{ParentTips: facts})
+-	return runRule(fabriccore.ParentTipsRule, start, read, nil, nil, nil)
++	return runRule(fabriccore.ParentTipsRule, start, snapshotRead(read), nil, nil, nil)
+ }
+ 
+ // ChangedPaths returns the paths that differ between from and to in the pair's code repository.
+@@ -420,7 +420,7 @@ func (f *Fabric) runFastForward(opts SyncOptions) (snapshot fabriccore.Snapshot,
+ 		},
+ 	})
+ 
+-	snapshot, err = runRule(fabriccore.FastForwardRule, fabriccore.FastForwardRule(fabriccore.Snapshot{}), read, nil, runners, nil)
++	snapshot, err = runRule(fabriccore.FastForwardRule, fabriccore.FastForwardRule(fabriccore.Snapshot{}), snapshotRead(read), nil, runners, nil)
+ 	if err != nil {
+ 		return snapshot, fabriclayout.FastForwardResult{}, err
+ 	}
+diff --git a/internal/fabricengine/pendingteardown.go b/internal/fabricengine/pendingteardown.go
+index f500183fe..991b64df7 100644
+--- a/internal/fabricengine/pendingteardown.go
++++ b/internal/fabricengine/pendingteardown.go
+@@ -82,29 +82,25 @@ func (t *Topology) SettleGonePairTeardown(l *lymcwd.Location, slug, rerun string
+ 		}
+ 		return t.lockPairTeardown(rec, l, slug, false, "re-run `"+rerun+"`")
+ 	}
+-	read := func(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
++	reader := newSnapshotReader(l.HubPath, nil)
++	reader.field(fabriccore.FieldSettleRecord, func(snapshot *fabriccore.Snapshot) error {
+ 		facts := &snapshot.Settle
+-		for _, field := range fields {
+-			switch field {
+-			case fabriccore.FieldSettleRecord:
+-				facts.Slug, facts.TaskPath = slug, WorktreePath(l, slug)
+-				facts.RecordPath = pendingTeardownPath(l.HubPath, slug)
+-				facts.RecordPresent = pathPresent(facts.RecordPath)
+-			case fabriccore.FieldSettle:
+-				var err error
+-				if facts.Pair, err = t.inspectPair(l, slug); err != nil {
+-					return err
+-				}
+-				// A pair with a part left costs no network call.
+-				if !facts.Pair.Remains() {
+-					if facts.OnOrigin, err = t.originPairBranch(l, slug); err != nil {
+-						return err
+-					}
+-				}
+-			}
+-		}
++		facts.Slug, facts.TaskPath = slug, WorktreePath(l, slug)
++		facts.RecordPath = pendingTeardownPath(l.HubPath, slug)
++		facts.RecordPresent = pathPresent(facts.RecordPath)
+ 		return nil
+-	}
++	})
++	reader.field(fabriccore.FieldSettle, func(snapshot *fabriccore.Snapshot) (err error) {
++		facts := &snapshot.Settle
++		if facts.Pair, err = t.inspectPair(reader, l, slug); err != nil {
++			return err
++		}
++		// A pair with a part left costs no network call.
++		if !facts.Pair.Remains() {
++			facts.OnOrigin, err = t.originPairBranch(l, slug)
++		}
++		return err
++	})
+ 	var pushErr error
+ 	runners := map[fabriccore.ActionKind]actionRunner{
+ 		fabriccore.ActionSeamCall: func(fabriccore.Action) error {
+@@ -119,7 +115,7 @@ func (t *Topology) SettleGonePairTeardown(l *lymcwd.Location, slug, rerun string
+ 		},
+ 	}
+ 
+-	snapshot, err := runRule(fabriccore.SettleGonePair, fabriccore.SettleGonePair(fabriccore.Snapshot{}), read, lockPair, runners, nil)
++	snapshot, err := runRule(fabriccore.SettleGonePair, fabriccore.SettleGonePair(fabriccore.Snapshot{}), reader, lockPair, runners, nil)
+ 	if err != nil {
+ 		return res, false, err
+ 	}
+diff --git a/internal/fabricengine/prune.go b/internal/fabricengine/prune.go
+index 151bd7408..b3c3cd6f4 100644
+--- a/internal/fabricengine/prune.go
++++ b/internal/fabricengine/prune.go
+@@ -115,11 +115,12 @@ func (t *Topology) readPrune(rec *Mutations, l *lymcwd.Location, entries []fabri
+ 
+ // sweep runs the prune's rule with runners and returns the snapshot it ended on.
+ func (r *pruneRun) sweep(runners map[fabriccore.ActionKind]actionRunner) (fabriccore.Snapshot, error) {
+-	read := func(_ fabriccore.Phase, _ []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
++	reader := newSnapshotReader(r.location.HubPath, nil)
++	reader.field(fabriccore.FieldPrune, func(snapshot *fabriccore.Snapshot) error {
+ 		snapshot.Prune = r.facts
+ 		return nil
+-	}
+-	return runRule(fabriccore.Prune, fabriccore.Prune(fabriccore.Snapshot{}), read, nil, runners, nil)
++	})
++	return runRule(fabriccore.Prune, fabriccore.Prune(fabriccore.Snapshot{}), reader, nil, runners, nil)
+ }
+ 
+ // runners returns the runner of a removal.
+diff --git a/internal/fabricengine/pull.go b/internal/fabricengine/pull.go
+index cbec93684..333b23d57 100644
+--- a/internal/fabricengine/pull.go
++++ b/internal/fabricengine/pull.go
+@@ -259,7 +259,7 @@ func (f *Fabric) Pull(opts SyncOptions) (res fabriclayout.PullResult, err error)
+ // It returns the snapshot the flow ended on beside the result, whose mutation record the caller fills.
+ func (f *Fabric) runPull(rec *Mutations, opts SyncOptions) (fabriccore.Snapshot, fabriclayout.PullResult, error) {
+ 	run := &pullSteps{f: f, rec: rec, opts: opts, facts: fabriccore.PullFacts{SkipGit: opts.SkipGit, WeftPath: f.weftPath}}
+-	snapshot, err := runRule(fabriccore.PullRule, fabriccore.PullRule(fabriccore.Snapshot{}), run.read, nil, run.runners(), nil)
++	snapshot, err := runRule(fabriccore.PullRule, fabriccore.PullRule(fabriccore.Snapshot{}), snapshotRead(run.read), nil, run.runners(), nil)
+ 	run.releaseReplayLocks()
+ 	if err != nil {
+ 		return snapshot, fabriclayout.PullResult{}, err
+diff --git a/internal/fabricengine/pushanchored.go b/internal/fabricengine/pushanchored.go
+index 8c4dd87a5..f42d9f0fc 100644
+--- a/internal/fabricengine/pushanchored.go
++++ b/internal/fabricengine/pushanchored.go
+@@ -371,7 +371,7 @@ func PushPairAnchored(l *lymcwd.Location, opts SyncOptions, push fabriclayout.Pa
+ 			time.Sleep(delay)
+ 		}
+ 
+-		snapshot, err := runRule(fabriccore.RecordsSideLanding, fabriccore.RecordsSideLanding(fabriccore.Snapshot{}), read, nil, runners, sleep)
++		snapshot, err := runRule(fabriccore.RecordsSideLanding, fabriccore.RecordsSideLanding(fabriccore.Snapshot{}), snapshotRead(read), nil, runners, sleep)
+ 		switch {
+ 		case err != nil:
+ 			return fmt.Errorf("fabricengine: push records side at %s: %w", weftPath, err)
+diff --git a/internal/fabricengine/pushclassified.go b/internal/fabricengine/pushclassified.go
+index b4f0a7b6b..fd30bba76 100644
+--- a/internal/fabricengine/pushclassified.go
++++ b/internal/fabricengine/pushclassified.go
+@@ -196,7 +196,7 @@ func (j *pushJob) run(retryRecords func() (deferred bool, err error)) (fabriccor
+ 	if retry == nil {
+ 		retry = j.repushOverOriginContained
+ 	}
+-	return runRule(fabriccore.PushSide, fabriccore.PushSide(fabriccore.Snapshot{}), j.read, nil, j.runners(retry), j.sleep)
++	return runRule(fabriccore.PushSide, fabriccore.PushSide(fabriccore.Snapshot{}), snapshotRead(j.read), nil, j.runners(retry), j.sleep)
+ }
+ 
+ // sleep waits one delay of the push backoff through the job's BackoffSleep.
+diff --git a/internal/fabricengine/reconcile.go b/internal/fabricengine/reconcile.go
+index 3cf32e21e..637415f12 100644
+--- a/internal/fabricengine/reconcile.go
++++ b/internal/fabricengine/reconcile.go
+@@ -17,7 +17,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/fslink"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+-	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -70,7 +69,7 @@ func (t *Topology) runReconcile(rec *Mutations, l *lymcwd.Location) (fabriccore.
+ 	maps.Copy(runners, t.repairPairWiring(run))
+ 
+ 	start := fabriccore.ReconcileSweepRule(fabriccore.Snapshot{Sweep: run.facts})
+-	snapshot, err := runRule(fabriccore.ReconcileSweepRule, start, run.read, nil, runners, nil)
++	snapshot, err := runRule(fabriccore.ReconcileSweepRule, start, run.reader(), nil, runners, nil)
+ 	if err != nil {
+ 		return snapshot, fabriclayout.ReconcileResult{}, err
+ 	}
+@@ -82,43 +81,53 @@ func (run *reconcileRun) pair() *fabriccore.ReconcilePairFacts {
+ 	return &run.facts.Pairs[run.facts.Index]
+ }
+ 
+-// read reads fields into the run's facts and hands them to the snapshot.
++// reader returns the reader of the sweep's fields, which copies the run's facts into the snapshot after every read.
+ // Only the worktree list fails the sweep; every other failed read is a fact of its pair.
+-func (run *reconcileRun) read(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+-	for _, field := range fields {
+-		switch field {
+-		case fabriccore.FieldSweepWorktrees:
+-			entries, err := List(run.l.WorktreePath())
+-			if err != nil {
+-				return fmt.Errorf("list worktrees: %w", err)
+-			}
+-			run.facts.WorktreesRead, run.facts.Worktrees = true, entries
+-		case fabriccore.FieldSweepPair:
+-			run.readNextPair(len(snapshot.Outcomes))
+-		case fabriccore.FieldSweepVanished:
++// The fields of a pair are cursors: the sweep asks each of them once per pair, all before any lock.
++func (run *reconcileRun) reader() *snapshotReader {
++	reader := newSnapshotReader(run.l.HubPath, nil)
++	reader.field(fabriccore.FieldSweepWorktrees, func(*fabriccore.Snapshot) error {
++		entries, err := List(run.l.WorktreePath())
++		if err != nil {
++			return fmt.Errorf("list worktrees: %w", err)
++		}
++		run.facts.WorktreesRead, run.facts.Worktrees = true, entries
++		return nil
++	})
++	reader.cursorField(fabriccore.FieldSweepPair, func(snapshot *fabriccore.Snapshot) error {
++		run.readNextPair(reader, len(snapshot.Outcomes))
++		return nil
++	})
++	pairReads := map[fabriccore.Field]func(){
++		fabriccore.FieldSweepVanished: func() {
+ 			pair := run.pair()
+ 			pair.VanishedRead, pair.Vanished = true, markVanishedMidWalk(run.l.WorktreePath(), pair.CodeWorktree)
+-		case fabriccore.FieldSweepRaw:
++		},
++		fabriccore.FieldSweepRaw: func() {
+ 			pair := run.pair()
+ 			pair.RawRead, pair.Raw = true, isRawWarpWorktree(run.layout)
+-		case fabriccore.FieldSweepMarker:
+-			run.readMarker()
+-		case fabriccore.FieldSweepMigrated:
+-			run.readMigrated()
+-		case fabriccore.FieldSweepTreeAnchor:
+-			run.readTreeAnchor()
+-		case fabriccore.FieldSweepJunctions:
+-			run.readJunctions()
+-		case fabriccore.FieldWarpBinding:
+-			run.facts.BindingRead, run.facts.Binding = true, reconcileWarpBinding(run.l)
+-		}
++		},
++		fabriccore.FieldSweepMarker:     run.readMarker,
++		fabriccore.FieldSweepMigrated:   run.readMigrated,
++		fabriccore.FieldSweepTreeAnchor: run.readTreeAnchor,
++		fabriccore.FieldSweepJunctions:  run.readJunctions,
++	}
++	for field, read := range pairReads {
++		reader.cursorField(field, func(*fabriccore.Snapshot) error {
++			read()
++			return nil
++		})
+ 	}
+-	snapshot.Sweep = run.facts
+-	return nil
++	reader.field(fabriccore.FieldWarpBinding, func(*fabriccore.Snapshot) error {
++		run.facts.BindingRead, run.facts.Binding = true, reconcileWarpBinding(reader, run.l)
++		return nil
++	})
++	reader.publishing(func(snapshot *fabriccore.Snapshot) { snapshot.Sweep = run.facts })
++	return reader
+ }
+ 
+-// readNextPair reads the next worktree of the list as a new pair, whose outcomes start at firstOutcome.
+-func (run *reconcileRun) readNextPair(firstOutcome int) {
++// readNextPair reads, through reader, the next worktree of the list as a new pair, whose outcomes start at firstOutcome.
++func (run *reconcileRun) readNextPair(reader *snapshotReader, firstOutcome int) {
+ 	warpPath := filepath.Clean(filepath.FromSlash(run.facts.Worktrees[len(run.facts.Pairs)].Path))
+ 	slug := filepath.Base(warpPath)
+ 	run.facts.Pairs = append(run.facts.Pairs, fabriccore.ReconcilePairFacts{
+@@ -148,7 +157,7 @@ func (run *reconcileRun) readNextPair(firstOutcome int) {
+ 	info, err := os.Stat(pair.RecordsWorktree)
+ 	pair.RecordsExists = err == nil && info.IsDir()
+ 
+-	if pair.Branch, err = readBranch(warpPath); err != nil {
++	if pair.Branch, err = readBranchFrom(reader, warpPath); err != nil {
+ 		pair.BranchError = err.Error()
+ 		return
+ 	}
+@@ -242,10 +251,10 @@ func (run *reconcileRun) readMigrated() {
+ 	run.wired = migrated
+ }
+ 
+-// reconcileWarpBinding reads the code origin's URL and the recorded warp binding, and writes nothing.
+-func reconcileWarpBinding(l *lymcwd.Location) fabriccore.WarpBindingFacts {
++// reconcileWarpBinding reads, through reader, the code origin's URL and the recorded warp binding, and writes nothing.
++func reconcileWarpBinding(reader *snapshotReader, l *lymcwd.Location) fabriccore.WarpBindingFacts {
+ 	var facts fabriccore.WarpBindingFacts
+-	origin, err := gitrepo.New(l.WorktreePath()).RemoteURL(originRemoteName)
++	origin, err := reader.repo(l.WorktreePath()).RemoteURL(originRemoteName)
+ 	if err != nil {
+ 		facts.OriginError = err.Error()
+ 	}
+@@ -439,7 +448,14 @@ func markVanishedMidWalk(repoDir, warpPath string) bool {
+ // Reporting it as an error would make a freshly cloned hub look out of sync.
+ // Healthy would then fail at loom preflight until the first sync lands a commit.
+ func readBranch(dir string) (string, error) {
+-	branch, detached, err := gitrepo.New(dir).HeadRef()
++	return readBranchFrom(newSnapshotReader("", nil), dir)
++}
++
++// readBranchFrom returns, reading through reader, the current branch name of the worktree at dir.
++// It reports "HEAD" for a detached HEAD.
++// An unborn branch reports its name.
++func readBranchFrom(reader *snapshotReader, dir string) (string, error) {
++	branch, detached, err := reader.headRef(dir)
+ 	if err != nil {
+ 		return "", fmt.Errorf("read current branch: %w", err)
+ 	}
+diff --git a/internal/fabricengine/recordsgit.go b/internal/fabricengine/recordsgit.go
+index d45324860..b7b2962f1 100644
+--- a/internal/fabricengine/recordsgit.go
++++ b/internal/fabricengine/recordsgit.go
+@@ -247,7 +247,7 @@ func appendBranchPushed(rec *Mutations, repo *gitrepo.Repo, side, repoPath strin
+ 	}
+ 	// The configured remote is only trace evidence.
+ 	// When it cannot be read, the remote stays empty and the record is still written.
+-	remote, set, err := repo.Config("branch." + branch + ".remote")
++	remote, set, err := repo.LocalConfig("branch." + branch + ".remote")
+ 	if err != nil || !set {
+ 		remote = ""
+ 	}
+diff --git a/internal/fabricengine/recordsreads.go b/internal/fabricengine/recordsreads.go
+index e0e0153e3..d9eda76ef 100644
+--- a/internal/fabricengine/recordsreads.go
++++ b/internal/fabricengine/recordsreads.go
+@@ -252,7 +252,7 @@ func RecordsBranchHasUpstream(l *lymcwd.Location, branch string) (bool, error) {
+ 	}
+ 	repo := gitrepo.New(recordsRoot)
+ 	for _, key := range []string{"branch." + branch + ".remote", "branch." + branch + ".merge"} {
+-		_, set, err := repo.Config(key)
++		_, set, err := repo.LocalConfig(key)
+ 		if err != nil {
+ 			return false, fmt.Errorf("read %s in %s: %w", key, recordsRoot, err)
+ 		}
+diff --git a/internal/fabricengine/remoteleftover.go b/internal/fabricengine/remoteleftover.go
+index fe0e9620d..472d709dd 100644
+--- a/internal/fabricengine/remoteleftover.go
++++ b/internal/fabricengine/remoteleftover.go
+@@ -86,7 +86,7 @@ type weftLeftover struct {
+ // A failed origin read is returned as the error.
+ func (t *Topology) RecordsBranchLive(l *lymcwd.Location, slug string, opts AddOptions) (bool, error) {
+ 	weftBranch := fabriclayout.RecordsBranchName(t.cfg.BranchPrefix + slug)
+-	if weftBranchExists(l, weftBranch) {
++	if weftBranchExists(newSnapshotReader(l.HubPath, nil), l, weftBranch) {
+ 		return true, nil
+ 	}
+ 	answer, err := weftLiveness(l, slug, weftBranch, false, opts)
+@@ -186,7 +186,10 @@ func probeLiveLocalWeft(weftRoot, slug, weftBranch, originTip string) (weftLefto
+ 			if _, err := gitexec.Run([]string{"fetch", "--no-tags", "--refmap=", originRemoteName, originRef}, weftRoot); err != nil {
+ 				return weftLeftover{}, fmt.Errorf("fetch weft branch %q from %q: %w", weftBranch, originRemoteName, err)
+ 			}
+-			localTip, err := gitrepo.New(weftRoot).RefSHA("refs/heads/" + weftBranch)
++			localTip, err := newSnapshotReader("", nil).branchTip(weftRoot, weftBranch)
++			if err == nil && localTip == "" {
++				err = fmt.Errorf("%w: refs/heads/%s", gitrepo.ErrRefNotFound, weftBranch)
++			}
+ 			if err != nil {
+ 				return weftLeftover{}, fmt.Errorf("resolve local weft branch %q: %w", weftBranch, err)
+ 			}
+diff --git a/internal/fabricengine/remoteteardown.go b/internal/fabricengine/remoteteardown.go
+index dd3eee16d..8b64354fa 100644
+--- a/internal/fabricengine/remoteteardown.go
++++ b/internal/fabricengine/remoteteardown.go
+@@ -70,7 +70,7 @@ func runRemoteTeardown(rec *Mutations, l *lymcwd.Location, job fabriccore.Teardo
+ 		teardownChildReadHook()
+ 	}
+ 	run := newTeardownRun(rec, l, job, sleep)
+-	snapshot, err := runRule(fabriccore.TeardownChild, fabriccore.TeardownChild(fabriccore.Snapshot{}), run.read, nil, run.runners(), nil)
++	snapshot, err := runRule(fabriccore.TeardownChild, fabriccore.TeardownChild(fabriccore.Snapshot{}), run.reads, nil, run.runners(), nil)
+ 	if err != nil {
+ 		out.err = archiveReadError(err)
+ 		return out
+@@ -96,7 +96,7 @@ func runRemoteTeardown(rec *Mutations, l *lymcwd.Location, job fabriccore.Teardo
+ // Every returned error wraps ErrArchiveFailed.
+ func pushOwedTagsByRule(rec *Mutations, l *lymcwd.Location, job fabriccore.TeardownJob, sleep func(time.Duration)) error {
+ 	run := newTeardownRun(rec, l, job, sleep)
+-	snapshot, err := runRule(fabriccore.OwedTagPushes, fabriccore.OwedTagPushes(fabriccore.Snapshot{}), run.read, nil, run.runners(), nil)
++	snapshot, err := runRule(fabriccore.OwedTagPushes, fabriccore.OwedTagPushes(fabriccore.Snapshot{}), run.reads, nil, run.runners(), nil)
+ 	if err != nil {
+ 		return archiveReadError(err)
+ 	}
+@@ -122,6 +122,8 @@ type teardownRun struct {
+ 	location *lymcwd.Location
+ 	job      fabriccore.TeardownJob
+ 	sleep    func(time.Duration)
++	// reads is the job's snapshot reader.
++	reads *snapshotReader
+ 	// recordsRoot is the records repository's root, empty for a discard.
+ 	recordsRoot string
+ 	// weft, taskDeleted, taskKept and taskFailed keep what the deletes on origin reported.
+@@ -139,7 +141,9 @@ type teardownRun struct {
+ }
+ 
+ func newTeardownRun(rec *Mutations, l *lymcwd.Location, job fabriccore.TeardownJob, sleep func(time.Duration)) *teardownRun {
+-	return &teardownRun{rec: rec, location: l, job: job, sleep: sleep, weft: fabriclayout.CleanupBranchEntry{Branch: job.WeftBranch}}
++	run := &teardownRun{rec: rec, location: l, job: job, sleep: sleep, weft: fabriclayout.CleanupBranchEntry{Branch: job.WeftBranch}}
++	run.reads = run.reader()
++	return run
+ }
+ 
+ // dir returns the repository root of store.
+@@ -150,41 +154,50 @@ func (r *teardownRun) dir(store fabriccore.Store) string {
+ 	return r.recordsRoot
+ }
+ 
+-// read fills the fields of a teardown job's snapshot.
++// reader returns the reader of a teardown job's fields.
+ // A failed field returns a *fieldReadError, whose message is the one the job reports.
+-func (r *teardownRun) read(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+-	facts := &snapshot.Teardown
+-	for _, field := range fields {
+-		var store fabriccore.Store
+-		var err error
+-		switch field {
+-		case fabriccore.FieldLocalRefs:
+-			store, err = r.readLocalSides(facts)
+-		case fabriccore.FieldArchiveTags:
+-			store, err = r.readOriginTags(facts)
+-		case fabriccore.FieldTeardownOrigin:
+-			if r.job.Kind != fabriccore.TeardownKindDiscard && facts.Records.HasOrigin && !facts.Records.TipRead {
+-				store, err = fabriccore.StoreRecords, r.readRecordsTips(&facts.Records)
+-			} else {
+-				r.readTaskTip(&facts.Code)
+-			}
+-		case fabriccore.FieldTeardownAncestry:
+-			store = fabriccore.StoreRecords
+-			facts.Records.OriginBehind, err = isAncestorOrEqual(r.recordsRoot, facts.Records.OriginTip, facts.Records.Tip)
++// The archive tags and origin's tips are cursors: each ask reads the next store the rule needs them of.
++func (r *teardownRun) reader() *snapshotReader {
++	reader := newSnapshotReader(r.location.HubPath, nil)
++	field := func(field fabriccore.Field, cursor bool, read func(facts *fabriccore.TeardownFacts) (fabriccore.Store, error)) {
++		readField := func(snapshot *fabriccore.Snapshot) error {
++			store, err := read(&snapshot.Teardown)
+ 			if err != nil {
+-				err = fmt.Errorf("compare the origin and local tips of weft branch %q: %w", r.job.WeftBranch, err)
++				r.readErr = err
++				return &fieldReadError{Field: field, Store: store, Err: err}
+ 			}
+-			facts.Records.BehindRead = err == nil
+-		case fabriccore.FieldTeardownDeletes:
+-			facts.Records.Deleted, facts.Records.KeptReason, facts.Records.DeleteError = r.weft.RemoteDeleted, r.weft.RemoteKeptReason, r.weft.RemoteError
+-			facts.Code.Deleted, facts.Code.KeptReason, facts.Code.DeleteFailed = r.taskDeleted, r.taskKept, r.taskFailed
++			return nil
+ 		}
+-		if err != nil {
+-			r.readErr = err
+-			return &fieldReadError{Field: field, Store: store, Err: err}
++		if cursor {
++			reader.cursorField(field, readField)
++		} else {
++			reader.field(field, readField)
+ 		}
+ 	}
+-	return nil
++	field(fabriccore.FieldLocalRefs, false, r.readLocalSides)
++	field(fabriccore.FieldArchiveTags, true, r.readOriginTags)
++	field(fabriccore.FieldTeardownOrigin, true, func(facts *fabriccore.TeardownFacts) (fabriccore.Store, error) {
++		if r.job.Kind != fabriccore.TeardownKindDiscard && facts.Records.HasOrigin && !facts.Records.TipRead {
++			return fabriccore.StoreRecords, r.readRecordsTips(&facts.Records)
++		}
++		r.readTaskTip(&facts.Code)
++		return fabriccore.StoreCode, nil
++	})
++	field(fabriccore.FieldTeardownAncestry, false, func(facts *fabriccore.TeardownFacts) (fabriccore.Store, error) {
++		var err error
++		facts.Records.OriginBehind, err = isAncestorOrEqual(r.recordsRoot, facts.Records.OriginTip, facts.Records.Tip)
++		if err != nil {
++			err = fmt.Errorf("compare the origin and local tips of weft branch %q: %w", r.job.WeftBranch, err)
++		}
++		facts.Records.BehindRead = err == nil
++		return fabriccore.StoreRecords, err
++	})
++	field(fabriccore.FieldTeardownDeletes, false, func(facts *fabriccore.TeardownFacts) (fabriccore.Store, error) {
++		facts.Records.Deleted, facts.Records.KeptReason, facts.Records.DeleteError = r.weft.RemoteDeleted, r.weft.RemoteKeptReason, r.weft.RemoteError
++		facts.Code.Deleted, facts.Code.KeptReason, facts.Code.DeleteFailed = r.taskDeleted, r.taskKept, r.taskFailed
++		return "", nil
++	})
++	return reader
+ }
+ 
+ // readLocalSides reads the job and what its stores hold locally, and names the store a failure came from.
+@@ -207,11 +220,11 @@ func (r *teardownRun) readLocalSides(facts *fabriccore.TeardownFacts) (fabriccor
+ 
+ // readLocalSide reads whether the repository at dir has an origin, and then its archive tags of the job's slug.
+ func (r *teardownRun) readLocalSide(dir string) (fabriccore.TeardownSide, error) {
+-	if _, urlErr := gitrepo.New(dir).RemoteURL(originRemoteName); urlErr != nil {
++	if _, urlErr := r.reads.repo(dir).RemoteURL(originRemoteName); urlErr != nil {
+ 		return fabriccore.TeardownSide{OriginError: urlErr.Error()}, nil
+ 	}
+ 	side := fabriccore.TeardownSide{HasOrigin: true}
+-	refs, err := readLocalRefs(dir)
++	refs, err := r.reads.localRefs(dir)
+ 	if err != nil {
+ 		return side, fmt.Errorf("push the archive tags of %q that only %s holds: list the local archive tags: %w", r.job.Slug, dir, err)
+ 	}
+@@ -254,7 +267,7 @@ func (r *teardownRun) readRecordsTips(side *fabriccore.TeardownSide) error {
+ 	case r.job.RecordsHold != "":
+ 		tip, err = heldCeiling(root, r.job.RecordsHold)
+ 	case tip == "":
+-		tip, err = localOrFetchedBranchTip(root, branch)
++		tip, err = localOrFetchedBranchTip(r.reads, root, branch)
+ 	}
+ 	if err != nil {
+ 		return err
+@@ -269,7 +282,7 @@ func (r *teardownRun) readRecordsTips(side *fabriccore.TeardownSide) error {
+ 		return fmt.Errorf("push archive tag %q to %q: read the tip of weft branch %q there: %w", fabriclayout.ArchiveTagName(r.job.Slug, tip), originRemoteName, branch, err)
+ 	}
+ 	if originTip != "" && originTip != tip {
+-		if _, err := gitrepo.New(root).FetchWithArgs(originRemoteName, originTip); err != nil {
++		if _, err := r.reads.repo(root).FetchWithArgs(originRemoteName, originTip); err != nil {
+ 			return fmt.Errorf("fetch the tip %s of weft branch %q from %q: %w", originTip, branch, originRemoteName, err)
+ 		}
+ 		if r.job.Kind == fabriccore.TeardownKindRemove {
+@@ -283,9 +296,9 @@ func (r *teardownRun) readRecordsTips(side *fabriccore.TeardownSide) error {
+ }
+ 
+ // localOrFetchedBranchTip returns the tip of the local branch, or else of origin's copy, which it fetches by SHA.
+-// It returns an empty SHA when the branch is in neither place.
+-func localOrFetchedBranchTip(root, branch string) (string, error) {
+-	if tip, err := localBranchTip(root, branch); err != nil || tip != "" {
++// It reads through reads, and returns an empty SHA when the branch is in neither place.
++func localOrFetchedBranchTip(reads *snapshotReader, root, branch string) (string, error) {
++	if tip, err := reads.branchTip(root, branch); err != nil || tip != "" {
+ 		return tip, err
+ 	}
+ 	tip, err := remoteHeadTip(root, branch)
+@@ -301,7 +314,7 @@ func localOrFetchedBranchTip(root, branch string) (string, error) {
+ 	}
+ 	// The tip is fetched by SHA, so the answer never rests on FETCH_HEAD.
+ 	// Another fetch of the worktree can rewrite FETCH_HEAD once the lock is released.
+-	if _, err := gitrepo.New(root).FetchWithArgs(originRemoteName, tip); err != nil {
++	if _, err := reads.repo(root).FetchWithArgs(originRemoteName, tip); err != nil {
+ 		return "", fmt.Errorf("fetch weft branch %q from %q: %w", branch, originRemoteName, err)
+ 	}
+ 	return tip, nil
+@@ -320,7 +333,7 @@ func (r *teardownRun) readTaskTip(side *fabriccore.TeardownSide) {
+ 	if tip == "" {
+ 		return
+ 	}
+-	if _, err := gitrepo.New(repoDir).FetchWithArgs(originRemoteName, "refs/heads/"+branch); err != nil {
++	if _, err := r.reads.repo(repoDir).FetchWithArgs(originRemoteName, "refs/heads/"+branch); err != nil {
+ 		side.TipError = fmt.Sprintf("fetch task branch %s from %s: %v", branch, originRemoteName, err)
+ 		return
+ 	}
+diff --git a/internal/fabricengine/remove.go b/internal/fabricengine/remove.go
+index 886ce2886..ac60e290e 100644
+--- a/internal/fabricengine/remove.go
++++ b/internal/fabricengine/remove.go
+@@ -169,7 +169,7 @@ func (t *Topology) removePair(l *lymcwd.Location, slug string, force, remote, lo
+ 		}
+ 	}
+ 
+-	snapshot, err := runRule(fabriccore.Removal, fabriccore.Removal(fabriccore.Snapshot{}), run.read, nil, run.runners(), nil)
++	snapshot, err := runRule(fabriccore.Removal, fabriccore.Removal(fabriccore.Snapshot{}), run.reader(), nil, run.runners(), nil)
+ 	// A list that ended on a failed action answers with that runner's error, ahead of any read after it.
+ 	if n := len(snapshot.Outcomes); n > 0 && snapshot.Outcomes[n-1].Class != fabriccore.OutcomeDone {
+ 		return fabriclayout.RemoveResult{}, run.failed
+@@ -255,60 +255,74 @@ func (r *removeRun) job() fabriccore.TeardownJob {
+ 	return fabriccore.RemovalJob(fabriccore.Snapshot{Remove: r.facts})
+ }
+ 
+-// read fills the fields of a removal's snapshot.
++// reader returns the reader of a removal's fields.
++// Each read keeps the snapshot it fills, which a runner builds the remote job from.
+ // A failed field returns a *fieldReadError, whose inner error is the one the verb reports.
+-func (r *removeRun) read(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+-	r.snapshot = snapshot
+-	for _, field := range fields {
+-		store := fabriccore.StoreRecords
+-		var err error
+-		switch field {
+-		case fabriccore.FieldPair:
+-			store, err = fabriccore.StoreCode, r.readPair()
+-			snapshot.Remove = r.facts
+-		case fabriccore.FieldPairOrigin:
+-			var onOrigin string
+-			onOrigin, err = r.topology.originPairBranch(r.location, r.facts.Slug)
+-			if err == nil {
+-				r.facts.OriginRead, r.facts.OnOrigin = true, onOrigin
+-			}
+-			r.originErr = err
+-			snapshot.Remove = r.facts
+-		case fabriccore.FieldPairMerge:
+-			store, err = fabriccore.StoreCode, r.readMerge()
+-			snapshot.Remove = r.facts
+-		case fabriccore.FieldRemoveDirtiness:
+-			err = r.readDirtiness()
+-			snapshot.Remove = r.facts
+-		case fabriccore.FieldLocalRefs:
+-			// The first read of the refs is the one under the lock; a later one follows the commit.
+-			switch {
+-			case len(snapshot.Outcomes) == 0:
+-				snapshot.Remove = r.facts
+-				err = r.readUnderLock(&snapshot.Remove)
+-			case r.failed == nil:
+-				err = r.readCommitted(&snapshot.Remove)
++func (r *removeRun) reader() *snapshotReader {
++	reader := newSnapshotReader(r.location.HubPath, nil)
++	field := func(field fabriccore.Field, store fabriccore.Store, read func(snapshot *fabriccore.Snapshot) error) {
++		reader.field(field, func(snapshot *fabriccore.Snapshot) error {
++			r.snapshot = snapshot
++			if err := read(snapshot); err != nil {
++				return &fieldReadError{Field: field, Store: store, Err: err}
+ 			}
+-		case fabriccore.FieldRemovedPair:
+-			weftBranch := r.job().WeftBranch
+-			facts := &snapshot.Remove
+-			facts.SiblingPathLeft = pathPresent(RecordsWorktreePath(r.location, r.facts.Slug))
+-			facts.SiblingBranchLeft = weftBranchExists(r.location, weftBranch)
+-			facts.TaskPathLeft, facts.LinksRemoved, facts.SetAsideTag = r.taskPathLeft, r.linksRemoved, r.setAsideTag
+-		case fabriccore.FieldTaskBranchDelete:
+-			facts := &snapshot.Remove
+-			facts.TaskBranchDeleted, facts.TaskBranchKeptReason, facts.RefillKept = r.taskDeleted, r.taskKept, r.strayErr != nil
++			return nil
++		})
++	}
++	field(fabriccore.FieldPair, fabriccore.StoreCode, func(snapshot *fabriccore.Snapshot) error {
++		err := r.readPair(reader)
++		snapshot.Remove = r.facts
++		return err
++	})
++	field(fabriccore.FieldPairOrigin, fabriccore.StoreRecords, func(snapshot *fabriccore.Snapshot) error {
++		onOrigin, err := r.topology.originPairBranch(r.location, r.facts.Slug)
++		if err == nil {
++			r.facts.OriginRead, r.facts.OnOrigin = true, onOrigin
+ 		}
+-		if err != nil {
+-			return &fieldReadError{Field: field, Store: store, Err: err}
++		r.originErr = err
++		snapshot.Remove = r.facts
++		return err
++	})
++	field(fabriccore.FieldPairMerge, fabriccore.StoreCode, func(snapshot *fabriccore.Snapshot) error {
++		err := r.readMerge()
++		snapshot.Remove = r.facts
++		return err
++	})
++	field(fabriccore.FieldRemoveDirtiness, fabriccore.StoreRecords, func(snapshot *fabriccore.Snapshot) error {
++		err := r.readDirtiness()
++		snapshot.Remove = r.facts
++		return err
++	})
++	// The first read of the refs is the one under the lock; the reread follows the commit.
++	field(fabriccore.FieldLocalRefs, fabriccore.StoreRecords, func(snapshot *fabriccore.Snapshot) error {
++		switch {
++		case len(snapshot.Outcomes) == 0:
++			snapshot.Remove = r.facts
++			return r.readUnderLock(&snapshot.Remove)
++		case r.failed == nil:
++			return r.readCommitted(reader, &snapshot.Remove)
+ 		}
+-	}
+-	return nil
++		return nil
++	})
++	field(fabriccore.FieldRemovedPair, fabriccore.StoreRecords, func(snapshot *fabriccore.Snapshot) error {
++		weftBranch := r.job().WeftBranch
++		facts := &snapshot.Remove
++		facts.SiblingPathLeft = pathPresent(RecordsWorktreePath(r.location, r.facts.Slug))
++		facts.SiblingBranchLeft = weftBranchExists(reader, r.location, weftBranch)
++		facts.TaskPathLeft, facts.LinksRemoved, facts.SetAsideTag = r.taskPathLeft, r.linksRemoved, r.setAsideTag
++		return nil
++	})
++	field(fabriccore.FieldTaskBranchDelete, fabriccore.StoreRecords, func(snapshot *fabriccore.Snapshot) error {
++		facts := &snapshot.Remove
++		facts.TaskBranchDeleted, facts.TaskBranchKeptReason, facts.RefillKept = r.taskDeleted, r.taskKept, r.strayErr != nil
++		return nil
++	})
++	return reader
+ }
+ 
+-// readPair reads the hub's prime name and what is left of the pair.
++// readPair reads, through reader, the hub's prime name and what is left of the pair.
+ // The prime is refused on its name alone, so nothing else of it is read.
+-func (r *removeRun) readPair() error {
++func (r *removeRun) readPair(reader *snapshotReader) error {
+ 	l, slug := r.location, r.facts.Slug
+ 	if primeName, err := PrimeName(l); err == nil {
+ 		r.facts.PrimeName = primeName
+@@ -318,7 +332,7 @@ func (r *removeRun) readPair() error {
+ 		return nil
+ 	}
+ 	var err error
+-	r.facts.Pair, err = r.topology.inspectPair(l, slug)
++	r.facts.Pair, err = r.topology.inspectPair(reader, l, slug)
+ 	return err
+ }
+ 
+@@ -385,9 +399,9 @@ func (r *removeRun) readUnderLock(facts *fabriccore.RemoveFacts) error {
+ }
+ 
+ // readCommitted reads the records tip once the pending records are committed, and the tip a held commit allows.
+-func (r *removeRun) readCommitted(facts *fabriccore.RemoveFacts) error {
++func (r *removeRun) readCommitted(reader *snapshotReader, facts *fabriccore.RemoveFacts) error {
+ 	facts.RecordsCommitted = r.committed
+-	if err := r.readRecordsTip(facts); err != nil {
++	if err := r.readRecordsTip(reader, facts); err != nil {
+ 		return err
+ 	}
+ 	if facts.LocalMode || facts.RecordsHold == "" || facts.RecordsTip == "" {
+@@ -403,9 +417,10 @@ func (r *removeRun) readCommitted(facts *fabriccore.RemoveFacts) error {
+ 	return nil
+ }
+ 
+-// readRecordsTip reads the local records tip, and outside local mode whether the records store has an origin.
++// readRecordsTip reads, through reader, the local records tip.
++// Outside local mode it also reads whether the records store has an origin.
+ // A records store with no origin reads no tip, since nothing is archived.
+-func (r *removeRun) readRecordsTip(facts *fabriccore.RemoveFacts) error {
++func (r *removeRun) readRecordsTip(reader *snapshotReader, facts *fabriccore.RemoveFacts) error {
+ 	weftBranch := r.job().WeftBranch
+ 	if facts.LocalMode {
+ 		if !facts.Pair.SiblingBranch {
+@@ -415,9 +430,14 @@ func (r *removeRun) readRecordsTip(facts *fabriccore.RemoveFacts) error {
+ 		if err != nil {
+ 			return fmt.Errorf("resolve weft repo root: %w", err)
+ 		}
+-		if facts.RecordsTip, err = gitrepo.New(root).RefSHA("refs/heads/" + weftBranch); err != nil {
++		tip, err := reader.branchTip(root, weftBranch)
++		if err == nil && tip == "" {
++			err = fmt.Errorf("branch %q does not exist", weftBranch)
++		}
++		if err != nil {
+ 			return fmt.Errorf("read the sibling branch tip: %w", err)
+ 		}
++		facts.RecordsTip = tip
+ 		return nil
+ 	}
+ 
+@@ -425,12 +445,12 @@ func (r *removeRun) readRecordsTip(facts *fabriccore.RemoveFacts) error {
+ 	if err != nil {
+ 		return fmt.Errorf("%w: archive weft tip of %q: resolve weft repo: %w", ErrArchiveFailed, weftBranch, err)
+ 	}
+-	if _, urlErr := gitrepo.New(root).RemoteURL(originRemoteName); urlErr != nil {
++	if _, urlErr := reader.repo(root).RemoteURL(originRemoteName); urlErr != nil {
+ 		facts.RecordsHasOrigin, facts.RecordsOriginError = false, urlErr.Error()
+ 		return nil
+ 	}
+ 	facts.RecordsHasOrigin = true
+-	if facts.RecordsTip, err = localBranchTip(root, weftBranch); err != nil {
++	if facts.RecordsTip, err = reader.branchTip(root, weftBranch); err != nil {
+ 		return fmt.Errorf("%w: %w", ErrArchiveFailed, err)
+ 	}
+ 	return nil
+@@ -572,7 +592,10 @@ func setAsideWeftTip(rec *Mutations, l *lymcwd.Location, slug, weftBranch string
+ 		return "", fmt.Errorf("resolve weft repo root: %w", err)
+ 	}
+ 	repo := gitrepo.New(weftRoot)
+-	tip, err := repo.RefSHA("refs/heads/" + weftBranch)
++	tip, err := newSnapshotReader(l.HubPath, nil).branchTip(weftRoot, weftBranch)
++	if err == nil && tip == "" {
++		err = fmt.Errorf("%w: refs/heads/%s", gitrepo.ErrRefNotFound, weftBranch)
++	}
+ 	if err != nil {
+ 		return "", fmt.Errorf("read the sibling branch tip: %w", err)
+ 	}
+@@ -611,9 +634,9 @@ func (t *Topology) removeSibling(rec *Mutations, l *lymcwd.Location, slug, weftB
+ 	return nil
+ }
+ 
+-// inspectPair reads what of slug's pair is on disk or in the local refs, without touching the network.
++// inspectPair reads, through reader, what of slug's pair is on disk or in the local refs, without touching the network.
+ // The warp branch is read locally from the pair itself.
+-func (t *Topology) inspectPair(l *lymcwd.Location, slug string) (fabriccore.PairFacts, error) {
++func (t *Topology) inspectPair(reader *snapshotReader, l *lymcwd.Location, slug string) (fabriccore.PairFacts, error) {
+ 	var s fabriccore.PairFacts
+ 	target := WorktreePath(l, slug)
+ 	present := pathPresent(target)
+@@ -626,12 +649,12 @@ func (t *Topology) inspectPair(l *lymcwd.Location, slug string) (fabriccore.Pair
+ 		return fabriccore.PairFacts{}, err
+ 	}
+ 	s.WarpBranch = warpBranch
+-	taskBranch, err := localBranchExists(l.WorktreePath(), warpBranch)
++	taskBranch, err := localBranchExists(reader, l.WorktreePath(), warpBranch)
+ 	if err != nil {
+ 		return fabriccore.PairFacts{}, err
+ 	}
+ 	s.TaskBranch = taskBranch
+-	s.SiblingBranch = weftBranchExists(l, fabriclayout.RecordsBranchName(warpBranch))
++	s.SiblingBranch = weftBranchExists(reader, l, fabriclayout.RecordsBranchName(warpBranch))
+ 	return s, nil
+ }
+ 
+@@ -664,7 +687,7 @@ func pathPresent(path string) bool {
+ // Every refusal and failure is a kept reason, not an error, since both worktrees are already gone when it runs.
+ func deleteWarpBranch(rec *Mutations, l *lymcwd.Location, warpBranch, parentBranch string) (deleted bool, keptReason string) {
+ 	repoDir := l.WorktreePath()
+-	exists, err := gitrepo.New(repoDir).BranchExists(warpBranch)
++	exists, err := newSnapshotReader(l.HubPath, nil).branchExists(repoDir, warpBranch)
+ 	if err != nil {
+ 		return false, fmt.Sprintf("look up warp branch %s: %v", warpBranch, err)
+ 	}
+@@ -749,7 +772,7 @@ func (r *removeRun) refusals() (fabriccore.Snapshot, error) {
+ 		}
+ 		return answer
+ 	}
+-	snapshot, err := runRule(rule, rule(fabriccore.Snapshot{}), r.read, nil, nil, nil)
++	snapshot, err := runRule(rule, rule(fabriccore.Snapshot{}), r.reader(), nil, nil, nil)
+ 	switch {
+ 	case refusal != nil && refusal.Kind == fabriccore.RemoveRefusalOriginUnread:
+ 		// The read's own error keeps its chain, so a caller can still class it as a transport failure.
+@@ -858,15 +881,11 @@ func recordTrailerSHA(l *lymcwd.Location, slug, warpBranch, weftTarget string) (
+ 		return sha, nil
+ 	}
+ 
+-	exists, err := localBranchExists(l.WorktreePath(), warpBranch)
++	sha, err := newSnapshotReader(l.HubPath, nil).branchTip(l.WorktreePath(), warpBranch)
+ 	if err != nil {
+-		return "", err
++		return "", fmt.Errorf("read the task branch tip: %w", err)
+ 	}
+-	if exists {
+-		sha, err := gitrepo.New(l.WorktreePath()).RefSHA("refs/heads/" + warpBranch)
+-		if err != nil {
+-			return "", fmt.Errorf("read the task branch tip: %w", err)
+-		}
++	if sha != "" {
+ 		return sha, nil
+ 	}
+ 
+@@ -882,10 +901,10 @@ func recordTrailerSHA(l *lymcwd.Location, slug, warpBranch, weftTarget string) (
+ 	return "", nil
+ }
+ 
+-// localBranchExists reports whether refs/heads/<branch> exists in the repo at repoDir.
++// localBranchExists reports, reading through reader, whether refs/heads/<branch> exists in the repo at repoDir.
+ // A missing branch is false with a nil error; a failed read is returned.
+-func localBranchExists(repoDir, branch string) (bool, error) {
+-	exists, err := gitrepo.New(repoDir).BranchExists(branch)
++func localBranchExists(reader *snapshotReader, repoDir, branch string) (bool, error) {
++	exists, err := reader.branchExists(repoDir, branch)
+ 	if err != nil {
+ 		return false, fmt.Errorf("look up branch %s: %w", branch, err)
+ 	}
+diff --git a/internal/fabricengine/replay.go b/internal/fabricengine/replay.go
+index 7c7cc6882..f315b428b 100644
+--- a/internal/fabricengine/replay.go
++++ b/internal/fabricengine/replay.go
+@@ -538,7 +538,7 @@ func runReplay(rec *Mutations, l *lymcwd.Location, dir, upstream string, ended E
+ 		},
+ 		narrowed: fabriccore.NarrowedSlugs(ended),
+ 	}
+-	snapshot, err := runRule(fabriccore.ReplayRule, fabriccore.ReplayRule(fabriccore.Snapshot{}), run.read, nil, run.runners(), nil)
++	snapshot, err := runRule(fabriccore.ReplayRule, fabriccore.ReplayRule(fabriccore.Snapshot{}), snapshotRead(run.read), nil, run.runners(), nil)
+ 	if err != nil {
+ 		return snapshot, ReplayOutcome{}, err
+ 	}
+diff --git a/internal/fabricengine/requiredseams.go b/internal/fabricengine/requiredseams.go
+index 0c250349d..26541f882 100644
+--- a/internal/fabricengine/requiredseams.go
++++ b/internal/fabricengine/requiredseams.go
+@@ -88,7 +88,7 @@ func SetStatusCodec(codec *StatusCodec) (restore func()) {
+ // A verb that takes no snapshot of its own runs it before it reads or acts.
+ func refuseUnsuppliedSeams(needed ...fabriccore.RequiredSeam) error {
+ 	var snapshot fabriccore.Snapshot
+-	if err := (snapshotReader{}).read(fabriccore.PhasePreLock, []fabriccore.Field{fabriccore.FieldSeams}, &snapshot); err != nil {
++	if err := readSeams(&snapshot); err != nil {
+ 		return err
+ 	}
+ 	if refusal := fabriccore.RefuseUnsupplied(snapshot, needed...); refusal != nil {
+diff --git a/internal/fabricengine/snapshotread.go b/internal/fabricengine/snapshotread.go
+index 359e164b4..b910255ca 100644
+--- a/internal/fabricengine/snapshotread.go
++++ b/internal/fabricengine/snapshotread.go
+@@ -1,4 +1,6 @@
+-// snapshotread.go holds the phased snapshot reader, which fills the fields a phase names from the hub and its stores.
++// snapshotread.go holds the snapshot reader.
++// It holds a registry of one read function per snapshot field, the bound that reads a field once a phase,
++// and the repository handles the reads and a verb's lock callbacks share.
+ 
+ package fabricengine
+ 
+@@ -14,157 +16,402 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ )
+ 
+-// snapshotReader reads the fields of a snapshot from one hub.
++// fieldRead reads one field into snapshot.
++// A failure a rule may decide on is a *fieldReadError, or several of them joined; any other error ends the rule.
++type fieldRead func(snapshot *fabriccore.Snapshot) error
++
++// fieldEntry is one field's read in a reader's registry.
++type fieldEntry struct {
++	read fieldRead
++	// cursor reports that each ask of the field reads the item a walk or a retry loop stands on.
++	// Examples are the next pair of a sweep or a retry's fresh tip, so an ask is never answered from an earlier read.
++	cursor bool
++}
++
++// snapshotReader reads a verb's snapshot, each field through the one read function its registry holds.
++// Within one rule run a field is read once a phase, and read again in that phase only when an answer's reread names it.
++// A field asked in a later phase is read again then, under the lock that phase took.
++// The reader opens one repository handle per directory and keeps it for the reads and the verb's lock callbacks.
++// It is not safe for concurrent use.
+ type snapshotReader struct {
+ 	// hub is the hub's path; without one no field of the hub itself is read.
+ 	hub string
+ 	// stores maps each store the reader holds to its repository directory.
+ 	stores map[fabriccore.Store]string
++	fields map[fabriccore.Field]fieldEntry
++	// publish, when set, copies a verb's own facts into the snapshot after every read and reread, an empty one included.
++	// What the verb's actions changed thus reaches the rule.
++	publish func(snapshot *fabriccore.Snapshot)
++	// done holds, for each phase of the current rule run, the fields read in it.
++	done  map[fabriccore.Phase]map[fabriccore.Field]bool
++	repos map[string]*gitrepo.Repo
++	// fileRefs caches, per repository directory, whether its ref storage is files.
++	fileRefs map[string]bool
++}
++
++// newSnapshotReader returns a reader of the hub at hub and of stores, with the read of every hub-wide field registered.
++// A verb registers the reads of its own fields on it, and a verb's read of a hub-wide field replaces the shared one.
++func newSnapshotReader(hub string, stores map[fabriccore.Store]string) *snapshotReader {
++	r := &snapshotReader{
++		hub:      hub,
++		stores:   stores,
++		fields:   map[fabriccore.Field]fieldEntry{},
++		done:     map[fabriccore.Phase]map[fabriccore.Field]bool{},
++		repos:    map[string]*gitrepo.Repo{},
++		fileRefs: map[string]bool{},
++	}
++	r.field(fabriccore.FieldWorktrees, r.readWorktrees)
++	r.field(fabriccore.FieldLocalRefs, r.readLocalRefs)
++	r.field(fabriccore.FieldOriginRefs, r.readOriginRefs)
++	r.field(fabriccore.FieldAnchors, r.readAnchors)
++	r.field(fabriccore.FieldRecordsStore, r.readRecordsStore)
++	r.field(fabriccore.FieldPendingTeardowns, r.readPendingTeardowns)
++	r.field(fabriccore.FieldSeams, readSeams)
++	return r
++}
++
++// field registers read as the one read of field.
++func (r *snapshotReader) field(field fabriccore.Field, read fieldRead) {
++	r.fields[field] = fieldEntry{read: read}
++}
++
++// cursorField registers read as the one read of field, a field whose every ask reads the item a walk stands on.
++func (r *snapshotReader) cursorField(field fabriccore.Field, read fieldRead) {
++	r.fields[field] = fieldEntry{read: read, cursor: true}
++}
++
++// publishing sets publish as the copy of a verb's own facts into the snapshot after every read and reread.
++func (r *snapshotReader) publishing(publish func(snapshot *fabriccore.Snapshot)) {
++	r.publish = publish
++}
++
++// repo returns the reader's handle on the repository at dir, opened at the first ask.
++func (r *snapshotReader) repo(dir string) *gitrepo.Repo {
++	repo, held := r.repos[dir]
++	if !held {
++		repo = gitrepo.New(dir)
++		r.repos[dir] = repo
++	}
++	return repo
++}
++
++// begin starts a rule run, so no field counts as read in any phase.
++func (r *snapshotReader) begin() {
++	clear(r.done)
++}
++
++// read reads the fields of phase that the current rule run has not read in it yet.
++func (r *snapshotReader) read(phase fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
++	return r.readFields(phase, fields, snapshot, false)
++}
++
++// reread reads the fields of phase again, whether or not the current rule run read them in it.
++func (r *snapshotReader) reread(phase fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
++	return r.readFields(phase, fields, snapshot, true)
+ }
+ 
+-// read fills the named fields of snapshot and leaves the others as they are, whichever the phase.
+-// A field no store or hub path of the reader answers stays empty.
+-// The records store's layout is cached for the process, so a later read of that field answers as the first did.
+-// A failed field or store stops no other, and what failed stays as it was.
+-// The error joins one *fieldReadError for each failure, in read order.
+-func (r snapshotReader) read(phase fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
++// readFields reads fields in order and counts each one that succeeded as read in phase, then publishes the facts.
++// A field whose read failed as *fieldReadError failures stops no other, and the error joins them in read order.
++// Any other error stops the reads at that field.
++// A field with no registered read is a wiring fault.
++func (r *snapshotReader) readFields(phase fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot, again bool) error {
++	if r.publish != nil {
++		defer r.publish(snapshot)
++	}
+ 	var failures []error
+-	fail := func(field fabriccore.Field, store fabriccore.Store, err error) {
+-		failures = append(failures, &fieldReadError{Field: field, Store: store, Err: err})
+-	}
+-	eachStore := func(field fabriccore.Field, readStore func(store fabriccore.Store, dir string, refs *fabriccore.StoreRefs) error) {
+-		for _, store := range []fabriccore.Store{fabriccore.StoreCode, fabriccore.StoreRecords, fabriccore.StoreBolt} {
+-			dir, held := r.stores[store]
+-			if !held {
+-				continue
+-			}
+-			refs := snapshot.Stores[store]
+-			if err := readStore(store, dir, &refs); err != nil {
+-				fail(field, store, err)
+-				continue
+-			}
+-			if snapshot.Stores == nil {
+-				snapshot.Stores = map[fabriccore.Store]fabriccore.StoreRefs{}
++	for _, field := range fields {
++		entry, registered := r.fields[field]
++		if !registered {
++			return joinReadFailures(append(failures, fmt.Errorf("fabricengine: the snapshot reader has no read of the field %q", field)))
++		}
++		if !again && !entry.cursor && r.done[phase][field] {
++			continue
++		}
++		if err := entry.read(snapshot); err != nil {
++			failures = append(failures, errorParts(err)...)
++			if !onlyFieldReadErrors(err) {
++				return joinReadFailures(failures)
+ 			}
+-			snapshot.Stores[store] = refs
++			continue
++		}
++		if r.done[phase] == nil {
++			r.done[phase] = map[fabriccore.Field]bool{}
+ 		}
++		r.done[phase][field] = true
+ 	}
+-	codeDir, holdsCode := r.stores[fabriccore.StoreCode]
+-	recordsDir, holdsRecords := r.stores[fabriccore.StoreRecords]
++	return joinReadFailures(failures)
++}
+ 
+-	for _, field := range fields {
+-		switch field {
+-		case fabriccore.FieldWorktrees:
+-			if !holdsCode {
+-				continue
+-			}
+-			worktrees, err := List(codeDir)
+-			if err != nil {
+-				fail(field, fabriccore.StoreCode, err)
+-				continue
+-			}
+-			snapshot.Worktrees = worktrees
+-
+-		case fabriccore.FieldLocalRefs:
+-			eachStore(field, func(_ fabriccore.Store, dir string, refs *fabriccore.StoreRefs) error {
+-				local, err := readLocalRefs(dir)
+-				if err != nil {
+-					return err
+-				}
+-				refs.Local = local
+-				return nil
+-			})
+-
+-		case fabriccore.FieldOriginRefs:
+-			eachStore(field, func(store fabriccore.Store, dir string, refs *fabriccore.StoreRefs) error {
+-				heads, err := lsRemoteHeads(string(store), dir, ReconcileOptions{})
+-				if err != nil {
+-					return err
+-				}
+-				refs.Origin = fabriccore.Refs{}
+-				for branch, commit := range heads {
+-					refs.Origin["refs/heads/"+branch] = commit
+-				}
+-				refs.OriginRead = true
+-				return nil
+-			})
+-
+-		case fabriccore.FieldAnchors:
+-			if !holdsRecords {
+-				continue
+-			}
+-			anchors, err := func() (map[string]string, error) {
+-				worktrees, err := List(recordsDir)
+-				if err != nil {
+-					return nil, err
+-				}
+-				anchors := map[string]string{}
+-				for _, worktree := range worktrees {
+-					if worktree.Prunable {
+-						continue
+-					}
+-					path := filepath.FromSlash(worktree.Path)
+-					marker, found, err := committedMarker(path, "HEAD")
+-					if err != nil {
+-						return nil, err
+-					}
+-					if found {
+-						anchors[path] = marker
+-					}
+-				}
+-				return anchors, nil
+-			}()
+-			if err != nil {
+-				fail(field, fabriccore.StoreRecords, err)
+-				continue
+-			}
+-			snapshot.Anchors = anchors
++// joinReadFailures returns nil for no failure, a lone failure as it is, and several joined in order.
++func joinReadFailures(failures []error) error {
++	if len(failures) == 1 {
++		return failures[0]
++	}
++	return errors.Join(failures...)
++}
+ 
+-		case fabriccore.FieldRecordsStore:
+-			if !holdsRecords {
+-				continue
+-			}
+-			if _, err := os.Stat(recordsDir); errors.Is(err, fs.ErrNotExist) {
+-				snapshot.RecordsStore = fabriccore.RecordsStore{}
+-				continue
+-			} else if err != nil {
+-				fail(field, fabriccore.StoreRecords, err)
+-				continue
+-			}
+-			namespace, err := originNamespaceAt(recordsDir)
+-			if err != nil {
+-				fail(field, fabriccore.StoreRecords, err)
+-				continue
+-			}
+-			snapshot.RecordsStore = fabriccore.RecordsStore{Present: true, Heads: namespace.Heads, Tags: namespace.Tags}
++// errorParts returns the errors err joins, or err alone when it joins none.
++func errorParts(err error) []error {
++	if joined, ok := err.(interface{ Unwrap() []error }); ok {
++		return joined.Unwrap()
++	}
++	return []error{err}
++}
+ 
+-		case fabriccore.FieldPendingTeardowns:
+-			if r.hub == "" {
+-				continue
+-			}
+-			pending, err := PendingTeardowns(r.hub)
+-			if err != nil {
+-				// The read is of the hub alone, so it names no store.
+-				fail(field, "", err)
+-				continue
+-			}
+-			snapshot.PendingTeardowns = pending
++// onlyFieldReadErrors reports whether every error err holds is a *fieldReadError.
++func onlyFieldReadErrors(err error) bool {
++	for _, part := range errorParts(err) {
++		var fieldErr *fieldReadError
++		if !errors.As(part, &fieldErr) {
++			return false
++		}
++	}
++	return true
++}
++
++// filesRefStorage reports whether the repository at dir keeps its refs as files, which the in-process reads need.
++// The answer is kept for the reader's life.
++func (r *snapshotReader) filesRefStorage(dir string) (bool, error) {
++	if files, read := r.fileRefs[dir]; read {
++		return files, nil
++	}
++	_, err := dotgit.ListWorktrees(dir)
++	switch {
++	case errors.Is(err, dotgit.ErrRefStorage):
++		r.fileRefs[dir] = false
++	case err != nil:
++		return false, fmt.Errorf("read the ref storage of %q: %w", dir, err)
++	default:
++		r.fileRefs[dir] = true
++	}
++	return r.fileRefs[dir], nil
++}
+ 
+-		case fabriccore.FieldSeams:
+-			snapshot.Seams = suppliedSeams()
++// refTip returns the object the full ref name ref names in the repository at dir, empty when the ref does not exist.
++// A repository whose ref storage is files is read in process, and any other through git.
++func (r *snapshotReader) refTip(dir, ref string) (string, error) {
++	files, err := r.filesRefStorage(dir)
++	if err != nil {
++		return "", err
++	}
++	if !files {
++		tip, _, err := r.repo(dir).RefObject(ref)
++		if err != nil {
++			return "", fmt.Errorf("resolve ref %q: %w", ref, err)
+ 		}
++		return tip, nil
++	}
++	tip, err := r.repo(dir).RefSHA(ref)
++	if errors.Is(err, gitrepo.ErrRefNotFound) {
++		return "", nil
++	}
++	if err != nil {
++		return "", fmt.Errorf("resolve ref %q: %w", ref, err)
++	}
++	return tip, nil
++}
++
++// branchTip returns the commit of the local branch in the repository at dir, empty when the branch does not exist.
++// A repository whose ref storage is files is read in process, and any other through git.
++func (r *snapshotReader) branchTip(dir, branch string) (string, error) {
++	return r.refTip(dir, "refs/heads/"+branch)
++}
++
++// headRef returns the branch that the HEAD of the worktree at dir names, and whether that HEAD is detached.
++// A symbolic HEAD answers its branch with detached false, an unborn branch included.
++// A repository whose ref storage is files is read in process, and any other through git.
++func (r *snapshotReader) headRef(dir string) (branch string, detached bool, err error) {
++	files, err := r.filesRefStorage(dir)
++	if err != nil {
++		return "", false, err
++	}
++	if !files {
++		return r.repo(dir).HeadBranchThroughGit()
++	}
++	return r.repo(dir).HeadRef()
++}
++
++// branchExists reports whether the local branch exists in the repository at dir.
++// A repository whose ref storage is files is read in process, and any other through git.
++func (r *snapshotReader) branchExists(dir, branch string) (bool, error) {
++	tip, err := r.branchTip(dir, branch)
++	return tip != "", err
++}
++
++// headCommit returns the commit that the HEAD of the worktree at dir holds.
++// An unborn branch is gitrepo.ErrNoCommits.
++// A repository whose ref storage is files is read in process, and any other through git.
++func (r *snapshotReader) headCommit(dir string) (string, error) {
++	files, err := r.filesRefStorage(dir)
++	if err != nil {
++		return "", err
++	}
++	repo := r.repo(dir)
++	if files {
++		return repo.CurrentSHA()
++	}
++	branch, detached, err := repo.HeadBranchThroughGit()
++	if err != nil {
++		return "", err
++	}
++	if detached {
++		return repo.VerifyCommit("HEAD")
++	}
++	tip, found, err := repo.RefObject("refs/heads/" + branch)
++	if err != nil {
++		return "", err
++	}
++	if !found {
++		return "", gitrepo.ErrNoCommits
++	}
++	return tip, nil
++}
++
++// eachStore runs readStore over every store the reader holds and keeps each store's refs that it read.
++// A failed store stops no other and keeps what it held; the error joins one *fieldReadError per failure.
++func (r *snapshotReader) eachStore(field fabriccore.Field, snapshot *fabriccore.Snapshot, readStore func(store fabriccore.Store, dir string, refs *fabriccore.StoreRefs) error) error {
++	var failures []error
++	for _, store := range []fabriccore.Store{fabriccore.StoreCode, fabriccore.StoreRecords, fabriccore.StoreBolt} {
++		dir, held := r.stores[store]
++		if !held {
++			continue
++		}
++		refs := snapshot.Stores[store]
++		if err := readStore(store, dir, &refs); err != nil {
++			failures = append(failures, &fieldReadError{Field: field, Store: store, Err: err})
++			continue
++		}
++		if snapshot.Stores == nil {
++			snapshot.Stores = map[fabriccore.Store]fabriccore.StoreRefs{}
++		}
++		snapshot.Stores[store] = refs
+ 	}
+ 	return errors.Join(failures...)
+ }
+ 
+-// readLocalRefs returns the branches and tags of the repository whose worktree root is dir, keyed by full ref name.
++// readWorktrees reads the code repository's worktrees.
++func (r *snapshotReader) readWorktrees(snapshot *fabriccore.Snapshot) error {
++	codeDir, held := r.stores[fabriccore.StoreCode]
++	if !held {
++		return nil
++	}
++	worktrees, err := List(codeDir)
++	if err != nil {
++		return &fieldReadError{Field: fabriccore.FieldWorktrees, Store: fabriccore.StoreCode, Err: err}
++	}
++	snapshot.Worktrees = worktrees
++	return nil
++}
++
++// readLocalRefs reads each store's branches and tags.
++func (r *snapshotReader) readLocalRefs(snapshot *fabriccore.Snapshot) error {
++	return r.eachStore(fabriccore.FieldLocalRefs, snapshot, func(_ fabriccore.Store, dir string, refs *fabriccore.StoreRefs) error {
++		local, err := r.localRefs(dir)
++		if err != nil {
++			return err
++		}
++		refs.Local = local
++		return nil
++	})
++}
++
++// readOriginRefs reads each store's branches on origin.
++func (r *snapshotReader) readOriginRefs(snapshot *fabriccore.Snapshot) error {
++	return r.eachStore(fabriccore.FieldOriginRefs, snapshot, func(store fabriccore.Store, dir string, refs *fabriccore.StoreRefs) error {
++		heads, err := lsRemoteHeads(string(store), dir, ReconcileOptions{})
++		if err != nil {
++			return err
++		}
++		refs.Origin = fabriccore.Refs{}
++		for branch, commit := range heads {
++			refs.Origin["refs/heads/"+branch] = commit
++		}
++		refs.OriginRead = true
++		return nil
++	})
++}
++
++// readAnchors reads the committed anchor marker of each records worktree that is not prunable.
++func (r *snapshotReader) readAnchors(snapshot *fabriccore.Snapshot) error {
++	recordsDir, held := r.stores[fabriccore.StoreRecords]
++	if !held {
++		return nil
++	}
++	worktrees, err := List(recordsDir)
++	if err != nil {
++		return &fieldReadError{Field: fabriccore.FieldAnchors, Store: fabriccore.StoreRecords, Err: err}
++	}
++	anchors := map[string]string{}
++	for _, worktree := range worktrees {
++		if worktree.Prunable {
++			continue
++		}
++		path := filepath.FromSlash(worktree.Path)
++		marker, found, err := committedMarker(path, "HEAD")
++		if err != nil {
++			return &fieldReadError{Field: fabriccore.FieldAnchors, Store: fabriccore.StoreRecords, Err: err}
++		}
++		if found {
++			anchors[path] = marker
++		}
++	}
++	snapshot.Anchors = anchors
++	return nil
++}
++
++// readRecordsStore reads whether the records store is present and its layout.
++// The layout is cached for the process, so a later read answers as the first did.
++func (r *snapshotReader) readRecordsStore(snapshot *fabriccore.Snapshot) error {
++	recordsDir, held := r.stores[fabriccore.StoreRecords]
++	if !held {
++		return nil
++	}
++	if _, err := os.Stat(recordsDir); errors.Is(err, fs.ErrNotExist) {
++		snapshot.RecordsStore = fabriccore.RecordsStore{}
++		return nil
++	} else if err != nil {
++		return &fieldReadError{Field: fabriccore.FieldRecordsStore, Store: fabriccore.StoreRecords, Err: err}
++	}
++	namespace, err := originNamespaceAt(recordsDir)
++	if err != nil {
++		return &fieldReadError{Field: fabriccore.FieldRecordsStore, Store: fabriccore.StoreRecords, Err: err}
++	}
++	snapshot.RecordsStore = fabriccore.RecordsStore{Present: true, Heads: namespace.Heads, Tags: namespace.Tags}
++	return nil
++}
++
++// readPendingTeardowns reads the hub's records of remote teardowns that have not finished.
++func (r *snapshotReader) readPendingTeardowns(snapshot *fabriccore.Snapshot) error {
++	if r.hub == "" {
++		return nil
++	}
++	pending, err := PendingTeardowns(r.hub)
++	if err != nil {
++		// The read is of the hub alone, so it names no store.
++		return &fieldReadError{Field: fabriccore.FieldPendingTeardowns, Err: err}
++	}
++	snapshot.PendingTeardowns = pending
++	return nil
++}
++
++// readSeams reads which required seams the process has supplied.
++func readSeams(snapshot *fabriccore.Snapshot) error {
++	snapshot.Seams = suppliedSeams()
++	return nil
++}
++
++// localRefs returns the branches and tags of the repository whose worktree root is dir, keyed by full ref name.
+ // An annotated tag maps to its commit, and a tag naming no commit is left out.
+ // A repository whose ref storage is not files is read through git, and any other in process.
+-func readLocalRefs(dir string) (fabriccore.Refs, error) {
++func (r *snapshotReader) localRefs(dir string) (fabriccore.Refs, error) {
++	files, err := r.filesRefStorage(dir)
++	if err != nil {
++		return nil, err
++	}
+ 	refs := fabriccore.Refs{}
+-	_, err := dotgit.ListWorktrees(dir)
+-	if errors.Is(err, dotgit.ErrRefStorage) {
+-		entries, err := gitrepo.New(dir).ForEachRef("refs/heads", "refs/tags")
++	repo := r.repo(dir)
++	if !files {
++		entries, err := repo.ForEachRef("refs/heads", "refs/tags")
+ 		if err != nil {
+ 			return nil, fmt.Errorf("list the refs of %q: %w", dir, err)
+ 		}
+@@ -175,11 +422,7 @@ func readLocalRefs(dir string) (fabriccore.Refs, error) {
+ 		}
+ 		return refs, nil
+ 	}
+-	if err != nil {
+-		return nil, fmt.Errorf("read the ref storage of %q: %w", dir, err)
+-	}
+ 
+-	repo := gitrepo.New(dir)
+ 	branches, err := repo.BranchRefs()
+ 	if err != nil {
+ 		return nil, fmt.Errorf("list the branches of %q: %w", dir, err)
+diff --git a/internal/fabricengine/snapshotread_reftable_test.go b/internal/fabricengine/snapshotread_reftable_test.go
+new file mode 100644
+index 000000000..6fdefae8d
+--- /dev/null
++++ b/internal/fabricengine/snapshotread_reftable_test.go
+@@ -0,0 +1,69 @@
++// snapshotread_reftable_test.go drives the snapshot reader's ref and HEAD reads.
++// The repository it reads keeps its refs in a backend other than files.
++// The reads there go through git, since go-git refuses the repository.
++
++package fabricengine_test
++
++import (
++	"errors"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// reftableGit runs git with args in dir and returns its trimmed output.
++func reftableGit(t *testing.T, dir string, args ...string) string {
++	t.Helper()
++	out, err := gitexec.Run(args, dir)
++	if err != nil {
++		t.Fatalf("git %s: %v", strings.Join(args, " "), err)
++	}
++	return strings.TrimSpace(out)
++}
++
++// TestSnapshotReader_ReadsARefsNotFilesRepositoryThroughGit walks one reftable repository.
++// It starts on an unborn branch, then reads a commit, then a detached HEAD.
++func TestSnapshotReader_ReadsARefsNotFilesRepositoryThroughGit(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	dir := t.TempDir()
++	if _, err := gitexec.Run([]string{"init", "--ref-format=reftable", "-b", "main"}, dir); err != nil {
++		t.Skipf("this git cannot create a reftable repository: %v", err)
++	}
++	reader := fabricengine.NewSnapshotReaderForTest()
++
++	if branch, detached, err := reader.HeadRef(dir); err != nil || branch != "main" || detached {
++		t.Errorf("HeadRef() on an unborn branch = (%q, %v, %v); want (main, false, nil)", branch, detached, err)
++	}
++	if _, err := reader.HeadCommit(dir); !errors.Is(err, gitrepo.ErrNoCommits) {
++		t.Errorf("HeadCommit() on an unborn branch error = %v; want ErrNoCommits", err)
++	}
++	if tip, err := reader.BranchTip(dir, "main"); err != nil || tip != "" {
++		t.Errorf("BranchTip(main) on an unborn branch = (%q, %v); want (\"\", nil)", tip, err)
++	}
++
++	reftableGit(t, dir, "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-m", "first")
++	commit := reftableGit(t, dir, "rev-parse", "HEAD")
++	if tip, err := reader.BranchTip(dir, "main"); err != nil || tip != commit {
++		t.Errorf("BranchTip(main) = (%q, %v); want (%q, nil)", tip, err, commit)
++	}
++	if tip, err := reader.BranchTip(dir, "absent"); err != nil || tip != "" {
++		t.Errorf("BranchTip(absent) = (%q, %v); want (\"\", nil)", tip, err)
++	}
++	if head, err := reader.HeadCommit(dir); err != nil || head != commit {
++		t.Errorf("HeadCommit() = (%q, %v); want (%q, nil)", head, err, commit)
++	}
++
++	reftableGit(t, dir, "checkout", "--detach")
++	if branch, detached, err := reader.HeadRef(dir); err != nil || branch != "" || !detached {
++		t.Errorf("HeadRef() on a detached HEAD = (%q, %v, %v); want (\"\", true, nil)", branch, detached, err)
++	}
++	if head, err := reader.HeadCommit(dir); err != nil || head != commit {
++		t.Errorf("HeadCommit() on a detached HEAD = (%q, %v); want (%q, nil)", head, err, commit)
++	}
++}
+diff --git a/internal/fabricengine/takeoverwrite.go b/internal/fabricengine/takeoverwrite.go
+index 1f000cc8b..98c1934f4 100644
+--- a/internal/fabricengine/takeoverwrite.go
++++ b/internal/fabricengine/takeoverwrite.go
+@@ -108,7 +108,7 @@ func runTakeOver(prime *lymcwd.Location, req TakeOverRequest) (fabriccore.Snapsh
+ 
+ 	leaveGate := pauserecord.Admit(pushLockGateOp)
+ 	defer leaveGate()
+-	snapshot, err := runRule(fabriccore.TakeOverRule, fabriccore.TakeOverRule(fabriccore.Snapshot{}), run.read, run.lock,
++	snapshot, err := runRule(fabriccore.TakeOverRule, fabriccore.TakeOverRule(fabriccore.Snapshot{}), run.reader(), run.lock,
+ 		keepingLastError(&run.last, run.runners()), nil)
+ 	if err == nil && lastFailed(snapshot) {
+ 		err = run.last
+@@ -135,7 +135,9 @@ func (s *takeOverSteps) lock(phase fabriccore.Phase) (func(), error) {
+ 			release()
+ 			return nil, err
+ 		}
+-		fileLock, acquired, err := lock.AcquireWriteLockWithin(fabriclayout.TeardownLockPath(s.prime.HubPath, slug), s.lockWait)
++		lockPath := fabriclayout.TeardownLockPath(s.prime.HubPath, slug)
++		signalLockWait(lockPath)
++		fileLock, acquired, err := lock.AcquireWriteLockWithin(lockPath, s.lockWait)
+ 		if err != nil {
+ 			release()
+ 			return nil, fmt.Errorf("take the teardown lock of the pair %q for the takeover of run %q: %w", slug, s.facts.Slug, err)
+@@ -149,32 +151,33 @@ func (s *takeOverSteps) lock(phase fabriccore.Phase) (func(), error) {
+ 	return release, nil
+ }
+ 
+-// read fills the snapshot.
++// reader returns the reader of the takeover flow's fields, which copies the facts into the snapshot after every read.
+ // Before any lock it reads the seams and the directories the flow covers, and under the locks it fetches them.
+-func (s *takeOverSteps) read(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+-	for _, field := range fields {
+-		switch field {
+-		case fabriccore.FieldSeams:
+-			snapshot.Seams = suppliedSeams()
+-			pairRecords, parentRecords := RecordsWorktree(s.req.Pair), RecordsWorktree(s.parent)
+-			s.facts.Dirs = []string{s.req.Pair.WorktreePath(), pairRecords, s.parent.WorktreePath(), parentRecords}
+-			s.facts.Sides = []fabriccore.TakeoverSide{
+-				{Slug: s.facts.Slug, Name: "code", Dir: s.facts.Dirs[0]},
+-				{Slug: s.facts.Slug, Name: "records", Dir: pairRecords},
+-				{Slug: s.facts.ParentSlug, Name: "code", Dir: s.facts.Dirs[2]},
+-				{Slug: s.facts.ParentSlug, Name: "records", Dir: parentRecords},
+-			}
+-		case fabriccore.FieldTakeoverFetch:
+-			for _, dir := range s.facts.Dirs {
+-				if err := gitrepo.New(dir).Fetch(); err != nil {
+-					return fmt.Errorf("fetch %s for the takeover of run %q: %w", dir, s.facts.Slug, err)
+-				}
++func (s *takeOverSteps) reader() *snapshotReader {
++	reader := newSnapshotReader(s.prime.HubPath, nil)
++	reader.field(fabriccore.FieldSeams, func(snapshot *fabriccore.Snapshot) error {
++		snapshot.Seams = suppliedSeams()
++		pairRecords, parentRecords := RecordsWorktree(s.req.Pair), RecordsWorktree(s.parent)
++		s.facts.Dirs = []string{s.req.Pair.WorktreePath(), pairRecords, s.parent.WorktreePath(), parentRecords}
++		s.facts.Sides = []fabriccore.TakeoverSide{
++			{Slug: s.facts.Slug, Name: "code", Dir: s.facts.Dirs[0]},
++			{Slug: s.facts.Slug, Name: "records", Dir: pairRecords},
++			{Slug: s.facts.ParentSlug, Name: "code", Dir: s.facts.Dirs[2]},
++			{Slug: s.facts.ParentSlug, Name: "records", Dir: parentRecords},
++		}
++		return nil
++	})
++	reader.field(fabriccore.FieldTakeoverFetch, func(*fabriccore.Snapshot) error {
++		for _, dir := range s.facts.Dirs {
++			if err := reader.repo(dir).Fetch(); err != nil {
++				return fmt.Errorf("fetch %s for the takeover of run %q: %w", dir, s.facts.Slug, err)
+ 			}
+-			s.facts.Fetched = true
+ 		}
+-	}
+-	snapshot.TakeOver = s.facts
+-	return nil
++		s.facts.Fetched = true
++		return nil
++	})
++	reader.publishing(func(snapshot *fabriccore.Snapshot) { snapshot.TakeOver = s.facts })
++	return reader
+ }
+ 
+ // runners returns the runners of the takeover flow's actions.
+@@ -250,7 +253,7 @@ func (s *takeOverSteps) land(loc *lymcwd.Location, weft string) (fabriccore.Snap
+ 	if landing.delays == nil {
+ 		landing.delays = gitrepo.PushBackoffDelays()
+ 	}
+-	snapshot, err := runRule(fabriccore.TakeoverLandRule, fabriccore.TakeoverLandRule(fabriccore.Snapshot{}), landing.read, landing.lock,
++	snapshot, err := runRule(fabriccore.TakeoverLandRule, fabriccore.TakeoverLandRule(fabriccore.Snapshot{}), landing.reader(), landing.lock,
+ 		keepingLastError(&landing.last, landing.runners()), nil)
+ 	if err != nil {
+ 		return snapshot, err
+@@ -298,32 +301,34 @@ func (l *takeoverLanding) lock(phase fabriccore.Phase) (func(), error) {
+ 	return func() { _ = held.Release() }, nil
+ }
+ 
+-// read fills the snapshot of the landing.
+-func (l *takeoverLanding) read(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+-	for _, field := range fields {
+-		switch field {
+-		case fabriccore.FieldTakeoverBranch:
+-			if err := l.readBranch(); err != nil {
+-				return err
+-			}
+-		case fabriccore.FieldTakeoverPush:
+-			l.facts.Attempts = l.attempts
+-			l.facts.Rejected = errors.Is(l.pushErr, gitrepo.ErrPushRejected)
+-		case fabriccore.FieldTakeoverRetry:
+-			l.facts.RetryReads++
+-			if l.retryErr = l.readRetry(); l.retryErr != nil {
+-				l.facts.RetryError = l.retryErr.Error()
+-			}
++// reader returns the reader of the landing's fields, which copies the facts into the snapshot after every read.
++// The branch and the retry are cursors, since each retry of a rejected push reads both afresh.
++func (l *takeoverLanding) reader() *snapshotReader {
++	reader := newSnapshotReader(l.loc.HubPath, nil)
++	reader.cursorField(fabriccore.FieldTakeoverBranch, func(*fabriccore.Snapshot) error { return l.readBranch(reader) })
++	reader.field(fabriccore.FieldTakeoverPush, func(*fabriccore.Snapshot) error {
++		l.facts.Attempts = l.attempts
++		l.facts.Rejected = errors.Is(l.pushErr, gitrepo.ErrPushRejected)
++		return nil
++	})
++	reader.cursorField(fabriccore.FieldTakeoverRetry, func(*fabriccore.Snapshot) error {
++		l.facts.RetryReads++
++		if l.retryErr = l.readRetry(reader); l.retryErr != nil {
++			l.facts.RetryError = l.retryErr.Error()
+ 		}
+-	}
+-	snapshot.Land = l.facts
+-	snapshot.Backoff = l.delays
+-	return nil
++		return nil
++	})
++	reader.publishing(func(snapshot *fabriccore.Snapshot) {
++		snapshot.Land = l.facts
++		snapshot.Backoff = l.delays
++	})
++	return reader
+ }
+ 
+-// readBranch reads the tip the entry is committed onto and the run's status file, under the anchor the branch records.
++// readBranch reads, through reader, the tip the entry is committed onto and the run's status file.
++// The status file is read under the anchor the branch records.
+ // The first read also reads the namespace of the branch's origin.
+-func (l *takeoverLanding) readBranch() error {
++func (l *takeoverLanding) readBranch(reader *snapshotReader) error {
+ 	weft, slug := l.facts.Weft, l.facts.Slug
+ 	if l.facts.BranchReads == 0 {
+ 		ns, err := originNamespaceAt(weft)
+@@ -332,7 +337,7 @@ func (l *takeoverLanding) readBranch() error {
+ 		}
+ 		l.facts.Heads, l.facts.Tags = ns.Heads, ns.Tags
+ 	}
+-	base, err := gitrepo.New(weft).CurrentSHA()
++	base, err := reader.headCommit(weft)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -359,10 +364,11 @@ func (l *takeoverLanding) readBranch() error {
+ 	return nil
+ }
+ 
+-// readRetry fetches the branch and reads origin's tip, this machine's other commits and the paths that differ.
+-func (l *takeoverLanding) readRetry() error {
++// readRetry fetches the branch through reader.
++// It then reads origin's tip, this machine's other commits and the paths that differ.
++func (l *takeoverLanding) readRetry(reader *snapshotReader) error {
+ 	weft, slug := l.facts.Weft, l.facts.Slug
+-	repo := gitrepo.New(weft)
++	repo := reader.repo(weft)
+ 	if err := repo.Fetch(); err != nil {
+ 		return fmt.Errorf("fetch %s to retry the takeover entry of run %q: %w", weft, slug, err)
+ 	}
+diff --git a/internal/fabricengine/taskbranchdiscard.go b/internal/fabricengine/taskbranchdiscard.go
+index 509d8fab3..c03f937d3 100644
+--- a/internal/fabricengine/taskbranchdiscard.go
++++ b/internal/fabricengine/taskbranchdiscard.go
+@@ -11,7 +11,6 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+ 
+@@ -103,7 +102,7 @@ type discardSteps struct {
+ 
+ // run drives rule and returns the snapshot it ended on, what it did and the error that ended it.
+ func (s *discardSteps) run(rule fabriccore.Rule) (fabriccore.Snapshot, fabriccore.DiscardOutcome, error) {
+-	snapshot, err := runRule(rule, rule(fabriccore.Snapshot{}), s.read, nil, keepingLastError(&s.last, s.runners()), nil)
++	snapshot, err := runRule(rule, rule(fabriccore.Snapshot{}), s.reader(), nil, keepingLastError(&s.last, s.runners()), nil)
+ 	verdict := fabriccore.DiscardVerdict(snapshot)
+ 	if n := len(snapshot.Outcomes); err == nil && n > 0 && snapshot.Outcomes[n-1].Class != fabriccore.OutcomeDone {
+ 		err = s.last
+@@ -114,37 +113,34 @@ func (s *discardSteps) run(rule fabriccore.Rule) (fabriccore.Snapshot, fabriccor
+ 	return snapshot, verdict, err
+ }
+ 
+-// read fills the snapshot of the discard.
+-func (s *discardSteps) read(_ fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error {
+-	defer func() { snapshot.Discard = s.facts }()
++// reader returns the reader of the discard's fields, which copies the facts into the snapshot after every read.
++// The ancestry is a cursor, since its second ask answers the reverse direction of the first.
++func (s *discardSteps) reader() *snapshotReader {
++	reader := newSnapshotReader(s.location.HubPath, nil)
+ 	facts := &s.facts
+-	repoDir := s.location.WorktreePath()
+-	for _, field := range fields {
+-		var err error
+-		switch field {
+-		case fabriccore.FieldDiscardBranch:
+-			if facts.Branch, err = s.topology.PairTaskBranch(s.location, facts.Slug); err == nil {
+-				facts.LocalTip, err = localBranchTip(repoDir, facts.Branch)
+-			}
+-		case fabriccore.FieldDiscardOriginBranch:
+-			facts.OriginBranchRead = true
+-			facts.OriginBranch, err = s.topology.originTaskBranch(s.location, facts.Slug)
+-		case fabriccore.FieldDiscardOrigin:
+-			err = s.readOrigin()
+-		case fabriccore.FieldDiscardAncestry:
+-			err = s.readAncestry()
+-		}
+-		if err != nil {
++	reader.field(fabriccore.FieldDiscardBranch, func(*fabriccore.Snapshot) (err error) {
++		if facts.Branch, err = s.topology.PairTaskBranch(s.location, facts.Slug); err != nil {
+ 			return err
+ 		}
+-	}
+-	return nil
++		facts.LocalTip, err = reader.branchTip(s.location.WorktreePath(), facts.Branch)
++		return err
++	})
++	reader.field(fabriccore.FieldDiscardOriginBranch, func(*fabriccore.Snapshot) (err error) {
++		facts.OriginBranchRead = true
++		facts.OriginBranch, err = s.topology.originTaskBranch(s.location, facts.Slug)
++		return err
++	})
++	reader.field(fabriccore.FieldDiscardOrigin, func(*fabriccore.Snapshot) error { return s.readOrigin(reader) })
++	reader.cursorField(fabriccore.FieldDiscardAncestry, func(*fabriccore.Snapshot) error { return s.readAncestry() })
++	reader.publishing(func(snapshot *fabriccore.Snapshot) { snapshot.Discard = s.facts })
++	return reader
+ }
+ 
+-// readOrigin reads origin's tip of the branch and fetches it, in a store that has an origin.
+-func (s *discardSteps) readOrigin() error {
++// readOrigin reads origin's tip of the branch through reader and fetches it, in a store that has an origin.
++func (s *discardSteps) readOrigin(reader *snapshotReader) error {
+ 	repoDir, branch := s.location.WorktreePath(), s.facts.Branch
+-	if _, urlErr := gitrepo.New(repoDir).RemoteURL(originRemoteName); urlErr != nil {
++	repo := reader.repo(repoDir)
++	if _, urlErr := repo.RemoteURL(originRemoteName); urlErr != nil {
+ 		return nil
+ 	}
+ 	s.facts.HasOrigin = true
+@@ -152,7 +148,7 @@ func (s *discardSteps) readOrigin() error {
+ 	if err != nil || tip == "" {
+ 		return err
+ 	}
+-	if _, err := gitrepo.New(repoDir).FetchWithArgs(originRemoteName, "refs/heads/"+branch); err != nil {
++	if _, err := repo.FetchWithArgs(originRemoteName, "refs/heads/"+branch); err != nil {
+ 		return fmt.Errorf("fetch task branch %q from %q: %w", branch, originRemoteName, err)
+ 	}
+ 	s.facts.OriginTip = tip
+diff --git a/internal/fabricengine/weftbranch.go b/internal/fabricengine/weftbranch.go
+index 98893c7f6..1a810bf7b 100644
+--- a/internal/fabricengine/weftbranch.go
++++ b/internal/fabricengine/weftbranch.go
+@@ -24,7 +24,7 @@ import (
+ // It pushes, replaces and deletes nothing on origin.
+ // readOrigin runs each of the probe and the fetch, so the caller decides whether a failed one runs again.
+ func resolveWeftBranch(rec *Mutations, l *lymcwd.Location, weftBranch string, consultOrigin bool, readOrigin func(side string, read func() error) error) (exists bool, fromOrigin bool, err error) {
+-	if weftBranchExists(l, weftBranch) {
++	if weftBranchExists(newSnapshotReader(l.HubPath, nil), l, weftBranch) {
+ 		return true, false, nil
+ 	}
+ 	if !consultOrigin {
+diff --git a/internal/fabricengine/weftwiring.go b/internal/fabricengine/weftwiring.go
+index 512b48f3a..2e26fb38d 100644
+--- a/internal/fabricengine/weftwiring.go
++++ b/internal/fabricengine/weftwiring.go
+@@ -4,7 +4,7 @@
+ // weft remote, and tearing down both the weft worktree and branch.
+ // Every git operation here runs with an explicit cwd (RecordsRepoRoot or RecordsWorktreePath), never an inherited one.
+ // Operations that spawn git go through gitexec.Run, the checked entry point.
+-// The bool-returning predicates weftRepoExists and weftBranchExists read through gitrepo.
++// The bool-returning predicate weftRepoExists reads through gitrepo, and weftBranchExists through a snapshot reader.
+ // Their signatures have no error channel, so every outcome collapses to a bool.
+ // Every branch argument here is a concrete, already-suffixed weft branch name produced by RecordsBranchName.
+ // This file never derives a branch name itself; branchname.go holds the single derivation point.
+@@ -74,14 +74,14 @@ func weftRepoExists(l *lymcwd.Location) bool {
+ 	return err == nil
+ }
+ 
+-// weftBranchExists reports whether the weft branch exists in the weft repo.
+-// An unresolvable weft repo root reports false, the same as a branch that is absent.
+-func weftBranchExists(l *lymcwd.Location, branch string) bool {
++// weftBranchExists reports, reading through reader, whether the weft branch exists in the weft repo.
++// An unresolvable weft repo root or a failed read reports false, the same as a branch that is absent.
++func weftBranchExists(reader *snapshotReader, l *lymcwd.Location, branch string) bool {
+ 	weftRepoRoot, err := RecordsRepoRoot(l)
+ 	if err != nil {
+ 		return false
+ 	}
+-	exists, err := gitrepo.New(weftRepoRoot).BranchExists(branch)
++	exists, err := reader.branchExists(weftRepoRoot, branch)
+ 	return err == nil && exists
+ }
+ 
+diff --git a/internal/gitrepo/gitreads_integration_test.go b/internal/gitrepo/gitreads_integration_test.go
+index 54bceeade..0886cab28 100644
+--- a/internal/gitrepo/gitreads_integration_test.go
++++ b/internal/gitrepo/gitreads_integration_test.go
+@@ -380,3 +380,32 @@ func TestGitReads(t *testing.T) {
+ 		}
+ 	})
+ }
++
++// TestHeadBranchThroughGit checks that the git read of HEAD answers a branch, a detached HEAD and an unborn branch.
++func TestHeadBranchThroughGit(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	clone, _ := publishedClone(t)
++	repo := gitrepo.New(clone)
++
++	tests := []struct {
++		name         string
++		prepare      []string
++		wantBranch   string
++		wantDetached bool
++	}{
++		{"OnABranch", nil, "main", false},
++		{"Detached", []string{"checkout", "--detach"}, "", true},
++		{"UnbornBranch", []string{"checkout", "--orphan", "fresh"}, "fresh", false},
++	}
++	for _, tt := range tests {
++		if tt.prepare != nil {
++			gitkit.Git(t, clone, tt.prepare...)
++		}
++		branch, detached, err := repo.HeadBranchThroughGit()
++		if err != nil || branch != tt.wantBranch || detached != tt.wantDetached {
++			t.Errorf("%s: HeadBranchThroughGit() = (%q, %v, %v); want (%q, %v, nil)", tt.name, branch, detached, err, tt.wantBranch, tt.wantDetached)
++		}
++	}
++}
+diff --git a/internal/gitrepo/refscan.go b/internal/gitrepo/refscan.go
+index b33c0ca42..5f5dd695b 100644
+--- a/internal/gitrepo/refscan.go
++++ b/internal/gitrepo/refscan.go
+@@ -171,6 +171,22 @@ func (r *Repo) SymbolicRef(name string) (string, error) {
+ 	return strings.TrimSpace(stdout), nil
+ }
+ 
++// HeadBranchThroughGit reports the branch that HEAD names and whether HEAD is detached, reading through git.
++// It answers as HeadRef does, and also reads a repository whose ref storage is not the files backend.
++// A symbolic HEAD answers its short branch name with detached false, whether or not the branch has a commit yet.
++// A HEAD holding a hash answers ("", true, nil).
++func (r *Repo) HeadBranchThroughGit() (branch string, detached bool, err error) {
++	stdout, err := r.runChecked("symbolic-ref", "-q", "HEAD")
++	var gitErr *gitexec.GitError
++	switch {
++	case err == nil:
++		return strings.TrimPrefix(strings.TrimSpace(stdout), "refs/heads/"), false, nil
++	case errors.As(err, &gitErr) && gitErr.ExitCode == 1:
++		return "", true, nil
++	}
++	return "", false, fmt.Errorf("gitrepo: read the HEAD branch in %s: %w", r.path, err)
++}
++
+ // ReflogEntry is one entry of a ref's reflog.
+ type ReflogEntry struct {
+ 	// Value is the commit the ref held after the entry's update.
+diff --git a/internal/gitrepo/remote.go b/internal/gitrepo/remote.go
+index fd8880690..300f5fe7c 100644
+--- a/internal/gitrepo/remote.go
++++ b/internal/gitrepo/remote.go
+@@ -1,14 +1,55 @@
+-// remote.go implements RemoteURL and RemoteFetchRefspecs, go-git-backed local config reads of a named remote.
++// remote.go implements RemoteURL, RemoteFetchRefspecs and LocalConfig.
++// They are go-git-backed reads of a named remote and of the repository's own remote and branch keys.
+ 
+ package gitrepo
+ 
+ import (
+ 	"errors"
+ 	"fmt"
++	"strings"
+ 
+ 	"github.com/go-git/go-git/v5"
+ )
+ 
++// LocalConfig returns the value of key in the repository's own config file, and false when the file does not set it.
++// It reads only a `remote.<name>.<key>` or `branch.<name>.<key>` key, which the repository's own file holds.
++// The read is in process with no git process, and global and system config are not read.
++// The section and the key's last part match without regard to case, and the name in between matches exactly, as git does.
++// Any other key is an error.
++// A repository whose ref storage go-git cannot open is read through git instead.
++// That read also covers global and system config.
++func (r *Repo) LocalConfig(key string) (string, bool, error) {
++	section, rest, _ := strings.Cut(key, ".")
++	dot := strings.LastIndex(rest, ".")
++	if dot <= 0 || dot == len(rest)-1 || (!strings.EqualFold(section, "remote") && !strings.EqualFold(section, "branch")) {
++		return "", false, fmt.Errorf("gitrepo: read %s in %s: only a remote.<name>.<key> or branch.<name>.<key> key is read in process", key, r.path)
++	}
++	subsection, name := rest[:dot], rest[dot+1:]
++
++	type configValue struct {
++		value string
++		set   bool
++	}
++	read, err := readGoGit(r, func(repo *git.Repository) (configValue, error) {
++		cfg, err := repo.Config()
++		if err != nil {
++			return configValue{}, fmt.Errorf("gitrepo: read config in %s: %w", r.path, err)
++		}
++		if !cfg.Raw.HasSection(section) || !cfg.Raw.Section(section).HasSubsection(subsection) {
++			return configValue{}, nil
++		}
++		options := cfg.Raw.Section(section).Subsection(subsection).Options
++		if !options.Has(name) {
++			return configValue{}, nil
++		}
++		return configValue{value: options.Get(name), set: true}, nil
++	})
++	if errors.Is(err, git.ErrUnknownExtension) {
++		return r.Config(key)
++	}
++	return read.value, read.set, err
++}
++
+ // errRemoteHasNoURLs is wrapped into RemoteURL's error when the named remote exists but its
+ // configured URL list is empty.
+ var errRemoteHasNoURLs = errors.New("remote has no configured URL")
+diff --git a/internal/gitrepo/remote_integration_test.go b/internal/gitrepo/remote_integration_test.go
+index 0b7d591dd..5fcf1d778 100644
+--- a/internal/gitrepo/remote_integration_test.go
++++ b/internal/gitrepo/remote_integration_test.go
+@@ -1,10 +1,12 @@
+-// remote_integration_test.go covers RemoteURL and RemoteFetchRefspecs.
++// remote_integration_test.go covers RemoteURL, RemoteFetchRefspecs and LocalConfig.
+ // It runs them against a real git repository with a configured origin remote.
+ 
+ package gitrepo_test
+ 
+ import (
+ 	"errors"
++	"os"
++	"path/filepath"
+ 	"reflect"
+ 	"strings"
+ 	"testing"
+@@ -110,3 +112,61 @@ func TestRemoteURL(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestLocalConfig covers LocalConfig against keys the repository's own config file sets, lacks or cannot hold.
++// A branch name with dots keeps them, and the key's last part matches without regard to case.
++func TestLocalConfig(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	container := t.TempDir()
++	bareRemote := newBareRemote(t, container)
++	repoPath, repo := newRepoWithRemote(t, container, "clone", bareRemote)
++	gitkit.Git(t, repoPath, "config", "branch.task.v1.remote", "origin")
++	gitkit.Git(t, repoPath, "config", "branch.blank.merge", "")
++	// Git merges two blocks of one branch name, which the command above never writes, so the file is appended to.
++	const repeatedBlocks = "[branch \"split\"]\n\tremote = origin\n[branch \"split\"]\n\tmerge = refs/heads/split\n"
++	configFile, err := os.OpenFile(filepath.Join(repoPath, ".git", "config"), os.O_APPEND|os.O_WRONLY, 0)
++	if err != nil {
++		t.Fatalf("open the repository config: %v", err)
++	}
++	if _, err := configFile.WriteString(repeatedBlocks); err != nil {
++		t.Fatalf("append to the repository config: %v", err)
++	}
++	if err := configFile.Close(); err != nil {
++		t.Fatalf("close the repository config: %v", err)
++	}
++
++	tests := []struct {
++		name    string
++		key     string
++		want    string
++		wantSet bool
++		wantErr bool
++	}{
++		{name: "a remote's URL", key: "remote.origin.url", want: bareRemote, wantSet: true},
++		{name: "a branch name with dots", key: "branch.task.v1.remote", want: "origin", wantSet: true},
++		{name: "the last part in another case", key: "branch.task.v1.REMOTE", want: "origin", wantSet: true},
++		{name: "a key set to the empty value", key: "branch.blank.merge", want: "", wantSet: true},
++		{name: "an unset key of a set branch", key: "branch.task.v1.merge"},
++		{name: "a branch with no section", key: "branch.absent.remote"},
++		{name: "a key outside remote and branch", key: "user.name", wantErr: true},
++		{name: "a key with no name", key: "branch.remote", wantErr: true},
++		{name: "a key with an empty last part", key: "branch.task.", wantErr: true},
++		{name: "a key set in the first of two blocks", key: "branch.split.remote", want: "origin", wantSet: true},
++		{name: "a key set in the last of two blocks", key: "branch.split.merge", want: "refs/heads/split", wantSet: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			got, set, err := repo.LocalConfig(tt.key)
++			if (err != nil) != tt.wantErr {
++				t.Fatalf("LocalConfig(%s) error = %v; wantErr %v", tt.key, err, tt.wantErr)
++			}
++			if got != tt.want || set != tt.wantSet {
++				t.Errorf("LocalConfig(%s) = (%q, %v); want (%q, %v)", tt.key, got, set, tt.want, tt.wantSet)
++			}
++		})
++	}
++}
