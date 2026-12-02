@@ -1,0 +1,16 @@
+{
+  "slug": "darn-red-gate-rate",
+  "handle": "T17",
+  "title": "Research: why darn writers hand a red gate to the fixer far more often",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "27ffac51fe4cef31522727a9e970d2e4e1389121",
+  "landing_time": "2026-12-02T12:41:39Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
