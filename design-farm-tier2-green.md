@@ -1,6 +1,6 @@
 # Tier2 passes whole on the farm
 
-`farm-tier2-green` · Note · bug, farm, gate, reed, loom
+`farm-tier2-green` · Task · bug, farm, gate, reed, loom · draft
 
 ## Seen (2026-12-02)
 
@@ -23,4 +23,5 @@ Tier2 is green on the farm:
 - The farm runner sets `SHELL=/bin/bash`, and `TestRunnerMode`'s subtest `ACommandGetsTheRunsEnvironmentOverTheSentOne` pins it.
 - `TestRunnerMode` and any test that needs a registered Claude account run locally, never on the farm.
 - Reed's no-memory-cap warning never reaches output a caller parses as JSON.
-- Proof: 1 tier2 farm call each of `./internal/reedengine` and `./internal/loomcli`, after a deploy, both green.
+- The farm is switched off (`farm.enabled: false`, operator, 2026-12-02), so the run makes no farm call;
+  the orch checks `./internal/reedengine` and `./internal/loomcli` on the farm once it is on again.
