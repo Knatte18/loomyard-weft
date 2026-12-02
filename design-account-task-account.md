@@ -1,10 +1,8 @@
 # beam.task_account sets the tasks' account apart from the orch's, and the board shows the account a running task uses
 
-`account-task-account` · Task · feature, dobby, cwd, board, claude, batten, config, pattern · starting · Seed-Child
+`account-task-account` · Task · feature, dobby, cwd, board, claude, batten, config, pattern · starting · Open-Window
 
 Decision record: [Sketch](decision-account-task-account.md)
-
-Depends on: [`account-letters`](design-account-letters.md)
 
 Filed from the Sketch `claude-accounts-design`.
 

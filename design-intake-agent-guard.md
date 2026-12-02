@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-intake-agent-guard.md)
 
-Depends on: [`account-letters`](design-account-letters.md)
-
 Filed from the Sketch `intake-under-full-autonomy`.
 
 Takes: The hub's issues through internal/hubissues and githubclient's token; the board's write section and its task-creation check (internal/boardengine/taskguard.go, board.go); the board-tidy agent's start through shuttle (internal/dobbyengine/tidy.go, beamcli's runnerAgentShuttle) as the model for the intake agent's launch; the intake verbs in internal/boardcli/intake.go and internal/boardengine/intake.go.

@@ -700,37 +700,6 @@
       "project": "gate-time-down"
     },
     {
-      "id": 2147,
-      "handle": "T20",
-      "slug": "account-letters",
-      "title": "A hub names Claude accounts by letter, each machine maps a letter to a number, and every launch runs on a registered numbered account",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "claude",
-        "config",
-        "dobby",
-        "board",
-        "batten",
-        "shuttle",
-        "heddle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `claude-accounts-design`.\n\nTakes: account-registry's registry methods and login verbs\nDelivers: D3 whole: claude.account_letters, refused in the worktree layer, claude.account_numbers as a Machine key, the positional default, the hub's letters while no list is set, the refusal of an unlisted letter and of a list write that drops a letter a board entry or beam.yaml names, the launch refusal naming register, login and the map key, and the glossary's account line. D4's letter form: login and run take a letter, and the chooser shows the letters this hub maps to each number. D1's steps but the walk: beam.account and an entry's account field take auto or a letter in every validator (beamsetting, dobbyengine, boardengine, boardcli, claudeengine), the template default becomes auto, every launch, an engine told no worktree included, runs on a registered number with its directory exported, a launch with no logged-in account is refused, and default, a legacy number 1 to 26 and a number above 26 read as D1 states. The worktree row's pick record holds the letter and number it took\nExports: the capability's letter resolution: a setting value to its letter and number, the hub's letters, and the row's pick record {letter, number}, which account-task-account renders on the board and account-pick-admission writes per launch\n\nThe part changes these packages:\n\n- internal/shuttleengine/claudeengine (about 600 changed lines)\n- internal/beamsetting (about 40 changed lines)\n- internal/dobbyengine (about 80 changed lines)\n- internal/boardengine (about 80 changed lines)\n- internal/boardcli (about 120 changed lines)\n- internal/battencli (about 60 changed lines)\n- internal/claudecli (about 80 changed lines)\n- internal/shuttleengine (about 50 changed lines)\n- internal/heddleengine (about 2 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-02T12:21:32Z",
-      "revised": "2026-12-02T12:21:32Z",
-      "released": "2026-12-02T12:29:16Z",
-      "profile": "light",
-      "project": "claude-accounts",
-      "discussed": true,
-      "record_body_sha256": "6cd1f278f86f611c542dae0be50d03f47aa8baa59af34fc85c15cf1e054c8d93"
-    },
-    {
       "id": 2148,
       "handle": "T22",
       "slug": "account-task-account",
@@ -748,13 +717,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "account-letters"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `claude-accounts-design`.\n\nTakes: account-letters' letter values, resolution and row pick record\nDelivers: D11 whole: beam.task_account in the per-task keys and the beam template, set only in the prime's or a beam's beam.yaml, refused on a plain project's entry; dobbyengine's one lookup gives a task its pinned row, else its entry's account, else the nearest place's task_account, else its account, and an orch its own account; the board's Settings table shows task_account and its place. It also builds D9's pin clauses and D13's task-worktree clause: the row's pin marker, written only by lym claude account set \u003cletter\u003e in a task worktree and cleared by set auto; a row without it is read only for display. PATTERN-config-layers' per-task section lists task_account. D14 whole: the README's account column, board.html, which gains the column, and lym board list --text show the resolved setting and, for a task with a row on the rendering machine, the latest session's letter, such as auto → B\nExports: the lookup's task account and orch account, which account-orch writes through and account-pick-admission resolves\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 220 changed lines)\n- internal/hubgeom (about 80 changed lines)\n- internal/boardengine (about 300 changed lines)\n- internal/boardcli (about 180 changed lines)\n- internal/shuttleengine/claudeengine (about 150 changed lines)\n- internal/claudecli (about 60 changed lines)\n- internal/battencli (about 40 changed lines)\n- pattern/PATTERN-config-layers.md (about 30 changed lines)\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-02T12:21:32Z",
       "revised": "2026-12-02T12:21:32Z",
       "released": "2026-12-02T12:29:16Z",
@@ -982,9 +949,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "account-letters"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: The hub's issues through internal/hubissues and githubclient's token; the board's write section and its task-creation check (internal/boardengine/taskguard.go, board.go); the board-tidy agent's start through shuttle (internal/dobbyengine/tidy.go, beamcli's runnerAgentShuttle) as the model for the intake agent's launch; the intake verbs in internal/boardcli/intake.go and internal/boardengine/intake.go.\nDelivers: D1's reads, which D5's marks need: hubissues gains each issue's and comment's author login, the token's own login from GET /user through githubclient, and a trust verdict from a fresh read, an author that does not read making the issue untrusted; dobby-intake-triage lists D1 and builds its use in the dobby. D2 whole: internal/intakeagent with its record under the prime's .lym/beam/ named in internal/lymdirs and written under a lock (strand GUID, full agent name, start time, report path, starter, and the listing's issues with their untrusted flags), its start through shuttle as role intake with a 30-minute timeout extended by usage-limit waits and the nearest live orch as parent, its agentconfig role entry, its stencil under contracts/stencils/beam carrying the four outcomes, the refused-fold-imported-as-new-note rule and the done line, the conclude calls the dobby drives (stop the strand, read the report, clear the record), and lym board intake start over every open issue with its live-strand and owner-machine refusals; contracts/orchrole/role-intake.md keeps only the orch's part. D5 whole: the intake-strand guard in the write section beside checkTaskCreation, judging Config.StrandName against the record, with each refusal's way forward; list and import from the strand writing their verdicts into the record before any issue text prints or the board is written; GitHub reads before the write lock; the outsider_text field set by import, by intake-strand writes and by merge, no verb clearing it and no payload setting it, sticky in replayFields.\nExports: intakeagent's record read, its start taking an issue list and a starter, and its conclude call, which dobby-intake-triage drives; hubissues' trust verdict per issue, which the dobby's listing reads; the outsider_text field, which the dobby's triage reads.\n\nThe part changes these packages:\n\n- internal/hubissues (about 160 changed lines)\n- internal/githubclient (about 50 changed lines)\n- internal/intakeagent (about 450 changed lines)\n- internal/boardcli (about 280 changed lines)\n- internal/boardengine (about 380 changed lines)\n- internal/agentconfig (about 20 changed lines)\n- internal/lymdirs (about 5 changed lines)\n- contracts/stencils/beam (about 90 changed lines)\n- contracts/orchrole (about 40 changed lines)\n",
