@@ -10,11 +10,11 @@ Groups the entries filed from the Sketch `remote-gate-farm`: farm-core-connect, 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Diagnose what the farm tmux fix leaves open**<br>• Whole tmux-tier packages on the farm after the SHELL/locale fix, the unrun tests, the idle binary and lymfarm signal 11 | [`farm-tmux-rest-diagnose`](design-farm-tmux-rest-diagnose.md) | darn · docs |  | 1 | `auto` | 27m<br>27m | gate, farm |
+| T9 | **Diagnose what the farm tmux fix leaves open**<br>• Whole tmux-tier packages on the farm after the SHELL/locale fix, the unrun tests, the idle binary and lymfarm signal 11 | [`farm-tmux-rest-diagnose`](design-farm-tmux-rest-diagnose.md) | darn · docs | starting · Worktree-Create | neve | `auto` | 27m<br>27m | gate, farm |
 
 ## Enhancements (2)
 

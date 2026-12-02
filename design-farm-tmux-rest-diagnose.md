@@ -1,6 +1,6 @@
 # Diagnose what the farm tmux fix leaves open
 
-`farm-tmux-rest-diagnose` · Task · bug, gate, farm
+`farm-tmux-rest-diagnose` · Task · bug, gate, farm · starting · Worktree-Create
 
 Depends on: [`farm-run-shell-locale`](design-farm-run-shell-locale.md)
 
