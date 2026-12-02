@@ -267,7 +267,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nWebster's `wide` profile uses the `cost` batchifier, which forms only contiguous batches: it can join cards that stand next to each other in the plan, nothing else.\nWeaver's `dag` batchifier (`internal/batcher/dag.go`) takes cards out of plan order when no dependency forbids it,\nand fills a batch with the cards that share the most files and directories with it.\nIn the bench of 2026-11-30 (`docs/research/weaver-tuning-bench.md`) that cut nine batches to four.\nThat count was made with the `dag` weights of the time.\n`05c5135c2` has since refitted them to the bench run's measured peaks, and under the new weights all four batches are over budget,\nso the batcher would split each (`docs/research/weaver/dag-estimate-calibration-2026-11-30.md`).\nOne run with the new weights is measured, on another plan (`710f6612d`, `docs/research/weaver-bench-quality-review.md`):\nnine cards made six batches, where the old weights make four by computation,\nand three of the six still peaked over the 200k budget, at 308k to 446k against estimates of 181k to 209k.\n\n## Operator view (2026-11-30)\n\nContiguous-only batching is too restrictive; Webster should batch more the way `dag` does.\n\n## Idea\n\nGive Webster a batchifier that groups by the `dag` dependency graph and shared code,\nwhile keeping the `cost` estimator's position terms (`orientation`, `batch_growth`),\nsince a Webster fork inherits Merriam's start and its context grows with its position.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-11-30T10:17:26Z",
       "revised": "2026-12-02T12:09:54Z",
       "released": "2026-12-02T12:09:58Z",
