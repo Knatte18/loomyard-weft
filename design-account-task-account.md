@@ -1,6 +1,6 @@
 # beam.task_account sets the tasks' account apart from the orch's, and the board shows the account a running task uses
 
-`account-task-account` · Task · feature, dobby, cwd, board, claude, batten, config, pattern · running · Drift-Baseline
+`account-task-account` · Task · feature, dobby, cwd, board, claude, batten, config, pattern · running · Darn-Write
 
 Decision record: [Sketch](decision-account-task-account.md)
 
