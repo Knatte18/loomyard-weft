@@ -42,6 +42,12 @@ Decision: This run tests things out on Septim over SSH and writes a report to do
 
 Rationale: The operator ruled it (2026-12-02): the task is an exploration that writes a report, as a darn docs run; a fix is a later task.
 
+### Added after Discussion (parent, 2026-12-02): No bug fixed: this run diagnoses and reports only
+
+Decision: The run adds the diagnosis report docs/research/gate/septim-farm-tmux-tier-2026-12-02.md and changes no code, so it fixes no bug and adds no test. The fix (the farm runner's base environment gets SHELL and LANG=C.UTF-8) and its test belong to a later task.
+
+Rationale: The operator ruled the run diagnose-and-report only (2026-12-02), recorded as 'Diagnose and report only; change no lym code'.
+
 ## Constraints
 
 ## Auto-mode assumptions
