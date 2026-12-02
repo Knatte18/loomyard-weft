@@ -1000,30 +1000,6 @@
       "revised": "2026-12-02T18:13:42Z"
     },
     {
-      "id": 2164,
-      "handle": "T2",
-      "slug": "gate-report-fixer-episodes",
-      "title": "lym gate report shows gate fixer time, hand-backs and timeouts",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Extend lym gate report with the kept gate fixer episodes, the half fixer-outcome-record narrowed away",
-      "body": "## Seen (2026-12-02)\n\n`fixer-outcome-record` keeps each gate fixer episode's start, end, outcome and reason, and `lym report` shows fixer time, hand-backs and timeouts from them.\nIts entry asked for `lym gate report` to show them too; the run narrowed that away (review finding F5, accepted by the orch),\nbecause the machine-local gate run records `lym gate report` reads hold no fixer episode.\n\n## Idea\n\n`lym gate report` reads the kept gate fixer records of this machine's runs and shows fixer time, hand-backs and timeouts beside each gate run.\n",
-      "status": "done",
-      "created": "2026-12-02T18:17:49Z",
-      "revised": "2026-12-02T18:49:04Z",
-      "released": "2026-12-02T18:49:05Z",
-      "profile": "light",
-      "project": "gate-time-down"
-    },
-    {
       "id": 2166,
       "handle": "T9",
       "slug": "farm-tmux-rest-diagnose",
