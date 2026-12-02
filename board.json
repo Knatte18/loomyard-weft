@@ -1443,6 +1443,28 @@
       "body": "## Operator decision (2026-12-02)\n\nLanes such as `fast` become a board feature, so the fast lane is no longer a rule the orch must remember.\n\n## Seen (2026-12-02)\n\nThe operator keeps a fast lane: P1 `gate-time-down`, P4 `fabric-core` and P8 `gate-farm` each always have one run going or a task first in the queue.\nIt lives only as an orch rule in heddle: the orch checks it by hand after each landing,\nand the dobby starts the release queue in queue order with no regard to it.\nWhich projects are in the lane changes over time, but the rule itself does not.\n\n## Idea\n\n- A project carries a `lane` field, set with a board write; `fast` is the first lane.\n- The dobby keeps each fast-lane project with one run going:\n  when a slot frees, a released task of a fast-lane project whose project has no run going starts before the rest of the queue.\n- When a fast-lane project has no released task left, the dobby posts the orch a notice naming it,\n  so the orch proposes its next task to the operator.\n- `lym board list --text` and the README show each project's lane.\n",
       "created": "2026-12-02T09:30:52Z",
       "revised": "2026-12-02T09:30:52Z"
+    },
+    {
+      "id": 2127,
+      "handle": "B6",
+      "slug": "old-build-reads-new-config",
+      "title": "A hub config reconcile by a newer build fails an older build's running gate test and halts Finalize",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "config",
+        "gate",
+        "reconcile"
+      ],
+      "issues": [
+        362
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #362](https://github.com/Knatte18/loomyard/issues/362).\n\n## What happened\n\nA newer lym build was installed while a Finalize `lym gate test --wait --gate finalize` call from the older build was running.\nThe newer build reconciled the hub-wide `gate.yaml`, writing the new gate scope `own`.\nThe older, still-running `gate test` then re-read the file when it asked for a gate slot, rejected the value and exited 1:\n\n```\n{\"error\":\"gate test: cannot acquire a gate slot: read gate limits: load \u003chub\u003e/_bolt/_lym/config/gate.yaml: config key \\\"gate.gates.code-burler-fix\\\": scope \\\"own\\\"; want card, diff, all or marked; fix it with \\\"lym config gate\\\" from the prime; ...\n```\n\nTimeline (local time, 2026-12-01):\n\n- 19:10:14 the Finalize gate call starts.\n- 19:10:36 the lym binary is replaced.\n- 19:10:39 the hub config commit `lym: reconcile hub-wide config for build (d18cbab21907 ...)` lands.\n- 19:10:41 the gate call exits 1 with the error above.\n\nFinalize counted this as a failed landing gate. The fixer had no turn left, so the run halted `blocked` with anomaly `escalation-to-human`.\n\n## Why it is abnormal\n\n- No test failed in that call. A binary update on the same machine halted the run; the same gate command passed later, on a head that had also merged the parent branch.\n- A newer stencil read by an older build is classed `build-skew`. A newer config value read by an older build gets no such class and counts as a gate failure.\n- The way forward in the error says to fix the config with `lym config gate`. The config is valid for the newer build; the stale process is what needs replacing.\n\n## What to do\n\n- Make a config that a newer build reconciled either readable by older running processes (tolerate or ignore unknown values) or detectably newer, and class the refusal as `build-skew`.\n- Alternatively, have `gate test` read the gate config once at its start, so a reconcile during the call cannot change its outcome.\n- Do not charge a fixer attempt, or halt for a human, on a config load error.\n\nProvenance: task `area-creel-identity`, note `loom-halt-2.md`.\n",
+      "created": "2026-12-02T09:33:44Z",
+      "revised": "2026-12-02T09:33:44Z"
     }
   ],
   "prime_owner": "neve",
