@@ -1,6 +1,6 @@
 # A gate tier can stay off the farm
 
-`gate-tier-local-only` · Task · enhancement, gate · running · Drift-Verify
+`gate-tier-local-only` · Task · enhancement, gate · running · Code-Bouncer
 
 ## Seen (2026-12-02)
 
