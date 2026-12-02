@@ -1,6 +1,6 @@
 # P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server
 
-Rendered 2026-12-02 21:09 UTC; every age below is as of then.
+Rendered 2026-12-02 21:11 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-farm`](design-gate-farm.md) · Age 3d · Lane `fast` · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **battencli tests seed their own account registry** | [`battencli-account-hermetic`](design-battencli-account-hermetic.md) | darn · light | Darn-Write | neve | `A` | 53m<br>14m | batten |
+| T6 | **battencli tests seed their own account registry** | [`battencli-account-hermetic`](design-battencli-account-hermetic.md) | darn · light | Code-Bouncer | neve | `A` | 54m<br>16m | batten |
 
 ## Enhancements (2)
 
