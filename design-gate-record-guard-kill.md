@@ -1,6 +1,6 @@
 # Gate run record shows a memory guard kill
 
-`gate-record-guard-kill` · Task · enhancement, gate · starting · Open-IDE
+`gate-record-guard-kill` · Task · enhancement, gate · running · Darn-Write
 
 ## Seen (2026-12-01)
 
