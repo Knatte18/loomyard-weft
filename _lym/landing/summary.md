@@ -1,77 +1,56 @@
-# Claude accounts: migrate retired keys, fairer pick, README rows
+# Claude accounts: migrate retired keys, pick by expiring quota, show rows
+
+A machine file that still held the retired `claude.accounts` list left every Claude session on the default login with only a log warning.
+The most-quota pick also ignored when each window resets, and the Bolt README's Settings section said nothing about accounts.
+This change fixes all three.
 
 ## What changes
 
-### Retired account keys migrate into registered accounts
+**Migration of the retired keys** (`claudeengine/accountmigrate.go`).
+A Claude launch, or an account verb that is told an account directory, now migrates the machine file when it holds `claude.accounts` and registers no account.
+- Each entry of positive weight whose `config_dir` is `~/.claude-account<n>` registers `n` with its windows.
+- Usage recorded under the entry's name seeds `n`'s usage, so the first pick is not blind.
+- The retired list is then removed, and so are `claude.account_pins` when the file held them.
+  The pins have no counterpart; `beam.account` in `beam.yaml` replaces them.
+- A list that names no numbered directory is left as it is, with its warning.
+- A migration that fails is logged and the load goes on with the retired keys read as absent.
 
-After the switch to numbered accounts, a machine file that still held the retired `claude.accounts` list and `claude.account_pins`, with `claude.registered_accounts` empty, registered no account.
-Every session then ran on the default login, and only a log warning said so.
+**Pick by quota that would go unused first** (`claudeengine/accountpick.go`).
+The `auto` pick no longer takes the lowest use.
+- A window's headroom is its threshold, or 100 without one, less its used percentage.
+- Its pace is that headroom over the hours left to its reset, and an account's pace is its fastest window's.
+- The fastest account wins, a tie going to the lower number.
+- A window that has a longer window with a reading ahead of now gets no more headroom than the longer window has left.
+- A window whose reading has reset, and every window of an account with no reading, counts as fresh.
+- A window an account with readings never reported counts as unlimited and sets no pace.
+- `lym claude account show` names each account's fastest window and, on its last line, the account a new `auto` worktree would take with the reason.
+- Status line readings now stamp each window with the time it was read.
 
-A launch and every account verb (`lym claude account set|show`, the status line, the creation pick, the usage-limit switch) now migrate such a file first, under a lock beside it:
+**README Settings rows** (`boardengine/beammodes.go`, `hubgeom/beammodes.go`).
+The loose line under the Settings table becomes table rows:
+- the gate slots, the farm with its host, the default recipe, and each recipe's default run profile;
+- one row per Claude account registered on the rendering machine, with each window's use, reset and reading age, or that the account has not reported the window;
+- a row naming the account a new `auto` worktree gets and why;
+- a warning row when no account is registered or a retired account key is still set.
 
-- each list entry of positive weight whose `config_dir` is the home directory's `.claude-account<n>` registers `n`, keeping its valid `windows` thresholds;
-- the usage record the old build kept under the entry's name is merged into `n`'s record, its block included, so the first pick is not blind;
-- both retired keys are then removed, and an info line names the numbers registered.
+`hubgeom` reads the accounts through the engine registry's account keeper (`shuttleengine/accountkeeper.go`) and maps its overview into the board's own types.
+`gate.farm` is now read alongside `gate.slots`.
+A per-entry account column is not part of this change.
 
-A file that already registers an account is left as it is, and so is a list naming no numbered directory; its warning stays.
-
-### The pick takes the account whose quota would go unused first
-
-The pick took the account with the lowest used percentage, whatever its reset times.
-It now weighs each window's headroom, its threshold or 100 less its use, against the hours left to its reset.
-Both the five-hour and the seven-day window count.
-It takes the account whose headroom a reset would discard fastest.
-
-- A window whose reading has reset, and every window of an account with no reading, counts as fresh: its whole headroom over its whole length.
-- A window that an account with readings never reported is one its plan lacks; it counts as unlimited and sets no pace.
-- Thresholds, usage-limit blocks, the fallback to the earliest block end and the tie to the lower number are unchanged.
-
-With the operator's example, an account with 40 % left that resets in 30 minutes (80 points an hour) now goes before one with 60 % left that must last four hours (15 points an hour).
-
-`lym claude account show` names each account's fastest-expiring window in place of its used percentage.
-It ends with the account a new `auto` worktree would take now, and why.
-
-### README Settings shows the hub settings as table rows
-
-The loose line under the Settings table becomes a second table, `Hub setting | Value`, with rows for:
-
-- gate slots, the farm (`off`, or on with this machine's listener), the default recipe and the default profiles;
-- each Claude account registered on the rendering machine, with each window's use, reset time and the age of the reading, or `not reported`;
-- the account a new `auto` worktree gets now, with the reason;
-- a warning when no account is registered, or when a retired account key is still set, each with its way forward.
-
-The engine's `AccountKeeper` gains `AccountOverview`, which reads all of this without writing, and `hubgeom.BeamModes` maps it into board types.
-A status line reading now stamps each window with `read_at`, the time it was taken.
-A config write to `gate.farm` re-renders the board, as one to `gate.slots` does.
+Docs updated: `docs/overview.md`, `docs/reference/claude-accounts.md`, and the package docs of `boardengine`, `hubgeom` and `claudeengine`.
 
 ## Design decisions
 
-- The migration runs where accounts are used rather than in a config reconcile, since no reconcile reads or rewrites the machine layer.
-  `AccountOverview` never migrates, so a README render writes no config.
-- `claude.account_pins` has no counterpart in the registered accounts and is dropped; the info line names `beam.account` as its replacement.
-  An entry of weight 0 was retired under the old rules and registers nothing.
-- Usage is seeded only by the migration, from the record kept under the old account name.
-  A number registered by hand has no earlier record to seed from, so its first pick counts its windows as fresh.
-- After a migration, a session that ran under a non-numbered directory of the old list is found by the transcript search only through its run directory's recorded `config_dir`, since the list itself is gone.
-- The hub's max runs stays the last column of the beams' table.
-- A write to `claude.registered_accounts` does not re-render the board: the board's settings reader names no engine's config keys.
-  The account rows refresh at the next board write, like the usage readings they show.
-  Each render's reading ages differ, so a board write's README diff carries them.
+- The migration runs on a launch or account verb rather than in `hubreconcile`, so a machine is repaired at the first use after the update with no separate step.
+- Pace is headroom per hour to reset, so 40 % left resetting in thirty minutes goes before 60 % left that must last four more hours.
+- The retired list is deleted only after the registrations and seeds are written, so a partial failure leaves the list in place for the next run.
 
-## Tests
+## To check by hand
 
-- `TestClaude_MigratesTheRetiredAccounts` reaches the migration through `ShowAccounts`.
-  It fails on the merge base, where the retired list registers nothing.
-- `TestPickAccount` is rewritten for the new pick, with the operator's example as a row.
-  `TestExpiringQuota_Text` pins the reason text.
-- `TestClaude_AccountOverview` pins the overview and its warnings, and `TestBeamModes` pins the farm and accounts it reads.
-- The `ShowAccounts`, `SetAccount`, `PickAccount` and `RecordStatusLine` tests follow the new report lines, the new pick and the `read_at` stamp.
+- Run a Claude launch on a machine whose machine file still holds `claude.accounts` with weights and pins, and confirm the accounts register, the usage seeds, and the retired keys are gone.
+- Render the Bolt README on a hub with two accounts that reset at different times and confirm the rows and the named pick match `lym claude account show`.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** accounts
-
-The migration deletes `claude.accounts` and `claude.account_pins` from each machine file it migrates, so a revert does not bring them back.
-Usage records gain `read_at`, which an older binary ignores.
-A wrong pick or migration moves new worktrees onto a different Claude account, or refuses `auto` launches.
+**Blast radius:** claudeengine
