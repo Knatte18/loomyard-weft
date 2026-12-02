@@ -1173,6 +1173,28 @@
       "released": "2026-12-02T18:29:19Z",
       "profile": "docs",
       "project": "gate-farm"
+    },
+    {
+      "id": 2167,
+      "handle": "E5",
+      "slug": "board-account-always",
+      "title": "Every board view shows a running task account as letter and number",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "board",
+        "claude"
+      ],
+      "issues": [],
+      "depends_on": [
+        "account-task-account"
+      ],
+      "isolated": false,
+      "brief": "Always show the account a running task uses, as A [1] or B [2], read from the worktree row",
+      "body": "## Seen (2026-12-02)\n\n`lym board list --text` shows a task's account only as a setting number, such as `account 1 (inherited)`,\nand adds `runs on 2` only when the worktree's row differs from it.\nA task that runs on the account it inherits shows no account it runs on, and no view shows the hub letter.\nA letter's number is the machine's map and can change, so a bare number does not say which account a task uses.\n`account-task-account` adds the resolved setting and the latest session's letter, such as `auto → B`, to the README, board.html and `--text`.\n\n## Idea\n\nEvery board view shows, for every running task, the account its sessions run on, always, as the letter with the number it maps to on the rendering machine:\n`account A [1]`, `account B [2]`.\nThe setting stays beside it when it differs, such as `auto → B [2]`.\nThe letter and number come from the worktree's row, the pick record written at launch,\nso a remap while the task runs shows the account the running sessions took until their next launch.\n",
+      "created": "2026-12-02T18:33:49Z",
+      "revised": "2026-12-02T18:33:50Z",
+      "project": "claude-accounts"
     }
   ],
   "prime_owner": "neve",

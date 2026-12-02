@@ -43,3 +43,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T32 | **hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries** | [`account-walk-letters`](design-account-walk-letters.md)<br>[Sketch](decision-account-walk-letters.md) | darn · solid | T31 |  |  | 6h<br>6h | reconcile, dobby, board |
+
+## Enhancements (1)
+
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| E5 |  | **Every board view shows a running task account as letter and number**<br>• Always show the account a running task uses, as A [1] or B [2], read from the worktree row | [`board-account-always`](design-board-account-always.md) | T22 |  | 0m<br>0m | board, claude |
