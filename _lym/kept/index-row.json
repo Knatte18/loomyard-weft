@@ -1,0 +1,16 @@
+{
+  "slug": "parked-run-gaps",
+  "handle": "T1",
+  "title": "Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c967b8de250537917859ab70e978cd1597ea032c",
+  "landing_time": "2026-12-02T16:50:39Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
