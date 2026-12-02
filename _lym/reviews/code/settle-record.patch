@@ -1,0 +1,606 @@
+diff --git a/contracts/specs/raddle-proposal-spec.md b/contracts/specs/raddle-proposal-spec.md
+index 99fbd84c8..b6b7a1d8f 100644
+--- a/contracts/specs/raddle-proposal-spec.md
++++ b/contracts/specs/raddle-proposal-spec.md
+@@ -31,6 +31,10 @@ The proposal holds these keys:
+   `parts` holds the slugs of the parts concerned, `record_order` the order the record states with the decision id that states it,
+   and `cost` what the departure costs, such as a saving that lands later.
+   It is absent or empty when the order follows every order the record states.
++- `settled_risks` — optional, a list of `{risk, landed}`, one per Open risks bullet of the record whose named tasks have all landed.
++  `risk` is the bullet's whole text and `landed` the slugs of the tasks it names, each set in backticks in the bullet.
++  No part carries a settled risk, and the operator reads it apart from the parts' open risks.
++  It is absent or empty when no risk is settled.
+ - `cost` — the proposal's cost.
+ 
+ A part holds:
+@@ -53,7 +57,7 @@ A part holds:
+   Raddle-File writes every record it files with that change as the bullet `` - `<entry>` — changes: <text> ``, whatever the Sketch's action was, so the Sketch's id never reaches the plan gate.
+   The Sketch's own record keeps its bullets.
+ - `expected_cost_usd` — a number, or null when a cell the figure rests on reads "too few runs".
+-- `cost_line` — one line saying what the figure rests on.
++- `cost_line` — one line saying what the figure rests on and why the part's split stands.
+ 
+ `cost` holds:
+ 
+@@ -87,8 +91,13 @@ The gate, `raddle-propose` and `raddle-approve` run the checks of the proposal a
+ 
+ - `decision-unbuilt` — a decision id of the record that no part builds.
+ - `decision-unknown` — a decision id a part builds that the record does not hold.
+-- `criterion-uncarried`, `risk-uncarried` — an Acceptance criterion or Open risk bullet of the record that no part carries.
++- `criterion-uncarried`, `risk-uncarried` — an Acceptance criterion or Open risk bullet of the record that no part carries;
++  an Open risk bullet `settled_risks` lists is exempt.
+ - `criterion-unknown`, `risk-unknown` — a bullet a part carries that the record does not hold.
++- `risk-settled-invalid` — a `settled_risks` entry whose `risk` is no Open risks bullet of the record or is carried by a part too,
++  whose `landed` is empty or lists a slug the bullet does not set in backticks,
++  or whose bullet sets in backticks a task or project open on the board, the run's own entry aside.
++  A task gone from the board passes as landed.
+ - `pattern-uncarried`, `pattern-shared` — a PATTERN change of the record that no part carries, or that two parts carry.
+ - `pattern-unknown` — a PATTERN id a part carries that the record's PATTERN changes do not hold.
+ - `pattern-cluster-invalid` — a `pattern_clusters` mapping of an id its part does not carry, a second mapping of one id, or a `text` that is empty, spans lines or runs past the PATTERN rule-text cap.
+@@ -156,7 +165,7 @@ Auto and perch mode file with no approval match, and `raddle-approve` refuses in
+       "criteria": ["D1 and D2: every session leaves one record file"],
+       "pattern_changes": [],
+       "expected_cost_usd": null,
+-      "cost_line": "the jacquard cell reads too few runs"
++      "cost_line": "the jacquard cell reads too few runs; one part, since the work changes a single package"
+     }
+   ],
+   "cost": {
+diff --git a/contracts/stencils/loom/loom-rubric-raddle-review.md b/contracts/stencils/loom/loom-rubric-raddle-review.md
+index 26e80377d..04385d405 100644
+--- a/contracts/stencils/loom/loom-rubric-raddle-review.md
++++ b/contracts/stencils/loom/loom-rubric-raddle-review.md
+@@ -31,12 +31,15 @@ Judge the split's judgement, not its format:
+ - **The seams hold.**
+   Each part's contract, what it takes, delivers and exports, matches what the parts on its `depends_on` path deliver.
+   A part that takes what no part before it delivers is a finding.
+-- **The cut runs the most parts at once.**
+-  The split adds no part to gain concurrency: its part count is what the work gives.
+-  Of the cuts with that part count, it takes the one that lets the most parts run at once:
++- **The split files as few parts as the work allows.**
++  Each part pays a run's fixed cost.
++  Two parts that change the same packages, or that must run in series anyway, and that together stay within the bound below, are a finding:
++  they merge into one part.
++  A split stands only where its parts run in parallel on different packages, or where one part would pass the bound below,
++  and each part's `cost_line` says why its split stands.
++  Of the cuts with the fewest parts, the split takes the one that lets the most parts run at once:
+   the one with a short `depends_on` chain and the most parts with no `depends_on` path between them.
+-  A part added only so parts run at once is a finding,
+-  and so is a cut that runs fewer parts at once than another cut with the same part count.
++  A cut that runs fewer parts at once than another cut with as many parts is a finding.
+ - **No part guesses at another's interface.**
+   When one part builds what another uses, `depends_on` chains them, or both parts' bodies fix the same interface.
+   Two unchained parts where one uses what the other builds, with no interface fixed in both bodies, is a finding.
+@@ -50,11 +53,17 @@ Judge the split's judgement, not its format:
+   with a seam that holds, is a finding.
+   So is a `jacquard` part with no shared interface or data shape that needs one plan.
+ - **Each part's recipe and profile fit it.**
+-  `darn` is the default and `light` its profile; `solid` needs a data risk, a wide change or a bundle.
++  `darn` is the default and `light` its profile; `solid` needs a data risk,
++  and a part's size, the packages it touches or the lines it changes are no reason for it.
++  A part that bundles unrelated changes on different packages is split, never raised to `solid`.
+   Each cost line rests on the cells it cites and states the sum of its part's package sizes.
+ - **Running work is ordered.**
+   A part with no `depends_on` on a run in flight or a released task that changes the same package
+   or behaviour the part reads, where the overlap is more than a few lines, is a finding.
++- **An open risk on unlanded work is a dependency.**
++  A part that carries an open risk naming a task that has not landed, and that could break that task or be broken by it,
++  with no `depends_on` on that task, is a finding.
++  So is a `settled_risks` entry naming a task gone from the board that the main branch's history does not show landed.
+ - **Every part lands whole.**
+   Code whose only production caller a later part builds, or a criterion a later part's work makes true, is a finding.
+ - **The later decision wins.**
+@@ -81,10 +90,12 @@ Every finding carries one class: `design`, `scope`, `decision` or `consistency`.
+ Their generic meanings are in burler's review step; this section does not restate them.
+ In this segment, `design` means the split is wrong:
+ a decision no part can build, a seam that does not hold,
+-a part added only so parts run at once,
+-a cut that runs fewer parts at once than another cut with the same part count,
++two parts that should merge into one,
++a cut that runs fewer parts at once than another cut with as many parts,
+ labels that do not match the packages a part changes,
+-a part past its bound, an overlap with running work left unordered, a part that does not land whole,
++a part past its bound, an overlap with running work left unordered,
++an open risk on unlanded work with no dependency, a settled risk whose task has not landed,
++a part that does not land whole,
+ a part that builds a replaced decision,
+ or a recipe or profile that does not fit its part.
+ In this segment, `decision` means a question only the run's parent can settle:
+diff --git a/contracts/stencils/raddle/raddle-template-agent.md b/contracts/stencils/raddle/raddle-template-agent.md
+index 7f660bd70..fa14e0b7e 100644
+--- a/contracts/stencils/raddle/raddle-template-agent.md
++++ b/contracts/stencils/raddle/raddle-template-agent.md
+@@ -25,7 +25,7 @@ Your whole product is one proposal file; lym files what is approved, by the oper
+ 
+ Read these before you design anything:
+ 
+-- The Sketch's decision record at `{{.decision_record_path}}`. It is the scope you split; every decision, risk, criterion and PATTERN change in it must land in a part.
++- The Sketch's decision record at `{{.decision_record_path}}`. It is the scope you split; every decision, criterion and PATTERN change in it, and every open risk that is not settled, must land in a part.
+ - The board: `lym board list`, then `lym board get '{"slug":"<slug>"}'` for every entry that touches the Sketch's packages or carries one of the Sketch's module labels.
+ - The runs in flight: `lym loom peers`.
+ - The measured costs: `lym report cost` prints them as JSON, and `lym report timing` prints the timings.
+@@ -48,11 +48,13 @@ A fork does not serve here: it inherits this session's whole context.
+ 
+ Put no design question to the operator before the proposal passes the spec's checks: settle the split yourself from the Sketch, the board and the code, so the proposal you bring stands.
+ 
+-- Size each part so one review covers a bounded change.
+-  Cut a `darn` part past about 1,500 changed lines, deleted lines left out, or past about eight packages,
+-  into chained darns wherever a seam holds.
+-  A saving in fixed cost is no reason to merge parts:
+-  the operator takes smaller darns and more reviews over one large part.
++- File as few parts as the work allows: each part pays a run's fixed cost, whatever its size.
++  Merge into one part the work that changes the same packages, or that must run in series anyway.
++  Split only where the parts can run in parallel on different packages,
++  or where one part would exceed what one run builds:
++  a `darn` part past about 1,500 changed lines, deleted lines left out, or past about eight packages,
++  cut into chained darns wherever a seam holds.
++  Weigh each part's fixed run cost against its size, and say in each part's `cost_line` why its split stands.
+ - Keep work in one `jacquard` part only when it shares one interface or data shape that a single plan must fix,
+   and name that interface in the part's `cost_line`.
+   A part is filed with its decision record, so a part that needs a plan names `jacquard`, never `tapestry`.
+@@ -60,8 +62,11 @@ Put no design question to the operator before the proposal passes the spec's che
+   For each, say why it needs its own plan and cannot run as darns,
+   and put the cheaper split and its price in `next_best`.
+ - `darn` is the default recipe.
+-  Give a darn part the profile `light`, and `solid` only when it risks data, changes widely
+-  or bundles unrelated changes; say which in the text around the table.
++  Give a darn part the profile `light`, and `solid` only when it risks data;
++  in the text around the table, name each `solid` part and the data it risks.
++  A part's size, the packages it touches or the lines it changes are no reason for `solid`:
++  the Sketch's Discussion already reviewed its design.
++  Split a part that bundles unrelated changes on different packages instead of raising it to `solid`.
+   A part that only writes docs or measures takes `docs`.
+ - Order the parts by what each takes from the others, and keep two parts with no order between them off the same package.
+ - Compare each part's packages with the changed paths of every run in flight and with every released task.
+@@ -70,8 +75,12 @@ Put no design question to the operator before the proposal passes the spec's che
+   A part that renames or moves names across the repository depends on every released task that is not done.
+   Leave an edge out only when the overlap is a few lines that merge by hand,
+   or when the other task removes what the part builds on, and tell the operator which and why.
+-- Never add a part to gain concurrency: the part count stays what the work gives.
+-- Of the cuts with that part count, take the one that lets the most parts run at once:
++- Check every task an open risk of the record names against the board and the main branch's history.
++  When the risk names a task that has not landed, and a part could break that task or be broken by it,
++  put that task in the part's `depends_on` yourself.
++  A risk whose named tasks have all landed is settled:
++  list it in the proposal's `settled_risks` with those tasks, and carry it in no part.
++- Of the cuts with the fewest parts, take the one that lets the most parts run at once:
+   a short `depends_on` chain, and parts with no dependency between them touching different packages.
+ - Never let a part guess at the interface of a part that runs beside it.
+   When one part builds what another uses, either chain them with `depends_on`,
+diff --git a/internal/lenses/config_test.go b/internal/lenses/config_test.go
+index 68f7d03e9..b361511bd 100644
+--- a/internal/lenses/config_test.go
++++ b/internal/lenses/config_test.go
+@@ -427,7 +427,7 @@ func TestConfigTemplate_DecodesAndIsSelfConsistent(t *testing.T) {
+ 
+ 	for lensName, wantSentences := range map[string][]string{
+ 		"coverage": {
+-			"A branch no planned row reaches is a finding.",
++			"a missing test for any other branch is no finding.",
+ 			"uses the operand the record names, not a near one",
+ 		},
+ 		"forced-edits": {"a registration no card lists is a finding"},
+@@ -437,7 +437,9 @@ func TestConfigTemplate_DecodesAndIsSelfConsistent(t *testing.T) {
+ 			"reflective seam test",
+ 		},
+ 		"code-affected-set": {"PATTERN.md", "Declared PATTERN changes landed", "Commit messages and departures"},
+-		"code-tests":        {"Your list: per behaviour, the test that pins it, or none."},
++		"code-tests": {
++			"Your list: per critical behaviour, the test that pins it, or none.",
++		},
+ 		"board-scope": {
+ 			"that is at most six tool calls",
+ 			"reports only a contradiction with the board",
+diff --git a/internal/lenses/sets/csharp.yaml b/internal/lenses/sets/csharp.yaml
+index 500cd247d..2b9463c26 100644
+--- a/internal/lenses/sets/csharp.yaml
++++ b/internal/lenses/sets/csharp.yaml
+@@ -12,12 +12,14 @@ lenses:
+     they forbid guards or try/catch around the repository's own code, ask for
+     none. Report anything else you notice too — emphasis, never exclusion.
+   test-gaps: |
+-    Focus on test coverage in the xUnit or NUnit style: behavior with no test
+-    at all, missing edge and negative cases in an otherwise-tested member, a
+-    [Theory] or [TestCase] data set missing an obvious case, async code tested
+-    without awaiting the result, and assertions weak enough to pass even if the
+-    code under test regressed. Report anything else you notice too — emphasis,
+-    never exclusion.
++    Focus on test coverage in the xUnit or NUnit style, kept to few broad
++    tests: a behavior that broke before or guards something critical (a break
++    that lands wrong code, loses data, or corrupts a record or run state) with
++    no test that would catch its break, narrow tests one [Theory] or
++    [TestCase] data set could hold, async code tested without awaiting the
++    result, and assertions weak enough to pass even if the code under test
++    regressed. A missing test for any other single case, branch or edge is no
++    finding. Report anything else you notice too — emphasis, never exclusion.
+   performance: |
+     Focus on performance: allocations on hot paths such as boxing, closures and
+     string concatenation in loops, LINQ chains that enumerate more than once or
+diff --git a/internal/lenses/sets/go.yaml b/internal/lenses/sets/go.yaml
+index 1fbfc52bc..e40cb8b25 100644
+--- a/internal/lenses/sets/go.yaml
++++ b/internal/lenses/sets/go.yaml
+@@ -6,11 +6,14 @@ lenses:
+     and failure paths that leave state inconsistent. Report anything else you
+     notice too — emphasis, never exclusion.
+   test-gaps: |
+-    Focus on test coverage: behavior with no test at all, missing edge/negative
+-    cases in an otherwise-tested function, table-driven tests missing an
+-    obvious case their own table structure invites, and assertions weak enough
+-    to pass even if the code under test regressed. Report anything else you
+-    notice too — emphasis, never exclusion.
++    Focus on test coverage, kept to few broad table-driven tests: a behavior
++    that broke before or guards something critical (a break that lands wrong
++    code, loses data, or corrupts a record or run state) with no test that
++    would catch its break, narrow test functions one table-driven test could
++    hold as rows, and assertions weak enough to pass even if the code under
++    test regressed. A missing test for any other single case, branch or edge
++    is no finding. Report anything else you notice too — emphasis, never
++    exclusion.
+   performance: |
+     Focus on performance: unnecessary allocations or copies in hot paths,
+     quadratic or worse patterns over data that can grow, blocking calls where a
+diff --git a/internal/lenses/sets/python.yaml b/internal/lenses/sets/python.yaml
+index 94b33a344..ae5233410 100644
+--- a/internal/lenses/sets/python.yaml
++++ b/internal/lenses/sets/python.yaml
+@@ -10,10 +10,13 @@ lenses:
+     state inconsistent. Report anything else you notice too — emphasis, never
+     exclusion.
+   test-gaps: |
+-    Focus on test coverage in the pytest style: behavior with no test at all,
+-    missing edge and negative cases, a parametrize table missing an obvious
+-    case, fixtures that leak state between tests, and assertions weak enough to
+-    pass even if the code under test regressed. Report anything else you
++    Focus on test coverage in the pytest style, kept to few broad tests: a
++    behavior that broke before or guards something critical (a break that
++    lands wrong code, loses data, or corrupts a record or run state) with no
++    test that would catch its break, narrow tests one parametrized test could
++    hold, fixtures that leak state between tests, and assertions weak enough
++    to pass even if the code under test regressed. A missing test for any
++    other single case, branch or edge is no finding. Report anything else you
+     notice too — emphasis, never exclusion.
+   performance: |
+     Focus on interpreter-level performance: loops that a comprehension, a
+diff --git a/internal/lenses/template.yaml b/internal/lenses/template.yaml
+index 56ecefc64..c3df071df 100644
+--- a/internal/lenses/template.yaml
++++ b/internal/lenses/template.yaml
+@@ -64,11 +64,13 @@ lenses:
+     and failure paths that leave state inconsistent. Report anything else you
+     notice too — emphasis, never exclusion.
+   test-gaps: |
+-    Focus on test coverage: behavior with no test at all, missing edge and
+-    negative cases in an otherwise-tested unit, a parameterized test missing
+-    an obvious case its own table invites, and assertions weak enough to pass
+-    even if the code under test regressed. Report anything else you notice
+-    too — emphasis, never exclusion.
++    Focus on test coverage, kept to few broad tests: a behavior that broke
++    before or guards something critical (a break that lands wrong code, loses
++    data, or corrupts a record or run state) with no test that would catch its
++    break, narrow tests one broad test could hold, and assertions weak enough
++    to pass even if the code under test regressed. A missing test for any
++    other single case, branch or edge is no finding. Report anything else you
++    notice too — emphasis, never exclusion.
+   security: |
+     Focus on security-relevant issues: unchecked or unsanitized input, injection
+     surfaces (command, path, query), unsafe deserialization, secrets or
+@@ -161,20 +163,23 @@ lenses:
+     and "Test economy". Report anything else you notice too — emphasis, never
+     exclusion.
+   coverage: |
+-    Own whether every requirement has a row that would fail if it broke. List
+-    every decision and every acceptance criterion of the decision record, and
+-    every branch and exit the cards' Intents introduce or change, whether or
+-    not the record names it (error returns, early returns, refusals, a loop's
+-    or scan's end without a match, a default case). For each, find the card
+-    whose Intent carries it and the planned test row that reaches it. A
+-    criterion the plan argues holds without a test, waives or defers is a
+-    finding, and so is a decision no card carries. A branch no planned row
+-    reaches is a finding. Apply the Plan-Review rubric's "Fidelity to the
+-    answer key". Check that each path, comparison or default a card states
+-    uses the operand the record names, not a near one, such as the current
+-    directory's parent where the record names the worktree's parent. Your
+-    list: per decision, criterion and branch, the card and the row, or none.
+-    Report anything else you notice too — emphasis, never exclusion.
++    Own whether every requirement has a test that would fail if it broke. List
++    every decision and every acceptance criterion of the decision record. For
++    each, find the card whose Intent carries it and the planned test that
++    reaches it; one broad test may reach many. A criterion the plan argues
++    holds without a test, waives or defers is a finding, and so is a decision
++    no card carries. The repository keeps few broad tests, never one test per
++    case: a branch, exit or refusal the cards introduce or change needs a test
++    of its own only when it broke before or guards something critical, a
++    break that lands wrong code, loses data, or corrupts a record or run
++    state. Such a branch no planned test reaches is a finding, never BLOCKING;
++    a missing test for any other branch is no finding. Apply the Plan-Review
++    rubric's "Fidelity to the answer key". Check that each path, comparison or
++    default a card states uses the operand the record names, not a near one,
++    such as the current directory's parent where the record names the
++    worktree's parent. Your list: per decision and criterion, the card and the
++    test, or none; per critical branch, the test, or none. Report anything
++    else you notice too — emphasis, never exclusion.
+   row-validity: |
+     Own whether each planned test row can do what its card says, and whether
+     it is needed. Open every test function a card extends or names, and the
+@@ -256,13 +261,14 @@ lenses:
+     method, naming the members it missed. Your list: per change, the set you
+     found and the cards that cover it.
+   guard-reach: |
+-    Own whether each guard can be reached. For each guard, refusal, branch or
+-    test row a card adds, trace the sequence of states a real entry point
+-    passes through to reach it. Say whether the state it guards can occur at
+-    that point, and whether the guarded site recurs elsewhere on a path the
+-    card does not guard. A guard whose state cannot occur, and a guarded site
+-    that recurs unguarded, are findings. Your list: per guard, reachable or
+-    not.
++    Own whether each guard can be reached. For each guard, refusal or branch a
++    card adds, trace the sequence of states a real entry point passes through
++    to reach it. Say whether the state it guards can occur at that point, and
++    whether the guarded site recurs elsewhere on a path the card does not
++    guard. A guard whose state cannot occur, and a guarded site that recurs
++    unguarded, are findings. A guard needs no test of its own: one broad test
++    may reach many guards, and a guard no planned test reaches is no finding
++    here. Your list: per guard, reachable or not.
+   repo-invariants: |
+     Own the repository invariants a card breaks without touching the line that
+     breaks them. For each card, check three kinds. Test seams: a field a card
+@@ -302,10 +308,15 @@ lenses:
+     and "Commit messages and departures" where this round's rubric carries
+     them. Your list: per change, the set you found, covered or not.
+   code-tests: |
+-    Own the tests of the diff. For each behaviour the diff adds or changes,
+-    find the test row that would fail if it were broken; a behaviour with no
+-    such row is a finding, a stencil's static prose exempt. Your list: per
+-    behaviour, the test that pins it, or none.
++    Own the tests of the diff. The repository keeps few broad tests, never one
++    test per case. For each behaviour the diff adds or fixes that broke before
++    or guards something critical, a break that lands wrong code, loses data,
++    or corrupts a record or run state, find the test that would fail if it
++    broke; such a behaviour with no such test is a finding, never BLOCKING, a
++    stencil's static prose exempt. A missing test for any other single case,
++    branch, refusal or key is no finding. Narrow tests the diff adds that one
++    broad test could hold are a finding naming the broad test. Your list: per
++    critical behaviour, the test that pins it, or none.
+   code-scope: |
+     Own the diff's trace to the decisions that ask for it. List the decisions:
+     where a plan is the answer key, each `### D<n> — <title>` heading of the
+diff --git a/internal/raddleparser/check.go b/internal/raddleparser/check.go
+index 09bb30d1c..cdba05412 100644
+--- a/internal/raddleparser/check.go
++++ b/internal/raddleparser/check.go
+@@ -20,6 +20,7 @@ const (
+ 	CheckCriterionUnknown       = "criterion-unknown"
+ 	CheckRiskUncarried          = "risk-uncarried"
+ 	CheckRiskUnknown            = "risk-unknown"
++	CheckRiskSettledInvalid     = "risk-settled-invalid"
+ 	CheckPatternUncarried       = "pattern-uncarried"
+ 	CheckPatternShared          = "pattern-shared"
+ 	CheckPatternUnknown         = "pattern-unknown"
+@@ -115,6 +116,9 @@ type BoardContext struct {
+ // a longer id such as D10 is matched whole.
+ var decisionIDPattern = regexp.MustCompile(`\bD[1-9][0-9]*\b`)
+ 
++// backtickSpanPattern matches a span set in backticks, the way a record bullet names a task by its slug.
++var backtickSpanPattern = regexp.MustCompile("`([^`]+)`")
++
+ // Check judges p against record, the Sketch's decision record, and board.
+ // It returns one finding for each instance of a broken rule, in the order the checks run.
+ // It reads the record only through internal/discussionparser.
+@@ -123,6 +127,7 @@ func Check(p Proposal, record []byte, board BoardContext) []Finding {
+ 	c := checker{proposal: p, record: record, board: board, recordIDs: discussionparser.DecisionIDs(record)}
+ 	var findings []Finding
+ 	findings = append(findings, c.coverage()...)
++	findings = append(findings, c.settledRisks()...)
+ 	findings = append(findings, c.criteriaNameDecisions()...)
+ 	for _, slug := range uncheckedEntries(p, board) {
+ 		findings = append(findings, Finding{Check: CheckBoardUnchecked, Detail: fmt.Sprintf("the open entry %q carries a module label of the Sketch and is not in board_checked", slug)})
+@@ -151,6 +156,7 @@ func partBuilds(parts []Part, id string) bool {
+ }
+ 
+ // coverage reports the decisions, criteria, risks and PATTERN changes the parts leave out or invent.
++// A risk the proposal lists as settled is never reported as left out.
+ // It also reports a PATTERN change that more than one part carries.
+ func (c *checker) coverage() []Finding {
+ 	var findings []Finding
+@@ -168,16 +174,23 @@ func (c *checker) coverage() []Finding {
+ 		}
+ 	}
+ 
++	settled := func(bullet string) bool {
++		return slices.ContainsFunc(c.proposal.SettledRisks, func(risk SettledRisk) bool { return risk.Risk == bullet })
++	}
+ 	carried := []struct {
+ 		section, uncarried, unknown string
+ 		texts                       func(Part) []string
++		exempt                      func(string) bool
+ 	}{
+-		{sectionCriteria, CheckCriterionUncarried, CheckCriterionUnknown, func(part Part) []string { return part.Criteria }},
+-		{sectionOpenRisks, CheckRiskUncarried, CheckRiskUnknown, func(part Part) []string { return part.OpenRisks }},
++		{sectionCriteria, CheckCriterionUncarried, CheckCriterionUnknown, func(part Part) []string { return part.Criteria }, func(string) bool { return false }},
++		{sectionOpenRisks, CheckRiskUncarried, CheckRiskUnknown, func(part Part) []string { return part.OpenRisks }, settled},
+ 	}
+ 	for _, kind := range carried {
+ 		bullets := discussionparser.SectionBullets(c.record, kind.section)
+ 		for _, bullet := range bullets {
++			if kind.exempt(bullet) {
++				continue
++			}
+ 			if !slices.ContainsFunc(parts, func(part Part) bool { return slices.Contains(kind.texts(part), bullet) }) {
+ 				findings = append(findings, Finding{Check: kind.uncarried, Detail: fmt.Sprintf("no part carries the %s bullet %q", kind.section, bullet)})
+ 			}
+@@ -216,6 +229,56 @@ func (c *checker) coverage() []Finding {
+ 	return append(findings, c.patternClusters(changes)...)
+ }
+ 
++// settledRisks reports a settled_risks entry that the record and the board do not bear out.
++// An entry holds an Open risks bullet of the record that no part carries, and lists at least one landed task.
++// Each task it lists is set in backticks in the bullet,
++// and no task or project the bullet sets in backticks is open on the board, the run's own entry aside.
++// A task gone from the board passes as landed, since only the main branch's history still shows it.
++func (c *checker) settledRisks() []Finding {
++	bullets := discussionparser.SectionBullets(c.record, sectionOpenRisks)
++	var findings []Finding
++	for _, settled := range c.proposal.SettledRisks {
++		invalid := func(problem string) {
++			findings = append(findings, Finding{Check: CheckRiskSettledInvalid, Detail: fmt.Sprintf("the settled risk %q %s", settled.Risk, problem)})
++		}
++		if !slices.Contains(bullets, settled.Risk) {
++			invalid("is no Open risks bullet of the decision record; way forward: copy the bullet whole into risk")
++			continue
++		}
++		if slices.ContainsFunc(c.proposal.Parts, func(part Part) bool { return slices.Contains(part.OpenRisks, settled.Risk) }) {
++			invalid("is carried by a part too; way forward: drop it from the part's open_risks, or from settled_risks while a task it names has not landed")
++		}
++		if len(settled.Landed) == 0 {
++			invalid("lists no landed task; way forward: list in landed the slug of each task the risk names")
++		}
++		var named []string
++		for _, match := range backtickSpanPattern.FindAllStringSubmatch(settled.Risk, -1) {
++			named = append(named, match[1])
++		}
++		for _, slug := range settled.Landed {
++			if !slices.Contains(named, slug) {
++				invalid(fmt.Sprintf("lists %q in landed, which the risk does not name in backticks; way forward: list only the tasks the risk names", slug))
++			}
++		}
++		for _, slug := range slices.Compact(slices.Sorted(slices.Values(named))) {
++			if c.openWork(slug) {
++				invalid(fmt.Sprintf("names %q, which is open on the board; way forward: carry the risk in a part that depends on %q", slug, slug))
++			}
++		}
++	}
++	return findings
++}
++
++// openWork reports whether slug is a task or project open on the board other than the run's own entry.
++func (c *checker) openWork(slug string) bool {
++	if slug == c.board.Entry {
++		return false
++	}
++	return slices.ContainsFunc(c.board.Entries, func(entry BoardEntry) bool {
++		return entry.Slug == slug && entry.Open && (entry.Kind == KindTask || entry.Kind == KindProject)
++	})
++}
++
+ // patternClusters reports the pattern_clusters mappings the filing could not write.
+ // A mapping fails when its part does not carry its change, or when its change is mapped twice.
+ // It also fails when its text is empty, spans more than one line, or is over the cap of a PATTERN.md entry.
+diff --git a/internal/raddleparser/check_test.go b/internal/raddleparser/check_test.go
+index a5a72419b..eed47cee4 100644
+--- a/internal/raddleparser/check_test.go
++++ b/internal/raddleparser/check_test.go
+@@ -58,6 +58,21 @@ func TestCheck(t *testing.T) {
+ 		{"CriterionUnknown", func(p *Proposal, _ *BoardContext) { p.Parts[0].Criteria = append(p.Parts[0].Criteria, "D1: invented.") }, []string{CheckCriterionUnknown}},
+ 		{"RiskUncarried", func(p *Proposal, _ *BoardContext) { p.Parts[1].OpenRisks = nil }, []string{CheckRiskUncarried}},
+ 		{"RiskUnknown", func(p *Proposal, _ *BoardContext) { p.Parts[0].OpenRisks = append(p.Parts[0].OpenRisks, "Risk nine") }, []string{CheckRiskUnknown}},
++		{"SettledRiskPasses", func(p *Proposal, _ *BoardContext) { settleRiskOnDoneTask(p) }, nil},
++		{"SettledRiskOfATaskGoneFromTheBoardPasses", func(p *Proposal, b *BoardContext) {
++			settleRiskOnDoneTask(p)
++			b.Entries = slices.DeleteFunc(b.Entries, func(entry BoardEntry) bool { return entry.Slug == "done-task" })
++		}, nil},
++		{"SettledRiskCarriedByAPartAndListingATaskItDoesNotName", func(p *Proposal, _ *BoardContext) {
++			settleRiskOnDoneTask(p)
++			p.Parts[1].OpenRisks = []string{riskOnDoneTask}
++			p.SettledRisks[0].Landed = append(p.SettledRisks[0].Landed, "other-open")
++		}, []string{CheckRiskSettledInvalid, CheckRiskSettledInvalid}},
++		{"SettledRiskWhoseTaskIsOpen", func(p *Proposal, b *BoardContext) {
++			settleRiskOnDoneTask(p)
++			b.Entries[slices.IndexFunc(b.Entries, func(entry BoardEntry) bool { return entry.Slug == "done-task" })].Open = true
++			p.BoardChecked = append(p.BoardChecked, BoardCheck{Slug: "done-task", Revised: "2026-11-01T11:00:00Z"})
++		}, []string{CheckRiskSettledInvalid}},
+ 		{"PatternUncarried", func(p *Proposal, _ *BoardContext) { p.Parts[1].PatternChanges = nil }, []string{CheckPatternUncarried}},
+ 		{"PatternSharedByTwoParts", func(p *Proposal, _ *BoardContext) {
+ 			p.Parts[1].PatternChanges = append(p.Parts[1].PatternChanges, "PATTERN-a")
+@@ -239,6 +254,12 @@ func mergeIntoOnePart(p *Proposal) {
+ 	p.Parts = []Part{first}
+ }
+ 
++// settleRiskOnDoneTask moves the second part's open risk, which names the landed done-task, into settled_risks.
++func settleRiskOnDoneTask(p *Proposal) {
++	p.Parts[1].OpenRisks = nil
++	p.SettledRisks = []SettledRisk{{Risk: riskOnDoneTask, Landed: []string{"done-task"}}}
++}
++
+ // dependOnGoneEntry makes the second part depend on an entry the proposal weighed that is not on the board.
+ func dependOnGoneEntry(p *Proposal) {
+ 	p.BoardChecked = append(p.BoardChecked, BoardCheck{Slug: "landed-thing", Revised: "2026-11-01T08:00:00Z"})
+diff --git a/internal/raddleparser/doc.go b/internal/raddleparser/doc.go
+index 2f66f0410..6cf5a1a90 100644
+--- a/internal/raddleparser/doc.go
++++ b/internal/raddleparser/doc.go
+@@ -17,5 +17,7 @@
+ // A BoardContext with Perch set is a perch-mode run's, whose split perch approves the proposal:
+ // Check then allows one task or one project whose slug is the run's own entry, which the slug rules exempt.
+ // Check refuses a part's `pattern_clusters` mapping the filing could not write.
++// An Open risks bullet the proposal lists under `settled_risks` needs no part to carry it.
++// Check refuses such an entry while a task the bullet names in backticks is open on the board.
+ // RecheckBoard is the second look at the board at approval and at filing.
+ package raddleparser
+diff --git a/internal/raddleparser/fixture_test.go b/internal/raddleparser/fixture_test.go
+index 34831fe10..2d5200000 100644
+--- a/internal/raddleparser/fixture_test.go
++++ b/internal/raddleparser/fixture_test.go
+@@ -24,7 +24,7 @@ The second decision.
+ ## Open risks
+ 
+ - Risk one
+-- Risk two
++- Risk two waits on §done-task§.
+ 
+ ## Acceptance criteria
+ 
+@@ -54,7 +54,7 @@ func validProposal() Proposal {
+ 			{
+ 				Slug: "part-b", Title: "Part B", Type: "feature", Labels: []string{"mod-b"}, Recipe: RecipeJacquard, Profile: "standard",
+ 				Decisions: []string{"D2"}, Packages: []Package{{Path: "internal/b", Size: 10}}, DependsOn: []string{"part-a"},
+-				OpenRisks: []string{"Risk two"}, Criteria: []string{"D2: second holds."}, PatternChanges: []string{"PATTERN-b"},
++				OpenRisks: []string{riskOnDoneTask}, Criteria: []string{"D2: second holds."}, PatternChanges: []string{"PATTERN-b"},
+ 				CostLine: "one tapestry part",
+ 			},
+ 		},
+@@ -62,8 +62,11 @@ func validProposal() Proposal {
+ 	}
+ }
+ 
++// riskOnDoneTask is the fixture record's Open risks bullet that names the landed task done-task.
++const riskOnDoneTask = "Risk two waits on `done-task`."
++
+ // validBoard returns a board context in which the fixture proposal passes.
+-// The Sketch is the run's own entry, and the other open entry is weighed.
++// The Sketch is the run's own entry, the other open entry is weighed, and done-task has landed.
+ func validBoard() BoardContext {
+ 	return BoardContext{
+ 		Sketch:       "sketch-x",
+@@ -72,6 +75,7 @@ func validBoard() BoardContext {
+ 		Entries: []BoardEntry{
+ 			{Slug: "sketch-x", Kind: KindTask, Labels: []string{"mod-a", "sketch"}, Open: true, Revised: "2026-11-01T09:00:00Z"},
+ 			{Slug: "other-open", Kind: KindTask, Labels: []string{"mod-z"}, Open: true, Revised: "2026-11-01T10:00:00Z"},
++			{Slug: "done-task", Kind: KindTask, Labels: []string{"mod-a"}, Open: false, Revised: "2026-11-01T11:00:00Z"},
+ 		},
+ 		TypeLabels:      []string{"feature", "fix", "sketch"},
+ 		LabelVocabulary: []string{"mod-a", "mod-b", "mod-z"},
+diff --git a/internal/raddleparser/proposal.go b/internal/raddleparser/proposal.go
+index 0a8a0ed0c..3f3169ff6 100644
+--- a/internal/raddleparser/proposal.go
++++ b/internal/raddleparser/proposal.go
+@@ -45,7 +45,18 @@ type Proposal struct {
+ 	Parts        []Part       `json:"parts"`
+ 	// OrderDepartures lists every place the parts' order departs from an order the Sketch's decision record states.
+ 	OrderDepartures []OrderDeparture `json:"order_departures,omitempty"`
+-	Cost            Cost             `json:"cost"`
++	// SettledRisks lists the record's Open risks bullets whose named tasks have all landed; no part carries them.
++	SettledRisks []SettledRisk `json:"settled_risks,omitempty"`
++	Cost         Cost          `json:"cost"`
++}
++
++// SettledRisk is an Open risks bullet of the Sketch's decision record that needs no part to carry it.
++// Every task the bullet names has landed.
++// Risk is the bullet's whole text, and Landed the slugs of the tasks it names, each set in backticks in the bullet.
++// The operator reads it apart from the parts' open risks.
++type SettledRisk struct {
++	Risk   string   `json:"risk"`
++	Landed []string `json:"landed"`
+ }
+ 
+ // OrderDeparture is one place the proposal orders parts against an order the Sketch's decision record states:
