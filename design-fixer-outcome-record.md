@@ -2,7 +2,7 @@
 
 `fixer-outcome-record` · Task · enhancement, gate, report · draft
 
-Depends on: [`budget-package-check`](design-budget-package-check.md)
+Depends on: [`budget-package-check`](design-budget-package-check.md), [`config-version-skew`](design-config-version-skew.md)
 
 ## Seen (2026-12-02)
 

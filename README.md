@@ -24,7 +24,7 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P1 Cut gate, test and verify time](project-gate-time-down.md) (2)
+## [P1 Cut gate, test and verify time](project-gate-time-down.md) (3)
 
 [`gate-time-down`](design-gate-time-down.md) · Age 1d · Owner `neve`
 
@@ -35,6 +35,12 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **The gate fails a touched Go test package over its time budget after one re-run, with hub-set exemptions** | [`budget-package-check`](design-budget-package-check.md)<br>[Sketch](decision-budget-package-check.md) | darn · light | Code-Burler-Review | neve |  | 1h<br>1h | gate, pattern |
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T6 | `draft` **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) | darn | T10<br>T7 |  |  | 1h<br>0m | gate, report |
 
 ### Enhancements (1)
 
@@ -158,7 +164,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Land pushes before its deploy, and a Finalize halt names the log of the failure it judged** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn | Drift-Recheck | neve |  | 4h<br>1h | batten, landing, deploy, gate |
+| T5 | **Land pushes before its deploy, and a Finalize halt names the log of the failure it judged** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn | Describe | neve |  | 4h<br>1h | batten, landing, deploy, gate |
 | T8 | **One settler per Code-Review stop, and gate and fixer wait for the writer's recorded decision** | [`loom-stop-races`](design-loom-stop-races.md) | darn | Code-Burler-Fix | neve |  | 1d<br>1h | loom, darn, shuttle |
 
 ### Layer A (1)
@@ -213,7 +219,7 @@ The findings and fixes that bring gate, test and verify time back down
 | F3 |  | **Reach the Septim farm from away over a private network such as Tailscale**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) |  | 3h<br>3h | farm, docs |
 | F8 |  | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) |  | 3h<br>2h | farm, dotnet |
 
-## [P0 Root: entries under no project](project-root.md) (12)
+## [P0 Root: entries under no project](project-root.md) (11)
 
 Owner `neve`
 
@@ -236,12 +242,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn | T8 |  |  | 1d<br>1h | loom, dobby, batten, tender |
 
-### Draft (2)
+### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | `draft` **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) | darn |  |  |  | 1d<br>0m | reed, testkit |
-| T6 | `draft` **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) | darn | T10 |  |  | 1h<br>0m | gate, report |
 
 ### Research (1)
 
