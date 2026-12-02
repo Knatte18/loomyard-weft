@@ -35,7 +35,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  | 2d<br>1d | testkit |
 | B2 |  | **Rename the implementer row Webster to Weave, showing the implementer beside it**<br>• The row shows Webster while Weaver runs it; the shared row name Weave, the implementer shown beside it | [`implement-row-name`](design-implement-row-name.md) |  | 1h<br>1h | shed, loom, webster, weaver |
 
-## Enhancements (12)
+## Enhancements (13)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -47,6 +47,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  |  | 1d<br>1d | reed, testkit |
 | E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  |  | 2d<br>1d | webster |
 | E8 |  | **Raddle turns an open risk on an unlanded task into a dependency, and drops risks whose tasks landed**<br>• Raddle sets depends_on from open risks naming unlanded tasks and treats risks on landed tasks as settled | [`raddle-risks-to-deps`](design-raddle-risks-to-deps.md) |  |  | 13m<br>13m | loom, stencil |
+| E9 |  | **Raddle gives a darn part from a Sketch light, and solid only when it risks data**<br>• Narrow raddle's solid exception for darn parts to data risk, since the Sketch already reviewed the design | [`raddle-sketch-darn-light`](design-raddle-sketch-darn-light.md) |  |  | 0m<br>0m | stencil, loom, profiles |
 | E10 | L | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) |  |  | 18h<br>1h | report, gate |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  |  | 20h<br>20h | claude, gate, testkit |
 | E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  |  | 20h<br>20h | tools |
