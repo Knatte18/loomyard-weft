@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 07:03 UTC; every age below is as of then.
+Rendered 2026-12-02 07:04 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -22,18 +22,18 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 The findings and fixes that bring gate, test and verify time back down
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Risk rank lays the whole review profile, and the risk budget code meets its patterns** | [`risk-budget-full-profile`](design-risk-budget-full-profile.md) | darn | Code-Burler-Fix | neve |  | 11h<br>10h | loom, gate, profiles |
+| T9 | **Patterns and review rubrics ask for few broad tests, never one per case** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) | darn | starting · Worktree-Create | neve |  | 10h<br>10h | pattern, gate, testkit, stencil, burler, loom |
 
-### Ready (2)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Patterns and review rubrics ask for few broad tests, never one per case** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) | darn |  | 1 |  | 10h<br>10h | pattern, gate, testkit, stencil, burler, loom |
-| T12 | **Finalize runs only tier2, which has no test result cache** | [`finalize-tier2-no-cache`](design-finalize-tier2-no-cache.md) | darn |  | 4 |  | 10h<br>10h | gate |
+| T12 | **Finalize runs only tier2, which has no test result cache** | [`finalize-tier2-no-cache`](design-finalize-tier2-no-cache.md) | darn |  | 3 |  | 10h<br>10h | gate |
 
 ### Layer A (2)
 
@@ -84,7 +84,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md)<br>[Sketch](decision-fabric-engine-redesign.md) | raddle |  | 3 |  | 18h<br>10h | fabric, pattern |
+| T13 | **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md)<br>[Sketch](decision-fabric-engine-redesign.md) | raddle |  | 2 |  | 18h<br>10h | fabric, pattern |
 
 ## [P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package](project-bug-wave-2026-12.md) (5)
 
@@ -174,7 +174,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **areaengine.Scope is reached by no main package**<br>• Upkeep test flags internal/areaengine.Scope as dead production code | [`areaengine-scope-unreached`](design-areaengine-scope-unreached.md) | darn |  | 2 |  | 11h<br>11h | creel, cwd |
+| T8 | **areaengine.Scope is reached by no main package**<br>• Upkeep test flags internal/areaengine.Scope as dead production code | [`areaengine-scope-unreached`](design-areaengine-scope-unreached.md) | darn |  | 1 |  | 11h<br>11h | creel, cwd |
 
 ### Draft (1)
 
