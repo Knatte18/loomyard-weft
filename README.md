@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 16:46 UTC; every age below is as of then.
+Rendered 2026-12-02 16:48 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 5% used, resets Dec 9 13:00 UTC, read 0m ago |
 | `account2` | 5h 100% used, resets Dec 2 17:00 UTC, read 3h ago · 7d 62% used, resets Dec 2 16:00 UTC, read 3h ago |
-| New worktree's account | `account1`: seven_day: 95% headroom, resets in 164h13m, 0.6%/h |
+| New worktree's account | `account1`: seven_day: 95% headroom, resets in 164h12m, 0.6%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -96,7 +96,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Automatic intake and bug triage under full autonomy, and one rolling event record per hub**<br>• Dobby runs intake on a timer, the orch bundles bug notes, and every action and choice lands in order in one hub record | [`intake-under-full-autonomy`](design-intake-under-full-autonomy.md)<br>[Sketch](decision-intake-under-full-autonomy.md) | raddle |  | 1 |  | 2d<br>31m | dobby, board, orch, report |
+| T2 | **Automatic intake and bug triage under full autonomy, and one rolling event record per hub**<br>• Dobby runs intake on a timer, the orch bundles bug notes, and every action and choice lands in order in one hub record | [`intake-under-full-autonomy`](design-intake-under-full-autonomy.md)<br>[Sketch](decision-intake-under-full-autonomy.md) | raddle |  | 1 |  | 2d<br>33m | dobby, board, orch, report |
 
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (7)
 
@@ -185,13 +185,13 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | darn · docs |  | 2 |  | 2d<br>1m | farm, gate |
+| T3 | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | darn · docs |  | 2 |  | 2d<br>0m | farm, gate |
 
 ### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **A farm lease hosts the budget re-run of its own attempt** | [`farm-lease-budget-rerun`](design-farm-lease-budget-rerun.md) |  | 31m<br>31m | gate |
+| E4 |  | **A farm lease hosts the budget re-run of its own attempt** | [`farm-lease-budget-rerun`](design-farm-lease-budget-rerun.md) |  | 32m<br>32m | gate |
 | E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 23h<br>20h | farm, gate |
 
 ### Features (2)

@@ -4,6 +4,7 @@
 
 The trial of the gate farm on Septim, which only the operator can start (D21 of the farm's design).
 The operator started it on 2026-12-02.
+Sleep and wake are out of the trial (operator, 2026-12-02): the operator shuts Septim and its listener down when the farm is not in use.
 
 It measures:
 
@@ -12,7 +13,6 @@ It measures:
   The trial runs that paste on the real Windows and WSL2 pair, the desktop shortcut, the fetch across the LAN and the "Press a key to close this window." wait, which its tests did not run.
 - The start probes on a Septim set up as D19 says.
 - Two concurrent runs, with their peak memory beside a full RAM root.
-- A night idle and a wake from sleep.
 - Verdict parity with Neve on one tree.
 - A listing of what changed on WSL2's disk across a run.
 - Whether `/mnt/wslg` is still mounted once `guiApplications=false` is set.
@@ -26,7 +26,7 @@ Neve reaches Septim's WSL2 as root with `ssh -p 2222 root@septim.lan`, through a
 WSL2 stays up through a minimized Windows window titled "Neve SSH"; closing it ends the access.
 Septim must keep NAT networking: mirrored networking is ruled out because it makes the farm very slow (operator).
 The run uses that SSH access for every step inside WSL2.
-Every step that needs Windows or the operator's hands (the paste into a fresh distro's Windows console, the desktop shortcut, the "Press a key" wait, sleep and wake, the Windows listener lock probe)
+Every step that needs Windows or the operator's hands (the paste into a fresh distro's Windows console, the desktop shortcut, the "Press a key" wait, the Windows listener lock probe)
 goes to the parent as one question listing the exact steps, and the parent asks the operator.
 
 ## Cap
@@ -35,7 +35,6 @@ goes to the parent as one question listing the exact steps, and the parent asks 
 - One start-probe pass.
 - One pair of concurrent runs of `lym gate test --upto 2` on one tree, measured once.
 - One verdict-parity comparison: the same tree's `lym gate test --upto 2` on Neve and on the farm, once each.
-- One night idle and one wake, only if the operator does them on the same day; otherwise the report names them as not run.
 - One `apt-get update` plus one install as root, and one held-lock answer.
 - The disk listing, the `/mnt/wslg` check and the name-resolution check, once each.
 
