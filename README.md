@@ -146,11 +146,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`gate-farm`](design-gate-farm.md) · Age 3d · Lane `fast` · Owner `neve`
 
-### Draft (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Tier2 passes whole on the farm**<br>• SHELL=/bin/bash on farm runs, tests needing a Claude account or nesting a runner stay local, no warning in parsed JSON | [`farm-tier2-green`](design-farm-tier2-green.md) | darn |  |  | `auto` | 44m<br>0m | farm, gate, reed, loom |
+| T1 | **Tier2 passes whole on the farm**<br>• SHELL=/bin/bash on farm runs, tests needing a Claude account or nesting a runner stay local, no warning in parsed JSON | [`farm-tier2-green`](design-farm-tier2-green.md) | darn · light |  | 1 | `auto` | 44m<br>0m | farm, gate, reed, loom |
 
 ### Enhancements (3)
 

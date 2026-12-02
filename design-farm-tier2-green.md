@@ -1,6 +1,6 @@
 # Tier2 passes whole on the farm
 
-`farm-tier2-green` · Task · bug, farm, gate, reed, loom · draft
+`farm-tier2-green` · Task · bug, farm, gate, reed, loom
 
 ## Seen (2026-12-02)
 
