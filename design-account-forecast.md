@@ -1,6 +1,6 @@
 # The auto pick orders Claude accounts by a forecast from measured rates, shown in the overview, lym beam status and lym claude account show
 
-`account-forecast` · Task · feature, claude, batten, orch, board, cwd, shuttle · running · Friction-Reflect
+`account-forecast` · Task · feature, claude, batten, orch, board, cwd, shuttle · done
 
 Decision record: [Sketch](decision-account-forecast.md)
 
