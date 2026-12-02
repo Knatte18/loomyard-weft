@@ -1,0 +1,11 @@
+internal/configreg/configreg_test.go
+internal/farmserve/doc.go
+internal/farmserve/serve.go
+internal/gatecli/doc.go
+internal/gatecli/farmchoice.go
+internal/gatecli/farmchoice_test.go
+internal/gatecli/farmroute.go
+internal/gateslot/config.go
+internal/gateslot/config_test.go
+internal/gateslot/doc.go
+internal/gateslot/tiers.go
