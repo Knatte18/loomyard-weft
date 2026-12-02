@@ -1,6 +1,6 @@
 # A loaded farm stays connected, and a farm host runs tiers with its own parallel settings
 
-`farm-silence-and-parallel` · Task · bug, enhancement, farm, gate · running · Code-Burler-Fix
+`farm-silence-and-parallel` · Task · bug, enhancement, farm, gate · running · Code-Bouncer
 
 Keeps a loaded farm connected instead of sending its calls local,
 and lets a farm host run tiers with its own parallel settings.
