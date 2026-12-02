@@ -1,0 +1,17 @@
+{
+  "slug": "dobby-intake-triage",
+  "handle": "T5",
+  "title": "Under full autonomy the dobby starts intake on a timer, concludes the intake agent, and lists bug notes to the orch for triage",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "73d6b3e6bf5e454fe25ef7e4489375e6adebd0eb",
+  "landing_time": "2026-12-02T20:22:13Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
