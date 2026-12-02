@@ -1,6 +1,6 @@
 # Config modules motif and jacquard replace tapestry and loom.discussion, moved by a cross-module move table
 
-`motif-jacquard-config` · Task · enhancement, config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern · running · Plan-Bouncer
+`motif-jacquard-config` · Task · enhancement, config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern · running · Dependency-Await
 
 Decision record: [Sketch](decision-motif-jacquard-config.md)
 
