@@ -904,7 +904,7 @@
       "isolated": false,
       "brief": "The dry-lane notice reads as an empty lane while a member task runs",
       "body": "## Seen (2026-12-02)\n\nThe dobby posts `\u003cproject\u003e: the fast-lane project has no released task that can start before another entry is done`\nthe moment a lane's last startable task starts (`noticeDryLanes` in `internal/dobbyengine/starts.go`).\nThat is by design, so the next task is proposed while the current one runs, but it reads as a lane with nothing going:\nit came for `fabric-core` while `fabric-reader-first` started, and for `gate-farm` while `farm-run-shell-locale` started.\n\n## Idea\n\nThe notice names the member run going and the released tasks that wait on it, such as\n`gate-farm: farm-run-shell-locale runs; farm-tmux-rest-diagnose waits on it; no other released task can start; way forward: propose the next task to the operator`.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-02T18:41:32Z",
       "revised": "2026-12-02T20:40:44Z",
       "released": "2026-12-02T20:40:45Z",
