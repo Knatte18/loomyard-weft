@@ -24,7 +24,7 @@
 - `plan:internal/shedrun#ParseIndexRow`
 - `plan:internal/shedrun#IndexRow`
 - `plan:internal/shedrun#IndexRowRel`
-- `plan:internal/shedrun#KeptDirRel`
+- `internal/shedrun#KeptDirRel`
 - `plan:internal/gitrepo#TreeEntry`
 - `plan:internal/gitrepo#Repo.TreeEntriesUnderDirAtRevision`
 - `internal/reportengine#Open`

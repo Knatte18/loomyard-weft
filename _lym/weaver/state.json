@@ -1,0 +1,375 @@
+{
+  "runGuid": "f04ad4b94034aa308551dccef1c57617",
+  "planRecordsCommit": "9096b8b38d9463191db8a1e4bac8357c3d20a659",
+  "planFingerprint": "4527edd4f22fe30933d21d4d734ee9e5581c511213c5a4341ba72446f4a06e57",
+  "planFileHashes": {
+    "00-overview.md": "d352d1c82e82f81f35f25430dc8ba44745878b0507c685405240428ff93dd639",
+    "01-kept-directory.md": "a97d203aa7be9b1c5da5b7d13d917dda645b9bfa75ec3c0c5fb8d8c7f7cb7f8d",
+    "02-landing-records.md": "631f8e7be047170c4a4b97c46b0425330c11656771dd699514df23cfcac213da",
+    "03-kept-parent-asks.md": "fc741fc35921163223c53770a5ef3d917fc4d1039a18669b7730a5601b63d48c",
+    "04-kept-landing-fixer-reports.md": "09086bc2cc5b55d4e44e00268119d03936a0ff6d439afacd052358d56202a5bd",
+    "05-merge-returns-sha.md": "02d2472e867e6b474432865325d92e07760cb87d2fc3b533310682fc69e0a829",
+    "06-find-landing.md": "9b79d4f308c1904d66dc6688d7d1e1c6605e43a5e1bfbe048ffcf5a8411b9448",
+    "07-finalize-index-row.md": "ac09def10c5b8a8d18bf9d67b7d337f16987ad4cd2b8d2e315f6e70a2d36a8fd",
+    "08-tree-entries.md": "f978e9ccdd71c8015611a8be9b34d091f755ebd1bfb6009bac1d70931ecd9011",
+    "09-report-landed.md": "46825174f2ce36b7e3bd9c40ea0697127be6181b42324dfd872c0e9d5a598206",
+    "10-pattern-retention.md": "991ac182fdcc9827ed783536a602d7d94248f1aaa22f914670a2d27c90a480c1"
+  },
+  "planOverviewFrameHash": "788c4a404769f2f8cbf2d7215a2a33e2c2f9f152b0a60e4d048b19c92dbdea4a",
+  "partition": [
+    {
+      "cards": [
+        "01-kept-directory"
+      ],
+      "profile": "dag",
+      "estimate": 204660,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 65820,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 624,
+            "reads": {
+              "file:docs/overview.md": 26856,
+              "file:internal/fabricengine/doc.go": 9084,
+              "file:internal/loomcli/doc.go": 4656,
+              "file:internal/lymdirs/doc.go": 240,
+              "file:internal/shedrun/doc.go": 360,
+              "package:docs": 2000,
+              "package:internal/fabricengine": 2000,
+              "package:internal/loomcli": 2000,
+              "package:internal/loomengine": 2000,
+              "package:internal/lymdirs": 2000,
+              "package:internal/shedrun": 2000,
+              "tests:docs": 2000,
+              "tests:internal/fabricengine": 2000,
+              "tests:internal/loomcli": 2000,
+              "tests:internal/loomengine": 2000,
+              "tests:internal/lymdirs": 2000,
+              "tests:internal/shedrun": 2000
+            },
+            "messages": 8.64,
+            "written": 60240.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-landing-records",
+        "04-kept-landing-fixer-reports"
+      ],
+      "profile": "dag",
+      "estimate": 189408,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 20220,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 456,
+            "reads": {
+              "file:internal/shedrun/doc.go": 360,
+              "package:internal/shedrun": 2000,
+              "tests:internal/shedrun": 2000
+            },
+            "messages": 6.48,
+            "written": 45168
+          },
+          {
+            "card": 4,
+            "card_text": 708,
+            "reads": {
+              "file:internal/landingshed/doc.go": 2040,
+              "file:internal/loomcli/doc.go": 4656,
+              "file:internal/shedrun/doc.go": 360,
+              "package:internal/landingshed": 2000,
+              "package:internal/loomcli": 2000,
+              "package:internal/shedrun": 2000,
+              "tests:internal/landingshed": 2000,
+              "tests:internal/loomcli": 2000,
+              "tests:internal/shedrun": 2000
+            },
+            "messages": 6.48,
+            "written": 45420
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-kept-parent-asks",
+        "06-find-landing"
+      ],
+      "profile": "dag",
+      "estimate": 187550,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 22124,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 720,
+            "reads": {
+              "file:internal/burlerengine/doc.go": 3912,
+              "package:internal/burlerengine": 2000,
+              "tests:internal/burlerengine": 2000
+            },
+            "messages": 9.18,
+            "written": 64062
+          },
+          {
+            "card": 6,
+            "card_text": 408,
+            "reads": {
+              "file:internal/fabricengine/doc.go": 9084,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 3.24,
+            "written": 22764
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-merge-returns-sha",
+        "08-tree-entries",
+        "10-pattern-retention"
+      ],
+      "profile": "dag",
+      "estimate": 195514,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 37600,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 372,
+            "reads": {
+              "file:internal/landingshed/doc.go": 2040,
+              "file:internal/pullrequest/doc.go": 384,
+              "file:internal/testkit/prkit/doc.go": 48,
+              "package:internal/landingshed": 2000,
+              "package:internal/pairteardown": 2000,
+              "package:internal/pullrequest": 2000,
+              "package:internal/testkit/prkit": 2000,
+              "tests:internal/landingshed": 2000,
+              "tests:internal/pairteardown": 2000,
+              "tests:internal/pullrequest": 2000,
+              "tests:internal/testkit/prkit": 2000
+            },
+            "messages": 4.86,
+            "written": 33906
+          },
+          {
+            "card": 8,
+            "card_text": 348,
+            "reads": {
+              "file:internal/gitrepo/doc.go": 1488,
+              "package:internal/gitrepo": 2000,
+              "tests:internal/gitrepo": 2000
+            },
+            "messages": 4.32,
+            "written": 30156.000000000004
+          },
+          {
+            "card": 10,
+            "card_text": 348,
+            "reads": {
+              "file:PATTERN.md": 756,
+              "file:pattern/PATTERN-pair-remote.md": 1800,
+              "file:pattern/PATTERN-run-records.md": 300,
+              "file:pattern/PATTERN-sole-parsers.md": 1716,
+              "package:.": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 2.16,
+            "written": 15252.000000000002
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-finalize-index-row"
+      ],
+      "profile": "dag",
+      "estimate": 163974,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 20364,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 1668,
+            "reads": {
+              "file:internal/landingshed/doc.go": 2040,
+              "file:internal/loomcli/doc.go": 4656,
+              "package:internal/landingshed": 2000,
+              "package:internal/loomcli": 2000,
+              "package:internal/testkit/envkit": 2000,
+              "tests:internal/landingshed": 2000,
+              "tests:internal/loomcli": 2000,
+              "tests:internal/testkit/envkit": 2000
+            },
+            "messages": 9.18,
+            "written": 65010
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-report-landed"
+      ],
+      "profile": "dag",
+      "estimate": 175116,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 43224,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 1128,
+            "reads": {
+              "file:docs/overview.md": 26856,
+              "file:internal/reportcli/doc.go": 888,
+              "file:internal/reportengine/doc.go": 2352,
+              "package:docs": 2000,
+              "package:internal/reportcli": 2000,
+              "package:internal/reportengine": 2000,
+              "tests:docs": 2000,
+              "tests:internal/reportcli": 2000,
+              "tests:internal/reportengine": 2000
+            },
+            "messages": 7.5600000000000005,
+            "written": 53292
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "kept-directory",
+      "cards": [
+        "01-kept-directory"
+      ],
+      "cardHashes": {
+        "01-kept-directory": "a97d203aa7be9b1c5da5b7d13d917dda645b9bfa75ec3c0c5fb8d8c7f7cb7f8d"
+      },
+      "startSha": "a4e64538d4d8296e7bd89f20c238ad399c8e3aff",
+      "kind": "strand",
+      "spawnedAt": "2026-12-02T09:07:15Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-kept-directory",
+        "status": "done",
+        "head_sha": "fe9101dc8e6072317dab87554187a5595c9c4426"
+      },
+      "cardShas": [
+        "fe9101dc8e6072317dab87554187a5595c9c4426"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/keep-landed-run-records/_lym/weaver/reports/01-kept-directory-a1.yaml",
+      "strandGuid": "370dbd798b66256f1fc8445acaa3fd46",
+      "strandName": "ly:keep-landed-run-records:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-02T09:07:15Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "fe9101dc8e6072317dab87554187a5595c9c4426"
+  },
+  "lastEnd": "fe9101dc8e6072317dab87554187a5595c9c4426"
+}

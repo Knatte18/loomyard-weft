@@ -32,7 +32,7 @@
 - `plan:internal/shedrun#ParseIndexRow`
 - `plan:internal/shedrun#IndexRowRel`
 - `plan:internal/shedrun#LandingRecordRel`
-- `plan:internal/shedrun#KeptDirRel`
+- `internal/shedrun#KeptDirRel`
 - `plan:internal/fabricengine#LandingSearch`
 - `plan:internal/fabricengine#Fabric.FindLanding`
 - `plan:internal/fabricengine#Fabric.CommitTime`

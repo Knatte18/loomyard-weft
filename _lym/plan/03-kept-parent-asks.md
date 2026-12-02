@@ -22,8 +22,8 @@
 - `internal/burlerengine/doc.go`
 
 **Uses:**
-- `plan:internal/lymdirs#KeptDirName`
-- `plan:internal/lymdirs#KeptAsksDirName`
+- `internal/lymdirs#KeptDirName`
+- `internal/lymdirs#KeptAsksDirName`
 - `internal/burlerengine#ParentReviewFiles.ReportPath`
 - `internal/burlerengine_test#recordParentAsks`
 - `internal/burlerengine_test#answeredParentAsk`

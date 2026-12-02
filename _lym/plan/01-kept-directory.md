@@ -1,11 +1,11 @@
 # Card 1 — kept-directory
 
 **Create:**
-- `plan:internal/lymdirs#KeptDirName` -> `const KeptDirName = "kept"`
-- `plan:internal/lymdirs#KeptAsksDirName` -> `const KeptAsksDirName = "asks"`
-- `plan:internal/lymdirs#KeptLandingFixerDirName` -> `const KeptLandingFixerDirName = "landing-fixer"`
-- `plan:internal/shedrun#KeptDirRel` -> `func KeptDirRel() string`
-- `plan:internal/shedrun#KeptDir` -> `func KeptDir(l *lymcwd.Location) string`
+- `internal/lymdirs#KeptDirName`
+- `internal/lymdirs#KeptAsksDirName`
+- `internal/lymdirs#KeptLandingFixerDirName`
+- `internal/shedrun#KeptDirRel`
+- `internal/shedrun#KeptDir`
 
 **Edit:**
 - `internal/loomcli#statusCommitPathspec`

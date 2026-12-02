@@ -19,8 +19,8 @@
 - `internal/landingshed#Deps`
 
 **Uses:**
-- `plan:internal/shedrun#KeptDir`
-- `plan:internal/lymdirs#KeptLandingFixerDirName`
+- `internal/shedrun#KeptDir`
+- `internal/lymdirs#KeptLandingFixerDirName`
 - `internal/landingshed#fixerRunFixture`
 - `internal/landingshed#newFinalizeGateFixture`
 - `internal/state#WriteFile`

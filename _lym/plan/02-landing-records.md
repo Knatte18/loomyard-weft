@@ -19,7 +19,7 @@
 **Uses:**
 - `internal/shedrun#LandedSizeRecord`
 - `internal/shedrun#WriteLandedSize`
-- `plan:internal/shedrun#KeptDirRel`
+- `internal/shedrun#KeptDirRel`
 
 **Intent:** D5's two records, their writers and their one reader, in `internal/shedrun` beside `LandedSizeRecord`, so `internal/landingshed` writes them and `internal/reportengine` reads them through one package.
 
