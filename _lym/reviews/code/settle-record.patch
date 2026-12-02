@@ -1,0 +1,519 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 1a331e618..34bf66d74 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -315,7 +315,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/buildcache/          the trim of the hub scoper's shared build cache, such as the go command's GOCACHE, of entries unused for a day
+ ├── internal/fabriccli/           the fabric CLI command (git coordination of code and records)
+ ├── internal/fabricengine/        the fabric domain kernel
+-├── internal/gatecli/             the gate CLI command (`lym gate test`, the tier runner: the hub's test tiers over a scope, slotted, bounded, counted and logged; `lym gate status`, the holders of the hub's gate slots, the worktree's waits and the farm; `lym gate farm`, the hub's gate farm; `lym gate report`, the machine's run records totalled per slug, gate key and host; `lym gate red-first`, the tests the worktree's diff adds or changes, run once on the merge base's code)
++├── internal/gatecli/             the gate CLI command (`lym gate test`, the tier runner: the hub's test tiers over a scope, slotted, bounded, counted and logged; `lym gate status`, the holders of the hub's gate slots, the worktree's waits and the farm; `lym gate farm`, the hub's gate farm; `lym gate report`, the machine's run records totalled per slug, gate key and host, beside each slug's gate fixer episodes; `lym gate red-first`, the tests the worktree's diff adds or changes, run once on the merge base's code)
+ ├── internal/gaterun/             the machinery of one tier attempt that `lym gate test` and the farm server share: the tied child shell, the CPU watchdog, the memory guard, the process cap, the memory cap lines, the prebuilt `lym` and the stray-file check
+ ├── internal/farmwire/            the protocol between the farm server and its caller: the handshake, the authenticated frames, the frozen messages, the lease, run and queue messages and the stored pairing
+ ├── internal/farmserve/           the farm side: the serve mode's lock and handoff socket, stored pairings, connection to each paired caller, slot queue, runs and in-memory root, and the runner mode that runs one attempt
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 6b3a88855..f3c3731bb 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -1,6 +1,8 @@
+ // Package gatecli provides the cobra command tree for `lym gate`.
+ // Its verb `test` is the sanctioned route for running the hub's test tiers.
+ // Its verb `status` shows who holds the hub's gate slots, and its verb `report` totals the run records per gate key.
++// Inside a hub, `report` also tallies the row gate fixers each reported slug's runs kept.
++// It reads them from the hub's records repository.
+ // Its verb `card-verify` runs a plan card's `**Verify:**` line.
+ // Its verb `red-first` runs the tests the worktree's diff adds or changes on the base's code.
+ // It reports whether any of them failed there.
+diff --git a/internal/gatecli/report.go b/internal/gatecli/report.go
+index 865844ee1..e5e920763 100644
+--- a/internal/gatecli/report.go
++++ b/internal/gatecli/report.go
+@@ -1,5 +1,6 @@
+ // report.go implements `lym gate report`, the read-only totals of this machine's tier run records.
+ // It totals them per slug, gate key and the machine the tiers ran on.
++// It also tallies the row gate fixers the runs of those slugs kept.
+ 
+ package gatecli
+ 
+@@ -17,11 +18,14 @@ import (
+ 	"github.com/spf13/cobra"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/reportengine"
+ )
+ 
+ // sinceLayout is the date form `lym gate report --since` takes.
+@@ -42,7 +46,11 @@ The build step's records count apart, in build_runs and build_seconds, and add n
+ A record written after its call was cancelled counts apart, in abandoned_runs, abandoned_wait_seconds and abandoned_wall_seconds, and adds nothing to the other totals, the build step's included.
+ A record from before --gate has no key and groups under its tier list and scope form, such as "tiers 0,1 all".
+ After the rows, droppable_exemptions lists each package whose gate.package_budget_exempt entry can go: a finalize call over the whole tree measured it within gate.package_budget_sec, and the list gives the newest such time.
+---slug keeps one slug's records, and --since YYYY-MM-DD drops the records started before that day.
++Inside a hub, fixers lists one row per slug of the rows and run row, such as Darn-Write, whose gate fixers that slug's runs kept.
++It reads them from the hub's records repository, at each archive tag and records branch of the slug, and counts a fixer kept at several of them once.
++A fixer row holds the episodes, how many replied, how many ended without a reply with the timeouts and interruptions among them, how many the gate then passed over or handed back to the writer, and the summed spawn-to-end time in seconds over the timed episodes.
++fixer_findings lists each fixer records file that does not decode and each fixer directory that names no run row.
++--slug keeps one slug's records, and --since YYYY-MM-DD drops the records started, and the fixers spawned, before that day.
+ It takes no slot and changes nothing.`,
+ 		Args: cobra.NoArgs,
+ 		RunE: func(cmd *cobra.Command, _ []string) error {
+@@ -90,7 +98,59 @@ func runReportVerb(ctx context.Context, out io.Writer, slug string, since time.T
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("gate report: read this machine's name: %v; way forward: fix what it names, then re-run the same command", err))
+ 	}
+-	return runReport(out, records, slug, since, caller)
++	fixers := fixerSection{tallies: []reportengine.SlugFixers{}, findings: []reportengine.Finding{}}
++	if slugs := reportedSlugs(records, slug, since); inHub && len(slugs) > 0 {
++		if fixers, err = readSlugFixers(location, slugs, since); err != nil {
++			return output.Err(out, fmt.Sprintf("gate report: %v; way forward: re-run the same command", err))
++		}
++	}
++	return runReport(out, records, slug, since, caller, fixers)
++}
++
++// fixerSection is the row gate fixer tallies a report shows after its rows, with the records that did not read.
++type fixerSection struct {
++	tallies  []reportengine.SlugFixers
++	findings []reportengine.Finding
++}
++
++// readSlugFixers tallies the row gate fixers the runs of slugs kept, from the records repository of location's hub.
++// A fixer spawned before since is dropped.
++func readSlugFixers(location *lymcwd.Location, slugs []string, since time.Time) (fixerSection, error) {
++	root, err := fabricengine.RecordsRepoRoot(location)
++	if err != nil {
++		return fixerSection{}, fmt.Errorf("resolve the hub's records repository: %w", err)
++	}
++	repo := gitrepo.New(root)
++	tags, err := repo.TagRefs(fabriclayout.ArchiveTagPrefix)
++	if err != nil {
++		return fixerSection{}, fmt.Errorf("list the archive tags of %s: %w", root, err)
++	}
++	branches, err := repo.BranchRefs()
++	if err != nil {
++		return fixerSection{}, fmt.Errorf("list the branches of %s: %w", root, err)
++	}
++	tallies, findings, err := reportengine.ComputeSlugFixers(repo, tags, branches, slugs, since)
++	if err != nil {
++		return fixerSection{}, err
++	}
++	return fixerSection{tallies: tallies, findings: findings}, nil
++}
++
++// reportedSlugs returns the non-empty slugs of the records the report keeps, sorted and each once.
++func reportedSlugs(records []gateslot.RunRecord, slug string, since time.Time) []string {
++	seen := map[string]bool{}
++	for _, record := range records {
++		if record.Slug != "" && reportKeeps(record, slug, since) {
++			seen[record.Slug] = true
++		}
++	}
++	return slices.Sorted(maps.Keys(seen))
++}
++
++// reportKeeps reports whether a report filtered to slug and since keeps record.
++// An empty slug and a zero since filter nothing.
++func reportKeeps(record gateslot.RunRecord, slug string, since time.Time) bool {
++	return (slug == "" || record.Slug == slug) && !record.Start.Before(since)
+ }
+ 
+ // runLogDirOf returns the directory that holds the tier run records of location.
+@@ -150,11 +210,12 @@ func recordLabel(record gateslot.RunRecord) string {
+ // when a record holds a launch list, the row adds the launch time and its share of the packages' summed time.
+ // After the rows, droppable_exemptions lists each package whose exemption a kept record noticed can go.
+ // It is sorted by package, with each one's newest such measurement.
+-func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since time.Time, caller string) int {
++// fixers and fixer_findings carry fixers' tallies and findings as they are.
++func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since time.Time, caller string, fixers fixerSection) int {
+ 	var groups []*reportGroup
+ 	droppable := map[string]droppableExemption{}
+ 	for _, record := range records {
+-		if (slug != "" && record.Slug != slug) || record.Start.Before(since) {
++		if !reportKeeps(record, slug, since) {
+ 			continue
+ 		}
+ 		for _, notice := range record.BudgetNotices {
+@@ -237,7 +298,10 @@ func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since t
+ 			"host": kept.notice.Host, "measured": kept.measured.Format(time.RFC3339),
+ 		})
+ 	}
+-	return output.Ok(out, map[string]any{"rows": rows, "droppable_exemptions": exemptions})
++	return output.Ok(out, map[string]any{
++		"rows": rows, "droppable_exemptions": exemptions,
++		"fixers": fixers.tallies, "fixer_findings": fixers.findings,
++	})
+ }
+ 
+ // droppableExemption is the newest measurement of an exempt package that ran within the default budget.
+diff --git a/internal/gatecli/report_test.go b/internal/gatecli/report_test.go
+index f07eac2ac..f3e3d113d 100644
+--- a/internal/gatecli/report_test.go
++++ b/internal/gatecli/report_test.go
+@@ -9,12 +9,14 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/reportengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -87,6 +89,22 @@ func TestGateReport(t *testing.T) {
+ 	newestA := droppable{Package: "m/a", BudgetSec: 300, Seconds: 5, Host: "neve", Measured: "2026-10-20T12:00:00Z"}
+ 	onlyB := droppable{Package: "m/b", BudgetSec: 120, Seconds: 2, Host: "septim", Measured: "2026-10-17T12:00:00Z"}
+ 
++	// The fixer tallies and findings reach the envelope as they are.
++	fixers := fixerSection{
++		tallies:  []reportengine.SlugFixers{{Slug: "s1", Row: "Darn-Write", FixerTally: reportengine.FixerTally{Episodes: 2, Done: 1, Dead: 1, Timeouts: 1, HandedBack: 1, Seconds: 600, Timed: 2}}},
++		findings: []reportengine.Finding{{Tag: "s1-records", File: "records.json", Error: "does not decode"}},
++	}
++	type fixerRow struct {
++		Slug       string `json:"slug"`
++		Row        string `json:"row"`
++		Episodes   int    `json:"episodes"`
++		Timeouts   int    `json:"timeouts"`
++		HandedBack int    `json:"handed_back"`
++		Seconds    int64  `json:"seconds"`
++	}
++	wantFixers := []fixerRow{{Slug: "s1", Row: "Darn-Write", Episodes: 2, Timeouts: 1, HandedBack: 1, Seconds: 600}}
++	wantFixerFindings := []reportengine.Finding{{Tag: "s1-records", File: "records.json", Error: "does not decode"}}
++
+ 	tests := []struct {
+ 		name          string
+ 		slug          string
+@@ -102,13 +120,15 @@ func TestGateReport(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			var out bytes.Buffer
+-			if code := runReport(&out, records, tt.slug, tt.since, "neve"); code != 0 {
++			if code := runReport(&out, records, tt.slug, tt.since, "neve", fixers); code != 0 {
+ 				t.Fatalf("runReport() = %d, stdout %q; want 0", code, out.String())
+ 			}
+ 			var envelope struct {
+-				OK        bool        `json:"ok"`
+-				Rows      []row       `json:"rows"`
+-				Droppable []droppable `json:"droppable_exemptions"`
++				OK            bool                   `json:"ok"`
++				Rows          []row                  `json:"rows"`
++				Droppable     []droppable            `json:"droppable_exemptions"`
++				Fixers        []fixerRow             `json:"fixers"`
++				FixerFindings []reportengine.Finding `json:"fixer_findings"`
+ 			}
+ 			if err := json.Unmarshal(out.Bytes(), &envelope); err != nil {
+ 				t.Fatalf("stdout %q is not a JSON envelope: %v", out.String(), err)
+@@ -119,9 +139,32 @@ func TestGateReport(t *testing.T) {
+ 			if !reflect.DeepEqual(envelope.Droppable, tt.wantDroppable) {
+ 				t.Errorf("runReport() droppable_exemptions = %+v; want %+v", envelope.Droppable, tt.wantDroppable)
+ 			}
++			if !reflect.DeepEqual(envelope.Fixers, wantFixers) || !reflect.DeepEqual(envelope.FixerFindings, wantFixerFindings) {
++				t.Errorf("runReport() fixers = %+v, fixer_findings = %+v; want %+v, %+v", envelope.Fixers, envelope.FixerFindings, wantFixers, wantFixerFindings)
++			}
+ 		})
+ 	}
+ 
++	t.Run("the fixer slugs are the kept records' named slugs, each once", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name  string
++			slug  string
++			since time.Time
++			want  []string
++		}{
++			{"every slug", "", time.Time{}, []string{"s1", "s2", "s3", "s4"}},
++			{"one slug", "s2", time.Time{}, []string{"s2"}},
++			{"a since drops a slug whose records all started before it", "", at.Add(time.Second), []string{"s1"}},
++		}
++		unnamed := append(slices.Clone(records), gateslot.RunRecord{GateKey: "finalize", Start: at})
++		for _, tt := range tests {
++			if got := reportedSlugs(unnamed, tt.slug, tt.since); !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("%s: reportedSlugs(%q, %v) = %v; want %v", tt.name, tt.slug, tt.since, got, tt.want)
++			}
++		}
++	})
++
+ 	t.Run("a malformed --since is refused naming the expected form", func(t *testing.T) {
+ 		t.Parallel()
+ 		var out bytes.Buffer
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index e1958110b..6bb050ea3 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -1,5 +1,6 @@
+-// Package reportengine computes the read-only reports behind `lym report`.
+-// They are convergence, timing, cost, raddle, replies, landed and fixers.
++// Package reportengine computes the read-only reports behind `lym report`,
++// and the per-slug fixer tally `lym gate report` shows.
++// The reports behind `lym report` are convergence, timing, cost, raddle, replies, landed and fixers.
+ // Compute reports, per finished run and per ISO week:
+ // what woke the orch, what stopped and repaired runs, and how the parent branch's landings fared.
+ // Every figure comes from records lym already writes, read from git objects.
+@@ -210,6 +211,11 @@
+ // A total sums every run.
+ // A records file that does not decode, or a visit directory that names no row, is a Finding.
+ //
++// ComputeSlugFixers is told its records reader, archive tags, branches, slugs and start time, and reads no clock.
++// It reads the same records at each archive tag and pair records branch of the named slugs.
++// It tallies them per slug and row, counting an episode kept at several refs once, by its strand.
++// It reads the refs its caller lists, not an Open snapshot.
++//
+ // # Outputs
+ //
+ // The JSON envelope is the Report itself.
+diff --git a/internal/reportengine/fixers.go b/internal/reportengine/fixers.go
+index cc526dc55..ce030d16b 100644
+--- a/internal/reportengine/fixers.go
++++ b/internal/reportengine/fixers.go
+@@ -1,5 +1,6 @@
+ // fixers.go declares the fixer report's options and result types.
+ // It also declares ComputeFixers, which tallies the row gate fixers each archived run kept.
++// It declares ComputeSlugFixers too, which tallies those of the runs of named slugs per slug and row.
+ 
+ package reportengine
+ 
+@@ -100,18 +101,16 @@ func ComputeFixers(src Sources, opts FixerOptions) (FixerReport, error) {
+ 			continue
+ 		}
+ 		report.Selection.Runs++
+-		rows, findings, err := readRunFixers(src.Records, tag)
++		rows, findings, err := readKeptFixers(src.Records, tag.Name, tag.Commit)
+ 		if err != nil {
+ 			return FixerReport{}, err
+ 		}
+ 		report.Findings = append(report.Findings, findings...)
+-		names := make([]string, 0, len(rows))
+-		for row := range rows {
+-			names = append(names, row)
+-		}
+-		sort.Strings(names)
+-		for _, row := range names {
+-			tally := rows[row]
++		for _, row := range sortedKeys(rows) {
++			var tally FixerTally
++			for _, rec := range rows[row] {
++				tally.add(rec)
++			}
+ 			report.Runs = append(report.Runs, FixerRun{Tag: tag.Name, Slug: slug, Committed: tag.Committed.UTC(), Row: row, FixerTally: tally})
+ 			report.Total.merge(tally)
+ 		}
+@@ -119,46 +118,126 @@ func ComputeFixers(src Sources, opts FixerOptions) (FixerReport, error) {
+ 	return report, nil
+ }
+ 
+-// readRunFixers reads the fixer records tag holds and tallies them per row.
+-// A visit directory that names no row and a records file that does not decode come back as findings.
+-func readRunFixers(records Reader, tag gitrepo.TagRef) (map[string]FixerTally, []Finding, error) {
++// SlugFixers is the tally of the row gate fixers the runs of one slug kept for one row.
++type SlugFixers struct {
++	Slug string `json:"slug"`
++	Row  string `json:"row"`
++	FixerTally
++}
++
++// ComputeSlugFixers tallies the row gate fixers the runs of slugs kept, per slug and row, sorted in that order.
++// It reads them at each archive tag of tags and at each pair records branch of branches whose slug slugs names.
++// A pair records branch is one whose name fabriclayout.RecordsBranchName forms from a slug.
++// An episode kept at several of those refs counts once, by its strand, as the last ref read holds it:
++// the tags in their given order, then the branches.
++// An episode whose spawn time reads before since is dropped; a zero since drops none.
++// A records file that does not decode, or a visit directory that names no row, is a finding naming its ref,
++// and the rest of the ref still counts.
++// An error is a failed read of the repository itself.
++func ComputeSlugFixers(records Reader, tags []gitrepo.TagRef, branches []gitrepo.BranchRef, slugs []string, since time.Time) ([]SlugFixers, []Finding, error) {
++	wanted := map[string]bool{}
++	for _, slug := range slugs {
++		wanted[slug] = true
++	}
++	type ref struct{ slug, name, commit string }
++	var refs []ref
++	for _, tag := range tags {
++		if slug, named := fabriclayout.ArchiveTagSlug(tag.Name); named && wanted[slug] {
++			refs = append(refs, ref{slug, tag.Name, tag.Commit})
++		}
++	}
++	for _, branch := range branches {
++		if slug, parsed := pairSlug(branch.Name); parsed && wanted[slug] {
++			refs = append(refs, ref{slug, branch.Name, branch.Commit})
++		}
++	}
++
++	// episodes maps a slug, then a row, then a strand to the episode's newest record.
++	episodes := map[string]map[string]map[string]gatefixer.Record{}
++	findings := []Finding{}
++	for _, r := range refs {
++		rows, refFindings, err := readKeptFixers(records, r.name, r.commit)
++		if err != nil {
++			return nil, nil, err
++		}
++		findings = append(findings, refFindings...)
++		if episodes[r.slug] == nil {
++			episodes[r.slug] = map[string]map[string]gatefixer.Record{}
++		}
++		for row, recs := range rows {
++			if episodes[r.slug][row] == nil {
++				episodes[r.slug][row] = map[string]gatefixer.Record{}
++			}
++			for _, rec := range recs {
++				episodes[r.slug][row][rec.StrandGUID] = rec
++			}
++		}
++	}
++
++	tallies := []SlugFixers{}
++	for _, slug := range sortedKeys(episodes) {
++		for _, row := range sortedKeys(episodes[slug]) {
++			tally := SlugFixers{Slug: slug, Row: row}
++			for _, rec := range episodes[slug][row] {
++				if spawned, err := time.Parse(time.RFC3339, rec.SpawnedAt); err == nil && spawned.Before(since) {
++					continue
++				}
++				tally.add(rec)
++			}
++			if tally.Episodes > 0 {
++				tallies = append(tallies, tally)
++			}
++		}
++	}
++	return tallies, findings, nil
++}
++
++// sortedKeys returns the keys of m in ascending order.
++func sortedKeys[V any](m map[string]V) []string {
++	keys := make([]string, 0, len(m))
++	for key := range m {
++		keys = append(keys, key)
++	}
++	sort.Strings(keys)
++	return keys
++}
++
++// readKeptFixers reads the fixer records the commit of the ref named ref holds, per row.
++// A visit directory that names no row and a records file that does not decode come back as findings naming ref.
++func readKeptFixers(records Reader, ref, commit string) (map[string][]gatefixer.Record, []Finding, error) {
+ 	dir := filepath.ToSlash(shedrun.KeptGateFixerDirRel())
+-	visits, err := records.SubdirsAtRevision(tag.Commit, dir)
++	visits, err := records.SubdirsAtRevision(commit, dir)
+ 	if err != nil {
+-		return nil, nil, fmt.Errorf("reportengine: list %s at %s: %w", dir, tag.Name, err)
++		return nil, nil, fmt.Errorf("reportengine: list %s at %s: %w", dir, ref, err)
+ 	}
+-	rows := map[string]FixerTally{}
++	rows := map[string][]gatefixer.Record{}
+ 	var findings []Finding
+ 	for _, visit := range visits {
+ 		visitDir := path.Join(dir, visit)
+ 		row, ok := gatefixer.VisitRow(visit)
+ 		if !ok {
+-			findings = append(findings, Finding{Tag: tag.Name, File: visitDir, Error: "the directory names no row visit: expected <row>-<history>-<repeats>"})
++			findings = append(findings, Finding{Tag: ref, File: visitDir, Error: "the directory names no row visit: expected <row>-<history>-<repeats>"})
+ 			continue
+ 		}
+-		entries, err := records.SubdirsAtRevision(tag.Commit, visitDir)
++		entries, err := records.SubdirsAtRevision(commit, visitDir)
+ 		if err != nil {
+-			return nil, nil, fmt.Errorf("reportengine: list %s at %s: %w", visitDir, tag.Name, err)
++			return nil, nil, fmt.Errorf("reportengine: list %s at %s: %w", visitDir, ref, err)
+ 		}
+ 		for _, entry := range entries {
+ 			file := path.Join(visitDir, entry, gatefixer.RecordsFileName)
+-			data, err := records.FileAtRevision(tag.Commit, file)
++			data, err := records.FileAtRevision(commit, file)
+ 			if errors.Is(err, gitrepo.ErrPathNotAtRevision) {
+ 				continue
+ 			}
+ 			if err != nil {
+-				return nil, nil, fmt.Errorf("reportengine: read %s at %s: %w", file, tag.Name, err)
++				return nil, nil, fmt.Errorf("reportengine: read %s at %s: %w", file, ref, err)
+ 			}
+ 			parsed, err := gatefixer.ParseRecords(data)
+ 			if err != nil {
+-				findings = append(findings, Finding{Tag: tag.Name, File: file, Error: err.Error()})
++				findings = append(findings, Finding{Tag: ref, File: file, Error: err.Error()})
+ 				continue
+ 			}
+-			tally := rows[row]
+-			for _, rec := range parsed {
+-				tally.add(rec)
+-			}
+-			rows[row] = tally
++			rows[row] = append(rows[row], parsed...)
+ 		}
+ 	}
+ 	return rows, findings, nil
+diff --git a/internal/reportengine/fixers_test.go b/internal/reportengine/fixers_test.go
+index 0cee1f0c0..b59c49c1e 100644
+--- a/internal/reportengine/fixers_test.go
++++ b/internal/reportengine/fixers_test.go
+@@ -1,5 +1,6 @@
+-// fixers_test.go tests ComputeFixers over a fake records repository:
+-// the tags that enter the window, a run's tally per row from its kept fixer records, the total, and the findings.
++// fixers_test.go tests ComputeFixers and ComputeSlugFixers over a fake records repository:
++// the tags that enter the window, a run's tally per row from its kept fixer records, the total, and the findings,
++// and the per-slug tally over tags and records branches.
+ 
+ package reportengine
+ 
+@@ -82,3 +83,52 @@ func TestComputeFixers(t *testing.T) {
+ 		t.Errorf("ComputeFixers().Findings = %+v; want %+v", got.Findings, wantFindings)
+ 	}
+ }
++
++func TestComputeSlugFixers(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	w := newWorld(t)
++	// The landed run kept a and b; its later records branch keeps them again, b now handed back, beside c.
++	landed := `[
++		{"strandGuid":"a","spawnedAt":"2026-01-05T10:00:00Z","status":"done","endedAt":"2026-01-05T10:10:00Z","verdict":"passed"},
++		{"strandGuid":"b","spawnedAt":"2026-01-05T11:00:00Z"}
++	]`
++	inFlight := `[
++		{"strandGuid":"a","spawnedAt":"2026-01-05T10:00:00Z","status":"done","endedAt":"2026-01-05T10:10:00Z","verdict":"passed"},
++		{"strandGuid":"b","spawnedAt":"2026-01-05T11:00:00Z","status":"dead","deadReason":"timeout","endedAt":"2026-01-05T11:30:00Z","verdict":"handed-back"},
++		{"strandGuid":"c","spawnedAt":"2026-01-05T12:00:00Z","status":"done","endedAt":"2026-01-05T12:05:00Z","verdict":"passed"}
++	]`
++	// An episode spawned before the start time is dropped.
++	early := `[{"strandGuid":"d","spawnedAt":"2026-01-01T09:00:00Z","status":"done","endedAt":"2026-01-01T09:05:00Z"}]`
++	w.tagWith("kept", "sha-kept", at(13), "", "", map[string]string{
++		fixerRecordsFile("Darn-Write-3-0", "verify"): landed,
++		fixerRecordsFile("Plan-Write-1-0", "plan"):   early,
++	})
++	w.pairBranch("kept", "sha-kept-branch", at(14), "", "", map[string]string{
++		fixerRecordsFile("Darn-Write-3-0", "verify"): inFlight,
++		fixerRecordsFile("Darn-Write-4-0", "verify"): `{"strandGuid":`,
++	})
++	// A slug the caller does not name is not read.
++	w.tagWith("other", "sha-other", at(13), "", "", map[string]string{
++		fixerRecordsFile("Darn-Write-1-0", "verify"): landed,
++	})
++
++	src := w.sources()
++	got, findings, err := ComputeSlugFixers(src.Records, src.Tags, src.Branches, []string{"kept"}, at(0))
++	if err != nil {
++		t.Fatalf("ComputeSlugFixers() error = %v", err)
++	}
++	want := []SlugFixers{{Slug: "kept", Row: "Darn-Write", FixerTally: FixerTally{
++		Episodes: 3, Done: 2, Dead: 1, Timeouts: 1, Passed: 2, HandedBack: 1, Seconds: 45 * 60, Timed: 3,
++	}}}
++	if !reflect.DeepEqual(got, want) {
++		t.Errorf("ComputeSlugFixers() = %+v; want %+v", got, want)
++	}
++	wantFindings := []Finding{
++		{Tag: fabriclayout.RecordsBranchName("kept"), File: fixerRecordsFile("Darn-Write-4-0", "verify"), Error: "gatefixer: fixer records do not decode: unexpected end of JSON input"},
++	}
++	if !reflect.DeepEqual(findings, wantFindings) {
++		t.Errorf("ComputeSlugFixers() findings = %+v; want %+v", findings, wantFindings)
++	}
++}
