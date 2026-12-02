@@ -1,52 +1,47 @@
-# Count a window with an unknown parent from the hub's first home
+# kwinplace: start an unanchored window at the hub's first home
 
-A task window opened on desktop B4 while B3, where the hub's other task windows live, still had room.
-Placement counts a window from its parent's desktop.
-Under the `next` mode the count steps one desktop past that anchor.
+A run's window opened on desktop B4 while B3 had plenty of room.
+The placement chose the desktop without leaving any trace of which one or why.
 
-The parent was the orchestrator's window, and its place could not be found.
-It has no entry in the places file, and its Konsole caption no longer holds the title it opened with,
-since its shell has retitled it (a recorded query shows it as `loomyard : tmux: client — Konsole`).
-`StandInAnchor` then fell back to the current desktop, which is whatever the operator happens to be viewing.
-With the operator on B3, `next` stepped past it, and the window went to B4 whatever room B3 had.
+## Cause
 
-## Changes
+This is the mechanism found and fixed, not a confirmed cause of the reported run: its trace carried no line on the choice.
 
-- `internal/kwinplace/planner.go`: `StandInAnchor` returns a `StandIn`: the desktop, whether the mode has already counted to it, and where it came from.
-  After the parent's shown window and the parent's home, and before the current desktop,
-  it now takes the first desktop, in position order, that is home to a window of the hub.
-  That desktop is one the mode already counted to from the parent, so `Plan` takes no step from it.
-  `PlanInput` gains `AnchorCounted` for this.
-  `Plan` starts at that desktop and fills it, passing on only once it is full.
-  `Placement` gains `Reason`, naming the desktop the plan started at, the full desktops it passed, and the room on the target.
-- `internal/kwinplace/flow.go`: every plan logs its mode, its anchor, where the anchor came from, the target and the reason.
-  It passes the stand-in's `Counted` on to the plan.
-- `internal/kwinplace/snapshot.go`: `desktopLabel` names a desktop by its name for the log, else by its id.
-- `internal/reedcli/placewindowchild.go`: the placement child writes its trace among the logs of the window's worktree, not the hub's.
-  So a run's own logs, and their archive after teardown, show where its window went and why.
-  A worktree that does not resolve keeps its trace among the hub's logs.
-- `internal/kwinplace/doc.go`: the stand-in order and the placement log are documented.
+A window counts from its parent's desktop, and the `next` mode steps one desktop past it.
+When the parent has no entry in the places file and the wait for it gives up, `StandInAnchor` fell back to the current desktop.
+That desktop is wherever the operator happens to look, so `next` stepped past it and could skip a desktop with room.
 
-## Design decisions
+## What changes
 
-- The hub's first home stands in only after the parent's window and home, so a parent that can be found still decides.
-  A hub with no homed window keeps the old fallback, the current desktop, still stepped by `next`.
-- The first home is taken over the whole hub's places, not only windows of the same parent.
-  A parent whose place stays unknown is in practice the prime's orchestrator, and every other parent's window has an entry and a place.
-- The reason text is read only by people, in the log, so tests compare plans with it cleared.
+- `StandInAnchor` in `internal/kwinplace/planner.go` returns a `StandIn`: the desktop, where it came from, and whether the mode has already counted to it.
+  The order is the parent's window, else the parent's home, else the first desktop that is home to a counted window of the hub, else the current desktop.
+- A counted window is an open window, on its home desktop alone, of a non-prime worktree whose mode is `next`.
+  Only such a home lies one step past its parent, so `Plan` takes no further step from it (`PlanInput.AnchorCounted`).
+  The new `Request.PrimeWorktree` tells the flow which worktree is the prime; `placementRequest` in `internal/reedcli` sets it.
+- `Plan` fills the first desktop with room before it spills.
+  Its new `Placement.Reason` says where the plan started, which full desktops it passed, and which desktop has room.
+- `placeLocked` logs each plan with the worktree, mode, anchor, where the anchor came from, the target desktop and the reason.
+  A window that has a home logs no anchor, since the home decided its place.
+- The placement child now writes its trace among its worktree's logs rather than the hub's, so a run's logs show where its window went.
+  It keeps the hub's logs when the worktree does not resolve.
+- `internal/kwinplace/doc.go` describes the stand-in order and the plan log.
 
-## Tests
+## Decisions to review
 
-- `TestRecordings_PlaceFillsTheHubsFirstDesktopWithRoom` runs a whole placement over a recorded KWin query from Neve.
-  In that query B3's grid holds three tiled windows and one empty zone, on a screen that takes four.
-  The recorded orchestrator's window is retitled, and the operator is taken to view B3.
-  The window is placed on B3 in the fourth zone.
-  The old stand-in was the current desktop, B3, which `next` stepped past to B4.
-- `TestStandInAnchor` gains rows for the hub's first home with no parent entry, and with a parent that has neither window nor home.
-  Each row also checks whether the mode takes a step.
-- `TestRecordings_PlanPassesADesktopOverCapacity` now expects the stand-in to be B3, counted.
-  B3 is full there, so the window still goes to B4.
-- `TestPlaceWindowChild` reads the refusal warnings from the window's worktree logs.
+- The hub's first home is read from open windows, not from the places file alone.
+  A closed window keeps its entry, and the prime's window and a `same`-mode window are homed with no step from their parent, so counting them would put a window beside the orchestrator or on an empty stale desktop.
+- `countsHome` reads a worktree's settings from disk, so `firstHubHome` asks it after the cheap window checks.
+- A shell that retitles the window hides a parent known only by title, and that case still falls through to the next rule.
+
+## To check
+
+- `firstHubHome` in `internal/kwinplace/planner.go` once counted every places entry as a home the mode had counted to.
+  A review found this open as `first-hub-home-counts-unplaced-entries`, and later commits narrowed it to open, next-placed, non-prime homes.
+  Check by hand that the prime's entry, a `same`-mode entry and an entry with a closed window are each left out.
+- Not run by hand: a live KWin session with a hub whose first desktop has room and a parent with no places entry.
+  The room test reads the `neve-query-over-capacity` recording, with the current desktop and the places entries set by hand,
+  because those are not recorded.
+  No recording of a desktop with room exists.
 
 ## Merge danger
 
