@@ -18,8 +18,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 2% used, resets Dec 9 13:00 UTC, read 0m ago |
-| `account2` | 5h 100% used, resets Dec 2 17:00 UTC, read 18m ago · 7d 62% used, resets Dec 2 16:00 UTC, read 18m ago |
-| New worktree's account | `account1`: seven_day: 88% headroom, resets in 167h28m, 0.5%/h |
+| `account2` | 5h 100% used, resets Dec 2 17:00 UTC, read 19m ago · 7d 62% used, resets Dec 2 16:00 UTC, read 19m ago |
+| New worktree's account | `account1`: seven_day: 88% headroom, resets in 167h27m, 0.5%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -226,7 +226,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn | starting · Worktree-Create | neve |  | 1d<br>1h | loom, dobby, batten, tender |
+| T1 | **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn | starting · Seed-Child | neve |  | 1d<br>1h | loom, dobby, batten, tender |
 | T4 | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) | darn | Darn-Write | neve |  | 1d<br>10m | reed, testkit |
 | T11 | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light | landing · Finalize | neve |  | 2d<br>1h | webster |
 | T13 | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | Darn-Write | neve |  | 1d<br>58m | fabric, shuttle |
@@ -248,7 +248,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T33 | `draft` **Config modules motif and jacquard replace tapestry and loom.discussion, moved by a cross-module move table** | [`motif-jacquard-config`](design-motif-jacquard-config.md)<br>[Sketch](decision-motif-jacquard-config.md) | jacquard · solid | T7<br>T3<br>T5 |  |  | 1m<br>1m | config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern |
+| T33 | `draft` **Config modules motif and jacquard replace tapestry and loom.discussion, moved by a cross-module move table** | [`motif-jacquard-config`](design-motif-jacquard-config.md)<br>[Sketch](decision-motif-jacquard-config.md) | jacquard · solid | T7<br>T3<br>T5 |  |  | 2m<br>2m | config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern |
 
 ### Research (1)
 
