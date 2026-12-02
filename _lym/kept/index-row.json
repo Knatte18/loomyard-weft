@@ -1,0 +1,16 @@
+{
+  "slug": "fabric-tests-flows",
+  "handle": "T3",
+  "title": "Engine broad tests, part 2: the remaining flows, the destruction gate table, per-call trace2 directories and the cut to 60 tests",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "42172d7c2cfc5c1d7e595bc913f1eca116c26643",
+  "landing_time": "2026-12-02T11:26:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
