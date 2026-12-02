@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-02T12:43:31Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/plan-lenses-profile-key/_lym/landing/summary.md",
+      "at": "2026-12-02T12:45:36Z",
+      "started_at": "2026-12-02T12:43:31Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-02T12:44:53.469679516Z",
+          "end": "2026-12-02T12:44:53.49601905Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-02T12:44:53.638751491Z",
+          "end": "2026-12-02T12:45:34.81010313Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-02T12:45:35.163921487Z",
+          "end": "2026-12-02T12:45:35.172491376Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-02T12:45:35.240219611Z",
+          "end": "2026-12-02T12:45:35.341581361Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T12:45:35.406735796Z",
+          "end": "2026-12-02T12:45:35.406853106Z"
+        }
+      ]
     }
   ],
   "product": {
