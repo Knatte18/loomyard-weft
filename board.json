@@ -756,9 +756,9 @@
       "isolated": false,
       "brief": "Move board-policy into heddle as a rendered skill so a hub keeps its own board rules, the motif rule first",
       "body": "## Operator view (2026-12-02)\n\nRepository-specific instructions such as board policy belong in heddle, so everything of that kind is kept in one place.\nA skill can be rendered from heddle entries like any other target.\n\n## Seen (2026-12-02)\n\n`ly:board-policy` is a plugin skill, `plugins/ly/skills/board-policy/SKILL.md`, shipped to every hub with the plugin.\nChanging a rule in it for one repository means a landing on lym's `main` and a deploy,\nand the rule then holds for every hub.\nThe operator wanted a rule only this hub needs: propose a motif only when the work is expected to split into three or more tasks,\nor when its design is open enough to need a Discussion with the operator;\notherwise send it straight to darn, with profile `solid` when it needs more review.\nA motif costs about 26 USD for Discussion alone, against about 10 USD for a darn `light` run (`lym report cost`, 2026-11-25 to 2026-12-02).\n\n## Idea\n\n- Heddle gains a skill target: a skill whose text heddle renders from its layers, the shipped layer holding lym's general policy\n  and the repository layer adding or overriding rules for the hub.\n- `ly:board-policy` moves into heddle as the first such skill, so a hub changes its board policy with `lym heddle` and no release.\n- The motif rule above is the first repository entry.\n",
-      "status": "draft",
       "created": "2026-12-02T09:26:15Z",
       "revised": "2026-12-02T13:22:16Z",
+      "released": "2026-12-02T13:22:16Z",
       "profile": "solid"
     },
     {
@@ -1020,7 +1020,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `claude-accounts-design`.\n\nTakes: today's per-hub claude.registered_accounts and the retired accounts list, internal/state, internal/lock and internal/fslink, and the hand-opened launch in claudeengine's command.go\nDelivers: D2 whole: the registry record in its own directory under the per-user lym state directory, named by lymdirs; its one-time seed from the ~/.claude-account\u003cn\u003e directories; lym claude account register \u003cn\u003e, creating a missing directory and linking only absent shared entries, and unregister; claude.registered_accounts with its thresholds joins the retired account keys, the retired accounts migration writes the registry, a default row or record reads as none; the threshold check of today's auto pick goes, since its thresholds retire (D9's removal of the threshold check). D4 for a number: lym claude login \u003cn\u003e and lym claude run \u003cn\u003e in the operator's terminal, the chooser over the registered numbers and its non-terminal refusal, the child logged and waited on; account-letters adds the letter form. D5 whole: lym-account-\u003cn\u003e launchers beside the hub launchers, added by register and removed by unregister, kept equal to the registry by lym machine start, whose gone-hub removal matches only hub launchers\nExports: the account capability's registry methods on shuttleengine.AccountKeeper: register, unregister, and the registered numbers each with its directory and whether it holds a login; the operator launch, which account-usage-ledger gives its status line with kind operator\n\nThe part changes these packages:\n\n- internal/shuttleengine/claudeengine (about 850 changed lines)\n- internal/claudecli (about 400 changed lines)\n- internal/lymdirs (about 30 changed lines)\n- internal/shuttleengine (about 100 changed lines)\n- internal/shuttleengines (about 20 changed lines)\n- internal/desktoplauncher (about 220 changed lines)\n- internal/machinecli (about 100 changed lines)\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-02T12:21:32Z",
       "revised": "2026-12-02T12:21:32Z",
       "released": "2026-12-02T12:29:16Z",
