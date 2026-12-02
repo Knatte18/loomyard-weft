@@ -1,6 +1,6 @@
 # Rename the implementer row Webster to Weave, showing the implementer beside it
 
-`implement-row-name` · Note · bug, shed, loom, webster, weaver
+`implement-row-name` · Task · bug, shed, loom, webster, weaver · draft
 
 ## Operator decisions (2026-12-02)
 
