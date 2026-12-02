@@ -18,7 +18,7 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 98% used, resets Dec 2 13:00 UTC, read 9m ago |
-| `account2` | 5h 95% used, resets Dec 2 12:00 UTC, read 11m ago · 7d 48% used, resets Dec 2 16:00 UTC, read 11m ago |
+| `account2` | 5h 95% used, resets Dec 2 12:00 UTC, read 12m ago · 7d 48% used, resets Dec 2 16:00 UTC, read 12m ago |
 | New worktree's account | `account2`: every account is passed over, and its block ends first |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -131,18 +131,18 @@ The findings and fixes that bring gate, test and verify time back down
 
 Owner `neve`
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | **Rename the implementer row Webster to Weave, showing the implementer beside it**<br>• The row shows Webster while Weaver runs it; the shared row name Weave, the implementer shown beside it | [`implement-row-name`](design-implement-row-name.md) | darn | starting · Worktree-Create | neve |  | 1h<br>1h | shed, loom, webster, weaver |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve |  | 2d<br>2d |  |
 
-### Draft (2)
+### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | `draft` **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn |  |  |  | 1d<br>1d | loom, dobby, batten, tender |
-| T3 | `draft` **Rename the implementer row Webster to Weave, showing the implementer beside it**<br>• The row shows Webster while Weaver runs it; the shared row name Weave, the implementer shown beside it | [`implement-row-name`](design-implement-row-name.md) | darn |  |  |  | 1h<br>1h | shed, loom, webster, weaver |
 
 ### Research (1)
 
@@ -167,7 +167,7 @@ Owner `neve`
 | E5 |  | **Overview shows the implementer row's batches: cards, done, time, left**<br>• The overview shows each batch of Webster or Weaver with its cards, state, duration and how many remain | [`implementer-batch-progress`](design-implementer-batch-progress.md) |  |  | 1h<br>1h | webster, weaver, cli |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  |  | 1d<br>1d | reed, testkit |
 | E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  |  | 2d<br>1d | webster |
-| E8 |  | **Raddle turns an open risk on an unlanded task into a dependency, and drops risks whose tasks landed**<br>• Raddle sets depends_on from open risks naming unlanded tasks and treats risks on landed tasks as settled | [`raddle-risks-to-deps`](design-raddle-risks-to-deps.md) |  |  | 17m<br>17m | loom, stencil |
+| E8 |  | **Raddle turns an open risk on an unlanded task into a dependency, and drops risks whose tasks landed**<br>• Raddle sets depends_on from open risks naming unlanded tasks and treats risks on landed tasks as settled | [`raddle-risks-to-deps`](design-raddle-risks-to-deps.md) |  |  | 18m<br>18m | loom, stencil |
 | E9 |  | **Raddle gives a darn part from a Sketch light, and solid only when it risks data**<br>• Narrow raddle's solid exception for darn parts to data risk, since the Sketch already reviewed the design | [`raddle-sketch-darn-light`](design-raddle-sketch-darn-light.md) |  |  | 4m<br>4m | stencil, loom, profiles |
 | E10 | L | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) |  |  | 18h<br>1h | report, gate |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  |  | 20h<br>20h | claude, gate, testkit |
