@@ -25,4 +25,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The gate fails a Go test package over its 60 s time budget**<br>• `beam: autonomy false` | [`test-package-time-budget`](design-test-package-time-budget.md)<br>[Sketch](decision-test-package-time-budget.md) | raddle |  | 2 |  | 14h<br>16m | gate, testkit |
+| T4 | **The gate fails a Go test package over its 60 s time budget**<br>• `beam: autonomy false` | [`test-package-time-budget`](design-test-package-time-budget.md)<br>[Sketch](decision-test-package-time-budget.md) | raddle |  | 1 |  | 14h<br>16m | gate, testkit |
