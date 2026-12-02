@@ -1,0 +1,1816 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 4c1edc4a7..f7923135e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -508,7 +508,10 @@ User-facing modules each get one `lym <module>` namespace:
+   The README's Settings section shows, as read on the machine it names, the settings an operator acts on:
+   the root's and each open beam's autonomy, pull-request setting, window mode and max runs,
+   beside each the hub's max runs across the prime and every beam on that machine,
+-  and under them the hub's gate slots, default recipe and default run profiles.
++  and under them a hub settings table with a row each for the gate slots, the farm and the default recipe and profiles.
++  It also has a row per Claude account registered on the rendering machine,
++  a row naming the account a new auto worktree gets and why,
++  and a warning row when no account is registered or a retired account key is still set.
+   A released task's Queue cell holds its start number and nothing else,
+   and is empty while a dependency, an adopt hold or an open front task holds it.
+   A project file shows its project and the projects under it.
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index da599f47c..d17b5f137 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -55,7 +55,7 @@ A beam takes no `account` on its entry, so a beam under an absent beam sets it i
+ ## Rows
+ 
+ Each worktree holds a row in the hub's machine-local account file: the resolved value and the account it runs under.
+-For `auto` the account is the registered account with the most quota left, picked when the row is written.
++For `auto` the account is the registered account whose quota would go unused first, picked when the row is written.
+ 
+ - A task worktree takes its account when it is made, and the row holds for the worktree's life.
+ - A rebuild keeps the row.
+@@ -75,11 +75,29 @@ No launch falls back to `default` or to another number.
+ 
+ The candidates are the registered numbers whose directory holds a login: a `.credentials.json`, or on macOS the directory itself.
+ An account blocked by a recorded usage limit, or with a window at or above its threshold before that window's reset, is passed over.
+-Each remaining account's use is its highest used percentage over its unexpired windows, every window its plan reports weighed;
+-an account with no reading counts as unused.
+-The pick takes the lowest use, a tie going to the lower number.
++Of the rest, the pick takes the account whose headroom a reset would discard fastest if no session spent it.
++A window's headroom is its threshold, or 100 without one, less its used percentage,
++and its pace is that headroom over the hours left to its reset.
++A window with a longer window that has a reading ahead of now gets no more headroom than that longer window has left,
++since quota cannot be spent past it.
++An account's pace is that of its fastest window, both the five-hour and the seven-day window weighed.
++So an account with 40 % left that resets in thirty minutes goes before one with 60 % left that must last four more hours.
++A window whose reading has reset counts as fresh: its whole headroom over its whole length.
++So does every window of an account with no reading.
++A window an account with readings has never reported is one its plan lacks; it counts as unlimited, so it sets no pace.
++A tie goes to the lower number.
+ When every candidate is passed over, the pick for an `auto` row takes the one whose block ends first.
+ 
++## Retired account keys
++
++The retired `claude.accounts` list and `claude.account_pins` read as absent, with a warning in the log.
++While the machine file holds the list and registers no account, the next launch or account verb that is told an account directory migrates it.
++Each entry of positive weight whose `config_dir` is `~/.claude-account<n>` registers n with its windows,
++and the usage lym recorded under the entry's name seeds n's usage, so the first pick is not blind.
++The retired list is then removed, and so are the pins when the file held them.
++The pins have no counterpart there: set `beam.account` in the prime's or a beam's `beam.yaml` instead.
++A list naming no numbered directory is left as it is, and so is its warning.
++
+ ## At a usage limit
+ 
+ The limit is recorded against the account the run launched under.
+@@ -95,8 +113,14 @@ Neither falls back to `default` or to an unregistered number.
+ - The board README's entry tables hold each entry's own `account` in their Account column.
+   An open plain project has no row, so its facts line names its account.
+   Its Settings table shows the root's and each beam's value in the Account column.
++  The hub settings table under it has a row for each account registered on the rendering machine:
++  each window's use, its reset and the age of the reading, or that the account has not reported the window.
++  A row names the account a new `auto` worktree gets now and why,
++  and a warning row says when no account is registered or a retired account key is still set.
+ - `lym claude account show` prints the current worktree's row and the `beam.account` it follows with the place that set it,
+-  and for each registered account its directory, headroom, quota use, the time a usage limit blocks it until, and each usage window.
++  and for each registered account its directory, headroom, fastest-expiring window or that it is passed over, the time a usage limit blocks it until,
++  and each usage window.
++  Its last line names the account a new `auto` worktree would take now, and why.
+ - Every session lym launches runs lym's status line, which records the account's usage windows as the session works.
+   It shows `<account>: [5h: <n>%] [7d: <n>%]`, such as `account2: [5h: 1%] [7d: 0%]`, or `default: ...` for the default login.
+ 
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index b5618b246..67d0f599f 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -37,7 +37,7 @@ func TaskKeys() []string {
+ const (
+ 	// AccountDefault runs on the machine's own Claude login.
+ 	AccountDefault = "default"
+-	// AccountAuto lets the owner machine pick the registered account with the most quota left.
++	// AccountAuto lets the owner machine pick the registered account whose quota would go unused first.
+ 	AccountAuto = "auto"
+ )
+ 
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index 1bba08680..0b50a0fb3 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -10,6 +10,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"sync/atomic"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+@@ -66,6 +67,46 @@ type HubSettings struct {
+ 	DefaultProfiles map[string]string
+ 	// DefaultProfilesUnread reports that the run profiles did not read.
+ 	DefaultProfilesUnread bool
++	// Farm is whether the hub sends gate tier runs to a farm, and this machine's farm listener when it does.
++	Farm SettingValue
++	// Accounts are the accounts registered for the hub on this machine and their latest usage.
++	Accounts HubAccounts
++}
++
++// HubAccounts are the accounts an engine keeps for the hub on the machine the settings were read on.
++type HubAccounts struct {
++	// Accounts holds each registered account.
++	Accounts []HubAccount
++	// Next names the account a new worktree that lets the engine pick would run under now, empty when none would.
++	Next string
++	// NextReason says why Next is the pick, or why no account would be; empty when no account is registered.
++	NextReason string
++	// Warnings each name a fault in the accounts' setup and its way forward.
++	Warnings []string
++	// Unread reports that the accounts did not read.
++	Unread bool
++}
++
++// HubAccount is one account and the usage its sessions last reported.
++type HubAccount struct {
++	// Name is the account as the board files name it.
++	Name string
++	// Windows holds each usage window of the account, whether or not it was reported.
++	Windows []HubAccountWindow
++}
++
++// HubAccountWindow is one usage window of an account.
++type HubAccountWindow struct {
++	// Label names the window briefly.
++	Label string
++	// Read reports that a reading of the window is stored; without one the other fields are zero.
++	Read bool
++	// UsedPercentage is the share of the window's allowance used at the reading.
++	UsedPercentage float64
++	// ResetsAt is when the window resets.
++	ResetsAt time.Time
++	// ReadAt is when the reading was taken, the zero time when that is not known.
++	ReadAt time.Time
+ }
+ 
+ // SettingValue is one resolved setting and the place whose own files set it.
+@@ -138,8 +179,21 @@ const (
+ 	hubMaxRunsLabel      = "Hub max runs"
+ 	defaultRecipeLabel   = "Default recipe"
+ 	defaultProfilesLabel = "Default profiles"
++	farmLabel            = "Farm"
++	accountsLabel        = "Accounts"
++	nextAccountLabel     = "New worktree's account"
++	warningLabel         = "Warning"
++)
++
++// The columns of the hub settings table.
++const (
++	columnHubSetting = "Hub setting"
++	columnValue      = "Value"
+ )
+ 
++// resetTimeLayout formats when an account's usage window resets.
++const resetTimeLayout = "Jan 2 15:04 UTC"
++
+ // settingLabels label a BeamMode's settings, in the order its settings method returns them.
+ var settingLabels = []string{autonomyLabel, pullRequestLabel, windowLabel, maxRunsLabel, accountLabel}
+ 
+@@ -170,13 +224,17 @@ const (
+ 	unnamedMachineText = "a machine whose name did not read"
+ 	// noProfilesText follows the default profiles label when the hub names none.
+ 	noProfilesText = "none"
++	// noAccountText stands for the account a new worktree gets when none would.
++	noAccountText = "none"
++	// unreportedWindowText follows the label of a usage window the account has not reported.
++	unreportedWindowText = "not reported"
+ )
+ 
+ // settingsSection is the README's Settings section and the blank line after it, empty when the render has no modes.
+ // It names the machine the settings were read on, since a machine's own layers decide some of them.
+ // Its table holds a row for each open beam and for the root, in the order their README sections stand.
+ // Each row ends in the hub's max runs, the same in every row, a beam not read on this machine included.
+-// The line under the table holds the other settings the hub holds once.
++// A second table under it holds the other settings the hub holds once and the accounts registered on this machine.
+ func (b boardView) settingsSection() []string {
+ 	if b.modes == nil {
+ 		return nil
+@@ -192,7 +250,7 @@ func (b boardView) settingsSection() []string {
+ 		row := append([]string{cellText(project.Handle)}, b.settingCells(project)...)
+ 		lines = append(lines, tableRow(append(row, hubMaxRuns)))
+ 	}
+-	return append(lines, "", b.hubSettingsLine(), "")
++	return append(append(lines, ""), b.hubSettingsTable()...)
+ }
+ 
+ // machineText names the machine the settings were read on: its name in a code span, or a statement that it did not read.
+@@ -238,30 +296,91 @@ func (b boardView) settingCells(project Task) []string {
+ 	return cells
+ }
+ 
+-// hubSettingsLine is the line under the Settings table.
+-// It names the gate slots, the default recipe and each recipe's default run profile, by recipe name.
+-func (b boardView) hubSettingsLine() string {
++// hubSettingsTable is the hub settings table under the beams' table, and the blank line after it.
++// Its rows are the gate slots, the farm, the default recipe and each recipe's default run profile.
++// A row follows for each account registered on this machine.
++// One row names the account a new worktree gets, and one row follows for each warning about the accounts.
++func (b boardView) hubSettingsTable() []string {
+ 	hub := b.modes.Hub
+ 	slots := unreadText
+ 	if !hub.GateSlots.Unread {
+ 		slots = codeSpan(hub.GateSlots.Value)
+ 	}
+-	profiles := unreadText
+-	if !hub.DefaultProfilesUnread {
+-		var named []string
+-		for _, recipe := range slices.Sorted(maps.Keys(hub.DefaultProfiles)) {
+-			named = append(named, cellText(recipe)+" "+codeSpan(hub.DefaultProfiles[recipe]))
++	farm := unreadText
++	if !hub.Farm.Unread {
++		farm = cellText(hub.Farm.Value)
++	}
++	rows := [][]string{
++		{gateSlotsLabel, slots},
++		{farmLabel, farm},
++		{defaultRecipeLabel, codeSpan(b.out.DefaultRecipe)},
++		{defaultProfilesLabel, b.defaultProfilesText()},
++	}
++	rows = append(rows, b.accountRows()...)
++	lines := []string{tableRow([]string{columnHubSetting, columnValue}), tableRow([]string{"---", "---"})}
++	for _, row := range rows {
++		lines = append(lines, tableRow(row))
++	}
++	return append(lines, "")
++}
++
++// defaultProfilesText names each recipe's default run profile, by recipe name.
++func (b boardView) defaultProfilesText() string {
++	hub := b.modes.Hub
++	if hub.DefaultProfilesUnread {
++		return unreadText
++	}
++	var named []string
++	for _, recipe := range slices.Sorted(maps.Keys(hub.DefaultProfiles)) {
++		named = append(named, cellText(recipe)+" "+codeSpan(hub.DefaultProfiles[recipe]))
++	}
++	if len(named) == 0 {
++		return noProfilesText
++	}
++	return strings.Join(named, ", ")
++}
++
++// accountRows are the hub settings table's rows of the accounts registered on this machine:
++// one per account with its windows, one naming the account a new worktree gets and why, and one per warning.
++// Accounts that did not read show one row saying so.
++func (b boardView) accountRows() [][]string {
++	accounts := b.modes.Hub.Accounts
++	if accounts.Unread {
++		return [][]string{{accountsLabel, unreadText}}
++	}
++	var rows [][]string
++	for _, account := range accounts.Accounts {
++		rows = append(rows, []string{codeSpan(account.Name), b.accountUsageText(account)})
++	}
++	if accounts.NextReason != "" {
++		next := noAccountText
++		if accounts.Next != "" {
++			next = codeSpan(accounts.Next)
++		}
++		rows = append(rows, []string{nextAccountLabel, next + ": " + cellText(accounts.NextReason)})
++	}
++	for _, warning := range accounts.Warnings {
++		rows = append(rows, []string{warningLabel, cellText(warning)})
++	}
++	return rows
++}
++
++// accountUsageText is one account's windows: per window its use, its reset and the age of the reading,
++// or that the account has not reported it.
++func (b boardView) accountUsageText(account HubAccount) string {
++	var parts []string
++	for _, window := range account.Windows {
++		if !window.Read {
++			parts = append(parts, cellText(window.Label)+" "+unreportedWindowText)
++			continue
+ 		}
+-		profiles = noProfilesText
+-		if len(named) > 0 {
+-			profiles = strings.Join(named, ", ")
++		text := fmt.Sprintf("%s %g%% used, resets %s", cellText(window.Label), window.UsedPercentage, window.ResetsAt.UTC().Format(resetTimeLayout))
++		if !window.ReadAt.IsZero() {
++			text += ", read " + FormatAge(window.ReadAt, b.now) + " ago"
+ 		}
++		parts = append(parts, text)
+ 	}
+-	return strings.Join([]string{
+-		gateSlotsLabel + " " + slots,
+-		defaultRecipeLabel + " " + codeSpan(b.out.DefaultRecipe),
+-		defaultProfilesLabel + ": " + profiles,
+-	}, " · ")
++	return strings.Join(parts, " · ")
+ }
+ 
+ // modeLines are project's mode line and the blank line after it, for the root or an open beam.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index c4d3b22c0..07ef8b396 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -168,7 +168,11 @@
+ // With modes, the README's header carries a Settings section naming the machine the settings were read on.
+ // Its table has a row for each open beam and for the root.
+ // A row shows autonomy, the pull-request setting, the window mode in force, max runs, the account and the hub's max runs.
+-// A line under it names the gate slots, the default recipe and each recipe's default run profile.
++// A hub settings table under it has a row each for the gate slots, the farm and the default recipe.
++// It has a row too for each recipe's default run profile.
++// It goes on with a row for each account registered on the rendering machine.
++// Each such row gives each usage window's use, reset and reading age.
++// A row names the account a new worktree gets with the reason, and a row follows per account warning.
+ // The hub's max runs is the same in every row, as a code span with no source.
+ // A value that did not read costs its own cell, and an unread hub's max runs costs that cell in every row.
+ // The own settings of an open beam the reader leaves out read as not read on this machine,
+diff --git a/internal/claudecli/cli.go b/internal/claudecli/cli.go
+index 1d3403ec3..e32a84dc3 100644
+--- a/internal/claudecli/cli.go
++++ b/internal/claudecli/cli.go
+@@ -105,7 +105,7 @@ func accountSetCmd() *cobra.Command {
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `set writes the task worktree's account row: default, auto, or a number
+ claude.registered_accounts registers whose directory holds a login. auto takes
+-the registered account with the most quota left. The row takes effect at the
++the registered account whose quota would go unused first. The row takes effect at the
+ worktree's next Claude launch, which carries the session's transcript over; a
+ session already running keeps its account. It refuses a number the hub does not
+ register, naming lym config claude --layer machine to register it. It refuses the
+@@ -143,9 +143,12 @@ func accountShowCmd() *cobra.Command {
+ 		Short:       "show this worktree's Claude account and each registered account's usage",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `show prints the worktree's account row, the beam.account it follows and the file
+-that set it, and for each registered account its directory, whether it has headroom, its quota use, the time a usage limit
++that set it, and for each registered account its directory, whether it has headroom,
++the window whose headroom a reset would discard fastest (or that it is passed over), the time a usage limit
+ blocks it until, and each stored usage window with its percentage, threshold and
+-reset time. It writes nothing.
++reset time. Its last line names the account a new auto worktree would take now, and why.
++It first migrates a machine file that still holds the retired claude.accounts list,
++and registers no account itself.
+ 
+ Example:
+   lym claude account show`,
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index e1f78eb74..35714e892 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -10,7 +10,7 @@ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for th
+ run_watch: "stops"  # per task: which changes of a task's run dobby mails the orch as a `[run watch]` line: stops, rows or off; decided like beam.pull_request
+ window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request
+ plan_ahead: true  # per task: whether dobby may start a released task before its dependencies land, once each one's plan is approved: true or false; only a task whose recipe waits for its dependencies at a Dependency-Await row and needs no Discussion starts so, and a dependency that itself started ahead of its own holds the task back; decided like beam.pull_request
+-account: "default"  # per task: the Claude account the worktree's sessions run under: default (this machine's own login), auto (the registered account with the most quota left, picked when the worktree's account is first resolved) or a number claude.registered_accounts registers on this machine, such as 2; the prime's and a beam's own value follows this at each launch, a task takes the value of the beams above it and the prime once, and a task's own beam.yaml never sets it; lym claude account set moves a task worktree that already runs
++account: "default"  # per task: the Claude account the worktree's sessions run under: default (this machine's own login), auto (the registered account whose quota would go unused first, picked when the worktree's account is first resolved) or a number claude.registered_accounts registers on this machine, such as 2; the prime's and a beam's own value follows this at each launch, a task takes the value of the beams above it and the prime once, and a task's own beam.yaml never sets it; lym claude account set moves a task worktree that already runs
+ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time; 0 sends no gate-hold notice
+ gate_hold_min: 90  # the minutes the gate-hold bound is for a holder with no tier or a tier with no gate.tiers.<tier>.timeout_min; at least 1
+ halt_chase_min: 10  # under beam.autonomy true or full, the minutes a halt handed to the orch, a dead driver past its respawn cap or an agent's unanswered creel question stands before dobby chases the orch once; under full, a stall still standing this many minutes after the chase is posted to Slack as a severe halt; at least 1
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index f7f98e4a2..c5a88e39f 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -13,6 +13,9 @@ const busyQuitSecKey = "busy_quit_sec"
+ // tiersKey is the gate.yaml key that holds the tiers.
+ const tiersKey = "tiers"
+ 
++// FarmKey is the gate.yaml mapping that holds the farm's keys.
++const FarmKey = "farm"
++
+ // FarmEnabledKey is the gate.yaml key that lets the hub send tier runs to a farm.
+ const FarmEnabledKey = "farm.enabled"
+ 
+diff --git a/internal/hubgeom/beammodes.go b/internal/hubgeom/beammodes.go
+index f4e82eb01..06fc0f150 100644
+--- a/internal/hubgeom/beammodes.go
++++ b/internal/hubgeom/beammodes.go
+@@ -24,6 +24,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/pawlengine"
+ 	"github.com/Knatte18/loomyard/internal/runprofile"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ )
+ 
+ // autonomyTexts are the autonomy values the board files show, by beam.autonomy level.
+@@ -45,14 +46,14 @@ func BoardSettingKeys() map[string][]string {
+ 			dobbyengine.HubMaxRunsKey, dobbyengine.AccountKey,
+ 		},
+ 		desktophook.ConfigSpec().Name: {desktophook.WindowPlacementKey},
+-		gateslot.ConfigSpec().Name:    {gateslot.SlotsKey},
++		gateslot.ConfigSpec().Name:    {gateslot.SlotsKey, gateslot.FarmKey},
+ 		boardengine.ConfigSpec().Name: {boardengine.DefaultRecipeKey},
+ 		runprofile.ModuleName:         {runprofile.DefaultsEntry},
+ 	}
+ }
+ 
+ // BeamModes reads the settings of the root and of each beam named, for the hub whose board directory is boardDir.
+-// It also reads the settings the hub holds once and the name of this machine.
++// It also reads the settings the hub holds once, the accounts registered on this machine and the name of this machine.
+ // Each per-task setting is read as the runs read it, through TaskSettingChain and the per-task lookup.
+ // beam.max_runs is read through the worktree's own config stack, and the hub's settings through the prime's.
+ // A beam is left out only when its worktree is absent on this machine or, with a warning, cannot be looked up.
+@@ -74,6 +75,7 @@ func BeamModes(boardDir string, beams []string) (boardengine.BeamModes, error) {
+ 		Beams:   make(map[string]boardengine.BeamMode, len(beams)),
+ 		Hub:     readHubSettings(primeDirs),
+ 	}
++	modes.Hub.Accounts = readAccounts(prime)
+ 	for _, slug := range beams {
+ 		mode, err := readBeamMode(prime, slug, desktop)
+ 		if errors.Is(err, errBeamWorktreeAbsent) {
+@@ -245,15 +247,18 @@ func readDesktopPlacement(dirs configengine.Dirs) boardengine.SettingValue {
+ 	return boardengine.SettingValue{Value: cfg.WindowPlacement, SetBy: boardengine.MachineSubject}
+ }
+ 
+-// readHubSettings reads the gate slots, beam.hub_max_runs and the default run profiles through the prime's stack dirs.
++// readHubSettings reads the gate slots, the farm, beam.hub_max_runs and the default run profiles.
++// It reads them through the prime's stack dirs.
+ // Each that does not read is marked unread with a warning.
+ func readHubSettings(dirs configengine.Dirs) boardengine.HubSettings {
+ 	var hub boardengine.HubSettings
+ 	if cfg, err := gateslot.LoadConfig(dirs); err != nil {
+-		logger.Warn("hubgeom: "+configengine.KeyName(gateslot.ConfigSpec().Name, gateslot.SlotsKey)+" did not read, the board files show it as not read", "error", err)
++		logger.Warn("hubgeom: the gate config did not read, the board files show its gate slots and farm as not read", "error", err)
+ 		hub.GateSlots.Unread = true
++		hub.Farm.Unread = true
+ 	} else {
+ 		hub.GateSlots.Value = strconv.Itoa(cfg.Slots)
++		hub.Farm.Value = farmText(cfg.Farm)
+ 	}
+ 	if cfg, err := dobbyengine.LoadConfig(dirs); err != nil {
+ 		logger.Warn("hubgeom: "+configengine.KeyName(dobbyengine.ConfigSpec().Name, dobbyengine.HubMaxRunsKey)+" did not read, the board files show it as not read", "error", err)
+@@ -270,6 +275,40 @@ func readHubSettings(dirs configengine.Dirs) boardengine.HubSettings {
+ 	return hub
+ }
+ 
++// farmText is the board files' text of the hub's farm setting: off, or on with this machine's listener.
++func farmText(farm gateslot.FarmConfig) string {
++	switch {
++	case !farm.Enabled:
++		return "off"
++	case farm.Listen == "":
++		return "on, no listener paired on this machine"
++	}
++	return "on, listening at " + farm.Listen
++}
++
++// readAccounts reads the accounts an engine keeps for the hub on this machine, through the prime's dirs.
++// It reads none when no engine keeps accounts, and accounts that do not read are marked unread with a warning.
++func readAccounts(prime *lymcwd.Location) boardengine.HubAccounts {
++	keeper, ok := shuttleengines.AccountKeeper(fabricengine.ConfigDirs(prime), EngineWorktree(prime))
++	if !ok {
++		return boardengine.HubAccounts{}
++	}
++	overview, err := keeper.AccountOverview()
++	if err != nil {
++		logger.Warn("hubgeom: the accounts did not read, the board files show them as not read", "error", err)
++		return boardengine.HubAccounts{Unread: true}
++	}
++	accounts := boardengine.HubAccounts{Next: overview.Next, NextReason: overview.NextReason, Warnings: overview.Warnings}
++	for _, account := range overview.Accounts {
++		shown := boardengine.HubAccount{Name: account.Name}
++		for _, window := range account.Windows {
++			shown.Windows = append(shown.Windows, boardengine.HubAccountWindow(window))
++		}
++		accounts.Accounts = append(accounts.Accounts, shown)
++	}
++	return accounts
++}
++
+ // readMachineName returns this machine's name, or "" with a warning when it does not read.
+ func readMachineName() string {
+ 	name, err := machinename.Name()
+diff --git a/internal/hubgeom/beammodes_integration_test.go b/internal/hubgeom/beammodes_integration_test.go
+index adcd96606..4d236a2cb 100644
+--- a/internal/hubgeom/beammodes_integration_test.go
++++ b/internal/hubgeom/beammodes_integration_test.go
+@@ -123,6 +123,11 @@ func TestBeamModes(t *testing.T) {
+ 			GateSlots:       boardengine.SettingValue{Value: "4"},
+ 			MaxRuns:         boardengine.SettingValue{Value: "6"},
+ 			DefaultProfiles: map[string]string{"darn": "lean"},
++			Farm:            boardengine.SettingValue{Value: "off"},
++			Accounts: boardengine.HubAccounts{Warnings: []string{
++				"claude.registered_accounts registers no account for this hub on this machine, so a worktree on auto is refused; " +
++					"way forward: register one with `lym config claude --layer machine --set 'registered_accounts.<n>={}'`",
++			}},
+ 		},
+ 	}
+ 	if diff := cmp.Diff(want, got); diff != "" {
+@@ -235,7 +240,16 @@ func TestBeamModes_AFailedReadCostsItsOwnValue(t *testing.T) {
+ 			Account:         boardengine.SettingValue{Value: "default"},
+ 			ParentBranch:    primeBranch,
+ 		}},
+-		Hub: boardengine.HubSettings{GateSlots: unread, MaxRuns: boardengine.SettingValue{Value: "8"}, DefaultProfilesUnread: true},
++		Hub: boardengine.HubSettings{
++			GateSlots:             unread,
++			Farm:                  unread,
++			MaxRuns:               boardengine.SettingValue{Value: "8"},
++			DefaultProfilesUnread: true,
++			Accounts: boardengine.HubAccounts{Warnings: []string{
++				"claude.registered_accounts registers no account for this hub on this machine, so a worktree on auto is refused; " +
++					"way forward: register one with `lym config claude --layer machine --set 'registered_accounts.<n>={}'`",
++			}},
++		},
+ 	}
+ 	if diff := cmp.Diff(want, got); diff != "" {
+ 		t.Errorf("BeamModes() mismatch (-want +got):\n%s", diff)
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 0177e464e..0f81f0aac 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -78,8 +78,10 @@
+ // A window placement of "" reads as this machine's desktop.window_placement.
+ // beam.max_runs is read through each worktree's own config stack.
+ // It adds a beam's parent branch from its origin record and its pull request from its landing record.
+-// It reads the hub's gate.slots, beam.hub_max_runs and default run profiles once, through the prime's stack,
++// It reads the hub's gate.slots, gate.farm, beam.hub_max_runs and default run profiles once, through the prime's stack,
+ // and this machine's name.
++// It reads the accounts registered for the hub on this machine through the engine registry's account keeper.
++// The keeper is told the prime's worktree, and its overview maps into the board's own types.
+ // A setting that does not read is marked unread, so it costs only its own cell.
+ // The one wider cost is beam.max_runs, read by loading the worktree's whole beam.yaml as its runs do:
+ // a value that load refuses marks it unread too.
+diff --git a/internal/shuttleengine/accountkeeper.go b/internal/shuttleengine/accountkeeper.go
+index 4d54f40c0..5ef2c160e 100644
+--- a/internal/shuttleengine/accountkeeper.go
++++ b/internal/shuttleengine/accountkeeper.go
+@@ -2,6 +2,8 @@
+ 
+ package shuttleengine
+ 
++import "time"
++
+ // AccountKeeper is the optional capability of an engine that spreads its sessions over several accounts.
+ // A caller reaches it through the engine registry and never names the engine.
+ type AccountKeeper interface {
+@@ -29,6 +31,42 @@ type AccountKeeper interface {
+ 	// It returns one short line for the status line to show.
+ 	// A non-nil error refuses a name the engine knows no account by, and nothing is recorded.
+ 	RecordStatusLine(name string, input []byte) (string, error)
++	// AccountOverview returns the accounts registered for the hub on this machine and their latest usage, without writing.
++	AccountOverview() (AccountOverview, error)
++}
++
++// AccountOverview is the accounts an engine keeps for a hub on one machine, as a view outside the engine shows them.
++type AccountOverview struct {
++	// Accounts holds each registered account, in the engine's order.
++	Accounts []AccountUsage
++	// Next names the account a new worktree that lets the engine pick would run under now, empty when none would.
++	Next string
++	// NextReason says why Next is the pick, or why no account would be; empty when no account is registered.
++	NextReason string
++	// Warnings each name a fault in the accounts' setup and its way forward.
++	Warnings []string
++}
++
++// AccountUsage is one account and the usage its sessions last reported.
++type AccountUsage struct {
++	// Name is the account as views name it.
++	Name string
++	// Windows holds each usage window the engine knows, in its order, whether or not the account reported it.
++	Windows []UsageWindow
++}
++
++// UsageWindow is one usage window of an account.
++type UsageWindow struct {
++	// Label names the window briefly.
++	Label string
++	// Read reports that a reading of the window is stored; without one the other fields are zero.
++	Read bool
++	// UsedPercentage is the share of the window's allowance used at the reading.
++	UsedPercentage float64
++	// ResetsAt is when the window resets.
++	ResetsAt time.Time
++	// ReadAt is when the reading was taken, the zero time when that is not known.
++	ReadAt time.Time
+ }
+ 
+ // HeldAccount is the account a worktree's sessions run under on one machine, and the setting it was resolved from.
+diff --git a/internal/shuttleengine/claudeengine/accountconfig.go b/internal/shuttleengine/claudeengine/accountconfig.go
+index 898aa2fb1..81d109ed9 100644
+--- a/internal/shuttleengine/claudeengine/accountconfig.go
++++ b/internal/shuttleengine/claudeengine/accountconfig.go
+@@ -125,19 +125,46 @@ func checkAccountLayers(dirs configengine.Dirs) error {
+ 					doc.Path, keyName(registeredAccountsKey), doc.Layer, accountMachineWayForward))
+ 			}
+ 		case configengine.LayerMachine:
+-			var held []string
+-			if keys.Accounts != nil {
+-				held = append(held, retiredAccountsKey)
+-			}
+-			if keys.AccountPins != nil {
+-				held = append(held, retiredAccountPinsKey)
+-			}
+-			warnRetiredAccountKeys(doc.Path, held)
++			warnRetiredAccountKeys(doc.Path, retiredKeysHeld(keys.Accounts, keys.AccountPins))
+ 		}
+ 	}
+ 	return nil
+ }
+ 
++// retiredKeysHeld returns the retired account keys whose values accounts and pins hold; a nil value is an absent key.
++func retiredKeysHeld(accounts, pins any) []string {
++	var held []string
++	if accounts != nil {
++		held = append(held, retiredAccountsKey)
++	}
++	if pins != nil {
++		held = append(held, retiredAccountPinsKey)
++	}
++	return held
++}
++
++// heldRetiredAccountKeys returns the retired account keys the machine file under dirs holds.
++func heldRetiredAccountKeys(dirs configengine.Dirs) ([]string, error) {
++	docs, err := configengine.Layers(dirs, ConfigSpec())
++	if err != nil {
++		return nil, err
++	}
++	for _, doc := range docs {
++		if doc.Layer != configengine.LayerMachine {
++			continue
++		}
++		var keys struct {
++			Accounts    any `yaml:"accounts"`
++			AccountPins any `yaml:"account_pins"`
++		}
++		if err := yaml.Unmarshal(doc.Bytes, &keys); err != nil {
++			return nil, fmt.Errorf("unmarshal claude config file %s: %w", doc.Path, err)
++		}
++		return retiredKeysHeld(keys.Accounts, keys.AccountPins), nil
++	}
++	return nil, nil
++}
++
+ // retiredAccountConfigDirs returns the config_dir of each entry of the retired `accounts` list in the machine file.
+ // A leading ~/ is expanded against home.
+ // A session launched before the list was retired may have recorded its transcripts under one of these directories.
+@@ -194,14 +221,18 @@ func warnRetiredAccountKeys(path string, held []string) {
+ 	if _, warned := retiredAccountKeyWarnings.LoadOrStore(path+"\x00"+strings.Join(held, ","), true); warned {
+ 		return
+ 	}
++	logger.Warn("claudeengine: the machine file holds "+retiredAccountKeysText(held), "file", path)
++}
++
++// retiredAccountKeysText says that the retired keys held read as absent, and names the command that removes exactly them.
++func retiredAccountKeysText(held []string) string {
+ 	names := make([]string, 0, len(held))
+ 	command := "lym config claude --layer machine"
+ 	for _, key := range held {
+ 		names = append(names, keyName(key))
+ 		command += " --unset " + key
+ 	}
+-	logger.Warn(fmt.Sprintf("claudeengine: the machine file holds the retired keys %s, which read as absent; way forward: %s",
+-		strings.Join(names, ", "), command), "file", path)
++	return fmt.Sprintf("the retired keys %s, which read as absent; way forward: %s", strings.Join(names, ", "), command)
+ }
+ 
+ // validateRegisteredAccounts checks claude's registered accounts.
+diff --git a/internal/shuttleengine/claudeengine/accountkeeper.go b/internal/shuttleengine/claudeengine/accountkeeper.go
+index 86ec7123e..a66e45fa5 100644
+--- a/internal/shuttleengine/claudeengine/accountkeeper.go
++++ b/internal/shuttleengine/claudeengine/accountkeeper.go
+@@ -22,7 +22,7 @@ var _ shuttleengine.AccountKeeper = (*Claude)(nil)
+ // The refused cases are an unregistered number, a number with no login, and auto with no logged-in registered account.
+ // A refusal writes nothing.
+ func (c *Claude) PickAccount(keepEntry bool) error {
+-	claude, err := loadConfigOrRefuse(c.dirs)
++	claude, err := c.loadAccountConfig()
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/accountkeeper_test.go b/internal/shuttleengine/claudeengine/accountkeeper_test.go
+index 1d12bb637..81e931907 100644
+--- a/internal/shuttleengine/claudeengine/accountkeeper_test.go
++++ b/internal/shuttleengine/claudeengine/accountkeeper_test.go
+@@ -52,7 +52,7 @@ func TestClaude_PickAccount(t *testing.T) {
+ 		{name: "AFixedSettingResolvesToItsNumber", machine: rowTwoAccounts, worktree: withSetting(shuttleengine.Worktree{Name: "prime", Kind: shuttleengine.WorktreePrime}, "2"), wantRow: &accountRow{Value: "2", Account: "2"}},
+ 		{
+ 			name: "WithoutKeepEntryAFreshRowReplacesAUsableOne", machine: rowTwoAccounts, worktree: withSetting(task, "auto"),
+-			held: &accountRow{Value: "auto", Account: "1"}, usage: map[string]usageRecord{"1": sevenDay(50)},
++			held: &accountRow{Value: "auto", Account: "1"}, usage: map[string]usageRecord{"1": sevenDay(95)},
+ 			wantRow: &accountRow{Value: "auto", Account: "2"},
+ 		},
+ 		{
+@@ -61,7 +61,7 @@ func TestClaude_PickAccount(t *testing.T) {
+ 		},
+ 		{
+ 			name: "WithKeepEntryAWorktreeWithoutARowResolvesItsSetting", machine: rowTwoAccounts, worktree: withSetting(task, "auto"), keepEntry: true,
+-			usage:   map[string]usageRecord{"1": sevenDay(20)},
++			usage:   map[string]usageRecord{"1": sevenDay(95)},
+ 			wantRow: &accountRow{Value: "auto", Account: "2"},
+ 		},
+ 		{
+diff --git a/internal/shuttleengine/claudeengine/accountmigrate.go b/internal/shuttleengine/claudeengine/accountmigrate.go
+new file mode 100644
+index 000000000..a21460fae
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/accountmigrate.go
+@@ -0,0 +1,226 @@
++// accountmigrate.go moves the retired `claude.accounts` list of the machine file into `claude.registered_accounts`.
++// It also seeds each account it registers with the usage the retired list recorded under the account's name.
++
++package claudeengine
++
++import (
++	"fmt"
++	"maps"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
++)
++
++// retiredAccount is one entry of the retired `claude.accounts` list.
++type retiredAccount struct {
++	// Name named the account; its usage record was kept under it.
++	Name string `yaml:"name"`
++	// ConfigDir was the account's config directory, absolute or starting with `~/`.
++	ConfigDir string `yaml:"config_dir"`
++	// Weight was the account's share of the picks; 0 retired the account.
++	Weight int `yaml:"weight"`
++	// Windows maps a usage window name to the used percentage at or above which a pick passed the account over.
++	Windows map[string]int `yaml:"windows"`
++}
++
++// machineAccountKeys is the part of the machine layer the migration decides on.
++type machineAccountKeys struct {
++	RegisteredAccounts map[string]yaml.Node `yaml:"registered_accounts"`
++	Accounts           yaml.Node            `yaml:"accounts"`
++	AccountPins        yaml.Node            `yaml:"account_pins"`
++}
++
++// migratable reports whether the keys hold a retired account list and register no account.
++func (k machineAccountKeys) migratable() bool {
++	return len(k.RegisteredAccounts) == 0 && k.Accounts.Kind == yaml.SequenceNode
++}
++
++// loadAccountConfig migrates the machine file's retired account list, then loads claude.yaml as loadConfigOrRefuse does.
++// A migration that fails is logged, and the load goes on with the retired keys read as absent.
++func (c *Claude) loadAccountConfig() (Config, error) {
++	if err := c.migrateRetiredAccounts(); err != nil {
++		logger.Warn("claudeengine: the retired "+keyName(retiredAccountsKey)+" list did not migrate fully; the step the error names did not land", "error", err)
++	}
++	return loadConfigOrRefuse(c.dirs)
++}
++
++// readMachineAccountKeys returns the account keys of the machine layer under the engine's directories.
++// A machine layer that is absent yields no keys.
++func (c *Claude) readMachineAccountKeys() (machineAccountKeys, error) {
++	docs, err := configengine.Layers(c.dirs, ConfigSpec())
++	if err != nil {
++		return machineAccountKeys{}, fmt.Errorf("read the machine file: %w", err)
++	}
++	for _, doc := range docs {
++		if doc.Layer != configengine.LayerMachine {
++			continue
++		}
++		var keys machineAccountKeys
++		if err := yaml.Unmarshal(doc.Bytes, &keys); err != nil {
++			return machineAccountKeys{}, fmt.Errorf("unmarshal the machine file %s: %w", doc.Path, err)
++		}
++		return keys, nil
++	}
++	return machineAccountKeys{}, nil
++}
++
++// migrateRetiredAccounts registers the accounts of the machine file's retired `claude.accounts` list.
++// It acts only while the file holds that list and registers no account.
++// It acts only when the engine is told an account directory.
++// Each entry of positive weight whose directory is the home directory's `.claude-account<n>` registers number n.
++// It keeps the windows of that entry that name a known window with a threshold from 1 to 100.
++// A list with no such entry is left as it is.
++// It first merges the usage the list kept under an entry's name into the registered account's own record.
++// It then registers the accounts, removes the retired `claude.accounts` and `claude.account_pins`, and logs what it did.
++// A failed seed or registration leaves the machine file untouched, and the next run retries the migration.
++// It decides and writes under one hold of a lock beside the machine file, so concurrent launches migrate once.
++func (c *Claude) migrateRetiredAccounts() error {
++	if c.worktree.AccountDir == "" {
++		return nil
++	}
++	keys, err := c.readMachineAccountKeys()
++	if err != nil || !keys.migratable() {
++		return err
++	}
++	path, applies := configengine.LayerFile(c.dirs, ConfigSpec(), configengine.LayerMachine)
++	if !applies {
++		return nil
++	}
++	machineLock, err := lock.AcquireWriteLock(lockPathOf(path))
++	if err != nil {
++		return fmt.Errorf("lock the machine file %s: %w", path, err)
++	}
++	defer func() { _ = machineLock.Release() }()
++
++	if keys, err = c.readMachineAccountKeys(); err != nil || !keys.migratable() {
++		return err
++	}
++	home, err := c.homeDir()
++	if err != nil {
++		return fmt.Errorf("resolve the home directory of the account directories: %w", err)
++	}
++	migrated := numberedRetiredAccounts(keys.Accounts, home)
++	if len(migrated) == 0 {
++		return nil
++	}
++
++	numbers := slices.Sorted(maps.Keys(migrated))
++	for _, number := range numbers {
++		if err := c.seedMigratedUsage(number, migrated[number].Name); err != nil {
++			return err
++		}
++	}
++	pairs := make([]yamlengine.KV, 0, len(numbers))
++	for _, number := range numbers {
++		pairs = append(pairs, yamlengine.KV{Key: registeredAccountsKey + "." + strconv.Itoa(number), Value: registrationValue(migrated[number].Windows)})
++	}
++	if _, err := configengine.Set(c.dirs, ConfigSpec(), configengine.LayerMachine, pairs); err != nil {
++		return fmt.Errorf("register the retired accounts: %w", err)
++	}
++	retired := []string{retiredAccountsKey}
++	if keys.AccountPins.Kind != 0 {
++		retired = append(retired, retiredAccountPinsKey)
++	}
++	if err := configengine.Unset(c.dirs, ConfigSpec(), configengine.LayerMachine, retired); err != nil {
++		return fmt.Errorf("remove the retired account keys: %w", err)
++	}
++
++	registered := make([]string, 0, len(numbers))
++	for _, number := range numbers {
++		registered = append(registered, strconv.Itoa(number))
++	}
++	removed := make([]string, 0, len(retired))
++	for _, key := range retired {
++		removed = append(removed, keyName(key))
++	}
++	message := fmt.Sprintf("claudeengine: migrated the retired %s into %s, registering %s; removed %s",
++		keyName(retiredAccountsKey), keyName(registeredAccountsKey), strings.Join(registered, ", "), strings.Join(removed, ", "))
++	if slices.Contains(retired, retiredAccountPinsKey) {
++		message += fmt.Sprintf("; the prime and each beam set %s instead", accountSettingKeyName)
++	}
++	logger.Info(message, "file", path)
++	return nil
++}
++
++// numberedRetiredAccounts returns the entries of the retired list that register a number, by that number.
++// An entry registers n when its weight is positive and its directory is home's `.claude-account<n>`.
++// A leading `~/` in the directory is expanded against home first.
++// An entry that does not decode is logged and registers nothing, and of two entries naming one number the first is kept.
++func numberedRetiredAccounts(list yaml.Node, home string) map[int]retiredAccount {
++	migrated := map[int]retiredAccount{}
++	for _, item := range list.Content {
++		var account retiredAccount
++		if err := item.Decode(&account); err != nil {
++			logger.Warn("claudeengine: an entry of the retired account list does not decode, so it registers nothing", "line", item.Line, "error", err)
++			continue
++		}
++		if account.Weight <= 0 {
++			continue
++		}
++		dir := account.ConfigDir
++		if rest, ok := strings.CutPrefix(dir, "~/"); ok {
++			dir = filepath.Join(home, rest)
++		}
++		if filepath.Dir(filepath.Clean(dir)) != filepath.Clean(home) {
++			continue
++		}
++		suffix, numbered := strings.CutPrefix(filepath.Base(dir), numberedConfigDirPrefix)
++		number, ok := parseAccountNumber(suffix)
++		if !numbered || !ok {
++			continue
++		}
++		if _, taken := migrated[number]; !taken {
++			migrated[number] = account
++		}
++	}
++	return migrated
++}
++
++// registrationValue returns the flow mapping a registered account takes for the retired entry's windows.
++// It keeps each window a registration accepts, a known name with a threshold from 1 to 100.
++func registrationValue(windows map[string]int) string {
++	var kept []string
++	for _, window := range accountWindows {
++		if threshold, ok := windows[window]; ok && threshold >= 1 && threshold <= 100 {
++			kept = append(kept, fmt.Sprintf("%s: %d", window, threshold))
++		}
++	}
++	if len(kept) == 0 {
++		return "{}"
++	}
++	return "{windows: {" + strings.Join(kept, ", ") + "}}"
++}
++
++// seedMigratedUsage merges the usage record kept under name into the record of the account number.
++// It writes nothing when name is the number itself or when no record is kept under name.
++func (c *Claude) seedMigratedUsage(number int, name string) error {
++	dir := c.worktree.AccountDir
++	id := strconv.Itoa(number)
++	if name == "" || name == id || name == beamsetting.AccountDefault {
++		return nil
++	}
++	kept, err := readCacheRecord[usageRecord](usageFilePath(dir, name))
++	if err != nil {
++		return fmt.Errorf("read the usage record of the retired account %s: %w", name, err)
++	}
++	if len(kept.Windows) > 0 {
++		if err := writeUsage(dir, id, kept); err != nil {
++			return fmt.Errorf("seed the usage of account %s: %w", id, err)
++		}
++	}
++	if !kept.BlockedUntil.IsZero() {
++		if err := recordBlocked(dir, id, kept.BlockedUntil); err != nil {
++			return fmt.Errorf("seed the usage limit of account %s: %w", id, err)
++		}
++	}
++	return nil
++}
+diff --git a/internal/shuttleengine/claudeengine/accountmigrate_test.go b/internal/shuttleengine/claudeengine/accountmigrate_test.go
+new file mode 100644
+index 000000000..06d75b918
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/accountmigrate_test.go
+@@ -0,0 +1,124 @@
++// accountmigrate_test.go tests the migration of the machine file's retired account list into the registered accounts.
++
++package claudeengine
++
++import (
++	"maps"
++	"os"
++	"reflect"
++	"slices"
++	"testing"
++	"time"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestClaude_MigratesTheRetiredAccounts pins what an account verb makes of a machine file holding the retired list.
++// The list registers each numbered directory of positive weight with its windows and seeds its usage.
++// The first of two entries naming one number wins, and a threshold outside 1 to 100 is dropped.
++// The retired keys go.
++// A file that registers an account stays as it is.
++// So does a list naming no numbered directory, and so does a file under an engine told no account directory.
++func TestClaude_MigratesTheRetiredAccounts(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const (
++		retiredList = "accounts:\n" +
++			"  - {name: work, config_dir: ~/.claude-account2, weight: 1, windows: {five_hour: 80, seven_day: 0}}\n" +
++			"  - {name: other, config_dir: ~/.claude-account2, weight: 1, windows: {five_hour: 50}}\n" +
++			"  - {name: spare, config_dir: ~/.claude-account3, weight: 0}\n" +
++			"  - {name: elsewhere, config_dir: ~/.claude-work, weight: 1}\n" +
++			"account_pins:\n  hub: work\n"
++		unnumberedList = "accounts:\n  - {name: elsewhere, config_dir: ~/.claude-work, weight: 1}\n"
++	)
++	now := time.Unix(3_000_000, 0)
++	kept := usageRecord{
++		Windows:      map[string]usageWindow{"five_hour": {UsedPercentage: 42, ResetsAt: now.Add(time.Hour).Unix()}},
++		BlockedUntil: now.Add(30 * time.Minute).UTC(),
++	}
++	tests := []struct {
++		name    string
++		machine string
++		// wantRegistered is the registered accounts once the verb has run.
++		wantRegistered map[string]RegisteredAccount
++		// wantKeys is the machine file's top-level keys once the verb has run, sorted.
++		wantKeys []string
++		// wantSeeded reports whether account 2's usage record holds what the list kept under its name.
++		wantSeeded bool
++		// noAccountDir builds the engine without an account directory.
++		noAccountDir bool
++	}{
++		{
++			name: "AnEngineToldNoAccountDirectoryLeavesTheFileAsItIs", machine: retiredList, noAccountDir: true,
++			wantRegistered: map[string]RegisteredAccount{}, wantKeys: []string{retiredAccountPinsKey, retiredAccountsKey},
++		},
++		{
++			name: "ANumberedDirectoryRegistersItsNumberWithItsWindowsAndUsage", machine: retiredList,
++			wantRegistered: map[string]RegisteredAccount{"2": {Windows: map[string]int{"five_hour": 80}}},
++			wantKeys:       []string{registeredAccountsKey},
++			wantSeeded:     true,
++		},
++		{
++			name: "AFileThatRegistersAnAccountIsLeftAsItIs", machine: retiredList + "registered_accounts:\n  1: {}\n",
++			wantRegistered: map[string]RegisteredAccount{"1": {}},
++			wantKeys:       []string{retiredAccountPinsKey, retiredAccountsKey, registeredAccountsKey},
++		},
++		{
++			name: "AListNamingNoNumberedDirectoryIsLeftAsItIs", machine: unnumberedList,
++			wantRegistered: map[string]RegisteredAccount{}, wantKeys: []string{retiredAccountsKey},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			worktree := shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}
++			var engine *Claude
++			accountDir := t.TempDir()
++			if tt.noAccountDir {
++				engine, _ = engineWithAccounts(t, tt.machine, worktree)
++				engine.now = func() time.Time { return now }
++			} else {
++				engine, accountDir = verbsEngine(t, tt.machine, worktree, now)
++			}
++			if err := updateCacheRecord(usageFilePath(accountDir, "work"), func(usageRecord) (usageRecord, error) { return kept, nil }); err != nil {
++				t.Fatalf("seed the usage kept under the retired name: %v", err)
++			}
++
++			if _, err := engine.ShowAccounts(); err != nil {
++				t.Fatalf("ShowAccounts() error: %v", err)
++			}
++
++			cfg, err := LoadConfig(engine.dirs)
++			if err != nil {
++				t.Fatalf("LoadConfig() error: %v", err)
++			}
++			if got := cfg.RegisteredAccounts; !maps.EqualFunc(got, tt.wantRegistered, func(a, b RegisteredAccount) bool { return reflect.DeepEqual(a, b) }) {
++				t.Errorf("registered accounts = %+v; want %+v", got, tt.wantRegistered)
++			}
++			document, err := os.ReadFile(configengine.MachineFile(engine.dirs.Board, "claude"))
++			if err != nil {
++				t.Fatalf("read the machine file: %v", err)
++			}
++			var keys map[string]any
++			if err := yaml.Unmarshal(document, &keys); err != nil {
++				t.Fatalf("unmarshal the machine file: %v", err)
++			}
++			if got := slices.Sorted(maps.Keys(keys)); !slices.Equal(got, tt.wantKeys) {
++				t.Errorf("machine file keys = %v; want %v\n%s", got, tt.wantKeys, document)
++			}
++			seeded, err := readCacheRecord[usageRecord](usageFilePath(accountDir, "2"))
++			if err != nil {
++				t.Fatalf("read the usage record of account 2: %v", err)
++			}
++			if got := reflect.DeepEqual(seeded.Windows, kept.Windows) && seeded.BlockedUntil.Equal(kept.BlockedUntil); got != tt.wantSeeded {
++				t.Errorf("account 2's usage = %+v; seeded from the retired record = %v, want %v", seeded, got, tt.wantSeeded)
++			}
++		})
++	}
++}
+diff --git a/internal/shuttleengine/claudeengine/accountpick.go b/internal/shuttleengine/claudeengine/accountpick.go
+index 93a7bc0f4..0c2e4d3c7 100644
+--- a/internal/shuttleengine/claudeengine/accountpick.go
++++ b/internal/shuttleengine/claudeengine/accountpick.go
+@@ -5,14 +5,20 @@
+ package claudeengine
+ 
+ import (
++	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
+ 	"time"
+ )
+ 
+ // credentialsFileName is the file a logged-in Claude account's config directory holds.
+ const credentialsFileName = ".credentials.json"
+ 
++// minimumResetLead is the least time to a reset the pace of a window's expiry is judged over,
++// so a reading about to reset ranks high but never divides by zero.
++const minimumResetLead = time.Minute
++
+ // hasHeadroom reports whether account may take a worktree at now.
+ // It has none while usage says a usage limit blocks it.
+ // It also has none while a window with a threshold reads at or above it before the window's reset.
+@@ -42,17 +48,83 @@ func blockingResets(account numberedAccount, usage usageRecord, now time.Time) [
+ 	return resets
+ }
+ 
+-// quotaUse returns how much of an account's quota usage says is used at now:
+-// the highest used percentage over the windows whose reset is still ahead, every window weighed.
+-// An account with no such reading counts as unused, 0.
+-func quotaUse(usage usageRecord, now time.Time) float64 {
+-	highest := 0.0
+-	for _, reading := range usage.Windows {
+-		if time.Unix(reading.ResetsAt, 0).After(now) && reading.UsedPercentage > highest {
+-			highest = reading.UsedPercentage
++// quotaExpiry is the window of an account whose headroom a reset would discard fastest if no session spent it.
++// Its zero value is an account with no headroom to discard.
++type quotaExpiry struct {
++	// window names the window, empty when no window has headroom.
++	window string
++	// headroom is the window's headroom in percentage points: its threshold, or 100 without one, less its use,
++	// and no more than any longer window with a reading ahead of now leaves.
++	headroom float64
++	// resetsIn is the time to the window's reset, the window's whole length for a fresh window.
++	resetsIn time.Duration
++	// fresh reports that the window has no reading ahead of now, so it counts as just started.
++	fresh bool
++}
++
++// rate returns the headroom the window's reset discards per hour of the time left, in percentage points.
++func (e quotaExpiry) rate() float64 {
++	if e.window == "" {
++		return 0
++	}
++	return e.headroom / max(e.resetsIn, minimumResetLead).Hours()
++}
++
++// text describes the expiry for a report, such as `five_hour: 40% headroom, resets in 0h30m, 80.0%/h`.
++func (e quotaExpiry) text() string {
++	if e.window == "" {
++		return "no headroom expires unused"
++	}
++	reset := "resets in " + durationText(e.resetsIn)
++	if e.fresh {
++		reset = "a fresh window of " + durationText(e.resetsIn)
++	}
++	return fmt.Sprintf("%s: %g%% headroom, %s, %.1f%%/h", e.window, e.headroom, reset, e.rate())
++}
++
++// durationText renders d in whole hours and minutes, such as `4h05m`.
++func durationText(d time.Duration) string {
++	minutes := int(d.Round(time.Minute) / time.Minute)
++	return fmt.Sprintf("%dh%02dm", minutes/60, minutes%60)
++}
++
++// expiringQuota returns the window of account whose headroom usage says a reset would discard fastest at now.
++// A window's pace is its headroom over the hours left to its reset.
++// A window whose reading has reset counts as just started: its whole threshold over its whole length.
++// So does every window of an account with no reading at all.
++// A window an account with readings never reported is one its plan lacks, unlimited, so it discards nothing.
++// A window's headroom is capped at the headroom of every window with a reading ahead of now that resets no sooner.
++// Quota of a window that renews cannot be spent past what the longer window leaves.
++// Of two windows at one pace, the first in accountWindows is returned.
++func expiringQuota(account numberedAccount, usage usageRecord, now time.Time) quotaExpiry {
++	var candidates []quotaExpiry
++	for _, window := range accountWindows {
++		reading, read := usage.Windows[window]
++		if !read && len(usage.Windows) > 0 {
++			continue
++		}
++		limit := 100.0
++		if threshold, ok := account.windows[window]; ok {
++			limit = float64(threshold)
++		}
++		candidate := quotaExpiry{window: window, headroom: limit, resetsIn: statusLineWindowLengths[window], fresh: true}
++		if reset := time.Unix(reading.ResetsAt, 0); read && reset.After(now) {
++			candidate = quotaExpiry{window: window, headroom: max(limit-reading.UsedPercentage, 0), resetsIn: reset.Sub(now)}
++		}
++		candidates = append(candidates, candidate)
++	}
++	var fastest quotaExpiry
++	for _, candidate := range candidates {
++		for _, other := range candidates {
++			if !other.fresh && other.resetsIn >= candidate.resetsIn {
++				candidate.headroom = min(candidate.headroom, other.headroom)
++			}
++		}
++		if candidate.rate() > fastest.rate() {
++			fastest = candidate
+ 		}
+ 	}
+-	return highest
++	return fastest
+ }
+ 
+ // loggedIn reports whether account holds a login on the platform goos names.
+@@ -79,14 +151,14 @@ type pickRequest struct {
+ 	exclude int
+ 	// fallback lets a pick with no account of headroom take the account whose block ends first.
+ 	fallback bool
+-	// now is the time headroom and use are judged at.
++	// now is the time headroom and expiry are judged at.
+ 	now time.Time
+ }
+ 
+-// pickAccount picks the account with the most quota left and reports whether it took one.
++// pickAccount picks the account whose quota would otherwise go unused first, and reports whether it took one.
+ // The candidates are the logged-in accounts of the request but the excluded one.
+ // A candidate without headroom is passed over.
+-// Of the rest it takes the one of lowest quota use, a tie going to the lower number.
++// Of the rest it takes the one whose headroom a reset discards fastest, a tie going to the lower number.
+ // With every candidate passed over and the fallback on, it takes the candidate whose latest block ends first.
+ // A tie again goes to the lower number.
+ func pickAccount(req pickRequest) (numberedAccount, bool) {
+@@ -102,19 +174,20 @@ func pickAccount(req pickRequest) (numberedAccount, bool) {
+ 	}
+ 	switch {
+ 	case len(eligible) > 0:
+-		return leastUsed(eligible, req.usage, req.now), true
++		return soonestExpiring(eligible, req.usage, req.now), true
+ 	case len(candidates) > 0 && req.fallback:
+ 		return earliestUnblocked(candidates, req.usage, req.now), true
+ 	}
+ 	return numberedAccount{}, false
+ }
+ 
+-// leastUsed returns the account of candidates with the lowest quota use at now, a tie going to the earlier entry.
++// soonestExpiring returns the account of candidates whose headroom a reset discards fastest at now.
++// A tie goes to the earlier entry.
+ // candidates is not empty and in ascending number.
+-func leastUsed(candidates []numberedAccount, usage map[string]usageRecord, now time.Time) numberedAccount {
++func soonestExpiring(candidates []numberedAccount, usage map[string]usageRecord, now time.Time) numberedAccount {
+ 	best := candidates[0]
+ 	for _, account := range candidates[1:] {
+-		if quotaUse(usage[account.id()], now) < quotaUse(usage[best.id()], now) {
++		if expiringQuota(account, usage[account.id()], now).rate() > expiringQuota(best, usage[best.id()], now).rate() {
+ 			best = account
+ 		}
+ 	}
+@@ -143,6 +216,25 @@ func earliestUnblocked(candidates []numberedAccount, usage map[string]usageRecor
+ 	return best
+ }
+ 
++// nextAutoPick returns the account a worktree that lets the engine pick would take at now, and why, without writing.
++// The pick's fallback is on, as at a worktree's creation; ok is false when no registered account holds a login.
++func nextAutoPick(accounts []numberedAccount, usage map[string]usageRecord, now time.Time) (account numberedAccount, reason string, ok bool) {
++	account, ok = pickAccount(pickRequest{
++		accounts: accounts,
++		usage:    usage,
++		loggedIn: func(account numberedAccount) bool { return loggedIn(runtime.GOOS, account) },
++		fallback: true,
++		now:      now,
++	})
++	switch {
++	case !ok:
++		return account, "no registered account holds a login", false
++	case hasHeadroom(account, usage[account.id()], now):
++		return account, expiringQuota(account, usage[account.id()], now).text(), true
++	}
++	return account, "every account is passed over, and its block ends first", true
++}
++
+ // findAccount returns the account of accounts with the number, and whether accounts holds it.
+ func findAccount(accounts []numberedAccount, number int) (numberedAccount, bool) {
+ 	for _, account := range accounts {
+diff --git a/internal/shuttleengine/claudeengine/accountpick_test.go b/internal/shuttleengine/claudeengine/accountpick_test.go
+index c2d95de5f..c43f8bd72 100644
+--- a/internal/shuttleengine/claudeengine/accountpick_test.go
++++ b/internal/shuttleengine/claudeengine/accountpick_test.go
+@@ -1,4 +1,4 @@
+-// accountpick_test.go tests the pick of a numbered account for a worktree: quota use, headroom and the candidates.
++// accountpick_test.go tests the pick of a numbered account for a worktree: expiring quota, headroom and the candidates.
+ 
+ package claudeengine
+ 
+@@ -33,7 +33,7 @@ func (f pickFixture) account(number int, loggedIn bool, windows map[string]int)
+ 	return numberedAccount{number: number, configDir: dir, windows: windows}
+ }
+ 
+-// TestPickAccount pins the pick: the most quota left over every window, the accounts it passes over and its fallback.
++// TestPickAccount pins the pick: the headroom a reset would discard first, the accounts it passes over and its fallback.
+ func TestPickAccount(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -52,6 +52,9 @@ func TestPickAccount(t *testing.T) {
+ 	blocked := func(until time.Time) usageRecord { return usageRecord{BlockedUntil: until} }
+ 	one, two := fixture.account(1, true, nil), fixture.account(2, true, nil)
+ 	thresholdedOne := fixture.account(1, true, map[string]int{"five_hour": 80})
++	// soonFortyLeft has 40% of its five-hour window left for thirty minutes; lateSixtyLeft has 60% left for four hours.
++	soonFortyLeft := reading(now.Add(30*time.Minute), map[string]float64{"five_hour": 60})
++	lateSixtyLeft := reading(now.Add(4*time.Hour), map[string]float64{"five_hour": 40})
+ 
+ 	tests := []struct {
+ 		name     string
+@@ -63,25 +66,53 @@ func TestPickAccount(t *testing.T) {
+ 		want int
+ 	}{
+ 		{
+-			name: "AHighFiveHourWindowLosesToAModerateSevenDayWindow", accounts: []numberedAccount{one, two},
++			name: "LessHeadroomResettingSoonWinsOverMoreHeadroomResettingLate", accounts: []numberedAccount{one, two},
++			usage: map[string]usageRecord{"1": lateSixtyLeft, "2": soonFortyLeft}, want: 2,
++		},
++		{
++			name: "TheSoonerResetWinsWhicheverNumberItHas", accounts: []numberedAccount{one, two},
++			usage: map[string]usageRecord{"1": soonFortyLeft, "2": lateSixtyLeft}, want: 1,
++		},
++		{
++			name: "MoreHeadroomWinsAtTheSameReset", accounts: []numberedAccount{one, two},
++			usage: map[string]usageRecord{"1": reading(future, map[string]float64{"seven_day": 60}), "2": reading(future, map[string]float64{"seven_day": 10})},
++			want:  2,
++		},
++		{
++			name: "AWindowTheAccountNeverReportedCountsAsUnlimited", accounts: []numberedAccount{one, two},
+ 			usage: map[string]usageRecord{
+-				"2": reading(future, map[string]float64{"five_hour": 85, "seven_day": 5}),
+-				"1": reading(future, map[string]float64{"seven_day": 40}),
++				"1": reading(now.Add(6*24*time.Hour), map[string]float64{"seven_day": 50}),
++				"2": reading(now.Add(4*time.Hour), map[string]float64{"five_hour": 90}),
+ 			},
+-			want: 1,
++			want: 2,
+ 		},
+ 		{
+-			name: "TheHighFiveHourWindowLosesWhicheverNumberItHas", accounts: []numberedAccount{one, two},
++			name: "AnUnreadAccountCountsAsFreshWindows", accounts: []numberedAccount{one, two},
++			usage: map[string]usageRecord{"1": reading(now.Add(4*time.Hour), map[string]float64{"five_hour": 50})}, want: 2,
++		},
++		{
++			name: "AThresholdCapsTheHeadroom", accounts: []numberedAccount{thresholdedOne, two},
++			usage: map[string]usageRecord{"1": reading(future, map[string]float64{"five_hour": 40}), "2": reading(future, map[string]float64{"five_hour": 50})},
++			want:  2,
++		},
++		{
++			name: "ALongerWindowNearlyUsedCapsAFreshShorterWindow", accounts: []numberedAccount{one, two},
+ 			usage: map[string]usageRecord{
+-				"1": reading(future, map[string]float64{"five_hour": 85, "seven_day": 5}),
+-				"2": reading(future, map[string]float64{"seven_day": 40}),
++				"1": {Windows: map[string]usageWindow{
++					"seven_day": {UsedPercentage: 98, ResetsAt: now.Add(6 * 24 * time.Hour).Unix()},
++					"five_hour": {UsedPercentage: 50, ResetsAt: past.Unix()},
++				}},
++				"2": reading(now.Add(3*time.Hour), map[string]float64{"five_hour": 50}),
+ 			},
+ 			want: 2,
+ 		},
+-		{name: "AnUnreadAccountCountsAsUnused", accounts: []numberedAccount{one, two}, usage: map[string]usageRecord{"1": reading(future, map[string]float64{"seven_day": 10})}, want: 2},
+-		{name: "ATieGoesToTheLowerNumber", accounts: []numberedAccount{one, two}, usage: map[string]usageRecord{"1": reading(future, map[string]float64{"five_hour": 30}), "2": reading(future, map[string]float64{"seven_day": 30})}, want: 1},
++		{name: "ATieGoesToTheLowerNumber", accounts: []numberedAccount{one, two}, usage: map[string]usageRecord{"1": soonFortyLeft, "2": soonFortyLeft}, want: 1},
+ 		{name: "TwoUnreadAccountsTieToTheLowerNumber", accounts: []numberedAccount{one, two}, want: 1},
+-		{name: "AReadingWhoseResetPassedCountsAsUnused", accounts: []numberedAccount{one, two}, usage: map[string]usageRecord{"1": reading(past, map[string]float64{"five_hour": 95}), "2": reading(future, map[string]float64{"five_hour": 10})}, want: 1},
++		{
++			name: "AReadingWhoseResetPassedCountsAsAFreshWindow", accounts: []numberedAccount{one, two},
++			usage: map[string]usageRecord{"1": reading(past, map[string]float64{"five_hour": 95}), "2": reading(now.Add(5*time.Hour), map[string]float64{"five_hour": 10})},
++			want:  1,
++		},
+ 		{name: "ABlockedAccountIsPassedOver", accounts: []numberedAccount{one, two}, usage: map[string]usageRecord{"1": blocked(future), "2": reading(future, map[string]float64{"five_hour": 50})}, want: 2},
+ 		{
+ 			name: "AWindowAtItsThresholdBeforeItsResetIsPassedOver", accounts: []numberedAccount{thresholdedOne, two},
+@@ -90,7 +121,7 @@ func TestPickAccount(t *testing.T) {
+ 		},
+ 		{
+ 			name: "AWindowAtItsThresholdWhoseResetPassedIsTaken", accounts: []numberedAccount{thresholdedOne, two},
+-			usage: map[string]usageRecord{"1": reading(past, map[string]float64{"five_hour": 95}), "2": reading(future, map[string]float64{"seven_day": 10})},
++			usage: map[string]usageRecord{"1": reading(past, map[string]float64{"five_hour": 95}), "2": reading(now.Add(6*24*time.Hour), map[string]float64{"seven_day": 10})},
+ 			want:  1,
+ 		},
+ 		{name: "AnAccountWithoutALoginIsNeverTaken", accounts: []numberedAccount{fixture.account(3, false, nil), two}, want: 2},
+diff --git a/internal/shuttleengine/claudeengine/accountrow.go b/internal/shuttleengine/claudeengine/accountrow.go
+index 27ba1aea4..67502b521 100644
+--- a/internal/shuttleengine/claudeengine/accountrow.go
++++ b/internal/shuttleengine/claudeengine/accountrow.go
+@@ -163,7 +163,7 @@ func (c *Claude) resolveSetting(accounts []numberedAccount, value string, held a
+ 	return accountRow{Value: value, Account: value}, nil
+ }
+ 
+-// pickRow returns the auto row of the registered account with the most quota left, the pick's fallback on.
++// pickRow returns the auto row of the registered account whose quota would go unused first, the pick's fallback on.
+ // With no registered account whose directory holds a login it refuses, naming the key that registers one.
+ func (c *Claude) pickRow(accounts []numberedAccount) (accountRow, error) {
+ 	usage, err := readUsage(c.worktree.AccountDir, accounts)
+diff --git a/internal/shuttleengine/claudeengine/accountstore.go b/internal/shuttleengine/claudeengine/accountstore.go
+index dace5d8a6..fcc37ab6d 100644
+--- a/internal/shuttleengine/claudeengine/accountstore.go
++++ b/internal/shuttleengine/claudeengine/accountstore.go
+@@ -27,6 +27,8 @@ type usageWindow struct {
+ 	UsedPercentage float64 `json:"used_percentage"`
+ 	// ResetsAt is the Unix time in seconds at which the window resets.
+ 	ResetsAt int64 `json:"resets_at"`
++	// ReadAt is the Unix time in seconds at which the reading was taken, 0 when that is not known.
++	ReadAt int64 `json:"read_at,omitempty"`
+ }
+ 
+ // usageRecord is the usage record of one account.
+@@ -116,6 +118,7 @@ func readUsage(dir string, accounts []numberedAccount) (map[string]usageRecord,
+ // mergeUsage merges the reading read into the stored record and returns the result.
+ // Per window a later reset replaces the stored window, the same reset replaces it only with a higher percentage,
+ // and an earlier reset is dropped.
++// A same-reset reading that does not replace the stored window still moves its ReadAt to the later of the two.
+ // A window only one side holds is kept, and the stored BlockedUntil is always kept.
+ func mergeUsage(stored, read usageRecord) usageRecord {
+ 	merged := usageRecord{Windows: make(map[string]usageWindow, len(stored.Windows)+len(read.Windows)), BlockedUntil: stored.BlockedUntil}
+@@ -129,6 +132,9 @@ func mergeUsage(stored, read usageRecord) usageRecord {
+ 			merged.Windows[name] = window
+ 		case window.ResetsAt == held.ResetsAt && window.UsedPercentage > held.UsedPercentage:
+ 			merged.Windows[name] = window
++		case window.ResetsAt == held.ResetsAt && window.ReadAt > held.ReadAt:
++			held.ReadAt = window.ReadAt
++			merged.Windows[name] = held
+ 		}
+ 	}
+ 	return merged
+diff --git a/internal/shuttleengine/claudeengine/accountstore_test.go b/internal/shuttleengine/claudeengine/accountstore_test.go
+index 366356499..52625eda8 100644
+--- a/internal/shuttleengine/claudeengine/accountstore_test.go
++++ b/internal/shuttleengine/claudeengine/accountstore_test.go
+@@ -33,6 +33,12 @@ func TestMergeUsage(t *testing.T) {
+ 		{"ALaterResetReplaces", record(map[string]usageWindow{"five_hour": window(90, 100)}), record(map[string]usageWindow{"five_hour": window(10, 200)}), record(map[string]usageWindow{"five_hour": window(10, 200)})},
+ 		{"TheSameResetKeepsTheHigherPercentage", record(map[string]usageWindow{"five_hour": window(40, 100)}), record(map[string]usageWindow{"five_hour": window(60, 100)}), record(map[string]usageWindow{"five_hour": window(60, 100)})},
+ 		{"TheSameResetWithALowerPercentageKeepsTheStoredWindow", record(map[string]usageWindow{"five_hour": window(60, 100)}), record(map[string]usageWindow{"five_hour": window(40, 100)}), record(map[string]usageWindow{"five_hour": window(60, 100)})},
++		{
++			"TheSameResetWithALowerPercentageStillMovesReadAtForward",
++			record(map[string]usageWindow{"five_hour": {UsedPercentage: 60, ResetsAt: 100, ReadAt: 10}}),
++			record(map[string]usageWindow{"five_hour": {UsedPercentage: 40, ResetsAt: 100, ReadAt: 20}}),
++			record(map[string]usageWindow{"five_hour": {UsedPercentage: 60, ResetsAt: 100, ReadAt: 20}}),
++		},
+ 		{"AnEarlierResetIsDropped", record(map[string]usageWindow{"five_hour": window(10, 200)}), record(map[string]usageWindow{"five_hour": window(90, 100)}), record(map[string]usageWindow{"five_hour": window(10, 200)})},
+ 		{"AWindowOnlyOneSideHoldsIsKept", record(map[string]usageWindow{"five_hour": window(10, 100)}), record(map[string]usageWindow{"seven_day": window(20, 900)}), record(map[string]usageWindow{"five_hour": window(10, 100), "seven_day": window(20, 900)})},
+ 		{"BlockedUntilSurvivesAMerge", usageRecord{BlockedUntil: blockedUntil}, record(map[string]usageWindow{"five_hour": window(10, 100)}), usageRecord{Windows: map[string]usageWindow{"five_hour": window(10, 100)}, BlockedUntil: blockedUntil}},
+diff --git a/internal/shuttleengine/claudeengine/accountswitch.go b/internal/shuttleengine/claudeengine/accountswitch.go
+index 6945d50f4..a178e6021 100644
+--- a/internal/shuttleengine/claudeengine/accountswitch.go
++++ b/internal/shuttleengine/claudeengine/accountswitch.go
+@@ -25,11 +25,12 @@ var _ shuttleengine.AccountSwitcher = (*Claude)(nil)
+ // It decides under one hold of the account file's lock.
+ // The row may already name another account with headroom, as after a sibling session's switch;
+ // then it writes nothing and reports true.
+-// Otherwise it picks the registered account with the most quota left but the launched one, with the pick's fallback off.
++// Otherwise it picks the registered account, but the launched one, whose quota would go unused first.
++// The pick's fallback is off.
+ // It writes that account into the row, which keeps auto, and reports true.
+ // With none eligible it changes nothing and reports false.
+ func (c *Claude) SwitchAccount(runDir string, turnEnd shuttleengine.Event) (bool, error) {
+-	claude, err := loadConfigOrRefuse(c.dirs)
++	claude, err := c.loadAccountConfig()
+ 	if err != nil {
+ 		return false, err
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index 709e70ee7..cdb948258 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -39,7 +39,7 @@ const numberedAccountLabelPrefix = "account"
+ // It refuses the prime and a beam worktree, whose row follows beam.account in their beam.yaml at each launch.
+ // It also refuses an engine told no worktree and a value of no other form; a refusal writes nothing.
+ func (c *Claude) SetAccount(value string) error {
+-	claude, err := loadConfigOrRefuse(c.dirs)
++	claude, err := c.loadAccountConfig()
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -63,7 +63,7 @@ func (c *Claude) SetAccount(value string) error {
+ // It refuses a number claude.registered_accounts does not register for the hub on this machine.
+ // The refusal names the registered numbers, default, auto, and the set that registers the number.
+ func (c *Claude) CheckAccountNumber(number int) error {
+-	claude, err := loadConfigOrRefuse(c.dirs)
++	claude, err := c.loadAccountConfig()
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -75,14 +75,17 @@ func (c *Claude) CheckAccountNumber(number int) error {
+ }
+ 
+ // ShowAccounts implements shuttleengine.AccountKeeper.
+-// It returns one line per fact, joined by newlines, and writes nothing.
++// It returns one line per fact, joined by newlines.
++// It writes nothing but the migration of a retired account list that loading the config may run.
+ // The first fact is the told worktree's row: its value and the account it runs under.
+ // The second is the worktree's account setting and the place that set it, or why it does not resolve.
+-// For each registered account the facts are its directory, whether it has headroom and its quota use.
+-// A further fact is when a limit blocks the account until.
++// For each registered account the facts are its directory and whether it has headroom.
++// Then comes the window whose headroom a reset would discard fastest, or that the account is passed over.
++// Then comes the time a limit blocks the account until.
+ // Under each account come its stored windows, each with the used percentage, the account's threshold and the reset time.
++// The last fact is the account a new worktree that lets the engine pick would take now, and why.
+ func (c *Claude) ShowAccounts() (string, error) {
+-	claude, err := loadConfigOrRefuse(c.dirs)
++	claude, err := c.loadAccountConfig()
+ 	if err != nil {
+ 		return "", err
+ 	}
+@@ -124,16 +127,16 @@ func (c *Claude) ShowAccounts() (string, error) {
+ 	}
+ 	for _, account := range accounts {
+ 		record := usage[account.id()]
+-		headroom := "headroom"
++		headroom, expiry := "headroom", expiringQuota(account, record, now).text()
+ 		if !hasHeadroom(account, record, now) {
+-			headroom = "no headroom"
++			headroom, expiry = "no headroom", "passed over"
+ 		}
+ 		blocked := "none"
+ 		if !record.BlockedUntil.IsZero() {
+ 			blocked = record.BlockedUntil.UTC().Format(time.RFC3339)
+ 		}
+-		lines = append(lines, fmt.Sprintf("%s%s (%s): %s, %g%% used, blocked until %s",
+-			numberedAccountLabelPrefix, account.id(), account.configDir, headroom, quotaUse(record, now), blocked))
++		lines = append(lines, fmt.Sprintf("%s%s (%s): %s, %s, blocked until %s",
++			numberedAccountLabelPrefix, account.id(), account.configDir, headroom, expiry, blocked))
+ 		for _, window := range accountWindows {
+ 			reading, stored := record.Windows[window]
+ 			if !stored {
+@@ -146,9 +149,77 @@ func (c *Claude) ShowAccounts() (string, error) {
+ 			lines = append(lines, fmt.Sprintf("  %s: %g%% used, %s, resets %s", window, reading.UsedPercentage, threshold, time.Unix(reading.ResetsAt, 0).UTC().Format(time.RFC3339)))
+ 		}
+ 	}
++	if len(accounts) > 0 {
++		next, reason, ok := nextAutoPick(accounts, usage, now)
++		picked := "no account"
++		if ok {
++			picked = numberedAccountLabelPrefix + next.id()
++		}
++		lines = append(lines, fmt.Sprintf("a new %s worktree gets %s: %s", beamsetting.AccountAuto, picked, reason))
++	}
+ 	return strings.Join(lines, "\n"), nil
+ }
+ 
++// AccountOverview implements shuttleengine.AccountKeeper.
++// It reads the registered accounts and their usage records and writes nothing, so a retired account list stays as it is.
++// Each account is named `account<n>` and carries both usage windows, a window with no stored reading marked unread.
++// Next is the account a new `auto` worktree would take now, with the reason; with no account registered there is none.
++// It warns when no account is registered and when the machine file still holds a retired account key.
++func (c *Claude) AccountOverview() (shuttleengine.AccountOverview, error) {
++	claude, err := loadConfigOrRefuse(c.dirs)
++	if err != nil {
++		return shuttleengine.AccountOverview{}, err
++	}
++	home, err := c.homeDir()
++	if err != nil {
++		return shuttleengine.AccountOverview{}, fmt.Errorf("claudeengine: resolve the home directory of the account directories: %w", err)
++	}
++	accounts := registeredAccounts(claude, home)
++	usage := map[string]usageRecord{}
++	if dir := c.worktree.AccountDir; dir != "" {
++		if usage, err = readUsage(dir, accounts); err != nil {
++			return shuttleengine.AccountOverview{}, fmt.Errorf("claudeengine: %w", err)
++		}
++	}
++	var overview shuttleengine.AccountOverview
++	for _, account := range accounts {
++		record := usage[account.id()]
++		shown := shuttleengine.AccountUsage{Name: numberedAccountLabelPrefix + account.id()}
++		for _, window := range accountWindows {
++			reading, read := record.Windows[window]
++			shownWindow := shuttleengine.UsageWindow{Label: statusBarWindowLabels[window], Read: read}
++			if read {
++				shownWindow.UsedPercentage = reading.UsedPercentage
++				shownWindow.ResetsAt = time.Unix(reading.ResetsAt, 0).UTC()
++				if reading.ReadAt != 0 {
++					shownWindow.ReadAt = time.Unix(reading.ReadAt, 0).UTC()
++				}
++			}
++			shown.Windows = append(shown.Windows, shownWindow)
++		}
++		overview.Accounts = append(overview.Accounts, shown)
++	}
++	if len(accounts) == 0 {
++		overview.Warnings = append(overview.Warnings, fmt.Sprintf(
++			"%s registers no account for this hub on this machine, so a worktree on %s is refused; way forward: register one with `lym config claude --layer machine --set '%s.<n>={}'`",
++			keyName(registeredAccountsKey), beamsetting.AccountAuto, registeredAccountsKey))
++	} else {
++		next, reason, ok := nextAutoPick(accounts, usage, c.now())
++		if ok {
++			overview.Next = numberedAccountLabelPrefix + next.id()
++		}
++		overview.NextReason = reason
++	}
++	held, err := heldRetiredAccountKeys(c.dirs)
++	if err != nil {
++		return shuttleengine.AccountOverview{}, fmt.Errorf("claudeengine: %w", err)
++	}
++	if len(held) > 0 {
++		overview.Warnings = append(overview.Warnings, "the machine file holds "+retiredAccountKeysText(held))
++	}
++	return overview, nil
++}
++
+ // RecordStatusLine implements shuttleengine.AccountKeeper.
+ // name is `default` or a registered account number in decimal.
+ // It merges the usage windows of the status line payload input into that account's usage record.
+@@ -158,7 +229,7 @@ func (c *Claude) ShowAccounts() (string, error) {
+ // It refuses any other name, and writes nothing.
+ // A payload with no readable window writes nothing and returns the account alone.
+ func (c *Claude) RecordStatusLine(name string, input []byte) (string, error) {
+-	claude, err := loadConfigOrRefuse(c.dirs)
++	claude, err := c.loadAccountConfig()
+ 	if err != nil {
+ 		return "", err
+ 	}
+@@ -207,6 +278,7 @@ func statusBarLine(label string, reading usageRecord) string {
+ // It drops a window that lacks either value.
+ // It drops a window whose percentage lies outside 0 to 100.
+ // It drops a window whose reset lies further ahead of now than the window's length.
++// Each window it keeps is stamped as read at now.
+ // It reports false when no window is left, and for a payload that does not decode.
+ func parseStatusLine(input []byte, now time.Time) (usageRecord, bool) {
+ 	var payload struct {
+@@ -230,7 +302,7 @@ func parseStatusLine(input []byte, now time.Time) (usageRecord, bool) {
+ 		if time.Unix(*reading.ResetsAt, 0).After(now.Add(length)) {
+ 			continue
+ 		}
+-		record.Windows[window] = usageWindow{UsedPercentage: *reading.UsedPercentage, ResetsAt: *reading.ResetsAt}
++		record.Windows[window] = usageWindow{UsedPercentage: *reading.UsedPercentage, ResetsAt: *reading.ResetsAt, ReadAt: now.Unix()}
+ 	}
+ 	return record, len(record.Windows) > 0
+ }
+diff --git a/internal/shuttleengine/claudeengine/accountverbs_test.go b/internal/shuttleengine/claudeengine/accountverbs_test.go
+index 70e06f46d..92c89a37c 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs_test.go
++++ b/internal/shuttleengine/claudeengine/accountverbs_test.go
+@@ -44,7 +44,7 @@ func TestClaude_RecordStatusLine(t *testing.T) {
+ 		return `{"rate_limits":{` + strings.Join(windows, ",") + `}}`
+ 	}
+ 	stored := func(percentage float64, resetsIn time.Duration) usageWindow {
+-		return usageWindow{UsedPercentage: percentage, ResetsAt: now.Add(resetsIn).Unix()}
++		return usageWindow{UsedPercentage: percentage, ResetsAt: now.Add(resetsIn).Unix(), ReadAt: now.Unix()}
+ 	}
+ 	tests := []struct {
+ 		name    string
+@@ -163,8 +163,8 @@ func TestClaude_SetAccount(t *testing.T) {
+ 		{name: "ARegisteredNumberIsWritten", kind: shuttleengine.WorktreeTask, value: "2", wantRow: accountRow{Value: "2", Account: "2"}},
+ 		{name: "DefaultIsWritten", kind: shuttleengine.WorktreeTask, value: "default", wantRow: accountRow{Value: "default", Account: "default"}},
+ 		{
+-			name: "AutoIsWrittenWithTheAccountOfMostQuotaLeft", kind: shuttleengine.WorktreeTask, value: "auto",
+-			usage: map[string]usageRecord{"1": seven(50)}, wantRow: accountRow{Value: "auto", Account: "2"},
++			name: "AutoIsWrittenWithThePickedAccount", kind: shuttleengine.WorktreeTask, value: "auto",
++			usage: map[string]usageRecord{"1": seven(95)}, wantRow: accountRow{Value: "auto", Account: "2"},
+ 		},
+ 		{
+ 			name: "ANumberTheHubDoesNotListIsRefusedNamingTheRegisteredOnes", kind: shuttleengine.WorktreeTask, value: "3",
+@@ -218,6 +218,68 @@ func TestClaude_SetAccount(t *testing.T) {
+ 	}
+ }
+ 
++// TestClaude_AccountOverview pins the accounts a view outside the engine shows:
++// each registered account's windows with the reading's time, the next pick with its reason, and the warnings.
++func TestClaude_AccountOverview(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Unix(3_000_000, 0)
++	resets := now.Add(30 * time.Minute)
++	reading := fmt.Sprintf(`{"rate_limits":{"five_hour":{"used_percentage":40,"resets_at":%d}}}`, resets.Unix())
++	unread := func(label string) shuttleengine.UsageWindow { return shuttleengine.UsageWindow{Label: label} }
++	tests := []struct {
++		name    string
++		machine string
++		want    shuttleengine.AccountOverview
++	}{
++		{
++			name: "EachRegisteredAccountShowsItsWindowsAndAWarningNamesARetiredKey", machine: "account_pins:\n  hub: a\n" + verbsTwoAccounts,
++			want: shuttleengine.AccountOverview{
++				Accounts: []shuttleengine.AccountUsage{
++					{Name: "account1", Windows: []shuttleengine.UsageWindow{
++						{Label: "5h", Read: true, UsedPercentage: 40, ResetsAt: resets.UTC(), ReadAt: now.UTC()}, unread("7d"),
++					}},
++					{Name: "account2", Windows: []shuttleengine.UsageWindow{unread("5h"), unread("7d")}},
++				},
++				Next:       "account1",
++				NextReason: "five_hour: 40% headroom, resets in 0h30m, 80.0%/h",
++				Warnings: []string{
++					"the machine file holds the retired keys claude.account_pins, which read as absent; way forward: lym config claude --layer machine --unset account_pins",
++				},
++			},
++		},
++		{
++			name: "NoRegisteredAccountIsAWarning", machine: "",
++			want: shuttleengine.AccountOverview{Warnings: []string{
++				"claude.registered_accounts registers no account for this hub on this machine, so a worktree on auto is refused; " +
++					"way forward: register one with `lym config claude --layer machine --set 'registered_accounts.<n>={}'`",
++			}},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			engine, _ := verbsEngine(t, tt.machine, shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}, now)
++			loginAccounts(t, engine.home, 1, 2)
++			if len(tt.want.Accounts) > 0 {
++				if _, err := engine.RecordStatusLine("1", []byte(reading)); err != nil {
++					t.Fatalf("RecordStatusLine: %v", err)
++				}
++			}
++
++			got, err := engine.AccountOverview()
++			if err != nil {
++				t.Fatalf("AccountOverview() error: %v", err)
++			}
++			if !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("AccountOverview() = %+v; want %+v", got, tt.want)
++			}
++		})
++	}
++}
++
+ // TestClaude_ShowAccounts pins the report's first facts and each account's line.
+ // The first facts are the worktree's row and its beam.account.
+ func TestClaude_ShowAccounts(t *testing.T) {
+@@ -255,9 +317,11 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 		want := strings.Join([]string{
+ 			"worktree t (task): row 1, running on account 1",
+ 			"beam.account auto, set in /hub/beam.yaml",
+-			"account1 (" + numberedConfigDir(engine.home, 1) + "): no headroom, 90% used, blocked until none",
++			"account1 (" + numberedConfigDir(engine.home, 1) + "): no headroom, passed over, blocked until none",
+ 			"  five_hour: 90% used, threshold 80%, resets " + reset.UTC().Format(time.RFC3339),
+-			"account2 (" + numberedConfigDir(engine.home, 2) + "): no headroom, 0% used, blocked until " + blocked.UTC().Format(time.RFC3339),
++			"account2 (" + numberedConfigDir(engine.home, 2) + "): no headroom, passed over, blocked until " +
++				blocked.UTC().Format(time.RFC3339),
++			"a new auto worktree gets account1: every account is passed over, and its block ends first",
+ 		}, "\n")
+ 		if got != want {
+ 			t.Errorf("ShowAccounts() =\n%s\nwant\n%s", got, want)
+@@ -283,6 +347,26 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("AnAccountWithEveryWindowUsedIsTakenWithNothingToDiscard", func(t *testing.T) {
++		t.Parallel()
++
++		engine, accountDir := verbsEngine(t, verbsTwoAccounts, task, now)
++		loginAccounts(t, engine.home, 1)
++		used := usageRecord{Windows: map[string]usageWindow{"seven_day": {UsedPercentage: 100, ResetsAt: now.Add(time.Hour).Unix()}}}
++		if err := writeUsage(accountDir, "1", used); err != nil {
++			t.Fatalf("seed usage: %v", err)
++		}
++
++		got, err := engine.ShowAccounts()
++		if err != nil {
++			t.Fatalf("ShowAccounts() error: %v", err)
++		}
++		lines := strings.Split(got, "\n")
++		if want := "a new auto worktree gets account1: no headroom expires unused"; lines[len(lines)-1] != want {
++			t.Errorf("ShowAccounts() last line = %q; want %q", lines[len(lines)-1], want)
++		}
++	})
++
+ 	t.Run("AWorktreeWithNoRowAndNoSettingShowsNoRow", func(t *testing.T) {
+ 		t.Parallel()
+ 
+@@ -294,8 +378,9 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 		}
+ 		want := strings.Join([]string{
+ 			"worktree t (task): no row",
+-			"account1 (" + numberedConfigDir(engine.home, 1) + "): headroom, 0% used, blocked until none",
+-			"account2 (" + numberedConfigDir(engine.home, 2) + "): headroom, 0% used, blocked until none",
++			"account1 (" + numberedConfigDir(engine.home, 1) + "): headroom, five_hour: 80% headroom, a fresh window of 5h00m, 16.0%/h, blocked until none",
++			"account2 (" + numberedConfigDir(engine.home, 2) + "): headroom, five_hour: 100% headroom, a fresh window of 5h00m, 20.0%/h, blocked until none",
++			"a new auto worktree gets no account: no registered account holds a login",
+ 		}, "\n")
+ 		if got != want {
+ 			t.Errorf("ShowAccounts() =\n%s\nwant\n%s", got, want)
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index 8ece5c2f1..44159dcb0 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -172,7 +172,7 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 	if err := shuttleengine.CheckPromptEngine(spec, engineName); err != nil {
+ 		return shuttleengine.Launch{}, err
+ 	}
+-	claude, err := loadConfigOrRefuse(c.dirs)
++	claude, err := c.loadAccountConfig()
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, err
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 3308af781..172de035e 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -48,6 +48,12 @@
+ // `default` is the login in `~/.claude`.
+ // The retired `claude.accounts` and `claude.account_pins` stay admitted in the machine layer and read as absent.
+ // LoadConfig warns of them once per process for each file and key set, naming one `--unset` per key the file holds.
++// A launch and every account verb told an account directory first migrate a machine file that holds the retired list.
++// That file registers no account.
++// Each listed `~/.claude-account<n>` of positive weight registers n with its windows.
++// The usage record kept under the entry's name seeds n's record.
++// The retired list is then removed, and the pins with it when the file held them.
++// A list naming no such directory stays, and so does its warning.
+ // A local override may set every key but `claude.binary` and the tool denies.
+ // The engine is told its directories and derives none.
+ // Prepare, OpenLaunch, PromptCacheLifetime and KeepWarmCaps each load claude.yaml through them before anything else,
+@@ -82,15 +88,23 @@
+ // PickAccount implements shuttleengine.AccountKeeper and SwitchAccount implements shuttleengine.AccountSwitcher.
+ // PickAccount resolves the row of a worktree being made or taken over.
+ // HeldAccount reads a worktree's row, and DropAccount removes the row of a worktree that goes.
+-// A pick takes, among the logged-in registered accounts with headroom, the one with the most quota left.
+-// An account's use is its highest used percentage over its unexpired windows, every window weighed,
+-// and an unread account counts as unused; a tie goes to the lower number.
++// A pick takes, among the logged-in registered accounts with headroom, the one whose quota would go unused first.
++// A window's headroom is its threshold, or 100, less its use, and its pace is that headroom over the hours to its reset;
++// an account's pace is its fastest window's, and the fastest account wins, a tie going to the lower number.
++// A window whose reading has reset counts as fresh: its whole headroom and length.
++// So does every window of an unread account.
++// A window an account with readings never reported is one its plan lacks, unlimited, with no pace.
++// ShowAccounts names each account's fastest window and the account a new `auto` worktree would take, with the reason.
+ // SwitchAccount records a usage limit against the account the run launched under, whatever that account.
+ // It reads that account from the run directory's `account.json`;
+ // a recorded account that is neither `default` nor a number counts as none and blocks nothing.
+ // It moves only an `auto` row, to the best other logged-in registered account with headroom, and keeps `auto`.
+ // A fixed row, a missing one and an `auto` row with no candidate report false, so the run waits.
+ // SetAccount, ShowAccounts and RecordStatusLine are the verbs of `lym claude`.
++// AccountOverview gives a view outside the engine each registered account's windows and when each was read.
++// It also gives the account a new `auto` worktree would take, with the reason.
++// It warns of no registration and of a retired key.
++// A status line reading stamps each window with the time it was read.
+ // SetAccount writes a task worktree's row and refuses the prime and a beam.
+ // RecordStatusLine never writes or clears the blocked-until time.
+ // Every launch the engine builds resolves the told worktree's account first.
+diff --git a/internal/shuttleengine/claudeengine/template.yaml b/internal/shuttleengine/claudeengine/template.yaml
+index 639612855..575cfa891 100644
+--- a/internal/shuttleengine/claudeengine/template.yaml
++++ b/internal/shuttleengine/claudeengine/template.yaml
+@@ -17,7 +17,7 @@ batching_nudge:  # the after-tool-call hook that adds one line to the calling ch
+   edit_run: 2  # the number of consecutive edit-only messages that fires; at least 1
+   slice_lines: 2000  # the line count under which a sliced Read of a file fires; at least 1
+   max_nudges: 5  # the most nudges one run's session, and each of its subagents and forks, gets, so a session that ignores the line is not nagged on every turn; at least 1
+-registered_accounts: {}  # the Claude accounts registered for this hub on this machine, keyed by account number; account <n> is the login in ~/.claude-account<n>, and each holds windows, the used percentage per five_hour and seven_day (1 to 100) at or above which a pick passes the account over; a new worktree runs under the registered account with the most quota left; machine-local, so set it with lym config claude --layer machine, such as --set registered_accounts.2.windows.five_hour=90, or --set 'registered_accounts.1={}' for no thresholds, never in a tracked file
++registered_accounts: {}  # the Claude accounts registered for this hub on this machine, keyed by account number; account <n> is the login in ~/.claude-account<n>, and each holds windows, the used percentage per five_hour and seven_day (1 to 100) at or above which a pick passes the account over; a new worktree runs under the registered account whose quota would go unused first; machine-local, so set it with lym config claude --layer machine, such as --set registered_accounts.2.windows.five_hour=90, or --set 'registered_accounts.1={}' for no thresholds, never in a tracked file
+ session_scope:  # what every Claude session lym launches loads besides lym's own text, written into the settings it passes with --settings, over the user's and the repository's settings; read when a session starts
+   enabled: true  # write the scope: an installed plugin is on only when the session preloads one of its skills, and lists all its skills then, every skill of claude.session_scope.skills_off the session does not preload is off, and every session but the orch's gets no auto-memory; false leaves all of it to the other settings; the claude.ai connectors, bundled skills and Workflow tool every session goes without are set by heddle's lym-session-scope entry in the worktree's .claude/settings.local.json, not here
+   skills_off:  # skills turned off in every session that does not preload them, named as Claude Code lists them; a plugin's skill named here stays listed, since Claude Code ignores the override for it; the operator's own list
