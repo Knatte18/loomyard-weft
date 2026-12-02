@@ -1,0 +1,17 @@
+{
+  "slug": "landing-halt-fixes",
+  "handle": "T5",
+  "title": "Land pushes before its deploy, and a Finalize halt names the log of the failure it judged",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ddfe92bab1b291c8a6cadadbdbb6c1af451bbe33",
+  "landing_time": "2026-12-02T16:34:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
