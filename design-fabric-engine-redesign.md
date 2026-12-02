@@ -1,6 +1,6 @@
 # Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size
 
-`fabric-engine-redesign` · Task · sketch, fabric, pattern · running · Raddle-Write
+`fabric-engine-redesign` · Task · sketch, fabric, pattern · done
 
 Decision record: [Sketch](decision-fabric-engine-redesign.md)
 
