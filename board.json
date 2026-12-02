@@ -295,10 +295,10 @@
     },
     {
       "id": 1967,
-      "handle": "S1",
+      "handle": "T2",
       "slug": "intake-under-full-autonomy",
       "title": "Automatic intake and bug triage under full autonomy, and one rolling event record per hub",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "sketch",
         "dobby",
@@ -307,13 +307,14 @@
         "report"
       ],
       "issues": [],
+      "recipe": "raddle",
       "depends_on": [],
       "isolated": false,
       "brief": "Dobby runs intake on a timer, the orch bundles bug notes, and every action and choice lands in order in one hub record",
       "body": "Two parts, designed together because the second records what the first does:\nautomatic intake and bug triage under `beam.autonomy: full`, and one rolling event record per hub.\n\n## Operator decisions (2026-12-02)\n\n### Intake and triage\n\n- A `lym` verb starts intake: it opens an intake agent in its own window beside the orch, as board-tidy does.\n  The agent takes the hub's open GitHub issues onto the board as notes.\n- Under `beam.autonomy: full`, dobby starts intake on its own every N minutes, N set in config and shown on the board;\n  60 minutes is the proposed default.\n  Dobby checks for open issues first, at no model cost, and starts the agent only when there are any.\n- Bug triage follows right after an intake that filed new bug notes.\n- The orch triages, never a cold agent: it has the whole board and the runs in view.\n  Dobby tells the orch after such an intake, and the orch bundles the bug notes by package, chained against running and waiting tasks.\n- Triage avoids many small tasks: a bug note waits on the board until it can be bundled,\n  such as two or more notes on the same package, or until it has waited long, such as a day.\n\n### Event record\n\n- The operator can be away for a night, about 8 hours.\n  When back, they must see what was done, what was chosen and what was processed, without reading a long git log.\n- The record holds every event, whether the operator is present or not, not only unattended ones.\n- It is one file per hub, updated as events happen, in chronological order.\n- Old lines drop out as they age past a retention bound.\n- Intake and the orch's triage write their choices to it.\n\n## Seen\n\n### Intake and triage\n\n`full-autonomy-dobby-check` set out to make dobby take in the hub's GitHub issues and triage new bug notes on its own under `beam.autonomy: full`.\nIts Discussion spent three rounds and kept finding new defects on one path:\noutsider issue text reaching a note that triage reads as trusted, then a started task or an unattended board write\n(review finding `d13-provenance-rebuilt-from-issue-numbers`).\nThe operator took automatic intake and all automatic bug triage, notes filed by runs included, out of that task on 2026-11-30.\nUntil this lands, intake runs only on the operator's word.\n\nA draft design is in D10 to D16 of that task's decision record,\nas it stood before the record commit titled \"Drop automatic intake and triage (D10-D16)\".\n\n### Event record\n\nWhat happens on a hub is spread over many places today:\n\n- landings in git history and dobby's creel notices;\n- the orch's settlements, such as `lym loom circling continue` or `accept`, `lym loom decision add --by parent` and `lym loom resume`, in each run's records;\n- releases, promotions, chaining and removals the orch writes to the board, in Bolt's history;\n- account steering and config changes the orch makes, in config history;\n- halts and their settlements, in dobby's log and the runs' records;\n- severe halts, on Slack.\n\nNo one place lists them in order with the reason for each choice.\n\n## Idea for the event record\n\nOne append-only file of every event, each line with time, actor, the entry by handle and slug, what was done and why.\n\n- Dobby writes what it does itself: starts, landings, halts it saw, settlements it made, intake runs.\n- The orch writes its choices: releases, chaining, settled escalations with the option taken, account and config changes.\n  Every `lym` verb that settles a stop, writes the board or changes config writes its line itself, so none is forgotten.\n- Lines older than a retention bound set in config are pruned, such as by `lym cleanup`'s logs segment.\n- `lym report digest --since \u003ctime\u003e` renders a span of it as a short readable summary grouped by entry:\n  what landed, what is running or halted and on what, what was chosen and why, and what waits for the operator.\n\n## Open\n\n- Whether the orch's triage under `full` files its bundles as draft tasks the operator releases, or releases them itself;\n  the glossary says only the operator makes or promotes a task.\n- How provenance survives from an issue to a note, so triage can tell outsider text from text the hub wrote.\n  Proposed: automatic intake takes only issues by the operator and by lym's own selfreport, and leaves the rest for the operator.\n- What the orch's triage never starts on its own, such as raddle splits, projects, features, and darn solid or wide.\n- The exact bundling thresholds and the intake interval's default.\n- The event record's place: the prime's `.lym/`, or Bolt, so every machine of the hub sees one record.\n- The retention bound's default.\n",
       "created": "2026-11-30T16:00:03Z",
-      "revised": "2026-12-02T13:36:05Z",
-      "released": "2026-12-02T12:35:34Z",
+      "revised": "2026-12-02T16:14:56Z",
+      "released": "2026-12-02T16:14:56Z",
       "project": "self-healing-autonomy",
       "discussed": true,
       "record_body_sha256": "ec0631c94c75c351bf87743beca4d714b8693d0a242e8bf271a33b74647572f4"

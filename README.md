@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 3% used, resets Dec 9 13:00 UTC, read 0m ago |
 | `account2` | 5h 100% used, resets Dec 2 17:00 UTC, read 2h ago · 7d 62% used, resets Dec 2 16:00 UTC, read 2h ago |
-| New worktree's account | `account1`: seven_day: 87% headroom, resets in 164h46m, 0.5%/h |
+| New worktree's account | `account1`: seven_day: 87% headroom, resets in 164h45m, 0.5%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -104,11 +104,11 @@ The findings and fixes that bring gate, test and verify time back down
 
 [`self-healing-autonomy`](design-self-healing-autonomy.md) · Age 4d · Owner `neve`
 
-### Sketches (1)
+### Ready (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **Automatic intake and bug triage under full autonomy, and one rolling event record per hub**<br>• Dobby runs intake on a timer, the orch bundles bug notes, and every action and choice lands in order in one hub record | [`intake-under-full-autonomy`](design-intake-under-full-autonomy.md)<br>[Sketch](decision-intake-under-full-autonomy.md) |  | 2d<br>2h | dobby, board, orch, report |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | **Automatic intake and bug triage under full autonomy, and one rolling event record per hub**<br>• Dobby runs intake on a timer, the orch bundles bug notes, and every action and choice lands in order in one hub record | [`intake-under-full-autonomy`](design-intake-under-full-autonomy.md)<br>[Sketch](decision-intake-under-full-autonomy.md) | raddle |  | 2 |  | 2d<br>0m | dobby, board, orch, report |
 
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (7)
 
