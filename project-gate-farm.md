@@ -10,19 +10,19 @@ Groups the entries filed from the Sketch `remote-gate-farm`: farm-core-connect, 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Tier2 passes whole on the farm**<br>• SHELL=/bin/bash on farm runs, tests needing a Claude account or nesting a runner stay local, no warning in parsed JSON | [`farm-tier2-green`](design-farm-tier2-green.md) | darn · light |  | 1 | `auto` | 44m<br>0m | farm, gate, reed, loom |
+| T2 | **A gate tier can stay off the farm** | [`gate-tier-local-only`](design-gate-tier-local-only.md) | darn · light |  | 2 | `auto` | 6m<br>0m | gate |
 
-## Enhancements (3)
+## Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E4 |  | **A farm lease hosts the budget re-run of its own attempt** | [`farm-lease-budget-rerun`](design-farm-lease-budget-rerun.md) | `auto` | 3h<br>3h | gate |
 | E11 |  | **One script on Septim, and lym on Neve starts the farm over SSH** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) | `auto` | 1d<br>3h | farm, gate |
-| E13 |  | **A gate tier can stay off the farm** | [`gate-tier-local-only`](design-gate-tier-local-only.md) | `auto` | 6m<br>6m | gate |
 
 ## Features (2)
 

@@ -1,6 +1,6 @@
 # A gate tier can stay off the farm
 
-`gate-tier-local-only` · Note · enhancement, gate
+`gate-tier-local-only` · Task · enhancement, gate
 
 ## Seen (2026-12-02)
 
