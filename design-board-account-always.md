@@ -17,5 +17,8 @@ A letter's number is the machine's map and can change, so a bare number does not
 Every board view shows, for every running task, the account its sessions run on, always, as the letter with the number it maps to on the rendering machine:
 `account A [1]`, `account B [2]`.
 The setting stays beside it when it differs, such as `auto → B [2]`.
-The letter and number come from the worktree's row, the pick record written at launch,
-so a remap while the task runs shows the account the running sessions took until their next launch.
+The number comes from the worktree's row, the pick record written at launch: it is the account the running sessions use.
+The letter is the one the hub's map gives that number now, not the letter the row recorded,
+since a remap while the task runs (A from 1 to 2) leaves the sessions on 1 but makes the recorded letter wrong.
+When the row's letter now maps to another number, the view says so, such as `B [1], A at launch, moves to A [2] at next launch`,
+and shows `[1]` with no letter when no hub letter maps to 1.
