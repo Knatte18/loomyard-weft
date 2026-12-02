@@ -1,0 +1,17 @@
+{
+  "slug": "intake-agent-guard",
+  "handle": "T1",
+  "title": "An intake agent started by lym board intake start, issue author trust, and a board guard and outsider mark for the intake strand",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "99d3dfdd5fb22a6e724264f895fba7137352c46c",
+  "landing_time": "2026-12-02T19:33:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
