@@ -1,6 +1,6 @@
 # Patterns and review rubrics ask for few broad tests, never one per case
 
-`tests-broad-not-every-corner` · Task · enhancement, pattern, gate, testkit, stencil, burler, loom · running · Darn-Write
+`tests-broad-not-every-corner` · Task · enhancement, pattern, gate, testkit, stencil, burler, loom · running · Code-Bouncer
 
 ## Operator decision (2026-12-01)
 
