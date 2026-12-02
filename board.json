@@ -469,7 +469,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn Neve, 2026-11-30 at about 19:36, `tier-result-cache-back` started and its Open-Window row opened the run's terminal window on virtual desktop B4, although B3 had plenty of free room (operator).\nThe run's trace logs in its task worktree carry no line on which desktop was chosen or why.\n\nOn 2026-12-01 the operator saw it again and found the placement unreliable enough to turn it off:\nthe prime's `beam.window_placement` is now `off`, so a new window opens where KWin puts it and `desktop.window_command` (the operator's own tiling script) places it, as before placement.\n\n## Idea\n\nFind why the placement skipped B3: the desktop choice in `internal/kwinplace` (planner, spill) and `internal/termwindow`,\nand the grid count against `desktop.tiling`'s minimum tile size.\nFill the first desktop with room before spilling to the next, with a test over a recorded desktop layout that has room,\nand log the placement's choice and its reason in the run's trace.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-11-30T18:38:06Z",
       "revised": "2026-12-02T09:37:18Z",
       "released": "2026-12-02T09:37:19Z",
