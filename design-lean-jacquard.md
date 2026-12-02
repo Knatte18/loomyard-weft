@@ -1,12 +1,12 @@
 # A very light jacquard: Opus medium planner with no plan review, then Weaver
 
-`lean-jacquard` · Note · enhancement, loom, profiles, weaver
+`lean-jacquard` · Note · enhancement, loom, profiles, weaver, config
 
 ## Idea (operator, 2026-12-02)
 
 A very light jacquard as a cheaper alternative to darn for a task whose design is settled, such as a Sketch's part:
 
-- A planner on Opus at medium effort writes the plan, with no plan review fork.
+- A planner on Opus at medium effort writes the plan, with no plan review and no plan writer forks.
 - Weaver, as it stands, implements the plan batch by batch.
 - Code review as in profile `light` or `speed`.
 
@@ -15,25 +15,23 @@ What it keeps from jacquard that darn lacks (operator, 2026-12-02):
 - The plan row's mechanical Go checks on the plan, which catch much of what a plan review would.
 - Jacquard's cascade: a plan written ahead while an earlier task still implements, and Weaver's batches each passing the gate.
 
-## Seen (2026-12-02)
-
-- Tokencount since 2026-11-25 puts an average jacquard run at about $86:
-  planner $15, plan review $23, implementer $16, Code-Review $21, fixed cost about $9.
-  Code-Review is 41% of all run cost, and the darn writer 19%.
-- Darn's writer designs and builds in one session, and its Code-Review checks design as well as code.
-- 78% of darn runs since 2026-11-25 handed a red gate to the gate fixer, against 50% on 2026-11-08.
-- Profile `speed` already sets jacquard's plan review to `max_bounces` 0 and code review to one bounce with no reviewer fan,
-  but it still runs one plan review round.
-
 ## Operator decisions (2026-12-02)
 
-- The variant is a named profile on jacquard, `lean`, never a recipe of its own:
-  it turns plan review off and sets the planner's model, and the profile's name gives the variant its name.
-- A profile must be able to turn plan review off and set the planner's model.
-  If it cannot today, this entry builds that.
+- The variant is a named profile on jacquard, `lean`, never a recipe of its own.
+- A profile must be able to turn plan review and the plan writer's forks off and set the planner's model.
+  What it cannot today, this entry builds.
 
-- Plan-ahead lives in jacquard's config (`internal/loomengine/tapestry.yaml`), so a jacquard profile keeps it, where darn has none.
+## Done (2026-12-02)
 
-## Open
+Profile `lean` is in the hub's `profiles.yaml`, with a jacquard block only:
+code review one bounce with no reviewer fan, Plan-Review `max_bounces` 0 so no review round runs, and `implementer: weaver`.
+`tapestry.plan.model` is already `opus[medium]` by default.
 
-- Whether it beats darn `light` on cost and on red gates, measured on the same tasks.
+## Left
+
+- `tapestry.plan.lenses` is category guard in `TapestryConfigSpec` (`internal/loomengine/tapestry.go`),
+  so a profile cannot set it to `""` and `lean`'s planner still forks once per lens of `twill-plan`.
+  The loader refused the write: "key tapestry.plan.lenses is guard and cannot be set in a local override".
+  Making it settable in a run's local layer, as `loomengine`'s open lens key in `config.go` is,
+  and adding `"lenses": ""` to `lean` closes this entry.
+- Whether `lean` beats darn `light` on cost and on red gates, measured on the same tasks.
