@@ -37,8 +37,12 @@ so a map that sends that letter to another number moves the value to that number
 A legacy number above 26 has no letter: wherever a setting or entry names it, it is refused, naming the hub's letter list and the command that sets a letter,
 and the walk leaves it as it is.
 `hubreconcile`'s walk renames such a value on every walk, with no marker, through the value-rename step PATTERN-config-layers names, which this change extends:
-in each walked worktree's beam.yaml, as the step does today, and in each board entry's `account` field, committed with the step's `run_settings` rename;
-a letter it writes that the hub's letter list lacks is added to that list in the same commit.
+in each walked worktree's beam.yaml, as the step does today, and in each board entry's `account` field, committed with the step's `run_settings` rename.
+The extended step visits every board entry that holds an `account` value, with or without `run_settings`,
+since `boardengine.RewriteRunSettings` passes over an entry whose `run_settings` is empty.
+When the hub sets claude.account_letters, every letter the walk's renames will write that the list lacks is added to it and committed in the walk's hub-wide step,
+before any entry's `account` field or worktree's beam.yaml is renamed;
+a rename whose letter the committed list still lacks, as when the hub-wide step is skipped, waits for a later walk, and the legacy value keeps loading as read above.
 `~/.claude` stays the shared directory the account directories link their settings, plugins and `CLAUDE.md` from.
 
 **Rationale:** The operator decided lym keeps the default login out of its account handling, so only numbered accounts need logging in.
@@ -65,8 +69,12 @@ Seeding from the directories keeps every machine that already has account direct
 
 ### D3 — A hub names accounts by letter; each machine maps each letter to a number
 
-**Decision:** claude.account_letters, a list of single upper-case letters, sits in the hub's tracked default claude config and defaults to `[A]`;
+**Decision:** claude.account_letters, a list of single upper-case letters, sits in the hub's tracked default claude config and is unset by default;
 a worktree layer that sets it is refused as the registered accounts are today.
+While the hub sets no list, no letter is refused as unlisted, and the hub's letters (D9, D12) are every letter from `A` to `Z` whose number, through the map below, the machine registry (D2) holds;
+once the hub sets the list, the rules below apply as written.
+A write that sets the list is refused while the list lacks a letter that a board entry's `account` field or the prime's or a beam's beam.yaml names,
+naming each such place, so the values the walk lettered stay listed.
 claude.account_numbers, a Machine key in the hub's machine layer, maps a letter to an account number; two letters may map to one number.
 A letter the map leaves out maps to its position in the alphabet, `A` to 1.
 A letter written as a letter that the hub's list lacks is refused wherever a setting or entry names it, naming the list and the command that adds it.
@@ -75,6 +83,7 @@ The glossary's **account** line becomes: one Claude login on a machine, its numb
 
 **Rationale:** The board is shared by every machine of a hub while account numbers differ per machine, so the board can only name a machine-independent letter.
 The positional default makes Neve's existing `1` and `2` into `A` and `B` with no machine file write, which no reconcile may make.
+Leaving the list unset by default keeps a hub on `auto` spread over every registered account across the upgrade.
 
 ### D4 — `lym claude login` and `lym claude run` start Claude on one account in the operator's terminal
 
@@ -163,7 +172,7 @@ The five-hour horizon lets the seven-day window refuse only a burn that would pa
 
 ### D9 — `auto` is picked per fresh session
 
-**Decision:** Every fresh launch of an `auto` worktree picks anew; the candidates are the hub's letters, one per distinct number, or every registered number for an engine told no worktree, whose account holds a login and is not blocked by a usage limit.
+**Decision:** Every fresh launch of an `auto` worktree picks anew; the candidates are the hub's letters, while the hub sets no list every letter whose number the registry holds (D3), one per distinct number, or every registered number for an engine told no worktree, whose account holds a login and is not blocked by a usage limit.
 The order is: first the accounts that admit the session (D8), the one whose seven_day window resets first, an account with no seven_day reading after every one with one,
 a tie to the most five_hour room under the target, a tie again to the first letter;
 with none admitting, the account with the most room under the target in its tightest window, since a forecast never stops a run.
@@ -217,7 +226,8 @@ The lookup stays `dobbyengine`'s one lookup, and the board's Settings table show
 ### D12 — An orch found alive runs on a usable account of its setting
 
 **Decision:** When `orchcli`'s beam-up finds the orch strand alive, such as after reed rebuilt it from its stored launch line, it checks the account the strand launched under against the orch's setting:
-under a letter, the launched number must be the letter's number; under `auto`, the launched account must be a registered, logged-in, unblocked account of one of the hub's letters.
+under a letter, the launched number must be the letter's number; under `auto`, the launched account must be a registered, logged-in, unblocked account of one of the hub's letters,
+while the hub sets no list every letter whose number the registry holds (D3).
 On a failed check it relaunches the orch with a resume on a freshly resolved account, carrying the transcript as the usage-limit relaunch does; a passing orch is left alone.
 An orch whose launch recorded no account, or `default`, fails the check.
 A refresh or distill is a clear cycle that keeps its session process, so it builds no launch line; the account reaches the orch at its next launch, beam-up or D13's move.
@@ -299,12 +309,15 @@ Rationale: config-version-skew is a draft task the operator has not released, an
 - A session launched before the change runs a status line without `--launch` for its whole life, since a resume line is never rebuilt:
   it counts as burning nothing until it ends or relaunches, its burn is charged to the launches active beside it, overstating their keys' rates over the rate span,
   and a task run's next fresh launch, or an orch's D12 or D13 relaunch, rebuilds the line.
-- D1's walk writes letters that an older build on another machine refuses until it updates; draft task `config-version-skew` (T7) is about that kind of skew, and the parent may order the two or accept the gap.
 
 ## Acceptance criteria
 
-- tier0: account resolution never yields `default`; an engine told no worktree resolves `auto` over the registry; a launch with no logged-in registered account is refused naming the register and login verbs; `default` reads as `auto` and `2` as `B` while the hub's list holds only `A`; `27` is refused naming the letter list; a letter written as a letter that the list lacks is refused (D1, D3).
-- tier1: `hubreconcile`'s walk renames `default` and a number to their letters in a worktree's beam.yaml and an entry's `account` field, adds a missing letter to the hub's list, and leaves the machine file untouched (D1).
+- tier0: account resolution never yields `default`; an engine told no worktree resolves `auto` over the registry; a launch with no logged-in registered account is refused naming the register and login verbs; `default` reads as `auto` and `2` as `B` while the hub's list holds only `A`; `27` is refused naming the letter list; on a hub that sets the list, a letter written as a letter that the list lacks is refused;
+  with no list set and numbers 1 and 2 registered, `auto` takes its candidates from `A` and `B`;
+  setting a list that lacks a letter a board entry's `account` field names is refused, naming the entry (D1, D3).
+- tier1: `hubreconcile`'s walk renames `default` and a number to their letters in a worktree's beam.yaml and an entry's `account` field, an entry holding only an `account` field included;
+  on a hub that sets the list, it adds a missing letter in a commit that lands before a worktree's beam.yaml rename to that letter, and holds that rename on a walk whose hub-wide step is skipped;
+  and it leaves the machine file untouched (D1).
 - tier0: the registry seeds from the `~/.claude-account<n>` directories present when absent, skipping one that resolves to `~/.claude`, and not when present and empty; register adds a number, creates a missing directory, links only the absent shared entries and refuses a directory resolving to `~/.claude`; unregister removes the number and leaves the directory; a machine file holding claude.registered_accounts loads it as absent with the retired-key warning (D2).
 - tier0: the letter map resolves a mapped letter, a positional letter and two letters on one number, and refuses a launch on a letter mapped to an unregistered number naming the way forward (D3).
 - tier1: `lym claude login` exports the account's directory for the child on an account with no login, `lym claude run` refuses one, and with no account given on a non-terminal standard input both refuse naming the forms that pass one (D4).
