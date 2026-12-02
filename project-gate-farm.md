@@ -1,6 +1,6 @@
 # P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server
 
-Rendered 2026-12-02 21:15 UTC; every age below is as of then.
+Rendered 2026-12-02 21:18 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-farm`](design-gate-farm.md) · Age 3d · Lane `fast` · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **battencli tests seed their own account registry** | [`battencli-account-hermetic`](design-battencli-account-hermetic.md) | darn · light | Code-Burler-Fix | neve | `A` | 59m<br>20m | batten |
+| T6 | **battencli tests seed their own account registry** | [`battencli-account-hermetic`](design-battencli-account-hermetic.md) | darn · light | Code-Burler-Fix | neve | `A` | 1h<br>23m | batten |
 
 ## Enhancements (2)
 
@@ -28,4 +28,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F3 |  | **Reach the Septim farm from away over a private network such as Tailscale**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | `A` | 11h<br>11h | farm, docs |
-| F8 |  | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | `A` | 10h<br>10h | farm, dotnet |
+| F8 |  | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | `A` | 11h<br>10h | farm, dotnet |

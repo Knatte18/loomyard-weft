@@ -1,6 +1,6 @@
 # PATTERN-github-auth index line hides that importing internal/pullrequest is guarded
 
-`pattern-github-auth-guard-line` · Task · enhancement, pattern, landing, git · landing · Finalize
+`pattern-github-auth-guard-line` · Task · enhancement, pattern, landing, git · running · Friction-Reflect
 
 Imported from [issue #368](https://github.com/Knatte18/loomyard/issues/368).
 
