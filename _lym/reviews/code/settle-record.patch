@@ -1,0 +1,1113 @@
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index f66fadd58..8aa6a57f4 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -50,6 +50,8 @@ tiers:
+ Under a narrowed scope the expression is the tier's `filter` ANDed with the selected classes,
+ and for a whole run it is the tier's `filter` alone,
+ so `{filter}` renders empty for a tier with none.
++A `--filter` among the words after `--` replaces the tier's `filter`,
++so a call that names one test runs it whatever its category, an NUnit `[Explicit]` class included.
+ A `filter` is allowed only when the command holds `{filter}`.
+ A landing tier uses its `filter` only to exclude categories, such as `Category!=Slow`.
+ The filter applies at whole scope too,
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 93a0f2528..5e028ebc4 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -102,7 +102,7 @@ The exit code is the first failing run's own, or 0.
+ Each tier's stderr summary shows its slot wait as wait and its run time without it as wall.
+ Without --gate the scope is the explicit <targets>, --all, --card <id>, --base <rev>, or the diff from the pair's parent branch merge base.
+ Arguments after "--" fill each tier's {args}.
+-A --filter among them is ANDed with the tier's filter where the command holds {filter}.
++A --filter among them replaces the tier's filter where the command holds {filter}, so it selects a test of any category, an [Explicit] one included.
+ --guards, and a narrower scope while ` + keyName(scoperKey) + ` is go, also run the //lym:guard tests outside the scope;
+ a --gate card call without --guards runs only those of the tiers it lists or they cover.
+ 
+diff --git a/internal/gatecli/cli_test.go b/internal/gatecli/cli_test.go
+index ae50a5fac..279b9020c 100644
+--- a/internal/gatecli/cli_test.go
++++ b/internal/gatecli/cli_test.go
+@@ -1,51 +1,102 @@
+-// cli_test.go covers the parts of `lym gate test` that spawn nothing: the refusals that precede hub resolution.
++// cli_test.go covers the parts of `lym gate test` that spawn nothing: the refusals that precede any slot.
+ 
+ package gatecli
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"encoding/json"
++	"os"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestFlagShapeRefusal_RunAgentTmuxTier pins one refusal.
+-// A run agent's call that lists the tmux tier and names no package target is refused.
++// TestTmuxTierRefusal pins one refusal.
++// Under the go scoper, a run agent's call that lists the tmux tier and names no package target is refused.
+ // A filter alone and a wildcard target name no package.
+ // The refusal names the single-test form as its way forward.
+ // An operator's call, a call naming a package, and a call of another tier pass.
+-func TestFlagShapeRefusal_RunAgentTmuxTier(t *testing.T) {
++// So does a call of a tier whose command takes no targets, and any call under another scoper.
++func TestTmuxTierRefusal(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	const wantRefusal = "gate test: a run agent's call of tier2, the tmux tier, names no package, so it would start every tmux test of its scope; way forward: run one test with lym gate test --tier 2 <the package that holds the test> -- <a filter selecting one test>"
++	goHub := gateslot.Config{Scoper: gateslot.ScoperGo, Tiers: map[string]gateslot.Tier{"tier2": {Command: "go test {test_targets} {args}"}}}
++	goHubWholeTier := gateslot.Config{Scoper: gateslot.ScoperGo, Tiers: map[string]gateslot.Tier{"tier2": {Command: "make tmux-tests {args}"}}}
++	dotnetHub := gateslot.Config{Scoper: gateslot.ScoperDotnet, Tiers: map[string]gateslot.Tier{"tier2": {Command: "dotnet test {targets} {filter} {args}"}}}
+ 	tests := []struct {
+ 		name    string
++		cfg     gateslot.Config
+ 		request testRequest
+ 		want    string
+ 	}{
+-		{"tier_flag_with_no_target_and_no_filter", testRequest{runAgent: true, tiers: []int{2}}, wantRefusal},
+-		{"tier_flag_among_others", testRequest{runAgent: true, tiers: []int{0, 2}}, wantRefusal},
+-		{"upto_reaching_the_tier", testRequest{runAgent: true, upto: 3, uptoGiven: true}, wantRefusal},
+-		{"all_scope_of_the_tier", testRequest{runAgent: true, tiers: []int{2}, all: true}, wantRefusal},
+-		{"package_target", testRequest{runAgent: true, tiers: []int{2}, targets: []string{"./internal/reedengine"}}, ""},
+-		{"wildcard_target", testRequest{runAgent: true, tiers: []int{2}, targets: []string{"./..."}}, wantRefusal},
+-		{"filter_after_dashes_alone", testRequest{runAgent: true, tiers: []int{2}, args: []string{"-run", "TestAttach"}}, wantRefusal},
+-		{"package_and_filter", testRequest{runAgent: true, tiers: []int{2}, targets: []string{"./internal/reedengine"}, args: []string{"-run", "TestAttach"}}, ""},
+-		{"operator_call", testRequest{tiers: []int{2}}, ""},
+-		{"tier_below_the_tmux_tier", testRequest{runAgent: true, tiers: []int{1}}, ""},
+-		{"upto_below_the_tmux_tier", testRequest{runAgent: true, upto: 1, uptoGiven: true}, ""},
+-		{"default_tier", testRequest{runAgent: true}, ""},
++		{"tier_flag_with_no_target_and_no_filter", goHub, testRequest{runAgent: true, tiers: []int{2}}, wantRefusal},
++		{"tier_flag_among_others", goHub, testRequest{runAgent: true, tiers: []int{0, 2}}, wantRefusal},
++		{"upto_reaching_the_tier", goHub, testRequest{runAgent: true, upto: 3, uptoGiven: true}, wantRefusal},
++		{"all_scope_of_the_tier", goHub, testRequest{runAgent: true, tiers: []int{2}, all: true}, wantRefusal},
++		{"package_target", goHub, testRequest{runAgent: true, tiers: []int{2}, targets: []string{"./internal/reedengine"}}, ""},
++		{"wildcard_target", goHub, testRequest{runAgent: true, tiers: []int{2}, targets: []string{"./..."}}, wantRefusal},
++		{"filter_after_dashes_alone", goHub, testRequest{runAgent: true, tiers: []int{2}, args: []string{"-run", "TestAttach"}}, wantRefusal},
++		{"package_and_filter", goHub, testRequest{runAgent: true, tiers: []int{2}, targets: []string{"./internal/reedengine"}, args: []string{"-run", "TestAttach"}}, ""},
++		{"operator_call", goHub, testRequest{tiers: []int{2}}, ""},
++		{"tier_below_the_tmux_tier", goHub, testRequest{runAgent: true, tiers: []int{1}}, ""},
++		{"upto_below_the_tmux_tier", goHub, testRequest{runAgent: true, upto: 1, uptoGiven: true}, ""},
++		{"default_tier", goHub, testRequest{runAgent: true}, ""},
++		{"tier_whose_command_takes_no_targets", goHubWholeTier, testRequest{runAgent: true, tiers: []int{2}}, ""},
++		{"dotnet_hub_filter_alone", dotnetHub, testRequest{runAgent: true, tiers: []int{2}, args: []string{"--filter", "FullyQualifiedName~HookloadDetection"}}, ""},
++		{"dotnet_hub_upto_reaching_the_tier", dotnetHub, testRequest{runAgent: true, upto: 2, uptoGiven: true}, ""},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := flagShapeRefusal(tt.request); got != tt.want {
+-				t.Errorf("flagShapeRefusal() = %q; want %q", got, tt.want)
++			if got := tmuxTierRefusal(tt.cfg, tt.request); got != tt.want {
++				t.Errorf("tmuxTierRefusal() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
++
++// TestCappedCall_LeavesAnUnrefusedTmuxTierCallToTheInProcessRun pins one rule.
++// A run agent's call of the tmux tier that names no package is never capped.
++// Only the in-process run can refuse it.
++// A call naming a package is capped, so the first row cannot pass for want of a cap.
++func TestCappedCall_LeavesAnUnrefusedTmuxTierCallToTheInProcessRun(t *testing.T) {
++	tiergate.Require(t, 0)
++	// t.Setenv sets the strand name a capped call needs and clears the enclosing gate's slot, so this test is not parallel.
++	t.Setenv(agentname.StrandNameEnv, "lym:implementer")
++	t.Setenv(gateslot.InheritEnv, "")
++
++	cwd, err := os.Getwd()
++	if err != nil {
++		t.Fatal(err)
++	}
++	ctx := lymcwd.WithCwd(context.Background(), cwd)
++	seams := detachSeams{keepWarm: func(configengine.Dirs, string) shuttleengines.KeepWarmAnswer {
++		return shuttleengines.KeepWarmAnswer{Cap: time.Minute}
++	}}
++	tests := []struct {
++		name    string
++		request testRequest
++		want    bool
++	}{
++		{"tmux_tier_naming_no_package", testRequest{runAgent: true, tiers: []int{2}}, false},
++		{"tmux_tier_naming_a_package", testRequest{runAgent: true, tiers: []int{2}, targets: []string{"./internal/reedengine"}}, true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			if _, got := cappedCall(ctx, tt.request, false, seams); got != tt.want {
++				t.Errorf("cappedCall() capped = %v; want %v", got, tt.want)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/gatecli/counters.go b/internal/gatecli/counters.go
+index aada7384f..0471e05a2 100644
+--- a/internal/gatecli/counters.go
++++ b/internal/gatecli/counters.go
+@@ -88,20 +88,37 @@ type runFailure struct {
+ 	pkg string
+ 	// test is the failed test's path, subtests included; empty for a package failure and a lint finding.
+ 	test string
+-	// lines are the failure's first printed lines, trimmed and without go test's status lines, at most failureLines.
++	// lines are the failure's first printed lines, trimmed and without go test's status lines, at most failureKeptLines.
+ 	// A lint finding has its one line.
+ 	lines []string
++	// dropped counts the printed lines past those kept, which only the run's log holds.
++	dropped int
+ 	// killed is set on a package failure whose test binary go test reported as ended by SIGKILL.
+ 	killed bool
+ }
+ 
+ const (
+-	// failureLines caps the lines one failure keeps: enough for an error with its got and want, or a panic with its first frames.
+-	failureLines = 8
++	// failureKeptLines caps the lines one failure keeps; the failure report never shows more lines than that.
++	failureKeptLines = failureReportLines
+ 	// unparsedLines caps the lines a counter keeps of output no test event carried.
+ 	unparsedLines = 12
+ )
+ 
++// keptLines holds the first failureKeptLines lines of one failure's output and counts the lines past them.
++type keptLines struct {
++	lines   []string
++	dropped int
++}
++
++// add keeps line, or counts it once failureKeptLines lines are kept.
++func (k *keptLines) add(line string) {
++	if len(k.lines) < failureKeptLines {
++		k.lines = append(k.lines, line)
++		return
++	}
++	k.dropped++
++}
++
+ // killedBinaryLine is the output go test adds to a package whose test binary SIGKILL ended.
+ // The event carries the test that was running, when one was.
+ const killedBinaryLine = "signal: killed"
+@@ -182,12 +199,12 @@ type goJSONCounter struct {
+ 	// testsRun holds, per package any event named, the number of tests that sent a run event.
+ 	testsRun map[string]int
+ 	// testLines holds, per test in flight, its first printed lines except go test's status lines, until it ends.
+-	testLines map[testKey][]string
++	testLines map[testKey]keptLines
+ 	// running holds each test that sent a run event and has sent no pass, fail or skip event yet.
+ 	running map[testKey]bool
+ 	// packageLines and buildLines hold the first lines outside tests and of build output, per package and import path.
+-	packageLines map[string][]string
+-	buildLines   map[string][]string
++	packageLines map[string]keptLines
++	buildLines   map[string]keptLines
+ 	// failedPackages holds the packages with a failed test, whose own fail event the test explains.
+ 	failedPackages map[string]bool
+ 	// killedPackages holds the packages whose output carried killedBinaryLine.
+@@ -318,14 +335,17 @@ func (c *goJSONCounter) observeTest(event goTestEvent) {
+ 		}
+ 		c.running[key] = true
+ 	case "output":
+-		if line := strings.TrimSpace(event.Output); !isStatusLine(line) && len(c.testLines[key]) < failureLines {
++		if line := strings.TrimSpace(event.Output); !isStatusLine(line) {
+ 			if c.testLines == nil {
+-				c.testLines = map[testKey][]string{}
++				c.testLines = map[testKey]keptLines{}
+ 			}
+-			c.testLines[key] = append(c.testLines[key], line)
++			kept := c.testLines[key]
++			kept.add(line)
++			c.testLines[key] = kept
+ 		}
+ 	case "fail":
+-		c.failures = append(c.failures, runFailure{pkg: event.Package, test: event.Test, lines: c.testLines[key]})
++		kept := c.testLines[key]
++		c.failures = append(c.failures, runFailure{pkg: event.Package, test: event.Test, lines: kept.lines, dropped: kept.dropped})
+ 		if c.failedPackages == nil {
+ 			c.failedPackages = map[string]bool{}
+ 		}
+@@ -350,29 +370,34 @@ func (c *goJSONCounter) observePackageOutcome(event goTestEvent) {
+ 	}
+ 	switch {
+ 	case event.Action == "build-output" && event.ImportPath != "":
+-		c.buildLines = appendCapped(c.buildLines, event.ImportPath, strings.TrimSpace(event.Output))
++		c.buildLines = appendKept(c.buildLines, event.ImportPath, strings.TrimSpace(event.Output))
+ 	case event.Package == "" || event.Test != "":
+ 	case event.Action == "output":
+-		c.packageLines = appendCapped(c.packageLines, event.Package, strings.TrimSpace(event.Output))
++		c.packageLines = appendKept(c.packageLines, event.Package, strings.TrimSpace(event.Output))
+ 	case event.Action == "fail" && !c.failedPackages[event.Package]:
+-		lines := slices.Concat(c.packageLines[event.Package], c.buildLines[event.FailedBuild])
+-		if len(lines) > failureLines {
+-			lines = lines[:failureLines]
++		own, build := c.packageLines[event.Package], c.buildLines[event.FailedBuild]
++		lines := slices.Concat(own.lines, build.lines)
++		dropped := own.dropped + build.dropped
++		if len(lines) > failureKeptLines {
++			dropped += len(lines) - failureKeptLines
++			lines = lines[:failureKeptLines]
+ 		}
+-		c.failures = append(c.failures, runFailure{pkg: event.Package, lines: lines, killed: c.killedPackages[event.Package]})
++		c.failures = append(c.failures, runFailure{pkg: event.Package, lines: lines, dropped: dropped, killed: c.killedPackages[event.Package]})
+ 	}
+ }
+ 
+-// appendCapped appends line to the lines held under key and returns the map, made when nil.
+-// It drops a status or summary line, and any line for a key that already holds failureLines lines.
+-func appendCapped(held map[string][]string, key, line string) map[string][]string {
+-	if isStatusLine(line) || strings.HasPrefix(line, "# ") || len(held[key]) >= failureLines {
++// appendKept adds line to the lines kept under key and returns the map, made when nil.
++// It drops a status or summary line.
++func appendKept(held map[string]keptLines, key, line string) map[string]keptLines {
++	if isStatusLine(line) || strings.HasPrefix(line, "# ") {
+ 		return held
+ 	}
+ 	if held == nil {
+-		held = map[string][]string{}
++		held = map[string]keptLines{}
+ 	}
+-	held[key] = append(held[key], line)
++	kept := held[key]
++	kept.add(line)
++	held[key] = kept
+ 	return held
+ }
+ 
+@@ -537,8 +562,7 @@ func (c *vstestCounter) TestsRun() map[string]int { return nil }
+ func (c *vstestCounter) Launches() []gateslot.PackageLaunch { return nil }
+ 
+ // Failures returns a copy of the failed tests read so far.
+-// Each keeps the first failureLines lines of its block, section headings left out,
+-// so its error message and the first frames of its stack trace show.
++// Each keeps the first failureKeptLines lines of its block, section headings left out, and counts the rest.
+ func (c *vstestCounter) Failures() []runFailure {
+ 	c.lines.mu.Lock()
+ 	defer c.lines.mu.Unlock()
+@@ -609,7 +633,8 @@ func (c *vstestCounter) observeSummary(line []byte) {
+ // observeFailure folds line into the failed tests.
+ // A `Failed` result line opens a failed test's block;
+ // any other result line, a blank line or a summary line closes it.
+-// A line inside the block is kept, trimmed, unless it is a section heading or the test already holds failureLines lines.
++// A line inside the block is kept, trimmed, unless it is a section heading;
++// past failureKeptLines lines it is counted instead.
+ func (c *vstestCounter) observeFailure(line string) {
+ 	text := strings.TrimSpace(line)
+ 	if match := vstestResult.FindStringSubmatch(line); match != nil {
+@@ -623,8 +648,13 @@ func (c *vstestCounter) observeFailure(line string) {
+ 		c.inFailure = false
+ 		return
+ 	}
+-	last := len(c.failures) - 1
+-	if c.inFailure && !slices.Contains(vstestSections, text) && len(c.failures[last].lines) < failureLines {
+-		c.failures[last].lines = append(c.failures[last].lines, text)
++	if !c.inFailure || slices.Contains(vstestSections, text) {
++		return
++	}
++	failure := &c.failures[len(c.failures)-1]
++	if len(failure.lines) < failureKeptLines {
++		failure.lines = append(failure.lines, text)
++		return
+ 	}
++	failure.dropped++
+ }
+diff --git a/internal/gatecli/counters_test.go b/internal/gatecli/counters_test.go
+index d261feb0e..f8b2b0eef 100644
+--- a/internal/gatecli/counters_test.go
++++ b/internal/gatecli/counters_test.go
+@@ -58,6 +58,25 @@ func goPackageEvent(pkg, action, output string, offset, elapsed float64) string
+ 	return string(line)
+ }
+ 
++// numberedLines returns the n lines l1 through l<n>.
++func numberedLines(n int) []string {
++	lines := make([]string, n)
++	for i := range lines {
++		lines[i] = fmt.Sprintf("l%d", i+1)
++	}
++	return lines
++}
++
++// outputEvents renders one output event per line of test, each without its newline.
++// An empty test renders package-level events.
++func outputEvents(test string, lines []string) []string {
++	events := make([]string, len(lines))
++	for i, line := range lines {
++		events[i] = goEvent("output", test, line+"\n")
++	}
++	return events
++}
++
+ // TestVSTestCounterInvocationClosesAnOpenSummary pins that an invocation boundary closes a `Total tests:` summary.
+ // An outcome line after the boundary then adds nothing, whether the invocation starts or its results file replaces it.
+ func TestVSTestCounterInvocationClosesAnOpenSummary(t *testing.T) {
+@@ -113,6 +132,9 @@ func TestCounters(t *testing.T) {
+ 		"  Failed Ns.Tests.EnumeratesTree [12 ms]\n  Error Message:\n   System.UnauthorizedAccessException : Access to the path '/r/bin/t' is denied.\n" +
+ 		"  Stack Trace:\n     at System.IO.Enumeration.FileSystemEnumerator`1.Init()\n\n" +
+ 		"  Failed Ns.Tests.Second(x: 1) [< 1 ms]\n  Error Message:\n   Assert.Equal() Failure\n"
++	// long is two lines more than one failure keeps.
++	long := numberedLines(failureKeptLines + 2)
++	vstestLongBlock := "  Failed Ns.Tests.Long [1 ms]\n  Error Message:\n   " + strings.Join(long, "\n   ") + "\n"
+ 
+ 	tests := []struct {
+ 		name string
+@@ -216,17 +238,25 @@ func TestCounters(t *testing.T) {
+ 			wantFailures: []runFailure{{pkg: "example.com/p", test: "TestA/sub", lines: []string{"a_test.go:12: got 1; want 2", "a_test.go:13: second"}}},
+ 		},
+ 		{
+-			name: "a failed test keeps its first failureLines lines",
++			name: "a failed test keeps its first failureKeptLines lines and counts the rest",
+ 			kind: "go-json",
+-			writes: []string{strings.Join(append(
+-				[]string{goEvent("run", "TestA", "")},
+-				goEvent("output", "TestA", "l1\n"), goEvent("output", "TestA", "l2\n"), goEvent("output", "TestA", "l3\n"), goEvent("output", "TestA", "l4\n"), goEvent("output", "TestA", "l5\n"),
+-				goEvent("output", "TestA", "l6\n"), goEvent("output", "TestA", "l7\n"), goEvent("output", "TestA", "l8\n"), goEvent("output", "TestA", "l9\n"), goEvent("fail", "TestA", ""),
++			writes: []string{strings.Join(slices.Concat(
++				[]string{goEvent("run", "TestA", "")}, outputEvents("TestA", long), []string{goEvent("fail", "TestA", "")},
+ 			), "\n") + "\n"},
+-			wantOut:      "l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\n",
++			wantOut:      strings.Join(long, "\n") + "\n",
+ 			wantCounts:   tierCounts{discovered: 1, failed: 1},
+ 			wantTestsRun: map[string]int{"example.com/p": 1},
+-			wantFailures: []runFailure{{pkg: "example.com/p", test: "TestA", lines: []string{"l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8"}}},
++			wantFailures: []runFailure{{pkg: "example.com/p", test: "TestA", lines: long[:failureKeptLines], dropped: 2}},
++		},
++		{
++			name: "a package that fails outside any test keeps its first failureKeptLines lines and counts the rest",
++			kind: "go-json",
++			writes: []string{strings.Join(slices.Concat(
++				[]string{goEvent("start", "", "")}, outputEvents("", long), []string{goEvent("fail", "", "")},
++			), "\n") + "\n"},
++			wantOut:      strings.Join(long, "\n") + "\n",
++			wantTestsRun: map[string]int{"example.com/p": 0},
++			wantFailures: []runFailure{{pkg: "example.com/p", lines: long[:failureKeptLines], dropped: 2}},
+ 		},
+ 		{
+ 			name: "a package whose build failed is a failure with its build output",
+@@ -334,12 +364,12 @@ func TestCounters(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name:    "a VSTest failed test keeps its first failureLines lines",
++			name:    "a VSTest failed test keeps its first failureKeptLines lines and counts the rest",
+ 			kind:    "vstest",
+-			writes:  []string{"  Failed Ns.Tests.Long [1 ms]\n  Error Message:\n   l1\n   l2\n   l3\n   l4\n   l5\n   l6\n   l7\n   l8\n   l9\n   l10\n"},
+-			wantOut: "  Failed Ns.Tests.Long [1 ms]\n  Error Message:\n   l1\n   l2\n   l3\n   l4\n   l5\n   l6\n   l7\n   l8\n   l9\n   l10\n",
++			writes:  []string{vstestLongBlock},
++			wantOut: vstestLongBlock,
+ 			wantFailures: []runFailure{
+-				{test: "Ns.Tests.Long", lines: []string{"l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8"}},
++				{test: "Ns.Tests.Long", lines: long[:failureKeptLines], dropped: 2},
+ 			},
+ 		},
+ 		{
+diff --git a/internal/gatecli/detachfront.go b/internal/gatecli/detachfront.go
+index 8148a2389..a678cd922 100644
+--- a/internal/gatecli/detachfront.go
++++ b/internal/gatecli/detachfront.go
+@@ -255,10 +255,15 @@ func (p runPhase) String() string {
+ // cappedCall decides whether request is a capped call.
+ // When it is, the call comes back with its verb, words and directory filled.
+ // A call whose flags are malformed is never capped, so the in-process run refuses it.
++// A run agent's call of the tmux tier that names no package is never capped either:
++// the detached runner has no strand name, so only the in-process run can refuse it.
+ func cappedCall(ctx context.Context, request testRequest, wait bool, seams detachSeams) (frontCall, bool) {
+ 	if flagShapeRefusal(request) != "" {
+ 		return frontCall{}, false
+ 	}
++	if request.runAgent && runsTmuxTier(request) && !namesPackage(request) {
++		return frontCall{}, false
++	}
+ 	cwd, err := lymcwd.CwdFrom(ctx)
+ 	if err != nil {
+ 		return frontCall{}, false
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 36fd2d230..161a3acdb 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -91,7 +91,9 @@
+ // Each target and arg is quoted for the platform shell.
+ // `{filter}` renders as `--filter ` and the tier's filter expression, or as nothing when there is none.
+ // A narrowed dotnet invocation combines the tier's filter with the class terms the scoper chose.
+-// A `--filter` among the words after `--` leaves `{args}` and is ANDed into `{filter}` too.
++// A `--filter` among the words after `--` leaves `{args}`,
++// and it replaces the tier's filter in `{filter}`, still ANDed with the class terms.
++// It names the tests to run, so a test the tier's filter leaves out, such as an NUnit `[Explicit]` class, runs too.
+ // The reason is that `dotnet test` refuses a second `--filter`.
+ // A command without `{filter}` renders no filter whatever terms it is given, and keeps a `--filter` in its `{args}`.
+ // Planning refuses a `--filter` after `--` for a command that holds a `--filter` of its own.
+@@ -137,9 +139,11 @@
+ // `--tags`; a negative `--upto`; `-C` without explicit targets; `--gate` beside `--tier`, `--upto`, `--all` or `--base`;
+ // more than one scope form; and `--main-packages` without `--card`.
+ // A run agent is a call whose environment names a strand through `agentname.StrandNameEnv`.
+-// Its call is refused too when `--tier` or a reaching `--upto` lists `gateslot.TmuxTier`,
++// Under the `go` scoper, once the config is loaded, its call is refused in one case:
++// `--tier` or a reaching `--upto` lists `gateslot.TmuxTier`, that tier's command takes targets,
+ // and the call names no explicit target free of `...`; a filter after `--` alone does not open the call.
+ // The refusal names `lym gate test --tier <n> <package> -- <filter>` as the way forward.
++// Under any other scoper that tier is an ordinary tier, so a run agent selects one of its tests by a filter alone.
+ // A `--gate` key that lists the tier is not refused, since `gate.yaml` sets its scope.
+ //
+ // # Scoper
+@@ -657,7 +661,9 @@
+ // It opens with `gate test: failure report, every failure of this call:`.
+ // It names each failed run in plan order, lint steps last, with its outcome and log path.
+ // Under a run each failure follows: a failed test as its package and test path, a package that failed outside any test,
+-// and a lint finding as its `file:line`, each with the first lines it printed.
++// and a lint finding as its `file:line`, each with the lines it printed.
++// Each failure shows all of them while every failure shown whole fits the report's bound, else only its first few;
++// a line then counts the lines it does not show and points at the log.
+ // The report holds a bounded number of lines and names the lines each run lost.
+ // It points at the logs, or at the standalone lint verb for a lint step.
+ // It closes with the files the change touches.
+diff --git a/internal/gatecli/failurereport.go b/internal/gatecli/failurereport.go
+index 59a290b17..a6fc7d31b 100644
+--- a/internal/gatecli/failurereport.go
++++ b/internal/gatecli/failurereport.go
+@@ -29,6 +29,9 @@ const (
+ 	failureReportHeader = gateslot.FailureReportHeader
+ 	// failureReportLines caps the lines below the header; the closing line of a cut report says where the rest is.
+ 	failureReportLines = 80
++	// failureShownLines caps the lines one failure shows when the report would pass failureReportLines otherwise.
++	// It is enough for an error with its got and want, or a panic with its first frames.
++	failureShownLines = 8
+ 	// failureReportLineBytes caps one report line so a long panic or diff line cannot crowd out later failures.
+ 	failureReportLineBytes = 300
+ 	// touchedFilesListed caps the files the report's touched-files line names.
+@@ -189,6 +192,9 @@ func touchedFiles(ctx context.Context, location *lymcwd.Location, root string, i
+ // Then each failure names its package and test.
+ // A failure the counter read no package for names its test alone.
+ // A failure outside any test names its package alone.
++// Each failure shows every line its counter kept while every failure shown whole fits failureReportLines;
++// otherwise each shows its first failureShownLines.
++// A line then counts the lines a failure does not show, the counter's dropped ones included, and points at the log.
+ // A path a run printed relative to its directory is prefixed with the directory's worktree-relative path.
+ // A run lists its cause lines, such as a timeout.
+ // Then, when no failure was read, it lists the first lines of output no test event carried,
+@@ -199,11 +205,22 @@ func renderFailureReport(runs []failedRun, touched []string) []string {
+ 	if len(runs) == 0 {
+ 		return nil
+ 	}
++	blocks := make([][]string, len(runs))
++	total := 0
++	for i, run := range runs {
++		blocks[i] = run.reportLines(false)
++		total += len(blocks[i])
++	}
++	if total > failureReportLines {
++		for i, run := range runs {
++			blocks[i] = run.reportLines(true)
++		}
++	}
+ 	lines := []string{failureReportHeader}
+ 	budget := failureReportLines
+ 	var cut []cutRun
+-	for _, run := range runs {
+-		block := run.reportLines()
++	for i, run := range runs {
++		block := blocks[i]
+ 		kept := min(len(block), budget)
+ 		for _, line := range block[:kept] {
+ 			lines = append(lines, capLine(line))
+@@ -237,7 +254,9 @@ type cutRun struct {
+ 
+ // reportLines returns the report's lines for the run: its header, its failures, then its causes.
+ // The output no test event carried follows them.
+-func (run failedRun) reportLines() []string {
++// shortened caps each failure at failureShownLines lines.
++// A failure with lines not shown, or lines its counter dropped, gets a line counting them.
++func (run failedRun) reportLines(shortened bool) []string {
+ 	header := fmt.Sprintf("%s (%s)", run.label, run.outcome)
+ 	if run.wayForward != "" {
+ 		header += "; way forward: " + run.wayForward
+@@ -256,9 +275,17 @@ func (run failedRun) reportLines() []string {
+ 			body = append(body, fmt.Sprintf("  %s%s:", failure.pkg, gateslot.ReportOutsideAnyTestSuffix))
+ 			indent = "    "
+ 		}
+-		for _, line := range failure.lines {
++		shown, hidden := failure.lines, failure.dropped
++		if shortened && len(shown) > failureShownLines {
++			hidden += len(shown) - failureShownLines
++			shown = shown[:failureShownLines]
++		}
++		for _, line := range shown {
+ 			body = append(body, indent+run.qualify(failure, line))
+ 		}
++		if hidden > 0 {
++			body = append(body, indent+hiddenLinesLine(hidden, run.log))
++		}
+ 	}
+ 	for _, cause := range run.causes {
+ 		body = append(body, "  "+cause)
+@@ -276,6 +303,16 @@ func (run failedRun) reportLines() []string {
+ 	return body
+ }
+ 
++// hiddenLinesLine returns the line counting the hidden lines of one failure and naming where they are.
++// log is the failed run's log, empty when it has none.
++func hiddenLinesLine(hidden int, log string) string {
++	where := "its run's output held them"
++	if log != "" {
++		where = "the log named above holds them"
++	}
++	return fmt.Sprintf("%s%d%s %s", gateslot.ReportCutPrefix, hidden, gateslot.HiddenLinesMid, where)
++}
++
+ // cutLine returns the line that closes a report which lost the lines of the runs in cut.
+ // The line counts the lost lines of each run: a run with a log points to the logs.
+ // A lint step, which has no log, points to the lint command to re-run for its findings.
+diff --git a/internal/gatecli/failurereport_test.go b/internal/gatecli/failurereport_test.go
+index 59ffda56b..6e3035d0d 100644
+--- a/internal/gatecli/failurereport_test.go
++++ b/internal/gatecli/failurereport_test.go
+@@ -93,6 +93,20 @@ func TestRenderFailureReport(t *testing.T) {
+ 				"    System.UnauthorizedAccessException : denied",
+ 			},
+ 		},
++		{
++			name: "a failure shows every kept line while the report fits, and a line counts the lines its counter dropped",
++			runs: []failedRun{{
++				label: "tier0", outcome: "exit 1", log: "/logs/tier0.log",
++				failures: []runFailure{{test: "Ns.Tests.Links", lines: []string{"l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10"}, dropped: 3}},
++			}},
++			want: []string{
++				failureReportHeader,
++				"tier0 (exit 1), log /logs/tier0.log:",
++				"  Ns.Tests.Links:",
++				"    l1", "    l2", "    l3", "    l4", "    l5", "    l6", "    l7", "    l8", "    l9", "    l10",
++				"    ... 3 more lines of this failure; the log named above holds them",
++			},
++		},
+ 		{
+ 			name: "a run's cause lines are listed beside its failures, and alone when nothing else was read",
+ 			runs: []failedRun{
+@@ -169,6 +183,29 @@ func TestRenderFailureReport(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a report too long with every failure whole shows each failure's first failureShownLines lines and counts the rest", func(t *testing.T) {
++		t.Parallel()
++		lines := numberedLines(failureShownLines + 12)
++		failures := make([]runFailure, 5)
++		for i := range failures {
++			failures[i] = runFailure{pkg: "example.com/p", test: fmt.Sprintf("Test%d", i), lines: lines, dropped: 1}
++		}
++		got := renderFailureReport([]failedRun{{label: "tier0", outcome: "exit 1", log: "/l", failures: failures}}, nil)
++
++		// The header, the run's line, then per failure its name, its shown lines and the line counting the rest.
++		if want := 2 + len(failures)*(failureShownLines+2); len(got) != want {
++			t.Fatalf("renderFailureReport() = %d lines; want %d", len(got), want)
++		}
++		want := []string{"  example.com/p Test0:"}
++		for _, line := range lines[:failureShownLines] {
++			want = append(want, "    "+line)
++		}
++		want = append(want, "    ... 13 more lines of this failure; the log named above holds them")
++		if diff := cmp.Diff(want, got[2:2+len(want)]); diff != "" {
++			t.Errorf("first failure mismatch (-want +got):\n%s", diff)
++		}
++	})
++
+ 	t.Run("a lint step a tier flood cuts is named in the cut line with the lint to re-run, since it has no log", func(t *testing.T) {
+ 		t.Parallel()
+ 		failures := make([]runFailure, failureReportLines)
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index fed2bc14a..604a335f1 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -77,6 +77,9 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	if refusal := gateKeyRefusal(cfg, request); refusal != "" {
+ 		return output.Err(out, refusal)
+ 	}
++	if refusal := tmuxTierRefusal(cfg, request); refusal != "" {
++		return output.Err(out, refusal)
++	}
+ 	if request.gate != "" && len(cfg.Tiers) == 0 {
+ 		printLine(request.stderr, fmt.Sprintf("gate test: the hub declares no tier, so --gate %q runs no tier, only its lints; once the repository has tests, declare tier0 with \"lym config gate\" from the prime", request.gate))
+ 		request.root = buildRoot(location, dir)
+@@ -459,12 +462,26 @@ func flagShapeRefusal(request testRequest) string {
+ 	if request.mainPackages && len(request.cards) == 0 {
+ 		return fmt.Sprintf("gate test: --%s adds to a --card scope, and the call names no card; way forward: pass --card <id> once per card, or drop --%s, then re-run the same command", gateslot.MainPackagesFlag, gateslot.MainPackagesFlag)
+ 	}
+-	if request.runAgent && runsTmuxTier(request) && !namesPackage(request) {
+-		return fmt.Sprintf("gate test: a run agent's call of tier%d, the tmux tier, names no package, so it would start every tmux test of its scope; way forward: run one test with lym gate test --tier %d <the package that holds the test> -- <a filter selecting one test>", gateslot.TmuxTier, gateslot.TmuxTier)
+-	}
+ 	return ""
+ }
+ 
++// tmuxTierRefusal returns the refusal for a run agent's call that would start every tmux test of its scope.
++// It returns "" for any other call.
++// Only a hub under the go scoper has a tmux tier, gateslot.TmuxTier.
++// A call that lists it and names no package is refused when the tier's command takes targets,
++// so that naming one package narrows the call.
++// A tier the hub does not declare is left to planning's refusal.
++func tmuxTierRefusal(cfg gateslot.Config, request testRequest) string {
++	if !request.runAgent || cfg.Scoper != gateslot.ScoperGo || !runsTmuxTier(request) || namesPackage(request) {
++		return ""
++	}
++	tier, err := cfg.Tier(gateslot.TmuxTier)
++	if err != nil || !gateslot.HoldsTargets(tier.Command) {
++		return ""
++	}
++	return fmt.Sprintf("gate test: a run agent's call of tier%d, the tmux tier, names no package, so it would start every tmux test of its scope; way forward: run one test with lym gate test --tier %d <the package that holds the test> -- <a filter selecting one test>", gateslot.TmuxTier, gateslot.TmuxTier)
++}
++
+ // runsTmuxTier reports whether the call's flags list the tmux tier, through --tier or an --upto range that reaches it.
+ func runsTmuxTier(request testRequest) bool {
+ 	return slices.Contains(request.tiers, gateslot.TmuxTier) || (request.uptoGiven && request.upto >= gateslot.TmuxTier)
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index deed3538b..05896f95e 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -420,7 +420,8 @@ func ranWhole(runs []tierRun, number int, sc scope) bool {
+ // Each target and each arg is quoted for the platform shell.
+ // number is the tier's number and terms are the class filter terms of the invocation.
+ // testTargets fill {test_targets}: the targets narrowed to the packages that hold a test of the tier.
+-// {filter} renders the tier's filter ANDed with each `--filter` of args and with the terms ORed together.
++// {filter} renders each `--filter` of args, or the tier's filter when args carry none.
++// The renderings are ANDed together and with the terms ORed together.
+ // Those `--filter` words then leave {args}, since `dotnet test` refuses a second `--filter`.
+ // A placeholder the command does not hold is not added, so terms given to a command without {filter} filter nothing.
+ func renderTierCommand(number int, tier gateslot.Tier, targets, testTargets, terms, args []string) (string, error) {
+@@ -457,11 +458,18 @@ func renderTierCommand(number int, tier gateslot.Tier, targets, testTargets, ter
+ }
+ 
+ // filterArgument returns the `--filter` argument for the shell of goos, or "" when there is no expression.
+-// The expression ANDs the tier's filter, each of callerFilters and the terms ORed together, leaving out what is empty.
++// The expression ANDs each of callerFilters, or the tier's filter when there are none,
++// and the terms ORed together, leaving out what is empty.
++// A caller's filter names the tests to run, so it replaces the tier's:
++// NUnit runs an `[Explicit]` test only when every part of the expression selects it, which a category filter does not.
+ // Terms that push the expression past greenCommandBudget are dropped.
+ // The other filters then stand alone, so the project runs whole within them.
+ func filterArgument(goos string, number int, tier gateslot.Tier, callerFilters, terms []string) (string, error) {
+-	filters := slices.DeleteFunc(append([]string{tier.Filter}, callerFilters...), func(filter string) bool { return filter == "" })
++	filters := slices.Clone(callerFilters)
++	if len(filters) == 0 {
++		filters = []string{tier.Filter}
++	}
++	filters = slices.DeleteFunc(filters, func(filter string) bool { return filter == "" })
+ 	expression := andFilters(filters)
+ 	if len(terms) > 0 {
+ 		composed := andFilters(append(slices.Clone(filters), strings.Join(terms, "|")))
+diff --git a/internal/gatecli/tiers_unix_test.go b/internal/gatecli/tiers_unix_test.go
+index 74a893897..9f076f213 100644
+--- a/internal/gatecli/tiers_unix_test.go
++++ b/internal/gatecli/tiers_unix_test.go
+@@ -40,13 +40,13 @@ func TestRenderTierCommand(t *testing.T) {
+ 		{
+ 			name: "terms past the budget keep a filter among the args", command: "t {filter} {args}", filter: "Category!=Slow",
+ 			terms: []string{strings.Repeat("A", greenCommandBudget)}, args: []string{"--filter", "Name=X"},
+-			want: "t --filter '(Category!=Slow)&(Name=X)' ",
++			want: "t --filter 'Name=X' ",
+ 		},
+ 		{name: "terms given to a command without a filter placeholder filter nothing", command: "t {targets}", targets: []string{"p"}, terms: []string{"FullyQualifiedName~A"}, want: "t 'p'"},
+ 		{
+-			name: "a filter among the args leaves them and composes with the tier filter and the terms", command: "t {filter} {args}", filter: "Category!=Slow",
++			name: "a filter among the args leaves them, replaces the tier filter and composes with the terms", command: "t {filter} {args}", filter: "Category!=Slow",
+ 			terms: []string{"FullyQualifiedName~A"}, args: []string{"--filter", "Name=X", "-v", "--filter=Name!=Y", "--filter:Name!=Z"},
+-			want: "t --filter '(Category!=Slow)&(Name=X)&(Name!=Y)&(Name!=Z)&(FullyQualifiedName~A)' '-v'",
++			want: "t --filter '(Name=X)&(Name!=Y)&(Name!=Z)&(FullyQualifiedName~A)' '-v'",
+ 		},
+ 		{name: "a filter among the args alone", command: "t {filter} {args}", args: []string{"--filter", "Name=X"}, want: "t --filter 'Name=X' "},
+ 		{name: "a filter among the args stays there for a command without a filter placeholder", command: "t {args}", args: []string{"--filter", "Name=X"}, want: "t '--filter' 'Name=X'"},
+diff --git a/internal/gatecli/trx.go b/internal/gatecli/trx.go
+index ca3968642..9e507bd41 100644
+--- a/internal/gatecli/trx.go
++++ b/internal/gatecli/trx.go
+@@ -96,7 +96,8 @@ type trxTestResult struct {
+ // readTRXResults sums the `.trx` files directly under dir and reports whether any of them could be read.
+ // A test counts as passed for the outcome Passed.
+ // It counts as failed for Failed, Error, Timeout and Aborted, and as skipped otherwise.
+-// A failed test keeps the first failureLines non-empty lines of its error message and stack trace.
++// A failed test keeps the first failureKeptLines non-empty lines of its error message and stack trace;
++// it counts the rest.
+ // A file that cannot be read or parsed is left out with a warning, so the console counts stand when none is read.
+ func readTRXResults(dir string) (trxResults, bool) {
+ 	entries, err := os.ReadDir(dir)
+@@ -144,7 +145,9 @@ func (r *trxResults) add(file trxFile) {
+ 			r.counts.passed++
+ 		case "Failed", "Error", "Timeout", "Aborted":
+ 			r.counts.failed++
+-			r.failures = append(r.failures, runFailure{test: result.TestName, lines: firstLines(failureLines, result.Message, result.StackTrace)})
++			lines := nonEmptyLines(result.Message, result.StackTrace)
++			kept := min(len(lines), failureKeptLines)
++			r.failures = append(r.failures, runFailure{test: result.TestName, lines: lines[:kept], dropped: len(lines) - kept})
+ 		default:
+ 			r.counts.skipped++
+ 		}
+@@ -153,20 +156,17 @@ func (r *trxResults) add(file trxFile) {
+ 		if info.Outcome != "Error" {
+ 			continue
+ 		}
+-		if lines := firstLines(-1, info.Text); len(lines) > 0 {
++		if lines := nonEmptyLines(info.Text); len(lines) > 0 {
+ 			r.runMessages = append(r.runMessages, strings.Join(lines, "; "))
+ 		}
+ 	}
+ }
+ 
+-// firstLines returns the trimmed non-empty lines of texts in order, at most limit of them, or all when limit is negative.
+-func firstLines(limit int, texts ...string) []string {
++// nonEmptyLines returns the trimmed non-empty lines of texts in order.
++func nonEmptyLines(texts ...string) []string {
+ 	var lines []string
+ 	for _, text := range texts {
+ 		for _, line := range strings.Split(text, "\n") {
+-			if limit >= 0 && len(lines) == limit {
+-				return lines
+-			}
+ 			if line = strings.TrimSpace(line); line != "" {
+ 				lines = append(lines, line)
+ 			}
+diff --git a/internal/gatecli/trx_test.go b/internal/gatecli/trx_test.go
+index e051407ab..c3b01e159 100644
+--- a/internal/gatecli/trx_test.go
++++ b/internal/gatecli/trx_test.go
+@@ -6,6 +6,7 @@ package gatecli
+ import (
+ 	"os"
+ 	"path/filepath"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/google/go-cmp/cmp"
+@@ -64,6 +65,27 @@ running: A</Text></RunInfo>
+ 		}
+ 	})
+ 
++	t.Run("keeps the first failureKeptLines lines of a long failure and counts the rest", func(t *testing.T) {
++		t.Parallel()
++		dir := t.TempDir()
++		long := numberedLines(failureKeptLines + 3)
++		writeTRX(t, dir, "long.trx", `<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><Results>`+
++			`<UnitTestResult testName="L" outcome="Failed"><Output><ErrorInfo><Message>`+strings.Join(long, "\n")+
++			`</Message></ErrorInfo></Output></UnitTestResult></Results></TestRun>`)
++
++		got, read := readTRXResults(dir)
++
++		if !read || len(got.failures) != 1 {
++			t.Fatalf("readTRXResults() read = %v, failures = %d; want true, 1", read, len(got.failures))
++		}
++		if diff := cmp.Diff(long[:failureKeptLines], got.failures[0].lines); diff != "" {
++			t.Errorf("readTRXResults() kept lines mismatch (-want +got):\n%s", diff)
++		}
++		if got.failures[0].dropped != 3 {
++			t.Errorf("readTRXResults() dropped = %d; want 3", got.failures[0].dropped)
++		}
++	})
++
+ 	t.Run("reports nothing read for a malformed file, a missing directory and an empty one", func(t *testing.T) {
+ 		t.Parallel()
+ 		malformed := t.TempDir()
+diff --git a/internal/gaterun/doc.go b/internal/gaterun/doc.go
+index 7df6086a7..9852c494c 100644
+--- a/internal/gaterun/doc.go
++++ b/internal/gaterun/doc.go
+@@ -93,6 +93,8 @@
+ // Its line names the largest other holders of the limit's cgroup, which `proc.ResidentInCgroup` lists.
+ // It calls the kill an infrastructure stop, whose way forward is to wait for that load to end.
+ // Each kill prints a line naming the binary, its package directory and the reason.
++// An over-limit kill's reason says the processes a test binary starts count toward the limit.
++// It splits the tree's memory between the binary and those processes, and names the largest of them by executable.
+ // Bound: a command in a scope of its own counts toward the caller's limit only at the cgroup levels both share.
+ // The guard is off when `gate.memory_quit_mb` is 0 or when `LYM_GATE_TEST_PID` names a live ancestor.
+ // It is also off where `proc.TreeSample` is unsupported.
+diff --git a/internal/gaterun/memoryguard.go b/internal/gaterun/memoryguard.go
+index 24b5e3bc4..6c6cae63b 100644
+--- a/internal/gaterun/memoryguard.go
++++ b/internal/gaterun/memoryguard.go
+@@ -1,5 +1,6 @@
+ // memoryguard.go samples the memory of the Go test binaries under a process and kills a runaway one whole.
+ // It names the killed binary's package directory and the tests it was told to run.
++// An over-limit kill splits the tree's memory between the binary and the processes it started.
+ // It tells a memory limit other load filled apart from the run's own growth, naming the other holders.
+ 
+ package gaterun
+@@ -41,6 +42,9 @@ const pressureOwnShareDivisor = 2
+ // pressureHoldersShown caps the other holders of memory a slice-pressure kill's line names.
+ const pressureHoldersShown = 3
+ 
++// startedHoldersShown caps the executables an over-limit kill's line names among the processes the binary started.
++const startedHoldersShown = 3
++
+ // testRunFlagPrefix opens the argument that tells a test binary which tests to run.
+ const testRunFlagPrefix = "-test.run="
+ 
+@@ -92,6 +96,8 @@ type testTree struct {
+ 	binary proc.ProcessSample
+ 	// pids are the binary's pid followed by its descendants'.
+ 	pids []int
++	// started are the binary's descendants at any depth.
++	started []proc.ProcessSample
+ 	// held is the resident memory of the binary and its descendants together.
+ 	held int64
+ }
+@@ -163,6 +169,9 @@ func testTrees(tree []proc.ProcessSample) []testTree {
+ 			pending = pending[1:]
+ 			found.pids = append(found.pids, next.PID)
+ 			found.held += next.RSS
++			if next.PID != process.PID {
++				found.started = append(found.started, next)
++			}
+ 			pending = append(pending, children[next.PID]...)
+ 		}
+ 		trees = append(trees, found)
+@@ -193,7 +202,9 @@ func (g memoryGuard) kills(trees []testTree, killed map[int]bool) []memoryKill {
+ 			}
+ 		}
+ 		if !holdsInner {
+-			kills = append(kills, memoryKill{tree: tree, reason: fmt.Sprintf("it held %d MB, over %s's %d MB", tree.held>>20, keyName(MemoryQuitMBKey), g.limit>>20)})
++			reason := fmt.Sprintf("it held %d MB, over %s's %d MB, a limit the processes a test binary starts count toward: %s",
++				tree.held>>20, keyName(MemoryQuitMBKey), g.limit>>20, treeSplit(tree))
++			kills = append(kills, memoryKill{tree: tree, reason: reason})
+ 		}
+ 	}
+ 	if len(kills) > 0 {
+@@ -232,6 +243,54 @@ func (g memoryGuard) kills(trees []testTree, killed map[int]bool) []memoryKill {
+ 	return []memoryKill{{tree: *largest, reason: reason, slicePressure: true}}
+ }
+ 
++// treeSplit returns the clause splitting the memory tree holds between its binary and the processes the binary started.
++// It names the largest of those by executable, at most startedHoldersShown, each with its process count.
++func treeSplit(tree testTree) string {
++	if len(tree.started) == 0 {
++		return fmt.Sprintf("the binary held %d MB itself and started no process", tree.binary.RSS>>20)
++	}
++	type executable struct {
++		name      string
++		processes int
++		held      int64
++	}
++	var executables []*executable
++	byName := map[string]*executable{}
++	var startedHeld int64
++	for _, process := range tree.started {
++		startedHeld += process.RSS
++		name := "an executable that could not be read"
++		if process.Path != "" {
++			name = filepath.Base(process.Path)
++		}
++		found := byName[name]
++		if found == nil {
++			found = &executable{name: name}
++			byName[name] = found
++			executables = append(executables, found)
++		}
++		found.processes++
++		found.held += process.RSS
++	}
++	slices.SortStableFunc(executables, func(a, b *executable) int {
++		return cmp.Or(cmp.Compare(b.held, a.held), strings.Compare(a.name, b.name))
++	})
++	named := make([]string, 0, startedHoldersShown)
++	for _, shown := range executables[:min(len(executables), startedHoldersShown)] {
++		named = append(named, fmt.Sprintf("%s (%s) at %d MB", shown.name, processCount(shown.processes), shown.held>>20))
++	}
++	return fmt.Sprintf("the binary held %d MB itself and the %s it started %d MB; by executable: %s",
++		tree.binary.RSS>>20, processCount(len(tree.started)), startedHeld>>20, strings.Join(named, ", "))
++}
++
++// processCount renders count processes, such as `1 process` or `3 processes`.
++func processCount(count int) string {
++	if count == 1 {
++		return "1 process"
++	}
++	return fmt.Sprintf("%d processes", count)
++}
++
+ // otherHolders returns the clause naming the processes under cgroup, outside call, that hold the most memory resident.
+ // It names at most pressureHoldersShown of them, largest first.
+ func (g memoryGuard) otherHolders(cgroup string, call []proc.ProcessSample) string {
+@@ -302,7 +361,7 @@ func memoryGuardLine(binary string, pid int, dir, filter, reason string, slicePr
+ 	if filter != "" {
+ 		tests = ", running the tests -test.run=" + filter + " selects"
+ 	}
+-	outcome := fmt.Sprintf("its tests fail; way forward: find the test that holds memory without bound, fix it and re-run the same command; "+
++	outcome := fmt.Sprintf("its tests fail; way forward: find the test that holds memory without bound, in the binary or in the processes it starts, fix it and re-run the same command; "+
+ 		"raise %s through \"lym config gate\" from the prime only for a package whose tests need that much", keyName(MemoryQuitMBKey))
+ 	if slicePressure {
+ 		outcome = "an infrastructure stop, not a test failure: other load filled the memory limit, and no change to the code under test frees it; " +
+diff --git a/internal/gaterun/memoryguard_test.go b/internal/gaterun/memoryguard_test.go
+index 807f9d58e..dc8ae2f87 100644
+--- a/internal/gaterun/memoryguard_test.go
++++ b/internal/gaterun/memoryguard_test.go
+@@ -107,7 +107,18 @@ func TestMemoryGuard(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	overCap := guardTree(3000<<20, 2000<<20)
+-	overLine := memoryGuardLine("pkg.test", testBinaryPID, guardTestDir, guardFilter, "it held 5000 MB, over gate.memory_quit_mb's 4096 MB", false)
++	overLine := memoryGuardLine("pkg.test", testBinaryPID, guardTestDir, guardFilter, "it held 5000 MB, over gate.memory_quit_mb's 4096 MB, a limit the processes a test binary starts count toward: "+
++		"the binary held 3000 MB itself and the 1 process it started 2000 MB; by executable: sleep (1 process) at 2000 MB", false)
++	// spawningTree is a test binary under the cap whose started processes, of three executables, take the tree over it.
++	spawningTree := []proc.ProcessSample{
++		{PID: 1, Path: "/bin/sh", RSS: 1 << 20},
++		{PID: testBinaryPID, Parent: 1, Path: testBinaryPath, RSS: 100 << 20},
++		{PID: 43, Parent: testBinaryPID, Path: "/bin/sleep", RSS: 1500 << 20},
++		{PID: 44, Parent: testBinaryPID, Path: "/usr/local/go/bin/go", RSS: 600 << 20},
++		{PID: 45, Parent: testBinaryPID, Path: "/bin/sleep", RSS: 1500 << 20},
++		{PID: 46, Parent: 44, RSS: 50 << 20},
++		{PID: 47, Parent: 44, Path: "/bin/sleep", RSS: 1500 << 20},
++	}
+ 	short := proc.MemoryLimit{Used: 16384<<20 - 512<<20, Max: 16384 << 20, Cgroup: "/user.slice"}
+ 	ample := proc.MemoryLimit{Used: 8192 << 20, Max: 16384 << 20, Cgroup: "/user.slice"}
+ 	// smallRun is a run of two test binaries holding 2700 MB together, under half of short's use.
+@@ -156,6 +167,17 @@ func TestMemoryGuard(t *testing.T) {
+ 			wantKilled: []int{testBinaryPID, guardChildPID},
+ 			wantLines:  []string{overLine},
+ 		},
++		{
++			name:       "a tree its started processes take over the cap names their share and their largest executables",
++			script:     []scriptedSample{{tree: spawningTree}},
++			wantKilled: []int{testBinaryPID, 43, 44, 45, 46, 47},
++			wantLines: []string{"lym gate: memory guard: killed the test binary pkg.test (pid 42) of the package in /work/internal/foo, running the tests -test.run=^TestHog$ selects, with every process it started: " +
++				"it held 5250 MB, over gate.memory_quit_mb's 4096 MB, a limit the processes a test binary starts count toward: " +
++				"the binary held 100 MB itself and the 5 processes it started 5150 MB; " +
++				"by executable: sleep (3 processes) at 4500 MB, go (1 process) at 600 MB, an executable that could not be read (1 process) at 50 MB; " +
++				"its tests fail; way forward: find the test that holds memory without bound, in the binary or in the processes it starts, fix it and re-run the same command; " +
++				"raise gate.memory_quit_mb through \"lym config gate\" from the prime only for a package whose tests need that much"},
++		},
+ 		{
+ 			name:   "a tree at the cap is left alone",
+ 			script: []scriptedSample{{tree: guardTree(3000<<20, 1096<<20)}},
+@@ -171,7 +193,8 @@ func TestMemoryGuard(t *testing.T) {
+ 				{PID: innerPID, Parent: testBinaryPID, Path: longBinaryPath, RSS: 5000 << 20},
+ 			}}},
+ 			wantKilled: []int{innerPID},
+-			wantLines:  []string{memoryGuardLine("averylongpackagenamethatpassesfifteen.test", innerPID, "", "", "it held 5000 MB, over gate.memory_quit_mb's 4096 MB", false)},
++			wantLines: []string{memoryGuardLine("averylongpackagenamethatpassesfifteen.test", innerPID, "", "",
++				"it held 5000 MB, over gate.memory_quit_mb's 4096 MB, a limit the processes a test binary starts count toward: the binary held 5000 MB itself and started no process", false)},
+ 		},
+ 		{
+ 			name: "a short memory limit the run fills kills the largest tree at or above the floor",
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index bbdddf2a5..3cb5b8a97 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -421,6 +421,10 @@ const failureReportEnd = "gate test: "
+ // ReportCutPrefix opens the line that closes a failure report cut at its line cap.
+ const ReportCutPrefix = "... "
+ 
++// HiddenLinesMid follows the count in the line that counts a failure's lines the report does not show.
++// That line opens with ReportCutPrefix.
++const HiddenLinesMid = " more lines of this failure;"
++
+ // ReportOutputLine, indented under a run, opens the output lines no test event carried; it names no failure.
+ const ReportOutputLine = "its output:"
+ 
+@@ -551,9 +555,11 @@ func ReportedFailures(log string) (failures []ReportedFailure, complete bool) {
+ 		}
+ 		switch {
+ 		case strings.HasPrefix(line, "    "):
+-			if inFailure {
++			text := strings.TrimPrefix(line, "    ")
++			hiddenCount := strings.HasPrefix(text, ReportCutPrefix) && strings.Contains(text, HiddenLinesMid)
++			if inFailure && !hiddenCount {
+ 				last := &failures[len(failures)-1]
+-				last.Lines = append(last.Lines, strings.TrimPrefix(line, "    "))
++				last.Lines = append(last.Lines, text)
+ 			}
+ 		case strings.HasPrefix(line, "  "):
+ 			var failure ReportedFailure
+diff --git a/internal/gateslot/startedlines.go b/internal/gateslot/startedlines.go
+index 7093274a5..9d7ab8129 100644
+--- a/internal/gateslot/startedlines.go
++++ b/internal/gateslot/startedlines.go
+@@ -15,6 +15,7 @@ import (
+ const BilledTier = 3
+ 
+ // TmuxTier is the number of the tier whose tests drive a real tmux server and start no LLM session.
++// Only a hub under the go scoper has such a tier; under any other scoper the number names an ordinary tier.
+ const TmuxTier = 2
+ 
+ // startedLinePattern matches the line FormatStartedLine renders.
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 8018ced78..b704f3972 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -51,6 +51,7 @@ type Tier struct {
+ 	// Manual keeps the tier out of a tier range, so it runs only when named by number, such as a tier that spends tokens.
+ 	Manual bool
+ 	// Filter is the tier's own test-filter expression, which a run renders into the command's {filter} placeholder.
++	// A `--filter` among a call's words after `--` replaces it.
+ 	Filter string
+ 	// SharedBuild makes the tier run after the hub's build step, which the first such tier of a call runs once for all.
+ 	SharedBuild bool
+diff --git a/internal/runplan/verifyparse.go b/internal/runplan/verifyparse.go
+index 3faeacd4d..a39db30d0 100644
+--- a/internal/runplan/verifyparse.go
++++ b/internal/runplan/verifyparse.go
+@@ -93,7 +93,7 @@ func ParseVerifyRun(output string, passed bool) []VerifyFailure {
+ 
+ 	reported, complete := gateslot.ReportedFailures(output)
+ 	for _, r := range reported {
+-		f := VerifyFailure{ID: r.Package, Kind: FailureKindPackage, Package: r.Package, Tail: capTail(r.Lines)}
++		f := VerifyFailure{ID: r.Package, Kind: FailureKindPackage, Package: r.Package, Tail: capHead(r.Lines)}
+ 		if r.Test != "" {
+ 			f.ID, f.Kind = r.Package+"."+r.Test, FailureKindTest
+ 		}
+@@ -257,6 +257,15 @@ func outputTail(lines []string) string {
+ 	return capTail(lines[:end])
+ }
+ 
++// capHead keeps the first failureTailMaxLines of lines and joins them with newlines.
++// A failure's opening error and first frames are what a reader needs first.
++func capHead(lines []string) string {
++	if len(lines) > failureTailMaxLines {
++		lines = lines[:failureTailMaxLines]
++	}
++	return strings.Join(lines, "\n")
++}
++
+ // capTail keeps the last failureTailMaxLines of lines and joins them with newlines.
+ func capTail(lines []string) string {
+ 	if len(lines) > failureTailMaxLines {
+diff --git a/internal/websterengine/verifyparse_test.go b/internal/websterengine/verifyparse_test.go
+index 5e4f87e1c..15bbd5bc4 100644
+--- a/internal/websterengine/verifyparse_test.go
++++ b/internal/websterengine/verifyparse_test.go
+@@ -17,6 +17,14 @@ func TestParseVerifyFailures(t *testing.T) {
+ 		longTail = append(longTail, fmt.Sprintf("    line %d", i))
+ 	}
+ 	wantLong := strings.Join(longTail[10:], "\n")
++	reportedLines := make([]string, 0, 45)
++	wantReportedHead := make([]string, 0, 40)
++	for i := 1; i <= 45; i++ {
++		reportedLines = append(reportedLines, fmt.Sprintf("    line %d", i))
++		if i <= 40 {
++			wantReportedHead = append(wantReportedHead, fmt.Sprintf("line %d", i))
++		}
++	}
+ 
+ 	tests := []struct {
+ 		name   string
+@@ -95,6 +103,24 @@ func TestParseVerifyFailures(t *testing.T) {
+ 				{ID: "pkg/a.TestA/sub", Kind: FailureKindTest, Tail: "a_test.go:5: boom"},
+ 			},
+ 		},
++		{
++			name: "a reported failure's tail keeps its first lines and leaves out the hidden-lines count",
++			output: gateslot.FailureReportHeader + "\ntier0 (exit 1), log /runs/a.log:\n  pkg/a TestA:\n" + strings.Join(reportedLines, "\n") +
++				"\n    " + gateslot.ReportCutPrefix + "5" + gateslot.HiddenLinesMid + " the log named above holds them\n" +
++				gateslot.FailedRunsPrefix + "tier0 (exit 1)\n",
++			want: []VerifyFailure{
++				{ID: "pkg/a.TestA", Kind: FailureKindTest, Tail: strings.Join(wantReportedHead, "\n")},
++			},
++		},
++		{
++			name: "a short reported failure's tail leaves out the hidden-lines count",
++			output: gateslot.FailureReportHeader + "\ntier0 (exit 1), log /runs/a.log:\n  pkg/a TestA:\n    a_test.go:5: boom\n    got 1\n" +
++				"    " + gateslot.ReportCutPrefix + "5" + gateslot.HiddenLinesMid + " the log named above holds them\n" +
++				gateslot.FailedRunsPrefix + "tier0 (exit 1)\n",
++			want: []VerifyFailure{
++				{ID: "pkg/a.TestA", Kind: FailureKindTest, Tail: "a_test.go:5: boom\ngot 1"},
++			},
++		},
+ 		{
+ 			name: "a cut report is completed from the output, without the parent of a subtest it names",
+ 			output: "--- FAIL: TestA (0.00s)\n--- FAIL: TestD (0.00s)\nFAIL\nFAIL\tpkg/a\t0.1s\n--- FAIL: TestB (0.00s)\nFAIL\nFAIL\tpkg/b\t0.1s\n" +
