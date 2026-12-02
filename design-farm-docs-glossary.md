@@ -1,6 +1,6 @@
 # The operator's Septim setup doc, the overview's farm keys and the glossary's farm line
 
-`farm-docs-glossary` · Task · docs, farm, feature, gate, heddle
+`farm-docs-glossary` · Task · docs, farm, feature, gate, heddle · starting · Worktree-Create
 
 Decision record: [Sketch](decision-farm-docs-glossary.md)
 
