@@ -1,10 +1,10 @@
 # Card 4 — kept-landing-fixer-reports
 
 **Create:**
-- `plan:internal/shedrun#KeepLandingReport` -> `func KeepLandingReport(keptDir, row string, entry int, kind string, content []byte) (string, error)`
-- `plan:internal/shedrun#LandingReportFixer` -> `const LandingReportFixer = "fixer"`
-- `plan:internal/shedrun#LandingReportFixReview` -> `const LandingReportFixReview = "fix-review"`
-- `plan:internal/landingshed#keepLandingReport` -> `func keepLandingReport(deps Deps, row string, entry int, kind, reportPath string, last fs.FileInfo) fs.FileInfo`
+- `internal/shedrun#KeepLandingReport`
+- `internal/shedrun#LandingReportFixer`
+- `internal/shedrun#LandingReportFixReview`
+- `internal/landingshed#keepLandingReport`
 
 **Edit:**
 - `internal/landingshed#fixerSession`

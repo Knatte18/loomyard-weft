@@ -1,0 +1,22 @@
+status: OK
+head_sha: 8018cd7019ea61ac34601b0458ffaa393c19db1f
+journal: |
+  Card 2 put the landing record and index row in a new internal/shedrun/landing.go; they reuse usageLockSuffix for their lock paths.
+  Card 4 put KeepLandingReport and the two kind constants in internal/shedrun/kept.go.
+  keepLandingReport is in internal/landingshed/fixerrun.go.
+  landingshed now imports shedrun, so its seam_enforcement_test.go import allowlist gained it (Loosened-Check trailer in card 4's commit).
+  Fixer-run test fixtures need KeptDir at <temp>/_lym/kept, or lock files land beside the copies.
+  fixerRunFixture.writeReport stamps each write with a later modification time, so the copy skip never fires on a rewrite.
+reads:
+  - path: internal/landingshed/fixerrun.go
+    lines: 262-340
+    holds: "fixerSession struct, check and judge, where the report copy sits after the decided early return"
+  - path: internal/landingshed/fixreview.go
+    lines: 190-270
+    holds: "runFixReview, with the copy right after the session ran"
+  - path: internal/landingshed/finalize.go
+    lines: 1478-1545
+    holds: "Finalize.judgeFixerChange and its fix review loop, the one runFixReview caller"
+  - path: internal/loomcli/landingdeps.go
+    lines: 120-135
+    holds: "the landingshed.Deps literal landingDeps returns"

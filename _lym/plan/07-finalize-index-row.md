@@ -24,14 +24,14 @@
 - `internal/landingshed#Deps`
 
 **Uses:**
-- `plan:internal/shedrun#LandingRecord`
-- `plan:internal/shedrun#ReadLandingRecord`
-- `plan:internal/shedrun#WriteLandingRecord`
-- `plan:internal/shedrun#IndexRow`
-- `plan:internal/shedrun#WriteIndexRow`
-- `plan:internal/shedrun#ParseIndexRow`
-- `plan:internal/shedrun#IndexRowRel`
-- `plan:internal/shedrun#LandingRecordRel`
+- `internal/shedrun#LandingRecord`
+- `internal/shedrun#ReadLandingRecord`
+- `internal/shedrun#WriteLandingRecord`
+- `internal/shedrun#IndexRow`
+- `internal/shedrun#WriteIndexRow`
+- `internal/shedrun#ParseIndexRow`
+- `internal/shedrun#IndexRowRel`
+- `internal/shedrun#LandingRecordRel`
 - `internal/shedrun#KeptDirRel`
 - `plan:internal/fabricengine#LandingSearch`
 - `plan:internal/fabricengine#Fabric.FindLanding`

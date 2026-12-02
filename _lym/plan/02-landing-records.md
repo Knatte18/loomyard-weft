@@ -1,17 +1,17 @@
 # Card 2 — landing-records
 
 **Create:**
-- `plan:internal/shedrun#LandingRecord` -> `type LandingRecord struct`
-- `plan:internal/shedrun#ReadLandingRecord` -> `func ReadLandingRecord(keptDir string) (LandingRecord, bool, error)`
-- `plan:internal/shedrun#WriteLandingRecord` -> `func WriteLandingRecord(keptDir string, rec LandingRecord) error`
-- `plan:internal/shedrun#IndexRow` -> `type IndexRow struct`
-- `plan:internal/shedrun#WriteIndexRow` -> `func WriteIndexRow(keptDir string, row IndexRow) error`
-- `plan:internal/shedrun#ParseIndexRow` -> `func ParseIndexRow(data []byte) (IndexRow, error)`
-- `plan:internal/shedrun#IndexRowRel` -> `func IndexRowRel() string`
-- `plan:internal/shedrun#LandingRecordRel` -> `func LandingRecordRel() string`
-- `plan:internal/shedrun#landingRecordFileName` -> `const landingRecordFileName = "landing.json"`
-- `plan:internal/shedrun#indexRowFileName` -> `const indexRowFileName = "index-row.json"`
-- `plan:internal/shedrun#TestLandingRecords` -> `func TestLandingRecords(t *testing.T)`
+- `internal/shedrun#LandingRecord`
+- `internal/shedrun#ReadLandingRecord`
+- `internal/shedrun#WriteLandingRecord`
+- `internal/shedrun#IndexRow`
+- `internal/shedrun#WriteIndexRow`
+- `internal/shedrun#ParseIndexRow`
+- `internal/shedrun#IndexRowRel`
+- `internal/shedrun#LandingRecordRel`
+- `internal/shedrun#landingRecordFileName`
+- `internal/shedrun#indexRowFileName`
+- `internal/shedrun#TestLandingRecords`
 
 **Edit:**
 - `internal/shedrun/doc.go`

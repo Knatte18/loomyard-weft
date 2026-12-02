@@ -21,9 +21,9 @@
 - `docs/overview.md`
 
 **Uses:**
-- `plan:internal/shedrun#ParseIndexRow`
-- `plan:internal/shedrun#IndexRow`
-- `plan:internal/shedrun#IndexRowRel`
+- `internal/shedrun#ParseIndexRow`
+- `internal/shedrun#IndexRow`
+- `internal/shedrun#IndexRowRel`
 - `internal/shedrun#KeptDirRel`
 - `plan:internal/gitrepo#TreeEntry`
 - `plan:internal/gitrepo#Repo.TreeEntriesUnderDirAtRevision`

@@ -1,18 +1,18 @@
 {
   "runGuid": "f04ad4b94034aa308551dccef1c57617",
   "planRecordsCommit": "9096b8b38d9463191db8a1e4bac8357c3d20a659",
-  "planFingerprint": "4527edd4f22fe30933d21d4d734ee9e5581c511213c5a4341ba72446f4a06e57",
+  "planFingerprint": "962163a0ade569f64b177391564fa1f5f4ce45d731b4d6de03328178baee35a2",
   "planFileHashes": {
     "00-overview.md": "d352d1c82e82f81f35f25430dc8ba44745878b0507c685405240428ff93dd639",
     "01-kept-directory.md": "a97d203aa7be9b1c5da5b7d13d917dda645b9bfa75ec3c0c5fb8d8c7f7cb7f8d",
-    "02-landing-records.md": "631f8e7be047170c4a4b97c46b0425330c11656771dd699514df23cfcac213da",
+    "02-landing-records.md": "8928bdc7f834c5f5049b770f3e271b33fdbdc4ecccc4f3d25c92be9f467f503f",
     "03-kept-parent-asks.md": "fc741fc35921163223c53770a5ef3d917fc4d1039a18669b7730a5601b63d48c",
-    "04-kept-landing-fixer-reports.md": "09086bc2cc5b55d4e44e00268119d03936a0ff6d439afacd052358d56202a5bd",
+    "04-kept-landing-fixer-reports.md": "cf13efacdcdf9fc366d60f4a8bb9ca36c3d57da17c5cba4a5070a982e6b774b7",
     "05-merge-returns-sha.md": "02d2472e867e6b474432865325d92e07760cb87d2fc3b533310682fc69e0a829",
     "06-find-landing.md": "9b79d4f308c1904d66dc6688d7d1e1c6605e43a5e1bfbe048ffcf5a8411b9448",
-    "07-finalize-index-row.md": "ac09def10c5b8a8d18bf9d67b7d337f16987ad4cd2b8d2e315f6e70a2d36a8fd",
+    "07-finalize-index-row.md": "af76943a608bc45386542b29197dc5dbfa38581aefc60f0b10f306ec6a68cab0",
     "08-tree-entries.md": "f978e9ccdd71c8015611a8be9b34d091f755ebd1bfb6009bac1d70931ecd9011",
-    "09-report-landed.md": "46825174f2ce36b7e3bd9c40ea0697127be6181b42324dfd872c0e9d5a598206",
+    "09-report-landed.md": "8dbb5d2f6a8d06895a5b448bc85a7f33596cbb42c6e31bc68682725c2989b21c",
     "10-pattern-retention.md": "991ac182fdcc9827ed783536a602d7d94248f1aaa22f914670a2d27c90a480c1"
   },
   "planOverviewFrameHash": "788c4a404769f2f8cbf2d7215a2a33e2c2f9f152b0a60e4d048b19c92dbdea4a",
@@ -74,7 +74,7 @@
         "04-kept-landing-fixer-reports"
       ],
       "profile": "dag",
-      "estimate": 189408,
+      "estimate": 189420,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -90,13 +90,13 @@
         },
         "position": 2,
         "startup": 78600,
-        "read_union": 20220,
+        "read_union": 20232,
         "cards": [
           {
             "card": 2,
             "card_text": 456,
             "reads": {
-              "file:internal/shedrun/doc.go": 360,
+              "file:internal/shedrun/doc.go": 372,
               "package:internal/shedrun": 2000,
               "tests:internal/shedrun": 2000
             },
@@ -109,7 +109,7 @@
             "reads": {
               "file:internal/landingshed/doc.go": 2040,
               "file:internal/loomcli/doc.go": 4656,
-              "file:internal/shedrun/doc.go": 360,
+              "file:internal/shedrun/doc.go": 372,
               "package:internal/landingshed": 2000,
               "package:internal/loomcli": 2000,
               "package:internal/shedrun": 2000,
@@ -293,7 +293,7 @@
         "09-report-landed"
       ],
       "profile": "dag",
-      "estimate": 175116,
+      "estimate": 175152,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -309,13 +309,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 43224,
+        "read_union": 43260,
         "cards": [
           {
             "card": 9,
             "card_text": 1128,
             "reads": {
-              "file:docs/overview.md": 26856,
+              "file:docs/overview.md": 26892,
               "file:internal/reportcli/doc.go": 888,
               "file:internal/reportengine/doc.go": 2352,
               "package:docs": 2000,
@@ -354,6 +354,36 @@
       "cardShas": [
         "fe9101dc8e6072317dab87554187a5595c9c4426"
       ]
+    },
+    "2": {
+      "slug": "landing-records",
+      "cards": [
+        "02-landing-records",
+        "04-kept-landing-fixer-reports"
+      ],
+      "cardHashes": {
+        "02-landing-records": "8928bdc7f834c5f5049b770f3e271b33fdbdc4ecccc4f3d25c92be9f467f503f",
+        "04-kept-landing-fixer-reports": "cf13efacdcdf9fc366d60f4a8bb9ca36c3d57da17c5cba4a5070a982e6b774b7"
+      },
+      "startSha": "fe9101dc8e6072317dab87554187a5595c9c4426",
+      "kind": "strand",
+      "spawnedAt": "2026-12-02T09:13:26Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-landing-records",
+        "status": "done",
+        "head_sha": "8018cd7019ea61ac34601b0458ffaa393c19db1f",
+        "deviations": [
+          "internal/landingshed/finalize_gate_test.go",
+          "internal/landingshed/fixerrun_test.go",
+          "internal/landingshed/seam_enforcement_test.go",
+          "internal/shedrun/landing.go"
+        ]
+      },
+      "cardShas": [
+        "8018cd7019ea61ac34601b0458ffaa393c19db1f"
+      ]
     }
   },
   "attempts": [
@@ -366,10 +396,21 @@
       "strandName": "ly:keep-landed-run-records:weaver",
       "outcome": "done",
       "beganAt": "2026-12-02T09:07:15Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/keep-landed-run-records/_lym/weaver/reports/02-landing-records-a1.yaml",
+      "strandGuid": "beebd0e1efb90c14f6f5b3943b2a8f46",
+      "strandName": "ly:keep-landed-run-records:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-02T09:13:27Z"
     }
   ],
   "batchEnds": {
-    "1": "fe9101dc8e6072317dab87554187a5595c9c4426"
+    "1": "fe9101dc8e6072317dab87554187a5595c9c4426",
+    "2": "8018cd7019ea61ac34601b0458ffaa393c19db1f"
   },
-  "lastEnd": "fe9101dc8e6072317dab87554187a5595c9c4426"
+  "lastEnd": "8018cd7019ea61ac34601b0458ffaa393c19db1f"
 }
