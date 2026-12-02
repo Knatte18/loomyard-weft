@@ -111,6 +111,12 @@ Asserting only names that exist on the before side lets the same tests measure b
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - push-rejection-classes-uncovered (class scope, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D7: `TestEngineTests_StayWithinTheBuilderCallCap` passes with the cap equal to the measured total; every remaining engine test is a broad tier1 test of a list item of D7, `TestEngineTests_StayWithinTheBuilderCallCap` or `TestBuilderCalls`.
