@@ -2,8 +2,6 @@
 
 `parked-run-gaps` · Task · bug, loom, dobby, batten, tender
 
-Depends on: [`loom-stop-races`](design-loom-stop-races.md)
-
 ## Why now
 
 Since `6273c5df0` the dobby starts a task ahead of its dependencies by default, so parked runs arise in ordinary operation.
