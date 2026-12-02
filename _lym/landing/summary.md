@@ -1,67 +1,44 @@
-# The overview lists each implementer batch with its cards, state and time
+# Overview lists the implementer row's batches with state and time
 
-While Webster or Weaver implemented a plan, the run overview showed only `Weave · <implementer>` and the time in the row.
-Nothing told which batch was running, which had finished, how long they took or how many remained.
+While a run is at the implementer row, neither the batten overview nor `lym beam status` showed how far the row had come.
+Weaver and Webster both run one agent per batch, but nothing said which batch was current or how many were left.
 
-Under a run whose child stands at the Weave row, the overview now draws how many batches are done and left,
-then one line per batch with its number, its state, its time and its cards:
+Under a run whose child stands at the implementer row, the overview and `lym beam status` now draw:
 
-```text
-  my-task  running  6.17 Weave · Weaver  1h00m  pass in flight
-    batches: 1 of 4 done, 3 left
-    01  done 14m         01-a, 02-b
-    03  running 20m      03-c
-    04  asks the parent  04-d
-    05  waits            05-e
-```
+- a count line, `batches: N of M done, K left`;
+- one line per batch with its number, its state and its cards.
 
-Both implementers show the same lines, since they are read from the run-plan state each records.
+A batch's state is `waits` before it begins, `running <minutes>` while it runs, and its terminal status with the minutes it took once it ends.
+A batch that needs an answer before it can go on shows `asks the parent`,
+and a begun batch whose row is not running shows `stopped`.
+Both implementers draw the same lines, because they read the same run-plan state.
 
-## What changes
+## Design
 
-- `runplan.BatchState` gains `begunAt` and `endedAt`.
-  `begunAt` is when the batch's first attempt started.
-  Every record that replaces the batch's carries it over, so a Webster recovery or re-begin still times the whole batch.
-  `endedAt` is stamped when the batch turns terminal.
-  `BatchState.MarkTerminal` sets the terminal flag, the status and `endedAt` together,
-  and `runplan.CarriedBegunAt` picks the start a replacing record keeps.
-- Webster stamps `begunAt` in `begin-batch` and recovery spawns.
-  It stamps `endedAt` at every terminal write: record, recovery terminal, re-check and batch failure.
-  Weaver stamps both when it begins a batch and when an attempt, or a re-entry with no spawn, records the batch done.
-- `runplan.Progress` reads a state into one entry per batch.
-  The recorded partition's batches come first, in execution order, then any record the partition lacks, by number.
-  Each entry holds the batch's cards (the begun set once it has a record), whether it is begun and terminal, its status and its times.
-  A record written before the new fields existed falls back to its `spawnedAt` as the start, and shows no end time.
-- `battencli`'s `pairImplementer` returns the run-plan state beside the implementer.
-  The overview's poll takes the batches from it while the child stands at the Weave row,
-  and `RunCells.Batches` carries the drawn lines.
-  `DobbyLines` draws them under the run's line, so `lym beam status` prints them too.
-- Batch states:
-  - `done <took>`, or another terminal status such as `failed <took>`;
-  - `running <elapsed>` while the child's row runs;
-  - `stopped` for a begun batch while the child's row does not run;
-  - `asks the parent` for a batch waiting on an answer;
-  - `waits` for a batch not begun.
-  A batch counts as left until it is done.
-- `docs/overview.md`, `contracts/specs/implementer-spec.md` and the `runplan` package doc describe the batch lines and the two stamps.
+- `runplan.Progress` turns a run-plan state into one `BatchProgress` per batch, in partition order,
+  followed by any batch record the partition does not hold.
+  The overview reads it through `pairImplementer`, which now also returns the state it loaded.
+- `BatchState` gains `BegunAt` and `EndedAt`, both `omitempty`.
+  `BegunAt` is carried across every record that replaces the batch's, so the duration covers retries and recoveries.
+  A record written before the field existed falls back to `SpawnedAt`, and a missing `EndedAt` leaves the duration out.
+- `BatchState.MarkTerminal` replaces the separate `Terminal` and `Status` writes in every place that ends a batch,
+  in `websterengine` (`failBatch`, `RecheckFailedBatch`, `RecordBatch`, `PersistRecoveryTerminal`) and `weaverengine`.
+  `runplan.CarriedBegunAt` is the shared rule for the carried start.
+- A done or failed batch counts as terminal, but only a done batch counts as done, so a failed batch awaiting a retry counts as left.
+- Weaver now records the status `waiting` on a batch whose attempt ended needing the parent,
+  and clears it when the next attempt begins.
+  Webster already sets the same status in `internal/websterengine/waiting.go`, so the overview reads one status for both.
+- The implementer spec now requires every implementer to stamp a batch record's start when it begins the batch
+  and its end when the batch turns terminal.
+  `docs/overview.md` and the `lym batten overview` and `lym beam status` help texts describe the new lines.
 
-## Design decisions
+## To check by hand
 
-- The read sits in `runplan` beside the batch records both implementers embed, so neither implementer has code of its own for the display.
-- A start carried across replacing records, rather than the existing `spawnedAt`.
-  Webster's recovery timeout runs from `spawnedAt`, which each recovery resets, so that field cannot time the whole batch.
-- A failed batch counts as left, since Webster recovers it and Weaver retries it.
-- The overview shows the batches only, not the implementer pane.
-  The pane lies outside the entry's idea, which places the lines under the implementer row in the overview.
-
-## Check by hand
-
-- Batch lines are not cut to the pane's width.
-  A batch of many cards with long slugs draws a long line.
-- Weaver regroups pending cards at each begin under the `dag` profile.
-  The lines for waiting batches follow the latest grouping, so their numbers and cards can change while the row runs.
+- Run a plan of several batches under Weaver and under Webster, and watch the overview in a batten window:
+  the count line, the per-batch lines and the minutes should advance as batches end.
+- Pause or stop a run mid-batch and confirm the running batch shows `stopped`.
 
 ## Merge danger
 
-**Door:** one-way
-**Blast radius:** runplan
+**Door:** two-way
+**Blast radius:** implementers
