@@ -1099,8 +1099,8 @@
     {
       "id": 2143,
       "handle": "E7",
-      "slug": "lean-jacquard",
-      "title": "A very light jacquard: Opus medium planner with no plan review, then Weaver",
+      "slug": "plan-lenses-profile-key",
+      "title": "A run profile can set the plan writer lens fan, or turn it off",
       "kind": "note",
       "labels": [
         "enhancement",
@@ -1112,10 +1112,10 @@
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "A cheaper alternative to darn for settled designs: planner without plan review fork, Weaver implements",
-      "body": "## Idea (operator, 2026-12-02)\n\nA very light jacquard as a cheaper alternative to darn for a task whose design is settled, such as a Sketch's part:\n\n- A planner on Opus at medium effort writes the plan, with no plan review and no plan writer forks.\n- Weaver, as it stands, implements the plan batch by batch.\n- Code review as in profile `light` or `speed`.\n\nWhat it keeps from jacquard that darn lacks (operator, 2026-12-02):\n\n- The plan row's mechanical Go checks on the plan, which catch much of what a plan review would.\n- Jacquard's cascade: a plan written ahead while an earlier task still implements, and Weaver's batches each passing the gate.\n\n## Operator decisions (2026-12-02)\n\n- The variant is a named profile on jacquard, `lean`, never a recipe of its own.\n- A profile must be able to turn plan review and the plan writer's forks off and set the planner's model.\n  What it cannot today, this entry builds.\n\n## Done (2026-12-02)\n\nProfile `lean` is in the hub's `profiles.yaml`, with a jacquard block only:\ncode review one bounce with no reviewer fan, Plan-Review `max_bounces` 0 so no review round runs, and `implementer: weaver`.\n`tapestry.plan.model` is already `opus[medium]` by default.\n\n## Left\n\n- `tapestry.plan.lenses` is category guard in `TapestryConfigSpec` (`internal/loomengine/tapestry.go`),\n  so a profile cannot set it to `\"\"` and `lean`'s planner still forks once per lens of `twill-plan`.\n  The loader refused the write: \"key tapestry.plan.lenses is guard and cannot be set in a local override\".\n  Making it settable in a run's local layer, as `loomengine`'s open lens key in `config.go` is,\n  and adding `\"lenses\": \"\"` to `lean` closes this entry.\n- Whether `lean` beats darn `light` on cost and on red gates, measured on the same tasks.\n",
+      "brief": "Open tapestry.plan.lenses to the local layer so a profile can bench the plan writer with and without its forks",
+      "body": "## Seen (2026-12-02)\n\n`tapestry.plan.lenses` is category guard in `TapestryConfigSpec` (`internal/loomengine/tapestry.go`) since 548291383 (2026-11-26).\nA run profile reaches a run through the pair's local layer, where batten's Seed-Child writes it,\nso no profile can turn the plan writer's forks off or name another fan.\nAdding `\"lenses\": \"\"` to a profile was refused by the loader:\n\"key tapestry.plan.lenses is guard and cannot be set in a local override\".\nBefore that commit the operator benched plans with and without the forks by switching them per run.\n\nThe key switches the whole twill review of Plan-Write:\nset, the lead explores, fork0 writes the plan and one fork per lens reviews it;\nempty, the lead writes the plan alone with no forks.\n\n## Change\n\nOpen `tapestry.plan.lenses` to the local layer, as `loom.code.reviewer_fan` is (`internal/loomengine/config.go`):\nits value names only a fan the guarded `lenses.yaml` defines, or `\"\"` for no forks.\nUpdate the comments in `tapestry.go` and `config.go` that say no local override can turn the lens forks off.\n`loom.discussion.lenses` stays guard.\n\n## Operator decisions (2026-12-02)\n\n- Profile `lean`, already in the hub's `profiles.yaml`, keeps the plan writer's forks:\n  with no Plan-Review round, the lens forks are the plan's only review.\n- The key is opened for benching and for other profiles, never to change `lean`.\n",
       "created": "2026-12-02T11:53:17Z",
-      "revised": "2026-12-02T12:37:13Z"
+      "revised": "2026-12-02T12:39:47Z"
     },
     {
       "id": 2144,
