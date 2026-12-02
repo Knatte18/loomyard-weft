@@ -10,6 +10,11 @@ A very light jacquard as a cheaper alternative to darn for a task whose design i
 - Weaver, as it stands, implements the plan batch by batch.
 - Code review as in profile `light` or `speed`.
 
+What it keeps from jacquard that darn lacks (operator, 2026-12-02):
+
+- The plan row's mechanical Go checks on the plan, which catch much of what a plan review would.
+- Jacquard's cascade: a plan written ahead while an earlier task still implements, and Weaver's batches each passing the gate.
+
 ## Seen (2026-12-02)
 
 - Tokencount since 2026-11-25 puts an average jacquard run at about $86:
