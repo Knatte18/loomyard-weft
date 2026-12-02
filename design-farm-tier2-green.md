@@ -1,6 +1,6 @@
 # Tier2 passes whole on the farm
 
-`farm-tier2-green` · Task · bug, farm, gate, reed, loom · starting · Open-IDE
+`farm-tier2-green` · Task · bug, farm, gate, reed, loom · running · Preflight
 
 ## Seen (2026-12-02)
 
