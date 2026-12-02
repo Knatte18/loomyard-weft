@@ -4,7 +4,7 @@
      Its markers are the parent name and the operator-ban line,
      which Directive fills from parent-directive-operator-ban and leaves empty for an interactive role.
      The decision-notice lines quote the openings internal/loomcli's add and replace notices start with; a loomcli test pins them together.
-lym-stencil: sha256=e292e81200a148043e8842ecf2af929025214a2a74760ffee44426b3e769e218 build=41f21291af2270176d3d37d61d9637fb4dc57008 time=2026-11-27T11:01:14Z -->
+lym-stencil: sha256=eef83001b3f704737ff8b8b06f578032921f924cc1e6e27c69bd229c742ef1fd build=039e596dafa9a5e45ab12174d90d5d1baf4fea93 time=2026-12-02T12:11:52Z -->
 
 ## Your parent
 
@@ -31,7 +31,7 @@ When you are the parent of a run yourself, keep its decision record current this
 - change or withdraw an earlier decision on a run past its approval with `lym loom decision replace`, folding every added entry into the main decisions;
   on a record whose `## Goal` is a fenced board body, as Record-Write renders it, the fold rewrites that body to carry the call, since darn and drift give precedence over the body to added entries alone;
 - once a motif run has made a Sketch whose record holds added entries, fold them with `lym board upsert --record-file`;
-- before sending a run back to a Webster row after a fold, record each folded call again with `lym loom decision add`;
+- before sending a run back to a Weave row after a fold, record each folded call again with `lym loom decision add`;
   a call that carried `Drops Create:` lines passes the same targets again with `--drops-create`;
   once the run's scope is closed no call is recorded again, so file what that send-back would miss as a board note;
 - record every call before the run's first Code-Review round, where its scope closes and both verbs refuse until Finalize:
