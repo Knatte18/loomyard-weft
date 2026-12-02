@@ -74,6 +74,12 @@ Rationale: config-version-skew is a draft task the operator has not released, an
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - live-board-page-entry-account (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - tier0: the lookup gives a task under a beam setting task_account that value, a task under a place setting only account that account, a pin-marked row over both, a beam's orch its own account ignoring task_account, and refuses task_account on a plain project's entry (D11).
