@@ -1,6 +1,6 @@
 # The dry fast-lane notice names the run going and what waits
 
-`dry-lane-notice-wording` · Task · enhancement, dobby
+`dry-lane-notice-wording` · Task · enhancement, dobby · starting · Worktree-Create
 
 ## Seen (2026-12-02)
 
