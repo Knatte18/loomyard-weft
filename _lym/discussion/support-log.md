@@ -16,6 +16,7 @@ Facts that settled design points:
 - The machine layer is per hub; the only machine-wide lym state is the hub registry under the per-user state directory (D2, D6).
 - The status line command is lym's own, written into each launch's settings, so the kind and launch can ride on it without relying on Claude Code's payload fields (D7).
 - No reconcile writes a machine file, so a letter map seeded by a migration is impossible; a positional default needs none (D3).
+- On 2026-12-01 five runs burned about 0.16 points a minute each; the forecast would have admitted no further run an hour into the window (D8).
 
 ### Turn 2 — design picks (autonomous)
 
@@ -66,11 +67,10 @@ Every lens returned a report.
 - Seed the letter map by migration into the machine file: no reconcile may write a machine file; the positional default gives the same result.
 - Keep per-window thresholds beside the forecast: the operator rejected hard thresholds as black and white.
 - Attribute account use to sessions by their transcript token counts: tokens weigh differently against the limits by model and cache, and the equal share per sample needs no such conversion.
-- Rely on the status line payload's `session_id` and `model`: lym's own command line carries the launch and kind, so no payload field beyond `rate_limits` is needed.
+- Rely on the status line payload's `session_id` and `model`: lym's own command line carries the launch and kind, so no payload field beyond `rate_limits` and `transcript_path` is needed.
 - Pace at each session launch, holding a running run's next row: a run stopped halfway costs more than one never started.
 - Make the target and the rate span named constants: the entry asks for the switch and the rate span as config keys; per-hub Machine keys may diverge between hubs, which each hub's own admissions tolerate.
 - Project the seven-day window to its reset: any measurable burn over days passes the target and stops every start.
-- Note on D8: on 2026-12-01 five runs burned about 0.16 points a minute each; the forecast would have admitted no further run an hour into the window.
 - Give a plain project a task_account: a project has no orch, so its `account` already means its tasks' account.
 - A separate `lym orch account` verb: `lym claude account set` already names the account verb, and run in the prime or a beam it has only one meaning.
 
@@ -81,18 +81,18 @@ _No rounds yet._
 ## Question ledger
 
 - Q1 resolved (auto-pick): what replaces `default`? `auto` as the template default, legacy `default` reads as `auto` and is renamed by the walk.
-- Q2 resolved (auto-pick): where do machine-wide registrations live? A record under the per-user lym state directory beside the hub registry, seeded once from the account directories.
+- Q2 resolved (auto-pick, revised at round 1 review): where do machine-wide registrations live? A record in its own directory under the per-user lym state directory, a sibling of the hubs directory, seeded once from the account directories.
 - Q3 resolved (auto-pick): where do letters and the map live? Letters in the hub's tracked default claude config, default `[A]`; the map as a Machine key in the hub's machine layer, a missing letter mapping to its position.
-- Q4 resolved (auto-pick): how are old numbers migrated? Read as the positional letter at load, renamed by `hubreconcile`'s walk in beam.yaml files, `run_settings` and entries' `account` fields.
+- Q4 resolved (auto-pick, revised at lens review): how are old numbers migrated? Read as the positional letter at load, renamed by `hubreconcile`'s walk in beam.yaml files and entries' `account` fields.
 - Q5 resolved (auto-pick): does register create the account directory? Yes, with the three shared links, each only when absent.
-- Q6 resolved (auto-pick): how is a rate measured per kind? Equal share of each sample's rise among active launches, averaged per kind over the last hour, the account's mean as the fallback.
+- Q6 resolved (auto-pick, revised at lens review and round 1 review): how is a rate measured per kind? Equal share of each sample's rise among active launches; a key's summed share over the rate span divided by its active time there, keyed by kind and model, then kind, then the account, the first key with the minimum active time used.
 - Q7 resolved (auto-pick, revised at lens review): what is the target? claude.pacing.target, default 85%, beside claude.pacing.enabled and claude.pacing.rate_span, Machine keys.
-- Q8 resolved (auto-pick): what does a cold account admit? Two active sessions or reservations.
+- Q8 resolved (auto-pick, revised at round 1 review): what does a cold account admit? One whose keys all lack the minimum active time admits at most two active sessions or reservations, and only while the forecast stays under the target.
 - Q9 resolved (auto-pick): where does pacing hold work? Only at dobby's run start; a running run's sessions take the best account and never wait on a forecast.
-- Q10 resolved (auto-pick): how does the pick order accounts? Admitting accounts by soonest seven_day reset, then most five_hour room, then first letter.
+- Q10 resolved (auto-pick, revised at round 1 review): how does the pick order accounts? Admitting accounts by soonest seven_day reset, an account with no seven_day reading after those with one, then most five_hour room, then first letter.
 - Q11 resolved (auto-pick): does task_account reach an orch or a plain project? Neither.
-- Q12 resolved (auto-pick): how does a rebuilt orch reach its account? Beam-up compares and relaunches with a resume on a difference.
+- Q12 resolved (auto-pick, revised at lens review): how does a rebuilt orch reach its account? Beam-up checks the launched account, equality under a letter and usability under `auto`, and relaunches with a resume on a failed check.
 - Q13 resolved (auto-pick): which verb moves a running orch? `lym claude account set` run in the prime or a beam.
 - Q14 resolved (auto-pick, revised at lens review): is pacing switchable? Yes, claude.pacing.enabled; the hub's run caps also hold starts by hand.
 - Q15 resolved (auto-pick, lens review): which horizon does the forecast project over? The hours to each window's reset, capped at five.
-- Q16 resolved (auto-pick, lens review): which resume moves accounts? Only the usage-limit relaunch, by the pick with the blocked account excluded.
+- Q16 resolved (auto-pick, lens review, revised at round 1 review): which resume moves accounts? The usage-limit relaunch, by the pick with the blocked account excluded, the orch relaunches of D12 and D13, and the relaunch of a run recorded on `default` or an unregistered number.
