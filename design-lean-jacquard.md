@@ -27,5 +27,8 @@ What it keeps from jacquard that darn lacks (operator, 2026-12-02):
 
 ## Open
 
-- Whether this is a profile, such as a `lean` that turns plan review off and sets the planner's model, or needs a recipe change.
+- The operator leans to a named profile on jacquard, `lean`, over a recipe of its own:
+  it turns plan review off and sets the planner's model, and the profile's name gives the variant its name.
+  Whether a profile can turn plan review off and set the planner's model today is unchecked.
+- Plan-ahead lives in jacquard's config (`internal/loomengine/tapestry.yaml`), so a jacquard profile keeps it, where darn has none.
 - Whether it beats darn `light` on cost and on red gates, measured on the same tasks.
