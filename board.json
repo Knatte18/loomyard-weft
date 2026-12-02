@@ -679,30 +679,6 @@
       "revised": "2026-12-01T08:52:00Z"
     },
     {
-      "id": 2036,
-      "handle": "T26",
-      "slug": "cold-fixer-changes-behaviour",
-      "title": "Cold gate fixer updates a stale allowlist entry instead of changing behaviour",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate"
-      ],
-      "issues": [
-        342
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Makes the cold gate fixer update a stale allowlist entry, or report the choice, instead of changing product behaviour to satisfy a guard.\n\n## cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry\n\nImported from [issue #342](https://github.com/Knatte18/loomyard/issues/342).\n\n**What happened:** a card gate failed on the uncontained-write guard in `cmd/lym`, because an earlier card had moved an allowlisted write to a new file.\nThe cold gate fixer made the gate pass by changing the behaviour of the write.\nThat change was later reverted, and the allowlist entry was moved to the new file instead.\n\n**Why it is abnormal:** a fixer changed product behaviour to satisfy a guard, when the guard's allowlist entry was merely stale.\n\n**What to do:** give the cold fixer the commits of earlier cards, and tell it to prefer updating a moved allowlist entry over changing behaviour, or to report the choice instead of making it.\n\nProvenance: task `fabric-core-add-clone`, notes `11-clone-flow.md`.\n",
-      "status": "done",
-      "created": "2026-12-01T09:01:27Z",
-      "revised": "2026-12-01T15:06:57Z",
-      "released": "2026-12-01T15:07:28Z",
-      "project": "bug-wave-2026-12"
-    },
-    {
       "id": 2054,
       "handle": "E16",
       "slug": "usage-limit-recording",
@@ -855,9 +831,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "cold-fixer-changes-behaviour"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe Finalize time study (`docs/research/speed/finalize-time-2026-12-01/report.md`) counted 102 `memory guard killed` lines in the gate logs of 11-29 to 12-01.\nAll came from the memory guard's own tests, so a count of log lines does not tell whether a real gate run was killed.\nThe gate run record has no field for a kill.\n\n## Idea\n\nRecord in each gate run record whether the memory guard killed the run, and which process it killed, so a study or report reads real kills from the record.\n",

@@ -2,8 +2,6 @@
 
 `gate-record-guard-kill` · Task · enhancement, gate · starting · Worktree-Create
 
-Depends on: [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md)
-
 ## Seen (2026-12-01)
 
 The Finalize time study (`docs/research/speed/finalize-time-2026-12-01/report.md`) counted 102 `memory guard killed` lines in the gate logs of 11-29 to 12-01.
