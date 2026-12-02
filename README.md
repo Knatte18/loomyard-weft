@@ -18,8 +18,8 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 17% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 80% |
-| `B [2]` | 5h 89% used, resets Dec 2 22:00 UTC, read 50m ago, forecast 89% · 7d 12% used, resets Dec 9 16:00 UTC, read 50m ago, forecast 12% |
+| `A [1]` | 5h absent · 7d 17% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 82% |
+| `B [2]` | 5h 89% used, resets Dec 2 22:00 UTC, read 51m ago, forecast 89% · 7d 12% used, resets Dec 9 16:00 UTC, read 51m ago, forecast 12% |
 | New worktree's account | `A [1]`: admits the session; total 0.52: weekly_spend 0.52 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -153,8 +153,8 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Seat death after api-error stall halts as producer-hard-failure, not transient** | [`seat-death-api-error-transient`](design-seat-death-api-error-transient.md) | darn · light | Code-Burler-Fix | neve | `A` | 33m<br>26m | shuttle, shed |
-| T3 | **PATTERN-github-auth index line hides that importing internal/pullrequest is guarded** | [`pattern-github-auth-guard-line`](design-pattern-github-auth-guard-line.md) | darn · docs | landing · Finalize | neve | `A` | 33m<br>26m | pattern, landing, git |
-| T5 | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | darn · solid | Code-Bouncer | neve | `A` | 1h<br>26m | shuttle |
+| T3 | **PATTERN-github-auth index line hides that importing internal/pullrequest is guarded** | [`pattern-github-auth-guard-line`](design-pattern-github-auth-guard-line.md) | darn · docs | landing · Finalize | neve | `A` | 34m<br>26m | pattern, landing, git |
+| T5 | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | darn · solid | Code-Burler-Review | neve | `A` | 1h<br>26m | shuttle |
 
 ### Layer A (1)
 
