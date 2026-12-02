@@ -1,0 +1,16 @@
+{
+  "slug": "dry-lane-notice-wording",
+  "handle": "T2",
+  "title": "The dry fast-lane notice names the run going and what waits",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "91dc1d920d47856e069390ebff1b5c8a5b95aae9",
+  "landing_time": "2026-12-02T21:06:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
