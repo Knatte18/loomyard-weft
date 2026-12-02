@@ -26,5 +26,3 @@ The OSL46 hubs are .NET repositories with NuGet packages, so they cannot use a f
 - Shape the seam so Python fits later without a redesign:
   an interpreter version to provision, a package cache, a lock file naming the packages, and a test command.
 - One darn with profile `solid` should hold it, unless Discussion finds the seam larger.
-- The NORCE Models C# tree is large, so a full tree per run costs more there than for lym;
-  the delta send in `farm-over-private-net` matters most for it.
