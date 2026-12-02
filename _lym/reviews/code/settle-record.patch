@@ -1,0 +1,415 @@
+diff --git a/contracts/specs/implementer-spec.md b/contracts/specs/implementer-spec.md
+index 7b50d0801..b04f4ec88 100644
+--- a/contracts/specs/implementer-spec.md
++++ b/contracts/specs/implementer-spec.md
+@@ -35,9 +35,11 @@ A run whose two implementers both hold begun batches is refused, and the refusal
+ 
+ How the cards are grouped into units of work is the implementer's own call, configured by the implementer's own config:
+ each names a `batcher.yaml` profile under its `batch_profile` key, `webster.batch_profile` and `weaver.batch_profile`.
+-Webster's template names the `wide` cost profile, and weaver's names `dag`,
+-which groups cards that touch the same code, out of plan order where no card dependency forbids it,
+-and which weaver forms from the cards that remain outside a begun batch.
++Webster's template names `wide` and weaver's names `dag`.
++Both group cards that touch the same code, out of plan order where no card dependency forbids it.
++`wide` prices each batch at its position in the session a webster fork inherits,
++and `dag` prices each one as a cold session.
++Each implementer groups only the cards that remain outside a begun batch.
+ The plan writer writes a flat plan and never groups its cards.
+ 
+ ## Out
+diff --git a/docs/overview.md b/docs/overview.md
+index da8cd1339..717e3bc4c 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -803,7 +803,7 @@ User-facing modules each get one `lym <module>` namespace:
+   bracket verbs (`begin-batch`/`record-batch`) drive each in-session fork (Master ends its turn while a backgrounded fork works and records the batch on the fork's completion notification, shuttle reading that turn end as waiting rather than done),
+   and a model escalation (recovery after a stuck/report-less fork) spawns a cold strand.
+   Consumes the flat card-list plan (pinned in the plan-format blocks `contracts/stencils/loom/loom-block-plan-*.md`, which `contracts/stencils/loom/loom-template-plan.md`, the Plan producer's own stencil, includes) via its own sole parser, `internal/planparser`.
+-  It groups cards into execution batches via `internal/batcher`, a separate registry module webster consumes (the `batcher.profiles` entry `webster.batch_profile` names, the `wide` cost profile by default), then runs those batches in the order the batchifier returns them, refusing a backward dependency derived from the cards' own `Targets`/`Uses` refs.
++  It groups cards into execution batches via `internal/batcher`, a separate registry module webster consumes (the `batcher.profiles` entry `webster.batch_profile` names, by default the `wide` profile, the dependency-graph batchifier with each batch priced at its position in the session a fork inherits), then runs those batches in the order the batchifier returns them, refusing a backward dependency derived from the cards' own `Targets`/`Uses` refs.
+   It records the partition in `state.json` at first init.
+   The run-plan part of `state.json` and the batch machinery around it (report contract, plan fingerprint and conflict refusal, post-batch checks, suspect-path checks, digest, card gates, report await and verify-failure record) live in `internal/runplan`, which webster's `State` embeds and which names webster's way forward in each refusal only through what webster passes it.
+   It also carries the plan's `## verify:` command as a must-pass gate on Merriam's strand:
+@@ -1091,8 +1091,9 @@ User-facing modules each get one `lym <module>` namespace:
+   ✅ Implemented.
+ - **batcher** — the batchifier registry that groups a plan's flat card list into an implementer's execution batches.
+   The named `batcher.profiles` define the groupings, and each implementer picks one in its own config:
+-  `webster.batch_profile` defaults to `wide`, the cost batchifier, and `weaver.batch_profile` to `dag`,
+-  the dependency-graph batchifier, which groups cards that share code within a budget per cold session;
++  `webster.batch_profile` defaults to `wide` and `weaver.batch_profile` to `dag`.
++  Both use the dependency-graph batchifier, which groups cards that share code, out of plan order where no dependency forbids it, within a budget:
++  `wide` prices each batch at its position in the session a webster fork inherits, and `dag` per cold session;
+   an empty value resolves to identity, one card per batch.
+   It is its own standalone configreg module, separate from webster's (`internal/batcher`).
+   ✅ Implemented.
+diff --git a/internal/batcher/config_test.go b/internal/batcher/config_test.go
+index 847772459..501d4173f 100644
+--- a/internal/batcher/config_test.go
++++ b/internal/batcher/config_test.go
+@@ -569,7 +569,8 @@ func TestProfileWeights(t *testing.T) {
+ 		}
+ 	})
+ 	// No accessor exposes a profile's budget or max_cards, so the template is decoded directly.
+-	t.Run("templateWideDiffersFromCautiousOnlyByBudget", func(t *testing.T) {
++	// wide groups by the dependency graph and cautious keeps contiguous batches; both share max_cards.
++	t.Run("templateWideDiffersFromCautiousByBudgetAndBatchifier", func(t *testing.T) {
+ 		t.Parallel()
+ 		var template struct {
+ 			Profiles map[string]struct {
+@@ -585,8 +586,11 @@ func TestProfileWeights(t *testing.T) {
+ 		if wide.Budget != 300000 || cautious.Budget != 200000 {
+ 			t.Errorf("template budgets = wide %d, cautious %d; want 300000, 200000", wide.Budget, cautious.Budget)
+ 		}
+-		if wide.MaxCards != cautious.MaxCards || wide.Batchifier != cautious.Batchifier {
+-			t.Errorf("template wide = batchifier %q, max_cards %d; want cautious's %q, %d", wide.Batchifier, wide.MaxCards, cautious.Batchifier, cautious.MaxCards)
++		if wide.Batchifier != "dag" || cautious.Batchifier != "cost" {
++			t.Errorf("template batchifiers = wide %q, cautious %q; want dag, cost", wide.Batchifier, cautious.Batchifier)
++		}
++		if wide.MaxCards != cautious.MaxCards {
++			t.Errorf("template wide max_cards = %d; want cautious's %d", wide.MaxCards, cautious.MaxCards)
+ 		}
+ 	})
+ }
+diff --git a/internal/batcher/dag.go b/internal/batcher/dag.go
+index 3dbb56bc5..85902b762 100644
+--- a/internal/batcher/dag.go
++++ b/internal/batcher/dag.go
+@@ -21,8 +21,9 @@ type dagBatcher struct {
+ }
+ 
+ // NewDAG returns a dependency-graph batcher that reports name as its profile name.
+-// It is for an implementer whose every batch is a cold session,
+-// so a batch's start context does not depend on its neighbours.
++// Each batch is priced at its position in the run with p's start coefficients:
++// a non-zero p.Weights.BatchGrowth fits forks that inherit a session growing per batch.
++// A zero one fits cold sessions.
+ // A card whose own estimated peak context exceeds the budget runs alone, so no input leaves the grouping infeasible.
+ func NewDAG(name string, p CostParams) Batcher {
+ 	return dagBatcher{name: name, params: p}
+diff --git a/internal/batcher/doc.go b/internal/batcher/doc.go
+index a82bb77d8..1278f0058 100644
+--- a/internal/batcher/doc.go
++++ b/internal/batcher/doc.go
+@@ -33,9 +33,12 @@
+ // Any layer may hold the profiles: key, so a retired key in any layer reaches the retired-key refusal.
+ // A hub's base file loses its active key through RetireActive, which the hub-wide reconcile applies once.
+ // An empty profile name and identity both resolve to the identity batchifier, one card per batch.
+-// The template's wide profile is the cost batchifier at the budget a webster fork holds;
+-// its cautious profile is the same cost batchifier at a tighter budget, kept for a repo that chooses it;
+-// its dag profile is the dag batchifier, for an implementer whose every batch is a cold session.
++// The template's wide profile is the dag batchifier at the budget a webster fork holds.
++// It uses the start coefficients of a fork that inherits the orchestrating session's growing context.
++// The template's cautious profile is the cost batchifier with the same coefficients at a tighter budget.
++// It is kept for a repo that chooses it.
++// The template's dag profile is the dag batchifier with coefficients fitted to cold sessions.
++// It is for an implementer whose every batch is one.
+ //
+ // The identity batcher (identity.go), one card per batch, is a production library entry.
+ //
+@@ -50,7 +53,7 @@
+ // A file two cards share counts once, and adding a card never lowers the peak.
+ // The coefficients are a Weights value, read by ProfileWeights from a profile's weights: map in batcher.yaml.
+ //
+-// The template's cost profiles share their coefficients.
++// The template's wide and cautious profiles share their coefficients.
+ // The start coefficients are measured, and the in-fork coefficients are not.
+ // orientation is the measured first-fork start minus the measured Merriam session start.
+ // It is the context Merriam gains reading the codebase and plan before its first fork.
+@@ -99,8 +102,12 @@
+ // No card lands in an earlier batch than a card it depends on, and plan order holds inside a batch.
+ // A batch of two or more cards keeps to MaxCards and Budget, priced at its own position,
+ // and a card over Budget runs alone.
+-// Each batch is a cold session that inherits no context, so its profile's start does not grow with position.
+-// The profile's coefficients are fitted to the peaks one Weaver run's batches measured.
++// The profile's start coefficients decide whether a batch's start grows with its position.
++// Under the template's wide profile a fork inherits the orchestrating session's context,
++// so its start grows by batcher.profiles.wide.weights.batch_growth per finished batch.
++// Under the template's dag profile each batch is a cold session that inherits no context.
++// So batcher.profiles.dag.weights.batch_growth is zero.
++// The dag profile's coefficients are fitted to the peaks one Weaver run's batches measured.
+ // The coefficient batcher.profiles.dag.weights.orientation is a cold session's start as measured.
+ // That start includes the session's skills and the plan and run records it reads.
+ // The coefficient batcher.profiles.dag.weights.message_context is the measured mean context a model call adds.
+diff --git a/internal/batcher/template.yaml b/internal/batcher/template.yaml
+index 2a4cd5371..2b4b5e94b 100644
+--- a/internal/batcher/template.yaml
++++ b/internal/batcher/template.yaml
+@@ -1,8 +1,8 @@
+ profiles:   # named batchifier settings; each implementer names the one it batches with in its own config (webster.batch_profile, weaver.batch_profile); the operator may add profiles of their own
+   identity:   # one card, one batch
+     batchifier: identity
+-  wide:   # the cost batchifier: the fewest contiguous batches whose estimated peak fork context fits the budget
+-    batchifier: cost
++  wide:   # the dag batchifier at the budget a Webster fork holds: cards grouped by dependency order and shared code, out of plan order where no dependency forbids it; each batch is priced at its position, since a fork inherits Merriam's context, which grows per batch
++    batchifier: dag
+     max_cards: 6   # most cards one batch holds, at least 2
+     budget: 300000  # a batch of two or more cards never exceeds this peak context, in tokens; a card over it runs alone
+     weights:   # the estimator's coefficients, in context tokens or messages
+@@ -16,7 +16,7 @@ profiles:   # named batchifier settings; each implementer names the one it batch
+       context_per_line: 12   # context a read file adds per line
+       package_context: 2000   # context a target directory adds, once for its package and once for its tests
+       write_per_card_line: 12   # context a card's output adds per line of its card text, which carries the code the fork writes
+-  cautious:   # the cost batchifier with the wide profile's estimator at a tighter budget
++  cautious:   # the cost batchifier, which groups only cards adjacent in the plan into the fewest batches that fit, with the wide profile's estimator at a tighter budget
+     batchifier: cost
+     max_cards: 6
+     budget: 200000
+@@ -31,7 +31,7 @@ profiles:   # named batchifier settings; each implementer names the one it batch
+       context_per_line: 12
+       package_context: 2000
+       write_per_card_line: 12
+-  dag:   # the dag batchifier: cards grouped by dependency order and shared code, for an implementer whose every batch is a cold session
++  dag:   # the dag batchifier with an estimator fitted to cold sessions, for an implementer whose every batch is one
+     batchifier: dag
+     max_cards: 6
+     budget: 200000
+diff --git a/internal/webstercli/rebaseline.go b/internal/webstercli/rebaseline.go
+index af2dcdf16..f5cfbaaa2 100644
+--- a/internal/webstercli/rebaseline.go
++++ b/internal/webstercli/rebaseline.go
+@@ -24,7 +24,7 @@ func (c *websterCLI) rebaselineCmd() *cobra.Command {
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceRole},
+ 		Long: `rebaseline accepts the plan on disk as the run's plan after a mid-run edit,
+ keeping every batch record.
+-Batches up to the last begun one stay as recorded; the cards after them are
++Batches up to the last begun one stay as recorded; the cards outside them are
+ re-batched by the batcher.yaml profile webster.batch_profile names.
+ It refuses, leaving state.json untouched, when the edit changes the cards of a
+ batch the run already begun (a begun card's content counts, not only its id),
+diff --git a/internal/websterengine/doc.go b/internal/websterengine/doc.go
+index 1d8da69a0..6cc65f4dd 100644
+--- a/internal/websterengine/doc.go
++++ b/internal/websterengine/doc.go
+@@ -118,8 +118,9 @@
+ // # Rebaseline
+ //
+ // A foreign edit an operator means to keep is accepted with `lym webster rebaseline --card NN` (Rebaseline).
+-// It keeps every batch up to the last begun one as recorded.
+-// It regroups the cards after it with the profile webster.batch_profile names, and replaces State.Partition.
++// It keeps every batch up to the last begun one as recorded, taking each one's cards from the plan by id.
++// It regroups every card outside those batches with the profile webster.batch_profile names.
++// It then replaces State.Partition.
+ // The operator names every changed card; a changed card file not named is refused.
+ // A named card of a failed, dead or stuck batch has its CardHashes entry restamped.
+ // A named card of a dead batch or of an in-flight one is also recorded in AmendedCards with Rendered false.
+@@ -128,7 +129,7 @@
+ // A dead batch's amendment earns it one uncounted recovery, so an edit to its cards clears its dead end.
+ // An edit to a done batch's card is refused, with a follow-up card as the way forward.
+ // Only the Card Index of 00-overview.md may change, held to the card-set rule:
+-// cards before the last begun batch keep their number and slug.
++// every card of a kept batch keeps its number and slug.
+ // Every refusal is keyed on RebaselineDeps.Step, so no text on the loom path names a verb to run by hand.
+ // Only the loom's Weave row sets RunOptions.AutoRebaseline.
+ // It runs Rebaseline on entry for every changed card file; its errors wrap ErrAutoRebaseline.
+diff --git a/internal/websterengine/partition.go b/internal/websterengine/partition.go
+index 35d8251a6..4e98143ee 100644
+--- a/internal/websterengine/partition.go
++++ b/internal/websterengine/partition.go
+@@ -29,7 +29,7 @@ func formBatches(plan *planparser.Plan, active batcher.Batcher, sizes batcher.Si
+ 	return batches, nil
+ }
+ 
+-// batchCards batches cards, a contiguous run of plan.Cards, with active.
++// batchCards batches cards, plan.Cards or a subset of them in plan order, with active.
+ // It tells active that `before` batches run ahead of these cards, and that the master session starts at base.
+ // A batchifier failure is refused as transient, naming the plan.
+ func batchCards(plan *planparser.Plan, cards []planparser.Card, active batcher.Batcher, sizes batcher.SizeSource, before int, base batcher.StartBase) ([]batcher.Batch, error) {
+diff --git a/internal/websterengine/rebaseline.go b/internal/websterengine/rebaseline.go
+index 64e2e126b..1b36743ba 100644
+--- a/internal/websterengine/rebaseline.go
++++ b/internal/websterengine/rebaseline.go
+@@ -135,9 +135,14 @@ type RebaselineResult struct {
+ 
+ // rebaselineBatches returns the batches the edited plan runs as, and whether they replace the recorded partition.
+ // With a recorded partition, the batches through the last begun one are kept as recorded.
+-// Each keeps its profile and estimate, and every plan card after them is batched by deps.Active;
+-// a plan whose first cards are not exactly the kept batches' recorded cards wraps ErrRebaselineCardSetChanged.
++// Each takes its recorded cards from the plan by id and keeps its profile and estimate,
++// so a kept batch may hold cards that are not adjacent in the plan.
++// Every plan card no kept batch holds is batched by deps.Active, in plan order;
++// a recorded card id the plan no longer holds wraps ErrRebaselineCardSetChanged.
++// Plan card numbers run consecutively, so a card inserted, removed or moved at or before a kept card changes its id.
+ // A state without a partition is grouped by the identity batchifier and records none.
++// A kept batch holding a card that depends on a tail card refuses, wrapping ErrRebaselineCardSetChanged.
++// The tail runs after the kept batches.
+ // Either way the result is asserted with CheckBatchOrder.
+ // The tail is batched knowing how many batches precede it, the number kept,
+ // so its first batch is priced at the position after them.
+@@ -162,12 +167,21 @@ func rebaselineBatches(deps RebaselineDeps) ([]batcher.Batch, bool, error) {
+ 		}
+ 	}
+ 
++	cardsByID := make(map[string]planparser.Card, len(plan.Cards))
++	for _, c := range plan.Cards {
++		cardsByID[runplan.CardID(c)] = c
++	}
++	kept := make(map[string]bool)
+ 	var changed []string
+ 	var batches []batcher.Batch
+-	offset := 0
+ 	for _, pb := range st.Partition[:keptCount] {
+-		end := min(offset+len(pb.Cards), len(plan.Cards))
+-		batch := batcher.Batch{Cards: plan.Cards[offset:end], Profile: pb.Profile, Estimate: pb.Estimate, Breakdown: pb.Breakdown}
++		batch := batcher.Batch{Profile: pb.Profile, Estimate: pb.Estimate, Breakdown: pb.Breakdown}
++		for _, id := range pb.Cards {
++			if c, ok := cardsByID[id]; ok {
++				batch.Cards = append(batch.Cards, c)
++				kept[id] = true
++			}
++		}
+ 		if now := runplan.BatchCardIDs(batch); !slices.Equal(now, pb.Cards) {
+ 			nowText := "no longer in the plan"
+ 			if len(now) > 0 {
+@@ -176,13 +190,23 @@ func rebaselineBatches(deps RebaselineDeps) ([]batcher.Batch, bool, error) {
+ 			changed = append(changed, fmt.Sprintf("batch %d recorded [%s], plan now %s", cardNumberInt(pb.Cards[0]), strings.Join(pb.Cards, ", "), nowText))
+ 		}
+ 		batches = append(batches, batch)
+-		offset = end
+ 	}
+ 	if len(changed) > 0 {
+ 		return nil, false, fmt.Errorf("%w: %s; way forward: restore those cards in the plan, or %s", ErrRebaselineCardSetChanged, strings.Join(changed, "; "), freshRestartSteps(stepOrRun(deps.Step)))
+ 	}
+ 
+-	if tail := plan.Cards[offset:]; len(tail) > 0 {
++	var tail []planparser.Card
++	for _, c := range plan.Cards {
++		if !kept[runplan.CardID(c)] {
++			tail = append(tail, c)
++		}
++	}
++	for _, batch := range batches {
++		if dependant, dependency, found := batcher.UnmetDependency(plan, batch.Cards, tail); found {
++			return nil, false, fmt.Errorf("%w: batch %d card %s now depends on card %s, which runs after it; way forward: restore those cards in the plan, or %s", ErrRebaselineCardSetChanged, cardNumberInt(runplan.CardID(batch.Cards[0])), runplan.CardID(dependant), runplan.CardID(dependency), freshRestartSteps(stepOrRun(deps.Step)))
++		}
++	}
++	if len(tail) > 0 {
+ 		tailBatches, err := batchCards(plan, tail, deps.Active, deps.Sizes, len(batches), deps.Base)
+ 		if err != nil {
+ 			return nil, false, err
+@@ -197,11 +221,12 @@ func rebaselineBatches(deps RebaselineDeps) ([]batcher.Batch, bool, error) {
+ 
+ // Rebaseline accepts the on-disk plan as the run's plan without discarding any batch record.
+ // With a recorded partition, it keeps every batch up to the last begun one as recorded.
+-// It re-batches the plan's cards after that batch with the batchifier of the profile webster.batch_profile names,
++// It re-batches the plan's cards outside those batches with the batchifier of the profile webster.batch_profile names,
+ // and it replaces State.Partition with the result once every check passes.
+-// Cards added, removed or reordered after the last begun batch are accepted.
++// Cards outside the kept batches may be added, removed or reordered while every kept card keeps its number and slug.
+ // It refuses, wrapping ErrRebaselineCardSetChanged, when a begun batch's card set changed in the plan:
+ // the plan no longer has that batch's number, or its batch of that number holds a different card set.
++// It refuses the same way when a card of a begun batch now depends on a card outside every begun batch.
+ // It also refuses when a begun card's file content differs from the hash recorded at begin.
+ // A record without hashes compares ids only.
+ // A card named in deps.Cards is accepted instead when its batch is in flight or terminal failed, dead or stuck.
+@@ -212,7 +237,7 @@ func rebaselineBatches(deps RebaselineDeps) ([]batcher.Batch, bool, error) {
+ // The recorded overview frame must still equal the file's frame hash.
+ // That frame is State.PlanOverviewFrameHash, or else the frame of the stored baseline copy.
+ // The index change then falls under the same card-set rule:
+-// only cards after the last begun batch can be added, removed or reordered.
++// every card of a kept batch keeps its number and slug.
+ // A change outside the Card Index, and any overview change in a run with no recorded frame, is refused.
+ // The start commit a refusal names is picked by git ancestry.
+ // A begun card's reworded one-line intent in the Card Index passes.
+diff --git a/internal/websterengine/rebaseline_test.go b/internal/websterengine/rebaseline_test.go
+index 9d63907ff..b637ffc1a 100644
+--- a/internal/websterengine/rebaseline_test.go
++++ b/internal/websterengine/rebaseline_test.go
+@@ -144,11 +144,13 @@ func rebaselineDeps(t *testing.T, planCards []planparser.Card, partition []webst
+ }
+ 
+ // TestRebaseline_CardSet proves Rebaseline compares each batch's cards up to the last begun one with the edited plan's.
++// A kept batch takes its cards by id, so its cards need not be adjacent in the plan.
+ // A removed, renumbered, reordered or inserted card at or before the last begun card refuses.
+ // The refusal names the batch, the card and the fresh-restart steps, whether or not the record carries a StartSHA.
+ // Cards after it are re-batched by the told batchifier.
+ // The begun batch keeps its recorded profile and estimate, and the new partition replaces the old only on accept.
+ // A tail whose order breaks a dependency refuses with ErrBatchOrder.
++// A kept card that depends on a tail card numbered below it refuses with ErrRebaselineCardSetChanged.
+ // A state without a partition regroups by identity and records none.
+ // A legacy record with no card set is accepted and restamped.
+ func TestRebaseline_CardSet(t *testing.T) {
+@@ -193,7 +195,7 @@ func TestRebaseline_CardSet(t *testing.T) {
+ 		step string
+ 		// prepare adjusts the deps before the call.
+ 		prepare func(t *testing.T, deps *websterengine.RebaselineDeps)
+-		// wantText lists what a refusal names beyond the default fresh-restart steps, which a row under a set step lacks;
++		// wantText lists what a refusal names, in place of the default fresh-restart steps a card-set refusal otherwise names;
+ 		// a row with wantText expects an error even without wantErr.
+ 		wantText []string
+ 	}{
+@@ -234,9 +236,43 @@ func TestRebaseline_CardSet(t *testing.T) {
+ 			wantErr:       websterengine.ErrRebaselineCardSetChanged,
+ 			wantPartition: recorded,
+ 		},
++		{
++			name:  "a kept batch of cards apart in the plan keeps them, and only the cards between them are regrouped",
++			cards: []planparser.Card{card(1, "json-flag"), card(2, "list-tests"), card(3, "added")},
++			partition: []websterengine.PartitionBatch{
++				{Cards: []string{"01-json-flag", "03-added"}, Profile: "dag", Estimate: 3.5},
++				{Cards: []string{"02-list-tests"}, Profile: "dag", Estimate: 1.5},
++			},
++			active: batcher.Identity(),
++			edit:   func(rec *websterengine.BatchState) { rec.Cards = []string{"01-json-flag", "03-added"} },
++			wantPartition: []websterengine.PartitionBatch{
++				{Cards: []string{"01-json-flag", "03-added"}, Profile: "dag", Estimate: 3.5},
++				{Cards: []string{"02-list-tests"}, Profile: "identity"},
++			},
++		},
++		{
++			name: "a kept card that depends on a tail card numbered below it refuses",
++			cards: []planparser.Card{
++				card(1, "json-flag"),
++				{Number: 2, Slug: "list-tests", Targets: []string{"x.go"}},
++				{Number: 3, Slug: "added", Uses: []string{"x.go"}},
++			},
++			partition: []websterengine.PartitionBatch{
++				{Cards: []string{"01-json-flag", "03-added"}, Profile: "dag", Estimate: 3.5},
++				{Cards: []string{"02-list-tests"}, Profile: "dag", Estimate: 1.5},
++			},
++			active:  batcher.Identity(),
++			edit:    func(rec *websterengine.BatchState) { rec.Cards = []string{"01-json-flag", "03-added"} },
++			wantErr: websterengine.ErrRebaselineCardSetChanged,
++			wantPartition: []websterengine.PartitionBatch{
++				{Cards: []string{"01-json-flag", "03-added"}, Profile: "dag", Estimate: 3.5},
++				{Cards: []string{"02-list-tests"}, Profile: "dag", Estimate: 1.5},
++			},
++			wantText: []string{"batch 1 card 03-added now depends on card 02-list-tests", "or 1) lym webster reset --to start; 2) lym webster run"},
++		},
+ 		{
+ 			name:          "a card inserted before the last begun card refuses",
+-			cards:         []planparser.Card{card(3, "added"), card(1, "json-flag"), card(2, "list-tests")},
++			cards:         []planparser.Card{card(1, "added"), card(2, "json-flag"), card(3, "list-tests")},
+ 			partition:     recorded,
+ 			active:        grouped,
+ 			wantErr:       websterengine.ErrRebaselineCardSetChanged,
+@@ -244,7 +280,7 @@ func TestRebaseline_CardSet(t *testing.T) {
+ 		},
+ 		{
+ 			name:          "a reordered card at the last begun card refuses",
+-			cards:         []planparser.Card{card(2, "list-tests"), card(1, "json-flag")},
++			cards:         []planparser.Card{card(1, "list-tests"), card(2, "json-flag")},
+ 			partition:     recorded,
+ 			active:        grouped,
+ 			wantErr:       websterengine.ErrRebaselineCardSetChanged,
+@@ -445,7 +481,7 @@ func TestRebaseline_CardSet(t *testing.T) {
+ 				t.Fatalf("Rebaseline() error = %v; want errors.Is(err, %v)", err, tc.wantErr)
+ 			}
+ 			wantText := tc.wantText
+-			if tc.wantErr == websterengine.ErrRebaselineCardSetChanged && tc.step == "" {
++			if tc.wantErr == websterengine.ErrRebaselineCardSetChanged && tc.step == "" && len(tc.wantText) == 0 {
+ 				wantText = []string{"batch 1", "01-json-flag", "or 1) lym webster reset --to start; 2) lym webster run"}
+ 			}
+ 			for _, want := range wantText {
+diff --git a/tools/sandbox/SANDBOX-WEBSTER-SUITE.md b/tools/sandbox/SANDBOX-WEBSTER-SUITE.md
+index 235d9573b..b2dc947a4 100644
+--- a/tools/sandbox/SANDBOX-WEBSTER-SUITE.md
++++ b/tools/sandbox/SANDBOX-WEBSTER-SUITE.md
+@@ -4,7 +4,7 @@
+ 
+ A structured test-loop for exercising `lym webster` against a **live tmux server and a logged-in claude** in the sandbox Hub's Fabric repo. `webster` is the implementer module, with its own plan format and report contract.
+ Instead of spawning a fresh reed/tmux strand per batch, one long-lived **Master** session reads the whole flat card-list plan and the repo's rules once, never the code.
+-`internal/planparser` parses the plan, and `internal/batcher`'s config-selected batchifier (the `wide` cost profile by default) groups it into execution batches.
++`internal/planparser` parses the plan, and `internal/batcher`'s config-selected batchifier (the `wide` profile by default) groups it into execution batches.
+ Master then forks one implementer per batch in-session (Claude Code's Agent tool, `subagent_type: "fork"`), and each fork reads its cards' code itself.
+ Master brackets each fork with `begin-batch`, `await-batch` and `record-batch` calls.
+ Forks are BACKGROUNDED agents on current Claude Code: the Agent call returns immediately.
