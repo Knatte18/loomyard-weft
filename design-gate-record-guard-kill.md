@@ -1,6 +1,6 @@
 # Gate run record shows a memory guard kill
 
-`gate-record-guard-kill` · Task · enhancement, gate · starting · Worktree-Create
+`gate-record-guard-kill` · Task · enhancement, gate · starting · Seed-Child
 
 ## Seen (2026-12-01)
 
