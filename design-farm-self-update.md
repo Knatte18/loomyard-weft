@@ -1,6 +1,6 @@
 # The caller brings the farm server up to its own build
 
-`farm-self-update` · Task · feature, gate · halted · Code-Bouncer
+`farm-self-update` · Task · feature, gate · running · Code-Burler-Review
 
 Decision record: [Sketch](decision-farm-self-update.md)
 
