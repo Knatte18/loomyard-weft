@@ -1,0 +1,16 @@
+{
+  "slug": "farm-tmux-tier-fails",
+  "handle": "T3",
+  "title": "tmux-tier tests fail in bulk on the farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3b19e45f21571a6ec222696143fb17a5da275fe1",
+  "landing_time": "2026-12-02T18:38:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
