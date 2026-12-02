@@ -33,7 +33,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Every board view shows the account a running task uses**<br>• Always show the account number a running task runs on, with its current letter, as A [1] | [`board-account-always`](design-board-account-always.md) | darn · light | Code-Burler-Fix | neve | `A` | 2h<br>18m | board, claude |
+| T4 | **Every board view shows the account a running task uses**<br>• Always show the account number a running task runs on, with its current letter, as A [1] | [`board-account-always`](design-board-account-always.md) | darn · light | Code-Bouncer | neve | `A` | 2h<br>19m | board, claude |
 | T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | Darn-Write | neve | `A` | 8h<br>2h | claude, shuttle, dobby, batten, docs |
 
 ### Layer A (1)
@@ -154,8 +154,8 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Seat death after api-error stall halts as producer-hard-failure, not transient** | [`seat-death-api-error-transient`](design-seat-death-api-error-transient.md) | darn · light | Code-Burler-Fix | neve | `A` | 26m<br>19m | shuttle, shed |
 | T2 | **The dry fast-lane notice names the run going and what waits**<br>• The dry-lane notice reads as an empty lane while a member task runs | [`dry-lane-notice-wording`](design-dry-lane-notice-wording.md) | darn · light | landing · Finalize | neve | `A` | 2h<br>19m | dobby |
-| T3 | **PATTERN-github-auth index line hides that importing internal/pullrequest is guarded** | [`pattern-github-auth-guard-line`](design-pattern-github-auth-guard-line.md) | darn · docs | landing · Finalize | neve | `A` | 26m<br>18m | pattern, landing, git |
-| T5 | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | darn · solid | Code-Burler-Fix | neve | `A` | 1h<br>18m | shuttle |
+| T3 | **PATTERN-github-auth index line hides that importing internal/pullrequest is guarded** | [`pattern-github-auth-guard-line`](design-pattern-github-auth-guard-line.md) | darn · docs | landing · Finalize | neve | `A` | 26m<br>19m | pattern, landing, git |
+| T5 | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | darn · solid | Code-Burler-Fix | neve | `A` | 1h<br>19m | shuttle |
 
 ### Layer A (1)
 
