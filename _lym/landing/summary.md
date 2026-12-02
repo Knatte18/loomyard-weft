@@ -1,38 +1,32 @@
-# Gate run record lists the memory guard's kills
+# Record each memory guard kill in the tier run record
 
-A gate tier run's JSON record now says whether the memory guard killed part of the run, and which test binary it killed.
-Until now a kill showed only as a `memory guard killed` log line.
-The guard's own tests write that same line, so counting lines never told whether a real run had been killed.
+A tier run record now lists the test binaries the memory guard killed in that run, under `guard_kills`.
+Until now a kill showed only as a `memory guard killed` line in a log.
+The guard's own tests print the same line, so a count of log lines could not tell a real kill from a test of the guard:
+the Finalize time study counted 102 such lines, all from those tests.
+A study or report can now read real kills from the records.
 
-## What changes
+Each entry holds the killed binary's file name, its pid, its working directory, its `-test.run` filter,
+the memory in MB the binary and the processes it started held together, and `slice_pressure`.
+`slice_pressure` is set when other load filled the memory limit, so the kill judged no code.
+The list is in kill order, covers every cause of a kill, and is absent from a run with none.
+A record written before this change lacks the field whatever the guard did.
 
-- `gateslot.RunRecord` gains `guard_kills`, a list with one `gateslot.GuardKill` per test binary the guard killed in the run, in kill order.
-  Each entry names the binary's file name, its pid, its package directory, its `-test.run` filter, the resident memory its tree held when killed (`held_mb`), and `slice_pressure` when other load drove the kill.
-  A run with no kill omits the key.
-- `gaterun.GuardKill` keeps the printed `Line` and holds the recorded kill as `Killed`, which the guard fills from the facts it already logged.
-  `Stops.SlicePressureOnly` reads the slice-pressure flag from there.
-- `finishTierRun` in `gatecli` copies each kill of the run's stops into the record.
-  It does this for local runs, farm runs and reruns alike.
-- `farmwire.GuardKill` gains `binary`, `pid`, `dir`, `filter` and `held_mb`.
-  `farmserve` sends them and the farm attempt in `gatecli` reads them back, so a kill on the farm lands in the caller's record too.
-- The `gatecli` package doc describes the new field.
+## Design
 
-## Design decisions
+- `gaterun.GuardKill` keeps the printed `Line` and carries the kill as `gateslot.GuardKill` in `Killed`.
+  The guard builds the record entry where it kills, so a local run and a farm run record the same facts.
+- `farmwire.GuardKill` gains the same fields, and `ProtocolVersion` goes from 4 to 5 because the message shape changed.
+  A listener and a farm of different protocols refuse each other's lease, as for any earlier bump.
+  The listener tests that pin the protocol number follow.
+- A farm run with no verdict still records the kills of a run that finished, since the guard did kill those binaries.
+- Merged copies of one tier run list every copy's kills, copy by copy.
 
-- The fields added to `farmwire.GuardKill` leave `ProtocolVersion` as it is, the same way the farm's `Hello` gained `threads` without a bump.
-  A farm server of an older build sends a kill without the new fields.
-  Its record entry then holds only `slice_pressure`, and the `gateslot.GuardKill` doc says so.
-- The record keeps the binary's file name rather than its full path.
-  `go test` builds that path in a temporary directory, so the package directory is the useful locator and the file name is enough to name the binary.
+## To check
 
-## Tests
-
-- `TestMemoryGuard` checks the recorded kill of every row that kills, including slice-pressure kills and a binary that cannot be described.
-- `TestRunTierMemoryGuard` checks that a tier run's record lists the guard's kill and lists none when the guard is off.
-- `TestDecodePairing` pins the new JSON field names of `farmwire.GuardKill`.
-- The farm runner's Linux memory-guard case checks that the wire result names the killed binary.
+- No farm was paired with a build of the new protocol in this change; the farm path is covered by the runner integration test only.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** gate
+**Door:** one-way
+**Blast radius:** farm
