@@ -99,7 +99,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | darn | starting · Worktree-Create | neve |  | 18h<br>7m | dobby |
+| T10 | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | darn | starting · Worktree-Create | neve |  | 18h<br>8m | dobby |
 
 ### Ready (4)
 
@@ -195,7 +195,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  | 1d<br>1d | testkit |
-| B2 |  | **Rename the implementer row Webster to Weave, showing the implementer beside it**<br>• The row shows Webster while Weaver runs it; the shared row name Weave, the implementer shown beside it | [`implement-row-name`](design-implement-row-name.md) |  | 3m<br>0m | shed, loom, webster, weaver |
+| B2 |  | **Rename the implementer row Webster to Weave, showing the implementer beside it**<br>• The row shows Webster while Weaver runs it; the shared row name Weave, the implementer shown beside it | [`implement-row-name`](design-implement-row-name.md) |  | 3m<br>1m | shed, loom, webster, weaver |
 
 ### Enhancements (10)
 
