@@ -1,13 +1,13 @@
 {
   "current_producer": "Darn-Write",
-  "state": "failed",
-  "error": "shedadapters: Darn-Write (seats): seat run: seatengine: chair wait: shuttle: gate: gatefixer: build the fixer's launch: gatefixer: read the fixer body: stencilstore: stencil \"gatefix-body-darn\" was written by lym build 8e67ce6fcecd9e27aa65c85c1b42c9f406b431ac, which is newer than the running build aefc1ec1b3d93b501321b626a52cf7f6e32e5589, and this process may not render it; way forward: restart the run's driver on the current lym binary, and update that binary first if it is older than the board",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Darn-Write",
     "last": "Drift-Expect → skipped",
-    "wait": "shedadapters: Darn-Write (seats): seat run: seatengine: chair wait: shuttle: gate: gatefixer: build the fixer's launch: gatefixer: read the fixer body: stencilstore: stencil \"gatefix-body-darn\" was written by lym build 8e67ce6fcecd9e27aa65c85c1b42c9f406b431ac, which is newer than the running build aefc1ec1b3d93b501321b626a52cf7f6e32e5589, and this process may not render it; way forward: restart the run's driver on the current lym binary, and update that binary first if it is older than the board"
+    "wait": ""
   },
   "history": [
     {
