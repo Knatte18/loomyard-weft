@@ -1430,6 +1430,26 @@
       "body": "## Operator decision (2026-12-01)\n\nAn account's window thresholds spread the load across accounts; they never block every account.\nWhen every registered account is past a threshold, `auto` still picks one rather than leaving sessions with no account.\n\n## Seen (2026-12-01)\n\n`lym claude account show` reported both accounts with no headroom at once:\naccount 1 at 90% of its `seven_day` window against a threshold of 90%, \"blocked until none\",\nand account 2 at 83% of its `five_hour` window against a threshold of 50%.\nWith `beam.account: auto`, no account had headroom, so a fresh session had no account to run on\nuntil the orch raised account 2's threshold by hand.\n\n## Idea\n\nWhen no account is under its thresholds, `auto` picks the account with the most headroom left,\nmeasured against the window's real limit of 100% rather than the threshold,\nand refuses only an account whose window is spent.\nThe threshold then only orders accounts while one is still under it.\n",
       "created": "2026-12-01T20:30:00Z",
       "revised": "2026-12-01T20:30:01Z"
+    },
+    {
+      "id": 2107,
+      "handle": "B4",
+      "slug": "orch-follows-beam-account",
+      "title": "An orch session runs on the account lym picks for its prime or beam",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "claude",
+        "orch",
+        "batten"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Orch launches and relaunches export CLAUDE_CONFIG_DIR from beam.account, and a verb moves a running orch to another account",
+      "body": "## Seen (2026-12-02)\n\nThe prime's orch session ran with no `CLAUDE_CONFIG_DIR`, so it ran on the default `~/.claude` login,\nwhile `lym claude account show` named the prime's row `auto`, running on account 2.\nThe orch had been relaunched from its stored launch line, which keeps the account it first launched under,\nso the row's pick never reached the session.\nThe operator could move the orch to another account only by `/login` inside the session,\noutside every lym mechanism, and an orch left on a nearly spent account stops following up the runs.\n\n## Operator decision (2026-12-02)\n\nAn orch session, the prime's and a beam's, runs on an account through lym's own mechanism,\nthe same `CLAUDE_CONFIG_DIR` export every spawned session gets,\nfrom the moment the beam starts.\n\n## Idea\n\n- Every orch launch, a refresh or distill relaunch included, resolves `beam.account` and exports its `CLAUDE_CONFIG_DIR`,\n  instead of reusing the account in its stored launch line.\n- `lym beam create` and the beam's first orch launch resolve the beam's account the same way.\n- A verb moves a running orch to another account: it records the new account on the prime's or beam's row\n  and relaunches the orch session on it, resuming its conversation.\n",
+      "created": "2026-12-02T07:08:17Z",
+      "revised": "2026-12-02T07:08:17Z"
     }
   ],
   "prime_owner": "neve",
