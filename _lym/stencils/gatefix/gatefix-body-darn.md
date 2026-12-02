@@ -3,7 +3,7 @@
      Its markers are required top-level {{.X}} substitutions ({{.worktree_root}}, {{.decision_record_path}}, {{.fix_gate}}),
      and stencil.FillOptional requires each to be non-empty.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=dd77b3950a24a9aedbdac871310b6be07f121c2ad3cdf297e616a3eda7ed3b3d build=8e67ce6fcecd9e27aa65c85c1b42c9f406b431ac time=2026-12-02T09:27:23Z -->
+lym-stencil: sha256=cd3eb7880bf3d1c6fcdd23ea6c5e7756a4d72e4232d63501efb189783c0dea09 build=00b7499c123cd4e63b517cb7621ec1f3548fcda6 time=2026-12-02T18:37:28Z -->
 
 ## The failure
 
@@ -18,7 +18,7 @@ Your session's working directory already is the worktree root, `{{.worktree_root
 You never run a Bash call in the background.
 
 - Read the source behind each failure before you change it, and fix every failure you can in one pass.
-- Change source only, never a path under `_lym`.
+- Change source only, and never a path under `_lym` other than the reply file this prompt names.
 - Never delete, skip or weaken a test to make it pass: no `t.Skip`, no loosened assertion, no removed case.
   A test that is wrong is fixed to assert what its behavior intends, never to assert less.
 - Commit each fix with normal git from your working directory, with the subject `fix: <summary>`, where `<summary>` says what the fix repairs.

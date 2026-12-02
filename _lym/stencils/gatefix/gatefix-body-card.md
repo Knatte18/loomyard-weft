@@ -3,7 +3,7 @@
      Its markers are required top-level {{.X}} substitutions ({{.worktree_root}}, {{.card_ids}}, {{.gate_call}}, {{.earlier_commits}}),
      and stencil.FillOptional requires each to be non-empty.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=346f402483722e3906e139361d9a9314e5084b4469e0259a110ed3046ac0bdb4 build=8e67ce6fcecd9e27aa65c85c1b42c9f406b431ac time=2026-12-02T09:27:23Z -->
+lym-stencil: sha256=3b5779a79cedeafd322d861e51707bcf537d89be11ba7991fa77201295754986 build=00b7499c123cd4e63b517cb7621ec1f3548fcda6 time=2026-12-02T18:37:28Z -->
 
 ## The failure
 
@@ -28,7 +28,7 @@ You never run a Bash call in the background.
 
 - Read the card file or files under `_lym/plan/` that the ids name, and the worktree's uncommitted diff, before you change anything: the card says what the change is for, and the diff says what the fork has done so far.
 - Read the source behind each failure before you change it, and fix every failure you can in one pass.
-- Change source only, never a path under `_lym`.
+- Change source only, and never a path under `_lym` other than the reply file this prompt names.
 - Never delete, skip or weaken a test to make it pass: no `t.Skip`, no loosened assertion, no removed case.
   A test that is wrong is fixed to assert what its behavior intends, never to assert less.
 - Commit nothing: the fork commits the card, and your uncommitted change stays in the worktree for it to read.
