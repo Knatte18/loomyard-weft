@@ -132,7 +132,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A loaded farm stays connected, and a farm host runs tiers with its own parallel settings** | [`farm-silence-and-parallel`](design-farm-silence-and-parallel.md) | darn | Code-Burler-Review | neve |  | 18h<br>12h | farm, gate |
+| T7 | **A loaded farm stays connected, and a farm host runs tiers with its own parallel settings** | [`farm-silence-and-parallel`](design-farm-silence-and-parallel.md) | darn | Code-Bouncer | neve |  | 18h<br>12h | farm, gate |
 
 ### Research (1)
 
@@ -152,7 +152,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 15h<br>12h | farm, gate |
-| E15 |  | **Per-tier farm parallelism keyed to the farm machine**<br>• gate.farm.tier_parallel is one hub-side map for whichever farm is held; key it per farm once a hub holds several | [`farm-tier-parallel-per-farm`](design-farm-tier-parallel-per-farm.md) |  | 3m<br>3m | farm, gate, config |
+| E15 |  | **Per-tier farm parallelism keyed to the farm machine**<br>• gate.farm.tier_parallel is one hub-side map for whichever farm is held; key it per farm once a hub holds several | [`farm-tier-parallel-per-farm`](design-farm-tier-parallel-per-farm.md) |  | 4m<br>4m | farm, gate, config |
 
 ## [P0 Root: entries under no project](project-root.md) (35)
 
