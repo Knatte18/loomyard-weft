@@ -102,6 +102,13 @@ Rationale: config-version-skew is a draft task the operator has not released, an
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - list-write-refusal-untested-past-comparison (class design, severity MEDIUM, open in rounds 1)
+  - worktree-empty-letter-list-slips-refusal (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - tier0: account resolution never yields `default`; an engine told no worktree resolves `auto` over the registry; a launch with no logged-in registered account is refused naming the register and login verbs; `default` reads as `auto` and `2` as `B` while the hub's list holds only `A`; `27` is refused naming the letter list; on a hub that sets the list, a letter written as a letter that the list lacks is refused;
