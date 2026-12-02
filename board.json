@@ -847,7 +847,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: The hub's issues through internal/hubissues and githubclient's token; the board's write section and its task-creation check (internal/boardengine/taskguard.go, board.go); the board-tidy agent's start through shuttle (internal/dobbyengine/tidy.go, beamcli's runnerAgentShuttle) as the model for the intake agent's launch; the intake verbs in internal/boardcli/intake.go and internal/boardengine/intake.go.\nDelivers: D1's reads, which D5's marks need: hubissues gains each issue's and comment's author login, the token's own login from GET /user through githubclient, and a trust verdict from a fresh read, an author that does not read making the issue untrusted; dobby-intake-triage lists D1 and builds its use in the dobby. D2 whole: internal/intakeagent with its record under the prime's .lym/beam/ named in internal/lymdirs and written under a lock (strand GUID, full agent name, start time, report path, starter, and the listing's issues with their untrusted flags), its start through shuttle as role intake with a 30-minute timeout extended by usage-limit waits and the nearest live orch as parent, its agentconfig role entry, its stencil under contracts/stencils/beam carrying the four outcomes, the refused-fold-imported-as-new-note rule and the done line, the conclude calls the dobby drives (stop the strand, read the report, clear the record), and lym board intake start over every open issue with its live-strand and owner-machine refusals; contracts/orchrole/role-intake.md keeps only the orch's part. D5 whole: the intake-strand guard in the write section beside checkTaskCreation, judging Config.StrandName against the record, with each refusal's way forward; list and import from the strand writing their verdicts into the record before any issue text prints or the board is written; GitHub reads before the write lock; the outsider_text field set by import, by intake-strand writes and by merge, no verb clearing it and no payload setting it, sticky in replayFields.\nExports: intakeagent's record read, its start taking an issue list and a starter, and its conclude call, which dobby-intake-triage drives; hubissues' trust verdict per issue, which the dobby's listing reads; the outsider_text field, which the dobby's triage reads.\n\nThe part changes these packages:\n\n- internal/hubissues (about 160 changed lines)\n- internal/githubclient (about 50 changed lines)\n- internal/intakeagent (about 450 changed lines)\n- internal/boardcli (about 280 changed lines)\n- internal/boardengine (about 380 changed lines)\n- internal/agentconfig (about 20 changed lines)\n- internal/lymdirs (about 5 changed lines)\n- contracts/stencils/beam (about 90 changed lines)\n- contracts/orchrole (about 40 changed lines)\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-02T17:00:57Z",
       "revised": "2026-12-02T17:00:57Z",
       "released": "2026-12-02T18:39:14Z",
@@ -1016,7 +1016,7 @@
       "isolated": false,
       "brief": "Whole tmux-tier packages on the farm after the SHELL/locale fix, the unrun tests, the idle binary and lymfarm signal 11",
       "body": "## Seen (2026-12-02)\n\n`farm-tmux-tier-fails` (report `docs/research/gate/septim-farm-tmux-tier-2026-12-02.md`) left these open:\n\n- No whole package ran on the farm, so whether `SHELL` and a UTF-8 locale clear every failure of the trial is not measured.\n- `TestRunnerMode` and `TestSmokeStatusStrandAcrossDriverSeeds`, both in the trial's failure list, were not run.\n- A `reedengine.test` binary idled on the farm for over 16 minutes; what held it was not found.\n- What ends `lymfarm` with signal 11 in Septim's kernel log was not traced.\n\n## Work\n\nDiagnose and report only; change no lym code.\nThe report goes in `docs/research/gate/`, and each finding that needs a fix is named as a proposed fix.\n\n- Septim's WSL2 is reached as root with `ssh -p 2222 root@septim.lan`.\n  Never touch the farm's own tmux session `lymfarm` (socket `/tmp/tmux-0/default`), and never stop `lymfarm` without asking the parent.\n- Run any sampler or long watch loop with `run_in_background`, bounded to what it watches; never block the session on one.\n\n## Cap\n\n- 2 `lym gate test --tier 2` calls on the farm, each naming one tmux-tier package (`./internal/reedengine`, then one more the first run points at).\n- 1 `lym gate test --tier 1` call on the farm naming `./internal/farmserve` and the filter `TestRunnerMode`.\n- At most 10 runs of a single test (one `-run` filter each) on Septim over SSH, for the idle binary and the signal 11.\n",
-      "status": "running · Code-Bouncer",
+      "status": "landing · Finalize",
       "created": "2026-12-02T18:29:17Z",
       "revised": "2026-12-02T18:29:18Z",
       "released": "2026-12-02T18:29:19Z",
@@ -1083,6 +1083,31 @@
       "revised": "2026-12-02T19:12:53Z",
       "released": "2026-12-02T19:12:54Z",
       "profile": "light",
+      "project": "gate-farm"
+    },
+    {
+      "id": 2170,
+      "handle": "B1",
+      "slug": "farm-tier2-green",
+      "title": "Tier2 passes whole on the farm",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "gate",
+        "reed",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [
+        "farm-tmux-rest-diagnose",
+        "farm-update-no-gap"
+      ],
+      "isolated": false,
+      "brief": "SHELL=/bin/bash on farm runs, tests needing a Claude account or nesting a runner stay local, no warning in parsed JSON",
+      "body": "## Seen (2026-12-02)\n\n`farm-tmux-rest-diagnose` (report `docs/research/gate/farm-tmux-rest-2026-12-02.md`) ran whole packages on Septim's farm after `farm-run-shell-locale`:\n\n- `internal/reedengine`: 1 failure, `TestStatus_ReportsOwnWindowStrandsFromTheSessionListing`.\n  `SHELL=/bin/sh` is dash, which runs the last command of `-c` as a child,\n  so a pane stays `sh` after `exec sleep` and `#{pane_current_command}` never shows `sleep`. It passes with `SHELL=/bin/bash`.\n- `internal/loomcli`: 5 failures.\n  Two driver tests need a registered Claude account the farm run lacks.\n  One parses one JSON envelope but gets reed's `the pane runs with no memory cap` warning beside it, since a farm run has no user bus;\n  `ReseededJacquard` follows on the same hub.\n- `internal/farmserve`'s `TestRunnerMode`: 11 subtests fail when a runner starts inside a farm run, which already is one;\n  the nested runner exits 1 after its commands ended.\n\n## Idea\n\nTier2 is green on the farm:\n\n- The farm runner sets `SHELL=/bin/bash`, and `TestRunnerMode`'s subtest `ACommandGetsTheRunsEnvironmentOverTheSentOne` pins it.\n- `TestRunnerMode` and any test that needs a registered Claude account run locally, never on the farm.\n- Reed's no-memory-cap warning never reaches output a caller parses as JSON.\n- Proof: 1 tier2 farm call each of `./internal/reedengine` and `./internal/loomcli`, after a deploy, both green.\n",
+      "created": "2026-12-02T19:26:49Z",
+      "revised": "2026-12-02T19:26:50Z",
       "project": "gate-farm"
     }
   ],

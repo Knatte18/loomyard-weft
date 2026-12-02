@@ -1,6 +1,6 @@
 # An intake agent started by lym board intake start, issue author trust, and a board guard and outsider mark for the intake strand
 
-`intake-agent-guard` · Task · feature, board, git, shuttle, stencil, orch, cwd · halted · Code-Bouncer
+`intake-agent-guard` · Task · feature, board, git, shuttle, stencil, orch, cwd · running · Code-Burler-Review
 
 Decision record: [Sketch](decision-intake-agent-guard.md)
 
