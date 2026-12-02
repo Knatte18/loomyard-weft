@@ -213,7 +213,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-intake-triage/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-02T20:17:58Z",
-      "started_at": "2026-12-02T20:17:13Z"
+      "started_at": "2026-12-02T20:17:13Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261202T201758.522032409Z-1"
     }
   ],
   "product": {

@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-02T21:17:58.808899949+01:00",
+  "deadline": "2026-12-02T21:47:58.808899949+01:00",
+  "strand_guid": "6888bf56ff0d431234b713e6fcf3a757",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-intake-triage/_lym/shed/dobby-intake-triage/drive-reports/drive-envelope-20261202-211758-8495.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-intake-triage/_lym/shed/dobby-intake-triage/drive-reports/drive-report-20261202-211758-ccc1.md",
+  "snapshot": {
+    "head": "969b6a9b1ced7a26f227442c9597be3c512a08a7",
+    "branch": "dobby-intake-triage",
+    "dirty": {}
+  }
+}
