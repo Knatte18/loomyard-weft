@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Engine broad tests, part 1: the shared rig, the lock interleaving tests, the unsupplied-seam test and the add, remove, checkout, detach, cleanup and prune flows** | [`fabric-tests-locks`](design-fabric-tests-locks.md)<br>[Sketch](decision-fabric-tests-locks.md) | darn · light | PR-Review | neve |  | 3h<br>3h | fabric, git |
+| T2 | **Engine broad tests, part 1: the shared rig, the lock interleaving tests, the unsupplied-seam test and the add, remove, checkout, detach, cleanup and prune flows** | [`fabric-tests-locks`](design-fabric-tests-locks.md)<br>[Sketch](decision-fabric-tests-locks.md) | darn · light | landing · Finalize | neve |  | 3h<br>3h | fabric, git |
 
 ## Layer A (1)
 

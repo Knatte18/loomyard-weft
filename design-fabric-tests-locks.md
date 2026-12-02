@@ -1,6 +1,6 @@
 # Engine broad tests, part 1: the shared rig, the lock interleaving tests, the unsupplied-seam test and the add, remove, checkout, detach, cleanup and prune flows
 
-`fabric-tests-locks` · Task · enhancement, fabric, git · running · PR-Review
+`fabric-tests-locks` · Task · enhancement, fabric, git · landing · Finalize
 
 Decision record: [Sketch](decision-fabric-tests-locks.md)
 
