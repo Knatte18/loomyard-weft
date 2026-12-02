@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 9% used, resets Dec 9 13:00 UTC, read 0m ago |
 | `account2` | 5h 8% used, resets Dec 2 22:00 UTC, read 0m ago · 7d 1% used, resets Dec 9 16:00 UTC, read 0m ago |
-| New worktree's account | `account2`: five_hour: 92% headroom, resets in 4h03m, 22.8%/h |
+| New worktree's account | `account2`: five_hour: 92% headroom, resets in 4h02m, 22.8%/h |
 | Warning | the machine file holds the retired keys claude.registered_accounts, which read as absent; the accounts are registered with `lym claude account register <n>`; way forward: lym config claude --layer machine --unset registered_accounts |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -185,7 +185,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) | darn · light | Code-Burler-Review | neve |  | 39m<br>12m | gate, farm |
-| T3 | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | darn · docs | Drift-Recheck | neve |  | 2d<br>1h | farm, gate |
+| T3 | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | darn · docs | landing · Finalize | neve |  | 2d<br>1h | farm, gate |
 
 ### Enhancements (2)
 
