@@ -1,6 +1,6 @@
 # tmux-tier tests fail in bulk on the farm
 
-`farm-tmux-tier-fails` · Note · bug, gate, farm
+`farm-tmux-tier-fails` · Task · bug, gate, farm · draft
 
 ## Seen (2026-12-02)
 
@@ -12,7 +12,22 @@ The kernel log held `potentially unexpected fatal signal 6` and `11` for `sh` an
 which points at the runner's namespaces or syscall filter killing the tests' tmux servers.
 The same tests pass on Neve.
 
-## Idea
+## Operator decision (2026-12-02)
 
-- Find why a tmux server dies under the farm runner: run one real-tmux test on the farm and read the signal, the filter's log and the namespace setup.
-- Until it is fixed, the farm takes no tmux tier: the placement sends tier2 to the caller's machine.
+Diagnose it now, while Septim's farm is up, straight over SSH, and fix it in this run.
+
+## Work
+
+- Septim's WSL2 is reached as root with `ssh -p 2222 root@septim.lan`; the farm server `lymfarm` runs there and connects to Neve's listener.
+- Reproduce one failing real-tmux test inside WSL2 the way the farm runner runs it: as `lymfarm-run`, in its namespaces, under its syscall filter, with its `HOME` and `TMPDIR`.
+  Then without each of those in turn, to find which one kills the tmux server.
+  Read the signal, `dmesg`, the filter's audit lines and `strace` of the tmux server.
+- Fix the cause in lym (the farm runner, its filter, or the tmux setup the tests get) and add a test that pins it where a test can.
+- Prove the fix with real-tmux tests on Septim.
+- Never touch the farm's own tmux session `lymfarm` (socket `/tmp/tmux-0/default`), and never stop `lymfarm` without asking the parent.
+- Run any sampler or long watch loop with `run_in_background`, bounded to what it watches; never block the session on one.
+
+## Cap
+
+- Diagnosis over SSH: as many short commands as the cause needs, with at most 20 runs of a single real-tmux test (one `-run` filter each) on Septim.
+- Proof of the fix: at most 2 runs of one tmux-tier package on Septim, and 1 `lym gate test --tier 2` call naming that package and a filter.
