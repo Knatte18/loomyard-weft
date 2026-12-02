@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-hub-event-writers.md)
 
-Depends on: [`hub-event-record`](design-hub-event-record.md), [`heddle-renders-board-policy`](design-heddle-renders-board-policy.md)
+Depends on: [`hub-event-record`](design-hub-event-record.md)
 
 Filed from the Sketch `intake-under-full-autonomy`.
 

@@ -255,30 +255,6 @@
       "record_body_sha256": "8143b16a029730c923519a6737a654e590130d2b4586b8f59507eff205737814"
     },
     {
-      "id": 1954,
-      "handle": "T3",
-      "slug": "septim-farm-trial",
-      "title": "Septim farm trial",
-      "kind": "task",
-      "labels": [
-        "farm",
-        "gate",
-        "research"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The operator-started trial of the gate farm on Septim and what it measures",
-      "body": "The trial of the gate farm on Septim, which only the operator can start (D21 of the farm's design).\nThe operator started it on 2026-12-02.\nSleep and wake are out of the trial (operator, 2026-12-02): the operator shuts Septim and its listener down when the farm is not in use.\n\nIt measures:\n\n- The pairing from a fresh base distro, including that `sha256sum` is present in it.\n  Since `farm-pair-bootstrap` landed, one pasted `lym gate farm pair` command pairs a fresh distro: the start script fetches `lymfarm` by digest over the LAN and checks it.\n  The trial runs that paste on the real Windows and WSL2 pair, the desktop shortcut, the fetch across the LAN and the \"Press a key to close this window.\" wait, which its tests did not run.\n- The start probes on a Septim set up as D19 says.\n- Two concurrent runs, with their peak memory beside a full RAM root.\n- Verdict parity with Neve on one tree.\n- A listing of what changed on WSL2's disk across a run.\n- Whether `/mnt/wslg` is still mounted once `guiApplications=false` is set.\n- A comparison of a real `apt-get update` and install run as root, a held-lock answer included, with their recordings.\n- Name resolution of the caller from inside WSL2.\n- The listener lock probe on Windows.\n\n## Access (2026-12-02)\n\nNeve reaches Septim's WSL2 as root with `ssh -p 2222 root@septim.lan`, through a NAT port proxy the operator's `neve-tilgang.cmd` sets up at every logon.\nWSL2 stays up through a minimized Windows window titled \"Neve SSH\"; closing it ends the access.\nSeptim must keep NAT networking: mirrored networking is ruled out because it makes the farm very slow (operator).\nThe run uses that SSH access for every step inside WSL2.\nEvery step that needs Windows or the operator's hands (the paste into a fresh distro's Windows console, the desktop shortcut, the \"Press a key\" wait, the Windows listener lock probe)\ngoes to the parent as one question listing the exact steps, and the parent asks the operator.\n\n## Cap\n\n- One pairing from a fresh distro.\n- One start-probe pass.\n- One pair of concurrent runs of `lym gate test --upto 2` on one tree, measured once.\n- One verdict-parity comparison: the same tree's `lym gate test --upto 2` on Neve and on the farm, once each.\n- One `apt-get update` plus one install as root, and one held-lock answer.\n- The disk listing, the `/mnt/wslg` check and the name-resolution check, once each.\n\nThe report goes to `docs/research/` and lands as the run's commit.\n",
-      "status": "done",
-      "created": "2026-11-30T10:18:06Z",
-      "revised": "2026-12-02T16:48:18Z",
-      "released": "2026-12-01T15:07:31Z",
-      "profile": "docs",
-      "project": "gate-farm"
-    },
-    {
       "id": 1978,
       "handle": "P1",
       "slug": "gate-time-down",
@@ -315,7 +291,7 @@
       "isolated": false,
       "brief": "Narrowed tier0 for Go-only changes; whole tier0 for any other file outside docs and for every beam landing",
       "body": "## Seen\n\n`4dc99a25d` (`finalize-tier0-merged-scope`) narrows `Finalize`'s tier0 to the packages the merged change reaches when the parent moved, and `d193c1ae0` narrows its gate on an unmoved parent.\nThe import graph is exact for Go code, but a narrowed landing misses a test that a change reaches outside imports,\nsuch as one that reads testdata, templates, skills or config templates, or another package's files by path.\nSuch a miss lands faulty code on the parent.\nThe coverage maps (`077e1f48a`, `docs/research/testmap-worth-evaluation.md`) were removed for their upkeep cost, so the fix keeps no map.\n\n## Operator decision (2026-12-02)\n\nA landing runs tier0 whole, before it merges, when the narrowing cannot be trusted:\n\n- A task landing whose change touches only `.go` files keeps the narrowed tier0.\n- A task landing whose change touches any other file, outside `docs/`, runs tier0 whole (about 100 s).\n- A beam landing on its parent always runs tier0 whole.\n\nThis hub lands most tasks on `main` with no beam between, so the first two rules carry the safety here.\nA run after the merge, on a schedule, is rejected: it finds faulty code only once it has landed.\n\n## Open for Discussion\n\n- Whether the narrowed scope already takes in tests that build and run the `lym` binary, which depend on the whole module;\n  if not, the narrowed scope adds them, or a change that reaches the binary runs tier0 whole.\n- Whether the rules belong in `Finalize`'s scope choice alone or also in the landing queue's batch gate.\n",
-      "status": "starting · Seed-Child",
+      "status": "running · Darn-Write",
       "created": "2026-11-30T17:58:03Z",
       "revised": "2026-12-02T18:02:36Z",
       "released": "2026-12-02T18:02:37Z",
@@ -637,30 +613,6 @@
       "project": "fabric-core",
       "discussed": true,
       "record_body_sha256": "bff8e9d6a28c1ddd3498dcdf8a595cad067e5b6a08636e10d3b11f0edbca4a3b"
-    },
-    {
-      "id": 2125,
-      "handle": "T9",
-      "slug": "heddle-renders-board-policy",
-      "title": "Heddle renders skills such as board-policy, with repository rules beside lym defaults",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "heddle",
-        "orch",
-        "board"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Move board-policy into heddle as a rendered skill so a hub keeps its own board rules, the motif rule first",
-      "body": "## Operator view (2026-12-02)\n\nRepository-specific instructions such as board policy belong in heddle, so everything of that kind is kept in one place.\nA skill can be rendered from heddle entries like any other target.\n\n## Seen (2026-12-02)\n\n`ly:board-policy` is a plugin skill, `plugins/ly/skills/board-policy/SKILL.md`, shipped to every hub with the plugin.\nChanging a rule in it for one repository means a landing on lym's `main` and a deploy,\nand the rule then holds for every hub.\nThe operator wanted a rule only this hub needs: propose a motif only when the work is expected to split into three or more tasks,\nor when its design is open enough to need a Discussion with the operator;\notherwise send it straight to darn, with profile `solid` when it needs more review.\nA motif costs about 26 USD for Discussion alone, against about 10 USD for a darn `light` run (`lym report cost`, 2026-11-25 to 2026-12-02).\n\n## Idea\n\n- Heddle gains a skill target: a skill whose text heddle renders from its layers, the shipped layer holding lym's general policy\n  and the repository layer adding or overriding rules for the hub.\n- `ly:board-policy` moves into heddle as the first such skill, so a hub changes its board policy with `lym heddle` and no release.\n- The motif rule above is the first repository entry.\n",
-      "status": "done",
-      "created": "2026-12-02T09:26:15Z",
-      "revised": "2026-12-02T13:22:16Z",
-      "released": "2026-12-02T13:22:16Z",
-      "profile": "solid"
     },
     {
       "id": 2132,
@@ -1127,8 +1079,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "hub-event-record",
-        "heddle-renders-board-policy"
+        "hub-event-record"
       ],
       "isolated": false,
       "brief": "",
@@ -1209,6 +1160,26 @@
       "body": "## Seen (2026-12-02)\n\n`pr-review-pair-verb`'s tests hand-write GitHub's answers instead of replaying recordings of real GitHub.\nCode-Bouncer flagged it as a BLOCKING design finding (`prreview-tests-hand-write-github`); the operator accepted the gap to land the verb.\nRecording real answers needs a tier3 run against real GitHub, an outward act.\n\n## Idea\n\nRecord GitHub's answers for the pull-request checkout and review paths once, in a tier3 run the operator approves,\nand swap the hand-written answers in the tests for those recordings.\n",
       "created": "2026-12-02T17:38:21Z",
       "revised": "2026-12-02T17:38:21Z"
+    },
+    {
+      "id": 2163,
+      "handle": "B1",
+      "slug": "farm-tmux-tier-fails",
+      "title": "tmux-tier tests fail in bulk on the farm",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Real-tmux tests lose their servers under the farm runner on Septim; keep tier2 off the farm until fixed",
+      "body": "## Seen (2026-12-02)\n\n`septim-farm-trial`'s report (`docs/research/gate/septim-farm-trial-2026-12-02.md`, section \"tmux-tier tests on the farm\") shows tier2 failing in bulk on Septim's farm:\n341 failed of 39 282 in one run (1 241.7 s), 253 of 39 041 in another, all real-tmux tests.\nThe messages are `no server running on \u003csocket\u003e`, `error connecting to \u003csocket\u003e` and `server exited unexpectedly`, for sockets under the runner's `TMPDIR` on the RAM root.\nOne `reedengine.test` sat idle for over 16 minutes.\nThe kernel log held `potentially unexpected fatal signal 6` and `11` for `sh` and `lymfarm` near the run's start,\nwhich points at the runner's namespaces or syscall filter killing the tests' tmux servers.\nThe same tests pass on Neve.\n\n## Idea\n\n- Find why a tmux server dies under the farm runner: run one real-tmux test on the farm and read the signal, the filter's log and the namespace setup.\n- Until it is fixed, the farm takes no tmux tier: the placement sends tier2 to the caller's machine.\n",
+      "created": "2026-12-02T18:04:14Z",
+      "revised": "2026-12-02T18:04:14Z",
+      "project": "gate-farm"
     }
   ],
   "prime_owner": "neve",
