@@ -1,0 +1,17 @@
+{
+  "slug": "heddle-renders-board-policy",
+  "handle": "T9",
+  "title": "Heddle renders skills such as board-policy, with repository rules beside lym defaults",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "561dfce7e5563839fd0e3dd22bcde61725759f08",
+  "landing_time": "2026-12-02T18:02:35Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
