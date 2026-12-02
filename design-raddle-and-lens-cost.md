@@ -1,6 +1,6 @@
 # Raddle files fewer, larger parts with risk dependencies and light darn parts; review lenses stop asking for a test row per branch
 
-`raddle-and-lens-cost` · Task · enhancement, stencil, loom, lenses, profiles · starting · Worktree-Create
+`raddle-and-lens-cost` · Task · enhancement, stencil, loom, lenses, profiles · starting · Seed-Child
 
 # Raddle splits a Sketch into too many tasks (`raddle-fewer-larger-parts`)
 
