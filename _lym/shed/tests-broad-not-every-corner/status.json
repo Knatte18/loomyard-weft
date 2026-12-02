@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -166,6 +166,52 @@
       "output": "",
       "at": "2026-12-02T07:17:54Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tests-broad-not-every-corner/_lym/landing/summary.md",
+      "at": "2026-12-02T07:19:16Z",
+      "started_at": "2026-12-02T07:17:54Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T07:18:29.174887244Z",
+          "end": "2026-12-02T07:18:29.174948499Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T07:19:14.377662137Z",
+          "end": "2026-12-02T07:19:14.377720587Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-02T07:18:29.303361203Z",
+          "end": "2026-12-02T07:18:29.303598739Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-02T07:18:29.380500813Z",
+          "end": "2026-12-02T07:18:56.327011181Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-02T07:18:56.964828835Z",
+          "end": "2026-12-02T07:19:14.095025201Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-02T07:19:14.471059242Z",
+          "end": "2026-12-02T07:19:14.471091042Z"
+        }
+      ]
     }
   ],
   "product": {
