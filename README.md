@@ -251,20 +251,25 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn | T8 |  |  | 1d<br>29m | loom, dobby, batten, tender |
 
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T33 | `draft` **A run profile can set the plan writer lens fan, or turn it off**<br>• Open tapestry.plan.lenses to the local layer so a profile can bench the plan writer with and without its forks | [`plan-lenses-profile-key`](design-plan-lenses-profile-key.md) | darn |  |  |  | 46m<br>0m | loom, profiles, weaver, config |
+
 ### Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 2w<br>2w | shuttle |
 
-### Enhancements (6)
+### Enhancements (5)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 19h<br>19h | testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 3d<br>21h | weaver |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  |  | 1d<br>1d | reed, testkit |
-| E7 |  | **A run profile can set the plan writer lens fan, or turn it off**<br>• Open tapestry.plan.lenses to the local layer so a profile can bench the plan writer with and without its forks | [`plan-lenses-profile-key`](design-plan-lenses-profile-key.md) |  |  | 46m<br>0m | loom, profiles, weaver, config |
 | E8 |  | **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) |  |  | 28m<br>28m | gate, report |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  |  | 21h<br>21h | claude, gate, testkit |
 
