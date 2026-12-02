@@ -1,0 +1,16 @@
+{
+  "slug": "manifest-parity-review-leftovers",
+  "handle": "T13",
+  "title": "Fix the launch-manifest-parity review findings left on main",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9442fd9d573ed8d4fcaa513a5698bc7b58df65b6",
+  "landing_time": "2026-12-02T10:29:23Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
