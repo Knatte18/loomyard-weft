@@ -1,0 +1,16 @@
+{
+  "slug": "budget-package-check",
+  "handle": "T10",
+  "title": "The gate fails a touched Go test package over its time budget after one re-run, with hub-set exemptions",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1f8fe3fef2bfcdaa29b790333dcff81c4736fd3d",
+  "landing_time": "2026-12-02T16:45:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
