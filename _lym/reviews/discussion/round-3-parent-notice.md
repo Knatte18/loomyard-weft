@@ -1,0 +1,1 @@
+Review segment of task `intake-under-full-autonomy` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/intake-under-full-autonomy/_lym/reviews/discussion/round-3-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept intake-under-full-autonomy".
