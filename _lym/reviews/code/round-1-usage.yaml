@@ -21,6 +21,10 @@ review:
     fork_fresh_tokens: 78626
     fork_cache_read_tokens: 505670
     fork_fresh_share: 0.43574836925498367
+fix:
+    model: sonnet
+    effort: medium
+    tokens_known: false
 seed:
     - engine: claude
       model: sonnet
