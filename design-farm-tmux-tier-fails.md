@@ -1,6 +1,6 @@
 # tmux-tier tests fail in bulk on the farm
 
-`farm-tmux-tier-fails` · Task · bug, gate, farm · draft
+`farm-tmux-tier-fails` · Task · bug, gate, farm
 
 ## Seen (2026-12-02)
 
