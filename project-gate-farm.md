@@ -1,6 +1,6 @@
 # P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server
 
-Rendered 2026-12-02 09:22 UTC; every age below is as of then.
+Rendered 2026-12-02 09:26 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-farm`](design-gate-farm.md) · Age 2d · Owner `neve`
@@ -14,16 +14,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Farm update refusals name a working way forward and keep each build; per-tier counts keyed to the farm**<br>• Two farm update refusal bugs and the per-farm tier_parallel override, in the farm server and the gate farm caller | [`farm-refusals-and-tier-counts`](design-farm-refusals-and-tier-counts.md) | darn | Darn-Write | neve |  | 1h<br>8m | farm, gate, config |
+| T4 | **Farm update refusals name a working way forward and keep each build; per-tier counts keyed to the farm**<br>• Two farm update refusal bugs and the per-farm tier_parallel override, in the farm server and the gate farm caller | [`farm-refusals-and-tier-counts`](design-farm-refusals-and-tier-counts.md) | darn | Darn-Write | neve |  | 1h<br>11m | farm, gate, config |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 1d<br>12h | farm, gate |
+| R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 1d<br>13h | farm, gate |
 
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 16h<br>12h | farm, gate |
+| E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 16h<br>13h | farm, gate |
