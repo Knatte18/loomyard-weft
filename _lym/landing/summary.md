@@ -1,46 +1,48 @@
-# Every board view shows the account a running task runs on, as `A [1]`
+# Board views show the account a running task runs on, as `A [1]`
 
-The board views used to show a task's account setting, such as `auto → B` or `account B (inherited)`.
-That told which setting a task follows, not which account its sessions use,
-and the letter shown was the one recorded at launch, which goes stale once the hub's letters or the machine's map change.
-Now every view shows, for each running task, only the account its sessions run on.
+Every board view now shows, for each task whose worktree holds an account row on the rendering machine, the account its sessions run on.
+The cell is the row's account number with the hub letter that maps to that number now, such as `account A [1]`.
+When no hub letter maps to the number, the cell reads `account [1]`.
+The views are `lym board list --text`, the README's Account column and each entry's head in `board.html`.
+
+Before, `list --text` showed only the resolved setting, such as `account 1 (inherited)`, and added `runs on 2` when the row differed.
+A task running on the account it inherited showed no account it ran on, and no view showed the hub letter.
+A letter's number is the machine's map and can change, so a bare number did not say which account a task used.
 
 ## What changes
 
-- The README's Account column, each entry's head in `board.html` and `lym board list --text` show, for each task whose worktree holds a row on the rendering machine,
-  the account number that row names with the hub letter that maps to it now: `A [1]`, or `[1]` when no hub letter maps to the number.
-  The listing prints it as `account A [1]`.
-- A task with no row on the machine, a note, a project and the root show no account.
-  No view shows an entry's own `account` field, the resolved setting, `(inherited)`, the beam-not-on-this-machine cell, or the letter the row recorded at its pick.
-  `lym claude account show` in the worktree still prints the setting and the recorded letter.
-- `shuttleengine.HeldAccount` gains `Letters`: the hub letters that map to the row's account number now, in alphabetical order.
-  The Claude engine computes them from the hub's `claude.account_letters` and the machine's `claude.account_numbers`,
-  and reads the machine's account registry only while the hub sets no list of letters.
-- `boardengine.ListedAccount` is now a number, a letter and an unread flag.
-  `hubgeom.ListedAccounts` takes task slugs and reads each worktree's row, so it no longer walks the board's project chain;
-  `hubgeom.ListedEntry` is gone, and the `list --text` account read no longer reads the board.
-- The package docs of `boardengine`, `boardcli`, `hubgeom` and `claudeengine`, and `docs/reference/claude-accounts.md`, describe the new cell.
+- A task with no row on the rendering machine, a note and a project show no account.
+  An open plain project still names its account in its facts line.
+- The setting a row was resolved from, the `(inherited)` marker, the `auto → B` form and the unresolved-beam text are gone from the views.
+  `lym claude account show` in the worktree prints the setting and the letter recorded at launch for backtracking a pick.
+- A row that does not read shows `account not read`, with one warning per listing or render.
+- `hubgeom.ListedAccounts` now takes the task slugs alone.
+  It no longer walks the project chain or the settings lookup, so the `ListedEntry` type and the board read it needed are removed.
+- `boardengine.ListedAccount` holds `Number`, `Letter` and `Unread`.
+  `ViewEntry.Account` is empty for an entry with no such account instead of falling back to the entry's own account field.
+- `docs/reference/claude-accounts.md`, the package docs and `pattern/PATTERN-config-layers.md` describe the new cell.
 
 ## Design decisions
 
-- The cell takes the first hub letter that maps to the number, in alphabetical order, the same letter an `auto` pick records for that number.
-- The README's Settings table still shows each place's `beam.account` and `beam.task_account`,
-  and an open plain project's facts line still names its own `account` field.
-  Those describe a place's configuration rather than a task's account, and are the only views of it on the board.
-- A failed row read still shows `not read`, so a broken account file is visible rather than looking like an idle task.
+- `shuttleengine.HeldAccount` gains `Letters`, the hub letters that map to the row's number now, in alphabetical order.
+  They follow the hub's letters and the machine's map as they stand, so they may lack the letter the pick recorded.
+  The cell shows the first one.
+- `claudeengine.HeldAccount` computes `Letters` through the new `lettersNow`.
+  While the hub sets no list of letters, the hub's letters follow the machine's registry, so `lettersNow` reads it.
+  That read can seed the registry on a machine that holds none, so the `HeldAccount` contract now says it writes no row
+  but may write that one-time seed.
+- `HeldAccount` now also fails when `claude.yaml` does not read, where before only the account file could fail.
 
-## Tests
+## To check
 
-- `TestClaude_HeldAccount_NamesTheHubLettersOfItsNumberNow` pins the letters for a number the hub's list remaps, one the machine's map gives two letters, one no letter maps to, and the registered-numbers case with no hub list.
-- `TestListedAccount_Text` pins `A [1]`, `[3]` and `not read`.
-- `TestRenderToDisk_ShowsTheAccounts` pins the README and `board-data.js` cells and that an entry's own account field and setting no longer show.
-- `TestListedAccountCells` drives the listing over a hub with a letter list: a remapped row, a pinned row, a number with no letter, a task with no row, a note and the root.
-
-## To check by hand
-
-- On a real hub, render the board with a running task and confirm `board.html` shows `account A [1]` in the entry's head.
+- `pattern/PATTERN-config-layers.md`: its bullet on the account each task shows now says `hubgeom.ListedAccounts` reads it
+  from the worktree row and the current hub letters, with no setting lookup.
+  Check that the bullet matches `hubgeom.ListedAccounts`.
+- Run `lym board list --text` and render the board on a hub with a running task on an inherited account,
+  a task on a number no hub letter maps to, and a task with no row.
+  The tests cover the cell text and the listing, but the views were not run by hand.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** board
+**Blast radius:** shuttleengine
