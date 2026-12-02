@@ -1,0 +1,1856 @@
+diff --git a/internal/gatecli/cardfixer_test.go b/internal/gatecli/cardfixer_test.go
+index acbf359e7..6abdb1c42 100644
+--- a/internal/gatecli/cardfixer_test.go
++++ b/internal/gatecli/cardfixer_test.go
+@@ -388,6 +388,7 @@ func TestRunWithFixer(t *testing.T) {
+ 	}{
+ 		{name: "RunnerCrashLineSpawnsNone", code: 134, closing: gateslot.RunnerCrashLine("tier1 (exit 134, SIGABRT)")},
+ 		{name: "MemoryPressureLineSpawnsNone", code: 1, closing: gateslot.MemoryPressureLine("tier1 (exit 1)")},
++		{name: "BudgetOnlyLineSpawnsNone", code: 1, closing: "budget findings: example.com/m/slow; other failures: none; way forward: cut the tests"},
+ 	} {
+ 		t.Run(unjudged.name, func(t *testing.T) {
+ 			t.Parallel()
+@@ -405,6 +406,19 @@ func TestRunWithFixer(t *testing.T) {
+ 		})
+ 	}
+ 
++	t.Run("BudgetLineBesideAFailureSpawnsAFixerWhoseReportLeavesItOut", func(t *testing.T) {
++		t.Parallel()
++		rig := newFixerRig(t, 1, 1)
++		rig.closing = "budget findings: example.com/m/slow; other failures: stand; way forward: cut the tests\n"
++		rig.runRequest(request)
++		if len(rig.fixer.specs) != 1 {
++			t.Fatalf("spawned %d fixers; want one for the failure beside the budget line", len(rig.fixer.specs))
++		}
++		if report, err := os.ReadFile(rig.run.path(fixerReportFile)); err != nil || string(report) != "failure report 1\n" {
++			t.Errorf("fixer report = %q, %v; want the first run's stderr without its budget line", report, err)
++		}
++	})
++
+ 	t.Run("DeadFixerCarriesTheDeadNote", func(t *testing.T) {
+ 		t.Parallel()
+ 		rig := newFixerRig(t, 1, 1)
+diff --git a/internal/gatecli/detachfixer.go b/internal/gatecli/detachfixer.go
+index d5a0b9a80..34c8cf5c6 100644
+--- a/internal/gatecli/detachfixer.go
++++ b/internal/gatecli/detachfixer.go
+@@ -104,6 +104,7 @@ func (d detachRun) watchPhase(ctx context.Context, leaseRead time.Duration) (con
+ // The first run's result ends the call for a pass, an abandoned exit, or a non-zero exit with nothing on stderr.
+ // A refusal leaves such an exit.
+ // It also ends the call for a red verdict whose every failed run crashed its test runner.
++// It ends the call for one whose only failures are test packages over their time budget too.
+ // It also ends the call for a request that is not `test`, and for a request the seam turns down or errors on.
+ func (d detachRun) runWithFixer(ctx context.Context, request detachRequest, gateTree func() *cobra.Command, seams detachSeams) detachExit {
+ 	if request.Verb != verbTest {
+@@ -119,7 +120,7 @@ func (d detachRun) runWithFixer(ctx context.Context, request detachRequest, gate
+ 		return exit
+ 	}
+ 	first := d.runRequest(ctx, request, gateTree, seams.leaseRead())
+-	if !on || first.Abandoned || first.Code == 0 || !d.holdsFailureReport() || d.endedUnjudged() {
++	if !on || first.Abandoned || first.Code == 0 || !d.holdsFailureReport() || d.endedUnjudged() || d.endedBudgetOnly() {
+ 		return first
+ 	}
+ 	return d.fixAndRerun(ctx, request, gateTree, seams, kit, store, first)
+@@ -144,6 +145,17 @@ func (d detachRun) endedUnjudged() bool {
+ 	return crashed || pressured
+ }
+ 
++// endedBudgetOnly reports whether the run's stderr file holds a budget line stating no other failure stands beside it.
++// Cutting a package's tests to meet a time is a design call for the writer, so no cold fixer gets it.
++func (d detachRun) endedBudgetOnly() bool {
++	report, err := os.ReadFile(d.path(stderrFile))
++	if err != nil {
++		return false
++	}
++	_, othersStand, found := gateslot.FindBudgetFindings(string(report))
++	return found && !othersStand
++}
++
+ // settleLiveFixer waits on the live fixer record of an earlier run before the gate runs, under `phaseFixing`.
+ // It stops the record's strand when the record cannot be attached to: the card fixer is off or the wait failed.
+ // It marks the record dead only once that stop succeeded.
+@@ -193,7 +205,8 @@ func (d detachRun) settleLiveFixer(ctx context.Context, request detachRequest, s
+ 
+ // fixAndRerun hands a red verdict to a cold fixer, then runs request again over the tree the fixer left.
+ // The phase is `phaseFixing` from before the spawn until the re-run starts.
+-// The report the fixer reads is the first run's stderr.
++// The report the fixer reads is the first run's stderr with its budget line left out,
++// so a fixer handed test failures beside budget findings never acts on the findings.
+ // A launch that cannot be built or started ends with the first run's exit and a stderr line saying no fixer ran.
+ // A passed lease or a terminating signal during the phase stops the fixer and ends the call abandoned.
+ // It marks the fixer's record dead only once the stop succeeded.
+@@ -202,7 +215,7 @@ func (d detachRun) fixAndRerun(ctx context.Context, request detachRequest, gateT
+ 	reportPath, replyPath := d.path(fixerReportFile), d.path(fixerReplyFile)
+ 	report, err := os.ReadFile(d.path(stderrFile))
+ 	if err == nil {
+-		err = fsx.AtomicWriteBytes(reportPath, report)
++		err = fsx.AtomicWriteBytes(reportPath, []byte(gateslot.WithoutBudgetLines(string(report))))
+ 	}
+ 	if err != nil {
+ 		return d.endUnfixed(first, "the failure report could not be written", err)
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index b5c0957a3..04050c2d7 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -875,6 +875,8 @@
+ // It appends the fixer's reply or the dead note to the re-run's stderr under `## Cold fixer reply`.
+ // A pass, an abandoned exit, a `card-verify` request and a refusal end with the first run's result.
+ // So do a red verdict holding `gateslot.RunnerCrashLine` or `gateslot.MemoryPressureLine` and a failed spawn.
++// So does a red verdict whose budget line states no other failure, since cutting tests to a time is the writer's call;
++// the report a fixer gets for other failures leaves the budget line out.
+ // A passed lease or a terminating signal during the phase stops the fixer and the run ends abandoned.
+ // A run in the phase `fixing` is joinable under changed dirty paths,
+ // so a caller's repeated call joins whatever tree the fixer is changing.
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index db5150977..9c9d692b1 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -171,6 +171,8 @@
+ // Each such line has one renderer.
+ // It also has one finder.
+ // A site therefore tells a runtime's crash, or a memory limit other load filled, from a failing test.
++// FindBudgetFindings finds the budget line, which names the test packages over their time budget.
++// It says whether another failure stands beside them, so a site tells a result whose only failures they are.
+ //
+ // # Red-first call
+ //
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 46f54b586..fb28b9f3f 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -1,5 +1,5 @@
+-// runlog.go writes the diagnostic record and log of each tier run under the gate directory;
+-// it also renders and finds the timeout, runner crash, memory pressure and tier summary lines that a log carries.
++// runlog.go writes the diagnostic record and log of each tier run under the gate directory.
++// It also renders and finds the timeout, runner crash, memory pressure, budget and tier summary lines of a log.
+ 
+ package gateslot
+ 
+@@ -413,6 +413,44 @@ func FindMemoryPressureStop(log string) (runs string, ok bool) {
+ 	return findClosingRuns(log, memoryPressurePrefix)
+ }
+ 
++// budgetFindingsPrefix opens the budget line, which FindBudgetFindings documents.
++const budgetFindingsPrefix = "budget findings: "
++
++// budgetOthersClause opens the budget line's second clause, which states whether another failure stands.
++const budgetOthersClause = " other failures: "
++
++// budgetOthersNone is the second clause's word when no other failure stands beside the findings.
++const budgetOthersNone = "none"
++
++// FindBudgetFindings reads the first budget line in log.
++// A gate call prints it for every result holding a test package over its time budget, with or without other failures.
++// The line opens with budgetFindingsPrefix and names the over-budget packages' import paths joined by ", ".
++// It goes on with `; other failures: none` or `; other failures: stand`, then `; way forward: ` and the way forward.
++// The package list holds no semicolon.
++// packages is that list, and othersStand reports whether another failure stands beside the findings;
++// a second clause naming neither word reads as standing, so a malformed line never hides a failure.
++// ok is false when log holds no budget line.
++func FindBudgetFindings(log string) (packages string, othersStand bool, ok bool) {
++	for _, line := range strings.Split(log, "\n") {
++		rest, found := strings.CutPrefix(strings.TrimRight(line, "\r"), budgetFindingsPrefix)
++		if !found {
++			continue
++		}
++		packages, rest, _ = strings.Cut(rest, ";")
++		others, _, _ := strings.Cut(strings.TrimPrefix(rest, budgetOthersClause), ";")
++		return packages, others != budgetOthersNone, true
++	}
++	return "", false, false
++}
++
++// WithoutBudgetLines returns log with every budget line left out.
++// It serves a reader that must never act on one, such as a cold fixer handed the test failures beside it.
++func WithoutBudgetLines(log string) string {
++	lines := strings.SplitAfter(log, "\n")
++	lines = slices.DeleteFunc(lines, func(line string) bool { return strings.HasPrefix(line, budgetFindingsPrefix) })
++	return strings.Join(lines, "")
++}
++
+ // findClosingRuns returns the runs the first line of log opening with prefix names, up to its first semicolon.
+ // It reports false when no line opens with prefix.
+ func findClosingRuns(log, prefix string) (runs string, ok bool) {
+diff --git a/internal/gateslot/watchdogline_test.go b/internal/gateslot/watchdogline_test.go
+index 0af6f2919..17844e878 100644
+--- a/internal/gateslot/watchdogline_test.go
++++ b/internal/gateslot/watchdogline_test.go
+@@ -1,4 +1,4 @@
+-// watchdogline_test.go covers the CPU watchdog's quit line and the tier timeout line:
++// watchdogline_test.go covers the CPU watchdog's quit line, the tier timeout line and the closing and budget lines:
+ // their rendering and the search a verify gate runs over a log.
+ 
+ package gateslot
+@@ -90,4 +90,32 @@ func TestWatchdogLine(t *testing.T) {
+ 			}
+ 		})
+ 	}
++
++	budgetTests := []struct {
++		name            string
++		log             string
++		wantPackages    string
++		wantOthersStand bool
++		wantOK          bool
++	}{
++		{"the line alone with no other failure", "budget findings: example.com/m/a, example.com/m/b; other failures: none; way forward: cut the tests\r\n", "example.com/m/a, example.com/m/b", false, true},
++		{"the line beside a failed test", FailedRunsPrefix + "tier0 (exit 1)\nbudget findings: example.com/m/a; other failures: stand; way forward: cut the tests\n", "example.com/m/a", true, true},
++		{"a line naming neither word reads as standing", "budget findings: example.com/m/a; way forward: cut the tests\n", "example.com/m/a", true, true},
++		{"a log with no budget line", crashLine + "\n", "", false, false},
++	}
++	for _, tt := range budgetTests {
++		t.Run("Budget_"+tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			packages, othersStand, ok := FindBudgetFindings(tt.log)
++			if packages != tt.wantPackages || othersStand != tt.wantOthersStand || ok != tt.wantOK {
++				t.Errorf("FindBudgetFindings(%q) = %q, %v, %v; want %q, %v, %v", tt.log, packages, othersStand, ok, tt.wantPackages, tt.wantOthersStand, tt.wantOK)
++			}
++		})
++	}
++
++	withBudget := "--- FAIL: TestA (0.00s)\nbudget findings: example.com/m/a; other failures: stand; way forward: cut the tests\r\n" + FailedRunsPrefix + "tier0 (exit 1)\n"
++	if got, want := WithoutBudgetLines(withBudget), "--- FAIL: TestA (0.00s)\n"+FailedRunsPrefix+"tier0 (exit 1)\n"; got != want {
++		t.Errorf("WithoutBudgetLines() = %q; want %q", got, want)
++	}
+ }
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 2daed7ba0..fc48c7416 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -118,6 +118,12 @@
+ // Each row gates the merged tree through internal/verifytree under its own told gate key.
+ // A gate whose result is a runner crash or a memory pressure stop judged no code:
+ // the row halts with LandingStopPrefix, spawns no fixer and writes no landing failure record.
++// A gate whose only failures are test packages over their time budget halts the same way, with no rerun:
++// cutting tests to a time is the writer's design call, which the run's parent settles by sending the run back.
++// A failure beside budget findings takes the flaky rerun, and a rerun that passes halts on the findings alone.
++// When that rerun was the whole call, the call's verified-tree entry is dropped first, so a resume gates again.
++// The queue batch gives up its batch on budget findings alone, in its chain gate or its bisection,
++// so each run lands alone and its own Finalize judges its own touched set.
+ // A failing gate spawns the merge fixer, whose whole change is judged against the size and kind caps.
+ // A change over the caps lands only behind the fix review's approval or the operator's acceptance.
+ // A move of the task branch's remote ref during a fixer session can halt the row.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 363e58978..ce416ff5f 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -1309,6 +1309,7 @@ func (fz *Finalize) mergeAndGate(ctx context.Context, parentHandle parentMerger)
+ // The attempts are read from the attempt record under the row's entry.
+ // A gate whose result is a runner crash or a memory pressure stop judged no code;
+ // it halts with the gate's LandingStopPrefix reason, spawning no fixer and spending no attempt.
++// So does a gate whose only failures are test packages over their time budget.
+ // A pass after the lock was taken again spends from the same attempts,
+ // so a second failed verify never grants a fresh cap.
+ // The fixer's whole change is judged against the size and kind caps from the entry's Baseline.
+@@ -1359,11 +1360,11 @@ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ 		gate.tier0Base = fz.mergeInBase
+ 		logger.Info("landingshed: the merge-in brought parent commits, so the gate's call names the task's merge base with the parent before that merge for tier0 to diff from; a call with explicit targets keeps them", "producer", finalizeName, "base", fz.mergeInBase)
+ 	}
+-	gateReason, unjudged, err := gate.check(ctx, finalizeName, fz.deps.ParentBranch)
++	gateReason, halting, err := gate.check(ctx, finalizeName, fz.deps.ParentBranch)
+ 	if err != nil {
+ 		return fail(ctx, finalizeName, err)
+ 	}
+-	if unjudged {
++	if halting {
+ 		return halt(ctx, finalizeName, gateReason)
+ 	}
+ 	passed := gateReason == ""
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index 66cfff6b5..79237868d 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -101,6 +101,8 @@ func (fz *Finalize) takeBatch(ctx context.Context) ([]batchMember, error) {
+ // A run whose work does not merge onto the chain gets the conflict outcome, and one whose work it holds is left out.
+ // A run left out later, or a parent that moved, rebuilds and gates again, at most landing.batch_max times.
+ // A failed gate is bisected to the run that fails it.
++// A gate failing only on test packages over their time budget gives up the batch, at the chain or in the bisection.
++// Each run then lands alone, and its own Finalize judges its own touched set.
+ // It reports whether it settled the pass.
+ // A false answer leaves the caller to land alone.
+ // A true one with a nil ending is a pass that freed the lock.
+@@ -160,8 +162,16 @@ func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members
+ 			if result.Unjudged() {
+ 				return true, halt(ctx, finalizeName, reason)
+ 			}
++			if result.BudgetOnly() {
++				logBatchGivenUp(result)
++				return false, nil
++			}
++			end, givenUp := fz.bisectBatch(ctx, parent, base, chain.Commits, members, result, notice)
++			if givenUp {
++				return false, nil
++			}
+ 			// A bisection that ends nothing and freed no lock moved nothing, so the chain is built again.
+-			if end := fz.bisectBatch(ctx, parent, base, chain.Commits, members, result, notice); end != nil || fz.lockFreed {
++			if end != nil || fz.lockFreed {
+ 				return true, end
+ 			}
+ 			continue
+@@ -181,7 +191,9 @@ func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members
+ // A failing run that is the caller's own lands nothing, and goes on to its fixer.
+ // A nil ending with no lock freed is a prefix that was not landed, whose chain must be built again.
+ // The runs from the failing one on are marked left out.
+-func (fz *Finalize) bisectBatch(ctx context.Context, parent parentMerger, base string, chain []fabricengine.ChainCommit, members []batchMember, failed verifytree.Result, notice string) *ending {
++// A prefix failing only on test packages over their time budget gives up the batch with nothing landed.
++// givenUp reports that.
++func (fz *Finalize) bisectBatch(ctx context.Context, parent parentMerger, base string, chain []fabricengine.ChainCommit, members []batchMember, failed verifytree.Result, notice string) (end *ending, givenUp bool) {
+ 	// The empty prefix counts as passing and the whole chain as failing.
+ 	passing, failing := 0, len(chain)
+ 	for failing-passing > 1 {
+@@ -189,11 +201,14 @@ func (fz *Finalize) bisectBatch(ctx context.Context, parent parentMerger, base s
+ 		result, reason, end := fz.gateChainCommit(ctx, chain[middle-1].Commit)
+ 		switch {
+ 		case end != nil:
+-			return end
++			return end, false
+ 		case reason == "":
+ 			passing = middle
+ 		case result.Unjudged():
+-			return halt(ctx, finalizeName, reason)
++			return halt(ctx, finalizeName, reason), false
++		case result.BudgetOnly():
++			logBatchGivenUp(result)
++			return nil, true
+ 		default:
+ 			failing, failed = middle, result
+ 		}
+@@ -201,7 +216,7 @@ func (fz *Finalize) bisectBatch(ctx context.Context, parent parentMerger, base s
+ 
+ 	culprit := chain[failing-1]
+ 	if err := fz.deps.Queue.SetOutcome(culprit.Slug, landingqueue.OutcomeFailed, culprit.Commit); err != nil {
+-		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: set the failed outcome of %s: %w", finalizeName, culprit.Slug, err))
++		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: set the failed outcome of %s: %w", finalizeName, culprit.Slug, err)), false
+ 	}
+ 	logger.Warn("landingshed: the batch gate fails on a run's work", "producer", finalizeName, "slug", culprit.Slug, "commit", culprit.Commit, "log", failed.Log)
+ 	for _, link := range chain[passing:] {
+@@ -213,10 +228,16 @@ func (fz *Finalize) bisectBatch(ctx context.Context, parent parentMerger, base s
+ 	}
+ 	if passing == 0 {
+ 		fz.removeDetachMarker()
+-		return fz.failAsCulprit(ctx, base, failed)
++		return fz.failAsCulprit(ctx, base, failed), false
+ 	}
+-	_, end := fz.landPrefix(ctx, parent, base, chain[:passing], members, notice)
+-	return end
++	_, end = fz.landPrefix(ctx, parent, base, chain[:passing], members, notice)
++	return end, false
++}
++
++// logBatchGivenUp logs that the batch gate gives up the batch on a result whose only failures are over a time budget.
++// A budget is judged over one run's own touched set, so the chain's result blames no run.
++func logBatchGivenUp(result verifytree.Result) {
++	logger.Info("landingshed: the batch gate's only failures are test packages over their time budget, so the batch is given up and each run lands alone", "producer", finalizeName, "packages", result.BudgetFindings, "log", result.Log)
+ }
+ 
+ // failAsCulprit takes a run whose own work fails the batch gate on base to its fixer, without gating again.
+diff --git a/internal/landingshed/fixerrun.go b/internal/landingshed/fixerrun.go
+index de7eb093d..5bd6a4b34 100644
+--- a/internal/landingshed/fixerrun.go
++++ b/internal/landingshed/fixerrun.go
+@@ -61,9 +61,9 @@ const (
+ 	// fixerEndPushed is a session during which the task branch's remote ref was deleted or moved.
+ 	// A move counts only when the new tip holds commits that the task head after the session lacks.
+ 	fixerEndPushed fixerEnd = "pushed"
+-	// fixerEndUnjudged is a landing gate after a turn whose result judged no code:
+-	// a runner crash or a memory pressure stop.
+-	fixerEndUnjudged fixerEnd = "unjudged"
++	// fixerEndGateHalt is a landing gate after a turn whose result no turn mends:
++	// a runner crash or a memory pressure stop, which judged no code, or failures that are all over a time budget.
++	fixerEndGateHalt fixerEnd = "gate-halt"
+ )
+ 
+ // fixerOutcome is how a fixer run ended and what the halt that follows names.
+@@ -85,8 +85,8 @@ type fixerOutcome struct {
+ 	taskHead string
+ 	// dirty lists the uncommitted or untracked paths the last turn left; set for a dirty end.
+ 	dirty []string
+-	// unjudged is the landing gate's halt reason naming the runs that judged no code; set for an unjudged end.
+-	unjudged string
++	// gateHalt is the landing gate's halt reason; set for a gate-halt end.
++	gateHalt string
+ }
+ 
+ // fixerRun runs the merge fixer for one row.
+@@ -333,8 +333,8 @@ func (s *fixerSession) halt(end fixerEnd, findings string) (shuttleengine.GateRe
+ // A dirty tree with a turn left charges that turn and re-prompts naming the paths,
+ // so the fixer commits or deletes what it left; with none left, the run ends dirty.
+ // A failing gate with a turn left charges that turn and re-prompts; with none left, the run ends spent.
+-// A gate whose result judged no code ends the run as unjudged, whatever turns are left;
+-// no turn mends such a gate.
++// A gate whose result judged no code, or whose only failures are over a time budget, ends the run as a gate halt.
++// It does so whatever turns are left, since no turn mends such a gate.
+ func (s *fixerSession) check() (shuttleengine.GateResult, error) {
+ 	result, err := s.judge()
+ 	if err != nil {
+@@ -381,13 +381,13 @@ func (s *fixerSession) judge() (shuttleengine.GateResult, error) {
+ 		return s.halt(fixerEndEscalate, report.Conflict)
+ 	}
+ 
+-	reason, unjudged, err := gate.check(s.ctx, s.run.row, s.run.deps.ParentBranch)
++	reason, halting, err := gate.check(s.ctx, s.run.row, s.run.deps.ParentBranch)
+ 	if err != nil {
+ 		return shuttleengine.GateResult{}, err
+ 	}
+-	if unjudged {
+-		s.outcome.unjudged = reason
+-		return s.halt(fixerEndUnjudged, reason)
++	if halting {
++		s.outcome.gateHalt = reason
++		return s.halt(fixerEndGateHalt, reason)
+ 	}
+ 	if reason == "" {
+ 		passed := shuttleengine.GateResult{Passed: true}
+@@ -424,14 +424,14 @@ func (s *fixerSession) judge() (shuttleengine.GateResult, error) {
+ // and a board note with a fix on the task branch once the task's scope is closed.
+ // With escalateJudgedFirst false, a pawl run's arbiter has no decision verb to settle it with;
+ // so the way forward is to settle the conflict on the task branch.
+-// An unjudged end's reason is the landing gate's own;
++// A gate-halt end's reason is the landing gate's own;
+ // it already opens with LandingStopPrefix and names its way forward.
+ func (o fixerOutcome) haltReason(row string, escalateJudgedFirst bool) string {
+ 	prefix := LandingStopPrefix
+ 	var cause, wayForward string
+ 	switch o.end {
+-	case fixerEndUnjudged:
+-		return o.unjudged
++	case fixerEndGateHalt:
++		return o.gateHalt
+ 	case fixerEndSpent:
+ 		cause = fmt.Sprintf("the fixer spent every attempt of %s and the landing gate still fails; log: %s", row, o.failureLog)
+ 		wayForward = "fix the failure on the task branch, then `lym loom resume`"
+diff --git a/internal/landingshed/fixerrun_test.go b/internal/landingshed/fixerrun_test.go
+index cfe5f457e..2eabe0bd9 100644
+--- a/internal/landingshed/fixerrun_test.go
++++ b/internal/landingshed/fixerrun_test.go
+@@ -395,9 +395,19 @@ func TestFixerRun_Outcomes(t *testing.T) {
+ 				report := func() { fx.writeReport(t, fixedReport) }
+ 				fx.seats.turns = []func(){report, report}
+ 			},
+-			wantEnd: fixerEndUnjudged, wantSpent: 1, wantTurns: 1,
++			wantEnd: fixerEndGateHalt, wantSpent: 1, wantTurns: 1,
+ 			wantReason: []string{LandingStopPrefix, "test runner crashed", "tier1 (exit 134, SIGABRT)", "`lym loom resume`"},
+ 		},
++		{
++			name: "a gate whose only failures are over their time budget after a turn is the gate-halt end, never re-prompted",
++			setup: func(t *testing.T, fx *fixerRunFixture) {
++				fx.gate.fake.result = verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/m/slow"}
++				report := func() { fx.writeReport(t, fixedReport) }
++				fx.seats.turns = []func(){report, report}
++			},
++			wantEnd: fixerEndGateHalt, wantSpent: 1, wantTurns: 1,
++			wantReason: []string{LandingStopPrefix, "over their time budget: example.com/m/slow", "cut each named package's tests"},
++		},
+ 		{
+ 			name: "a remote tip that moved during the session to a commit the task head lacks is the pushed end",
+ 			setup: func(t *testing.T, fx *fixerRunFixture) {
+diff --git a/internal/landingshed/parentalign.go b/internal/landingshed/parentalign.go
+index f74cff3a1..6db2f2fac 100644
+--- a/internal/landingshed/parentalign.go
++++ b/internal/landingshed/parentalign.go
+@@ -124,6 +124,7 @@ func NewParentAlign(deps Deps) (*ParentAlign, error) {
+ // and every halt of that alignment is a Stuck with Halt whose reason opens with LandingStopPrefix.
+ // A gate whose result is a runner crash or a memory pressure stop judged no code:
+ // it halts the same way before any alignment, with no fixer.
++// So does a gate whose only failures are test packages over their time budget.
+ // A fixer's escalate opens with EscalateStopPrefix on a tapestry, jacquard, darn or sampler run.
+ // Deps.EscalateJudgedFirst tells the row it is on such a run.
+ // A failed record write and every infrastructure fault are errors.
+@@ -194,11 +195,11 @@ func (m *ParentAlign) Call(ctx context.Context) (shedengine.Outcome, shedengine.
+ 	if end := gateEnding(ctx, parentAlignName, reason, err); end != nil {
+ 		return end.result()
+ 	}
+-	gateReason, unjudged, err := m.gate.check(ctx, parentAlignName, m.deps.ParentBranch)
++	gateReason, halting, err := m.gate.check(ctx, parentAlignName, m.deps.ParentBranch)
+ 	if err != nil {
+ 		return fail(ctx, parentAlignName, err).result()
+ 	}
+-	if unjudged {
++	if halting {
+ 		return halt(ctx, parentAlignName, gateReason).result()
+ 	}
+ 	if gateReason == "" {
+diff --git a/internal/landingshed/prreview.go b/internal/landingshed/prreview.go
+index c8c6ff542..e094fa334 100644
+--- a/internal/landingshed/prreview.go
++++ b/internal/landingshed/prreview.go
+@@ -312,11 +312,11 @@ func (p *PRReview) openPullRequest(ctx context.Context, origin Origin) *ending {
+ // gateBeforeRestart runs the pr-review gate over head, a commit made past the gated head of the ended review rec records.
+ // It returns nil when the gate passes, and otherwise how the call ends.
+ func (p *PRReview) gateBeforeRestart(ctx context.Context, head string, rec pullrequest.Record) *ending {
+-	reason, unjudged, err := p.gate.checkHead(ctx, p.name)
++	reason, halting, err := p.gate.checkHead(ctx, p.name)
+ 	switch {
+ 	case err != nil:
+ 		return &ending{err: err}
+-	case unjudged:
++	case halting:
+ 		return halt(ctx, p.name, reason)
+ 	case reason != "":
+ 		return halt(ctx, p.name, gateRefusalReason(rec.Number, head, reason))
+@@ -722,10 +722,11 @@ func gateRefusalReason(number int, head, reason string) string {
+ // A failure that mailable rules out, and one whose post fails, halts the row instead and records no mailed head.
+ // A runner crash or a memory pressure stop judges no code, so it halts the row naming it and mails nothing;
+ // the resume gates the head again.
++// A result whose only failures are test packages over their time budget halts the same way, naming the packages.
+ // A head moved or a tree dirtied during the gate discards the verdict.
+ // It returns nil when the wait goes on.
+ func (p *PRReview) gateHead(ctx context.Context, head string, rec pullrequest.Record, label string, mailable bool) *ending {
+-	reason, unjudged, err := p.gate.checkHead(ctx, p.name)
++	reason, halting, err := p.gate.checkHead(ctx, p.name)
+ 	p.gate.markWait(label)
+ 	if err != nil {
+ 		return &ending{err: err}
+@@ -738,7 +739,7 @@ func (p *PRReview) gateHead(ctx context.Context, head string, rec pullrequest.Re
+ 		return nil
+ 	}
+ 
+-	if unjudged {
++	if halting {
+ 		return halt(ctx, p.name, reason)
+ 	}
+ 	if reason == "" {
+diff --git a/internal/landingshed/verifygate.go b/internal/landingshed/verifygate.go
+index de7048353..4d9d98830 100644
+--- a/internal/landingshed/verifygate.go
++++ b/internal/landingshed/verifygate.go
+@@ -22,9 +22,10 @@ import (
+ const dirtyPathsShown = 10
+ 
+ // verifyGate holds the told values of one gate.
+-// The dirty, verify and now fields are in-package seams tests replace with fakes,
++// The dirty, verify, dropPass and now fields are in-package seams tests replace with fakes,
+ // so unit tests never spawn git or a shell and the mark's start time is fixed.
+ // A nil dirty seam skips the clean-tree check, and a nil command skips the landing verify.
++// A nil dropPass drops no verified-tree entry.
+ // A nil baseCommand names no base command, and a nil waitMark marks nothing.
+ type verifyGate struct {
+ 	// key is the gate key of the row the gate belongs to: the key command renders and the kind a failure record carries.
+@@ -41,7 +42,9 @@ type verifyGate struct {
+ 	paths  verifytree.Paths
+ 	dirty  func(worktree string) ([]string, error)
+ 	verify func(ctx context.Context, p verifytree.Paths, site verifytree.Site, command string) (verifytree.Result, error)
+-	now    func() time.Time
++	// dropPass removes command's entry from the verified-tree record at p.
++	dropPass func(p verifytree.Paths, command string) error
++	now      func() time.Time
+ 	// recorder is set by the landing producers: nil leaves a failed verify unrecorded.
+ 	recorder *failureRecorder
+ 	// onFlakyPass, when set, makes check run a failure of test runs once more on the same head before judging it.
+@@ -79,12 +82,13 @@ type failureRecorder struct {
+ // recordFailure writes the landing failure record for a verify of the row's gate key that ended in result.
+ // The record's kind is that key, and its tier is the first failing tier the log's summary lines name;
+ // a log without one, such as a refusal before the first tier, takes the highest tier of the key.
+-// A result that is not a failed run, nor a timeout, an unjudged run or a shell that could not start, writes none.
+-// Those results name no failing test.
++// A result that is not a failed run writes none.
++// Nor does a timeout, an unjudged run, a budget-only run or a shell that could not start.
++// Those results name no failing test a fixer could mend.
+ // It reports whether it wrote the record: a write failure is logged, reported as false and changes nothing else.
+ func (g verifyGate) recordFailure(result verifytree.Result) bool {
+ 	kind := verifytree.FailureKind(g.key)
+-	if g.recorder == nil || result.Status != verifytree.StatusFailed || result.TimedOut || result.Unjudged() || result.ExitCode < 0 {
++	if g.recorder == nil || result.Status != verifytree.StatusFailed || result.TimedOut || result.Unjudged() || result.BudgetOnly() || result.ExitCode < 0 {
+ 		return false
+ 	}
+ 	failure := verifytree.LandingFailure{
+@@ -177,6 +181,7 @@ func newVerifyGate(deps Deps) verifyGate {
+ 		verify: func(ctx context.Context, p verifytree.Paths, site verifytree.Site, command string) (verifytree.Result, error) {
+ 			return verifytree.Verify(ctx, p, site, command)
+ 		},
++		dropPass: verifytree.RemovePass,
+ 		treePasses: func() ([]string, error) {
+ 			tree, err := verifytree.HeadTree(deps.WorktreeRoot)
+ 			if err != nil {
+@@ -340,19 +345,20 @@ func (g verifyGate) runMarked(ctx context.Context, producer string, site verifyt
+ // It returns a non-empty Stuck reason naming the gate when the call fails or the tree is dirty.
+ // It returns a non-nil error for an infrastructure fault or a cancellation.
+ // It returns ("", false, nil) when the producer may proceed.
+-// unjudged is set when the failed call's result is unjudged, a runner crash or a memory pressure stop,
+-// so no test judged the code: the reason is then a halt reason opening with `LandingStopPrefix`.
+-// The producer halts with it instead of spawning a fixer.
++// halting is set when the failed call's result is unjudged, a runner crash or a memory pressure stop.
++// It is also set when the result is budget-only, its only failures being test packages over their time budget.
++// The reason is then a halt reason opening with `LandingStopPrefix`,
++// and the producer halts with it instead of spawning a fixer.
+ // A pass, and a skip over a tree already recorded as passed, remove a landing failure record an earlier failed call left.
+ // A gate told onFlakyPass runs a failure once more on the same head when its report lists tier and guard runs alone.
+ // It then judges the rerun's result in its place.
+-func (g verifyGate) check(ctx context.Context, producer, parentBranch string) (reason string, unjudged bool, err error) {
+-	reason, unjudged, _, err = g.checkResult(ctx, producer, parentBranch)
+-	return reason, unjudged, err
++func (g verifyGate) check(ctx context.Context, producer, parentBranch string) (reason string, halting bool, err error) {
++	reason, halting, _, err = g.checkResult(ctx, producer, parentBranch)
++	return reason, halting, err
+ }
+ 
+ // checkResult runs the gate as check does and also returns the result it judged, zero when no command ran.
+-func (g verifyGate) checkResult(ctx context.Context, producer, parentBranch string) (reason string, unjudged bool, result verifytree.Result, err error) {
++func (g verifyGate) checkResult(ctx context.Context, producer, parentBranch string) (reason string, halting bool, result verifytree.Result, err error) {
+ 	command, site, ok, err := g.gateCall(producer, "landingshed: post-merge verify skipped because no verify command is configured", "parentBranch", parentBranch)
+ 	if !ok {
+ 		return "", false, result, err
+@@ -372,18 +378,21 @@ func (g verifyGate) checkResult(ctx context.Context, producer, parentBranch stri
+ 	if reason == "" && err == nil {
+ 		g.clearFailure()
+ 	}
+-	return reason, result.Status == verifytree.StatusFailed && result.Unjudged(), result, err
++	return reason, result.Status == verifytree.StatusFailed && (result.Unjudged() || result.BudgetOnly()), result, err
+ }
+ 
+ // rerunTestFailure runs the failed verify first once more on the same head and returns the result the gate judges.
+ // A test can fail on a race with another test, so only a failure whose report lists tier and guard runs alone is rerun.
+-// A timeout, an unjudged run and a shell that could not start come back as they are.
++// A timeout, an unjudged run, a budget-only run and a shell that could not start come back as they are.
+ // So do a build, vet or lint failure, a package that failed outside any test and a log with no report.
+ // The rerun runs the report's failed tests alone when it names Go tests only, and command otherwise.
+ // A rerun that passes hands first's failures to onFlakyPass and returns the pass.
++// When first also carries budget findings, it returns first's budget findings alone on first's log instead, which halts.
++// A rerun of command itself recorded the tree as passed, so its verified-tree entry is dropped first,
++// and a resume runs the gate again.
+ // Any other rerun result comes back, so a failure the rerun repeats is judged on the rerun's log.
+ func (g verifyGate) rerunTestFailure(ctx context.Context, producer string, site verifytree.Site, command string, first verifytree.Result) (verifytree.Result, error) {
+-	if first.Status != verifytree.StatusFailed || first.TimedOut || first.Unjudged() || first.ExitCode < 0 || first.Log == "" {
++	if first.Status != verifytree.StatusFailed || first.TimedOut || first.Unjudged() || first.BudgetOnly() || first.ExitCode < 0 || first.Log == "" {
+ 		return first, nil
+ 	}
+ 	content, err := os.ReadFile(first.Log)
+@@ -412,6 +421,16 @@ func (g verifyGate) rerunTestFailure(ctx context.Context, producer string, site
+ 	if second.Status == verifytree.StatusPassed || second.Status == verifytree.StatusSkipped {
+ 		logger.Warn("landingshed: the failed verify passed when run once more on the same head, so its failures are flaky", "producer", producer, "failures", strings.Join(failures, "; "), "log", first.Log)
+ 		g.onFlakyPass(flakyPass{failures: failures, log: first.Log})
++		if first.BudgetFindings == "" {
++			return second, nil
++		}
++		if rerun == command && g.dropPass != nil {
++			if err := g.dropPass(g.paths, command); err != nil {
++				return verifytree.Result{}, err
++			}
++		}
++		logger.Warn("landingshed: the verify's other failures passed when run once more, so its budget findings stand alone and the row halts", "producer", producer, "packages", first.BudgetFindings, "log", first.Log)
++		return first.CarriedBudget(), nil
+ 	}
+ 	return second, nil
+ }
+@@ -424,10 +443,11 @@ func (g verifyGate) rerunTestFailure(ctx context.Context, producer string, site
+ // It returns the reason the gate refuses the head, written for whoever made the commit to act on in a new one.
+ // It returns an error for an infrastructure fault or a cancellation, and ("", false, nil) on a pass or a skip.
+ // A dirty result returns the dirty reason.
+-// unjudged is set when the failed call's result is unjudged, a runner crash or a memory pressure stop:
+-// no test judged the head, so the reason is a halt reason opening with `LandingStopPrefix`.
++// halting is set when the failed call's result is unjudged, a runner crash or a memory pressure stop.
++// It is also set when the result is budget-only, its only failures being test packages over their time budget.
++// No commit of a fix mends any of them, so the reason is a halt reason opening with `LandingStopPrefix`.
+ // The caller halts the row with that reason as it stands.
+-func (g verifyGate) checkHead(ctx context.Context, producer string) (reason string, unjudged bool, err error) {
++func (g verifyGate) checkHead(ctx context.Context, producer string) (reason string, halting bool, err error) {
+ 	command, site, ok, err := g.gateCall(producer, "landingshed: the pr-review gate skipped because no verify command is configured")
+ 	if !ok {
+ 		return "", false, err
+@@ -445,7 +465,7 @@ func (g verifyGate) checkHead(ctx context.Context, producer string) (reason stri
+ 	case verifytree.StatusDirty:
+ 		return dirtyReason("when the pr-review gate was about to run", result.Dirty), false, nil
+ 	case verifytree.StatusFailed:
+-		return g.headFailureReason(result), result.Unjudged(), nil
++		return g.headFailureReason(result), result.Unjudged() || result.BudgetOnly(), nil
+ 	default:
+ 		return "", false, fmt.Errorf("landingshed: %s: unknown pr-review gate status %q", producer, result.Status)
+ 	}
+@@ -454,15 +474,19 @@ func (g verifyGate) checkHead(ctx context.Context, producer string) (reason stri
+ 
+ // headFailureReason is the reason a failed run of the pr-review gate gives:
+ // the failing tier or the build, the log and the instruction to fix it in a new commit.
+-// A timeout, an unjudged run and a shell that could not start name no tier, since none names a failing test.
++// A timeout, an unjudged run, a budget-only run and a shell that could not start name no tier.
++// None of them names a failing test.
+ // An unjudged run is a halt reason opening with `LandingStopPrefix`:
+ // no change to the code mends it, and there is no commit to make.
++// A budget-only run is one too, naming the packages and the way forward of cutting their tests.
+ func (g verifyGate) headFailureReason(result verifytree.Result) string {
+ 	switch {
+ 	case result.TimedOut:
+ 		return fmt.Sprintf("the pr-review gate timed out: %s; output: %s; fix the hanging test or build in a new commit", result.Detail, result.Log)
+ 	case result.Unjudged():
+ 		return fmt.Sprintf("%sthe pr-review gate's %s (%s), so no test judged the head and no change to the code mends it; output: %s; way forward: `lym loom resume`, which runs the gate again, and %s", LandingStopPrefix, result.UnjudgedStop(), result.Detail, result.Log, result.UnjudgedAdvice())
++	case result.BudgetOnly():
++		return fmt.Sprintf("%sthe pr-review gate's %s, so no fixer gets it; output: %s; way forward: %s", LandingStopPrefix, result.BudgetStop(), result.Log, result.BudgetAdvice())
+ 	case result.ExitCode < 0:
+ 		return fmt.Sprintf("the pr-review gate could not start: %s; output: %s", result.Detail, result.Log)
+ 	}
+@@ -507,6 +531,8 @@ func watchdogClause(logPath string) string {
+ // After a CPU watchdog quit the reason names the window and the `gate.busy_quit_sec` way forward before that clause.
+ // An unjudged run is a halt reason opening with `LandingStopPrefix`.
+ // The reason names its runs and the way forward of resuming, which runs the gate again.
++// A budget-only run is a halt reason opening with `LandingStopPrefix` too.
++// It names the over-budget packages and the way forward of sending the run back to cut their tests.
+ func (g verifyGate) verdict(result verifytree.Result, what, producer, parentBranch string) (string, error) {
+ 	switch result.Status {
+ 	case verifytree.StatusPassed:
+@@ -528,6 +554,9 @@ func (g verifyGate) verdict(result verifytree.Result, what, producer, parentBran
+ 		if result.Unjudged() {
+ 			return fmt.Sprintf("%s%s's %s after merging parent branch %q (%s), so no test judged the code and no fixer runs; output: %s; way forward: `lym loom resume`, which runs the gate again, and %s", LandingStopPrefix, what, result.UnjudgedStop(), parentBranch, result.Detail, result.Log, result.UnjudgedAdvice()), nil
+ 		}
++		if result.BudgetOnly() {
++			return fmt.Sprintf("%s%s's %s, after merging parent branch %q, so no rerun or fixer runs; output: %s; way forward: %s", LandingStopPrefix, what, result.BudgetStop(), parentBranch, result.Log, result.BudgetAdvice()), nil
++		}
+ 		watchdog := watchdogClause(result.Log)
+ 		return fmt.Sprintf("%s failed after merging parent branch %q (exit code %d); output: %s%s; fix forward on the task branch, then resume", what, parentBranch, result.ExitCode, result.Log, watchdog), nil
+ 	default:
+diff --git a/internal/landingshed/verifygate_test.go b/internal/landingshed/verifygate_test.go
+index 7e86c7a98..800ec2b68 100644
+--- a/internal/landingshed/verifygate_test.go
++++ b/internal/landingshed/verifygate_test.go
+@@ -235,8 +235,8 @@ func TestVerifyGate_CheckMapsVerifyResult(t *testing.T) {
+ 		wantErrHas      string
+ 		// staleRecord, when set, leaves a landing failure record from an earlier failed call that the verdict must remove.
+ 		staleRecord bool
+-		// wantCrashed is the crash flag the check returns beside its reason.
+-		wantCrashed bool
++		// wantHalting is the halt flag the check returns beside its reason.
++		wantHalting bool
+ 	}{
+ 		{name: "pass", command: "go test ./...", site: "Publish", result: verifytree.Result{Status: verifytree.StatusPassed}},
+ 		{name: "site label follows the producer", command: "true", site: "Finalize", result: verifytree.Result{Status: verifytree.StatusPassed}},
+@@ -285,7 +285,21 @@ func TestVerifyGate_CheckMapsVerifyResult(t *testing.T) {
+ 			name: "runner crash is a halt reason naming the crashed runs and no fixer", command: "true", site: "Finalize",
+ 			result:        verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 134, RunnerCrash: true, Detail: "gate test runner crashed with no failing test: tier1 (exit 134, SIGABRT)", Log: failedLog},
+ 			wantReasonHas: []string{LandingStopPrefix, "test runner crashed", "tier1 (exit 134, SIGABRT)", "no fixer runs", "`lym loom resume`"},
+-			wantCrashed:   true,
++			wantHalting:   true,
++		},
++		{
++			name: "a budget-only result is a halt reason naming the packages and the way forward", command: "true", site: "Finalize",
++			result:        verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/m/slow", Log: failedLog},
++			wantReasonHas: []string{LandingStopPrefix, "over their time budget: example.com/m/slow", "no rerun or fixer runs", "cut each named package's tests"},
++			wantHalting:   true,
++		},
++		{
++			name: "budget findings beside another failure fail the gate as before", command: "false", site: "Publish",
++			result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 3, BudgetFindings: "example.com/m/slow", OtherFailuresStand: true, Log: failedLog},
++			wantReasonExact: func(logPath string) string {
++				return `landing gate failed after merging parent branch "main" (exit code 3); output: ` + logPath +
++					`; fix forward on the task branch, then resume`
++			},
+ 		},
+ 		{
+ 			name: "dirty result names the paths", command: "true", site: "Publish",
+@@ -318,9 +332,9 @@ func TestVerifyGate_CheckMapsVerifyResult(t *testing.T) {
+ 					t.Fatal(err)
+ 				}
+ 			}
+-			reason, crashed, err := f.gate.check(context.Background(), tc.site, "main")
+-			if crashed != tc.wantCrashed {
+-				t.Errorf("check() crashed = %v; want %v", crashed, tc.wantCrashed)
++			reason, halting, err := f.gate.check(context.Background(), tc.site, "main")
++			if halting != tc.wantHalting {
++				t.Errorf("check() halting = %v; want %v", halting, tc.wantHalting)
+ 			}
+ 			if tc.staleRecord {
+ 				if _, found, readErr := verifytree.ReadLandingFailure(f.paths); readErr != nil || found {
+@@ -368,6 +382,8 @@ func TestVerifyGate_CheckMapsVerifyResult(t *testing.T) {
+ // TestVerifyGate_RerunsATestFailureOnce pins the rerun of a gate told onFlakyPass before it judges a failure.
+ // It pins which failures rerun, the command the rerun runs and the flaky failures reported.
+ // It also pins the log each outcome of the rerun is judged on, and that an error of the rerun is the gate's error.
++// A first result carrying budget findings halts on its own log when the rerun passes,
++// and a rerun of the whole call drops the call's verified-tree entry first.
+ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -389,6 +405,8 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 	crashed := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 134, RunnerCrash: true, Detail: "tier0 (exit 134, SIGABRT)"}
+ 	cannotStart := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: -1, Detail: "exec: sh not found"}
+ 	skipped := verifytree.Result{Status: verifytree.StatusSkipped}
++	budgetOnly := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/m/slow"}
++	mixed := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/m/slow", OtherFailuresStand: true}
+ 
+ 	tests := []struct {
+ 		name string
+@@ -406,7 +424,9 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 		wantFlaky    []string
+ 		// wantReasonLog is the 1-based verify call whose log the reason names, 0 for a pass and -1 for a failure with no log.
+ 		wantReasonLog int
+-		wantCrashed   bool
++		wantHalting   bool
++		// wantDropped lists the commands whose verified-tree entry the gate dropped.
++		wantDropped []string
+ 	}{
+ 		{name: "a passing verify runs no rerun", log: goFailure, results: []verifytree.Result{passed}, wantCommands: []string{gateLandingCall}},
+ 		{
+@@ -424,7 +444,22 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 		{name: "a build failure is not rerun", log: buildFailure, results: []verifytree.Result{failed}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1},
+ 		{name: "a timed-out failure is not rerun", log: goFailure, results: []verifytree.Result{timedOut}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1},
+ 		{name: "a gate told no flaky sink runs no rerun", log: goFailure, results: []verifytree.Result{failed}, noSink: true, wantCommands: []string{gateLandingCall}, wantReasonLog: 1},
+-		{name: "a runner crash is not rerun", log: goFailure, results: []verifytree.Result{crashed}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1, wantCrashed: true},
++		{name: "a runner crash is not rerun", log: goFailure, results: []verifytree.Result{crashed}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1, wantHalting: true},
++		{name: "a budget-only failure is not rerun and halts", log: goFailure, results: []verifytree.Result{budgetOnly}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1, wantHalting: true},
++		{
++			name: "budget findings beside a Go test failure whose tests pass alone halt on the first log and drop nothing", log: goFailure,
++			results: []verifytree.Result{mixed, passed}, wantCommands: []string{gateLandingCall, goRerun}, wantFlaky: []string{"tier0 example.com/m/a TestA"},
++			wantReasonLog: 1, wantHalting: true,
++		},
++		{
++			name: "budget findings beside a failure whose whole call passes again halt on the first log and drop the call's entry", log: dotnetFailure,
++			results: []verifytree.Result{mixed, passed}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantFlaky: []string{"tier0 Ns.Tests.EnumeratesTree"},
++			wantReasonLog: 1, wantHalting: true, wantDropped: []string{gateLandingCall},
++		},
++		{
++			name: "budget findings beside a failure the rerun repeats fail the gate on the rerun's log", log: dotnetFailure,
++			results: []verifytree.Result{mixed, failed}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantReasonLog: 2,
++		},
+ 		{name: "a shell that could not start is not rerun", log: goFailure, results: []verifytree.Result{cannotStart}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1},
+ 		{name: "a failure with no log is not rerun", results: []verifytree.Result{failed}, wantCommands: []string{gateLandingCall}, wantReasonLog: -1},
+ 		{name: "a failure whose log cannot be read is not rerun", unreadableLog: true, results: []verifytree.Result{failed}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1},
+@@ -439,7 +474,7 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 		},
+ 		{
+ 			name: "a rerun whose runner crashes halts on the rerun's log", log: dotnetFailure,
+-			results: []verifytree.Result{failed, crashed}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantReasonLog: 2, wantCrashed: true,
++			results: []verifytree.Result{failed, crashed}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantReasonLog: 2, wantHalting: true,
+ 		},
+ 		{
+ 			name: "a rerun whose shell could not start fails the gate on the rerun's log", log: dotnetFailure,
+@@ -479,14 +514,28 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 			if !tt.noSink {
+ 				f.gate.onFlakyPass = func(pass flakyPass) { flaky = append(flaky, pass) }
+ 			}
++			var dropped []string
++			f.gate.dropPass = func(p verifytree.Paths, command string) error {
++				if p != f.paths {
++					t.Errorf("dropPass paths = %+v; want the gate's %+v", p, f.paths)
++				}
++				dropped = append(dropped, command)
++				return nil
++			}
+ 
+-			reason, crashed, err := f.gate.check(context.Background(), "Finalize", "main")
++			reason, halting, err := f.gate.check(context.Background(), "Finalize", "main")
+ 
+ 			if !errors.Is(err, tt.rerunErr) {
+ 				t.Fatalf("check() error = %v; want %v", err, tt.rerunErr)
+ 			}
+-			if crashed != tt.wantCrashed {
+-				t.Errorf("check() crashed = %v; want %v", crashed, tt.wantCrashed)
++			if halting != tt.wantHalting {
++				t.Errorf("check() halting = %v; want %v", halting, tt.wantHalting)
++			}
++			if !slices.Equal(dropped, tt.wantDropped) {
++				t.Errorf("dropped entries = %q; want %q", dropped, tt.wantDropped)
++			}
++			if tt.wantHalting && !strings.HasPrefix(reason, LandingStopPrefix) {
++				t.Errorf("reason = %q; want a halt reason opening with %q", reason, LandingStopPrefix)
+ 			}
+ 			if !slices.Equal(f.fake.commands, tt.wantCommands) {
+ 				t.Errorf("verify commands = %q; want %q", f.fake.commands, tt.wantCommands)
+diff --git a/internal/loomcli/finalize_queue_integration_test.go b/internal/loomcli/finalize_queue_integration_test.go
+index e47ae0da8..9e43219f2 100644
+--- a/internal/loomcli/finalize_queue_integration_test.go
++++ b/internal/loomcli/finalize_queue_integration_test.go
+@@ -2095,6 +2095,71 @@ func TestFinalizeQueue_BisectsAFailedBatch(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("ABudgetOnlyChainGateGivesUpTheBatchWithNoBisectionOrFixerAndTheLeaderLandsAlone", func(t *testing.T) {
++		t.Parallel()
++		q := newQueueHub(t, "one", "two", "three")
++		q.join("two", true)
++		q.join("three", true)
++		line := filepath.Join(t.TempDir(), "budget.log")
++		if err := os.WriteFile(line, []byte("budget findings: example.com/m/slow; other failures: none; way forward: cut the tests\n"), 0o644); err != nil {
++			t.Fatalf("write the budget line: %v", err)
++		}
++		// The gate fails over a chain commit alone, so the leader's own gate passes once the batch is given up.
++		gate, record := q.headGate("")
++		gate += fmt.Sprintf(`; if ! git symbolic-ref -q HEAD >/dev/null; then cat '%s'; exit 1; fi`, filepath.ToSlash(line))
++		deps := q.leader("one", 5, gate)
++		seats := &spentFixerSeats{}
++		deps.FixerSeats = seats
++
++		q.requireDone(deps)
++
++		lines := recordedLines(t, record)
++		if len(lines) != 2 || detachedRuns(lines) != 1 || strings.HasSuffix(lines[1], " detached") {
++			t.Errorf("gate runs = %q; want the chain alone, then the leader on its branch", lines)
++		}
++		if seats.runs != 0 {
++			t.Errorf("fixer runs = %d; want none", seats.runs)
++		}
++		if !q.parentHolds("one.txt") || q.parentHolds("two.txt") || q.parentHolds("three.txt") {
++			t.Errorf("parent holds one = %v, two = %v, three = %v; want the leader alone", q.parentHolds("one.txt"), q.parentHolds("two.txt"), q.parentHolds("three.txt"))
++		}
++		q.requireOutcome("two", "")
++		q.requireOutcome("three", "")
++	})
++
++	t.Run("ABudgetOnlyBisectionPrefixGivesUpTheBatchWithNoFailedOutcomeOrFixer", func(t *testing.T) {
++		t.Parallel()
++		q := newQueueHub(t, "one", "two", "three")
++		q.join("two", true)
++		q.join("three", true)
++		line := filepath.Join(t.TempDir(), "budget.log")
++		if err := os.WriteFile(line, []byte("budget findings: example.com/m/slow; other failures: none; way forward: cut the tests\n"), 0o644); err != nil {
++			t.Fatalf("write the budget line: %v", err)
++		}
++		// The whole chain fails plainly, and a shorter prefix fails over budget alone.
++		// So the bisection meets the budget-only result.
++		gate, record := q.headGate("")
++		gate += fmt.Sprintf(`; if ! git symbolic-ref -q HEAD >/dev/null; then if [ -e three.txt ]; then echo 'plain failure'; else cat '%s'; fi; exit 1; fi`, filepath.ToSlash(line))
++		deps := q.leader("one", 5, gate)
++		seats := &spentFixerSeats{}
++		deps.FixerSeats = seats
++
++		q.requireDone(deps)
++
++		lines := recordedLines(t, record)
++		if len(lines) != 3 || detachedRuns(lines) != 2 || strings.HasSuffix(lines[2], " detached") {
++			t.Errorf("gate runs = %q; want the chain, one prefix, then the leader on its branch", lines)
++		}
++		if seats.runs != 0 {
++			t.Errorf("fixer runs = %d; want none", seats.runs)
++		}
++		if !q.parentHolds("one.txt") || q.parentHolds("two.txt") || q.parentHolds("three.txt") {
++			t.Errorf("parent holds one = %v, two = %v, three = %v; want the leader alone", q.parentHolds("one.txt"), q.parentHolds("two.txt"), q.parentHolds("three.txt"))
++		}
++		q.requireOutcome("two", "")
++		q.requireOutcome("three", "")
++	})
++
+ 	for name, tt := range map[string]struct {
+ 		// failedFirst has the whole chain's run fail on its tests before a run meets the memory pressure stop.
+ 		failedFirst bool
+diff --git a/internal/loomshed/verifygate.go b/internal/loomshed/verifygate.go
+index fe81fddda..8bac625f4 100644
+--- a/internal/loomshed/verifygate.go
++++ b/internal/loomshed/verifygate.go
+@@ -90,6 +90,8 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // or the memory guard stopped runs of it for a memory limit other load filled and no failed run judged the code.
+ // That fails terminally and names those runs.
+ // No change the writer makes mends it, so no fixer gets it.
++// A `StatusFailed` result whose only failures are test packages over their time budget fails terminally too.
++// It names the packages, since cutting tests to a time is a call for the run's parent to send back.
+ // A headroom finding or a comment lint finding fails with its file and line or its bytes and the way forward.
+ // A command, merge base or tree scope read error is a returned error.
+ // So is a failure to read git, a lint run error or a cancelled verify.
+@@ -199,7 +201,7 @@ func NewVerifyGate(worktreeRoot, verifyDir, siteLabel string, command, mergeBase
+ 			}
+ 			findings := verifyFailureFindings(res, res.Log)
+ 			logger.Warn("loomshed: verify gate failed", "gate", siteLabel, "attempt", attempt, "exitCode", res.ExitCode, "runnerCrash", res.RunnerCrash, "memoryPressure", res.MemoryPressure, "log", res.Log)
+-			return shuttleengine.GateResult{Passed: false, Findings: findings, Terminal: res.Unjudged()}, nil
++			return shuttleengine.GateResult{Passed: false, Findings: findings, Terminal: res.Unjudged() || res.BudgetOnly()}, nil
+ 		}
+ 	}
+ }
+@@ -281,7 +283,7 @@ func commentLintFindings(findings []commentlint.Finding) string {
+ 	return b.String()
+ }
+ 
+-// verifyFailureFindings renders a StatusFailed result with its exit code, timeout or unjudged stop, and log path.
++// verifyFailureFindings renders a StatusFailed result with its exit code, timeout, unjudged or budget stop, and log path.
+ // It quotes each failing test and package the log names, with its own output.
+ // It also quotes the gate's closing line of failed runs.
+ // A log that names no failing test or package is quoted as its tail instead.
+@@ -296,6 +298,8 @@ func verifyFailureFindings(res verifytree.Result, logPath string) string {
+ 		fmt.Fprintf(&b, "The verify command timed out: %s.", res.Detail)
+ 	case res.Unjudged():
+ 		fmt.Fprintf(&b, "The verify command's %s, so no test judged the code: %s. No change to the code mends it, so the run stops here; resuming it runs the gate again, and %s.", res.UnjudgedStop(), res.Detail, res.UnjudgedAdvice())
++	case res.BudgetOnly():
++		fmt.Fprintf(&b, "The verify command's %s. No rerun or fixer mends it, so the run stops here; way forward: %s.", res.BudgetStop(), res.BudgetAdvice())
+ 	default:
+ 		fmt.Fprintf(&b, "The verify command failed with exit code %d.", res.ExitCode)
+ 		if res.Detail != "" {
+diff --git a/internal/loomshed/verifygate_test.go b/internal/loomshed/verifygate_test.go
+index 6f2705702..4525fc28a 100644
+--- a/internal/loomshed/verifygate_test.go
++++ b/internal/loomshed/verifygate_test.go
+@@ -72,6 +72,18 @@ func TestVerifyFailureFindings(t *testing.T) {
+ 			want:    []string{"stopped for a memory limit other load filled", "tier1 (exit 1)", "the run stops here", "the other load has to end"},
+ 			wantNot: []string{"failed with exit code", "crashed", "timed out"},
+ 		},
++		{
++			name:    "a budget-only result names the packages and the way forward of cutting their tests",
++			result:  verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/mod/slow"},
++			want:    []string{"over their time budget: example.com/mod/slow", "the run stops here", "cut each named package's tests"},
++			wantNot: []string{"failed with exit code", "crashed", "timed out"},
++		},
++		{
++			name:    "budget findings beside another failure name its exit code as before",
++			result:  verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/mod/slow", OtherFailuresStand: true},
++			want:    []string{"failed with exit code 1."},
++			wantNot: []string{"over their time budget", "the run stops here"},
++		},
+ 		{
+ 			name:    "a log with the watchdog line names the window and the way forward",
+ 			result:  verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1},
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 76277adfe..d3e3ac516 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -124,6 +124,7 @@ var nilLegal = map[string]bool{
+ 	"WebsterDeps.Geom.GateConfig":  true,
+ 	"WeaverDeps.Batcher":           true,
+ 	"WeaverDeps.Verify":            true,
++	"WeaverDeps.DropPass":          true,
+ 	"WeaverDeps.Clock":             true,
+ 	"WeaverDeps.ParentBranch":      true,
+ 	"WeaverDeps.Geom.Git":          true,
+diff --git a/internal/verifytree/doc.go b/internal/verifytree/doc.go
+index 444664d80..a790ca498 100644
+--- a/internal/verifytree/doc.go
++++ b/internal/verifytree/doc.go
+@@ -3,7 +3,7 @@
+ //
+ // Verify checks that the worktree is clean.
+ // It skips a run when the verified-tree record holds an entry of the same command naming HEAD's tree.
+-// Otherwise it runs the command and records the pass; only Verify writes the record, and only after a pass.
++// Otherwise it runs the command and records the pass; only Verify writes an entry, and only after a pass.
+ // A record in an older format, or a malformed one, reads as no record.
+ // A caller's own cancel is a returned error and no record.
+ // Every site of one worktree shares one directory, Dir(anchorRoot), so a pass at one site lets the next site skip.
+@@ -16,6 +16,13 @@
+ // One whose log holds the memory pressure line is a failed result with MemoryPressure set.
+ // Either judged no code, which Result.Unjudged reports.
+ // A site stops on an unjudged result rather than hand it to a fixer.
++// A failed command whose log holds the budget line carries the over-budget packages in Result.BudgetFindings.
++// Result.BudgetOnly reports a result whose only failures they are.
++// A site halts on such a result with no rerun, bisection or fixer, since cutting tests to a time is the writer's call.
++// A site reruns a failed result whose budget findings stand beside other failures.
++// It judges a passing rerun as the first result's budget findings alone, Result.CarriedBudget.
++// When that rerun was the whole command, its pass recorded the tree;
++// RemovePass drops the command's entry before the site halts, so the next Verify runs the command again.
+ // The command's environment drops the strand-name variable and gateslot.PrebuiltLymEnv.
+ // Bound: a test is code the fork writes, which could clear the variable itself.
+ //
+diff --git a/internal/verifytree/verify.go b/internal/verifytree/verify.go
+index 2aed68d64..7cc480fa4 100644
+--- a/internal/verifytree/verify.go
++++ b/internal/verifytree/verify.go
+@@ -110,6 +110,11 @@ type Result struct {
+ 	// It means the memory guard stopped runs, their one rerun included, for a memory limit other load filled,
+ 	// and no failed run judged the code.
+ 	MemoryPressure bool
++	// BudgetFindings names, joined by ", ", the test packages the failed command's log finds over their time budget.
++	// It is empty when the log holds no budget line.
++	BudgetFindings string
++	// OtherFailuresStand is set when the budget line states that a test, build or other failure stands beside the findings.
++	OtherFailuresStand bool
+ 	// Detail names a shell start failure, the tier and timeout of a timed-out run, or the runs of an unjudged result.
+ 	Detail string
+ 	// Log is this run's own verify log, empty for a dirty or skipped result.
+@@ -135,6 +140,28 @@ func (r Result) UnjudgedAdvice() string {
+ 	return "when the runner crashes again, find the runtime's own fault in the output"
+ }
+ 
++// BudgetOnly reports whether the failed command's only failures are test packages over their time budget.
++// No rerun mends such a result and no fixer gets it:
++// cutting a package's tests to meet a time is a design call for the writer, never a cold fix.
++func (r Result) BudgetOnly() bool { return r.BudgetFindings != "" && !r.OtherFailuresStand }
++
++// BudgetStop says what stopped a budget-only result, as words that follow a possessive such as "the verify command's".
++func (r Result) BudgetStop() string {
++	return "only failures are test packages over their time budget: " + r.BudgetFindings
++}
++
++// BudgetAdvice is the way forward of a budget-only result, which goes back to its writer.
++func (r Result) BudgetAdvice() string {
++	return "send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, then resume it; the budget finding in the output names each package's measured times, budget and slowest tests"
++}
++
++// CarriedBudget returns the budget-only result a site judges in place of a rerun's pass.
++// The rerun passed every other failure of r, so r's budget findings stand alone on r's log.
++func (r Result) CarriedBudget() Result {
++	r.OtherFailuresStand = false
++	return r
++}
++
+ // record is the verified-tree record Verify writes after a pass: one entry per command.
+ type record struct {
+ 	Entries []entry `yaml:"entries"`
+@@ -184,6 +211,19 @@ func LatestPass(p Paths, command string) (Pass, bool) {
+ 	return Pass{Tree: e.Tree, Commit: e.Commit, VerifiedAt: e.VerifiedAt}, true
+ }
+ 
++// RemovePass drops command's entry from the verified-tree record, so the next Verify of command on the same tree runs.
++// A site that halts on budget findings carried by a passing rerun of the whole command calls it.
++// That pass recorded the tree as verified.
++// A record with no entry of command is left as it is.
++func RemovePass(p Paths, command string) error {
++	rec := readRecord(p.Record)
++	kept := slices.DeleteFunc(slices.Clone(rec.Entries), func(e entry) bool { return e.Command == command })
++	if len(kept) == len(rec.Entries) {
++		return nil
++	}
++	return writeRecord(p.Record, record{Entries: kept})
++}
++
+ // PassesOnTree returns the commands whose recorded pass names tree, in record order.
+ // A record in an older format, or a malformed one, holds none.
+ func PassesOnTree(p Paths, tree string) []string {
+@@ -355,6 +395,9 @@ func parsePorcelainZ(out string) []string {
+ // One whose log holds no timeout line but the gate's runner crash line is marked RunnerCrash instead.
+ // Detail names the crashed runs.
+ // One with neither line but the gate's memory pressure line is marked MemoryPressure, and Detail names the stopped runs.
++// A failed command whose log holds the gate's budget line carries its packages in BudgetFindings.
++// That holds whatever else marks it.
++// OtherFailuresStand says whether the line states another failure beside them.
+ // A cancelled ctx is a returned error and writes no record.
+ // With a site.Hold, a covering pause holds Verify before its command,
+ // and it stops a running command at the pause's grace end.
+@@ -479,6 +522,7 @@ func runAndRecord(ctx context.Context, p Paths, site Site, command, tree, commit
+ 		if !failed.TimedOut && !failed.RunnerCrash {
+ 			failed.MemoryPressure, failed.Detail = memoryPressureDetail(logPath)
+ 		}
++		failed.BudgetFindings, failed.OtherFailuresStand = budgetFindings(logPath)
+ 		return failed, false, nil
+ 	}
+ 
+@@ -593,6 +637,18 @@ func memoryPressureDetail(logPath string) (bool, string) {
+ 	return true, "gate test stopped for a memory limit other load filled: " + runs
+ }
+ 
++// budgetFindings returns the packages the gate's budget line in the log at logPath names.
++// It also reports whether the line states another failure beside them.
++// An unreadable log, or one with no budget line, names none.
++func budgetFindings(logPath string) (string, bool) {
++	data, err := os.ReadFile(logPath)
++	if err != nil {
++		return "", false
++	}
++	packages, othersStand, _ := gateslot.FindBudgetFindings(string(data))
++	return packages, othersStand
++}
++
+ // HeadTree returns HEAD's tree SHA in worktree, so a caller can tell whether the tree a verify judged is still HEAD's.
+ func HeadTree(worktree string) (string, error) {
+ 	out, err := gitexec.Run([]string{"rev-parse", "HEAD^{tree}"}, worktree)
+diff --git a/internal/verifytree/verify_crash_integration_test.go b/internal/verifytree/verify_crash_integration_test.go
+index 60af222b3..fa322d950 100644
+--- a/internal/verifytree/verify_crash_integration_test.go
++++ b/internal/verifytree/verify_crash_integration_test.go
+@@ -1,4 +1,4 @@
+-// verify_crash_integration_test.go covers how Verify reads the gate's crash, memory pressure and tier timeout lines.
++// verify_crash_integration_test.go covers how Verify reads the gate's crash, memory pressure, timeout and budget lines.
+ // It reads them from a failed command's log, over real shell processes.
+ 
+ package verifytree
+@@ -22,18 +22,23 @@ func TestVerify_ReadsTheRunnerCrashAndTimeoutLines(t *testing.T) {
+ 	crashLine := gateslot.RunnerCrashLine("tier1 (exit 134, SIGABRT)")
+ 	timeoutLine := gateslot.TierTimeoutLine("tier2", 30*time.Minute)
+ 	tests := []struct {
+-		name         string
+-		logLines     []string
+-		exit         string
+-		wantCrash    bool
+-		wantTimedOut bool
+-		wantPressure bool
+-		wantDetail   string
++		name            string
++		logLines        []string
++		exit            string
++		wantCrash       bool
++		wantTimedOut    bool
++		wantPressure    bool
++		wantDetail      string
++		wantBudget      string
++		wantOthersStand bool
++		wantBudgetOnly  bool
+ 	}{
+ 		{name: "a crash line", logLines: []string{crashLine}, exit: "134", wantCrash: true, wantDetail: "tier1 (exit 134, SIGABRT)"},
+ 		{name: "a memory pressure line", logLines: []string{gateslot.MemoryPressureLine("tier1 (exit 1)")}, exit: "1", wantPressure: true, wantDetail: "tier1 (exit 1)"},
+ 		{name: "a timeout line beside a crash line is a timeout", logLines: []string{timeoutLine, crashLine}, exit: "1", wantTimedOut: true, wantDetail: "tier2"},
+ 		{name: "neither line", logLines: []string{"FAIL"}, exit: "3"},
++		{name: "a budget line with no other failure", logLines: []string{"budget findings: example.com/m/slow; other failures: none; way forward: cut the tests"}, exit: "1", wantBudget: "example.com/m/slow", wantBudgetOnly: true},
++		{name: "a budget line beside a failed test", logLines: []string{"--- FAIL: TestA (0.00s)", "budget findings: example.com/m/slow, example.com/m/slower; other failures: stand; way forward: cut the tests"}, exit: "1", wantBudget: "example.com/m/slow, example.com/m/slower", wantOthersStand: true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -58,6 +63,9 @@ func TestVerify_ReadsTheRunnerCrashAndTimeoutLines(t *testing.T) {
+ 			if !strings.Contains(res.Detail, tt.wantDetail) || (tt.wantDetail == "" && res.Detail != "") {
+ 				t.Errorf("Verify() detail = %q; want it to name %q", res.Detail, tt.wantDetail)
+ 			}
++			if res.BudgetFindings != tt.wantBudget || res.OtherFailuresStand != tt.wantOthersStand || res.BudgetOnly() != tt.wantBudgetOnly {
++				t.Errorf("Verify() = budget findings %q, others stand %v, budget-only %v; want %q, %v, %v", res.BudgetFindings, res.OtherFailuresStand, res.BudgetOnly(), tt.wantBudget, tt.wantOthersStand, tt.wantBudgetOnly)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/verifytree/verify_integration_test.go b/internal/verifytree/verify_integration_test.go
+index f1e59daa5..8feb58b39 100644
+--- a/internal/verifytree/verify_integration_test.go
++++ b/internal/verifytree/verify_integration_test.go
+@@ -51,6 +51,7 @@ func fileExists(path string) bool {
+ // A round command's pass leaves the plan-verify entry in place and skips on a repeat.
+ // A write drops another command's entry naming a different tree, keeps the base command's entry, and replaces its own.
+ // LatestPass returns the pass's commit, and PassesOnTree names the commands whose pass a tree holds.
++// RemovePass drops one command's entry, so that command runs again on the same tree.
+ // An old-format record reads as none.
+ // The steps share one repo and run in order, so the test is parallel as a whole and no step is.
+ func TestVerify_PerCommandRecord(t *testing.T) {
+@@ -133,6 +134,23 @@ func TestVerify_PerCommandRecord(t *testing.T) {
+ 		return
+ 	}
+ 
++	if !t.Run("a removed pass makes the command run again on the same tree and keeps the other entries", func(t *testing.T) {
++		if err := RemovePass(p, roundB); err != nil {
++			t.Fatalf("RemovePass(round b): %v", err)
++		}
++		if _, ok := LatestPass(p, roundB); ok {
++			t.Error("the removed command's entry survived")
++		}
++		if pass, ok := LatestPass(p, plan); !ok || pass.Commit != planCommit {
++			t.Errorf("LatestPass(plan) = (%+v, %v); want the base entry at commit %s kept", pass, ok, planCommit)
++		}
++		if res := verifyWithBase(roundB); res.Status != StatusPassed {
++			t.Errorf("Verify(round b) after RemovePass = %q; want %q, a run rather than a skip", res.Status, StatusPassed)
++		}
++	}) {
++		return
++	}
++
+ 	t.Run("an old-format record reads as none", func(t *testing.T) {
+ 		old := "tree: abc\ncommand: " + plan + "\nverified_at: 2026-01-01T00:00:00Z\n"
+ 		if err := os.WriteFile(p.Record, []byte(old), 0o644); err != nil {
+diff --git a/internal/weaverengine/doc.go b/internal/weaverengine/doc.go
+index d7c3d0fb1..318c260fd 100644
+--- a/internal/weaverengine/doc.go
++++ b/internal/weaverengine/doc.go
+@@ -51,6 +51,10 @@
+ //
+ // After the last batch, the plan-level verify runs the hub's verify gate call through `verifytree.Verify`.
+ // A failure is rerun once, and a pass on the rerun is flaky.
++// A run that judged no code, or whose only failures are test packages over their time budget, is never rerun:
++// it stops the row with no fixer, and so does the batch gate.
++// A rerun that passes a failure beside budget findings stops the row on those findings alone.
++// It first drops the call's verified-tree entry, so the verify runs again after the stop.
+ // A failure that survives goes to one cold verify fixer on the next ladder rung.
+ // Weaver runs the verify again after it.
+ // The fixer carries no gates, since the re-run of the verify judges it.
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index fd60cff42..9d627bddf 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -748,7 +748,7 @@ func finishRun(deps RunDeps, st *State) (result RunResult, err error) {
+ 			flaky = append(flaky, out.Flaky...)
+ 			break
+ 		}
+-		if out.Unjudged {
++		if out.Halts {
+ 			return verifyStop(len(st.Fixers), out.Findings), nil
+ 		}
+ 
+diff --git a/internal/weaverengine/run_fixture_test.go b/internal/weaverengine/run_fixture_test.go
+index 8347e99fe..af8ffc4ad 100644
+--- a/internal/weaverengine/run_fixture_test.go
++++ b/internal/weaverengine/run_fixture_test.go
+@@ -513,6 +513,11 @@ type verifyScript struct {
+ 	timedOut bool
+ 	crash    bool
+ 	dirty    []string
++	// budget names the packages the run finds over their time budget, and othersStand whether other failures stand beside.
++	budget      string
++	othersStand bool
++	// rawLog, when set, is the failed run's whole log in place of the one built from failing.
++	rawLog string
+ }
+ 
+ // scriptedVerify is a weaverengine.VerifyFunc over scripts; a call past the scripts passes.
+@@ -523,6 +528,16 @@ type scriptedVerify struct {
+ 	mu      sync.Mutex
+ 	scripts []verifyScript
+ 	calls   []string
++	// dropped holds the commands whose verified-tree entry drop removed, in order.
++	dropped []string
++}
++
++// drop records command as dropped from the verified-tree record.
++func (v *scriptedVerify) drop(command string) error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	v.dropped = append(v.dropped, command)
++	return nil
+ }
+ 
+ func (v *scriptedVerify) run(_ verifytree.Site, command string) (verifytree.Result, error) {
+@@ -538,10 +553,13 @@ func (v *scriptedVerify) run(_ verifytree.Site, command string) (verifytree.Resu
+ 	if script.status == "" {
+ 		script.status = verifytree.StatusFailed
+ 	}
+-	res := verifytree.Result{Status: script.status, ExitCode: 1, TimedOut: script.timedOut, RunnerCrash: script.crash, Dirty: script.dirty, Detail: "scripted"}
++	res := verifytree.Result{Status: script.status, ExitCode: 1, TimedOut: script.timedOut, RunnerCrash: script.crash, Dirty: script.dirty, Detail: "scripted", BudgetFindings: script.budget, OtherFailuresStand: script.othersStand}
+ 	if script.status == verifytree.StatusFailed {
+ 		res.Log = filepath.Join(v.dir, fmt.Sprintf("verify-%d.log", index))
+ 		body := fmt.Sprintf("--- FAIL: %s (0.00s)\n    broken\nFAIL\nFAIL\texample.test/pkg\t0.01s\n", script.failing)
++		if script.rawLog != "" {
++			body = script.rawLog
++		}
+ 		if err := os.WriteFile(res.Log, []byte(body), 0o644); err != nil {
+ 			return verifytree.Result{}, err
+ 		}
+@@ -618,14 +636,15 @@ func newRunFixture(t *testing.T, chunk int, slugs ...string) *runFixture {
+ 		verify: &scriptedVerify{dir: t.TempDir(), clock: clock},
+ 	}
+ 	fx.deps = weaverengine.RunDeps{
+-		Geom:    geom,
+-		Config:  weaverengine.Config{Ladder: []string{"a", "b", "c"}, AttemptTimeoutMin: 45, FixerTimeoutMin: 7, VerifyGate: "webster"},
+-		Ladder:  []shuttleengine.ModelChoice{{Model: "model-a"}, {Model: "model-b"}, {Model: "model-c"}},
+-		Batcher: chunkBatcher{size: chunk},
+-		Runner:  fx.runner,
+-		Fixer:   fx.fixer,
+-		Reed:    reed,
+-		Verify:  fx.verify.run,
++		Geom:     geom,
++		Config:   weaverengine.Config{Ladder: []string{"a", "b", "c"}, AttemptTimeoutMin: 45, FixerTimeoutMin: 7, VerifyGate: "webster"},
++		Ladder:   []shuttleengine.ModelChoice{{Model: "model-a"}, {Model: "model-b"}, {Model: "model-c"}},
++		Batcher:  chunkBatcher{size: chunk},
++		Runner:   fx.runner,
++		Fixer:    fx.fixer,
++		Reed:     reed,
++		Verify:   fx.verify.run,
++		DropPass: fx.verify.drop,
+ 		CommitRecords: func(msg string) error {
+ 			fx.mu.Lock()
+ 			defer fx.mu.Unlock()
+diff --git a/internal/weaverengine/run_test.go b/internal/weaverengine/run_test.go
+index f6559c219..027cce13e 100644
+--- a/internal/weaverengine/run_test.go
++++ b/internal/weaverengine/run_test.go
+@@ -808,6 +808,63 @@ func TestRun(t *testing.T) {
+ 		}
+ 	})
+ 
++	for _, tt := range []struct {
++		name   string
++		script verifyScript
++		// wantCalls is the verify calls the evaluation makes; a rerun's pass also drops the call's entry.
++		wantCalls int
++	}{
++		{name: "BudgetOnlyVerifyStopsTheRowWithNoRerunOrFixer", script: verifyScript{budget: "example.test/slow"}, wantCalls: 1},
++		{name: "BudgetFindingsBesideAFailureWhoseRerunPassesStopTheRowAndDropTheEntry", script: verifyScript{failing: "TestFlaky", budget: "example.test/slow", othersStand: true}, wantCalls: 2},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			fx := newRunFixture(t, 1, "one")
++			fx.verify.scripts = []verifyScript{tt.script}
++
++			requireStuck(t, mustRun(t, fx), "over their time budget: example.test/slow")
++
++			if len(fx.verify.calls) != tt.wantCalls {
++				t.Errorf("verify calls = %d; want %d", len(fx.verify.calls), tt.wantCalls)
++			}
++			var wantDropped []string
++			if tt.wantCalls == 2 {
++				wantDropped = fx.verify.calls[:1]
++			}
++			if !slices.Equal(fx.verify.dropped, wantDropped) {
++				t.Errorf("dropped entries = %q; want %q", fx.verify.dropped, wantDropped)
++			}
++			if len(fx.fixer.specs) != 0 {
++				t.Errorf("fixers spawned = %d; want none for budget findings", len(fx.fixer.specs))
++			}
++			if st := fx.loadState(); st.Stop == nil || st.Stop.Kind != "verify" {
++				t.Errorf("Stop = %+v; want a verify stop", st.Stop)
++			}
++		})
++	}
++
++	t.Run("BudgetFindingsBesideAFailureNamingNoTestStayOutOfTheFixersReport", func(t *testing.T) {
++		t.Parallel()
++		fx := newRunFixture(t, 1, "one")
++		fx.verify.scripts = []verifyScript{
++			{failing: "TestFlaky", budget: "example.test/slow", othersStand: true},
++			{rawLog: "build failed: boom\nbudget findings: example.test/slow; other failures: stand; way forward: cut the tests\n"},
++		}
++		fx.fixer.scripts = []fixerScript{{commit: "fix: repair the build"}}
++
++		requireDone(t, mustRun(t, fx), 1)
++
++		if len(fx.fixer.specs) != 1 {
++			t.Fatalf("fixers spawned = %d; want 1", len(fx.fixer.specs))
++		}
++		report := readFile(t, runplan.VerifyGateReportPath(fx.deps.Geom.ReportsDir))
++		for name, text := range map[string]string{"report": report, "fixer prompt": string(fx.fixer.specs[0].Prompt)} {
++			if !strings.Contains(text, "build failed: boom") || strings.Contains(text, "budget findings: ") {
++				t.Errorf("%s = %q; want the build failure and no budget line", name, text)
++			}
++		}
++	})
++
+ 	t.Run("FixerLadderClimbsAndAFailureAfterTheLastRungStops", func(t *testing.T) {
+ 		t.Parallel()
+ 		fx := newRunFixture(t, 1, "one")
+diff --git a/internal/weaverengine/strand.go b/internal/weaverengine/strand.go
+index aec7945d4..758c2e326 100644
+--- a/internal/weaverengine/strand.go
++++ b/internal/weaverengine/strand.go
+@@ -127,7 +127,8 @@ func batchGateSpec(geom Geometry, cards []planparser.Card, rowGates shuttleengin
+ }
+ 
+ // batchGateClosure returns the gate that runs call through verifytree.Verify at each arrival.
+-// A dirty tree and a failed run fail with findings the agent reads, and a run that judged no code fails terminally.
++// A dirty tree and a failed run fail with findings the agent reads.
++// A run that judged no code, and one whose only failures are test packages over their time budget, fail terminally.
+ func batchGateClosure(geom Geometry, name, call string) shuttleengine.Gate {
+ 	paths := verifytree.NewPaths(geom.PaneCwd, geom.VerifyDir)
+ 	attempt := 0
+@@ -147,6 +148,9 @@ func batchGateClosure(geom Geometry, name, call string) shuttleengine.Gate {
+ 		if res.Unjudged() {
+ 			return shuttleengine.GateResult{Terminal: true, Findings: unjudgedFindings(res)}, nil
+ 		}
++		if res.BudgetOnly() {
++			return shuttleengine.GateResult{Terminal: true, Findings: budgetFindings(res)}, nil
++		}
+ 		output, err := readVerifyLog(res.Log)
+ 		if err != nil {
+ 			return shuttleengine.GateResult{}, err
+@@ -161,6 +165,11 @@ func unjudgedFindings(res verifytree.Result) string {
+ 	return fmt.Sprintf("The verify command's %s, so no test judged the code: %s. No change to the code mends it; before it runs again, note that %s; output: %s.", res.UnjudgedStop(), res.Detail, res.UnjudgedAdvice(), res.Log)
+ }
+ 
++// budgetFindings words a verify whose only failures are test packages over their time budget, which no fixer gets.
++func budgetFindings(res verifytree.Result) string {
++	return fmt.Sprintf("The verify command's %s. No rerun or fixer mends it, so the run stops here; way forward: %s; output: %s.", res.BudgetStop(), res.BudgetAdvice(), res.Log)
++}
++
+ // readVerifyLog returns the content of the verify log at path.
+ func readVerifyLog(path string) (string, error) {
+ 	data, err := os.ReadFile(path)
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index 07a5cde45..8ea76aeb6 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -19,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/friction"
+ 	"github.com/Knatte18/loomyard/internal/gatefixer"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+@@ -65,6 +66,9 @@ type RunDeps struct {
+ 	Reed shuttleengine.ReedOps
+ 	// Verify runs the plan-level verify; nil takes verifytree.Verify over the geometry's paths.
+ 	Verify VerifyFunc
++	// DropPass removes a command's entry from the verified-tree record;
++	// nil takes verifytree.RemovePass over the geometry's paths.
++	DropPass func(command string) error
+ 	// CommitRecords commits Weaver's run directory and the plan directory.
+ 	CommitRecords func(msg string) error
+ 	// RecordsHead returns the records repository's head, recorded at the run's first begin.
+@@ -97,6 +101,15 @@ func (d RunDeps) verify() VerifyFunc {
+ 	}
+ }
+ 
++// dropPass returns the told entry-removal seam, or the production one.
++func (d RunDeps) dropPass() func(command string) error {
++	if d.DropPass != nil {
++		return d.DropPass
++	}
++	paths := verifytree.NewPaths(d.Geom.PaneCwd, d.Geom.VerifyDir)
++	return func(command string) error { return verifytree.RemovePass(paths, command) }
++}
++
+ // attemptTimeout returns the bound of one batch attempt's strand, from `weaver.attempt_timeout_min`.
+ func (d RunDeps) attemptTimeout() time.Duration {
+ 	return time.Duration(d.Config.AttemptTimeoutMin) * time.Minute
+@@ -122,16 +135,21 @@ type verifyOutcome struct {
+ 	Passed bool
+ 	// Flaky lists the identities that failed on the first run of a verify whose rerun passed.
+ 	Flaky []string
+-	// Findings is the failure rendered for a fixer; empty when the verify passed.
++	// Findings is the failure rendered for a fixer, or the halt's reason; empty when the verify passed.
+ 	Findings string
+-	// Unjudged reports that the verify judged no code, by a runner crash or a memory pressure stop,
+-	// so no fixer can mend it.
+-	Unjudged bool
++	// Halts reports that no fixer can mend the verify, so the row stops on Findings:
++	// it judged no code, by a runner crash or a memory pressure stop,
++	// or its only failures are test packages over their time budget.
++	Halts bool
+ }
+ 
+ // runVerify runs the hub's verify gate call through the verify seam under the geometry's pause hold.
+ // A failure is rerun once, and a pass on the rerun is a pass whose failing identities are flaky.
+-// A timeout, a dirty tree and an unjudged run are not rerun, and an unjudged run starts no fixer.
++// A timeout, a dirty tree, an unjudged run and a budget-only run are not rerun,
++// and an unjudged or budget-only run halts with no fixer.
++// A failure whose budget findings stand beside other failures is rerun.
++// A rerun that passes halts on the first run's budget findings alone.
++// It first drops the call's verified-tree entry the pass wrote, so the verify runs again after the stop.
+ // A failure writes the verify-failure record and returns its findings.
+ // Each run of the verify appends one gate span to spans.
+ func runVerify(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.GateSpan) (verifyOutcome, error) {
+@@ -158,7 +176,8 @@ func runVerify(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.G
+ 	}
+ 
+ 	var flaky []string
+-	if res.Status == verifytree.StatusFailed && !res.TimedOut && !res.Unjudged() {
++	if res.Status == verifytree.StatusFailed && !res.TimedOut && !res.Unjudged() && !res.BudgetOnly() {
++		first := res
+ 		firstOutput, err := readVerifyLog(res.Log)
+ 		if err != nil {
+ 			return verifyOutcome{}, err
+@@ -171,12 +190,21 @@ func runVerify(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.G
+ 			return verifyOutcome{}, fmt.Errorf("weaver: plan-level verify rerun: %w", err)
+ 		}
+ 		if res.Status == verifytree.StatusPassed || res.Status == verifytree.StatusSkipped {
+-			return verifyOutcome{Passed: true, Flaky: flaky}, nil
++			if first.BudgetFindings == "" {
++				return verifyOutcome{Passed: true, Flaky: flaky}, nil
++			}
++			if err := deps.dropPass()(call); err != nil {
++				return verifyOutcome{}, fmt.Errorf("weaver: plan-level verify: drop the rerun's pass: %w", err)
++			}
++			res = first.CarriedBudget()
+ 		}
+ 	}
+ 
+ 	if res.Unjudged() {
+-		return verifyOutcome{Unjudged: true, Findings: unjudgedFindings(res)}, nil
++		return verifyOutcome{Halts: true, Findings: unjudgedFindings(res)}, nil
++	}
++	if res.BudgetOnly() {
++		return verifyOutcome{Halts: true, Findings: budgetFindings(res)}, nil
+ 	}
+ 	report := runplan.VerifyGateReport{Attempt: evaluation, Cap: len(deps.Ladder), Command: call, Fixer: "verify fixer"}
+ 	if res.Status == verifytree.StatusDirty {
+@@ -186,7 +214,7 @@ func runVerify(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.G
+ 		if err != nil {
+ 			return verifyOutcome{}, err
+ 		}
+-		report = failureReport(call, evaluation, len(deps.Ladder), res, output)
++		report = failureReport(call, evaluation, len(deps.Ladder), res, gateslot.WithoutBudgetLines(output))
+ 		report.Fixer = "verify fixer"
+ 		report.Hint, err = cardHint(deps, st, report.Failures)
+ 		if err != nil {
+diff --git a/internal/webstercli/verify.go b/internal/webstercli/verify.go
+index af2a2f7b2..7b06b569b 100644
+--- a/internal/webstercli/verify.go
++++ b/internal/webstercli/verify.go
+@@ -6,6 +6,8 @@
+ // the gate-parity test maps that shape onto a stuck verdict.
+ // A command that judged no code, by a runner crash or a memory pressure stop, is an error envelope too;
+ // it names those runs and says to run the verb again rather than fix the code.
++// A command whose only failures are test packages over their time budget is an error envelope too;
++// it names those packages under `findings.budget_findings`, and the way forward is to cut their tests.
+ 
+ package webstercli
+ 
+@@ -44,6 +46,10 @@ its one rerun, or that was stopped so for a memory limit other load filled,
+ judged no code: it is refused naming those runs under "findings", and the way
+ forward is to run the verb again.
+ 
++A command whose only failures are test packages over their time budget is
++refused naming those packages under "findings.budget_findings", and the way
++forward is to cut those packages' tests.
++
+ A pause covering the worktree holds the run until the resume: the verify waits
+ before its command, and stops a running command at the pause's grace end.
+ 
+@@ -92,6 +98,11 @@ func (c *websterCLI) runVerify(cmd *cobra.Command) int {
+ 			fmt.Sprintf("webster: verify: the verify command's %s, so no test judged the code (%s); no change to the code mends it; way forward: run `lym webster verify` again, and %s: %s", res.UnjudgedStop(), res.Detail, res.UnjudgedAdvice(), res.Log),
+ 			map[string]any{"findings": map[string]any{"exit_code": res.ExitCode, "log": res.Log, "detail": res.Detail}})
+ 	}
++	if res.BudgetOnly() {
++		return output.ErrFields(out,
++			fmt.Sprintf("webster: verify: the verify command's %s; no rerun or fixer mends it; way forward: %s: %s", res.BudgetStop(), res.BudgetAdvice(), res.Log),
++			map[string]any{"findings": map[string]any{"exit_code": res.ExitCode, "log": res.Log, "budget_findings": res.BudgetFindings}})
++	}
+ 
+ 	findings := map[string]any{"exit_code": res.ExitCode, "log": res.Log}
+ 	if res.Detail != "" {
+diff --git a/internal/websterengine/doc.go b/internal/websterengine/doc.go
+index c76952cb7..38b83369a 100644
+--- a/internal/websterengine/doc.go
++++ b/internal/websterengine/doc.go
+@@ -286,6 +286,10 @@
+ // accept-audit accepts the fix commits in that range.
+ // A failure is rerun once and only a failure that survives the rerun goes to a fixer;
+ // a hang (classifyHang) or a run that judged no code is never rerun, since neither is flakiness.
++// Nor is a run whose only failures are test packages over their time budget.
++// It stops the run with no fixer, since cutting tests to a time is the writer's design call.
++// A rerun that passes a failure beside budget findings stops the run on those findings alone.
++// It first drops the command's verified-tree entry, so the reentry runs the gate again.
+ // Tests that fail once and pass on the rerun are reported as flaky, not failed.
+ // A run whose gate spent its budget ends stuck with a reason that names the command and what failed.
+ // A run-level entry's failure quotes the head of its findings and names the report, which holds them all.
+diff --git a/internal/websterengine/verifygate.go b/internal/websterengine/verifygate.go
+index af052ff94..719e25af1 100644
+--- a/internal/websterengine/verifygate.go
++++ b/internal/websterengine/verifygate.go
+@@ -35,6 +35,10 @@ const verifyGateSite = "webster gate"
+ // verifyGateStuckReason reads that prefix to end the stuck reason in reentry alone.
+ const verifyGateUnjudgedFindingsPrefix = "The verify command judged no code"
+ 
++// verifyGateBudgetFindingsPrefix opens the findings of a verify whose only failures are test packages over budget.
++// verifyGateStuckReason reads that prefix to end the stuck reason in reentry alone.
++const verifyGateBudgetFindingsPrefix = "The verify gate halts on a budget finding"
++
+ // VerifyGateNotes collects what a gate's evaluations observed that is not a failure:
+ // the failures that passed on rerun, each with its first run's log, and the commits made above the pre-fix head.
+ // It is applied after the gate's wait, so a flaky pass reaches the warnings, summary.md and a friction note,
+@@ -183,6 +187,8 @@ type verifyGateSeams struct {
+ 	commitLog func(base string) ([]CommitLogEntry, error)
+ 	// verify runs the verify command through verifytree.
+ 	verify func(site verifytree.Site, command string) (verifytree.Result, error)
++	// dropPass removes command's entry from the verified-tree record.
++	dropPass func(command string) error
+ 	// readLog returns the content of the verify log at path.
+ 	readLog func(path string) (string, error)
+ 	// trail returns the card commit trail and its parallel NN-slug labels.
+@@ -221,6 +227,10 @@ type verifyGateSeams struct {
+ // A run whose result is a runner crash or a memory pressure stop judged no code:
+ // it fails `Terminal` at once, on the first run or the rerun, naming those runs,
+ // and no fixer gets it, no attempt is spent and no report is written.
++// A run whose only failures are test packages over their time budget fails `Terminal` the same way, naming them.
++// A failure whose budget findings stand beside other failures is rerun.
++// When the rerun passes, the gate fails `Terminal` on the first run's budget findings alone.
++// It first drops the command's verified-tree entry the pass wrote, so the reentry runs the gate again.
+ // A failure that survives returns findings.
+ // The first failure of any kind records HEAD as the pre-fix head, unless the gate took over an earlier run's.
+ // Each failure goes to a fixer, which the report, the findings and the re-prompt line name.
+@@ -269,6 +279,7 @@ func NewVerifyGate(geom Geometry, attempts int, batches []batcher.Batch, parentB
+ 			site.Hold = geom.VerifyHold
+ 			return verifytree.Verify(context.Background(), paths, site, command)
+ 		},
++		dropPass: func(command string) error { return verifytree.RemovePass(paths, command) },
+ 		readLog: func(path string) (string, error) {
+ 			data, err := os.ReadFile(path)
+ 			return string(data), err
+@@ -469,13 +480,14 @@ func newVerifyGate(reportsDir string, attempts int, notes *VerifyGateNotes, fixP
+ 		return shuttleengine.GateResult{Passed: true}, nil
+ 	}
+ 
+-	// readOutput returns the verify log of res.
++	// readOutput returns the verify log of res without its budget lines,
++	// so a fixer handed any part of the log never sees a budget finding.
+ 	readOutput := func(res verifytree.Result) (string, error) {
+ 		output, err := s.readLog(res.Log)
+ 		if err != nil {
+ 			return "", fmt.Errorf("websterengine: read verify log %s: %w", res.Log, err)
+ 		}
+-		return output, nil
++		return gateslot.WithoutBudgetLines(output), nil
+ 	}
+ 
+ 	// failTimedOut fails the gate for res, a verify that outlived its timeout.
+@@ -509,6 +521,14 @@ func newVerifyGate(reportsDir string, attempts int, notes *VerifyGateNotes, fixP
+ 		return shuttleengine.GateResult{Passed: false, Terminal: true, Findings: findings}
+ 	}
+ 
++	// failBudget fails the gate terminally for res, a verify whose only failures are test packages over their time budget.
++	// Cutting tests to meet a time is the writer's design call, so no fixer gets it and it is never rerun.
++	failBudget := func(res verifytree.Result) shuttleengine.GateResult {
++		logger.Warn("websterengine: verify gate's only failures are test packages over their time budget, so no fixer runs", "attempt", attempt, "packages", res.BudgetFindings, "log", res.Log)
++		findings := fmt.Sprintf("%s: the verify command's %s. No rerun or fixer mends it, so the run stops here; way forward: %s; output: %s.", verifyGateBudgetFindingsPrefix, res.BudgetStop(), res.BudgetAdvice(), res.Log)
++		return shuttleengine.GateResult{Passed: false, Terminal: true, Findings: findings}
++	}
++
+ 	return func() (shuttleengine.GateResult, error) {
+ 		attempt++
+ 		command = ""
+@@ -577,6 +597,9 @@ func newVerifyGate(reportsDir string, attempts int, notes *VerifyGateNotes, fixP
+ 		if res.Unjudged() {
+ 			return failUnjudged(res), nil
+ 		}
++		if res.BudgetOnly() {
++			return failBudget(res), nil
++		}
+ 
+ 		firstOutput, err := readOutput(res)
+ 		if err != nil {
+@@ -586,14 +609,14 @@ func newVerifyGate(reportsDir string, attempts int, notes *VerifyGateNotes, fixP
+ 			return failHung(res, firstOutput, hang)
+ 		}
+ 		first := runplan.ParseVerifyRun(firstOutput, false)
+-		firstLog := res.Log
++		firstRes := res
+ 		res, err = s.verify(site, command)
+ 		if err != nil {
+ 			return shuttleengine.GateResult{}, fmt.Errorf("websterengine: verify gate: %w", err)
+ 		}
+ 		switch res.Status {
+ 		case verifytree.StatusPassed, verifytree.StatusSkipped:
+-			notes.addFlaky(first, firstLog)
++			notes.addFlaky(first, firstRes.Log)
+ 			ids, commandLogs := splitFlaky(notes.flakyFailures())
+ 			if len(ids) > 0 {
+ 				logger.Warn("websterengine: verify gate failures passed on rerun", "flaky", strings.Join(ids, ", "))
+@@ -601,6 +624,12 @@ func newVerifyGate(reportsDir string, attempts int, notes *VerifyGateNotes, fixP
+ 			if len(commandLogs) > 0 {
+ 				logger.Warn("websterengine: verify command failure passed on rerun", "verify_command_failed", strings.Join(commandLogs, ", "))
+ 			}
++			if firstRes.BudgetFindings != "" {
++				if err := s.dropPass(command); err != nil {
++					return shuttleengine.GateResult{}, fmt.Errorf("websterengine: verify gate: drop the rerun's pass: %w", err)
++				}
++				return failBudget(firstRes.CarriedBudget()), nil
++			}
+ 			return pass()
+ 		case verifytree.StatusDirty:
+ 			return fail(VerifyGateReport{Dirty: res.Dirty})
+@@ -611,6 +640,9 @@ func newVerifyGate(reportsDir string, attempts int, notes *VerifyGateNotes, fixP
+ 		if res.Unjudged() {
+ 			return failUnjudged(res), nil
+ 		}
++		if res.BudgetOnly() {
++			return failBudget(res), nil
++		}
+ 		rerunOutput, err := readOutput(res)
+ 		if err != nil {
+ 			return shuttleengine.GateResult{}, err
+@@ -645,12 +677,13 @@ func readVerifyGateReport(path string) (VerifyGateReport, error) {
+ // A Terminal failure, the rejection of a fixer commit, names the gate's own reason.
+ // It ends in the reset to the pre-fix head, then reentry.
+ // A Terminal unjudged verify names the gate's own reason and ends in reentry alone.
+-// It has no fixer commit to reset.
++// So does a Terminal verify whose only failures are over a time budget.
++// Neither has a fixer commit to reset.
+ // Otherwise it opens with the re-prompts the failing entry sent against its limit.
+ // When the run ended with re-prompts left, it says why.
+ // It then names the verify command and what failed, and ends in a way forward.
+ func verifyGateStuckReason(reportsDir string, gate *shuttleengine.GateOutcome, reentry string) string {
+-	if strings.HasPrefix(gate.Reason, verifyGateUnjudgedFindingsPrefix) {
++	if strings.HasPrefix(gate.Reason, verifyGateUnjudgedFindingsPrefix) || strings.HasPrefix(gate.Reason, verifyGateBudgetFindingsPrefix) {
+ 		return "verify gate failed: " + oneLine(gate.Reason) + "; " + wayForwardSteps(reentry)
+ 	}
+ 	if gate.Reason != "" {
+diff --git a/internal/websterengine/verifygate_test.go b/internal/websterengine/verifygate_test.go
+index bd506d19d..fef00e4fb 100644
+--- a/internal/websterengine/verifygate_test.go
++++ b/internal/websterengine/verifygate_test.go
+@@ -55,6 +55,8 @@ type gateFake struct {
+ 	earlier string
+ 	// recordErr is returned by recordPreFix.
+ 	recordErr error
++	// dropped holds the commands whose verified-tree entry dropPass removed, in order.
++	dropped []string
+ }
+ 
+ func (f *gateFake) seams() verifyGateSeams {
+@@ -83,6 +85,10 @@ func (f *gateFake) seams() verifyGateSeams {
+ 			f.issuedLogs = append(f.issuedLogs, res.Log)
+ 			return res, nil
+ 		},
++		dropPass: func(command string) error {
++			f.dropped = append(f.dropped, command)
++			return nil
++		},
+ 		readLog: func(path string) (string, error) {
+ 			run := slices.Index(f.issuedLogs, path)
+ 			if run < 0 {
+@@ -366,22 +372,43 @@ func TestVerifyGate_HungVerifyFailsAtOnceWithoutRerun(t *testing.T) {
+ 	}
+ }
+ 
+-// TestVerifyGate_RunnerCrashFailsTerminalWithoutFixer pins the gate's terminal failure on a crashed test runner.
+-// The gate fails at once, on the first run or the rerun, and names the crashed runs.
+-// It leaves no pre-fix head and no failure report, and its stuck reason ends in reentry alone.
+-func TestVerifyGate_RunnerCrashFailsTerminalWithoutFixer(t *testing.T) {
++// TestVerifyGate_CrashOrBudgetFailsTerminalWithoutFixer pins the gate's terminal failure on a result no fixer mends.
++// A crashed test runner fails at once, on the first run or the rerun, and names the crashed runs.
++// So does a result whose only failures are test packages over their time budget, which names the packages.
++// Budget findings beside another failure are rerun.
++// A rerun that passes fails on the first run's findings alone.
++// That failure drops the command's verified-tree entry the pass wrote.
++// Each leaves no pre-fix head and no failure report, and its stuck reason ends in reentry alone.
++func TestVerifyGate_CrashOrBudgetFailsTerminalWithoutFixer(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	const crashDetail = "gate test runner crashed with no failing test: tier1 (exit 134, SIGABRT)"
++	const budgetDetail = "over their time budget: example.com/mod/internal/slow"
++	const budgetNoFixer = "No rerun or fixer mends it"
+ 	crashed := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 134, RunnerCrash: true, Detail: crashDetail}
++	budgetOnly := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/mod/internal/slow"}
++	mixed := budgetOnly
++	mixed.OtherFailuresStand = true
+ 	tests := []struct {
+ 		name          string
+ 		results       []verifytree.Result
+ 		wantVerifyRun int
++		wantDetail    string
++		// wantLog is the log the findings name.
++		wantLog     string
++		wantDropped []string
++		// wantNoFixer is the phrase the findings use to say no fixer runs.
++		wantNoFixer string
+ 	}{
+-		{name: "first run crashes", results: []verifytree.Result{crashed}, wantVerifyRun: 1},
+-		{name: "rerun crashes", results: []verifytree.Result{failedResult(), crashed}, wantVerifyRun: 2},
++		{name: "first run crashes", results: []verifytree.Result{crashed}, wantVerifyRun: 1, wantDetail: crashDetail, wantLog: "/verify/verify-1.log", wantNoFixer: "no fixer runs"},
++		{name: "rerun crashes", results: []verifytree.Result{failedResult(), crashed}, wantVerifyRun: 2, wantDetail: crashDetail, wantLog: "/verify/verify-2.log", wantNoFixer: "no fixer runs"},
++		{name: "first run is budget-only", results: []verifytree.Result{budgetOnly}, wantVerifyRun: 1, wantDetail: budgetDetail, wantLog: "/verify/verify-1.log", wantNoFixer: budgetNoFixer},
++		{name: "rerun is budget-only", results: []verifytree.Result{failedResult(), budgetOnly}, wantVerifyRun: 2, wantDetail: budgetDetail, wantLog: "/verify/verify-2.log", wantNoFixer: budgetNoFixer},
++		{
++			name: "budget findings beside a failure whose rerun passes", results: []verifytree.Result{mixed, passedResult()}, wantVerifyRun: 2,
++			wantDetail: budgetDetail, wantLog: "/verify/verify-1.log", wantDropped: []string{"go test ./..."}, wantNoFixer: budgetNoFixer,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -399,25 +426,62 @@ func TestVerifyGate_RunnerCrashFailsTerminalWithoutFixer(t *testing.T) {
+ 			if f.verifyCalls != tt.wantVerifyRun {
+ 				t.Errorf("verify ran %d time(s); want %d", f.verifyCalls, tt.wantVerifyRun)
+ 			}
+-			for _, want := range []string{crashDetail, "no fixer runs", f.issuedLogs[len(f.issuedLogs)-1]} {
++			for _, want := range []string{tt.wantDetail, tt.wantNoFixer, tt.wantLog} {
+ 				if !strings.Contains(res.Findings, want) {
+ 					t.Errorf("findings = %q; want %q in it", res.Findings, want)
+ 				}
+ 			}
++			if !slices.Equal(f.dropped, tt.wantDropped) {
++				t.Errorf("dropped entries = %q; want %q", f.dropped, tt.wantDropped)
++			}
+ 			if len(f.recorded) != 0 {
+-				t.Errorf("pre-fix heads recorded = %v; want none for a crash", f.recorded)
++				t.Errorf("pre-fix heads recorded = %v; want none", f.recorded)
+ 			}
+ 			if _, err := os.Stat(VerifyGateReportPath(reports)); err == nil {
+ 				t.Error("a verify-gate report was written; want none, since no fixer reads it")
+ 			}
+ 			reason := verifyGateStuckReason(reports, &shuttleengine.GateOutcome{Reason: res.Findings}, "lym webster run")
+-			if !strings.HasSuffix(reason, "way forward: lym webster run") || strings.Contains(reason, "reset --to pre-fix") || strings.Contains(reason, "\n") || !strings.Contains(reason, crashDetail) {
+-				t.Errorf("verifyGateStuckReason() = %q; want one line naming the crash and ending in reentry alone", reason)
++			if !strings.HasSuffix(reason, "way forward: lym webster run") || strings.Contains(reason, "reset --to pre-fix") || strings.Contains(reason, "\n") || !strings.Contains(reason, tt.wantDetail) {
++				t.Errorf("verifyGateStuckReason() = %q; want one line naming the stop and ending in reentry alone", reason)
+ 			}
+ 		})
+ 	}
+ }
+ 
++// TestVerifyGate_BudgetLineStaysOutOfTheFixersLogTail pins the fixer's log tail after a mixed first result.
++// A rerun failure naming no test reaches the fixer as a log tail without the budget line.
++func TestVerifyGate_BudgetLineStaysOutOfTheFixersLogTail(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	mixed := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/mod/internal/slow", OtherFailuresStand: true}
++	reports := t.TempDir()
++	f := &gateFake{
++		outcome: outcomeDone,
++		command: "go test ./...",
++		head:    "head0",
++		results: []verifytree.Result{mixed, failedResult()},
++		logs: []string{
++			failingPackageLog,
++			"build failed: boom\nbudget findings: example.com/mod/internal/slow; other failures: stand; way forward: cut the tests\n",
++		},
++	}
++	gate := newVerifyGate(reports, 3, &VerifyGateNotes{}, testFixPromptPath, f.seams())
++
++	res, err := gate()
++
++	if err != nil || res.Passed || res.Terminal {
++		t.Fatalf("gate() = %+v, %v; want a plain failure", res, err)
++	}
++	report, err := readVerifyGateReport(VerifyGateReportPath(reports))
++	if err != nil {
++		t.Fatalf("readVerifyGateReport() error = %v", err)
++	}
++	if !strings.Contains(report.LogTail, "build failed: boom") || strings.Contains(report.LogTail, "budget findings: ") {
++		t.Errorf("report log tail = %q; want the build failure and no budget line", report.LogTail)
++	}
++}
++
+ //testtiming:keep pins the failure report's attempt, cap, failures, card hint, fix commits and log path, and the findings naming them; the run-level verify-gate test observes only the failure
+ func TestVerifyGate_FailedEvaluationWritesReport(t *testing.T) {
+ 	tiergate.Require(t, 0)
