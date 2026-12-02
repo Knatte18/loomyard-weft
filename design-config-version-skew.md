@@ -1,6 +1,6 @@
 # A running older build survives a newer build's config, and reinterpretation can move a pin to a new default
 
-`config-version-skew` · Task · bug, enhancement, config, gate, reconcile, docs, pattern · starting · Open-IDE
+`config-version-skew` · Task · bug, enhancement, config, gate, reconcile, docs, pattern · running · Drift-Baseline
 
 Depends on: [`budget-package-check`](design-budget-package-check.md)
 
