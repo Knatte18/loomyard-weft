@@ -1,6 +1,6 @@
 # Automatic intake and bug triage under full autonomy, and one rolling event record per hub
 
-`intake-under-full-autonomy` · Task · sketch, dobby, board, orch, report
+`intake-under-full-autonomy` · Task · sketch, dobby, board, orch, report · starting · Worktree-Create
 
 Decision record: [Sketch](decision-intake-under-full-autonomy.md)
 
