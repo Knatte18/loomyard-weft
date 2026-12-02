@@ -26,6 +26,12 @@ while the row runs either Webster or Weaver (`internal/weaverengine/doc.go`).
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-02): Scope widened: recipe config follows motif and jacquard
+
+Decision: This run also does recipe-config-by-recipe, as its own commit beside the row rename. tapestry.yaml (internal/loomengine/tapestry.yaml) becomes jacquard.yaml with its keys unchanged under the new module name, and a jacquard run reads its implementer from jacquard.implementer. loom.yaml's discussion: block becomes motif config. Tapestry gets no config of its own: it runs motif's settings, then jacquard's. A hub that still holds the old file or keys is migrated, or refused with a way forward naming the new ones; the prime's hub value implementer: weaver in tapestry.yaml moves with it. Nothing else joins the change.
+
+Rationale: Operator, 2026-12-02: both renames touch loom, webster and weaver, so one run saves a run's fixed cost and a landing, and the queue is quiet.
+
 ## Constraints
 
 ## Auto-mode assumptions
