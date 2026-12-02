@@ -28,23 +28,21 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 2w<br>2w | shuttle |
 
-## Bugs (11)
+## Bugs (9)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  | 1d<br>1d | testkit |
-| B2 |  | **The arbiter and the orch both settle one Code-Review stop** | [`arbiter-orch-in-scope-race`](design-arbiter-orch-in-scope-race.md) |  | 15h<br>15h | loom |
 | B3 |  | **Account choice forecasts use and paces sessions to fill each window by its reset**<br>• Replace hard window thresholds with a forecast from measured use per session, pacing sessions so each five-hour window ends near 80-90% at its reset | [`account-threshold-spreads-load`](design-account-threshold-spreads-load.md) |  | 13h<br>1h | claude |
 | B4 |  | **An orch session runs on the account lym picks for its prime or beam**<br>• Orch launches and relaunches export CLAUDE_CONFIG_DIR from beam.account, and a verb moves a running orch to another account | [`orch-follows-beam-account`](design-orch-follows-beam-account.md) |  | 2h<br>2h | claude, orch, batten |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) |  | 1d<br>1d | loom |
 | B8 |  | **A beam sets its orch's account and its tasks' account apart, both inherited**<br>• Two account settings per beam or project: its own orch session and the tasks under it, each inherited downward | [`task-account-not-inherited`](design-task-account-not-inherited.md) |  | 1h<br>1h | claude, config, batten |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  | 1d<br>1d | shuttle, pattern |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) |  | 1d<br>18h | termwindow, desktop |
-| B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) |  | 1d<br>1d | darn, shuttle, loom |
 | B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 18h<br>18h | heddle, codex |
 | B39 |  | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) |  | 18h<br>18h | dobby |
 
-## Enhancements (15)
+## Enhancements (13)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -55,10 +53,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E5 |  | **Pick an auto account per fresh session, paced over its five-hour window** | [`account-five-hour-pacing`](design-account-five-hour-pacing.md) |  |  | 15h<br>15h | claude, dobby |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  |  | 1d<br>1d | reed, testkit |
 | E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  |  | 1d<br>1d | webster |
-| E8 |  | **Raddle splits a Sketch into too many tasks** | [`raddle-fewer-larger-parts`](design-raddle-fewer-larger-parts.md) |  |  | 1d<br>1d | stencil, loom |
 | E10 | L | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) |  |  | 16h<br>16h | report, gate |
 | E12 |  | **The board always shows the account a running task uses** | [`board-shows-picked-account`](design-board-shows-picked-account.md) |  |  | 15h<br>15h | board, claude |
-| E13 |  | **Review lenses stop asking for a test row per branch** | [`lenses-broad-tests`](design-lenses-broad-tests.md) |  |  | 2h<br>2h | lenses |
 | E14 |  | **lym runs only on named, numbered Claude accounts and logs each in with one verb**<br>• Drop the default login from lym, name accounts per hub and map names to machine account numbers, and add lym claude login | [`claude-accounts-named-no-default`](design-claude-accounts-named-no-default.md) |  |  | 2h<br>1h | claude, config, desktop |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  |  | 18h<br>18h | claude, gate, testkit |
 | E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  |  | 18h<br>18h | tools |

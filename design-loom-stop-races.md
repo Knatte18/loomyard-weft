@@ -1,10 +1,27 @@
-# Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit
+# One settler per Code-Review stop, and gate and fixer wait for the writer's recorded decision
 
-`gate-fixer-overlaps-writer` · Note · bug, darn, shuttle, loom
+`loom-stop-races` · Task · bug, loom, darn, shuttle · draft
+
+# The arbiter and the orch both settle one Code-Review stop (`arbiter-orch-in-scope-race`)
+
+### Seen (2026-12-01)
+
+On 2026-11-30 a Code-Review stop got an in-scope finding (F4) recorded that the orch's own `--in-scope` call was refused for.
+`RecordInScopeContinue` writes nothing on a refusal, so the most likely writer is the arbiter:
+its stencil lets it run `lym loom circling continue --in-scope` with its own ids,
+and it judged the same stop while the orch was settling it.
+
+### Idea
+
+Let only one of the arbiter and the orch settle a stop:
+`circling continue` from the orch, or from the arbiter, is refused while the other holds the stop,
+naming who holds it.
+
+# Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit (`gate-fixer-overlaps-writer`)
 
 Imported from [issue #323](https://github.com/Knatte18/loomyard/issues/323).
 
-## What happened
+### What happened
 
 A Darn-Write writer posted `lym creel post --parent --expect-reply`, asking the parent to record a decision.
 The parent first answered with an acknowledgement: it was recording the decision, and the writer should go on once it landed.
@@ -34,14 +51,15 @@ Trace lines:
 11:09:28.612 INFO shuttle: run finished   (the writer)
 ```
 
-## Why it is abnormal
+### Why it is abnormal
 
 Two agent sessions were active in one worktree, and one committed the other's unfinished work.
 The same overlap could commit a half-made edit.
 
-## What to do
+### What to do
 
 - Keep the expect-reply hold when the reply is only an acknowledgement that promises a later message, or have the parent's instructions forbid such an interim reply when `lym loom decision add` will send its own mail.
 - Once the gate has started on a writer's output, hold that writer's mail until the gate and its fixer have finished, or stop the writer session first.
 
 Provenance: task `githubclient-flaky-test`, note `gate-fixer-darn-write.md`.
+

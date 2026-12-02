@@ -617,25 +617,6 @@
       "revised": "2026-12-01T08:37:21Z"
     },
     {
-      "id": 2013,
-      "handle": "E8",
-      "slug": "raddle-fewer-larger-parts",
-      "title": "Raddle splits a Sketch into too many tasks",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "stencil",
-        "loom"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-01)\n\nRaddle split the Sketch `board-entry-claude-account` into seven darn tasks under one project.\nMost of them change the same packages, so they could only run one after another, and each paid a run's fixed cost.\nThe operator merged them into four by hand before release, and ruled that raddle files far too many tasks to run unattended (operator, 2026-12-01).\nRaddle also filed straight away, with no wait for the operator's approval of the split.\n\n## Idea\n\nTune the raddle stencil to fewer and larger parts, as the board policy asks for tasks:\nmerge parts that change the same packages, or that must run in series anyway, into one part;\nsplit only where parts can run in parallel on different packages, or where one part would exceed what one run builds.\nWeigh each part's fixed run cost against its size in the proposal, and state why each split stands.\n",
-      "created": "2026-12-01T08:37:22Z",
-      "revised": "2026-12-01T08:37:22Z"
-    },
-    {
       "id": 2015,
       "handle": "F5",
       "slug": "pr-review-pair-verb",
@@ -655,28 +636,6 @@
       "body": "Imported from [issue #325](https://github.com/Knatte18/loomyard/issues/325).\n\n## What was seen\n\nTo review a pull request a colleague opened on the hub's repository, the orch had to put four steps together by hand:\n\n1. `git fetch origin \u003cbranch\u003e` in the prime.\n2. `lym fabric add \u003cslug\u003e`, which forks a throwaway branch (`\u003cuser\u003e/\u003cslug\u003e`) from the prime's HEAD and pushes it and its records branch.\n3. `lym fabric checkout \u003cpr-branch\u003e` in the new pair, which switches the warp to the remote branch and creates a `\u003cpr-branch\u003e-weft` records branch.\n4. `lym shuttle open --role \u003cname\u003e --model ... --skill ...` in the pair, for an interactive agent to discuss the pull request with the operator.\n\nIts side effects:\n\n- An empty `\u003cuser\u003e/\u003cslug\u003e` branch on origin that nothing uses.\n- A records branch named after someone else's branch.\n- A dobby orphan-pair notice, since no board entry or batten record names the pair, with a teardown 24 hours later.\n\nThe orch also has to check by hand that the warp tracks the existing remote branch at its head, and has not forked a new local branch of the same name.\n\n## Wish\n\nOne verb, such as `lym fabric review \u003cpr-number\u003e` or `lym pr review \u003cpr-number\u003e`, that:\n\n- Resolves the pull request's head branch through `gh`, fetches it and makes a pair whose warp checks out that branch, tracking origin at its remote head, with no throwaway branch forked or pushed.\n- Keeps the pair's records local, or under a name that cannot collide with the author's branches.\n- Records the pair as a review pair, so dobby does not report it as an orphan, and removes it when the pull request closes or the operator removes it.\n- Opens an interactive review agent in the pair that has the pull request number and loads the hub's review skills, like `lym shuttle open`.\n- Refuses a pull request from a fork, or handles it explicitly.\n- Never pushes to the author's branch unless the operator asks.",
       "created": "2026-12-01T08:50:34Z",
       "revised": "2026-12-01T08:50:34Z"
-    },
-    {
-      "id": 2026,
-      "handle": "B19",
-      "slug": "gate-fixer-overlaps-writer",
-      "title": "Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "darn",
-        "shuttle",
-        "loom"
-      ],
-      "issues": [
-        323
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #323](https://github.com/Knatte18/loomyard/issues/323).\n\n## What happened\n\nA Darn-Write writer posted `lym creel post --parent --expect-reply`, asking the parent to record a decision.\nThe parent first answered with an acknowledgement: it was recording the decision, and the writer should go on once it landed.\nThe writer ended its turn to keep waiting.\nlym took that turn end as the writer's completion: the Darn-Write gate ran, found a comment finding and spawned a gate-fixer in the same worktree.\nThe `LOOM` mail announcing the recorded decision then woke the writer while the gate-fixer was working.\nThe writer saw the gate-fixer's uncommitted edit, judged it harmless and committed it with `git commit -am` under its own subject.\nThe gate-fixer then found a clean tree, and the commit lacks the `fix:` prefix its own commit would have carried.\n\nTimeline (2026-11-30, local time; mail and commit times from the writer's session transcript):\n\n- 10:50:25 turn end held, the writer awaits a reply\n- 10:50:26 the parent's acknowledgement (message 4038) wakes the writer\n- 10:50:30 the writer ends its turn, still waiting for the decision to land\n- 10:50:31 gate runs, gate-fixer spawned\n- 10:51:34 `LOOM` mail (message 4039) wakes the writer\n- 10:51:42 the writer commits the gate-fixer's edit\n\nTrace lines:\n\n```\n10:50:25.183 INFO shuttle: turn end held, the agent awaits a reply  strand=ly:githubclient-flaky-test:darn\n10:50:26.195 INFO shuttle: session state  state=busy cause=turn loop=running\n10:50:31.636 WARN loomshed: verify gate found comment line findings  gate=\"Darn-Write gate\" attempt=1 count=1\n10:50:31.858 INFO shuttle: run started  role=gate-fixer\n11:07:05.164 WARN shuttle: stopping a strand   (the gate-fixer)\n11:09:28.612 INFO shuttle: run finished   (the writer)\n```\n\n## Why it is abnormal\n\nTwo agent sessions were active in one worktree, and one committed the other's unfinished work.\nThe same overlap could commit a half-made edit.\n\n## What to do\n\n- Keep the expect-reply hold when the reply is only an acknowledgement that promises a later message, or have the parent's instructions forbid such an interim reply when `lym loom decision add` will send its own mail.\n- Once the gate has started on a writer's output, hold that writer's mail until the gate and its fixer have finished, or stop the writer session first.\n\nProvenance: task `githubclient-flaky-test`, note `gate-fixer-darn-write.md`.\n",
-      "created": "2026-12-01T08:52:00Z",
-      "revised": "2026-12-01T08:52:00Z"
     },
     {
       "id": 2054,
@@ -921,24 +880,6 @@
       "revised": "2026-12-01T18:02:42Z"
     },
     {
-      "id": 2093,
-      "handle": "B2",
-      "slug": "arbiter-orch-in-scope-race",
-      "title": "The arbiter and the orch both settle one Code-Review stop",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "loom"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-01)\n\nOn 2026-11-30 a Code-Review stop got an in-scope finding (F4) recorded that the orch's own `--in-scope` call was refused for.\n`RecordInScopeContinue` writes nothing on a refusal, so the most likely writer is the arbiter:\nits stencil lets it run `lym loom circling continue --in-scope` with its own ids,\nand it judged the same stop while the orch was settling it.\n\n## Idea\n\nLet only one of the arbiter and the orch settle a stop:\n`circling continue` from the orch, or from the arbiter, is refused while the other holds the stop,\nnaming who holds it.\n",
-      "created": "2026-12-01T17:58:01Z",
-      "revised": "2026-12-01T17:58:01Z"
-    },
-    {
       "id": 2095,
       "handle": "E12",
       "slug": "board-shows-picked-account",
@@ -1017,24 +958,6 @@
       "body": "## Seen (2026-12-02)\n\nThe prime's orch session ran with no `CLAUDE_CONFIG_DIR`, so it ran on the default `~/.claude` login,\nwhile `lym claude account show` named the prime's row `auto`, running on account 2.\nThe orch had been relaunched from its stored launch line, which keeps the account it first launched under,\nso the row's pick never reached the session.\nThe operator could move the orch to another account only by `/login` inside the session,\noutside every lym mechanism, and an orch left on a nearly spent account stops following up the runs.\n\n## Operator decision (2026-12-02)\n\nAn orch session, the prime's and a beam's, runs on an account through lym's own mechanism,\nthe same `CLAUDE_CONFIG_DIR` export every spawned session gets,\nfrom the moment the beam starts.\n\n## Idea\n\n- Every orch launch, a refresh or distill relaunch included, resolves `beam.account` and exports its `CLAUDE_CONFIG_DIR`,\n  instead of reusing the account in its stored launch line.\n- `lym beam create` and the beam's first orch launch resolve the beam's account the same way.\n- A verb moves a running orch to another account: it records the new account on the prime's or beam's row\n  and relaunches the orch session on it, resuming its conversation.\n",
       "created": "2026-12-02T07:08:17Z",
       "revised": "2026-12-02T07:08:17Z"
-    },
-    {
-      "id": 2108,
-      "handle": "E13",
-      "slug": "lenses-broad-tests",
-      "title": "Review lenses stop asking for a test row per branch",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "lenses"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Follow-up of tests-broad-not-every-corner, which rewrote the test patterns and review rubrics to ask for few broad tests, a test of its own only for a case that broke before or guards something critical.\n\nThe lens library in internal/lenses/template.yaml still asks per case: the `coverage` lens says \"A branch no planned row reaches is a finding\", the `code-tests` lens makes every behaviour with no test row a finding, and `test-gaps` and `guard-reach` lean the same way. internal/lenses/config_test.go pins the coverage and code-tests sentences, so the change touches Go and was left out of that text-only task.\n\nRewrite those lenses to the rubrics new rule and update the pinned sentences in config_test.go.",
-      "created": "2026-12-02T07:09:50Z",
-      "revised": "2026-12-02T07:09:50Z"
     },
     {
       "id": 2111,
@@ -1457,6 +1380,52 @@
       "status": "draft",
       "created": "2026-12-01T17:59:24Z",
       "revised": "2026-12-02T09:37:07Z",
+      "project": "fix-wave"
+    },
+    {
+      "id": 2130,
+      "handle": "T8",
+      "slug": "loom-stop-races",
+      "title": "One settler per Code-Review stop, and gate and fixer wait for the writer's recorded decision",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "loom",
+        "darn",
+        "shuttle"
+      ],
+      "issues": [
+        323
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "# The arbiter and the orch both settle one Code-Review stop (`arbiter-orch-in-scope-race`)\n\n### Seen (2026-12-01)\n\nOn 2026-11-30 a Code-Review stop got an in-scope finding (F4) recorded that the orch's own `--in-scope` call was refused for.\n`RecordInScopeContinue` writes nothing on a refusal, so the most likely writer is the arbiter:\nits stencil lets it run `lym loom circling continue --in-scope` with its own ids,\nand it judged the same stop while the orch was settling it.\n\n### Idea\n\nLet only one of the arbiter and the orch settle a stop:\n`circling continue` from the orch, or from the arbiter, is refused while the other holds the stop,\nnaming who holds it.\n\n# Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit (`gate-fixer-overlaps-writer`)\n\nImported from [issue #323](https://github.com/Knatte18/loomyard/issues/323).\n\n### What happened\n\nA Darn-Write writer posted `lym creel post --parent --expect-reply`, asking the parent to record a decision.\nThe parent first answered with an acknowledgement: it was recording the decision, and the writer should go on once it landed.\nThe writer ended its turn to keep waiting.\nlym took that turn end as the writer's completion: the Darn-Write gate ran, found a comment finding and spawned a gate-fixer in the same worktree.\nThe `LOOM` mail announcing the recorded decision then woke the writer while the gate-fixer was working.\nThe writer saw the gate-fixer's uncommitted edit, judged it harmless and committed it with `git commit -am` under its own subject.\nThe gate-fixer then found a clean tree, and the commit lacks the `fix:` prefix its own commit would have carried.\n\nTimeline (2026-11-30, local time; mail and commit times from the writer's session transcript):\n\n- 10:50:25 turn end held, the writer awaits a reply\n- 10:50:26 the parent's acknowledgement (message 4038) wakes the writer\n- 10:50:30 the writer ends its turn, still waiting for the decision to land\n- 10:50:31 gate runs, gate-fixer spawned\n- 10:51:34 `LOOM` mail (message 4039) wakes the writer\n- 10:51:42 the writer commits the gate-fixer's edit\n\nTrace lines:\n\n```\n10:50:25.183 INFO shuttle: turn end held, the agent awaits a reply  strand=ly:githubclient-flaky-test:darn\n10:50:26.195 INFO shuttle: session state  state=busy cause=turn loop=running\n10:50:31.636 WARN loomshed: verify gate found comment line findings  gate=\"Darn-Write gate\" attempt=1 count=1\n10:50:31.858 INFO shuttle: run started  role=gate-fixer\n11:07:05.164 WARN shuttle: stopping a strand   (the gate-fixer)\n11:09:28.612 INFO shuttle: run finished   (the writer)\n```\n\n### Why it is abnormal\n\nTwo agent sessions were active in one worktree, and one committed the other's unfinished work.\nThe same overlap could commit a half-made edit.\n\n### What to do\n\n- Keep the expect-reply hold when the reply is only an acknowledgement that promises a later message, or have the parent's instructions forbid such an interim reply when `lym loom decision add` will send its own mail.\n- Once the gate has started on a writer's output, hold that writer's mail until the gate and its fixer have finished, or stop the writer session first.\n\nProvenance: task `githubclient-flaky-test`, note `gate-fixer-darn-write.md`.\n\n",
+      "status": "draft",
+      "created": "2026-12-01T08:52:00Z",
+      "revised": "2026-12-02T09:37:07Z",
+      "project": "fix-wave"
+    },
+    {
+      "id": 2131,
+      "handle": "T9",
+      "slug": "raddle-and-lens-cost",
+      "title": "Raddle files fewer, larger parts, and review lenses stop asking for a test row per branch",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "stencil",
+        "loom",
+        "lenses"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "# Raddle splits a Sketch into too many tasks (`raddle-fewer-larger-parts`)\n\n### Seen (2026-12-01)\n\nRaddle split the Sketch `board-entry-claude-account` into seven darn tasks under one project.\nMost of them change the same packages, so they could only run one after another, and each paid a run's fixed cost.\nThe operator merged them into four by hand before release, and ruled that raddle files far too many tasks to run unattended (operator, 2026-12-01).\nRaddle also filed straight away, with no wait for the operator's approval of the split.\n\n### Idea\n\nTune the raddle stencil to fewer and larger parts, as the board policy asks for tasks:\nmerge parts that change the same packages, or that must run in series anyway, into one part;\nsplit only where parts can run in parallel on different packages, or where one part would exceed what one run builds.\nWeigh each part's fixed run cost against its size in the proposal, and state why each split stands.\n\n# Review lenses stop asking for a test row per branch (`lenses-broad-tests`)\n\nFollow-up of tests-broad-not-every-corner, which rewrote the test patterns and review rubrics to ask for few broad tests, a test of its own only for a case that broke before or guards something critical.\n\nThe lens library in internal/lenses/template.yaml still asks per case: the `coverage` lens says \"A branch no planned row reaches is a finding\", the `code-tests` lens makes every behaviour with no test row a finding, and `test-gaps` and `guard-reach` lean the same way. internal/lenses/config_test.go pins the coverage and code-tests sentences, so the change touches Go and was left out of that text-only task.\n\nRewrite those lenses to the rubrics new rule and update the pinned sentences in config_test.go.\n",
+      "status": "draft",
+      "created": "2026-12-01T08:37:22Z",
+      "revised": "2026-12-02T09:37:08Z",
       "project": "fix-wave"
     }
   ],
