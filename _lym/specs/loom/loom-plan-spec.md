@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=68de9ee5f5a1459849706b88596e0761e6573de208b961c7959c8a4f4baa91ff build=77320b323655869aa665deacdd1e8224fa99ca03 time=2026-12-01T17:11:19Z -->
+<!-- lym-stencil: sha256=32346473c2e29d66853867b0c7bf59a02f1ef0b2cc083eb3fafbe65810c20a99 build=039e596dafa9a5e45ab12174d90d5d1baf4fea93 time=2026-12-02T12:11:52Z -->
 
 # Loom plan-spec — flat card list
 
@@ -20,7 +20,7 @@ The contract is split by need; read the file that covers what you are doing.
 ## Producer and contract
 
 `Plan-Write` produces the plan, and the gates of `Plan-Write` and `Plan-Burler-Fix` validate it.
-`Plan-Review` reviews it, and `Webster` executes it.
+`Plan-Review` reviews it, and the `Weave` row's implementer executes it.
 
 ## What a card is
 
