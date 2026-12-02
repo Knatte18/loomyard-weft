@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 07:20 UTC; every age below is as of then.
+Rendered 2026-12-02 07:21 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -32,14 +32,14 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Finalize runs only tier2, which has no test result cache** | [`finalize-tier2-no-cache`](design-finalize-tier2-no-cache.md) | darn |  | 2 |  | 11h<br>11h | gate |
+| T12 | **Finalize runs only tier2, which has no test result cache** | [`finalize-tier2-no-cache`](design-finalize-tier2-no-cache.md) | darn |  | 1 |  | 11h<br>11h | gate |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Cut the Go test packages over one minute to broad tests** | [`cut-slow-test-packages`](design-cut-slow-test-packages.md) | darn | T9 |  |  | 11h<br>11h | testkit |
-| T15 | **The gate fails a Go test package over its 60 s time budget** | [`test-package-time-budget`](design-test-package-time-budget.md) | motif | T9 |  |  | 11h<br>10h | gate, testkit |
+| T15 | **The gate fails a Go test package over its 60 s time budget** | [`test-package-time-budget`](design-test-package-time-budget.md) | motif | T9 |  |  | 11h<br>11h | gate, testkit |
 
 ### Layer C (1)
 
@@ -73,11 +73,11 @@ The findings and fixes that bring gate, test and verify time back down
 
 [`fabric-core`](design-fabric-core.md) · Age 5d · Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md)<br>[Sketch](decision-fabric-engine-redesign.md) | raddle |  | 1 |  | 19h<br>10h | fabric, pattern |
+| T13 | **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md)<br>[Sketch](decision-fabric-engine-redesign.md) | raddle | starting · Worktree-Create | neve |  | 19h<br>11h | fabric, pattern |
 
 ## [P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package](project-bug-wave-2026-12.md) (5)
 
@@ -182,8 +182,8 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  |  | 1d<br>22h | testkit |
 | B2 |  | **The arbiter and the orch both settle one Code-Review stop** | [`arbiter-orch-in-scope-race`](design-arbiter-orch-in-scope-race.md) |  |  | 13h<br>13h | loom |
-| B3 |  | **Account choice forecasts use and paces sessions to fill each window by its reset**<br>• Replace hard window thresholds with a forecast from measured use per session, pacing sessions so each five-hour window ends near 80-90% at its reset | [`account-threshold-spreads-load`](design-account-threshold-spreads-load.md) | T23 |  | 10h<br>7m | claude |
-| B4 |  | **An orch session runs on the account lym picks for its prime or beam**<br>• Orch launches and relaunches export CLAUDE_CONFIG_DIR from beam.account, and a verb moves a running orch to another account | [`orch-follows-beam-account`](design-orch-follows-beam-account.md) |  |  | 12m<br>12m | claude, orch, batten |
+| B3 |  | **Account choice forecasts use and paces sessions to fill each window by its reset**<br>• Replace hard window thresholds with a forecast from measured use per session, pacing sessions so each five-hour window ends near 80-90% at its reset | [`account-threshold-spreads-load`](design-account-threshold-spreads-load.md) | T23 |  | 10h<br>8m | claude |
+| B4 |  | **An orch session runs on the account lym picks for its prime or beam**<br>• Orch launches and relaunches export CLAUDE_CONFIG_DIR from beam.account, and a verb moves a running orch to another account | [`orch-follows-beam-account`](design-orch-follows-beam-account.md) |  |  | 13m<br>13m | claude, orch, batten |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) |  |  | 1d<br>1d | loom |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  |  | 1d<br>1d | shuttle, pattern |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) |  |  | 1d<br>16h | termwindow, desktop |
@@ -206,7 +206,7 @@ Owner `neve`
 | E9 |  | **Let a config reinterpretation move a whole-entry pin forward to a new default** | [`reinterpret-forward-to-default`](design-reinterpret-forward-to-default.md) |  |  | 13h<br>13h | docs, config, pattern |
 | E10 | L | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) |  |  | 14h<br>14h | report, gate |
 | E12 |  | **The board always shows the account a running task uses** | [`board-shows-picked-account`](design-board-shows-picked-account.md) |  |  | 13h<br>13h | board, claude |
-| E13 |  | **Review lenses stop asking for a test row per branch** | [`lenses-broad-tests`](design-lenses-broad-tests.md) |  |  | 10m<br>10m | lenses |
+| E13 |  | **Review lenses stop asking for a test row per branch** | [`lenses-broad-tests`](design-lenses-broad-tests.md) |  |  | 12m<br>12m | lenses |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  |  | 16h<br>16h | claude, gate, testkit |
 | E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  |  | 16h<br>16h | tools |
 | E21 |  | **No board verb lists a project's members, so sessions guess from JSON greps** | [`board-project-members`](design-board-project-members.md) |  |  | 16h<br>16h | board |
