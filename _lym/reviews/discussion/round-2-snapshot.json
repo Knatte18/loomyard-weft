@@ -1,0 +1,14 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "b0c0d569bbbeb55173c718b4251a4cc2cf026f4584b2994a50eedca5b23ada86",
+  "added_decisions": [
+    {
+      "title": "Land config-version-skew first",
+      "digest": "9a15a808e5de78c5526ffdb9cdb05f95a3c668d2290f2156496846b658c2fd3a"
+    }
+  ]
+}
