@@ -1,7 +1,8 @@
-<!-- This is burler's fix-check rubric: the severity vocabulary and finding rules the fork lenses of a twill fixer's self-check work under.
-     The fixer reads it from its deployed path before it spawns the forks, so every fork inherits it; internal/burlerengine's selfCheckBlock (prompt.go) names that path in the self-check part.
+<!-- This is burler's fix-check rubric: the severity vocabulary and finding rules for a twill fixer's self-check forks.
+     The fixer reads it from its deployed path before it spawns the forks, so every fork inherits it.
+     `selfCheckBlock` (internal/burlerengine/prompt.go) names that path in the self-check part.
      It declares no marker.
-lym-stencil: sha256=c3c9542d7635e7fdd1f158fb91c85f1ed94f5a39a772e54145c6a694bfb6067e build=ef912d4155479098331ad98253e9a38250450e09 time=2026-10-27T07:47:27Z -->
+lym-stencil: sha256=41b1d328a24b7da5b6e16a57d3109bd38b335a799552f88b8e88428f5c1cc184 build=7fed718b6887c314771dc4e595e0a58f793221c4 time=2026-12-02T07:41:35Z -->
 # Fix-check rubric
 
 This rubric is for checking a fix you just made to a reviewed artifact, never for reviewing the artifact afresh.
@@ -19,3 +20,8 @@ Text the fix did not touch and does not reach is out of scope, however wrong it 
 - A finding names the changed text it concerns (file and section, decision, card or line), what is wrong, and the evidence: a quote from the artifact, a `path:line` or glyph in the code, a `PATTERN` entry, or a test.
 - A finding that only repeats a review finding the fixer already fixed is not a finding.
 - A finding that proposes a further improvement the review never asked for, and that the fix did not make worse, is not a finding.
+- A fix that adds no test for a single case, branch, refusal or key is not a finding,
+  unless that case broke before or guards something critical and no test catches its break:
+  a break that lands wrong code, loses data, or corrupts a record or run state.
+- A fix that merges narrow tests into one broad test, or drops a narrow test a broad one already catches, is not a finding,
+  unless it leaves such a case uncaught.

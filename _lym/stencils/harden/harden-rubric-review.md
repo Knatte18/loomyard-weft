@@ -4,7 +4,7 @@
      and the Harden-Burler-Review row interpolates it the same way into internal/burlerengine's review prompt.
      It is a marker VALUE, never a template: it carries no top-level stencil markers,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=0666ef959e048064df28df22d1e51aeeee53f42cf7a6b18c1b110102804de62a build=248543129a712f379d400e128ec301a69dff2eb6 time=2026-11-26T20:23:10Z -->
+lym-stencil: sha256=1237220010d8a7a714499913fff70d5d912e6c603c4b79b181c754df2cf315ff build=7fed718b6887c314771dc4e595e0a58f793221c4 time=2026-12-02T07:41:35Z -->
 
 # Hardener rubric
 
@@ -109,6 +109,11 @@ and the paths of the round's focus file, the charter, and of the decision record
 - **Record every finding, large or small.**
   Severity decides how a finding is reported, never whether it is fixed.
   A finding whose fix is large, such as a feature, a subsystem or a refactor outside the modules, is recorded like any other.
+- **No finding for a missing test alone.**
+  A case the drive found no fault in needs no test of its own, so a missing test is never a finding by itself.
+  A fault the drive found broke, so its fix carries a regression test,
+  as a row of an existing broad test where one fits.
+  A finding may ask to merge narrow tests into one broad test, or to drop a narrow test a broad one already catches.
 
 ## The judge
 
@@ -120,7 +125,7 @@ and the paths of the round's focus file, the charter, and of the decision record
   It reads both from the round's facts.
 - **Re-seed from the residue.**
   The focus file derives the next round's assignment from what this round left standing, never "review it again":
-  - the residual to close: each open finding with its site and scenario, fixed at the right layer with a regression test;
+  - the residual to close: each open finding with its site and scenario, fixed at the right layer with a regression test, a row of an existing broad test where one fits;
   - an enumeration sweep when the open findings repeat a shape: every site of that shape counted, before the judge rules CIRCLING;
   - the regions no round has driven, once the countable classes are closed;
   - a safety pass once no residual is known: a clean-room pass to find what every round missed, or to confirm the campaign converged,

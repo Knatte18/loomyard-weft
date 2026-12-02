@@ -4,7 +4,7 @@
      so it declares two required markers: {{.specs_dir}} and {{.gate_tiers}}.
      It names no step of the stencil around it;
      each including stencil states its own rule for the lines this block leaves out.
-lym-stencil: sha256=46a8cc7b01f4a62a86c06b192af565b7c818575b0378aa32ce200d5033f023b3 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
+lym-stencil: sha256=6c99fb4dfb43f4dea029922e9f3716fbb7a16b3cc087aeb81c9190cf99652bc4 build=7fed718b6887c314771dc4e595e0a58f793221c4 time=2026-12-02T07:41:35Z -->
 
 A symbol `Rename` needs the hub's `language.rename_tools`; the plan gate refuses one when the list is empty.
 
@@ -46,8 +46,10 @@ A `**Custom:**` group may not be combined with a group of a different type.
 A card that introduces a new verb, flag, escape hatch or routing edge, or removes, downgrades or makes bypassable a guard, states in its `**Intent:**` what the change can now skip or let through and what bounds it.
 Plan-Review flags one left unbounded.
 
-A card that prescribes a refusal or guard branch names in its `**Intent:**` the input that reaches it after every upstream check passes, and the test that reaches it.
-A propagated raw I/O error, which `refusal-spec.md` exempts as transient, is exempt.
+A card that prescribes a refusal or guard branch names in its `**Intent:**` the input that reaches it after every upstream check passes.
+It names a test that reaches the refusal only when the refusal broke before or guards something critical;
+one broad test may reach many refusals, and no refusal needs a test of its own otherwise.
+A propagated raw I/O error, which `refusal-spec.md` exempts as transient, needs no named input and no test.
 A branch that upstream validation already rules out is not prescribed: drop it, or, when it guards an invariant, write it as a fail-loud wiring guard in `refusal-spec.md`'s sense, which takes no reaching test.
 A test that calls only the refusal's error constructor does not reach it.
 
