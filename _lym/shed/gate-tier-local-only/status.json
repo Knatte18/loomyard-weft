@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Bouncer",
+  "current_producer": "Drift-Recheck",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Bouncer",
-    "last": "Code-Bouncer → awaiting",
+    "now": "Drift-Recheck",
+    "last": "Code-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -143,6 +142,14 @@
       "settle": "orch",
       "halts_at_row": 1,
       "halt": "Code-Bouncer/20261202T202008.700162027Z-1"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/gate-tier-local-only/_lym/reviews/code/round-1-bouncer-ledger.md",
+      "at": "2026-12-02T20:20:55Z",
+      "started_at": "2026-12-02T20:20:55Z",
+      "by": "shed"
     }
   ],
   "product": {
