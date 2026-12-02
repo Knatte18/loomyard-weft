@@ -2,23 +2,23 @@
 
 **Create:**
 - `internal/loomengine/motif.yaml`
-- `plan:internal/loomengine#JacquardModule` -> `const JacquardModule = "jacquard"`
-- `plan:internal/loomengine#MotifModule` -> `const MotifModule = "motif"`
-- `plan:internal/loomengine#retiredTapestryModule` -> `const retiredTapestryModule = "tapestry"`
-- `plan:internal/loomengine#MotifConfig` -> `type MotifConfig struct`
-- `plan:internal/loomengine#motifTemplate` -> `var motifTemplate string`
-- `plan:internal/loomengine#MotifConfigTemplate` -> `func MotifConfigTemplate() string`
-- `plan:internal/loomengine#MotifConfigOpenMaps` -> `func MotifConfigOpenMaps() []string`
-- `plan:internal/loomengine#MotifConfigSpec` -> `func MotifConfigSpec() configengine.Spec`
-- `plan:internal/loomengine#ValidateMotifLocalValues` -> `func ValidateMotifLocalValues(document []byte) error`
-- `plan:internal/loomengine#LoadMotifConfig` -> `func LoadMotifConfig(dirs configengine.Dirs, module string) (MotifConfig, error)`
-- `plan:internal/loomengine#motifMovedKeys` -> `func motifMovedKeys() map[string]string`
-- `plan:internal/loomengine#motifCrossMoves` -> `func motifCrossMoves() []configengine.CrossMove`
-- `plan:internal/loomengine#loomMovedAway` -> `func loomMovedAway() map[string]string`
-- `plan:internal/loomengine#TestLoadMotifConfig` -> `func TestLoadMotifConfig(t *testing.T)`
-- `plan:internal/loomengine#TestLoadConfig_WarnsOfADiscussionBlockInLoom` -> `func TestLoadConfig_WarnsOfADiscussionBlockInLoom(t *testing.T)`
-- `plan:internal/configreg#crossMoveTable` -> `func crossMoveTable(document []byte, prefix []string) (map[string]string, error)`
-- `plan:internal/loomcli#discussionAskParentModule` -> `const discussionAskParentModule = loomengine.MotifModule`
+- `internal/loomengine#JacquardModule`
+- `internal/loomengine#MotifModule`
+- `internal/loomengine#retiredTapestryModule`
+- `internal/loomengine#MotifConfig`
+- `internal/loomengine#motifTemplate`
+- `internal/loomengine#MotifConfigTemplate`
+- `internal/loomengine#MotifConfigOpenMaps`
+- `internal/loomengine#MotifConfigSpec`
+- `internal/loomengine#ValidateMotifLocalValues`
+- `internal/loomengine#LoadMotifConfig`
+- `internal/loomengine#motifMovedKeys`
+- `internal/loomengine#motifCrossMoves`
+- `internal/loomengine#loomMovedAway`
+- `internal/loomengine#TestLoadMotifConfig`
+- `internal/loomengine#TestLoadConfig_WarnsOfADiscussionBlockInLoom`
+- `internal/configreg#crossMoveTable`
+- `internal/loomcli#discussionAskParentModule`
 
 **Delete:**
 - `internal/loomengine#tapestryModule`

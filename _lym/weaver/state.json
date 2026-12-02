@@ -1,18 +1,18 @@
 {
   "runGuid": "7ba2e2588d26186b331d637d58bc1384",
   "planRecordsCommit": "dee095e6aa269566481e0324ec3f6edd546e97eb",
-  "planFingerprint": "73268c722863a6e9ca377188282c4bd25092d6bb8107d1789dd69807146d0164",
+  "planFingerprint": "c11c29df364a938a3a0861578e94493a888c0c4f3f9afc477bba368e04f1472f",
   "planFileHashes": {
     "00-overview.md": "3c802fae34948f5006f09908f1ec15f605e3c07e27318bbbc966e63e2f7bac43",
     "01-yamlengine-area-moves.md": "5f82a061be550c9155b777ebe0d745163976d823b077edc5c6504ec225d1a6d6",
     "02-configengine-cross-moves.md": "4c063aeb31ff8226d9e0e8dc2c67da9ee30666e9748188528b8107a62f3eb0fd",
     "03-rename-jacquard-files.md": "a8d5c02696f50e26b52f79b57e79c193ef0b4f3aee2bf7107e8937d6a03185c8",
-    "04-jacquard-motif-modules.md": "b1db78816b30859586cd3073c62016e69d5eadf2b4c6cbb7bbc44fac2f905462",
+    "04-jacquard-motif-modules.md": "fc8a680554ce837abf7e87278774972153edbf4df39572231abf83241e700d7a",
     "05-jacquard-motif-prose.md": "8c33747c4f1f78129e88cde4e51ec9b01ee4d9dccc1b4db099ba1ce6dd690825",
     "06-configreg-old-names.md": "ff7e8a3d9e8a7135f062405b2e0414d3432b712e2a8689ef381e9de64859b488",
-    "07-configsync-cross-pass.md": "6816dee1491a15e36d7bc937346d0fbcbee71d5ac099b52694a5a3ff665bee66",
+    "07-configsync-cross-pass.md": "bbcb822a2f25fc6c85b2dbcfb9fe877b376dbbbf547891f52ae5a41b7b7767c5",
     "08-configcli-old-names.md": "8bad99d5c76535798d8315601c23d8ec69c5111c6d61d25c45f4cf17ef0dc11d",
-    "09-hubreconcile-walk.md": "3edcfe035b6a2c58853afca91eba3cbf489d65bba7b5098e8e620d34bceb1747",
+    "09-hubreconcile-walk.md": "86b1704d9adde3ea212ca452516b9e48a3a8b8985f78391e7c92093841e08b1c",
     "10-batten-run-seed-moves.md": "1fb19df795375833c791dde2f125f2785b237ae04c9ad237438d07ba21cbb3eb"
   },
   "planOverviewFrameHash": "3224b15f586ddec0d456ec0bdbc74330b8e6fe8bdf8a1dc51b1c89f51fa843a4",
@@ -409,14 +409,39 @@
         "04-jacquard-motif-modules"
       ],
       "cardHashes": {
-        "04-jacquard-motif-modules": "b1db78816b30859586cd3073c62016e69d5eadf2b4c6cbb7bbc44fac2f905462"
+        "04-jacquard-motif-modules": "fc8a680554ce837abf7e87278774972153edbf4df39572231abf83241e700d7a"
       },
       "startSha": "404a8c82d7dfda5cd528e903c62050c3958807b6",
       "kind": "strand",
       "spawnedAt": "2026-12-02T19:01:20Z",
       "begunAt": "2026-12-02T19:01:20Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-02T19:25:20Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-jacquard-motif-modules",
+        "status": "done",
+        "head_sha": "5fd6190f712431dde8b5ef2019e84ded0b273ec4",
+        "deviations": [
+          "internal/configcli/configcli_test.go",
+          "internal/configreg/runsettings.go",
+          "internal/loomcli/hubfixture_helper_test.go",
+          "internal/loomcli/integration_parkedresume_test.go",
+          "internal/loomcli/parentseatwiring.go",
+          "internal/loomcli/smoke_driverstrand_test.go",
+          "internal/loomcli/smoke_helpers_test.go",
+          "internal/loomengine/config.go",
+          "internal/loomengine/config_test.go",
+          "internal/loomengine/jacquard.go",
+          "internal/loomengine/motif.go",
+          "internal/loomengine/review.go",
+          "internal/loomrecipe/blockrecipes_test.go",
+          "internal/shedadapters/burlerfix_test.go"
+        ]
+      },
+      "cardShas": [
+        "5fd6190f712431dde8b5ef2019e84ded0b273ec4"
+      ]
     }
   },
   "attempts": [
@@ -437,15 +462,24 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/_lym/weaver/reports/04-jacquard-motif-modules-a1.yaml",
       "strandGuid": "5b381a5c5e2b2d2c7ab68a2239174eff",
       "strandName": "ly:motif-jacquard-config:weaver",
-      "inFlight": true,
       "outcome": "failed",
       "cause": "the attempt's report does not parse: runplan: report /home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/_lym/weaver/reports/04-jacquard-motif-modules-a1.yaml: yaml: unmarshal errors:\n  line 4: cannot unmarshal !!str `loomeng...` into runplan.ReportSignatureChange\n  line 5: cannot unmarshal !!str `loomcli...` into runplan.ReportSignatureChange\n  line 6: cannot unmarshal !!str `loomcli...` into runplan.ReportSignatureChange\n  line 8: cannot unmarshal !!seq into string",
       "beganAt": "2026-12-02T19:01:20Z"
+    },
+    {
+      "batch": 4,
+      "number": 2,
+      "rung": 1,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/_lym/weaver/reports/04-jacquard-motif-modules-a2.yaml",
+      "strandGuid": "2f186a4a05b76d5b759e3a2ce8f0c501",
+      "strandName": "ly:motif-jacquard-config:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-02T19:23:02Z"
     }
   ],
   "batchEnds": {
     "1": "404a8c82d7dfda5cd528e903c62050c3958807b6",
-    "4": "bf248ed719810b630e86f382fd3e6e5c792d6837"
+    "4": "5fd6190f712431dde8b5ef2019e84ded0b273ec4"
   },
-  "lastEnd": "bf248ed719810b630e86f382fd3e6e5c792d6837"
+  "lastEnd": "5fd6190f712431dde8b5ef2019e84ded0b273ec4"
 }

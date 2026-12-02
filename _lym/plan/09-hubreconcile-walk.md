@@ -21,7 +21,7 @@
 - `internal/hubreconcile_test#boardRunSettings`
 - `internal/hubreconcile_test#loomDefaultRel`
 - `internal/loomengine#LoadTapestryConfig`
-- `plan:internal/loomengine#LoadMotifConfig`
+- `internal/loomengine#LoadMotifConfig`
 
 **Intent:**
 Make the walk snapshot and commit every file the cross-module pass touches, and pin the whole move in one broad walk test (D2, D3, D4, acceptance).

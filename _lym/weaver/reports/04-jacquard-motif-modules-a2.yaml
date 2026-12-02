@@ -1,0 +1,25 @@
+status: OK
+head_sha: 5fd6190f712431dde8b5ef2019e84ded0b273ec4
+journal: |
+  Card 4 was committed by attempt 1 (bf248ed71); attempt 2 only aligned TestLoadConfig_WarnsOfADiscussionBlockInLoom
+  and the local discussion-block refusal row with the card, in a (fix) commit. Card gate tier0 green.
+  Go identifiers keep their Tapestry* names; module names come from loomengine.JacquardModule and MotifModule.
+  LoadConfig fills Config.Discussion from LoadMotifConfig, so every loom.yaml test helper (seedLoomConfig and
+  its kin) also seeds motif.yaml from MotifConfigTemplate when absent.
+  configengine's warnUnknownKeys names a discussion block in a worktree loom.yaml leaf by leaf, as loom.discussion.<leaf>.
+  Old-name hits left in internal/ are recipe names, arbitrary-key fixtures and move-line expectations, which stay.
+  Not checked: that TestSpecFor_FillsRunIdentityForSelf's discussion row fails with loomReviewBudget's motif fallback removed.
+reads:
+  - path: "internal/loomengine/motif.go"
+    holds: "motif module: template, MotifConfig, spec, LoadMotifConfig, motifMovedKeys and motifCrossMoves"
+  - path: "internal/loomengine/config_test.go"
+    lines: "33-75"
+    holds: "seedLoomConfig, seedMotifConfig and seedConfigsWith test helpers"
+  - path: "internal/loomengine/config_test.go"
+    lines: "834-1000"
+    holds: "TestLoadConfig_Refuses rows, including the per-layer moved-key and motif refusals"
+  - path: "internal/configengine/config.go"
+    lines: "335-367"
+    holds: "warnUnknownKeys, the per-layer unknown-key warning and its reconcile way forward"
+  - path: "internal/configreg/runsettings.go"
+    holds: "crossMoveTable, MoveSettings and MoveRunSettings with the cross-module pass"

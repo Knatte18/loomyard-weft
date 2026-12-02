@@ -28,7 +28,7 @@
 - `internal/configsync#writeModuleFile`
 - `internal/configsync#Result`
 - `internal/loomengine#LoadTapestryConfig`
-- `plan:internal/loomengine#LoadMotifConfig`
+- `internal/loomengine#LoadMotifConfig`
 
 **Intent:**
 Run the cross-module move at the head of every `ReconcileAll` and `ReconcileHubWideAt` call (D2), leave the old files as D3 says, and state the move in `PATTERN-config-layers` (D7).
