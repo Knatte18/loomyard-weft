@@ -1,0 +1,190 @@
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index ff063ab28..deb278bd8 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -457,6 +457,7 @@ type Run struct {
+ 	// Wait reads an unended one from the record at its entry.
+ 	usageWait *UsageLimitWait
+ 	// unrecordedUsageWaits holds each ended wait whose end the record never took, so no reload of state can drop it.
++	// The next relaunch-record write or stop that succeeds carries them, and empties it.
+ 	// recordMu guards it.
+ 	unrecordedUsageWaits []UsageLimitWait
+ 
+diff --git a/internal/shuttleengine/stop.go b/internal/shuttleengine/stop.go
+index 15439fab9..dae793fe6 100644
+--- a/internal/shuttleengine/stop.go
++++ b/internal/shuttleengine/stop.go
+@@ -39,6 +39,8 @@ func (run *Run) saveState() error {
+ // The record is read, changed and written in one hold of its lock,
+ // so a stop racing another writer of the record loses neither change.
+ // The handle's copy of the record follows what the hold read and wrote.
++// That copy also takes every ended usage-limit wait an earlier failed write left out.
++// A successful stop then drops those waits from the run's held list.
+ // The record is written before the strand is removed, so a failed write returns its error with the strand untouched,
+ // and a failed removal leaves the terminal record over a live strand.
+ // A Wait on this handle that sees the strand go finalizes with the stop mark,
+@@ -50,6 +52,7 @@ func (run *Run) Stop() error {
+ 		if !found {
+ 			rs = run.state
+ 		}
++		run.foldUnrecordedUsageWaits(&rs)
+ 		run.state = rs
+ 		if isTerminalOutcome(rs.Outcome) {
+ 			return rs, errLeaveRunRecord
+@@ -64,13 +67,17 @@ func (run *Run) Stop() error {
+ 		run.recordMu.Unlock()
+ 		return fmt.Errorf("shuttle: stop strand %s: record the stop in %s: %w", run.state.StrandGUID, run.runDir, err)
+ 	}
++	run.unrecordedUsageWaits = nil
+ 	run.recordMu.Unlock()
+ 	return removeStrandIfPresent(run.runner.reed, run.state.StrandGUID)
+ }
+ 
+ // updateRelaunchRecord changes the run's record through change, in one hold of its lock.
+ // The handle's copy of the record follows what the hold read and wrote.
+-// A record a stop made terminal is left as it is, and stopped reports it.
++// Each write also carries every ended usage-limit wait an earlier failed write left out of the record,
++// and the run holds such a wait apart until a write that carries it succeeds.
++// A record a stop made terminal is left as it is, and stopped reports it;
++// the handle's copy still takes the held waits, and the run keeps holding them.
+ // A failed read or write returns its error with the record and the handle's copy as they were.
+ func (run *Run) updateRelaunchRecord(change func(rs *RunState)) (stopped bool, err error) {
+ 	run.recordMu.Lock()
+@@ -83,14 +90,18 @@ func (run *Run) updateRelaunchRecord(change func(rs *RunState)) (stopped bool, e
+ 		run.state = rs
+ 		if isTerminalOutcome(rs.Outcome) {
+ 			stopped = true
++			run.foldUnrecordedUsageWaits(&run.state)
+ 			return rs, errLeaveRunRecord
+ 		}
++		run.foldUnrecordedUsageWaits(&rs)
+ 		change(&rs)
+ 		run.state = rs
+ 		return rs, nil
+ 	})
+ 	if err != nil {
+ 		run.state = previous
++	} else if !stopped {
++		run.unrecordedUsageWaits = nil
+ 	}
+ 	return stopped, err
+ }
+diff --git a/internal/shuttleengine/usagelimitwait.go b/internal/shuttleengine/usagelimitwait.go
+index 15f4db2d9..252ff0b06 100644
+--- a/internal/shuttleengine/usagelimitwait.go
++++ b/internal/shuttleengine/usagelimitwait.go
+@@ -119,14 +119,11 @@ func endOrAppendUsageLimitWait(waits []UsageLimitWait, ended UsageLimitWait) []U
+ func (run *Run) beginUsageLimitWait(turnEnd Event, offset int64) {
+ 	now := run.clock.Now()
+ 	wait := UsageLimitWait{Start: now, End: usageLimitWaitEnd(run.engine, turnEnd, now), Offset: offset}
+-	stopped, err := run.updateRelaunchRecord(func(rs *RunState) {
+-		run.foldUnrecordedUsageWaits(rs)
++	_, err := run.updateRelaunchRecord(func(rs *RunState) {
+ 		rs.UsageLimitWaits = append(rs.UsageLimitWaits, wait)
+ 	})
+ 	if err != nil {
+ 		logger.Warn("shuttle: record the wait at a usage limit failed; the run waits, and a caller's own deadline does not count the wait", "strandGUID", run.state.StrandGUID, "error", err)
+-	} else if !stopped {
+-		run.clearUnrecordedUsageWaits()
+ 	}
+ 	run.usageWait = &wait
+ 	logger.Info("shuttle: waiting out a usage limit no account switch took", "strandGUID", run.state.StrandGUID, "until", wait.End)
+@@ -139,20 +136,18 @@ func (run *Run) finishUsageLimitWait() time.Duration {
+ 	run.usageWait = nil
+ 	now := run.clock.Now()
+ 	ended := UsageLimitWait{Start: wait.Start, End: now, Offset: wait.Offset, Ended: true}
+-	stopped, err := run.updateRelaunchRecord(func(rs *RunState) {
+-		run.foldUnrecordedUsageWaits(rs)
++	_, err := run.updateRelaunchRecord(func(rs *RunState) {
+ 		rs.UsageLimitWaits = endOrAppendUsageLimitWait(rs.UsageLimitWaits, ended)
+ 	})
+ 	if err != nil {
+ 		logger.Warn("shuttle: record the end of the wait at a usage limit failed", "strandGUID", run.state.StrandGUID, "error", err)
+ 		// The handle's copy shows the wait ended, so the run's own deadline keeps counting its interval.
+-		// A later write reloads the handle's copy from the record, so the run keeps the ended wait apart as well.
++		// A later write reloads the handle's copy from the record.
++		// The run keeps the ended wait apart until a write carries it.
+ 		run.recordMu.Lock()
+ 		run.state.UsageLimitWaits = endOrAppendUsageLimitWait(run.state.UsageLimitWaits, ended)
+ 		run.unrecordedUsageWaits = append(run.unrecordedUsageWaits, ended)
+ 		run.recordMu.Unlock()
+-	} else if !stopped {
+-		run.clearUnrecordedUsageWaits()
+ 	}
+ 	return now.Sub(wait.Start)
+ }
+@@ -165,13 +160,6 @@ func (run *Run) foldUnrecordedUsageWaits(rs *RunState) {
+ 	}
+ }
+ 
+-// clearUnrecordedUsageWaits drops the waits the run held apart, once a write carried them to the record.
+-func (run *Run) clearUnrecordedUsageWaits() {
+-	run.recordMu.Lock()
+-	run.unrecordedUsageWaits = nil
+-	run.recordMu.Unlock()
+-}
+-
+ // restoreUsageLimitWait reads the run's waits at usage limits from its record, at the entry of a Wait.
+ // Every turn end a wait took is handled, so the API-error re-send never counts it.
+ // A wait the record holds unended goes on.
+diff --git a/internal/shuttleengine/usagelimitwait_test.go b/internal/shuttleengine/usagelimitwait_test.go
+index b4c8e9629..feb6aa1e4 100644
+--- a/internal/shuttleengine/usagelimitwait_test.go
++++ b/internal/shuttleengine/usagelimitwait_test.go
+@@ -624,6 +624,56 @@ func TestRun_ObservePause_CountsAnEndedUsageLimitWaitTheRecordNeverTook(t *testi
+ 	}
+ }
+ 
++// TestRun_UpdateRelaunchRecord_CarriesAnEndedWaitTwoFailedWritesLeftOut pins that an ended wait reaches the record.
++// The writes that begin and end the wait both fail, and the next record write that succeeds carries the wait.
++func TestRun_UpdateRelaunchRecord_CarriesAnEndedWaitTwoFailedWritesLeftOut(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	clock := newFakeClock(time.Now())
++	start := clock.Now()
++	const timeout = 2 * time.Minute
++	fx := newFixture(t, &fakeReed{}, newLimitWaitEngine(nil))
++	run := fx.newRun(Spec{Timeout: timeout},
++		withRunState(RunState{StrandGUID: "strand-1", Outcome: runOutcomeRunning, Started: true}),
++		withRunEvents("START\n"+usageLimitLine+"\n"), withRunClock(clock, start.Add(timeout)))
++	if err := saveRunState(run.runDir, run.state); err != nil {
++		t.Fatalf("save the run record: %v", err)
++	}
++	permkit.Chmod(t, run.runDir, 0o555)
++	probe := filepath.Join(run.runDir, "probe")
++	if err := os.WriteFile(probe, nil, 0o644); err == nil {
++		_ = os.Remove(probe)
++		t.Skip("the run directory stays writable under this user, so the record write cannot be made to fail")
++	}
++	const offset = 25
++	run.beginUsageLimitWait(Event{Kind: EventStop, Raw: []byte(usageLimitLine)}, offset)
++	clock.Sleep(5 * time.Minute)
++	run.finishUsageLimitWait()
++	if _, err := run.updateRelaunchRecord(func(rs *RunState) { rs.RelaunchingAt = "marked" }); err == nil {
++		t.Fatal("updateRelaunchRecord() on a read-only run directory succeeded; want an error")
++	}
++	if err := os.Chmod(run.runDir, 0o755); err != nil {
++		t.Fatalf("make the run directory writable again: %v", err)
++	}
++
++	if _, err := run.updateRelaunchRecord(func(rs *RunState) { rs.RelaunchingAt = "marked" }); err != nil {
++		t.Fatalf("updateRelaunchRecord() error: %v", err)
++	}
++
++	record, found, err := loadRunState(run.runDir)
++	if err != nil || !found {
++		t.Fatalf("read the run record: found %v, error %v", found, err)
++	}
++	if len(record.UsageLimitWaits) != 1 {
++		t.Fatalf("recorded waits = %+v; want the one ended wait", record.UsageLimitWaits)
++	}
++	wait := record.UsageLimitWaits[0]
++	if !wait.Start.Equal(start) || !wait.End.Equal(start.Add(5*time.Minute)) || wait.Offset != offset || !wait.Ended {
++		t.Errorf("recorded wait = %+v; want ended, from %v to five minutes later, at offset %d", wait, start, offset)
++	}
++}
++
+ // limitReadingEngine reads a usage limit as limitWaitEngine does and has no account switch.
+ type limitReadingEngine struct {
+ 	*limitWaitEngine
