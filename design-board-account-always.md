@@ -1,4 +1,4 @@
-# Every board view shows a running task account as letter and number
+# Every board view shows the account a running task uses
 
 `board-account-always` · Note · enhancement, board, claude
 
@@ -14,11 +14,8 @@ A letter's number is the machine's map and can change, so a bare number does not
 
 ## Idea
 
-Every board view shows, for every running task, the account its sessions run on, always, as the letter with the number it maps to on the rendering machine:
-`account A [1]`, `account B [2]`.
-The setting stays beside it when it differs, such as `auto → B [2]`.
-The number comes from the worktree's row, the pick record written at launch: it is the account the running sessions use.
-The letter is the one the hub's map gives that number now, not the letter the row recorded,
-since a remap while the task runs (A from 1 to 2) leaves the sessions on 1 but makes the recorded letter wrong.
-When the row's letter now maps to another number, the view says so, such as `B [1], A at launch, moves to A [2] at next launch`,
-and shows `[1]` with no letter when no hub letter maps to 1.
+Every board view shows, for every running task, always, the account its sessions run on and nothing else:
+the number from the worktree's row, the pick record written at launch, with the letter the hub's map gives that number now,
+such as `account A [1]`, or `account [1]` when no hub letter maps to it.
+The setting and the letter recorded at launch stay out of the board views;
+`lym claude account show` in the worktree shows them for backtracking a pick.

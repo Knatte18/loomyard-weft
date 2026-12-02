@@ -3,7 +3,7 @@
 Rendered 2026-12-02 18:37 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-`claude-accounts` · Age 8h · Owner `neve`
+`claude-accounts` · Age 9h · Owner `neve`
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -48,4 +48,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E5 |  | **Every board view shows a running task account as letter and number**<br>• Always show the account a running task uses, as A [1] or B [2], read from the worktree row | [`board-account-always`](design-board-account-always.md) | T22 |  | 3m<br>3m | board, claude |
+| E5 |  | **Every board view shows the account a running task uses**<br>• Always show the account number a running task runs on, with its current letter, as A [1] | [`board-account-always`](design-board-account-always.md) | T22 |  | 3m<br>0m | board, claude |
