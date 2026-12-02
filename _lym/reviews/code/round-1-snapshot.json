@@ -19,5 +19,6 @@
       "title": "The pick is tuned from config and explains each choice",
       "digest": "5f5148cf79141b529f55090d901c5835906e2c69d563728d90a337e9bbc78de5"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
