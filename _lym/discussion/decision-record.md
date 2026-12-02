@@ -32,6 +32,12 @@ Decision: This run also does recipe-config-by-recipe, as its own commit beside t
 
 Rationale: Operator, 2026-12-02: both renames touch loom, webster and weaver, so one run saves a run's fixed cost and a landing, and the queue is quiet.
 
+### Added after Discussion (parent, 2026-12-02): Scope narrowed back: recipe config stays out of this run
+
+Decision: The decision 'Scope widened: recipe config follows motif and jacquard' is withdrawn. This run lands only the row rename and the implementer display, already committed. It moves no config file or key, adds no refusal of tapestry.yaml or loom.discussion, and the change description names no hand moves. The recipe-config move returns to the board as a note of its own.
+
+Rationale: The writer found that lym moves keys only inside one module, so the move needs cross-module machinery in hubreconcile, configsync, profiles and run_settings, and a refuse-only variant would stop every lym on every hub until each layer is moved by hand. That is no mechanical rename and needs its own design.
+
 ## Constraints
 
 ## Auto-mode assumptions
