@@ -20,3 +20,15 @@ The part changes these packages:
 - internal/battencli (about 140 changed lines)
 - internal/battenshed (about 60 changed lines)
 - docs/overview.md (about 40 changed lines)
+
+## Operator decision (2026-12-02)
+
+Hitting an account's limit costs a cold cache on the switch: a resumed Plan-Writer with 400k tokens of context writes them all again.
+So the pick avoids the limit while another account has room:
+
+- Every fresh launch of an auto worktree, not only a run's first, is weighed with the admit check for its kind and model:
+  an account whose forecast with this launch would reach its limit before its reset is not picked while another account admits it.
+- When no account admits a launch, it is not started:
+  a run's first launch leaves the task waiting, as D10 says, and a later launch in a run waits for account room
+  the same way, named as waiting for account room in the overview, rather than starting onto a limit.
+- A resume stays on its recorded account, as D9 says; the limit switch remains the fallback when a forecast misses.
