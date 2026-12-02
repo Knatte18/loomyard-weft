@@ -1,0 +1,17 @@
+{
+  "slug": "seat-death-api-error-transient",
+  "handle": "T1",
+  "title": "Seat death after api-error stall halts as producer-hard-failure, not transient",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4f3515fc895b7971da7466ee0cd42dc072d6afb1",
+  "landing_time": "2026-12-02T21:18:28Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
