@@ -1,0 +1,899 @@
+diff --git a/contracts/specs/implementer-spec.md b/contracts/specs/implementer-spec.md
+index 665ff4f53..7b50d0801 100644
+--- a/contracts/specs/implementer-spec.md
++++ b/contracts/specs/implementer-spec.md
+@@ -9,6 +9,9 @@
+ Tapestry's implementer row, the recipe's Weave row, is built by the `Implementer` engine.
+ Its name is the act every implementer does, so it does not change with the implementer that runs it;
+ the board status and the batten overview show that implementer beside it, as `Weave · Weaver`.
++The overview lists the batches under it from the run-plan state every implementer records:
++each batch's cards, whether it has run, runs or waits, how long it took, and how many are left.
++So every implementer stamps a batch record's start when it begins the batch and its end when the batch turns terminal.
+ The engine builds the implementer that the `tapestry.implementer` key names.
+ The row reads that key through its `implementer_setting: tapestry.implementer`.
+ The key is settable per task through `run_settings`,
+diff --git a/docs/overview.md b/docs/overview.md
+index 839f0aa01..acfd0586c 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -832,6 +832,9 @@ User-facing modules each get one `lym <module>` namespace:
+   and webster partitions the plan itself at the row's start.
+   The board status and the batten overview show the run's active implementer beside the row, as `Weave · Weaver` or `Weave · Webster`;
+   the shown implementer is display only, and every decision reads the row alone.
++  Under that row the batten overview lists the implementer's batches, the same way for both:
++  how many are done and left, then each batch with its cards and whether it is done, running or waits,
++  with how long it took or has run.
+   See [webster-spec.md](../contracts/specs/webster-spec.md) and [implementer-spec.md](../contracts/specs/implementer-spec.md), the contract every implementer of that row keeps.
+ - **planparser** — the sole parser of the on-disk flat card-list plan format (`_lym/plan/`, see [loom-plan-spec.md](../contracts/specs/loom-plan-spec.md));
+   no other package reads that tree directly,
+@@ -892,7 +895,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Start brings up a beam's dobby and orch, the one the acting worktree is or the one a slug names, or with `--all` the prime and every beam this machine owns, each part only when it is not live.
+   Stop takes a beam's orch and dobby down.
+   Status prints, once, the dobby section a beam's window draws, for the prime and for each local beam:
+-  alive or not, the runs it drives with their state, stage, time in stage and last pass, and each released task it has not started with what the task waits on, and the beam's orch: strand live, watcher live and the recorded session, then one adopt check item per subject, shown only when the hub holds a record of it: the subject, its state, the tier in flight, the tiers done and the paths of its log and output.
++  alive or not, the runs it drives with their state, stage, time in stage and last pass, under a run at the implementer row its batches, and each released task it has not started with what the task waits on, and the beam's orch: strand live, watcher live and the recorded session, then one adopt check item per subject, shown only when the hub holds a record of it: the subject, its state, the tier in flight, the tiers done and the paths of its log and output.
+   Dobby starts the beam's released tasks from an empty status, drives their batten runs in short passes, sends its beam's orch, or while that orch is not started or is stopped the nearest live orch above, its own notices, the `[dobby notice]` lines of a running child (a dead driver, an API-error stall, a usage limit, idle agents) and the `[run watch]` lines of every run it drives, one per stop or, under `beam.run_watch: rows`, one per change, a landing excepted, and a `[dobby notice]` for a gate slot a driven run holds past its bound, spawns the board-tidy agent every few landings, and, while a beam's pull request is recorded, spawns a describer agent after each member landing to rewrite the beam's change description.
+   It logs to its `dobby.log` the changes it sees, such as a task start, a run changing state and a failing pass episode, plus a heartbeat line every ten minutes.
+   A front task, filed through `internal/fronttask`, is the one open task of its worktree that dobby starts first, past `beam.max_runs`, while no other task of that worktree starts.
+@@ -1815,6 +1818,8 @@ User-facing modules each get one `lym <module>` namespace:
+   A failure to add, replace or record it is a warning on the bring-up report, never a stop.
+   It draws the dobby of its own worktree first, alive or not, as the lines `lym beam status` prints.
+   It draws each run it drives once, with its state, stage, time in stage and last pass.
++  Under a run whose child stands at the implementer row it draws how many batches are done and left,
++  then each batch with its state, its time and its cards.
+   It draws each released task it has not started with what the task waits on.
+   The stage cell carries the stage's entry number, such as `7. Land`.
+   A child stage under Run-Shed carries one like `6.5 Plan-Write`.
+diff --git a/internal/battencli/overview.go b/internal/battencli/overview.go
+index 95770dfdf..eb3e21900 100644
+--- a/internal/battencli/overview.go
++++ b/internal/battencli/overview.go
+@@ -28,6 +28,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
++	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/statuspane"
+@@ -48,6 +49,17 @@ const (
+ 	overviewCodeTipLength = 12
+ 	// overviewImplementerSeparator joins the implementer row and its implementer in a stage cell.
+ 	overviewImplementerSeparator = " · "
++	// overviewBatchCountFormat is the first batch line of a run at the implementer row;
++	// it takes the done batches, all batches and the batches left.
++	overviewBatchCountFormat = "batches: %d of %d done, %d left"
++	// overviewBatchWaits is the state of a batch not begun yet.
++	overviewBatchWaits = "waits"
++	// overviewBatchAsksParent is the state of a batch that waits on an answer from the run's parent.
++	overviewBatchAsksParent = "asks the parent"
++	// overviewBatchRunning is the state of a begun batch while the child's row runs.
++	overviewBatchRunning = "running"
++	// overviewBatchStopped is the state of a begun batch while the child's row does not run.
++	overviewBatchStopped = "stopped"
+ )
+ 
+ // overviewRun is what one poll learned about one batten run.
+@@ -69,6 +81,9 @@ type overviewRun struct {
+ 	// ChildImplementer is the name of the child's active implementer while the child stands at the implementer row;
+ 	// empty at every other row.
+ 	ChildImplementer string
++	// ChildBatches is the progress of the active implementer's batches while the child stands at the implementer row;
++	// empty at every other row and before the implementer records its batches.
++	ChildBatches []runplan.BatchProgress
+ }
+ 
+ // RunCells is what a dobby's lines draw of one run between its slug and its pass cell.
+@@ -87,6 +102,10 @@ type RunCells struct {
+ 	// the push with its last error, or the tip with the machine that owes it.
+ 	// It is empty when the run waits on neither.
+ 	Owes string
++	// Batches is drawn under the run while its child stands at the implementer row with batches recorded:
++	// how many batches are done and left, then one line per batch with its number, state and cards.
++	// It is empty otherwise.
++	Batches []string
+ }
+ 
+ // overviewRunCells builds the cells of run at now.
+@@ -102,6 +121,7 @@ func overviewRunCells(run overviewRun, now time.Time) RunCells {
+ 
+ 	state, stage := overviewStarting, overviewUnknown
+ 	var stageStarted time.Time
++	var batches []string
+ 	if run.Batten.Found {
+ 		status := run.Batten.Status
+ 		state, stage = string(status.State), overviewStage(run.Recipe, status.CurrentProducer)
+@@ -111,6 +131,9 @@ func overviewRunCells(run overviewRun, now time.Time) RunCells {
+ 			if childStarted, ok := lastEntryEnd(run.Child.Status); ok {
+ 				stageStarted = childStarted
+ 			}
++			if len(run.ChildBatches) > 0 {
++				batches = overviewBatchLines(run.ChildBatches, run.Child.Status.State, now)
++			}
+ 		}
+ 	}
+ 	if stageStarted.IsZero() {
+@@ -120,7 +143,54 @@ func overviewRunCells(run overviewRun, now time.Time) RunCells {
+ 	if !run.PausedAt.IsZero() && (state == string(shedengine.StateRunning) || state == string(shedengine.StatePaused) || state == overviewStarting) {
+ 		state = fmt.Sprintf(overviewPausedFormat, overviewSince(run.PausedAt, now))
+ 	}
+-	return RunCells{State: state, Stage: stage, InStage: overviewSince(stageStarted, now)}
++	return RunCells{State: state, Stage: stage, InStage: overviewSince(stageStarted, now), Batches: batches}
++}
++
++// overviewBatchLines draws the batches of the implementer row at now, childState being the shed state of the child's row:
++// how many are done and left, then one line per batch with its number, its state and its cards.
++// A batch is left until it is done, so a failed batch awaiting its retry counts as left.
++func overviewBatchLines(batches []runplan.BatchProgress, childState shedengine.State, now time.Time) []string {
++	done, stateWidth := 0, 0
++	states := make([]string, len(batches))
++	for i, batch := range batches {
++		if batch.Terminal && batch.Status == runplan.DigestStatusDone {
++			done++
++		}
++		states[i] = overviewBatchState(batch, childState, now)
++		stateWidth = max(stateWidth, len([]rune(states[i])))
++	}
++	lines := []string{fmt.Sprintf(overviewBatchCountFormat, done, len(batches), len(batches)-done)}
++	for i, batch := range batches {
++		cells := []string{fmt.Sprintf("%02d", batch.Number), padRight(states[i], stateWidth), strings.Join(batch.Cards, ", ")}
++		lines = append(lines, strings.Join(cells, overviewColumnGap))
++	}
++	return lines
++}
++
++// overviewBatchState words the state of batch at now, childState being the shed state of the child's row.
++// A terminal batch shows its status and how long it took, and a running one how long it has run.
++// A begun batch that is not terminal shows as stopped while the child's row does not run.
++// A time that cannot be read leaves the duration out.
++func overviewBatchState(batch runplan.BatchProgress, childState shedengine.State, now time.Time) string {
++	switch {
++	case !batch.Begun:
++		return overviewBatchWaits
++	case batch.Terminal:
++		return withBatchDuration(batch.Status, batch.BegunAt, batch.EndedAt)
++	case batch.Status == runplan.DigestStatusWaiting:
++		return overviewBatchAsksParent
++	case childState != shedengine.StateRunning:
++		return overviewBatchStopped
++	}
++	return withBatchDuration(overviewBatchRunning, batch.BegunAt, now)
++}
++
++// withBatchDuration follows word with the whole minutes from start to end, and returns word alone when either is zero.
++func withBatchDuration(word string, start, end time.Time) string {
++	if start.IsZero() || end.IsZero() {
++		return word
++	}
++	return word + " " + durfmt.FormatMinutes(end.Sub(start))
+ }
+ 
+ // overviewState returns the word the board shows for status: the run FSM's display state of its shed state and row.
+@@ -217,8 +287,9 @@ type DobbyRunCells struct {
+ 	childStatus func(slug string) (string, error)
+ 	// childPair returns the task worktree location of slug; a test replaces it.
+ 	childPair func(slug string) (*lymcwd.Location, error)
+-	// childImplementer returns the name of the active implementer of the task worktree of slug; a test replaces it.
+-	childImplementer func(slug string) string
++	// childImplementer returns the name of the active implementer of the task worktree of slug and its batches' progress;
++	// a test replaces it.
++	childImplementer func(slug string) (string, []runplan.BatchProgress)
+ 
+ 	battenCaches map[string]*statuspane.StatusCache
+ 	childCaches  map[string]*statuspane.StatusCache
+@@ -324,20 +395,21 @@ func (r *DobbyRunCells) resolveChildStatus(slug string) (string, error) {
+ 	return shedrun.StatusFile(pair, shedrun.SelfRunID), nil
+ }
+ 
+-// resolveChildImplementer returns the name of the active implementer of the task worktree of slug.
+-// It is empty when the worktree does not resolve.
+-// A seam refusal shows the setting's implementer and is logged.
+-func (r *DobbyRunCells) resolveChildImplementer(slug string) string {
++// resolveChildImplementer returns the name of the active implementer of the task worktree of slug,
++// and the progress of the batches its state file records.
++// Both are empty when the worktree does not resolve, and the progress is empty when the state file does not load.
++// A seam refusal shows the setting's implementer, with that implementer's batches, and is logged.
++func (r *DobbyRunCells) resolveChildImplementer(slug string) (string, []runplan.BatchProgress) {
+ 	pair, err := r.childPair(slug)
+ 	if err != nil {
+ 		logger.Debug("batten: resolving a task worktree for the overview's implementer failed", "slug", slug, "err", err)
+-		return ""
++		return "", nil
+ 	}
+-	implementer, fallbackReason := pairImplementer(pair)
++	implementer, runState, fallbackReason := pairImplementer(pair)
+ 	if fallbackReason != "" {
+ 		logger.Debug("batten: the overview shows the setting's implementer, the active one is unreadable", "slug", slug, "reason", fallbackReason)
+ 	}
+-	return implementer.Title()
++	return implementer.Title(), runplan.Progress(runState)
+ }
+ 
+ // resolveChildRecipe returns the recipe the seed of the task worktree of slug names, empty when the seed is absent.
+@@ -361,7 +433,7 @@ func (r *DobbyRunCells) resolveChildRecipe(slug string) (string, error) {
+ 
+ // poll builds the overviewRun of slug from its seed and from batten's status.
+ // While batten's current producer is `battenrecipe.NameRunShed`, it adds the child's status and recipe,
+-// and the child's implementer while the child stands at the implementer row.
++// and the child's implementer and its batches while the child stands at the implementer row.
+ // Otherwise it drops the cached child pair and recipe.
+ func (r *DobbyRunCells) poll(slug string) overviewRun {
+ 	run := overviewRun{Slug: slug}
+@@ -397,7 +469,7 @@ func (r *DobbyRunCells) poll(slug string) overviewRun {
+ 			run.Child = cacheFor(r.childCaches, slug).Poll(path)
+ 		}
+ 		if run.Child.Found && run.Child.Status.CurrentProducer == loomshed.NameWeave {
+-			run.ChildImplementer = r.childImplementer(slug)
++			run.ChildImplementer, run.ChildBatches = r.childImplementer(slug)
+ 		}
+ 		recipe, err := r.resolveChildRecipe(slug)
+ 		if err != nil {
+@@ -599,7 +671,9 @@ func (c *battenCLI) overviewCmd() *cobra.Command {
+ First comes the worktree's dobby: whether it is alive, its ` + maxRunsName() + `, each
+ run it drives with its state, stage, time in the stage and last pass, and each
+ released task it has not started with what the task waits on; a run that asks
+-for a landing notice shows ` + dobbyLandNotice + `. Below it comes one
++for a landing notice shows ` + dobbyLandNotice + `. A run at the implementer
++row lists its batches under it: how many are done and left, then each batch
++with its state, its time and its cards. Below it comes one
+ orch line per orch -- the session's context reading against the soft and hard
+ thresholds, its cycle phase and cycle count -- for the worktree's own orch and
+ the orch of every beam below it; the prime's window shows every orch. It redraws
+diff --git a/internal/battencli/overview_test.go b/internal/battencli/overview_test.go
+index 84b67f7eb..b63f3ef58 100644
+--- a/internal/battencli/overview_test.go
++++ b/internal/battencli/overview_test.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/statuspane"
+@@ -115,6 +116,44 @@ func TestOverviewRunCells(t *testing.T) {
+ 			},
+ 			want: RunCells{State: "running", Stage: "6.17 Weave · Weaver", InStage: "30m"},
+ 		},
++		{
++			name: "a child at the implementer row lists its batches with their state, time and cards after the count left",
++			run: overviewRun{
++				StartedAt: minutesAgo(100), Recipe: shedrun.RecipeBatten, ChildRecipe: shedrun.RecipeTapestry, ChildImplementer: "Weaver",
++				Batten: foundStatus(shedengine.StateRunning, battenrecipe.NameRunShed, shedengine.HistoryEntry{At: stamp(minutesAgo(90))}),
++				Child:  foundStatus(shedengine.StateRunning, "Weave", shedengine.HistoryEntry{At: stamp(minutesAgo(60))}),
++				ChildBatches: []runplan.BatchProgress{
++					{Number: 1, Cards: []string{"01-a", "02-b"}, Begun: true, Terminal: true, Status: "done", BegunAt: minutesAgo(50), EndedAt: minutesAgo(36)},
++					{Number: 3, Cards: []string{"03-c"}, Begun: true, BegunAt: minutesAgo(20)},
++					{Number: 4, Cards: []string{"04-d"}, Begun: true, Status: "waiting", BegunAt: minutesAgo(10)},
++					{Number: 5, Cards: []string{"05-e"}},
++				},
++			},
++			want: RunCells{State: "running", Stage: "6.17 Weave · Weaver", InStage: "1h00m", Batches: []string{
++				"batches: 1 of 4 done, 3 left",
++				"01  done 14m         01-a, 02-b",
++				"03  running 20m      03-c",
++				"04  asks the parent  04-d",
++				"05  waits            05-e",
++			}},
++		},
++		{
++			name: "a begun batch of a child row that does not run is stopped, and a failed batch is left",
++			run: overviewRun{
++				StartedAt: minutesAgo(100), Recipe: shedrun.RecipeBatten, ChildRecipe: shedrun.RecipeTapestry, ChildImplementer: "Webster",
++				Batten: foundStatus(shedengine.StateRunning, battenrecipe.NameRunShed, shedengine.HistoryEntry{At: stamp(minutesAgo(90))}),
++				Child:  foundStatus(shedengine.StateBlocked, "Weave", shedengine.HistoryEntry{At: stamp(minutesAgo(30))}),
++				ChildBatches: []runplan.BatchProgress{
++					{Number: 1, Cards: []string{"01-a"}, Begun: true, Terminal: true, Status: "failed", BegunAt: minutesAgo(50)},
++					{Number: 3, Cards: []string{"03-c"}, Begun: true, BegunAt: minutesAgo(20)},
++				},
++			},
++			want: RunCells{State: "running", Stage: "6.17 Weave · Webster", InStage: "30m", Batches: []string{
++				"batches: 0 of 2 done, 2 left",
++				"01  failed   01-a",
++				"03  stopped  03-c",
++			}},
++		},
+ 		{
+ 			name: "a child row shows alone when the child recipe is unknown",
+ 			run: overviewRun{
+@@ -209,8 +248,8 @@ func TestOverviewRunCells(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := overviewRunCells(tt.run, overviewNow); got != tt.want {
+-				t.Errorf("overviewRunCells() = %+v; want %+v", got, tt.want)
++			if diff := cmp.Diff(tt.want, overviewRunCells(tt.run, overviewNow)); diff != "" {
++				t.Errorf("overviewRunCells() mismatch (-want +got):\n%s", diff)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/battencli/overviewdobby.go b/internal/battencli/overviewdobby.go
+index 46266ff3a..d32d7e0dd 100644
+--- a/internal/battencli/overviewdobby.go
++++ b/internal/battencli/overviewdobby.go
+@@ -33,6 +33,7 @@ var dobbyLandNotice = configengine.KeyName(beamsetting.Module, dobbyengine.LandN
+ // Otherwise it says the dobby is not running and how to start it.
+ // Each run it drives takes one line, with its cells and its last pass.
+ // What a run's cells say it owes ends its pass cell.
++// The batch lines of a run's cells follow its line, indented one step further.
+ // Each released task it has not started takes one line, naming everything that holds it back.
+ // A run that asks for a landing notice ends its line with beam.land_notice.
+ // Each pair a cancel kept takes one line with its age and the verb that removes it.
+@@ -86,6 +87,9 @@ func DobbyLines(label string, view dobbyengine.View, runCells map[string]RunCell
+ 		}
+ 		drawn = append(drawn, pass)
+ 		lines = append(lines, dobbyIndent+strings.Join(drawn, overviewColumnGap))
++		for _, batch := range cells.Batches {
++			lines = append(lines, dobbyIndent+dobbyIndent+batch)
++		}
+ 	}
+ 	for _, task := range view.Waiting {
+ 		lines = append(lines, dobbyIndent+padRight(task.Slug, slugWidth)+overviewColumnGap+dobbyTaskWait(task, view.MaxRuns, view.HubMaxRuns, now))
+diff --git a/internal/battencli/overviewdobby_test.go b/internal/battencli/overviewdobby_test.go
+index e4e130db6..ca8bc57cb 100644
+--- a/internal/battencli/overviewdobby_test.go
++++ b/internal/battencli/overviewdobby_test.go
+@@ -51,12 +51,14 @@ func TestDobbyLines(t *testing.T) {
+ 				},
+ 			},
+ 			cells: map[string]RunCells{
+-				"flying":  {State: "running", Stage: "6.5 Plan-Write", InStage: "30m"},
++				"flying":  {State: "running", Stage: "6.5 Plan-Write", InStage: "30m", Batches: []string{"batches: 0 of 1 done, 1 left", "01  running 5m  01-a"}},
+ 				"failing": {State: "blocked", Stage: "7. Land", InStage: "1h12m"},
+ 			},
+ 			want: []string{
+ 				"dobby prime: alive, beam.max_runs 2",
+ 				"  flying   running  6.5 Plan-Write  30m    pass in flight, beam.land_notice",
++				"    batches: 0 of 1 done, 1 left",
++				"    01  running 5m  01-a",
+ 				"  failing  blocked  7. Land         1h12m  last pass 12m ago, full pass owed, failing 2× in a row: pre-run refused",
+ 				"  ready    ready to start",
+ 				"  deps     waits on dependencies x, y; a pause",
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 6c39a4787..f56fe1543 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -50,6 +50,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+@@ -822,7 +823,7 @@ func gateProcessLive(taskLocation *lymcwd.Location, now time.Time) (bool, error)
+ func fixerTimeout(taskLocation *lymcwd.Location, role string) (timeout time.Duration, bounded bool, err error) {
+ 	dirs := fabricengine.ConfigDirs(taskLocation)
+ 	if agentname.MatchesRole(role, gatefixer.RoleVerifyFixer) {
+-		implementer, fallbackReason := pairImplementer(taskLocation)
++		implementer, _, fallbackReason := pairImplementer(taskLocation)
+ 		if fallbackReason != "" {
+ 			logger.Warn("battencli: active implementer unreadable, bounding the verify fixer by the setting's implementer", "reason", fallbackReason)
+ 		}
+@@ -849,12 +850,13 @@ func fixerTimeout(taskLocation *lymcwd.Location, role string) (timeout time.Dura
+ 	return cfg.FixerTimeout(), true, nil
+ }
+ 
+-// pairImplementer returns the active implementer of the task worktree at taskLocation.
+-// It reads it through the advisory form of the implementer seam over the worktree's own `tapestry.implementer` setting.
++// pairImplementer returns the active implementer of the task worktree at taskLocation and its run-plan state.
++// It reads both through the advisory form of the implementer seam over the worktree's own `tapestry.implementer` setting.
++// The state is nil when the implementer's state file is missing or does not load.
+ // The reason is the seam's refusal text when the setting's implementer stands in for the active one, and empty otherwise.
+-func pairImplementer(taskLocation *lymcwd.Location) (weaverengine.Implementer, string) {
++func pairImplementer(taskLocation *lymcwd.Location) (weaverengine.Implementer, *runplan.State, string) {
+ 	lookup := configreg.SettingLookup(fabricengine.ConfigDirs(taskLocation))
+-	implementer, _, fallbackReason := weaverengine.ActiveOrSetting(weaverengine.ActiveDeps{
++	implementer, runState, fallbackReason := weaverengine.ActiveOrSetting(weaverengine.ActiveDeps{
+ 		AnchorRoot: taskLocation.AnchorPath(),
+ 		Setting: func() (string, error) {
+ 			value, err := lookup("tapestry", "implementer")
+@@ -864,7 +866,7 @@ func pairImplementer(taskLocation *lymcwd.Location) (weaverengine.Implementer, s
+ 			return fmt.Sprint(value), nil
+ 		},
+ 	})
+-	return implementer, fallbackReason
++	return implementer, runState, fallbackReason
+ }
+ 
+ // readNewestAgentEnd reads when the task worktree's newest ended shuttle run ended, or the zero time when none has.
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index db2d0255b..fa20faf35 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -339,7 +339,8 @@ func statusCmd() *cobra.Command {
+ 		Long: `Prints, once, what a beam's window draws for a dobby, for the hub's prime and
+ for every local beam: whether the dobby is alive with its ` + maxRunsName() + ` and ` + hubMaxRunsName() + `, each run it
+ drives with its state, stage, time in the stage, last pass and whether it owes a
+-landing notice, and each released task it has not
++landing notice, and under a run at the implementer row its batches: how many are done and left, then each batch
++with its state, its time and its cards, and each released task it has not
+ started with what the task waits on -- open dependencies (unless it may start
+ ahead of them), another machine's ownership, a pause, a start batten refuses,
+ a refused start and its retry, ` + maxRunsName() + `, runs ahead of their
+diff --git a/internal/runplan/doc.go b/internal/runplan/doc.go
+index 9ea8090a7..80923dc1b 100644
+--- a/internal/runplan/doc.go
++++ b/internal/runplan/doc.go
+@@ -4,6 +4,11 @@
+ // It also holds the recorded partition and the batch records.
+ // An implementer's own state type embeds State beside its own fields, so the run-plan part keeps one schema.
+ // A batch-record field only one implementer fills is optional and stays empty under another.
++// Every batch record carries when the batch first began.
++// That time is carried across the records that replace it.
++// A record also carries when the batch last turned terminal.
++// Progress reads the state into one entry per batch with its cards, phase and times.
++// A display of how far a run has come uses it.
+ //
+ // The machinery covers the batch report contract and its parser, and the plan fingerprint and its re-baseline.
+ // It also covers the plan re-resolution at dispatch, the post-batch checks and the card gate rendering.
+diff --git a/internal/runplan/progress.go b/internal/runplan/progress.go
+new file mode 100644
+index 000000000..b99cbe2f7
+--- /dev/null
++++ b/internal/runplan/progress.go
+@@ -0,0 +1,100 @@
++// progress.go reads how far a run has come through its batches: one entry per batch, with its cards, phase and times.
++
++package runplan
++
++import (
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/planparser"
++)
++
++// BatchProgress is how far one batch of a run has come.
++type BatchProgress struct {
++	// Number is the batch's number, its first card's.
++	Number int
++	// Cards is the batch's NN-<slug> card ids, in card order: the begun set once the batch has a record.
++	Cards []string
++	// Begun reports whether the batch has a record.
++	Begun bool
++	// Terminal reports whether the batch's record is terminal.
++	Terminal bool
++	// Status is the record's status: empty while an attempt runs, DigestStatusWaiting while it waits on the parent,
++	// and the terminal status once Terminal is set.
++	Status string
++	// BegunAt is when the batch's first attempt started; zero when the batch is not begun or the time does not read.
++	BegunAt time.Time
++	// EndedAt is when the batch reached its terminal status; zero when it is not terminal or the time does not read.
++	EndedAt time.Time
++}
++
++// Progress returns one entry per batch of st, in execution order.
++// The recorded partition's batches come first.
++// Each batch record the partition does not hold follows, by number.
++// A nil state has none.
++func Progress(st *State) []BatchProgress {
++	if st == nil {
++		return nil
++	}
++
++	var progress []BatchProgress
++	seen := map[int]bool{}
++	for _, pb := range st.Partition {
++		if len(pb.Cards) == 0 {
++			continue
++		}
++		number := cardIDNumber(pb.Cards[0])
++		seen[number] = true
++		progress = append(progress, batchProgress(number, pb.Cards, st.Batches[number]))
++	}
++
++	var unpartitioned []int
++	for number, bs := range st.Batches {
++		if bs != nil && !seen[number] {
++			unpartitioned = append(unpartitioned, number)
++		}
++	}
++	slices.Sort(unpartitioned)
++	for _, number := range unpartitioned {
++		progress = append(progress, batchProgress(number, nil, st.Batches[number]))
++	}
++	return progress
++}
++
++// batchProgress builds the progress of the batch numbered number from its partition cards and its record.
++// The record is nil while the batch is not begun.
++// A record's own cards win over the partition's,
++// and a record holding none names the single card of its number and slug.
++func batchProgress(number int, cards []string, bs *BatchState) BatchProgress {
++	progress := BatchProgress{Number: number, Cards: cards}
++	if bs == nil {
++		return progress
++	}
++	progress.Begun = true
++	progress.Terminal = bs.Terminal
++	progress.Status = bs.Status
++	switch {
++	case len(bs.Cards) > 0:
++		progress.Cards = bs.Cards
++	case len(cards) == 0:
++		progress.Cards = []string{CardID(planparser.Card{Number: number, Slug: bs.Slug})}
++	}
++	begun := bs.BegunAt
++	if begun == "" {
++		begun = bs.SpawnedAt
++	}
++	progress.BegunAt = parseStamp(begun)
++	if bs.Terminal {
++		progress.EndedAt = parseStamp(bs.EndedAt)
++	}
++	return progress
++}
++
++// parseStamp parses an RFC 3339 stamp, and returns the zero time for an empty or malformed one.
++func parseStamp(stamp string) time.Time {
++	parsed, err := time.Parse(time.RFC3339, stamp)
++	if err != nil {
++		return time.Time{}
++	}
++	return parsed
++}
+diff --git a/internal/runplan/progress_test.go b/internal/runplan/progress_test.go
+new file mode 100644
+index 000000000..f6b6cc5e0
+--- /dev/null
++++ b/internal/runplan/progress_test.go
+@@ -0,0 +1,98 @@
++// progress_test.go pins Progress, the read of how far a run has come through its batches.
++// It also pins CarriedBegunAt, the batch start a replacing record keeps.
++// Tier 0: states built in memory.
++
++package runplan
++
++import (
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestProgress(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	at := func(hour, minute int) time.Time { return time.Date(2026, 6, 1, hour, minute, 0, 0, time.UTC) }
++	tests := []struct {
++		name string
++		st   *State
++		want []BatchProgress
++	}{
++		{"NilState", nil, nil},
++		{
++			"PartitionOrderWithEachPhase",
++			&State{
++				Partition: []PartitionBatch{
++					{Cards: []string{"01-a", "02-b"}},
++					{Cards: []string{"03-c", "04-d"}},
++					{Cards: []string{"05-e"}},
++					{Cards: []string{"06-f"}},
++				},
++				Batches: map[int]*BatchState{
++					1: {Cards: []string{"01-a", "02-b"}, Terminal: true, Status: "done", BegunAt: "2026-06-01T10:00:00Z", SpawnedAt: "2026-06-01T10:20:00Z", EndedAt: "2026-06-01T10:40:00Z"},
++					3: {Cards: []string{"03-c"}, SpawnedAt: "2026-06-01T11:00:00Z", EndedAt: "2026-06-01T11:05:00Z"},
++					5: {Cards: []string{"05-e"}, Status: "waiting", BegunAt: "not a time"},
++				},
++			},
++			[]BatchProgress{
++				{Number: 1, Cards: []string{"01-a", "02-b"}, Begun: true, Terminal: true, Status: "done", BegunAt: at(10, 0), EndedAt: at(10, 40)},
++				{Number: 3, Cards: []string{"03-c"}, Begun: true, BegunAt: at(11, 0)},
++				{Number: 5, Cards: []string{"05-e"}, Begun: true, Status: "waiting"},
++				{Number: 6, Cards: []string{"06-f"}},
++			},
++		},
++		{
++			"RecordsOutsideThePartitionFollowByNumber",
++			&State{
++				Partition: []PartitionBatch{{Cards: []string{"02-b"}}},
++				Batches: map[int]*BatchState{
++					9: {Slug: "old", Terminal: true, Status: "failed"},
++					7: {Cards: []string{"07-g"}},
++				},
++			},
++			[]BatchProgress{
++				{Number: 2, Cards: []string{"02-b"}},
++				{Number: 7, Cards: []string{"07-g"}, Begun: true},
++				{Number: 9, Cards: []string{"09-old"}, Begun: true, Terminal: true, Status: "failed"},
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if diff := cmp.Diff(tt.want, Progress(tt.st)); diff != "" {
++				t.Errorf("Progress() mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
++
++func TestCarriedBegunAt(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Date(2026, 6, 1, 12, 0, 0, 0, time.FixedZone("CET", 3600))
++	tests := []struct {
++		name  string
++		prior *BatchState
++		want  string
++	}{
++		{"NoPriorTakesNowInUTC", nil, "2026-06-01T11:00:00Z"},
++		{"PriorBegunAtIsKept", &BatchState{BegunAt: "2026-06-01T08:00:00Z", SpawnedAt: "2026-06-01T09:00:00Z"}, "2026-06-01T08:00:00Z"},
++		{"PriorWithoutBegunAtKeepsItsSpawn", &BatchState{SpawnedAt: "2026-06-01T09:00:00Z"}, "2026-06-01T09:00:00Z"},
++		{"PriorWithNeitherTakesNow", &BatchState{}, "2026-06-01T11:00:00Z"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := CarriedBegunAt(tt.prior, now); got != tt.want {
++				t.Errorf("CarriedBegunAt() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/runplan/state.go b/internal/runplan/state.go
+index 1660cee44..c9434853d 100644
+--- a/internal/runplan/state.go
++++ b/internal/runplan/state.go
+@@ -10,6 +10,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/batcher"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+@@ -147,6 +148,13 @@ type BatchState struct {
+ 	Kind string `json:"kind"`
+ 	// SpawnedAt is the RFC3339 UTC timestamp at which this batch's attempt was forked or spawned.
+ 	SpawnedAt string `json:"spawnedAt"`
++	// BegunAt is the RFC3339 UTC timestamp at which the batch's first attempt started.
++	// Every record that replaces the batch's carries it, so it times the whole batch, its retries included.
++	// A record written before the field existed has none, and its SpawnedAt stands in.
++	BegunAt string `json:"begunAt,omitempty"`
++	// EndedAt is the RFC3339 UTC timestamp at which the batch last reached a terminal classification.
++	// It is empty while the batch is not terminal, and in a record written before the field existed.
++	EndedAt string `json:"endedAt,omitempty"`
+ 	// SessionID is the master session that opened this batch, for an implementer whose batches are forks of one session.
+ 	// A run-exit audit scopes its begun-batch count to the current master session through this field.
+ 	// A crash-resumed run's whole-session audit covers only the fresh session's own forks.
+@@ -239,6 +247,25 @@ type BatchState struct {
+ 	RecoveryStartSHA string `json:"recoveryStartSha,omitempty"`
+ }
+ 
++// MarkTerminal records the batch terminal with status, ended at now.
++func (b *BatchState) MarkTerminal(status string, now time.Time) {
++	b.Terminal = true
++	b.Status = status
++	b.EndedAt = now.UTC().Format(time.RFC3339)
++}
++
++// CarriedBegunAt returns the BegunAt a fresh record of a batch carries over from prior, the record it replaces.
++// It is prior's BegunAt, else prior's SpawnedAt, else now when prior is nil or holds neither.
++func CarriedBegunAt(prior *BatchState, now time.Time) string {
++	if prior != nil && prior.BegunAt != "" {
++		return prior.BegunAt
++	}
++	if prior != nil && prior.SpawnedAt != "" {
++		return prior.SpawnedAt
++	}
++	return now.UTC().Format(time.RFC3339)
++}
++
+ // CardID returns the NN-<slug> id of c.
+ func CardID(c planparser.Card) string {
+ 	return fmt.Sprintf("%02d-%s", c.Number, c.Slug)
+diff --git a/internal/weaverengine/record.go b/internal/weaverengine/record.go
+index d04296778..294f8ea12 100644
+--- a/internal/weaverengine/record.go
++++ b/internal/weaverengine/record.go
+@@ -59,6 +59,8 @@ type recordInputs struct {
+ 	CommitRecords func(msg string) error
+ 	// ReentryStep is the step that re-enters the run, and an empty one means defaultReentryStep.
+ 	ReentryStep string
++	// Clock stamps the end of a batch the attempt records done.
++	Clock runplan.Clock
+ }
+ 
+ // recordOutcome is what endAttempt recorded about one attempt.
+@@ -93,6 +95,7 @@ func endAttempt(in recordInputs) (recordOutcome, error) {
+ 		out = recordOutcome{Outcome: outcomeLost, Cause: in.Verdict.Cause}
+ 	case verdictNeedsParent:
+ 		out = recordOutcome{Outcome: outcomeNeedsParent, Cause: in.Verdict.Need}
++		in.Record.Status = runplan.DigestStatusWaiting
+ 	default:
+ 		return recordOutcome{}, fmt.Errorf("weaver: attempt %d of batch %s ended with unknown verdict %q", in.Attempt.Number, in.Label, in.Verdict.Kind)
+ 	}
+@@ -203,8 +206,7 @@ func checkRecordable(in recordInputs) (recordOutcome, error) {
+ 	digest.SignatureChanges = runplan.MergeSignatureChanges(in.Record.EarlierSignatureChanges, digest.SignatureChanges)
+ 	in.Record.Digest = &digest
+ 	in.Record.CardSHAs = []string{head}
+-	in.Record.Terminal = true
+-	in.Record.Status = digest.Status
++	in.Record.MarkTerminal(digest.Status, in.Clock.Now())
+ 	in.State.Stop = nil
+ 	return recordOutcome{Outcome: outcomeDone}, nil
+ }
+diff --git a/internal/weaverengine/resume.go b/internal/weaverengine/resume.go
+index 4e37f4960..eb80a6c1b 100644
+--- a/internal/weaverengine/resume.go
++++ b/internal/weaverengine/resume.go
+@@ -509,8 +509,7 @@ func recordDoneWithoutSpawn(deps RunDeps, st *State, batch *runplan.BatchState,
+ 	}
+ 	batch.Digest = &runplan.Digest{Batch: label, Status: runplan.DigestStatusDone, HeadSHA: head, Deviations: deviations, Departures: departures, SignatureChanges: batch.EarlierSignatureChanges}
+ 	batch.CardSHAs = []string{head}
+-	batch.Terminal = true
+-	batch.Status = runplan.DigestStatusDone
++	batch.MarkTerminal(runplan.DigestStatusDone, deps.clock().Now())
+ 	if st.BatchEnds == nil {
+ 		st.BatchEnds = map[int]string{}
+ 	}
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index fd60cff42..7b9bc719d 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -340,13 +340,15 @@ func beginBatch(deps RunDeps, st *State) (plan *planparser.Plan, batch batcher.B
+ 			return nil, batcher.Batch{}, false, err
+ 		}
+ 		_, slug := runplan.BatchIdentity(batch)
++		begunAt := deps.clock().Now().UTC().Format(time.RFC3339)
+ 		st.Batches[number] = &runplan.BatchState{
+ 			Slug:       slug,
+ 			Cards:      runplan.BatchCardIDs(batch),
+ 			CardHashes: hashes,
+ 			StartSHA:   head,
+ 			Kind:       "strand",
+-			SpawnedAt:  deps.clock().Now().UTC().Format(time.RFC3339),
++			SpawnedAt:  begunAt,
++			BegunAt:    begunAt,
+ 		}
+ 	}
+ 	if st.PlanRecordsCommit == "" {
+@@ -444,6 +446,9 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 			}
+ 		}
+ 		firstOfCall = false
++		if record.Status == runplan.DigestStatusWaiting {
++			record.Status = ""
++		}
+ 		st.Attempts = append(st.Attempts, attempt)
+ 		if err := saveRunState(geom, st, false); err != nil {
+ 			return batchEnd{}, err
+@@ -556,6 +561,7 @@ func settleAttempt(in settleInputs) (out recordOutcome, stopErr, err error) {
+ 		ParentBranch:  deps.ParentBranch,
+ 		CommitRecords: deps.CommitRecords,
+ 		ReentryStep:   deps.ReentryStep,
++		Clock:         deps.clock(),
+ 	})
+ 	if out.Outcome == outcomeDone && endErr == nil {
+ 		return out, nil, nil
+diff --git a/internal/weaverengine/run_test.go b/internal/weaverengine/run_test.go
+index f6559c219..5b1a5eab8 100644
+--- a/internal/weaverengine/run_test.go
++++ b/internal/weaverengine/run_test.go
+@@ -566,6 +566,9 @@ func TestRun(t *testing.T) {
+ 		if st := fx.loadState(); st.Stop == nil || st.Stop.Kind != "needs_parent" {
+ 			t.Errorf("Stop = %+v; want a needs_parent stop", st.Stop)
+ 		}
++		if got := fx.loadState().Batches[1].Status; got != runplan.DigestStatusWaiting {
++			t.Errorf("batch status = %q; want %q", got, runplan.DigestStatusWaiting)
++		}
+ 	})
+ 
+ 	t.Run("FailedStopStartsNothingAndNamesTheGUID", func(t *testing.T) {
+diff --git a/internal/websterengine/batchfail.go b/internal/websterengine/batchfail.go
+index fcdd10221..d986f3094 100644
+--- a/internal/websterengine/batchfail.go
++++ b/internal/websterengine/batchfail.go
+@@ -157,8 +157,7 @@ func failBatch(in failBatchInput) (*BatchFailedError, error) {
+ 		batchGate = in.Batch.Digest.BatchGate
+ 		signatureChanges = in.Batch.Digest.SignatureChanges
+ 	}
+-	in.Batch.Terminal = true
+-	in.Batch.Status = DigestStatusFailed
++	in.Batch.MarkTerminal(DigestStatusFailed, in.Now())
+ 	in.Batch.DoneCheckReport = ""
+ 	in.Batch.Digest = &Digest{
+ 		Batch:            batchName,
+diff --git a/internal/websterengine/beginbatch.go b/internal/websterengine/beginbatch.go
+index b979cc1bb..4ad057fe2 100644
+--- a/internal/websterengine/beginbatch.go
++++ b/internal/websterengine/beginbatch.go
+@@ -448,12 +448,14 @@ func BeginBatch(deps BeginDeps, batchNumber int) (*BeginResult, error) {
+ 		priorRecoveryStart = prior.RecoveryStartSHA
+ 	}
+ 
++	spawnedAt := time.Now()
+ 	deps.State.Batches[number] = &BatchState{
+ 		Slug:                    slug,
+ 		Cards:                   runplan.BatchCardIDs(batch),
+ 		CardHashes:              cardHashes,
+ 		StartSHA:                startSHA,
+ 		Kind:                    "fork",
++		BegunAt:                 runplan.CarriedBegunAt(prior, spawnedAt),
+ 		AuditWarnings:           priorWarnings,
+ 		ForkTranscripts:         priorTranscripts,
+ 		Recoveries:              priorRecoveries,
+@@ -463,7 +465,7 @@ func BeginBatch(deps BeginDeps, batchNumber int) (*BeginResult, error) {
+ 		ParentAnswers:           priorAnswers,
+ 		EarlierSignatureChanges: recordedSignatureChanges(prior),
+ 		EarlierBatchGates:       recordedBatchGates(prior),
+-		SpawnedAt:               time.Now().UTC().Format(time.RFC3339),
++		SpawnedAt:               spawnedAt.UTC().Format(time.RFC3339),
+ 		// Stamp the opening Master session.
+ 		// The run-exit audit cross-check scopes its begun-batch count to that session;
+ 		// the whole-session audit covers that session's forks.
+diff --git a/internal/websterengine/recheckbatch.go b/internal/websterengine/recheckbatch.go
+index 06eb96bc2..0392fb3ae 100644
+--- a/internal/websterengine/recheckbatch.go
++++ b/internal/websterengine/recheckbatch.go
+@@ -9,6 +9,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"path/filepath"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+ )
+@@ -120,8 +121,7 @@ func RecheckFailedBatch(deps RecoverDeps, batchNumber int) (*Digest, []string, e
+ 	digest.SignatureChanges = runplan.MergeSignatureChanges(bs.EarlierSignatureChanges, digest.SignatureChanges)
+ 
+ 	bs.Digest = &digest
+-	bs.Terminal = true
+-	bs.Status = digest.Status
++	bs.MarkTerminal(digest.Status, time.Now())
+ 	bs.AmendedCards = nil
+ 	bs.DoneCheckReport = ""
+ 	bs.CardSHAs = []string{head}
+diff --git a/internal/websterengine/recordbatch.go b/internal/websterengine/recordbatch.go
+index 4e2d15563..c48edc337 100644
+--- a/internal/websterengine/recordbatch.go
++++ b/internal/websterengine/recordbatch.go
+@@ -666,8 +666,7 @@ func RecordBatch(deps RecordDeps, batchNumber int) (*RecordResult, error) {
+ 
+ 	bs.Digest = &digest
+ 	bs.CardSHAs = []string{report.HeadSHA}
+-	bs.Terminal = true
+-	bs.Status = digest.Status
++	bs.MarkTerminal(digest.Status, time.Now())
+ 	deps.State.CurrentBatch = 0
+ 
+ 	return &RecordResult{Digest: &digest, Warnings: warnings}, nil
+diff --git a/internal/websterengine/recoverbatch.go b/internal/websterengine/recoverbatch.go
+index 386416e19..1f0a37be9 100644
+--- a/internal/websterengine/recoverbatch.go
++++ b/internal/websterengine/recoverbatch.go
+@@ -423,6 +423,7 @@ func recoverSpawn(deps RecoverDeps, batch batcher.Batch, prior *BatchState, prev
+ 	recoverySessions = append(recoverySessions, runState.SessionID)
+ 	recoveryEngines[runState.SessionID] = runState.Engine
+ 
++	spawnedAt := clk.Now()
+ 	return &BatchState{
+ 		Slug:                    slug,
+ 		Cards:                   runplan.BatchCardIDs(batch),
+@@ -434,7 +435,8 @@ func recoverSpawn(deps RecoverDeps, batch batcher.Batch, prior *BatchState, prev
+ 		SuspectPaths:            priorSuspects,
+ 		ForkTranscripts:         priorTranscripts,
+ 		Kind:                    "recovery",
+-		SpawnedAt:               clk.Now().UTC().Format(time.RFC3339),
++		SpawnedAt:               spawnedAt.UTC().Format(time.RFC3339),
++		BegunAt:                 runplan.CarriedBegunAt(prior, spawnedAt),
+ 		StrandGUID:              run.StrandGUID(),
+ 		ShuttleRunDir:           runDir,
+ 		EventsPath:              runState.EventsPath,
+@@ -898,8 +900,7 @@ func PersistRecoveryTerminal(deps RecoverDeps, st *State, batchNumber int, diges
+ 	digest.Renames = mergeRenames(bs.EarlierRenames, digest.Renames)
+ 	digest.SignatureChanges = runplan.MergeSignatureChanges(bs.EarlierSignatureChanges, digest.SignatureChanges)
+ 	bs.Digest = digest
+-	bs.Terminal = true
+-	bs.Status = digest.Status
++	bs.MarkTerminal(digest.Status, time.Now())
+ 	// A recovery recorded done has built every amended card, so none stays to be rendered again.
+ 	if digest.Status == DigestStatusDone {
+ 		bs.AmendedCards = nil
