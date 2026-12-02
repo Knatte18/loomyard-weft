@@ -1,0 +1,14 @@
+{
+  "session_id": "1f575a21-01bb-447e-8875-097640c8313c",
+  "row": "Code-Bouncer",
+  "role": "code-bouncer-judge",
+  "model": "\u003csynthetic\u003e",
+  "engine": "claude",
+  "input_tokens": 0,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "output_tokens": 0,
+  "cost_usd": 0,
+  "started": "2026-12-02T13:13:23Z",
+  "ended": "2026-12-02T13:13:54Z"
+}
