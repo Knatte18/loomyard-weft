@@ -724,7 +724,7 @@
       "isolated": false,
       "brief": "",
       "body": "Makes the cold gate fixer update a stale allowlist entry, or report the choice, instead of changing product behaviour to satisfy a guard.\n\n## cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry\n\nImported from [issue #342](https://github.com/Knatte18/loomyard/issues/342).\n\n**What happened:** a card gate failed on the uncontained-write guard in `cmd/lym`, because an earlier card had moved an allowlisted write to a new file.\nThe cold gate fixer made the gate pass by changing the behaviour of the write.\nThat change was later reverted, and the allowlist entry was moved to the new file instead.\n\n**Why it is abnormal:** a fixer changed product behaviour to satisfy a guard, when the guard's allowlist entry was merely stale.\n\n**What to do:** give the cold fixer the commits of earlier cards, and tell it to prefer updating a moved allowlist entry over changing behaviour, or to report the choice instead of making it.\n\nProvenance: task `fabric-core-add-clone`, notes `11-clone-flow.md`.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-01T09:01:27Z",
       "revised": "2026-12-01T15:06:57Z",
       "released": "2026-12-01T15:07:28Z",
