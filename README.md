@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 12:29 UTC; every age below is as of then.
+Rendered 2026-12-02 12:30 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,8 +18,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 98% used, resets Dec 2 13:00 UTC, read 1h ago |
-| `account2` | 5h 34% used, resets Dec 2 17:00 UTC, read 0m ago · 7d 54% used, resets Dec 2 16:00 UTC, read 0m ago |
-| New worktree's account | `account2`: five_hour: 41% headroom, resets in 4h30m, 9.1%/h |
+| `account2` | 5h 35% used, resets Dec 2 17:00 UTC, read 0m ago · 7d 54% used, resets Dec 2 16:00 UTC, read 0m ago |
+| New worktree's account | `account2`: five_hour: 40% headroom, resets in 4h30m, 8.9%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -56,7 +56,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A machine-wide Claude account registry, lym claude login and run, and one desktop launcher per registered account** | [`account-registry`](design-account-registry.md)<br>[Sketch](decision-account-registry.md) | darn · solid | starting · Seed-IDE | neve |  | 8m<br>8m | claude, cwd, shuttle, desktop |
+| T3 | **A machine-wide Claude account registry, lym claude login and run, and one desktop launcher per registered account** | [`account-registry`](design-account-registry.md)<br>[Sketch](decision-account-registry.md) | darn · solid | Darn-Write | neve |  | 8m<br>8m | claude, cwd, shuttle, desktop |
 
 ### Layer A (1)
 
@@ -281,8 +281,8 @@ Owner `neve`
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 3d<br>21h | weaver |
 | E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) |  |  | 46m<br>46m | config, loom, weaver, webster |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  |  | 1d<br>1d | reed, testkit |
-| E7 |  | **A very light jacquard: Opus medium planner with no plan review, then Weaver**<br>• A cheaper alternative to darn for settled designs: planner without plan review fork, Weaver implements | [`lean-jacquard`](design-lean-jacquard.md) |  |  | 36m<br>33m | loom, profiles, weaver |
-| E8 |  | **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) |  |  | 18m<br>18m | gate, report |
+| E7 |  | **A very light jacquard: Opus medium planner with no plan review, then Weaver**<br>• A cheaper alternative to darn for settled designs: planner without plan review fork, Weaver implements | [`lean-jacquard`](design-lean-jacquard.md) |  |  | 36m<br>34m | loom, profiles, weaver |
+| E8 |  | **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) |  |  | 19m<br>19m | gate, report |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  |  | 21h<br>21h | claude, gate, testkit |
 
 ### Features (2)

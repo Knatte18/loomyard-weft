@@ -1,6 +1,6 @@
 # A machine-wide Claude account registry, lym claude login and run, and one desktop launcher per registered account
 
-`account-registry` · Task · feature, claude, cwd, shuttle, desktop · starting · Seed-IDE
+`account-registry` · Task · feature, claude, cwd, shuttle, desktop · running · Darn-Write
 
 Decision record: [Sketch](decision-account-registry.md)
 
