@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "45b3016efb6851fb322c18526a3a83c7",
+    "sessionId": "38add09d-ce1a-4e7d-8768-9529c617dcd8",
+    "engine": "claude",
+    "spawnedAt": "2026-12-02T19:53:47Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/dobby-intake-triage/.lym/shuttle/fe355c5ad5eeb346d8ca1737ba3ff1f8",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/dobby-intake-triage/.lym/shuttle/fe355c5ad5eeb346d8ca1737ba3ff1f8/events.jsonl",
+    "eventsOffset": 2331,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/dobby-intake-triage/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/dobby-intake-triage/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-02T19:56:51Z",
+    "verdict": "handed-back"
+  }
+]
