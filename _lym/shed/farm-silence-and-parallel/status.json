@@ -1,12 +1,22 @@
 {
   "current_producer": "Worktree-Create",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "battencli: claim the board entry of \"farm-silence-and-parallel\": board: origin is unreachable, so the owner write was not pushed: gitrepo: git push: gitrepo: push retries exhausted after 4 attempts: git push https://github.com/Knatte18/loomyard-weft.git refs/heads/main:refs/heads/main: exit 1: To https://github.com/Knatte18/loomyard-weft.git  ! [remote rejected]       main -\u003e main (cannot lock ref 'refs/heads/main': is at df54dba03ec1a09beb591035c3d2a0c27f11fca1 but expected cc13e65b78e45061f60cb6d980aa01316cf8f9e7) error: failed to push some refs to 'https://github.com/Knatte18/loomyard-weft.git'; way forward: run `lym board sync` from the prime worktree to retry the push",
   "pause_requested": false,
   "activity": {
-    "now": "",
-    "last": "",
-    "wait": ""
+    "now": "Worktree-Create",
+    "last": "Worktree-Create → stuck",
+    "wait": "battencli: claim the board entry of \"farm-silence-and-parallel\": board: origin is unreachable, so the owner write was not pushed: gitrepo: git push: gitrepo: push retries exhausted after 4 attempts: git push https://github.com/Knatte18/loomyard-weft.git refs/heads/main:refs/heads/main: exit 1: To https://github.com/Knatte18/loomyard-weft.git  ! [remote rejected]       main -\u003e main (cannot lock ref 'refs/heads/main': is at df54dba03ec1a09beb591035c3d2a0c27f11fca1 but expected cc13e65b78e45061f60cb6d980aa01316cf8f9e7) error: failed to push some refs to 'https://github.com/Knatte18/loomyard-weft.git'; way forward: run `lym board sync` from the prime worktree to retry the push"
   },
-  "history": []
+  "history": [
+    {
+      "producer": "Worktree-Create",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-02T08:13:17Z",
+      "started_at": "2026-12-02T08:12:34Z",
+      "budget_exempt": true,
+      "machine": "neve"
+    }
+  ]
 }
