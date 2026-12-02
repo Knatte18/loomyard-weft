@@ -26,3 +26,7 @@ The OSL46 hubs are .NET repositories with NuGet packages, so they cannot use a f
 - Shape the seam so Python fits later without a redesign:
   an interpreter version to provision, a package cache, a lock file naming the packages, and a test command.
 - One darn with profile `solid` should hold it, unless Discussion finds the seam larger.
+- A .NET build takes much longer than a Go build, and it has no shared build cache like `GOCACHE`:
+  its incremental build lives in each project's `obj/` and `bin/`, which a fresh tree per run throws away.
+  So the farm keeps one working tree per hub with its `obj/` and `bin/`, and each run brings it up to the run's tree,
+  through the delta send in `farm-over-private-net`, so `dotnet build` only rebuilds what changed.
