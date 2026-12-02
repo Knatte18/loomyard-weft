@@ -1,0 +1,2265 @@
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 032bfc1f8..6c6f58437 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -67,16 +67,26 @@ The registry is the machine's own: it is never committed, and no other machine r
+ 
+ ## Where an entry's account comes from
+ 
+-`beam.account` resolves up the board's project chain, nearest first:
+-
+-1. The entry's own top-level `account` field, on a task, a note or a plain project.
+-2. Its project's `account`, then that project's project, up to the root.
+-   A beam on the way contributes the `account` in its worktree's `beam.yaml`,
+-   set with `lym config beam --set account=<value>` in the beam's worktree.
+-3. The prime's `beam.yaml`, which is the root's value.
+-4. With nothing set, the template's `auto`.
+-
+-A task's own worktree files never set it.
++Two settings decide the accounts: `beam.account` and `beam.task_account`.
++The prime's and a beam's `beam.account` is the account of its own orch,
++and its `beam.task_account` the account of the tasks below it, so the orch and its tasks can run on different accounts.
++`beam.task_account` is set only in the prime's or a beam's `beam.yaml`, with `lym config beam --set task_account=<value>`;
++a board entry's `run_settings` that carry it are refused.
++Its template value `""` leaves the tasks on `beam.account`.
++
++A task's account resolves up the board's project chain, nearest first:
++
++1. The task worktree's pin on this machine, which `lym claude account set <letter>` writes.
++2. The entry's own top-level `account` field, on a task, a note or a plain project.
++3. Its project's `account`, then that project's project, up to the root.
++   A beam on the way contributes the `task_account` in its worktree's `beam.yaml`, else its `account`.
++4. The prime's `beam.yaml`: its `task_account`, else its `account`.
++5. With nothing set, the template's `auto`.
++
++The prime's or a beam's orch runs on its own `account`, else the nearest `account` above, else `auto`;
++`task_account` never reaches an orch.
++
++A task's own worktree files never set either key.
+ A beam whose worktree is not on this machine stops the resolution with an error naming the beam.
+ The way forward is to set `account` on the task's own entry or to make the beam's worktree on this machine.
+ A beam takes no `account` on its entry, so a beam under an absent beam sets it in its own `beam.yaml` instead.
+@@ -87,12 +97,15 @@ Each worktree holds a row in the hub's machine-local account file: the resolved
+ and the pick record, the letter and the account number the worktree runs under.
+ For `auto` they are the account whose quota would go unused first, picked when the row is written, and the first hub letter that maps to it.
+ 
+-- A task worktree takes its account when it is made, and the row holds for the worktree's life.
++- Every worktree resolves its setting at each launch, and the launch writes the row's pick record.
++  While the setting stays `auto`, the launch keeps the row's account as long as it stays usable.
++- A row is read only for display, unless it carries the pin marker.
++  `lym claude account set <letter>` in a task worktree pins the row to the letter, which then wins over every place of the chain;
++  `lym claude account set auto` there clears the pin and returns the task to the chain.
++  A row an older build wrote carries no pin.
+ - A rebuild keeps the row.
+   A new worktree under a reused name resolves afresh, and removing the pair drops the row.
+-- `lym claude account set <auto|letter>` in a task worktree moves it.
+ - A worktree that a machine takes over resolves its account afresh there, since rows are machine-local.
+-- The prime and a beam resolve their value at each launch.
+ - A row an older build wrote, which names `default` as its account or holds no letter, reads as no row,
+   and so does a usage record under `default`.
+ 
+@@ -142,12 +155,14 @@ Neither falls back to `~/.claude` or to an unregistered number.
+ 
+ ## What the views show
+ 
+-- `lym board list --text` shows each entry's resolved account, marked `(inherited)` when it comes from a place above.
+-  For a task with a row on this machine, it adds the account number the row runs under when the letter differs or the row says auto,
+-  such as `account auto (inherited), runs on 1`.
+-- The board README's entry tables hold each entry's own `account` in their Account column.
++- `lym board list --text`, the board README's Account column and each entry's head in `board.html`
++  show the account each entry uses: its resolved setting,
++  and for an `auto` task with a row on the rendering machine the letter its latest session took, such as `auto → B`.
++  A task set to a letter shows the letter, and one with no row there shows its setting alone.
++  The listing marks a value from a place above `(inherited)`.
+   An open plain project has no row, so its facts line names its account.
+-  Its Settings table shows the root's and each beam's value in the Account column.
++- The README's Settings table shows, for the root and each beam, its orch's account in the Account column,
++  and its tasks' account, `task_account` else `account`, in the Tasks' account column, each with the place that set it.
+   The hub settings table under it has a row for each account registered on the rendering machine:
+   each window's use, its reset and the age of the reading, or that the account has not reported the window.
+   A row names the account a new `auto` worktree gets now and why,
+@@ -159,7 +174,7 @@ Neither falls back to `~/.claude` or to an unregistered number.
+ - Every session lym launches runs lym's status line, which records the account's usage windows as the session works.
+   It shows `<account>: [5h: <n>%] [7d: <n>%]`, such as `account2: [5h: 1%] [7d: 0%]`.
+ 
+-`lym claude account set` takes effect at the worktree's next Claude launch,
++`lym claude account set` pins or unpins at the worktree's next Claude launch,
+ which carries the session's transcript into the new account's directory.
+ A running session keeps its account.
+ It refuses the prime and a beam, whose account follows their `beam.yaml`,
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index 87bfccef1..75e4846d0 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -1,6 +1,6 @@
+ // Package beamsetting names the module, keys and values of beam.yaml's per-task settings.
+ // Those settings are beam.pull_request, beam.land_notice, beam.autonomy and beam.run_watch.
+-// beam.window_placement, beam.plan_ahead and beam.account are per-task settings too.
++// beam.window_placement, beam.plan_ahead, beam.account and beam.task_account are per-task settings too.
+ // Every package that reads, writes or refuses one of them takes its name from here, so each is declared once.
+ // It also reads the forms an account value is written in.
+ // Every validator of beam.account and of a board entry's account field takes those same forms.
+@@ -30,11 +30,14 @@ const (
+ 	// The prime's and a beam's beam.yaml set it.
+ 	// A board entry holds its own value in its account field, never in its run_settings.
+ 	AccountKey = "account"
++	// TaskAccountKey decides the Claude account the tasks below a place run under, apart from the place's own orch.
++	// Only the prime's and a beam's beam.yaml set it; no board entry carries it.
++	TaskAccountKey = "task_account"
+ )
+ 
+ // TaskKeys returns the keys of beam.yaml's per-task settings.
+ func TaskKeys() []string {
+-	return []string{PullRequestKey, LandNoticeKey, AutonomyKey, RunWatchKey, WindowPlacementKey, PlanAheadKey, AccountKey}
++	return []string{PullRequestKey, LandNoticeKey, AutonomyKey, RunWatchKey, WindowPlacementKey, PlanAheadKey, AccountKey, TaskAccountKey}
+ }
+ 
+ // The named values beam.account and an entry's account take besides an account letter.
+diff --git a/internal/boardcli/accountlisting.go b/internal/boardcli/accountlisting.go
+index 2b84cc585..d5aafec74 100644
+--- a/internal/boardcli/accountlisting.go
++++ b/internal/boardcli/accountlisting.go
+@@ -1,32 +1,25 @@
+-// accountlisting.go resolves the account each entry of the `list --text` listing runs under.
++// accountlisting.go resolves the account each entry of the `list --text` listing uses.
+ // The result fills the listing's account column.
+ 
+ package boardcli
+ 
+ import (
+-	"errors"
+-	"os"
+-	"strconv"
+-
+-	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+-	"github.com/Knatte18/loomyard/internal/dobbyengine"
+-	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+-	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ )
+ 
+ // listedAccountCells returns the account cell of each entry of listed by slug, from one read of the board at boardDir.
+-// An entry's account is what its chain of project links and the prime resolve it to,
+-// and a task whose worktree is on this machine also shows the account that worktree runs under.
+-// The root row, whose slug is boardengine.RootSubject, resolves the prime alone.
++// Each cell is the one hubgeom.ListedAccounts resolves, such as "account auto → B (inherited)".
+ // An entry that does not resolve shows as not read, and one warning per listing names every failure.
+ func listedAccountCells(location *lymcwd.Location, boardDir string, listed []boardengine.BriefTask) map[string]string {
+ 	cells := make(map[string]string, len(listed))
+-	prime, tasks, err := readAccountContext(location, boardDir)
++	prime, err := hubgeom.PrimeWithoutGit(location)
++	var tasks []boardengine.Task
++	if err == nil {
++		tasks, err = boardengine.ReadTasks(boardDir)
++	}
+ 	if err != nil {
+ 		logger.Warn("boardcli: the accounts did not read, listing them as not read", "error", err)
+ 		for _, entry := range listed {
+@@ -34,83 +27,16 @@ func listedAccountCells(location *lymcwd.Location, boardDir string, listed []boa
+ 		}
+ 		return cells
+ 	}
+-	var failures error
++	entries := make([]hubgeom.ListedEntry, 0, len(listed))
+ 	for _, entry := range listed {
+-		account, err := resolveListedAccount(prime, tasks, entry)
+-		if err != nil {
+-			failures = errors.Join(failures, err)
+-			account = boardengine.ListedAccount{Unread: true}
+-		}
+-		cells[entry.Slug] = account.Text()
++		entries = append(entries, hubgeom.ListedEntry{Slug: entry.Slug, Kind: entry.Kind})
+ 	}
++	accounts, failures := hubgeom.ListedAccounts(prime, tasks, entries)
+ 	if failures != nil {
+ 		logger.Warn("boardcli: some accounts did not read, listing them as not read", "error", failures)
+ 	}
+-	return cells
+-}
+-
+-// readAccountContext returns the prime of the hub location is a worktree of, and the board's entries at boardDir.
+-func readAccountContext(location *lymcwd.Location, boardDir string) (*lymcwd.Location, []boardengine.Task, error) {
+-	prime, err := hubgeom.PrimeWithoutGit(location)
+-	if err != nil {
+-		return nil, nil, err
+-	}
+-	tasks, err := boardengine.ReadTasks(boardDir)
+-	if err != nil {
+-		return nil, nil, err
+-	}
+-	return prime, tasks, nil
+-}
+-
+-// resolveListedAccount resolves the account of one listed entry.
+-// A beam whose worktree is not on this machine stops the resolution and is named in the result, not returned as an error.
+-func resolveListedAccount(prime *lymcwd.Location, tasks []boardengine.Task, entry boardengine.BriefTask) (boardengine.ListedAccount, error) {
+-	slug := entry.Slug
+-	if slug == boardengine.RootSubject {
+-		slug = ""
+-	}
+-	chain, err := hubgeom.TaskSettingChainFromBoard(prime, tasks, slug)
+-	if err != nil {
+-		return boardengine.ListedAccount{}, err
++	for slug, account := range accounts {
++		cells[slug] = account.Text()
+ 	}
+-	value, source, err := dobbyengine.LookupWithSource(chain, dobbyengine.AccountKey)
+-	if beam, absent := dobbyengine.IsAccountBeamAbsent(err); absent {
+-		return boardengine.ListedAccount{UnresolvedBeam: beam}, nil
+-	}
+-	if err != nil {
+-		return boardengine.ListedAccount{}, err
+-	}
+-	account := boardengine.ListedAccount{Value: value, Inherited: source != 0}
+-	if entry.Kind != boardengine.KindTask {
+-		return account, nil
+-	}
+-	held, present, err := heldAccountOf(prime, slug)
+-	if err != nil {
+-		return boardengine.ListedAccount{}, err
+-	}
+-	valueLetter, _ := beamsetting.ReadAccount(value)
+-	if present && (held.Pick.Letter != valueLetter || held.Value == beamsetting.AccountAuto) {
+-		account.RowAccount = strconv.Itoa(held.Pick.Number)
+-	}
+-	return account, nil
+-}
+-
+-// heldAccountOf returns the account the worktree of slug runs under on this machine.
+-// present is false when the worktree is not on this machine or holds no account.
+-func heldAccountOf(prime *lymcwd.Location, slug string) (held shuttleengine.HeldAccount, present bool, err error) {
+-	if _, err := os.Stat(fabricengine.WorktreePath(prime, slug)); err != nil {
+-		if errors.Is(err, os.ErrNotExist) {
+-			return shuttleengine.HeldAccount{}, false, nil
+-		}
+-		return shuttleengine.HeldAccount{}, false, err
+-	}
+-	pair, err := lymcwd.NamedWorktree(prime.HubPath, slug)
+-	if err != nil {
+-		return shuttleengine.HeldAccount{}, false, err
+-	}
+-	keeper, ok := shuttleengines.AccountKeeper(fabricengine.ConfigDirs(pair), hubgeom.EngineWorktree(pair))
+-	if !ok {
+-		return shuttleengine.HeldAccount{}, false, nil
+-	}
+-	return keeper.HeldAccount()
++	return cells
+ }
+diff --git a/internal/boardcli/accountlisting_integration_test.go b/internal/boardcli/accountlisting_integration_test.go
+index b00fe4c5d..765534d45 100644
+--- a/internal/boardcli/accountlisting_integration_test.go
++++ b/internal/boardcli/accountlisting_integration_test.go
+@@ -20,8 +20,11 @@ import (
+ )
+ 
+ // TestListedAccountCells pins the account cell the listing resolves for each entry.
+-// A value from above is marked inherited, and a task also shows its row's account when that differs or the row says auto.
+-// An entry that is no task shows no row account, and a beam not on this machine is named.
++// A value from above is marked inherited, and an auto task with a row also shows the letter its latest session took.
++// A task's pinned row wins over its entry.
++// A row that is no pin shows nothing beside a letter.
++// An entry that is no task shows no row.
++// A beam not on this machine is named.
+ func TestListedAccountCells(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -50,7 +53,7 @@ func TestListedAccountCells(t *testing.T) {
+ 		`{"id":6,"slug":"far","title":"Far task","kind":"task","labels":["bug"],"project":"far-beam"}]}`)
+ 	write(filepath.Join(fabriclayout.ClaudeAccountsDir(h.Location.HubPath), lymdirs.ClaudeAccountsFileName), `{"rows":{`+
+ 		`"under":{"value":"auto","letter":"A","account":"1"},`+
+-		`"own":{"value":"A","letter":"A","account":"1"},`+
++		`"own":{"value":"A","letter":"A","account":"1","pinned":true},`+
+ 		`"same":{"value":"B","letter":"B","account":"2"},`+
+ 		`"idea":{"value":"A","letter":"A","account":"1"}}}`)
+ 
+@@ -66,8 +69,8 @@ func TestListedAccountCells(t *testing.T) {
+ 	want := map[string]string{
+ 		boardengine.RootSubject: "account C",
+ 		"grp":                   "account auto",
+-		"under":                 "account auto (inherited), runs on 1",
+-		"own":                   "account B, runs on 1",
++		"under":                 "account auto → A (inherited)",
++		"own":                   "account A",
+ 		"same":                  "account B",
+ 		"idea":                  "account B",
+ 		"far":                   "account unresolved (beam far-beam not on this machine)",
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index c5ffdcdc0..816e5c668 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -59,10 +59,9 @@
+ // The promoted task keeps the note's own `depends_on` unless the payload gives one.
+ // `list --text` ends the row of an entry, task or note, that waits on an unmet dependency with `after` and those slugs.
+ // It shows an entry's project after the labels, as `project <slug>`, then a project's lane, as `lane <lane>`,
+-// and each entry's resolved account after that, as `account <value>`.
++// and the account each entry uses after that, as `account <value>`, read by hubgeom.ListedAccounts.
+ // The cell is marked `(inherited)` when a place above the entry sets the value.
+-// A task's cell may end in `, runs on <n>`, for a task whose worktree is on this machine.
+-// It does so when that worktree runs under another account than the value, or under `auto`.
++// An `auto` task whose worktree holds a row on this machine shows the letter its latest session took, as `auto → B`.
+ // A beam whose worktree is on another machine stops the lookup,
+ // and the cell reads `account unresolved (beam <slug> not on this machine)`.
+ // A lookup that fails reads `account not read`.
+diff --git a/internal/boardcli/runsettings.go b/internal/boardcli/runsettings.go
+index 4e6fe3ad0..ce6dd80d3 100644
+--- a/internal/boardcli/runsettings.go
++++ b/internal/boardcli/runsettings.go
+@@ -114,7 +114,7 @@ func prepareEntrySettings(b *boardengine.Board, fields map[string]any, strandNam
+ 		settingsNotice = fmt.Sprintf("the run_settings or profile change of %q applies to the next run's Seed-Child; the running pair takes it through `lym config <module> --layer local --set` in the pair", slug)
+ 	}
+ 	if accountChanged && running {
+-		accountNotice = fmt.Sprintf("the account change of %q leaves the running worktree on the account it has; `lym claude account set` in the pair moves it", slug)
++		accountNotice = fmt.Sprintf("the account change of %q reaches the running pair at its next Claude launch, and a session already running keeps its account; a pair pinned with `lym claude account set <letter>` keeps its pin until `lym claude account set auto` is run in the pair", slug)
+ 	}
+ 	return joinNotices(settingsNotice, accountNotice), nil
+ }
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index dac99bddb..071716cfe 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -28,6 +28,9 @@ type BeamModes struct {
+ 	Beams map[string]BeamMode
+ 	// Hub holds the settings the hub holds once for every beam.
+ 	Hub HubSettings
++	// Accounts holds the account each task and note uses, by slug, as its account cell shows it.
++	// An entry it lacks shows the account its own entry names.
++	Accounts map[string]ListedAccount
+ }
+ 
+ // BeamMode is how one beam, or the root, runs its members.
+@@ -45,6 +48,9 @@ type BeamMode struct {
+ 	// An older build's account number 1 to 26 stays in decimal and reads as the letter at that position.
+ 	// An older build's `default` reads as auto.
+ 	Account SettingValue
++	// TaskAccount is the account the tasks directly below the root or the beam run under:
++	// the nearest beam.task_account, else the nearest beam.account, in Account's forms.
++	TaskAccount SettingValue
+ 	// ParentBranch is the branch the beam lands on.
+ 	// It is empty when the beam's origin record is not on this machine or did not read.
+ 	ParentBranch string
+@@ -56,7 +62,7 @@ type BeamMode struct {
+ 
+ // settings returns the mode's settings in the order the board files show them, the order of settingLabels.
+ func (m BeamMode) settings() []SettingValue {
+-	return []SettingValue{m.Autonomy, m.PullRequest, m.WindowPlacement, m.MaxRuns, m.Account}
++	return []SettingValue{m.Autonomy, m.PullRequest, m.WindowPlacement, m.MaxRuns, m.Account, m.TaskAccount}
+ }
+ 
+ // HubSettings are the settings the hub holds once for every beam, as read on this machine.
+@@ -175,6 +181,7 @@ const (
+ 	windowLabel          = "Window"
+ 	maxRunsLabel         = "Max runs"
+ 	accountLabel         = "Account"
++	taskAccountLabel     = "Tasks' account"
+ 	parentBranchLabel    = "Parent branch"
+ 	beamPRLabel          = "Beam PR"
+ 	gateSlotsLabel       = "Gate slots"
+@@ -197,7 +204,7 @@ const (
+ const resetTimeLayout = "Jan 2 15:04 UTC"
+ 
+ // settingLabels label a BeamMode's settings, in the order its settings method returns them.
+-var settingLabels = []string{autonomyLabel, pullRequestLabel, windowLabel, maxRunsLabel, accountLabel}
++var settingLabels = []string{autonomyLabel, pullRequestLabel, windowLabel, maxRunsLabel, accountLabel, taskAccountLabel}
+ 
+ // settingsHeading is the heading of the README's Settings section.
+ const settingsHeading = "Settings"
+diff --git a/internal/boardengine/beammodes_test.go b/internal/boardengine/beammodes_test.go
+index 4048feeb3..48f9381cb 100644
+--- a/internal/boardengine/beammodes_test.go
++++ b/internal/boardengine/beammodes_test.go
+@@ -14,10 +14,13 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestRenderToDisk_ShowsTheAccounts pins where the README shows an account.
+-// A task, note or done plain project shows its own in its entry table's Account column.
++// TestRenderToDisk_ShowsTheAccounts pins where the README and board.html show an account.
++// A task or note the modes resolve shows that account in its entry table's Account column:
++// the setting, and for an auto task with a row the letter its latest session took.
++// A task, note or done plain project the modes lack shows its own.
+ // An open plain project shows its own in its facts line.
+-// The root's shows in the Settings table's Account column.
++// The root's own account and its tasks' account show in the Settings table.
++// board-data.js carries each entry's account, and board.html shows it.
+ func TestRenderToDisk_ShowsTheAccounts(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -27,6 +30,8 @@ func TestRenderToDisk_ShowsTheAccounts(t *testing.T) {
+ 		{ID: 1, Handle: "P1", Slug: "grouping", Title: "Grouping", Kind: boardengine.KindProject, Account: "auto"},
+ 		{ID: 2, Handle: "N1", Slug: "acct-note", Title: "Acct note", Kind: boardengine.KindNote, Labels: []string{"enhancement"}, Account: "5"},
+ 		{ID: 3, Handle: "P2", Slug: "done-group", Title: "Done group", Kind: boardengine.KindProject, Status: &done, Account: "6"},
++		{ID: 4, Handle: "T2", Slug: "picked-task", Title: "Picked task", Kind: boardengine.KindTask, Labels: []string{"enhancement"}},
++		{ID: 5, Handle: "T3", Slug: "rowless-task", Title: "Rowless task", Kind: boardengine.KindTask, Labels: []string{"enhancement"}},
+ 	}
+ 	rootSet := func(value string) boardengine.SettingValue {
+ 		return boardengine.SettingValue{Value: value, SetBy: boardengine.RootSubject}
+@@ -35,8 +40,12 @@ func TestRenderToDisk_ShowsTheAccounts(t *testing.T) {
+ 		return boardengine.BeamModes{
+ 			Machine: "box",
+ 			Root: boardengine.BeamMode{Autonomy: rootSet("off"), PullRequest: rootSet("merge"), WindowPlacement: rootSet("same"),
+-				MaxRuns: rootSet("3"), Account: rootSet("1")},
++				MaxRuns: rootSet("3"), Account: rootSet("A"), TaskAccount: rootSet("C")},
+ 			Hub: boardengine.HubSettings{MaxRuns: rootSet("4")},
++			Accounts: map[string]boardengine.ListedAccount{
++				"picked-task":  {Value: "auto", Inherited: true, RowLetter: "B"},
++				"rowless-task": {Value: "D", Inherited: true},
++			},
+ 		}, nil
+ 	}
+ 	dir := t.TempDir()
+@@ -57,8 +66,10 @@ func TestRenderToDisk_ShowsTheAccounts(t *testing.T) {
+ 		{"NoteOwnAccountCell", "| `5` |"},
+ 		{"DonePlainProjectAccountCell", "| `6` |"},
+ 		{"PlainProjectFactsLine", "Account `auto`"},
+-		{"SettingsTableAccountColumn", "| Max runs | Account | Hub max runs |"},
+-		{"RootAccountCell", "| **3** | **1** | `4` |"},
++		{"AutoTaskWithARowShowsTheLetterItsLatestSessionTook", "| `auto → B` |"},
++		{"TaskWithNoRowShowsItsSettingAlone", "| `D` |"},
++		{"SettingsTableAccountColumns", "| Max runs | Account | Tasks' account | Hub max runs |"},
++		{"RootAccountCells", "| **3** | **A** | **C** | `4` |"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -68,6 +79,18 @@ func TestRenderToDisk_ShowsTheAccounts(t *testing.T) {
+ 			}
+ 		})
+ 	}
++	data, err := os.ReadFile(filepath.Join(dir, boardengine.BoardDataFile))
++	if err != nil {
++		t.Fatalf("read %s: %v", boardengine.BoardDataFile, err)
++	}
++	for _, want := range []string{`"slug":"picked-task"`, `"account":"auto → B"`, `"account":"2"`} {
++		if !strings.Contains(string(data), want) {
++			t.Errorf("%s = %q; want it to hold %q", boardengine.BoardDataFile, data, want)
++		}
++	}
++	if page := string(boardengine.ViewerPage()); !strings.Contains(page, "entry.account") {
++		t.Errorf("ViewerPage() does not show entry.account; want board.html to show each entry's account")
++	}
+ }
+ 
+ // TestRenderToDisk_ReadsTheInstalledBeamModes pins that a render asks the installed reader for the open beams alone.
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 54bf8b884..ef602831f 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -425,7 +425,9 @@ func (b *Board) View() (BoardView, error) {
+ 	if err != nil {
+ 		return BoardView{}, err
+ 	}
+-	return buildView(store.Tasks(), withMissingRecordsUndiscussed(b.boardPath, store.Tasks()), store.primeOwner, b.out, b.now())
++	tasks := store.Tasks()
++	modes := readBeamModes(b.boardPath, tasks, b.out)
++	return buildView(tasks, withMissingRecordsUndiscussed(b.boardPath, tasks), store.primeOwner, b.out, b.now(), modes)
+ }
+ 
+ // GetTask returns the task identified by idOrSlug and reports whether one was found.
+diff --git a/internal/boardengine/board.html b/internal/boardengine/board.html
+index a2fb909f8..a03d703eb 100644
+--- a/internal/boardengine/board.html
++++ b/internal/boardengine/board.html
+@@ -86,6 +86,7 @@ textarea { min-height: 6rem; font-family: ui-monospace, SFMono-Regular, Menlo, m
+ .handle { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); min-width: 2.5rem; }
+ .title { font-weight: 600; }
+ .status { color: var(--warn); font-size: 0.85rem; }
++.account { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); font-size: 0.85rem; }
+ .chip { background: var(--chip); border-radius: 999px; padding: 0 0.5rem; font-size: 0.8rem; }
+ .detail { padding: 0.25rem 0.75rem 0.75rem; border-top: 1px solid var(--line); }
+ .facts { color: var(--muted); font-size: 0.85rem; margin: 0.4rem 0; }
+@@ -483,6 +484,9 @@ textarea { min-height: 6rem; font-family: ui-monospace, SFMono-Regular, Menlo, m
+     if (entry.status) {
+       headParts.push(h('span', { class: 'status', text: entry.status }));
+     }
++    if (entry.account) {
++      headParts.push(h('span', { class: 'account', title: 'account', text: 'account ' + entry.account }));
++    }
+     entry.types.concat(entry.areas).forEach(function (label) {
+       headParts.push(h('span', { class: 'chip', text: label }));
+     });
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index f133858ea..b8876bc6b 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -169,7 +169,11 @@
+ // Every project, open or done, renders to project-<slug>.md beside it, and the root to project-root.md.
+ // The split is rendering only: every entry stays in the one store, and handles stay numbered across the hub.
+ // A render rewrites each board file in place, so an open VS Code markdown preview shows the new content.
+-// The Account column of each entry table holds the entry's own account, empty when it names none.
++// The Account column of each entry table holds the account the entry uses, from the render's BeamModes.Accounts.
++// It shows the entry's resolved setting.
++// An auto task with a row on the rendering machine also shows its latest session's letter, as `auto → B`.
++// A task set to a letter shows the letter, and an entry the modes lack shows its own account field.
++// board.html shows the same account in each entry's head, from the view projection's account.
+ // An open plain project has no row, so its facts line names its own account.
+ // A project's facts line also names its lane when it has one.
+ //
+@@ -178,7 +182,9 @@
+ // the lym root installs it, and a test binary installs none.
+ // With modes, the README's header carries a Settings section naming the machine the settings were read on.
+ // Its table has a row for each open beam and for the root.
+-// A row shows autonomy, the pull-request setting, the window mode in force, max runs, the account and the hub's max runs.
++// A row shows autonomy, the pull-request setting, the window mode in force and max runs.
++// It also shows the account, the tasks' account and the hub's max runs.
++// The account is the orch's; the tasks' account is beam.task_account, else beam.account, with the place that set it.
+ // A hub settings table under it has a row each for the gate slots, the farm and the default recipe.
+ // It has a row too for each recipe's default run profile.
+ // It goes on with a row for each account registered on the rendering machine.
+diff --git a/internal/boardengine/expect.go b/internal/boardengine/expect.go
+index b75ca627e..56b4af163 100644
+--- a/internal/boardengine/expect.go
++++ b/internal/boardengine/expect.go
+@@ -58,7 +58,8 @@ func (b *Board) checkExpected(loaded []Task, primeOwner string) error {
+ 		return fmt.Errorf("slug %q is taken by a project, so nothing was written: way forward: pick another slug", slug)
+ 	}
+ 
+-	view, err := buildView(loaded, withMissingRecordsUndiscussed(b.boardPath, loaded), primeOwner, b.out, b.now())
++	modes := readBeamModes(b.boardPath, loaded, b.out)
++	view, err := buildView(loaded, withMissingRecordsUndiscussed(b.boardPath, loaded), primeOwner, b.out, b.now(), modes)
+ 	if err != nil {
+ 		return fmt.Errorf("project entry %q for the stale refusal: %w", slug, err)
+ 	}
+diff --git a/internal/boardengine/listedaccount.go b/internal/boardengine/listedaccount.go
+index 0f3d56d27..cf5dad600 100644
+--- a/internal/boardengine/listedaccount.go
++++ b/internal/boardengine/listedaccount.go
+@@ -1,11 +1,13 @@
+-// listedaccount.go holds the account cell of the `list --text` listing.
++// listedaccount.go holds an entry's account cell, which the README, board.html and the `list --text` listing show.
+ // The caller resolves the cell's value, and the cell prints it.
+ 
+ package boardengine
+ 
+-// ListedAccount is the account one listed entry runs under, as the listing's account cell shows it.
++import "github.com/Knatte18/loomyard/internal/beamsetting"
++
++// ListedAccount is the account one listed entry runs under, as its account cell shows it.
+ type ListedAccount struct {
+-	// Value is the account the entry resolves: auto or a letter.
++	// Value is the account setting the entry resolves: auto or a letter.
+ 	Value string
+ 	// Inherited reports that a place above the entry, or the template, sets Value.
+ 	Inherited bool
+@@ -14,27 +16,39 @@ type ListedAccount struct {
+ 	UnresolvedBeam string
+ 	// Unread reports that the account did not read.
+ 	Unread bool
+-	// RowAccount is the account number the entry's worktree runs under on this machine, empty when the cell has none to show.
+-	RowAccount string
++	// RowLetter is the letter of the account the latest session of the entry's worktree took on this machine.
++	// It is empty when the worktree holds no row here.
++	RowLetter string
+ }
+ 
+-// Text returns the account cell, "account <value>".
+-// The cell is marked "(inherited)" when a place above sets the value.
+-// It ends in ", runs on <number>" when RowAccount is set.
+-// A beam stop reads "account unresolved (beam <slug> not on this machine)", and a failed read "account not read".
+-func (a ListedAccount) Text() string {
++// accountArrow joins an auto setting to the letter its latest session took.
++const accountArrow = " → "
++
++// Cell returns the account the entry uses: Value, or for an auto Value with a row, `auto → <letter>`.
++// A beam stop reads "unresolved (beam <slug> not on this machine)", and a failed read "not read".
++func (a ListedAccount) Cell() string {
+ 	switch {
+ 	case a.Unread:
+-		return "account " + unreadText
++		return unreadText
+ 	case a.UnresolvedBeam != "":
+-		return "account unresolved (beam " + a.UnresolvedBeam + " not on this machine)"
++		return "unresolved (beam " + a.UnresolvedBeam + " not on this machine)"
++	case a.Value == beamsetting.AccountAuto && a.RowLetter != "":
++		return a.Value + accountArrow + a.RowLetter
+ 	}
+-	text := "account " + a.Value
+-	if a.Inherited {
++	return a.Value
++}
++
++// resolved reports whether the cell names an account rather than why none was read.
++func (a ListedAccount) resolved() bool {
++	return !a.Unread && a.UnresolvedBeam == ""
++}
++
++// Text returns the listing's account cell, "account " and Cell.
++// The cell is marked "(inherited)" when a place above sets the value.
++func (a ListedAccount) Text() string {
++	text := "account " + a.Cell()
++	if a.resolved() && a.Inherited {
+ 		text += " (inherited)"
+ 	}
+-	if a.RowAccount != "" {
+-		text += ", runs on " + a.RowAccount
+-	}
+ 	return text
+ }
+diff --git a/internal/boardengine/listedaccount_test.go b/internal/boardengine/listedaccount_test.go
+index 105aa3d9f..5fff0dc40 100644
+--- a/internal/boardengine/listedaccount_test.go
++++ b/internal/boardengine/listedaccount_test.go
+@@ -14,22 +14,27 @@ func TestListedAccount_Text(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tests := []struct {
+-		name    string
+-		account boardengine.ListedAccount
+-		want    string
++		name     string
++		account  boardengine.ListedAccount
++		wantCell string
++		want     string
+ 	}{
+-		{"OwnValue", boardengine.ListedAccount{Value: "2"}, "account 2"},
+-		{"InheritedValueIsMarked", boardengine.ListedAccount{Value: "2", Inherited: true}, "account 2 (inherited)"},
+-		{"AutoRowShowsTheAccountItRunsOn", boardengine.ListedAccount{Value: "auto", Inherited: true, RowAccount: "1"},
+-			"account auto (inherited), runs on 1"},
+-		{"FixedEntryChangedAfterItsRowWasWritten", boardengine.ListedAccount{Value: "2", RowAccount: "1"}, "account 2, runs on 1"},
+-		{"BeamStopNamesTheBeam", boardengine.ListedAccount{UnresolvedBeam: "beam-a"},
+-			"account unresolved (beam beam-a not on this machine)"},
+-		{"FailedRead", boardengine.ListedAccount{Unread: true}, "account not read"},
++		{"OwnValue", boardengine.ListedAccount{Value: "B"}, "B", "account B"},
++		{"InheritedValueIsMarked", boardengine.ListedAccount{Value: "B", Inherited: true}, "B", "account B (inherited)"},
++		{"AutoRowShowsTheLetterItsLatestSessionTook", boardengine.ListedAccount{Value: "auto", Inherited: true, RowLetter: "B"},
++			"auto → B", "account auto → B (inherited)"},
++		{"AutoWithNoRowShowsTheSettingAlone", boardengine.ListedAccount{Value: "auto"}, "auto", "account auto"},
++		{"LetterShowsTheLetterWhateverItsRow", boardengine.ListedAccount{Value: "C", RowLetter: "A"}, "C", "account C"},
++		{"BeamStopNamesTheBeam", boardengine.ListedAccount{UnresolvedBeam: "beam-a", Inherited: true},
++			"unresolved (beam beam-a not on this machine)", "account unresolved (beam beam-a not on this machine)"},
++		{"FailedRead", boardengine.ListedAccount{Unread: true}, "not read", "account not read"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
++			if got := tt.account.Cell(); got != tt.wantCell {
++				t.Errorf("ListedAccount%+v.Cell() = %q; want %q", tt.account, got, tt.wantCell)
++			}
+ 			if got := tt.account.Text(); got != tt.want {
+ 				t.Errorf("ListedAccount%+v.Text() = %q; want %q", tt.account, got, tt.want)
+ 			}
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index 64cf089e3..685a3a73b 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -145,7 +145,7 @@ func renderFiles(stored, rendered []Task, primeOwner string, holds []Hold, out O
+ 		result[name] = content
+ 	}
+ 
+-	view, err := buildView(stored, rendered, primeOwner, out, now)
++	view, err := buildView(stored, rendered, primeOwner, out, now, modes)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -717,7 +717,7 @@ func (b boardView) table(entries []TaskWithLayer, table readmeTable) []string {
+ 			row = append(row, priorityCell(twl.Priority))
+ 		}
+ 		row = append(row, slices.Insert(table.cells(twl.Task), 1, slugColumnCell(twl.Task, b.out.DesignPrefix))...)
+-		row = append(row, accountCell(twl.Task), ageCell(twl.Task, b.now), labelsCell(twl.Task, b.out.Types))
++		row = append(row, b.accountCell(twl.Task), ageCell(twl.Task, b.now), labelsCell(twl.Task, b.out.Types))
+ 		lines = append(lines, tableRow(row))
+ 	}
+ 	return append(lines, "")
+@@ -999,12 +999,37 @@ func runFieldLines(t Task) []string {
+ 	return lines
+ }
+ 
+-// accountCell is the account the entry itself names, as a code span, empty when it names none.
+-func accountCell(t Task) string {
+-	if t.Account == "" {
++// accountCell is the account t uses as the README shows it, a resolved account as a code span.
++// It is the account the render's modes resolve for t, such as `auto → B`, or why that did not resolve.
++// With no such account it is the account t itself names, empty when it names none.
++func (b boardView) accountCell(t Task) string {
++	account, found := b.listedAccount(t)
++	switch {
++	case !found && t.Account == "":
+ 		return ""
++	case !found:
++		return codeSpan(t.Account)
++	case !account.resolved():
++		return cellText(account.Cell())
+ 	}
+-	return codeSpan(t.Account)
++	return codeSpan(account.Cell())
++}
++
++// accountText is the account t uses as board.html shows it, plain text in accountCell's terms.
++func (b boardView) accountText(t Task) string {
++	if account, found := b.listedAccount(t); found {
++		return account.Cell()
++	}
++	return t.Account
++}
++
++// listedAccount returns the account the render's modes resolve for t, and whether they hold one.
++func (b boardView) listedAccount(t Task) (ListedAccount, bool) {
++	if b.modes == nil {
++		return ListedAccount{}, false
++	}
++	account, found := b.modes.Accounts[t.Slug]
++	return account, found
+ }
+ 
+ // settingLines is one `<module>: <key path> <value>` line per leaf of a task's run settings.
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index 43dcfdae5..ca0d2fe63 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -335,6 +335,7 @@ func CheckAccount(value string) error {
+ // Only a project carries order, beam or lane, and a task's recipe is never the project recipe.
+ // A project carries none of depends_on, profile or priority, and a beam project carries no run_settings.
+ // A plain project's run_settings hold only the per-task beam keys other than account.
++// No entry's run_settings hold beam.task_account, which only the prime's and a beam's beam.yaml set.
+ // An account takes one of its forms, and a beam project carries none.
+ func normalizeTask(t *Task) error {
+ 	clearEndedRunFacts(t)
+@@ -364,6 +365,12 @@ func normalizeTask(t *Task) error {
+ 	if err := CheckAccount(t.Account); err != nil {
+ 		return fmt.Errorf("entry %q: %w", t.Slug, err)
+ 	}
++	if beam, isMap := t.RunSettings[beamsetting.Module].(map[string]any); isMap {
++		if _, set := beam[beamsetting.TaskAccountKey]; set {
++			return fmt.Errorf("%s %q has run_settings %s.%s, which only the prime's or a beam's beam.yaml sets; way forward: drop it, and set the account of the entry's tasks in its account field, or set %s with `lym config beam --set %s=<value>` in the worktree of the prime or a beam",
++				t.Kind, t.Slug, beamsetting.Module, beamsetting.TaskAccountKey, configengine.KeyName(beamsetting.Module, beamsetting.TaskAccountKey), beamsetting.TaskAccountKey)
++		}
++	}
+ 	if t.Kind == KindProject {
+ 		return checkProjectFields(*t)
+ 	}
+@@ -428,9 +435,11 @@ func checkProjectFields(t Task) error {
+ }
+ 
+ // checkProjectRunSettings refuses run_settings on a plain project that hold anything but per-task beam keys.
+-// The account is no such key: a project keeps it in its account field.
++// The account keys are no such keys: a project keeps its tasks' account in its account field.
+ func checkProjectRunSettings(t Task) error {
+-	perTaskKeys := slices.DeleteFunc(slices.Clone(beamsetting.TaskKeys()), func(key string) bool { return key == beamsetting.AccountKey })
++	perTaskKeys := slices.DeleteFunc(slices.Clone(beamsetting.TaskKeys()), func(key string) bool {
++		return key == beamsetting.AccountKey || key == beamsetting.TaskAccountKey
++	})
+ 	for _, module := range slices.Sorted(maps.Keys(t.RunSettings)) {
+ 		keys, isObject := t.RunSettings[module].(map[string]any)
+ 		if module != beamsetting.Module || !isObject {
+diff --git a/internal/boardengine/task_test.go b/internal/boardengine/task_test.go
+index 43af2497c..04dc6e1eb 100644
+--- a/internal/boardengine/task_test.go
++++ b/internal/boardengine/task_test.go
+@@ -281,6 +281,7 @@ func TestNewTask(t *testing.T) {
+ 
+ // TestNewTask_PlainProjectRunSettings pins which run_settings a plain project takes: the per-task beam keys alone.
+ // A refusal of any other key names the project, the key and the per-task keys.
++// beam.task_account is refused naming the beam.yaml that sets it instead.
+ func TestNewTask_PlainProjectRunSettings(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -290,11 +291,15 @@ func TestNewTask_PlainProjectRunSettings(t *testing.T) {
+ 		settings map[string]any
+ 		// offending is the text naming what is refused, empty for settings the project takes.
+ 		offending string
++		// wayForward is the text the refusal's way forward holds in place of the per-task keys, empty for those keys.
++		wayForward string
+ 	}{
+-		{"APerTaskBeamKeyIsTaken", map[string]any{"beam": map[string]any{"autonomy": true}}, ""},
+-		{"ABeamKeyThatIsNoPerTaskKeyIsRefused", map[string]any{"beam": map[string]any{"max_runs": 2}}, "beam.max_runs"},
+-		{"AnotherModuleIsRefused", map[string]any{"loom": map[string]any{"autonomy": true}}, `for "loom"`},
+-		{"TheAccountIsRefused", map[string]any{"beam": map[string]any{"account": "2"}}, "beam.account"},
++		{"APerTaskBeamKeyIsTaken", map[string]any{"beam": map[string]any{"autonomy": true}}, "", ""},
++		{"ABeamKeyThatIsNoPerTaskKeyIsRefused", map[string]any{"beam": map[string]any{"max_runs": 2}}, "beam.max_runs", ""},
++		{"AnotherModuleIsRefused", map[string]any{"loom": map[string]any{"autonomy": true}}, `for "loom"`, ""},
++		{"TheAccountIsRefused", map[string]any{"beam": map[string]any{"account": "2"}}, "beam.account", ""},
++		{"TheTasksAccountIsRefused", map[string]any{"beam": map[string]any{"task_account": "B"}}, "beam.task_account",
++			"lym config beam --set task_account=<value>"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -310,7 +315,11 @@ func TestNewTask_PlainProjectRunSettings(t *testing.T) {
+ 			if err == nil {
+ 				t.Fatalf("NewTask(%v) error = nil; want a refusal", tt.settings)
+ 			}
+-			for _, want := range append([]string{`"grp"`, tt.offending}, perTaskKeys...) {
++			wants := append([]string{`"grp"`, tt.offending}, perTaskKeys...)
++			if tt.wayForward != "" {
++				wants = []string{`"grp"`, tt.offending, tt.wayForward}
++			}
++			for _, want := range wants {
+ 				if !strings.Contains(err.Error(), want) {
+ 					t.Errorf("NewTask(%v) error = %q; want it to contain %q", tt.settings, err, want)
+ 				}
+diff --git a/internal/boardengine/view.go b/internal/boardengine/view.go
+index a4a8c4c00..94afabca3 100644
+--- a/internal/boardengine/view.go
++++ b/internal/boardengine/view.go
+@@ -84,7 +84,10 @@ type ViewEntry struct {
+ 	// Owner is the effective owner the README shows.
+ 	Owner string `json:"owner"`
+ 	// Recipe is a task's recipe with the default applied, empty for a note.
+-	Recipe  string `json:"recipe"`
++	Recipe string `json:"recipe"`
++	// Account is the account the entry uses, as the README's account column shows it in plain text, such as auto → B.
++	// It is the entry's own account field when the projection was built with no settings read.
++	Account string `json:"account"`
+ 	Created string `json:"created"`
+ 	Revised string `json:"revised"`
+ 	// DesignFile and DecisionFile are the file names that exist for the entry, empty when it has none.
+@@ -120,12 +123,14 @@ func BoardRevision(boardPath string) (string, error) {
+ 
+ // buildView projects the board for a viewer.
+ // Every entry's revision is taken over its stored copy in stored, while its decision file follows the copy in rendered.
+-func buildView(stored, rendered []Task, primeOwner string, out Outputs, now time.Time) (BoardView, error) {
++// modes are the settings the render read, which give each entry's account; nil leaves each its own account field.
++func buildView(stored, rendered []Task, primeOwner string, out Outputs, now time.Time, modes *BeamModes) (BoardView, error) {
+ 	ordered, err := RenderOrder(rendered)
+ 	if err != nil {
+ 		return BoardView{}, err
+ 	}
+ 	board := newBoardView(ordered, primeOwner, out, now)
++	board.modes = modes
+ 	storedBySlug := make(map[string]Task, len(stored))
+ 	for _, task := range stored {
+ 		storedBySlug[task.Slug] = task
+@@ -217,6 +222,7 @@ func (b boardView) viewEntry(twl TaskWithLayer, storedEntry Task) ViewEntry {
+ 		Brief:      twl.Brief,
+ 		Body:       twl.Body,
+ 		Owner:      b.ownerOf(twl.Slug),
++		Account:    b.accountText(twl.Task),
+ 		Created:    timeText(twl.Created),
+ 		Revised:    timeText(twl.Revised),
+ 		DesignFile: b.designFile(twl.Task),
+diff --git a/internal/claudecli/cli.go b/internal/claudecli/cli.go
+index 8ac8a46c3..b33389231 100644
+--- a/internal/claudecli/cli.go
++++ b/internal/claudecli/cli.go
+@@ -39,9 +39,9 @@ and account unregister add and remove an account number for every hub, with its
+ desktop launcher. A hub names its accounts by letter, and each machine maps a
+ letter to its own account number. login starts Claude on an account in this
+ terminal so you can type /login, and run starts your own session on one; both
+-take a letter or a number. account set moves a task worktree to auto or a letter
+-from its next Claude session on, and account show prints the worktree's account,
+-the beam.account it follows and each registered account's letters and usage.
++take a letter or a number. account set pins a task worktree to a letter, or
++clears the pin with auto, from its next Claude session on, and account show prints the worktree's account,
++the account setting it follows and where it is set, and each registered account's letters and usage.
+ statusline is what Claude Code's status line runs to record an account's usage.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+@@ -137,17 +137,21 @@ func refuseRunSession(strand string) error {
+ func accountSetCmd() *cobra.Command {
+ 	return &cobra.Command{
+ 		Use:         "set <account>",
+-		Short:       "set the Claude account this task worktree's next session runs under",
++		Short:       "pin this task worktree's Claude account to a letter, or clear the pin with auto",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `set writes the task worktree's account row: auto, or a letter of the hub whose
+-number, through claude.account_numbers, is registered on this machine and holds a
+-login. auto takes, among the accounts the hub's letters map to, the one whose
+-quota would go unused first. The row takes effect at the worktree's next Claude
+-launch, which carries the session's transcript over; a session already running
+-keeps its account. It refuses a letter claude.account_letters lacks, and a letter
+-whose number the machine does not register, naming lym claude account register
+-and the map. It refuses the prime and a beam worktree, whose account follows
+-beam.account in its beam.yaml, and a session of a task's own run.
++		Long: `set with a letter pins the task worktree to that letter on this machine: its
++account row is marked as a pin, which wins over the task's board entry and every
++beam.task_account and beam.account above it. The letter's number, through
++claude.account_numbers, must be registered on this machine and hold a login.
++set auto clears the pin, so the task takes its account from the hub again: its
++entry's account, else the nearest beam.task_account, else the nearest
++beam.account. A row without the pin only records the account a launch took.
++The change takes effect at the worktree's next Claude launch, which carries the
++session's transcript over; a session already running keeps its account. It
++refuses a letter claude.account_letters lacks, and a letter whose number the
++machine does not register, naming lym claude account register and the map. It
++refuses the prime and a beam worktree, whose account follows beam.account in its
++beam.yaml, and a session of a task's own run.
+ 
+ Example:
+   lym claude account set B
+@@ -179,7 +183,7 @@ func accountShowCmd() *cobra.Command {
+ 		Use:         "show",
+ 		Short:       "show this worktree's Claude account and each registered account's usage",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `show prints the worktree's account row, the beam.account it follows and the file
++		Long: `show prints the worktree's account row, the account setting it follows and the place
+ that set it, and for each registered account the hub letters that map to it, its
+ directory, whether a usage limit
+ blocks it, the window whose headroom a reset would discard fastest (or that it is
+diff --git a/internal/configreg/runsettings.go b/internal/configreg/runsettings.go
+index f6466f8c4..be68a3773 100644
+--- a/internal/configreg/runsettings.go
++++ b/internal/configreg/runsettings.go
+@@ -41,6 +41,7 @@ func (e *RunSettingsError) Unwrap() error {
+ // A top-level key the module's Spec maps to a RetiredWayForward or HubOnlyWayForward text is refused with that text.
+ // A top-level old name of the module's Spec.MovedKeys is refused naming both full names, with no way forward.
+ // The beam account is refused naming the entry's account field, which holds it instead.
++// beam.task_account is refused naming the beam.yaml of the prime or a beam that sets it.
+ // Every refusal is a [*RunSettingsError]; value semantics are left to the module's load.
+ // Nil or empty settings return an empty map.
+ func PrepareRunSettings(settings map[string]any) (map[string][]byte, error) {
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index 04fb83710..ea777146b 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -35,6 +35,8 @@ const (
+ 	AutonomyKey = beamsetting.AutonomyKey
+ 	// AccountKey decides the Claude account a worktree's sessions run under.
+ 	AccountKey = beamsetting.AccountKey
++	// TaskAccountKey decides the Claude account the tasks below the prime or a beam run under, apart from its orch's.
++	TaskAccountKey = beamsetting.TaskAccountKey
+ )
+ 
+ // AutonomyLevel is a beam.autonomy level: how far the orch settles the halts of a task's runs without the operator.
+@@ -157,6 +159,7 @@ func ConfigSpec() configengine.Spec {
+ 			WindowPlacementKey:       configengine.CategoryNone,
+ 			PlanAheadKey:             configengine.CategoryNone,
+ 			AccountKey:               configengine.CategoryNone,
++			TaskAccountKey:           configengine.CategoryNone,
+ 			"adopt_fix_tries":        configengine.CategoryNone,
+ 			gateHoldFactorKey:        configengine.CategoryNone,
+ 			gateHoldMinKey:           configengine.CategoryNone,
+@@ -180,6 +183,7 @@ func ConfigSpec() configengine.Spec {
+ // beam.account takes auto or a letter A to Z.
+ // It also takes an older build's default, which reads as auto.
+ // An older build's account number 1 to 26 reads as the letter at that position.
++// beam.task_account takes what beam.account takes, or "" to leave the tasks on beam.account.
+ // A write the per-task lookup would refuse is therefore refused when it is made.
+ // A per-task value that only the hub's default file holds is not checked:
+ // no task takes a value from that file, and the hub reconcile reports it with the file to move it to.
+@@ -285,8 +289,12 @@ func CheckLocalValues(document []byte) error {
+ // The engine reads that text as the letter at that position.
+ // It counts as listed even while the hub's list lacks the letter.
+ // A larger number has no letter and is refused.
++// beam.task_account takes the same, and "" too, answered as "", which sets nothing.
+ func checkTaskSetting(key string, value any, where string, local bool) (string, error) {
+-	if key == AccountKey {
++	if key == TaskAccountKey && value == "" {
++		return "", nil
++	}
++	if key == AccountKey || key == TaskAccountKey {
+ 		text, isText := value.(string)
+ 		if number, isInt := value.(int); isInt {
+ 			text, isText = strconv.Itoa(number), true
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index cecdc064d..ad6c04847 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -334,13 +334,20 @@
+ //     A beam's place and the prime's read their worktree's own files; a beam not on this machine is passed over.
+ //     With no place setting it, the template's value applies.
+ //     The prime's value is the hub's, and the hub's default beam.yaml takes no part.
+-//   - `beam.account` is a per-task setting read only through LookupAccount.
+-//     It takes `auto` or a letter A to Z; an older build's `default` reads as `auto`.
++//   - `beam.account` and `beam.task_account` are per-task settings read only through LookupAccount,
++//     LookupTaskAccount, LookupOrchAccount and LookupWithSource.
++//     Each takes `auto` or a letter A to Z; an older build's `default` reads as `auto`.
+ //     Its account number from 1 to 26 is answered in plain decimal and reads as the letter at that position,
+ //     while a larger number is refused.
+-//     A board entry's place sets it through the entry's account field, never through its worktree's files.
+-//     A beam not on this machine stops its lookup with an AccountBeamAbsentError naming the beam and the ways forward.
+-//     LookupAccount also names the place that set the value: a file, a board entry, or the template.
++//     `beam.task_account` also takes "", which sets nothing.
++//   - A task's account is its worktree's pin on this machine, which the caller tells as the chain's Pin.
++//     Failing that it is, nearest place first, a board entry's account field,
++//     or the prime's or a beam's `beam.task_account`, else that place's `beam.account`.
++//     An orch's account, the prime's or a beam's, is its own `beam.account`, else the nearest place above's;
++//     `beam.task_account` never reaches an orch.
++//     A board entry's worktree files never set either key.
++//     A beam not on this machine stops either lookup with an AccountBeamAbsentError naming the beam and the ways forward.
++//     Each lookup also names the place that set the value: the pin, a file, a board entry, or the template.
+ //   - HubDefaultSettings, MoveHubDefaultsToPrime and DropHubDefaults carry a per-task value
+ //     the hub's default beam.yaml still holds into the prime's own beam.yaml, where the prime leaves the key unset,
+ //     and drop it from the default file.
+diff --git a/internal/dobbyengine/tasksetting.go b/internal/dobbyengine/tasksetting.go
+index db96a643d..e92c81341 100644
+--- a/internal/dobbyengine/tasksetting.go
++++ b/internal/dobbyengine/tasksetting.go
+@@ -1,9 +1,10 @@
+ // tasksetting.go alone reads the per-task beam settings, the keys TaskSettingKeys returns.
+ // The value is read place by place up the chain the caller tells, nearest first.
+ // The first place that sets it decides.
+-// A board entry's place reads its worktree's own files, but for beam.account, then the entry's own values.
++// A board entry's place reads its worktree's own files, but for the account keys, then the entry's own values.
+ // A beam's and the prime's place read only their worktree's own files.
+ // Failing all of those, it is the template's: the prime's value is the hub's, and the hub's default layer takes no part.
++// A task's account and an orch's account each have their own walk over the same chain.
+ 
+ package dobbyengine
+ 
+@@ -26,6 +27,9 @@ type TaskSettingChain struct {
+ 	// Places are the places the setting is read from, nearest first.
+ 	// The last is the prime's.
+ 	Places []TaskSettingPlace
++	// Pin is the account the head task's worktree is pinned to on this machine, "" when it is not pinned.
++	// A pin wins over every place of the chain for the task's account, and is no setting of the orch's.
++	Pin string
+ }
+ 
+ // TaskSettingPlace is one place of a TaskSettingChain: a board entry, a beam or the prime.
+@@ -35,21 +39,21 @@ type TaskSettingPlace struct {
+ 	// Anchor is the anchor directory of the place's worktree on this machine, "" when it has none here.
+ 	Anchor string
+ 	// Entry marks the place of a task, note or plain project.
+-	// Its worktree's own files never set beam.account, and RunSettings and Account are its board entry's values.
++	// Its worktree's own files never set the account keys, and RunSettings and Account are its board entry's values.
+ 	Entry bool
+ 	// RunSettings is the entry's run_settings, module name to keys.
+ 	RunSettings map[string]any
+ 	// Account is the entry's account field, "" when unset.
+ 	Account string
+ 	// Absent marks a beam whose worktree is not on this machine.
+-	// The lookup passes it over for every key but beam.account, which it refuses with an *AccountBeamAbsentError.
++	// The lookup passes it over for every key but the two account keys, which it refuses with an *AccountBeamAbsentError.
+ 	Absent bool
+ 	// MergeTask marks an entry whose slug names a merge task, the task that merges a beam's parent branch into the beam.
+ 	// The caller judges the slug, since the merge task's naming belongs to the darn recipe.
+ 	MergeTask bool
+ }
+ 
+-// AccountBeamAbsentError is the refusal of a beam.account lookup that reaches an absent beam.
++// AccountBeamAbsentError is the refusal of a beam.account or beam.task_account lookup that reaches an absent beam.
+ // An absent beam is one whose worktree is not on this machine.
+ // The value the beam's own files would give is not here to read.
+ type AccountBeamAbsentError struct {
+@@ -142,18 +146,88 @@ func LookupPlanAhead(chain TaskSettingChain) (bool, error) {
+ 	return value == strconv.FormatBool(true), err
+ }
+ 
+-// LookupAccount returns the beam.account a Claude session in the worktree at the chain's head runs under:
++// LookupAccount returns the account a Claude session in the worktree at the chain's head runs under.
++// A head that is a board entry is a task, whose account LookupTaskAccount gives;
++// the prime's or a beam's head is an orch, whose account LookupOrchAccount gives.
++func LookupAccount(chain TaskSettingChain) (value, place string, err error) {
++	if chain.Places[0].Entry {
++		return LookupTaskAccount(chain)
++	}
++	return LookupOrchAccount(chain)
++}
++
++// LookupTaskAccount returns the account the tasks at the chain's head run under:
+ // auto, a letter, or an older build's account number from 1 to 26 in plain decimal, which reads as its letter.
+ // An older build's default is answered as auto.
+-// It also returns the place that set the value: the path of a setting file, the board entry, or beam.yaml's template.
+-// A board entry's worktree files never set the value; the entry's account field does.
++// The chain's pin decides first.
++// Then it reads each place, nearest first.
++// A place gives a board entry's account field, or the prime's or a beam's beam.task_account.
++// Absent that, a place gives its beam.account.
++// Failing all of those, the template's beam.account decides.
++// A head that is the prime or a beam answers the account of the tasks directly below it.
++// It also returns the place that set the value: the pin, the path of a setting file, the board entry, or the template.
++// A board entry's worktree files never set the value.
+ // A beam whose worktree is not on this machine stops the lookup with an *AccountBeamAbsentError.
+ // A value the key does not take is refused, naming the place that set it.
+-func LookupAccount(chain TaskSettingChain) (value, place string, err error) {
+-	value, _, place, err = lookupWithPlace(chain, AccountKey)
++func LookupTaskAccount(chain TaskSettingChain) (value, place string, err error) {
++	value, _, place, err = lookupAccountWithPlace(chain, true)
+ 	return value, place, err
+ }
+ 
++// LookupOrchAccount returns the account the orch of the prime or beam at the chain's head runs under:
++// its own beam.account, else the nearest place above's beam.account, else the template's.
++// beam.task_account and board entries' account fields never decide it.
++// The forms, the place returned and the refusals are those of LookupTaskAccount.
++func LookupOrchAccount(chain TaskSettingChain) (value, place string, err error) {
++	value, _, place, err = lookupAccountWithPlace(chain, false)
++	return value, place, err
++}
++
++// pinPlace names a task worktree's pin as the place an account was read from.
++const pinPlace = "the account pin of the task's worktree on this machine"
++
++// lookupAccountWithPlace walks chain for a task's account when forTasks is set, and for an orch's otherwise.
++// It returns what lookupWithPlace returns; a pin answers the head's index.
++func lookupAccountWithPlace(chain TaskSettingChain, forTasks bool) (value string, source int, place string, err error) {
++	if forTasks && chain.Pin != "" {
++		value, err = checkTaskSetting(AccountKey, chain.Pin, pinPlace, false)
++		return value, 0, pinPlace, err
++	}
++	keys := []string{AccountKey}
++	if forTasks {
++		keys = []string{TaskAccountKey, AccountKey}
++	}
++	for index, at := range chain.Places {
++		if at.Absent {
++			head := chain.Places[0]
++			return "", 0, "", &AccountBeamAbsentError{Task: head.Name, TaskIsBeam: !head.Entry, Beam: at.Name}
++		}
++		if at.Entry {
++			if !forTasks || at.Account == "" {
++				continue
++			}
++			where := fmt.Sprintf("the account of the board entry %q", at.Name)
++			value, err = checkTaskSetting(AccountKey, at.Account, where, false)
++			return value, index, where, err
++		}
++		if at.Anchor == "" {
++			continue
++		}
++		for _, key := range keys {
++			value, path, set, err := fileTaskSetting(at.Anchor, key)
++			if err != nil || (set && value != "") {
++				return value, index, path, err
++			}
++		}
++	}
++	var template map[string]any
++	if err := yaml.Unmarshal([]byte(ConfigTemplate()), &template); err != nil {
++		return "", 0, "", fmt.Errorf("decode beam.yaml's template: %w", err)
++	}
++	value, err = checkTaskSetting(AccountKey, template[AccountKey], templatePlace, false)
++	return value, TemplateSource, templatePlace, err
++}
++
+ // ownTaskSetting returns the value the files of the one place dirs names set for the per-task key.
+ // It returns the setting file's path with it.
+ // It never checks the value, and set is false when none of that place's own files sets the key.
+@@ -179,8 +253,9 @@ const templatePlace = "beam.yaml's template"
+ // It also returns the index into the chain's Places of the place that set the value, or TemplateSource.
+ // The places are read in chain order, and the first that sets the key decides.
+ // A place reads its worktree's own files, its worktree file and its local file, where it has a worktree here;
+-// a board entry's place reads its entry's values after them, and never its files for beam.account.
++// a board entry's place reads its entry's values after them.
+ // With none set, the template decides.
++// beam.account answers the account LookupAccount gives, and beam.task_account the one LookupTaskAccount gives.
+ // An envsource marker in a file's winning value is expanded the way a load of beam.yaml expands it.
+ // beam.autonomy answers "false", "true" or "full".
+ // A value the key does not take is refused, naming the place that set it.
+@@ -192,15 +267,17 @@ func LookupWithSource(chain TaskSettingChain, key string) (value string, source
+ // lookupWithPlace returns what LookupWithSource returns, and the place that set the value.
+ // The place is the path of the setting file, the board entry's field, or templatePlace when the template decides.
+ func lookupWithPlace(chain TaskSettingChain, key string) (value string, source int, place string, err error) {
++	switch key {
++	case AccountKey:
++		return lookupAccountWithPlace(chain, chain.Places[0].Entry)
++	case TaskAccountKey:
++		return lookupAccountWithPlace(chain, true)
++	}
+ 	for index, at := range chain.Places {
+ 		if at.Absent {
+-			if key == AccountKey {
+-				head := chain.Places[0]
+-				return "", 0, "", &AccountBeamAbsentError{Task: head.Name, TaskIsBeam: !head.Entry, Beam: at.Name}
+-			}
+ 			continue
+ 		}
+-		if at.Anchor != "" && !(at.Entry && key == AccountKey) {
++		if at.Anchor != "" {
+ 			value, path, set, err := fileTaskSetting(at.Anchor, key)
+ 			if err != nil || set {
+ 				return value, index, path, err
+@@ -241,13 +318,10 @@ func fileTaskSetting(anchor, key string) (value, path string, set bool, err erro
+ 	return value, path, true, err
+ }
+ 
+-// entryTaskSetting returns the unchecked value the board entry of place at sets for key, and where it is set.
+-// beam.account is the entry's account field, and every other key its run_settings' beam key.
++// entryTaskSetting returns the unchecked value the board entry of place at sets for key in its run_settings' beam key.
++// It also returns where the value is set.
+ // set is false when the entry sets none.
+ func entryTaskSetting(at TaskSettingPlace, key string) (value any, where string, set bool) {
+-	if key == AccountKey {
+-		return at.Account, fmt.Sprintf("the account of the board entry %q", at.Name), at.Account != ""
+-	}
+ 	beam, isMap := at.RunSettings[beamsetting.Module].(map[string]any)
+ 	if !isMap {
+ 		return nil, "", false
+@@ -256,7 +330,7 @@ func entryTaskSetting(at TaskSettingPlace, key string) (value any, where string,
+ 	return value, fmt.Sprintf("the run_settings of the board entry %q", at.Name), set
+ }
+ 
+-// IsAccountBeamAbsent reports whether err is a beam.account lookup's stop at an absent beam.
++// IsAccountBeamAbsent reports whether err is an account lookup's stop at an absent beam.
+ // An absent beam is one whose worktree is not on this machine.
+ // It also returns that beam's slug.
+ func IsAccountBeamAbsent(err error) (beam string, absent bool) {
+diff --git a/internal/dobbyengine/tasksetting_test.go b/internal/dobbyengine/tasksetting_test.go
+index a10a85664..4225f45f5 100644
+--- a/internal/dobbyengine/tasksetting_test.go
++++ b/internal/dobbyengine/tasksetting_test.go
+@@ -433,21 +433,87 @@ func TestLookupAccount(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	// The value comes from a file, a local file, an entry's account field or the template.
++	// The value comes from a file, a local file, an entry's account field, the head's pin or the template.
+ 	const (
+ 		fromFile = iota
+ 		fromLocal
+ 		fromEntry
++		fromPin
+ 		fromTemplate
+ 	)
+ 	tests := []struct {
+ 		name  string
+ 		specs []placeSpec
++		// pin is the chain's pin.
++		pin string
++		// tasks looks up the account of the tasks at the head, which for a beam's or the prime's head is not its own.
++		tasks bool
+ 		want  string
+ 		// wantSource is the place index that set the value, unused for fromTemplate.
+ 		wantSource int
+ 		wantFrom   int
+ 	}{
++		{
++			name: "a beam's task_account decides the account of a task below it, over the beam's own account",
++			specs: []placeSpec{
++				{name: "task", entry: true},
++				{name: "beam", worktree: true, file: "account: B\ntask_account: C\n"},
++				{worktree: true, file: "account: D\n"},
++			},
++			want: "C", wantSource: 1, wantFrom: fromFile,
++		},
++		{
++			name: "a nearer place setting only account decides over a farther place's task_account",
++			specs: []placeSpec{
++				{name: "task", entry: true},
++				{name: "beam", worktree: true, file: "account: B\n"},
++				{worktree: true, file: "task_account: C\n"},
++			},
++			want: "B", wantSource: 1, wantFrom: fromFile,
++		},
++		{
++			name: "a task_account of \"\" leaves the tasks on the place's account",
++			specs: []placeSpec{
++				{name: "task", entry: true},
++				{worktree: true, file: "account: B\ntask_account: \"\"\n"},
++			},
++			want: "B", wantSource: 1, wantFrom: fromFile,
++		},
++		{
++			name: "a pin wins over the task's entry and every place's task_account",
++			specs: []placeSpec{
++				{name: "task", entry: true, account: "A"},
++				{name: "beam", worktree: true, file: "task_account: C\n"},
++				{worktree: true},
++			},
++			pin:  "D",
++			want: "D", wantSource: 0, wantFrom: fromPin,
++		},
++		{
++			name: "a beam's orch runs on its own account, whatever its task_account",
++			specs: []placeSpec{
++				{name: "beam", worktree: true, file: "account: B\ntask_account: C\n"},
++				{worktree: true, file: "account: D\ntask_account: E\n"},
++			},
++			want: "B", wantSource: 0, wantFrom: fromFile,
++		},
++		{
++			name: "a beam's orch that sets no account takes the account above, never its task_account",
++			specs: []placeSpec{
++				{name: "beam", worktree: true, file: "task_account: C\n"},
++				{worktree: true, file: "account: D\ntask_account: E\n"},
++			},
++			want: "D", wantSource: 1, wantFrom: fromFile,
++		},
++		{
++			name: "the tasks of a beam's head take its task_account",
++			specs: []placeSpec{
++				{name: "beam", worktree: true, file: "account: B\ntask_account: C\n"},
++				{worktree: true},
++			},
++			tasks: true,
++			want:  "C", wantSource: 0, wantFrom: fromFile,
++		},
+ 		{
+ 			name: "a task's own worktree and local files never set it, and its entry's account does",
+ 			specs: []placeSpec{
+@@ -523,6 +589,7 @@ func TestLookupAccount(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			chain := buildChain(t, tt.specs)
++			chain.Pin = tt.pin
+ 			var wantPlace string
+ 			switch tt.wantFrom {
+ 			case fromFile:
+@@ -531,13 +598,30 @@ func TestLookupAccount(t *testing.T) {
+ 				wantPlace = configengine.LocalFile(chain.Places[tt.wantSource].Anchor, "beam")
+ 			case fromEntry:
+ 				wantPlace = fmt.Sprintf("the account of the board entry %q", chain.Places[tt.wantSource].Name)
++			case fromPin:
++				wantPlace = "the account pin of the task's worktree on this machine"
+ 			case fromTemplate:
+ 				wantPlace = "beam.yaml's template"
+ 			}
+ 
+-			got, place, err := LookupAccount(chain)
++			lookup, lookupName := LookupAccount, "LookupAccount"
++			if tt.tasks {
++				lookup, lookupName = LookupTaskAccount, "LookupTaskAccount"
++			}
++			got, place, err := lookup(chain)
+ 			if err != nil || got != tt.want || place != wantPlace {
+-				t.Errorf("LookupAccount() = %q, %q, %v; want %q, %q, nil", got, place, err, tt.want, wantPlace)
++				t.Errorf("%s() = %q, %q, %v; want %q, %q, nil", lookupName, got, place, err, tt.want, wantPlace)
++			}
++			wantSource := tt.wantSource
++			if tt.wantFrom == fromTemplate {
++				wantSource = TemplateSource
++			}
++			key := AccountKey
++			if tt.tasks {
++				key = TaskAccountKey
++			}
++			if gotValue, gotSource, err := LookupWithSource(chain, key); err != nil || gotValue != tt.want || gotSource != wantSource {
++				t.Errorf("LookupWithSource(%q) = %q, %d, %v; want %q, %d, nil", key, gotValue, gotSource, err, tt.want, wantSource)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 025597f33..b25c88ee8 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -10,7 +10,8 @@ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for th
+ run_watch: "stops"  # per task: which changes of a task's run dobby mails the orch as a `[run watch]` line: stops, rows or off; decided like beam.pull_request
+ window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request
+ plan_ahead: true  # per task: whether dobby may start a released task before its dependencies land, once each one's plan is approved: true or false; only a task whose recipe waits for its dependencies at a Dependency-Await row and needs no Discussion starts so, and a dependency that itself started ahead of its own holds the task back; decided like beam.pull_request
+-account: "auto"  # per task: the Claude account the worktree's sessions run under: auto (the account whose quota would go unused first among those the hub's letters map to, picked when the worktree's account is first resolved) or a letter of claude.account_letters, such as B, which each machine maps to its own account number with claude.account_numbers; default and an account number from 1 to 26, which an older build wrote, read as auto and as the letter at that position; the prime's and a beam's own value follows this at each launch, a task takes the value of the beams above it and the prime once, and a task's own beam.yaml never sets it; lym claude account set moves a task worktree that already runs
++account: "auto"  # per task: the Claude account the worktree's sessions run under: auto (the account whose quota would go unused first among those the hub's letters map to, picked when the worktree's account is first resolved) or a letter of claude.account_letters, such as B, which each machine maps to its own account number with claude.account_numbers; default and an account number from 1 to 26, which an older build wrote, read as auto and as the letter at that position; the prime's and a beam's own orch runs under its own value, else the nearest place above's; a task runs under its entry's account, else the nearest place's beam.task_account, else its beam.account, looked up at each launch, and a task's own beam.yaml never sets it; lym claude account set <letter> run in a task worktree pins that task to the letter on this machine, and set auto clears the pin
++task_account: ""  # per task: the Claude account the tasks below this place run under, apart from beam.account, which then decides only this place's own orch: "" (the tasks follow beam.account), auto or a letter of claude.account_letters; set only in the prime's or a beam's beam.yaml, and refused in a board entry's run_settings, where a plain project or a task sets its tasks' account through its account field
+ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time, and under beam.autonomy true or full chases the orch about it in place of the notice; 0 sends neither
+ gate_hold_min: 90  # the minutes the gate-hold bound is for a holder with no tier or a tier with no gate.tiers.<tier>.timeout_min, and under beam.autonomy true or full the minutes of awake time a run's verify runs before dobby chases the orch about it; at least 1
+ halt_chase_min: 10  # under beam.autonomy true or full, the minutes a halt handed to the orch, a dead driver past its respawn cap, an agent's unanswered creel question or a halt no hand-back stamped with who settles it (counted in awake time) stands before dobby chases the orch once, while an arbiter attempt left without a driver is chased after the driver start grace instead; a running run whose agents are all idle past the quiet window with no recorded wait, or whose row stands past its usual time, is chased this many minutes after that opens and never posted; under full, a stall still standing this many minutes after the chase is posted to Slack as a severe halt; at least 1
+diff --git a/internal/hubgeom/beammodes.go b/internal/hubgeom/beammodes.go
+index 06fc0f150..cfd9e67d9 100644
+--- a/internal/hubgeom/beammodes.go
++++ b/internal/hubgeom/beammodes.go
+@@ -43,7 +43,7 @@ func BoardSettingKeys() map[string][]string {
+ 	return map[string][]string{
+ 		dobbyengine.ConfigSpec().Name: {
+ 			dobbyengine.AutonomyKey, dobbyengine.PullRequestKey, dobbyengine.WindowPlacementKey, dobbyengine.MaxRunsKey,
+-			dobbyengine.HubMaxRunsKey, dobbyengine.AccountKey,
++			dobbyengine.HubMaxRunsKey, dobbyengine.AccountKey, dobbyengine.TaskAccountKey,
+ 		},
+ 		desktophook.ConfigSpec().Name: {desktophook.WindowPlacementKey},
+ 		gateslot.ConfigSpec().Name:    {gateslot.SlotsKey, gateslot.FarmKey},
+@@ -54,6 +54,8 @@ func BoardSettingKeys() map[string][]string {
+ 
+ // BeamModes reads the settings of the root and of each beam named, for the hub whose board directory is boardDir.
+ // It also reads the settings the hub holds once, the accounts registered on this machine and the name of this machine.
++// It reads the account each open task and note uses too, through ListedAccounts.
++// A board that does not read leaves them out.
+ // Each per-task setting is read as the runs read it, through TaskSettingChain and the per-task lookup.
+ // beam.max_runs is read through the worktree's own config stack, and the hub's settings through the prime's.
+ // A beam is left out only when its worktree is absent on this machine or, with a warning, cannot be looked up.
+@@ -76,6 +78,7 @@ func BeamModes(boardDir string, beams []string) (boardengine.BeamModes, error) {
+ 		Hub:     readHubSettings(primeDirs),
+ 	}
+ 	modes.Hub.Accounts = readAccounts(prime)
++	modes.Accounts = readEntryAccounts(prime, boardDir)
+ 	for _, slug := range beams {
+ 		mode, err := readBeamMode(prime, slug, desktop)
+ 		if errors.Is(err, errBeamWorktreeAbsent) {
+@@ -126,7 +129,7 @@ func readTaskSettings(prime *lymcwd.Location, slug string, desktop boardengine.S
+ 	if err != nil {
+ 		logger.Warn("hubgeom: the beam settings did not read, the board files show them as not read", "beam", slug, "error", err)
+ 		unread := boardengine.SettingValue{Unread: true}
+-		return boardengine.BeamMode{Autonomy: unread, PullRequest: unread, WindowPlacement: unread, Account: unread}
++		return boardengine.BeamMode{Autonomy: unread, PullRequest: unread, WindowPlacement: unread, Account: unread, TaskAccount: unread}
+ 	}
+ 	return readBeamSettings(chain, desktop)
+ }
+@@ -167,7 +170,9 @@ func readBeamMode(prime *lymcwd.Location, slug string, desktop boardengine.Setti
+ 	return mode, nil
+ }
+ 
+-// readBeamSettings reads beam.autonomy, beam.pull_request, beam.window_placement and beam.account over chain.
++// readBeamSettings reads each beam setting over chain.
++// They are beam.autonomy, beam.pull_request, beam.window_placement, beam.account and beam.task_account.
++// beam.account is the orch's account, and beam.task_account the account of the tasks directly below.
+ // Each value carries the place that set it.
+ // Autonomy reads as off, on or full.
+ // A window placement of "" hands the decision to this machine's desktop placement, which desktop holds.
+@@ -185,9 +190,32 @@ func readBeamSettings(chain dobbyengine.TaskSettingChain, desktop boardengine.Se
+ 		PullRequest:     readBeamSetting(chain, dobbyengine.PullRequestKey),
+ 		WindowPlacement: window,
+ 		Account:         readBeamSetting(chain, dobbyengine.AccountKey),
++		TaskAccount:     readBeamSetting(chain, dobbyengine.TaskAccountKey),
+ 	}
+ }
+ 
++// readEntryAccounts reads the account each open task and note of the board at boardDir uses, by slug.
++// A board that does not read gives none.
++// An entry whose account does not resolve is marked unread, with a warning.
++func readEntryAccounts(prime *lymcwd.Location, boardDir string) map[string]boardengine.ListedAccount {
++	tasks, err := boardengine.ReadTasks(boardDir)
++	if err != nil {
++		logger.Warn("hubgeom: the board did not read, the board files show each entry's own account", "error", err)
++		return nil
++	}
++	var entries []ListedEntry
++	for _, task := range tasks {
++		if task.Kind != boardengine.KindProject && !boardengine.IsDoneStatus(task.Status) {
++			entries = append(entries, ListedEntry{Slug: task.Slug, Kind: task.Kind})
++		}
++	}
++	accounts, failures := ListedAccounts(prime, tasks, entries)
++	if failures != nil {
++		logger.Warn("hubgeom: some accounts did not read, the board files show them as not read", "error", failures)
++	}
++	return accounts
++}
++
+ // readBeamSetting reads the per-task key over chain.
+ // The value's SetBy is the slug of the place that set it, and the root's subject stands for the prime.
+ // SetBy is empty when the template decides.
+diff --git a/internal/hubgeom/beammodes_integration_test.go b/internal/hubgeom/beammodes_integration_test.go
+index aa6f8b0ec..c7da519f0 100644
+--- a/internal/hubgeom/beammodes_integration_test.go
++++ b/internal/hubgeom/beammodes_integration_test.go
+@@ -118,6 +118,7 @@ func TestBeamModes(t *testing.T) {
+ 			WindowPlacement: boardengine.SettingValue{Value: "same", SetBy: boardengine.RootSubject},
+ 			MaxRuns:         boardengine.SettingValue{Value: "5"},
+ 			Account:         boardengine.SettingValue{Value: "auto"},
++			TaskAccount:     boardengine.SettingValue{Value: "auto"},
+ 		},
+ 		Beams: map[string]boardengine.BeamMode{beam: {
+ 			Autonomy:          boardengine.SettingValue{Value: "full", SetBy: beam},
+@@ -125,6 +126,7 @@ func TestBeamModes(t *testing.T) {
+ 			WindowPlacement:   boardengine.SettingValue{Value: "next", SetBy: boardengine.MachineSubject},
+ 			MaxRuns:           boardengine.SettingValue{Value: "2", SetBy: beam},
+ 			Account:           boardengine.SettingValue{Value: "auto"},
++			TaskAccount:       boardengine.SettingValue{Value: "auto"},
+ 			ParentBranch:      primeBranch,
+ 			PullRequestNumber: 12,
+ 			PullRequestURL:    pullRequestURL,
+@@ -139,6 +141,7 @@ func TestBeamModes(t *testing.T) {
+ 					"way forward: register one with `lym claude account register <n>`",
+ 			}},
+ 		},
++		Accounts: map[string]boardengine.ListedAccount{},
+ 	}
+ 	if diff := cmp.Diff(want, got); diff != "" {
+ 		t.Errorf("BeamModes() mismatch (-want +got):\n%s", diff)
+@@ -242,6 +245,7 @@ func TestBeamModes_AFailedReadCostsItsOwnValue(t *testing.T) {
+ 			WindowPlacement: boardengine.SettingValue{Value: "same", SetBy: boardengine.RootSubject},
+ 			MaxRuns:         boardengine.SettingValue{Value: "5"},
+ 			Account:         boardengine.SettingValue{Value: "auto"},
++			TaskAccount:     boardengine.SettingValue{Value: "auto"},
+ 		},
+ 		Beams: map[string]boardengine.BeamMode{beam: {
+ 			Autonomy:        unread,
+@@ -249,6 +253,7 @@ func TestBeamModes_AFailedReadCostsItsOwnValue(t *testing.T) {
+ 			WindowPlacement: unread,
+ 			MaxRuns:         unread,
+ 			Account:         boardengine.SettingValue{Value: "auto"},
++			TaskAccount:     boardengine.SettingValue{Value: "auto"},
+ 			ParentBranch:    primeBranch,
+ 		}},
+ 		Hub: boardengine.HubSettings{
+@@ -261,6 +266,7 @@ func TestBeamModes_AFailedReadCostsItsOwnValue(t *testing.T) {
+ 					"way forward: register one with `lym claude account register <n>`",
+ 			}},
+ 		},
++		Accounts: map[string]boardengine.ListedAccount{},
+ 	}
+ 	if diff := cmp.Diff(want, got); diff != "" {
+ 		t.Errorf("BeamModes() mismatch (-want +got):\n%s", diff)
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index e1318cbef..e6b520a8b 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -72,7 +72,9 @@
+ // TaskSettingChainFromBoard builds it from entries a caller already read.
+ //
+ // BeamModes is the board's settings reader.
+-// It reads beam.autonomy, beam.pull_request, beam.window_placement and beam.account for the root and each beam.
++// For the root and each beam it reads beam.autonomy, beam.pull_request and beam.window_placement.
++// It reads beam.account and beam.task_account for them too.
++// It also reads the account each open task and note uses, through ListedAccounts.
+ // It reads them the way their runs do.
+ // That read goes through TaskSettingChain and the per-task lookup, and each value carries the place that set it.
+ // A window placement of "" reads as this machine's desktop.window_placement.
+@@ -99,8 +101,10 @@
+ // So a beam reads as one before its pawl run marks the pair.
+ // A failed prime read is taken as the prime and a failed beam read as a task, each logged at Warn.
+ //
+-// EngineWorktree tells an engine its worktree, with a closure that reads `beam.account` through the per-task lookup.
+-// The prime reads its own chain and a beam or a task its chain up the board's project links.
++// EngineWorktree tells an engine its worktree.
++// Its closure resolves the worktree's account through the per-task lookup.
++// A task's account is its pin, else the one its chain up the board's project links gives it.
++// The prime's or a beam's orch account is its own beam.account, else the nearest place above's.
+ // A task's entry sets it through its account field, and a task's own worktree files never do.
+ //
+ // Standalone CLIs do not call hubgeom:
+diff --git a/internal/hubgeom/engineworktree.go b/internal/hubgeom/engineworktree.go
+index e3a9e5200..63d985e86 100644
+--- a/internal/hubgeom/engineworktree.go
++++ b/internal/hubgeom/engineworktree.go
+@@ -17,26 +17,27 @@ import (
+ // Its Kind is prime when l is the hub's prime, beam when l's pair is a beam, and task otherwise.
+ // A worktree whose prime read fails is taken as the prime, so a worktree of unknown kind is never treated as a task's.
+ // A failed beam read is taken as a task, and both failures are logged at Warn.
+-// Its Account reads beam.account and the place that set it when called, and does nothing before.
++// Its Account reads the worktree's account and the place that set it when called, and does nothing before.
+ func EngineWorktree(l *lymcwd.Location) shuttleengine.Worktree {
+ 	kind := engineWorktreeKind(l)
+ 	return shuttleengine.Worktree{
+ 		Name:       l.WorktreeName,
+ 		Kind:       kind,
+ 		AccountDir: fabriclayout.ClaudeAccountsDir(l.HubPath),
+-		Account: func() (shuttleengine.WorktreeAccount, error) {
+-			return worktreeAccount(l, kind)
++		Account: func(pin string) (shuttleengine.WorktreeAccount, error) {
++			return worktreeAccount(l, kind, pin)
+ 		},
+ 	}
+ }
+ 
+-// worktreeAccount reads beam.account for the worktree at l of the told kind, with the place that set it.
+-// The prime reads its own chain, and a beam or a task reads the chain up the board's project links.
++// worktreeAccount reads the account of the worktree at l of the told kind, with the place that set it.
++// A task's account is its pin, else the one its chain up the board's project links resolves for a task.
++// The prime's and a beam's is its orch's: its own beam.account, else the nearest place above's.
+ // A task's own worktree files never set the value; its board entry's account does.
+ // A beam's own worktree files do set it, also for a beam the board lacks.
+ // A prime that does not place, a chain that does not read and a value the key does not take are errors naming the key.
+ // So is a chain that reaches a beam whose worktree is not on this machine.
+-func worktreeAccount(l *lymcwd.Location, kind shuttleengine.WorktreeKind) (shuttleengine.WorktreeAccount, error) {
++func worktreeAccount(l *lymcwd.Location, kind shuttleengine.WorktreeKind, pin string) (shuttleengine.WorktreeAccount, error) {
+ 	key := configengine.KeyName(dobbyengine.ConfigSpec().Name, dobbyengine.AccountKey)
+ 	prime, err := PrimeWithoutGit(l)
+ 	if err != nil {
+@@ -54,6 +55,9 @@ func worktreeAccount(l *lymcwd.Location, kind shuttleengine.WorktreeKind) (shutt
+ 	if kind == shuttleengine.WorktreeBeam {
+ 		chain.Places[0].Entry = false
+ 	}
++	if kind == shuttleengine.WorktreeTask {
++		chain.Pin = pin
++	}
+ 	value, place, err := dobbyengine.LookupAccount(chain)
+ 	if err != nil {
+ 		return shuttleengine.WorktreeAccount{}, fmt.Errorf("hubgeom: read %s of %q: %w", key, l.WorktreeName, err)
+diff --git a/internal/hubgeom/engineworktree_integration_test.go b/internal/hubgeom/engineworktree_integration_test.go
+index 2f07f0629..7ccce1662 100644
+--- a/internal/hubgeom/engineworktree_integration_test.go
++++ b/internal/hubgeom/engineworktree_integration_test.go
+@@ -89,13 +89,24 @@ func TestEngineWorktree(t *testing.T) {
+ 			if got.AccountDir != wantAccountDir {
+ 				t.Errorf("EngineWorktree(%q).AccountDir = %q; want %q", tt.wantName, got.AccountDir, wantAccountDir)
+ 			}
+-			account, err := got.Account()
++			account, err := got.Account("")
+ 			if err != nil {
+ 				t.Fatalf("EngineWorktree(%q).Account() error = %v; want nil", tt.wantName, err)
+ 			}
+ 			if account != tt.wantAccount {
+ 				t.Errorf("EngineWorktree(%q).Account() = %+v; want %+v", tt.wantName, account, tt.wantAccount)
+ 			}
++			wantPinned := tt.wantAccount
++			if tt.wantKind == shuttleengine.WorktreeTask {
++				wantPinned = shuttleengine.WorktreeAccount{Value: "B", Place: "the account pin of the task's worktree on this machine"}
++			}
++			pinned, err := got.Account("B")
++			if err != nil {
++				t.Fatalf("EngineWorktree(%q).Account(%q) error = %v; want nil", tt.wantName, "B", err)
++			}
++			if pinned != wantPinned {
++				t.Errorf("EngineWorktree(%q).Account(%q) = %+v; want %+v", tt.wantName, "B", pinned, wantPinned)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/hubgeom/listedaccount.go b/internal/hubgeom/listedaccount.go
+new file mode 100644
+index 000000000..868adbc3a
+--- /dev/null
++++ b/internal/hubgeom/listedaccount.go
+@@ -0,0 +1,98 @@
++// listedaccount.go resolves the account each board entry uses, as its account cell shows it.
++
++package hubgeom
++
++import (
++	"errors"
++	"fmt"
++	"os"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
++)
++
++// ListedEntry names one board entry whose account cell is resolved.
++type ListedEntry struct {
++	// Slug is the entry's slug; boardengine.RootSubject names the root, which resolves the prime alone.
++	Slug string
++	// Kind is the entry's kind; only a task's worktree holds an account row.
++	Kind string
++}
++
++// ListedAccounts returns the account cell of each entry by slug, from the board's entries tasks.
++// An entry's account is the one its chain of project links resolves, as its runs read it:
++// a task's, read through its worktree's pin on this machine, and the root's orch's.
++// A value from above the entry is marked inherited.
++// A task whose worktree holds a row on this machine also shows the letter its latest session took.
++// A beam whose worktree is not on this machine stops the resolution and is named in the cell.
++// An entry that does not resolve is marked unread, and failures joins the error of each.
++func ListedAccounts(prime *lymcwd.Location, tasks []boardengine.Task, entries []ListedEntry) (accounts map[string]boardengine.ListedAccount, failures error) {
++	accounts = make(map[string]boardengine.ListedAccount, len(entries))
++	for _, entry := range entries {
++		account, err := listedAccount(prime, tasks, entry)
++		if err != nil {
++			failures = errors.Join(failures, fmt.Errorf("hubgeom: resolve the account of %q: %w", entry.Slug, err))
++			account = boardengine.ListedAccount{Unread: true}
++		}
++		accounts[entry.Slug] = account
++	}
++	return accounts, failures
++}
++
++// listedAccount resolves the account cell of one entry.
++func listedAccount(prime *lymcwd.Location, tasks []boardengine.Task, entry ListedEntry) (boardengine.ListedAccount, error) {
++	slug := entry.Slug
++	if slug == boardengine.RootSubject {
++		slug = ""
++	}
++	chain, err := TaskSettingChainFromBoard(prime, tasks, slug)
++	if err != nil {
++		return boardengine.ListedAccount{}, err
++	}
++	var held shuttleengine.HeldAccount
++	present := false
++	if entry.Kind == boardengine.KindTask {
++		if held, present, err = heldAccountOf(prime, slug); err != nil {
++			return boardengine.ListedAccount{}, err
++		}
++		if present && held.Pinned {
++			chain.Pin = held.Value
++		}
++	}
++	value, source, err := dobbyengine.LookupWithSource(chain, dobbyengine.AccountKey)
++	if beam, absent := dobbyengine.IsAccountBeamAbsent(err); absent {
++		return boardengine.ListedAccount{UnresolvedBeam: beam}, nil
++	}
++	if err != nil {
++		return boardengine.ListedAccount{}, err
++	}
++	account := boardengine.ListedAccount{Value: value, Inherited: source != 0}
++	if present {
++		account.RowLetter = held.Pick.Letter
++	}
++	return account, nil
++}
++
++// heldAccountOf returns the account the worktree of slug holds on this machine.
++// present is false when the worktree is not on this machine or holds no account.
++func heldAccountOf(prime *lymcwd.Location, slug string) (held shuttleengine.HeldAccount, present bool, err error) {
++	if _, err := os.Stat(fabricengine.WorktreePath(prime, slug)); err != nil {
++		if errors.Is(err, os.ErrNotExist) {
++			return shuttleengine.HeldAccount{}, false, nil
++		}
++		return shuttleengine.HeldAccount{}, false, err
++	}
++	pair, err := lymcwd.NamedWorktree(prime.HubPath, slug)
++	if err != nil {
++		return shuttleengine.HeldAccount{}, false, err
++	}
++	keeper, ok := shuttleengines.AccountKeeper(fabricengine.ConfigDirs(pair), EngineWorktree(pair))
++	if !ok {
++		return shuttleengine.HeldAccount{}, false, nil
++	}
++	return keeper.HeldAccount()
++}
+diff --git a/internal/runprofile/doc.go b/internal/runprofile/doc.go
+index 0e03b26a0..3ac84d578 100644
+--- a/internal/runprofile/doc.go
++++ b/internal/runprofile/doc.go
+@@ -6,8 +6,9 @@
+ // One profile name serves every recipe, and each recipe's block may set the same key to its own value:
+ // tapestry's and darn's Code-Review perches read the `loom.code` area,
+ // so each recipe's block sets `loom.code.max_bounces` for its own runs.
+-// A block never sets `beam.account`: an entry names its Claude account in its own `account` field,
+-// so a profile holding the key does not load, and an entry's `run_settings` refuse it too.
++// A block never sets `beam.account` or `beam.task_account`: an entry names its Claude account in its own `account` field,
++// and `beam.task_account` is set only in the beam.yaml of the prime or a beam,
++// so a profile holding either key does not load, and an entry's `run_settings` refuse it too.
+ // The reserved top-level `defaults` entry maps a recipe name to the profile a task of that recipe takes.
+ // A task takes it when it names no profile.
+ // A board task names a profile in its `profile` field.
+diff --git a/internal/runprofile/runprofile.go b/internal/runprofile/runprofile.go
+index ea84ab538..3cde6b00c 100644
+--- a/internal/runprofile/runprofile.go
++++ b/internal/runprofile/runprofile.go
+@@ -23,13 +23,19 @@ import (
+ // ModuleName is the config module name of the profiles file, profiles.yaml.
+ const ModuleName = "profiles"
+ 
+-// RefuseAccountSetting refuses keys, the settings of module, that carry beamsetting.AccountKey in the beam module.
++// RefuseAccountSetting refuses keys, the settings of module, that carry an account key in the beam module.
+ // An entry holds its account in its own account field, so neither a run profile nor an entry's run settings carries it.
+-// The refusal is marked configengine.ErrInvalid and names the entry's account field as the way forward.
++// beam.task_account is set only in the prime's or a beam's beam.yaml.
++// The refusal is marked configengine.ErrInvalid and names the way forward.
+ func RefuseAccountSetting(module string, keys map[string]any) error {
+ 	if module != beamsetting.Module {
+ 		return nil
+ 	}
++	if _, carried := keys[beamsetting.TaskAccountKey]; carried {
++		return configengine.MarkInvalid(fmt.Errorf(
++			"key %s is set only in the prime's or a beam's beam.yaml; way forward: drop the key, and set it with `lym config beam --set %s=<value>` in that worktree, or set the entry's account with `lym board upsert`",
++			configengine.KeyName(beamsetting.Module, beamsetting.TaskAccountKey), beamsetting.TaskAccountKey))
++	}
+ 	if _, carried := keys[beamsetting.AccountKey]; !carried {
+ 		return nil
+ 	}
+diff --git a/internal/shuttleengine/accountkeeper.go b/internal/shuttleengine/accountkeeper.go
+index 1103ee3d4..c8269d9c7 100644
+--- a/internal/shuttleengine/accountkeeper.go
++++ b/internal/shuttleengine/accountkeeper.go
+@@ -19,7 +19,8 @@ type AccountKeeper interface {
+ 	// DropAccount removes the account the told worktree holds, when the worktree is removed from this machine.
+ 	// It writes only machine-local state, and a worktree that holds none is left as it is.
+ 	DropAccount() error
+-	// SetAccount sets the told worktree's account setting to value, in the engine's own terms.
++	// SetAccount pins the told task worktree to value, in the engine's own terms.
++	// A value that lets the engine pick clears the pin instead.
+ 	// It takes effect at the worktree's next launch the engine builds, and a running strand keeps its account.
+ 	// A non-nil error refuses the change, naming the way forward.
+ 	SetAccount(value string) error
+@@ -130,4 +131,7 @@ type HeldAccount struct {
+ 	// Pick is the letter and account number the worktree runs under.
+ 	// Its letter differs from Value only when Value lets the engine pick.
+ 	Pick AccountPick
++	// Pinned reports that the worktree is pinned to Value, which then decides its setting over every place of the hub.
++	// An account that is not pinned only records the latest pick, for display.
++	Pinned bool
+ }
+diff --git a/internal/shuttleengine/claudeengine/accountenv_test.go b/internal/shuttleengine/claudeengine/accountenv_test.go
+index ea1223dd4..616f75470 100644
+--- a/internal/shuttleengine/claudeengine/accountenv_test.go
++++ b/internal/shuttleengine/claudeengine/accountenv_test.go
+@@ -89,7 +89,7 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 		wantErr []string
+ 	}{
+ 		{
+-			name: "ARowNamingALetterExportsItsAccountsDirectory", registered: registeredOneTwo, worktree: &task, held: &accountRow{Value: "B", Letter: "B", Account: "2"}, wantDir: "HOME/.claude-account2",
++			name: "ARowNamingALetterExportsItsAccountsDirectory", registered: registeredOneTwo, worktree: &task, held: &accountRow{Value: "B", Letter: "B", Account: "2", Pinned: true}, wantDir: "HOME/.claude-account2",
+ 			wantRecord: launchedAccount{ConfigDir: "HOME/.claude-account2", Account: "2"}, wantStatusLine: "2",
+ 		},
+ 		{
+diff --git a/internal/shuttleengine/claudeengine/accountkeeper.go b/internal/shuttleengine/claudeengine/accountkeeper.go
+index 901cadf6e..1f6e95650 100644
+--- a/internal/shuttleengine/claudeengine/accountkeeper.go
++++ b/internal/shuttleengine/claudeengine/accountkeeper.go
+@@ -38,7 +38,7 @@ func (c *Claude) PickAccount(keepEntry bool) error {
+ 
+ // HeldAccount implements shuttleengine.AccountKeeper.
+ // It reads the told worktree's row from the account file; a row that is not usable counts as none.
+-// The pick is the row's letter and account number.
++// The pick is the row's letter and account number, and a task worktree's pinned row reads as pinned.
+ // An account file that does not read is an error.
+ func (c *Claude) HeldAccount() (shuttleengine.HeldAccount, bool, error) {
+ 	if c.worktree.Name == "" || c.worktree.AccountDir == "" {
+@@ -52,7 +52,11 @@ func (c *Claude) HeldAccount() (shuttleengine.HeldAccount, bool, error) {
+ 	if !held || !row.usable() {
+ 		return shuttleengine.HeldAccount{}, false, nil
+ 	}
+-	return shuttleengine.HeldAccount{Value: row.Value, Pick: shuttleengine.AccountPick{Letter: row.Letter, Number: row.number()}}, true, nil
++	return shuttleengine.HeldAccount{
++		Value:  row.Value,
++		Pick:   shuttleengine.AccountPick{Letter: row.Letter, Number: row.number()},
++		Pinned: row.pinOf(c.worktree.Kind) != "",
++	}, true, nil
+ }
+ 
+ // DropAccount implements shuttleengine.AccountKeeper.
+diff --git a/internal/shuttleengine/claudeengine/accountkeeper_test.go b/internal/shuttleengine/claudeengine/accountkeeper_test.go
+index a2e179168..9684ef106 100644
+--- a/internal/shuttleengine/claudeengine/accountkeeper_test.go
++++ b/internal/shuttleengine/claudeengine/accountkeeper_test.go
+@@ -76,7 +76,7 @@ func TestClaude_PickAccount(t *testing.T) {
+ 		},
+ 		{
+ 			name: "ASettingThatDoesNotResolveIsRefusedAndWritesNothing", registered: registeredOneTwo, wantErr: true,
+-			worktree: shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask, Account: func() (shuttleengine.WorktreeAccount, error) {
++			worktree: shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask, Account: func(string) (shuttleengine.WorktreeAccount, error) {
+ 				return shuttleengine.WorktreeAccount{}, errors.New("beam.yaml does not parse")
+ 			}},
+ 		},
+diff --git a/internal/shuttleengine/claudeengine/accountrow.go b/internal/shuttleengine/claudeengine/accountrow.go
+index 27320a9bb..a8ea9894e 100644
+--- a/internal/shuttleengine/claudeengine/accountrow.go
++++ b/internal/shuttleengine/claudeengine/accountrow.go
+@@ -16,6 +16,7 @@ import (
+ 
+ // accountRow is one worktree's row of the account file.
+ // Its Letter and Account are the pick record: the hub letter and the account number the worktree took.
++// A row that is not pinned is read only for display and for keeping an auto pick's account.
+ type accountRow struct {
+ 	// Value is the account setting the row was resolved from: `auto`, a hub letter, or a legacy account number as written.
+ 	Value string `json:"value"`
+@@ -23,6 +24,18 @@ type accountRow struct {
+ 	Letter string `json:"letter,omitempty"`
+ 	// Account is the account number the worktree runs under, in decimal.
+ 	Account string `json:"account"`
++	// Pinned marks a task worktree pinned to Value, which then wins over the worktree's setting up the hub.
++	// Only `lym claude account set <letter>` in a task worktree writes it, and `set auto` there clears it.
++	Pinned bool `json:"pinned,omitempty"`
++}
++
++// pinOf returns the account the worktree of kind holding row is pinned to, "" for none.
++// Only a usable task row pins.
++func (r accountRow) pinOf(kind shuttleengine.WorktreeKind) string {
++	if !r.Pinned || kind != shuttleengine.WorktreeTask || !r.usable() {
++		return ""
++	}
++	return r.Value
+ }
+ 
+ // usable reports whether the row pairs a value the setting takes with a lettered, numbered account that value runs under.
+@@ -53,24 +66,30 @@ func (r accountRow) number() int {
+ // accountSettingKeyName is the full name of the beam setting a worktree's account follows.
+ var accountSettingKeyName = configengine.KeyName(beamsetting.Module, beamsetting.AccountKey)
+ 
++// taskAccountSettingKeyName is the full name of the beam setting that sets the account of the tasks below a place.
++var taskAccountSettingKeyName = configengine.KeyName(beamsetting.Module, beamsetting.TaskAccountKey)
++
+ // rowMode says how settleRow treats a row the worktree already holds.
+ type rowMode int
+ 
+ const (
+-	// rowAtLaunch keeps and checks a task worktree's row, and resolves the prime's or a beam's setting afresh.
++	// rowAtLaunch resolves the setting with a task worktree's pin, keeping an auto row's account while it stays usable.
+ 	rowAtLaunch rowMode = iota
+ 	// rowKeep keeps a usable row unchecked, and resolves the setting only for a worktree that holds none.
+ 	rowKeep
+-	// rowFresh resolves the setting over any row the worktree holds.
++	// rowFresh resolves the setting over any row the worktree holds, its pin dropped.
+ 	rowFresh
++	// rowPin resolves the setting over any row the worktree holds and pins the worktree to it.
++	rowPin
+ )
+ 
+ // settleRow resolves the told worktree's row and writes it to the account file, under one hold of the file's lock.
+-// setting returns the account setting to resolve, and is called only when the row is resolved from the setting.
++// setting returns the account setting to resolve given the worktree's pin, "" for none.
++// It is called only when the row is resolved from the setting.
+ // A row the worktree holds that is not usable counts as none.
+ // A refused resolution writes nothing and returns the refusal.
+ // The worktree is told and has an account directory.
+-func (c *Claude) settleRow(mode rowMode, setting func() (string, error)) (accountRow, error) {
++func (c *Claude) settleRow(mode rowMode, setting func(pin string) (string, error)) (accountRow, error) {
+ 	accounts, letters, err := c.accountContext()
+ 	if err != nil {
+ 		return accountRow{}, err
+@@ -99,24 +118,30 @@ func (c *Claude) settleRow(mode rowMode, setting func() (string, error)) (accoun
+ // It writes nothing.
+ // setting is called only when the row is resolved from the setting.
+ // A row the worktree holds that is not usable counts as none.
+-// A task worktree's usable row is checked at launch against its own value, so a fixed letter follows the machine's map.
+-func (c *Claude) decideRow(file accountFile, accounts []numberedAccount, letters letterMap, mode rowMode, setting func() (string, error)) (accountRow, error) {
++// At launch a pinned task row passes its pin to setting, so the pin decides and a fixed letter follows the machine's map.
++// The settled row stays pinned only then, or when mode is rowPin.
++func (c *Claude) decideRow(file accountFile, accounts []numberedAccount, letters letterMap, mode rowMode, setting func(pin string) (string, error)) (accountRow, error) {
+ 	held, holds := file.Rows[c.worktree.Name]
+ 	holds = holds && held.usable()
+-	switch {
+-	case holds && mode == rowKeep:
++	if holds && mode == rowKeep {
+ 		return held, nil
+-	case holds && mode == rowAtLaunch && c.worktree.Kind == shuttleengine.WorktreeTask:
+-		return c.resolveSetting(accounts, letters, held.Value, held)
+ 	}
+-	if !holds || mode == rowFresh {
++	pin := ""
++	if holds && mode == rowAtLaunch {
++		pin = held.pinOf(c.worktree.Kind)
++	} else {
+ 		held = accountRow{}
+ 	}
+-	value, err := setting()
++	value, err := setting(pin)
+ 	if err != nil {
+ 		return accountRow{}, err
+ 	}
+-	return c.resolveSetting(accounts, letters, value, held)
++	row, err := c.resolveSetting(accounts, letters, value, held)
++	if err != nil {
++		return accountRow{}, err
++	}
++	row.Pinned = pin != "" || mode == rowPin
++	return row, nil
+ }
+ 
+ // resolveSetting resolves the account setting value into a row.
+@@ -189,10 +214,15 @@ func checkLogin(account numberedAccount, letter string) error {
+ }
+ 
+ // unregisteredRefusal refuses the letter of choice for the told worktree, since the machine does not register its number.
+-// A task worktree moves off it with `lym claude account set`, and the prime or a beam through its beam.yaml.
++// A task worktree moves off it by pinning another letter with `lym claude account set <letter>`.
++// It may also change the account the hub gives the task.
++// The prime or a beam moves off it through its beam.yaml.
+ // Either may register the number, or map the letter to another number, instead.
+ func (c *Claude) unregisteredRefusal(accounts []numberedAccount, choice accountChoice) error {
+-	move := fmt.Sprintf("move the worktree off it with `lym claude account set <%s|letter>` run in the worktree", beamsetting.AccountAuto)
++	move := fmt.Sprintf("pin the worktree to another letter with `lym claude account set <letter>` run in the worktree, "+
++		"or change the account the hub gives the task: its entry's account with `lym board upsert`, or %s in the beam.yaml of the prime or the beam above it; "+
++		"`lym claude account set %s` only leaves a pinned letter",
++		taskAccountSettingKeyName, beamsetting.AccountAuto)
+ 	if c.worktree.Kind != shuttleengine.WorktreeTask {
+ 		move = fmt.Sprintf("set %s in the worktree's beam.yaml to another value with `lym config beam --set %s=<value>`",
+ 			accountSettingKeyName, beamsetting.AccountKey)
+@@ -201,12 +231,16 @@ func (c *Claude) unregisteredRefusal(accounts []numberedAccount, choice accountC
+ 		choice.letter, c.worktree.Name, choice.number, registeredNumbersText(accounts), choice.number, choice.number, choice.letter, mapWayForward(choice.letter), move)
+ }
+ 
+-// accountSetting returns the told worktree's account setting, `auto` for a worktree told none.
+-func (c *Claude) accountSetting() (string, error) {
++// accountSetting returns the told worktree's account setting given its pin, "" for none.
++// A pin decides over any setting, and a worktree told no setting and no pin reads as `auto`.
++func (c *Claude) accountSetting(pin string) (string, error) {
+ 	if c.worktree.Account == nil {
++		if pin != "" {
++			return pin, nil
++		}
+ 		return beamsetting.AccountAuto, nil
+ 	}
+-	told, err := c.worktree.Account()
++	told, err := c.worktree.Account(pin)
+ 	if err != nil {
+ 		return "", fmt.Errorf("claudeengine: resolve the account setting of worktree %q: %w", c.worktree.Name, err)
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/accountrow_test.go b/internal/shuttleengine/claudeengine/accountrow_test.go
+index ab78e6e63..dcaf80fa5 100644
+--- a/internal/shuttleengine/claudeengine/accountrow_test.go
++++ b/internal/shuttleengine/claudeengine/accountrow_test.go
+@@ -36,9 +36,12 @@ func registerNumbers(t testing.TB, engine *Claude, numbers ...int) {
+ 	}
+ }
+ 
+-// toldAccountSetting returns the Account of a worktree whose beam.account is value.
+-func toldAccountSetting(value string) func() (shuttleengine.WorktreeAccount, error) {
+-	return func() (shuttleengine.WorktreeAccount, error) {
++// toldAccountSetting returns the Account of a worktree whose beam.account is value, which a pin decides over.
++func toldAccountSetting(value string) func(pin string) (shuttleengine.WorktreeAccount, error) {
++	return func(pin string) (shuttleengine.WorktreeAccount, error) {
++		if pin != "" {
++			return shuttleengine.WorktreeAccount{Value: pin, Place: "the pin"}, nil
++		}
+ 		return shuttleengine.WorktreeAccount{Value: value, Place: "/hub/beam.yaml"}, nil
+ 	}
+ }
+@@ -149,6 +152,19 @@ func TestPrepare_SettlesTheRowAtLaunch(t *testing.T) {
+ 			name: "ARowThatPairsItsValueWithAnotherLetterCountsAsNone", registered: registeredOneTwo, kind: task, setting: "B",
+ 			held: &accountRow{Value: "B", Letter: "A", Account: "1"}, wantRow: accountRow{Value: "B", Letter: "B", Account: "2"},
+ 		},
++		{
++			name: "ATaskRowThatIsNoPinFollowsTheSetting", registered: registeredOneTwo, kind: task, setting: "B",
++			held: &accountRow{Value: "A", Letter: "A", Account: "1"}, wantRow: accountRow{Value: "B", Letter: "B", Account: "2"},
++		},
++		{
++			name: "ATasksPinWinsOverTheSettingAndStaysPinned", registered: registeredOneTwo, kind: task, setting: "B", twice: true,
++			held:    &accountRow{Value: "A", Letter: "A", Account: "1", Pinned: true},
++			wantRow: accountRow{Value: "A", Letter: "A", Account: "1", Pinned: true},
++		},
++		{
++			name: "ThePrimeIsNeverPinned", registered: registeredOneTwo, kind: prime, setting: "B",
++			held: &accountRow{Value: "A", Letter: "A", Account: "1", Pinned: true}, wantRow: accountRow{Value: "B", Letter: "B", Account: "2"},
++		},
+ 		{
+ 			name: "ATaskRowOnADroppedNumberIsRefusedNamingTheWaysForward", registered: registeredOne, kind: task, setting: "B",
+ 			held: &accountRow{Value: "B", Letter: "B", Account: "2"}, wantErr: []string{"lym claude account set", registerTwo, "claude.account_numbers"},
+@@ -288,7 +304,7 @@ func TestClaude_ReadersOfTheRowWriteNothing(t *testing.T) {
+ 	}{
+ 		{name: "AWorktreeWithNoRowIsReadWithoutWritingAnyFile", wantAccountDir: 0, wantResumeDir: 1},
+ 		{name: "ALegacyDefaultRowReadsAsNoRowAndIsNotRewritten", held: &accountRow{Value: "default", Account: "default"}, wantAccountDir: 0, wantResumeDir: 1},
+-		{name: "ARowNamingAnAccountReadsItsDirectoryWithNoLoginCheckAndNoRewrite", held: &accountRow{Value: "B", Letter: "B", Account: "2"}, wantAccountDir: 2, wantResumeDir: 2},
++		{name: "ARowNamingAnAccountReadsItsDirectoryWithNoLoginCheckAndNoRewrite", held: &accountRow{Value: "B", Letter: "B", Account: "2", Pinned: true}, wantAccountDir: 2, wantResumeDir: 2},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index 20319702b..00b6f16cb 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -36,9 +36,9 @@ const numberedAccountLabelPrefix = "account"
+ // SetAccount implements shuttleengine.AccountKeeper.
+ // value is `auto` or a hub letter.
+ // The legacy `default` reads as auto, and a legacy number from 1 to 26 as its letter.
+-// It resolves value into the told task worktree's row as a launch would, under one hold of the account file's lock.
+-// A letter's number must be registered and its directory must hold a login.
+-// auto takes the pick of the accounts the hub's letters map to.
++// It resolves the told task worktree's row as a launch would, under one hold of the account file's lock.
++// A letter pins the worktree to it: its number must be registered and its directory must hold a login.
++// auto clears the pin, and the row resolves the worktree's setting up the hub as a launch with no pin would.
+ // The row takes effect at the worktree's next launch, and a running strand keeps its account.
+ // It refuses the prime and a beam worktree, whose row follows beam.account in their beam.yaml at each launch.
+ // It also refuses an engine told no worktree, a value of no form, and a letter the hub's list lacks;
+@@ -55,7 +55,11 @@ func (c *Claude) SetAccount(value string) error {
+ 		return fmt.Errorf("claudeengine: worktree %q is the %s worktree, whose account follows %s in its beam.yaml at every launch, so set writes nothing for it; way forward: set %s with `lym config beam --set %s=<value>` in that worktree",
+ 			worktree.Name, worktree.Kind, accountSettingKeyName, accountSettingKeyName, beamsetting.AccountKey)
+ 	}
+-	_, err := c.settleRow(rowFresh, func() (string, error) { return value, nil })
++	if _, form := beamsetting.ReadAccount(value); form == beamsetting.AccountFormAuto {
++		_, err := c.settleRow(rowFresh, c.accountSetting)
++		return err
++	}
++	_, err := c.settleRow(rowPin, func(string) (string, error) { return value, nil })
+ 	return err
+ }
+ 
+@@ -167,9 +171,14 @@ func (c *Claude) ShowAccounts() (string, error) {
+ 	}
+ 	now := c.now()
+ 
+-	row := "no row"
++	row, pin := "no row", ""
+ 	if held, ok := file.Rows[c.worktree.Name]; ok && held.usable() {
+-		row = fmt.Sprintf("row %s, running on account %s, number %s", held.Value, held.Letter, held.Account)
++		pin = held.pinOf(c.worktree.Kind)
++		value := held.Value
++		if pin != "" {
++			value += " (pinned)"
++		}
++		row = fmt.Sprintf("row %s, running on account %s, number %s", value, held.Letter, held.Account)
+ 	}
+ 	worktree := "no worktree is told"
+ 	if c.worktree.Name != "" {
+@@ -177,10 +186,14 @@ func (c *Claude) ShowAccounts() (string, error) {
+ 	}
+ 	lines := []string{fmt.Sprintf("%s: %s", worktree, row)}
+ 	if c.worktree.Account != nil {
+-		if told, err := c.worktree.Account(); err != nil {
+-			lines = append(lines, fmt.Sprintf("%s does not resolve: %v", accountSettingKeyName, err))
++		label := accountSettingKeyName
++		if c.worktree.Kind == shuttleengine.WorktreeTask {
++			label = "account"
++		}
++		if told, err := c.worktree.Account(pin); err != nil {
++			lines = append(lines, fmt.Sprintf("%s does not resolve: %v", label, err))
+ 		} else {
+-			lines = append(lines, fmt.Sprintf("%s %s, set in %s", accountSettingKeyName, told.Value, told.Place))
++			lines = append(lines, fmt.Sprintf("%s %s, set in %s", label, told.Value, told.Place))
+ 		}
+ 	}
+ 	if len(accounts) == 0 {
+diff --git a/internal/shuttleengine/claudeengine/accountverbs_test.go b/internal/shuttleengine/claudeengine/accountverbs_test.go
+index ff24cfee0..9daf23981 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs_test.go
++++ b/internal/shuttleengine/claudeengine/accountverbs_test.go
+@@ -141,7 +141,7 @@ func TestClaude_SetAccount(t *testing.T) {
+ 	seven := func(percentage float64) usageRecord {
+ 		return usageRecord{Windows: map[string]usageWindow{"seven_day": {UsedPercentage: percentage, ResetsAt: now.Add(time.Hour).Unix()}}}
+ 	}
+-	held := accountRow{Value: "A", Letter: "A", Account: "1"}
++	held := accountRow{Value: "A", Letter: "A", Account: "1", Pinned: true}
+ 	tests := []struct {
+ 		name  string
+ 		kind  shuttleengine.WorktreeKind
+@@ -156,14 +156,14 @@ func TestClaude_SetAccount(t *testing.T) {
+ 		// wantRow is the row the worktree holds after a set that succeeds.
+ 		wantRow accountRow
+ 	}{
+-		{name: "ALetterIsWrittenWithItsNumber", kind: shuttleengine.WorktreeTask, value: "B", wantRow: accountRow{Value: "B", Letter: "B", Account: "2"}},
+-		{name: "ALegacyNumberIsWrittenAsItsNumberWithItsLetter", kind: shuttleengine.WorktreeTask, value: "2", wantRow: accountRow{Value: "2", Letter: "B", Account: "2"}},
++		{name: "ALetterPinsTheWorktreeWithItsNumber", kind: shuttleengine.WorktreeTask, value: "B", wantRow: accountRow{Value: "B", Letter: "B", Account: "2", Pinned: true}},
++		{name: "ALegacyNumberPinsAsItsNumberWithItsLetter", kind: shuttleengine.WorktreeTask, value: "2", wantRow: accountRow{Value: "2", Letter: "B", Account: "2", Pinned: true}},
+ 		{
+-			name: "TheLegacyDefaultIsWrittenAsAutoOnANumberedAccount", kind: shuttleengine.WorktreeTask, value: "default",
++			name: "TheLegacyDefaultClearsThePinAsAutoDoes", kind: shuttleengine.WorktreeTask, value: "default",
+ 			wantRow: accountRow{Value: "auto", Letter: "A", Account: "1"},
+ 		},
+ 		{
+-			name: "AutoIsWrittenWithThePickedLetterAndAccount", kind: shuttleengine.WorktreeTask, value: "auto",
++			name: "AutoClearsThePinAndResolvesTheSettingUpTheHub", kind: shuttleengine.WorktreeTask, value: "auto",
+ 			usage: map[string]usageRecord{"1": seven(95)}, wantRow: accountRow{Value: "auto", Letter: "B", Account: "2"},
+ 		},
+ 		{
+@@ -297,9 +297,7 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 		t.Parallel()
+ 
+ 		worktree := task
+-		worktree.Account = func() (shuttleengine.WorktreeAccount, error) {
+-			return shuttleengine.WorktreeAccount{Value: "auto", Place: "/hub/beam.yaml"}, nil
+-		}
++		worktree.Account = toldAccountSetting("auto")
+ 		engine, accountDir := verbsEngine(t, "", worktree, now, registeredOneTwo...)
+ 		loginAccounts(t, engine.home, 1, 2)
+ 		if err := engine.SetAccount("1"); err != nil {
+@@ -323,8 +321,8 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 			t.Fatalf("ShowAccounts() error: %v", err)
+ 		}
+ 		want := strings.Join([]string{
+-			"worktree t (task): row 1, running on account A, number 1",
+-			"beam.account auto, set in /hub/beam.yaml",
++			"worktree t (task): row 1 (pinned), running on account A, number 1",
++			"account 1, set in the pin",
+ 			"account1, letters A (" + numberedConfigDir(engine.home, 1) + "): no headroom, passed over, blocked until " +
+ 				blockedFirst.UTC().Format(time.RFC3339),
+ 			"  five_hour: 90% used, resets " + reset.UTC().Format(time.RFC3339),
+@@ -341,7 +339,7 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 		t.Parallel()
+ 
+ 		worktree := task
+-		worktree.Account = func() (shuttleengine.WorktreeAccount, error) {
++		worktree.Account = func(string) (shuttleengine.WorktreeAccount, error) {
+ 			return shuttleengine.WorktreeAccount{}, errors.New("the prime does not read")
+ 		}
+ 		engine, _ := verbsEngine(t, "", worktree, now, registeredOneTwo...)
+@@ -351,7 +349,7 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 			t.Fatalf("ShowAccounts() error: %v", err)
+ 		}
+ 		lines := strings.Split(got, "\n")
+-		if want := "beam.account does not resolve: the prime does not read"; len(lines) < 2 || lines[1] != want {
++		if want := "account does not resolve: the prime does not read"; len(lines) < 2 || lines[1] != want {
+ 			t.Errorf("ShowAccounts() =\n%s\nwant its second line %q", got, want)
+ 		}
+ 	})
+diff --git a/internal/shuttleengine/claudeengine/command_test.go b/internal/shuttleengine/claudeengine/command_test.go
+index d5974548d..23193fd7d 100644
+--- a/internal/shuttleengine/claudeengine/command_test.go
++++ b/internal/shuttleengine/claudeengine/command_test.go
+@@ -456,7 +456,7 @@ func TestOpenLaunch(t *testing.T) {
+ 		{name: "a board writes the creel settings and the append prompt", spec: shuttleengine.OpenSpec{Role: "explore"}, board: true},
+ 		{
+ 			name: "a row naming a letter exports its account's directory ahead of both lines", spec: shuttleengine.OpenSpec{Role: "explore"}, board: true, registered: registeredOneTwo,
+-			entry:      &accountRow{Value: "B", Letter: "B", Account: "2"},
++			entry:      &accountRow{Value: "B", Letter: "B", Account: "2", Pinned: true},
+ 			wantExport: 2, wantRecord: &launchedAccount{ConfigDir: "HOME/.claude-account2", Account: "2"}, wantStatusLine: "2",
+ 		},
+ 		{
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 760feac85..96e3eb4ba 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -95,22 +95,25 @@
+ // A row holds the account setting, `auto` or a letter.
+ // It also holds the pick record, the letter and account number the worktree runs under.
+ // For `auto` they are the ones a pick took.
++// A task worktree's row may carry the pin marker, which SetAccount alone writes for a letter and clears for `auto`.
++// A pinned row's setting wins over the worktree's setting up the hub; a row without it is read only for display.
+ // A row an older build wrote, naming `default`, a number as its setting or no letter, reads as none.
+ // The older `worktrees` map stays in the file unread, so an older build still decodes it.
+ // The engine never reads the board.
+-// shuttleengine.Worktree.Account tells it the worktree's `beam.account` and the place that set it.
++// shuttleengine.Worktree.Account tells it the worktree's account setting and the place that set it.
++// That setting is given the task worktree's pin, which the hub's lookup returns over every place.
+ // The setting's `default` reads as `auto`.
+ // A number from 1 to 26 reads as the letter at that position, which counts as listed.
+ // A number above 26 is refused, and so is a letter written as a letter that a set list lacks.
+ // Only a launch, PickAccount and SetAccount write a row or run a pick;
+ // a transcript read only reads the row, and reads a worktree with none under `~/.claude`,
+ // and a resume probe decides the row its next launch settles and writes nothing.
+-// A task worktree with no row resolves its setting at its next launch and writes the row, which then holds.
+-// The prime and a beam resolve their setting at each launch.
+-// Every launch checks the row against the setting it holds, so a fixed letter follows the machine's map,
++// Every worktree resolves its setting at each launch, a pinned task row through its pin, and writes the row.
++// Every launch checks the row against the setting, so a fixed letter follows the machine's map,
+ // and `auto` keeps the row's account while its letter still maps to that registered number.
+ // A letter whose number the machine does not register refuses the launch.
+-// The refusal names `lym claude account set` for a task worktree and `beam.account` for the prime or a beam.
++// For a task worktree the refusal names `lym claude account set <letter>`, `lym board upsert` and `beam.task_account`.
++// For the prime or a beam it names `beam.account`.
+ // It also names `lym claude account register`, `lym claude login` and `claude.account_numbers`.
+ // An `auto` row on such a number takes a new pick among the accounts the hub's letters map to.
+ // A number whose directory holds no login refuses the launch naming the directory, and `auto` with no candidate refuses;
+@@ -137,7 +140,7 @@
+ // It also gives the account a new `auto` worktree would take, with the reason.
+ // It warns of no registration and of a retired key.
+ // A status line reading stamps each window with the time it was read.
+-// SetAccount writes a task worktree's row and refuses the prime and a beam.
++// SetAccount pins or unpins a task worktree's row and refuses the prime and a beam.
+ // RecordStatusLine never writes or clears the blocked-until time.
+ // Every launch the engine builds resolves the told worktree's account first.
+ // A launch whose config does not load is refused; a bad account list never degrades to none.
+diff --git a/internal/shuttleengine/worktree.go b/internal/shuttleengine/worktree.go
+index 08c63e7b4..4905a85d4 100644
+--- a/internal/shuttleengine/worktree.go
++++ b/internal/shuttleengine/worktree.go
+@@ -25,9 +25,11 @@ type Worktree struct {
+ 	// AccountDir is the absolute path of the hub's machine-local directory for an engine's account file and usage records.
+ 	AccountDir string
+ 	// Account resolves the worktree's account setting when called, reading the hub's settings at that moment.
++	// pin is the account a task worktree is pinned to on this machine, in the engine's own terms, "" for none;
++	// a pin decides a task's setting over every place of the hub.
+ 	// It is nil when the worktree is told none.
+ 	// A non-nil error names the setting that does not resolve.
+-	Account func() (WorktreeAccount, error)
++	Account func(pin string) (WorktreeAccount, error)
+ }
+ 
+ // WorktreeAccount is a worktree's account setting as the hub resolves it.
+@@ -36,6 +38,6 @@ type WorktreeAccount struct {
+ 	// Such a number reads as the letter at that position.
+ 	// An older build's `default` reads as `auto`.
+ 	Value string
+-	// Place names where Value was set: a setting file's path, or the template's name.
++	// Place names where Value was set: the pin, a setting file's path, a board entry, or the template's name.
+ 	Place string
+ }
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index c3927e25b..b73512a26 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -125,20 +125,20 @@ a caller adopts exactly one, except `runprofile` and the per-task lookup.
+ 
+ ## Per-task beam settings
+ 
+-Rule: Reading a per-task beam setting, `beam.pull_request`, `beam.land_notice`, `beam.autonomy`, `beam.run_watch`, `beam.window_placement`, `beam.plan_ahead` or `beam.account`: only `dobbyengine`'s one lookup, at call time, over the chain `hubgeom.TaskSettingChain` builds from the board's project links.
++Rule: Reading a per-task beam setting, `beam.pull_request`, `beam.land_notice`, `beam.autonomy`, `beam.run_watch`, `beam.window_placement`, `beam.plan_ahead`, `beam.account` or `beam.task_account`: only `dobbyengine`'s one lookup, at call time, over the chain `hubgeom.TaskSettingChain` builds from the board's project links.
+ 
+ - The chain runs from the entry through its project and on up to the root, then P0, the prime.
+   The nearest place that sets the key decides, in both directions; absence means the next place up.
+-- A task with a worktree on this machine reads that worktree's own files first, for every key but `beam.account`:
++- A task with a worktree on this machine reads that worktree's own files first, for every key but the two account keys:
+   its worktree file and its local file, through `configengine.TopLevelValue`.
+   A merged value never counts.
+ - A task then reads its entry's values: `run_settings` `beam.<key>`, or the `account` field for `beam.account`.
+   A note or a plain project reads its entry's values.
+ - A beam, open or done, reads its worktree's own files when the worktree is on this machine and is passed over otherwise.
+   Its entry's values are never read.
+-  `beam.account` is the exception to the pass:
++  `beam.account` and `beam.task_account` are the exception to the pass:
+   a beam whose worktree is not on this machine stops the resolution with an error naming the beam.
+-  Its way forward is to set `account` on the task's own entry or to make the beam's worktree on this machine.
++  Its way forward is to make the beam's worktree on this machine, and for `beam.account` also to set `account` on the task's own entry.
+   A beam takes no `account` on its entry, so a beam under an absent beam sets it in its own `beam.yaml` instead.
+ - P0 reads the prime's worktree files.
+ - With no place setting the key, the template applies.
+@@ -147,9 +147,23 @@ Rule: Reading a per-task beam setting, `beam.pull_request`, `beam.land_notice`,
+ - A loop among project links ends at P0.
+ - A task moved to another project reads the new project's chain, while `hubgeom.ParentOf` still lands it on its recorded parent.
+ - The chain is built from one board read per chain.
+-- A plain project's entry may carry `run_settings` holding only the per-task beam keys, `beam.account` excepted:
+-  that value is the `account` field.
++- A plain project's entry may carry `run_settings` holding only the per-task beam keys, the two account keys excepted:
++  its tasks' account is the `account` field.
+   Anything else is refused.
++- The accounts take `auto` or a hub letter, which each machine maps to its own account number through `claude.account_numbers`;
++  an older build's `default` and account number 1 to 26 still read, as `auto` and as the letter at that position.
++- `beam.account` and `beam.task_account` are two settings over the same chain:
++  - The prime's or a beam's `beam.account` is its own orch's account,
++    and its `beam.task_account` is the account of the tasks below it, apart from the orch's.
++    `beam.task_account` is set only in the prime's or a beam's `beam.yaml`;
++    a board entry's or a run profile's `run_settings` that carry it are refused.
++    Its template value `""` sets nothing, so the tasks follow `beam.account`.
++  - A task's account is its worktree's pin on this machine, which the caller tells as the chain's pin.
++    Failing that, nearest place first, it is a board entry's `account` field, or a place's `beam.task_account`, else its `beam.account`.
++  - An orch's account is its own `beam.account`, else the nearest place above's; `beam.task_account` never reaches an orch.
++  - A pin is the pin marker of the task worktree's row in the engine's machine-local account file.
++    Only `lym claude account set <letter>` run in a task worktree writes it, and `lym claude account set auto` clears it.
++    A row without it, every row an older build wrote included, is read only for display.
+ - Every value is checked by the same check wherever it is read from.
+ - The hub's default `beam.yaml` takes none of these keys, which `configreg`'s `DefaultDenied` names for the module.
+   `lym config beam --layer default` refuses to set one, naming the prime's worktree file,
+@@ -168,8 +182,10 @@ Rule: Reading a per-task beam setting, `beam.pull_request`, `beam.land_notice`,
+ - `beam.max_runs` and the other worktree-wide keys still stack the hub's default file under each worktree's own file.
+   The prime's file reaches no beam's stack, so the default file is the one place that sets every worktree's value at once.
+ - The board files show the root's and each beam's value, and the place that set it, through the same lookup:
+-  `hubgeom.BeamModes` reads them with `LookupWithSource`, `beam.account` included.
++  `hubgeom.BeamModes` reads them with `LookupWithSource`, `beam.account` and `beam.task_account` included.
+   A beam whose worktree is not on the rendering machine shows no value.
++- The account each entry uses, which the board files and `lym board list --text` show, is read only by `hubgeom.ListedAccounts`,
++  through the same lookup and the pin of the task's worktree row.
+ 
+ ## Sparse hub base
+ 
