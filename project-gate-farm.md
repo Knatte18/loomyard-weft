@@ -15,7 +15,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) | darn · light | landing · Finalize | neve |  | 1h<br>34m | gate, farm |
-| T3 | **tmux-tier tests fail in bulk on the farm**<br>• Real-tmux tests lose their servers under the farm runner on Septim; keep tier2 off the farm until fixed | [`farm-tmux-tier-fails`](design-farm-tmux-tier-fails.md) | darn · docs | Code-Burler-Review | neve | `1` | 14m<br>11m | gate, farm |
+| T3 | **tmux-tier tests fail in bulk on the farm**<br>• Real-tmux tests lose their servers under the farm runner on Septim; keep tier2 off the farm until fixed | [`farm-tmux-tier-fails`](design-farm-tmux-tier-fails.md) | darn · docs | Code-Burler-Review | neve | `1` | 15m<br>12m | gate, farm |
+
+## Bugs (1)
+
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **A farm run gets SHELL and a UTF-8 locale, so tmux-tier tests pass on the farm**<br>• The farm runner sets SHELL=/bin/bash and LANG=C.UTF-8 for every run | [`farm-run-shell-locale`](design-farm-run-shell-locale.md) | T3 |  | 0m<br>0m | gate, farm |
 
 ## Enhancements (2)
 
