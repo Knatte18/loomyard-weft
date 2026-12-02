@@ -9,5 +9,6 @@
       "title": "Land config-version-skew first",
       "digest": "9a15a808e5de78c5526ffdb9cdb05f95a3c668d2290f2156496846b658c2fd3a"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
