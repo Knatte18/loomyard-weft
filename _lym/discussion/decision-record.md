@@ -21,6 +21,12 @@ The change description states the package's tmux-tier time before and after.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-02): Two tmux-tier measurement calls for the time cap
+
+Decision: Run lym gate test --tier 2 ./internal/reedengine twice, one call at a time in the foreground: once now on the unchanged base, once after the last commit. At most one repeat of each, only when a run fails for a reason outside the change. The change description states both times and the machine load caveat.
+
+Rationale: The entry's time cap needs a before and after figure, and recorded tier2 runs of the package vary 20-120s with load, so one call each, repeated only on an unrelated failure, bounds the cost.
+
 ## Constraints
 
 ## Auto-mode assumptions
