@@ -1,6 +1,6 @@
 # Fix the launch-manifest-parity review findings left on main
 
-`manifest-parity-review-leftovers` · Task · bug, shuttle, pattern · landing · Finalize
+`manifest-parity-review-leftovers` · Task · bug, shuttle, pattern · running · Friction-Reflect
 
 ## Seen
 
