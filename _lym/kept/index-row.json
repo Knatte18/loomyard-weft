@@ -1,0 +1,16 @@
+{
+  "slug": "implementer-batch-progress",
+  "handle": "T4",
+  "title": "Overview shows the implementer row's batches: cards, done, time, left",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3eecc4810c7357672104f91d5fc74cb20268448f",
+  "landing_time": "2026-12-02T12:41:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
