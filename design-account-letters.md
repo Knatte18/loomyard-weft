@@ -1,6 +1,6 @@
 # A hub names Claude accounts by letter, each machine maps a letter to a number, and every launch runs on a registered numbered account
 
-`account-letters` · Task · feature, claude, config, dobby, board, batten, shuttle, heddle · running · Code-Bouncer
+`account-letters` · Task · feature, claude, config, dobby, board, batten, shuttle, heddle · running · Code-Burler-Review
 
 Decision record: [Sketch](decision-account-letters.md)
 
