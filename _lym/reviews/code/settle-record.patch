@@ -1,0 +1,2631 @@
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index be9b286c5..ce07f4aef 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -13,6 +13,11 @@
+ // It exits 3 when the running server's handoff socket does not answer.
+ // It exits 4 when the machine fails a start probe, and 1 on any other failure.
+ // It also exits 0 once it has drained for a later start.
++// A caller of another build updates it.
++// The server probes the caller's binary and puts it in place, keeping its own as the previous binary.
++// It then restarts as the new binary with `-swapped`.
++// `-swapped` starts a server that reads no pairing and serves the stored ones.
++// When its start probes fail it puts the previous binary back and restarts as it.
+ //
+ // `lymfarm --probe` checks the binary and the machine without starting a server.
+ // It runs the handshake between a farm end and a caller end of this binary over a fixed test token.
+@@ -51,6 +56,8 @@
+ // `-test-handshake-version <n>` makes the server speak, and the probe print, handshake version n instead of its own.
+ // `-test-apt-get <path>` replaces the package tool the server installs with,
+ // and `-test-dpkg-status <path>` the dpkg status file it reads the installed packages from.
++// `-test-fail-start <sha256>` fails the start probes of a server whose own build id it names.
++// A broken update's start fails them the same way.
+ package main
+ 
+ import (
+@@ -65,6 +72,7 @@ import (
+ 	"path/filepath"
+ 	"runtime"
+ 	"slices"
++	"strings"
+ 	"syscall"
+ 
+ 	"golang.org/x/term"
+@@ -92,6 +100,9 @@ const testGoDirName = "go"
+ // testSelfCheckMismatchFlag is the probe mode's test-only flag that makes its handshake self-check fail.
+ const testSelfCheckMismatchFlag = "-test-self-check-mismatch"
+ 
++// testFailStartFlag is the serve mode's test-only flag that fails the start probes of the build it names.
++const testFailStartFlag = "test-fail-start"
++
+ // resultDescriptor is the file descriptor the run and commands modes write their result to.
+ const resultDescriptor = 3
+ 
+@@ -131,13 +142,13 @@ func exitUnknown(args []string) {
+ 
+ // serveCommand runs the serve mode over args, whose first element is the mode word.
+ func serveCommand(args []string) {
+-	opts := serveOptions(args)
++	opts, failStart := serveOptions(args)
+ 	// Only root may raise a hard limit, and the server runs as root in production.
+ 	if err := farmserve.LimitCoreDumps(opts.NonRoot || os.Geteuid() != 0); err != nil {
+ 		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+ 		os.Exit(exitFailure)
+ 	}
+-	if err := serve(opts); err != nil {
++	if err := serve(opts, failStart); err != nil {
+ 		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+ 		switch {
+ 		case errors.Is(err, farmserve.ErrRunning):
+@@ -160,7 +171,7 @@ func probeCommand(args []string) {
+ 		callerToken[0] ^= 0xff
+ 		args = slices.Delete(slices.Clone(args), mismatch, mismatch+1)
+ 	}
+-	opts := serveOptions(args)
++	opts, _ := serveOptions(args)
+ 	if err := farmserve.SelfCheck(context.Background(), callerToken); err != nil {
+ 		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+ 		os.Exit(exitBinary)
+@@ -179,8 +190,9 @@ func probeCommand(args []string) {
+ }
+ 
+ // serveOptions returns the options of a server from the flags in args, whose first element is the mode word or flag.
++// It also returns the build id whose start probes the test-only flag fails, "" without the flag.
+ // It ends the program on a command line it does not know.
+-func serveOptions(args []string) farmserve.Options {
++func serveOptions(args []string) (farmserve.Options, string) {
+ 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
+ 	// The flags are for tests, so no usage text lists them.
+ 	flags.SetOutput(io.Discard)
+@@ -206,6 +218,8 @@ func serveOptions(args []string) farmserve.Options {
+ 	handshakeVersion := flags.Int("test-handshake-version", farmwire.HandshakeVersion, "")
+ 	aptGet := flags.String("test-apt-get", "", "")
+ 	dpkgStatus := flags.String("test-dpkg-status", "", "")
++	failStart := flags.String(testFailStartFlag, "", "")
++	swapped := flags.Bool(strings.TrimPrefix(farmwire.SwappedFlag, "-"), false, "")
+ 	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 {
+ 		exitUnknown(args)
+ 	}
+@@ -218,6 +232,8 @@ func serveOptions(args []string) farmserve.Options {
+ 		HandshakeVersion: *handshakeVersion,
+ 		AptGet:           *aptGet,
+ 		DpkgStatus:       *dpkgStatus,
++		Args:             slices.Clone(args[1:]),
++		Swapped:          *swapped,
+ 	}
+ 	if *testRoot != "" {
+ 		opts.RAMRoot, opts.NonRoot, opts.Steps = filepath.Join(*testRoot, testRAMRootName), true, testSteps
+@@ -230,7 +246,7 @@ func serveOptions(args []string) farmserve.Options {
+ 		}
+ 		opts.CacheBoundMB = *testBound
+ 	}
+-	return opts
++	return opts, *failStart
+ }
+ 
+ // initCommand runs the run mode over args, whose first element is the mode word.
+@@ -284,19 +300,25 @@ func runAttempt(runDir, goDir string) error {
+ // serve runs the serve mode of opts from the directory of this executable, which serves as its runner too.
+ // It refuses to start on a machine that fails a start probe, and otherwise runs until a signal ends it.
+ // A start that finds another server running hands it the pairing instead.
+-func serve(opts farmserve.Options) error {
++// failStart, when it names this executable's build id, fails the start probes.
++func serve(opts farmserve.Options, failStart string) error {
+ 	executable, err := os.Executable()
+ 	if err != nil {
+ 		return fmt.Errorf("find the executable: %w", err)
+ 	}
+ 	opts.RunnerBinary = executable
+-	probed := opts
+-	opts.Probe = func() error { return farmserve.ProbeMachine(probed) }
+-	opts.Notices = os.Stderr
+ 	buildID, err := farmserve.BuildID(executable)
+ 	if err != nil {
+ 		return fmt.Errorf("read the executable: %w", err)
+ 	}
++	probed := opts
++	opts.Probe = func() error {
++		if failStart != "" && failStart == buildID {
++			return fmt.Errorf("%w: -%s names this build", farmserve.ErrMachineProbe, testFailStartFlag)
++		}
++		return farmserve.ProbeMachine(probed)
++	}
++	opts.Notices = os.Stderr
+ 	machine, err := machinename.Name()
+ 	if err != nil {
+ 		return err
+diff --git a/docs/overview.md b/docs/overview.md
+index 4c1edc4a7..fa09bf25d 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1015,6 +1015,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym gate farm pair` creates the hub's farm token, writes `gate.farm.listen`, starts the listener and prints the one command to paste on the farm machine.
+   The command's start script runs the installed `lymfarm` once its probe passes, and otherwise fetches it from the listener by its SHA-256 and checks it first;
+   a start that finds a farm server running hands that server its pairing.
++  At each connection the listener sends a farm of another build the `lymfarm` beside `lym`,
++  and the farm puts it in place once its active runs end and its probe passes, keeping its own binary as the previous one until it has connected again.
+   `lym gate farm listen` serves the hub's farm on the `gate.farm.listen` address, holding the connection of one farm that proves it holds the hub's token
+   and relaying gate calls' runs to it over a unix socket in the hub,
+   and `lym gate status` shows each held slot's host and whether that farm is up.
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index f09eb374b..f6c641a3f 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -18,6 +18,16 @@
+ // A farm that failed to provision is held but given no lease, and its failure is the record's down reason.
+ // Each run the listener relays asks for that Go version.
+ //
++// # Update
++//
++// At each connection the listener reads the SHA-256 of the farm server binary installed beside this hub's lym.
++// A farm whose Hello names another build id is sent that binary in place of a Provision, and is down for the hub,
++// so no run is leased of it.
++// The farm takes the binary once its active runs end, restarts as it and connects again.
++// A farm that refuses the update says why, and that cause is the record's down reason.
++// A binary that cannot be read keeps the farm down with the cause, and the farm is sent nothing.
++// The down reason of a farm that is down names its cause even when the farm speaks another protocol version.
++//
+ // # Bootstrap request
+ //
+ // The listener's address also answers the bootstrap request, through which a farm's start script fetches the server.
+diff --git a/internal/farmlisten/provision.go b/internal/farmlisten/provision.go
+index af333ff24..d7e1c422f 100644
+--- a/internal/farmlisten/provision.go
++++ b/internal/farmlisten/provision.go
+@@ -50,13 +50,14 @@ func sendsGo(hello farmwire.Hello, version string) bool {
+ }
+ 
+ // provision sends held's farm the Provision of this hub's runs, whose Hello was hello.
++// A farm of another build is sent this hub's farm server binary instead.
+ // A farm of another protocol version is sent nothing, since every run on it is refused.
+ // When the farm lacks the Go version, this machine's Go distribution follows, ended by an end frame.
+ // A failure is logged.
+ // A failure within the distribution closes the connection and sends no end frame.
+ // A stream cut at an entry boundary would read to the farm as a whole one.
+ func (h *hub) provision(held *heldFarm, hello farmwire.Hello) {
+-	if hello.Protocol != farmwire.ProtocolVersion {
++	if h.update(held, hello) || hello.Protocol != farmwire.ProtocolVersion {
+ 		return
+ 	}
+ 	want := h.opts.Provision
+diff --git a/internal/farmlisten/relay.go b/internal/farmlisten/relay.go
+index 040bb88bc..708e46908 100644
+--- a/internal/farmlisten/relay.go
++++ b/internal/farmlisten/relay.go
+@@ -100,14 +100,15 @@ func (h *hub) newRelay(client io.Writer) (*runRelay, error) {
+ 	if held == nil {
+ 		return nil, errors.New("farmlisten: no farm is connected")
+ 	}
++	// A farm that takes no run, as one that updates, names its own cause, whatever protocol it speaks.
++	if held.farm.Down != "" {
++		return nil, fmt.Errorf("farmlisten: the farm on %s takes no run of this hub: %s", held.farm.Machine, held.farm.Down)
++	}
+ 	if held.farm.Protocol != farmwire.ProtocolVersion {
+ 		return nil, fmt.Errorf("farmlisten: the farm on %s speaks protocol %d and this listener protocol %d; "+
+ 			"way forward: paste a fresh `lym gate farm pair` command on the farm, so it runs this build's `lymfarm`",
+ 			held.farm.Machine, held.farm.Protocol, farmwire.ProtocolVersion)
+ 	}
+-	if held.farm.Down != "" {
+-		return nil, fmt.Errorf("farmlisten: the farm on %s takes no run of this hub: %s", held.farm.Machine, held.farm.Down)
+-	}
+ 	held.lastRunID++
+ 	relay := &runRelay{
+ 		hub: h, farm: held, id: held.lastRunID, client: client,
+diff --git a/internal/farmlisten/relay_test.go b/internal/farmlisten/relay_test.go
+index 947d2a017..21417f65a 100644
+--- a/internal/farmlisten/relay_test.go
++++ b/internal/farmlisten/relay_test.go
+@@ -12,6 +12,22 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++func TestLeaseOfAFarmThatIsDownNamesItsCauseBeforeTheProtocol(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	farms := newHub(Options{}, State{})
++	farms.held = &heldFarm{farm: Farm{Machine: "septim", Protocol: 1, Down: "the farm runs lymfarm build aaaa"}}
++
++	relay, _, err := farms.lease(context.Background(), farmwire.LeaseRequest{Slots: 1}, io.Discard)
++
++	if relay != nil || err == nil {
++		t.Fatalf("lease() = %+v, %v; want a refusal", relay, err)
++	}
++	if !strings.Contains(err.Error(), "the farm runs lymfarm build aaaa") || strings.Contains(err.Error(), "speaks protocol") {
++		t.Errorf("lease() error = %q; want it to name the down cause and not the protocol", err)
++	}
++}
++
+ func TestLeaseOfAFarmOfAnotherProtocolIsRefused(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/farmlisten/run.go b/internal/farmlisten/run.go
+index 9b76c0b18..0da0be76b 100644
+--- a/internal/farmlisten/run.go
++++ b/internal/farmlisten/run.go
+@@ -39,6 +39,9 @@ type Options struct {
+ 	// Each is kept under its SHA-256 in hex.
+ 	// The bootstrap request is answered from it; empty answers none.
+ 	Binaries string
++	// FarmBinary is the farm server binary installed beside this hub's lym.
++	// A farm whose Hello names another build id is sent it; empty sends none.
++	FarmBinary string
+ 	// Register records the running listener process; it is called once the lock is held.
+ 	Register func() error
+ 	// Timing is the timing of every connection.
+diff --git a/internal/farmlisten/state.go b/internal/farmlisten/state.go
+index 12115b669..be82e13a6 100644
+--- a/internal/farmlisten/state.go
++++ b/internal/farmlisten/state.go
+@@ -82,11 +82,12 @@ func (s State) DownReason(live bool) string {
+ 		return "no farm is connected; way forward: it connects once the farm machine's shortcut starts its server; " +
+ 			"when the farm's window names a failed start probe, fix the cause it names, " +
+ 			"and `lymfarm --probe` on the farm lists every cause"
++	// A farm that takes no run, as one that updates, names its own cause, whatever protocol it speaks.
++	case s.Farms[0].Down != "":
++		return fmt.Sprintf("the farm on %s takes no run of this hub: %s", s.Farms[0].Machine, s.Farms[0].Down)
+ 	case s.Farms[0].Protocol != farmwire.ProtocolVersion:
+ 		return fmt.Sprintf("the farm on %s speaks protocol %d and this lym protocol %d, so it is given no run; way forward: paste a fresh `lym gate farm pair` command on the farm",
+ 			s.Farms[0].Machine, s.Farms[0].Protocol, farmwire.ProtocolVersion)
+-	case s.Farms[0].Down != "":
+-		return fmt.Sprintf("the farm on %s takes no run of this hub: %s", s.Farms[0].Machine, s.Farms[0].Down)
+ 	}
+ 	return ""
+ }
+@@ -107,7 +108,8 @@ type Farm struct {
+ 	Since time.Time `json:"since"`
+ 	// Provisioned is set once the farm holds the Go version and packages the hub's runs need.
+ 	Provisioned bool `json:"provisioned"`
+-	// Down says why the farm takes no run of the hub, such as a package it failed to install, with the way forward.
++	// Down says why the farm takes no run of the hub, with the way forward:
++	// a package it failed to install, an update it takes or one it refused.
+ 	Down string `json:"down,omitempty"`
+ }
+ 
+diff --git a/internal/farmlisten/state_test.go b/internal/farmlisten/state_test.go
+index 1807b41b0..7e308e42d 100644
+--- a/internal/farmlisten/state_test.go
++++ b/internal/farmlisten/state_test.go
+@@ -17,6 +17,7 @@ func TestDownReason(t *testing.T) {
+ 	connected := []farmlisten.Farm{{Machine: "septim", Protocol: farmwire.ProtocolVersion}}
+ 	otherProtocol := []farmlisten.Farm{{Machine: "septim", Protocol: 1}}
+ 	down := []farmlisten.Farm{{Machine: "septim", Protocol: farmwire.ProtocolVersion, Down: "the farm could not install jq"}}
++	updating := []farmlisten.Farm{{Machine: "septim", Protocol: 1, Down: "the farm runs lymfarm build aaaa"}}
+ 	tests := []struct {
+ 		name   string
+ 		record farmlisten.State
+@@ -32,6 +33,7 @@ func TestDownReason(t *testing.T) {
+ 		{"SocketCause", farmlisten.State{Farms: connected, SocketCause: "no socket"}, true, "no socket"},
+ 		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol 4"},
+ 		{"AFailedInstall", farmlisten.State{Farms: down}, true, "the farm on septim takes no run of this hub: the farm could not install jq"},
++		{"AnUpdateOfAFarmOfAnotherProtocol", farmlisten.State{Farms: updating}, true, "takes no run of this hub: the farm runs lymfarm build aaaa"},
+ 		{"Up", farmlisten.State{Farms: connected}, true, ""},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/farmlisten/update.go b/internal/farmlisten/update.go
+new file mode 100644
+index 000000000..0b14d6b27
+--- /dev/null
++++ b/internal/farmlisten/update.go
+@@ -0,0 +1,118 @@
++// update.go sends a held farm this hub's farm server binary when the farm runs another build.
++
++package farmlisten
++
++import (
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"io"
++	"os"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// shortBuildDigits is how many hex digits of a build id a message names.
++const shortBuildDigits = 12
++
++// update sends held's farm the farm server binary FarmBinary names when hello names another build id.
++// It reads that binary's build id at each call, so a rebuilt one is sent at the farm's next connection.
++// It reports whether the farm is then sent no Provision: it is updated, or the binary cannot be read.
++// The held farm is down for this hub meanwhile, with the cause.
++// An empty FarmBinary sends nothing.
++func (h *hub) update(held *heldFarm, hello farmwire.Hello) bool {
++	if h.opts.FarmBinary == "" {
++		return false
++	}
++	binary, err := os.Open(h.opts.FarmBinary)
++	build := ""
++	if err == nil {
++		defer binary.Close()
++		build, err = digestOf(binary)
++	}
++	if err != nil {
++		h.markDown(held, fmt.Sprintf("this hub cannot read the lymfarm installed beside its lym: %v; "+
++			"way forward: run `go run ./tools/deploy` in lym's repository", err))
++		return true
++	}
++	if build == hello.BuildID {
++		return false
++	}
++	h.markDown(held, fmt.Sprintf("the farm runs lymfarm build %s and this hub's is build %s; "+
++		"way forward: the farm takes this hub's build once its active runs end, and then connects again",
++		shortBuild(hello.BuildID), shortBuild(build)))
++	logger.Info("farmlisten: sending a farm this hub's farm server binary", "machine", held.farm.Machine, "build", build)
++	if err := sendBinary(held.conn, binary, build); err != nil {
++		logger.Warn("farmlisten: a farm got no whole farm server binary, and its connection is closed",
++			"machine", held.farm.Machine, "err", err)
++		held.conn.Close()
++	}
++	return true
++}
++
++// markDown records cause as why held's farm takes no run of this hub.
++func (h *hub) markDown(held *heldFarm, cause string) {
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	held.farm.Down = cause
++	if h.held == held {
++		h.record.Farms = []Farm{held.farm}
++		h.writeRecord()
++	}
++}
++
++// digestOf returns the SHA-256 in hex of what file holds from its current offset on.
++func digestOf(file *os.File) (string, error) {
++	digest := sha256.New()
++	if _, err := io.Copy(digest, file); err != nil {
++		return "", fmt.Errorf("farmlisten: read the farm server binary: %w", err)
++	}
++	return hex.EncodeToString(digest.Sum(nil)), nil
++}
++
++// sendBinary sends conn an UpdateRequest naming build, and then binary from its start in UpdateChunk frames.
++// The last chunk is marked; an empty binary is one empty chunk.
++func sendBinary(conn *farmwire.Conn, binary *os.File, build string) error {
++	if err := sendMessage(conn, farmwire.FrameUpdateRequest, farmwire.UpdateRequest{SHA256: build}); err != nil {
++		return err
++	}
++	info, err := binary.Stat()
++	if err != nil {
++		return fmt.Errorf("farmlisten: read the farm server binary: %w", err)
++	}
++	if _, err := binary.Seek(0, io.SeekStart); err != nil {
++		return fmt.Errorf("farmlisten: read the farm server binary: %w", err)
++	}
++	size := info.Size()
++	piece := make([]byte, farmwire.MaxChunkBytes)
++	for offset := int64(0); ; {
++		n, err := io.ReadFull(binary, piece[:min(int64(len(piece)), size-offset)])
++		if err != nil {
++			return fmt.Errorf("farmlisten: read the farm server binary: %w", err)
++		}
++		last := offset+int64(n) == size
++		if err := sendMessage(conn, farmwire.FrameUpdateChunk, farmwire.UpdateChunk{Offset: offset, Data: piece[:n], Last: last}); err != nil {
++			return err
++		}
++		if last {
++			return nil
++		}
++		offset += int64(n)
++	}
++}
++
++// sendMessage sends message to conn as the JSON body of a frame of frameType.
++func sendMessage(conn *farmwire.Conn, frameType farmwire.FrameType, message any) error {
++	body, err := json.Marshal(message)
++	if err != nil {
++		panic(err)
++	}
++	return conn.Send(farmwire.Frame{Type: frameType, Body: body})
++}
++
++// shortBuild returns the first hex digits of build id, as a message names it.
++func shortBuild(id string) string {
++	return id[:min(len(id), shortBuildDigits)]
++}
+diff --git a/internal/farmlisten/update_test.go b/internal/farmlisten/update_test.go
+new file mode 100644
+index 000000000..184c7f60d
+--- /dev/null
++++ b/internal/farmlisten/update_test.go
+@@ -0,0 +1,138 @@
++// update_test.go covers what the listener sends a farm whose build differs from the farm server binary beside its lym.
++// The farm end is in the test.
++
++package farmlisten_test
++
++import (
++	"bytes"
++	"context"
++	"crypto/rand"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"net"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// greetAs dials address as a farm of build, says Hello and reads the candidates the listener sends back.
++func greetAs(t *testing.T, address, build string) *farmwire.Conn {
++	t.Helper()
++	raw, err := net.Dial("tcp", address)
++	if err != nil {
++		t.Fatal(err)
++	}
++	conn, err := farmwire.Handshake(context.Background(), raw, farmwire.RoleFarm, farmToken, rand.Reader, farmwire.DefaultTiming())
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { conn.Close() })
++	hello, err := json.Marshal(farmwire.Hello{BuildID: build, Protocol: farmwire.ProtocolVersion, Slots: 1, Machine: "septim"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := conn.Send(farmwire.Frame{Type: farmwire.FrameHello, Body: hello}); err != nil {
++		t.Fatal(err)
++	}
++	if frame, err := conn.Receive(); err != nil || frame.Type != farmwire.FrameCandidates {
++		t.Fatalf("first frame = %+v, %v; want the candidates", frame, err)
++	}
++	return conn
++}
++
++// receiveBinary reads an UpdateRequest and the chunks after it from conn.
++// It returns the SHA-256 asked for and the binary.
++func receiveBinary(t *testing.T, conn *farmwire.Conn) (string, []byte) {
++	t.Helper()
++	frame, err := conn.Receive()
++	if err != nil || frame.Type != farmwire.FrameUpdateRequest {
++		t.Fatalf("frame after the candidates = %+v, %v; want an update request", frame, err)
++	}
++	var request farmwire.UpdateRequest
++	if err := json.Unmarshal(frame.Body, &request); err != nil {
++		t.Fatal(err)
++	}
++	var binary bytes.Buffer
++	for {
++		frame, err := conn.Receive()
++		if err != nil || frame.Type != farmwire.FrameUpdateChunk {
++			t.Fatalf("frame within the binary = %+v, %v; want a chunk", frame, err)
++		}
++		var chunk farmwire.UpdateChunk
++		if err := json.Unmarshal(frame.Body, &chunk); err != nil {
++			t.Fatal(err)
++		}
++		if chunk.Offset != int64(binary.Len()) {
++			t.Fatalf("chunk offset = %d; want %d", chunk.Offset, binary.Len())
++		}
++		binary.Write(chunk.Data)
++		if chunk.Last {
++			return request.SHA256, binary.Bytes()
++		}
++	}
++}
++
++func TestAFarmIsSentTheFarmServerBinaryBesideLymWhenItsBuildDiffers(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	// Two whole chunks and a part of a third, so the chunks' offsets and the last one's mark are each read.
++	binary := bytes.Repeat([]byte("lymfarm-"), farmwire.MaxChunkBytes/4+3)
++	path := filepath.Join(t.TempDir(), "lymfarm")
++	if err := os.WriteFile(path, binary, 0o755); err != nil {
++		t.Fatal(err)
++	}
++	sum := sha256.Sum256(binary)
++	build := hex.EncodeToString(sum[:])
++	start := func(t *testing.T, farmBinary string) (string, farmlisten.Paths) {
++		t.Helper()
++		paths := farmkit.ShortPaths(t)
++		opts, _ := startOnFreePort(t, paths, func(opts *farmlisten.Options) { opts.FarmBinary = farmBinary })
++		return opts.Addr, paths
++	}
++	downWith := func(cause string) func(farmlisten.State) bool {
++		return func(s farmlisten.State) bool { return len(s.Farms) == 1 && strings.Contains(s.Farms[0].Down, cause) }
++	}
++
++	t.Run("AFarmOfAnotherBuildIsSentTheBinaryAndIsDownUntilItConnectsAgain", func(t *testing.T) {
++		t.Parallel()
++		address, paths := start(t, path)
++
++		conn := greetAs(t, address, strings.Repeat("0", 64))
++
++		asked, got := receiveBinary(t, conn)
++		if asked != build || !bytes.Equal(got, binary) {
++			t.Errorf("update = %s with %d bytes; want %s with the %d bytes of the binary", asked, len(got), build, len(binary))
++		}
++		record := waitState(t, paths, downWith("takes this hub's build once its active runs end"))
++		if reason := record.DownReason(true); !strings.Contains(reason, "build "+build[:12]) {
++			t.Errorf("DownReason() = %q; want it to name this hub's build", reason)
++		}
++	})
++
++	t.Run("AFarmOfThisBuildIsSentTheProvision", func(t *testing.T) {
++		t.Parallel()
++		address, _ := start(t, path)
++
++		conn := greetAs(t, address, build)
++
++		if frame, err := conn.Receive(); err != nil || frame.Type != farmwire.FrameProvision {
++			t.Errorf("frame after the candidates = %+v, %v; want the Provision", frame, err)
++		}
++	})
++
++	t.Run("ABinaryThatCannotBeReadKeepsTheFarmDownWithTheCause", func(t *testing.T) {
++		t.Parallel()
++		address, paths := start(t, filepath.Join(t.TempDir(), "missing"))
++
++		greetAs(t, address, build)
++
++		waitState(t, paths, downWith("cannot read the lymfarm installed beside its lym"))
++	})
++}
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index 82eaa8a66..f57fd0e3c 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -10,6 +10,7 @@ import (
+ 	"path/filepath"
+ 	"slices"
+ 	"sync"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -37,12 +38,18 @@ type connection struct {
+ 	// whether the caller's Provision arrived, and the spool its Go distribution's stream fills.
+ 	provisionSeen bool
+ 	goStream      *spool
++	// updateSeen and incoming belong to the goroutine that reads the frames too:
++	// whether the caller asked for an update, and the update it sends, nil while it sends none.
++	updateSeen bool
++	incoming   *incomingUpdate
+ 
+-	// mu guards runs, waiting and the fields of each run.
++	// mu guards runs, waiting, mismatch and the fields of each run.
+ 	mu   sync.Mutex
+ 	runs map[uint32]*callerRun
+ 	// waiting are the lease requests that arrived before provisioned closed and are not yet queued, in arrival order.
+ 	waiting []waitingLease
++	// mismatch says why the farm grants no run of the caller, whose build differs from the farm's; empty while it may.
++	mismatch string
+ }
+ 
+ // waitingLease is a lease request that waits for the caller's Provision to end, and the run it makes.
+@@ -98,6 +105,7 @@ func (d *dialer) serveRuns(ctx context.Context, conn *farmwire.Conn) error {
+ 	for _, id := range ids {
+ 		c.cancelRun(id)
+ 	}
++	d.updates.leave(c)
+ 	return err
+ }
+ 
+@@ -119,7 +127,65 @@ func (c *connection) control(frame farmwire.Frame) {
+ 		if c.goStream != nil {
+ 			c.goStream.receive(frame)
+ 		}
++	case farmwire.FrameUpdateRequest:
++		c.requestUpdate(frame.Body)
++	case farmwire.FrameUpdateChunk:
++		if c.incoming != nil {
++			c.dialer.updates.receive(c.incoming, frame.Body)
++		}
++	}
++}
++
++// requestUpdate takes the caller's request to update the farm to the build its body names; a later one is ignored.
++// A caller of another build than the farm's is granted no run from then on.
++// The farm takes its binary when it can, and otherwise tells the caller why it takes no run of it.
++func (c *connection) requestUpdate(body []byte) {
++	if c.updateSeen {
++		return
++	}
++	c.updateSeen = true
++	var request farmwire.UpdateRequest
++	if err := json.Unmarshal(body, &request); err != nil || !farmwire.IsHex256(request.SHA256) {
++		logger.Warn("farmserve: ignored an update request that names no SHA-256", "hub", c.dialer.hub, "err", err)
++		return
++	}
++	own := c.dialer.opts.BuildID
++	if request.SHA256 == own {
++		return
++	}
++	c.mu.Lock()
++	c.mismatch = fmt.Sprintf("the farm runs lymfarm build %s and the caller's is build %s, so it grants the caller no run; "+
++		"way forward: the farm takes the caller's build once its active runs end", shortBuild(own), shortBuild(request.SHA256))
++	c.mu.Unlock()
++	incoming, refusal := c.dialer.updates.begin(c, request.SHA256)
++	if refusal != "" {
++		logger.Warn("farmserve: a caller of another build is refused its update", "hub", c.dialer.hub, "cause", refusal)
++		// Sent aside, since a send can block on the peer.
++		c.dialer.running.Go(func() { c.refuseRuns(refusal) })
++		return
+ 	}
++	c.incoming = incoming
++}
++
++// refuseRuns makes the farm grant no run of the caller from now on, for cause, and tells the caller why.
++// It sends, so it never runs on the goroutine that reads the frames.
++func (c *connection) refuseRuns(cause string) {
++	c.mu.Lock()
++	c.mismatch = cause
++	c.mu.Unlock()
++	c.send(farmwire.FrameProvisionState, 0, farmwire.ProvisionState{Down: cause})
++}
++
++// closeAt closes the connection at until, so the caller connects again then; a connection that ended first is left alone.
++func (c *connection) closeAt(until time.Time) {
++	wait := until.Sub(c.dialer.opts.Now())
++	c.dialer.running.Go(func() {
++		select {
++		case <-c.dialer.opts.After(wait):
++			c.conn.Close()
++		case <-c.ctx.Done():
++		}
++	})
+ }
+ 
+ // beginProvision starts meeting the caller's Provision in body; a later one on the connection is ignored.
+@@ -187,6 +253,7 @@ func (c *connection) finishProvision(installed []string, down string) {
+ 
+ // requestLease queues the lease request in body once the caller's Provision has ended.
+ // A request that arrives while earlier ones still wait joins them, so requests are queued in arrival order.
++// A caller of another build than the farm's is refused at once.
+ func (c *connection) requestLease(body []byte) {
+ 	var request farmwire.LeaseRequest
+ 	if err := json.Unmarshal(body, &request); err != nil {
+@@ -195,6 +262,13 @@ func (c *connection) requestLease(body []byte) {
+ 	}
+ 	run := &callerRun{}
+ 	c.mu.Lock()
++	if c.mismatch != "" {
++		refusal := farmwire.LeaseAnswer{RunID: request.RunID, Machine: c.dialer.opts.Machine, Refusal: c.mismatch}
++		c.mu.Unlock()
++		// Sent aside, since a send can block on the peer.
++		c.dialer.running.Go(func() { c.send(farmwire.FrameLeaseAnswer, request.RunID, refusal) })
++		return
++	}
+ 	if _, known := c.runs[request.RunID]; known {
+ 		c.mu.Unlock()
+ 		return
+diff --git a/internal/farmserve/dial.go b/internal/farmserve/dial.go
+index 0b9aaf3c9..f813f3ede 100644
+--- a/internal/farmserve/dial.go
++++ b/internal/farmserve/dial.go
+@@ -38,6 +38,8 @@ type dialer struct {
+ 	sched *scheduler
+ 	// machine is the farm machine's provisioning, which every pairing shares.
+ 	machine *machine
++	// updates takes the updates of every pairing's caller.
++	updates *updater
+ 	// root holds the run directories; nil when the server has none, and then sched grants nothing.
+ 	root *ramRoot
+ 	// connections counts the connections served.
+@@ -47,11 +49,11 @@ type dialer struct {
+ }
+ 
+ // newDialer returns the dial loop state of pairing, whose runs take sched's slots and root's directories.
+-// Its caller's Provisions are met on machine.
+-func newDialer(opts Options, sched *scheduler, root *ramRoot, machine *machine, pairing farmwire.Pairing) *dialer {
++// Its caller's Provisions are met on machine, and its updates taken by updates.
++func newDialer(opts Options, sched *scheduler, root *ramRoot, machine *machine, updates *updater, pairing farmwire.Pairing) *dialer {
+ 	return &dialer{
+ 		opts: opts, hub: pairing.Hub, pairing: pairing, token: pairingToken(pairing),
+-		sched: sched, root: root, machine: machine,
++		sched: sched, root: root, machine: machine, updates: updates,
+ 	}
+ }
+ 
+@@ -156,6 +158,7 @@ func (d *dialer) pass(ctx context.Context) (*farmwire.Conn, time.Time) {
+ 		}
+ 		d.proofWarned = false
+ 		logger.Info("farmserve: connected", "hub", d.hub, "address", address)
++		d.updates.connected()
+ 		return conn, started
+ 	}
+ 	return nil, time.Time{}
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 34205dfa4..5170a55b9 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -35,6 +35,30 @@
+ // A start whose handoff the socket answers on none of its tries, a second apart, returns ErrRunning.
+ // The error names the holder's pid and the command that stops it.
+ //
++// # Update
++//
++// A caller whose farm server binary is of another build than the server's asks for an update by the binary's SHA-256.
++// The server grants that caller no run from then on.
++// It takes one update at a time, and at most one per DefaultUpdateEvery.
++// While it takes one, every new grant of every caller waits, and the queue report names the update as its hold.
++// The binary arrives in chunks into a file in the install directory, and must match the SHA-256 asked for.
++// Once no run holds slots and no provision runs, the server runs the binary's probe mode with its own flags.
++// A probe that passes and prints the server's handshake version puts the binary in place.
++// The new binary takes the installed server's path, the server's own binary is kept as the previous one,
++// and the process restarts as the new one with the swapped flag.
++// A server the start script started as the previous binary keeps it in place.
++// The restart keeps the pid, the namespaces and the RAM root, reads no pairing and serves the stored ones.
++// It removes the previous binary once it has connected to a caller.
++// A swapped start whose start probes fail puts the previous binary back and restarts as it.
++// An update whose probe fails, or whose swapped start failed so, is refused for good, and its caller is told the cause.
++// That refusal lasts until the caller's build changes.
++// The install directory's update record keeps the last swap's time and the refused build across restarts.
++// An update asked for within the bound of the last swap is refused until the bound has passed;
++// the farm then closes that caller's connection, so its next one asks again.
++// An update asked for while another is taken is refused, and its connection is closed once that one ends.
++// A lost connection, a chunk out of order or a binary that does not match gives an update up before it arrived whole.
++// A start removes the files of updates an earlier server left in the install directory.
++//
+ // # RAM root
+ //
+ // The files of a run live in a tmpfs the server mounts, once it holds its lock.
+@@ -114,6 +138,8 @@
+ // One install runs at a time, and a lost connection does not cut it short.
+ // A Provision that fails refuses every lease of its connection, and the farm's answer names the packages and the cause.
+ // No run starts an install.
++// No provision starts while an update is put in place, and the update waits for those in progress.
++// A provision that arrives meanwhile waits for the update to end, and fails once the server ends first.
+ //
+ // # Runs
+ //
+diff --git a/internal/farmserve/provision.go b/internal/farmserve/provision.go
+index 0783b0f8a..00879f56b 100644
+--- a/internal/farmserve/provision.go
++++ b/internal/farmserve/provision.go
+@@ -290,6 +290,71 @@ type machine struct {
+ 
+ 	// goStoring makes the check that a version is kept and the keeping of it one step.
+ 	goStoring sync.Mutex
++
++	// provisionsMu guards provisions, swapReleased and provisionsIdle.
++	provisionsMu sync.Mutex
++	// provisions counts the provisions in progress.
++	provisions int
++	// swapReleased is non-nil while an update is put in place, which no provision may run beside.
++	// It is closed once that update was not put in place.
++	swapReleased chan struct{}
++	// provisionsIdle is closed once no provision runs while an update is put in place; nil once closed.
++	provisionsIdle chan struct{}
++}
++
++// enterProvision counts a provision in progress once no update is being put in place.
++// It waits while one is, and reports false when ctx ends first.
++func (m *machine) enterProvision(ctx context.Context) bool {
++	for {
++		m.provisionsMu.Lock()
++		released := m.swapReleased
++		if released == nil {
++			m.provisions++
++			m.provisionsMu.Unlock()
++			return true
++		}
++		m.provisionsMu.Unlock()
++		select {
++		case <-released:
++		case <-ctx.Done():
++			return false
++		}
++	}
++}
++
++// leaveProvision ends the count of a provision that enterProvision counted.
++func (m *machine) leaveProvision() {
++	m.provisionsMu.Lock()
++	defer m.provisionsMu.Unlock()
++	m.provisions--
++	if m.provisions == 0 && m.provisionsIdle != nil {
++		close(m.provisionsIdle)
++		m.provisionsIdle = nil
++	}
++}
++
++// holdProvisions holds off every later provision for an update and returns a channel closed once none runs.
++func (m *machine) holdProvisions() <-chan struct{} {
++	m.provisionsMu.Lock()
++	defer m.provisionsMu.Unlock()
++	m.swapReleased = make(chan struct{})
++	idle := make(chan struct{})
++	if m.provisions == 0 {
++		close(idle)
++	} else {
++		m.provisionsIdle = idle
++	}
++	return idle
++}
++
++// releaseProvisions lets the provisions that wait run, once an update was not put in place.
++func (m *machine) releaseProvisions() {
++	m.provisionsMu.Lock()
++	defer m.provisionsMu.Unlock()
++	if m.swapReleased != nil {
++		close(m.swapReleased)
++	}
++	m.swapReleased, m.provisionsIdle = nil, nil
+ }
+ 
+ // state returns the machine's provisioning as a Hello reports it, with the installed packages of named.
+@@ -359,7 +424,19 @@ func readTmuxLine() string {
+ // stream, when not nil, is the Go distribution of request's version, which is kept in the Go directory.
+ // staging is the directory the stream is spooled and unpacked in, removed before it returns.
+ // It returns why the farm takes no run of the caller, with the way forward, when a step fails.
++// It starts nothing while an update is put in place, and that update waits for it to end.
++// A provision that arrives during an update waits for it, and fails once ctx ends first.
+ func (m *machine) provision(ctx context.Context, request farmwire.Provision, stream *spool, staging string) ([]string, string) {
++	if !m.enterProvision(ctx) {
++		if stream != nil {
++			_ = stream.Close()
++		}
++		if err := os.RemoveAll(staging); err != nil {
++			logger.Warn("farmserve: a Go distribution's staging directory is left behind", "dir", staging, "err", err)
++		}
++		return nil, "the farm server is restarting into an update; way forward: its next connection to the caller provisions it"
++	}
++	defer m.leaveProvision()
+ 	if stream != nil {
+ 		err := m.storeGo(request.GoVersion, stream, staging)
+ 		if err != nil {
+diff --git a/internal/farmserve/restart_linux.go b/internal/farmserve/restart_linux.go
+new file mode 100644
+index 000000000..9a0e764c7
+--- /dev/null
++++ b/internal/farmserve/restart_linux.go
+@@ -0,0 +1,21 @@
++// restart_linux.go replaces the server's process with a start of the binary an update put in place.
++
++package farmserve
++
++import (
++	"fmt"
++	"os"
++	"syscall"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// restartAs replaces this process with binary's serve mode, started with args and the swapped flag.
++// The process keeps its pid, its namespaces and its RAM root; every descriptor Go opened closes.
++// It returns only when the exec fails.
++func restartAs(binary string, args []string) error {
++	argv := append(append([]string{binary, farmwire.ServeMode}, withoutFlag(args, farmwire.SwappedFlag)...), farmwire.SwappedFlag)
++	logger.Info("farmserve: restarting as the binary an update put in place", "binary", binary)
++	return fmt.Errorf("farmserve: restart as %s: %w", binary, syscall.Exec(binary, argv, os.Environ()))
++}
+diff --git a/internal/farmserve/restart_other.go b/internal/farmserve/restart_other.go
+new file mode 100644
+index 000000000..2dbd901d1
+--- /dev/null
++++ b/internal/farmserve/restart_other.go
+@@ -0,0 +1,12 @@
++//go:build !linux
++
++// restart_other.go refuses the restart into an update where the farm server does not run.
++
++package farmserve
++
++import "errors"
++
++// restartAs refuses, since a farm server restarts into an update on Linux alone.
++func restartAs(string, []string) error {
++	return errors.New("farmserve: a farm server restarts into an update on Linux alone")
++}
+diff --git a/internal/farmserve/runsession_integration_linux_test.go b/internal/farmserve/runsession_integration_linux_test.go
+index 52b9ac22c..10262ad05 100644
+--- a/internal/farmserve/runsession_integration_linux_test.go
++++ b/internal/farmserve/runsession_integration_linux_test.go
+@@ -478,10 +478,16 @@ func TestRunSession(t *testing.T) {
+ 
+ // leaseOn returns a lease of one slot on farm, released with the test.
+ func leaseOn(t *testing.T, farm farmkit.Farm[*exec.Cmd]) *gateslot.FarmLease {
++	t.Helper()
++	return leaseThrough(t, farm.Paths)
++}
++
++// leaseThrough returns a lease of one slot through the listener of paths, released with the test.
++func leaseThrough(t *testing.T, paths farmlisten.Paths) *gateslot.FarmLease {
+ 	t.Helper()
+ 	ctx, cancel := context.WithTimeout(context.Background(), sessionDeadline)
+ 	defer cancel()
+-	lease, err := gateslot.RequestFarmLease(ctx, farm.Paths.Socket, farmwire.LeaseRequest{Slots: 1, Tier: "tier1"})
++	lease, err := gateslot.RequestFarmLease(ctx, paths.Socket, farmwire.LeaseRequest{Slots: 1, Tier: "tier1"})
+ 	if err != nil {
+ 		t.Fatalf("RequestFarmLease() error = %v", err)
+ 	}
+diff --git a/internal/farmserve/scheduler.go b/internal/farmserve/scheduler.go
+index 6c12c9b6d..6f05289a1 100644
+--- a/internal/farmserve/scheduler.go
++++ b/internal/farmserve/scheduler.go
+@@ -68,6 +68,10 @@ type scheduler struct {
+ 	// idle is made once the scheduler drains, and closed once no run holds slots after that; nil while it does not drain.
+ 	idle       chan struct{}
+ 	idleClosed bool
++	// update names the update every new grant waits for, "" while none is pending.
++	// updateIdle is closed once no run holds slots while update is set; nil once closed and while none is pending.
++	update     string
++	updateIdle chan struct{}
+ }
+ 
+ // drainRefusal is the refusal of every request a draining scheduler answers.
+@@ -158,7 +162,7 @@ func (s *scheduler) measure() measurement {
+ 	for _, held := range s.holders {
+ 		free -= held.slots
+ 	}
+-	needed := len(s.queue) > 0 && s.idle == nil && !s.trimming && s.queue[0].slots <= free
++	needed := len(s.queue) > 0 && s.idle == nil && s.update == "" && !s.trimming && s.queue[0].slots <= free
+ 	s.mu.Unlock()
+ 	if !needed {
+ 		return measurement{}
+@@ -172,9 +176,20 @@ func (s *scheduler) measure() measurement {
+ // It reports true when the caller is to run a trim, which it has marked as running.
+ // It also reports true for again when the queue's head needed a measurement that measured did not take.
+ // The caller then measures again.
++// A pending update answers nothing: it holds the queue, and is told once no run holds slots.
+ func (s *scheduler) grantHeads(measured measurement) (trim, again bool) {
+ 	var answers []func()
+ 	s.mu.Lock()
++	if s.update != "" && s.idle == nil {
++		s.hold = s.update
++		if len(s.holders) == 0 && s.updateIdle != nil {
++			close(s.updateIdle)
++			s.updateIdle = nil
++		}
++		s.signalWatchersLocked()
++		s.mu.Unlock()
++		return false, false
++	}
+ 	free := s.slots
+ 	for _, held := range s.holders {
+ 		free -= held.slots
+@@ -221,17 +236,50 @@ func (s *scheduler) grantHeads(measured measurement) (trim, again bool) {
+ 		close(s.idle)
+ 		s.idleClosed = true
+ 	}
++	s.signalWatchersLocked()
++	s.mu.Unlock()
++	for _, answer := range answers {
++		answer()
++	}
++	return trim, again
++}
++
++// signalWatchersLocked signals every watcher that the holders, the queue or the hold may have changed.
++// The caller holds mu.
++func (s *scheduler) signalWatchersLocked() {
+ 	for watcher := range s.watchers {
+ 		select {
+ 		case watcher <- struct{}{}:
+ 		default:
+ 		}
+ 	}
++}
++
++// holdForUpdate holds every new grant for the update reason names, which the queue report names as its hold.
++// The granted runs go on.
++// It returns a channel that is closed once no run holds slots.
++func (s *scheduler) holdForUpdate(reason string) <-chan struct{} {
++	idle := make(chan struct{})
++	s.mu.Lock()
++	s.update, s.updateIdle = reason, idle
+ 	s.mu.Unlock()
+-	for _, answer := range answers {
+-		answer()
+-	}
+-	return trim, again
++	s.grant()
++	return idle
++}
++
++// endUpdateHold lifts the hold of a pending update and grants what then fits.
++func (s *scheduler) endUpdateHold() {
++	s.mu.Lock()
++	s.update, s.updateIdle, s.hold = "", nil, ""
++	s.mu.Unlock()
++	s.grant()
++}
++
++// draining reports whether the scheduler drains.
++func (s *scheduler) draining() bool {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	return s.idle != nil
+ }
+ 
+ // admission is how the head of the queue is answered: held for a trim, refused, or granted when both are empty.
+diff --git a/internal/farmserve/scheduler_test.go b/internal/farmserve/scheduler_test.go
+index e0e9e760f..373646942 100644
+--- a/internal/farmserve/scheduler_test.go
++++ b/internal/farmserve/scheduler_test.go
+@@ -116,6 +116,38 @@ func TestScheduler(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("AnUpdateHoldsEveryNewGrantUntilItEnds", func(t *testing.T) {
++		t.Parallel()
++		s, log := schedulerOf(1, 8000, nil), &answerLog{}
++		log.ask(s, 1, 1, 0)
++
++		idle := s.holdForUpdate("update: build b")
++		log.ask(s, 2, 1, 0)
++
++		select {
++		case <-idle:
++			t.Fatal("the update was told the farm is idle while run 1 held its slot")
++		default:
++		}
++		s.release("hub", 1)
++		select {
++		case <-idle:
++		default:
++			t.Error("the update was not told the farm is idle once run 1 released its slot")
++		}
++		checkGrants(t, log, 1)
++		if hold := s.report().Hold; hold != "update: build b" {
++			t.Errorf("hold = %q; want the update", hold)
++		}
++
++		s.endUpdateHold()
++
++		checkGrants(t, log, 1, 2)
++		if hold := s.report().Hold; hold != "" {
++			t.Errorf("hold once the update ended = %q; want none", hold)
++		}
++	})
++
+ 	t.Run("ASecondRequestWaitsForTheRelease", func(t *testing.T) {
+ 		t.Parallel()
+ 		s, log := schedulerOf(1, 8000, nil), &answerLog{}
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index d9085501d..91dd159c2 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+ // threadsPerSlot is how many hardware threads one run slot takes.
+@@ -42,7 +43,18 @@ type Options struct {
+ 	CacheBoundMB int64
+ 	// Pairing yields the one pairing this start stores.
+ 	Pairing io.Reader
++	// Args are the serve mode's flags this server was started with, past the mode word.
++	// An update's probe and the restart into it take them too.
++	Args []string
++	// Swapped says this start follows an update that put the server's binary in place.
++	// It reads no pairing and serves the stored ones.
++	// It waits on the children the replaced image left, before it starts a child of its own.
++	// When its start probes fail, it puts the previous binary back and restarts as it.
++	Swapped bool
++	// UpdateEvery is the shortest time between two updates; 0 means DefaultUpdateEvery.
++	UpdateEvery time.Duration
+ 	// BuildID, Machine and Slots are what the server tells each caller about itself.
++	// A caller whose build id differs updates the server.
+ 	BuildID string
+ 	Machine string
+ 	Slots   int
+@@ -124,6 +136,11 @@ func BuildID(path string) (string, error) {
+ // It returns ErrRunning, with the way to stop the holder, when that server's handoff socket answers no try.
+ // It returns an error naming the field for a pairing it cannot serve,
+ // and an error wrapping ctx's error when ctx ends before the pairing is read.
++// A caller of another build may update the server.
++// Run then replaces the process with a swapped start of the binary the update put in place.
++// It returns only when that fails.
++// A swapped start reads no pairing, and returns ErrRunning when another server holds the lock.
++// When its start probes fail it puts the previous binary back and restarts as it.
+ func Run(ctx context.Context, opts Options) error {
+ 	if opts.Dial == nil {
+ 		opts.Dial = (&net.Dialer{Timeout: farmwire.DefaultTiming().Silence}).DialContext
+@@ -155,62 +172,104 @@ func Run(ctx context.Context, opts Options) error {
+ 	if opts.CacheBoundMB == 0 {
+ 		opts.CacheBoundMB = DefaultCacheBoundMB
+ 	}
++	if opts.UpdateEvery == 0 {
++		opts.UpdateEvery = DefaultUpdateEvery
++	}
++
++	restart, err := serveHeld(ctx, opts)
++	if err != nil || restart == "" {
++		return err
++	}
++	// After serveHeld, so the lock is released and the pid file removed before the process is replaced.
++	return restartAs(restart, opts.Args)
++}
+ 
++// serveHeld serves under the install directory's lock until ctx ends, a drain does or an update is put in place.
++// It returns the binary to restart as once the server ended for an update, or a swapped start put the previous one back.
++func serveHeld(ctx context.Context, opts Options) (string, error) {
+ 	lockPath := filepath.Join(opts.InstallDir, lymdirs.FarmServerLockName)
+ 	pidPath := filepath.Join(opts.InstallDir, lymdirs.FarmServerPidName)
+ 	held, ok, err := lock.TryAcquireWriteLock(lockPath)
+ 	if err != nil {
+-		return fmt.Errorf("farmserve: lock %s: %w", lockPath, err)
++		return "", fmt.Errorf("farmserve: lock %s: %w", lockPath, err)
+ 	}
+ 	// A start that hands its pairing over reads it first; one that holds the lock reads it once the root is ready.
+ 	var handed *farmwire.Pairing
+ 	if !ok {
++		// A swapped start has no pairing to hand over, so the server that took the lock meanwhile serves alone.
++		if opts.Swapped {
++			return "", runningError(lockPath, pidPath)
++		}
+ 		pairing, err := readPairingUntilDone(ctx, opts)
+ 		if err != nil {
+-			return err
++			return "", err
+ 		}
+ 		if held, err = handOff(ctx, opts, pairing, lockPath, pidPath); held == nil {
+-			return err
++			return "", err
+ 		}
+ 		handed = &pairing
+ 	}
+ 	defer held.Release()
++	if opts.Swapped {
++		// Before the start probes, which spawn the runner's probe.
++		reapReplacedImageChildren()
++	}
+ 	if opts.Probe != nil {
+ 		if err := opts.Probe(); err != nil {
+-			return err
++			if !opts.Swapped {
++				return "", err
++			}
++			restored, restoreErr := restorePrevious(opts, err)
++			if restored == "" {
++				return "", errors.Join(err, restoreErr)
++			}
++			return restored, nil
+ 		}
+ 	}
+ 	if !opts.NonRoot {
+ 		prepareInstallDirs(opts.InstallDir, opts.GoDir, opts.RunnerBinary)
+ 	}
+ 	removeGoStaging(opts.GoDir)
++	removeUpdateLeftovers(opts.InstallDir)
+ 	// Before the pid file, so a pid file names a server whose root is already mounted and swept.
+ 	var root *ramRoot
+ 	if opts.RAMRoot != "" {
+ 		root = prepareRAMRoot(opts)
+ 	}
+ 	if err := fsx.AtomicWriteBytes(pidPath, []byte(strconv.Itoa(os.Getpid())+"\n")); err != nil {
+-		return fmt.Errorf("farmserve: write the pid file: %w", err)
++		return "", fmt.Errorf("farmserve: write the pid file: %w", err)
+ 	}
+ 	// Deferred after the lock's release, so it runs before it and never removes a later holder's file.
+ 	defer os.Remove(pidPath)
+ 
+-	if handed == nil {
++	if handed == nil && !opts.Swapped {
+ 		pairing, err := readPairingUntilDone(ctx, opts)
+ 		if err != nil {
+-			return err
++			return "", err
+ 		}
+ 		handed = &pairing
+ 	}
+-	if err := storePairing(opts.InstallDir, *handed); err != nil {
+-		return err
++	if handed != nil {
++		if err := storePairing(opts.InstallDir, *handed); err != nil {
++			return "", err
++		}
+ 	}
+ 	stored, err := loadPairings(opts.InstallDir)
+ 	if err != nil {
+-		return err
++		return "", err
+ 	}
+-	serveStored(ctx, opts, root, stored)
+-	return nil
++	return serveStored(ctx, opts, root, stored), nil
++}
++
++// reapReplacedImageChildren waits in the background on every child the replaced image left, so none stays a zombie.
++// A failure to list the children is warned about, and the start goes on.
++func reapReplacedImageChildren() {
++	pids, err := proc.ReapInheritedChildren()
++	if err != nil {
++		logger.Warn("farmserve: the children of the replaced image are not waited on", "err", err)
++		return
++	}
++	logger.Info("farmserve: waiting on the children of the replaced image", "pids", pids)
+ }
+ 
+ // readPairingUntilDone reads the pairing opts yields and refuses one this server cannot serve.
+@@ -227,24 +286,28 @@ type server struct {
+ 	sched   *scheduler
+ 	root    *ramRoot
+ 	machine *machine
++	updates *updater
+ 	// ctx ends the server, and stop ends ctx.
+ 	ctx  context.Context
+ 	stop context.CancelFunc
+ 	// loops counts the dial loops and the server's other goroutines.
+ 	loops sync.WaitGroup
+ 
+-	// mu guards dialers, draining and closed.
++	// mu guards dialers, draining, closed and restart.
+ 	mu      sync.Mutex
+ 	dialers map[string]*dialer
+ 	// draining is set once the server drains for a server of another handshake version.
+ 	draining bool
+ 	// closed is set once ctx has ended, after which no dial loop starts.
+ 	closed bool
++	// restart is the binary an update put in place, which the server restarts as once it has ended.
++	restart string
+ }
+ 
+-// serveStored holds a connection per stored pairing and takes the handoffs of later starts.
+-// It runs until ctx ends or a drain does, and returns once every dial loop and the runs of each have ended.
+-func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farmwire.Pairing) {
++// serveStored holds a connection per stored pairing and takes the handoffs of later starts and the updates of callers.
++// It runs until ctx ends, a drain does or an update is put in place.
++// It returns once every dial loop and the runs of each have ended, with the binary an update put in place, if any.
++func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farmwire.Pairing) string {
+ 	var gauge rootGauge = noRoot{dir: opts.RAMRoot}
+ 	if root != nil {
+ 		gauge = root
+@@ -259,6 +322,9 @@ func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farm
+ 		},
+ 		ctx: serving, stop: stop, dialers: map[string]*dialer{},
+ 	}
++	s.updates = &updater{
++		opts: opts, sched: s.sched, machine: s.machine, ctx: serving, restart: s.restartInto, goroutines: &s.loops,
++	}
+ 	s.mu.Lock()
+ 	for _, pairing := range stored {
+ 		s.startLocked(pairing)
+@@ -275,15 +341,26 @@ func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farm
+ 	s.closed = true
+ 	s.mu.Unlock()
+ 	s.loops.Wait()
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	return s.restart
+ }
+ 
+ // startLocked starts the dial loop of pairing, which is stored already; the caller holds mu.
+ func (s *server) startLocked(pairing farmwire.Pairing) {
+-	d := newDialer(s.opts, s.sched, s.root, s.machine, pairing)
++	d := newDialer(s.opts, s.sched, s.root, s.machine, s.updates, pairing)
+ 	s.dialers[pairing.Hub] = d
+ 	s.loops.Go(func() { d.loop(s.ctx) })
+ }
+ 
++// restartInto ends the server, which then restarts as binary.
++func (s *server) restartInto(binary string) {
++	s.mu.Lock()
++	s.restart = binary
++	s.mu.Unlock()
++	s.stop()
++}
++
+ // join stores pairing and serves it from now on, beside the server's other pairings.
+ // A pairing of a hub the server serves replaces that hub's for its next dial, and the runs of its held connection go on.
+ func (s *server) join(pairing farmwire.Pairing) error {
+diff --git a/internal/farmserve/serve_test.go b/internal/farmserve/serve_test.go
+index d6c1ada2b..dd699a710 100644
+--- a/internal/farmserve/serve_test.go
++++ b/internal/farmserve/serve_test.go
+@@ -441,6 +441,23 @@ func TestRun(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("AnUpdateFileAnEarlierServerLeftIsRemoved", func(t *testing.T) {
++		t.Parallel()
++		dir := t.TempDir()
++		leftover := filepath.Join(dir, lymdirs.FarmUpdatePrefix+"x")
++		if err := os.WriteFile(leftover, []byte("partial"), 0o600); err != nil {
++			t.Fatal(err)
++		}
++
++		if err := storeOnly(t, dir, pairingJSON(t, "hub", tokenOne, 1, "a:1")); err != nil {
++			t.Fatalf("Run() error = %v", err)
++		}
++
++		if _, err := os.Stat(leftover); !os.IsNotExist(err) {
++			t.Errorf("update file stat error = %v; want it removed", err)
++		}
++	})
++
+ 	t.Run("AHelloListsTheKeptGoAndThePackagesTheCallerNamedBefore", func(t *testing.T) {
+ 		t.Parallel()
+ 		dir := t.TempDir()
+diff --git a/internal/farmserve/update.go b/internal/farmserve/update.go
+new file mode 100644
+index 000000000..4fa33f02d
+--- /dev/null
++++ b/internal/farmserve/update.go
+@@ -0,0 +1,439 @@
++// update.go holds the farm server's self-update.
++// A caller of another build sends its farm server binary, which the server probes, puts in place and restarts as.
++// It also holds the record the install directory keeps of the updates across restarts.
++
++package farmserve
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"hash"
++	"io/fs"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++	"sync"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// DefaultUpdateEvery is the shortest time between two updates of a farm.
++const DefaultUpdateEvery = 10 * time.Minute
++
++// maxUpdateBytes bounds the binary an update may send, so a broken caller cannot fill the install directory.
++const maxUpdateBytes = 512 << 20
++
++// updateProbeBound bounds the probe of an update's binary.
++const updateProbeBound = 2 * time.Minute
++
++// updateProbeOutputDelay bounds how long the probe's output is read after the probe exited.
++const updateProbeOutputDelay = 10 * time.Second
++
++// shortBuildDigits is how many hex digits of a build id a message names.
++const shortBuildDigits = 12
++
++// refusedWayForward is the way forward of a refused build.
++// The farm takes that build again only once the caller's build changes.
++const refusedWayForward = "the farm takes this build again only once the caller's build changes: " +
++	"fix each cause it names, then deploy a new lym and lymfarm"
++
++// updateRecord is what the install directory keeps of the farm's updates across restarts.
++type updateRecord struct {
++	// Swapped is when the farm last put an update in place.
++	Swapped time.Time `json:"swapped"`
++	// Refused is the build id of the update the farm last refused for good, and Cause says why, with the way forward.
++	Refused string `json:"refused,omitempty"`
++	Cause   string `json:"cause,omitempty"`
++}
++
++// updateRecordPath returns the update record's path in installDir.
++func updateRecordPath(installDir string) string {
++	return filepath.Join(installDir, lymdirs.FarmUpdateRecordName)
++}
++
++// readUpdateRecord returns the update record of installDir.
++// A record that cannot be read is warned about and reads as empty.
++func readUpdateRecord(installDir string) updateRecord {
++	path := updateRecordPath(installDir)
++	record, _, err := state.ReadJSON[updateRecord](path, path+".lock")
++	if err != nil {
++		logger.Warn("farmserve: the update record is not read, so it reads as empty", "path", path, "err", err)
++	}
++	return record
++}
++
++// changeUpdateRecord applies change to the update record of installDir and writes it.
++// A write that fails is warned about.
++func changeUpdateRecord(installDir string, change func(*updateRecord)) {
++	record := readUpdateRecord(installDir)
++	change(&record)
++	path := updateRecordPath(installDir)
++	if err := state.WriteJSON(path, path+".lock", record); err != nil {
++		logger.Warn("farmserve: the update record is not written", "path", path, "err", err)
++	}
++}
++
++// removeUpdateLeftovers removes the files a server that ended left in installDir while it received an update's binary.
++func removeUpdateLeftovers(installDir string) {
++	leftovers, err := filepath.Glob(filepath.Join(installDir, lymdirs.FarmUpdatePrefix+"*"))
++	if err != nil {
++		logger.Warn("farmserve: the install directory's update leftovers are not listed", "dir", installDir, "err", err)
++		return
++	}
++	for _, leftover := range leftovers {
++		if err := os.Remove(leftover); err != nil {
++			logger.Warn("farmserve: an update leftover stays", "path", leftover, "err", err)
++		}
++	}
++}
++
++// updateRefusal returns why a farm whose update record is record takes no update to build at now, "" when it takes it.
++// An update the farm refused for good stays refused.
++// One asked for within every of the last swap is refused until that time has passed, which it also returns.
++func updateRefusal(record updateRecord, build string, now time.Time, every time.Duration) (refusal string, until time.Time) {
++	if build == record.Refused {
++		return record.Cause, time.Time{}
++	}
++	if next := record.Swapped.Add(every); now.Before(next) {
++		return fmt.Sprintf("the farm took an update at %s and takes at most one per %s, so it keeps its build for now; "+
++			"way forward: it takes lymfarm build %s at this caller's first connection after %s",
++			record.Swapped.UTC().Format(time.RFC3339), every, shortBuild(build), next.UTC().Format(time.RFC3339)), next
++	}
++	return "", time.Time{}
++}
++
++// shortBuild returns the first hex digits of build id, as a message names it.
++func shortBuild(id string) string {
++	return id[:min(len(id), shortBuildDigits)]
++}
++
++// withoutFlag returns args with every flag argument dropped.
++func withoutFlag(args []string, flag string) []string {
++	return slices.DeleteFunc(slices.Clone(args), func(arg string) bool { return arg == flag })
++}
++
++// updater takes the updates callers send, one at a time, and restarts the server as the binary it put in place.
++// It is safe for concurrent use.
++type updater struct {
++	opts    Options
++	sched   *scheduler
++	machine *machine
++	// ctx ends with the server.
++	ctx context.Context
++	// restart ends the server, which then restarts as binary.
++	restart func(binary string)
++	// goroutines counts the waits of the updates, which the server's end waits for.
++	goroutines *sync.WaitGroup
++	// connectedOnce removes the previous binary at a swapped start's first connection.
++	connectedOnce sync.Once
++
++	// mu guards pending, blocked and the received state of each update.
++	mu      sync.Mutex
++	pending *incomingUpdate
++	// blocked are the connections refused while pending was taken.
++	// Each is closed once pending ends, so its caller connects again and asks anew.
++	blocked []*connection
++}
++
++// incomingUpdate is the binary one caller sends, from its request until the server put it in place or gave it up.
++type incomingUpdate struct {
++	build string
++	conn  *connection
++	path  string
++	file  *os.File
++	// digest and size are those of what arrived so far.
++	digest hash.Hash
++	size   int64
++	// arrived is set, and whole closed, once the binary arrived whole and matched build.
++	arrived bool
++	whole   chan struct{}
++	// over is closed once the update is given up.
++	over chan struct{}
++}
++
++// begin takes c's request to update the farm to build, and returns the update it receives.
++// It returns why the farm takes no update instead.
++// While it takes one, every new grant of every caller waits for the update.
++// A refusal that lifts at a time closes c then, so its caller connects again and asks anew.
++func (u *updater) begin(c *connection, build string) (*incomingUpdate, string) {
++	u.mu.Lock()
++	defer u.mu.Unlock()
++	if u.sched.draining() {
++		return nil, drainRefusal
++	}
++	refusal, until := updateRefusal(readUpdateRecord(u.opts.InstallDir), build, u.opts.Now(), u.opts.UpdateEvery)
++	if refusal != "" {
++		if !until.IsZero() {
++			c.closeAt(until)
++		}
++		return nil, refusal
++	}
++	if u.pending != nil {
++		u.blocked = append(u.blocked, c)
++		return nil, fmt.Sprintf("the farm takes lymfarm build %s from another caller; "+
++			"way forward: this caller asks for its build again at its next connection, once that update has ended",
++			shortBuild(u.pending.build))
++	}
++	file, err := os.CreateTemp(u.opts.InstallDir, lymdirs.FarmUpdatePrefix+"*")
++	if err != nil {
++		return nil, fmt.Sprintf("the farm cannot receive an update: %v; "+
++			"way forward: free space on the farm machine's disk, then start the farm again from its shortcut", err)
++	}
++	p := &incomingUpdate{
++		build: build, conn: c, path: file.Name(), file: file, digest: sha256.New(),
++		whole: make(chan struct{}), over: make(chan struct{}),
++	}
++	u.pending = p
++	idle := u.sched.holdForUpdate("update: the farm takes lymfarm build " + shortBuild(build) +
++		" once its active runs end; new runs wait for it")
++	logger.Info("farmserve: taking an update", "hub", c.dialer.hub, "build", build)
++	u.goroutines.Go(func() { u.await(p, idle) })
++	return p, ""
++}
++
++// receive appends the chunk body carries to p's binary.
++// After the last chunk it closes whole once the binary matches p's build.
++// A chunk out of order, past maxUpdateBytes or ending a binary that does not match gives the update up.
++// It then closes the caller's connection, so its next one sends the binary again.
++// It runs on the goroutine that reads the caller's frames.
++func (u *updater) receive(p *incomingUpdate, body []byte) {
++	var chunk farmwire.UpdateChunk
++	decodeErr := json.Unmarshal(body, &chunk)
++	u.mu.Lock()
++	if u.pending != p || p.arrived {
++		u.mu.Unlock()
++		return
++	}
++	cause := ""
++	switch {
++	case decodeErr != nil:
++		cause = fmt.Sprintf("a chunk does not decode: %v", decodeErr)
++	case chunk.Offset != p.size:
++		cause = fmt.Sprintf("a chunk at offset %d arrived where %d was due", chunk.Offset, p.size)
++	case p.size+int64(len(chunk.Data)) > maxUpdateBytes:
++		cause = fmt.Sprintf("the binary passes the bound of %d bytes", maxUpdateBytes)
++	default:
++		cause = p.add(chunk)
++	}
++	u.mu.Unlock()
++	if cause != "" {
++		logger.Warn("farmserve: gave up an update", "build", p.build, "cause", cause)
++		p.conn.dialer.running.Go(func() {
++			u.giveUp(p, "the farm received no whole lymfarm build "+shortBuild(p.build)+": "+cause+
++				"; way forward: the caller's next connection sends it again")
++			p.conn.conn.Close()
++		})
++	}
++}
++
++// add writes chunk to p's file, and marks the binary arrived after the last chunk when it matches p's build.
++// It returns why the binary is given up, "" when it is not; the caller holds the updater's mu.
++func (p *incomingUpdate) add(chunk farmwire.UpdateChunk) string {
++	if _, err := p.file.Write(chunk.Data); err != nil {
++		return fmt.Sprintf("the binary cannot be written: %v", err)
++	}
++	p.digest.Write(chunk.Data)
++	p.size += int64(len(chunk.Data))
++	if !chunk.Last {
++		return ""
++	}
++	if got := hex.EncodeToString(p.digest.Sum(nil)); got != p.build {
++		return fmt.Sprintf("the binary that arrived has SHA-256 %s, not the %s asked for", shortBuild(got), shortBuild(p.build))
++	}
++	if err := p.file.Close(); err != nil {
++		return fmt.Sprintf("the binary cannot be written: %v", err)
++	}
++	p.arrived = true
++	close(p.whole)
++	return ""
++}
++
++// await puts p in place once it arrived whole, no run holds slots and no provision runs, and restarts the server as it.
++// It gives p up when the server ends first or the probe of p's binary fails.
++func (u *updater) await(p *incomingUpdate, idle <-chan struct{}) {
++	for _, ready := range []<-chan struct{}{p.whole, idle} {
++		select {
++		case <-ready:
++		case <-p.over:
++			return
++		case <-u.ctx.Done():
++			u.giveUp(p, "")
++			return
++		}
++	}
++	select {
++	case <-u.machine.holdProvisions():
++	case <-u.ctx.Done():
++		u.machine.releaseProvisions()
++		u.giveUp(p, "")
++		return
++	}
++	binary, refusal := u.swap(p)
++	if binary != "" {
++		u.restart(binary)
++		return
++	}
++	u.machine.releaseProvisions()
++	u.giveUp(p, refusal)
++}
++
++// giveUp ends p without putting it in place.
++// It removes the received file and lifts the hold on new grants.
++// It closes the connections refused meanwhile, so their callers ask anew.
++// A non-empty refusal is why the farm takes no run of p's caller, and the caller is told it.
++func (u *updater) giveUp(p *incomingUpdate, refusal string) {
++	u.mu.Lock()
++	if u.pending != p {
++		u.mu.Unlock()
++		return
++	}
++	u.pending = nil
++	blocked := u.blocked
++	u.blocked = nil
++	close(p.over)
++	u.mu.Unlock()
++	// A file closed after the last chunk refuses a second close, which removes nothing.
++	_ = p.file.Close()
++	if err := os.Remove(p.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		logger.Warn("farmserve: an update's binary stays in the install directory", "path", p.path, "err", err)
++	}
++	u.sched.endUpdateHold()
++	for _, c := range blocked {
++		c.conn.Close()
++	}
++	if refusal != "" {
++		p.conn.refuseRuns(refusal)
++	}
++}
++
++// leave forgets c once its connection ended: an update c had not sent whole is given up.
++func (u *updater) leave(c *connection) {
++	u.mu.Lock()
++	u.blocked = slices.DeleteFunc(u.blocked, func(blocked *connection) bool { return blocked == c })
++	p := u.pending
++	sending := p != nil && p.conn == c && !p.arrived
++	u.mu.Unlock()
++	if sending {
++		u.giveUp(p, "")
++	}
++}
++
++// connected removes the previous binary once a swapped start has connected to a caller for the first time.
++func (u *updater) connected() {
++	if !u.opts.Swapped {
++		return
++	}
++	u.connectedOnce.Do(func() {
++		previous := filepath.Join(u.opts.InstallDir, lymdirs.FarmPreviousServerName)
++		if err := os.Remove(previous); err != nil && !errors.Is(err, fs.ErrNotExist) {
++			logger.Warn("farmserve: the previous binary stays after the first connection", "path", previous, "err", err)
++			return
++		}
++		logger.Info("farmserve: removed the previous binary after the first connection", "path", previous)
++	})
++}
++
++// swap probes p's binary.
++// Once the probe passes, it puts p's at the installed server's path.
++// It keeps the server's own binary as the previous one, unless that is the binary it runs as already.
++// It returns the binary to restart as.
++// Otherwise it returns why the farm refused the update, with the way forward, and records that refusal for good.
++// A server that ends during the probe returns neither.
++func (u *updater) swap(p *incomingUpdate) (binary, refusal string) {
++	if cause := u.probe(p.path); cause != "" {
++		if u.ctx.Err() != nil {
++			return "", ""
++		}
++		refusal = "the farm refused lymfarm build " + shortBuild(p.build) + ": " + cause
++		changeUpdateRecord(u.opts.InstallDir, func(record *updateRecord) { record.Refused, record.Cause = p.build, refusal })
++		logger.Warn("farmserve: refused an update", "build", p.build, "cause", cause)
++		return "", refusal
++	}
++	own := u.opts.RunnerBinary
++	installed := filepath.Join(u.opts.InstallDir, selfexec.FarmBinaryName)
++	previous := filepath.Join(u.opts.InstallDir, lymdirs.FarmPreviousServerName)
++	// A server that the start script started as the previous binary is that binary already.
++	keepsOwn := own != previous
++	if keepsOwn {
++		if err := os.Rename(own, previous); err != nil {
++			return "", fmt.Sprintf("the farm could not keep its own binary as the previous one: %v; "+
++				"way forward: start the farm again from its shortcut, and this caller's next connection sends the update again", err)
++		}
++	}
++	if err := os.Rename(p.path, installed); err != nil {
++		if keepsOwn {
++			if restoreErr := os.Rename(previous, own); restoreErr != nil {
++				logger.Warn("farmserve: the server's own binary stays as the previous one", "path", previous, "err", restoreErr)
++			}
++		}
++		return "", fmt.Sprintf("the farm could not put lymfarm build %s in place: %v; "+
++			"way forward: start the farm again from its shortcut, and this caller's next connection sends the update again",
++			shortBuild(p.build), err)
++	}
++	changeUpdateRecord(u.opts.InstallDir, func(record *updateRecord) { record.Swapped = u.opts.Now() })
++	logger.Info("farmserve: put an update in place", "build", p.build, "previous", previous)
++	return installed, ""
++}
++
++// probe runs the binary at path in its probe mode with the server's own flags.
++// It returns "" once the probe passes and prints this server's handshake version.
++// Otherwise it returns why the binary may not serve, with the way forward.
++func (u *updater) probe(path string) string {
++	if err := os.Chmod(path, 0o700); err != nil {
++		return fmt.Sprintf("it cannot be made executable: %v; way forward: %s", err, refusedWayForward)
++	}
++	ctx, cancel := context.WithTimeout(u.ctx, updateProbeBound)
++	defer cancel()
++	var stdout, stderr bytes.Buffer
++	cmd := exec.CommandContext(ctx, path, append([]string{farmwire.ProbeMode}, withoutFlag(u.opts.Args, farmwire.SwappedFlag)...)...)
++	cmd.Stdout, cmd.Stderr = &stdout, &stderr
++	cmd.WaitDelay = updateProbeOutputDelay
++	logger.Info("farmserve: spawn the probe of an update", "binary", path)
++	err := cmd.Run()
++	logger.Info("farmserve: the probe of an update ended", "binary", path, "err", err)
++	printed, output := strings.TrimSpace(stdout.String()), strings.TrimSpace(stderr.String())
++	var exited *exec.ExitError
++	switch {
++	case err == nil && printed == strconv.Itoa(u.opts.HandshakeVersion):
++		return ""
++	case err == nil:
++		return fmt.Sprintf("its probe prints handshake version %q, and this farm's pairings speak %d; way forward: %s",
++			printed, u.opts.HandshakeVersion, refusedWayForward)
++	case errors.As(err, &exited) && exited.ExitCode() == farmwire.ProbeMachineExit:
++		return fmt.Sprintf("its start probes fail on this machine: %s; way forward: %s", output, refusedWayForward)
++	}
++	return fmt.Sprintf("its probe failed: %v: %s; "+
++		"way forward: deploy a lym and lymfarm whose `lymfarm %s` passes, and the caller's next connection sends it",
++		err, output, farmwire.ProbeMode)
++}
++
++// restorePrevious puts the previous binary back in the server's place once a swapped start's probes failed with cause.
++// It records the start's own build as refused for good, so no caller of that build updates the farm again.
++// It returns the binary to restart as, or "" when there is no previous binary.
++func restorePrevious(opts Options, cause error) (string, error) {
++	previous := filepath.Join(opts.InstallDir, lymdirs.FarmPreviousServerName)
++	if _, err := os.Stat(previous); errors.Is(err, fs.ErrNotExist) {
++		return "", nil
++	}
++	refusal := fmt.Sprintf("the farm refused lymfarm build %s: its start probes failed once it was put in place: %v; "+
++		"way forward: %s", shortBuild(opts.BuildID), cause, refusedWayForward)
++	changeUpdateRecord(opts.InstallDir, func(record *updateRecord) { record.Refused, record.Cause = opts.BuildID, refusal })
++	if err := os.Rename(previous, opts.RunnerBinary); err != nil {
++		return "", fmt.Errorf("farmserve: put the previous binary back: %w", err)
++	}
++	logger.Warn("farmserve: put the previous binary back, since the updated server's start probes failed", "err", cause)
++	return opts.RunnerBinary, nil
++}
+diff --git a/internal/farmserve/update_integration_linux_test.go b/internal/farmserve/update_integration_linux_test.go
+new file mode 100644
+index 000000000..cfc4a062e
+--- /dev/null
++++ b/internal/farmserve/update_integration_linux_test.go
+@@ -0,0 +1,275 @@
++// update_integration_linux_test.go updates a built farm server from a listener holding a binary of another build.
++
++package farmserve
++
++import (
++	"bytes"
++	"context"
++	"encoding/hex"
++	"encoding/json"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"syscall"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// buildOf writes the farm server binary bin with extra appended to a file of its own, and returns its path and build id.
++// Bytes past the program change the build id and nothing else, as a dirty tree changes a build's recorded state alone.
++func buildOf(t *testing.T, bin, extra string) (string, string) {
++	t.Helper()
++	data, err := os.ReadFile(bin)
++	if err != nil {
++		t.Fatal(err)
++	}
++	path := filepath.Join(t.TempDir(), "lymfarm")
++	// No process forks while the file is open for writing, or a start of it could find it busy.
++	syscall.ForkLock.RLock()
++	err = os.WriteFile(path, append(data, extra...), 0o755)
++	syscall.ForkLock.RUnlock()
++	if err != nil {
++		t.Fatal(err)
++	}
++	return path, buildIDOf(t, path)
++}
++
++// buildIDOf returns the build id of the binary at path.
++func buildIDOf(t *testing.T, path string) string {
++	t.Helper()
++	id, err := BuildID(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return id
++}
++
++// updatingFarm is a built farm server of one run slot and the listener it connected to.
++// The listener's farm server binary may differ.
++type updatingFarm struct {
++	listener     farmlisten.Options
++	stopListener func()
++	server       *exec.Cmd
++	installed    string
++}
++
++// startUpdatingFarm starts a listener whose farm server binary is callerBinary,
++// and the farm server installed at installed with flags beside the kit's own, paired with that listener.
++// The server's stderr is logged when the test fails.
++func startUpdatingFarm(t *testing.T, installed, callerBinary string, flags ...string) updatingFarm {
++	t.Helper()
++	opts, stop := farmkit.StartOnFreePort(t, farmkit.ShortPaths(t), func(opts *farmlisten.Options) { opts.FarmBinary = callerBinary })
++	stderr := &bytes.Buffer{}
++	// Registered before the start, so it runs once the server has ended and nothing writes the buffer.
++	t.Cleanup(func() {
++		if t.Failed() {
++			t.Logf("farm server stderr:\n%s", stderr)
++		}
++	})
++	argv := append(append([]string{installed, "serve", "-test-root", farmkit.ShortDir(t), "-test-slots", "1"},
++		farmkit.ProbeFlags(t)...), flags...)
++	server := lymbin.StartFarm(t, argv, farmkit.Pairing(t, farmkit.Token, filepath.Dir(installed), opts.Addr), stderr)
++	return updatingFarm{listener: opts, stopListener: stop, server: server, installed: installed}
++}
++
++// joinHub hands the server running in installed's directory a pairing of hub "two" with a listener of its own.
++// That listener's farm server binary is callerBinary.
++// It returns that listener's files once the handing start exited.
++func joinHub(t *testing.T, installed, callerBinary string) farmlisten.Paths {
++	t.Helper()
++	opts, _ := farmkit.StartOnFreePort(t, farmkit.ShortPaths(t), func(opts *farmlisten.Options) { opts.FarmBinary = callerBinary })
++	pairing, err := json.Marshal(farmwire.Pairing{
++		Hub: "two", Token: hex.EncodeToString(farmkit.Token), SHA256: strings.Repeat("a", 64),
++		HandshakeVersion: farmwire.HandshakeVersion, InstallDir: filepath.Dir(installed), Candidates: []string{opts.Addr},
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	var stderr bytes.Buffer
++	argv := append([]string{installed, "serve", "-test-root", farmkit.ShortDir(t)}, farmkit.ProbeFlags(t)...)
++	if code := exitCode(t, lymbin.StartFarm(t, argv, pairing, &stderr)); code != 0 {
++		t.Fatalf("the handing start = exit %d, stderr %q; want exit 0", code, stderr.String())
++	}
++	return opts.Paths
++}
++
++// farmOf returns a state check that holds once a farm of build is connected.
++// The farm is down for a cause naming down, or provisioned when down is empty.
++func farmOf(build, down string) func(farmlisten.State) bool {
++	return func(s farmlisten.State) bool {
++		if len(s.Farms) != 1 || (build != "" && s.Farms[0].BuildID != build) {
++			return false
++		}
++		if down == "" {
++			return s.Farms[0].Provisioned
++		}
++		return strings.Contains(s.Farms[0].Down, down)
++	}
++}
++
++// checkInstalled checks that the server's binary in installed is of build and that no previous binary is kept.
++func checkInstalled(t *testing.T, installed, build string) {
++	t.Helper()
++	if got := buildIDOf(t, installed); got != build {
++		t.Errorf("installed build = %s; want %s", got, build)
++	}
++	previous := filepath.Join(filepath.Dir(installed), lymdirs.FarmPreviousServerName)
++	waitUntil(t, "the removal of the previous binary", func() bool { return !exists(previous) })
++}
++
++// checkRuns checks that a run leased through the listener of paths gives its result.
++func checkRuns(t *testing.T, paths farmlisten.Paths) {
++	t.Helper()
++	lease := leaseThrough(t, paths)
++	if got := outcomeOf(t, runOn(lease, commandRequest(lease.Answer().Tree, "true"), noTree)); !got.ok || got.err != nil {
++		t.Errorf("Run() = %+v; want a result", got)
++	}
++}
++
++func TestUpdate(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	bin := lymbin.BuildFarm(t)
++	built := buildIDOf(t, bin)
++
++	t.Run("ACallerOfAnotherBuildUpdatesTheFarmOnceItsActiveRunEndsAndHoldsEveryNewGrantTillThen", func(t *testing.T) {
++		t.Parallel()
++		installed := lymbin.InstallFarm(t, bin)
++		own, _ := buildOf(t, bin, "")
++		dirty, dirtyBuild := buildOf(t, bin, "dirty")
++		first := startUpdatingFarm(t, installed, own)
++		farmkit.WaitState(t, first.listener.Paths, farmOf(built, ""))
++		active := leaseThrough(t, first.listener.Paths)
++		marker := filepath.Join(t.TempDir(), "active")
++		request := commandRequest(active.Answer().Tree, heldSleep("active", marker)+` wait`)
++		request.TimeoutSeconds, request.GraceSeconds = 600, 600
++		runOn(active, request, noTree)
++		readMarker(t, marker)
++
++		second := joinHub(t, installed, dirty)
++
++		farmkit.WaitState(t, second, farmOf(built, "takes this hub's build once its active runs end"))
++		held := farmkit.WaitState(t, first.listener.Paths, func(s farmlisten.State) bool { return s.Queue != nil && s.Queue.Hold != "" })
++		if !strings.HasPrefix(held.Queue.Hold, "update: the farm takes lymfarm build "+dirtyBuild[:12]) {
++			t.Errorf("queue report hold = %q; want the update", held.Queue.Hold)
++		}
++		type answered struct {
++			lease *gateslot.FarmLease
++			err   error
++		}
++		next := make(chan answered, 1)
++		go func() {
++			ctx, cancel := context.WithTimeout(context.Background(), sessionDeadline)
++			defer cancel()
++			lease, err := gateslot.RequestFarmLease(ctx, first.listener.Paths.Socket, farmwire.LeaseRequest{Slots: 1, Tier: "tier1"})
++			next <- answered{lease, err}
++		}()
++		farmkit.WaitState(t, first.listener.Paths, func(s farmlisten.State) bool { return s.Queue != nil && len(s.Queue.Queued) == 1 })
++		select {
++		case got := <-next:
++			t.Fatalf("the first hub's request was answered with %v while the update was pending; want it held", got.err)
++		default:
++		}
++
++		if err := active.Release(); err != nil {
++			t.Fatalf("Release() error = %v", err)
++		}
++
++		// The held request is lost with the restart, so it is never granted.
++		if got := <-next; got.err == nil {
++			_ = got.lease.Release()
++			t.Error("the first hub's held request was granted; want it lost with the restart")
++		}
++		farmkit.WaitState(t, second, farmOf(dirtyBuild, ""))
++		// The first hub's build is now the other one, and the farm took an update less than its bound ago.
++		farmkit.WaitState(t, first.listener.Paths, farmOf(dirtyBuild, "takes at most one per 10m0s"))
++		if !running(first.server) {
++			t.Error("the server's process ended; want it replaced in place")
++		}
++		checkInstalled(t, installed, dirtyBuild)
++		checkRuns(t, second)
++	})
++
++	t.Run("AnUpdateWhoseProbeFailsLeavesTheServerServingAndTheFarmDownWithTheCause", func(t *testing.T) {
++		t.Parallel()
++		installed := lymbin.InstallFarm(t, bin)
++		broken := scriptRunner(t, "echo the binary is broken >&2\nexit 5")
++
++		farm := startUpdatingFarm(t, installed, broken)
++
++		record := farmkit.WaitState(t, farm.listener.Paths, farmOf(built, "the farm refused lymfarm build"))
++		for _, want := range []string{"its probe failed: exit status 5: the binary is broken", "way forward"} {
++			if !strings.Contains(record.Farms[0].Down, want) {
++				t.Errorf("down cause = %q; want it to name %q", record.Farms[0].Down, want)
++			}
++		}
++		if !running(farm.server) {
++			t.Error("the server ended; want the old one serving")
++		}
++		checkInstalled(t, installed, built)
++	})
++
++	for _, tt := range []struct {
++		name, script, want string
++	}{
++		{"AProbeThatPrintsAnotherHandshakeVersion", "echo " + strconv.Itoa(farmwire.HandshakeVersion+1), "handshake version"},
++		{"AProbeThatFindsTheMachineWrong", "echo no swap table >&2\nexit 4", "start probes fail on this machine"},
++	} {
++		t.Run("AnUpdateWhoseProbeRefuses/"+tt.name, func(t *testing.T) {
++			t.Parallel()
++			installed := lymbin.InstallFarm(t, bin)
++
++			farm := startUpdatingFarm(t, installed, scriptRunner(t, tt.script))
++
++			record := farmkit.WaitState(t, farm.listener.Paths, farmOf(built, tt.want))
++			if !strings.Contains(record.Farms[0].Down, "way forward") {
++				t.Errorf("down cause = %q; want it to name a way forward", record.Farms[0].Down)
++			}
++			checkInstalled(t, installed, built)
++		})
++	}
++
++	t.Run("AServerStartedAsThePreviousBinaryPutsTheUpdateAtTheInstalledPathAndServesTheNextRun", func(t *testing.T) {
++		t.Parallel()
++		installed := lymbin.InstallFarm(t, bin)
++		previous := filepath.Join(filepath.Dir(installed), lymdirs.FarmPreviousServerName)
++		if err := os.Rename(installed, previous); err != nil {
++			t.Fatal(err)
++		}
++		dirty, dirtyBuild := buildOf(t, bin, "dirty")
++
++		farm := startUpdatingFarm(t, previous, dirty)
++
++		farmkit.WaitState(t, farm.listener.Paths, farmOf(dirtyBuild, ""))
++		checkInstalled(t, installed, dirtyBuild)
++		checkRuns(t, farm.listener.Paths)
++	})
++
++	t.Run("AnUpdatedServerWhoseStartProbesFailPutsThePreviousBackWhichServesTheNextRun", func(t *testing.T) {
++		t.Parallel()
++		installed := lymbin.InstallFarm(t, bin)
++		own, _ := buildOf(t, bin, "")
++		failing, failingBuild := buildOf(t, bin, "fails its start")
++		farm := startUpdatingFarm(t, installed, failing, "-test-fail-start", failingBuild)
++
++		farmkit.WaitState(t, farm.listener.Paths, farmOf(built, "its start probes failed once it was put in place"))
++
++		checkInstalled(t, installed, built)
++		// The caller's build changes back to the farm's, as a deploy of another build does.
++		farm.stopListener()
++		opts := farm.listener
++		opts.FarmBinary = own
++		farmkit.StartListener(t, opts)
++		farmkit.WaitState(t, opts.Paths, farmOf(built, ""))
++		checkRuns(t, opts.Paths)
++	})
++}
+diff --git a/internal/farmserve/update_test.go b/internal/farmserve/update_test.go
+new file mode 100644
+index 000000000..f6bc95ebc
+--- /dev/null
++++ b/internal/farmserve/update_test.go
+@@ -0,0 +1,431 @@
++// update_test.go covers which updates a farm refuses and how it takes and gives up an update's binary.
++// It also covers what a caller of another build than the farm's is told.
++// It covers how an update holds off the machine's provisions as well.
++
++package farmserve
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++	"sync"
++	"testing"
++	"testing/synctest"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// awaitDeadline bounds how long a test waits for what a server that works answers at once.
++// It only ends a test of a broken server, which would otherwise wait forever.
++const awaitDeadline = 10 * time.Second
++
++// awaited returns what ch yields, and fails the test when it yields nothing within awaitDeadline.
++func awaited[T any](t *testing.T, ch <-chan T, what string) T {
++	t.Helper()
++	select {
++	case got := <-ch:
++		return got
++	case <-time.After(awaitDeadline):
++		t.Fatalf("no %s within %v; want one", what, awaitDeadline)
++		panic("unreachable")
++	}
++}
++
++// closedBy returns a channel that closes once the caller's end reads its connection as closed.
++// It reads every frame the farm sends meanwhile.
++func closedBy(callerEnd *farmwire.Conn) <-chan struct{} {
++	closed := make(chan struct{})
++	go func() {
++		defer close(closed)
++		for {
++			if _, err := callerEnd.Receive(); err != nil {
++				return
++			}
++		}
++	}()
++	return closed
++}
++
++// updaterIn returns an updater over installDir and a scheduler of one slot, whose server ends with the test.
++// A restart fails the test, since no update here is put in place.
++func updaterIn(t *testing.T, installDir string) *updater {
++	t.Helper()
++	ctx, cancel := context.WithCancel(context.Background())
++	goroutines := &sync.WaitGroup{}
++	t.Cleanup(func() {
++		cancel()
++		goroutines.Wait()
++	})
++	return &updater{
++		opts:    Options{InstallDir: installDir, Now: time.Now, UpdateEvery: DefaultUpdateEvery},
++		sched:   newScheduler(1, &fakeRoot{free: 8000}, time.Now),
++		machine: &machine{goDir: t.TempDir()},
++		ctx:     ctx,
++		restart: func(binary string) {
++			t.Errorf("restart(%q); want no restart", binary)
++		},
++		goroutines: goroutines,
++	}
++}
++
++// updateRequestBody returns the body of a request to update the farm to build.
++func updateRequestBody(t *testing.T, build string) []byte {
++	t.Helper()
++	body, err := json.Marshal(farmwire.UpdateRequest{SHA256: build})
++	if err != nil {
++		t.Fatal(err)
++	}
++	return body
++}
++
++func TestUpdateRefusal(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	swapped := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
++	build, refused := strings.Repeat("b", 64), strings.Repeat("c", 64)
++	cause := "the farm refused lymfarm build cccccccccccc: its probe failed"
++	afterASwap := updateRecord{Swapped: swapped, Refused: refused, Cause: cause}
++	tests := []struct {
++		name   string
++		record updateRecord
++		build  string
++		now    time.Time
++		// want is what the refusal names; empty means the update is taken.
++		want      string
++		wantUntil time.Time
++	}{
++		{"AFarmThatNeverSwappedTakesAnUpdate", updateRecord{}, build, swapped, "", time.Time{}},
++		{"ARefusedBuildStaysRefusedPastTheBound", afterASwap, refused, swapped.Add(time.Hour), cause, time.Time{}},
++		{"AnotherBuildWithinTheBoundWaitsForIt", afterASwap, build, swapped.Add(9 * time.Minute),
++			"takes at most one per 10m0s, so it keeps its build for now; way forward: it takes lymfarm build bbbbbbbbbbbb",
++			swapped.Add(10 * time.Minute)},
++		{"AnotherBuildOnceTheBoundPassedIsTaken", afterASwap, build, swapped.Add(10 * time.Minute), "", time.Time{}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			refusal, until := updateRefusal(tt.record, tt.build, tt.now, DefaultUpdateEvery)
++
++			if (tt.want == "" && refusal != "") || !strings.Contains(refusal, tt.want) || !until.Equal(tt.wantUntil) {
++				t.Errorf("updateRefusal() = %q, %v; want a refusal naming %q until %v", refusal, until, tt.want, tt.wantUntil)
++			}
++		})
++	}
++}
++
++func TestACallerOfAnotherBuildIsGrantedNoRun(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	own, other := strings.Repeat("a", 64), strings.Repeat("b", 64)
++	lease, err := json.Marshal(farmwire.LeaseRequest{RunID: 7, Slots: 1, Tier: "tier1"})
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	t.Run("ARefusedUpdateRefusesTheCallersLeasesAndSaysWhy", func(t *testing.T) {
++		t.Parallel()
++		installDir := t.TempDir()
++		cause := "the farm refused lymfarm build bbbbbbbbbbbb: its probe failed"
++		changeUpdateRecord(installDir, func(record *updateRecord) { record.Refused, record.Cause = other, cause })
++		farmEnd, callerEnd := callerPair(t)
++		c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
++		c.dialer.opts.BuildID = own
++		c.dialer.updates = &updater{
++			opts:  Options{InstallDir: installDir, Now: time.Now, UpdateEvery: DefaultUpdateEvery},
++			sched: newScheduler(1, &fakeRoot{free: 8000}, time.Now),
++		}
++
++		c.requestUpdate(updateRequestBody(t, other))
++		c.requestLease(lease)
++
++		frames := receiveEach(t, callerEnd, farmwire.FrameLeaseAnswer, farmwire.FrameProvisionState)
++		c.dialer.running.Wait()
++		var answer farmwire.LeaseAnswer
++		var state farmwire.ProvisionState
++		mustDo(t, json.Unmarshal(frames[farmwire.FrameLeaseAnswer].Body, &answer))
++		mustDo(t, json.Unmarshal(frames[farmwire.FrameProvisionState].Body, &state))
++		if answer.Granted || answer.RunID != 7 || !strings.Contains(answer.Refusal, "lymfarm build") {
++			t.Errorf("lease answer = %+v; want run 7 refused for the caller's build", answer)
++		}
++		if state.Ready || state.Down != cause {
++			t.Errorf("provision state = %+v; want it down with the refusal %q", state, cause)
++		}
++	})
++
++	t.Run("ACallerOfTheFarmsBuildLeasesOnceItsProvisionIsMet", func(t *testing.T) {
++		t.Parallel()
++		farmEnd, _ := callerPair(t)
++		c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
++		c.dialer.opts.BuildID = own
++
++		c.requestUpdate(updateRequestBody(t, own))
++		c.requestLease(lease)
++
++		c.mu.Lock()
++		waiting, mismatch := len(c.waiting), c.mismatch
++		c.mu.Unlock()
++		if waiting != 1 || mismatch != "" {
++			t.Errorf("leases waiting for the Provision = %d, mismatch %q; want 1 and none", waiting, mismatch)
++		}
++	})
++
++	t.Run("ARequestNamingNoSHA256IsIgnored", func(t *testing.T) {
++		t.Parallel()
++		farmEnd, _ := callerPair(t)
++		c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
++		c.dialer.opts.BuildID = own
++
++		c.requestUpdate(updateRequestBody(t, "not a SHA-256"))
++
++		c.mu.Lock()
++		mismatch := c.mismatch
++		c.mu.Unlock()
++		if mismatch != "" || c.incoming != nil {
++			t.Errorf("mismatch = %q, incoming update %v; want the request ignored", mismatch, c.incoming)
++		}
++	})
++}
++
++func TestAnUpdateThatArrivesBrokenIsGivenUp(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	build := strings.Repeat("b", 64)
++	tests := []struct {
++		name string
++		// sizeBefore is how many bytes of the binary arrived before the chunk.
++		sizeBefore int64
++		chunk      farmwire.UpdateChunk
++	}{
++		{"AChunkOutOfOrder", 0, farmwire.UpdateChunk{Offset: 1, Data: []byte("x")}},
++		{"ABinaryWhoseSHA256DiffersFromTheOneAskedFor", 0,
++			farmwire.UpdateChunk{Offset: 0, Data: []byte("not the binary asked for"), Last: true}},
++		{"ABinaryPastTheBound", maxUpdateBytes, farmwire.UpdateChunk{Offset: maxUpdateBytes, Data: []byte("x")}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			installDir := t.TempDir()
++			u := updaterIn(t, installDir)
++			farmEnd, callerEnd := callerPair(t)
++			c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
++			c.dialer.updates = u
++			closed := closedBy(callerEnd)
++			p, refusal := u.begin(c, build)
++			if p == nil {
++				t.Fatalf("begin() refused: %q; want the update taken", refusal)
++			}
++			u.mu.Lock()
++			p.size = tt.sizeBefore
++			u.mu.Unlock()
++			body, err := json.Marshal(tt.chunk)
++			if err != nil {
++				t.Fatal(err)
++			}
++
++			u.receive(p, body)
++
++			awaited(t, closed, "close of the caller's connection")
++			c.dialer.running.Wait()
++			if leftovers, _ := filepath.Glob(filepath.Join(installDir, lymdirs.FarmUpdatePrefix+"*")); len(leftovers) != 0 {
++				t.Errorf("files of the update left = %v; want none", leftovers)
++			}
++			if hold := u.sched.report().Hold; hold != "" {
++				t.Errorf("queue report hold = %q; want the update's hold lifted", hold)
++			}
++		})
++	}
++}
++
++func TestASecondCallerAskingForAnUpdateWhileOneIsPendingIsRefusedAndClosedOnceItEnds(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	first, second := strings.Repeat("b", 64), strings.Repeat("c", 64)
++	u := updaterIn(t, t.TempDir())
++	firstFarmEnd, _ := callerPair(t)
++	secondFarmEnd, secondCallerEnd := callerPair(t)
++	firstConn := connectionOn(firstFarmEnd, &machine{goDir: t.TempDir()})
++	secondConn := connectionOn(secondFarmEnd, &machine{goDir: t.TempDir()})
++	firstConn.dialer.updates, secondConn.dialer.updates = u, u
++	closed := closedBy(secondCallerEnd)
++	pending, refusal := u.begin(firstConn, first)
++	if pending == nil {
++		t.Fatalf("begin() of the first caller refused: %q; want the update taken", refusal)
++	}
++
++	got, refusal := u.begin(secondConn, second)
++
++	if got != nil || !strings.Contains(refusal, shortBuild(first)) {
++		t.Fatalf("begin() of the second caller = %v, %q; want a refusal naming build %s", got, refusal, shortBuild(first))
++	}
++	select {
++	case <-closed:
++		t.Fatal("the second caller's connection closed while the first update was pending; want it open")
++	default:
++	}
++
++	u.giveUp(pending, "")
++
++	awaited(t, closed, "close of the second caller's connection")
++}
++
++func TestACallerRefusedWithinTheBoundIsClosedWhenItEnds(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	now := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
++	installDir := t.TempDir()
++	changeUpdateRecord(installDir, func(record *updateRecord) { record.Swapped = now.Add(-9 * time.Minute) })
++	u := updaterIn(t, installDir)
++	u.opts.Now = func() time.Time { return now }
++	farmEnd, callerEnd := callerPair(t)
++	c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
++	c.dialer.updates = u
++	c.dialer.opts.BuildID = strings.Repeat("a", 64)
++	c.dialer.opts.Now = u.opts.Now
++	bound, waits := make(chan time.Time), make(chan time.Duration, 1)
++	c.dialer.opts.After = func(wait time.Duration) <-chan time.Time {
++		waits <- wait
++		return bound
++	}
++	closed := closedBy(callerEnd)
++
++	c.requestUpdate(updateRequestBody(t, strings.Repeat("b", 64)))
++
++	if wait := awaited(t, waits, "wait for the bound's end"); wait != time.Minute {
++		t.Errorf("wait for the bound's end = %v; want 1m0s", wait)
++	}
++	select {
++	case <-closed:
++		t.Fatal("the caller's connection closed before the bound ended; want it open")
++	default:
++	}
++	bound <- now.Add(time.Minute)
++	awaited(t, closed, "close of the caller's connection")
++}
++
++func TestBeginRefusesWhileTheFarmDrains(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	u := updaterIn(t, t.TempDir())
++	u.sched.drain()
++	farmEnd, _ := callerPair(t)
++	c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
++
++	p, refusal := u.begin(c, strings.Repeat("b", 64))
++
++	if p != nil || refusal != drainRefusal {
++		t.Errorf("begin() = %v, %q; want the drain's refusal %q", p, refusal, drainRefusal)
++	}
++}
++
++func TestRestorePreviousWithNoPreviousBinaryRestoresNothing(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	installDir := t.TempDir()
++	opts := Options{
++		InstallDir: installDir, RunnerBinary: filepath.Join(installDir, "lymfarm"), BuildID: strings.Repeat("b", 64),
++	}
++
++	binary, err := restorePrevious(opts, errors.New("a probe failed"))
++
++	if binary != "" || err != nil {
++		t.Errorf("restorePrevious() = %q, %v; want no binary and no error", binary, err)
++	}
++	if refused := readUpdateRecord(installDir).Refused; refused != "" {
++		t.Errorf("refused build = %q; want none recorded", refused)
++	}
++}
++
++func TestAnUpdateHoldsOffTheMachinesProvisions(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	newMachine := func(t *testing.T) *machine {
++		t.Helper()
++		return &machine{goDir: t.TempDir(), readTools: func() (string, string) { return "", "" }}
++	}
++	type provided struct {
++		installed []string
++		down      string
++	}
++
++	t.Run("TheHoldWaitsForTheProvisionsInProgress", func(t *testing.T) {
++		t.Parallel()
++		m := newMachine(t)
++		if !m.enterProvision(context.Background()) {
++			t.Fatal("enterProvision() = false; want the provision counted")
++		}
++
++		idle := m.holdProvisions()
++
++		select {
++		case <-idle:
++			t.Fatal("the hold's channel closed while a provision ran; want it open")
++		default:
++		}
++		m.leaveProvision()
++		select {
++		case <-idle:
++		default:
++			t.Error("the hold's channel stays open after the last provision left; want it closed")
++		}
++	})
++
++	t.Run("AProvisionThatArrivesDuringTheHoldWaitsForItsEnd", func(t *testing.T) {
++		t.Parallel()
++		m := newMachine(t)
++		synctest.Test(t, func(t *testing.T) {
++			m.holdProvisions()
++			done := make(chan provided, 1)
++			go func() {
++				installed, down := m.provision(context.Background(), farmwire.Provision{}, nil, "")
++				done <- provided{installed, down}
++			}()
++			synctest.Wait()
++			select {
++			case got := <-done:
++				t.Fatalf("provision() = %+v during the hold; want it to wait", got)
++			default:
++			}
++
++			m.releaseProvisions()
++
++			if got := <-done; got.down != "" || got.installed == nil {
++				t.Errorf("provision() = %+v; want it met once the hold ended", got)
++			}
++		})
++	})
++
++	t.Run("AProvisionWhoseServerEndsDuringTheHoldIsRefusedAndRemovesItsStaging", func(t *testing.T) {
++		t.Parallel()
++		m := newMachine(t)
++		staging := filepath.Join(t.TempDir(), "incoming")
++		mustDo(t, os.Mkdir(staging, 0o755))
++		synctest.Test(t, func(t *testing.T) {
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			m.holdProvisions()
++			done := make(chan provided, 1)
++			go func() {
++				installed, down := m.provision(ctx, farmwire.Provision{}, nil, staging)
++				done <- provided{installed, down}
++			}()
++			synctest.Wait()
++
++			cancel()
++
++			got := <-done
++			if got.installed != nil || !strings.Contains(got.down, "restarting into an update") {
++				t.Errorf("provision() = %+v; want the restarting refusal", got)
++			}
++			if _, err := os.Stat(staging); !errors.Is(err, os.ErrNotExist) {
++				t.Errorf("staging directory stat error = %v; want it removed", err)
++			}
++		})
++	})
++}
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index cf2d0af69..8931b99ad 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -73,6 +73,16 @@
+ // The farm answers with a ProvisionState once it holds what the Provision named, or once it failed to.
+ // A run request names the Go version its builds and commands use.
+ //
++// # Update
++//
++// A caller whose farm server binary has another SHA-256 than the Hello's build id sends an UpdateRequest naming it.
++// It sends that in place of a Provision.
++// The binary follows in UpdateChunk frames, in order from offset 0, and the last chunk is marked.
++// A farm that takes no run of the caller answers with a ProvisionState that is down.
++// It takes none when its build differs or its update is refused.
++// The update's frames and their order are frozen with the handshake, so a farm of any build takes an update.
++// SwappedFlag starts a farm server that a server of another build put in place, so it is frozen too.
++//
+ // # Frozen messages
+ //
+ // The messages travel as JSON bodies whose field names are fixed.
+diff --git a/internal/farmwire/pairing.go b/internal/farmwire/pairing.go
+index ac7e777b0..d5fda711a 100644
+--- a/internal/farmwire/pairing.go
++++ b/internal/farmwire/pairing.go
+@@ -25,6 +25,11 @@ const (
+ 	ProbeBinaryExit = 5
+ )
+ 
++// SwappedFlag is the serve mode's flag with which a farm server restarts as the binary an update put in place.
++// A server started with it reads no pairing and serves the stored ones.
++// A server of one build passes it to a server of another, so it never changes in a later build.
++const SwappedFlag = "-swapped"
++
+ // BootstrapRequest opens the one line a start script sends the listener's address to fetch a farm server binary.
+ // The binary's SHA-256 in hex and a newline follow it.
+ // The listener answers with the binary's bytes and then closes the connection.
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index d854e9e27..0bbfba859 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -137,6 +137,14 @@ func TestDecodePairing(t *testing.T) {
+ 		}
+ 	})
+ 
++	// A server of one build restarts a server of another with the swapped flag, so its spelling is fixed.
++	t.Run("SwappedFlagIsFrozen", func(t *testing.T) {
++		t.Parallel()
++		if farmwire.SwappedFlag != "-swapped" {
++			t.Errorf("SwappedFlag = %q; want %q", farmwire.SwappedFlag, "-swapped")
++		}
++	})
++
+ 	// Both ends of a connection may be different builds, so each frame type's number is fixed.
+ 	t.Run("FrameTypeValues", func(t *testing.T) {
+ 		t.Parallel()
+diff --git a/internal/farmwire/provision.go b/internal/farmwire/provision.go
+index a089f9ed0..22d88a195 100644
+--- a/internal/farmwire/provision.go
++++ b/internal/farmwire/provision.go
+@@ -14,7 +14,8 @@ type Provision struct {
+ 	Packages []string `json:"packages"`
+ }
+ 
+-// ProvisionState is the farm's answer to a Provision: whether the caller's runs may be granted.
++// ProvisionState is the farm's answer to a Provision, or to a caller of another build.
++// It says whether the caller's runs may be granted.
+ type ProvisionState struct {
+ 	// Ready says the farm holds what the Provision named, so it grants the caller's leases.
+ 	Ready bool `json:"ready"`
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index c9e45de40..b9be10784 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -149,6 +149,10 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 	if err != nil {
+ 		logger.Warn("gate farm listen: the farm's runs use the farm's own go, since this machine's is unknown", "err", err)
+ 	}
++	farmBinary, err := selfexec.FarmBinary()
++	if err != nil {
++		logger.Warn("gate farm listen: the farm is not brought up to this build, since the lymfarm beside lym is not found", "err", err)
++	}
+ 	err = farmlisten.Run(ctx, farmlisten.Options{
+ 		Addr:      cfg.Farm.Listen,
+ 		Token:     token,
+@@ -163,8 +167,9 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 			}
+ 			return own
+ 		},
+-		Paths:    farmPaths(location),
+-		Binaries: farmServerBinDir(location),
++		Paths:      farmPaths(location),
++		Binaries:   farmServerBinDir(location),
++		FarmBinary: farmBinary,
+ 		Register: func() error {
+ 			return runproc.Register(fabriclayout.RunProcDir(location.HubPath), runproc.HubOwner, runproc.SelfRecord(runproc.RoleFarmListener))
+ 		},
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index d791da39f..d3d99d975 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -193,7 +193,7 @@ const FarmListenerSocketName = "listener.sock"
+ 
+ // FarmInstallDir is the absolute install directory on the farm machine, inside its Linux file system.
+ // It holds the installed farm server and that server's lock, pid file and handoff socket.
+-// It also holds the stored pairings and each hub's start script.
++// It also holds the stored pairings, each hub's start script, the server an update replaced and the update record.
+ // A server run as root keeps it readable by root alone.
+ const FarmInstallDir = "/var/lib/lymfarm"
+ 
+@@ -223,6 +223,13 @@ const FarmPreviousServerName = "lymfarm.previous"
+ // FarmFetchPrefix opens the temporary name a start script fetches the farm server to in the farm's install directory.
+ const FarmFetchPrefix = ".fetch-"
+ 
++// FarmUpdatePrefix opens the temporary name the farm server receives an update's binary under in its install directory.
++const FarmUpdatePrefix = ".update-"
++
++// FarmUpdateRecordName is the file under the farm's install directory that records the farm server's updates:
++// when it last put one in place, and the build it last refused, with the cause.
++const FarmUpdateRecordName = "update.json"
++
+ // FarmPairingsDirName is the directory under the farm's install directory that holds one stored pairing per hub.
+ const FarmPairingsDirName = "pairings"
+ 
