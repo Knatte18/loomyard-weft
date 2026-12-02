@@ -1,6 +1,6 @@
 # A landing runs tier0 whole when its change touches more than Go code
 
-`main-whole-tier0-run` · Task · enhancement, gate, landing · running · PR-Review
+`main-whole-tier0-run` · Task · enhancement, gate, landing · landing · Finalize
 
 ## Seen
 
