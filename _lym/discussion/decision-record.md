@@ -97,6 +97,12 @@ Rationale: The operator upgraded Septim from 24.04.5 after the earlier recording
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F1 (class decision, severity LOW, open in rounds 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D7: a `tier1` test connects a server of another build id; the caller sends its binary, the server probes, swaps and re-execs, and serves a run; a caller whose `lymfarm` differs only by a dirty-tree change is updated the same way; while the update is pending, a second caller's request is not granted; a binary whose probe fails leaves the old server running and the farm down with the cause; a new server whose start probes fail after its swap execs the previous binary, which serves the next run.
