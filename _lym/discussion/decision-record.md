@@ -95,6 +95,12 @@ Rationale: config-version-skew is a draft task the operator has not released, an
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 3: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/code/round-3-review.md; fixer report: _lym/reviews/code/round-3-fixer-report.md.
+  - register-refuses-shared-file-link-on-native-windows (class consistency, severity MEDIUM, open in rounds 2, 3)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - tier0: the registry seeds from the `~/.claude-account<n>` directories present when absent, skipping one that resolves to `~/.claude`, and not when present and empty; register adds a number, creates a missing directory, links only the absent shared entries and refuses a directory resolving to `~/.claude`; unregister removes the number and leaves the directory; a machine file holding claude.registered_accounts loads it as absent with the retired-key warning (D2).
