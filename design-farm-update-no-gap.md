@@ -1,6 +1,6 @@
 # A farm takes a new server build without the 10-minute gap
 
-`farm-update-no-gap` · Task · enhancement, farm, gate · running · Preflight
+`farm-update-no-gap` · Task · enhancement, farm, gate · running · Drift-Baseline
 
 ## Seen (2026-12-02)
 
