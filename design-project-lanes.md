@@ -1,6 +1,6 @@
 # Projects carry a lane, and the dobby keeps a fast-lane project running
 
-`project-lanes` · Task · feature, board, dobby · running · Drift-Verify
+`project-lanes` · Task · feature, board, dobby · running · Code-Bouncer
 
 ## Operator decisions (2026-12-02)
 
