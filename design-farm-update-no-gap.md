@@ -1,6 +1,6 @@
 # A farm takes a new server build without the 10-minute gap
 
-`farm-update-no-gap` · Task · enhancement, farm, gate · draft
+`farm-update-no-gap` · Task · enhancement, farm, gate
 
 ## Seen (2026-12-02)
 

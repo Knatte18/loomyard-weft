@@ -1102,9 +1102,9 @@
       "isolated": false,
       "brief": "Drop DefaultUpdateEvery: a deploy reaches the farm as soon as its runs drain",
       "body": "## Seen (2026-12-02)\n\nA farm takes at most one server update per `DefaultUpdateEvery` (10 minutes, `internal/farmserve/update.go`), a guard against callers of different builds swapping the farm back and forth.\nEvery caller sends the `lymfarm` installed beside the hub's `lym`, so a new build reaches the farm only through a deploy, and the guard only delays a deploy:\non 2026-12-02 Septim swapped at 19:04:56Z, and the deploy of ff14cb361 a minute later had to wait until 19:15Z, holding `farm-tmux-rest-diagnose` idle.\n\n## Idea\n\nDrop the gap: a farm takes a caller's build as soon as its runs drain, one update at a time as now.\n",
-      "status": "draft",
       "created": "2026-12-02T19:06:42Z",
       "revised": "2026-12-02T19:12:53Z",
+      "released": "2026-12-02T19:12:54Z",
       "profile": "light",
       "project": "gate-farm"
     }
