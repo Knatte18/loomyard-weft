@@ -21,4 +21,8 @@ review:
     fork_fresh_tokens: 204672
     fork_cache_read_tokens: 1288609
     fork_fresh_share: 0.5219839634382715
+fix:
+    model: opus
+    effort: medium
+    tokens_known: false
 attempt: "2"
