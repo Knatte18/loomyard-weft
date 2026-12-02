@@ -18,8 +18,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 2% used, resets Dec 9 13:00 UTC, read 0m ago |
-| `account2` | 5h 100% used, resets Dec 2 17:00 UTC, read 11m ago · 7d 62% used, resets Dec 2 16:00 UTC, read 11m ago |
-| New worktree's account | `account1`: seven_day: 88% headroom, resets in 167h35m, 0.5%/h |
+| `account2` | 5h 100% used, resets Dec 2 17:00 UTC, read 12m ago · 7d 62% used, resets Dec 2 16:00 UTC, read 12m ago |
+| New worktree's account | `account1`: seven_day: 88% headroom, resets in 167h34m, 0.5%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -80,7 +80,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T26 | **The auto pick orders Claude accounts by a forecast from measured rates, shown in the overview, lym beam status and lym claude account show** | [`account-forecast`](design-account-forecast.md)<br>[Sketch](decision-account-forecast.md) | darn · light | T23 |  |  | 1h<br>12m | claude, batten, orch, board, cwd, shuttle |
+| T26 | **The auto pick orders Claude accounts by a forecast from measured rates, shown in the overview, lym beam status and lym claude account show** | [`account-forecast`](design-account-forecast.md)<br>[Sketch](decision-account-forecast.md) | darn · light | T23 |  |  | 1h<br>13m | claude, batten, orch, board, cwd, shuttle |
 
 ### Layer E (1)
 
@@ -227,7 +227,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md)<br>[Sketch](decision-recipe-config-by-recipe.md) | raddle | starting · Worktree-Create | neve |  | 1h<br>7m | config, loom, weaver, webster |
+| T2 | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md)<br>[Sketch](decision-recipe-config-by-recipe.md) | raddle | starting · Seed-Child | neve |  | 1h<br>7m | config, loom, weaver, webster |
 | T11 | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light | Code-Burler-Fix | neve |  | 2d<br>1h | webster |
 | T13 | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | Darn-Write | neve |  | 1d<br>51m | fabric, shuttle |
 

@@ -1,6 +1,6 @@
 # Name recipe config files after motif and jacquard
 
-`recipe-config-by-recipe` · Task · sketch, config, loom, weaver, webster · starting · Worktree-Create
+`recipe-config-by-recipe` · Task · sketch, config, loom, weaver, webster · starting · Seed-Child
 
 Decision record: [Sketch](decision-recipe-config-by-recipe.md)
 
