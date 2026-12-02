@@ -402,7 +402,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: `runRule`'s `snapshotRead` parameter in executor.go and the per-verb read methods of the steps and run structs; fabric-git-reads-typed's typed reads; fabric-core-last-rules' fact fields\nDelivers: D2's reader: one read function per fabriccore snapshot field, each field read once a phase and again only when an answer's `Reread` names it, read again under a later phase's lock; ref, `HEAD`, upstream, branch and worktree list reads in-process through `internal/dotgit` and gitrepo's go-git reads, falling back to git when `extensions.refStorage` is not `files`; a new gitrepo typed read of the repository-local `remote.*` and `branch.*` keys through go-git's `Repository.Config`, and one of `git rev-parse --git-path hooks`; `gitrepo.New` called in the reader for the verbs it serves, the reader holding the handles their lock callbacks use. The verbs add, clone, checkout, detach, cleanup and its remote warp, prune, remove and remote teardown, takeover, task-branch discard, reconcile and origin reconcile pass the reader to `runRule` and lose their own read closures; D8 and D9 bound the change\nExports: the reader type, its field registry and its handle accessors in internal/fabricengine, which fabric-reader-rest extends and the runner registry takes\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1150 changed lines)\n- internal/gitrepo (about 200 changed lines)\n- cmd/lym (about 20 changed lines)\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-02T07:32:49Z",
       "revised": "2026-12-02T07:32:49Z",
       "released": "2026-12-02T12:06:47Z",
