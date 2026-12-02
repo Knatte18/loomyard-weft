@@ -2,7 +2,7 @@
 
 `pr-review-pair-verb` · Task · feature, fabric, shuttle
 
-Depends on: [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md)
+Depends on: [`fabric-git-reads-typed`](design-fabric-git-reads-typed.md)
 
 Imported from [issue #325](https://github.com/Knatte18/loomyard/issues/325).
 
