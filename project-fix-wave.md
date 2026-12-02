@@ -11,11 +11,11 @@ Each triage of the root project's notes adds its tasks here (operator, 2026-12-0
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Raddle files fewer, larger parts with risk dependencies and light darn parts; review lenses stop asking for a test row per branch** | [`raddle-and-lens-cost`](design-raddle-and-lens-cost.md) | darn |  | 1 |  | 1d<br>32m | stencil, loom, lenses, profiles |
+| T9 | **Raddle files fewer, larger parts with risk dependencies and light darn parts; review lenses stop asking for a test row per branch** | [`raddle-and-lens-cost`](design-raddle-and-lens-cost.md) | darn | starting · Worktree-Create | neve |  | 1d<br>32m | stencil, loom, lenses, profiles |
 
 ## Layer A (2)
 

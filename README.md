@@ -17,9 +17,9 @@ As read on `neve`.
 | Farm | off |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `account1` | 5h not reported · 7d 98% used, resets Dec 2 13:00 UTC, read 44m ago |
+| `account1` | 5h not reported · 7d 98% used, resets Dec 2 13:00 UTC, read 45m ago |
 | `account2` | 5h 3% used, resets Dec 2 17:00 UTC, read 0m ago · 7d 50% used, resets Dec 2 16:00 UTC, read 0m ago |
-| New worktree's account | `account2`: five_hour: 72% headroom, resets in 4h52m, 14.8%/h |
+| New worktree's account | `account2`: five_hour: 72% headroom, resets in 4h51m, 14.8%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -124,11 +124,11 @@ The findings and fixes that bring gate, test and verify time back down
 
 [`fix-wave`](design-fix-wave.md) · Age 21h · Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Raddle files fewer, larger parts with risk dependencies and light darn parts; review lenses stop asking for a test row per branch** | [`raddle-and-lens-cost`](design-raddle-and-lens-cost.md) | darn |  | 1 |  | 1d<br>32m | stencil, loom, lenses, profiles |
+| T9 | **Raddle files fewer, larger parts with risk dependencies and light darn parts; review lenses stop asking for a test row per branch** | [`raddle-and-lens-cost`](design-raddle-and-lens-cost.md) | darn | starting · Worktree-Create | neve |  | 1d<br>32m | stencil, loom, lenses, profiles |
 
 ### Layer A (2)
 
