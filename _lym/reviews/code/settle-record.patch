@@ -1,0 +1,1023 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index acfd0586c..7f7851ed4 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1914,6 +1914,10 @@ User-facing modules each get one `lym <module>` namespace:
+   Such a child is one whose status history holds no finished `Finalize`, such as a motif run.
+   Otherwise `Land` pulls the prime when the child's parent branch is the prime's branch.
+   It waits up to 10 min for the prime's tracked files to be clean.
++  Before a deploy it asks the prime's landing pusher to push at once,
++  and waits up to 10 min for origin's parent branch to hold the landed tip.
++  A tip still missing then halts `Land`.
++  A deploy that fails while origin still lacks the tip runs once more after the push.
+   It runs the hub-wide `landing.deploy` command in the prime when that parent branch is in `landing.deploy_branches`.
+   It prunes the done entries off the board.
+   It notices the orch only when the pull's records side stopped, the one notice of a successful landing.
+diff --git a/internal/battencli/land.go b/internal/battencli/land.go
+index 04a3268cf..673799213 100644
+--- a/internal/battencli/land.go
++++ b/internal/battencli/land.go
+@@ -1,4 +1,5 @@
+-// land.go wires the Land row's seams: the prime pull, the landing config, the deploy command and the board prune.
++// land.go wires the Land row's seams.
++// They are the prime pull, the landing config, the push of the landed tip, the deploy command and the board prune.
+ // Every seam resolves what it touches when it runs, never at wiring time.
+ 
+ package battencli
+@@ -23,6 +24,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/pushledger"
++	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -119,6 +122,29 @@ func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd
+ 		RunDeploy: func(ctx context.Context, command, logPath string, timeout time.Duration) (battenshed.DeployResult, error) {
+ 			return RunDeploy(ctx, location.WorktreePath(), command, logPath, timeout)
+ 		},
++		// LandedOnOrigin reads held with git or pushes off, since nothing then pushes the tip.
++		LandedOnOrigin: func(parent string) (bool, error) {
++			if options := fabricengine.EnvSyncOptions(); options.SkipGit || options.SkipPush {
++				return true, nil
++			}
++			fab, err := fabricengine.Open(location)
++			if err != nil {
++				return false, err
++			}
++			return fab.HeadOnOrigin(parent)
++		},
++		PushLanded: func() error {
++			err := pushledger.Update(location.HubPath, pushledger.LandingKey, time.Now(), func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++				entry.PushNow = true
++				return entry, true, nil
++			})
++			if err != nil {
++				return fmt.Errorf("battencli: mark the push of the landed tip: %w", err)
++			}
++			target := runpusher.LandingTarget(location)
++			runpusher.RestartPusher(func() (bool, error) { return runpusher.Start(target) }, location.WorktreePath()+" landing")
++			return nil
++		},
+ 		PruneBoard: func() error {
+ 			board, err := boardengine.OpenHub(location.HubPath)
+ 			if err != nil {
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index c3bd68a7f..153b28137 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -129,10 +129,14 @@
+ // It takes the hub-level land lock for its whole body and pulls the prime.
+ // It runs the hub-wide `landing.deploy` command for a parent branch in `landing.deploy_branches`.
+ // It then prunes the board.
+-// Batten never pushes the prime.
++// Batten never pushes the prime itself.
++// Before a deploy it asks the prime's landing pusher to push at once.
++// It then waits for a fixed bound until origin's parent branch holds the landed tip.
++// A deploy refuses unpushed work.
++// A deploy that fails while origin still lacks the tip runs once more after the push.
+ // A clean landing posts no notice; a stop on the pull's records side posts one.
+ // A failed step is Stuck naming it.
+-// A pause seen during the land-lock or dirty-prime wait halts the row blocked, with no notice;
++// A pause seen during the land-lock, dirty-prime or push wait halts the row blocked, with no notice;
+ // the way back is `lym batten goto <slug> --to Land`, which clears the pause flag, then `lym batten run <slug>`.
+ //
+ // A Land or Worktree-Teardown stop the driver gave back sends one notice per stop (rownotice.go),
+diff --git a/internal/battenshed/land.go b/internal/battenshed/land.go
+index 9683ddf51..b4e16f463 100644
+--- a/internal/battenshed/land.go
++++ b/internal/battenshed/land.go
+@@ -1,5 +1,5 @@
+ // land.go implements the land row, which lands a finished child run into the prime.
+-// It pulls the prime, runs the hub-wide deploy command and prunes the board.
++// It pulls the prime, runs the hub-wide deploy command once origin holds the landed tip, and prunes the board.
+ // When the pull's records side stopped, the row tells the orch.
+ // A child run that landed no code only prunes the board.
+ 
+@@ -22,6 +22,8 @@ import (
+ const (
+ 	// deployLogFileSuffix is the fixed suffix of the deploy command's output file, joined onto the row's name.
+ 	deployLogFileSuffix = "-deploy.log"
++	// deployRetryLogFileSuffix is the suffix of the output file of a deploy run again after a failure.
++	deployRetryLogFileSuffix = "-retry" + deployLogFileSuffix
+ 	// landLockPollBase is the first pause between two attempts on a contended land lock.
+ 	landLockPollBase = time.Second
+ 	// landLockPollCeiling is the longest pause between two attempts on a contended land lock.
+@@ -30,6 +32,10 @@ const (
+ 	primeDirtyWaitBound = 10 * time.Minute
+ 	// primeDirtyPollInterval is the pause between two reads of the prime's uncommitted tracked paths.
+ 	primeDirtyPollInterval = 5 * time.Second
++	// landedPushWaitBound is how long the row waits for origin to hold the landed tip before it gives up with Stuck.
++	landedPushWaitBound = 10 * time.Minute
++	// landedPushPollInterval is the pause between two reads of whether origin holds the landed tip.
++	landedPushPollInterval = 5 * time.Second
+ 	// DeployTimeout bounds how long one deploy command may run before it is ended.
+ 	DeployTimeout = 30 * time.Minute
+ 	// recordsStopMarkerLine is the row-notice marker line recording that the records-stop notice was posted.
+@@ -73,6 +79,11 @@ type LandDeps struct {
+ 	// RunDeploy runs command in the prime with its output to logPath, ending it after timeout.
+ 	// An error means the shell could not start.
+ 	RunDeploy func(ctx context.Context, command, logPath string, timeout time.Duration) (DeployResult, error)
++	// LandedOnOrigin reports whether origin's branch parent holds the prime's HEAD, the tip the pull landed.
++	// The deploy refuses a tip origin lacks.
++	LandedOnOrigin func(parent string) (bool, error)
++	// PushLanded asks the pusher of the prime's landings to push at once, and starts it when none runs.
++	PushLanded func() error
+ 	// PruneBoard prunes the done tasks off the board.
+ 	PruneBoard func() error
+ 	// LandLock is the hub-level lock one landing holds for its whole body, acquired without blocking.
+@@ -102,6 +113,7 @@ var _ shedengine.ShedProducer = (*landProducer)(nil)
+ 
+ // NewLand returns a shedengine.ShedProducer that lands the task worktree identified by slug.
+ // Under the land lock it pulls the prime, runs the deploy command and prunes the board.
++// The deploy waits until origin holds the landed tip, which the row asks the landing pusher to push at once.
+ // It posts one notice only when the pull's records side stopped.
+ // A child that landed no code only prunes the board.
+ // A failed step ends the row as Stuck naming the step, except a pull that failed transiently, which is its error.
+@@ -230,13 +242,23 @@ func (p *landProducer) Call(ctx context.Context) (shedengine.Outcome, shedengine
+ 		if reason != "" {
+ 			return p.stop(ctx, reason)
+ 		}
+-		reason, recordsStop, err = p.pullAndDeploy(ctx, parent)
++		reason, recordsStop, err = p.pull(ctx)
+ 		if err != nil {
+ 			return "", shedengine.OutputPointer{}, err
+ 		}
+ 		if reason != "" {
+ 			return p.stop(ctx, reason)
+ 		}
++		reason, paused, err = p.deploy(ctx, parent)
++		if err != nil {
++			return "", shedengine.OutputPointer{}, err
++		}
++		if paused {
++			return p.pause(ctx, reason)
++		}
++		if reason != "" {
++			return p.stop(ctx, reason)
++		}
+ 	}
+ 
+ 	if err := p.deps.PruneBoard(); err != nil {
+@@ -247,14 +269,12 @@ func (p *landProducer) Call(ctx context.Context) (shedengine.Outcome, shedengine
+ 	return shedengine.Done, shedengine.OutputPointer{}, nil
+ }
+ 
+-// pullAndDeploy pulls the prime under the prime lock.
+-// Outside the lock it runs the deploy command.
+-// It does so when the landing config names one and lists parent in landing.deploy_branches.
+-// A non-empty reason is the Stuck reason of the failed step.
+-// A non-empty recordsStop is the records side's stop message from a pull that otherwise succeeded.
+-// The deploy runs regardless.
++// pull pulls the prime under the prime lock.
++// A non-empty reason is the Stuck reason of a failed lock or pull.
++// A non-empty recordsStop is the records side's stop message from a pull that otherwise succeeded;
++// the deploy runs regardless.
+ // A non-nil err is the cancelled-during-run diagnosis, or a pull error carrying a transient class.
+-func (p *landProducer) pullAndDeploy(ctx context.Context, parent string) (reason, recordsStop string, err error) {
++func (p *landProducer) pull(ctx context.Context) (reason, recordsStop string, err error) {
+ 	release, lockReason, err := acquirePrimeLock(ctx, p.name, p.slug, p.primeLock)
+ 	if err != nil {
+ 		if ctx.Err() != nil {
+@@ -275,34 +295,107 @@ func (p *landProducer) pullAndDeploy(ctx context.Context, parent string) (reason
+ 	if pullErr != nil {
+ 		return "pull failed: " + pullErr.Error(), "", nil
+ 	}
++	return "", recordsStop, nil
++}
+ 
++// deploy runs the deploy command outside the prime lock.
++// It runs only when the landing config names one and lists parent in landing.deploy_branches.
++// It first waits until origin's parent holds the landed tip, since the deploy refuses a tip origin lacks.
++// A deploy that fails while origin's parent still lacks the tip waits for it again and runs once more.
++// A non-empty reason is the Stuck reason of the failed step; paused tells a pause honoured in a wait from the failures.
++// A non-nil err is the cancelled-during-run diagnosis.
++func (p *landProducer) deploy(ctx context.Context, parent string) (reason string, paused bool, err error) {
+ 	settings, err := p.deps.Landing()
+ 	if err != nil {
+-		return "deploy failed: read the landing config: " + err.Error(), recordsStop, nil
++		return "deploy failed: read the landing config: " + err.Error(), false, nil
+ 	}
+ 	if settings.Deploy == "" {
+-		return "", recordsStop, nil
++		return "", false, nil
+ 	}
+ 	if !slices.Contains(settings.DeployBranches, parent) {
+ 		logger.Info("battenshed: parent branch is not in "+configengine.KeyName("landing", "deploy_branches")+"; skipping deploy", "producer", p.name, "slug", p.slug, "parent", parent)
+-		return "", recordsStop, nil
++		return "", false, nil
+ 	}
+ 
+ 	logPath := filepath.Join(p.scratchDir, p.name+deployLogFileSuffix)
+ 	if err := os.MkdirAll(p.scratchDir, 0o755); err != nil {
+-		return "deploy failed: " + err.Error(), recordsStop, nil
++		return "deploy failed: " + err.Error(), false, nil
++	}
++	if reason, paused, err := p.waitLandedOnOrigin(ctx, parent); reason != "" || err != nil {
++		return reason, paused, err
+ 	}
+-	wayForward := fmt.Sprintf("log: %s; way forward: fix the cause, then run \"lym batten run %s\" from the prime", logPath, p.slug)
+ 	result, err := p.deps.RunDeploy(ctx, settings.Deploy, logPath, DeployTimeout)
++	if err == nil && !result.TimedOut && result.ExitCode != 0 {
++		held, readErr := p.deps.LandedOnOrigin(parent)
++		if readErr != nil {
++			logger.Warn("battenshed: could not read whether origin holds the landed tip after a failed deploy, so the deploy does not run again", "producer", p.name, "slug", p.slug, "parent", parent, "error", readErr)
++		}
++		if readErr == nil && !held {
++			logger.Warn("battenshed: the deploy failed while origin lacked the landed tip; it runs again once origin holds it", "producer", p.name, "slug", p.slug, "parent", parent, "exitCode", result.ExitCode, "log", logPath)
++			if reason, paused, err := p.waitLandedOnOrigin(ctx, parent); reason != "" || err != nil {
++				if reason != "" && !paused {
++					reason += fmt.Sprintf("; the first deploy failed with exit code %d, log: %s", result.ExitCode, logPath)
++				}
++				return reason, paused, err
++			}
++			logPath = filepath.Join(p.scratchDir, p.name+deployRetryLogFileSuffix)
++			result, err = p.deps.RunDeploy(ctx, settings.Deploy, logPath, DeployTimeout)
++		}
++	}
++	wayForward := fmt.Sprintf("log: %s; way forward: fix the cause, then run \"lym batten run %s\" from the prime", logPath, p.slug)
+ 	switch {
+ 	case err != nil:
+-		return fmt.Sprintf("deploy failed: the shell could not start (%s); %s", err.Error(), wayForward), recordsStop, nil
++		return fmt.Sprintf("deploy failed: the shell could not start (%s); %s", err.Error(), wayForward), false, nil
+ 	case result.TimedOut:
+-		return fmt.Sprintf("deploy failed: timed out after %s; %s", DeployTimeout, wayForward), recordsStop, nil
++		return fmt.Sprintf("deploy failed: timed out after %s; %s", DeployTimeout, wayForward), false, nil
+ 	case result.ExitCode != 0:
+-		return fmt.Sprintf("deploy failed: exit code %d; %s", result.ExitCode, wayForward), recordsStop, nil
++		return fmt.Sprintf("deploy failed: exit code %d; %s", result.ExitCode, wayForward), false, nil
++	}
++	return "", false, nil
++}
++
++// waitLandedOnOrigin waits, for at most a fixed time bound, until origin's branch parent holds the landed tip.
++// A tip origin lacks is first handed to the landing pusher, marked to push at once.
++// A non-empty stuckReason is a pause honoured, a failed read or push request, or the bound spent.
++// paused tells the pause from the failures.
++// A non-nil err is the cancelled-during-run diagnosis.
++func (p *landProducer) waitLandedOnOrigin(ctx context.Context, parent string) (stuckReason string, paused bool, err error) {
++	var deadline time.Time
++	for {
++		held, readErr := p.deps.LandedOnOrigin(parent)
++		if cerr := cancelErr(ctx, p.name); cerr != nil {
++			return "", false, cerr
++		}
++		if readErr != nil {
++			return fmt.Sprintf("deploy held: read whether origin's %s holds the landed tip: %s", parent, readErr.Error()), false, nil
++		}
++		if held {
++			return "", false, nil
++		}
++		if deadline.IsZero() {
++			if pushErr := p.deps.PushLanded(); pushErr != nil {
++				return fmt.Sprintf("deploy held: ask for the push of the landed tip: %s", pushErr.Error()), false, nil
++			}
++			deadline = p.deps.Now().Add(landedPushWaitBound)
++			logger.Info("battenshed: origin lacks the landed tip, so the row asked for its push and waits for it before the deploy", "producer", p.name, "slug", p.slug, "parent", parent)
++		} else if !p.deps.Now().Before(deadline) {
++			return fmt.Sprintf("deploy held: origin's %s still lacks the landed tip after %s; way forward: from the prime, run `lym loom pusher --worktree . --landing --push-now` and mend what keeps the push from landing, then run \"lym batten run %s\" from the prime", parent, landedPushWaitBound, p.slug), false, nil
++		}
++		pauseRequested, pauseErr := p.deps.PauseRequested()
++		if cerr := cancelErr(ctx, p.name); cerr != nil {
++			return "", false, cerr
++		}
++		if pauseErr != nil {
++			return fmt.Sprintf("deploy held: read the pause flag: %s", pauseErr.Error()), false, nil
++		}
++		if pauseRequested {
++			return p.pausedReason("origin to hold the landed tip"), true, nil
++		}
++		p.deps.Sleep(ctx, landedPushPollInterval)
++		if cerr := cancelErr(ctx, p.name); cerr != nil {
++			return "", false, cerr
++		}
+ 	}
+-	return "", recordsStop, nil
+ }
+ 
+ // acquireLandLock takes the land lock, polling a contended one with no time limit.
+diff --git a/internal/battenshed/land_test.go b/internal/battenshed/land_test.go
+index a10adc377..a92fe4ba0 100644
+--- a/internal/battenshed/land_test.go
++++ b/internal/battenshed/land_test.go
+@@ -1,5 +1,5 @@
+ // land_test.go covers NewLand over fake seams, a fake clock and a recording Notify:
+-// the landing dispositions, every failing step, the dirty-prime and land-lock waits and the records-stop notice.
++// the landing dispositions, every failing step, the dirty-prime, land-lock and push waits and the records-stop notice.
+ 
+ package battenshed
+ 
+@@ -34,14 +34,20 @@ type landFixture struct {
+ 	landingErr         error
+ 	deployResult       DeployResult
+ 	deployErr          error
+-	pruneErr           error
+-	pauseAfterSleeps   int
+-	pauseErr           error
+-	landLockBusy       int
+-	landLockErr        error
+-	primeLockBusy      int
+-	historyLen         int
+-	onSleep            func()
++	// deployResults answers the deploys in order when set, in place of deployResult.
++	deployResults []DeployResult
++	// onOrigin answers the reads of whether origin holds the landed tip, in order; empty reads held.
++	onOrigin         []bool
++	onOriginErr      error
++	pushErr          error
++	pruneErr         error
++	pauseAfterSleeps int
++	pauseErr         error
++	landLockBusy     int
++	landLockErr      error
++	primeLockBusy    int
++	historyLen       int
++	onSleep          func()
+ 	// orchUnrecorded makes the orch read as having no strand recorded to receive a notice.
+ 	orchUnrecorded bool
+ 
+@@ -52,6 +58,7 @@ type landFixture struct {
+ 	primeHeld        bool
+ 	deployWithPrime  bool
+ 	dirtyReads       int
++	originReads      int
+ 	deployedCommands []string
+ }
+ 
+@@ -100,8 +107,26 @@ func (f *landFixture) deps() LandDeps {
+ 			if !strings.HasPrefix(logPath, f.scratchDir) || timeout != DeployTimeout {
+ 				return DeployResult{}, errors.New("deploy told the wrong log path or timeout")
+ 			}
++			if len(f.deployResults) > 0 {
++				return f.deployResults[min(len(f.deployedCommands), len(f.deployResults))-1], f.deployErr
++			}
+ 			return f.deployResult, f.deployErr
+ 		},
++		LandedOnOrigin: func(parent string) (bool, error) {
++			if parent != f.parent {
++				return false, errors.New("origin read told the wrong branch")
++			}
++			i := min(f.originReads, len(f.onOrigin)-1)
++			f.originReads++
++			if i < 0 {
++				return true, f.onOriginErr
++			}
++			return f.onOrigin[i], f.onOriginErr
++		},
++		PushLanded: func() error {
++			f.calls = append(f.calls, "push")
++			return f.pushErr
++		},
+ 		PruneBoard: func() error {
+ 			f.calls = append(f.calls, "prune")
+ 			return f.pruneErr
+@@ -334,6 +359,105 @@ func TestLand_DirtyPrimeWait(t *testing.T) {
+ 	})
+ }
+ 
++// TestLand_DeployWaitsForThePush asserts the deploy runs only once origin's parent holds the landed tip.
++// A tip origin lacks is handed to the landing pusher and waited for.
++// One still missing past the bound is Stuck with no deploy.
++// A deploy that fails while origin lacks the tip runs again once origin holds it.
++// A deploy that fails with the tip there runs once.
++// A failed read or push request is Stuck naming it, and a pause during the wait is Stuck naming the goto.
++func TestLand_DeployWaitsForThePush(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	boom := errors.New("boom")
++	tests := []struct {
++		name        string
++		configure   func(f *landFixture)
++		wantOutcome shedengine.Outcome
++		wantCalls   []string
++		wantSleeps  int
++		wantReason  string
++	}{
++		{
++			name:        "TipOffOriginIsPushedAndWaitedFor",
++			configure:   func(f *landFixture) { f.onOrigin = []bool{false, false, true} },
++			wantOutcome: shedengine.Done, wantCalls: []string{"dirty", "pull", "push", "deploy", "prune"}, wantSleeps: 2,
++		},
++		{
++			name:        "TipStillOffOriginPastTheBoundIsStuck",
++			configure:   func(f *landFixture) { f.onOrigin = []bool{false} },
++			wantOutcome: shedengine.Stuck, wantCalls: []string{"dirty", "pull", "push"}, wantSleeps: int(landedPushWaitBound / landedPushPollInterval),
++			wantReason: "origin's main still lacks the landed tip after 10m0s; way forward: from the prime, run `lym loom pusher --worktree . --landing --push-now`",
++		},
++		{
++			name: "DeployFailedWhileTipOffOriginRunsAgainOnceOriginHoldsIt",
++			configure: func(f *landFixture) {
++				f.onOrigin = []bool{true, false, false, true}
++				f.deployResults = []DeployResult{{ExitCode: 1}, {}}
++			},
++			wantOutcome: shedengine.Done, wantCalls: []string{"dirty", "pull", "deploy", "push", "deploy", "prune"}, wantSleeps: 1,
++		},
++		{
++			name: "DeployFailedThenOriginNeverHoldsTheTipNamesTheFirstDeploy",
++			configure: func(f *landFixture) {
++				f.onOrigin = []bool{true, false}
++				f.deployResults = []DeployResult{{ExitCode: 1}}
++			},
++			wantOutcome: shedengine.Stuck, wantCalls: []string{"dirty", "pull", "deploy", "push"}, wantSleeps: int(landedPushWaitBound / landedPushPollInterval),
++			wantReason: "still lacks the landed tip after 10m0s; way forward: from the prime, run `lym loom pusher --worktree . --landing --push-now` and mend what keeps the push from landing, then run \"lym batten run myslug\" from the prime; the first deploy failed with exit code 1, log: ",
++		},
++		{
++			name:        "DeployFailedWithTipOnOriginRunsOnce",
++			configure:   func(f *landFixture) { f.deployResults = []DeployResult{{ExitCode: 1}, {}} },
++			wantOutcome: shedengine.Stuck, wantCalls: []string{"dirty", "pull", "deploy"}, wantReason: "deploy failed: exit code 1",
++		},
++		{
++			name: "PushRequestFailureIsStuck",
++			configure: func(f *landFixture) {
++				f.onOrigin, f.pushErr = []bool{false}, boom
++			},
++			wantOutcome: shedengine.Stuck, wantCalls: []string{"dirty", "pull", "push"}, wantReason: "ask for the push of the landed tip: boom",
++		},
++		{
++			name:        "OriginReadFailureIsStuck",
++			configure:   func(f *landFixture) { f.onOriginErr = boom },
++			wantOutcome: shedengine.Stuck, wantCalls: []string{"dirty", "pull"}, wantReason: "read whether origin's main holds the landed tip: boom",
++		},
++		{
++			name: "PauseDuringTheWaitIsHonoured",
++			configure: func(f *landFixture) {
++				f.onOrigin, f.pauseAfterSleeps = []bool{false}, 1
++			},
++			wantOutcome: shedengine.Stuck, wantCalls: []string{"dirty", "pull", "push"}, wantSleeps: 1, wantReason: `lym batten goto myslug --to Land`,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			f := newLandFixture(t)
++			tt.configure(f)
++
++			outcome, ptr, err := f.producer().Call(context.Background())
++			if err != nil || outcome != tt.wantOutcome {
++				t.Fatalf("Call() = %q, %v; want %q, nil", outcome, err, tt.wantOutcome)
++			}
++			if !slices.Equal(f.calls, tt.wantCalls) {
++				t.Errorf("calls = %v; want %v", f.calls, tt.wantCalls)
++			}
++			if len(f.slept) != tt.wantSleeps {
++				t.Errorf("sleeps = %d; want %d", len(f.slept), tt.wantSleeps)
++			}
++			if !strings.Contains(ptr.Reason, tt.wantReason) {
++				t.Errorf("reason = %q; want it to contain %q", ptr.Reason, tt.wantReason)
++			}
++			if len(f.notices) != 0 {
++				t.Errorf("notices = %v; want none from the row", f.notices)
++			}
++		})
++	}
++}
++
+ // TestLand_LandLockWait asserts a contended land lock is polled with sleeps doubling from the base to the ceiling.
+ // The wait lasts until the lock frees.
+ // The prime lock is held only around the pull.
+diff --git a/internal/fabricengine/warpforward.go b/internal/fabricengine/warpforward.go
+index 0423b2bf7..c908c51e1 100644
+--- a/internal/fabricengine/warpforward.go
++++ b/internal/fabricengine/warpforward.go
+@@ -33,6 +33,16 @@ func (f *Fabric) IsAncestor(sha, ref string) (bool, error) {
+ 	return f.code.IsAncestor(sha, ref)
+ }
+ 
++// HeadOnOrigin reports whether origin's tracking ref of branch holds the warp checkout's HEAD.
++// It reads local refs with no network call, so it sees origin as the last fetch or push left that ref.
++func (f *Fabric) HeadOnOrigin(branch string) (bool, error) {
++	head, err := f.code.CurrentSHA()
++	if err != nil {
++		return false, err
++	}
++	return f.code.IsAncestor(head, originRefPrefix+branch)
++}
++
+ // CommitExists reports whether the warp checkout holds the commit sha.
+ // It is read-only, and an invalid SHA or a read error reports false.
+ func (f *Fabric) CommitExists(sha string) bool {
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index fc48c7416..5e58b479c 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -134,6 +134,10 @@
+ // That id outlives the run directory removed after a done session.
+ // Each of these halts with LandingStopPrefix for the orch:
+ // a spent fixer, a fix review out of rounds, a turn without a usable result and a tree left dirty.
++// A spent fixer's halt names the log of the verify the row judged last, never the landing failure record on disk.
++// When that log shows the gate call ran no tier, the halt says so,
++// and its way forward is to mend the cause the log names, which no commit on the task branch mends.
++// A failed verify that writes no landing failure record removes the one an earlier verify left.
+ // Bound: the fix review lets an over-cap change land behind one reviewer's approval of the fixer's own commits.
+ // A fix within the caps lands with no perch, so only the gate it passed stands behind it.
+ //
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index ce416ff5f..6ff494614 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -41,7 +41,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedtransient"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+-	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+ // finalizeName is the producer name Finalize's log lines and error text carry.
+@@ -1302,7 +1301,7 @@ func (fz *Finalize) mergeAndGate(ctx context.Context, parentHandle parentMerger)
+ // so a break between the two that each passed alone still reaches tier0.
+ // A darn tree-scoped call keeps its targets, which that narrowing does not touch.
+ // Any other pass runs the key's call as it is.
+-// A passing gate removes the landing failure record and a failing one writes it.
++// A failing gate writes the landing failure record, and a verify that writes none, a passing one included, removes it.
+ // The fixer and the fix review run with the parent lock freed.
+ //
+ // A failing gate spawns the fixer while the entry has attempts left under landing.finalize_fix_attempts.
+@@ -1360,7 +1359,7 @@ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ 		gate.tier0Base = fz.mergeInBase
+ 		logger.Info("landingshed: the merge-in brought parent commits, so the gate's call names the task's merge base with the parent before that merge for tier0 to diff from; a call with explicit targets keeps them", "producer", finalizeName, "base", fz.mergeInBase)
+ 	}
+-	gateReason, halting, err := gate.check(ctx, finalizeName, fz.deps.ParentBranch)
++	gateReason, halting, gateResult, err := gate.checkResult(ctx, finalizeName, fz.deps.ParentBranch)
+ 	if err != nil {
+ 		return fail(ctx, finalizeName, err)
+ 	}
+@@ -1381,7 +1380,7 @@ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ 	case passed && (rec.FixReview == "" || spent):
+ 		return fz.judgeFixerChange(ctx, rec)
+ 	case spent:
+-		return fz.endSpent(ctx, rec, fz.failedGateLog(gateReason))
++		return fz.endSpent(ctx, rec, spentGateOf(gateResult, gateReason))
+ 	}
+ 	return fz.runFixer(ctx, rec)
+ }
+@@ -1460,20 +1459,11 @@ func (fz *Finalize) runFixer(ctx context.Context, rec FixerAttempts) *ending {
+ 		}
+ 		return fz.judgeFixerChange(ctx, updated)
+ 	case fixerEndSpent:
+-		return fz.endSpent(ctx, updated, outcome.failureLog)
++		return fz.endSpent(ctx, updated, outcome.spent)
+ 	}
+ 	return halt(ctx, finalizeName, outcome.haltReason(finalizeName, fz.deps.EscalateJudgedFirst))
+ }
+ 
+-// failedGateLog names the log of the landing gate's failure.
+-// It is the failure record's log path when one was written, and the gate's reason as one line otherwise.
+-func (fz *Finalize) failedGateLog(gateReason string) string {
+-	if failure, found, err := verifytree.ReadLandingFailure(fz.gate.paths); err == nil && found {
+-		return failure.LogPath
+-	}
+-	return singleLine(gateReason)
+-}
+-
+ // judgeFixerChange judges the fixer's change, from the record's Baseline to HEAD, against the size and kind caps.
+ // It returns nil when the change is let through and the landing goes on.
+ // An entry whose fixer never ran has no Baseline and no change, and it goes on.
+@@ -1572,7 +1562,7 @@ func (fz *Finalize) haltReviewCapped(ctx context.Context, rec FixerAttempts, hea
+ 
+ // endSpent ends an entry whose attempts are spent over a gate that still fails, naming the failed gate's log.
+ // It keeps the fixer's commits, notes `spent` in the attempt record's Halt and halts with LandingStopPrefix.
+-func (fz *Finalize) endSpent(ctx context.Context, rec FixerAttempts, log string) *ending {
++func (fz *Finalize) endSpent(ctx context.Context, rec FixerAttempts, gate spentGate) *ending {
+ 	head, err := fz.deps.TaskHead()
+ 	if err != nil {
+ 		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: read the task head: %w", finalizeName, err))
+@@ -1585,7 +1575,8 @@ func (fz *Finalize) endSpent(ctx context.Context, rec FixerAttempts, log string)
+ 	if err := WriteFixerAttempts(FixerAttemptsPath(fz.deps.RecordsDir, finalizeName), rec); err != nil {
+ 		return fail(ctx, finalizeName, err)
+ 	}
+-	return halt(ctx, finalizeName, fmt.Sprintf("%sthe fixer spent every attempt of %s and the landing gate still fails; log: %s; fixer commits: %s; way forward: fix the failure on the task branch, then `lym loom resume`", LandingStopPrefix, finalizeName, log, commits))
++	cause, wayForward := gate.causeAndWayForward(finalizeName)
++	return halt(ctx, finalizeName, fmt.Sprintf("%s%s; fixer commits: %s; way forward: %s", LandingStopPrefix, cause, commits, wayForward))
+ }
+ 
+ // mergeParent merges the parent branch into the task worktree, and judges the merge.
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index 79237868d..4d9f8823c 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -260,7 +260,7 @@ func (fz *Finalize) failAsCulprit(ctx context.Context, base string, result verif
+ 		return fail(ctx, finalizeName, err)
+ 	}
+ 	if rec.Spent >= fz.deps.Config.FinalizeFixAttempts {
+-		return fz.endSpent(ctx, rec, fz.failedGateLog(result.Log))
++		return fz.endSpent(ctx, rec, spentGateOf(result, ""))
+ 	}
+ 	return fz.runFixer(ctx, rec)
+ }
+diff --git a/internal/landingshed/finalize_gate_test.go b/internal/landingshed/finalize_gate_test.go
+index ebde2addc..3f1abf68c 100644
+--- a/internal/landingshed/finalize_gate_test.go
++++ b/internal/landingshed/finalize_gate_test.go
+@@ -78,7 +78,7 @@ func newFinalizeGateFixture(t *testing.T) *finalizeGateFixture {
+ 	if err := os.MkdirAll(fx.gate.paths.Dir, 0o755); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	writeVerifyLog(t, fx.gate, "FAIL")
++	writeVerifyLog(t, fx.gate, gateslot.TierSummaryLine(gateslot.RunRecord{Tier: 0, ScopeForm: "all", Discovered: 1, Failed: 1, ExitCode: 1}, "/runs/a.log")+"\n")
+ 	fx.gate.gate.recorder = &failureRecorder{head: deps.TaskHead}
+ 	fx.deps = deps
+ 	fx.fz = assembleFinalize(deps, &recordingResolver{result: resolved(false)}, fx.gate.gate)
+@@ -330,7 +330,7 @@ func TestNewFinalize_WiresTheGateFlakyPassesIntoTheLandingTexts(t *testing.T) {
+ 	g.fake.onVerify = func() { g.fake.result = results[min(g.fake.verifyCalls, len(results))-1] }
+ 	fz.gate.command, fz.gate.paths, fz.gate.dirty, fz.gate.verify = g.gate.command, g.paths, g.fake.dirty, g.fake.verify
+ 
+-	reason, _, err := fz.gate.check(context.Background(), finalizeName, "main")
++	reason, _, _, err := fz.gate.checkResult(context.Background(), finalizeName, "main")
+ 
+ 	if reason != "" || err != nil {
+ 		t.Fatalf("check() = (%q, %v); want a pass after the rerun", reason, err)
+diff --git a/internal/landingshed/fixer.go b/internal/landingshed/fixer.go
+index 545804131..c39b3ad51 100644
+--- a/internal/landingshed/fixer.go
++++ b/internal/landingshed/fixer.go
+@@ -50,7 +50,7 @@ type FixerInputs struct {
+ 	MergeRecordPath string
+ 	// PlanDir is the run's plan directory; empty for a darn run, which has none.
+ 	PlanDir string
+-	// FailureRecordPath is the landing failure record of the gate that failed; empty before any gate has failed.
++	// FailureRecordPath is the landing failure record of the gate that failed; empty when the last verify wrote none.
+ 	FailureRecordPath string
+ 	// FixReviewPath is the report of a fix review whose findings the fixer fixes; empty when no review rejected the change.
+ 	// Finalize alone sets it.
+diff --git a/internal/landingshed/fixerrun.go b/internal/landingshed/fixerrun.go
+index 5bd6a4b34..2a59114a4 100644
+--- a/internal/landingshed/fixerrun.go
++++ b/internal/landingshed/fixerrun.go
+@@ -11,9 +11,11 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -73,8 +75,8 @@ type fixerOutcome struct {
+ 	reportPath string
+ 	// session names the session by its engine session id, and by its run directory while that survives.
+ 	session string
+-	// failureLog is the log the landing failure record names; set for a spent end.
+-	failureLog string
++	// spent is the failed landing gate the last turn left; set for a spent end.
++	spent spentGate
+ 	// conflict is the report's conflict text; set for an escalate end.
+ 	conflict string
+ 	// remoteRef is the task branch's remote-tracking ref that moved; set for a pushed end.
+@@ -89,6 +91,43 @@ type fixerOutcome struct {
+ 	gateHalt string
+ }
+ 
++// spentGate is the failed landing gate a halt over spent fixer attempts names.
++type spentGate struct {
++	// log is the failed verify's own log, or the gate's reason as one line when the verify left none.
++	log string
++	// ranNoTest is set when that log shows the gate call ran no tier, with no failed build and no failure report.
++	ranNoTest bool
++}
++
++// spentGateOf returns the spent halt's view of result, the verify the row judged last, failed for reason.
++// The view is taken from result alone.
++// It never reads a landing failure record on disk, which an earlier failed verify may have left.
++func spentGateOf(result verifytree.Result, reason string) spentGate {
++	if result.Log == "" {
++		return spentGate{log: singleLine(reason)}
++	}
++	gate := spentGate{log: result.Log}
++	if content, err := os.ReadFile(result.Log); err == nil && !result.TimedOut {
++		_, _, failed := gateslot.FailedTier(string(content))
++		_, tierRan := gateslot.TierDiscovered(string(content))
++		reported := slices.Contains(strings.Split(string(content), "\n"), gateslot.FailureReportHeader)
++		gate.ranNoTest = !failed && !tierRan && !reported
++	}
++	return gate
++}
++
++// causeAndWayForward returns the clause of a spent halt of row that names the failed gate and its log,
++// and the way forward that fits the failure.
++// A gate call that ran no test, such as one that could not load its config, needs no fix on the task branch.
++func (s spentGate) causeAndWayForward(row string) (cause, wayForward string) {
++	if s.ranNoTest {
++		return fmt.Sprintf("the fixer spent every attempt of %s and the landing gate's last call failed before it ran any test; log: %s", row, s.log),
++			"read the log for why the gate call ran no test, such as a gate config it could not load, mend that cause, then `lym loom resume`, which runs the gate again"
++	}
++	return fmt.Sprintf("the fixer spent every attempt of %s and the landing gate still fails; log: %s", row, s.log),
++		"fix the failure on the task branch, then `lym loom resume`"
++}
++
+ // fixerRun runs the merge fixer for one row.
+ type fixerRun struct {
+ 	deps  Deps
+@@ -381,7 +420,7 @@ func (s *fixerSession) judge() (shuttleengine.GateResult, error) {
+ 		return s.halt(fixerEndEscalate, report.Conflict)
+ 	}
+ 
+-	reason, halting, err := gate.check(s.ctx, s.run.row, s.run.deps.ParentBranch)
++	reason, halting, result, err := gate.checkResult(s.ctx, s.run.row, s.run.deps.ParentBranch)
+ 	if err != nil {
+ 		return shuttleengine.GateResult{}, err
+ 	}
+@@ -395,13 +434,7 @@ func (s *fixerSession) judge() (shuttleengine.GateResult, error) {
+ 		return passed, nil
+ 	}
+ 	if s.rec.Spent >= s.cap {
+-		failure, found, err := verifytree.ReadLandingFailure(gate.paths)
+-		if err != nil {
+-			return shuttleengine.GateResult{}, err
+-		}
+-		if found {
+-			s.outcome.failureLog = failure.LogPath
+-		}
++		s.outcome.spent = spentGateOf(result, reason)
+ 		return s.halt(fixerEndSpent, reason)
+ 	}
+ 	if err := s.chargeTurn(); err != nil {
+@@ -433,8 +466,7 @@ func (o fixerOutcome) haltReason(row string, escalateJudgedFirst bool) string {
+ 	case fixerEndGateHalt:
+ 		return o.gateHalt
+ 	case fixerEndSpent:
+-		cause = fmt.Sprintf("the fixer spent every attempt of %s and the landing gate still fails; log: %s", row, o.failureLog)
+-		wayForward = "fix the failure on the task branch, then `lym loom resume`"
++		cause, wayForward = o.spent.causeAndWayForward(row)
+ 	case fixerEndEscalate:
+ 		cause = fmt.Sprintf("the fixer of %s found a parent change that conflicts with a decision of the record; report: %s; conflict: %s", row, o.reportPath, singleLine(o.conflict))
+ 		if escalateJudgedFirst {
+diff --git a/internal/landingshed/fixerrun_test.go b/internal/landingshed/fixerrun_test.go
+index 2eabe0bd9..c6b950576 100644
+--- a/internal/landingshed/fixerrun_test.go
++++ b/internal/landingshed/fixerrun_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+@@ -284,6 +285,41 @@ func TestFixerRun_Outcomes(t *testing.T) {
+ 			wantReason: []string{LandingStopPrefix, "verify-", "`lym loom resume`"},
+ 			wantKept:   []string{"Parent-Align-e1-fixer-1.md", "Parent-Align-e1-fixer-2.md"},
+ 		},
++		{
++			name: "a spent end names the last verify's log, not a failure record the gate could not rewrite, and says the call ran no test",
++			setup: func(t *testing.T, fx *fixerRunFixture) {
++				fx.gate.fake.result = failing
++				fx.run.gate.tiers = func(string) ([]int, error) {
++					return nil, errors.New(`config key "gate.gates.code-burler-fix": scope "own"`)
++				}
++				stale := verifytree.LandingFailure{Kind: verifytree.FailureKind("parent-align"), LogPath: "/stale/verify-13.log"}
++				if err := verifytree.WriteLandingFailure(fx.gate.paths, stale); err != nil {
++					t.Fatal(err)
++				}
++				report := func() { fx.writeReport(t, fixedReport) }
++				fx.seats.turns = []func(){report, report}
++			},
++			wantEnd: fixerEndSpent, wantSpent: fixerTestCap, wantTurns: 2,
++			wantReason:  []string{LandingStopPrefix, "failed before it ran any test; log: ", "verify-2.log; way forward: read the log for why the gate call ran no test"},
++			avoidReason: []string{"verify-13.log", "fix the failure on the task branch"},
++		},
++		{
++			name: "a spent end whose log holds only a failure report keeps the fix-on-the-task-branch way forward",
++			setup: func(t *testing.T, fx *fixerRunFixture) {
++				fx.gate.fake.result = failing
++				fx.gate.fake.writeLog = func(path string) {
++					report := gateslot.FailureReportHeader + "\nlint comments (exit 1), log /runs/a.log:\n    a.go:3: bad comment\n"
++					if err := os.WriteFile(path, []byte(report), 0o644); err != nil {
++						t.Errorf("write verify log: %v", err)
++					}
++				}
++				report := func() { fx.writeReport(t, fixedReport) }
++				fx.seats.turns = []func(){report, report}
++			},
++			wantEnd: fixerEndSpent, wantSpent: fixerTestCap, wantTurns: 2,
++			wantReason:  []string{LandingStopPrefix, "the landing gate still fails; log: ", "way forward: fix the failure on the task branch"},
++			avoidReason: []string{"ran no test", "ran any test"},
++		},
+ 		{
+ 			name:  "a resumed record with one turn left runs exactly one turn",
+ 			start: FixerAttempts{Entry: 1, Spent: fixerTestCap - 1},
+diff --git a/internal/landingshed/parentalign.go b/internal/landingshed/parentalign.go
+index 6db2f2fac..14d7b648e 100644
+--- a/internal/landingshed/parentalign.go
++++ b/internal/landingshed/parentalign.go
+@@ -195,7 +195,7 @@ func (m *ParentAlign) Call(ctx context.Context) (shedengine.Outcome, shedengine.
+ 	if end := gateEnding(ctx, parentAlignName, reason, err); end != nil {
+ 		return end.result()
+ 	}
+-	gateReason, halting, err := m.gate.check(ctx, parentAlignName, m.deps.ParentBranch)
++	gateReason, halting, gateResult, err := m.gate.checkResult(ctx, parentAlignName, m.deps.ParentBranch)
+ 	if err != nil {
+ 		return fail(ctx, parentAlignName, err).result()
+ 	}
+@@ -209,7 +209,7 @@ func (m *ParentAlign) Call(ctx context.Context) (shedengine.Outcome, shedengine.
+ 		}
+ 	}
+ 
+-	if end := m.align(ctx, tip, mergeCommit, gateReason); end != nil {
++	if end := m.align(ctx, tip, mergeCommit, gateReason, gateResult); end != nil {
+ 		return end.result()
+ 	}
+ 	m.gate.clearFailure()
+@@ -344,7 +344,7 @@ func (m *ParentAlign) readAttempts() (string, error) {
+ // An entry with no attempts left spawns no fixer.
+ // It returns nil when Parent-Align may proceed to record the merge and advance the aligned tip.
+ // Otherwise it returns how the call ends.
+-func (m *ParentAlign) align(ctx context.Context, tip, mergeCommit string, gateReason string) *ending {
++func (m *ParentAlign) align(ctx context.Context, tip, mergeCommit string, gateReason string, gateResult verifytree.Result) *ending {
+ 	attemptsPath := FixerAttemptsPath(m.deps.RecordsDir, parentAlignName)
+ 	rec := m.attempts
+ 	passed := gateReason == ""
+@@ -374,7 +374,7 @@ func (m *ParentAlign) align(ctx context.Context, tip, mergeCommit string, gateRe
+ 	case passed && !attemptsLeft:
+ 		return m.judgeFixerChange(ctx, rec)
+ 	case !passed && !attemptsLeft:
+-		return m.haltSpent(ctx, gateReason)
++		return m.haltSpent(ctx, gateReason, gateResult)
+ 	case passed:
+ 		holds, err := m.deps.HoldsWork(alignFrom, tip)
+ 		if err != nil {
+@@ -410,17 +410,10 @@ func (m *ParentAlign) align(ctx context.Context, tip, mergeCommit string, gateRe
+ 	return halt(ctx, parentAlignName, outcome.haltReason(parentAlignName, m.deps.EscalateJudgedFirst))
+ }
+ 
+-// haltSpent halts the entry whose attempts are spent over a gate that still fails, naming the failed gate's log.
+-func (m *ParentAlign) haltSpent(ctx context.Context, gateReason string) *ending {
+-	log := singleLine(gateReason)
+-	failure, found, err := verifytree.ReadLandingFailure(m.gate.paths)
+-	if err != nil {
+-		return fail(ctx, parentAlignName, err)
+-	}
+-	if found {
+-		log = failure.LogPath
+-	}
+-	return halt(ctx, parentAlignName, fixerOutcome{end: fixerEndSpent, failureLog: log}.haltReason(parentAlignName, m.deps.EscalateJudgedFirst))
++// haltSpent halts the entry whose attempts are spent over a gate that still fails.
++// The halt names the log of gateResult, the verify that failed for gateReason.
++func (m *ParentAlign) haltSpent(ctx context.Context, gateReason string, gateResult verifytree.Result) *ending {
++	return halt(ctx, parentAlignName, fixerOutcome{end: fixerEndSpent, spent: spentGateOf(gateResult, gateReason)}.haltReason(parentAlignName, m.deps.EscalateJudgedFirst))
+ }
+ 
+ // judgeFixerChange judges the entry's fixer change against the caps when no review follows Parent-Align.
+diff --git a/internal/landingshed/verifygate.go b/internal/landingshed/verifygate.go
+index 4d9d98830..ed628b985 100644
+--- a/internal/landingshed/verifygate.go
++++ b/internal/landingshed/verifygate.go
+@@ -85,10 +85,25 @@ type failureRecorder struct {
+ // A result that is not a failed run writes none.
+ // Nor does a timeout, an unjudged run, a budget-only run or a shell that could not start.
+ // Those results name no failing test a fixer could mend.
+-// It reports whether it wrote the record: a write failure is logged, reported as false and changes nothing else.
++// A gate told a recorder that writes no record removes the one an earlier failed verify left,
++// so that record is never read as this verify's failure.
++// It reports whether it wrote the record.
++// A failed read of the gate's tiers or a failed write is logged and reported as false.
+ func (g verifyGate) recordFailure(result verifytree.Result) bool {
++	if g.recorder == nil {
++		return false
++	}
++	if g.writeFailure(result) {
++		return true
++	}
++	g.clearFailure()
++	return false
++}
++
++// writeFailure writes the landing failure record recordFailure describes for result, and reports whether it did.
++func (g verifyGate) writeFailure(result verifytree.Result) bool {
+ 	kind := verifytree.FailureKind(g.key)
+-	if g.recorder == nil || result.Status != verifytree.StatusFailed || result.TimedOut || result.Unjudged() || result.BudgetOnly() || result.ExitCode < 0 {
++	if result.Status != verifytree.StatusFailed || result.TimedOut || result.Unjudged() || result.BudgetOnly() || result.ExitCode < 0 {
+ 		return false
+ 	}
+ 	failure := verifytree.LandingFailure{
+@@ -336,7 +351,8 @@ func (g verifyGate) runMarked(ctx context.Context, producer string, site verifyt
+ 	return result, err
+ }
+ 
+-// check runs the call of the row's gate key for producer after a merge of parentBranch.
++// checkResult runs the call of the row's gate key for producer after a merge of parentBranch.
++// It returns the verify result it judged beside its verdict, zero when no command ran.
+ // verifytree skips the run when its record already names the tree and the command,
+ // so the verify runs exactly when the tree differs from the last verified one:
+ // after a resolved conflict, after new parent commits and after a crash between a merge and its verify.
+@@ -352,12 +368,6 @@ func (g verifyGate) runMarked(ctx context.Context, producer string, site verifyt
+ // A pass, and a skip over a tree already recorded as passed, remove a landing failure record an earlier failed call left.
+ // A gate told onFlakyPass runs a failure once more on the same head when its report lists tier and guard runs alone.
+ // It then judges the rerun's result in its place.
+-func (g verifyGate) check(ctx context.Context, producer, parentBranch string) (reason string, halting bool, err error) {
+-	reason, halting, _, err = g.checkResult(ctx, producer, parentBranch)
+-	return reason, halting, err
+-}
+-
+-// checkResult runs the gate as check does and also returns the result it judged, zero when no command ran.
+ func (g verifyGate) checkResult(ctx context.Context, producer, parentBranch string) (reason string, halting bool, result verifytree.Result, err error) {
+ 	command, site, ok, err := g.gateCall(producer, "landingshed: post-merge verify skipped because no verify command is configured", "parentBranch", parentBranch)
+ 	if !ok {
+diff --git a/internal/landingshed/verifygate_integration_test.go b/internal/landingshed/verifygate_integration_test.go
+index e2d01a070..45505081d 100644
+--- a/internal/landingshed/verifygate_integration_test.go
++++ b/internal/landingshed/verifygate_integration_test.go
+@@ -181,7 +181,7 @@ func TestVerifyGate_RealVerifytreeScenario(t *testing.T) {
+ 	deps.VerifyCommand = func(string) (string, error) { return command, nil }
+ 	gate := newVerifyGate(deps)
+ 	check := func(ctx context.Context) (string, error) {
+-		reason, _, err := gate.check(ctx, "Publish", "main")
++		reason, _, _, err := gate.checkResult(ctx, "Publish", "main")
+ 		return reason, err
+ 	}
+ 	requireRuns := func(t *testing.T, want int) {
+diff --git a/internal/landingshed/verifygate_test.go b/internal/landingshed/verifygate_test.go
+index 800ec2b68..4e6a20304 100644
+--- a/internal/landingshed/verifygate_test.go
++++ b/internal/landingshed/verifygate_test.go
+@@ -1,4 +1,4 @@
+-// verifygate_test.go covers verifyGate.clean and verifyGate.check branch by branch against fake verifytree seams,
++// verifygate_test.go covers verifyGate.clean and verifyGate.checkResult branch by branch against fake verifytree seams,
+ // so no test spawns git or a shell.
+ 
+ package landingshed
+@@ -188,7 +188,7 @@ func TestVerifyGate_WaitMark(t *testing.T) {
+ 					return tc.markErr
+ 				}
+ 			}
+-			reason, _, err := f.gate.check(context.Background(), "Publish", "main")
++			reason, _, _, err := f.gate.checkResult(context.Background(), "Publish", "main")
+ 
+ 			if !strings.Contains(reason, tc.wantReason) || (tc.wantReason == "" && reason != "") {
+ 				t.Errorf("reason = %q, want it to contain %q", reason, tc.wantReason)
+@@ -271,6 +271,12 @@ func TestVerifyGate_CheckMapsVerifyResult(t *testing.T) {
+ 					`, carrying every key of the tier and the raised gate.tiers.tier<N>.timeout_min, since a dotted key under the tier writes an entry the loader refuses; a session that is not the prime reports status: FAILED and the orch runs it; then resume`
+ 			},
+ 		},
++		{
++			name: "a timed-out failure, which writes no record, removes the record an earlier failure left", command: "true", site: "Finalize",
++			result:        verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, TimedOut: true, Detail: "gate tier1 exceeded timeout_min 30m0s and was killed", Log: failedLog},
++			wantReasonHas: []string{"timed out"},
++			staleRecord:   true,
++		},
+ 		{
+ 			name: "build timed out names the build key and the hanging build", command: "true", site: "Publish",
+ 			result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, TimedOut: true, Detail: "gate build exceeded timeout_min 5m0s and was killed", Log: failedLog},
+@@ -332,7 +338,7 @@ func TestVerifyGate_CheckMapsVerifyResult(t *testing.T) {
+ 					t.Fatal(err)
+ 				}
+ 			}
+-			reason, halting, err := f.gate.check(context.Background(), tc.site, "main")
++			reason, halting, _, err := f.gate.checkResult(context.Background(), tc.site, "main")
+ 			if halting != tc.wantHalting {
+ 				t.Errorf("check() halting = %v; want %v", halting, tc.wantHalting)
+ 			}
+@@ -523,7 +529,7 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 				return nil
+ 			}
+ 
+-			reason, halting, err := f.gate.check(context.Background(), "Finalize", "main")
++			reason, halting, _, err := f.gate.checkResult(context.Background(), "Finalize", "main")
+ 
+ 			if !errors.Is(err, tt.rerunErr) {
+ 				t.Fatalf("check() error = %v; want %v", err, tt.rerunErr)
+@@ -586,7 +592,7 @@ func TestVerifyGate_CheckWithoutCommandSkipsVerify(t *testing.T) {
+ 			if tc.noGate {
+ 				f.gate.command = nil
+ 			}
+-			reason, _, err := f.gate.check(context.Background(), "Publish", "main")
++			reason, _, _, err := f.gate.checkResult(context.Background(), "Publish", "main")
+ 			if reason != "" || err != nil {
+ 				t.Fatalf("got (%q, %v), want (\"\", nil)", reason, err)
+ 			}
+@@ -613,7 +619,7 @@ func TestVerifyGate_ClosureError(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	f := newGateFixture(t, "finalize", "", errors.New("plan unreadable"))
+-	reason, _, err := f.gate.check(context.Background(), "Publish", "main")
++	reason, _, _, err := f.gate.checkResult(context.Background(), "Publish", "main")
+ 	if reason != "" || err == nil || !strings.Contains(err.Error(), "plan unreadable") || !strings.Contains(err.Error(), "Publish") {
+ 		t.Fatalf("got (%q, %v)", reason, err)
+ 	}
+@@ -630,7 +636,7 @@ func TestVerifyGate_Cancellation(t *testing.T) {
+ 	ctx, cancel := context.WithCancel(context.Background())
+ 	f.fake.onVerify = cancel
+ 	f.fake.verifyErr = context.Canceled
+-	reason, _, err := f.gate.check(ctx, "Publish", "main")
++	reason, _, _, err := f.gate.checkResult(ctx, "Publish", "main")
+ 	if reason != "" || !errors.Is(err, context.Canceled) {
+ 		t.Fatalf("got (%q, %v), want a context.Canceled error", reason, err)
+ 	}
+diff --git a/internal/verifytree/doc.go b/internal/verifytree/doc.go
+index a790ca498..befcaf2c8 100644
+--- a/internal/verifytree/doc.go
++++ b/internal/verifytree/doc.go
+@@ -41,7 +41,7 @@
+ // Parent-Align and Finalize leave it when a verify of their own gate key fails.
+ // It names the failing gate, tier, tests, log, HEAD and merge-in commit.
+ // It adds an optional trace of the failure to the plan.
+-// A later passing gate at either row removes it through RemoveLandingFailure.
++// A later verify at either row that writes no record, a passing one included, removes it through RemoveLandingFailure.
+ //
+ // The package imports no resolver: the worktree and the directory are told through Paths.
+ package verifytree
