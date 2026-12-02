@@ -1,6 +1,6 @@
 # Gate run record shows a memory guard kill
 
-`gate-record-guard-kill` · Task · enhancement, gate
+`gate-record-guard-kill` · Task · enhancement, gate · starting · Worktree-Create
 
 Depends on: [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md)
 
