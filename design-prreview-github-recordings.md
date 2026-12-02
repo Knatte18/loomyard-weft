@@ -2,8 +2,6 @@
 
 `prreview-github-recordings` · Note · enhancement, fabric, shuttle
 
-Depends on: [`pr-review-pair-verb`](design-pr-review-pair-verb.md)
-
 ## Seen (2026-12-02)
 
 `pr-review-pair-verb`'s tests hand-write GitHub's answers instead of replaying recordings of real GitHub.

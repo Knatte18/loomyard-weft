@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-dobby-intake-triage.md)
 
-Depends on: [`intake-agent-guard`](design-intake-agent-guard.md), [`config-version-skew`](design-config-version-skew.md)
+Depends on: [`intake-agent-guard`](design-intake-agent-guard.md)
 
 Filed from the Sketch `intake-under-full-autonomy`.
 

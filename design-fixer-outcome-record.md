@@ -1,8 +1,6 @@
 # Keep each gate fixer episode's start, end, outcome and reason durably
 
-`fixer-outcome-record` · Task · enhancement, gate, report · starting · Worktree-Create
-
-Depends on: [`config-version-skew`](design-config-version-skew.md)
+`fixer-outcome-record` · Task · enhancement, gate, report · running · Darn-Write
 
 ## Seen (2026-12-02)
 

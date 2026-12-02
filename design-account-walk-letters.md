@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-account-walk-letters.md)
 
-Depends on: [`account-orch`](design-account-orch.md), [`config-version-skew`](design-config-version-skew.md)
+Depends on: [`account-orch`](design-account-orch.md)
 
 Filed from the Sketch `claude-accounts-design`.
 

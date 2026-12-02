@@ -1,10 +1,8 @@
 # Config modules motif and jacquard replace tapestry and loom.discussion, moved by a cross-module move table
 
-`motif-jacquard-config` · Task · enhancement, config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern · starting · Worktree-Create
+`motif-jacquard-config` · Task · enhancement, config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern · running · Drift-Baseline
 
 Decision record: [Sketch](decision-motif-jacquard-config.md)
-
-Depends on: [`config-version-skew`](design-config-version-skew.md)
 
 Filed from the Sketch `recipe-config-by-recipe`.
 

@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-account-orch.md)
 
-Depends on: [`account-pick-admission`](design-account-pick-admission.md), [`config-version-skew`](design-config-version-skew.md)
+Depends on: [`account-pick-admission`](design-account-pick-admission.md)
 
 Filed from the Sketch `claude-accounts-design`.
 
