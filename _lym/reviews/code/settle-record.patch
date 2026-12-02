@@ -1,0 +1,361 @@
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 44d841eb5..69ad46056 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -191,7 +191,8 @@
+ // The commands' process reads one run request from its input and runs the request's commands in the run's tree.
+ // The commands run under the guards and the timeout the request sends, with its grace added.
+ // A command's environment starts from a PATH of Go's directory and the distribution's program directories.
+-// It starts with a SHELL of /bin/sh and a LANG of C.UTF-8 too, which tmux needs to start a pane and to write tabs.
++// It starts with a SHELL of /bin/bash and a LANG of C.UTF-8 too, which tmux needs to start a pane and to write tabs.
++// Bash replaces itself with a pane's command, so tmux names the command a pane runs.
+ // Go's directory is that of the Go version the request names, in the Go directory;
+ // a request that names none takes the go on the server's PATH.
+ // It then takes the entries the caller sent.
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index 6b0dc5c32..cde5caae1 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -30,7 +30,10 @@ const distroPath = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ // runShell is the SHELL of a run's commands.
+ // The farm's run user has no login shell.
+ // Tmux starts a session's first pane with SHELL or else that login shell, so the pane would exit at once.
+-const runShell = "/bin/sh"
++// It is bash, which replaces itself with the last command of a `-c` string.
++// Dash runs that command as a child and stays the pane's process.
++// Tmux would then never name the command a pane runs.
++const runShell = "/bin/bash"
+ 
+ // runLocale is the LANG of a run's commands.
+ // Without a UTF-8 locale tmux writes a tab in its -F output as `_`, which breaks tab-separated pane lists.
+diff --git a/internal/farmserve/runner_integration_linux_test.go b/internal/farmserve/runner_integration_linux_test.go
+index 2bc337e28..00dfb2e65 100644
+--- a/internal/farmserve/runner_integration_linux_test.go
++++ b/internal/farmserve/runner_integration_linux_test.go
+@@ -235,7 +235,7 @@ func TestRunnerMode(t *testing.T) {
+ 			"GOTELEMETRY":       "off",
+ 			"GOFLAGS":           "-count=1 -trimpath -mod=readonly",
+ 			"PATH":              sentPath,
+-			"SHELL":             "/bin/sh",
++			"SHELL":             "/bin/bash",
+ 			"LANG":              "C.UTF-8",
+ 			"LYM_GATE_TEST_PID": vars["PPID"],
+ 			"SENT_ONLY":         "kept",
+diff --git a/internal/loomcli/integration_driverbootstrap_test.go b/internal/loomcli/integration_driverbootstrap_test.go
+index 90acd13aa..2ddef516e 100644
+--- a/internal/loomcli/integration_driverbootstrap_test.go
++++ b/internal/loomcli/integration_driverbootstrap_test.go
+@@ -116,9 +116,14 @@ func waitForDriveReport(t *testing.T, dir string, timeout time.Duration) string
+ // The started run's persisted state file exists under the run directory the handle reports.
+ // The drive report the stubbed driver writes once released lands under the run's durable drive-reports directory.
+ // It never lands in the ephemeral scratch directory.
++//
++// It is not parallel: the launch runs in this process and reads the account from HOME and XDG_STATE_HOME, which it sets.
+ func TestIntegrationDriverBootstrap_ReturnsWithoutWaitingOnTheDriver(t *testing.T) {
+ 	tiergate.Require(t, 2)
+-	t.Parallel()
++	for _, entry := range loggedInAccountEnv(t) {
++		name, value, _ := strings.Cut(entry, "=")
++		t.Setenv(name, value)
++	}
+ 	releasePath := filepath.Join(t.TempDir(), "release-driver")
+ 	stubPath := integrationWriteStubDriverScript(t, releasePath)
+ 
+diff --git a/internal/loomcli/smoke_driverstrand_test.go b/internal/loomcli/smoke_driverstrand_test.go
+index 45596f95f..65c3ea9fb 100644
+--- a/internal/loomcli/smoke_driverstrand_test.go
++++ b/internal/loomcli/smoke_driverstrand_test.go
+@@ -200,9 +200,10 @@ func TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps(t *testing.T) {
+ 	seedLLMDriver(t, loc)
+ 
+ 	eng := probeReedEngine(t, loc)
++	startEnv := append(append([]string{}, skipWalkPush...), loggedInAccountEnv(t)...)
+ 
+ 	// (1) a first bootstrap leaves exactly one strand under the driver name, live.
+-	firstOut, firstExit, err := runLoomCLIWithEnvNoFatal(exe, worktree, skipWalkPush, 30*time.Second, "loom", "start")
++	firstOut, firstExit, err := runLoomCLIWithEnvNoFatal(exe, worktree, startEnv, 30*time.Second, "loom", "start")
+ 	if err != nil {
+ 		t.Fatalf("first loom start: %v; output: %s", err, firstOut)
+ 	}
+@@ -234,7 +235,7 @@ func TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps(t *testing.T) {
+ 	}
+ 	clientsBefore := reedAttachedClients(t, tmuxPath, eng)
+ 	// The subprocess alone gets the variable, so the test stays parallel.
+-	secondEnv := append(append([]string{}, skipWalkPush...), "TMUX="+strings.TrimSpace(string(tmuxEnv)))
++	secondEnv := append(append([]string{}, startEnv...), "TMUX="+strings.TrimSpace(string(tmuxEnv)))
+ 	secondOut, secondExit, err := runLoomCLIWithEnvNoFatal(exe, worktree, secondEnv, 30*time.Second, "loom", "start")
+ 	if err != nil {
+ 		t.Fatalf("second loom start: %v; output: %s", err, secondOut)
+@@ -277,7 +278,7 @@ func TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps(t *testing.T) {
+ 	// That is the case the random suffix in driverReportPath exists for:
+ 	// Two attempts composing a report path in the same clock second would otherwise collide.
+ 	// Spec.validate would then refuse the second.
+-	thirdOut, thirdExit, err := runLoomCLIWithEnvNoFatal(exe, worktree, skipWalkPush, 30*time.Second, "loom", "start")
++	thirdOut, thirdExit, err := runLoomCLIWithEnvNoFatal(exe, worktree, startEnv, 30*time.Second, "loom", "start")
+ 	if err != nil {
+ 		t.Fatalf("third loom start: %v; output: %s", err, thirdOut)
+ 	}
+diff --git a/internal/loomcli/smoke_helpers_test.go b/internal/loomcli/smoke_helpers_test.go
+index ccaf8d21e..1fe7c0478 100644
+--- a/internal/loomcli/smoke_helpers_test.go
++++ b/internal/loomcli/smoke_helpers_test.go
+@@ -61,6 +61,23 @@ func runLoomCLIWithEnvNoFatal(exe, dir string, extraEnv []string, timeout time.D
+ 	return lymbin.RunWithEnv(exe, dir, extraEnv, timeout, args...)
+ }
+ 
++// loggedInAccountEnv returns HOME and XDG_STATE_HOME entries for a fresh home that holds Claude account 1 with a login.
++// The empty state directory's account registry seeds itself from that home on its first read,
++// so a launch on auto runs on account 1 whatever accounts the machine running the test registers.
++// The login is a credentials file alone, which serves a launch of a stub provider.
++func loggedInAccountEnv(t *testing.T) []string {
++	t.Helper()
++	home := t.TempDir()
++	accountDir := filepath.Join(home, ".claude-account1")
++	if err := os.MkdirAll(accountDir, 0o755); err != nil {
++		t.Fatalf("create the account directory: %v", err)
++	}
++	if err := os.WriteFile(filepath.Join(accountDir, ".credentials.json"), []byte("{}"), 0o600); err != nil {
++		t.Fatalf("write the account's login: %v", err)
++	}
++	return []string{"HOME=" + home, "XDG_STATE_HOME=" + t.TempDir()}
++}
++
+ // newWiredPairFixture builds a real fabric hub and seeds every module's config template into it.
+ // It then adds one worktree pair, the shape every test in this suite needs before it can bootstrap loom.
+ // AddPair writes and commits the pair's origin record, so a caller's first "loom start" call needs no --parent flag.
+diff --git a/internal/proc/doc.go b/internal/proc/doc.go
+index 867f67118..f342b8f10 100644
+--- a/internal/proc/doc.go
++++ b/internal/proc/doc.go
+@@ -70,6 +70,8 @@
+ //
+ // CapProcessMemory moves a process that is already running into a new transient scope with a memory cap and no swap.
+ // It asks the systemd user manager over D-Bus through `busctl`.
++// Where the environment names no user bus it spawns nothing, and its error wraps `ErrNoUserBus` beside `ErrMemoryCap`,
++// so a caller tells a host that never caps from a cap that failed.
+ // It waits until the process has joined the scope and checks the scope's `memory.max`.
+ // The scope's `OOMPolicy` is `continue`, so a kill at the cap ends one process and leaves the rest running.
+ // ProcessOOMKills reads a process's cgroup and the OOM kills its `memory.events` counts.
+diff --git a/internal/proc/memorycap.go b/internal/proc/memorycap.go
+index c2613547e..3c9eb8d14 100644
+--- a/internal/proc/memorycap.go
++++ b/internal/proc/memorycap.go
+@@ -14,6 +14,10 @@ type StartFunc func(cmd *exec.Cmd) (wait func() error, err error)
+ // An error that wraps it is no verdict on the command, and one that does not is the command's own or its start's.
+ var ErrMemoryCap = errors.New("the memory cap could not be set")
+ 
++// ErrNoUserBus is wrapped, beside ErrMemoryCap, by the error of a cap asked for where no user bus is reachable.
++// Such a host, as a headless or sandboxed one, never caps a process, so the error is its normal state and no fault.
++var ErrNoUserBus = errors.New("no user bus is reachable")
++
+ // RunMemoryCapped runs cmd as cmd.Run does, with a cap of limit bytes on the memory cmd and the processes it starts hold.
+ // It exists so a runaway command is ended alone, before it takes the memory of everything beside it.
+ // On Linux, cmd runs in a transient scope of the systemd user manager.
+diff --git a/internal/proc/processscope.go b/internal/proc/processscope.go
+index 592eed15b..ef271349d 100644
+--- a/internal/proc/processscope.go
++++ b/internal/proc/processscope.go
+@@ -19,9 +19,10 @@ type OOMKill struct {
+ // The scope is collected once it empties.
+ // It returns the scope's cgroup path below the cgroup v2 mount.
+ // An error wraps ErrMemoryCap and names its cause.
+-// A cause is no `busctl` on PATH.
+-// Another is a user manager that refuses the scope or never moves the process.
+-// A third is a user manager that does not hand the memory controller to its scopes.
++// A cause is an environment that names no user bus, whose error also wraps ErrNoUserBus.
++// Another is no `busctl` on PATH.
++// A third is a user manager that refuses the scope or never moves the process.
++// A fourth is a user manager that does not hand the memory controller to its scopes.
+ // On Windows it always returns an error that wraps ErrMemoryCap and errors.ErrUnsupported.
+ func CapProcessMemory(pid int, unit string, limit int64) (cgroup string, err error) {
+ 	return capProcessMemoryPlatform(pid, unit, limit)
+diff --git a/internal/proc/processscope_linux.go b/internal/proc/processscope_linux.go
+index a609f1891..ba63c0472 100644
+--- a/internal/proc/processscope_linux.go
++++ b/internal/proc/processscope_linux.go
+@@ -48,6 +48,9 @@ const oomKillCountKey = "oom_kill"
+ // The answer comes before the scope has started, so it waits until pid's cgroup is the scope's.
+ // It then checks that the scope's memory.max is limit rounded down to a whole page.
+ func capProcessMemoryPlatform(pid int, unit string, limit int64) (string, error) {
++	if !namesUserBus(nil) {
++		return "", fmt.Errorf("%w: %w: the environment names no user bus", ErrMemoryCap, ErrNoUserBus)
++	}
+ 	starter, err := exec.LookPath(busctl)
+ 	if err != nil {
+ 		return "", fmt.Errorf("%w: %s is not on PATH: %w", ErrMemoryCap, busctl, err)
+diff --git a/internal/proc/processscope_state_linux_test.go b/internal/proc/processscope_state_linux_test.go
+index ed1678fde..181e19d89 100644
+--- a/internal/proc/processscope_state_linux_test.go
++++ b/internal/proc/processscope_state_linux_test.go
+@@ -81,14 +81,32 @@ func TestProcessOOMKills_ReadsTheCgroupOfARunningProcess(t *testing.T) {
+ 	}
+ }
+ 
+-// The tests below empty PATH with t.Setenv, so they do not run in parallel.
++// The tests below set PATH and the user bus variables with t.Setenv, so they do not run in parallel.
+ 
+-func TestCapProcessMemory_WithoutBusctlOnPathIsACapError(t *testing.T) {
++func TestCapProcessMemory_AHostThatCannotReachTheUserManagerIsACapError(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	t.Setenv("PATH", t.TempDir())
+-	_, err := proc.CapProcessMemory(os.Getpid(), "lym-pane-1.scope", 1<<30)
+-	if !errors.Is(err, proc.ErrMemoryCap) || !strings.Contains(err.Error(), "is not on PATH") {
+-		t.Errorf("CapProcessMemory() with no busctl = %v; want an error wrapping ErrMemoryCap that names the missing busctl", err)
++	tests := []struct {
++		name          string
++		runtimeDir    string
++		emptyPath     bool
++		wantNoUserBus bool
++		wantText      string
++	}{
++		{"NoUserBus", "", false, true, "names no user bus"},
++		{"NoBusctlOnPath", t.TempDir(), true, false, "is not on PATH"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Setenv("XDG_RUNTIME_DIR", tt.runtimeDir)
++			t.Setenv("DBUS_SESSION_BUS_ADDRESS", "")
++			if tt.emptyPath {
++				t.Setenv("PATH", t.TempDir())
++			}
++			_, err := proc.CapProcessMemory(os.Getpid(), "lym-pane-1.scope", 1<<30)
++			if !errors.Is(err, proc.ErrMemoryCap) || errors.Is(err, proc.ErrNoUserBus) != tt.wantNoUserBus || !strings.Contains(err.Error(), tt.wantText) {
++				t.Errorf("CapProcessMemory() = %v; want an error wrapping ErrMemoryCap, wrapping ErrNoUserBus %t, naming %q", err, tt.wantNoUserBus, tt.wantText)
++			}
++		})
+ 	}
+ }
+ 
+diff --git a/internal/reedengine/doc.go b/internal/reedengine/doc.go
+index c1e7c934b..5bd2f8223 100644
+--- a/internal/reedengine/doc.go
++++ b/internal/reedengine/doc.go
+@@ -58,8 +58,9 @@
+ // It does so before it types anything, through `proc.CapProcessMemory`.
+ // The scope is capped at `reed.pane_memory_max_mib` with no swap.
+ // A kill at the cap ends the process the kernel picks, and the pane lives on.
+-// A pane the cap cannot reach launches uncapped with a Warn naming the cause.
++// A pane the cap cannot reach launches uncapped, with a Warn naming the cause.
+ // Such a pane runs on a host whose user manager holds no memory controller, or on Windows.
++// On a host whose environment names no user bus the cause is logged at Info instead, since such a host never caps a pane.
+ //
+ // A strand's full name is formed once, in AddStrand under the state lock, from the told prefix and the role.
+ // The name is a birth attribute and the only lookup key; a lookup matches the full name or its role segment.
+diff --git a/internal/reedengine/panememory.go b/internal/reedengine/panememory.go
+index 3a7d3f38b..b22aa8a59 100644
+--- a/internal/reedengine/panememory.go
++++ b/internal/reedengine/panememory.go
+@@ -3,11 +3,13 @@
+ package reedengine
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"strconv"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+ // defaultPaneMemoryMaxMiB is the pane memory cap, in MiB, a Config without a positive reed.pane_memory_max_mib takes.
+@@ -29,6 +31,8 @@ func paneMemoryMax(cfg Config) int64 {
+ // A runaway process the pane starts is then killed inside the scope, before the host runs out of memory,
+ // and the pane and its other processes live on.
+ // A pane the cap cannot reach still launches: the cause is logged at Warn and the launch goes on uncapped.
++// On a host with no user bus the cause is logged at Info, since such a host never caps a pane,
++// and a warning on stderr would land in the output of a verb whose caller reads it as JSON.
+ func (e *Engine) capPaneMemoryLocked(paneID string, s *Strand) {
+ 	out, err := e.tmux.output("display-message", "-p", "-t", paneID, "#{pane_pid}")
+ 	if err != nil {
+@@ -45,6 +49,10 @@ func (e *Engine) capPaneMemoryLocked(paneID string, s *Strand) {
+ 	logger.Info("reed: moving the pane's shell into a memory-capped scope through busctl", "strand", s.GUID, "pane", paneID, "pid", pid, "scope", unit, "bytes", limit)
+ 	cgroup, err := e.capMemory(pid, unit, limit)
+ 	if err != nil {
++		if errors.Is(err, proc.ErrNoUserBus) {
++			logger.Info("reed: the pane runs with no memory cap", "strand", s.GUID, "name", s.Name, "pane", paneID, "pid", pid, "cause", err)
++			return
++		}
+ 		logger.Warn("reed: the pane runs with no memory cap", "strand", s.GUID, "name", s.Name, "pane", paneID, "pid", pid, "cause", err)
+ 		return
+ 	}
+diff --git a/internal/reedengine/panememory_test.go b/internal/reedengine/panememory_test.go
+index bf890cbd2..bcbfd6c90 100644
+--- a/internal/reedengine/panememory_test.go
++++ b/internal/reedengine/panememory_test.go
+@@ -1,10 +1,12 @@
+-// panememory_test.go pins the pane memory cap's size and that a pane the cap cannot reach still launches with a warning.
++// panememory_test.go pins the pane memory cap's size.
++// It also pins that a pane the cap cannot reach still launches, logging the cause at the level its cause takes.
+ 
+ package reedengine
+ 
+ import (
+ 	"errors"
+ 	"os"
++	"runtime"
+ 	"strconv"
+ 	"strings"
+ 	"testing"
+@@ -36,30 +38,44 @@ func TestPaneMemoryMax(t *testing.T) {
+ 	}
+ }
+ 
+-// TestLaunchStrandLocked_APaneThatCannotBeCappedStillLaunchesWithAWarning pins the degraded path.
+-// It captures the process-global logger and empties PATH in one row, so it does not run in parallel.
++// TestLaunchStrandLocked_APaneThatCannotBeCappedStillLaunches pins the degraded path and the level it logs at.
++// It captures the process-global logger and sets PATH and the user bus variables in some rows,
++// so it does not run in parallel.
+ // With PATH empty the cap's busctl lookup fails on Linux, and Windows has no cap at all;
+ // either way the cap returns an error wrapping proc.ErrMemoryCap.
+-func TestLaunchStrandLocked_APaneThatCannotBeCappedStillLaunchesWithAWarning(t *testing.T) {
++// A Linux host with no user bus logs at Info, so no warning lands in a verb's JSON output.
++func TestLaunchStrandLocked_APaneThatCannotBeCappedStillLaunches(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	tests := []struct {
+ 		name      string
+ 		answer    string
+ 		err       error
+ 		emptyPath bool
++		noUserBus bool
+ 		wantLog   string
+ 		wantCause string
++		wantLevel string
+ 	}{
+-		{"TheShellPidCannotBeRead", "", errors.New("no such pane"), false, "its shell's pid could not be read", ""},
+-		{"TheShellPidIsNotANumber", "not-a-pid\n", nil, false, "named no shell pid", ""},
+-		{"TheShellPidIsZero", "0\n", nil, false, "named no shell pid", ""},
+-		{"TheUserManagerCannotCapThePane", strconv.Itoa(os.Getpid()) + "\n", nil, true, "cause=", proc.ErrMemoryCap.Error()},
++		{"TheShellPidCannotBeRead", "", errors.New("no such pane"), false, false, "its shell's pid could not be read", "", "WARN"},
++		{"TheShellPidIsNotANumber", "not-a-pid\n", nil, false, false, "named no shell pid", "", "WARN"},
++		{"TheShellPidIsZero", "0\n", nil, false, false, "named no shell pid", "", "WARN"},
++		{"TheUserManagerCannotCapThePane", strconv.Itoa(os.Getpid()) + "\n", nil, true, false, "cause=", proc.ErrMemoryCap.Error(), "WARN"},
++		{"TheHostHasNoUserBus", strconv.Itoa(os.Getpid()) + "\n", nil, false, true, "cause=", proc.ErrNoUserBus.Error(), "INFO"},
+ 	}
+ 	for _, tt := range tests {
++		if tt.noUserBus && runtime.GOOS != "linux" {
++			continue
++		}
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			if tt.emptyPath {
+ 				t.Setenv("PATH", "")
+ 			}
++			runtimeDir := t.TempDir()
++			if tt.noUserBus {
++				runtimeDir = ""
++			}
++			t.Setenv("XDG_RUNTIME_DIR", runtimeDir)
++			t.Setenv("DBUS_SESSION_BUS_ADDRESS", "")
+ 			e := newTestEngine(t)
+ 			fake := launchFake(t, e, nil)
+ 			fake.answerFormat("#{pane_pid}", tt.answer, tt.err)
+@@ -79,6 +95,9 @@ func TestLaunchStrandLocked_APaneThatCannotBeCappedStillLaunchesWithAWarning(t *
+ 			if !strings.Contains(log, tt.wantCause) {
+ 				t.Errorf("log %q; want it to name the cap's cause %q", log, tt.wantCause)
+ 			}
++			if want := "level=" + tt.wantLevel + " msg=\"reed: the pane runs with no memory cap"; !strings.Contains(log, want) {
++				t.Errorf("log %q; want the no-cap line at %s", log, tt.wantLevel)
++			}
+ 			sends := fake.ArgvFor("send-keys")
+ 			if len(sends) == 0 || sends[len(sends)-1][len(sends[len(sends)-1])-1] != "Enter" {
+ 				t.Errorf("send-keys calls %v; want the launch to still submit its command", sends)
