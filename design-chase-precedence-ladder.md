@@ -1,10 +1,8 @@
 # The stall chase's precedence: severe and slow kinds, covers that last while their stall stands, and the orch role's Chases section
 
-`chase-precedence-ladder` · Task · feature, dobby, orch · starting · Worktree-Create
+`chase-precedence-ladder` · Task · feature, dobby, orch · running · Darn-Write
 
 Decision record: [Sketch](decision-chase-precedence-ladder.md)
-
-Depends on: [`chase-idle-gate-overrun`](design-chase-idle-gate-overrun.md)
 
 Filed from the Sketch `full-autonomy-dobby-check`.
 
