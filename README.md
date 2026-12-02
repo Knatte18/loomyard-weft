@@ -19,7 +19,8 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 5% used, resets Dec 9 13:00 UTC, read 0m ago |
 | `account2` | 5h 100% used, resets Dec 2 17:00 UTC, read 3h ago · 7d 62% used, resets Dec 2 16:00 UTC, read 3h ago |
-| New worktree's account | `account1`: seven_day: 85% headroom, resets in 164h19m, 0.5%/h |
+| New worktree's account | `account1`: seven_day: 95% headroom, resets in 164h19m, 0.6%/h |
+| Warning | the machine file holds the retired keys claude.registered_accounts, which read as absent; the accounts are registered with `lym claude account register <n>`; way forward: lym config claude --layer machine --unset registered_accounts |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -56,7 +57,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **A hub names Claude accounts by letter, each machine maps a letter to a number, and every launch runs on a registered numbered account** | [`account-letters`](design-account-letters.md)<br>[Sketch](decision-account-letters.md) | darn · light | starting · Open-Window | neve |  | 4h<br>4h | claude, config, dobby, board, batten, shuttle, heddle |
+| T20 | **A hub names Claude accounts by letter, each machine maps a letter to a number, and every launch runs on a registered numbered account** | [`account-letters`](design-account-letters.md)<br>[Sketch](decision-account-letters.md) | darn · light | starting · Seed-IDE | neve |  | 4h<br>4h | claude, config, dobby, board, batten, shuttle, heddle |
 
 ### Layer A (1)
 
