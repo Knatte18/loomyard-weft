@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "Answer key coverage: the board entry asks per batch for its cards, run/running/waits, how long each finished batch took, and how many batches are left, for both Webster and Weaver. Settle in `internal/battencli/overview.go` and `internal/runplan/progress.go` whether each of the four is shown, and whether the dobby's line drawing (`internal/battencli/overviewdobby.go`) actually prints `RunCells.Batches`."
+  - "Terminal stamping: every place a batch record turns terminal must stamp `EndedAt`. Settle whether any terminal write in `internal/websterengine` or `internal/weaverengine` still bypasses `BatchState.MarkTerminal` (grep for `Terminal` writes, including failure and resume paths), and whether `MarkTerminal` is called with a clock the engine's tests can control."
+  - "BegunAt carry-over: a retry or recovery record replaces the batch's record. Settle whether Weaver's retry path (`beginBatch` in `internal/weaverengine/run.go`) and every Webster replacement record carry `BegunAt` from the prior record, so a retried batch's duration covers the whole batch rather than the last attempt."
+  - "Progress edge cases in `internal/runplan/progress.go`: a nil state, a partition batch with no cards, a record absent from the partition, malformed stamps, and a record's own cards vs the partition's. Settle whether `overviewBatchState` and `overviewBatchLines` in `internal/battencli/overview.go` count and word failed, waiting and stopped batches correctly, and whether `done` and `left` agree with the line states."
+  - "Failure paths of the new overview read: `pairImplementer` now returns the run-plan state, and `resolveChildImplementer` feeds it to `runplan.Progress`. Settle whether a missing or unloadable state file, a seam refusal, or a stale cache leaves the overview drawing sensibly, and whether the extra state read on each poll costs more than the overview's cadence allows."
+  - "Docs and repository rules: `contracts/specs/implementer-spec.md`, `docs/overview.md` and the `overview` command help changed. Settle whether they describe the new `begunAt`/`endedAt` fields and batch lines accurately, whether any other doc the repository's constraints name for a record-format change is missing, and whether any new prose names the tooling that wrote the change."
+  - "Record format: `begunAt` and `endedAt` are new fields in a record other binaries read. Settle compatibility with records written before the fields existed, and check the change description's merge-danger door and blast radius against that."
+  - "Test economy: `internal/runplan/progress_test.go`, `internal/battencli/overview_test.go` and `internal/battencli/overviewdobby_test.go`. Settle whether the new tests are few and broad, whether any expected value is computed the way the code computes it, and whether the engine changes that stamp the times have a test that would catch a missed stamp."
+---
+
+Seed focus for round 1, taken from the committed diff against the board entry under `## Goal`.
+The record's other sections are empty, so the entry is the whole measuring stick.
