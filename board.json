@@ -1239,6 +1239,25 @@
       "profile": "solid",
       "discussed": true,
       "record_body_sha256": "6aaea6099696fa0001dba4bf3ab0075fea85ecd701f3d9247fe94987c0c96dd8"
+    },
+    {
+      "id": 2155,
+      "handle": "E4",
+      "slug": "farm-lease-budget-rerun",
+      "title": "A farm lease hosts the budget re-run of its own attempt",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-02)\n\n`budget-package-check`'s D3 asked the farm route's budget re-run to hold its farm attempt's lease until the re-run ends and add no other slot holder.\nThe farm protocol carries one run per lease: `internal/gateslot/farmlease.go` ends a lease once its `Run` returns.\nThe run therefore landed option (a) of its Code-Review finding F1 on the parent's ruling:\nafter a farm attempt whose verdict stands, the budget re-run releases the lease and takes this machine's tier slots through `acquireSlot`.\n\n## Idea\n\nA farm lease hosts a follow-up run, so a farm attempt's budget re-run runs on the farm under the same lease, as D3 first asked.\nThis changes the farm protocol in `internal/farmwire`, `internal/farmserve` and `internal/farmlisten`, and `runFarm` then calls `checkBudget` before `release()` with a rerunner that runs the narrowed run through that lease.\n",
+      "created": "2026-12-02T16:15:26Z",
+      "revised": "2026-12-02T16:15:26Z",
+      "project": "gate-farm"
     }
   ],
   "prime_owner": "neve",
