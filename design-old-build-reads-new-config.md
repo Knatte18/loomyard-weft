@@ -74,3 +74,33 @@ level=WARN msg="shed: step refused" kind=producer transient="" error="shedadapte
 The same trace also logged a `creel: no daemon answers` warning shortly before, when the reply probe failed.
 
 Provenance: task `fabric-rules-into-core`; notes `loom-halt.md` and `burler-code-r1.md`.
+
+
+## From issue #365
+
+Imported from [issue #365](https://github.com/Knatte18/loomyard/issues/365).
+
+A `gate.gates.code-burler-fix` scope in `_bolt/_lym/config/gate.yaml` held a value the gate loader rejects, and it broke two runs of the gate.
+
+What happened:
+
+- A loom run halted `failed` at Darn-Write (anomaly `producer-hard-failure`) with this error:
+  `verify gate: read the verify command: config key "gate.gates.code-burler-fix": scope "own"; want card, diff, all or marked; fix it with "lym config gate" from the prime; a session that is not the prime takes none of these steps; it reports status: FAILED and the orch runs them`.
+- Separately, `lym gate test --gate darn-write` ran `tier1` with no failures, then exited 1 with `cannot acquire a gate slot`.
+  The cause was the same rejected scope.
+  A second identical run passed, at the cost of a second `tier1` run.
+
+Why it is abnormal:
+
+- The scope `own` is not among the loader's accepted values (`card`, `diff`, `all`, `marked`), yet the config held it.
+  Either lym wrote a stale or renamed scope value, or an earlier build did, and no migration or validation caught it before a run depended on it.
+- The gate ran the whole tier before it failed on config, so the check came too late and wasted a full tier run.
+- The fix path in the error needs the prime, so a non-prime session or a run halts with no way to self-repair.
+
+What to do:
+
+- Find where the `own` scope came from (a default, a stencil, a prior build) and stop it being written, or map it to a valid value.
+- Validate gate scopes at gate start, before running any tier, so the failure is immediate and cheap.
+- Consider letting `lym doctor` or the run's Preflight flag an invalid gate scope before Darn-Write.
+
+Provenance: task `circling-decision-routes`; notes `loom-halt-2.md`, `gate-fixer-darn-write.md`.
