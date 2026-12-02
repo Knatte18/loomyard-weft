@@ -1,6 +1,6 @@
 # Farm update refusals name a working way forward and keep each build; per-tier counts keyed to the farm
 
-`farm-refusals-and-tier-counts` · Task · bug, enhancement, farm, gate, config · draft
+`farm-refusals-and-tier-counts` · Task · bug, enhancement, farm, gate, config
 
 Depends on: [`farm-silence-and-parallel`](design-farm-silence-and-parallel.md)
 
