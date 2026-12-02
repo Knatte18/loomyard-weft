@@ -1,6 +1,6 @@
 # tmux-tier tests fail in bulk on the farm
 
-`farm-tmux-tier-fails` · Task · bug, gate, farm · running · Drift-Baseline
+`farm-tmux-tier-fails` · Task · bug, gate, farm · running · Darn-Write
 
 ## Seen (2026-12-02)
 
