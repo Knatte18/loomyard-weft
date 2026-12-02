@@ -74,3 +74,17 @@ Reads:
 - `internal/configsync/configsync.go` lines 471-684: ReconcileHubWideAt.
 - `internal/yamlengine/move.go` lines 132-274: AreaLeafMoves and MoveBetween.
 - `internal/configreg/runsettings.go` lines 150-167: RetiredModules.
+
+## Batch 08-configcli-old-names, attempt 1
+
+Card 8 is committed; the card gate (tier0 card and guard tests) passed, and tier1 TestConfigOverRealHub passed with both new subtests.
+checkModuleWrite in configcli.go runs a module's CheckWrite when set and CheckLoad otherwise; setChecked and checkHubModule use it.
+refuseMovedAwayEdit lives in hubwide.go; editOne's worktree path snapshots and rolls back, copyStagedToHub wraps the refusal in errHubFileLoad.
+A gate run's comment fixer split three over-long comment lines in doc.go and hubwide.go, with no code change.
+The gate filter after -- takes go test flags: -- -run TestName, not a bare name.
+
+Reads:
+- `internal/configcli/configcli.go` lines 135-190: editOne, whose worktree-layer path now snapshots the file and refuses a moved-away key after the save
+- `internal/configcli/hubwide.go` lines 350-540: refuseDefaultDeniedEdit, checkHubModule, copyStagedToHub and hubFileLoadRefusal, beside the new refuseMovedAwayEdit
+- `internal/configcli/configcli_test.go` lines 769-1304: TestDispatchHubWideBoard rows and runner, with assertSaveRefused for refused editor saves
+- `internal/configcli/configcli_integration_test.go` lines 569-652: the last subtests of TestConfigOverRealHub, where the old-name reconcile subtests were appended

@@ -1,0 +1,21 @@
+status: OK
+head_sha: f854dfc8178741fd1562d138fbac064d4105b038
+journal: |
+  Card 8 is committed; the card gate (tier0 card and guard tests) passed, and tier1 TestConfigOverRealHub passed with both new subtests.
+  checkModuleWrite in configcli.go runs a module's CheckWrite when set and CheckLoad otherwise; setChecked and checkHubModule use it.
+  refuseMovedAwayEdit lives in hubwide.go; editOne's worktree path snapshots and rolls back, copyStagedToHub wraps the refusal in errHubFileLoad.
+  A gate run's comment fixer split three over-long comment lines in doc.go and hubwide.go, with no code change.
+  The gate filter after -- takes go test flags: -- -run TestName, not a bare name.
+reads:
+  - path: internal/configcli/configcli.go
+    lines: 135-190
+    holds: "editOne, whose worktree-layer path now snapshots the file and refuses a moved-away key after the save"
+  - path: internal/configcli/hubwide.go
+    lines: 350-540
+    holds: "refuseDefaultDeniedEdit, checkHubModule, copyStagedToHub and hubFileLoadRefusal, beside the new refuseMovedAwayEdit"
+  - path: internal/configcli/configcli_test.go
+    lines: 769-1304
+    holds: "TestDispatchHubWideBoard rows and runner, with assertSaveRefused for refused editor saves"
+  - path: internal/configcli/configcli_integration_test.go
+    lines: 569-652
+    holds: "the last subtests of TestConfigOverRealHub, where the old-name reconcile subtests were appended"

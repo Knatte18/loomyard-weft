@@ -1,7 +1,7 @@
 # Card 8 — configcli-old-names
 
 **Create:**
-- `plan:internal/configcli#refuseMovedAwayEdit` -> `func refuseMovedAwayEdit(spec configengine.Spec, saved []byte) error`
+- `internal/configcli#refuseMovedAwayEdit`
 
 **Edit:**
 - `internal/configcli#Command`
