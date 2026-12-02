@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -184,6 +184,34 @@
       "output": "",
       "at": "2026-12-02T10:24:32Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/manifest-parity-review-leftovers/_lym/landing/summary.md",
+      "at": "2026-12-02T10:25:26Z",
+      "started_at": "2026-12-02T10:24:32Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T10:24:59.477534085Z",
+          "end": "2026-12-02T10:24:59.477588416Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-02T10:24:59.52968519Z",
+          "end": "2026-12-02T10:24:59.529857111Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-02T10:24:59.553670801Z",
+          "end": "2026-12-02T10:25:25.535449518Z"
+        }
+      ]
     }
   ],
   "product": {
