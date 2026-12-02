@@ -1,0 +1,1 @@
+Review segment of task `chase-idle-gate-overrun` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/chase-idle-gate-overrun/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept chase-idle-gate-overrun" or "lym loom circling continue chase-idle-gate-overrun".
