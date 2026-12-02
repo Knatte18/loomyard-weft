@@ -10,7 +10,6 @@ When the plan-ahead record does not decode, in the working tree or at its last c
 `clearParkMarkAfterGoto` now gives a decode failure its own way forward.
 It names the record's path, says to remove the record and commit the removal with `lym fabric commit`,
 and then to run `lym loom goto --to Ahead-Check`, where Ahead-Check judges the run's dependencies afresh.
-With the record gone from both the working tree and its last commit, the park-mark clear has nothing to clear and the goto succeeds.
 Any other clear failure keeps the old way forward.
 The corrupt-record row of `TestParkedGoto_OverRealHub` now asserts the new text.
 
@@ -20,7 +19,7 @@ The corrupt-record row of `TestParkedGoto_OverRealHub` now asserts the new text.
 It now counts parked runs by the slot rule `beam.max_runs` already uses.
 A parked run holds no slot while a dependency of its entry is pending,
 and it holds none after that while neither its batten nor its child driver lock is held.
-That rule is now one function, `dobbyengine.ParkedHoldsNoSlot`.
+The hub count has its own function for that rule, `dobbyengine.ParkedHoldsNoSlot`, which mirrors the `beam.max_runs` rule for a reader outside the dobby.
 The hub count judges each run from its records and reads its locks only when it is parked with nothing pending.
 If those reads fail, the run is counted and one Warn is logged, so a read failure never frees a slot.
 
@@ -43,17 +42,17 @@ A parked run that no pause holds is still refused as parked, since the resume ha
 
 - The decode way forward removes the record instead of restoring it from git:
   a restore brings back the same bytes when the last commit is the broken copy, and removal works whichever copy fails.
-- A parked run paused only by its shed state, with no pause intent and no covering pause, is still refused as parked.
-  The resume clears only the pause intent and the pause entries, so setting the park aside there would report success without freeing the run.
+- The resume sets the park aside only when a covering pause or a pause intent in the batten record holds the run.
+  Any other parked run is refused as parked, as before.
 
 ## Tests
 
 - `TestParkedGoto_OverRealHub`: the undecodable-record row asserts the record's path, the removal and its commit, and the goto to Ahead-Check.
 - `TestHubSlots`: a parked run with a dependency pending is left out; one that nothing resumes is left out; one whose child driver lock is held counts.
-- `TestParkedRuns`: a resume takes a slot under `beam.hub_max_runs` and waits once the hub is full.
+- `TestParkedRuns`: with more parked runs ready than free slots, only as many resume as `beam.max_runs` or `beam.hub_max_runs` leaves free.
 - `TestResumeVerdict`: a parked run with a pause intent or a covering pause acts; one that no pause holds is refused as parked.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** dobby
+**Blast radius:** hub
