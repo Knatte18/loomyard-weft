@@ -1,0 +1,249 @@
+diff --git a/internal/battencli/accountpick_integration_test.go b/internal/battencli/accountpick_integration_test.go
+index 3565e1717..5d026c37a 100644
+--- a/internal/battencli/accountpick_integration_test.go
++++ b/internal/battencli/accountpick_integration_test.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -143,7 +144,7 @@ func TestResolveWorktreeAccount_WritesOrRefusesTheRow(t *testing.T) {
+ 	}
+ 	primeAccount := configengine.LocalFile(h.Location.AnchorPath(), "beam")
+ 	writeTestFile(t, primeAccount, "account: 1\n")
+-	accountDir := filepath.Join(home, ".claude-account1")
++	accountDir := filepath.Join(home, accountkit.AccountDirName)
+ 	create := func(slug string) error {
+ 		return wireForHub(t, h, slug, nil).env.CreateWorktree(context.Background(), holdNothing)
+ 	}
+@@ -154,7 +155,7 @@ func TestResolveWorktreeAccount_WritesOrRefusesTheRow(t *testing.T) {
+ 		t.Errorf("CreateWorktree(%s) with no login = %v; want a refusal naming %s", noLogin, err, accountDir)
+ 	}
+ 
+-	writeTestFile(t, filepath.Join(accountDir, ".credentials.json"), "{}")
++	writeTestFile(t, filepath.Join(accountDir, accountkit.CredentialsFileName), "{}")
+ 	const fixed = "acct-fixed"
+ 	if err := create(fixed); err != nil {
+ 		t.Fatalf("CreateWorktree(%s) = %v; want nil", fixed, err)
+diff --git a/internal/battencli/testmain_integration_test.go b/internal/battencli/testmain_integration_test.go
+index 11ddf703e..0b04c4efb 100644
+--- a/internal/battencli/testmain_integration_test.go
++++ b/internal/battencli/testmain_integration_test.go
+@@ -1,11 +1,13 @@
+ // testmain_integration_test.go wires this package's test binary into the hermetic git test environment.
+ // gitkit.HermeticGitEnv runs once before any test, since the lifecycle tests spawn git through hubforge fixtures.
+ // The binary also runs under tmux isolation through tmuxkit.Main.
++// HOME points at a home of its own that holds one Claude login.
+ 
+ package battencli
+ 
+ import (
+ 	"errors"
++	"fmt"
+ 	"os"
+ 	"sync"
+ 	"testing"
+@@ -14,6 +16,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
++	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+@@ -42,7 +46,25 @@ func (counter *pairPushCounter) count(worktreePath string) int {
+ 
+ var pairPushCounts pairPushCounter
+ 
++// seedAccountHome points HOME at a new home under the process run directory that holds Claude account 1 with a login.
++// tmuxkit.Main points the per-user state directory at that run directory.
++// It does so through XDG_STATE_HOME, or on Windows through LOCALAPPDATA.
++// The empty account registry there seeds itself from HOME on its first read.
++// A worktree made on auto then runs on account 1 whatever accounts the machine running the tests registers.
++// The login is a credentials file alone, which is all the account pick reads.
++func seedAccountHome() error {
++	home, err := lymtemp.MkdirTemp("home")
++	if err != nil {
++		return fmt.Errorf("create the test home: %w", err)
++	}
++	if err := accountkit.SeedLoggedInAccount(home); err != nil {
++		return err
++	}
++	return os.Setenv("HOME", home)
++}
++
+ // TestMain runs HermeticGitEnv before any test spawns git.
++// It seeds the test home before any test reads an account.
+ // It then runs the tests under tmuxkit.Main.
+ // A pair push runs in the foreground: a detached one would fork this test binary.
+ // The tests read the pushed branches on the remote.
+@@ -52,6 +74,13 @@ var pairPushCounts pairPushCounter
+ // so a tier0 test that reaches a pair push in such a run fails rather than pushing for real.
+ func TestMain(m *testing.M) {
+ 	gitkit.HermeticGitEnv()
++	if err := seedAccountHome(); err != nil {
++		fmt.Fprintf(os.Stderr, "battencli: %v\n", err)
++		if err := lymtemp.Remove(); err != nil {
++			fmt.Fprintf(os.Stderr, "battencli: %v\n", err)
++		}
++		os.Exit(1)
++	}
+ 	selection, err := tiergate.Selected()
+ 	if err == nil && selection.Low == 0 && selection.High == 0 {
+ 		spawnPairPush = func(*lymcwd.Location) error {
+diff --git a/internal/loomcli/smoke_helpers_test.go b/internal/loomcli/smoke_helpers_test.go
+index 075a2bacd..d36085699 100644
+--- a/internal/loomcli/smoke_helpers_test.go
++++ b/internal/loomcli/smoke_helpers_test.go
+@@ -30,6 +30,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+@@ -68,12 +69,8 @@ func runLoomCLIWithEnvNoFatal(exe, dir string, extraEnv []string, timeout time.D
+ func loggedInAccountEnv(t *testing.T) []string {
+ 	t.Helper()
+ 	home := t.TempDir()
+-	accountDir := filepath.Join(home, ".claude-account1")
+-	if err := os.MkdirAll(accountDir, 0o755); err != nil {
+-		t.Fatalf("create the account directory: %v", err)
+-	}
+-	if err := os.WriteFile(filepath.Join(accountDir, ".credentials.json"), []byte("{}"), 0o600); err != nil {
+-		t.Fatalf("write the account's login: %v", err)
++	if err := accountkit.SeedLoggedInAccount(home); err != nil {
++		t.Fatalf("seed the logged-in account: %v", err)
+ 	}
+ 	return []string{"HOME=" + home, "XDG_STATE_HOME=" + t.TempDir()}
+ }
+diff --git a/internal/shuttleparity/seats_test.go b/internal/shuttleparity/seats_test.go
+index 071398415..d8f514eec 100644
+--- a/internal/shuttleparity/seats_test.go
++++ b/internal/shuttleparity/seats_test.go
+@@ -25,6 +25,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shellguard"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+@@ -96,7 +97,7 @@ func newParityFixture(t *testing.T) parityFixture {
+ 	fx := parityFixture{
+ 		stencilsDir: stencilkit.Seed(t),
+ 		// A Claude launch with no told worktree runs on the registered account 1, seeded from this directory under the home base.
+-		claudeDir: filepath.Join(base, ".claude-account1"),
++		claudeDir: filepath.Join(base, accountkit.AccountDirName),
+ 		skillRoot: filepath.Join(base, "skill-root"),
+ 		plugins:   map[string]string{},
+ 	}
+@@ -104,26 +105,26 @@ func newParityFixture(t *testing.T) parityFixture {
+ 	board := filepath.Join(base, "board")
+ 	lymHome, operatorHome := filepath.Join(base, "lym-home"), filepath.Join(base, "operator-home")
+ 	files := map[string]string{
+-		filepath.Join(anchor, ".git", "HEAD"):                   "ref: refs/heads/main\n",
+-		filepath.Join(anchor, "CLAUDE.md"):                      "repository rules\n",
+-		filepath.Join(anchor, "CLAUDE.local.md"):                heddleengine.Marker + "\n\n" + fixtureFileEntryText + "\n",
+-		filepath.Join(anchor, "AGENTS.override.md"):             heddleengine.Marker + "\n\n" + fixtureFileEntryText + "\n",
+-		filepath.Join(operatorHome, "auth.json"):                "{}",
+-		filepath.Join(operatorHome, "sessions", ".placeholder"): "",
+-		filepath.Join(fx.claudeDir, "CLAUDE.md"):                "the global rules of the operator\n",
+-		filepath.Join(fx.claudeDir, ".credentials.json"):        "{}",
+-		configengine.ConfigFile(anchor, "codex"):                "sandbox_mode: auto\nwritable_roots: []\nskill_roots: [" + fx.skillRoot + "]\n",
+-		configengine.LocalFile(anchor, "codex"):                 "home: " + lymHome + "\noperator_home: " + operatorHome + "\n",
+-		configengine.ConfigFile(anchor, "claude"):               "session_scope:\n  enabled: false\n",
+-		configengine.ConfigFile(board, "codex"):                 "home: " + lymHome + "\noperator_home: " + operatorHome + "\n",
+-		configengine.ConfigFile(board, "language"):              "skills:\n  - scribe:prose\n",
+-		configengine.ConfigFile(board, "gate"):                  gateslot.ConfigTemplate(),
+-		configengine.ConfigFile(board, "darn"):                  darnengine.ConfigTemplate(),
+-		configengine.ConfigFile(board, "landing"):               landingshed.ConfigTemplate(),
+-		configengine.ConfigFile(board, "drift"):                 driftengine.ConfigTemplate(),
+-		configengine.ConfigFile(board, "loom"):                  loomengine.ConfigTemplate(),
+-		configengine.ConfigFile(board, "motif"):                 loomengine.MotifConfigTemplate(),
+-		configengine.ConfigFile(board, "jacquard"):              loomengine.TapestryConfigTemplate(),
++		filepath.Join(anchor, ".git", "HEAD"):                       "ref: refs/heads/main\n",
++		filepath.Join(anchor, "CLAUDE.md"):                          "repository rules\n",
++		filepath.Join(anchor, "CLAUDE.local.md"):                    heddleengine.Marker + "\n\n" + fixtureFileEntryText + "\n",
++		filepath.Join(anchor, "AGENTS.override.md"):                 heddleengine.Marker + "\n\n" + fixtureFileEntryText + "\n",
++		filepath.Join(operatorHome, "auth.json"):                    "{}",
++		filepath.Join(operatorHome, "sessions", ".placeholder"):     "",
++		filepath.Join(fx.claudeDir, "CLAUDE.md"):                    "the global rules of the operator\n",
++		filepath.Join(fx.claudeDir, accountkit.CredentialsFileName): "{}",
++		configengine.ConfigFile(anchor, "codex"):                    "sandbox_mode: auto\nwritable_roots: []\nskill_roots: [" + fx.skillRoot + "]\n",
++		configengine.LocalFile(anchor, "codex"):                     "home: " + lymHome + "\noperator_home: " + operatorHome + "\n",
++		configengine.ConfigFile(anchor, "claude"):                   "session_scope:\n  enabled: false\n",
++		configengine.ConfigFile(board, "codex"):                     "home: " + lymHome + "\noperator_home: " + operatorHome + "\n",
++		configengine.ConfigFile(board, "language"):                  "skills:\n  - scribe:prose\n",
++		configengine.ConfigFile(board, "gate"):                      gateslot.ConfigTemplate(),
++		configengine.ConfigFile(board, "darn"):                      darnengine.ConfigTemplate(),
++		configengine.ConfigFile(board, "landing"):                   landingshed.ConfigTemplate(),
++		configengine.ConfigFile(board, "drift"):                     driftengine.ConfigTemplate(),
++		configengine.ConfigFile(board, "loom"):                      loomengine.ConfigTemplate(),
++		configengine.ConfigFile(board, "motif"):                     loomengine.MotifConfigTemplate(),
++		configengine.ConfigFile(board, "jacquard"):                  loomengine.TapestryConfigTemplate(),
+ 	}
+ 	for path, content := range files {
+ 		writeFixtureFile(t, path, content)
+diff --git a/internal/testkit/accountkit/accountkit.go b/internal/testkit/accountkit/accountkit.go
+new file mode 100644
+index 000000000..b2385c718
+--- /dev/null
++++ b/internal/testkit/accountkit/accountkit.go
+@@ -0,0 +1,30 @@
++// Package accountkit seeds a home directory that holds Claude account 1 with a login.
++// A test points HOME at the seeded home.
++// A launch on the auto account pick then runs on account 1, whatever accounts the machine running the test registers.
++package accountkit
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++)
++
++const (
++	// AccountDirName is the directory of Claude account 1 under a home.
++	AccountDirName = ".claude-account1"
++	// CredentialsFileName is the file a logged-in account's directory holds.
++	CredentialsFileName = ".credentials.json"
++)
++
++// SeedLoggedInAccount makes Claude account 1 under home and logs it in.
++// The login is a credentials file alone, which is all the account pick reads.
++func SeedLoggedInAccount(home string) error {
++	accountDir := filepath.Join(home, AccountDirName)
++	if err := os.MkdirAll(accountDir, 0o755); err != nil {
++		return fmt.Errorf("create the account directory: %w", err)
++	}
++	if err := os.WriteFile(filepath.Join(accountDir, CredentialsFileName), []byte("{}"), 0o600); err != nil {
++		return fmt.Errorf("write the account's login: %w", err)
++	}
++	return nil
++}
+diff --git a/tools/tokencount/reads_test.go b/tools/tokencount/reads_test.go
+index fe7ae2642..6753bc134 100644
+--- a/tools/tokencount/reads_test.go
++++ b/tools/tokencount/reads_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -24,7 +25,7 @@ func TestLocateSessions_ListedAccount(t *testing.T) {
+ 	t.Setenv("CLAUDE_CONFIG_DIR", "")
+ 
+ 	board, anchor := t.TempDir(), t.TempDir()
+-	accountDir := filepath.Join(home, ".claude-account1")
++	accountDir := filepath.Join(home, accountkit.AccountDirName)
+ 	keeper, ok := shuttleengines.AccountKeeper(configengine.Dirs{}, shuttleengine.Worktree{})
+ 	if !ok {
+ 		t.Fatal("AccountKeeper() found none")
