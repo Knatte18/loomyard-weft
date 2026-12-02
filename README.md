@@ -32,25 +32,25 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T26 | **The auto pick orders Claude accounts by a forecast from measured rates, shown in the overview, lym beam status and lym claude account show** | [`account-forecast`](design-account-forecast.md)<br>[Sketch](decision-account-forecast.md) | darn · light | landing · Finalize | neve | `1` | 7h<br>6h | claude, batten, orch, board, cwd, shuttle |
+| T26 | **The auto pick orders Claude accounts by a forecast from measured rates, shown in the overview, lym beam status and lym claude account show** | [`account-forecast`](design-account-forecast.md)<br>[Sketch](decision-account-forecast.md) | darn · light | landing · Finalize | neve | `1` | 8h<br>6h | claude, batten, orch, board, cwd, shuttle |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | T26 |  | `A` | 7h<br>1h | claude, shuttle, dobby, batten, docs |
+| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | T26 |  | `A` | 8h<br>1h | claude, shuttle, dobby, batten, docs |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | T30 |  | `A` | 7h<br>7h | orch, claude, shuttle |
+| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | T30 |  | `A` | 8h<br>8h | orch, claude, shuttle |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries** | [`account-walk-letters`](design-account-walk-letters.md)<br>[Sketch](decision-account-walk-letters.md) | darn · solid | T31 |  | `A` | 7h<br>7h | reconcile, dobby, board |
+| T32 | **hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries** | [`account-walk-letters`](design-account-walk-letters.md)<br>[Sketch](decision-account-walk-letters.md) | darn · solid | T31 |  | `A` | 8h<br>8h | reconcile, dobby, board |
 
 ### Enhancements (1)
 
@@ -150,8 +150,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Tier2 passes whole on the farm**<br>• SHELL=/bin/bash on farm runs, tests needing a Claude account or nesting a runner stay local, no warning in parsed JSON | [`farm-tier2-green`](design-farm-tier2-green.md) | darn · light | Code-Burler-Review | neve | `A` | 54m<br>10m | farm, gate, reed, loom |
-| T2 | **A gate tier can stay off the farm** | [`gate-tier-local-only`](design-gate-tier-local-only.md) | darn · light | Describe | neve | `A` | 17m<br>10m | gate |
+| T1 | **Tier2 passes whole on the farm**<br>• SHELL=/bin/bash on farm runs, tests needing a Claude account or nesting a runner stay local, no warning in parsed JSON | [`farm-tier2-green`](design-farm-tier2-green.md) | darn · light | Code-Burler-Review | neve | `A` | 55m<br>11m | farm, gate, reed, loom |
+| T2 | **A gate tier can stay off the farm** | [`gate-tier-local-only`](design-gate-tier-local-only.md) | darn · light | PR-Review | neve | `A` | 17m<br>11m | gate |
 
 ### Bugs (1)
 
@@ -206,11 +206,11 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 | `A` | 1d<br>1d | testkit |
-| E2 |  | **Issue-read tests drop their hand-written GitHub servers**<br>• intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them | [`intake-github-stand-ins`](design-intake-github-stand-ins.md) |  | `A` | 54m<br>3m | board, testkit |
+| E2 |  | **Issue-read tests drop their hand-written GitHub servers**<br>• intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them | [`intake-github-stand-ins`](design-intake-github-stand-ins.md) |  | `A` | 55m<br>3m | board, testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | `A` | 3d<br>3h | weaver |
 | E6 |  | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) |  | `A` | 2h<br>2h | fabric, shuttle, gate |
 | E7 |  | **The dry fast-lane notice names the run going and what waits**<br>• The dry-lane notice reads as an empty lane while a member task runs | [`dry-lane-notice-wording`](design-dry-lane-notice-wording.md) |  | `A` | 1h<br>1h | dobby |
-| E8 |  | **intakeagent.Deadline has no caller outside tests**<br>• Upkeep: Deadline is reached by no main | [`dead-intakeagent-deadline`](design-dead-intakeagent-deadline.md) | T5 | `A` | 41m<br>41m | board, shuttle |
-| E9 |  | **intakeagent.Conclude has no caller outside tests**<br>• Upkeep: Conclude is reached by no main | [`dead-intakeagent-conclude`](design-dead-intakeagent-conclude.md) | T5 | `A` | 41m<br>41m | board, shuttle |
-| E10 |  | **intakeagent.takeRecord has no caller outside tests**<br>• Upkeep: takeRecord is reached by no main | [`dead-intakeagent-takerecord`](design-dead-intakeagent-takerecord.md) | T5 | `A` | 41m<br>40m | board, shuttle |
-| E12 |  | **intakeagent.Shuttle.UsageLimitWaitWithin has no caller outside tests**<br>• Upkeep: UsageLimitWaitWithin is reached by no main | [`dead-intakeagent-usagewait`](design-dead-intakeagent-usagewait.md) | T5 | `A` | 41m<br>40m | board, shuttle |
+| E8 |  | **intakeagent.Deadline has no caller outside tests**<br>• Upkeep: Deadline is reached by no main | [`dead-intakeagent-deadline`](design-dead-intakeagent-deadline.md) | T5 | `A` | 42m<br>41m | board, shuttle |
+| E9 |  | **intakeagent.Conclude has no caller outside tests**<br>• Upkeep: Conclude is reached by no main | [`dead-intakeagent-conclude`](design-dead-intakeagent-conclude.md) | T5 | `A` | 42m<br>41m | board, shuttle |
+| E10 |  | **intakeagent.takeRecord has no caller outside tests**<br>• Upkeep: takeRecord is reached by no main | [`dead-intakeagent-takerecord`](design-dead-intakeagent-takerecord.md) | T5 | `A` | 42m<br>41m | board, shuttle |
+| E12 |  | **intakeagent.Shuttle.UsageLimitWaitWithin has no caller outside tests**<br>• Upkeep: UsageLimitWaitWithin is reached by no main | [`dead-intakeagent-usagewait`](design-dead-intakeagent-usagewait.md) | T5 | `A` | 41m<br>41m | board, shuttle |
