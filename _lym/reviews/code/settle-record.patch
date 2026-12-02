@@ -1,0 +1,1814 @@
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index 17d409718..3b88f304f 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -42,6 +42,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/machinecli"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
++	"github.com/Knatte18/loomyard/internal/prcli"
+ 	"github.com/Knatte18/loomyard/internal/quarrycli"
+ 	"github.com/Knatte18/loomyard/internal/reedcli"
+ 	"github.com/Knatte18/loomyard/internal/reportcli"
+@@ -237,6 +238,7 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 		machinecli.Command(),
+ 		claudecli.Command(),
+ 		hardencli.Command(),
++		prcli.Command(),
+ 	)
+ 
+ 	// SetHelpCommand replaces cobra's built-in help command;
+diff --git a/cmd/lym/sandbox_coverage_test.go b/cmd/lym/sandbox_coverage_test.go
+index 3f006eda6..a7f2bf202 100644
+--- a/cmd/lym/sandbox_coverage_test.go
++++ b/cmd/lym/sandbox_coverage_test.go
+@@ -79,6 +79,10 @@ var excludedModules = []scankit.Entry{
+ 		Key: "harden",
+ 		Why: "makes, lists and clears sandbox hubs under a hardener run's worktree, and refuses elsewhere; exercised by internal/hardencli's own tests instead",
+ 	},
++	{
++		Key: "pr",
++		Why: "review reads a pull request from the live GitHub API and opens an interactive agent, which no sandbox scenario may reach; remove ends that agent and removes the pair of a pull request; exercised by internal/prreview's and internal/pairteardown's own hubforge tests instead",
++	},
+ 	{
+ 		Key: "slack",
+ 		Why: "its relay calls the live Slack Web API with the machine's bot token, which no sandbox scenario may reach; exercised by internal/slackcli's and internal/slackengine's own tests instead",
+diff --git a/docs/overview.md b/docs/overview.md
+index da8cd1339..d2947dce6 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -309,6 +309,8 @@ github.com/Knatte18/loomyard/
+ ├── internal/boardserve/          the board's loopback server: the viewer page, the board's view projection, its live changes and the page's writes
+ ├── internal/hubissues/           the GitHub issues of the hub's own repository that `lym board intake` lists, reads, comments on and closes
+ ├── internal/pullrequest/         the run's pull-request record and its GitHub calls, for PR-Review, Finalize and pair teardown
++├── internal/prcli/               the pr CLI command (`lym pr review <number>`, a colleague's pull request in a review pair of its own; `lym pr remove <number>`, that pair's removal with no origin step)
++├── internal/prreview/            the review pair: its pair over a pull request's head branch, its review agent and its record the dobby keeps it by
+ ├── internal/cleanupcli/          the cleanup CLI command (`lym cleanup`, the routine cleanups of the hub prime's leftover state, a dry run by default)
+ ├── internal/buildcache/          the trim of the hub scoper's shared build cache, such as the go command's GOCACHE, of entries unused for a day
+ ├── internal/fabriccli/           the fabric CLI command (git coordination of code and records)
+diff --git a/internal/battencli/leftoverpairs.go b/internal/battencli/leftoverpairs.go
+index cd98d825e..33f48aae7 100644
+--- a/internal/battencli/leftoverpairs.go
++++ b/internal/battencli/leftoverpairs.go
+@@ -3,6 +3,7 @@
+ package battencli
+ 
+ import (
++	"context"
+ 	"fmt"
+ 	"os"
+ 
+@@ -12,6 +13,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/prreview"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+@@ -23,9 +25,17 @@ var unreadableOrphanTip logger.EpisodeSet
+ // DobbyOrphans lists the hub's orphan pairs.
+ // An orphan is a task pair on disk that no board entry at boardDir and no batten run directory on the prime names.
+ // The prime is no pair, and a beam's pair is named by its board entry.
++// A review pair whose pull request GitHub does not report closed or merged is no orphan either;
++// once its pull request closes, it is one.
+ // Each carries the newer commit time of its two branch tips and whether a process registered under its slug lives.
+ // A worktree that does not resolve, or whose last commit does not read, is left out with one Warn.
+ func DobbyOrphans(prime *lymcwd.Location, boardDir string) ([]dobbyengine.OrphanView, error) {
++	return dobbyOrphans(prime, boardDir, func() (prreview.HeadReader, error) { return prreview.OriginHeads(prime) })
++}
++
++// dobbyOrphans is DobbyOrphans over the reader of pull requests heads opens.
++// An entry of the review-pair record whose pair does not stand is dropped before any pull request is read.
++func dobbyOrphans(prime *lymcwd.Location, boardDir string, heads func() (prreview.HeadReader, error)) ([]dobbyengine.OrphanView, error) {
+ 	worktrees, err := fabricengine.List(prime.WorktreePath())
+ 	if err != nil {
+ 		return nil, err
+@@ -38,7 +48,8 @@ func DobbyOrphans(prime *lymcwd.Location, boardDir string) ([]dobbyengine.Orphan
+ 	for _, task := range tasks {
+ 		onBoard[task.Slug] = true
+ 	}
+-	var orphans []dobbyengine.OrphanView
++	var pairs []*lymcwd.Location
++	standing := map[string]bool{}
+ 	for _, worktree := range worktrees {
+ 		if worktree.Main || worktree.Prunable {
+ 			continue
+@@ -48,6 +59,23 @@ func DobbyOrphans(prime *lymcwd.Location, boardDir string) ([]dobbyengine.Orphan
+ 			logger.Warn("battencli: a worktree that does not resolve is left out of the orphan pairs", "worktree", worktree.Path, "error", err)
+ 			continue
+ 		}
++		pairs = append(pairs, pair)
++		standing[pair.WorktreeName] = true
++	}
++	reviews, err := prreview.ReadRecord(prime.HubPath)
++	if err != nil {
++		return nil, fmt.Errorf("read the review pairs: %w", err)
++	}
++	for slug := range reviews.Pairs {
++		if !standing[slug] {
++			delete(reviews.Pairs, slug)
++		}
++	}
++	for slug := range prreview.OpenReviews(context.Background(), reviews, heads) {
++		onBoard[slug] = true
++	}
++	var orphans []dobbyengine.OrphanView
++	for _, pair := range pairs {
+ 		slug := pair.WorktreeName
+ 		if onBoard[slug] {
+ 			continue
+@@ -67,7 +95,7 @@ func DobbyOrphans(prime *lymcwd.Location, boardDir string) ([]dobbyengine.Orphan
+ 		if err != nil {
+ 			return nil, fmt.Errorf("read the processes of %s: %w", slug, err)
+ 		}
+-		orphans = append(orphans, dobbyengine.OrphanView{Slug: slug, LastCommit: lastCommit, ProcessLive: len(live) > 0})
++		orphans = append(orphans, dobbyengine.OrphanView{Slug: slug, LastCommit: lastCommit, ProcessLive: len(live) > 0, ReviewPullRequest: reviews.Pairs[slug].Number})
+ 	}
+ 	return orphans, nil
+ }
+diff --git a/internal/battencli/leftoverpairs_integration_test.go b/internal/battencli/leftoverpairs_integration_test.go
+index 737abc061..ad6a68c43 100644
+--- a/internal/battencli/leftoverpairs_integration_test.go
++++ b/internal/battencli/leftoverpairs_integration_test.go
+@@ -4,12 +4,15 @@
+ package battencli
+ 
+ import (
++	"context"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/prreview"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -62,6 +65,50 @@ func TestDobbyOrphans_ListsOnlyAPairNoBoardEntryAndNoRunDirectoryNames(t *testin
+ 	}
+ }
+ 
++// stateHeads answers each pull request's read with the state it holds for that number.
++// It notes the numbers it was asked for.
++type stateHeads struct {
++	states map[int]prreview.State
++	asked  []int
++}
++
++func (s *stateHeads) Head(_ context.Context, number int) (prreview.Head, error) {
++	s.asked = append(s.asked, number)
++	return prreview.Head{State: s.states[number]}, nil
++}
++
++func TestDobbyOrphans_KeepsAReviewPairWhosePullRequestIsOpen(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	for number, state := range map[int]prreview.State{1: prreview.StateOpen, 2: prreview.StateClosed} {
++		slug := prreview.Slug(number)
++		hubforge.AddPair(t, h, slug)
++		if err := prreview.RecordPair(h.Location, slug, prreview.Pair{Number: number}); err != nil {
++			t.Fatalf("record the review pair %s (%s): %v", slug, state, err)
++		}
++	}
++	// The entry of a pair that does not stand is recorded last, since a later record write drops it.
++	if err := prreview.RecordPair(h.Location, "pr-3", prreview.Pair{Number: 3}); err != nil {
++		t.Fatalf("record the review pair pr-3: %v", err)
++	}
++	reader := &stateHeads{states: map[int]prreview.State{1: prreview.StateOpen, 2: prreview.StateClosed, 3: prreview.StateOpen}}
++
++	got, err := dobbyOrphans(h.Location, h.BoardDir(), func() (prreview.HeadReader, error) { return reader, nil })
++
++	if err != nil {
++		t.Fatalf("dobbyOrphans() error = %v; want nil", err)
++	}
++	if len(got) != 1 || got[0].Slug != "pr-2" {
++		t.Errorf("dobbyOrphans() = %+v; want the closed pull request's pair pr-2 alone", got)
++	}
++	slices.Sort(reader.asked)
++	if want := []int{1, 2}; !slices.Equal(reader.asked, want) {
++		t.Errorf("pull requests read = %v; want %v, none of a pair that does not stand", reader.asked, want)
++	}
++}
++
+ // writeHubBoard overwrites the hub board's board.json with content.
+ func writeHubBoard(t *testing.T, h *hubforge.Hub, content string) {
+ 	t.Helper()
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 26339d7b0..7b9ff30c7 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -173,7 +173,8 @@
+ //     its driver lock is free and no cancel is under way, and its run is handed over, landed,
+ //     cancelled without the cancel keeping it, or ended on the board.
+ //     A paused run whose work reached its parent is not left over, since its Land is unfinished.
+-//   - An orphan pair is one that neither a board entry nor a batten record names; only the prime's dobby reads them.
++//   - An orphan pair is one that no board entry, batten record or open pull request's review-pair record names.
++//     Only the prime's dobby reads them.
+ //     It is left over once OrphanGrace has passed since its first sight and its last commit,
+ //     with no process of its slug alive.
+ //     The first-sight record keeps the grace across a restart.
+diff --git a/internal/dobbyengine/leftover.go b/internal/dobbyengine/leftover.go
+index 50aa792d5..b5fde188c 100644
+--- a/internal/dobbyengine/leftover.go
++++ b/internal/dobbyengine/leftover.go
+@@ -35,7 +35,8 @@ const (
+ 	// LeftoverHandedOver is the local pair of a run this machine handed over and another machine owns.
+ 	// It is removed in local mode, which takes no origin step.
+ 	LeftoverHandedOver LeftoverKind = "handed_over"
+-	// LeftoverOrphan is a pair that neither a board entry nor a batten record names, idle past the orphan grace.
++	// LeftoverOrphan is a pair that no board entry, batten record or open pull request's review pair names.
++	// It is left over once idle past the orphan grace.
+ 	LeftoverOrphan LeftoverKind = "orphan"
+ )
+ 
+diff --git a/internal/dobbyengine/leftover_test.go b/internal/dobbyengine/leftover_test.go
+index 5386a8923..42a6c2f53 100644
+--- a/internal/dobbyengine/leftover_test.go
++++ b/internal/dobbyengine/leftover_test.go
+@@ -331,6 +331,19 @@ func TestOrphans(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a review pair's orphan notice names the verb that removes it with no origin step", func(t *testing.T) {
++		t.Parallel()
++		record := filepath.Join(t.TempDir(), "orphan", "first-sight.json")
++		listing := []OrphanView{{Slug: "pr-7", ReviewPullRequest: 7}}
++		h, _ := orphanHarness(t, record, &listing)
++
++		h.tick(true)
++
++		if len(h.fake.notices) != 1 || !strings.Contains(h.fake.notices[0], "run `lym pr remove 7` to remove it now") || strings.Contains(h.fake.notices[0], "fabric remove") {
++			t.Errorf("notices = %q; want one naming `lym pr remove 7` and no `lym fabric remove`", h.fake.notices)
++		}
++	})
++
+ 	t.Run("an orphan with a commit inside the grace or a live process stays", func(t *testing.T) {
+ 		t.Parallel()
+ 		for _, orphan := range []func(now time.Time) OrphanView{
+diff --git a/internal/dobbyengine/orphan.go b/internal/dobbyengine/orphan.go
+index e4cdff6c8..b815ed488 100644
+--- a/internal/dobbyengine/orphan.go
++++ b/internal/dobbyengine/orphan.go
+@@ -1,4 +1,4 @@
+-// orphan.go notices the orphan pairs, those that neither a board entry nor a batten record names.
++// orphan.go notices the orphan pairs, those that no board entry, batten record or open pull request's review pair names.
+ // It keeps the first-sight record that decides when an idle one is torn down.
+ 
+ package dobbyengine
+@@ -24,6 +24,8 @@ type OrphanView struct {
+ 	LastCommit time.Time
+ 	// ProcessLive reports whether a process registered under the pair's slug lives.
+ 	ProcessLive bool
++	// ReviewPullRequest is the number of the closed or merged pull request the pair reviewed, zero for any other orphan.
++	ReviewPullRequest int
+ }
+ 
+ // OrphanSights is the machine-local record of when the dobby first noticed each orphan pair, by slug.
+@@ -78,7 +80,7 @@ func (d *daemon) dueOrphans(ctx context.Context, now time.Time) []string {
+ 		if _, known := recorded.Seen[orphan.Slug]; known {
+ 			continue
+ 		}
+-		if err := d.postOrphanNotice(ctx, orphan.Slug, now); err != nil {
++		if err := d.postOrphanNotice(ctx, orphan, now); err != nil {
+ 			noticeErr = err
+ 			continue
+ 		}
+@@ -122,16 +124,23 @@ func (d *daemon) dueOrphans(ctx context.Context, now time.Time) []string {
+ 	return d.orphansDue
+ }
+ 
+-// postOrphanNotice posts the notice of the orphan pair slug first seen at seenAt, and returns the post's failure.
++// postOrphanNotice posts the notice of the orphan pair orphan first seen at seenAt, and returns the post's failure.
++// The notice of a review pair names the verb that removes it with no origin step.
+ // A nil Deps.Notice posts nothing and fails nothing.
+-func (d *daemon) postOrphanNotice(ctx context.Context, slug string, seenAt time.Time) error {
++func (d *daemon) postOrphanNotice(ctx context.Context, orphan OrphanView, seenAt time.Time) error {
+ 	if d.deps.Notice == nil {
+ 		return nil
+ 	}
+-	return d.deps.Notice(ctx, fmt.Sprintf("%s: orphan pair: neither a board entry nor a batten record names it; the dobby tears it down at %s or later, "+
++	due := seenAt.Add(OrphanGrace).UTC().Format(time.RFC3339)
++	if orphan.ReviewPullRequest != 0 {
++		return d.deps.Notice(ctx, fmt.Sprintf("%s: orphan pair: the pull request #%d it reviews is closed or merged; the dobby removes it at %s or later, "+
++			"once it has gone that long without a commit or a live process; way forward: run `lym pr remove %d` to remove it now",
++			orphan.Slug, orphan.ReviewPullRequest, due, orphan.ReviewPullRequest))
++	}
++	return d.deps.Notice(ctx, fmt.Sprintf("%s: orphan pair: no board entry, batten record or open pull request's review pair names it; the dobby tears it down at %s or later, "+
+ 		"its branches kept under archive tags, once it has gone that long without a commit or a live process; "+
+ 		"way forward: put it on the board to keep it, or run `lym fabric remove %s` to remove it now",
+-		slug, seenAt.Add(OrphanGrace).UTC().Format(time.RFC3339), slug))
++		orphan.Slug, due, orphan.Slug))
+ }
+ 
+ // dropOrphanSight removes slug from the first-sight record once its pair is torn down.
+diff --git a/internal/fabriccore/add.go b/internal/fabriccore/add.go
+index 0dd527b1e..aeffb1c7e 100644
+--- a/internal/fabriccore/add.go
++++ b/internal/fabriccore/add.go
+@@ -83,6 +83,8 @@ const (
+ 	AddRefusalRecordsNotLive AddRefusalKind = "records_not_live"
+ 	// AddRefusalTaskNotLive is an adopt-only add whose code branch is neither local nor on origin.
+ 	AddRefusalTaskNotLive AddRefusalKind = "task_not_live"
++	// AddRefusalOriginBranchMissing is an add over a named origin branch that origin does not hold.
++	AddRefusalOriginBranchMissing AddRefusalKind = "origin_branch_missing"
+ )
+ 
+ // AddFacts is what an add is handed and reads, and what its actions record about what they made.
+@@ -96,6 +98,8 @@ type AddFacts struct {
+ 	// Anchor is the anchor asked for, empty for the fork point's own.
+ 	Anchor string
+ 	Beam   bool
++	// FromOrigin is set when the code branch is a named branch the add takes from origin as origin holds it.
++	FromOrigin bool
+ 	// RunsRootRel is the directory run records sit under, relative to an anchor.
+ 	RunsRootRel string
+ 	// ActingWorktree is the name of the worktree the add runs from.
+@@ -236,6 +240,9 @@ func addStop(facts AddFacts) (AddOutcome, bool) {
+ 			return failed(facts.JudgeErr)
+ 		case facts.AdoptOnly && !facts.CodeBranchExists && facts.CodeAdoptTip == "":
+ 			return kind(AddRefusalTaskNotLive)
++		case facts.FromOrigin && facts.CodeAdoptTip == "":
++			// A pair over a named origin branch never forks a branch of that name from the acting worktree.
++			return kind(AddRefusalOriginBranchMissing)
+ 		case facts.Anchor != "" && facts.RecordsLive:
+ 			// A live records branch is adopted at the anchor it records, which no flag of this add moves.
+ 			return text(fmt.Sprintf("the weft branch %q already exists, so the pair is made over it at the anchor it records and cannot take the anchor %s; run the verb without the anchor, then `lym fabric anchor %s --set %s`",
+diff --git a/internal/fabriccore/add_test.go b/internal/fabriccore/add_test.go
+index 6bd40c901..396eb0e63 100644
+--- a/internal/fabriccore/add_test.go
++++ b/internal/fabriccore/add_test.go
+@@ -317,6 +317,7 @@ func TestAddFlow(t *testing.T) {
+ 			{name: "CodeProbe", change: func(f *fabriccore.AddFacts) { f.CodeProbeErr = codeFailure }, wantErr: codeFailure},
+ 			{name: "Judge", change: func(f *fabriccore.AddFacts) { f.JudgeErr = codeFailure }, wantErr: codeFailure},
+ 			{name: "TaskNotLive", change: func(f *fabriccore.AddFacts) { f.AdoptOnly, f.RecordsLive = true, true }, want: fabriccore.AddRefusalTaskNotLive},
++			{name: "OriginBranchMissing", change: func(f *fabriccore.AddFacts) { f.FromOrigin = true }, want: fabriccore.AddRefusalOriginBranchMissing},
+ 			{
+ 				name:     "AnchorOverALiveRecordsBranch",
+ 				change:   func(f *fabriccore.AddFacts) { f.Anchor, f.RecordsLive = "sub", true },
+diff --git a/internal/fabriccore/remoteleftover.go b/internal/fabriccore/remoteleftover.go
+index 7be5b9ed0..e79c895e5 100644
+--- a/internal/fabriccore/remoteleftover.go
++++ b/internal/fabriccore/remoteleftover.go
+@@ -109,11 +109,12 @@ func judgeLiveLocalWeft(facts WeftLeftoverFacts) WeftLeftoverVerdict {
+ // The results are the origin tip to adopt, whether origin holds the branch and whether the branch is refused.
+ // An empty adoptTip means a fork from the base.
+ // A refused branch is the leftover of a removed pair.
+-func JudgeWarpLeftover(tip string, live, ancestorOfHead bool) (adoptTip string, onOrigin, refused bool) {
++// A branch named to be taken from origin is adopted at its tip, as a live pair's is.
++func JudgeWarpLeftover(tip string, live, fromOrigin, ancestorOfHead bool) (adoptTip string, onOrigin, refused bool) {
+ 	switch {
+ 	case tip == "":
+ 		return "", false, false
+-	case live:
++	case live || fromOrigin:
+ 		return tip, true, false
+ 	}
+ 	return "", true, !ancestorOfHead
+diff --git a/internal/fabriccore/remoteleftover_test.go b/internal/fabriccore/remoteleftover_test.go
+index afd94cf96..6f630f77d 100644
+--- a/internal/fabriccore/remoteleftover_test.go
++++ b/internal/fabriccore/remoteleftover_test.go
+@@ -60,25 +60,26 @@ func TestRemoteLeftover(t *testing.T) {
+ 	}
+ 
+ 	warp := []struct {
+-		name                 string
+-		tip                  string
+-		live, ancestorOfHead bool
+-		wantAdopt            string
+-		wantOnOrigin         bool
+-		wantRefused          bool
++		name                             string
++		tip                              string
++		live, fromOrigin, ancestorOfHead bool
++		wantAdopt                        string
++		wantOnOrigin                     bool
++		wantRefused                      bool
+ 	}{
+-		{"Absent", "", true, false, "", false, false},
+-		{"LiveAdopts", tip, true, false, tip, true, false},
+-		{"AncestorOfBaseForks", tip, false, true, "", true, false},
+-		{"LeftoverRefused", tip, false, false, "", true, true},
++		{"Absent", "", true, false, false, "", false, false},
++		{"LiveAdopts", tip, true, false, false, tip, true, false},
++		{"NamedOriginBranchAdopts", tip, false, true, false, tip, true, false},
++		{"AncestorOfBaseForks", tip, false, false, true, "", true, false},
++		{"LeftoverRefused", tip, false, false, false, "", true, true},
+ 	}
+ 	for _, tt := range warp {
+ 		t.Run("Code_"+tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			adopt, onOrigin, refused := fabriccore.JudgeWarpLeftover(tt.tip, tt.live, tt.ancestorOfHead)
++			adopt, onOrigin, refused := fabriccore.JudgeWarpLeftover(tt.tip, tt.live, tt.fromOrigin, tt.ancestorOfHead)
+ 			if adopt != tt.wantAdopt || onOrigin != tt.wantOnOrigin || refused != tt.wantRefused {
+-				t.Errorf("JudgeWarpLeftover(%q, %v, %v) = (%q, %v, %v); want (%q, %v, %v)",
+-					tt.tip, tt.live, tt.ancestorOfHead, adopt, onOrigin, refused, tt.wantAdopt, tt.wantOnOrigin, tt.wantRefused)
++				t.Errorf("JudgeWarpLeftover(%q, %v, %v, %v) = (%q, %v, %v); want (%q, %v, %v)",
++					tt.tip, tt.live, tt.fromOrigin, tt.ancestorOfHead, adopt, onOrigin, refused, tt.wantAdopt, tt.wantOnOrigin, tt.wantRefused)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/fabricengine/add.go b/internal/fabricengine/add.go
+index b1b3df14c..202324052 100644
+--- a/internal/fabricengine/add.go
++++ b/internal/fabricengine/add.go
+@@ -52,6 +52,12 @@ type AddOptions struct {
+ 	// AdoptOnly makes Add re-make a live pair and never fork one.
+ 	// It is set only together with AdoptLocal.
+ 	AdoptOnly bool
++	// OriginBranch names a branch origin holds that the pair is made over, in place of the slug's own branch.
++	// The pair's code branch is then a local branch tracking origin's at its tip.
++	// Nothing is forked for it, whatever that tip's relation to the acting worktree's HEAD.
++	// Origin not holding the branch is refused with *ErrOriginBranchMissing, and so is an add that skips origin.
++	// A local branch of that name is refused with ErrBranchExists.
++	OriginBranch string
+ 	// Anchor is the directory of the warp checkout the new pair takes as its anchor, relative to the warp root.
+ 	// Empty, or equal to the fork point's anchor, keeps the fork point's own.
+ 	// It is set only by a command naming the flag, and a pair over an existing weft branch refuses it.
+@@ -122,6 +128,17 @@ func (e *ErrBranchExists) Error() string {
+ 	)
+ }
+ 
++// ErrOriginBranchMissing reports that origin does not hold the branch an add was told to make the pair over.
++type ErrOriginBranchMissing struct {
++	// Branch is the branch origin lacks.
++	Branch string
++}
++
++// Error implements the error interface, naming the branch and the way forward.
++func (e *ErrOriginBranchMissing) Error() string {
++	return fmt.Sprintf("origin holds no branch %q to make the pair over; push the branch to origin or name one origin holds, then run the command again", e.Branch)
++}
++
+ // ErrSourceDirty reports that the source worktree has tracked uncommitted changes.
+ // It is a typed error so a caller that checks the same condition before an add can read the paths it would refuse on.
+ type ErrSourceDirty struct {
+@@ -202,6 +219,8 @@ func SourceDirtyPaths(l *lymcwd.Location) ([]string, error) {
+ // Add deletes such a directory, the output a build left at a removed pair's path, and goes on.
+ // It deletes it only once its pre-flight refusals have passed, so a refused Add leaves the directory.
+ // A delete that fails returns an error wrapping ErrStrayPathKept and leaves the path on disk.
++// With opts.OriginBranch, the code branch is that origin branch, fetched and tracked at its tip;
++// the records branch is paired with it and forked from the acting worktree's as for any other pair.
+ // With opts.AdoptOnly, Add re-makes a live pair and forks nothing.
+ // It takes the pair's warp branch from the pair itself, so a pair made under another machine's prefix keeps its name;
+ // a pair nothing names gets the current prefix's name.
+@@ -260,6 +279,7 @@ func (t *Topology) runAdd(rec *Mutations, l *lymcwd.Location, slug string, opts
+ 		Parent:         opts.Parent,
+ 		Anchor:         opts.Anchor,
+ 		Beam:           opts.Beam,
++		FromOrigin:     opts.OriginBranch != "",
+ 		RunsRootRel:    installedRunRecordPaths.Load().RunsRootRel(),
+ 		ActingWorktree: l.WorktreeName,
+ 		CodePath:       WorktreePath(l, slug),
+@@ -333,6 +353,8 @@ func (s *addSteps) verdictError(snapshot fabriccore.Snapshot) error {
+ 		return &ErrNotLive{Branch: facts.RecordsBranch, Records: true}
+ 	case fabriccore.AddRefusalTaskNotLive:
+ 		return &ErrNotLive{Branch: facts.CodeBranch}
++	case fabriccore.AddRefusalOriginBranchMissing:
++		return &ErrOriginBranchMissing{Branch: facts.CodeBranch}
+ 	}
+ 	if outcome.Text != "" {
+ 		return errors.New(outcome.Text)
+@@ -377,6 +399,9 @@ func (s *addSteps) read(_ fabriccore.Phase, fields []fabriccore.Field, snapshot
+ func (s *addSteps) readBranches() error {
+ 	l, slug, opts := s.l, s.facts.Slug, s.opts
+ 	codeBranch := s.t.cfg.BranchPrefix + slug
++	if opts.OriginBranch != "" {
++		codeBranch = opts.OriginBranch
++	}
+ 	if opts.AdoptOnly {
+ 		// A re-made pair keeps the branch it was made under, which another machine's prefix may have named.
+ 		adopted, err := s.t.PairTaskBranchOrOrigin(l, slug)
+@@ -592,7 +617,7 @@ func (s *addSteps) readProbes() {
+ 	if s.facts.CodeProbeErr = s.codeTipErr; s.codeTipErr != nil {
+ 		return
+ 	}
+-	adoptTip, onOrigin, err := judgeWarpLeftover(s.l, s.facts.Slug, s.facts.CodeBranch, s.codeTip, weft.live)
++	adoptTip, onOrigin, err := judgeWarpLeftover(s.l, s.facts.Slug, s.facts.CodeBranch, s.codeTip, weft.live, s.facts.FromOrigin)
+ 	if err != nil {
+ 		s.facts.JudgeErr = err
+ 		return
+diff --git a/internal/fabricengine/broadflows_test.go b/internal/fabricengine/broadflows_test.go
+index 6192f1714..987a14951 100644
+--- a/internal/fabricengine/broadflows_test.go
++++ b/internal/fabricengine/broadflows_test.go
+@@ -16,6 +16,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -26,6 +27,8 @@ import (
+ // The second add adopts the pair's code branch from origin, whose tree holds a real _lym directory, so wiring fails.
+ // The rollback removes both worktrees and the adopted local branch.
+ // It leaves origin's branch and the archive tags as they were.
++// An add over a named origin branch tracks that branch at origin's tip and pushes nothing;
++// one over a branch origin lacks is refused with nothing made.
+ // Not parallel: it points GIT_CONFIG_GLOBAL at a config of its own.
+ func TestAdd_WiresAPairAndRollsBackAFailedOne(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -119,6 +122,44 @@ func TestAdd_WiresAPairAndRollsBackAFailedOne(t *testing.T) {
+ 			t.Errorf("archive tags (local, origin) = %v after the rollback; want them as they were, %v", tagsAfter, tagsBefore)
+ 		}
+ 	})
++
++	t.Run("MakesThePairOverANamedOriginBranch", func(t *testing.T) {
++		const slug, branch = "add-origin-branch", "feature/review-me"
++		h := newBroadHub(t)
++		l := h.Location
++		// The branch carries a commit HEAD lacks, as another author's branch does.
++		clone := t.TempDir()
++		mustGit(clone, "clone", "--quiet", h.CodeBare, ".")
++		mustGit(clone, "checkout", "--quiet", "-b", branch)
++		originTip := commitFile(t, clone, "review.txt", "the change under review\n")
++		mustGit(clone, "push", "--quiet", "origin", branch)
++
++		if _, err := h.Topology.Add(l, "add-origin-missing", fabricengine.AddOptions{OriginBranch: "feature/absent"}); !errors.As(err, new(*fabricengine.ErrOriginBranchMissing)) {
++			t.Errorf("Add over an absent origin branch error = %v; want *ErrOriginBranchMissing", err)
++		}
++		requireStands(t, h.PairCodeWorktree("add-origin-missing"), false)
++
++		res, err := h.Topology.Add(l, slug, fabricengine.AddOptions{OriginBranch: branch})
++		if err != nil {
++			t.Fatalf("Add(%s) over origin branch %s error = %v", slug, branch, err)
++		}
++		if res.Branch != branch {
++			t.Errorf("Add result branch = %q; want %q", res.Branch, branch)
++		}
++		if got := refAt(t, l.WorktreePath(), "refs/heads/"+branch); got != originTip {
++			t.Errorf("local %s = %s; want origin's tip %s", branch, got, originTip)
++		}
++		upstream, err := gitexec.Run([]string{"rev-parse", "--abbrev-ref", branch + "@{upstream}"}, l.WorktreePath())
++		if got := strings.TrimSpace(upstream); err != nil || got != "origin/"+branch {
++			t.Errorf("upstream of %s = %q, %v; want origin/%s", branch, got, err, branch)
++		}
++		if got := refAt(t, h.RecordsBare, "refs/heads/"+fabriclayout.RecordsBranchName(branch)); got != "" {
++			t.Errorf("origin's records branch of %s = %s after Add; want none, since Add pushes nothing", branch, got)
++		}
++		if got := refAt(t, h.CodeBare, "refs/heads/"+branch); got != originTip {
++			t.Errorf("origin %s = %s after Add; want it unchanged at %s", branch, got, originTip)
++		}
++	})
+ }
+ 
+ // TestRemove_ArchivesTheRecordsTipAndTearsThePairDown drives Remove over a pushed pair.
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index bc00198fe..c53f1de94 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -254,8 +254,9 @@
+ // `Add` pushes neither branch; its callers spawn the pair's detached push.
+ // A failed `Add` rolls back by the core's inverse action list, `fabriccore.AddRollback`.
+ // A rollback deletes only the local branches this `Add` created and never an adopted warp branch or an origin branch.
+-// `AddOptions` carries `Parent`, `AdoptLocal`, `AdoptOnly` and `Beam`.
+-// `ErrSourceDirty`, `ErrBranchExists` and `*ErrNotLive` are the refusals their callers act on.
++// `AddOptions` carries `Parent`, `AdoptLocal`, `AdoptOnly`, `Beam` and `OriginBranch`.
++// `OriginBranch` makes a pair over a branch origin holds, adopted at origin's tip and never forked.
++// `ErrSourceDirty`, `ErrBranchExists`, `*ErrNotLive` and `*ErrOriginBranchMissing` are the refusals their callers act on.
+ // The weft branch is forked with the parent's shed run records dropped from the new worktree.
+ // Its first weft commit records the pair's origin (`_lym/fabric/origin.json`).
+ // The record has write-once `parent_branch` and `parent_worktree` fields and an optional `beam` mark.
+diff --git a/internal/fabricengine/remoteleftover.go b/internal/fabricengine/remoteleftover.go
+index 704014fb8..fe0e9620d 100644
+--- a/internal/fabricengine/remoteleftover.go
++++ b/internal/fabricengine/remoteleftover.go
+@@ -218,19 +218,20 @@ func weftLeftoverOf(verdict fabriccore.WeftLeftoverVerdict) weftLeftover {
+ 
+ // judgeWarpLeftover judges tip, the origin tip of warpBranch as the caller read it; "" means origin lacks the branch.
+ // It returns the origin tip to adopt, or "" to fork from HEAD, and onOrigin, whether origin holds the branch at all.
+-// For a live pair a present origin branch is adopted whatever its relation to HEAD.
+-// For a pair that is not live it returns "" when the branch is absent or its tip equals or is an ancestor of HEAD;
++// A live pair's present origin branch is adopted whatever its relation to HEAD.
++// So is a branch named to be taken from origin.
++// For any other pair it returns "" when the branch is absent or its tip equals or is an ancestor of HEAD;
+ // otherwise it refuses.
+ // It touches no remote.
+-func judgeWarpLeftover(l *lymcwd.Location, slug, warpBranch, tip string, live bool) (adoptTip string, onOrigin bool, err error) {
++func judgeWarpLeftover(l *lymcwd.Location, slug, warpBranch, tip string, live, fromOrigin bool) (adoptTip string, onOrigin bool, err error) {
+ 	ancestorOfHead := false
+-	if tip != "" && !live {
++	if tip != "" && !live && !fromOrigin {
+ 		ancestorOfHead, err = isAncestorOrEqual(l.WorktreePath(), tip, "HEAD")
+ 		if err != nil {
+ 			return "", true, err
+ 		}
+ 	}
+-	adoptTip, onOrigin, refused := fabriccore.JudgeWarpLeftover(tip, live, ancestorOfHead)
++	adoptTip, onOrigin, refused := fabriccore.JudgeWarpLeftover(tip, live, fromOrigin, ancestorOfHead)
+ 	if refused {
+ 		return "", onOrigin, &ErrRemoteLeftover{Slug: slug, Branch: warpBranch, RemoteTip: tip, kind: leftoverDivergedWarp}
+ 	}
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index dcdcf5f2c..3fdf93a73 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -89,6 +89,10 @@ const IgnoreCheckDirName = "ignore-check"
+ // The record keeps when each orphan was first noticed, so a dobby restart neither resets nor skips its grace.
+ const OrphanDirName = "orphan"
+ 
++// ReviewPairDirName is the directory under the hub's board-level `.lym` that holds the record of the hub's review pairs.
++// The record names the pull request each review pair serves, so the dobby keeps a pair while its pull request is open.
++const ReviewPairDirName = "review-pair"
++
+ // LandingQueueDirName is the directory under the hub's board-level `.lym` that holds the landing queue.
+ // It holds one directory per parent branch, with one entry per queued run and at most one move mark.
+ const LandingQueueDirName = "landing-queue"
+diff --git a/internal/pairteardown/doc.go b/internal/pairteardown/doc.go
+index 95e8df5e6..bbf6751ce 100644
+--- a/internal/pairteardown/doc.go
++++ b/internal/pairteardown/doc.go
+@@ -204,10 +204,16 @@
+ //
+ // RemoveHandedOverPair serves the dobby for a run this machine handed over from inside its pair.
+ // It ends the run's processes and the pair's reed session, then removes the pair in local mode with force.
+-// RemoveOrphanPair serves the dobby for a pair no board entry or batten run names.
++// RemoveOrphanPair serves the dobby for a pair no board entry, batten run or open pull request's review pair names.
+ // It rechecks that the pair is an orphan with no live process.
+ // It then archives the code and records tips under owner archive tags and tears the pair down.
+-// Neither settles a board claim or touches a batten record, and a failed archive removes nothing.
++// A pair the review-pair record names is torn down by RemoveReviewPair instead, which has no origin step.
++// None of the three settles a board claim or touches a batten record, and a failed archive removes nothing.
++//
++// RemoveReviewPair removes a review pair in local mode, so no push reaches origin.
++// Its records branch is named after the pull request's head branch, which origin may hold for the author's own pair.
++// An ordinary removal pushes that branch.
++// The local removal keeps the pair's records under a local set-aside tag instead.
+ //
+ // RemoveBenchPairs serves a run's teardown for the bench pairs its darn writer made, slugs `<slug>-b<N>`.
+ // It archives and removes each the orphan way, but it ends a live process instead of refusing it.
+diff --git a/internal/pairteardown/leftover.go b/internal/pairteardown/leftover.go
+index e4a57fb41..3d5f2829c 100644
+--- a/internal/pairteardown/leftover.go
++++ b/internal/pairteardown/leftover.go
+@@ -1,6 +1,7 @@
+-// leftover.go removes three kinds of pair that no run's own pair removal takes:
+-// the local pair of a run this machine handed over, an orphan pair no board entry or batten record names,
+-// and the bench pairs a run's darn writer made, which the run's teardown removes.
++// leftover.go removes three kinds of pair that no run's own pair removal takes.
++// One is the local pair of a run this machine handed over.
++// One is an orphan pair that no board entry, batten record or open pull request's review pair names.
++// One is the bench pairs a run's darn writer made, which the run's teardown removes.
+ 
+ package pairteardown
+ 
+@@ -19,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/prreview"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+@@ -45,7 +47,8 @@ func RemoveHandedOverPair(prime *lymcwd.Location, slug string) (Result, error) {
+ 	return Result{Session: session, Removal: removal}, err
+ }
+ 
+-// RemoveOrphanPair tears down the pair of slug, which neither a board entry nor a batten record names.
++// RemoveOrphanPair tears down the pair of slug.
++// No board entry, batten record or open pull request's review pair names the pair.
+ // It first archives the pair's code and records tips that origin lacks under owner archive tags pushed to origin.
+ // It commits the pair's uncommitted files onto the archived tip.
+ // It then ends the pair's session and removes the pair, leaving its branches on origin and settling no board claim.
+@@ -53,10 +56,18 @@ func RemoveHandedOverPair(prime *lymcwd.Location, slug string) (Result, error) {
+ // It first reads again that the pair is still an orphan.
+ // It returns an error naming the reason, with nothing touched, when a board entry names the slug.
+ // It does the same when a batten run directory names the slug or a process registered under it lives.
++// A pair the review-pair record names is removed as RemoveReviewPair removes it, with force and no archive push.
+ func RemoveOrphanPair(ctx context.Context, prime *lymcwd.Location, slug string) (Result, error) {
+ 	if err := requireStillOrphan(prime, slug); err != nil {
+ 		return Result{}, err
+ 	}
++	recorded, err := reviewPairRecorded(prime, slug)
++	if err != nil {
++		return Result{}, err
++	}
++	if recorded {
++		return removeReviewPair(ctx, prime, slug, true)
++	}
+ 	pair, err := lymcwd.NamedWorktree(prime.HubPath, slug)
+ 	if err != nil {
+ 		return Result{}, fmt.Errorf("pairteardown: locate the orphan pair %q: %w", slug, err)
+@@ -72,6 +83,42 @@ func RemoveOrphanPair(ctx context.Context, prime *lymcwd.Location, slug string)
+ 	return td.Run(ctx, Request{Slug: slug, Force: true, LeaveClaim: true, Verdict: fabriclayout.EntryEnded})
+ }
+ 
++// RemoveReviewPair removes the pair of slug, a review pair the hub's review-pair record names.
++// The removal is local: it takes no origin step, so the pair's records branch is never pushed.
++// Its records branch is named after the pull request's head branch, which origin may hold for the author's own pair.
++// Its records are kept under a local set-aside tag.
++// force answers dirtiness, and the uncommitted paths it overrides are first kept under a local snapshot tag.
++// It returns an error, with nothing touched, when the record does not name slug.
++func RemoveReviewPair(ctx context.Context, prime *lymcwd.Location, slug string, force bool) (Result, error) {
++	recorded, err := reviewPairRecorded(prime, slug)
++	if err != nil {
++		return Result{}, err
++	}
++	if !recorded {
++		return Result{}, fmt.Errorf("pairteardown: %q is no review pair: the hub's review-pair record does not name it", slug)
++	}
++	return removeReviewPair(ctx, prime, slug, force)
++}
++
++// reviewPairRecorded reports whether the review-pair record of prime's hub names slug.
++func reviewPairRecorded(prime *lymcwd.Location, slug string) (bool, error) {
++	rec, err := prreview.ReadRecord(prime.HubPath)
++	if err != nil {
++		return false, fmt.Errorf("pairteardown: read the review-pair record before removing %q: %w", slug, err)
++	}
++	_, recorded := rec.Pairs[slug]
++	return recorded, nil
++}
++
++// removeReviewPair ends the session of the review pair slug and removes the pair in local mode.
++func removeReviewPair(ctx context.Context, prime *lymcwd.Location, slug string, force bool) (Result, error) {
++	td, err := New(prime)
++	if err != nil {
++		return Result{}, err
++	}
++	return td.Run(ctx, Request{Slug: slug, Force: force, Local: true, Snapshot: force, LeaveClaim: true, Verdict: fabriclayout.EntryEnded})
++}
++
+ // RemoveBenchPairs tears down every bench pair of the task taskSlug in the hub and returns their slugs.
+ // A darn writer makes such pairs for its own bench, forked from its task worktree, and none may outlive its run.
+ // Each pair's live processes are ended first, so a driver still running in it does not get the removal refused.
+diff --git a/internal/pairteardown/leftover_integration_test.go b/internal/pairteardown/leftover_integration_test.go
+index 342c726e1..44f7dc369 100644
+--- a/internal/pairteardown/leftover_integration_test.go
++++ b/internal/pairteardown/leftover_integration_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
++	"github.com/Knatte18/loomyard/internal/prreview"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -211,6 +212,83 @@ func TestRemoveOrphanPair(t *testing.T) {
+ 	}
+ }
+ 
++// TestRemoveReviewPair drives both removals of a review pair over a pair the review-pair record names.
++// Neither pushes a branch or an archive tag to origin, and RemoveReviewPair refuses a pair the record does not name.
++func TestRemoveReviewPair(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const slug = "pr-7"
++	tests := []struct {
++		name     string
++		recorded bool
++		remove   func(t *testing.T, h *hubforge.Hub) error
++		// wantErr is a substring of the expected error, empty when the removal succeeds.
++		wantErr string
++	}{
++		{
++			name:     "RemoveReviewPairRemovesARecordedPairLocally",
++			recorded: true,
++			remove: func(t *testing.T, h *hubforge.Hub) error {
++				_, err := pairteardown.RemoveReviewPair(context.Background(), h.Location, slug, false)
++				return err
++			},
++		},
++		{
++			name:     "RemoveOrphanPairRemovesARecordedPairLocally",
++			recorded: true,
++			remove: func(t *testing.T, h *hubforge.Hub) error {
++				_, err := pairteardown.RemoveOrphanPair(context.Background(), h.Location, slug)
++				return err
++			},
++		},
++		{
++			name: "RemoveReviewPairRefusesAPairTheRecordDoesNotName",
++			remove: func(t *testing.T, h *hubforge.Hub) error {
++				_, err := pairteardown.RemoveReviewPair(context.Background(), h.Location, slug, false)
++				return err
++			},
++			wantErr: "no review pair",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++			hubforge.AddPair(t, h, slug)
++			gitkit.CommitFile(t, h.PairCodeWorktree(slug), "local.txt", "local\n", "a commit origin lacks")
++			if tt.recorded {
++				if err := prreview.RecordPair(h.Location, slug, prreview.Pair{Number: 7, Branch: "feature/colleague"}); err != nil {
++					t.Fatalf("RecordPair() error = %v", err)
++				}
++			}
++			codeBefore := gitkit.Git(t, h.CodeBare, "for-each-ref")
++			recordsBefore := gitkit.Git(t, h.RecordsBare, "for-each-ref")
++
++			err := tt.remove(t, h)
++
++			if tt.wantErr != "" {
++				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++					t.Errorf("removal error = %v; want one containing %q", err, tt.wantErr)
++				}
++				requirePairStanding(t, h, slug)
++				return
++			}
++			if err != nil {
++				t.Fatalf("removal error = %v; want nil", err)
++			}
++			requirePairGone(t, h, slug)
++			if got := gitkit.Git(t, h.CodeBare, "for-each-ref"); got != codeBefore {
++				t.Errorf("the code origin's refs after the removal = %q; want them as before, %q", got, codeBefore)
++			}
++			if got := gitkit.Git(t, h.RecordsBare, "for-each-ref"); got != recordsBefore {
++				t.Errorf("the records origin's refs after the removal = %q; want them as before, %q", got, recordsBefore)
++			}
++		})
++	}
++}
++
+ // TestRemoveBenchPairs drives RemoveBenchPairs for the task "task".
+ // The hub holds two of its bench pairs and a pair whose slug only shares the task's prefix.
+ // The first bench pair holds a local commit origin lacks and an uncommitted file.
+diff --git a/internal/prcli/cli.go b/internal/prcli/cli.go
+new file mode 100644
+index 000000000..5cebd8ad3
+--- /dev/null
++++ b/internal/prcli/cli.go
+@@ -0,0 +1,175 @@
++// Package prcli is the `lym pr` command.
++// Its `review` verb checks out a colleague's pull request in a review pair of its own.
++// It opens a review agent in that pair, through `internal/prreview`.
++// Its `remove` verb removes that pair with no origin step.
++package prcli
++
++import (
++	"fmt"
++	"strconv"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/orchroute"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/pairteardown"
++	"github.com/Knatte18/loomyard/internal/prreview"
++)
++
++// Command returns the root cobra command of the pr module.
++func Command() *cobra.Command {
++	pr := &cobra.Command{
++		Use:   "pr",
++		Short: "review a pull request someone else opened, in a pair of its own",
++		Long: `The verbs on a pull request the hub did not open. A pull request a beam or a
++run opened is worked through "lym beam pr" and its run's PR-Review instead.`,
++		RunE: clihelp.GroupRunE,
++	}
++	pr.AddCommand(reviewCmd(), removeCmd())
++	return pr
++}
++
++// pullRequestNumber parses the pull request number a verb of the given name takes as its argument.
++func pullRequestNumber(verb, arg string) (int, error) {
++	number, err := strconv.Atoi(arg)
++	if err != nil || number <= 0 {
++		return 0, fmt.Errorf("lym pr %s: %q is no pull request number; pass the number GitHub shows, such as 325", verb, arg)
++	}
++	return number, nil
++}
++
++// primeOfCwd resolves the prime of the hub the command runs in.
++func primeOfCwd(cmd *cobra.Command) (*lymcwd.Location, error) {
++	cwd, err := lymcwd.CwdFrom(cmd.Context())
++	if err != nil {
++		return nil, err
++	}
++	location, err := lymcwd.Resolve(cwd)
++	if err != nil {
++		return nil, err
++	}
++	return orchroute.Prime(location)
++}
++
++func reviewCmd() *cobra.Command {
++	var model string
++	cmd := &cobra.Command{
++		Use:         "review <number>",
++		Short:       "check out a pull request's branch in a review pair and open a review agent in it",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `Reads pull request <number> from the GitHub repository behind origin and
++makes the pair pr-<number> from the prime, whose code branch is the pull
++request's head branch tracking origin's at its head. Nothing is forked and
++the add pushes nothing, and the author's branch moves only when the operator
++pushes to it. The pair's records branch is named after the head branch: it is
++adopted when origin already holds one of that name. The pair is recorded as a
++review pair, so the dobby does not report it as an orphan while the pull
++request is open; once it closes or merges, the dobby removes the pair as it
++removes an orphan. "lym pr remove <number>" removes it sooner. Both removals
++are local and push nothing, where "lym fabric remove" would push the records
++branch to origin under the author's name.
++
++It then opens the review agent in the pair as "lym shuttle open" does, with
++the role pr-<number>-review and the skills agents.skills gives pr-reviewer,
++on the model --model names. An agent that does not open leaves the pair
++standing, and agent_error names the open to run by hand.
++
++It runs anywhere in the hub and refuses, each naming its way forward:
++  - an origin that is not on GitHub, or no GitHub token
++  - a pull request that is closed or merged
++  - a pull request from a fork, whose branch origin does not hold
++  - a pair pr-<number> that already stands
++  - a local branch of the head branch's name, which names deleting the stale
++    copy in the prime or reviewing in the worktree that holds it
++  - uncommitted tracked changes in the prime
++
++Example:
++  lym pr review 325`,
++		Args: cobra.ExactArgs(1),
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			ctx, out := cmd.Context(), cmd.OutOrStdout()
++			fail := func(err error) error {
++				clihelp.SetExit(ctx, output.Err(out, err.Error()))
++				return nil
++			}
++			number, err := pullRequestNumber("review", args[0])
++			if err != nil {
++				return fail(err)
++			}
++			prime, err := primeOfCwd(cmd)
++			if err != nil {
++				return fail(err)
++			}
++			heads, err := prreview.OriginHeads(prime)
++			if err != nil {
++				return fail(err)
++			}
++			result, err := prreview.Review(ctx, prime, prreview.Request{Number: number, Model: model}, prreview.Deps{Heads: heads, OpenAgent: prreview.OpenAgentWithShuttle})
++			if err != nil {
++				return fail(err)
++			}
++			fields := map[string]any{"slug": result.Slug, "branch": result.Branch, "path": result.Path, "url": result.URL, "agent": result.Agent}
++			if result.AgentError != "" {
++				fields["agent_error"] = result.AgentError
++			}
++			clihelp.SetExit(ctx, output.Ok(out, fields))
++			return nil
++		},
++	}
++	cmd.Flags().StringVar(&model, "model", "", "model spec of the review agent, <alias>[<effort>] or <engine>:<model-id>[<effort>]; empty defers to the provider default")
++	return cmd
++}
++
++func removeCmd() *cobra.Command {
++	var force bool
++	cmd := &cobra.Command{
++		Use:         "remove <number>",
++		Short:       "remove a pull request's review pair with no origin step",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `Ends the review agent of the pair pr-<number> and removes the pair. The
++removal is local: it pushes nothing to origin, so the pair's records branch,
++named after the pull request's head branch, never lands there under the
++author's name. The pair's uncommitted paths are kept under a local snapshot
++tag and its records under a local set-aside tag, which the result names.
++
++It runs anywhere in the hub and refuses, naming the way forward, a pair that
++the hub's review-pair record does not name, and a pair with uncommitted
++changes unless --force is given.
++
++Example:
++  lym pr remove 325`,
++		Args: cobra.ExactArgs(1),
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			ctx, out := cmd.Context(), cmd.OutOrStdout()
++			fail := func(err error) error {
++				clihelp.SetExit(ctx, output.Err(out, err.Error()))
++				return nil
++			}
++			number, err := pullRequestNumber("remove", args[0])
++			if err != nil {
++				return fail(err)
++			}
++			prime, err := primeOfCwd(cmd)
++			if err != nil {
++				return fail(err)
++			}
++			slug := prreview.Slug(number)
++			result, err := pairteardown.RemoveReviewPair(ctx, prime, slug, force)
++			if err != nil {
++				return fail(err)
++			}
++			clihelp.SetExit(ctx, output.Ok(out, map[string]any{"slug": slug, "snapshot_tag": result.Removal.SnapshotTag, "set_aside_tag": result.Removal.SetAsideTag}))
++			return nil
++		},
++	}
++	cmd.Flags().BoolVar(&force, "force", false, "remove the pair although it holds uncommitted changes")
++	return cmd
++}
+diff --git a/internal/prreview/agent.go b/internal/prreview/agent.go
+new file mode 100644
+index 000000000..39749148c
+--- /dev/null
++++ b/internal/prreview/agent.go
+@@ -0,0 +1,49 @@
++// agent.go opens a review pair's agent through `lym shuttle open`, run as a child that returns once the session opened.
++
++package prreview
++
++import (
++	"encoding/json"
++	"errors"
++	"fmt"
++	"os/exec"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/selfexec"
++)
++
++// OpenAgentWithShuttle opens the agent req names with `lym shuttle open` in req.Dir and returns its strand name.
++// The child returns once the session's window opened, and it is waited for.
++// A refusal the child prints is returned as its message.
++func OpenAgentWithShuttle(req AgentRequest) (string, error) {
++	exe, err := selfexec.LymBinary()
++	if err != nil {
++		return "", err
++	}
++	args := []string{"shuttle", "open", "--role", req.Role}
++	if req.Model != "" {
++		args = append(args, "--model", req.Model)
++	}
++	for _, skill := range req.Skills {
++		args = append(args, "--skill", skill)
++	}
++	cmd := exec.Command(exe, args...)
++	cmd.Dir = req.Dir
++	logger.Info("prreview: opening the review agent", "exe", exe, "args", args, "dir", req.Dir)
++	out, runErr := cmd.Output()
++	logger.Info("prreview: the review agent's open ended", "role", req.Role, "dir", req.Dir, "error", runErr)
++	var envelope struct {
++		OK    bool   `json:"ok"`
++		Name  string `json:"name"`
++		Error string `json:"error"`
++	}
++	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
++	if err := json.Unmarshal([]byte(lines[len(lines)-1]), &envelope); err != nil {
++		return "", fmt.Errorf("lym shuttle open printed no result (%v): %s", runErr, strings.TrimSpace(string(out)))
++	}
++	if !envelope.OK {
++		return "", errors.New(envelope.Error)
++	}
++	return envelope.Name, nil
++}
+diff --git a/internal/prreview/doc.go b/internal/prreview/doc.go
+new file mode 100644
+index 000000000..4e0d9ad9e
+--- /dev/null
++++ b/internal/prreview/doc.go
+@@ -0,0 +1,29 @@
++// Package prreview checks out a colleague's pull request in a review pair of its own and opens a review agent in it.
++//
++// # Review
++//
++// Review reads the pull request from GitHub and refuses one that is closed, merged or comes from a fork.
++// It makes the pair `pr-<number>` over the pull request's head branch as origin holds it.
++// The pair's code branch tracks origin's branch at its head, so no branch is forked and the add pushes none.
++// The pair's records branch is named after the head branch.
++// It is adopted when origin holds one of that name.
++// The pair is removed with `lym pr remove <number>`, a local removal that pushes neither branch to origin;
++// an ordinary fabric removal would push the records branch under the author's name.
++// Nothing pushes to the author's code branch unless the operator does.
++// It records the pair in the hub's review-pair record before making the pair, and a failed add drops the entry again.
++// It then opens the review agent through `lym shuttle open` in the pair.
++// The agent's strand role is `pr-<number>-review`, and it loads the skills the hub gives its pull request reviewer.
++// A failed agent open leaves the pair standing and names the open to run by hand.
++//
++// # Review-pair record
++//
++// The record is machine-local JSON under the hub's never-tracked directory, one entry per review pair by slug.
++// A write drops the entries whose pair no longer stands, so a pair the operator removed leaves it.
++// OpenReviews tells, for the dobby, which recorded pairs still serve an open pull request:
++// such a pair is no orphan, and one whose pull request closed or merged is torn down as an orphan is.
++// A failed GitHub read counts the pull request as open, so no pair is torn down on a guess.
++// The reads of one pass share one timeout, and a pull request left unread when it ends counts as open.
++//
++// The GitHub reads go through githubclient and go-github's read of one pull request;
++// the package opens, edits, merges and closes no pull request.
++package prreview
+diff --git a/internal/prreview/export_test.go b/internal/prreview/export_test.go
+new file mode 100644
+index 000000000..e0d1be90d
+--- /dev/null
++++ b/internal/prreview/export_test.go
+@@ -0,0 +1,6 @@
++// export_test.go exposes the pull request read's mapping to the external test package.
++
++package prreview
++
++// HeadOf exposes headOf.
++var HeadOf = headOf
+diff --git a/internal/prreview/head.go b/internal/prreview/head.go
+new file mode 100644
+index 000000000..689770d12
+--- /dev/null
++++ b/internal/prreview/head.go
+@@ -0,0 +1,108 @@
++// head.go reads where one pull request stands on GitHub and the branch it comes from.
++
++package prreview
++
++import (
++	"context"
++	"fmt"
++	"strings"
++	"time"
++
++	"github.com/google/go-github/v75/github"
++
++	"github.com/Knatte18/loomyard/internal/githubclient"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// originRemote is the remote whose GitHub repository holds the pull requests a hub reviews.
++const originRemote = "origin"
++
++// headReadTimeout bounds the request for one pull request.
++const headReadTimeout = 30 * time.Second
++
++// State is where a pull request stands on GitHub.
++type State string
++
++const (
++	// StateOpen is a pull request that is neither closed nor merged.
++	StateOpen State = "open"
++	// StateClosed is a pull request closed without merging.
++	StateClosed State = "closed"
++	// StateMerged is a merged pull request, which GitHub also lists as closed.
++	StateMerged State = "merged"
++)
++
++// Head is where a pull request stands and the branch it comes from.
++type Head struct {
++	State State
++	// Branch is the name of the head branch in the repository it lives in.
++	Branch string
++	// FromFork reports whether the head branch lives in another repository than origin's, as a fork's does.
++	// A head whose repository GitHub no longer has counts as a fork's.
++	FromFork bool
++	// Repository is the full name of the repository the head branch lives in, empty when GitHub no longer has it.
++	Repository string
++	URL        string
++}
++
++// HeadReader reads where one pull request stands.
++type HeadReader interface {
++	Head(ctx context.Context, number int) (Head, error)
++}
++
++// githubHeads reads the pull requests of one GitHub repository.
++type githubHeads struct {
++	gh    *github.Client
++	owner string
++	repo  string
++}
++
++// OriginHeads returns the reader of the pull requests of the GitHub repository behind location's origin.
++// It refuses an origin that is not on GitHub and a missing GitHub token.
++func OriginHeads(location *lymcwd.Location) (HeadReader, error) {
++	url, err := gitrepo.New(location.WorktreePath()).RemoteURL(originRemote)
++	if err != nil {
++		return nil, fmt.Errorf("prreview: read the %s remote of %s: %w", originRemote, location.WorktreePath(), err)
++	}
++	owner, repo, err := githubclient.ParseOwnerRepo(url)
++	if err != nil {
++		return nil, fmt.Errorf("prreview: the origin %s is not a GitHub repository, so it has no pull requests: %w", url, err)
++	}
++	gh, err := githubclient.New()
++	if err != nil {
++		return nil, fmt.Errorf("prreview: github client unavailable: %w", err)
++	}
++	return githubHeads{gh: gh, owner: owner, repo: repo}, nil
++}
++
++// Head reads the pull request number in one request.
++func (g githubHeads) Head(ctx context.Context, number int) (Head, error) {
++	ctx, cancel := context.WithTimeout(ctx, headReadTimeout)
++	defer cancel()
++	pull, _, err := g.gh.PullRequests.Get(ctx, g.owner, g.repo, number)
++	if err != nil {
++		return Head{}, fmt.Errorf("prreview: read pull request #%d of %s/%s: %w", number, g.owner, g.repo, err)
++	}
++	return headOf(pull, g.owner, g.repo), nil
++}
++
++// headOf returns where pull, a pull request of owner/repo, stands, with merged winning over closed.
++func headOf(pull *github.PullRequest, owner, repo string) Head {
++	head := pull.GetHead()
++	repository := head.GetRepo().GetFullName()
++	read := Head{
++		State:      StateOpen,
++		Branch:     head.GetRef(),
++		FromFork:   !strings.EqualFold(repository, owner+"/"+repo),
++		Repository: repository,
++		URL:        pull.GetHTMLURL(),
++	}
++	switch {
++	case pull.GetMerged():
++		read.State = StateMerged
++	case pull.GetState() == "closed":
++		read.State = StateClosed
++	}
++	return read
++}
+diff --git a/internal/prreview/head_test.go b/internal/prreview/head_test.go
+new file mode 100644
+index 000000000..247c09648
+--- /dev/null
++++ b/internal/prreview/head_test.go
+@@ -0,0 +1,113 @@
++// head_test.go covers the mapping of a pull request GitHub returns.
++// It also covers the dobby's read of which review pairs serve an open one.
++
++package prreview_test
++
++import (
++	"context"
++	"errors"
++	"maps"
++	"testing"
++
++	"github.com/google/go-github/v75/github"
++
++	"github.com/Knatte18/loomyard/internal/prreview"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestHeadOf(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	repository := func(name string) *github.Repository { return &github.Repository{FullName: github.Ptr(name)} }
++	tests := []struct {
++		name string
++		pull *github.PullRequest
++		want prreview.Head
++	}{
++		{
++			name: "OpenFromTheSameRepository",
++			pull: &github.PullRequest{State: github.Ptr("open"), HTMLURL: github.Ptr("https://github.com/owner/repo/pull/7"),
++				Head: &github.PullRequestBranch{Ref: github.Ptr("feature/x"), Repo: repository("Owner/Repo")}},
++			want: prreview.Head{State: prreview.StateOpen, Branch: "feature/x", Repository: "Owner/Repo", URL: "https://github.com/owner/repo/pull/7"},
++		},
++		{
++			name: "FromAFork",
++			pull: &github.PullRequest{State: github.Ptr("open"), Head: &github.PullRequestBranch{Ref: github.Ptr("main"), Repo: repository("someone/repo")}},
++			want: prreview.Head{State: prreview.StateOpen, Branch: "main", FromFork: true, Repository: "someone/repo"},
++		},
++		{
++			name: "MergedWithItsRepositoryGone",
++			pull: &github.PullRequest{State: github.Ptr("closed"), Merged: github.Ptr(true), Head: &github.PullRequestBranch{Ref: github.Ptr("gone")}},
++			want: prreview.Head{State: prreview.StateMerged, Branch: "gone", FromFork: true},
++		},
++		{
++			name: "Closed",
++			pull: &github.PullRequest{State: github.Ptr("closed"), Head: &github.PullRequestBranch{Ref: github.Ptr("x"), Repo: repository("owner/repo")}},
++			want: prreview.Head{State: prreview.StateClosed, Branch: "x", Repository: "owner/repo"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := prreview.HeadOf(tt.pull, "owner", "repo"); got != tt.want {
++				t.Errorf("HeadOf() = %+v; want %+v", got, tt.want)
++			}
++		})
++	}
++}
++
++// fakeHeads answers each pull request's read from a map, failing for a number it lacks.
++type fakeHeads map[int]prreview.State
++
++func (f fakeHeads) Head(_ context.Context, number int) (prreview.Head, error) {
++	state, ok := f[number]
++	if !ok {
++		return prreview.Head{}, errors.New("not found")
++	}
++	return prreview.Head{State: state}, nil
++}
++
++func TestOpenReviews(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	rec := prreview.Record{Pairs: map[string]prreview.Pair{
++		"pr-1": {Number: 1}, "pr-2": {Number: 2}, "pr-3": {Number: 3}, "pr-4": {Number: 4},
++	}}
++	heads := fakeHeads{1: prreview.StateOpen, 2: prreview.StateClosed, 3: prreview.StateMerged}
++	tests := []struct {
++		name  string
++		rec   prreview.Record
++		heads func() (prreview.HeadReader, error)
++		want  map[string]bool
++	}{
++		{
++			name:  "OpenAndUnreadableKeptClosedAndMergedLeft",
++			rec:   rec,
++			heads: func() (prreview.HeadReader, error) { return heads, nil },
++			want:  map[string]bool{"pr-1": true, "pr-4": true},
++		},
++		{
++			name:  "AFailedOpenKeepsEveryPair",
++			rec:   rec,
++			heads: func() (prreview.HeadReader, error) { return nil, errors.New("no token") },
++			want:  map[string]bool{"pr-1": true, "pr-2": true, "pr-3": true, "pr-4": true},
++		},
++		{
++			name: "NoPairsOpensNoReader",
++			rec:  prreview.Record{},
++			heads: func() (prreview.HeadReader, error) {
++				t.Error("OpenReviews opened a reader for a record with no pairs")
++				return heads, nil
++			},
++			want: map[string]bool{},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := prreview.OpenReviews(t.Context(), tt.rec, tt.heads); !maps.Equal(got, tt.want) {
++				t.Errorf("OpenReviews() = %v; want %v", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/prreview/record.go b/internal/prreview/record.go
+new file mode 100644
+index 000000000..66052074f
+--- /dev/null
++++ b/internal/prreview/record.go
+@@ -0,0 +1,113 @@
++// record.go holds the hub's machine-local review-pair record.
++// It also holds the read of which recorded pairs still serve an open pull request.
++
++package prreview
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// recordFileName is the review-pair record's file name in its directory.
++const recordFileName = "pairs.json"
++
++// RecordPath returns the review-pair record of the hub at hubPath.
++// It sits under the hub's never-tracked directory, so a pair's removal does not take it.
++func RecordPath(hubPath string) string {
++	return filepath.Join(fabriclayout.HubScratchDir(hubPath), lymdirs.ReviewPairDirName, recordFileName)
++}
++
++// recordLockPath is the lock the record is read and written under.
++func recordLockPath(hubPath string) string {
++	return RecordPath(hubPath) + ".lock"
++}
++
++// Pair is the pull request one review pair serves.
++type Pair struct {
++	Number int    `json:"number"`
++	Branch string `json:"branch"`
++	URL    string `json:"url,omitempty"`
++}
++
++// Record is the hub's review pairs by slug.
++type Record struct {
++	Pairs map[string]Pair `json:"pairs,omitempty"`
++}
++
++// ReadRecord reads the review-pair record of the hub at hubPath; an absent record has no pairs.
++func ReadRecord(hubPath string) (Record, error) {
++	rec, _, err := state.ReadJSON[Record](RecordPath(hubPath), recordLockPath(hubPath))
++	return rec, err
++}
++
++// forgetPair drops slug's entry from the record of prime's hub.
++func forgetPair(prime *lymcwd.Location, slug string) error {
++	return state.UpdateJSON(RecordPath(prime.HubPath), recordLockPath(prime.HubPath), func(rec Record, _ bool) (Record, error) {
++		delete(rec.Pairs, slug)
++		return rec, nil
++	})
++}
++
++// RecordPair records slug's pair as serving pair in the record of prime's hub.
++// It drops every other entry whose pair no longer stands.
++func RecordPair(prime *lymcwd.Location, slug string, pair Pair) error {
++	return state.UpdateJSON(RecordPath(prime.HubPath), recordLockPath(prime.HubPath), func(rec Record, _ bool) (Record, error) {
++		for recorded := range rec.Pairs {
++			if _, err := os.Stat(fabricengine.WorktreePath(prime, recorded)); os.IsNotExist(err) {
++				delete(rec.Pairs, recorded)
++			}
++		}
++		if rec.Pairs == nil {
++			rec.Pairs = map[string]Pair{}
++		}
++		rec.Pairs[slug] = pair
++		return rec, nil
++	})
++}
++
++// unreadableHeads keeps one failure episode per review pair whose pull request does not read, keyed by slug,
++// so a lasting failure logs one Warn and not one line per dobby probe tick.
++var unreadableHeads logger.EpisodeSet
++
++// OpenReviews returns the slugs of the review pairs rec names whose pull request GitHub does not report closed or merged.
++// heads is opened only when rec names a pair, so a hub with none makes no GitHub call.
++// A failed open or read counts the pull requests it leaves unread as open, so no pair is torn down on a failed read.
++// The whole pass shares one headReadTimeout, and a pull request left unread when it ends counts as open.
++// Each failure is logged once per episode.
++func OpenReviews(ctx context.Context, rec Record, heads func() (HeadReader, error)) map[string]bool {
++	open := map[string]bool{}
++	if len(rec.Pairs) == 0 {
++		return open
++	}
++	ctx, cancel := context.WithTimeout(ctx, headReadTimeout)
++	defer cancel()
++	reader, openErr := heads()
++	for slug, pair := range rec.Pairs {
++		var head Head
++		err := openErr
++		if err == nil {
++			err = ctx.Err()
++		}
++		if err == nil {
++			head, err = reader.Head(ctx, pair.Number)
++		}
++		if err != nil {
++			open[slug] = true
++			unreadableHeads.Fail(slug, "prreview: the review pair's pull request cannot be read, so the pair is kept", "slug", slug, "number", pair.Number, "error", err)
++			continue
++		}
++		unreadableHeads.Recover(slug, "prreview: the review pair's pull request reads again", "slug", slug, "number", pair.Number)
++		if head.State == StateOpen {
++			open[slug] = true
++		}
++	}
++	return open
++}
+diff --git a/internal/prreview/review.go b/internal/prreview/review.go
+new file mode 100644
+index 000000000..fecc1eeb3
+--- /dev/null
++++ b/internal/prreview/review.go
+@@ -0,0 +1,140 @@
++// review.go makes a review pair over a pull request's head branch and opens the review agent in it.
++
++package prreview
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"os"
++
++	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/languageconfig"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// slugFormat is the slug of the review pair of a pull request, by its number.
++const slugFormat = "pr-%d"
++
++// agentRoleFormat is the strand role of a review pair's agent, by the pull request's number.
++const agentRoleFormat = "pr-%d-review"
++
++// Slug returns the slug of the review pair of pull request number.
++func Slug(number int) string {
++	return fmt.Sprintf(slugFormat, number)
++}
++
++// Request names the pull request to review and the model the agent runs under, empty for the provider's default.
++type Request struct {
++	Number int
++	Model  string
++}
++
++// AgentRequest is the review agent to open: in Dir, under Role, loading Skills, on Model.
++type AgentRequest struct {
++	Dir    string
++	Role   string
++	Skills []string
++	Model  string
++}
++
++// Deps are the GitHub reads and the agent open Review goes through.
++type Deps struct {
++	Heads HeadReader
++	// OpenAgent opens the review agent and returns its strand name.
++	OpenAgent func(AgentRequest) (string, error)
++}
++
++// Result is the review pair made and the agent opened in it.
++type Result struct {
++	Slug   string
++	Branch string
++	Path   string
++	URL    string
++	// Agent is the review agent's strand name, empty when its open failed.
++	Agent string
++	// AgentError names the failed agent open and the open to run by hand.
++	AgentError string
++}
++
++// addFailure words the refusal of an add of the review pair slug over branch for a caller on the prime.
++func addFailure(slug, branch string, err error) error {
++	if errors.As(err, new(*fabricengine.ErrBranchExists)) {
++		return fmt.Errorf("the hub already has a local branch %s, so the review pair %s cannot track origin's; delete the copy with `git branch -D %s` in the prime when it is a leftover with no unpushed commits and nothing holds it checked out, or review the pull request in the worktree that holds it",
++			branch, slug, branch)
++	}
++	return fmt.Errorf("make the review pair %s over %s: %w", slug, branch, err)
++}
++
++// Review makes the review pair of the pull request req names from the hub of prime and opens its review agent.
++// The pair's code branch tracks origin's head branch of the pull request at its tip; the add pushes nothing.
++// The pair is recorded before it is made, and a failed add leaves no record.
++// It refuses, before anything is made, a pull request that is closed or merged or comes from a fork,
++// and a pair of the review pair's slug that already stands.
++// A failed agent open returns the result with AgentError set, since the pair stands.
++func Review(ctx context.Context, prime *lymcwd.Location, req Request, deps Deps) (Result, error) {
++	head, err := deps.Heads.Head(ctx, req.Number)
++	if err != nil {
++		return Result{}, err
++	}
++	switch {
++	case head.State != StateOpen:
++		return Result{}, fmt.Errorf("pull request #%d is %s, so there is nothing to review", req.Number, head.State)
++	case head.FromFork:
++		source := head.Repository
++		if source == "" {
++			source = "a repository GitHub no longer has"
++		}
++		return Result{}, fmt.Errorf("pull request #%d comes from the fork %s, and only a branch origin holds is checked out; review it on GitHub at %s", req.Number, source, head.URL)
++	}
++	slug := Slug(req.Number)
++	path := fabricengine.WorktreePath(prime, slug)
++	switch _, err := os.Stat(path); {
++	case err == nil:
++		return Result{}, fmt.Errorf("a pair %s already stands at %s; open a review agent in it with `lym shuttle open --role %s` there, or remove it with `lym pr remove %d` and run this again",
++			slug, path, fmt.Sprintf(agentRoleFormat, req.Number), req.Number)
++	case !os.IsNotExist(err):
++		return Result{}, fmt.Errorf("read the path %s of the review pair %s: %w", path, slug, err)
++	}
++
++	dirs := fabricengine.ConfigDirs(prime)
++	agents, err := agentconfig.Load(dirs)
++	if err != nil {
++		return Result{}, err
++	}
++	language, err := languageconfig.Load(dirs)
++	if err != nil {
++		return Result{}, err
++	}
++	skills, err := agents.Skills(agentconfig.RolePRReviewer, language.Skills)
++	if err != nil {
++		return Result{}, err
++	}
++	cfg, err := fabricengine.LoadConfig(dirs)
++	if err != nil {
++		return Result{}, err
++	}
++
++	// The record names the pair before it stands, so a probe that finds the new pair never reports it as an orphan.
++	if err := RecordPair(prime, slug, Pair{Number: req.Number, Branch: head.Branch, URL: head.URL}); err != nil {
++		return Result{}, fmt.Errorf("record the review pair %s: %w", slug, err)
++	}
++	made, err := fabricengine.NewTopology(cfg).Add(prime, slug, fabricengine.AddOptions{OriginBranch: head.Branch})
++	if err != nil {
++		return Result{}, errors.Join(addFailure(slug, head.Branch, err), forgetPair(prime, slug))
++	}
++	result := Result{Slug: slug, Branch: made.Branch, Path: made.Path, URL: head.URL}
++
++	pair, err := lymcwd.ResolveWorktree(made.Path)
++	if err != nil {
++		result.AgentError = fmt.Sprintf("the review pair does not resolve, so no agent was opened: %v", err)
++		return result, nil
++	}
++	agent := AgentRequest{Dir: pair.AnchorPath(), Role: fmt.Sprintf(agentRoleFormat, req.Number), Skills: skills, Model: req.Model}
++	result.Agent, err = deps.OpenAgent(agent)
++	if err != nil {
++		result.AgentError = fmt.Sprintf("the review agent did not open: %v; open it by hand with `lym shuttle open --role %s` in %s", err, agent.Role, agent.Dir)
++	}
++	return result, nil
++}
+diff --git a/internal/prreview/review_test.go b/internal/prreview/review_test.go
+new file mode 100644
+index 000000000..7a9226b4b
+--- /dev/null
++++ b/internal/prreview/review_test.go
+@@ -0,0 +1,140 @@
++// review_test.go drives Review on a real hub whose origin holds a colleague's branch.
++// GitHub and the agent open are faked.
++
++package prreview_test
++
++import (
++	"context"
++	"os"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/pairteardown"
++	"github.com/Knatte18/loomyard/internal/prreview"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// scriptedHeads answers each pull request's read with the head it holds for that number.
++type scriptedHeads map[int]prreview.Head
++
++func (s scriptedHeads) Head(_ context.Context, number int) (prreview.Head, error) {
++	return s[number], nil
++}
++
++// TestReview_MakesAPairOverTheHeadBranchAndOpensItsAgent reviews an open pull request from origin's own repository.
++// The pair stands on the head branch at origin's tip with nothing pushed, the record names it, and the agent opens in it.
++// A second review of the same number, a fork's pull request and a closed one are refused with no pair made.
++// A review of a second pull request then leaves the record holding both pairs.
++// Removing the first pair pushes nothing to origin's records store.
++func TestReview_MakesAPairOverTheHeadBranchAndOpensItsAgent(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	const branch = "feature/colleague"
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	clone := t.TempDir()
++	gitkit.MustRun(t, clone, "git", "clone", "--quiet", h.CodeBare, ".")
++	gitkit.MustRun(t, clone, "git", "checkout", "--quiet", "-b", branch)
++	originTip := gitkit.CommitFile(t, clone, "change.txt", "the colleague's change\n", "a colleague's change")
++	gitkit.MustRun(t, clone, "git", "push", "--quiet", "origin", branch)
++	const secondBranch = "feature/second"
++	gitkit.MustRun(t, clone, "git", "checkout", "--quiet", "-b", secondBranch)
++	gitkit.CommitFile(t, clone, "second.txt", "another change\n", "another colleague's change")
++	gitkit.MustRun(t, clone, "git", "push", "--quiet", "origin", secondBranch)
++
++	heads := scriptedHeads{
++		10: {State: prreview.StateOpen, Branch: secondBranch, Repository: "owner/repo", URL: "https://github.com/owner/repo/pull/10"},
++		7:  {State: prreview.StateOpen, Branch: branch, Repository: "owner/repo", URL: "https://github.com/owner/repo/pull/7"},
++		8:  {State: prreview.StateOpen, Branch: "main", FromFork: true, Repository: "someone/repo"},
++		9:  {State: prreview.StateClosed, Branch: branch},
++	}
++	var opened []prreview.AgentRequest
++	deps := prreview.Deps{Heads: heads, OpenAgent: func(req prreview.AgentRequest) (string, error) {
++		opened = append(opened, req)
++		return req.Role, nil
++	}}
++
++	result, err := prreview.Review(t.Context(), h.Location, prreview.Request{Number: 7}, deps)
++	if err != nil {
++		t.Fatalf("Review(#7) error = %v", err)
++	}
++	if result.Slug != "pr-7" || result.Branch != branch || result.Agent != "pr-7-review" || result.AgentError != "" {
++		t.Errorf("Review(#7) = %+v; want pair pr-7 on %s with agent pr-7-review", result, branch)
++	}
++	if got := strings.TrimSpace(gitkit.Git(t, h.PairCodeWorktree("pr-7"), "rev-parse", "HEAD")); got != originTip {
++		t.Errorf("the pair's HEAD = %s; want origin's tip %s", got, originTip)
++	}
++	if got := strings.TrimSpace(gitkit.Git(t, h.PairCodeWorktree("pr-7"), "rev-parse", "--abbrev-ref", "@{upstream}")); got != "origin/"+branch {
++		t.Errorf("the pair's upstream = %q; want origin/%s", got, branch)
++	}
++	if got := strings.TrimSpace(gitkit.Git(t, h.RecordsBare, "branch", "--list", fabriclayout.RecordsBranchName(branch))); got != "" {
++		t.Errorf("origin's records branches hold %q; want the add to push no records branch", got)
++	}
++	rec, err := prreview.ReadRecord(h.Path)
++	if err != nil {
++		t.Fatalf("ReadRecord() error = %v", err)
++	}
++	wantFirst := prreview.Pair{Number: 7, Branch: branch, URL: "https://github.com/owner/repo/pull/7"}
++	if rec.Pairs["pr-7"] != wantFirst {
++		t.Errorf("review-pair record = %+v; want pr-7 as %+v", rec.Pairs, wantFirst)
++	}
++	reviewerSkills := []string{"scribe:prose", "scribe:conversation", "scribe:code-quality", "scribe:testing"}
++	if len(opened) != 1 || opened[0].Dir != h.PairCodeWorktree("pr-7") || opened[0].Role != "pr-7-review" || !slices.Equal(opened[0].Skills[:len(reviewerSkills)], reviewerSkills) {
++		t.Errorf("agents opened = %+v; want one pr-7-review in %s loading %v first", opened, h.PairCodeWorktree("pr-7"), reviewerSkills)
++	}
++
++	for _, tt := range []struct {
++		name   string
++		number int
++		want   string
++	}{
++		{"PairStands", 7, "already stands"},
++		{"Fork", 8, "comes from the fork someone/repo"},
++		{"Closed", 9, "is closed"},
++	} {
++		if _, err := prreview.Review(t.Context(), h.Location, prreview.Request{Number: tt.number}, deps); err == nil || !strings.Contains(err.Error(), tt.want) {
++			t.Errorf("%s: Review(#%d) error = %v; want one saying %q", tt.name, tt.number, err, tt.want)
++		}
++	}
++	if len(opened) != 1 {
++		t.Errorf("agents opened after the refusals = %d; want only the first", len(opened))
++	}
++	for _, slug := range []string{"pr-8", "pr-9"} {
++		if _, err := os.Stat(fabricengine.WorktreePath(h.Location, slug)); !os.IsNotExist(err) {
++			t.Errorf("pair %s stands after its refusal (stat error %v); want none made", slug, err)
++		}
++	}
++
++	if _, err := prreview.Review(t.Context(), h.Location, prreview.Request{Number: 10}, deps); err != nil {
++		t.Fatalf("Review(#10) error = %v", err)
++	}
++	rec, err = prreview.ReadRecord(h.Path)
++	if err != nil {
++		t.Fatalf("ReadRecord() after #10 error = %v", err)
++	}
++	wantSecond := prreview.Pair{Number: 10, Branch: secondBranch, URL: "https://github.com/owner/repo/pull/10"}
++	if len(rec.Pairs) != 2 || rec.Pairs["pr-7"] != wantFirst || rec.Pairs["pr-10"] != wantSecond {
++		t.Errorf("review-pair record after #10 = %+v; want pr-7 as %+v and pr-10 as %+v", rec.Pairs, wantFirst, wantSecond)
++	}
++
++	recordsBefore := gitkit.Git(t, h.RecordsBare, "for-each-ref")
++	if _, err := pairteardown.RemoveReviewPair(t.Context(), h.Location, "pr-7", false); err != nil {
++		t.Fatalf("RemoveReviewPair(pr-7) error = %v", err)
++	}
++	if _, err := os.Stat(fabricengine.WorktreePath(h.Location, "pr-7")); !os.IsNotExist(err) {
++		t.Errorf("pair pr-7 stands after its removal (stat error %v); want it gone", err)
++	}
++	if got := gitkit.Git(t, h.RecordsBare, "for-each-ref"); got != recordsBefore {
++		t.Errorf("origin's records refs after the removal = %q; want them as before, %q", got, recordsBefore)
++	}
++	if got := strings.TrimSpace(gitkit.Git(t, h.RecordsBare, "branch", "--list", fabriclayout.RecordsBranchName(branch))); got != "" {
++		t.Errorf("origin's records branches hold %q after the removal; want the removal to push none", got)
++	}
++	if again, err := prreview.Review(t.Context(), h.Location, prreview.Request{Number: 7}, deps); err != nil || again.Slug != "pr-7" {
++		t.Errorf("Review(#7) after its removal = %+v, %v; want the pair made again", again, err)
++	}
++}
+diff --git a/internal/prreview/testmain_test.go b/internal/prreview/testmain_test.go
+new file mode 100644
+index 000000000..347593e32
+--- /dev/null
++++ b/internal/prreview/testmain_test.go
+@@ -0,0 +1,18 @@
++// testmain_test.go runs the package's tests under the hermetic git environment and tmuxkit.Main,
++// so the hub-backed test never reaches the operator's gitconfig,
++// and every temp file lives in the process run directory.
++
++package prreview
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/pattern/PATTERN-cli-cobra.md b/pattern/PATTERN-cli-cobra.md
+index 0df342c49..8401b0370 100644
+--- a/pattern/PATTERN-cli-cobra.md
++++ b/pattern/PATTERN-cli-cobra.md
+@@ -67,6 +67,7 @@ Deviations:
+ - `adoptcli` calls the functions of `fabricengine`, `pairteardown`, `boardengine`, `tenderengine`, `tendercli`, `battencli`, `battenshed`, `buildvcs` and `landingshed`, with no engine package of its own.
+ - `beamcli` calls the functions of `fabricengine`, `boardengine`, `hubgeom` and `battencli`, with no engine package of its own.
+ - `machinecli` calls the functions of `machinename`, `beamcli`, `boardengine`, `fabricengine`, `hubregistry`, `hubgeom` and `pairteardown`, with no engine package of its own.
++- `prcli` uses `internal/prreview`, with no engine package of its own.
+ - `hardencli` calls the functions of `hardenshed`, `loomcli`, `fabriccli`, `fabricengine`, `configengine`, `shedrun`, `buildvcs` and `selfexec`, with no engine package of its own.
+ 
+ ## Sole wiring
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index 4a72ece5b..804b8724b 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -75,8 +75,9 @@ and its removal leaves the board claim to the cancel, which clears it.
+ - The dobby tears down the leftover pairs of its runs through `internal/pairteardown` alone:
+   a landed run's pair, a cancelled run's pair its cancel did not keep, an ended run's pair through the origin reconcile,
+   and a handed-over run's local pair in local mode.
+-  The prime's dobby also tears down an orphan pair, one no board entry or batten record names,
++  The prime's dobby also tears down an orphan pair, one no board entry, batten record or open pull request's review-pair record names,
+   once it has gone idle for `dobbyengine.OrphanGrace`, its tips archived first.
++  A review pair becomes an orphan once its pull request closes or merges, and a failed GitHub read keeps it.
+ - A run's Worktree-Teardown tears down the bench pairs its darn writer made, through `internal/pairteardown`,
+   before it hands on the push of the run's own pair and with no prime lock held.
+   It ends each bench pair's live processes first, then archives its tips and removes it with the driver checks skipped.
