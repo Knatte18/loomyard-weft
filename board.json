@@ -1093,11 +1093,30 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-02)\n\nSince the farm took gate runs on 2026-12-02, the median tier run took:\n\n| Tier | Neve | Septim |\n|---|---|---|\n| tier0 | 4 s | 13 s |\n| tier1 | 15 s | 13 s, 2 s of it transfer |\n\nA farm run of a small tier gains nothing, and a tier1 package that reads the machine's Claude account registry,\nsuch as `internal/battencli`, fails on the farm, whose user registers no account.\n`farmRoute` in `internal/gatecli/farmroute.go` sends every `go-json` tier without a shared build or memory cap;\nno gate setting keeps one tier on this machine.\n\n## Idea\n\nA gate tier key, such as `farm: false`, keeps that tier's runs on the caller's machine whatever `beam.gate_host` says;\n`--host farm` still sends it.\nThis hub sets it on tier0 and tier1, so only tier2 and above go to the farm.\n\n## Operator decision (2026-12-02)\n\nTier1 does not run on the farm.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Drift-Verify",
       "created": "2026-12-02T20:04:31Z",
       "revised": "2026-12-02T20:10:56Z",
       "released": "2026-12-02T20:10:57Z",
       "profile": "light",
+      "project": "gate-farm"
+    },
+    {
+      "id": 2178,
+      "handle": "B1",
+      "slug": "battencli-account-hermetic",
+      "title": "battencli tests seed their own account registry",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "batten"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-02)\n\nOn the farm, 13 `internal/battencli` tier1 tests that create a worktree on `auto` fail in `CreateWorktree` with `no account number is registered on this machine`.\nThey read the real `HOME` and `XDG_STATE_HOME` account registry, and the farm user registers no Claude account.\nThey pass on Neve, where the operator's registry exists.\n\n## Idea\n\nThose tests seed their own account registry and login under the test's own `HOME` and `XDG_STATE_HOME`, so they pass on any machine.\n",
+      "created": "2026-12-02T20:16:24Z",
+      "revised": "2026-12-02T20:16:24Z",
       "project": "gate-farm"
     }
   ],
