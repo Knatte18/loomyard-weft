@@ -1,6 +1,6 @@
 # Webster batches by dependency and shared code, not only adjacent cards
 
-`webster-dag-style-batching` · Note · enhancement, webster
+`webster-dag-style-batching` · Task · enhancement, webster · draft
 
 ## Seen
 

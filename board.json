@@ -294,31 +294,11 @@
       "profile": "light"
     },
     {
-      "id": 1950,
-      "handle": "B1",
-      "slug": "smoke-bootstrap-index-lock-flake",
-      "title": "A loomcli smoke test failed once on a git index.lock left in its rig",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "testkit"
-      ],
-      "issues": [
-        324
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`TestSmokeBootstrapLifecycle/malformed_status_proceeds_to_the_success_envelope_and_logs_why` in `internal/loomcli` (`smoke_test.go:780`) failed once on 2026-11-30 in a full `lym gate test --gate darn-write` run, tier 2 (issue #324).\nThe rig's records commit failed on `index.lock`: `File exists`, under `warp-bare-weft/.git/worktrees/loom-smoke-task-weft/`.\nThe branch changed only `internal/githubclient/githubclient_test.go`, and the test passed when run alone.\nThe rig's records worktree had a second holder of `index.lock` while the test committed to it, and the run did not identify it.\nThe failure cost a gate-fixer session and left the gate red (task `githubclient-flaky-test`, note `gate-fixer-darn-write.md`).\n\nSince `4fe2c185e` (`split-loomcli-tests`), `TestSmokeBootstrapLifecycle` calls `t.Parallel` and runs beside the package's other tests.\nIt copies a hub of its own, and its subtests still run in sequence.\nThe failure above is from before that change.\n\n## Idea\n\nFind the other holder of the rig's records repository while the subtest commits.\nOne unconfirmed guess is a process left over from an earlier subtest, such as its driver, still running git in the same records worktree;\nanother is a parallel subtest on the same directory.\nThen make the test wait for it, give each subtest its own repository, or have the commit path retry on `index.lock`.\n",
-      "created": "2026-11-30T10:07:11Z",
-      "revised": "2026-12-01T09:16:10Z"
-    },
-    {
       "id": 1953,
-      "handle": "E7",
+      "handle": "T11",
       "slug": "webster-dag-style-batching",
       "title": "Webster batches by dependency and shared code, not only adjacent cards",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "webster"
@@ -328,6 +308,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nWebster's `wide` profile uses the `cost` batchifier, which forms only contiguous batches: it can join cards that stand next to each other in the plan, nothing else.\nWeaver's `dag` batchifier (`internal/batcher/dag.go`) takes cards out of plan order when no dependency forbids it,\nand fills a batch with the cards that share the most files and directories with it.\nIn the bench of 2026-11-30 (`docs/research/weaver-tuning-bench.md`) that cut nine batches to four.\nThat count was made with the `dag` weights of the time.\n`05c5135c2` has since refitted them to the bench run's measured peaks, and under the new weights all four batches are over budget,\nso the batcher would split each (`docs/research/weaver/dag-estimate-calibration-2026-11-30.md`).\nOne run with the new weights is measured, on another plan (`710f6612d`, `docs/research/weaver-bench-quality-review.md`):\nnine cards made six batches, where the old weights make four by computation,\nand three of the six still peaked over the 200k budget, at 308k to 446k against estimates of 181k to 209k.\n\n## Operator view (2026-11-30)\n\nContiguous-only batching is too restrictive; Webster should batch more the way `dag` does.\n\n## Idea\n\nGive Webster a batchifier that groups by the `dag` dependency graph and shared code,\nwhile keeping the `cost` estimator's position terms (`orientation`, `batch_growth`),\nsince a Webster fork inherits Merriam's start and its context grows with its position.\n",
+      "status": "draft",
       "created": "2026-11-30T10:17:26Z",
       "revised": "2026-11-30T16:39:34Z"
     },
@@ -570,10 +551,10 @@
     },
     {
       "id": 2068,
-      "handle": "E21",
+      "handle": "T12",
       "slug": "board-project-members",
       "title": "No board verb lists a project's members, so sessions guess from JSON greps",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "board"
@@ -583,6 +564,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe orch told the operator that project P6 `intake-motifs` was empty and offered to remove it, while draft task T17 `keep-landed-run-records` sat in it.\nIt had looked for members by grepping `lym board list`'s JSON for `\"project\":\"intake-motifs\"` with a pattern that assumed a field order; the grep found nothing.\nThe operator notes the same mistake has happened before.\n\n`lym board list` has no project filter, its `--text` listing shows no project column, and `lym board get \u003cproject\u003e` does not list the project's members,\nso a session has no verb that answers \"what is in this project\" and falls back to text searches over JSON.\nThe project's `order` field is no full answer either, since membership is set by each entry's `project` field.\n\n## Idea\n\nGive the board a direct answer:\n- `lym board get \u003cproject\u003e` prints the project's members, each with handle, slug, kind and status, open entries and done ones apart.\n- `lym board list --project \u003cslug\u003e` keeps only the entries in that project, in `--text` as in JSON.\n- `lym board list --text` shows each entry's project.\n- A verb that removes a project refuses while it has open members, naming them.\n",
+      "status": "draft",
       "created": "2026-12-01T15:03:37Z",
       "revised": "2026-12-01T15:03:37Z"
     },
@@ -613,26 +595,6 @@
       "revised": "2026-12-02T07:32:49Z",
       "released": "2026-12-01T15:07:32Z",
       "project": "fix-wave"
-    },
-    {
-      "id": 2087,
-      "handle": "E10",
-      "slug": "unverified-completion-rate",
-      "title": "Report landed runs no gate verified",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "report",
-        "gate"
-      ],
-      "issues": [],
-      "priority": "low",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-01)\n\nThe orchestrator survey of October 2026 (Bernstein) reports the share of completions with no test or gate behind them.\n`lym report` shows phase times and stops, but not whether a landed run's change was verified by a gate that ran its tests.\n\n## Built since (2026-12-02)\n\n`keep-landed-run-records` landed `lym report landed`, which lists every archived run from its `archive/\u003cslug\u003e/\u003csha12\u003e` tag with one index row per landed run.\nThe row holds the landing commit, the drift verdict and the kept-record paths, but no gate verdict or scope.\nThe view below can build on those rows.\n\n## Idea\n\nA `lym report` view lists landed runs whose change no gate run covered,\nsuch as a run whose every gate scope was empty or inert, or whose changed packages no tier ran,\nwith the rate per day.\n",
-      "created": "2026-12-01T16:37:47Z",
-      "revised": "2026-12-02T10:15:53Z"
     },
     {
       "id": 2088,

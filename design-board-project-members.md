@@ -1,6 +1,6 @@
 # No board verb lists a project's members, so sessions guess from JSON greps
 
-`board-project-members` · Note · enhancement, board
+`board-project-members` · Task · enhancement, board · draft
 
 ## Seen (2026-12-01)
 
