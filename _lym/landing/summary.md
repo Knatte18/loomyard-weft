@@ -1,32 +1,38 @@
-# Report why tmux-tier tests fail on Septim's farm
+# Report why real-tmux tests fail on Septim's farm
 
-Adds `docs/research/gate/septim-farm-tmux-tier-2026-12-02.md`, a diagnosis of the bulk tier2 failures the Septim farm trial saw.
-It changes no code.
+Adds `docs/research/gate/septim-farm-tmux-tier-2026-12-02.md` and indexes it in `docs/research/README.md`.
+No code changes.
 
-## Findings
+The farm trial saw real-tmux tests fail in bulk on Septim and pass on Neve.
+The report traces the failures of the three tests it ran to two variables a farm run's environment lacks,
+not to the runner's namespaces or seccomp filter:
 
-Two variables missing from a farm run's environment cause the failures:
+- **No `SHELL`.**
+  The run user `lymfarm-run` has `/usr/sbin/nologin` as its login shell, so tmux starts each session's first pane with it.
+  The pane exits at once and the session ends with it.
+- **No UTF-8 locale.**
+  tmux writes a tab in `-F` output as `_`, so reed's tab-separated pane listings misparse
+  and name repair sees every pane title as drifted.
 
-- **No `SHELL`.** The caller sends no entry its own session holds, and the runner sets none.
-  tmux then starts each session's first pane with the run user's login shell, `/usr/sbin/nologin`.
-  The pane exits, the session ends, and reed's server exits with it.
-- **No UTF-8 locale.** Without `LANG` or `LC_*`, tmux writes a tab in `-F` output as `_`.
-  Reed's pane listings are tab-separated, so titles and commands misparse, and name repair sees every title as drifted.
+The evidence is the runs of single tests on Septim over SSH, tabulated in the report, with the environment each one held.
+Two tests fail as `lymfarm-run` with no namespace, mask or filter at all.
+Each of the three failing tests passes under the full runner once it gets the variables it needs.
+The report also explains why the kernel's `potentially unexpected fatal signal` lines are not evidence of a sandbox kill:
+Septim logs every fatal signal, and some tests send them on purpose.
 
-The runner's namespaces, masks, seccomp filter and drop to `lymfarm-run` play no part.
-On Septim, single real-tmux tests failed the same way as `lymfarm-run` with no sandbox at all.
-Under the farm's real runner they passed once `SHELL` and `LANG=C.UTF-8` were set:
-`TestEnsureShellWindow_RealTmux` went from 8 of 8 subtests failing to 8 of 8 passing,
-and `TestRepairNames_OnRealPanes` from 9 of 10 failing to 10 of 10 passing.
-The kernel's fatal-signal lines come from tests that signal processes on purpose, and none of the reproductions logged one.
+The report proposes the fix and leaves it for a later change:
+set `SHELL=/bin/sh` and `LANG=C.UTF-8` in the runner's base environment in `internal/farmserve/runner.go`,
+and pin both in `TestRunnerMode`'s `ACommandGetsTheRunsEnvironmentOverTheSentOne`.
 
-## Design decisions
+## To check by hand
 
-- The report proposes the fix without making it:
-  the runner adds `SHELL=/bin/sh` and `LANG=C.UTF-8` to its base environment,
-  and `TestRunnerMode` pins both.
-- Each run of a test on Septim started one test, and twelve ran in all.
-  No whole package ran, so whether the two variables clear every failure of the trial is left for the fix to prove.
+- The report's headline says the two variables cause the failures and the sandbox does not.
+  The run table supports that for the three tests run,
+  but no whole package ran and `TestRunnerMode` and `TestSmokeStatusStrandAcrossDriverSeeds` were not run,
+  so check the headline's wording against the report's "What was not covered" section.
+- The idle `reedengine.test` of the trial is not explained: the report says what held it was not found.
+- The proposed fix is untested.
+  Its proof is one tier2 run of `./internal/reedengine` on the farm once it lands.
 
 ## Merge danger
 
