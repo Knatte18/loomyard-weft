@@ -1,40 +1,52 @@
-# Move fabricengine's remaining rules into fabriccore
+# fabric: move the engine's remaining rules into fabriccore
 
-`internal/fabricengine` still made a handful of choices from state it had read, against the rule that every fabric decision lives in `internal/fabriccore` as a pure function over read facts.
-This change moves each of them into the core as a table-tested rule.
-The engine now reads the facts, asks the core, and runs what it answers.
+The last choices `internal/fabricengine` made from read state now sit in `internal/fabriccore` as rules over plain fact structs.
+The engine reads the facts, calls the rule and runs the action it names.
+A refusal's wording and way forward are data the core returns, and the engine adds none.
+No exported verb, handle or type that code outside fabric calls changes its name or signature.
 
-## What moved
+## What moves
 
-| Engine site | Core rule |
-|---|---|
-| `originTargets` (`originreconcile.go`) | `ChooseOriginTargets` and `TrackedOriginTargets` choose the branches a reconcile judges from the two worktree lists, the detach markers, the records siblings and the run's recorded parent. The engine's `originTarget` struct is replaced by `fabriccore.OriginTarget`. |
-| `weftPathspecFilter`'s keep-or-drop (`recordsgit.go`) | `PlainPathspecEntries` names the entries whose match is read; `FilterWeftPathspec` keeps the magic and matched ones. |
-| `namesWiredInSiblingWorktrees` (`junction.go`), `scratchLinkedInSibling` (`scratchlink.go`) | `NamesWiredInSiblings` and `ScratchHeldBySibling` over a `SiblingCensus` of each sibling's anchor, links and `.scratch` entry. |
-| `seedPushOutcomeUnknown`, `withdrawUnansweredSeedPush` (`destroy.go`) | `SeedPushMayHaveLanded` over the push error's facts; `JudgeUnansweredSeedPush` steps through list, withdraw, keep or roll back, and words every error. |
-| `settleWeftMarker` (`reconcile.go`) | The sweep reads the marker facts in one field and the post-record layout in a new `FieldSweepMigrated`; `settleReconcileMarker` judges them, including a new `CommittedMarkerError`. |
-| `reconcileWarpBinding` (`reconcile.go`) | `WarpBindingVerdict` now takes the raw origin URL, its read error and the recorded binding, and normalizes them itself. |
-| `checkJunctionHealth` (`reconcile.go`) | `JudgeWarpJunctions` gives the healthy flag and the `warp …` reason. |
-| `siblingDirtOutsideRecords` (`remove.go`) | `SiblingDirtPathspec` scopes the dirt that refuses a removal. |
-| `branchStopWayForward` (`originreconcile.go`) | `BranchStopReads` says whether the step needs the verb directories and the blank-marker refusal; `BranchStopWayForward` now returns a set move way forward, or nothing, for a branch that does not stop. |
-
-The refusal of a run-scoped reconcile whose pair worktree is not registered is now a `fabriccore.Refusal`.
-It keeps its reason text, `origin reconcile of run <slug>: no pair worktree <path>`, and gains a way forward.
+- **Origin targets.**
+  `ChooseOriginTargets` picks the branches a reconcile judges from the worktree lists, the detach markers and the run's parent.
+  It asks for the run's origin record first when a run scope needs it, and `TrackedOriginTargets` keeps the targets that have a tracking ref.
+  A detached worktree whose marker cannot be read is left out, as one with no marker is, so it fails no reconcile.
+- **Records-commit pathspec.**
+  `PlainPathspecEntries` names the entries whose match must be read, and `FilterWeftPathspec` keeps those that matched, plus every magic entry.
+- **Sibling junction census.**
+  `NamesWiredInSiblings` and `ScratchHeldBySibling` decide which exclude lines another worktree still holds.
+  A census that could not list the worktrees, or could not read a sibling's anchor, holds every line.
+- **Seed push.**
+  `SeedPushMayHaveLanded` classifies a failed push from its error class.
+  `JudgeUnansweredSeedPush` is a step machine over the lease answer and the listed origin tip:
+  it asks for a listing, then a withdrawal, then returns a keep-the-hub or roll-back verdict with its error and way forward.
+  The engine's `settleUnansweredSeedPush` loops, running the listing and the withdrawal the verdict asks for.
+- **Reconcile choices.**
+  `WarpBindingVerdict` now compares the two URLs itself, from the raw recorded and origin values.
+  The marker settling takes a blank-marker refusal and a committed-marker read failure as separate facts, and `JudgeWarpJunctions` words the junction verdict.
+- **Removal and way forward.**
+  `SiblingDirtPathspec` scopes the records worktree's dirt that refuses a removal.
+  `BranchStopReads` says what a stopped branch's way forward needs read, so the engine reads the directories and the blank-marker refusal only then.
 
 ## Design decisions
 
-- The engine's git commands may differ where a rule now takes all its facts at once.
-  The sweep's marker read runs the committed-marker read even when the working-tree marker is blank, and the sibling census reads each sibling's links whatever its anchor.
-  The core keeps the old precedence: a blank-marker refusal still wins over a failed committed-marker read, and a sibling at another anchor still keeps no line.
-- The read of the post-record layout gets its own field, `FieldSweepMigrated`, instead of a second read of `FieldSweepMarker`.
-  That way the engine never chooses which read a field means.
-- The engine still skips the status read of a records worktree that is absent, since there is no status to read.
-  The pathspec that read uses, and the refusal it feeds, are the core's.
-- For a board push that met another clone's board, the core returns the wording and a `LeaseLost` flag.
-  The engine wraps that error in `gitrepo.ErrLeaseRejected`, which the core cannot import, so callers still match the sentinel and the rendered text is unchanged.
-- `SamePath` moved to the core with the origin-target rule; the engine's two other callers now use it.
-- No exported engine symbol changed.
-  No engine test was added or changed: every new rule is covered by offline table rows in `internal/fabriccore`.
+- The engine's git commands, their order and their count may change; what a verb leaves, its refusal classes, its error types and sentinels, and its locks stay as they were.
+  An error's message wording may differ.
+- Reconcile sweep facts gain `FieldSweepMigrated`, so the second read of the pair's layout after a recorded marker no longer shares a field with the first.
+- `OriginTarget` is exported from the core, and the engine's local target type is gone; `DropLocal` reads the exported fields.
+- The core stays free of git and I/O and imports only the standard library and `internal/fabriclayout`.
+
+## Tests
+
+The new rules have tier0 tests in `internal/fabriccore`, mostly as table rows; `TrackedOriginTargets` has a single case.
+The health, removal and failed-push test files gain rows for `JudgeWarpJunctions`, `SiblingDirtPathspec` and `BranchStopReads`.
+Only the reconcile test changes to follow the field changes above.
+The engine's origin reconcile integration test follows the new target type.
+
+## To check by hand
+
+The description records no test result.
+Run the tests of `internal/fabriccore` and `internal/fabricengine`, and those of the packages outside fabric that import the engine.
 
 ## Merge danger
 
