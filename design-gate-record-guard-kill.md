@@ -1,6 +1,6 @@
 # Gate run record shows a memory guard kill
 
-`gate-record-guard-kill` · Task · enhancement, gate · running · Code-Bouncer
+`gate-record-guard-kill` · Task · enhancement, gate · running · Describe
 
 ## Seen (2026-12-01)
 
