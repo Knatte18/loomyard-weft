@@ -1,61 +1,42 @@
-# Each gate chooses where it runs: auto, local or farm
+# Choose where tier runs go with beam.gate_host and --host
 
-Until now a gate tier run went to the farm whenever `gate.farm.enabled` was set and a farm was connected,
-and `farmchoice.go` waited on whichever machine was expected to finish first.
-Nothing let an operator or a caller choose the machine:
-running one side of a farm comparison on this machine alone meant stopping the farm server by hand.
+A tier run went to the farm whenever `gate.farm.enabled` was set and a farm was connected, and waited on the machine expected to finish first.
+Nothing let an operator or a caller pick the machine:
+running only the local side of a parity comparison meant stopping `lymfarm` on the farm host over SSH.
 
-## What changes
+This adds a setting and a flag that say where a call's tier runs go:
 
-- **`beam.gate_host`**, a new per-task beam setting taking `auto`, `local` or `farm`.
-  It is read like the other per-task settings, through `dobbyengine.LookupGateHost` over the chain `hubgeom.TaskSettingChain` builds:
-  the task's worktree files and board entry, then its project, up to the prime.
-  With no place setting it, the template's `auto` applies.
-  A board entry's `run_settings` and a plain project's take it.
-  A value outside the three is refused naming the key, the values and the way forward.
-- **`lym gate test --host auto|local|farm`** replaces the setting for one call.
-  The detached runner's call key carries the flag, so a call with `--host` never joins a run without it.
-  A value outside the three is refused before any tier runs.
-- **What each value does**, read only while the farm is on (`gate.farm.enabled` and `gate.farm.listen` set):
-  - `auto` is the existing choice: wait on the machine expected to finish the run first.
-  - `local` never routes a tier to the farm and never starts the farm listener.
-  - `farm` pins the wait to the farm through a new `gateslot.Placement.Pinned`.
-    `gateslot.ChooseMachine` still computes both finishes, so the lease request carries the expected farm run time,
-    but a pinned run does not move off the farm for a faster local finish.
-    When the farm stops being a candidate, because it is down or no farm is connected, the run waits on this machine.
-    So a gate never waits on an absent farm.
+- `auto` is the existing choice: the machine `gateslot.ChooseMachine` expects to finish first.
+  It stays the default everywhere.
+- `local` runs every tier run on this machine, never asks the farm, and does not start the farm listener.
+- `farm` waits on the farm's slots alone.
+  When no farm is connected, or the tier cannot go to a farm, the run stays on this machine, so a gate never waits on an absent farm.
 
-## Design decisions
+`beam.gate_host` is a per-task beam setting, declared in `beamsetting` with its values and read through `dobbyengine.LookupGateHost`.
+It is set and inherited like `beam.pull_request`: a worktree's own value, else its project's, else the prime's, whose template value is `auto`.
+There is no per-gate key.
+`lym gate test --host auto|local|farm` overrides it for one call;
+any other value is refused with a way forward.
 
-- The setting lives in `beam.yaml` as `beam.gate_host`, not in `gate.yaml`.
-  The per-task lookup reads only beam keys, and the requirement is inheritance task → project → prime like `beam.pull_request` and a task's account.
-  No per-gate key was added.
-- A tier that cannot go to a farm stays local under `farm` too: a non-`go-json` tier, a shared build, a memory cap, an `-overlay` flag, a temp checkout or `--copies`.
-  `farm` narrows the choice among the machines that can take the run; it does not lift those bounds.
-- A farm lost less than `farmlisten.RedialGrace` ago is still waited for under `farm`, exactly as under `auto`.
-  That wait is bounded, and a farm still absent after it sends the run to this machine.
-- A setting that does not read, such as an unreadable board or a refused value, does not fail the call.
-  It prints its cause and the way forward on stderr, and the call places its tiers as `auto` does.
-  Gates run from many places, and a broken setting should not stop them all.
-- The board files' per-beam setting columns do not show `beam.gate_host`; they show only the settings that existed before.
+## Design notes
 
-## Tests
+- `gateslot.Placement` gains `Pinned`.
+  `ChooseMachine` still computes both finishes, then overrides the machine with the pin, so the reported finishes stay available.
+  A pin to the farm while no farm is a candidate falls back to a local wait.
+- `farmRoute` refuses the farm for `local`, so a `local` call never reaches the farm path.
+  `farm` goes through the existing wait and move loop, and a wait moved back to the farm after an outage prints its own line, since no finishes were weighed.
+- A setting that does not read prints its cause and a way forward, and the call places its runs as `auto`.
+- The flag is forwarded to the detached runner, so an agent call keeps its choice.
+- `dobbyengine`'s config spec lists `gate_host` as a per-task key with no category, and a value outside the three is refused when written.
+  The key is in `beamsetting.TaskKeys` and in beam.yaml's template, so a fault there reaches every beam.yaml read, not only gate calls.
 
-- `TestChooseMachine` gains two rows: a run pinned to the farm stays there though this machine finishes first,
-  and a run pinned to the farm waits locally when no farm is a candidate.
-- `TestFarmRoute` gains rows for a call whose host is `local` (stays local) and `farm` (goes).
-- `TestLoadConfig` gains a row loading `gate_host: farm` from a local layer, and one refusing an unknown value with the key, the values and the way forward.
+## To check by hand
 
-## Docs
-
-`internal/gatecli/doc.go`, `internal/dobbyengine/doc.go`, the `beamsetting` package doc, the `lym gate test` help, the `lym board upsert` help
-and `pattern/PATTERN-config-layers.md`'s list of per-task beam settings name the new setting.
+- Run `lym gate test --host farm` with a farm connected, then with the farm stopped, and confirm the first waits on the farm and the second runs here.
+- Run `lym gate test --host local` with a farm connected and confirm no run goes to the farm and the call starts no farm listener.
+  A listener already live from an earlier call stays up, so stop it first when checking that.
 
 ## Merge danger
 
-**Door:** one-way
-**Blast radius:** gate
-
-A board entry's `run_settings` or a worktree's `beam.yaml` that sets `beam.gate_host` is refused by a binary that predates this change.
-Once a value is set, reverting the landing commit leaves that value where the reverted binary refuses it until someone removes it.
-A mistake in the routing itself sends tier runs to the wrong machine, or keeps them off the farm, without failing them.
+**Door:** two-way
+**Blast radius:** dobbyengine
