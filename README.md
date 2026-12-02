@@ -95,7 +95,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T26 | **Cold gate fixer updates a stale allowlist entry instead of changing behaviour** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) | darn | starting · Open-Window | neve |  | 1d<br>17h | gate |
+| T26 | **Cold gate fixer updates a stale allowlist entry instead of changing behaviour** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) | darn | starting · Seed-IDE | neve |  | 1d<br>17h | gate |
 
 ### Layer A (1)
 
@@ -191,7 +191,7 @@ Owner `neve`
 | B4 |  | **An orch session runs on the account lym picks for its prime or beam**<br>• Orch launches and relaunches export CLAUDE_CONFIG_DIR from beam.account, and a verb moves a running orch to another account | [`orch-follows-beam-account`](design-orch-follows-beam-account.md) |  | 1h<br>1h | claude, orch, batten |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) |  | 1d<br>1d | loom |
 | B8 |  | **A beam sets its orch's account and its tasks' account apart, both inherited**<br>• Two account settings per beam or project: its own orch session and the tasks under it, each inherited downward | [`task-account-not-inherited`](design-task-account-not-inherited.md) |  | 1h<br>1h | claude, config, batten |
-| B9 |  | **Land pushes the landed tip to origin before its deploy**<br>• Land deployed before the landing pusher had pushed main, and halted; it should push now and wait for origin first | [`land-deploy-waits-for-push`](design-land-deploy-waits-for-push.md) |  | 2m<br>2m | batten, landing, deploy |
+| B9 |  | **Land pushes the landed tip to origin before its deploy**<br>• Land deployed before the landing pusher had pushed main, and halted; it should push now and wait for origin first | [`land-deploy-waits-for-push`](design-land-deploy-waits-for-push.md) |  | 3m<br>3m | batten, landing, deploy |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  | 1d<br>1d | shuttle, pattern |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) |  | 1d<br>18h | termwindow, desktop |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) |  | 1d<br>1d | darn, shuttle, loom |

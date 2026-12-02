@@ -1,6 +1,6 @@
 # Cold gate fixer updates a stale allowlist entry instead of changing behaviour
 
-`cold-fixer-changes-behaviour` · Task · bug, gate · starting · Open-Window
+`cold-fixer-changes-behaviour` · Task · bug, gate · starting · Seed-IDE
 
 Depends on: [`gate-filter-report-fixes`](design-gate-filter-report-fixes.md)
 
