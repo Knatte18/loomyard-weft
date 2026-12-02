@@ -1437,6 +1437,28 @@
       "created": "2026-12-01T08:37:22Z",
       "revised": "2026-12-02T09:37:08Z",
       "project": "fix-wave"
+    },
+    {
+      "id": 2132,
+      "handle": "P2",
+      "slug": "claude-accounts",
+      "title": "Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board",
+      "kind": "project",
+      "labels": [
+        "feature",
+        "claude",
+        "config",
+        "board",
+        "orch",
+        "desktop"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "",
+      "created": "2026-12-02T09:37:33Z",
+      "revised": "2026-12-02T09:37:33Z"
     }
   ],
   "prime_owner": "neve",
