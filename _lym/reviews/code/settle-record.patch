@@ -1,0 +1,2104 @@
+diff --git a/internal/battencli/dobbynotice.go b/internal/battencli/dobbynotice.go
+index 1bd609bab..14119c6f3 100644
+--- a/internal/battencli/dobbynotice.go
++++ b/internal/battencli/dobbynotice.go
+@@ -1,8 +1,9 @@
+ // dobbynotice.go implements dobbyengine's run notice seams over a real hub.
+ // They read a run's child status, driver and agent activity, and pause coverage.
+ // They also provide the API-error revive and the path of the run's notice marker.
+-// The stall chase's readers here read a run's arbiter attempts and strands, its child's driver lock,
+-// and the halt facts of a batten run's own stop.
++// The stall chase's readers here read a run's arbiter attempts and strands and its child's driver lock.
++// They also read the halt facts of a batten run's own stop and its running verify.
++// A further reader gives the wait its task worktree's records declare.
+ 
+ package battencli
+ 
+@@ -20,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+@@ -30,6 +32,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/tendercli"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+ // DobbyRunNotices returns the seams of the run notices a dobby of prime's hub sends for the runs it drives.
+@@ -130,6 +133,10 @@ func readNoticeChild(prime *lymcwd.Location, slug string, locateTask func() (*ly
+ 	if capped {
+ 		child.RespawnCap = battenshed.RespawnCap
+ 	}
++	// The recipe only picks the row-overrun bound, so an unreadable record reads as none and takes the fallback bound.
++	if child.Recipe, err = shedrun.ReadChildRecipe(prime, slug); err != nil {
++		logger.Debug("battencli: the run's child recipe is unreadable; the child reads with no recipe", "slug", slug, "error", err)
++	}
+ 	if n := len(status.History); n > 0 {
+ 		if at, err := time.Parse(time.RFC3339, status.History[n-1].At); err == nil {
+ 			child.NewestHistory = at
+@@ -221,6 +228,63 @@ func ChildDriverLocked(prime *lymcwd.Location, slug string) (bool, error) {
+ 	return childDriverLockHeld(slug, taskLocation), nil
+ }
+ 
++// DeclaredWait reports whether the records of the task worktree of slug declare a wait of its child running at row.
++// The plan-ahead record's park mark declares one at any row.
++// At Raddle-Write in interactive mode, a passing proposal of the current session with no approval recorded declares one:
++// the run waits on the operator's approval in the agent's pane.
++// An absent task worktree declares none.
++func DeclaredWait(prime *lymcwd.Location, slug, row string) (bool, error) {
++	taskLocation, _, found, err := stopLocation(prime, slug, false)
++	if err != nil || !found {
++		return false, err
++	}
++	planAheadLock := loomengine.PlanAheadRecordLockPath(taskLocation)
++	if err := os.MkdirAll(filepath.Dir(planAheadLock), 0o755); err != nil {
++		return false, err
++	}
++	planAhead, found, err := loomshed.ReadPlanAhead(loomengine.PlanAheadRecordPath(taskLocation), planAheadLock)
++	if err != nil {
++		return false, err
++	}
++	if found && planAhead.Parked != "" {
++		return true, nil
++	}
++	if row != loomshed.NameRaddleWrite {
++		return false, nil
++	}
++	raddleLock := loomengine.RaddleStateLockPath(taskLocation)
++	if err := os.MkdirAll(filepath.Dir(raddleLock), 0o755); err != nil {
++		return false, err
++	}
++	raddle, err := loomshed.ReadRaddleState(loomengine.RaddleStatePath(taskLocation), raddleLock)
++	if err != nil {
++		return false, err
++	}
++	if raddle.Mode != loomengine.RaddleModeInteractive || raddle.Session == 0 || raddle.ProposedSession != raddle.Session || raddle.Approval != nil {
++		return false, nil
++	}
++	_, err = os.Stat(loomengine.RaddleApproval(taskLocation))
++	if os.IsNotExist(err) {
++		return true, nil
++	}
++	return false, err
++}
++
++// VerifyRunning reads the verify the task worktree of slug runs, from its verify marker, and whether its command runs.
++// A marker that waits for a gate slot or is held by a pause reads as none running.
++// So do a marker whose process is gone, no marker and an absent task worktree.
++func VerifyRunning(prime *lymcwd.Location, slug string) (dobbyengine.VerifyReading, bool, error) {
++	taskLocation, _, found, err := stopLocation(prime, slug, false)
++	if err != nil || !found {
++		return dobbyengine.VerifyReading{}, false, err
++	}
++	marker, live, err := verifytree.ReadMarker(verifytree.NewPaths(taskLocation.WorktreePath(), verifytree.Dir(taskLocation.AnchorPath())).Marker)
++	if err != nil || !live || marker.State != verifytree.MarkerStateRunning {
++		return dobbyengine.VerifyReading{}, false, err
++	}
++	return dobbyengine.VerifyReading{Started: marker.Started, PID: marker.PID}, true, nil
++}
++
+ // stopLocation returns the location and run id whose records hold the run slug's stop:
+ // prime and slug for the batten run's own when battenRun is set, else the task worktree and its own run.
+ // found is false while the task worktree is absent.
+diff --git a/internal/battencli/dobbynotice_test.go b/internal/battencli/dobbynotice_test.go
+index 7e04e0d0c..4e0c4d0a5 100644
+--- a/internal/battencli/dobbynotice_test.go
++++ b/internal/battencli/dobbynotice_test.go
+@@ -1,6 +1,7 @@
+ // dobbynotice_test.go pins what the run notices read of a child over a task worktree on disk:
+ // the mapping of its status file, stop record and respawn memory record into dobby's reading;
+ // the held-lock reading of a child's driver; and the end time of its newest ended shuttle run.
++// It also pins the stall chase's reading of a declared wait and of a running verify.
+ 
+ package battencli
+ 
+@@ -20,12 +21,14 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/locationkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+ func TestRunNotifyTags(t *testing.T) {
+@@ -56,6 +59,150 @@ func noticeTaskWorktree(t *testing.T, slug string) *lymcwd.Location {
+ 	return locationkit.Location(hub, "prime", ".")
+ }
+ 
++// writeRecord writes content to path, making its directory.
++func writeRecord(t *testing.T, path, content string) {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestDeclaredWait(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const slug = "run-a"
++	passing := loomshed.RaddleState{Mode: loomengine.RaddleModeInteractive, Session: 2, ProposedSession: 2}
++	approved := passing
++	approved.Approval = &loomshed.RaddleApprovalRecord{Hash: "h", Session: 2}
++	perch := passing
++	perch.Mode = loomengine.RaddleModePerch
++	earlierSession := passing
++	earlierSession.Session = 3
++	noSession := loomshed.RaddleState{Mode: loomengine.RaddleModeInteractive}
++
++	tests := []struct {
++		name string
++		row  string
++		// planAhead and raddle are the plan-ahead record and raddle state written, none when nil.
++		planAhead *loomshed.PlanAheadRecord
++		raddle    *loomshed.RaddleState
++		// approvalFile leaves the approval file the approval verb writes, whose presence alone ends the wait.
++		approvalFile bool
++		// otherSlug asks about a run whose task worktree is absent.
++		otherSlug bool
++		want      bool
++	}{
++		{name: "AParkMarkDeclaresAWaitAtAnyRow", row: "Darn-Write", planAhead: &loomshed.PlanAheadRecord{Parked: "Dependency-Await"}, want: true},
++		{name: "APlanAheadRecordWithNoParkMarkDeclaresNone", row: "Darn-Write", planAhead: &loomshed.PlanAheadRecord{Verdict: loomshed.AheadVerdictAhead}},
++		{name: "AnInteractiveProposalOfTheCurrentSessionWithNoApprovalDeclaresAWait", row: loomshed.NameRaddleWrite, raddle: &passing, want: true},
++		{name: "AnApprovalFileEndsTheWait", row: loomshed.NameRaddleWrite, raddle: &passing, approvalFile: true},
++		{name: "ARecordedApprovalEndsTheWait", row: loomshed.NameRaddleWrite, raddle: &approved},
++		{name: "APerchProposalDeclaresNone", row: loomshed.NameRaddleWrite, raddle: &perch},
++		{name: "AProposalOfAnEarlierSessionDeclaresNone", row: loomshed.NameRaddleWrite, raddle: &earlierSession},
++		{name: "ARaddleStateCountsOnlyAtRaddleWrite", row: "Darn-Write", raddle: &passing},
++		{name: "AnInteractiveStateWithNoSessionDeclaresNone", row: loomshed.NameRaddleWrite, raddle: &noSession},
++		{name: "NoRecordsDeclareNone", row: loomshed.NameRaddleWrite},
++		{name: "AnAbsentTaskWorktreeDeclaresNone", row: "Darn-Write", otherSlug: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			prime := noticeTaskWorktree(t, slug)
++			taskLocation, err := taskWorktreeLocator(prime, slug)()
++			if err != nil {
++				t.Fatalf("locate the task worktree: %v", err)
++			}
++			if tt.planAhead != nil {
++				record := *tt.planAhead
++				err := loomshed.UpdatePlanAhead(loomengine.PlanAheadRecordPath(taskLocation), loomengine.PlanAheadRecordLockPath(taskLocation),
++					func(loomshed.PlanAheadRecord, bool) (loomshed.PlanAheadRecord, error) { return record, nil })
++				if err != nil {
++					t.Fatalf("write the plan-ahead record: %v", err)
++				}
++			}
++			if tt.raddle != nil {
++				written := *tt.raddle
++				_, err := loomshed.UpdateRaddleState(loomengine.RaddleStatePath(taskLocation), loomengine.RaddleStateLockPath(taskLocation),
++					func(current *loomshed.RaddleState) { *current = written })
++				if err != nil {
++					t.Fatalf("write the raddle state: %v", err)
++				}
++			}
++			if tt.approvalFile {
++				writeRecord(t, loomengine.RaddleApproval(taskLocation), "")
++			}
++			asked := slug
++			if tt.otherSlug {
++				asked = "run-gone"
++			}
++			got, err := DeclaredWait(prime, asked, tt.row)
++			if err != nil {
++				t.Fatalf("DeclaredWait(%s, %s) = %v; want nil error", asked, tt.row, err)
++			}
++			if got != tt.want {
++				t.Errorf("DeclaredWait(%s, %s) = %v; want %v", asked, tt.row, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestVerifyRunning(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const slug = "run-a"
++	started := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
++	marker := func(pid int, state string) string {
++		return fmt.Sprintf("site: verify\nattempt: 1\ncommand: lym gate test\nstarted: %s\npid: %d\nstate: %s\n", started.Format(time.RFC3339), pid, state)
++	}
++
++	tests := []struct {
++		name string
++		// marker is the verify marker written, none when empty.
++		marker string
++		// absent asks about a run whose task worktree is absent.
++		absent      bool
++		wantRunning bool
++	}{
++		{name: "AnAbsentTaskWorktreeIsNoneRunning", absent: true},
++		{name: "ARunningMarkerReadsItsStartAndPID", marker: marker(os.Getpid(), "running"), wantRunning: true},
++		{name: "AMarkerWaitingForASlotIsNoneRunning", marker: marker(os.Getpid(), "waiting")},
++		{name: "AMarkerHeldByAPauseIsNoneRunning", marker: marker(os.Getpid(), "paused")},
++		{name: "AMarkerWhoseProcessIsGoneIsNoneRunning", marker: marker(1<<30, "running")},
++		{name: "NoMarkerIsNoneRunning"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			prime := noticeTaskWorktree(t, slug)
++			taskLocation, err := taskWorktreeLocator(prime, slug)()
++			if err != nil {
++				t.Fatalf("locate the task worktree: %v", err)
++			}
++			if tt.marker != "" {
++				writeRecord(t, verifytree.NewPaths(taskLocation.WorktreePath(), verifytree.Dir(taskLocation.AnchorPath())).Marker, tt.marker)
++			}
++			asked := slug
++			if tt.absent {
++				asked = "run-gone"
++			}
++			got, running, err := VerifyRunning(prime, asked)
++			if err != nil {
++				t.Fatalf("VerifyRunning() = %v; want nil error", err)
++			}
++			var want dobbyengine.VerifyReading
++			if tt.wantRunning {
++				want = dobbyengine.VerifyReading{Started: started, PID: os.Getpid()}
++			}
++			if running != tt.wantRunning || !got.Started.Equal(want.Started) || got.PID != want.PID {
++				t.Errorf("VerifyRunning() = %+v, %v; want %+v, %v", got, running, want, tt.wantRunning)
++			}
++		})
++	}
++}
++
+ // writeProgressRecord writes the plan-ahead record of the task worktree at taskLocation with the modification time at.
+ func writeProgressRecord(t *testing.T, taskLocation *lymcwd.Location, at time.Time) {
+ 	t.Helper()
+@@ -194,6 +341,9 @@ func TestReadNoticeChild(t *testing.T) {
+ 			if err := os.Chtimes(statusPath, statusWritten, statusWritten); err != nil {
+ 				t.Fatal(err)
+ 			}
++			if err := shedrun.WriteChildRecipe(prime, slug, "darn"); err != nil {
++				t.Fatal(err)
++			}
+ 			if tt.memory != nil {
+ 				scratchDir := shedrun.ScratchDir(prime, slug)
+ 				if err := os.MkdirAll(scratchDir, 0o755); err != nil {
+@@ -212,6 +362,9 @@ func TestReadNoticeChild(t *testing.T) {
+ 			if child.State != "running" || child.CurrentProducer != "Plan-Write" || child.Error != "waits on the plan" || child.HistoryLen != 2 {
+ 				t.Errorf("readNoticeChild() = %+v; want the status file's state, producer, error and history length", child)
+ 			}
++			if child.Recipe != "darn" {
++				t.Errorf("readNoticeChild() Recipe = %q; want the recorded child recipe \"darn\"", child.Recipe)
++			}
+ 			if child.LastRepeats != tt.repeats {
+ 				t.Errorf("readNoticeChild() LastRepeats = %d; want %d", child.LastRepeats, tt.repeats)
+ 			}
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 0c42e562b..ad7427301 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -53,6 +53,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/reedcli"
++	"github.com/Knatte18/loomyard/internal/reportcli"
++	"github.com/Knatte18/loomyard/internal/reportengine"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+@@ -1157,7 +1159,41 @@ func severeDeps(prime, worktree *lymcwd.Location, slug string, autonomy *runAuto
+ 		},
+ 		ChildDriverLock: func(run string) (bool, error) { return battencli.ChildDriverLocked(prime, run) },
+ 		BattenHalt:      func(run string) (dobbyengine.HaltReading, error) { return battencli.BattenRunHalt(prime, run) },
++		// Beam-Await holds a pawl run running while it waits on the beam's members.
++		AwaitRows:    []string{pawlengine.NameBeamAwait},
++		DeclaredWait: func(run, row string) (bool, error) { return battencli.DeclaredWait(prime, run, row) },
++		VerifyMarker: func(run string) (dobbyengine.VerifyReading, bool, error) { return battencli.VerifyRunning(prime, run) },
++		TimingMedians: func(ctx context.Context, since time.Time) (map[string]map[string]dobbyengine.PhaseMedianReading, error) {
++			return timingMedians(ctx, prime, since)
++		},
++		RowPhase: reportengine.RowPhase,
++	}
++}
++
++// timingMedians returns the median per-run time of each phase of each recipe over the hub's landed runs since since.
++// The hub is the one of prime.
++// The medians are the timing report's; a phase no landed run holds reads with no runs.
++func timingMedians(ctx context.Context, prime *lymcwd.Location, since time.Time) (map[string]map[string]dobbyengine.PhaseMedianReading, error) {
++	report, err := reportcli.ComputeTiming(ctx, prime, reportengine.TimingOptions{Since: since, By: reportengine.BucketWeek})
++	if err != nil {
++		return nil, err
++	}
++	// A cancelled context makes the sleep read fall back to the pause record, so the report is not the full one.
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	medians := map[string]map[string]dobbyengine.PhaseMedianReading{}
++	for recipe, phases := range report.Phases {
++		medians[recipe] = map[string]dobbyengine.PhaseMedianReading{}
++		for phase, median := range phases {
++			reading := dobbyengine.PhaseMedianReading{Runs: median.Runs}
++			if median.Seconds != nil {
++				reading.Seconds = *median.Seconds
++			}
++			medians[recipe][phase] = reading
++		}
+ 	}
++	return medians, nil
+ }
+ 
+ // agentQuestions returns the questions of open that an agent of the run slug asked.
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index cac7be736..66f08b809 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -122,9 +122,10 @@ type Config struct {
+ 	// AdoptFixTries is the most fix tasks a failed adopt check files for the worktree's subject between two hand adopts; 0 files none.
+ 	AdoptFixTries int `yaml:"adopt_fix_tries"`
+ 	// GateHoldFactor times a tier's gate.tiers.<tier>.timeout_min is how long a run may hold a gate slot unnoticed.
+-	// 0 sends no gate-hold notice.
++	// 0 sends no gate-hold notice and opens no gate stall.
+ 	GateHoldFactor float64 `yaml:"gate_hold_factor"`
+ 	// GateHoldMin is the minutes the gate-hold bound is for a holder with no tier or a tier with no timeout.
++	// It is also the minutes of awake time a running verify of a run's tree runs before its stall opens.
+ 	GateHoldMin int `yaml:"gate_hold_min"`
+ 	// HaltChaseMin is the minutes a stall under autonomy stands before the orch is chased about it.
+ 	// Under full autonomy it is also the minutes the chase stands before the stall is posted to Slack as severe.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index acd515715..e176faf65 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -251,6 +251,34 @@
+ //   - An unsettled-halt stall is a halted stop with no settle stamp, no driver holding its lock and no live arbiter strand.
+ //     It is chased once it has stood `beam.halt_chase_min` of awake time; no declared wait holds a halt off.
+ //   - Under full autonomy either is posted as severe once its chase has stood `beam.halt_chase_min` of awake time.
++//   - A running run stands in a declared wait while it is parked, or while its child runs at a row of WaitReminders.Rows
++//     or Severe.AwaitRows, or at a row whose task worktree's records Severe.DeclaredWait reads as a wait:
++//     the plan-ahead record's park mark, or a raddle split proposal waiting on the operator's approval.
++//     A declared wait holds the idle and row-overrun stalls off, and no halt.
++//   - An idle stall opens on the probe tick the quiet run notice's condition holds for the run,
++//     every agent idle for the quiet window with its driver alive and no wait live, in no declared wait.
++//     It is chased `beam.halt_chase_min` of awake time after it opens; a zero quiet window opens none.
++//   - A gate stall is a hold of the run past the gate-hold notice's bound,
++//     and a verify stall a verify of the run's task worktree, read through Severe.VerifyMarker,
++//     running past `beam.gate_hold_min` of awake time since it started.
++//     Each is chased on the probe tick it opens.
++//     A `beam.gate_hold_factor` of 0 opens no gate stall and leaves the verify stall on.
++//   - A row-overrun stall is a running child standing at one row and history length past the row's bound,
++//     less machine sleeps and pauses, in no declared wait;
++//     it is chased `beam.halt_chase_min` of awake time after it opens.
++//     The bound is three times the median per-run time of the phase holding the row,
++//     over the landed runs of the run's recipe in the last 30 days, and never under 60 minutes.
++//     A phase with fewer than 5 such runs, a recipe with no phases and a row no phase holds take 180 minutes.
++//     The medians come through Severe.TimingMedians and Severe.RowPhase.
++//     State.TimingMedians keeps them with their time.
++//     They are computed again once 6 hours old, and only while a row has stood 60 minutes;
++//     a failed computation keeps the earlier ones.
++//   - A failed read of a declared wait, of the quiet notice's inputs, of the gate holders or a hold's task worktree,
++//     or of the verify marker keeps the recorded stalls of the kinds it decides.
++//     No stall of those kinds is chased on that tick.
++//   - Under full autonomy a gate or verify stall is posted as severe.
++//     The post follows its chase by `beam.halt_chase_min` of awake time.
++//     An idle or row-overrun stall is never posted.
+ //   - A pause covering the run, the orch's hold among them, holds each stall: it is neither chased nor posted.
+ //     One not yet chased, or first read after the lift and begun before it, counts its interval from the lift.
+ //     One already chased stays held, so a stall gets one chase and at most one severe post.
+@@ -357,6 +385,10 @@
+ //     A tree or marker scan that fails still sends the notice, naming the tree as unreadable.
+ //   - The noticed holds are kept in State.Watches, so a re-exec sends no second line, and a failed post is retried.
+ //     A new hold, by another process or with another start, is noticed again.
++//   - The stall chase runs earlier in the tick.
++//     So under `beam.autonomy` true or full, a hold whose gate stall's chase was sent gets no notice.
++//     One hold sends one line.
++//     While a pause holds that chase or its send fails, the notice goes.
+ //   - The step only reads: it ends no process and frees no slot.
+ //
+ // The board tidy:
+diff --git a/internal/dobbyengine/gatehold.go b/internal/dobbyengine/gatehold.go
+index dfdadef57..2983c151d 100644
+--- a/internal/dobbyengine/gatehold.go
++++ b/internal/dobbyengine/gatehold.go
+@@ -1,5 +1,7 @@
+ // gatehold.go implements the gate-hold notice.
+-// On a probe tick it reads the held gate slots and posts one line for each hold of a driven run that is past its bound.
++// On a probe tick it reads the held gate slots.
++// It posts one line for each hold of a driven run that is past its bound.
++// A hold whose chase line the stall chase already sent gets no line.
+ // The line names the holder's process tree and the marked processes outside it.
+ 
+ package dobbyengine
+@@ -58,6 +60,8 @@ type GateHoldDeps struct {
+ 
+ // gateHolds notices each hold of a listed run that is past its bound, once per hold, on a probe tick.
+ // The bound runs on awake time, and the keys of the holds noticed are kept in the run's watch memory.
++// A hold whose gate stall the run's severe memory holds as chased gets no notice and counts as noticed.
++// So one hold sends one line, and the stall chase runs earlier in the tick.
+ // A failed read or post is logged once per episode and tried again on the next probe tick.
+ func (d *daemon) gateHolds(ctx context.Context, now time.Time) {
+ 	seams := d.deps.GateHolds
+@@ -86,16 +90,7 @@ func (d *daemon) gateHolds(ctx context.Context, now time.Time) {
+ 	}
+ 	d.gateHoldReads.Recover("state", "dobbyengine: the state record reads again for the gate-hold check")
+ 
+-	// One process may hold several slots, which are one hold.
+-	holds := map[string][]GateHolder{}
+-	byPID := map[int][]GateHolder{}
+-	for _, holder := range holders {
+-		byPID[holder.PID] = append(byPID[holder.PID], holder)
+-	}
+-	for _, hold := range byPID {
+-		holds[gateHoldKey(hold)] = hold
+-	}
+-
++	holds := holdsByKey(holders)
+ 	for _, run := range d.listedRuns {
+ 		worktree, err := seams.TaskWorktree(run.Slug)
+ 		if err != nil {
+@@ -114,6 +109,10 @@ func (d *daemon) gateHolds(ctx context.Context, now time.Time) {
+ 			if pauserecord.AwakeSince(gateHoldStart(hold), now, record.Sleeps) < bound {
+ 				continue
+ 			}
++			if chasedHold(record.Runs[run.Slug].Severe, key) {
++				kept = append(kept, key)
++				continue
++			}
+ 			tree, marked := d.gateHoldProcesses(run.Slug, hold)
+ 			if err := seams.Post(ctx, run.Slug, gateHoldLine(run.Slug, hold, bound, tree, marked)); err != nil {
+ 				d.gateHoldPosts.Fail(run.Slug, "dobbyengine: a gate-hold notice did not go out", "slug", run.Slug, "error", err)
+@@ -179,6 +178,26 @@ func (d *daemon) gateHoldProcesses(slug string, hold []GateHolder) (tree, marked
+ 	return tree, marked
+ }
+ 
++// holdsByKey groups holders into holds by hold key: one process may hold several slots, which are one hold.
++func holdsByKey(holders []GateHolder) map[string][]GateHolder {
++	byPID := map[int][]GateHolder{}
++	for _, holder := range holders {
++		byPID[holder.PID] = append(byPID[holder.PID], holder)
++	}
++	holds := map[string][]GateHolder{}
++	for _, hold := range byPID {
++		holds[gateHoldKey(hold)] = hold
++	}
++	return holds
++}
++
++// chasedHold reports whether memory holds the gate stall of the hold whose key is holdKey with its chase sent.
++func chasedHold(memory SevereState, holdKey string) bool {
++	return slices.ContainsFunc(memory.Stalls, func(stall StallState) bool {
++		return stall.Kind == stallKindGate && stall.Key == gateStallKey(holdKey) && !stall.ChasedAt.IsZero()
++	})
++}
++
+ // gateHoldStart returns the earliest acquire time among the slots of hold.
+ func gateHoldStart(hold []GateHolder) time.Time {
+ 	start := hold[0].Started
+@@ -223,11 +242,16 @@ func gateHoldMarker(hold []GateHolder) string {
+ 	return ""
+ }
+ 
+-// gateHoldLine renders the gate-hold notice of the run slug.
++// gateHoldLine renders the gate-hold notice of the run slug: the notice prefix, the slug and the hold's facts.
++func gateHoldLine(slug string, hold []GateHolder, bound time.Duration, tree []proc.ProcessSample, marked []proc.ProcessSample) string {
++	return fmt.Sprintf("%s %s: %s", runNoticePrefix, slug, gateHoldFacts(hold, bound, tree, marked))
++}
++
++// gateHoldFacts renders what a line about hold names: its slots, tier, site, start, bound and processes.
+ // The tree argument is the holder's process tree, empty when it could not be read.
+ // The marked argument is the processes outside that tree that carry the holder's marker.
+ // Each process list is ordered by CPU time, most first, and cut at gateHoldProcessMax.
+-func gateHoldLine(slug string, hold []GateHolder, bound time.Duration, tree []proc.ProcessSample, marked []proc.ProcessSample) string {
++func gateHoldFacts(hold []GateHolder, bound time.Duration, tree []proc.ProcessSample, marked []proc.ProcessSample) string {
+ 	slots := make([]int, len(hold))
+ 	for i, holder := range hold {
+ 		slots[i] = holder.Slot
+@@ -239,8 +263,8 @@ func gateHoldLine(slug string, hold []GateHolder, bound time.Duration, tree []pr
+ 	}
+ 
+ 	var b strings.Builder
+-	fmt.Fprintf(&b, "%s %s: a gate slot is held past its bound: slots %s; tier %s; site %s; started %s; bound %s; holder pid %d",
+-		runNoticePrefix, slug, strings.Join(slotNames, ","), cmp.Or(hold[0].Tier, "none"), hold[0].Site,
++	fmt.Fprintf(&b, "a gate slot is held past its bound: slots %s; tier %s; site %s; started %s; bound %s; holder pid %d",
++		strings.Join(slotNames, ","), cmp.Or(hold[0].Tier, "none"), hold[0].Site,
+ 		gateHoldStart(hold).UTC().Format(time.RFC3339), bound, hold[0].PID)
+ 	if len(tree) == 0 {
+ 		b.WriteString("; process tree unreadable")
+diff --git a/internal/dobbyengine/gatehold_test.go b/internal/dobbyengine/gatehold_test.go
+index dc85410b1..803f1544f 100644
+--- a/internal/dobbyengine/gatehold_test.go
++++ b/internal/dobbyengine/gatehold_test.go
+@@ -37,6 +37,15 @@ type gateHoldFake struct {
+ func newGateHoldHarness(t *testing.T) (*passHarness, *gateHoldFake) {
+ 	t.Helper()
+ 	h := newPassHarness(t, runningRun("task"))
++	f := wireGateHolds(h)
++	h.d.deps.LoadConfig = func() (Config, error) { return f.cfg, f.cfgErr }
++	return h, f
++}
++
++// wireGateHolds gives the harness's dobby gate-hold seams over a fake holding one tier3 slot under /hub/task.
++// The slot is held since the harness clock's now.
++// It returns the fake; the config it loads is left to the caller.
++func wireGateHolds(h *passHarness) *gateHoldFake {
+ 	f := &gateHoldFake{
+ 		holders: []GateHolder{{
+ 			Slot: 1, Worktree: "/hub/task/sub", Site: "gate test tier3", Tier: "tier3", Marker: "LYM_GATE_TEST_PID=100",
+@@ -53,7 +62,6 @@ func newGateHoldHarness(t *testing.T) (*passHarness, *gateHoldFake) {
+ 		marked: []int{101, 200},
+ 		cfg:    Config{GateHoldFactor: 1.5, GateHoldMin: 30},
+ 	}
+-	h.d.deps.LoadConfig = func() (Config, error) { return f.cfg, f.cfgErr }
+ 	h.d.deps.GateHolds = GateHoldDeps{
+ 		Holders: func() ([]GateHolder, error) {
+ 			f.holderCalls++
+@@ -70,7 +78,7 @@ func newGateHoldHarness(t *testing.T) (*passHarness, *gateHoldFake) {
+ 			return nil
+ 		},
+ 	}
+-	return h, f
++	return f
+ }
+ 
+ // tickAt runs one probe tick at the wall time since past start.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 38c7e923d..24830a374 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -494,6 +494,14 @@ type daemon struct {
+ 	lastPostReminders map[string]time.Time
+ 	// severeFailures guards the severe posts' reads and orch sends by slug and seam, or by a `|`-prefixed name.
+ 	severeFailures logger.EpisodeSet
++	// quietRuns holds, by slug, the newest agent activity of each run the run notices found quiet on this probe tick.
++	quietRuns map[string]time.Time
++	// unreadQuiet holds the slugs whose quiet finding could not be judged on this probe tick, since a read it needs failed.
++	unreadQuiet map[string]bool
++	// medians are the timing medians this process computed, nil before it computed any.
++	// mediansTried is when it last tried to compute them.
++	medians      *TimingMediansState
++	mediansTried time.Time
+ 	// waitFailures guards the wait reads by slug or `|`-prefixed name: Warn first, Debug while it repeats, Info on recovery.
+ 	waitFailures logger.EpisodeSet
+ 	// teardown is the teardown of leftover pairs in flight, nil when none is.
+diff --git a/internal/dobbyengine/runnotice.go b/internal/dobbyengine/runnotice.go
+index 1b7e6439d..31381a8b3 100644
+--- a/internal/dobbyengine/runnotice.go
++++ b/internal/dobbyengine/runnotice.go
+@@ -81,6 +81,8 @@ type ChildReading struct {
+ 	LastRepeats   int
+ 	// Modified is the modification time of the child's status file.
+ 	Modified time.Time
++	// Recipe is the recipe the child's run was seeded with, empty when its record does not read.
++	Recipe string
+ 	// PairDir is the task worktree's directory, which every path in a notice is rendered relative to.
+ 	PairDir string
+ 	// RespawnCap is the respawn count batten stopped at, zero while the child is not capped.
+@@ -179,12 +181,14 @@ type activityStamp struct {
+ // runNotices runs the run notices of every listed run in the running state with no cancel under way that is not parked.
+ // A cancel under way is an unfinished cancel intent, or a cancel lock another process holds.
+ // A parked run has no driver at work by design, so it is never noticed as a dead driver here.
+-// It runs on a probe tick only.
++// It runs on a probe tick only, and keeps for the stall chase of the same tick each run found quiet.
+ // A failure is logged once per episode and never fails the tick.
+ func (d *daemon) runNotices(ctx context.Context, now time.Time) {
+ 	if d.deps.RunNotices.ReadChild == nil || !d.probeDue {
+ 		return
+ 	}
++	d.quietRuns = map[string]time.Time{}
++	d.unreadQuiet = map[string]bool{}
+ 	current, _, err := ReadState(d.geom.StatePath)
+ 	if err != nil {
+ 		d.noticeFailures.Fail("state", "dobbyengine: the state record is unreadable; no run notice this tick", "error", err)
+@@ -214,6 +218,7 @@ func (d *daemon) runNotice(ctx context.Context, now time.Time, slug string, memo
+ 	child, found, err := seams.ReadChild(slug)
+ 	if err != nil {
+ 		d.noticeFailures.Fail(slug+"|child", "dobbyengine: the child is unreadable; no run notice", "slug", slug, "error", err)
++		d.unreadQuiet[slug] = true
+ 		return
+ 	}
+ 	d.noticeFailures.Recover(slug+"|child", "dobbyengine: the child reads again for the run notices", "slug", slug)
+@@ -232,6 +237,9 @@ func (d *daemon) runNotice(ctx context.Context, now time.Time, slug string, memo
+ 	markerPath := seams.MarkerPath(slug)
+ 	old := readNoticeKeys(markerPath)
+ 	finding, activity := d.noticeCondition(ctx, now, slug, child, memory, sleeps)
++	if finding.condition == conditionQuiet {
++		d.quietRuns[slug] = time.Unix(0, finding.stamp)
++	}
+ 	kept := keepEpisode(old, child.State, memory.Since.UnixNano(), activity)
+ 	defer func() {
+ 		saveNoticeKeys(markerPath, slug, kept, old)
+@@ -269,6 +277,7 @@ func (d *daemon) noticeCondition(ctx context.Context, now time.Time, slug string
+ 	pause, err := seams.Pause(slug)
+ 	if err != nil {
+ 		d.noticeFailures.Fail(slug+"|pause", "dobbyengine: the pause record is unreadable; no run notice", "slug", slug, "error", err)
++		d.unreadQuiet[slug] = true
+ 		return noticeFinding{}, activityStamp{}
+ 	}
+ 	d.noticeFailures.Recover(slug+"|pause", "dobbyengine: the pause record reads again for the run notices", "slug", slug)
+@@ -279,6 +288,7 @@ func (d *daemon) noticeCondition(ctx context.Context, now time.Time, slug string
+ 	alive, err := seams.DriverAlive(ctx, slug)
+ 	if err != nil {
+ 		d.noticeFailures.Fail(slug+"|driver", "dobbyengine: the child's driver liveness is unreadable; no run notice", "slug", slug, "error", err)
++		d.unreadQuiet[slug] = true
+ 		return noticeFinding{}, activityStamp{}
+ 	}
+ 	d.noticeFailures.Recover(slug+"|driver", "dobbyengine: the child's driver liveness reads again", "slug", slug)
+@@ -295,6 +305,7 @@ func (d *daemon) noticeCondition(ctx context.Context, now time.Time, slug string
+ 	runs, waitLive, err := seams.Agents(ctx, slug)
+ 	if err != nil {
+ 		d.noticeFailures.Fail(slug+"|agents", "dobbyengine: the child's agent activity is unreadable; no activity notice", "slug", slug, "error", err)
++		d.unreadQuiet[slug] = true
+ 		return noticeFinding{}, activityStamp{}
+ 	}
+ 	d.noticeFailures.Recover(slug+"|agents", "dobbyengine: the child's agent activity reads again", "slug", slug)
+@@ -303,6 +314,7 @@ func (d *daemon) noticeCondition(ctx context.Context, now time.Time, slug string
+ 		newestEnd, err = seams.NewestAgentEnd(ctx, slug)
+ 		if err != nil {
+ 			d.noticeFailures.Fail(slug+"|agent-end", "dobbyengine: the child's ended agent runs are unreadable; no activity notice", "slug", slug, "error", err)
++			d.unreadQuiet[slug] = true
+ 			return noticeFinding{}, activityStamp{}
+ 		}
+ 		d.noticeFailures.Recover(slug+"|agent-end", "dobbyengine: the child's ended agent runs read again", "slug", slug)
+diff --git a/internal/dobbyengine/runstall.go b/internal/dobbyengine/runstall.go
+new file mode 100644
+index 000000000..a096c0ecd
+--- /dev/null
++++ b/internal/dobbyengine/runstall.go
+@@ -0,0 +1,317 @@
++// runstall.go reads the stalls a running run stands in while its driver works:
++// every agent idle with no recorded wait, a gate hold or a verify past its budget, and a row past its usual time.
++// It also holds the declared wait that keeps the slow stalls off, and the timing medians the row bound comes from.
++
++package dobbyengine
++
++import (
++	"context"
++	"fmt"
++	"maps"
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/runfsm"
++)
++
++// The row-overrun bound is overrunFactor times the median per-run time of the phase holding the row.
++// It is never under overrunFloor.
++// A phase with fewer than overrunSampleMin landed runs in the timingWindow takes overrunFallback.
++// So do a recipe with no phases and a row no phase holds.
++const (
++	overrunFactor    = 3
++	overrunFloor     = 60 * time.Minute
++	overrunSampleMin = 5
++	overrunFallback  = 180 * time.Minute
++)
++
++// timingWindow is how far back from its computation the timing medians reach over the landed runs.
++const timingWindow = 30 * 24 * time.Hour
++
++// timingMediansMaxAge is the age at which the kept timing medians are computed again.
++const timingMediansMaxAge = 6 * time.Hour
++
++// timingMediansRetry is the shortest gap after a failed computation of the timing medians before the next try.
++// The computation reads the hub's whole run archive.
++const timingMediansRetry = 30 * time.Minute
++
++// VerifyReading is the running verify of a run's task worktree, read from its verify marker.
++type VerifyReading struct {
++	// Started is when the verify started.
++	Started time.Time
++	// PID is the process that holds the marker.
++	PID int
++}
++
++// PhaseMedianReading is the median per-run time of one phase of a recipe, over the landed runs of a window.
++type PhaseMedianReading struct {
++	// Seconds is the median per-run seconds of the phase, machine sleep removed; zero when no run holds the phase.
++	Seconds int64 `json:"seconds"`
++	// Runs is the count of landed runs the median is taken over.
++	Runs int `json:"runs"`
++}
++
++// TimingMediansState is the timing medians the dobby computed last, kept in the state record,
++// so a restarted dobby reads no run archive until they are timingMediansMaxAge old.
++type TimingMediansState struct {
++	// ComputedAt is when they were computed.
++	ComputedAt time.Time `json:"computed_at"`
++	// Phases maps each recipe, then each of its phases, to its median.
++	Phases map[string]map[string]PhaseMedianReading `json:"phases,omitempty"`
++}
++
++// RowSight is the row a running run's child stood at when the dobby first saw it there.
++// The row-overrun stall measures how long the child has stood at it.
++type RowSight struct {
++	// Row and HistoryLen are the child's current producer and status history length.
++	Row        string `json:"row,omitempty"`
++	HistoryLen int    `json:"history_len,omitempty"`
++	// Since is the child status's write time at that first sight.
++	Since time.Time `json:"since,omitzero"`
++}
++
++// stallTick is what one probe tick's severe step reads once for every run.
++type stallTick struct {
++	config Config
++	// sleeps are the machine sleeps the state record holds.
++	sleeps []pauserecord.Interval
++	// holds are the live gate holds by hold key, and holdsRead whether they read.
++	holds     map[string][]GateHolder
++	holdsRead bool
++	// medians are the timing medians the state record keeps, nil when it keeps none.
++	medians *TimingMediansState
++}
++
++// readStallHolds returns the live gate holds by hold key, and whether they read.
++// A nil GateHolds.Holders or a beam.gate_hold_factor of 0 reads none and counts as read.
++// A failed read is logged once per episode.
++func (d *daemon) readStallHolds(config Config) (map[string][]GateHolder, bool) {
++	if d.deps.GateHolds.Holders == nil || config.GateHoldFactor == 0 {
++		return nil, true
++	}
++	holders, err := d.deps.GateHolds.Holders()
++	if err != nil {
++		d.severeFailures.Fail("|holders", "dobbyengine: the gate slot holders are unreadable; no gate stall this tick", "error", err)
++		return nil, false
++	}
++	d.severeFailures.Recover("|holders", "dobbyengine: the gate slot holders read again for the gate stall")
++	return holdsByKey(holders), true
++}
++
++// declaredWait reports whether the running run stands in a declared wait.
++// A declared wait holds the idle and row-overrun stalls off.
++// A wait is declared when the run is parked or its child runs at a wait-reminder row.
++// A child running at one of Severe.AwaitRows declares one too.
++// So does a child running at a row whose own records Severe.DeclaredWait reads as waiting.
++// ok is false when Severe.DeclaredWait fails.
++func (d *daemon) declaredWait(slug string, run RunView, child ChildReading) (waiting, ok bool) {
++	if run.Run == runfsm.Parked {
++		return true, true
++	}
++	if child.State != childStateRunning {
++		return false, true
++	}
++	row := child.CurrentProducer
++	if slices.Contains(d.deps.WaitReminders.Rows, row) || slices.Contains(d.deps.Severe.AwaitRows, row) {
++		return true, true
++	}
++	if d.deps.Severe.DeclaredWait == nil {
++		return false, true
++	}
++	waiting, err := d.deps.Severe.DeclaredWait(slug, row)
++	if err != nil {
++		d.severeFailures.Fail(slug+"|declared-wait", "dobbyengine: the run's declared wait is unreadable; no idle or row-overrun chase", "slug", slug, "error", err)
++		return false, false
++	}
++	d.severeFailures.Recover(slug+"|declared-wait", "dobbyengine: the run's declared wait reads again", "slug", slug)
++	return waiting, true
++}
++
++// readRunningStalls returns the stalls the running child of run stands in at now, and the row sight it measures from.
++// An idle stall opens when the quiet notice's condition holds this tick.
++// A row-overrun stall opens when the row has stood past its bound.
++// A gate stall opens for each hold of the run past its bound.
++// A verify stall opens for a running verify past beam.gate_hold_min.
++// A declared wait holds the idle and row-overrun stalls off.
++// A read that fails keeps the recorded stalls of the kinds it decides, and those kinds are returned as unread.
++// A kept stall carries no detail, so the caller chases no stall of an unread kind.
++// Each stall carries over the recorded one of its key; one with no record that began before lifted counts from lifted.
++func (d *daemon) readRunningStalls(ctx context.Context, now time.Time, run RunView, child ChildReading, paused []pauserecord.Interval, recorded SevereState, tick stallTick, lifted time.Time) (stalls []StallState, sight RowSight, unread []string) {
++	slug := run.Slug
++	sight = recorded.Row
++	if sight.Row != child.CurrentProducer || sight.HistoryLen != child.HistoryLen || sight.Since.IsZero() {
++		sight = RowSight{Row: child.CurrentProducer, HistoryLen: child.HistoryLen, Since: child.Modified}
++		if sight.Since.IsZero() {
++			sight.Since = now
++		}
++	}
++	var found []StallState
++	keep := func(kinds ...string) {
++		unread = append(unread, kinds...)
++		for _, stall := range recorded.Stalls {
++			if slices.Contains(kinds, stall.Kind) {
++				found = append(found, liftStall(stall, now))
++			}
++		}
++	}
++	add := func(stall StallState) {
++		detail := stall.detail
++		if i := slices.IndexFunc(recorded.Stalls, func(held StallState) bool { return held.Kind == stall.Kind && held.Key == stall.Key }); i >= 0 {
++			stall = liftStall(recorded.Stalls[i], now)
++		} else if lifted.After(stall.Since) {
++			stall.LiftedAt = lifted
++		}
++		stall.detail = detail
++		found = append(found, stall)
++	}
++
++	if waiting, ok := d.declaredWait(slug, run, child); !ok {
++		keep(stallKindIdle, stallKindOverrun)
++	} else if !waiting {
++		if idleSince, quiet := d.quietRuns[slug]; quiet {
++			add(StallState{
++				Key: fmt.Sprintf("idle-%s-%d", child.CurrentProducer, idleSince.Unix()), Kind: stallKindIdle, Row: child.CurrentProducer, Since: now,
++				detail: idleSince.UTC().Format(time.RFC3339),
++			})
++		} else if d.unreadQuiet[slug] {
++			keep(stallKindIdle)
++		}
++		stood := pauserecord.AwakeSince(sight.Since, now, tick.sleeps, paused)
++		if stood >= overrunFloor {
++			if bound := d.overrunBound(ctx, now, child.Recipe, child.CurrentProducer, tick.medians); stood >= bound {
++				add(StallState{
++					Key: fmt.Sprintf("overrun-%s-%d", child.CurrentProducer, child.HistoryLen), Kind: stallKindOverrun, Row: child.CurrentProducer, Since: now,
++					detail: fmt.Sprintf("since %s, %d minutes of awake time, past its bound of %d minutes", sight.Since.UTC().Format(time.RFC3339), int(stood.Minutes()), int(bound.Minutes())),
++				})
++			}
++		}
++	}
++
++	if !tick.holdsRead {
++		keep(stallKindGate)
++	} else if len(tick.holds) > 0 {
++		d.readGateStalls(now, slug, child, tick, add, keep)
++	}
++	d.readVerifyStall(now, slug, child, tick, add, keep)
++	return found, sight, unread
++}
++
++// readGateStalls adds a gate stall for each hold under the task worktree of slug that is past its bound.
++// The stall begins at the hold's start, and its detail names the hold and its processes as the gate-hold notice does.
++// A task worktree that does not resolve adds none and keeps the recorded gate stalls.
++func (d *daemon) readGateStalls(now time.Time, slug string, child ChildReading, tick stallTick, add func(StallState), keep func(kinds ...string)) {
++	worktree, err := d.deps.GateHolds.TaskWorktree(slug)
++	if err != nil {
++		d.severeFailures.Fail(slug+"|worktree", "dobbyengine: the run's task worktree does not resolve; no gate stall for it", "slug", slug, "error", err)
++		keep(stallKindGate)
++		return
++	}
++	d.severeFailures.Recover(slug+"|worktree", "dobbyengine: the run's task worktree resolves again for the gate stall", "slug", slug)
++	for _, key := range slices.Sorted(maps.Keys(tick.holds)) {
++		hold := tick.holds[key]
++		if !underWorktree(hold[0].Worktree, worktree) {
++			continue
++		}
++		bound := gateHoldBound(tick.config, hold)
++		if pauserecord.AwakeSince(gateHoldStart(hold), now, tick.sleeps) < bound {
++			continue
++		}
++		tree, marked := d.gateHoldProcesses(slug, hold)
++		add(StallState{
++			Key: gateStallKey(key), Kind: stallKindGate, Row: child.CurrentProducer, Since: gateHoldStart(hold),
++			detail: gateHoldFacts(hold, bound, tree, marked),
++		})
++	}
++}
++
++// readVerifyStall adds a verify stall when the task worktree of slug runs a verify past beam.gate_hold_min of awake time.
++// A nil Severe.VerifyMarker reads none; a failed read keeps the recorded verify stall.
++func (d *daemon) readVerifyStall(now time.Time, slug string, child ChildReading, tick stallTick, add func(StallState), keep func(kinds ...string)) {
++	if d.deps.Severe.VerifyMarker == nil {
++		return
++	}
++	verify, running, err := d.deps.Severe.VerifyMarker(slug)
++	if err != nil {
++		d.severeFailures.Fail(slug+"|verify", "dobbyengine: the run's verify marker is unreadable; no verify chase", "slug", slug, "error", err)
++		keep(stallKindVerify)
++		return
++	}
++	d.severeFailures.Recover(slug+"|verify", "dobbyengine: the run's verify marker reads again", "slug", slug)
++	bound := time.Duration(tick.config.GateHoldMin) * time.Minute
++	if !running || pauserecord.AwakeSince(verify.Started, now, tick.sleeps) < bound {
++		return
++	}
++	add(StallState{
++		Key: fmt.Sprintf("verify-%d-%d", verify.PID, verify.Started.Unix()), Kind: stallKindVerify, Row: child.CurrentProducer, Since: verify.Started,
++		detail: fmt.Sprintf("the verify of the run's tree has run since %s, past %s of %d minutes; holder pid %d",
++			verify.Started.UTC().Format(time.RFC3339), keyName(gateHoldMinKey), tick.config.GateHoldMin, verify.PID),
++	})
++}
++
++// overrunBound returns how long a child of recipe may stand at row before its row-overrun stall.
++// It is overrunFactor times the median of the phase holding the row, never under overrunFloor.
++// It is overrunFallback when no median of enough landed runs reads.
++func (d *daemon) overrunBound(ctx context.Context, now time.Time, recipe, row string, kept *TimingMediansState) time.Duration {
++	if d.deps.Severe.RowPhase == nil {
++		return overrunFallback
++	}
++	phase, held := d.deps.Severe.RowPhase(recipe, row)
++	if !held {
++		return overrunFallback
++	}
++	median, found := d.timingMedians(ctx, now, kept)[recipe][phase]
++	if !found || median.Runs < overrunSampleMin {
++		return overrunFallback
++	}
++	return max(overrunFactor*time.Duration(median.Seconds)*time.Second, overrunFloor)
++}
++
++// timingMedians returns the timing medians to bound a row with at now, nil when none reads.
++// It uses the medians this process holds, else the ones the state record keeps, while they are under timingMediansMaxAge.
++// Older ones are computed again through Severe.TimingMedians over timingWindow and written to the state record.
++// A failed computation keeps the older medians and waits timingMediansRetry before the next try.
++func (d *daemon) timingMedians(ctx context.Context, now time.Time, kept *TimingMediansState) map[string]map[string]PhaseMedianReading {
++	current := d.medians
++	if current == nil {
++		current = kept
++	}
++	var phases map[string]map[string]PhaseMedianReading
++	if current != nil {
++		phases = current.Phases
++		if now.Sub(current.ComputedAt) < timingMediansMaxAge {
++			return phases
++		}
++	}
++	if d.deps.Severe.TimingMedians == nil || (!d.mediansTried.IsZero() && now.Sub(d.mediansTried) < timingMediansRetry) {
++		return phases
++	}
++	d.mediansTried = now
++	computed, err := d.deps.Severe.TimingMedians(ctx, now.Add(-timingWindow))
++	if err != nil {
++		d.severeFailures.Fail("|medians", "dobbyengine: the timing medians did not compute; the row bound keeps the earlier ones", "error", err)
++		return phases
++	}
++	d.severeFailures.Recover("|medians", "dobbyengine: the timing medians compute again")
++	d.medians = &TimingMediansState{ComputedAt: now, Phases: computed}
++	err = UpdateState(d.geom.StatePath, func(s *State) error {
++		s.TimingMedians = d.medians
++		return nil
++	})
++	if err != nil {
++		logger.Warn("dobbyengine: the timing medians could not be recorded", "error", err)
++	}
++	return computed
++}
++
++// gateStallKey returns the key of the gate stall of the hold whose key is holdKey.
++func gateStallKey(holdKey string) string {
++	return "gate-" + holdKey
++}
++
++// slowKind reports whether a stall of kind is slowness alone: an idle or a row-overrun stall.
++// Such a stall is never posted as severe.
++func slowKind(kind string) bool {
++	return kind == stallKindIdle || kind == stallKindOverrun
++}
+diff --git a/internal/dobbyengine/runstall_test.go b/internal/dobbyengine/runstall_test.go
+new file mode 100644
+index 000000000..b4857361e
+--- /dev/null
++++ b/internal/dobbyengine/runstall_test.go
+@@ -0,0 +1,654 @@
++// runstall_test.go pins the stalls of a running run.
++// They are idle agents, a gate hold or verify past its budget, and a row overrun.
++// It drives them over the severe harness, with fake declared waits, verify marker, gate holders and timing medians.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// stallFake is what the running-run stall seams of one test read.
++type stallFake struct {
++	// declared holds the rows the run's records declare a wait at.
++	declared map[string]bool
++	// verify and verifyRunning are what the verify marker read reports.
++	verify        VerifyReading
++	verifyRunning bool
++	// phases maps each row to the phase holding it.
++	phases map[string]string
++	// medians and mediansErr are what each computation of the timing medians returns; medianCalls counts them.
++	medians     map[string]map[string]PhaseMedianReading
++	mediansErr  error
++	medianCalls int
++}
++
++// newStallHarness returns a severe harness whose dobby reads the running-run stall seams of the returned stallFake.
++// Beam-Await is an await row, and only Darn-Write is held by a phase, write.
++func newStallHarness(t *testing.T) (*passHarness, *noticeFake, *severeFake, *stallFake) {
++	t.Helper()
++	h, f, s := newSevereHarness(t)
++	st := &stallFake{declared: map[string]bool{}, phases: map[string]string{"Darn-Write": "write"}}
++	h.d.deps.Severe.AwaitRows = []string{"Beam-Await"}
++	h.d.deps.Severe.DeclaredWait = func(_, row string) (bool, error) { return st.declared[row], nil }
++	h.d.deps.Severe.VerifyMarker = func(string) (VerifyReading, bool, error) { return st.verify, st.verifyRunning, nil }
++	h.d.deps.Severe.TimingMedians = func(context.Context, time.Time) (map[string]map[string]PhaseMedianReading, error) {
++		st.medianCalls++
++		if st.mediansErr != nil {
++			return nil, st.mediansErr
++		}
++		return st.medians, nil
++	}
++	h.d.deps.Severe.RowPhase = func(_, row string) (string, bool) {
++		phase, held := st.phases[row]
++		return phase, held
++	}
++	return h, f, s, st
++}
++
++// chaseKeys returns the slug and stall key each chase line names, in order.
++func chaseKeys(lines []string) []string {
++	var keys []string
++	for _, line := range lines {
++		head, _, _ := strings.Cut(strings.TrimPrefix(line, chasePrefix+" "), ":")
++		keys = append(keys, head)
++	}
++	return keys
++}
++
++// requireChases fails the test unless the orch got exactly want chase lines so far.
++func requireChases(t *testing.T, s *severeFake, want int) {
++	t.Helper()
++	if len(s.orch) != want {
++		t.Fatalf("orch lines = %q; want %d chases", s.orch, want)
++	}
++}
++
++func TestSevereHalts_IdleStall(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// setup runs on the fresh harness, whose child runs at Plan-Write since its clock's start with no agent run.
++		setup func(h *passHarness, f *noticeFake, s *severeFake, st *stallFake)
++		act   func(t *testing.T, h *passHarness, s *severeFake)
++		// wantChased is whether the idle stall is chased, once.
++		wantChased bool
++	}{
++		{
++			name: "OpensAfterTheQuietWindowAndIsChasedAnIntervalLater",
++			act: func(t *testing.T, h *passHarness, s *severeFake) {
++				h.probeAfter(44 * time.Minute)
++				h.probeAfter(time.Minute)
++				h.probeAfter(9 * time.Minute)
++				requireChases(t, s, 0)
++				h.probeAfter(time.Minute)
++				h.probeAfter(time.Hour)
++			},
++			wantChased: true,
++		},
++		{
++			name: "AMachineSleepInsideEitherSpanDoesNotCount",
++			act: func(t *testing.T, h *passHarness, s *severeFake) {
++				h.probeAfter(30 * time.Minute)
++				h.clock.suspend(20 * time.Minute)
++				h.probeAfter(14 * time.Minute)
++				h.probeAfter(time.Minute)
++				h.probeAfter(5 * time.Minute)
++				h.clock.suspend(10 * time.Minute)
++				h.probeAfter(4 * time.Minute)
++				requireChases(t, s, 0)
++				h.probeAfter(time.Minute)
++			},
++			wantChased: true,
++		},
++		{
++			name: "UnderFullItIsChasedAndNeverPosted",
++			setup: func(_ *passHarness, _ *noticeFake, s *severeFake, _ *stallFake) {
++				s.level = AutonomyFull
++			},
++			act: func(_ *testing.T, h *passHarness, _ *severeFake) {
++				h.probeAfter(46 * time.Minute)
++				h.probeAfter(11 * time.Minute)
++				h.probeAfter(time.Hour)
++			},
++			wantChased: true,
++		},
++		{
++			name: "AParkMarkHoldsItOff",
++			setup: func(_ *passHarness, _ *noticeFake, _ *severeFake, st *stallFake) {
++				st.declared["Plan-Write"] = true
++			},
++		},
++		{
++			name: "TheRaddleSplitApprovalHoldsItOff",
++			setup: func(_ *passHarness, f *noticeFake, _ *severeFake, st *stallFake) {
++				f.child.CurrentProducer = "Raddle-Write"
++				st.declared["Raddle-Write"] = true
++			},
++		},
++		{
++			name: "BeamAwaitHoldsItOff",
++			setup: func(_ *passHarness, f *noticeFake, _ *severeFake, _ *stallFake) {
++				f.child.CurrentProducer = "Beam-Await"
++			},
++		},
++		{
++			name: "AWaitReminderRowHoldsItOff",
++			setup: func(h *passHarness, f *noticeFake, _ *severeFake, _ *stallFake) {
++				h.d.deps.WaitReminders.Rows = []string{"PR-Review"}
++				f.child.CurrentProducer = "PR-Review"
++			},
++		},
++		{
++			name: "AZeroQuietWindowSendsNone",
++			setup: func(h *passHarness, _ *noticeFake, _ *severeFake, _ *stallFake) {
++				h.d.deps.RunNotices.Quiet = 0
++			},
++		},
++		{
++			name: "AWaitLiveSendsNone",
++			setup: func(_ *passHarness, f *noticeFake, _ *severeFake, _ *stallFake) {
++				f.waitLive = true
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h, f, s, st := newStallHarness(t)
++			t0 := h.clock.now()
++			if tt.setup != nil {
++				tt.setup(h, f, s, st)
++			}
++			if tt.act != nil {
++				tt.act(t, h, s)
++			} else {
++				h.probeAfter(46 * time.Minute)
++				h.probeAfter(time.Hour)
++			}
++			var want []string
++			if tt.wantChased {
++				want = []string{fmt.Sprintf("task idle-%s-%d", f.child.CurrentProducer, t0.Unix())}
++			}
++			if diff := cmp.Diff(want, chaseKeys(s.orch)); diff != "" {
++				t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
++			}
++			for _, line := range s.orch {
++				if !strings.HasSuffix(line, "way forward: "+idleWayForward) {
++					t.Errorf("chase = %q; want it to end with the idle stall's way forward", line)
++				}
++			}
++			if len(s.slack) != 0 {
++				t.Errorf("Slack posts = %q; want none", s.slack)
++			}
++		})
++	}
++
++	t.Run("AFailedAgentsReadDoesNotMakeTheEpisodeChasedTwice", func(t *testing.T) {
++		t.Parallel()
++		h, f, s, _ := newStallHarness(t)
++		t0 := h.clock.now()
++		h.probeAfter(46 * time.Minute)
++		h.probeAfter(11 * time.Minute)
++		requireChases(t, s, 1)
++		f.agentsErr = errors.New("agents unreadable")
++		h.probeAfter(time.Minute)
++		f.agentsErr = nil
++		h.probeAfter(time.Minute)
++		h.probeAfter(11 * time.Minute)
++		want := []string{fmt.Sprintf("task idle-%s-%d", f.child.CurrentProducer, t0.Unix())}
++		if diff := cmp.Diff(want, chaseKeys(s.orch)); diff != "" {
++			t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
++		}
++	})
++}
++
++func TestSevereHalts_GateAndVerifyStalls(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	// newGateStallHarness returns a stall harness whose run holds the gate fake's tier3 slot.
++	// It has a 52m30s gate-hold bound, a 30-minute beam.gate_hold_min and a wait live so no idle stall opens.
++	newGateStallHarness := func(t *testing.T) (*passHarness, *noticeFake, *severeFake, *stallFake, *gateHoldFake) {
++		h, f, s, st := newStallHarness(t)
++		g := wireGateHolds(h)
++		h.d.deps.LoadConfig = func() (Config, error) {
++			return Config{MaxRuns: h.fake.maxRuns, HaltChaseMin: 10, GateHoldFactor: g.cfg.GateHoldFactor, GateHoldMin: g.cfg.GateHoldMin}, nil
++		}
++		f.waitLive = true
++		return h, f, s, st, g
++	}
++	gateKey := func(start time.Time) string { return fmt.Sprintf("task gate-100|%d", start.UnixNano()) }
++
++	tests := []struct {
++		name  string
++		setup func(f *noticeFake, s *severeFake, st *stallFake, g *gateHoldFake, start time.Time)
++		act   func(t *testing.T, h *passHarness, s *severeFake, start time.Time)
++		// wantChases are the slug and key of each chase; wantNotices the count of gate-hold notices.
++		wantChases  func(start time.Time) []string
++		wantNotices int
++	}{
++		{
++			name: "AHoldPastItsBoundUnderTrueSendsOneLineTheChase",
++			act: func(t *testing.T, h *passHarness, s *severeFake, start time.Time) {
++				h.tickAt(start, 52*time.Minute)
++				requireChases(t, s, 0)
++				h.tickAt(start, 53*time.Minute)
++				h.tick(true)
++				h.restartDobby()
++				h.tick(true)
++			},
++			wantChases: func(start time.Time) []string { return []string{gateKey(start)} },
++		},
++		{
++			name:  "UnderFalseTheNoticeGoesAndNoChase",
++			setup: func(_ *noticeFake, s *severeFake, _ *stallFake, _ *gateHoldFake, _ time.Time) { s.level = AutonomyOff },
++			act: func(_ *testing.T, h *passHarness, _ *severeFake, start time.Time) {
++				h.tickAt(start, 53*time.Minute)
++				h.tick(true)
++			},
++			wantNotices: 1,
++		},
++		{
++			name:  "AChaseHeldByAPauseLeavesTheNotice",
++			setup: func(f *noticeFake, _ *severeFake, _ *stallFake, _ *gateHoldFake, _ time.Time) { f.pause.Covered = true },
++			act: func(_ *testing.T, h *passHarness, _ *severeFake, start time.Time) {
++				h.tickAt(start, 53*time.Minute)
++				h.tick(true)
++			},
++			wantNotices: 1,
++		},
++		{
++			name: "AFailedChaseSendLeavesTheNotice",
++			setup: func(_ *noticeFake, s *severeFake, _ *stallFake, _ *gateHoldFake, _ time.Time) {
++				s.orchFails = []error{errors.New("creel down")}
++			},
++			act: func(_ *testing.T, h *passHarness, _ *severeFake, start time.Time) {
++				h.tickAt(start, 53*time.Minute)
++				h.tick(true)
++			},
++			wantChases:  func(start time.Time) []string { return []string{gateKey(start)} },
++			wantNotices: 1,
++		},
++		{
++			name: "FactorZeroOpensNoGateStallAndStillTheVerifyStall",
++			setup: func(_ *noticeFake, _ *severeFake, st *stallFake, g *gateHoldFake, start time.Time) {
++				g.cfg.GateHoldFactor = 0
++				st.verify, st.verifyRunning = VerifyReading{Started: start, PID: 300}, true
++			},
++			act: func(t *testing.T, h *passHarness, s *severeFake, start time.Time) {
++				h.tickAt(start, 29*time.Minute)
++				requireChases(t, s, 0)
++				h.tickAt(start, 30*time.Minute)
++				h.tickAt(start, 53*time.Minute)
++			},
++			wantChases: func(start time.Time) []string { return []string{fmt.Sprintf("task verify-300-%d", start.Unix())} },
++		},
++		{
++			name: "AMachineSleepInsideAGateHoldDoesNotCount",
++			act: func(t *testing.T, h *passHarness, s *severeFake, start time.Time) {
++				h.tickAt(start, 30*time.Minute)
++				h.clock.suspend(10 * time.Minute)
++				h.tickAt(start, 53*time.Minute)
++				requireChases(t, s, 0)
++				h.tickAt(start, 63*time.Minute)
++			},
++			wantChases: func(start time.Time) []string { return []string{gateKey(start)} },
++		},
++		{
++			name: "AMachineSleepInsideAVerifyDoesNotCount",
++			setup: func(_ *noticeFake, _ *severeFake, st *stallFake, g *gateHoldFake, start time.Time) {
++				g.cfg.GateHoldFactor = 0
++				st.verify, st.verifyRunning = VerifyReading{Started: start, PID: 300}, true
++			},
++			act: func(t *testing.T, h *passHarness, s *severeFake, start time.Time) {
++				h.tickAt(start, 15*time.Minute)
++				h.clock.suspend(10 * time.Minute)
++				h.tickAt(start, 30*time.Minute)
++				requireChases(t, s, 0)
++				h.tickAt(start, 41*time.Minute)
++			},
++			wantChases: func(start time.Time) []string { return []string{fmt.Sprintf("task verify-300-%d", start.Unix())} },
++		},
++		{
++			name: "AHoldUnderAnotherRunsWorktreeIsNeitherChasedNorNoticed",
++			setup: func(_ *noticeFake, _ *severeFake, _ *stallFake, g *gateHoldFake, _ time.Time) {
++				g.holders[0].Worktree = "/hub/other/sub"
++			},
++			act: func(_ *testing.T, h *passHarness, _ *severeFake, start time.Time) {
++				h.tickAt(start, 53*time.Minute)
++				h.tickAt(start, 2*time.Hour)
++			},
++		},
++		{
++			name: "AVerifyThatWaitsForASlotIsNotChased",
++			setup: func(_ *noticeFake, _ *severeFake, st *stallFake, g *gateHoldFake, start time.Time) {
++				g.cfg.GateHoldFactor = 0
++				st.verify = VerifyReading{Started: start, PID: 300}
++			},
++			act: func(_ *testing.T, h *passHarness, _ *severeFake, start time.Time) { h.tickAt(start, 2*time.Hour) },
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h, f, s, st, g := newGateStallHarness(t)
++			start := h.clock.now()
++			if tt.setup != nil {
++				tt.setup(f, s, st, g, start)
++			}
++			tt.act(t, h, s, start)
++			var want []string
++			if tt.wantChases != nil {
++				want = tt.wantChases(start)
++			}
++			if diff := cmp.Diff(want, chaseKeys(s.orch)); diff != "" {
++				t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
++			}
++			if len(g.posted) != tt.wantNotices {
++				t.Errorf("gate-hold notices = %q; want %d", g.posted, tt.wantNotices)
++			}
++			for _, line := range s.orch {
++				if !strings.HasSuffix(line, "way forward: "+gateWayForward) {
++					t.Errorf("chase = %q; want it to end with the gate stall's way forward", line)
++				}
++			}
++		})
++	}
++
++	t.Run("AFailedHoldersReadChasesNothingUntilItReadsAgain", func(t *testing.T) {
++		t.Parallel()
++		h, _, s, _, g := newGateStallHarness(t)
++		start := h.clock.now()
++		s.orchFails = []error{errors.New("creel down")}
++		h.tickAt(start, 53*time.Minute)
++		g.holdersErr = errors.New("slots unreadable")
++		h.tickAt(start, 54*time.Minute)
++		requireChases(t, s, 0)
++		g.holdersErr = nil
++		h.tickAt(start, 55*time.Minute)
++		requireChases(t, s, 1)
++		wantHead := "[dobby chase] " + gateKey(start) + ": a gate slot is held past its bound: slots 1;"
++		if !strings.HasPrefix(s.orch[0], wantHead) {
++			t.Errorf("chase = %q; want it to open %q", s.orch[0], wantHead)
++		}
++	})
++
++	t.Run("AFailedWorktreeReadDoesNotMakeTheHoldChasedTwice", func(t *testing.T) {
++		t.Parallel()
++		h, _, s, _, g := newGateStallHarness(t)
++		start := h.clock.now()
++		h.tickAt(start, 53*time.Minute)
++		requireChases(t, s, 1)
++		g.worktreeErr = errors.New("worktree unresolved")
++		h.tickAt(start, 54*time.Minute)
++		g.worktreeErr = nil
++		h.tickAt(start, 55*time.Minute)
++		requireChases(t, s, 1)
++	})
++
++	t.Run("TheGateChaseNamesTheHoldAsTheNoticeDoes", func(t *testing.T) {
++		t.Parallel()
++		h, _, s, _, _ := newGateStallHarness(t)
++		start := h.clock.now()
++		h.tickAt(start, 53*time.Minute)
++		requireChases(t, s, 1)
++		want := "[dobby chase] " + gateKey(start) + ": a gate slot is held past its bound: slots 1; tier tier3; site gate test tier3; " +
++			"started 2026-10-25T12:00:00Z; bound 52m30s; holder pid 100 /bin/lym cpu 1s; " +
++			"child pid 102 /tmp/x.test cpu 3s; child pid 101 /bin/go cpu 2s; " +
++			"outside the tree, carrying LYM_GATE_TEST_PID=100: pid 200 /usr/bin/tmux cpu 4s; way forward: " + gateWayForward
++		if s.orch[0] != want {
++			t.Errorf("chase = %q; want %q", s.orch[0], want)
++		}
++	})
++
++	t.Run("UnderFullTheGateStallIsPostedOneIntervalAfterItsChase", func(t *testing.T) {
++		t.Parallel()
++		h, _, s, _, _ := newGateStallHarness(t)
++		start := h.clock.now()
++		s.level = AutonomyFull
++		h.tickAt(start, 53*time.Minute)
++		h.tickAt(start, 62*time.Minute)
++		if len(s.slack) != 0 {
++			t.Fatalf("Slack posts before the interval = %q; want none", s.slack)
++		}
++		h.tickAt(start, 64*time.Minute)
++		h.tickAt(start, 2*time.Hour)
++		wantHead := "[operator] severe halt " + gateKey(start) + ": a gate slot held at Plan-Write past its bound for 64 minutes;"
++		if len(s.slack) != 1 || !strings.HasPrefix(s.slack[0], wantHead) {
++			t.Errorf("Slack posts = %q; want one opening %q", s.slack, wantHead)
++		}
++	})
++}
++
++func TestSevereHalts_RowOverrunStall(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	phase := func(seconds int64, runs int) map[string]map[string]PhaseMedianReading {
++		return map[string]map[string]PhaseMedianReading{"darn": {"write": {Seconds: seconds, Runs: runs}}}
++	}
++
++	t.Run("Bounds", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name       string
++			row        string
++			medians    map[string]map[string]PhaseMedianReading
++			mediansErr error
++			// boundMin is the bound in minutes the row's stall opens at.
++			boundMin int
++			// full runs the row under full autonomy, where a stall that is not slowness alone is also posted.
++			full bool
++		}{
++			{name: "APhaseOfFiveLandedRunsBoundsTheRowAtThreeMedians", row: "Darn-Write", medians: phase(1800, 5), boundMin: 90, full: true},
++			{name: "TheBoundIsNeverUnderSixtyMinutes", row: "Darn-Write", medians: phase(600, 5), boundMin: 60},
++			{name: "AThinPhaseTakesTheFallback", row: "Darn-Write", medians: phase(1800, 4), boundMin: 180},
++			{name: "ARecipeWithNoPhasesTakesTheFallback", row: "Darn-Write", medians: map[string]map[string]PhaseMedianReading{}, boundMin: 180},
++			{name: "ARowNoPhaseHoldsTakesTheFallback", row: "Odd-Row", medians: phase(1800, 5), boundMin: 180},
++			{name: "AFailedFirstComputationTakesTheFallback", row: "Darn-Write", mediansErr: errors.New("archive unreadable"), boundMin: 180},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h, f, s, st := newStallHarness(t)
++				t0 := h.clock.now()
++				h.d.deps.RunNotices.Quiet = 0
++				f.child.CurrentProducer, f.child.Recipe, f.child.HistoryLen = tt.row, "darn", 4
++				st.medians, st.mediansErr = tt.medians, tt.mediansErr
++				if tt.full {
++					s.level = AutonomyFull
++				}
++				bound := time.Duration(tt.boundMin) * time.Minute
++
++				h.probeAfter(bound - time.Minute)
++				h.probeAfter(time.Minute)
++				h.probeAfter(9 * time.Minute)
++				requireChases(t, s, 0)
++				h.probeAfter(time.Minute)
++				h.probeAfter(time.Hour)
++				// The chase goes ten minutes and forty seconds past the bound, the probe ticks' ten seconds each included.
++				want := fmt.Sprintf("[dobby chase] task overrun-%s-4: running at %s since %s, %d minutes of awake time, past its bound of %d minutes; way forward: %s",
++					tt.row, tt.row, t0.UTC().Format(time.RFC3339), tt.boundMin+10, tt.boundMin, overrunWayForward)
++				if diff := cmp.Diff([]string{want}, s.orch); diff != "" {
++					t.Errorf("chases mismatch (-want +got):\n%s", diff)
++				}
++				if len(s.slack) != 0 {
++					t.Errorf("Slack posts = %q; want none, since an overrun is never posted", s.slack)
++				}
++			})
++		}
++	})
++
++	// newOverrunHarness returns a stall harness whose child runs at Darn-Write in a darn run, with a 90-minute row bound.
++	// A zero Modified makes the child's first probe tick the row's first sight, so only the persisted sight keeps it.
++	newOverrunHarness := func(t *testing.T) (*passHarness, *noticeFake, *severeFake) {
++		h, f, s, st := newStallHarness(t)
++		h.d.deps.RunNotices.Quiet = 0
++		f.child.CurrentProducer, f.child.Recipe, f.child.HistoryLen, f.child.Modified = "Darn-Write", "darn", 4, time.Time{}
++		st.medians = phase(1800, 5)
++		return h, f, s
++	}
++
++	t.Run("AMachineSleepIsNotTimeAtTheRow", func(t *testing.T) {
++		t.Parallel()
++		h, f, s, st := newStallHarness(t)
++		h.d.deps.RunNotices.Quiet = 0
++		f.child.CurrentProducer, f.child.Recipe, f.child.HistoryLen = "Darn-Write", "darn", 4
++		st.medians = phase(1800, 5)
++		h.probeAfter(30 * time.Minute)
++		h.clock.suspend(20 * time.Minute)
++		h.probeAfter(40 * time.Minute)
++		h.probeAfter(11 * time.Minute)
++		h.probeAfter(11 * time.Minute)
++		requireChases(t, s, 0)
++		h.probeAfter(11 * time.Minute)
++		requireChases(t, s, 1)
++	})
++
++	t.Run("APauseIsNotTimeAtTheRow", func(t *testing.T) {
++		t.Parallel()
++		h, f, s, st := newStallHarness(t)
++		h.d.deps.RunNotices.Quiet = 0
++		f.child.CurrentProducer, f.child.Recipe, f.child.HistoryLen = "Darn-Write", "darn", 4
++		st.medians = phase(1800, 5)
++		h.probeAfter(30 * time.Minute)
++		pausedFrom := h.clock.now()
++		interval := pauserecord.Interval{Start: pausedFrom, End: pausedFrom.Add(20 * time.Minute)}
++		f.pause = pauserecord.Coverage{Covered: true, Intervals: []pauserecord.Interval{interval}}
++		h.probeAfter(20 * time.Minute)
++		f.pause = pauserecord.Coverage{Intervals: []pauserecord.Interval{interval}}
++		h.probeAfter(39 * time.Minute)
++		h.probeAfter(11 * time.Minute)
++		h.probeAfter(11 * time.Minute)
++		requireChases(t, s, 0)
++		h.probeAfter(11 * time.Minute)
++		requireChases(t, s, 1)
++	})
++
++	t.Run("TheRowSightSurvivesARestart", func(t *testing.T) {
++		t.Parallel()
++		h, _, s := newOverrunHarness(t)
++		h.probeAfter(time.Minute)
++		h.probeAfter(40 * time.Minute)
++		h.restartDobby()
++		h.probeAfter(49 * time.Minute)
++		h.probeAfter(time.Minute)
++		requireChases(t, s, 0)
++		h.probeAfter(11 * time.Minute)
++		requireChases(t, s, 1)
++	})
++
++	t.Run("TheRowSightSurvivesAPause", func(t *testing.T) {
++		t.Parallel()
++		h, f, s := newOverrunHarness(t)
++		h.probeAfter(time.Minute)
++		h.probeAfter(30 * time.Minute)
++		pausedFrom := h.clock.now()
++		interval := pauserecord.Interval{Start: pausedFrom, End: pausedFrom.Add(20 * time.Minute)}
++		f.pause = pauserecord.Coverage{Covered: true, Intervals: []pauserecord.Interval{interval}}
++		h.probeAfter(20 * time.Minute)
++		f.pause = pauserecord.Coverage{Intervals: []pauserecord.Interval{interval}}
++		h.probeAfter(59 * time.Minute)
++		h.probeAfter(time.Minute)
++		requireChases(t, s, 0)
++		h.probeAfter(11 * time.Minute)
++		requireChases(t, s, 1)
++	})
++
++	t.Run("DeclaredWaitsAreNotChased", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name     string
++			row      string
++			declared bool
++		}{
++			{name: "ADeclaredWait", row: "Darn-Write", declared: true},
++			{name: "BeamAwait", row: "Beam-Await"},
++			{name: "TheRaddleSplitApproval", row: "Raddle-Write", declared: true},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h, f, s, st := newStallHarness(t)
++				h.d.deps.RunNotices.Quiet = 0
++				f.child.CurrentProducer, f.child.Recipe = tt.row, "darn"
++				st.declared[tt.row] = tt.declared
++				h.probeAfter(5 * time.Hour)
++				h.probeAfter(time.Hour)
++				requireChases(t, s, 0)
++				if st.medianCalls != 0 {
++					t.Errorf("timing median computations = %d; want 0 while the run waits", st.medianCalls)
++				}
++			})
++		}
++	})
++
++	// standAt moves the harness's child to a new history length at Darn-Write, written now.
++	standAt := func(h *passHarness, f *noticeFake, historyLen int) {
++		f.child.HistoryLen, f.child.Modified = historyLen, h.clock.now()
++	}
++
++	t.Run("KeptMediansAreReusedAfterARestartUntilSixHoursOld", func(t *testing.T) {
++		t.Parallel()
++		h, f, _, st := newStallHarness(t)
++		h.d.deps.RunNotices.Quiet = 0
++		f.child.CurrentProducer, f.child.Recipe = "Darn-Write", "darn"
++		st.medians = phase(1800, 5)
++
++		h.probeAfter(30 * time.Minute)
++		if st.medianCalls != 0 {
++			t.Fatalf("timing median computations before a row stood an hour = %d; want 0", st.medianCalls)
++		}
++		h.probeAfter(31 * time.Minute)
++		if diff := cmp.Diff(&TimingMediansState{ComputedAt: h.clock.now(), Phases: st.medians}, h.stateRecord().TimingMedians); diff != "" {
++			t.Errorf("kept medians mismatch (-want +got):\n%s", diff)
++		}
++		h.restartDobby()
++		standAt(h, f, 5)
++		h.probeAfter(61 * time.Minute)
++		if st.medianCalls != 1 {
++			t.Errorf("timing median computations after a restart = %d; want the 1 before it", st.medianCalls)
++		}
++		standAt(h, f, 6)
++		h.probeAfter(6 * time.Hour)
++		if st.medianCalls != 2 {
++			t.Errorf("timing median computations once they are six hours old = %d; want 2", st.medianCalls)
++		}
++	})
++
++	t.Run("AFailedComputationKeepsThePreviousMedians", func(t *testing.T) {
++		t.Parallel()
++		h, f, s, st := newStallHarness(t)
++		h.d.deps.RunNotices.Quiet = 0
++		f.child.CurrentProducer, f.child.Recipe = "Darn-Write", "darn"
++		st.medians = phase(1800, 5)
++		h.probeAfter(61 * time.Minute)
++		// A declared wait lets the medians age past six hours with no row standing.
++		st.declared["Darn-Write"] = true
++		h.probeAfter(7 * time.Hour)
++		st.declared["Darn-Write"] = false
++		st.mediansErr = errors.New("archive unreadable")
++		standAt(h, f, 5)
++		h.probeAfter(89 * time.Minute)
++		h.probeAfter(time.Minute)
++		h.probeAfter(10 * time.Minute)
++		if st.medianCalls != 2 {
++			t.Errorf("timing median computations = %d; want the failed second one", st.medianCalls)
++		}
++		if keys := chaseKeys(s.orch); !cmp.Equal(keys, []string{"task overrun-Darn-Write-5"}) || !strings.Contains(s.orch[0], "past its bound of 90 minutes") {
++			t.Errorf("chases = %q; want one of overrun-Darn-Write-5 at the earlier medians' 90-minute bound", s.orch)
++		}
++	})
++}
+diff --git a/internal/dobbyengine/severe.go b/internal/dobbyengine/severe.go
+index 3f31986c9..bb781f9ef 100644
+--- a/internal/dobbyengine/severe.go
++++ b/internal/dobbyengine/severe.go
+@@ -1,8 +1,9 @@
+ // severe.go implements what reaches the operator of a run the dobby drives under autonomy.
+ // It posts each halt the settlement table makes severe to the hub's Slack program.
+ // It chases the orch about a stall it leaves unsettled past beam.halt_chase_min.
+-// It also chases an arbiter attempt left without a driver once the driver start grace has passed.
+-// Under full autonomy it also posts such a stall as severe.
++// It also chases an arbiter attempt left without a driver once the driver start grace has passed,
++// and a gate hold or a verify past its budget on the tick it passes it.
++// Under full autonomy it also posts such a stall as severe; an idle or row-overrun stall is chased and never posted.
+ // A batten run halted at one of its own rows gets its posts and chases as a running run's child does.
+ // It also warns the orch once per episode when autonomy is on and nothing lym posts can reach the operator on Slack.
+ 
+@@ -27,6 +28,13 @@ const chasePrefix = "[dobby chase]"
+ // severeHaltPrefix opens every severe post; the Slack relay mentions the operator on a post that opens with it.
+ const severeHaltPrefix = "[operator] severe halt"
+ 
++// The ways forward the chase lines of a running child's stalls name.
++const (
++	idleWayForward    = "ask the idle agent for its state through creel, and hold the run with `lym tender pause --hold` when it does not move"
++	gateWayForward    = "read the processes the gate holds, end the one that hangs, and hold the run with `lym tender pause --hold` when it does not move"
++	overrunWayForward = "read the run's agents, nudge the one at work through creel, and hold the run with `lym tender pause --hold` when it does not move"
++)
++
+ // The kinds of stall the dobby chases.
+ const (
+ 	// stallKindHalt is a halt handed back to the orch, `settle: orch`, that still stands.
+@@ -39,6 +47,15 @@ const (
+ 	stallKindArbiter = "arbiter"
+ 	// stallKindUnsettled is a halt with no settle stamp, with no driver and no arbiter at work.
+ 	stallKindUnsettled = "unsettled"
++	// stallKindIdle is a running child whose agents all stand idle past the quiet window.
++	// Its driver is alive and no wait is live or declared.
++	stallKindIdle = "idle"
++	// stallKindGate is a gate hold of a running run past its bound.
++	stallKindGate = "gate"
++	// stallKindVerify is a verify of a running run's tree that runs past beam.gate_hold_min.
++	stallKindVerify = "verify"
++	// stallKindOverrun is a running child that stands at one row past the row's bound, in no declared wait.
++	stallKindOverrun = "overrun"
+ )
+ 
+ // ErrNoOrchStrand is what the Orch seam returns when no orch strand is recorded to receive a line.
+@@ -108,6 +125,21 @@ type SevereDeps struct {
+ 	// BattenHalt reads the halt facts of the batten run slug's own stop at one of its rows, from its stop record.
+ 	// A nil BattenHalt reads no batten run's own stop, so none is posted or chased.
+ 	BattenHalt func(slug string) (HaltReading, error)
++	// AwaitRows are the rows at which a running child waits on something other than its agents.
++	// A child at one of them stands in a declared wait.
++	AwaitRows []string
++	// DeclaredWait reports whether the records of the run slug declare a wait of its child running at row.
++	// A nil DeclaredWait reads none.
++	DeclaredWait func(slug, row string) (bool, error)
++	// VerifyMarker reads the verify the task worktree of the run slug runs; running is false while none runs its command.
++	// A nil VerifyMarker reads no verify stall.
++	VerifyMarker func(slug string) (verify VerifyReading, running bool, err error)
++	// TimingMedians computes the median per-run time of each phase of each recipe over the landed runs since since.
++	// A nil TimingMedians or RowPhase bounds every row at the row-overrun fallback.
++	// The dobby's stop cancels ctx.
++	TimingMedians func(ctx context.Context, since time.Time) (map[string]map[string]PhaseMedianReading, error)
++	// RowPhase returns the phase holding row in a run of recipe, and whether any does.
++	RowPhase func(recipe, row string) (string, bool)
+ }
+ 
+ // SevereState is the dobby's memory of what it posted and chased about one run, and of the pauses over it.
+@@ -116,8 +148,11 @@ type SevereDeps struct {
+ type SevereState struct {
+ 	// Posts are the severe posts whose end event has not come, which the wait reminders remind of.
+ 	Posts []SeverePost `json:"posts,omitempty"`
+-	// Stalls are the stalls the run stands in: at most one of its own, and each open question.
++	// Stalls are the stalls the run stands in: at most one of its stop or driver, each open question,
++	// and those of a running child's agents, gate holds, verify and row.
+ 	Stalls []StallState `json:"stalls,omitempty"`
++	// Row is the row the running child stood at when first seen there, zero while the child is not running.
++	Row RowSight `json:"row,omitzero"`
+ 	// HeldAt is when a pause first covered the run, zero while none is seen to cover it.
+ 	HeldAt time.Time `json:"held_at,omitzero"`
+ 	// LiftedAt is when the last pause over the run was lifted, zero before any was.
+@@ -137,21 +172,31 @@ type SeverePost struct {
+ // It is a halt handed to the orch or a dead driver past its cap.
+ // It is an agent's open question or an arbiter attempt left without a driver.
+ // It is also a halt with no settle stamp that nothing works to settle.
++// A running child's stall is its agents idle, a gate hold or a verify past its budget, or a row past its bound.
+ type StallState struct {
+ 	// Key names the stall.
+ 	// A halt stall takes the halt's key.
+ 	// A dead driver's is `driver-<row>-<unix seconds>` and a question's is `question-<id>`.
+ 	// An arbiter stall's is `arbiter-<row>-<attempt number>`.
+ 	// An unsettled halt's is `unsettled-<row>-<history length>-<repeats>`.
++	// An idle stall's is `idle-<row>-<unix seconds of the newest activity>`.
++	// A gate stall's is `gate-<holder pid>|<start unix nanoseconds>`.
++	// A verify stall's is `verify-<pid>-<start unix seconds>`.
++	// A row-overrun stall's is `overrun-<row>-<history length>`.
+ 	Key string `json:"key"`
+-	// Kind is the stall's kind: a halt, a driver, a question, an arbiter or an unsettled halt.
++	// Kind is the stall's kind.
++	// It is a halt, a driver, a question, an arbiter, an unsettled halt, an idle child, a gate, a verify or an overrun.
+ 	Kind string `json:"kind"`
+ 	// Row is the row the stop stood at when the stall opened.
+ 	Row string `json:"row"`
+ 	// Since is when the stall began.
+ 	// That is the halt's status write, the first reading of the driver dead past its cap or the question's send time.
+-	// An arbiter or unsettled-halt stall begins at its first reading with nothing at work to settle its stop.
++	// An arbiter, unsettled-halt, idle or row-overrun stall begins at its first reading.
++	// A gate or verify stall begins at the start of its hold or verify.
+ 	Since time.Time `json:"since"`
++	// detail is what the chase line of an idle, gate, verify or row-overrun stall names.
++	// It is read anew on each tick and never kept.
++	detail string
+ 	// StatusModified is the child status's write time when a driver stall opened.
+ 	// A later write means a revived driver wrote it.
+ 	StatusModified time.Time `json:"status_modified,omitzero"`
+@@ -197,7 +242,8 @@ func (d *daemon) severeHalts(ctx context.Context, now time.Time) {
+ 		return
+ 	}
+ 	d.severeFailures.Recover("|config", "dobbyengine: the beam config loads again for the severe posts")
+-	chaseAfter := time.Duration(config.HaltChaseMin) * time.Minute
++	tick := stallTick{config: config, sleeps: current.Sleeps, medians: current.TimingMedians}
++	tick.holds, tick.holdsRead = d.readStallHolds(config)
+ 	var autonomous []string
+ 	// mayBeOn is true while any listed run, driven or not, has autonomy on or a level that does not read.
+ 	mayBeOn := false
+@@ -222,7 +268,7 @@ func (d *daemon) severeHalts(ctx context.Context, now time.Time) {
+ 			next = SevereState{}
+ 			if level.On() {
+ 				autonomous = append(autonomous, run.Slug)
+-				next = d.severeRun(ctx, now, run, level, recorded, chaseAfter, current.Sleeps)
++				next = d.severeRun(ctx, now, run, level, recorded, tick)
+ 			}
+ 		}
+ 		if !sameSevere(recorded, next) {
+@@ -234,13 +280,16 @@ func (d *daemon) severeHalts(ctx context.Context, now time.Time) {
+ 
+ // severeRun returns the memory of run after this tick's severe post, chases and stall posts, given recorded.
+ // A halt whose verdict is operator is posted at once.
+-// A stall is chased once it has stood chaseAfter, an arbiter stall once it has stood driverStartGrace.
+-// Under full autonomy it is posted as severe once the chase has stood chaseAfter.
+-// An arbiter or unsettled-halt stall counts awake time, net of sleeps, the machine sleeps the state record holds.
++// A stall is chased once it has stood beam.halt_chase_min, an arbiter stall once it has stood driverStartGrace,
++// and a gate or verify stall on the tick it opens.
++// Under full autonomy a stall that is not slowness alone is posted as severe.
++// The post comes once the chase has stood beam.halt_chase_min.
++// Every stall but a halt, driver or question stall counts awake time, net of the machine sleeps the state record holds.
+ // A post stays in the memory until its end event: the run leaving the halt, or the stall ending or being held.
+ // A stop, a pause record or a liveness that does not read keeps the recorded memory.
+-func (d *daemon) severeRun(ctx context.Context, now time.Time, run RunView, level AutonomyLevel, recorded SevereState, chaseAfter time.Duration, sleeps []pauserecord.Interval) SevereState {
++func (d *daemon) severeRun(ctx context.Context, now time.Time, run RunView, level AutonomyLevel, recorded SevereState, tick stallTick) SevereState {
+ 	slug := run.Slug
++	chaseAfter := time.Duration(tick.config.HaltChaseMin) * time.Minute
+ 	stop, ok := d.readSevereStop(slug, run)
+ 	if !ok {
+ 		return recorded
+@@ -260,6 +309,8 @@ func (d *daemon) severeRun(ctx context.Context, now time.Time, run RunView, leve
+ 	var next SevereState
+ 	// unasked is true while the open questions do not read, and no question is then chased.
+ 	unasked := false
++	// unreadKinds are the stall kinds whose read failed this tick, and none of their stalls is chased.
++	var unreadKinds []string
+ 	if pause.Covered {
+ 		next = holdSevere(recorded, now)
+ 	} else {
+@@ -277,6 +328,11 @@ func (d *daemon) severeRun(ctx context.Context, now time.Time, run RunView, leve
+ 		var questions []StallState
+ 		questions, unasked = d.readQuestionStalls(ctx, now, slug, child, recorded.Stalls, next.LiftedAt)
+ 		next.Stalls = append(next.Stalls, questions...)
++		if child.State == childStateRunning && !stop.battenRun {
++			var running []StallState
++			running, next.Row, unreadKinds = d.readRunningStalls(ctx, now, run, child, pause.Intervals, recorded, tick, next.LiftedAt)
++			next.Stalls = append(next.Stalls, running...)
++		}
+ 	}
+ 
+ 	next.Posts = openPosts(recorded.Posts, next.Stalls, haltKey)
+@@ -291,15 +347,19 @@ func (d *daemon) severeRun(ctx context.Context, now time.Time, run RunView, leve
+ 		if unasked && next.Stalls[i].Kind == stallKindQuestion {
+ 			continue
+ 		}
+-		d.chaseStall(ctx, now, slug, level, child, &next.Stalls[i], &next.Posts, chaseAfter, sleeps)
++		if slices.Contains(unreadKinds, next.Stalls[i].Kind) {
++			continue
++		}
++		d.chaseStall(ctx, now, slug, level, child, &next.Stalls[i], &next.Posts, chaseAfter, tick.sleeps)
+ 	}
+ 	return next
+ }
+ 
+ // holdSevere returns memory with the run and every stall held since now, unless held already.
+ // The held stalls' posts are left out, so their reminders stop.
++// The row sight is kept, since the row clock leaves paused intervals out.
+ func holdSevere(memory SevereState, now time.Time) SevereState {
+-	held := SevereState{HeldAt: memory.HeldAt, LiftedAt: memory.LiftedAt}
++	held := SevereState{HeldAt: memory.HeldAt, LiftedAt: memory.LiftedAt, Row: memory.Row}
+ 	if held.HeldAt.IsZero() {
+ 		held.HeldAt = now
+ 	}
+@@ -443,10 +503,11 @@ func (d *daemon) readQuestionStalls(ctx context.Context, now time.Time, slug str
+ }
+ 
+ // chaseStall sends stall its chase line once it has stood chaseAfter.
+-// An arbiter stall is chased once it has stood driverStartGrace.
++// An arbiter stall is chased once it has stood driverStartGrace, and a gate or verify stall at once.
+ // Under full autonomy a chase that finds no orch strand counts as sent, so the post still follows.
+ // Under full autonomy it posts the stall as severe once the chase has stood chaseAfter more.
+-// An arbiter or unsettled-halt stall counts awake time net of sleeps, and any other wall time.
++// An idle or row-overrun stall, being slowness alone, is never posted.
++// A halt, driver or question stall counts wall time, and any other awake time net of sleeps.
+ // It appends that post to posts.
+ // The line of a post made while the orch's slack button is off or unreadable goes to the orch too.
+ // The relay drops the post while the button is off.
+@@ -473,7 +534,7 @@ func (d *daemon) chaseStall(ctx context.Context, now time.Time, slug string, lev
+ 		return
+ 	}
+ 	if stall.PostedAt.IsZero() {
+-		if level != AutonomyFull || stood(stall.ChasedAt) < chaseAfter {
++		if level != AutonomyFull || slowKind(stall.Kind) || stood(stall.ChasedAt) < chaseAfter {
+ 			return
+ 		}
+ 		if err := seams.Slack(ctx, stallPostLine(now, slug, child, *stall)); err != nil {
+@@ -523,6 +584,15 @@ func (d *daemon) chaseLine(now time.Time, slug string, child ChildReading, stall
+ 	case stallKindArbiter:
+ 		return fmt.Sprintf("%s %s %s: %s at %s with its arbiter missing for %d minutes, no driver holding the run and no arbiter strand live; way forward: settle the stop yourself as a hand-back of the arbiter",
+ 			chasePrefix, slug, stall.Key, child.State, stall.Row, minutes)
++	case stallKindIdle:
++		return fmt.Sprintf("%s %s %s: running at %s with every agent idle since %s, its driver alive and no wait recorded; way forward: %s",
++			chasePrefix, slug, stall.Key, stall.Row, stall.detail, idleWayForward)
++	case stallKindGate:
++		return fmt.Sprintf("%s %s %s: %s; way forward: %s", chasePrefix, slug, stall.Key, stall.detail, gateWayForward)
++	case stallKindVerify:
++		return fmt.Sprintf("%s %s %s: running at %s, %s; way forward: %s", chasePrefix, slug, stall.Key, stall.Row, stall.detail, gateWayForward)
++	case stallKindOverrun:
++		return fmt.Sprintf("%s %s %s: running at %s %s; way forward: %s", chasePrefix, slug, stall.Key, stall.Row, stall.detail, overrunWayForward)
+ 	case stallKindUnsettled:
+ 		line = fmt.Sprintf("%s %s %s: %s at %s for %d minutes with no settle stamp, no driver holding the run and no arbiter strand live; way forward: settle the halt",
+ 			chasePrefix, slug, stall.Key, child.State, stall.Row, minutes)
+@@ -576,6 +646,10 @@ func stallPostLine(now time.Time, slug string, child ChildReading, stall StallSt
+ 		what = fmt.Sprintf("%s at %s with its arbiter missing", child.State, stall.Row)
+ 	case stallKindUnsettled:
+ 		what = fmt.Sprintf("%s at %s with no settle stamp", child.State, stall.Row)
++	case stallKindGate:
++		what = fmt.Sprintf("a gate slot held at %s past its bound", stall.Row)
++	case stallKindVerify:
++		what = fmt.Sprintf("the verify at %s running past %s", stall.Row, keyName(gateHoldMinKey))
+ 	}
+ 	return fmt.Sprintf("%s %s %s: %s for %d minutes; nothing settled it since its chase fell due at %s; way forward: reply here with how to settle it",
+ 		severeHaltPrefix, slug, stall.Key, what, int(now.Sub(stall.Since).Minutes()), stall.ChasedAt.UTC().Format(time.RFC3339))
+@@ -665,11 +739,12 @@ func postedKey(posts []SeverePost, key string) bool {
+ 	return slices.ContainsFunc(posts, func(post SeverePost) bool { return post.Key == key })
+ }
+ 
+-// sameSevere reports whether two memories hold the same posts, stalls and pause times.
++// sameSevere reports whether two memories hold the same posts, stalls, row sight and pause times.
+ func sameSevere(a, b SevereState) bool {
+ 	samePosts := slices.EqualFunc(a.Posts, b.Posts, func(x, y SeverePost) bool { return x.Key == y.Key && x.At.Equal(y.At) })
+ 	samePause := a.HeldAt.Equal(b.HeldAt) && a.LiftedAt.Equal(b.LiftedAt)
+-	return samePosts && samePause && slices.EqualFunc(a.Stalls, b.Stalls, sameStall)
++	sameRow := a.Row.Row == b.Row.Row && a.Row.HistoryLen == b.Row.HistoryLen && a.Row.Since.Equal(b.Row.Since)
++	return samePosts && samePause && sameRow && slices.EqualFunc(a.Stalls, b.Stalls, sameStall)
+ }
+ 
+ // sameStall reports whether two stalls hold the same facts, comparing times as instants.
+diff --git a/internal/dobbyengine/severe_test.go b/internal/dobbyengine/severe_test.go
+index b5c1e0ac8..4a247eb70 100644
+--- a/internal/dobbyengine/severe_test.go
++++ b/internal/dobbyengine/severe_test.go
+@@ -491,6 +491,9 @@ func TestSevereHalts_StallChase(t *testing.T) {
+ 			name: "AQuestionAskedUnderAPauseCountsTheIntervalFromTheLift",
+ 			setup: func(h *passHarness, f *noticeFake, s *severeFake) {
+ 				asked(h, f, s)
++				// The hour of pause leaves the idle agents past the quiet window.
++				// A zero quiet window keeps the idle stall out of the orch's lines.
++				h.d.deps.RunNotices.Quiet = 0
+ 				f.pause.Covered = true
+ 			},
+ 			act: func(h *passHarness, f *noticeFake, _ *severeFake) {
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 21e2f65f2..ea50c67f7 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -59,6 +59,8 @@ type State struct {
+ 	PushPeriod *PushPeriod `json:"push_period,omitempty"`
+ 	// SlackReachWarned reports whether the current episode's warning that lym's Slack posts reach no operator went out.
+ 	SlackReachWarned bool `json:"slack_reach_warned,omitempty"`
++	// TimingMedians are the phase medians the row-overrun bound was last computed from, nil before the first computation.
++	TimingMedians *TimingMediansState `json:"timing_medians,omitempty"`
+ }
+ 
+ // PushPeriod is one stretch of time in which a push or a network wait stood owed.
+diff --git a/internal/dobbyengine/stopstall.go b/internal/dobbyengine/stopstall.go
+index 8af9ee325..2a1167ddb 100644
+--- a/internal/dobbyengine/stopstall.go
++++ b/internal/dobbyengine/stopstall.go
+@@ -155,21 +155,27 @@ func (d *daemon) settlingLive(ctx context.Context, slug string, stop severeStop)
+ }
+ 
+ // stallElapsed returns the time from from to now a stall of kind counts toward its chase and its severe post:
+-// awake time net of the machine sleeps in sleeps for an arbiter or unsettled-halt stall, and wall time for any other.
++// wall time for a halt, driver or question stall, and awake time net of the machine sleeps in sleeps for any other.
+ func stallElapsed(kind string, from, now time.Time, sleeps []pauserecord.Interval) time.Duration {
+-	if kind == stallKindArbiter || kind == stallKindUnsettled {
+-		return pauserecord.AwakeSince(from, now, sleeps)
++	switch kind {
++	case stallKindHalt, stallKindDriver, stallKindQuestion:
++		return now.Sub(from)
+ 	}
+-	return now.Sub(from)
++	return pauserecord.AwakeSince(from, now, sleeps)
+ }
+ 
+ // chaseDue returns how long a stall of kind stands before its chase.
+-// An arbiter stall waits driverStartGrace; any other waits chaseAfter.
++// An arbiter stall waits driverStartGrace.
++// A gate or verify stall waits nothing past the bound that opened it.
++// Any other stall waits chaseAfter.
+ // The grace is the gap between an arbiter's spawn and its strand's record.
+ // The strand may not yet read live in it.
+ func chaseDue(kind string, chaseAfter time.Duration) time.Duration {
+-	if kind == stallKindArbiter {
++	switch kind {
++	case stallKindArbiter:
+ 		return driverStartGrace
++	case stallKindGate, stallKindVerify:
++		return 0
+ 	}
+ 	return chaseAfter
+ }
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index bd959496a..7699eea69 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -11,6 +11,6 @@ run_watch: "stops"  # per task: which changes of a task's run dobby mails the or
+ window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request
+ plan_ahead: true  # per task: whether dobby may start a released task before its dependencies land, once each one's plan is approved: true or false; only a task whose recipe waits for its dependencies at a Dependency-Await row and needs no Discussion starts so, and a dependency that itself started ahead of its own holds the task back; decided like beam.pull_request
+ account: "default"  # per task: the Claude account the worktree's sessions run under: default (this machine's own login), auto (the registered account with the most quota left, picked when the worktree's account is first resolved) or a number claude.registered_accounts registers on this machine, such as 2; the prime's and a beam's own value follows this at each launch, a task takes the value of the beams above it and the prime once, and a task's own beam.yaml never sets it; lym claude account set moves a task worktree that already runs
+-gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time; 0 sends no gate-hold notice
+-gate_hold_min: 90  # the minutes the gate-hold bound is for a holder with no tier or a tier with no gate.tiers.<tier>.timeout_min; at least 1
+-halt_chase_min: 10  # under beam.autonomy true or full, the minutes a halt handed to the orch, a dead driver past its respawn cap, an agent's unanswered creel question or a halt no hand-back stamped with who settles it (counted in awake time) stands before dobby chases the orch once, while an arbiter attempt left without a driver is chased after the driver start grace instead; under full, a stall still standing this many minutes after the chase is posted to Slack as a severe halt; at least 1
++gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time, and under beam.autonomy true or full chases the orch about it in place of the notice; 0 sends neither
++gate_hold_min: 90  # the minutes the gate-hold bound is for a holder with no tier or a tier with no gate.tiers.<tier>.timeout_min, and under beam.autonomy true or full the minutes of awake time a run's verify runs before dobby chases the orch about it; at least 1
++halt_chase_min: 10  # under beam.autonomy true or full, the minutes a halt handed to the orch, a dead driver past its respawn cap, an agent's unanswered creel question or a halt no hand-back stamped with who settles it (counted in awake time) stands before dobby chases the orch once, while an arbiter attempt left without a driver is chased after the driver start grace instead; a running run whose agents are all idle past the quiet window with no recorded wait, or whose row stands past its usual time, is chased this many minutes after that opens and never posted; under full, a stall still standing this many minutes after the chase is posted to Slack as a severe halt; at least 1
+diff --git a/internal/reportcli/timing.go b/internal/reportcli/timing.go
+index 8962f0b6d..acc76c0bb 100644
+--- a/internal/reportcli/timing.go
++++ b/internal/reportcli/timing.go
+@@ -71,23 +71,7 @@ Example:
+ 			if err != nil {
+ 				return fail(err)
+ 			}
+-			geometry, err := PrimeGeometry(location)
+-			if err != nil {
+-				return fail(err)
+-			}
+-			if options.Live, err = livePairs(location); err != nil {
+-				return fail(err)
+-			}
+-			sources, err := reportengine.Open(geometry)
+-			if err != nil {
+-				return fail(err)
+-			}
+-			pause, err := hubgeom.PauseGeometry(location)
+-			if err != nil {
+-				return fail(err)
+-			}
+-			options.Sleeps, options.SleepNote = machineSleeps(ctx, pause.RecordPath, time.Now().UTC())
+-			report, err := reportengine.ComputeTiming(sources, options)
++			report, err := ComputeTiming(ctx, location, options)
+ 			if err != nil {
+ 				return fail(err)
+ 			}
+@@ -137,6 +121,29 @@ func parseTimingOptions(since, by, format string, now time.Time) (reportengine.T
+ 	return options, nil
+ }
+ 
++// ComputeTiming computes the timing report of the hub whose prime is location, over the window and buckets options name.
++// It fills options' live pairs and machine sleeps itself:
++// the sleeps come from the systemd journal, or from the hub's recorded pauses when the journal cannot be read.
++func ComputeTiming(ctx context.Context, location *lymcwd.Location, options reportengine.TimingOptions) (reportengine.TimingReport, error) {
++	geometry, err := PrimeGeometry(location)
++	if err != nil {
++		return reportengine.TimingReport{}, err
++	}
++	if options.Live, err = livePairs(location); err != nil {
++		return reportengine.TimingReport{}, err
++	}
++	sources, err := reportengine.Open(geometry)
++	if err != nil {
++		return reportengine.TimingReport{}, err
++	}
++	pause, err := hubgeom.PauseGeometry(location)
++	if err != nil {
++		return reportengine.TimingReport{}, err
++	}
++	options.Sleeps, options.SleepNote = machineSleeps(ctx, pause.RecordPath, time.Now().UTC())
++	return reportengine.ComputeTiming(sources, options)
++}
++
+ // livePairs returns the slugs whose pair is live: the base names of the hub's code worktrees other than the main one.
+ // The engine reads the record branch of any pair whose slug is not among them as abandoned.
+ func livePairs(location *lymcwd.Location) ([]string, error) {
+diff --git a/internal/reportengine/timingspans.go b/internal/reportengine/timingspans.go
+index 264fda0cf..fb5705749 100644
+--- a/internal/reportengine/timingspans.go
++++ b/internal/reportengine/timingspans.go
+@@ -142,8 +142,8 @@ func rowFamily(name string) string {
+ 	return family
+ }
+ 
+-// childRowPhase returns the phase of a row of a recipe's run by name and whether the recipe's phase table names it.
+-func childRowPhase(recipe, producer string) (string, bool) {
++// RowPhase returns the phase of a row of a recipe's run by name and whether the recipe's phase table names it.
++func RowPhase(recipe, producer string) (string, bool) {
+ 	table := recipePhaseTables[recipe]
+ 	if phase, ok := table.exact[producer]; ok {
+ 		return phase, true
+@@ -255,7 +255,7 @@ func mergeRows(row RunRow) ([]timedRow, []Finding) {
+ func phaseOf(recipe string, rows []timedRow, index int) (string, bool) {
+ 	row := rows[index]
+ 	if !row.batten {
+-		if phase, ok := childRowPhase(recipe, row.producer); ok {
++		if phase, ok := RowPhase(recipe, row.producer); ok {
+ 			return phase, true
+ 		}
+ 		return PhaseOther, false
+@@ -267,7 +267,7 @@ func phaseOf(recipe string, rows []timedRow, index int) (string, bool) {
+ 			return PhasePaused, true
+ 		}
+ 		if ok && change.Producer != "" {
+-			if phase, known := childRowPhase(recipe, change.Producer); known {
++			if phase, known := RowPhase(recipe, change.Producer); known {
+ 				return phase, true
+ 			}
+ 		}
+@@ -275,7 +275,7 @@ func phaseOf(recipe string, rows []timedRow, index int) (string, bool) {
+ 			if rows[i].batten {
+ 				continue
+ 			}
+-			if phase, known := childRowPhase(recipe, rows[i].producer); known {
++			if phase, known := RowPhase(recipe, rows[i].producer); known {
+ 				return phase, true
+ 			}
+ 		}
+@@ -358,7 +358,7 @@ func timeRun(row RunRow, opts TimingOptions, snapshot time.Time) (TimingRun, []F
+ 	}
+ 
+ 	if row.inFlight && snapshot.After(latest) {
+-		phase, known := childRowPhase(row.Recipe, row.currentProducer)
++		phase, known := RowPhase(row.Recipe, row.currentProducer)
+ 		if standsPaused(rows) {
+ 			phase, known = PhasePaused, true
+ 		}
