@@ -1000,30 +1000,6 @@
       "revised": "2026-12-02T18:13:42Z"
     },
     {
-      "id": 2166,
-      "handle": "T9",
-      "slug": "farm-tmux-rest-diagnose",
-      "title": "Diagnose what the farm tmux fix leaves open",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Whole tmux-tier packages on the farm after the SHELL/locale fix, the unrun tests, the idle binary and lymfarm signal 11",
-      "body": "## Seen (2026-12-02)\n\n`farm-tmux-tier-fails` (report `docs/research/gate/septim-farm-tmux-tier-2026-12-02.md`) left these open:\n\n- No whole package ran on the farm, so whether `SHELL` and a UTF-8 locale clear every failure of the trial is not measured.\n- `TestRunnerMode` and `TestSmokeStatusStrandAcrossDriverSeeds`, both in the trial's failure list, were not run.\n- A `reedengine.test` binary idled on the farm for over 16 minutes; what held it was not found.\n- What ends `lymfarm` with signal 11 in Septim's kernel log was not traced.\n\n## Work\n\nDiagnose and report only; change no lym code.\nThe report goes in `docs/research/gate/`, and each finding that needs a fix is named as a proposed fix.\n\n- Septim's WSL2 is reached as root with `ssh -p 2222 root@septim.lan`.\n  Never touch the farm's own tmux session `lymfarm` (socket `/tmp/tmux-0/default`), and never stop `lymfarm` without asking the parent.\n- Run any sampler or long watch loop with `run_in_background`, bounded to what it watches; never block the session on one.\n\n## Cap\n\n- 2 `lym gate test --tier 2` calls on the farm, each naming one tmux-tier package (`./internal/reedengine`, then one more the first run points at).\n- 1 `lym gate test --tier 1` call on the farm naming `./internal/farmserve` and the filter `TestRunnerMode`.\n- At most 10 runs of a single test (one `-run` filter each) on Septim over SSH, for the idle binary and the signal 11.\n",
-      "status": "done",
-      "created": "2026-12-02T18:29:17Z",
-      "revised": "2026-12-02T18:29:18Z",
-      "released": "2026-12-02T18:29:19Z",
-      "profile": "docs",
-      "project": "gate-farm"
-    },
-    {
       "id": 2167,
       "handle": "E5",
       "slug": "board-account-always",
@@ -1078,7 +1054,7 @@
       "isolated": false,
       "brief": "Drop DefaultUpdateEvery: a deploy reaches the farm as soon as its runs drain",
       "body": "## Seen (2026-12-02)\n\nA farm takes at most one server update per `DefaultUpdateEvery` (10 minutes, `internal/farmserve/update.go`), a guard against callers of different builds swapping the farm back and forth.\nEvery caller sends the `lymfarm` installed beside the hub's `lym`, so a new build reaches the farm only through a deploy, and the guard only delays a deploy:\non 2026-12-02 Septim swapped at 19:04:56Z, and the deploy of ff14cb361 a minute later had to wait until 19:15Z, holding `farm-tmux-rest-diagnose` idle.\n\n## Idea\n\nDrop the gap: a farm takes a caller's build as soon as its runs drain, one update at a time as now.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-02T19:06:42Z",
       "revised": "2026-12-02T19:12:53Z",
       "released": "2026-12-02T19:12:54Z",
@@ -1100,7 +1076,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "farm-tmux-rest-diagnose",
         "farm-update-no-gap"
       ],
       "isolated": false,
