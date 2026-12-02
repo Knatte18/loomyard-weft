@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "d74216c689c4f1737b2d467a9836fba02d1488fe",
+  "added_decisions": [
+    {
+      "title": "Two tmux-tier measurement calls for the time cap",
+      "digest": "f07e103aab1f6e0d985f19cb9e9a22e362f07b2ad08f00c01d9603e3926a7f4b"
+    },
+    {
+      "title": "Run the moved tmux-tier tests before the after-measurement",
+      "digest": "c139ece676918fbd93eea9e019d327bb575479f006aaa237b73cf0693ae8cdc1"
+    }
+  ]
+}
