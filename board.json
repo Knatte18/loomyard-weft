@@ -415,13 +415,11 @@
         325
       ],
       "recipe": "darn",
-      "depends_on": [
-        "fabric-git-reads-typed"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #325](https://github.com/Knatte18/loomyard/issues/325).\n\n## What was seen\n\nTo review a pull request a colleague opened on the hub's repository, the orch had to put four steps together by hand:\n\n1. `git fetch origin \u003cbranch\u003e` in the prime.\n2. `lym fabric add \u003cslug\u003e`, which forks a throwaway branch (`\u003cuser\u003e/\u003cslug\u003e`) from the prime's HEAD and pushes it and its records branch.\n3. `lym fabric checkout \u003cpr-branch\u003e` in the new pair, which switches the warp to the remote branch and creates a `\u003cpr-branch\u003e-weft` records branch.\n4. `lym shuttle open --role \u003cname\u003e --model ... --skill ...` in the pair, for an interactive agent to discuss the pull request with the operator.\n\nIts side effects:\n\n- An empty `\u003cuser\u003e/\u003cslug\u003e` branch on origin that nothing uses.\n- A records branch named after someone else's branch.\n- A dobby orphan-pair notice, since no board entry or batten record names the pair, with a teardown 24 hours later.\n\nThe orch also has to check by hand that the warp tracks the existing remote branch at its head, and has not forked a new local branch of the same name.\n\n## Wish\n\nOne verb, such as `lym fabric review \u003cpr-number\u003e` or `lym pr review \u003cpr-number\u003e`, that:\n\n- Resolves the pull request's head branch through `gh`, fetches it and makes a pair whose warp checks out that branch, tracking origin at its remote head, with no throwaway branch forked or pushed.\n- Keeps the pair's records local, or under a name that cannot collide with the author's branches.\n- Records the pair as a review pair, so dobby does not report it as an orphan, and removes it when the pull request closes or the operator removes it.\n- Opens an interactive review agent in the pair that has the pull request number and loads the hub's review skills, like `lym shuttle open`.\n- Refuses a pull request from a fork, or handles it explicitly.\n- Never pushes to the author's branch unless the operator asks.",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-01T08:50:34Z",
       "revised": "2026-12-02T12:34:05Z",
       "released": "2026-12-02T12:10:00Z",
@@ -554,32 +552,6 @@
       "project": "gate-farm"
     },
     {
-      "id": 2114,
-      "handle": "T6",
-      "slug": "fabric-git-reads-typed",
-      "title": "Engine git-output parsers move into internal/gitrepo typed reads, with one ahead-and-behind count per pair",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric",
-        "git"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: the engine's parsers of porcelain status, `worktree list`, `ls-remote` heads and tags, `ls-tree`, `diff-tree`, numstat, `ls-files -z`, `check-ignore -z`, `branch --format` and log output, in `destroy.go`, `pushclassified.go`, `remoteleftover.go`, `worktreelist.go`, `linechange.go`, `dirtiness.go` and about 25 other engine files; the broad tests as the behaviour guard\nDelivers: D4's parser step: each parse becomes an `internal/gitrepo` typed read, or goes where an in-process read replaces it, and its engine callers call that read; destroy.go's parsed reads move the same way while its destructive git calls stay; a read moved into gitrepo removes only a temporary directory it made through `internal/lymtemp`; a moved parser takes no engine test with it, and gains a gitrepo test only where no gitrepo test reaches it. D4's ahead-and-behind step: one `rev-list --left-right --count A...B` typed read, which replaces the engine's paired `IsAncestor`, `CommitsNotIn`, `HasUnpushed` and `HasUnpulled` reads of one pair; those methods stay for callers outside fabric. Each new read that runs git joins `gitrepoPinnedRunBoundMethods`. D8 and D9 bound the change: git commands may change, what each verb leaves and the exported API stay\nExports: the typed reads in internal/gitrepo, the ahead-and-behind read among them, that fabric-reader-first and fabric-runners-first call\n\nThe part changes these packages:\n\n- internal/gitrepo (about 1100 changed lines)\n- internal/fabricengine (about 550 changed lines)\n- cmd/lym (about 50 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-02T07:32:49Z",
-      "revised": "2026-12-02T07:32:49Z",
-      "released": "2026-12-02T12:06:47Z",
-      "profile": "solid",
-      "project": "fabric-core",
-      "discussed": true,
-      "record_body_sha256": "d3dfe39d7d906d24ef8ae78ec9483ddc631e5f58901e06ab81ee01720b3973d2"
-    },
-    {
       "id": 2115,
       "handle": "T18",
       "slug": "fabric-core-last-rules",
@@ -592,7 +564,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "fabric-git-reads-typed",
         "pr-review-pair-verb"
       ],
       "isolated": false,

@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-fabric-core-last-rules.md)
 
-Depends on: [`fabric-git-reads-typed`](design-fabric-git-reads-typed.md), [`pr-review-pair-verb`](design-pr-review-pair-verb.md)
+Depends on: [`pr-review-pair-verb`](design-pr-review-pair-verb.md)
 
 Filed from the Sketch `fabric-engine-redesign`.
 
