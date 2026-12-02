@@ -1,6 +1,6 @@
 # Cut the Go test packages over one minute to broad tests
 
-`cut-slow-test-packages` · Task · enhancement, testkit · running · Code-Bouncer
+`cut-slow-test-packages` · Task · enhancement, testkit · running · Drift-Recheck
 
 ## Seen (2026-12-01)
 
