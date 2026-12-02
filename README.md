@@ -27,7 +27,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Risk rank lays the whole review profile, and the risk budget code meets its patterns** | [`risk-budget-full-profile`](design-risk-budget-full-profile.md) | darn | Code-Burler-Fix | neve |  | 12h<br>10h | loom, gate, profiles |
-| T9 | **Patterns and review rubrics ask for few broad tests, never one per case** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) | darn | starting · Seed-Child | neve |  | 10h<br>10h | pattern, gate, testkit, stencil, burler, loom |
+| T9 | **Patterns and review rubrics ask for few broad tests, never one per case** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) | darn | starting · Seed-IDE | neve |  | 10h<br>10h | pattern, gate, testkit, stencil, burler, loom |
 
 ### Ready (1)
 
@@ -229,9 +229,3 @@ Owner `neve`
 | F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) |  | 23h<br>19h | claude, batten |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 3d<br>1d | shed, weaver |
 | F5 |  | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) |  | 22h<br>22h | fabric, shuttle |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T2 | **Landing pusher stops on a pruned run and leaves main unpushed**<br>• A stale ledger landing whose board entry was pruned fails DoneWrite and blocks every later push of main. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) |  | 11h<br>11h | landing, deploy |
