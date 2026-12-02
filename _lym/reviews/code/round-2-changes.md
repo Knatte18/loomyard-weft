@@ -1,0 +1,11 @@
+docs/overview.md
+internal/farmlisten/relay_test.go
+internal/farmserve/doc.go
+internal/farmserve/handoff.go
+internal/farmserve/provision.go
+internal/farmserve/serve.go
+internal/farmserve/serve_test.go
+internal/farmserve/update.go
+internal/farmserve/update_integration_linux_test.go
+internal/farmserve/update_test.go
+internal/farmwire/pairing_test.go
