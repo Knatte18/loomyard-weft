@@ -1,0 +1,17 @@
+{
+  "slug": "farm-update-no-gap",
+  "handle": "T3",
+  "title": "A farm takes a new server build without the 10-minute gap",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b67f0ce6c147ba29e457bd3eb0a87880105d314f",
+  "landing_time": "2026-12-02T19:33:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
