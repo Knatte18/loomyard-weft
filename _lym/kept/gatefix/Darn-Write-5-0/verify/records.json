@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "a65f04a712155bd1760b86a0a4a8242e",
+    "sessionId": "5c4b985e-22f8-44c6-8652-93b31958769e",
+    "engine": "claude",
+    "spawnedAt": "2026-12-02T20:46:40Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/seat-death-api-error-transient/.lym/shuttle/4a665f6bb5d2b463e11decbf2aa3905f",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/seat-death-api-error-transient/.lym/shuttle/4a665f6bb5d2b463e11decbf2aa3905f/events.jsonl",
+    "eventsOffset": 2452,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/seat-death-api-error-transient/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/seat-death-api-error-transient/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-02T20:48:20Z",
+    "verdict": "handed-back"
+  }
+]
