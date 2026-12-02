@@ -11,5 +11,6 @@
       "title": "F15: the config-version-skew gap is closed by ordering the code parts, and its Open risks line goes",
       "digest": "9d7d623217045b987f52b21d02c85fd5b668bb4230ec39d74ebdd94dc5bb7581"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
