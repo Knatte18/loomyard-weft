@@ -248,7 +248,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/chase-idle-gate-overrun/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-02T08:05:08Z",
-      "started_at": "2026-12-02T08:04:33Z"
+      "started_at": "2026-12-02T08:04:33Z",
+      "class": "operator-step",
+      "settle": "operator",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261202T080508.732003213Z-2"
     }
   ],
   "product": {
