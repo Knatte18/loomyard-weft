@@ -89,7 +89,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **The snapshot reader serves pull, push, commit, merge, handover, replay, bolt, anchor change, landing and the exported reads** | [`fabric-reader-rest`](design-fabric-reader-rest.md)<br>[Sketch](decision-fabric-reader-rest.md) | darn · solid | Code-Burler-Review | neve | `1` | 12h<br>12h | fabric |
+| T21 | **The snapshot reader serves pull, push, commit, merge, handover, replay, bolt, anchor change, landing and the exported reads** | [`fabric-reader-rest`](design-fabric-reader-rest.md)<br>[Sketch](decision-fabric-reader-rest.md) | darn · solid | Code-Burler-Fix | neve | `1` | 12h<br>12h | fabric |
 
 ### Layer A (1)
 
@@ -212,5 +212,5 @@ Owner `neve`
 | E7 |  | **The dry fast-lane notice names the run going and what waits**<br>• The dry-lane notice reads as an empty lane while a member task runs | [`dry-lane-notice-wording`](design-dry-lane-notice-wording.md) |  | `A` | 1h<br>1h | dobby |
 | E8 |  | **intakeagent.Deadline has no caller outside tests**<br>• Upkeep: Deadline is reached by no main | [`dead-intakeagent-deadline`](design-dead-intakeagent-deadline.md) | T5 | `A` | 40m<br>40m | board, shuttle |
 | E9 |  | **intakeagent.Conclude has no caller outside tests**<br>• Upkeep: Conclude is reached by no main | [`dead-intakeagent-conclude`](design-dead-intakeagent-conclude.md) | T5 | `A` | 40m<br>40m | board, shuttle |
-| E10 |  | **intakeagent.takeRecord has no caller outside tests**<br>• Upkeep: takeRecord is reached by no main | [`dead-intakeagent-takerecord`](design-dead-intakeagent-takerecord.md) | T5 | `A` | 40m<br>39m | board, shuttle |
-| E12 |  | **intakeagent.Shuttle.UsageLimitWaitWithin has no caller outside tests**<br>• Upkeep: UsageLimitWaitWithin is reached by no main | [`dead-intakeagent-usagewait`](design-dead-intakeagent-usagewait.md) | T5 | `A` | 40m<br>39m | board, shuttle |
+| E10 |  | **intakeagent.takeRecord has no caller outside tests**<br>• Upkeep: takeRecord is reached by no main | [`dead-intakeagent-takerecord`](design-dead-intakeagent-takerecord.md) | T5 | `A` | 40m<br>40m | board, shuttle |
+| E12 |  | **intakeagent.Shuttle.UsageLimitWaitWithin has no caller outside tests**<br>• Upkeep: UsageLimitWaitWithin is reached by no main | [`dead-intakeagent-usagewait`](design-dead-intakeagent-usagewait.md) | T5 | `A` | 40m<br>40m | board, shuttle |
