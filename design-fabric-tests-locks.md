@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-fabric-tests-locks.md)
 
-Depends on: [`keep-landed-run-records`](design-keep-landed-run-records.md)
-
 Filed from the Sketch `fabric-engine-redesign`.
 
 Takes: D7's list and its constraint that a card adding broad tests removes narrow tests in the same card, so `builderCallCap` (2,001) holds; the record's D7 rule, not PATTERN-fabric-core's current Tests section, decides which engine tests go, since the PATTERN rewrite lands in fabric-engine-comment-cut. `AwaitLockWaitForTest` (`internal/fabricengine/export_test.go`) already fires through `acquireHookedLock` for the weft write lock, the pull wait lock and the pair push lock at `pushclassified.go`, so the extension D7 names adds the remote-refs lock in `internal/gitrepo/remoterefslock.go` and any pair push path the hook misses.
