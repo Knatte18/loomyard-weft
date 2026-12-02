@@ -1,6 +1,6 @@
 # Gate run record shows a memory guard kill
 
-`gate-record-guard-kill` · Task · enhancement, gate · running · Code-Burler-Review
+`gate-record-guard-kill` · Task · enhancement, gate · running · Code-Burler-Fix
 
 ## Seen (2026-12-01)
 
