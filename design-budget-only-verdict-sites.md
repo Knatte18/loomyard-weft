@@ -1,6 +1,6 @@
 # A budget-only gate result is never rerun, bisected or handed to a fixer, and every row gate halts on it
 
-`budget-only-verdict-sites` · Task · feature, gate, landing, webster, weaver, loom · draft
+`budget-only-verdict-sites` · Task · feature, gate, landing, webster, weaver, loom
 
 Decision record: [Sketch](decision-budget-only-verdict-sites.md)
 

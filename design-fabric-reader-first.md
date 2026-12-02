@@ -1,6 +1,6 @@
 # One snapshot reader keyed on fabriccore's fields, used by add, clone, checkout, detach, cleanup, prune, remove, takeover and reconcile
 
-`fabric-reader-first` · Task · enhancement, fabric, git · draft
+`fabric-reader-first` · Task · enhancement, fabric, git
 
 Decision record: [Sketch](decision-fabric-reader-first.md)
 
