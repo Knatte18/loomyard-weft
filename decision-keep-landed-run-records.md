@@ -178,6 +178,12 @@ Decision: D2 is dropped with its acceptance criterion: D1 keeps no PR findings s
 
 Rationale: pr-modes-no-agent (34e64ac2e) removed lym loom pr-findings, the pr-findings-<n>.md input and the parent's PR-Review ask; PR-Review runs no agent, so no findings file exists to keep. The record's Open risks foresaw this.
 
+### Added after Discussion (parent, 2026-12-02): Protected-branch refusal is out of scope for the index row
+
+Decision: D5's protected-branch criterion is dropped: when the parent push is refused as protected after Finalize answered Done, the index row may name the discarded local merge. Cut the protected-refusal row from TestFinalize_IndexRowOverRealParents; build no later re-settle step.
+
+Rationale: A protected refusal is rare on this hub's parents and is recovered by hand with a pull request; a re-settle step in teardown adds a card and a test for that one path, against the operator's rule of few broad tests.
+
 ## Constraints
 
 - Every new path is named only through `internal/lymdirs` and the owning package's path accessors (`PATTERN-lym-files`).
