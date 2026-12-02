@@ -96,6 +96,14 @@ Rationale: config-version-skew is a draft task the operator has not released, an
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - minimum-active-time-constant-missing (class scope, severity MEDIUM, open in rounds 1)
+  - open-creel-status-line-assertion-loosened (class design, severity MEDIUM, open in rounds 1)
+  - status-line-kind-is-role-not-row-name (class design, severity BLOCKING, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - tier0: two hubs' status line calls for one account merge into the one machine-wide record; a block recorded by the usage-limit switch in one hub keeps the pick in another off that account; a block still ahead in any hub's per-hub record reads as a block;
