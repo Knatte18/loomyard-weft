@@ -214,7 +214,7 @@ Owner `neve`
 | E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) | T3 |  | 23m<br>23m | config, loom, weaver, webster |
 | E5 |  | **Darn writers hand a red gate to the fixer far more often, and no fixer outcome is kept**<br>• 78% of darn runs needed the gate fixer since 2026-11-25 against 50%; fixer start, end and outcome are recorded nowhere durable | [`darn-red-gate-rate`](design-darn-red-gate-rate.md) |  |  | 13m<br>13m | loom, gate, report |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  |  | 1d<br>1d | reed, testkit |
-| E7 |  | **A very light jacquard: Opus medium planner with no plan review, then Weaver**<br>• A cheaper alternative to darn for settled designs: planner without plan review fork, Weaver implements | [`lean-jacquard`](design-lean-jacquard.md) |  |  | 13m<br>10m | loom, profiles, weaver |
+| E7 |  | **A very light jacquard: Opus medium planner with no plan review, then Weaver**<br>• A cheaper alternative to darn for settled designs: planner without plan review fork, Weaver implements | [`lean-jacquard`](design-lean-jacquard.md) |  |  | 13m<br>11m | loom, profiles, weaver |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  |  | 21h<br>21h | claude, gate, testkit |
 
 ### Features (2)
