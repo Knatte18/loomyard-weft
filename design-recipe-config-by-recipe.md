@@ -1,6 +1,6 @@
 # Name recipe config files after motif and jacquard
 
-`recipe-config-by-recipe` · Task · enhancement, config, loom, weaver, webster · running · Discussion-Bouncer
+`recipe-config-by-recipe` · Task · enhancement, config, loom, weaver, webster · running · Discussion-Burler-Review
 
 ## Seen
 
