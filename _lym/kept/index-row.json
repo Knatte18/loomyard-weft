@@ -1,0 +1,17 @@
+{
+  "slug": "main-whole-tier0-run",
+  "handle": "T4",
+  "title": "A landing runs tier0 whole when its change touches more than Go code",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1e6a1c1a16a73624358c0de34c20900d44a271cd",
+  "landing_time": "2026-12-02T18:47:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
