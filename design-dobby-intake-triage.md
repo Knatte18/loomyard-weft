@@ -1,6 +1,6 @@
 # Under full autonomy the dobby starts intake on a timer, concludes the intake agent, and lists bug notes to the orch for triage
 
-`dobby-intake-triage` · Task · feature, dobby, board, cwd · running · Describe
+`dobby-intake-triage` · Task · feature, dobby, board, cwd · running · PR-Review
 
 Decision record: [Sketch](decision-dobby-intake-triage.md)
 
