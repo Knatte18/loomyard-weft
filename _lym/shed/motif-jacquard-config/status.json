@@ -1,11 +1,11 @@
 {
-  "current_producer": "Weave",
+  "current_producer": "Parent-Align",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Weave",
-    "last": "Drift-Expect → skipped",
+    "now": "Parent-Align",
+    "last": "Weave → done",
     "wait": ""
   },
   "history": [
@@ -213,6 +213,39 @@
       "output": "",
       "at": "2026-12-02T18:55:53Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/_lym/weaver/summary.md",
+      "at": "2026-12-02T20:09:11Z",
+      "started_at": "2026-12-02T18:55:53Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-02T19:50:22.51594214Z",
+          "end": "2026-12-02T19:53:57.130400035Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-02T19:53:57.142247511Z",
+          "end": "2026-12-02T20:02:50.717242412Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-02T20:03:02.044105123Z",
+          "end": "2026-12-02T20:04:13.362212877Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-02T20:04:13.365922464Z",
+          "end": "2026-12-02T20:09:11.176416301Z"
+        }
+      ]
     }
   ],
   "product": {

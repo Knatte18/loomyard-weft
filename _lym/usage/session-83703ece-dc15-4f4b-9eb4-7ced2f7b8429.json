@@ -1,0 +1,14 @@
+{
+  "session_id": "83703ece-dc15-4f4b-9eb4-7ced2f7b8429",
+  "row": "Weave",
+  "role": "weaver",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 46,
+  "cache_write_tokens": 139400,
+  "cache_read_tokens": 2222119,
+  "output_tokens": 21002,
+  "cost_usd": 1.0030358,
+  "started": "2026-12-02T19:46:00Z",
+  "ended": "2026-12-02T19:50:21Z"
+}
