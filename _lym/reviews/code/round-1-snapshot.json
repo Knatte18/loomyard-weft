@@ -11,5 +11,6 @@
       "title": "No test seam: the red-first overlay cannot reach the lymfarm binary TestRunnerMode builds",
       "digest": "97ef7965355ca7a87210d820a6962b44418271f299574baa486f296c2fc65dc0"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
