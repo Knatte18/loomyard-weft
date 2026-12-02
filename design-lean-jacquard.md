@@ -25,10 +25,15 @@ What it keeps from jacquard that darn lacks (operator, 2026-12-02):
 - Profile `speed` already sets jacquard's plan review to `max_bounces` 0 and code review to one bounce with no reviewer fan,
   but it still runs one plan review round.
 
+## Operator decisions (2026-12-02)
+
+- The variant is a named profile on jacquard, `lean`, never a recipe of its own:
+  it turns plan review off and sets the planner's model, and the profile's name gives the variant its name.
+- A profile must be able to turn plan review off and set the planner's model.
+  If it cannot today, this entry builds that.
+
+- Plan-ahead lives in jacquard's config (`internal/loomengine/tapestry.yaml`), so a jacquard profile keeps it, where darn has none.
+
 ## Open
 
-- The operator leans to a named profile on jacquard, `lean`, over a recipe of its own:
-  it turns plan review off and sets the planner's model, and the profile's name gives the variant its name.
-  Whether a profile can turn plan review off and set the planner's model today is unchecked.
-- Plan-ahead lives in jacquard's config (`internal/loomengine/tapestry.yaml`), so a jacquard profile keeps it, where darn has none.
 - Whether it beats darn `light` on cost and on red gates, measured on the same tasks.
