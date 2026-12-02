@@ -1,6 +1,6 @@
 # Engine git-output parsers move into internal/gitrepo typed reads, with one ahead-and-behind count per pair
 
-`fabric-git-reads-typed` · Task · enhancement, fabric, git · running · PR-Review
+`fabric-git-reads-typed` · Task · enhancement, fabric, git · landing · Finalize
 
 Decision record: [Sketch](decision-fabric-git-reads-typed.md)
 
