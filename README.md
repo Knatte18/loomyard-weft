@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 12:57 UTC; every age below is as of then.
+Rendered 2026-12-02 12:58 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,8 +18,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 98% used, resets Dec 2 13:00 UTC, read 1h ago |
-| `account2` | 5h 72% used, resets Dec 2 17:00 UTC, read 0m ago · 7d 59% used, resets Dec 2 16:00 UTC, read 0m ago |
-| New worktree's account | `account2`: seven_day: 3% headroom, resets in 3h02m, 1.0%/h |
+| `account2` | 5h 73% used, resets Dec 2 17:00 UTC, read 0m ago · 7d 59% used, resets Dec 2 16:00 UTC, read 0m ago |
+| New worktree's account | `account2`: seven_day: 2% headroom, resets in 3h02m, 0.7%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -50,7 +50,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A machine-wide Claude account registry, lym claude login and run, and one desktop launcher per registered account** | [`account-registry`](design-account-registry.md)<br>[Sketch](decision-account-registry.md) | darn · solid | Code-Bouncer | neve |  | 36m<br>36m | claude, cwd, shuttle, desktop |
+| T3 | **A machine-wide Claude account registry, lym claude login and run, and one desktop launcher per registered account** | [`account-registry`](design-account-registry.md)<br>[Sketch](decision-account-registry.md) | darn · solid | Code-Burler-Review | neve |  | 36m<br>36m | claude, cwd, shuttle, desktop |
 
 ### Layer A (1)
 
@@ -118,7 +118,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **The engine's remaining rules move into fabriccore as table rows over read facts** | [`fabric-core-last-rules`](design-fabric-core-last-rules.md)<br>[Sketch](decision-fabric-core-last-rules.md) | darn · light | T6<br>T13 |  |  | 5h<br>23m | fabric |
+| T18 | **The engine's remaining rules move into fabriccore as table rows over read facts** | [`fabric-core-last-rules`](design-fabric-core-last-rules.md)<br>[Sketch](decision-fabric-core-last-rules.md) | darn · light | T6<br>T13 |  |  | 5h<br>24m | fabric |
 
 ### Layer C (1)
 
@@ -228,20 +228,20 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) | motif | Discussion-Burler-Review | neve |  | 1h<br>25m | config, loom, weaver, webster |
-| T33 | **A run profile can set the plan writer lens fan, or turn it off**<br>• Open tapestry.plan.lenses to the local layer so a profile can bench the plan writer with and without its forks | [`plan-lenses-profile-key`](design-plan-lenses-profile-key.md) | darn | landing · Finalize | neve |  | 1h<br>17m | loom, profiles, weaver, config |
+| T33 | **A run profile can set the plan writer lens fan, or turn it off**<br>• Open tapestry.plan.lenses to the local layer so a profile can bench the plan writer with and without its forks | [`plan-lenses-profile-key`](design-plan-lenses-profile-key.md) | darn | landing · Finalize | neve |  | 1h<br>18m | loom, profiles, weaver, config |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light |  | 1 |  | 2d<br>47m | webster |
+| T11 | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light |  | 1 |  | 2d<br>48m | webster |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn | T8 |  |  | 1d<br>47m | loom, dobby, batten, tender |
-| T13 | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | T6 |  |  | 1d<br>23m | fabric, shuttle |
+| T1 | **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn | T8 |  |  | 1d<br>48m | loom, dobby, batten, tender |
+| T13 | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | T6 |  |  | 1d<br>24m | fabric, shuttle |
 
 ### Research (1)
 
@@ -256,7 +256,7 @@ Owner `neve`
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 20h<br>20h | testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 3d<br>21h | weaver |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  |  | 1d<br>1d | reed, testkit |
-| E8 |  | **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) |  |  | 46m<br>46m | gate, report |
+| E8 |  | **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) |  |  | 47m<br>47m | gate, report |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  |  | 22h<br>22h | claude, gate, testkit |
 
 ### Features (2)
