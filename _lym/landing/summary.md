@@ -1,60 +1,73 @@
 # Drop merge-in from beam.pull_request; beam ready waits under review
 
-`beam.pull_request` loses `merge-in` as a settable value.
-Under `review`, `lym beam ready` no longer lets a beam's landing squash-merge its pull request before the operator has reviewed it.
+`lym beam ready` used to land a beam at once, whatever the parent's `beam.pull_request` said.
+`landingshed.ResolvePullRequest` marked every beam's pull request `MergeAtOnce`,
+so a beam under `review` was squash-merged on GitHub with no review gate.
+It is the parent's most consequential merge, and it skipped the review that every task landing under `review` gets.
+This change makes the beam wait, and it removes `merge-in` from the values a user can set.
 
-## merge-in leaves the settable values
+Closes #361
 
-- `beamsetting.PullRequestValues` returns `review`, `off` and `trail`.
-  A `merge-in` in any `beam.yaml` layer, or in a `run_settings` beam block, is refused, and the refusal names the three values it takes and the command that sets one.
-- The true merge stays internal to the merge run `lym beam merge-parent` files.
-  `hubgeom`'s chain builder marks an entry whose slug carries the merge suffix (`darnengine.IsMergeTaskSlug`) as `MergeTask`.
-  `dobbyengine.LookupPullRequest` answers `merge-in` when the chain's head is so marked and its project place is a beam's.
-  `mergeParent` no longer writes `beam.pull_request` into the filed run's settings, so the beam still keeps the parent's commit as an ancestor.
-- A new config reinterpretation, `beam-pull-request-merge-in`, flags each worktree `beam.yaml`, own file or local file, that still sets `merge-in`, naming the values the key takes and the command that sets one.
+## What changes
+
+### `lym beam ready` under `review`
+
+- Under `beam.pull_request: review`, `lym beam ready <slug>` opens the beam's pull request, or brings the recorded one to the beam's head.
+  It then flags the beam ready.
+  The beam's dobby holds the landing until GitHub reports the pull request merged,
+  or open and approved at the beam's head with no change requested.
+  It posts one notice naming the pull request to the agent session that supervises the beam (the `agentname.RoleOrch` session),
+  and it asks for the landing once the review is over.
+- `trail` and `off` keep today's behaviour: the dobby asks for the landing at once.
+- A beam with no commit beyond its parent, or an origin that lacks a fact a pull request needs, lands with no pull request, as a task under `review` does.
+- Under `review`, a recorded pull request that GitHub reports blocked and not draft passes the refusals of `lym beam ready`.
+  The approval GitHub still owes is what the landing waits for.
+  A closed pull request still refuses, and it keeps a flagged beam waiting.
+- `lym beam land <slug>` ends the wait and merges at once.
+  Its help and `lym beam ready`'s help now say so, and so does `lym beam ready`'s way-forward line.
+  `lym beam land` refuses a call from any agent session whose role is not `agentname.RoleOrch`; a shell with no agent name passes.
+  That check is a guardrail against a mistaken call, not a barrier.
+  The dobby's own request for the landing, made once the review is over, is exempt.
+- `contracts/orchrole/role-beams.md` and `contracts/orchrole/role-autonomy.md` describe the new flow.
+
+I did not rename `lym beam ready`.
+Its help says it merges once the review is over, and `lym beam land` already is the verb whose name says it merges.
+
+### `merge-in` is no longer settable
+
+- `beamsetting.PullRequestValues()` is now `review`, `off`, `trail`.
+  Every config layer and every `run_settings` refuses `merge-in`, naming the kept values.
+- The true merge stays internal.
+  `dobbyengine.LookupPullRequest` answers `merge-in` for a beam's merge task alone,
+  recognised by `darnengine.IsMergeTaskSlug` and carried in the new `TaskSettingPlace.MergeTask`.
+  `lym beam merge-parent` therefore no longer writes `beam.pull_request` into the task's `run_settings`.
+- A new reinterpretation, `beam-pull-request-merge-in`, reports through `lym config reconcile`
+  each worktree `beam.yaml` that still sets `merge-in`, with the command that sets a kept value.
   It rewrites nothing, since no value stands in for `merge-in`.
-  A `merge-in` in the hub's default file is already reported by the reconcile's check of per-task values in that file.
-- The legacy carry of beam settings from entries into worktrees no longer writes a `merge-in`.
-
-## lym beam ready under review
-
-- Before it flags the beam, `ready` opens the beam's pull request through the `pr open` sequence when none is recorded.
-  When the recorded one's pushed head is not the beam's head, `ready` pushes the beam and resets the pull request's text through the `pr update` sequence.
-  A beam with no commit beyond its parent, or whose origin allows no pull request, gets none and lands without one, as any landing under `review` does.
-- Under `review`, a recorded pull request that GitHub reports `blocked` passes `ready`, since the approval it owes is what the landing waits for.
-- The beam's dobby holds the landing while `reviewWait` finds the recorded pull request neither merged nor approved at the beam's head with no change requested.
-  While it holds, it posts one notice to the beam's orch naming the pull request and `lym beam land <slug>`.
-  The new `LandState.ReviewWait` marks that notice as posted, so a restart does not post it again.
-  Once a reading passes, the landing is asked for as before, and Finalize merges the approved pull request.
-- `trail` and `off` keep landing at once.
-- The help of `ready` says how the landing follows each mode.
-  The help of `land` says it merges the beam into its parent at once and ends a review, so it runs only on the operator's word.
-  The orch role's beam and autonomy sections say the same.
+  A `merge-in` in the hub's `beam.yaml` is expected to fail the `CheckLocalValues` value check that file already gets,
+  now that `PullRequestValues()` omits it; no test in this change shows that.
+- The same reinterpretation deletes a `merge-in` from a task's stored `run_settings` (`RenameRunSettingsValues`),
+  and `CarryBeamTaskSettings` no longer carries one into a worktree.
 
 ## Design decisions
 
-- The issue offered renaming `ready` or adding a verb whose name says it merges.
-  `lym beam land` already is that verb.
-  It now carries that meaning in its help, and serves as the operator's way to end a beam's review, the way `lym loom pr-continue` serves a run under review.
-  `ready` keeps its name, since under `review` it now means ready for review.
-- The merge run is recognised by its slug suffix in a beam's project, the rule `openMergeTask` already uses.
-  This leaves no settable path to `merge-in` at all.
-- The wait sits in the dobby's landing step, not in Finalize.
-  Finalize holds the parent lock, and a halt there would read as a fault rather than a wait.
-  The step reads GitHub at most once per dobby tick, which backs off to a minute while the beam is idle.
+- The review wait lives in the dobby's landing step (`dobbyengine.landBeam`) rather than in `lym beam land`.
+  A new `LandReading.AwaitsReview` field and a `review_wait` flag in the dobby's `LandState` keep the wait notice to one per episode.
+  The landing is asked once a later reading passes.
+- The wait's end is read from GitHub (`reviewWait` in `internal/beamcli/land.go`) at the beam's head,
+  so an approval of an older head does not release the landing.
+- An open pull request whose pushed head differs from the beam's head is brought current by `lym beam ready` through the `pr update` sequence, not left stale.
 
-## Tests
+## To check by hand
 
-- `TestLoadConfig` refuses `merge-in` from the worktree and local layers.
-  `TestLookupTaskSettings` refuses a set `merge-in` and answers it for a beam's merge run alone.
-  `TestReinterpretPullRequestMergeIn` pins the flag lines.
-- `TestMarkReady` covers the open, the update, a pull request blocked for its approval, and an origin that allows no pull request.
-  `TestReviewWait` covers each status the wait reads.
-  `TestLandBeam` checks that a review wait posts one notice and lands once the reading passes.
-- Tests that used `merge-in` as an ordinary value now use `trail`.
-  The queued-landing test feeds `merge-in` through the landing's mode seam.
+- Run `lym beam ready` on a beam under `review` against a real GitHub origin.
+  I did not run that.
+  Check that the pull request opens, the dobby posts the wait notice and holds,
+  and the landing starts after an approval or a merge on GitHub.
+- Run `lym config reconcile` on a hub whose worktree `beam.yaml` or a board entry's `run_settings` still sets `merge-in`.
+  I did not run that either.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** beam
+**Blast radius:** config
