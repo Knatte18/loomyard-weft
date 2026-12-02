@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=52d609240aa98c182d11f29d8b1b2dc127a993a7dd40f1feabbfeca0310474ce build=fa25d8ab7c1a3ed116e19ea41ed5be9d38fcf565 time=2026-11-30T12:43:50Z -->
+<!-- lym-stencil: sha256=2d4cbe9f6d9d1edc6bea92d2da3ec24480f41eb1001fc8a48784287b697f703e build=055ad6cdef701a1c5d428abaf31314b6ed4266bf time=2026-12-02T10:08:54Z -->
 
 # Loom plan-checks spec — the plan gate's validation checks
 
@@ -137,6 +137,10 @@ Under `language: none` the glyph checks are skipped:
 - `rename-old-unresolved` *(planglyph)* — a pair's `Old` side does not resolve in the tree.
   A symbol the same plan creates does not resolve either.
   Way forward: give the `Create` target its final name.
+  Under an unmerged plan-ahead record, an `Old` side a dependency's snapshot plan creates through a `Create` declaration
+  takes its declaration head from that plan.
+  One the snapshot plan creates with no declaration head, as a glyph `Create` target or a `Rename` `New` side, stays unresolved:
+  a card renames it only after that dependency merges.
 - `rename-mechanic-missing` — a `Rename` group, but no `## Rename mechanic` section.
 - `rename-leaves-test` — under `go`, a pair renames `unit#Name` or the method `unit#T.M` and leaves its test:
   a card lists a test named after it under `Edit` in the same unit, and no pair renames that test.
