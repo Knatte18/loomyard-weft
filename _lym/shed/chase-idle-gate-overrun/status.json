@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -267,6 +267,52 @@
       "output": "",
       "at": "2026-12-02T08:08:59Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/chase-idle-gate-overrun/_lym/landing/summary.md",
+      "at": "2026-12-02T08:10:33Z",
+      "started_at": "2026-12-02T08:08:59Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T08:09:50.958231102Z",
+          "end": "2026-12-02T08:09:50.958321401Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T08:10:31.386451032Z",
+          "end": "2026-12-02T08:10:31.386573852Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-02T08:09:51.452195762Z",
+          "end": "2026-12-02T08:09:51.452396277Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-02T08:09:51.562366489Z",
+          "end": "2026-12-02T08:10:18.474475597Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-02T08:10:18.966031708Z",
+          "end": "2026-12-02T08:10:31.054977031Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-02T08:10:31.543901978Z",
+          "end": "2026-12-02T08:10:31.543923678Z"
+        }
+      ]
     }
   ],
   "product": {
