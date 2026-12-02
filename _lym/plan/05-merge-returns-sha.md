@@ -24,7 +24,7 @@
 - `scriptedCall` gains a `sha string` field that `fakePullRequestAPI.Merge` returns.
 - `closeRecordingAPI.Merge` keeps panicking under the new signature.
 - `Finalize.mergeOnGitHub`, the one production caller, takes `_, err :=` on this card and changes nothing else; card 7 records the SHA.
-- `TestClient_Calls`' `Merge` subtest asserts the successful merge returns "m", the SHA its server already answers, and "" with each refusal.
+- `TestClient_Calls`' `Merge` subtest asserts the successful merge returns "m", the SHA its server already answers, and "" with each refusal. Adds under 0.05 s to a tier0 run.
 
 **ImpactSummary:** One interface method re-signed with its four implementers and one production caller; only `TestClient_Calls` asserts the new result, and the scripted fakes default the SHA to "".
 

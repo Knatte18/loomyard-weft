@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -31,7 +31,7 @@ Finalize also writes a landing record and one index row per landed run there.
 - Every kept file is written through `internal/state`, so its temp file is a `.tmp-*` sibling, which card 1's records-repository exclude line keeps out of every commit.
 - A kept file reaches the archive tag through the run's next records commit: every transition's status commit stages the kept directory (card 1's `statusCommitPathspec` entry, pinned by `TestStatusCommitPathspec`), and Finalize's own commits through `commitRunStatus` stage it too (card 1, reached by card 7's tier1 rows). So a copy written in a row is committed by the transition that ends the row, before Worktree-Teardown archives the pair. No card changes teardown.
 - A failed copy of a landing fixer or fix review report is logged and never changes a verdict. A failed write of the ask copies fails that ask update, since copy and record move together, and its error names the blocked path. A failed landing record or index row write fails the Finalize call as a failed stop whose error names `lym loom resume`, and every field comes from durable records, so the resumed landing writes the same.
-- The plan tier0 budget: cards 1 (0.1 s), 2 (0.1 s), 3 (1 s), 4 (0.25 s), 5 (0.05 s), 7 (0.41 s) and 9 (0.3 s) add about 2.2 s, within the 60 s budget.
+- The plan tier0 budget: cards 1 (0.1 s), 2 (0.1 s), 3 (0.1 s), 4 (0.25 s), 5 (0.05 s), 7 (0.41 s) and 9 (0.3 s) add about 1.3 s, within the 60 s budget.
 
 ## PATTERN changes
 

@@ -13,11 +13,13 @@
 - `plan:internal/shedrun#indexRowFileName` -> `const indexRowFileName = "index-row.json"`
 - `plan:internal/shedrun#TestLandingRecords` -> `func TestLandingRecords(t *testing.T)`
 
+**Edit:**
+- `internal/shedrun/doc.go`
+
 **Uses:**
 - `internal/shedrun#LandedSizeRecord`
 - `internal/shedrun#WriteLandedSize`
 - `plan:internal/shedrun#KeptDirRel`
-- `internal/shedrun/doc.go`
 
 **Intent:** D5's two records, their writers and their one reader, in `internal/shedrun` beside `LandedSizeRecord`, so `internal/landingshed` writes them and `internal/reportengine` reads them through one package.
 
@@ -27,7 +29,10 @@
 - `ReadLandingRecord` reads through `state.ReadJSON`; found is false for an absent file.
 - `ParseIndexRow` decodes an index row from bytes, the form a git tree read hands them, with `encoding/json` and no unknown-key refusal. It is the format's sole parser.
 - `LandingRecordRel()` and `IndexRowRel()` are the tree-relative, slash-separated paths (`path.Join(KeptDirRel-in-slash-form, name)`), which a tag tree read and the index row's kept-records list use; the file names are the constants `landingRecordFileName` and `indexRowFileName`.
+- The package doc's list of the records the package declares (`internal/shedrun/doc.go`) adds the landing record and the index row.
 
 Test: `TestLandingRecords` (tier 0, table) pins a write then read of a landing record, a missing record reading as not found, `ParseIndexRow` over what `WriteIndexRow` wrote returning the same row, a second identical write leaving byte-identical bytes, and `ParseIndexRow` accepting a row carrying an unknown key (D5's tolerant-reader criterion), with each expected value a literal. Adds under 0.1 s to a tier0 run.
+
+**ImpactSummary:** New types and functions in shedrun and one package doc line; no existing caller changes.
 
 **Commit:** 2: Add the landing record and the index row to shedrun

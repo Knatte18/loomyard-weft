@@ -15,6 +15,7 @@
 - `internal/reportcli#Command`
 - `internal/reportengine#TestReadSegments_CodeSubdirAndItsArchivedGeneration`
 - `internal/reportengine/doc.go`
+- `internal/reportcli/doc.go`
 
 **Extends:**
 - `docs/overview.md`
@@ -45,7 +46,6 @@
 - `internal/planparser#PlanDirRel`
 - `internal/driftengine#DirRel`
 - `internal/fabriclayout#ArchiveTagSlug`
-- `internal/reportcli/doc.go`
 
 **Intent:** D6: `lym report landed` lists every archived run and extracts one run's kept records into a directory, read-only over the local records repository's archive tags.
 
@@ -69,7 +69,7 @@ CLI (`internal/reportcli`, a new `landed.go`): `landedCommand` builds `landed` w
 - `--slug --extract <dir>` extracts the first run in that order, or the one `--tag` names.
 - Refusals: `--extract` or `--tag` without `--slug`, way forward: pass `--slug <slug>`; a slug with no archive tag, way forward: `lym report landed` lists the slugs it has; a `--tag` not among `archive/<slug>/` tags of the slug, way forward: `lym report landed --slug <slug>` lists the run's tags. The extract's cwd is `lymcwd.CwdFrom(ctx)`; the tree reader is `gitrepo.New(geometry.RecordsRepo)`.
 - Bound: it reads only the archive tags present in the local records repository and writes only under dir and its `.extract` sibling, besides removing an empty dir by rule 4. A run archived on another machine shows once the records repository has fetched its tag.
-- `Command` registers it after `replies`, and both its doc comment's verb list and its `Long` name `landed`, which lists and extracts landed runs' kept records. The verb list opening `internal/reportengine/doc.go` adds `landed`. `docs/overview.md` adds `lym report landed` to the report verbs in the package tree line and the module list line.
+- `Command` registers it after `replies`, and both its doc comment's verb list and its `Long` name `landed`, which lists and extracts landed runs' kept records. The verb list opening `internal/reportengine/doc.go` adds `landed`, and the verb list opening `internal/reportcli/doc.go` adds `lym report landed [--slug <slug>] [--tag <tag>] [--extract <dir>]`, which lists archived runs and extracts one run's kept records. `docs/overview.md` adds `lym report landed` to the report verbs in the package tree line and the module list line.
 
 Tests:
 - `TestListLanded` (tier 0, rows over `newWorld` and `world.tagWith`). Rows:

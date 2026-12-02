@@ -18,6 +18,7 @@
 - `internal/landingshed#Finalize.mergeOnGitHub`
 - `internal/landingshed#Finalize.pushParent`
 - `internal/loomcli#landingDeps`
+- `internal/testkit/envkit#nilLegal`
 
 **Extends:**
 - `internal/landingshed#Deps`
@@ -73,7 +74,7 @@
 
 **Intent:** D5, with the parent's added entry of 2026-11-26: Finalize keeps a landing record (kept tip and landing commit) in the kept directory and writes one index row per landed run before the commit its records push carries.
 
-New `Deps` fields, each set by `landingDeps`, so `TestLandingDeps_EveryFieldPopulated` passes unchanged. A nil seam or an empty `KeptDir` (card 4) keeps no landing record and writes no index row, as for struct-literal tests:
+New `Deps` fields, each set by `landingDeps`, so `TestLandingDeps_EveryFieldPopulated` passes unchanged. A nil seam or an empty `KeptDir` (card 4) keeps no landing record and writes no index row, as for struct-literal tests. envkit's `nilLegal` gains `Landing.FindLanding`, `Landing.CommitTime` and `Landing.IndexRowBase`, the seams whose nil keeps no landing record and writes no index row, so `NilSeams` skips them and `TestFullEnv_FillsEverySeam` passes unchanged:
 - `FindLanding func(keptTip string) (fabricengine.LandingSearch, error)`: `fabricengine.Open(l)` then `FindLanding(parentBranch, keptTip)` over the task pair, whose code repository holds the parent branch.
 - `CommitTime func(sha string) (time.Time, error)`: the same pair's `CommitTime`.
 - `IndexRowBase func() (shedrun.IndexRow, error)`: `indexRowBase(l, recipe)`, which fills the fields Finalize does not know: `Handle` and `Title` from `boardengine.OpenHub(l.HubPath)` and `GetTask(seedSlug(l.WorktreeName))`, empty when the board holds no entry; `Recipe` from `landingDeps`' recipe; `DriftVerdict` from `driftVerdictWord(driftengine.ReadRecords(driftRecordsDeps(l)))`: empty when `ScopeFound` is false (no Drift row ran) and otherwise `off`, `deferred`, `not run`, `passed` or `failed` from the scope record and its last check. A failed board or drift read is logged at Warn and leaves those fields empty, so a read failure never stops a landing the parent-side merge already made; and `KeptRecords`, the `_lym/`-relative paths among the decision record, the reviews directory, the landing directory, the drift directory, the kept asks and landing fixer subdirectories, the landing record and the index row that exist on disk. Every source is durable, so a resume answers the same.
@@ -104,6 +105,7 @@ Index row, `writeIndexRow`, called in `pushParent` right after `handedOverStop` 
 - It writes through `shedrun.WriteIndexRow`; a failure fails the call as a failed stop whose error names `lym loom resume`.
 A run handed over, cancelled or halted before `pushParent` writes none. A resumed Finalize rewrites a byte-identical row, since every field comes from durable records.
 `writeIndexRow` runs before the parent's pusher pushes the parent, so "after the parent push" in D5 is read as after the parent-side landing and its hand-off. That is the last point before the records commit `LandLocally` holds back, the one that carries the row to origin and to the archive tag.
+A parent push the pusher later finds refused as protected leaves the row naming the discarded local merge; the decision record's added entry of 2026-12-02 on the protected-branch refusal accepts that, and no later step settles the row again.
 
 Tests:
 - `TestFinalize_LandingRecordAndIndexRow` (tier 0, table over `NewTestDeps`-built Finalize with `recordingParentMerger`, `fakePullRequestAPI` and fake `FindLanding`, `CommitTime`, `IndexRowBase`, `IsAncestor` seams, `KeptDir` a temp directory). Expected rows are literals. Rows:
@@ -126,13 +128,12 @@ Tests:
   - a resume after another run landed on the parent leaves a byte-identical row;
   - a resume whose merge makes a new commit records that commit;
   - a hand `--no-ff` merge of the task into the parent with another run's commit on top, then Finalize merging that parent into the task itself, names the hand merge;
-  - a merge-in whose gate (`recordingGate`) fails and halts the run, then the operator's hand squash of the task into the parent, then a resume, which lands through `landHeld`, names the squash commit (the added entry's criterion; the squash must follow the halt, since a parent already holding the work runs no gate);
+  - a merge-in whose gate (`recordingGate`) fails and halts the run, then the operator's hand squash of the task into the parent, then a resume, which lands through `landHeld`, names the squash commit (the added entry's criterion; the squash must follow the halt, since a parent already holding the work runs no gate: the unlocked merge returns at once on a held parent, and `actOnOutcome` answers `queueHeld` for a held parent before it reads the queue entry's outcome);
   - a batch of two runs, whose leader lands through `landPrefix` and whose member's own call lands through `landHeld`: each row names that run's own chain commit;
   - an adopter-first squash with another commit on top names the squash;
   - a pull-request `trail` landing through `githubOrigin` with `prkit.API.Script(prkit.MethodMerge, prkit.Answer{MergeSHA: …})`, the test making that squash commit on origin first, names the squash commit and holds the pull request's URL;
-  - a parent push refused as protected, the work then merged on origin by hand and the parent reset to origin, then Finalize run again, names origin's commit;
   - a task whose commits leave no net change gives a row with no landing commit and no time that says so.
 
-**ImpactSummary:** Finalize gains one record step before each merge-in, one settle step at each of its four landing sites and one row write before its records commit; the new `Deps` seams are set in `landingDeps` alone, and every struct-literal test runs with them nil.
+**ImpactSummary:** Finalize gains one record step before each merge-in, one settle step at each of its four landing sites and one row write before its records commit; the new `Deps` seams are set in `landingDeps` alone, every struct-literal test runs with them nil, and envkit's `nilLegal` names them.
 
 **Commit:** 7: Keep the landing record and write the index row at Finalize
