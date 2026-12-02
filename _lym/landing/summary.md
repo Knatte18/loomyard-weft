@@ -1,54 +1,65 @@
-# Cut gatecli's farm tests and loomcli's smoke tests to fewer broad ones
+# Fold the slow gatecli and loomcli tests into fewer broad ones
 
-`internal/gatecli` and `internal/loomcli` each took over a minute per test run.
-Most of that time went on fixtures: each farm integration test in gatecli starts a hub, a listener and a farm server, and each smoke test in loomcli starts a wired hub and a tmux server.
-This change only deletes and merges tests.
-A check that needs no fixture of its own joins a test that already builds one,
-and a test or row is dropped when another test already reaches the same behavior.
+Measured per-package `go test` times before this change, run alone and with every package running at once:
+
+| Package | Run alone | All packages together |
+|---|---|---|
+| `internal/gatecli` | 33 s | 86 s, 110–128 s late in the day |
+| `internal/loomcli` | 44 s | 74 s |
+
+`internal/gatecli` regressed when the farm integration tests landed; the slowest took 119 s, 61 s and 54 s.
+`internal/loomcli`'s smoke tests each build a wired hub and a tmux server, so each added check is expensive.
+That cost is the reasoning for folding checks into rigs that already run; no per-test timing backs it.
+
+This change is deletion-only test work.
+It merges narrow tests into broad ones that catch most regressions and drops tests that cover a single corner.
 No production code changes.
+`internal/fabricengine`, also over a minute, is left out; its tests are cut with its redesign.
 
-## gatecli
+## `internal/gatecli` farm integration tests
 
-- `TestRunFarmAttempt` loses the rows that other farm tests already cover:
-  - the two drain-refusal rows, which each started a second farm and made the test hold twice the heavy-process allowance;
-  - the passing and failing `go test` rows, which paid a cold Go build on the farm.
-    `TestFarmRunMatchesLocal` already checks a farm run's verdict and failures against a local run.
-  - the low-free-space row, which `TestRunFarmFallsBackAndRerunsLocally` also drives.
+- The farm attempt test drops the drain refusals, the passing and failing `go test` runs, and low free space.
+  It now needs one farm; the removed `go test` rows are the ones that ran a Go build.
+- The fallback rows that each started a farm are dropped: a refused lease, an unsendable tree, a single shortage.
+- The carried-pass test folds into the stalled-client test.
+- The wait that moves to this machine folds into the farm status test.
+- The modules subtest is dropped, since the download subtest makes the same send.
+- Some dropped assertions have no remaining test:
+  the passing run's recorded host, transfer and wall time, and the failing run's test count with its first line.
 
-  The remaining rows share one farm and run no Go build.
-- `TestRunFarmFallsBackAndRerunsLocally` starts a farm per row, so it loses three rows:
-  - the refused lease, since the no-farm row already covers a fallback before the run starts;
-  - the unsendable tree, since `TestRunFarmAttempt` keeps a row for it;
-  - the single resource shortage, since the double-shortage row also takes the rerun path.
-- `TestFarmRunPassIsCarried` becomes the last step of the stalled-client test, now `TestFarmRunCancelsAStalledClientAndCarriesAPass`.
-  That test commits its fixture first, so its final pass on the farm can be carried.
-- `TestFarmWaitMovesToThisMachineWhenItsSlotFrees` merges into the farm status test, now `TestFarmStatusShowsAWaitThatMovesToThisMachineAndTheDownReason`.
-  The status test now checks the holder, the held slot and both waits while the call waits on the farm,
-  then frees the local slot, sees the call move to this machine, and kills the farm to check the down reason.
-- `TestFarmRunGetsTheModulesItLacks` drops the subtest whose module came from the caller's own cache.
-  The download subtest still sends a module to the farm, and the subtest where the caller cannot get the module still runs the tests locally.
+## `internal/loomcli` smoke tests
 
-## loomcli
+- A start check that needs no rig of its own now joins a rig that already runs a start.
+  The watchdog spawn joins the bootstrap lifecycle's strand step.
+  The no-attach check joins the driver strand test's second bootstrap.
+  The no-operator-strand check joins the same test after its first bootstrap.
+- The standalone run smoke test is dropped.
+  The lifecycle's died-driver step reaches its read-gate refusal through the driver.
+  The bootstrap lifecycle's refused-read-gate step now also asserts that the poisoned status file stays in place.
+  Nothing replaces its first subtest, which drove `loom run` from an existing seed
+  and asserted a durable failed state, a recorded error, an unchanged current producer and an unchanged history length.
+- The step wiring's wrong-parent subtest is dropped.
+  The pre-bootstrap smoke test still asserts the refusal's envelope and message.
+  Nothing replaces the way forward the subtest ran: remove the seed, re-seed with the recorded parent,
+  and check that `loom step` dispatches Preflight.
 
-- The watchdog check from `TestSmokeWatchdog_StartSpawnsTheDaemon` moves into the strand step of `TestSmokeBootstrapLifecycle`.
-- The checks from `TestSmokeStart_NeverAttachesAndAddsNoOperatorStrand` move into `TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps`:
-  that test's second bootstrap now runs with `$TMUX` naming reed's own server and asserts an ok envelope with the attached clients unchanged,
-  and it checks for no `loom-operator` strand after the first bootstrap.
-  `smoke_starttail_test.go` is gone.
-- `TestSmokeRunStandalone` is dropped.
-  The driver that `loom start` spawns runs the same machine.
-  The lifecycle's died-driver step already checks that a poisoned status file stops it and that its log names the invalid state.
-  `internal/shedengine`'s `TestRun_ProducerError` covers which row a failure is recorded against.
-- `TestSmokeStepBootstrapWiring` drops its wrong-parent subtest, which built a second hub.
-  The pre-bootstrap smoke test also drives a wrong-parent seed.
+The diff removes about 460 more lines than it adds.
 
 ## Design decisions
 
-- `TestFarmRunCutMidRunRerunsLocally` stays.
-  A farm server that dies mid-run and is then read as a pass would land untested code, so this test guards something critical.
-- `internal/fabricengine` is out of scope, since its tests are being cut by a separate engine redesign.
-- `docs/benchmarks/test-redundancy.md` still lists the removed tests until its next regeneration.
-  Its entries for them are "out of process" notes, not verdicts any code reads.
+Tests stay few and broad, not one per case.
+Where another test reaches the same code path, the narrow test is dropped.
+Where none does, as listed above, the coverage is accepted as lost.
+
+## To check by hand
+
+- No timings were taken after the change.
+  Run `go test` on `internal/gatecli` and `internal/loomcli` and compare against the table above.
+- Confirm the lost coverage listed above is acceptable:
+  the farm attempt record's host, transfer, wall time and failing-test count;
+  the standalone `loom run` failed-state checks;
+  the wrong-parent way forward through `loom step`.
+- Confirm the poisoned-status assertion in `smoke_test.go` covers the persistence check the dropped standalone run test made.
 
 ## Merge danger
 
