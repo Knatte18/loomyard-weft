@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A farm takes a new server build without the 10-minute gap**<br>• Drop DefaultUpdateEvery: a deploy reaches the farm as soon as its runs drain | [`farm-update-no-gap`](design-farm-update-no-gap.md) | darn · light | Describe | neve | `auto → B` | 22m<br>16m | farm, gate |
+| T3 | **A farm takes a new server build without the 10-minute gap**<br>• Drop DefaultUpdateEvery: a deploy reaches the farm as soon as its runs drain | [`farm-update-no-gap`](design-farm-update-no-gap.md) | darn · light | landing · Finalize | neve | `auto → B` | 22m<br>16m | farm, gate |
 
 ## Bugs (1)
 
