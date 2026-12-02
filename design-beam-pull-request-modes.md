@@ -1,6 +1,6 @@
 # beam.pull_request loses merge-in, and lym beam ready waits at the pull request under review
 
-`beam-pull-request-modes` · Task · bug, enhancement, config, landing, batten · running · Describe
+`beam-pull-request-modes` · Task · bug, enhancement, config, landing, batten · landing · Finalize
 
 Drops `merge-in` from the settable `beam.pull_request` values and makes `lym beam ready` wait at the beam's pull request when the parent's mode is `review`.
 
