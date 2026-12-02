@@ -1,0 +1,16 @@
+{
+  "slug": "pr-review-pair-verb",
+  "handle": "T13",
+  "title": "One verb to check out a colleague's pull request in a pair and open a review agent on it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cbc061bc7d91b1ccbb47a6ed758db66eb01be5b6",
+  "landing_time": "2026-12-02T17:42:43Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
