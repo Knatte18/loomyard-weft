@@ -21,7 +21,12 @@ until the orch raised account 2's threshold by hand.
 The next morning the orch moved thresholds by hand again, first to spend account 1's weekly quota before its reset,
 then to steer new sessions to account 2: a threshold cannot say "use this up before it resets, but do not hit the limit".
 
+On 2026-12-02 the scribe hub, newly set to `auto` on the same machine, started a task on account 1, whose weekly quota was nearly spent:
+the usage readings are recorded per hub, the scribe hub had none, and an unread account counts as unused, a tie going to the lower number.
+
 ## Idea
+
+- An account's usage is a fact of the machine, not of a hub: every hub on the machine reads and records the same readings.
 
 - Collect the use rate from the status line readings lym already records:
   percentage points per hour of a window, per session and per kind of session (row, agent role, model),
