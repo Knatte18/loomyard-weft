@@ -1,6 +1,6 @@
 # A loaded farm stays connected, and a farm host runs tiers with its own parallel settings
 
-`farm-silence-and-parallel` · Task · bug, enhancement, farm, gate · halted · Worktree-Create
+`farm-silence-and-parallel` · Task · bug, enhancement, farm, gate · starting · Worktree-Create
 
 Keeps a loaded farm connected instead of sending its calls local,
 and lets a farm host run tiers with its own parallel settings.
