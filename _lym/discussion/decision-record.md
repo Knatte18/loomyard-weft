@@ -370,6 +370,13 @@ Rationale: Round 3's F22 named the two replays with no appender; its fix adds on
 
 None.
 
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 3: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-3-review.md; fixer report: _lym/reviews/discussion/round-3-fixer-report.md.
+  - held-set-misses-backlog-while-full-off (class design, severity MEDIUM, open in rounds 1, 2, 3)
+  - replay-loss-event-no-writer (class design, severity MEDIUM, open in rounds 1, 2, 3)
+<!-- /lym:carry-over Discussion-Review -->
+
 ## Acceptance criteria
 
 - D1, D2, D3, D4, D6: a tier0 dobby test with a stand-in shuttle and recorded GitHub answers runs under `full` on a listing holding one trusted and one outsider-commented issue.
