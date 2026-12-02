@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-motif-jacquard-config.md)
 
-Depends on: [`config-version-skew`](design-config-version-skew.md), [`account-registry`](design-account-registry.md), [`landing-halt-fixes`](design-landing-halt-fixes.md)
+Depends on: [`config-version-skew`](design-config-version-skew.md), [`account-registry`](design-account-registry.md)
 
 Filed from the Sketch `recipe-config-by-recipe`.
 
