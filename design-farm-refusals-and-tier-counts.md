@@ -2,8 +2,6 @@
 
 `farm-refusals-and-tier-counts` · Task · bug, enhancement, farm, gate, config
 
-Depends on: [`farm-silence-and-parallel`](design-farm-silence-and-parallel.md)
-
 Three farm findings from the reviews of `farm-self-update` and `farm-silence-and-parallel`, bundled by the operator (2026-12-02).
 
 ## Update refusals name a working way forward (bug)

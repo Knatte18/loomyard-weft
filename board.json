@@ -1031,29 +1031,6 @@
       "revised": "2026-12-01T18:14:31Z"
     },
     {
-      "id": 2101,
-      "handle": "T7",
-      "slug": "farm-silence-and-parallel",
-      "title": "A loaded farm stays connected, and a farm host runs tiers with its own parallel settings",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "enhancement",
-        "farm",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Keeps a loaded farm connected instead of sending its calls local,\nand lets a farm host run tiers with its own parallel settings.\n\n## The silence bound may drop a loaded farm\n\n### Seen (2026-12-01)\n\n`gatecli-tests-memory-farm` could not reproduce why a farm call fell back to this machine under load.\nIts writer found no short dial or grant timeout on the route: the lease request has no timeout and the listener start bound is 30 s.\nThe one short bound left is the farm connection's 15 s silence in `farmwire.DefaultTiming`.\nA stall under memory pressure can drop the farm, and a call in the redial gap reads \"no farm is connected\" and runs locally.\n\n### Idea\n\nCheck whether the 15 s silence bound drops a live but loaded farm, and whether a call in the redial gap should wait for the redial rather than fall back.\n\n## A farm host runs tiers with the hub machine's parallel settings\n\n### Seen (2026-12-01)\n\nSeptim's gate measure (`docs/research/gate/septim-gate-measure.md`) ran with Neve's tier environment, `-p=4` and `GOMAXPROCS=4`.\nSeptim has 16 threads and used about 6 of them; `tier1` took 136 s against Neve's 170–237 s, and `tier2` 80 s against 82–100 s.\nThe tier settings are sized for the hub machine and travel unchanged to a farm host.\n\n### Idea\n\nA farm host carries its own parallel settings for each tier, `-p` and `GOMAXPROCS`, beside its registration,\ndefaulting to its thread count rather than the hub machine's tier values.\nA new measure on Septim with those settings is left to R1 `septim-farm-trial`, since the run cannot rely on Septim being up.\n",
-      "status": "done",
-      "created": "2026-12-01T14:29:47Z",
-      "revised": "2026-12-01T20:25:36Z",
-      "released": "2026-12-01T20:07:28Z",
-      "project": "gate-farm"
-    },
-    {
       "id": 2103,
       "handle": "S1",
       "slug": "test-package-time-budget",
@@ -1471,9 +1448,7 @@
         "config"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-silence-and-parallel"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Two farm update refusal bugs and the per-farm tier_parallel override, in the farm server and the gate farm caller",
       "body": "Three farm findings from the reviews of `farm-self-update` and `farm-silence-and-parallel`, bundled by the operator (2026-12-02).\n\n## Update refusals name a working way forward (bug)\n\nThe Code-Bouncer review of `farm-self-update` found that some of the farm server's update refusals tell the caller to start the farm again from its shortcut,\nand that step does not resend the update.\nEach update refusal names a way forward that brings the farm to the caller's build.\n\n## The update record keeps each refused build (bug)\n\nThe same review found that the farm server's update record keeps only one refused build,\nso a second refused build overwrites the first.\nKeep each refused build in the update record, bounded, so the refusal a caller meets names its own build.\n\n## Per-tier parallelism keyed to the farm\n\n`farm-silence-and-parallel` built `gate.farm.tier_parallel` as one hub-side map keyed by tier alone.\nIt applies to whichever farm the hub holds, with the override on the hub machine's layer;\nthe default per-tier counts come from the farm's own Hello.\nKey the per-tier override to the farm instead, so a second farm paired later does not inherit another farm's counts:\neither the farm sends its per-tier counts in its Hello from a setting on the farm machine,\nor the hub's map gains the farm machine as a level, `gate.farm.tier_parallel.\u003cfarm machine\u003e.\u003ctier\u003e`,\nand the tier run reads the entry of the farm it holds.\nDiscussion chooses between the two.\n",
