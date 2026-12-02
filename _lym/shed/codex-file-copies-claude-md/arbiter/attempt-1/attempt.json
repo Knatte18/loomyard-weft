@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-02T11:42:09.869389955+01:00",
+  "deadline": "2026-12-02T12:12:09.869389955+01:00",
+  "strand_guid": "a6ce10bfa88640f168fd933434c588a5",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/codex-file-copies-claude-md/_lym/shed/codex-file-copies-claude-md/drive-reports/drive-envelope-20261202-114209-3540.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/codex-file-copies-claude-md/_lym/shed/codex-file-copies-claude-md/drive-reports/drive-report-20261202-114209-2ca6.md",
+  "snapshot": {
+    "head": "6354ff2d25cfaa4b2bffcd13e65a7cf72dd7cea3",
+    "branch": "codex-file-copies-claude-md",
+    "dirty": {}
+  }
+}
