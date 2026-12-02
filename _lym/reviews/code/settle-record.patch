@@ -1,0 +1,1183 @@
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index ce07f4aef..66729b0e7 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -227,6 +227,7 @@ func serveOptions(args []string) (farmserve.Options, string) {
+ 		RAMRoot:          lymdirs.FarmRAMRootDir,
+ 		RAMRootSize:      lymdirs.FarmRAMRootSize,
+ 		Slots:            farmserve.DefaultSlots(runtime.NumCPU()),
++		Threads:          runtime.NumCPU(),
+ 		Steps:            farmserve.DefaultMountSteps(),
+ 		Probes:           probes,
+ 		HandshakeVersion: *handshakeVersion,
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 4b219fd21..ed5f680d7 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -99,6 +99,20 @@ The farm installs its own packages: the OS packages `gate.farm.packages` names,
+ It installs its own Go toolchain, which the hub's listener sends when the farm lacks the version a run needs.
+ It updates its own server: a farm of another build than the hub's takes the hub's `lymfarm` once its active runs end and the binary's probe passes.
+ 
++## Parallel settings on the farm
++
++A tier run on the farm is sized by the farm machine, not by the caller's tier settings.
++The farm names its hardware thread count when it connects,
++and a run on it renders the tier's `{parallel}` with that count.
++It also replaces a `GOMAXPROCS` the tier's env sets with that count; a tier that sets none keeps Go's default, the farm's thread count.
++`gate.farm.tier_parallel` sets another count for a tier, and it takes a machine override:
++
++```
++lym config gate --layer machine --set farm.tier_parallel.tier1=8
++```
++
++A run that falls back to the caller's machine, or is rerun there, keeps the caller's own settings.
++
+ ## When the server refuses to start
+ 
+ The server probes the machine before it starts and refuses while any probe fails:
+diff --git a/docs/overview.md b/docs/overview.md
+index 5a646408d..d43f572ba 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1017,6 +1017,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym gate card-verify <card id>` runs a plan card's `**Verify:**` line through the shared `internal/cardverify` runner and exits with the line's code.
+   `gate.farm.enabled`, false in the hub's template, lets the hub send tier runs to a farm,
+   and `gate.farm.listen` is the machine's farm listener address, which `lym gate farm pair` writes.
++  A tier run on the farm takes the tier's `gate.farm.tier_parallel` count, or else the farm machine's thread count, as its parallel and as the `GOMAXPROCS` its env sets.
+   The operator's one-time setup of a farm machine is in [gate-farm.md](gate-farm.md).
+   `lym gate farm pair` creates the hub's farm token, writes `gate.farm.listen`, starts the listener and prints the one command to paste on the farm machine.
+   The command's start script runs the installed `lymfarm` once its probe passes, and otherwise fetches it from the listener by its SHA-256 and checks it first;
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 9696674f9..7b44ab43f 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -288,7 +288,7 @@ func TestModules_EveryTemplateKeyClassified(t *testing.T) {
+ 				wantMachineKeys = []string{"hub_max_runs"}
+ 			}
+ 			if m.Name == "gate" {
+-				wantMachineKeys = []string{"farm.listen", "slots", "tier_parallel"}
++				wantMachineKeys = []string{"farm.listen", "farm.tier_parallel", "slots", "tier_parallel"}
+ 			}
+ 			if m.Name == "desktop" {
+ 				wantMachineKeys = []string{"buttons", "tiling.min_tile_height", "tiling.min_tile_width", "window_command", "window_placement", "window_wait_ms"}
+diff --git a/internal/farmlisten/accept.go b/internal/farmlisten/accept.go
+index ffff13bc9..0a306a554 100644
+--- a/internal/farmlisten/accept.go
++++ b/internal/farmlisten/accept.go
+@@ -206,7 +206,8 @@ func (h *hub) greet(conn *farmwire.Conn) (Farm, farmwire.Hello, error) {
+ 		return Farm{}, farmwire.Hello{}, err
+ 	}
+ 	return Farm{
+-		Machine: hello.Machine, BuildID: hello.BuildID, Protocol: hello.Protocol, Slots: hello.Slots, Since: time.Now().UTC(),
++		Machine: hello.Machine, BuildID: hello.BuildID, Protocol: hello.Protocol, Slots: hello.Slots, Threads: hello.Threads,
++		Since: time.Now().UTC(),
+ 	}, hello, nil
+ }
+ 
+@@ -232,16 +233,18 @@ func (h *hub) hold(farm Farm, conn *farmwire.Conn) (*heldFarm, bool) {
+ 		farm: farm, conn: conn, mux: farmwire.NewMux(conn),
+ 		relays: map[uint32]*runRelay{}, refused: map[string]bool{}, lost: make(chan struct{}),
+ 	}
+-	h.record.Farms = []Farm{farm}
++	h.record.Farms, h.record.Lost = []Farm{farm}, nil
+ 	h.writeRecord()
+ 	return h.held, true
+ }
+ 
+-// drop forgets the held farm and its queue, and ends every run on it with no result.
++// drop forgets the held farm and its queue, records it as lost, and ends every run on it with no result.
++// The record is written before the runs end, so a gate call that a lost run refuses reads the farm as lost.
+ func (h *hub) drop(held *heldFarm) {
+ 	h.mu.Lock()
+ 	h.held = nil
+ 	h.record.Farms, h.record.Queue = []Farm{}, nil
++	h.record.Lost = &LostFarm{Machine: held.farm.Machine, At: time.Now().UTC()}
+ 	h.writeRecord()
+ 	relays := held.relays
+ 	held.relays = nil
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index f6c641a3f..f1b92c2ef 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -8,6 +8,9 @@
+ // One farm is held at a time.
+ // A second one that connects meanwhile, of the same machine or another, is closed.
+ // A farm that lost its connection is dropped once the connection fails, after which its redial is held.
++// A connection fails when the peer sends no frame within the silence bound of farmwire.DefaultTiming.
++// That bound spans tens of seconds, so a farm that load stalls stays held.
++// A farm lost less than RedialGrace ago is expected to dial again, and State.Redialing reports so.
+ //
+ // # Provisioning
+ //
+@@ -72,7 +75,9 @@
+ //
+ // The listener keeps a state record of its pid, its address and a digest of its token.
+ // The record also says why the listener could not bind, and holds the connected farm and its last queue report.
+-// It names the last farm refused while another was held.
++// The connected farm carries the build id, protocol version, slot count and thread count its Hello names.
++// It names the last farm refused while another was held,
++// and the last farm lost with the time it was lost, until a farm is held again.
+ // It counts the runs being relayed, and says why there is no socket and why the listener drains.
+ // The record stays after the listener ends, so only the held lock says that one runs.
+ // The record, the lock and the log sit in the farm directory of the hub's never-tracked directory,
+diff --git a/internal/farmlisten/run_test.go b/internal/farmlisten/run_test.go
+index ce61bd64b..f8e2d8c36 100644
+--- a/internal/farmlisten/run_test.go
++++ b/internal/farmlisten/run_test.go
+@@ -34,7 +34,7 @@ func connectFarm(t *testing.T, address, machine string, slots int) (*farmwire.Co
+ 		t.Fatal(err)
+ 	}
+ 	t.Cleanup(func() { conn.Close() })
+-	hello, err := json.Marshal(farmwire.Hello{BuildID: "build-1", Protocol: farmwire.ProtocolVersion, Slots: slots, Machine: machine})
++	hello, err := json.Marshal(farmwire.Hello{BuildID: "build-1", Protocol: farmwire.ProtocolVersion, Slots: slots, Machine: machine, Threads: 16})
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -209,7 +209,7 @@ func TestRun(t *testing.T) {
+ 		})
+ 	}
+ 
+-	t.Run("AFarmIsRecordedSentTheCandidatesAndDroppedWhenItLeaves", func(t *testing.T) {
++	t.Run("AFarmIsRecordedSentTheCandidatesAndRecordedLostWhenItLeaves", func(t *testing.T) {
+ 		t.Parallel()
+ 		address, paths := listening(t)
+ 
+@@ -222,12 +222,21 @@ func TestRun(t *testing.T) {
+ 		}
+ 		record := waitState(t, paths, func(s farmlisten.State) bool { return len(s.Farms) == 1 })
+ 		farm := record.Farms[0]
+-		if record.PID != os.Getpid() || record.Address != address || farm.Machine != "septim" || farm.Slots != 3 ||
+-			farm.BuildID != "build-1" || farm.Protocol != farmwire.ProtocolVersion || farm.Since.IsZero() {
+-			t.Errorf("state = %+v; want this process, the address as given and the farm's Hello", record)
++		if record.PID != os.Getpid() || record.Address != address || farm.Machine != "septim" || farm.Slots != 3 || farm.Threads != 16 ||
++			farm.BuildID != "build-1" || farm.Protocol != farmwire.ProtocolVersion || farm.Since.IsZero() || record.Lost != nil {
++			t.Errorf("state = %+v; want this process, the address as given, the farm's Hello and no farm lost", record)
+ 		}
+ 
+ 		conn.Close()
+-		waitState(t, paths, func(s farmlisten.State) bool { return len(s.Farms) == 0 })
++		record = waitState(t, paths, func(s farmlisten.State) bool { return len(s.Farms) == 0 })
++		if record.Lost == nil || record.Lost.Machine != "septim" || record.Lost.At.IsZero() || !record.Redialing(record.Lost.At) {
++			t.Errorf("state after the farm left = %+v; want septim lost, with the time, and redialing then", record)
++		}
++		if record.Redialing(record.Lost.At.Add(farmlisten.RedialGrace)) {
++			t.Errorf("Redialing(%s after the loss) = true; want false once the grace has passed", farmlisten.RedialGrace)
++		}
++
++		connectFarm(t, address, "septim", 3)
++		waitState(t, paths, func(s farmlisten.State) bool { return len(s.Farms) == 1 && s.Lost == nil })
+ 	})
+ }
+diff --git a/internal/farmlisten/state.go b/internal/farmlisten/state.go
+index be82e13a6..c4813b93c 100644
+--- a/internal/farmlisten/state.go
++++ b/internal/farmlisten/state.go
+@@ -55,6 +55,8 @@ type State struct {
+ 	// Refused is the last farm that was closed because another was connected.
+ 	// Stopping the farm server on that machine, or ending the connected one, is the way past it.
+ 	Refused *RefusedFarm `json:"refused,omitempty"`
++	// Lost is the last farm whose connection the listener lost, nil once a farm is held again.
++	Lost *LostFarm `json:"lost,omitempty"`
+ 	// SocketCause says why gate calls cannot reach the listener, with the way forward; empty when they can.
+ 	SocketCause string `json:"socket_cause,omitempty"`
+ 	// ActiveRuns is how many runs the listener relays.
+@@ -92,18 +94,35 @@ func (s State) DownReason(live bool) string {
+ 	return ""
+ }
+ 
++// RedialGrace is how long after its connection was lost a farm is expected to have dialled the listener again.
++// A farm that load stalled dials again once it runs, so a gate call waits that long for it before it runs elsewhere.
++const RedialGrace = 30 * time.Second
++
++// Redialing reports whether no farm is connected and the last one was lost less than RedialGrace before now.
++func (s State) Redialing(now time.Time) bool {
++	return len(s.Farms) == 0 && s.Lost != nil && now.Sub(s.Lost.At) < RedialGrace
++}
++
+ // RefusedFarm is a farm the listener closed because it already held one.
+ type RefusedFarm struct {
+ 	Machine string    `json:"machine"`
+ 	At      time.Time `json:"at"`
+ }
+ 
++// LostFarm is a farm whose connection the listener lost, and when it lost it.
++type LostFarm struct {
++	Machine string    `json:"machine"`
++	At      time.Time `json:"at"`
++}
++
+ // Farm is one connected farm.
+ type Farm struct {
+ 	Machine  string `json:"machine"`
+ 	BuildID  string `json:"build_id"`
+ 	Protocol int    `json:"protocol_version"`
+ 	Slots    int    `json:"slots"`
++	// Threads is the farm machine's hardware thread count, 0 when its Hello names none.
++	Threads int `json:"threads,omitempty"`
+ 	// Since is when the held connection was made.
+ 	Since time.Time `json:"since"`
+ 	// Provisioned is set once the farm holds the Go version and packages the hub's runs need.
+diff --git a/internal/farmserve/dial.go b/internal/farmserve/dial.go
+index f813f3ede..c218cc31c 100644
+--- a/internal/farmserve/dial.go
++++ b/internal/farmserve/dial.go
+@@ -183,6 +183,7 @@ func (d *dialer) serve(ctx context.Context, conn *farmwire.Conn) {
+ 
+ 	state := d.machine.state(d.namedPackages())
+ 	state.BuildID, state.Protocol, state.Slots, state.Machine = d.opts.BuildID, farmwire.ProtocolVersion, d.opts.Slots, d.opts.Machine
++	state.Threads = d.opts.Threads
+ 	hello, err := json.Marshal(state)
+ 	if err != nil {
+ 		panic(err)
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 5170a55b9..91230454c 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -97,6 +97,7 @@
+ // a candidate that refuses the dial or fails the handshake is closed, and the pass goes on.
+ // The farm then says Hello and serves the connection until it ends.
+ // A lost connection is redialled at once, but never within a second of the previous dial's start.
++// A dial of one candidate gives up after 15 seconds, so an unreachable candidate delays a pass for no longer than that.
+ // A pass in which no candidate completes the handshake waits out a doubling backoff.
+ //
+ // # Leases
+@@ -123,6 +124,7 @@
+ //
+ // The Hello names the Go versions the Go directory holds a distribution of, and the machine's git and tmux version lines.
+ // It also names the packages the dpkg status holds as installed of those the caller named on its last connection.
++// It names the machine's hardware thread count too.
+ // A connection grants no lease until the caller's Provision is met.
+ // A Go distribution the caller sends is spooled and unpacked in a staging directory under the Go directory.
+ // It then takes its version's name there, and a distribution that holds no go binary at `bin/go` is refused.
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index 91dd159c2..729a5508b 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -27,6 +27,10 @@ import (
+ // threadsPerSlot is how many hardware threads one run slot takes.
+ const threadsPerSlot = 8
+ 
++// dialTimeout bounds one dial of a candidate address,
++// so a candidate that does not answer delays a dial pass by no more than this.
++const dialTimeout = 15 * time.Second
++
+ // ErrRunning says another farm server holds the install directory's lock.
+ var ErrRunning = errors.New("farmserve: a farm server is already running")
+ 
+@@ -53,11 +57,13 @@ type Options struct {
+ 	Swapped bool
+ 	// UpdateEvery is the shortest time between two updates; 0 means DefaultUpdateEvery.
+ 	UpdateEvery time.Duration
+-	// BuildID, Machine and Slots are what the server tells each caller about itself.
++	// BuildID, Machine, Slots and Threads are what the server tells each caller about itself.
+ 	// A caller whose build id differs updates the server.
+ 	BuildID string
+ 	Machine string
+ 	Slots   int
++	// Threads is the machine's hardware thread count, by which a caller sizes the parallelism of its runs.
++	Threads int
+ 	// RunnerBinary is the farm server binary whose runner mode runs each run.
+ 	RunnerBinary string
+ 	// NonRoot selects the mode tests run the server in, as a user other than root.
+@@ -143,7 +149,7 @@ func BuildID(path string) (string, error) {
+ // When its start probes fail it puts the previous binary back and restarts as it.
+ func Run(ctx context.Context, opts Options) error {
+ 	if opts.Dial == nil {
+-		opts.Dial = (&net.Dialer{Timeout: farmwire.DefaultTiming().Silence}).DialContext
++		opts.Dial = (&net.Dialer{Timeout: dialTimeout}).DialContext
+ 	}
+ 	if opts.After == nil {
+ 		opts.After = time.After
+diff --git a/internal/farmwire/conn_test.go b/internal/farmwire/conn_test.go
+index 2957ec6f4..f876c81ec 100644
+--- a/internal/farmwire/conn_test.go
++++ b/internal/farmwire/conn_test.go
+@@ -340,11 +340,11 @@ func TestConn(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("DefaultTimingBeatsEveryFiveSecondsAndWaitsFifteen", func(t *testing.T) {
++	t.Run("DefaultTimingBeatsEveryFiveSecondsAndWaitsAMinute", func(t *testing.T) {
+ 		t.Parallel()
+ 		timing := farmwire.DefaultTiming()
+-		if timing.Heartbeat != 5*time.Second || timing.Silence != 15*time.Second {
+-			t.Errorf("DefaultTiming() = heartbeat %v, silence %v; want 5s and 15s", timing.Heartbeat, timing.Silence)
++		if timing.Heartbeat != 5*time.Second || timing.Silence != time.Minute {
++			t.Errorf("DefaultTiming() = heartbeat %v, silence %v; want 5s and 1m0s", timing.Heartbeat, timing.Silence)
+ 		}
+ 	})
+ 
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index 8931b99ad..f0d04644f 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -64,6 +64,7 @@
+ //
+ // The farm's Hello names the Go versions it holds, its git and tmux version lines,
+ // and the OS packages it has of those its caller named before.
++// It also names the machine's hardware thread count, by which the caller sizes the parallelism of a run's commands.
+ // After the candidates the caller sends a Provision naming its Go version and the packages its runs need.
+ // When the Hello lacks that Go version, the caller's Go distribution follows as a tar stream of FrameGoData frames.
+ // An empty FrameGoEnd frame ends the stream.
+diff --git a/internal/farmwire/heartbeat.go b/internal/farmwire/heartbeat.go
+index 44eda6a82..a068e6ab6 100644
+--- a/internal/farmwire/heartbeat.go
++++ b/internal/farmwire/heartbeat.go
+@@ -19,8 +19,10 @@ type Timing struct {
+ }
+ 
+ // DefaultTiming returns the timing every connection uses outside tests.
++// Its silence bound spans many heartbeats,
++// so a live peer that memory pressure stalls for tens of seconds keeps its connection.
+ func DefaultTiming() Timing {
+-	return Timing{Heartbeat: 5 * time.Second, Silence: 15 * time.Second, After: time.After}
++	return Timing{Heartbeat: 5 * time.Second, Silence: time.Minute, After: time.After}
+ }
+ 
+ // heartbeats sends a heartbeat after every heartbeat period in which no other frame was sent.
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index 8fef32dc5..424c71e13 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -53,6 +53,8 @@ type Hello struct {
+ 	Tmux string `json:"tmux_version"`
+ 	// Packages are the OS packages the farm has installed of those its caller named on an earlier connection.
+ 	Packages []string `json:"packages"`
++	// Threads is the farm machine's hardware thread count; 0 from a farm of a build that names none.
++	Threads int `json:"threads"`
+ }
+ 
+ // Candidates is the list of addresses the farm may dial the caller at.
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index 0bbfba859..e0243363c 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -169,7 +169,7 @@ func TestDecodePairing(t *testing.T) {
+ 		}{
+ 			{farmwire.Pairing{}, []string{"hub", "token", "sha256", "handshake_version", "install_dir", "candidates"}},
+ 			{farmwire.Hello{}, []string{
+-				"build_id", "protocol_version", "slots", "machine", "go_versions", "git_version", "tmux_version", "packages",
++				"build_id", "protocol_version", "slots", "machine", "go_versions", "git_version", "tmux_version", "packages", "threads",
+ 			}},
+ 			{farmwire.Provision{}, []string{"go_version", "sends_go", "packages"}},
+ 			{farmwire.ProvisionState{}, []string{"ready", "installed", "down"}},
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 36fd2d230..8cc386a73 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -458,11 +458,22 @@
+ // A run that holds its slots never moves.
+ // A farm request carries the run time expected on the farm, which the farm's queue report shows other callers.
+ // Bound: with no farm up, or a tier that must stay local, the run acquires local slots exactly as with no farm.
++// A farm the listener lost less than `farmlisten.RedialGrace` ago is expected to dial again, so it is not yet down.
++// A run that finds it so before it waits, or whose farm request fails while it is so, prints one line.
++// It then reads the farm once a second until the farm is back or the grace has passed, and only then weighs the machines.
++// A farm request that fails once the farm holds a newer connection than the request was made on is made again as well.
++// A run that already waits on the farm keeps the farm's last weighing while the farm is so.
++// A run that waits on this machine stays here.
+ // A run sent to the farm carries the environment the call builds for its tier.
+ // Each variable the gate sets goes by name, whatever the session holds, and the last entry of a name wins:
+ // the env module's, the tier's, the build-server switches, the run marker and the rewritten `GOFLAGS`.
+ // Any other entry goes only when the session does not hold it unchanged.
+ // So no variable of the session alone reaches the farm.
++// The tier runs on the farm with the farm's parallel.
++// It is the tier's `gate.farm.tier_parallel` entry, or else the thread count the farm named when it connected.
++// That count renders the tier's `{parallel}` for the commands and the prebuild alike.
++// It also replaces a `GOMAXPROCS` the tier's env sets, and a tier that sets none keeps Go's default on the farm.
++// A farm that names no thread count runs the tier with this machine's settings, and a rerun here always does.
+ // A farm request names the module versions of the worktree's go.sum, and the grant names those the farm lacks.
+ // The run sends their files from this machine's module cache before the tree.
+ // It first runs `go mod download` for those the cache lacks.
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 6d75c7f5d..623866fb0 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -181,7 +181,7 @@ func TestRereadListenerConfig(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	last := gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true, Listen: "0.0.0.0:7"}}
+-	template := gateslot.FarmConfig{Enabled: false, Listen: "", Packages: []string{"gcc", "git", "tmux", "jq"}}
++	template := gateslot.FarmConfig{Enabled: false, Listen: "", Packages: []string{"gcc", "git", "tmux", "jq"}, TierParallel: map[string]int{}}
+ 	tests := []struct {
+ 		name    string
+ 		hubFile string
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 1011efbfc..8ed976b26 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -11,9 +11,11 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io"
++	"maps"
+ 	"path"
+ 	"path/filepath"
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 	"time"
+ 
+@@ -159,6 +161,32 @@ func wholeSeconds(d time.Duration) int {
+ 	return int((d + time.Second - 1) / time.Second)
+ }
+ 
++// goMaxProcsEnv is the variable that bounds how many threads a Go program runs Go code on at once.
++const goMaxProcsEnv = "GOMAXPROCS"
++
++// farmTierRun returns run with the tier settings a farm runs it under, so the farm's size, not this machine's, bounds it.
++// The farm's count is the tier's entry in farm, or else threads, the farm machine's thread count.
++// The count becomes the tier's parallel, which its {parallel} renders.
++// It also replaces a GOMAXPROCS the tier's env sets; a tier that sets none keeps Go's default, the farm's thread count.
++// A run with neither count keeps this machine's settings; run itself is left unchanged.
++func farmTierRun(run tierRun, farm gateslot.FarmConfig, threads int) tierRun {
++	count, named := farm.TierParallel[tierName(run.number)]
++	if !named {
++		count = threads
++	}
++	if count < 1 {
++		return run
++	}
++	tier := run.tier
++	tier.Parallel = count
++	if _, set := tier.Env[goMaxProcsEnv]; set {
++		tier.Env = maps.Clone(tier.Env)
++		tier.Env[goMaxProcsEnv] = strconv.Itoa(count)
++	}
++	run.tier = tier
++	return run
++}
++
+ // pathOnFarm returns where the absolute path file under root lies under treeDir on the farm.
+ // It reports false for a path outside root.
+ func pathOnFarm(root, treeDir, file string) (string, bool) {
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index 3536cd253..b4effc801 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -103,3 +103,39 @@ func TestFarmRunRequest(t *testing.T) {
+ 		t.Errorf("farmRunRequest(dir outside the worktree) = %d commands, reason %q; want no command and a reason naming %s", len(got.Commands), reason, other)
+ 	}
+ }
++
++func TestFarmTierRun(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	pinned := map[string]string{"GOFLAGS": "-p={parallel}", "GOMAXPROCS": "4"}
++	tests := []struct {
++		name         string
++		tierEnv      map[string]string
++		tierParallel map[string]int
++		threads      int
++		wantParallel int
++		wantEnv      []string
++	}{
++		{"TheFarmsThreadsSetParallelAndGOMAXPROCS", pinned, nil, 16, 16, []string{"GOFLAGS=-p=16", "GOMAXPROCS=16"}},
++		{"AnEntryForTheTierBeatsTheThreads", pinned, map[string]int{"tier1": 6}, 16, 6, []string{"GOFLAGS=-p=6", "GOMAXPROCS=6"}},
++		{"AnEntryForAnotherTierLeavesTheThreads", pinned, map[string]int{"tier2": 6}, 16, 16, []string{"GOFLAGS=-p=16", "GOMAXPROCS=16"}},
++		{"AFarmThatNamesNoThreadsKeepsThisMachinesSettings", pinned, nil, 0, 4, []string{"GOFLAGS=-p=4", "GOMAXPROCS=4"}},
++		{"ATierThatSetsNoGOMAXPROCSIsGivenNone", map[string]string{"GOFLAGS": "-p={parallel}"}, nil, 16, 16, []string{"GOFLAGS=-p=16"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			run := tierRun{number: 1, tier: gateslot.Tier{Parallel: 4, Env: tt.tierEnv}}
++			before := renderTierEnv(run.tier)
++
++			got := farmTierRun(run, gateslot.FarmConfig{TierParallel: tt.tierParallel}, tt.threads)
++
++			if env := renderTierEnv(got.tier); got.tier.Parallel != tt.wantParallel || !slices.Equal(env, tt.wantEnv) {
++				t.Errorf("farmTierRun() = parallel %d, env %q; want parallel %d, env %q", got.tier.Parallel, env, tt.wantParallel, tt.wantEnv)
++			}
++			if after := renderTierEnv(run.tier); !slices.Equal(after, before) {
++				t.Errorf("run's own env after farmTierRun() = %q; want %q, unchanged", after, before)
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 55773bc1c..263424368 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -6,6 +6,7 @@ package gatecli
+ import (
+ 	"context"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"time"
+@@ -29,6 +30,8 @@ type placement struct {
+ 	cause string
+ 	// code is the exit code of a wait that ended with no slots and halts the call, 0 otherwise.
+ 	code int
++	// farmThreads is the thread count of the farm a farm lease is of, 0 when the farm names none.
++	farmThreads int
+ }
+ 
+ // machineWait is a tier run's wait for slots on one machine, running in its own goroutine.
+@@ -38,6 +41,8 @@ type machineWait struct {
+ 	// done receives the wait's end once: a lease, or the error the wait ended with.
+ 	done     chan machineGrant
+ 	waitPath string
++	// started is when the wait began.
++	started time.Time
+ }
+ 
+ // machineGrant is how one machine's wait ended.
+@@ -55,15 +60,23 @@ func (g machineGrant) granted() bool {
+ }
+ 
+ // placeTier waits for run's slots on the machine expected to finish it first.
++// It first waits out the redial of a farm that was lost a moment ago.
+ // A farm that is no candidate returns its cause with nothing held, so the run waits locally exactly as with no farm.
+-// While it waits it weighs the two machines once each choiceInterval.
++// While it waits it weighs the two machines once each choice period.
++// A wait on the farm keeps its last weighing while the farm redials, and a wait on this machine stays here.
+ // It moves the wait when the chooser says so, cancelling the request it leaves.
+ // A grant that arrives meanwhile is kept.
+-// A farm request that fails returns its cause; a cancelled call or a failed local acquire returns the exit code.
++// A farm request that fails while the farm redials waits out the redial and weighs the two machines again.
++// So does one that fails once the farm holds a newer connection than the request was made on.
++// A farm request that fails otherwise returns its cause.
++// A cancelled call or a failed local acquire returns the exit code.
+ func (e *execution) placeTier(run tierRun) placement {
+ 	leaser := e.leaser()
+-	view, err := leaser.Farm()
+-	if err != nil {
++	view, _, err := e.farmAfterRedial(run, leaser)
++	switch {
++	case e.ctx.Err() != nil:
++		return placement{code: 1}
++	case err != nil:
+ 		return placement{cause: err.Error()}
+ 	}
+ 	modules, cause := e.farmModules(run)
+@@ -78,7 +91,7 @@ func (e *execution) placeTier(run tierRun) placement {
+ 	if err != nil {
+ 		logger.Warn("gate test: could not read this machine's name, so the machine choice reads every record as this machine's", "cause", err)
+ 	}
+-	ticker := time.NewTicker(choiceInterval)
++	ticker := time.NewTicker(e.choiceEvery())
+ 	defer ticker.Stop()
+ 
+ 	var current *machineWait
+@@ -88,7 +101,7 @@ func (e *execution) placeTier(run tierRun) placement {
+ 		if weighed && (current == nil || choice.Machine != current.machine) {
+ 			if current != nil {
+ 				if left := e.endWait(current); left.granted() {
+-					return e.placed(left)
++					return e.placed(left, view)
+ 				}
+ 				printLine(e.request.stderr, moveLine(run, choice, view.machine, farmUp))
+ 			}
+@@ -96,18 +109,65 @@ func (e *execution) placeTier(run tierRun) placement {
+ 		}
+ 		select {
+ 		case grant := <-current.done:
++			started := current.started
+ 			e.removeWait(current)
+-			return e.placed(grant)
++			if grant.fromFarm && !grant.granted() && e.ctx.Err() == nil {
++				// A farm lost while its request waited is redialing or already holds a newer connection,
++				// so the request is made again once the farm is back.
++				if refreshed, waited, err := e.farmAfterRedial(run, leaser); err == nil && (waited || refreshed.since.After(started)) {
++					view, farmUp, current = refreshed, true, nil
++					continue
++				}
++			}
++			return e.placed(grant, view)
+ 		case <-ticker.C:
+ 			refreshed, err := leaser.Farm()
+-			farmUp = err == nil
+-			if farmUp {
+-				view = refreshed
++			switch {
++			case err == nil:
++				view, farmUp = refreshed, true
++			case !errors.Is(err, errFarmRedialing) || current.machine != gateslot.MachineFarm:
++				farmUp = false
+ 			}
+ 		}
+ 	}
+ }
+ 
++// farmAfterRedial returns the farm as leaser reads it, first waiting while the farm lost is expected to dial again.
++// Before it waits it prints one line naming run.
++// It then reads the farm once each choice period.
++// It stops when the farm is back, its redial is no longer expected or the call is cancelled.
++// It also stops once farmlisten.RedialGrace has passed, measured on the monotonic clock.
++// So a wall clock stepped back does not extend the wait.
++// waited reports whether it waited; a cancelled call returns the context's error.
++// When the grace passes, it returns the last reading, whose error wraps errFarmRedialing.
++func (e *execution) farmAfterRedial(run tierRun, leaser farmLeaser) (view farmView, waited bool, err error) {
++	view, err = leaser.Farm()
++	if !errors.Is(err, errFarmRedialing) {
++		return view, false, err
++	}
++	printLine(e.request.stderr, fmt.Sprintf("gate test: %s waits up to %s for the farm: %v", tierName(run.number), farmlisten.RedialGrace, err))
++	deadline := time.Now().Add(farmlisten.RedialGrace)
++	ticker := time.NewTicker(e.choiceEvery())
++	defer ticker.Stop()
++	for errors.Is(err, errFarmRedialing) && time.Now().Before(deadline) {
++		select {
++		case <-e.ctx.Done():
++			return farmView{}, true, e.ctx.Err()
++		case <-ticker.C:
++		}
++		view, err = leaser.Farm()
++	}
++	return view, true, err
++}
++
++// choiceEvery returns how often a run that waits for slots weighs the two machines again.
++func (e *execution) choiceEvery() time.Duration {
++	if e.choicePeriod > 0 {
++		return e.choicePeriod
++	}
++	return choiceInterval
++}
++
+ // weighMachines returns the chooser's answer for run as the two machines stand now.
+ // It reports false when this machine's pool cannot be read while the run already waits, and the run then stays.
+ // Before the run waits, an unreadable pool sends it to the farm.
+@@ -176,7 +236,7 @@ func (e *execution) farmModules(run tierRun) ([]farmwire.Module, string) {
+ // A farm request sends the run time the choice expects there, and the module versions modules names.
+ func (e *execution) startWait(run tierRun, choice gateslot.Choice, farmMachine string, modules []farmwire.Module) *machineWait {
+ 	ctx, cancel := context.WithCancel(e.ctx)
+-	wait := &machineWait{machine: choice.Machine, cancel: cancel, done: make(chan machineGrant, 1)}
++	wait := &machineWait{machine: choice.Machine, cancel: cancel, done: make(chan machineGrant, 1), started: time.Now()}
+ 	tier := tierName(run.number)
+ 	site := tierSite(e.request, tier)
+ 	host := ""
+@@ -228,13 +288,13 @@ func (e *execution) removeWait(wait *machineWait) {
+ 	}
+ }
+ 
+-// placed returns the placement a wait's end gives.
++// placed returns the placement a wait's end gives, with the thread count of the farm view names.
+ // A failed farm request gives its cause, and a failed local acquire the exit code of its refusal.
+ // Either gives exit code 1 once the call is cancelled.
+-func (e *execution) placed(grant machineGrant) placement {
++func (e *execution) placed(grant machineGrant, view farmView) placement {
+ 	switch {
+ 	case grant.granted():
+-		return placement{local: grant.local, farm: grant.farm}
++		return placement{local: grant.local, farm: grant.farm, farmThreads: view.threads}
+ 	case e.ctx.Err() != nil:
+ 		return placement{code: 1}
+ 	case grant.fromFarm:
+diff --git a/internal/gatecli/farmchoice_test.go b/internal/gatecli/farmchoice_test.go
+index 546a08e3e..070539ed2 100644
+--- a/internal/gatecli/farmchoice_test.go
++++ b/internal/gatecli/farmchoice_test.go
+@@ -1,19 +1,196 @@
+-// farmchoice_test.go covers the modules a farm request carries.
++// farmchoice_test.go covers the modules a farm request carries and the wait for a lost farm's redial.
++// It also covers the second request of a tier run whose farm was lost while its request waited.
+ 
+ package gatecli
+ 
+ import (
++	"context"
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"strconv"
+ 	"strings"
++	"sync/atomic"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// lineSignal sends each write to it on the channel.
++type lineSignal chan string
++
++// Write implements io.Writer.
++func (s lineSignal) Write(p []byte) (int, error) {
++	s <- string(p)
++	return len(p), nil
++}
++
++// scriptedLeaser is a farmLeaser whose answers the test scripts.
++type scriptedLeaser struct {
++	farm    func() (farmView, error)
++	request func() (farmLease, error)
++}
++
++// Farm implements farmLeaser.
++func (s scriptedLeaser) Farm() (farmView, error) { return s.farm() }
++
++// Request implements farmLeaser.
++func (s scriptedLeaser) Request(context.Context, farmwire.LeaseRequest) (farmLease, error) {
++	return s.request()
++}
++
++// heldLease is a farm lease that runs nothing.
++type heldLease struct{ farmLease }
++
++// redialSignal returns a lineSignal and a channel that is closed once the first line is written to it.
++// A run writes that line as it starts to wait for the farm.
++func redialSignal(t *testing.T) (lineSignal, <-chan struct{}) {
++	t.Helper()
++	lines := make(lineSignal, 4)
++	back := make(chan struct{})
++	ended := make(chan struct{})
++	t.Cleanup(func() { close(ended) })
++	go func() {
++		select {
++		case <-lines:
++			close(back)
++		case <-ended:
++		}
++	}()
++	return lines, back
++}
++
++func TestFarmAfterRedial(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// redialing says the farm is expected to dial again until the run has said that it waits.
++		redialing   bool
++		wantWaited  bool
++		wantMachine string
++		// wantErr is what the error holds; empty means none.
++		wantErr string
++	}{
++		{"AFarmRedialingIsWaitedForUntilItIsBack", true, true, "septim", ""},
++		{"AFarmWithNoRedialExpectedIsNotWaitedFor", false, false, "", "no farm is connected"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			lines, back := redialSignal(t)
++			leaser := scriptedLeaser{farm: func() (farmView, error) {
++				if !tt.redialing {
++					return farmView{}, errors.New("no farm is connected to the farm listener")
++				}
++				select {
++				case <-back:
++					return farmView{machine: "septim"}, nil
++				default:
++					return farmView{}, fmt.Errorf("the connection to the farm on septim was lost: %w", errFarmRedialing)
++				}
++			}}
++			e := &execution{ctx: context.Background(), request: testRequest{stderr: lines}, choicePeriod: time.Millisecond}
++
++			view, waited, err := e.farmAfterRedial(tierRun{number: 1}, leaser)
++
++			if waited != tt.wantWaited || view.machine != tt.wantMachine || (err == nil) != (tt.wantErr == "") ||
++				(err != nil && !strings.Contains(err.Error(), tt.wantErr)) {
++				t.Errorf("farmAfterRedial() = farm %q, waited %v, %v; want farm %q, waited %v and an error holding %q",
++					view.machine, waited, err, tt.wantMachine, tt.wantWaited, tt.wantErr)
++			}
++		})
++	}
++}
++
++func TestPlaceTier_FarmRequestLostWithTheFarm(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const (
++		redialing = "redialing"
++		newer     = "newer"
++		unchanged = "unchanged"
++	)
++	tests := []struct {
++		name string
++		// farmAfter is the farm once the first request failed:
++		// redialing until the run says that it waits, back on a newer connection, or on the connection the request was made on.
++		farmAfter string
++		// failure is the error the first request fails with.
++		failure      string
++		wantRequests int32
++		// wantFarm says the run ends holding a farm lease; otherwise its cause is the failure.
++		wantFarm bool
++	}{
++		{"AFarmRedialingIsWaitedForAndAskedAgain", redialing, "the connection to the farm on septim was lost", 2, true},
++		{"AFarmAlreadyBackOnANewerConnectionIsAskedAgain", newer, "the connection to the farm on septim was lost", 2, true},
++		{"AFarmOnTheSameConnectionKeepsTheFailureAsTheCause", unchanged, "the farm is busy", 1, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			lines, back := redialSignal(t)
++			var requests atomic.Int32
++			var failed atomic.Bool
++			var askedAt time.Time
++			leaser := scriptedLeaser{
++				farm: func() (farmView, error) {
++					up := farmView{machine: "septim"}
++					if !failed.Load() {
++						return up, nil
++					}
++					switch tt.farmAfter {
++					case redialing:
++						select {
++						case <-back:
++						default:
++							return farmView{}, fmt.Errorf("the connection to the farm on septim was lost: %w", errFarmRedialing)
++						}
++					case newer:
++						up.since = askedAt.Add(time.Millisecond)
++					}
++					return up, nil
++				},
++				request: func() (farmLease, error) {
++					if requests.Add(1) == 1 {
++						askedAt = time.Now()
++						failed.Store(true)
++						return nil, errors.New(tt.failure)
++					}
++					return heldLease{}, nil
++				},
++			}
++			e := &execution{
++				ctx:      context.Background(),
++				location: &lymcwd.Location{HubPath: t.TempDir()},
++				request:  testRequest{root: t.TempDir(), stderr: lines},
++				// An unreadable pool sends a run that waits nowhere yet to the farm.
++				pool:         &gateslot.Pool{Dir: t.TempDir(), Limits: func() (gateslot.Limits, error) { return gateslot.Limits{}, errors.New("unreadable pool") }},
++				runLogDir:    t.TempDir(),
++				choicePeriod: time.Millisecond,
++				farmLeaser:   leaser,
++			}
++
++			placed := e.placeTier(tierRun{number: 1, tier: gateslot.Tier{Slots: 1}})
++
++			if got := requests.Load(); got != tt.wantRequests {
++				t.Errorf("requests made = %d; want %d", got, tt.wantRequests)
++			}
++			if tt.wantFarm && (placed.farm == nil || placed.cause != "" || placed.code != 0) {
++				t.Errorf("placeTier() = %+v; want a farm lease and no cause", placed)
++			}
++			if !tt.wantFarm && (placed.farm != nil || placed.cause != tt.failure) {
++				t.Errorf("placeTier() = %+v; want no lease and the cause %q", placed, tt.failure)
++			}
++		})
++	}
++}
++
+ func TestFarmModules(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index f0d6d2aee..6ed676b31 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -9,6 +9,7 @@ import (
+ 	"fmt"
+ 	"slices"
+ 	"sync"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+@@ -26,12 +27,19 @@ type farmLeaser interface {
+ 	Request(ctx context.Context, request farmwire.LeaseRequest) (farmLease, error)
+ }
+ 
+-// farmView is the connected farm as a caller sees it: its machine name and its last queue report.
++// farmView is the connected farm as a caller sees it: its machine name, its last queue report and its thread count.
+ type farmView struct {
+ 	machine string
+ 	queue   farmwire.QueueReport
++	// threads is the farm machine's hardware thread count, 0 when the farm names none.
++	threads int
++	// since is when the farm's held connection was made.
++	since time.Time
+ }
+ 
++// errFarmRedialing says no farm is connected but the one lost is expected to dial the listener again.
++var errFarmRedialing = errors.New("the farm is expected to dial again")
++
+ // listenerLeaser is the farmLeaser of the farm listener of the hub of location.
+ type listenerLeaser struct {
+ 	location *lymcwd.Location
+@@ -39,6 +47,7 @@ type listenerLeaser struct {
+ 
+ // Farm implements farmLeaser from the listener's state record.
+ // A farm that has sent no queue report yet reads as its slot count with nothing held.
++// With no farm connected, an error wrapping errFarmRedialing says the farm lost is expected to dial again.
+ func (l listenerLeaser) Farm() (farmView, error) {
+ 	record, live, err := readListener(farmPaths(l.location))
+ 	switch {
+@@ -52,10 +61,14 @@ func (l listenerLeaser) Farm() (farmView, error) {
+ 		return farmView{}, errors.New(record.SocketCause)
+ 	case record.Draining:
+ 		return farmView{}, fmt.Errorf("the farm listener is draining: %s", record.DrainCause)
++	case record.Redialing(time.Now()):
++		return farmView{}, fmt.Errorf("the connection to the farm on %s was lost at %s: %w",
++			record.Lost.Machine, record.Lost.At.Format(time.RFC3339), errFarmRedialing)
+ 	case len(record.Farms) == 0:
+ 		return farmView{}, errors.New("no farm is connected to the farm listener")
+ 	}
+-	view := farmView{machine: record.Farms[0].Machine, queue: farmwire.QueueReport{Slots: record.Farms[0].Slots}}
++	farm := record.Farms[0]
++	view := farmView{machine: farm.Machine, queue: farmwire.QueueReport{Slots: farm.Slots}, threads: farm.Threads, since: farm.Since}
+ 	if record.Queue != nil {
+ 		view.queue = *record.Queue
+ 	}
+@@ -105,11 +118,12 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ }
+ 
+ // runFarm runs run on the farm under lease, which it releases, and returns how the run ended.
+-// wait is when the wait for the lease started.
++// wait is when the wait for the lease started, and threads is the farm machine's thread count, 0 when unknown.
++// The farm runs the tier with the farm's parallel, and a rerun here with this machine's.
+ // A runEnd with fallback set says nothing ran, and the lease is already released.
+ // An attempt with no verdict keeps its own record and is rerun once on this machine.
+ // So is one that ends in a shortage, a runner crash or a slice-pressure stop.
+-func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait) runEnd {
++func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, threads int) runEnd {
+ 	release := sync.OnceFunc(func() {
+ 		if err := lease.Release(); err != nil {
+ 			logger.Warn("gate test: could not release the farm lease", "dir", e.request.root, "cause", err)
+@@ -125,7 +139,7 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait) runEnd
+ 		e.request.observer.Started(run.number)
+ 	}
+ 	tree := worktreeTree{root: e.request.root, goBinary: e.request.goBinary, env: e.env}
+-	result := runFarmAttempt(e.ctx, e.out, run, e.env, e.request, lease, tree)
++	result := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, threads), e.env, e.request, lease, tree)
+ 	if result.fallback != "" {
+ 		return runEnd{fallback: result.fallback}
+ 	}
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index fed2bc14a..960bfcbcc 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -637,6 +637,9 @@ type execution struct {
+ 	executor executor
+ 	// farmLeaser asks for farm slots; nil asks the hub's farm listener.
+ 	farmLeaser farmLeaser
++	// choicePeriod is how often a run that waits for slots weighs the two machines and reads a redialing farm;
++	// 0 means choiceInterval.
++	choicePeriod time.Duration
+ 	// startReported is set when a farm run that ran nothing has told the observer the tier run started.
+ 	// The run of it on local slots then reports no second start.
+ 	startReported bool
+@@ -724,7 +727,7 @@ func (e *execution) runGreenAware(run tierRun) runEnd {
+ 		case placed.code != 0:
+ 			return runEnd{code: placed.code, halt: true}
+ 		case placed.farm != nil:
+-			end = e.runFarm(run, placed.farm, wait)
++			end = e.runFarm(run, placed.farm, wait, placed.farmThreads)
+ 			cause = end.fallback
+ 			e.startReported = cause != ""
+ 		case placed.local != nil:
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 3c64c68b7..a7cb20c40 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -73,6 +73,18 @@ type FarmConfig struct {
+ 	Listen string `yaml:"listen"`
+ 	// Packages are the OS packages a tier run of the hub needs on the farm, which the farm installs when it lacks one.
+ 	Packages []string `yaml:"packages"`
++	// TierParallel holds the farm's parallel for each tier it names, tier name to count.
++	// A tier with no entry runs on the farm with the farm machine's thread count.
++	TierParallel map[string]int `yaml:"tier_parallel"`
++}
++
++// farmFile is the gate.yaml farm mapping as it is spelled, before validation.
++// A gate.farm.tier_parallel entry is a node because a scalar --set writes it as a string.
++type farmFile struct {
++	Enabled      bool                 `yaml:"enabled"`
++	Listen       string               `yaml:"listen"`
++	Packages     []string             `yaml:"packages"`
++	TierParallel map[string]yaml.Node `yaml:"tier_parallel"`
+ }
+ 
+ // RiskConfig is the gate.yaml risk mapping: the path patterns that rank a task's change and each level's run profile.
+@@ -173,7 +185,7 @@ type configFile struct {
+ 	Build              buildFile            `yaml:"build"`
+ 	InertPaths         []string             `yaml:"inert_paths"`
+ 	Risk               RiskConfig           `yaml:"risk"`
+-	Farm               FarmConfig           `yaml:"farm"`
++	Farm               farmFile             `yaml:"farm"`
+ }
+ 
+ // ErrConfigAbsent is LoadConfig's error for a layer stack whose hub gate.yaml is missing.
+@@ -184,7 +196,7 @@ var ErrConfigAbsent = errors.New("gate config absent")
+ // ConfigOpenMaps returns the gate.yaml keys whose entries the operator owns.
+ // configengine carries those entries whole through reconcile and the layer stack.
+ func ConfigOpenMaps() []string {
+-	return []string{"tiers", "tier_parallel", "build"}
++	return []string{"tiers", "tier_parallel", "build", FarmTierParallelKey}
+ }
+ 
+ // ConfigPerNameMaps returns the gate.yaml keys whose entries are named by the operator and merged name by name:
+@@ -194,7 +206,7 @@ func ConfigPerNameMaps() []string {
+ }
+ 
+ // ConfigSpec returns gate's layered-load spec.
+-// `gate.slots`, `gate.tier_parallel` and `gate.farm.listen` take a machine override,
++// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen` and `gate.farm.tier_parallel` take a machine override,
+ // and every key stays closed to the local layer.
+ // `gate.farm.enabled` and `gate.farm.packages` are guard keys, so only the hub file sets them.
+ // `gate.fixer_timeout_min` and `gate.memory_quit_mb` are cross-pair like `gate.busy_quit_sec`;
+@@ -237,6 +249,7 @@ func ConfigSpec() configengine.Spec {
+ 			FarmEnabledKey:          configengine.CategoryGuard,
+ 			FarmListenKey:           configengine.CategoryMachine,
+ 			FarmPackagesKey:         configengine.CategoryGuard,
++			FarmTierParallelKey:     configengine.CategoryMachine,
+ 		},
+ 		RetiredKeys: map[string]configengine.Category{
+ 			"cli_wait_sec":          configengine.CategoryCrossPair,
+@@ -427,8 +440,14 @@ func decodeConfig(data []byte, machineLayerApplies bool) (Config, error) {
+ 	if err := checkFarmListen(file.Farm.Listen); err != nil {
+ 		return Config{}, err
+ 	}
++	farmParallel, err := decodeFarmTierParallel(file.Farm.TierParallel, tiers, machineLayerApplies)
++	if err != nil {
++		return Config{}, err
++	}
+ 	return Config{
+-		Farm:               file.Farm,
++		Farm: FarmConfig{
++			Enabled: file.Farm.Enabled, Listen: file.Farm.Listen, Packages: file.Farm.Packages, TierParallel: farmParallel,
++		},
+ 		Slots:              file.Slots,
+ 		BusyQuitSec:        file.BusyQuitSec,
+ 		MemoryQuitMB:       file.MemoryQuitMB,
+@@ -445,6 +464,26 @@ func decodeConfig(data []byte, machineLayerApplies bool) (Config, error) {
+ 	}, nil
+ }
+ 
++// decodeFarmTierParallel reads the gate.farm.tier_parallel entries, each a count of at least 1.
++// A scalar --set writes the entries as strings.
++// An entry for a tier the config does not declare is dropped with a warning that names the steps removing it.
++func decodeFarmTierParallel(entries map[string]yaml.Node, tiers map[string]Tier, machineLayerApplies bool) (map[string]int, error) {
++	counts := make(map[string]int, len(entries))
++	for _, name := range sortedKeys(entries) {
++		node := entries[name]
++		count, err := strconv.Atoi(node.Value)
++		if node.Kind != yaml.ScalarNode || err != nil || count < 1 {
++			return nil, fmt.Errorf("config key %q: %q; want an integer of at least 1", keyName(FarmTierParallelKey+"."+name), node.Value)
++		}
++		if _, declared := tiers[name]; !declared {
++			logger.Warn("gate config: a "+keyName(FarmTierParallelKey)+" entry names a tier the hub does not declare, so it is dropped", "tier", name, "way_forward", undeclaredTierParallelWayForward(FarmTierParallelKey, name, machineLayerApplies))
++			continue
++		}
++		counts[name] = count
++	}
++	return counts, nil
++}
++
+ // checkFarmListen refuses a non-empty listener address that is no host:port with a port from 1 to 65535.
+ // The way forward is to unset it, since writing a fresh address loads the same config and meets the same refusal.
+ func checkFarmListen(listen string) error {
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 8a3bb3a0c..c03353c45 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -365,6 +365,17 @@ func TestLoadConfig(t *testing.T) {
+ 		{"unknown scoper", baseKeys + "scoper: rust\n", Config{}, `config key "gate.scoper": "rust"; want go, none or dotnet` + fixIt},
+ 		{"scoper dotnet", baseKeys + "scoper: dotnet\n", hubWith(func(c *Config) { c.Scoper = "dotnet" }), ""},
+ 		{"farm enabled", baseKeys + "farm: {enabled: true}\n", hubWith(func(c *Config) { c.Farm.Enabled = true }), ""},
++		{
++			"farm tier_parallel loads a count, and one a --set writes as a string",
++			baseKeys + "tiers: {tier1: {command: x, timeout_min: 5, counter: vstest}, tier2: {command: x, timeout_min: 5, counter: vstest}}\nfarm: {tier_parallel: {tier1: 16, tier2: \"8\"}}\n",
++			hubWith(func(c *Config) {
++				c.Tiers["tier1"] = Tier{Command: "x", Parallel: 1, TimeoutMin: 5, Counter: "vstest", Slots: 1}
++				c.Tiers["tier2"] = Tier{Command: "x", Parallel: 1, TimeoutMin: 5, Counter: "vstest", Slots: 1}
++				c.Farm.TierParallel = map[string]int{"tier1": 16, "tier2": 8}
++			}), "",
++		},
++		{"farm tier_parallel for an undeclared tier loads and is dropped", baseKeys + "farm: {tier_parallel: {tier7: 2}}\n", hubWith(func(c *Config) {}), ""},
++		{"farm tier_parallel 0", baseKeys + "farm: {tier_parallel: {tier1: 0}}\n", Config{}, `config key "gate.farm.tier_parallel.tier1": "0"; want an integer of at least 1` + fixIt},
+ 		{
+ 			"a risk mapping loads all four keys", baseKeys + `risk: {high_paths: ["core/*"], low_paths: ["*.md"], high_profile: wide, low_profile: speed}` + "\n",
+ 			hubWith(func(c *Config) {
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index e86dfa09f..1a9e4bf19 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -97,7 +97,7 @@
+ // # Config
+ //
+ // The hub-wide `gate` config module lives at `<BoardDir>/_lym/config/gate.yaml`, seeded from template.yaml by reconcile.
+-// `gate.slots`, `gate.tier_parallel` and `gate.farm.listen` take a machine-local override.
++// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen` and `gate.farm.tier_parallel` take a machine-local override.
+ // Its file is `<BoardDir>/.lym/config/gate.machine.yaml`.
+ // The override is never reconciled and is read at every acquire; every other key stays hub-file only.
+ // The machine override of `gate.tier_parallel` is a sibling map and not a path under `gate.tiers`.
+@@ -109,6 +109,8 @@
+ // and its way forward unsets the key.
+ // `gate.farm.packages` is a guard key naming the OS packages a tier run needs on the farm.
+ // It is `[gcc, git, tmux, jq]` in the template, and the farm installs any it lacks before it grants a run.
++// `gate.farm.tier_parallel` maps a tier name to the farm's parallel for that tier, a count of at least 1.
++// It is empty in the template, and a tier with no entry runs on the farm with the farm machine's thread count.
+ // LoadConfig reads the file strictly and refuses a retired key naming it.
+ // It also refuses an invalid or inconsistent tier, build, gate key or bound naming the key and `lym config gate`.
+ // An absent hub file is ErrConfigAbsent with the way forward `lym fabric reconcile`.
+@@ -144,7 +146,7 @@
+ // It ranks a change low when every path matches `gate.risk.low_paths`.
+ // Config.RiskProfile names the run profile `gate.risk.high_profile` or `gate.risk.low_profile` gives a level.
+ // The profile names are checked where a run reads them, since they name entries of another module.
+-// A `gate.tier_parallel` entry for a tier the config does not declare is dropped with a logged warning.
++// An entry of `gate.tier_parallel` or `gate.farm.tier_parallel` for an undeclared tier is dropped with a logged warning.
+ //
+ // Cross-references are checked at use, never at load.
+ // The template and a hub whose gate keys name an undeclared tier therefore both load.
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index eb5b6dae5..65e72eeb3 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -25,6 +25,9 @@ const FarmListenKey = "farm.listen"
+ // FarmPackagesKey is the gate.yaml key of the OS packages a tier run of the hub needs on the farm.
+ const FarmPackagesKey = "farm.packages"
+ 
++// FarmTierParallelKey is the gate.yaml mapping of the farm's parallel for each tier it names.
++const FarmTierParallelKey = "farm.tier_parallel"
++
+ // The gate.yaml keys of the path risk ranking.
+ const (
+ 	// RiskKey is the gate.yaml mapping that holds the path risk ranking.
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index cc0ed21f6..35a79c8f9 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -75,3 +75,4 @@ farm:
+   enabled: false  # true lets the hub send tier runs to a farm
+   listen: ""  # this machine's farm listener address, host:port; lym gate farm pair writes it, and it takes a machine override
+   packages: [gcc, git, tmux, jq]  # the OS packages a tier run needs on the farm, which installs a missing one from its distribution
++  tier_parallel: {}  # the farm's parallel for a tier, tier name to a count of at least 1, which renders the tier's {parallel} and replaces a GOMAXPROCS the tier's env sets on the farm; a tier with no entry takes the farm machine's thread count; it takes a machine override
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 8018ced78..6e53e9a8d 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -351,7 +351,7 @@ func applyTierParallel(entries map[string]yaml.Node, tiers map[string]Tier, mach
+ 		}
+ 		tier, declared := tiers[name]
+ 		if !declared {
+-			logger.Warn("gate config: a "+keyName("tier_parallel")+" entry names a tier the hub does not declare, so it is dropped", "tier", name, "way_forward", undeclaredTierParallelWayForward(name, machineLayerApplies))
++			logger.Warn("gate config: a "+keyName("tier_parallel")+" entry names a tier the hub does not declare, so it is dropped", "tier", name, "way_forward", undeclaredTierParallelWayForward("tier_parallel", name, machineLayerApplies))
+ 			continue
+ 		}
+ 		tier.Parallel = count
+@@ -361,13 +361,14 @@ func applyTierParallel(entries map[string]yaml.Node, tiers map[string]Tier, mach
+ 	return kept, nil
+ }
+ 
+-// undeclaredTierParallelWayForward returns the steps that remove a gate.tier_parallel entry for an undeclared tier.
++// undeclaredTierParallelWayForward returns the steps that remove the entry for the undeclared tier name.
++// The entry sits in the map at key.
+ // With a machine layer the stacked document cannot tell which layer holds the entry, so both steps are named.
+-func undeclaredTierParallelWayForward(name string, machineLayerApplies bool) string {
++func undeclaredTierParallelWayForward(key, name string, machineLayerApplies bool) string {
+ 	if !machineLayerApplies {
+-		return fmt.Sprintf("remove %s with \"lym config gate\"", keyName("tier_parallel."+name))
++		return fmt.Sprintf("remove %s with \"lym config gate\"", keyName(key+"."+name))
+ 	}
+-	return fmt.Sprintf("remove %s with \"lym config gate\" when the hub file holds it, or in the editor session of \"lym config gate --layer machine\" when the machine file does", keyName("tier_parallel."+name))
++	return fmt.Sprintf("remove %s with \"lym config gate\" when the hub file holds it, or in the editor session of \"lym config gate --layer machine\" when the machine file does", keyName(key+"."+name))
+ }
+ 
+ // sortedKeys returns the keys of m in ascending order.
