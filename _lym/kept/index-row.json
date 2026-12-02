@@ -1,0 +1,17 @@
+{
+  "slug": "gate-tier-local-only",
+  "handle": "T2",
+  "title": "A gate tier can stay off the farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cf9dcd1ee4d7a35d033edc0a366eb36339090d4e",
+  "landing_time": "2026-12-02T20:22:13Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
