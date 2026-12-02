@@ -1,6 +1,6 @@
 # P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board
 
-Rendered 2026-12-02 11:20 UTC; every age below is as of then.
+Rendered 2026-12-02 11:21 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `claude-accounts` · Age 1h · Owner `neve`
@@ -12,4 +12,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board** | [`claude-accounts-design`](design-claude-accounts-design.md)<br>[Sketch](decision-claude-accounts-design.md) |  | 1d<br>0m | claude, config, board, orch, desktop |
+| S1 |  | **Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board** | [`claude-accounts-design`](design-claude-accounts-design.md)<br>[Sketch](decision-claude-accounts-design.md) |  | 1d<br>1m | claude, config, board, orch, desktop |
