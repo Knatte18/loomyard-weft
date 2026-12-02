@@ -1,51 +1,55 @@
-# Tmux tests pass on the farm: bash shell, quiet busless cap, own account
+# Make tier 2 pass whole on the farm
 
-Three causes kept the tmux test tier from passing whole on the farm machine.
+A whole-package tier 2 run on the farm failed in `internal/reedengine`, `internal/loomcli` and `internal/farmserve`.
+Each failure came from the farm run's environment, not from a fault in the code under test.
 
-## Farm runs take bash as their SHELL
+## What changes
 
-`internal/farmserve/runner.go` gave every farm run `SHELL=/bin/sh`.
-On the farm's distribution that is dash, which runs the last command of a `-c` string as a child instead of replacing itself.
-A tmux pane started through it stays `sh` after an `exec`, so `#{pane_current_command}` never names the pane's command,
-and `TestStatus_ReportsOwnWindowStrandsFromTheSessionListing` in `internal/reedengine` waited out its deadline.
-The runner now sets `SHELL=/bin/bash`.
-`TestRunnerMode`'s subtest `ACommandGetsTheRunsEnvironmentOverTheSentOne` pins the new value, and the package doc says why.
-
-## A host with no user bus logs an uncapped pane at Info
-
-A farm run has no user bus, so reed's pane memory cap always fails there,
-and reed logged `the pane runs with no memory cap` at Warn on stderr.
-A verb that spawns a pane, such as `lym loom resume`, then printed that line beside its JSON envelope,
-and a caller that parses the output as one envelope failed (`TestRecordSeedStuck_ResumeRunsDiscussion/Tapestry`).
-
-- `proc.CapProcessMemory` returns an error wrapping the new `proc.ErrNoUserBus`, beside `ErrMemoryCap`,
-  when the environment names neither `XDG_RUNTIME_DIR` nor `DBUS_SESSION_BUS_ADDRESS`.
-  It checks this before it looks for `busctl`, so it spawns nothing on such a host.
-- Reed logs that case at Info, which the default stderr threshold drops; every other cap failure stays a warning.
-- `TestCapProcessMemory_AHostThatCannotReachTheUserManagerIsACapError` covers both causes as table rows,
-  and the reed pane-memory test gains a no-user-bus row and asserts the level of every row.
-
-## The driver launch tests bring their own Claude account
-
-`TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps` and `TestIntegrationDriverBootstrap_ReturnsWithoutWaitingOnTheDriver`
-launch a stub provider on the account setting `auto`, which picks among the accounts the machine registers.
-They read the registry and logins of the machine running them, so they failed on one that registers none.
-A new helper, `loggedInAccountEnv`, gives each test a fresh `HOME` holding account 1 with a credentials file,
-and an empty `XDG_STATE_HOME` whose registry seeds itself from that home on its first read.
-The subprocess test passes both to each `lym loom start`;
-the in-process test sets them with `t.Setenv`, so it no longer runs in parallel.
+- **Farm shell.**
+  The farm runner now starts a run's commands with `SHELL=/bin/bash` instead of `/bin/sh`.
+  `/bin/sh` is dash on the farm, which runs the last command of a `-c` string as a child and stays the pane's process.
+  Tmux's `#{pane_current_command}` then never names the command, and `TestStatus_ReportsOwnWindowStrandsFromTheSessionListing` failed.
+  Bash replaces itself with that command.
+  `TestRunnerMode`'s subtest `ACommandGetsTheRunsEnvironmentOverTheSentOne` pins the new value, and the `farmserve` package doc says so.
+- **No-user-bus cap error.**
+  `proc.CapProcessMemory` now returns early on Linux when the environment names no user bus, without spawning `busctl`.
+  Its error wraps the new `proc.ErrNoUserBus` beside `proc.ErrMemoryCap`, so a caller tells a host that never caps from a cap that failed.
+- **Reed's cap warning.**
+  When the pane cap's error wraps `proc.ErrNoUserBus`, reed logs "the pane runs with no memory cap" at Info instead of Warn.
+  A farm run has no user bus, and the Warn line reached stderr beside a verb's JSON envelope, which a `loomcli` test parses.
+  Any other cap failure, such as a user manager that refuses the scope or a missing `busctl`, still logs at Warn.
+- **Account-reading driver tests.**
+  `TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps` and `TestIntegrationDriverBootstrap_ReturnsWithoutWaitingOnTheDriver`
+  used to read the machine's real Claude account registry, so they failed on a host without a registered account.
+  They now seed their own registry and login under a fresh `HOME` and `XDG_STATE_HOME` through the new `loggedInAccountEnv` helper,
+  so they no longer read the machine's registry.
+  The integration test is no longer parallel, since it sets those variables in its own process.
+- **Nested runner test.**
+  `TestRunnerMode` starts a runner inside a run, which on the farm already is one, and its nested runner exits 1.
+  Its only change is the expected `SHELL` value; the test gate keeps it off the farm.
 
 ## Design decisions
 
-- Tests that need a Claude account are made hermetic instead of being held off the farm:
-  a test that reads the host's real account registry depends on the host, and a skip on the farm would leave it unrun whenever its tier lands there.
-- `TestRunnerMode` gets no change here: it is a tier1 test, and keeping tier1 off the farm is a gate setting outside this change.
-- The no-user-bus case is told apart in `proc`, where the bus variables are already read, rather than by reed matching error text.
-- `ReseededJacquard`, which failed on the farm after `Tapestry` on the same hub, gets no change of its own;
-  it is expected to pass once the warning no longer breaks its sibling.
-  The farm runs of `./internal/reedengine` and `./internal/loomcli` that confirm all three fixes wait until the farm is switched on again.
+- The no-memory-cap line is quieted only for a host with no user bus, because such a host never caps a pane and the line is its normal state.
+  A cap that fails on a host that has a user bus is still a fault and still warns, so the line can still reach a JSON-parsing caller then.
+- A test that reads the machine's real registry is not hermetic, so the account-reading tests seed their own, with no skip or farm exclusion.
+- `loggedInAccountEnv` writes a credentials file alone, since the two tests launch a stub provider.
+  A test that needs a live Claude login would not pass with it.
+
+## To check by hand
+
+- The farm was switched off while this change was made, so nothing here ran on it.
+  Run `./internal/reedengine` and `./internal/loomcli` on the farm once it is on again,
+  and confirm `TestStatus_ReportsOwnWindowStrandsFromTheSessionListing` and the JSON-envelope test pass.
+- `internal/reedengine/panememory.go:56`: only the no-user-bus cap failure is quieted.
+  Decide whether every cap failure should log at Info so none reaches a verb's JSON output.
+- The `battencli` tests that fail the same way on the farm are not touched here.
 
 ## Merge danger
 
 **Door:** two-way
 **Blast radius:** farmserve
+
+The change also reaches `proc.CapProcessMemory`, which now returns `ErrNoUserBus` early for every caller, including `internal/testkit/tmuxrec`,
+and reed's pane cap logging.
+The `SHELL` change applies to every command a farm run starts.
