@@ -18,7 +18,7 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 8% used, resets Dec 9 13:00 UTC, read 0m ago |
-| `account2` | 5h 5% used, resets Dec 2 22:00 UTC, read 17m ago · 7d 1% used, resets Dec 9 16:00 UTC, read 17m ago |
+| `account2` | 5h 5% used, resets Dec 2 22:00 UTC, read 0m ago · 7d 1% used, resets Dec 9 16:00 UTC, read 0m ago |
 | New worktree's account | `account2`: five_hour: 95% headroom, resets in 4h11m, 22.7%/h |
 | Warning | the machine file holds the retired keys claude.registered_accounts, which read as absent; the accounts are registered with `lym claude account register <n>`; way forward: lym config claude --layer machine --unset registered_accounts |
 
@@ -31,11 +31,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 The findings and fixes that bring gate, test and verify time back down
 
-### Layer A (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) | darn | T7 |  |  | 5h<br>4h | gate, report |
+| T6 | **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) | darn |  | 1 |  | 5h<br>4h | gate, report |
 
 ### Enhancements (1)
 
@@ -81,13 +81,13 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | T30<br>T7 |  |  | 5h<br>5h | orch, claude, shuttle |
+| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | T30 |  |  | 5h<br>5h | orch, claude, shuttle |
 
 ### Layer F (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries** | [`account-walk-letters`](design-account-walk-letters.md)<br>[Sketch](decision-account-walk-letters.md) | darn · solid | T31<br>T7 |  |  | 5h<br>5h | reconcile, dobby, board |
+| T32 | **hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries** | [`account-walk-letters`](design-account-walk-letters.md)<br>[Sketch](decision-account-walk-letters.md) | darn · solid | T31 |  |  | 5h<br>5h | reconcile, dobby, board |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (5)
 
@@ -98,7 +98,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | `draft` **An intake agent started by lym board intake start, issue author trust, and a board guard and outsider mark for the intake strand** | [`intake-agent-guard`](design-intake-agent-guard.md)<br>[Sketch](decision-intake-agent-guard.md) | darn · light | T20 |  |  | 48m<br>48m | board, git, shuttle, stencil, orch, cwd |
-| T5 | `draft` **Under full autonomy the dobby starts intake on a timer, concludes the intake agent, and lists bug notes to the orch for triage** | [`dobby-intake-triage`](design-dobby-intake-triage.md)<br>[Sketch](decision-dobby-intake-triage.md) | darn · light | T1<br>T7 |  |  | 48m<br>48m | dobby, board, cwd |
+| T5 | `draft` **Under full autonomy the dobby starts intake on a timer, concludes the intake agent, and lists bug notes to the orch for triage** | [`dobby-intake-triage`](design-dobby-intake-triage.md)<br>[Sketch](decision-dobby-intake-triage.md) | darn · light | T1 |  |  | 48m<br>48m | dobby, board, cwd |
 | T8 | `draft` **One rolling event record per hub in Bolt, written by every board write and every replay loss** | [`hub-event-record`](design-hub-event-record.md)<br>[Sketch](decision-hub-event-record.md) | darn · solid | T5<br>T28 |  |  | 48m<br>48m | fabric, board, batten, dobby, report, cwd, testkit, pattern |
 | T10 | `draft` **Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy** | [`hub-event-writers`](design-hub-event-writers.md)<br>[Sketch](decision-hub-event-writers.md) | darn · light | T8<br>T9 |  |  | 48m<br>48m | config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle |
 | T11 | `draft` **lym report digest renders a span of the hub event record as a short summary grouped by entry** | [`hub-event-digest`](design-hub-event-digest.md)<br>[Sketch](decision-hub-event-digest.md) | darn · light | T8 |  |  | 48m<br>48m | report |
@@ -149,21 +149,21 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T29 | **Measure the engine redesign's before and after figures into docs/research/speed/fabric-engine-redesign-2026-12.md** | [`fabric-redesign-measure`](design-fabric-redesign-measure.md)<br>[Sketch](decision-fabric-redesign-measure.md) | darn · docs | T28 |  |  | 10h<br>10h | docs, fabric |
 
-## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (2)
+## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (1)
 
 [`fix-wave`](design-fix-wave.md) · Age 1d · Owner `neve`
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A running older build survives a newer build's config, and reinterpretation can move a pin to a new default** | [`config-version-skew`](design-config-version-skew.md) | darn | Friction-Reflect | neve |  | 23h<br>5h | config, gate, reconcile, docs, pattern |
 
 ### Layer H (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T25 | **Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing** | [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md) | darn | T29 |  |  | 2d<br>10h | fabric, batten, dobby |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T7 | **A running older build survives a newer build's config, and reinterpretation can move a pin to a new default** | [`config-version-skew`](design-config-version-skew.md) |  | 23h<br>5h | config, gate, reconcile, docs, pattern |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
@@ -216,13 +216,13 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | **Heddle renders skills such as board-policy, with repository rules beside lym defaults**<br>• Move board-policy into heddle as a rendered skill so a hub keeps its own board rules, the motif rule first | [`heddle-renders-board-policy`](design-heddle-renders-board-policy.md) | darn · solid | landing · Finalize | neve |  | 8h<br>4h | heddle, orch, board |
-| T13 | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | landing · Finalize | neve |  | 1d<br>5h | fabric, shuttle |
+| T13 | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | Friction-Reflect | neve |  | 1d<br>5h | fabric, shuttle |
 
-### Layer A (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T33 | **Config modules motif and jacquard replace tapestry and loom.discussion, moved by a cross-module move table** | [`motif-jacquard-config`](design-motif-jacquard-config.md)<br>[Sketch](decision-motif-jacquard-config.md) | jacquard · solid | T7 |  |  | 4h<br>4h | config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern |
+| T33 | **Config modules motif and jacquard replace tapestry and loom.discussion, moved by a cross-module move table** | [`motif-jacquard-config`](design-motif-jacquard-config.md)<br>[Sketch](decision-motif-jacquard-config.md) | jacquard · solid |  | 2 |  | 4h<br>4h | config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern |
 
 ### Layer E (1)
 
@@ -242,4 +242,4 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 3d<br>56m | weaver |
-| E6 |  | **Replay recorded GitHub answers in the PR-review verb tests**<br>• Swap pr-review-pair-verb tests hand-written GitHub answers for recordings from one approved tier3 run | [`prreview-github-recordings`](design-prreview-github-recordings.md) | T13 |  | 10m<br>10m | fabric, shuttle |
+| E6 |  | **Replay recorded GitHub answers in the PR-review verb tests**<br>• Swap pr-review-pair-verb tests hand-written GitHub answers for recordings from one approved tier3 run | [`prreview-github-recordings`](design-prreview-github-recordings.md) | T13 |  | 11m<br>11m | fabric, shuttle |
