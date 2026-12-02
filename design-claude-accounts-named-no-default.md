@@ -1,6 +1,6 @@
 # lym runs only on named, numbered Claude accounts and logs each in with one verb
 
-`claude-accounts-named-no-default` · Note · enhancement, claude, config
+`claude-accounts-named-no-default` · Note · enhancement, claude, config, desktop
 
 ## Operator decisions (2026-12-02)
 
@@ -14,6 +14,8 @@
     For example, Neve maps `A` to 1 and `B` to 2, while OSL46, with one Team account, maps both `A` and `B` to 1.
 - Logging in is one simple step per account: a verb starts Claude with the account's `CLAUDE_CONFIG_DIR` set,
   given the account's number or letter, and asks which account when given none.
+  The operator then types `/login`; lym does not inject it, since a login comes about once a month per account.
+- lym seeds one launcher per registered account on the machine's desktop, beside the hub launchers, so a login needs no command line.
 
 ## Seen (2026-12-02)
 
@@ -29,5 +31,9 @@ Account numbers differ from machine to machine, so a hub's config cannot name an
 - The hub's config lists its account letters; the machine layer maps each letter to a number of `claude.registered_accounts`.
 - `lym claude login [<letter>|<n>]` starts Claude on that account's config directory for `/login`,
   and lists the accounts and asks when given none.
+- `internal/desktoplauncher` writes `lym-account-<n>` beside `lym-hub-<shortname>`, in the same form per platform,
+  running `lym claude login <n>`.
+  Registering an account adds its launcher, and removing the account removes it.
+  The launchers are per machine, not per hub, since an account is the machine's.
 - `lym claude run [<letter>|<n>]` starts an operator's own Claude session on an account the same way.
 - `lym claude account show` names each account by its letter and number.
