@@ -3,7 +3,7 @@
 ## Goal
 
 Redesign `internal/fabricengine` into a thin git adapter under `internal/fabriccore`'s rules.
-Fabric's production code then shrinks below its size before the core restructure, 40,442 lines,
+Fabric's production code then shrinks to about 44,000 lines, near its size before the core restructure, 40,442 lines,
 each verb spawns fewer git processes,
 and the engine's tests shrink to a few broad tests over real repositories.
 The operator's two decisions of 2026-12-01 on the entry bind the design; D7 and D8 carry them.
@@ -29,8 +29,8 @@ Decision: The change meets these targets and states each before and after figure
 
 | Figure | How it is measured | Before | Target |
 |---|---|---|---|
-| Fabric production lines | all lines of non-test `.go` files in `internal/fabricengine`, `internal/fabriccore`, `internal/fabriclayout` and `internal/fabriccli`, plus the net growth of `internal/gitrepo`, `internal/dotgit` and `internal/gitexec` from the merge base | 54,685 at `0e4f21e36` | below 40,000 |
-| Engine production lines | the same count for `internal/fabricengine` alone | 34,584 at `0e4f21e36` | at most 17,500 |
+| Fabric production lines | all lines of non-test `.go` files in `internal/fabricengine`, `internal/fabriccore`, `internal/fabriclayout` and `internal/fabriccli`, plus the net growth of `internal/gitrepo`, `internal/dotgit` and `internal/gitexec` from the merge base | 54,685 at `0e4f21e36` | about 44,000 |
+| Engine production lines | the same count for `internal/fabricengine` alone | 34,584 at `0e4f21e36` | about 22,000 |
 | Engine top-level tests | `func Test` count in `internal/fabricengine`'s test files | 466 at `0e4f21e36` | at most 60 |
 | Engine builder calls | the total `TestEngineTests_StayWithinTheBuilderCallCap` counts | 2,001 at `0e4f21e36` | at most 400, with the cap set to the measured total |
 | Engine `tier1` time | median of three `lym gate test --wait --tier 1 ./internal/fabricengine` package times, both sides in one session | 155.3 s in `docs/research/speed/fabric-core-remeasure-2026-12-01.md`, measured again for the before side | at most 40 s |
@@ -51,6 +51,11 @@ Rationale: The entry asks for reachable targets in engine lines, git processes p
 Counting the net growth of the git client packages keeps a move out of fabric from counting as a cut,
 which holds the operator's rule that a move shrinks its source by about what its target gains.
 The line target follows from the engine's composition: comment lines, per-verb runners and readers, and the helpers they wrap make up most of the cut, as D2, D3 and D6 shape it.
+The line targets are the operator's (2026-12-01, in chat to the orch): about 22,000 engine lines and about 44,000 fabric lines.
+The support log measures a floor of about 18,260 engine lines and a central estimate of about 22,300 under D2 to D8;
+the earlier 17,500 and 40,000 targets were unreachable without giving up decisions the record keeps,
+and the operator chose to adjust the targets rather than the design.
+The plan cuts further wherever it can without giving up what D2 to D8 keep; no per-file table of cuts is required.
 The test time target rests on the fixtures, which in the remeasure started most of the engine run's git processes, so a cut to 60 tests removes most of the time.
 A per-verb absolute process count other than pull's depends on the case a test fixes, so the binding per-verb target is relative to the same case on the before side.
 
@@ -236,18 +241,6 @@ PATTERN-gitrepo-client-boundary's entry line and its background take D4: fabric 
 Rationale: The entry's fifth idea point.
 The current Tests rule is what led `fabric-rules-into-core`'s review to ask for the narrow engine tests back.
 
-### Added after Discussion (arbiter, 2026-12-01): D1 keeps its line targets and names the cuts that reach them
-
-Decision: D1's line targets stay as D1's table and the D1 criterion state them: fabric's production lines below 40,000 and the engine's at most 17,500. D1's rationale and the Notes for the plan writer name, file by file in internal/fabricengine with each file's lines at 0e4f21e36, the cuts that take the engine from 34,584 to at most 17,500 lines, including the 0.6k to 2.6k lines beyond the current estimates; no line is counted in two estimates, so a comment inside a removed runner counts once. The cuts come from internal/fabricengine alone, and none weakens the reader, lock, guard, mutation-record and test decisions D2 to D8 keep. Where the named cuts reach the bar only by giving up something the record keeps, such as engine comment or doc.go lines that D6's contract-and-reason rule would keep, D1's rationale names what is given up, and the decision that kept it is amended to match. The Open risk's sentences that the estimates fall short of the 17,084-line cut with no source named and that the plan names the cuts closing the gap are replaced by a statement that the named per-file cuts reach the targets, the remaining risk being only that the per-file sizes are estimates.
-
-Rationale: The board entry's title and the record's Goal make fabric shrinking below its pre-restructure size, 40,442 lines, the task's outcome, and the entry asks for reachable targets sized before any run. Lowering the targets to at most 20,100 engine and 42,300 fabric lines, the round-2 finding F1's choice (a), lands fabric above 40,442 and gives up that outcome, a change of what the task is for that neither the entry nor a recorded operator decision makes. F1's choice (b) keeps the entry's outcome and closes the finding by naming the gap's source in the record instead of leaving it to the plan. Keeping every cut inside the engine holds the Scope section and D9.
-
-### Added after Discussion (parent, 2026-12-01): D1's line targets follow the measured floor
-
-Decision: Operator decision (2026-12-01, in chat to the orch): D1's line targets become about 22,000 lines for internal/fabricengine and about 44,000 for fabric as a whole, as the support log's measurement shows; the plan cuts further wherever it can without giving up what D2 to D8 keep. The per-file table is not required in the record.
-
-Rationale: The support log measures a floor of about 18,260 engine lines and a central estimate of about 22,300 under D2 to D8; the earlier 17,500 and 40,000 targets are unreachable without giving up decisions the record keeps, and two more review rounds did not close the gap. The operator chose to adjust the targets rather than the design.
-
 ## Constraints
 
 - PATTERN-fabric-core: the core runs no git and does no I/O, and the engine takes the verb's locks, guards destructive actions, keeps the mutation record and alone maps an error to its class.
@@ -269,15 +262,13 @@ Rationale: The support log measures a floor of about 18,260 engine lines and a c
 ## Auto-mode assumptions
 
 - The line target counts `internal/fabriccli` with the other three packages, since it was part of fabric before the restructure.
-- 40,000 lines, not the exact 40,442, keeps a margin below the entry's figure, so a difference in how lines are counted cannot decide the outcome.
 - Every decision Q1 to Q8 of the support log's question ledger settles is a self-made pick: D1, D4, D7, D8, D9 and D10.
 
 ## Open risks
 
 - D1's line targets rest on explorer estimates of the runner, reader and dead-helper code and of the git client packages' growth, not on a per-file measure.
-  The engine estimates, dead helpers included, cut 14.5k to 16.5k lines,
-  short of the 17,084 the engine target needs by 0.6k to 2.6k with no source named yet;
-  the plan names the cuts that close that gap.
+  The support log measures a floor of about 18,260 engine lines and a central estimate of about 22,300 under D2 to D8,
+  so the engine target of about 22,000 leaves little margin; no per-file table of cuts is required.
   A landing short of any D1 target fails that target's criterion, and the measurement report states the gap per figure.
 
 <!-- lym:carry-over Discussion-Review -->
@@ -290,7 +281,7 @@ Rationale: The support log measures a floor of about 18,260 engine lines and a c
 
 - D1: `docs/research/speed/fabric-engine-redesign-2026-12.md` (new) states, for the before side and the landed tree, fabric's production lines with the git client packages' net growth, the engine's production lines, the engine's top-level test count, the builder call total, the median of three engine `tier1` package times measured in one session, and the top-level git processes per verb call over D7's broad tests from trace2 with fixture processes left out, each against its target;
   each verb call's processes come from its own trace2 directory, its detached children's processes counted toward it.
-- D1: fabric's production lines, counted as D1's table states, are below 40,000, and the engine's are at most 17,500.
+- D1: fabric's production lines, counted as D1's table states, are about 44,000 at most, and the engine's about 22,000 at most.
 - D1: the engine has at most 60 top-level tests, and its builder call total is at most 400.
 - D1: the engine's `tier1` package time is at most 40 s, as the report's median.
 - D1, D2: with processes assigned to verb calls as D1's table states, no verb call starts more top-level git processes than on the before side, the sum over D7's verb calls is at least 40 percent lower, and pull's fast-forward case starts at most 10.
@@ -324,4 +315,4 @@ Rationale: The support log measures a floor of about 18,260 engine lines and a c
   Most of each is push, probe or refusal flow that D3 and D5 take apart, and `worktreelist.go`'s files-backend reads already live in `internal/dotgit`.
   `refscanner.go`, 675 lines, scans command text, not git output, and moves nothing.
   The estimate adds `destroy.go`'s parsed reads and the new ahead and behind, config-key and hooks-path reads.
-- The engine target follows from the fabric target: 17,500 engine lines, 20,101 lines of the other fabric packages, 0.6k of core growth and 1.5k of client growth make about 39,700, below 40,000.
+- The fabric target follows from the engine target: about 22,000 engine lines, 20,101 lines of the other fabric packages, 0.6k of core growth and 1.5k of client growth make about 44,200.
