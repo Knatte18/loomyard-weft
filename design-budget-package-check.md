@@ -1,6 +1,6 @@
 # The gate fails a touched Go test package over its time budget after one re-run, with hub-set exemptions
 
-`budget-package-check` · Task · feature, gate, pattern · running · Darn-Write
+`budget-package-check` · Task · feature, gate, pattern · halted · Darn-Write
 
 Decision record: [Sketch](decision-budget-package-check.md)
 
