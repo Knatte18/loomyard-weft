@@ -1,6 +1,6 @@
 # areaengine.Scope is reached by no main package
 
-`areaengine-scope-unreached` · Task · enhancement, creel, cwd · running · PR-Review
+`areaengine-scope-unreached` · Task · enhancement, creel, cwd · landing · Finalize
 
 ## Seen (2026-12-01)
 
