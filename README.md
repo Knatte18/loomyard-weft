@@ -105,7 +105,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (7)
 
-[`fabric-core`](design-fabric-core.md) · Age 5d · Owner `neve`
+[`fabric-core`](design-fabric-core.md) · Age 5d · Lane `fast` · Owner `neve`
 
 ### Layer A (1)
 
@@ -184,7 +184,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 ## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (6)
 
-[`gate-farm`](design-gate-farm.md) · Age 3d · Owner `neve`
+[`gate-farm`](design-gate-farm.md) · Age 3d · Lane `fast` · Owner `neve`
 
 ### Running (1)
 
@@ -197,7 +197,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E4 |  | **A farm lease hosts the budget re-run of its own attempt** | [`farm-lease-budget-rerun`](design-farm-lease-budget-rerun.md) |  | 1h<br>1h | gate |
-| E5 |  | **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) |  | 2m<br>2m | gate, farm |
+| E5 |  | **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) |  | 3m<br>3m | gate, farm |
 | E11 |  | **One script on Septim, and lym on Neve starts the farm over SSH** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 1d<br>28m | farm, gate |
 
 ### Features (2)
