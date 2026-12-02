@@ -1,0 +1,448 @@
+diff --git a/internal/shedadapters/doc.go b/internal/shedadapters/doc.go
+index a0ae9242d..8e07ec38f 100644
+--- a/internal/shedadapters/doc.go
++++ b/internal/shedadapters/doc.go
+@@ -36,6 +36,8 @@
+ //     it also names the elapsed time, the limit and the last session state.
+ //     A chair that never started, or that started and died, is an engine-level error
+ //     wrapping shuttleengine.ErrNotStarted or ErrAgentDied.
++//     A death in an API-error stall also wraps shuttleengine.ErrAgentDiedOnAPIError and names the error,
++//     so the step's failure classes as transient and the step loop re-steps it.
+ //     A writer seat that ended the step decides it instead of the chair.
+ //     Every such Stuck reason ends with the way forward of running `lym loom resume`.
+ //   - Bouncer: the judge's verdict is CONVERGED, CONTINUE or CIRCLING.
+diff --git a/internal/shedadapters/multillm.go b/internal/shedadapters/multillm.go
+index b54115331..112c01bd2 100644
+--- a/internal/shedadapters/multillm.go
++++ b/internal/shedadapters/multillm.go
+@@ -179,6 +179,7 @@ func (p *MultiLLMProducer) errorExit(ctx context.Context, what string, err error
+ // a chair that never started is an engine-level error wrapping shuttleengine.ErrNotStarted;
+ // that error carries the chair's start error text when shuttle reported one;
+ // a chair that started and died is an engine-level error wrapping shuttleengine.ErrAgentDied.
++// A chair whose session died stalled on an API error also wraps shuttleengine.ErrAgentDiedOnAPIError and its text.
+ // A genuine success survives cancellation, the one exception cancelErr never applies to.
+ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Table, result seatengine.Result) (shedengine.Outcome, shedengine.OutputPointer, error) {
+ 	for _, advisor := range result.Advisors {
+@@ -218,7 +219,7 @@ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Tabl
+ 			return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): shuttle run outcome %s: %w", p.name, multiLLMEngineLabel, chair.Outcome, shuttleengine.ErrNotStarted)
+ 		}
+ 		if chair.Outcome == shuttleengine.OutcomeDied {
+-			return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): shuttle run outcome %s: %w", p.name, multiLLMEngineLabel, chair.Outcome, shuttleengine.ErrAgentDied)
++			return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): shuttle run outcome %s: %w", p.name, multiLLMEngineLabel, chair.Outcome, diedError(chair))
+ 		}
+ 		reason := fmt.Sprintf("%s (%s): the chair's session timed out and was stopped; %s; %s", p.name, multiLLMEngineLabel, timeoutDetail(chair, table.Chair().Timeout, table.Timeout), timeoutWayForward)
+ 		return shedengine.Stuck, shedengine.OutputPointer{GateAttempts: gateAttemptsPointer(chair.Gate), GateSpans: gateSpansOf(chair.Gate), Reason: reason, StuckCause: shedengine.StuckSessionTimeout}, nil
+@@ -232,6 +233,18 @@ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Tabl
+ 	}
+ }
+ 
++// diedError returns the error a died run's mapping wraps, which is shuttleengine.ErrAgentDied.
++// A run whose session died stalled on an API error also gets shuttleengine.ErrAgentDiedOnAPIError and its text.
++func diedError(run shuttleengine.Result) error {
++	if run.DeathCause != shuttleengine.SessionCauseAPIError {
++		return shuttleengine.ErrAgentDied
++	}
++	if run.APIError == "" {
++		return fmt.Errorf("%w (%w)", shuttleengine.ErrAgentDied, shuttleengine.ErrAgentDiedOnAPIError)
++	}
++	return fmt.Errorf("%w (%w: %s)", shuttleengine.ErrAgentDied, shuttleengine.ErrAgentDiedOnAPIError, run.APIError)
++}
++
+ // writerResumeWayForward is the way forward every writer exit ends with.
+ const writerResumeWayForward = "way forward: re-run the row with lym loom resume, which starts every part over unless the chair is still live"
+ 
+@@ -270,7 +283,8 @@ func timeoutDetail(run shuttleengine.Result, seatTimeout, tableTimeout time.Dura
+ // writerExit maps a writer seat that ended the step onto the producer contract.
+ // The seat's name is also the name of its part.
+ // A start failure wraps shuttleengine.ErrNotStarted.
+-// A died run or a wait error wraps shuttleengine.ErrAgentDied and names the writer.
++// A died run or a wait error wraps shuttleengine.ErrAgentDied and names the writer;
++// a run whose session died stalled on an API error also wraps shuttleengine.ErrAgentDiedOnAPIError with the error's text.
+ // A timeout, a failed gate, an Accept error, and a writer lost at resume with its outputs missing are Stuck.
+ // The pointer is the seat's first output, so the part's files are committed.
+ // The reason names the seat and its part; a timeout's reason adds the elapsed time, the limit and the last session state.
+@@ -293,7 +307,7 @@ func (p *MultiLLMProducer) writerExit(ctx context.Context, table seatengine.Tabl
+ 	case seat.StartError != "":
+ 		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): %s did not start: %w: %s; %s", p.name, multiLLMEngineLabel, label, shuttleengine.ErrNotStarted, seat.StartError, writerResumeWayForward)
+ 	case seat.Outcome == shuttleengine.OutcomeDied || seat.WaitErr != nil:
+-		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): %s ended without finishing (outcome %q, wait error %v): %w; %s", p.name, multiLLMEngineLabel, label, seat.Outcome, seat.WaitErr, shuttleengine.ErrAgentDied, writerResumeWayForward)
++		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): %s ended without finishing (outcome %q, wait error %v): %w; %s", p.name, multiLLMEngineLabel, label, seat.Outcome, seat.WaitErr, diedError(seat.Result), writerResumeWayForward)
+ 	case seat.Outcome == shuttleengine.OutcomeTimeout:
+ 		var seatTimeout time.Duration
+ 		for _, tableSeat := range table.Seats {
+diff --git a/internal/shedadapters/multillm_test.go b/internal/shedadapters/multillm_test.go
+index a0d8e6dc7..90013c7b5 100644
+--- a/internal/shedadapters/multillm_test.go
++++ b/internal/shedadapters/multillm_test.go
+@@ -287,9 +287,10 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 		// wantCause is the cause the Stuck pointer names.
+ 		wantCause shedengine.StuckCause
+ 		// wantErr is a substring of the error, and "" means no error.
+-		wantErr        string
+-		wantNotStarted bool
+-		wantDied       bool
++		wantErr            string
++		wantNotStarted     bool
++		wantDied           bool
++		wantDiedOnAPIError bool
+ 	}{
+ 		{name: "done", result: shuttleengine.Result{Outcome: shuttleengine.OutcomeDone}, wantOutcome: shedengine.Done},
+ 		{
+@@ -372,6 +373,13 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 			wantFindings: "an earlier call's findings",
+ 		},
+ 		{name: "died", result: shuttleengine.Result{Outcome: shuttleengine.OutcomeDied}, wantErr: "shuttle run outcome died", wantDied: true},
++		{
++			name:               "a death in an API-error stall names the error",
++			result:             shuttleengine.Result{Outcome: shuttleengine.OutcomeDied, DeathCause: shuttleengine.SessionCauseAPIError, APIError: "overloaded"},
++			wantErr:            "shuttle run outcome died: shuttle: the agent died before it wrote its outputs (shuttle: the agent's session stood stalled on an API error: overloaded)",
++			wantDied:           true,
++			wantDiedOnAPIError: true,
++		},
+ 		{
+ 			name: "a timeout reads the elapsed time, the table's limit and the last session state",
+ 			result: shuttleengine.Result{
+@@ -465,6 +473,9 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 				if errors.Is(err, shuttleengine.ErrAgentDied) != tt.wantDied {
+ 					t.Errorf("Call() error = %v, want wrapping ErrAgentDied = %v", err, tt.wantDied)
+ 				}
++				if errors.Is(err, shuttleengine.ErrAgentDiedOnAPIError) != tt.wantDiedOnAPIError {
++					t.Errorf("Call() error = %v, want wrapping ErrAgentDiedOnAPIError = %v", err, tt.wantDiedOnAPIError)
++				}
+ 				if outcome != "" || !reflect.DeepEqual(pointer, shedengine.OutputPointer{}) {
+ 					t.Errorf("Call() = %q, %+v on error, want the zero outcome and pointer", outcome, pointer)
+ 				}
+@@ -511,12 +522,22 @@ func TestMultiLLMProducer_MapsAWriterThatEndedTheStep(t *testing.T) {
+ 		// wantCause is the cause the Stuck pointer names.
+ 		wantCause shedengine.StuckCause
+ 		// wantErr is a substring of the error, and "" means a Stuck outcome.
+-		wantErr        string
+-		wantNotStarted bool
+-		wantDied       bool
++		wantErr            string
++		wantNotStarted     bool
++		wantDied           bool
++		wantDiedOnAPIError bool
+ 	}{
+ 		{name: "a start failure", seat: seatengine.SeatResult{StartError: "no pane"}, wantErr: label + " did not start", wantNotStarted: true},
+ 		{name: "a died run", seat: seatengine.SeatResult{StrandGUID: "guid", Outcome: shuttleengine.OutcomeDied}, wantErr: label + " ended without finishing", wantDied: true},
++		{
++			name: "a died run in an API-error stall names the error",
++			seat: seatengine.SeatResult{StrandGUID: "guid", Outcome: shuttleengine.OutcomeDied, Result: shuttleengine.Result{
++				Outcome: shuttleengine.OutcomeDied, DeathCause: shuttleengine.SessionCauseAPIError, APIError: "overloaded",
++			}},
++			wantErr:            "(shuttle: the agent's session stood stalled on an API error: overloaded)",
++			wantDied:           true,
++			wantDiedOnAPIError: true,
++		},
+ 		{name: "a wait error", seat: seatengine.SeatResult{StrandGUID: "guid", WaitErr: errors.New("wait failed")}, wantErr: "wait error wait failed", wantDied: true},
+ 		{
+ 			name: "a timeout reads the elapsed time, the table's limit and the last session state",
+@@ -595,6 +616,9 @@ func TestMultiLLMProducer_MapsAWriterThatEndedTheStep(t *testing.T) {
+ 				if errors.Is(err, shuttleengine.ErrNotStarted) != tt.wantNotStarted || errors.Is(err, shuttleengine.ErrAgentDied) != tt.wantDied {
+ 					t.Errorf("Call() error = %v, want wrapping ErrNotStarted = %v and ErrAgentDied = %v", err, tt.wantNotStarted, tt.wantDied)
+ 				}
++				if errors.Is(err, shuttleengine.ErrAgentDiedOnAPIError) != tt.wantDiedOnAPIError {
++					t.Errorf("Call() error = %v, want wrapping ErrAgentDiedOnAPIError = %v", err, tt.wantDiedOnAPIError)
++				}
+ 				if tt.wantErr != "context cancelled" && !strings.Contains(err.Error(), wayForward) {
+ 					t.Errorf("Call() error = %v, want it to end with the way forward", err)
+ 				}
+diff --git a/internal/shedengine/transient.go b/internal/shedengine/transient.go
+index cd2f66404..3c1c3f936 100644
+--- a/internal/shedengine/transient.go
++++ b/internal/shedengine/transient.go
+@@ -33,6 +33,9 @@ const (
+ 	TransientStrandLost TransientClass = "strand-lost"
+ 	// TransientFixerFork is a fixer the run's agent asked for whose spawn failed.
+ 	TransientFixerFork TransientClass = "fixer-fork"
++	// TransientAgentAPIError is an agent session that started, stalled on an error from its provider's API, and then died.
++	// A death after any other stall, or after none, never qualifies.
++	TransientAgentAPIError TransientClass = "agent-api-error"
+ )
+ 
+ // DriverBounded reports whether the Go driver's rule table settles a failure of class c itself, within its bound.
+diff --git a/internal/shedtransient/doc.go b/internal/shedtransient/doc.go
+index 29739c1ff..6daed3124 100644
+--- a/internal/shedtransient/doc.go
++++ b/internal/shedtransient/doc.go
+@@ -12,6 +12,7 @@
+ //
+ // Some failures are read from the named error their own package raises, never from the error's text.
+ // They are a never-ready agent start, a lost strand, a fixer whose spawn failed and a refused board claim push.
++// An agent death in an API-error stall is read the same way.
+ //
+ // Import allowlist: stdlib, shedengine, shuttleengine, websterengine, boardengine, gitexec, githubclient and proc.
+ // Nothing else is imported; seam_enforcement_test.go enforces the list.
+diff --git a/internal/shedtransient/shedtransient.go b/internal/shedtransient/shedtransient.go
+index a2138ec91..bcae3ca8c 100644
+--- a/internal/shedtransient/shedtransient.go
++++ b/internal/shedtransient/shedtransient.go
+@@ -23,7 +23,7 @@ const spawnRefusalWindow = 2 * time.Minute
+ // The seam such a fixer starts through marks the same error as a never-ready start.
+ // For every other error a mark already on err wins, so a class set closer to the failure is never overridden.
+ // Otherwise err is matched in this order:
+-//   - a never-ready agent start, a lost strand or a refused board claim push;
++//   - a never-ready agent start, a lost strand, a refused board claim push or an agent death in an API-error stall;
+ //   - a spawn the host refused for EAGAIN, or an agent death within spawnRefusalWindow of one seen in this process;
+ //   - a git transport failure;
+ //   - a transient GitHub API failure.
+@@ -44,6 +44,8 @@ func Class(err error) shedengine.TransientClass {
+ 		return shedengine.TransientStrandLost
+ 	case errors.Is(err, boardengine.ErrClaimPushRefused):
+ 		return shedengine.TransientBoardClaim
++	case errors.Is(err, shuttleengine.ErrAgentDiedOnAPIError):
++		return shedengine.TransientAgentAPIError
+ 	case proc.IsSpawnAgain(err), errors.Is(err, shuttleengine.ErrAgentDied) && spawnRefusedRecently(time.Now()):
+ 		return shedengine.TransientHostResources
+ 	case gitexec.IsTransportFailure(err):
+diff --git a/internal/shedtransient/shedtransient_test.go b/internal/shedtransient/shedtransient_test.go
+index ed6623e22..d2874aa61 100644
+--- a/internal/shedtransient/shedtransient_test.go
++++ b/internal/shedtransient/shedtransient_test.go
+@@ -43,6 +43,7 @@ func TestClassAndMark(t *testing.T) {
+ 	plain := errors.New("boom")
+ 	refused := fmt.Errorf("read task patch: %w", &os.PathError{Op: "fork/exec", Path: "/usr/bin/git", Err: syscall.EAGAIN})
+ 	died := fmt.Errorf("seats: shuttle run outcome died: %w", shuttleengine.ErrAgentDied)
++	diedOnAPIError := fmt.Errorf("seats: shuttle run outcome died: %w", fmt.Errorf("%w (%w: overloaded)", shuttleengine.ErrAgentDied, shuttleengine.ErrAgentDiedOnAPIError))
+ 	strandLost := fmt.Errorf("gate re-prompt: %w", shuttleengine.ErrStrandGone)
+ 	fixerFork := fmt.Errorf("webster: fix-verify: %w", websterengine.ErrFixerFork)
+ 	claimRefused := fmt.Errorf("battencli: claim the board entry: %w", boardengine.ErrClaimPushRefused)
+@@ -70,6 +71,7 @@ func TestClassAndMark(t *testing.T) {
+ 		{name: "plain", err: plain},
+ 		{name: "nil", err: nil},
+ 		{name: "spawn refused for EAGAIN", err: refused, want: shedengine.TransientHostResources},
++		{name: "agent died in an API-error stall", err: diedOnAPIError, want: shedengine.TransientAgentAPIError},
+ 		{name: "agent died with no spawn refusal noted", err: died},
+ 		{name: "agent died after a spawn refusal", err: died, want: shedengine.TransientHostResources, before: func() { proc.NoteSpawnAgain(syscall.EAGAIN) }},
+ 	}
+diff --git a/internal/shuttlecli/run.go b/internal/shuttlecli/run.go
+index 978be7ad4..31c234097 100644
+--- a/internal/shuttlecli/run.go
++++ b/internal/shuttlecli/run.go
+@@ -87,6 +87,8 @@ alias's default effort. Without --model the run gets the engine of
+ A model the provider reports it does not know ends the run at once with
+ outcome api-error and the error in apiError, on an engine that reads that
+ report.
++A run that died after its session stalled on an API error ends with outcome
++died, and apiError holds that error beside deathCause api-error.
+ 
+ --advisor names the model this run alone consults through Claude Code's
+ advisor tool; codex refuses it.`,
+@@ -193,6 +195,9 @@ advisor tool; codex refuses it.`,
+ 			if result.APIError != "" {
+ 				fields["apiError"] = result.APIError
+ 			}
++			if result.DeathCause != "" {
++				fields["deathCause"] = result.DeathCause
++			}
+ 			clihelp.SetExit(cmd.Context(), output.Ok(out, fields))
+ 			return nil
+ 		},
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 9b141c8af..e2e85ae01 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -61,6 +61,8 @@
+ // so the reply starts a turn in a live session; the hold sends no notice.
+ // The hold ends once no reply is awaited on two probes in a row and the agent's pane reads idle.
+ // A run ends only as done, died, timeout, api-error or a mechanism failure.
++// A died run whose session stood stalled on an API error when it died says so on Result.DeathCause.
++// Result.APIError carries that error's text.
+ // A hold never extends the run's deadline, and each Attach starts a fresh deadline.
+ // RunState.Outcome records whether a run ever ended, so "has this run already ended?" is a fact on disk.
+ // The run deadline counts awake, unpaused time, no time a skill-load turn is held on an API error,
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 07db9611b..c57bce0a7 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -292,8 +292,13 @@ type Result struct {
+ 	// StartError is the text of the error that start returned on the not-started branch.
+ 	// It names the cause and ends with the pane's last lines; it is empty on every other return.
+ 	StartError string
+-	// APIError is the provider's error text from the turn end that ended an OutcomeAPIError run; empty otherwise.
++	// APIError is the provider's error text from the turn end that ended an OutcomeAPIError run.
++	// On an OutcomeDied run it is the text of the API-error stall the session stood in when it died.
++	// It is empty on every other run.
+ 	APIError string
++	// DeathCause is SessionCauseAPIError on an OutcomeDied run whose session stood stalled on an API error when it died.
++	// It is empty on every other run, a run its own Stop ended included.
++	DeathCause string
+ 	// EndedShells holds each background shell outstanding at the run's end, whatever ended it, in turn-end order.
+ 	EndedShells []EndedShell
+ 	// StartedAt is the run's creation time from its state, zero when the record's time does not parse.
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index ccaa0f73b..b58f35832 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -252,6 +252,12 @@ var ErrNotStarted = errors.New("shuttle: the provider never became ready")
+ // so a classifier can tell the death from other failures.
+ var ErrAgentDied = errors.New("shuttle: the agent died before it wrote its outputs")
+ 
++// ErrAgentDiedOnAPIError reports that a run's agent died while its session stood stalled on an API error.
++// shuttle never returns it.
++// A caller that turns such a died result into an error wraps it,
++// so a classifier can tell a death that followed a failure of the provider's API from any other.
++var ErrAgentDiedOnAPIError = errors.New("shuttle: the agent's session stood stalled on an API error")
++
+ // Wait blocks until run reaches a terminal outcome.
+ // It returns an error only for a mechanism failure that leaves no classifiable outcome.
+ // A turn end without every output file is held, never terminal: Wait logs the hold and keeps polling.
+@@ -2074,7 +2080,8 @@ func (run *Run) finalize(outcome Outcome) (Result, error) {
+ 
+ 	run.recordMu.Lock()
+ 	recorded := string(outcome)
+-	if run.stopMarked {
++	stopped := run.stopMarked
++	if stopped {
+ 		recorded = stopOutcome(recorded, run.spec.OutputFiles)
+ 	}
+ 	run.state.Outcome = recorded
+@@ -2083,6 +2090,12 @@ func (run *Run) finalize(outcome Outcome) (Result, error) {
+ 	if saveErr != nil {
+ 		logger.Warn("shuttle: persist run outcome failed (non-fatal)", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "outcome", recorded, "error", saveErr)
+ 	}
++	// A run its own Stop ended died of the stop, whatever stall its session stood in.
++	if outcome == OutcomeDied && !stopped {
++		if stall, ok := apiErrorStallBeforeDeath(run.shadow.states); ok {
++			result.DeathCause, result.APIError = stall.Cause, stall.Detail
++		}
++	}
+ 	// Stamped before the cleanup below removes the run directory;
+ 	// a reader that finds no running run still sees this one has just ended.
+ 	if err := stampRunEnd(filepath.Dir(run.runDir), run.clock.Now()); err != nil {
+@@ -2143,7 +2156,7 @@ func (run *Run) finalize(outcome Outcome) (Result, error) {
+ 	}
+ 
+ 	run.logEndedShells(result.EndedShells, strandRemoved)
+-	logger.Info("shuttle: run finished", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "sessionID", run.state.SessionID, "outcome", string(outcome), "cleanedUp", cleaned)
++	logger.Info("shuttle: run finished", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "sessionID", run.state.SessionID, "outcome", string(outcome), "deathCause", result.DeathCause, "cleanedUp", cleaned)
+ 	return result, nil
+ }
+ 
+diff --git a/internal/shuttleengine/wait_test.go b/internal/shuttleengine/wait_test.go
+index f41963428..bd202bc83 100644
+--- a/internal/shuttleengine/wait_test.go
++++ b/internal/shuttleengine/wait_test.go
+@@ -215,8 +215,20 @@ func TestRun_Wait_Classification(t *testing.T) {
+ 		wantLogged   []string
+ 		// death, when set, runs the wait over a session-signal engine.
+ 		// Its registry reading starts at death.liveness and changes as the wait sleeps between ticks.
+-		death *deathScript
++		// apiErrorLine is the turn-end line that engine reads as an API error.
++		death        *deathScript
++		apiErrorLine string
++		// wantDeathCause and wantAPIError are the Result's stall report; empty means the run reports none.
++		wantDeathCause string
++		wantAPIError   string
+ 	}{
++		{
++			name: "a session that stalled on an API error and then died reports the stall", status: liveStrands, startup: ready,
++			events: "START\nSTOP:what now?\n", apiErrorLine: "STOP:what now?",
++			death:       &deathScript{liveness: LivenessAlive, steps: []deathStep{{liveness: LivenessDead}}},
++			wantOutcome: OutcomeDied, wantCleanup: cleanupSkipped,
++			wantDeathCause: "api-error", wantAPIError: "overloaded",
++		},
+ 		{
+ 			name: "a process-ending session end past the first tick with the registry unproven ends the run died", status: liveStrands, startup: ready,
+ 			death:       &deathScript{steps: []deathStep{{appendLine: "SESSIONEND:other"}}},
+@@ -395,7 +407,7 @@ func TestRun_Wait_Classification(t *testing.T) {
+ 			fc := newFakeClock(time.Now())
+ 			var runClock Clock = fc
+ 			if tt.death != nil {
+-				sessionEngine := &sessionFakeEngine{liveness: tt.death.liveness}
++				sessionEngine := &sessionFakeEngine{liveness: tt.death.liveness, apiErrorLine: tt.apiErrorLine}
+ 				sessionEngine.StartupScript = tt.startup
+ 				engine = sessionEngine
+ 				runClock = &multiStepClock{fakeClock: fc, steps: tt.death.stepsOn(t, sessionEngine, eventsPath)}
+@@ -427,6 +439,9 @@ func TestRun_Wait_Classification(t *testing.T) {
+ 			if result.Outcome != tt.wantOutcome {
+ 				t.Errorf("Outcome = %q; want %q", result.Outcome, tt.wantOutcome)
+ 			}
++			if result.DeathCause != tt.wantDeathCause || result.APIError != tt.wantAPIError {
++				t.Errorf("DeathCause, APIError = %q, %q; want %q, %q", result.DeathCause, result.APIError, tt.wantDeathCause, tt.wantAPIError)
++			}
+ 
+ 			// A row that wants an error fails before finalize, so only a finalized run is stamped.
+ 			if tt.wantErr == nil {
+diff --git a/internal/shuttleengine/waitshadow.go b/internal/shuttleengine/waitshadow.go
+index 011c7b60a..0fd9e8615 100644
+--- a/internal/shuttleengine/waitshadow.go
++++ b/internal/shuttleengine/waitshadow.go
+@@ -1,6 +1,7 @@
+ // waitshadow.go logs the session state beside the wait loop's own classification, in shadow mode:
+ // the loop never branches on it, and a failure to read it changes nothing.
+-// The fold's states also reach the caller on Result.SessionStates.
++// The fold's states also reach the caller on Result.SessionStates,
++// and a died run's Result names the API-error stall they show its session died in.
+ 
+ package shuttleengine
+ 
+@@ -61,6 +62,24 @@ type sessionShadow struct {
+ 	unavailableLogged bool
+ }
+ 
++// apiErrorStallBeforeDeath returns the API-error stall a died session stood in when it died, and whether it stood in one.
++// states is the session's states in order.
++// The newest state that is neither dead nor unknown decides,
++// so a session that left the stall for a new turn before it died stood in none.
++func apiErrorStallBeforeDeath(states []SessionState) (SessionState, bool) {
++	for i := len(states) - 1; i >= 0; i-- {
++		state := states[i]
++		if state.Name == SessionDead || state.Name == SessionUnknown {
++			continue
++		}
++		if state.Name == SessionIdleStalled && state.Cause == SessionCauseAPIError {
++			return state, true
++		}
++		return SessionState{}, false
++	}
++	return SessionState{}, false
++}
++
+ // loopClassification returns the wait loop's classification of the run.
+ // A terminal outcome of done, died or api-error is its own classification;
+ // otherwise the classification is held, waiting or running, by what the loop currently waits on.
+diff --git a/internal/shuttleengine/waitshadow_test.go b/internal/shuttleengine/waitshadow_test.go
+index c0c07aec2..5b7254454 100644
+--- a/internal/shuttleengine/waitshadow_test.go
++++ b/internal/shuttleengine/waitshadow_test.go
+@@ -59,6 +59,38 @@ func TestLoopAgreesWithState_APIError(t *testing.T) {
+ 	}
+ }
+ 
++// TestAPIErrorStallBeforeDeath pins which session histories read as a death in an API-error stall.
++func TestAPIErrorStallBeforeDeath(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	stall := SessionState{Name: SessionIdleStalled, Cause: SessionCauseAPIError, Detail: "overloaded"}
++	busy := SessionState{Name: SessionBusy, Cause: SessionCauseTurn}
++	dead := SessionState{Name: SessionDead, Cause: "other"}
++	tests := []struct {
++		name      string
++		states    []SessionState
++		wantStall SessionState
++		wantOK    bool
++	}{
++		{"DeadAfterTheStall", []SessionState{busy, stall, dead}, stall, true},
++		{"UnknownBetweenTheStallAndTheDeath", []SessionState{stall, {Name: SessionUnknown, Cause: "session-end"}, dead}, stall, true},
++		{"StallStillShownWhenTheLoopSawTheDeathFirst", []SessionState{busy, stall}, stall, true},
++		{"NewTurnAfterTheStall", []SessionState{stall, busy, dead}, SessionState{}, false},
++		{"NoOutputStall", []SessionState{busy, {Name: SessionIdleStalled, Cause: SessionCauseNoOutput}, dead}, SessionState{}, false},
++		{"OnlyDead", []SessionState{dead}, SessionState{}, false},
++		{"NoStates", nil, SessionState{}, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, ok := apiErrorStallBeforeDeath(tt.states)
++			if ok != tt.wantOK || !reflect.DeepEqual(got, tt.wantStall) {
++				t.Errorf("apiErrorStallBeforeDeath(%v) = %+v, %v; want %+v, %v", tt.states, got, ok, tt.wantStall, tt.wantOK)
++			}
++		})
++	}
++}
++
+ // TestWait_LogsSessionStateBesideItsClassification drives Wait over the same scripted events twice:
+ // once with an engine that parses session signals, and once with an engine that cannot.
+ // The state changes and disagreements are logged by the first run only,
