@@ -30,6 +30,12 @@ The report goes in `docs/research/gate/`, and each finding that needs a fix is n
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-02): No bug fixed: this run diagnoses and reports only
+
+Decision: The run adds the report docs/research/gate/farm-tmux-rest-2026-12-02.md and changes no code, so it fixes no bug and adds no test. The fixes its report proposes belong to a later task.
+
+Rationale: The entry's Work says: diagnose and report only; change no lym code.
+
 ## Constraints
 
 ## Auto-mode assumptions
