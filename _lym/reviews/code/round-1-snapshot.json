@@ -11,5 +11,6 @@
       "title": "Scope narrowed back: recipe config stays out of this run",
       "digest": "b03d7127f917d73554667849d1a08874344f00b5e3c078bfe3398420bea37c0d"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
