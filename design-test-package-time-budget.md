@@ -1,6 +1,8 @@
 # The gate fails a Go test package over its 60 s time budget
 
-`test-package-time-budget` · Task · enhancement, gate, testkit · running · Discussion-Bouncer
+`test-package-time-budget` · Note · sketch, gate, testkit
+
+Decision record: [Sketch](decision-test-package-time-budget.md)
 
 ## Seen (2026-12-01)
 
