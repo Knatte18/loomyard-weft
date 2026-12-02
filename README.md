@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 16:45 UTC; every age below is as of then.
+Rendered 2026-12-02 16:46 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -20,7 +20,6 @@ As read on `neve`.
 | `account1` | 5h not reported · 7d 5% used, resets Dec 9 13:00 UTC, read 0m ago |
 | `account2` | 5h 100% used, resets Dec 2 17:00 UTC, read 3h ago · 7d 62% used, resets Dec 2 16:00 UTC, read 3h ago |
 | New worktree's account | `account1`: seven_day: 95% headroom, resets in 164h14m, 0.6%/h |
-| Warning | the machine file holds the retired keys claude.registered_accounts, which read as absent; the accounts are registered with `lym claude account register <n>`; way forward: lym config claude --layer machine --unset registered_accounts |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -159,7 +158,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A running older build survives a newer build's config, and reinterpretation can move a pin to a new default** | [`config-version-skew`](design-config-version-skew.md) | darn | starting · Worktree-Create | neve |  | 22h<br>4h | config, gate, reconcile, docs, pattern |
+| T7 | **A running older build survives a newer build's config, and reinterpretation can move a pin to a new default** | [`config-version-skew`](design-config-version-skew.md) | darn | starting · Seed-Child | neve |  | 22h<br>4h | config, gate, reconcile, docs, pattern |
 
 ### Layer H (1)
 

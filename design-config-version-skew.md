@@ -1,6 +1,6 @@
 # A running older build survives a newer build's config, and reinterpretation can move a pin to a new default
 
-`config-version-skew` · Task · bug, enhancement, config, gate, reconcile, docs, pattern · starting · Worktree-Create
+`config-version-skew` · Task · bug, enhancement, config, gate, reconcile, docs, pattern · starting · Seed-Child
 
 Depends on: [`budget-package-check`](design-budget-package-check.md)
 
