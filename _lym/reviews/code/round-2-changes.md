@@ -1,0 +1,14 @@
+docs/reference/claude-accounts.md
+internal/battencli/accountpick.go
+internal/boardcli/cli.go
+internal/boardcli/doc.go
+internal/claudecli/machine.go
+internal/shuttleengine/accountkeeper.go
+internal/shuttleengine/claudeengine/accountmigrate.go
+internal/shuttleengine/claudeengine/accountmigrate_test.go
+internal/shuttleengine/claudeengine/accountregistry.go
+internal/shuttleengine/claudeengine/accountregistry_test.go
+internal/shuttleengine/claudeengine/accountswitch.go
+internal/shuttleengine/claudeengine/accountswitch_test.go
+internal/shuttleengine/claudeengine/config_test.go
+internal/shuttleengine/claudeengine/doc.go
