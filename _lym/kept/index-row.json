@@ -1,0 +1,16 @@
+{
+  "slug": "account-task-account",
+  "handle": "T22",
+  "title": "beam.task_account sets the tasks' account apart from the orch's, and the board shows the account a running task uses",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "31f5bee881804a0c269564b08e4bbb163d664d85",
+  "landing_time": "2026-12-02T18:51:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
