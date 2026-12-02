@@ -19,8 +19,8 @@
 - `PATTERN.md`
 
 **Uses:**
-- `plan:internal/yamlengine#AreaLeafMoves`
-- `plan:internal/yamlengine#MoveBetween`
+- `internal/yamlengine#AreaLeafMoves`
+- `internal/yamlengine#MoveBetween`
 - `plan:internal/configreg#RetiredModules`
 - `internal/configreg#Modules`
 - `internal/configengine#SparseBaseHeader`

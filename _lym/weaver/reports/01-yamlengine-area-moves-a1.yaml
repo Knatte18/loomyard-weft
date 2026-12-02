@@ -1,0 +1,22 @@
+status: OK
+head_sha: 404a8c82d7dfda5cd528e903c62050c3958807b6
+journal: |
+  Cards 1 to 3 are committed and the batch gate passed.
+  A gate run's comment fixer reworded comments in the yamlengine and configengine files, with no code change.
+  Card 3 left the old template name in prose and test messages (`tapestry.yaml` in `internal/configcli/configcli_test.go`,
+  `internal/seatengine/engine_test.go`, `internal/loomcli/wiring.go` and `contracts/specs/llm-model-spec.md`), which Card 4 and Card 5 own.
+  `configengine.Spec.MovedAway` and `CrossMoves` default to empty; `configengine.MovedAwayName` answers the longest covering key.
+  `yamlengine.MoveBetween` returns `to` byte for byte when no leaf lands, so a header-only base file stays as it was.
+reads:
+  - path: internal/yamlengine/move.go
+    lines: 34-130
+    holds: "MoveKeys, whose per-entry rules MoveBetween repeats across two documents."
+  - path: internal/configengine/layers.go
+    lines: 240-340
+    holds: "MovedKeyIn, movedKeyError, refuseMovedKey and ValidateLocal."
+  - path: internal/configengine/set.go
+    lines: 58-75
+    holds: "The moved-key refusal loop in Set."
+  - path: internal/configengine/layers_test.go
+    lines: 619-751
+    holds: "TestValidateLocal's table and runner."

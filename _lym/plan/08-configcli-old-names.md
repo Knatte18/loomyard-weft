@@ -21,7 +21,7 @@
 
 **Uses:**
 - `plan:internal/configreg#CheckModuleName`
-- `plan:internal/configengine#MovedAwayName`
+- `internal/configengine#MovedAwayName`
 - `internal/configreg#Module`
 - `internal/configsync#HubWideOptions`
 - `internal/configcli#runReconcileCLI`

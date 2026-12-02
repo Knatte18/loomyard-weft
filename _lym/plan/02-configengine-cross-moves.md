@@ -1,8 +1,8 @@
 # Card 2 — configengine-cross-moves
 
 **Create:**
-- `plan:internal/configengine#CrossMove` -> `type CrossMove struct`
-- `plan:internal/configengine#MovedAwayName` -> `func MovedAwayName(spec Spec, path string) (newName string, moved bool)`
+- `internal/configengine#CrossMove`
+- `internal/configengine#MovedAwayName`
 
 **Edit:**
 - `internal/configengine#Spec`

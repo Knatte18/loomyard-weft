@@ -21,7 +21,7 @@
 - `internal/configreg/doc.go`
 
 **Uses:**
-- `plan:internal/configengine#MovedAwayName`
+- `internal/configengine#MovedAwayName`
 - `internal/configengine#Set`
 - `internal/configengine#KeyName`
 - `internal/configreg#MoveRunSettings`

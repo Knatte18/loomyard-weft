@@ -1,9 +1,9 @@
 # Card 1 — yamlengine-area-moves
 
 **Create:**
-- `plan:internal/yamlengine#AreaLeafMoves` -> `func AreaLeafMoves(document []byte, prefix []string, area, newArea, scalarLeaf string) (map[string]string, error)`
-- `plan:internal/yamlengine#MoveBetween` -> `func MoveBetween(from, to []byte, moves map[string]string) (movedFrom, movedTo []byte, changes []Move, err error)`
-- `plan:internal/yamlengine_test#TestMoveBetween` -> `func TestMoveBetween(t *testing.T)`
+- `internal/yamlengine#AreaLeafMoves`
+- `internal/yamlengine#MoveBetween`
+- `internal/yamlengine_test#TestMoveBetween`
 
 **Extends:**
 - `internal/yamlengine/doc.go`

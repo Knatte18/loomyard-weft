@@ -13,7 +13,7 @@
 
 **Uses:**
 - `plan:internal/configreg#RetiredModules`
-- `plan:internal/configengine#CrossMove`
+- `internal/configengine#CrossMove`
 - `internal/configreg#Modules`
 - `internal/hubreconcile_test#newStaleHub`
 - `internal/hubreconcile_test#geometryOf`

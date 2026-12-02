@@ -231,10 +231,10 @@
 - `contracts/recipes/motif-recipe.yaml`
 
 **Uses:**
-- `plan:internal/configengine#CrossMove`
+- `internal/configengine#CrossMove`
 - `internal/configengine#Spec`
 - `internal/configengine#KeyName`
-- `plan:internal/yamlengine#AreaLeafMoves`
+- `internal/yamlengine#AreaLeafMoves`
 - `internal/yamlengine#MoveKeys`
 - `internal/loomengine#validateDiscussionAdvisors`
 - `internal/loomengine#reviewPerchNames`
