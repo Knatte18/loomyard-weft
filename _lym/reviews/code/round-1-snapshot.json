@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "9b8f05972cf30cd0a0280af5904891cc4e161965",
+  "added_decisions": [
+    {
+      "title": "The implementer row is named Weave",
+      "digest": "c34abe3e9c79bc266bc78d9c150beaefc968ed403eff879a896a81e4f0fd7eef"
+    }
+  ]
+}
