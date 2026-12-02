@@ -18,7 +18,7 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 10% used, resets Dec 9 13:00 UTC, read 0m ago |
-| `account2` | 5h 18% used, resets Dec 2 22:00 UTC, read 1m ago · 7d 2% used, resets Dec 9 16:00 UTC, read 1m ago |
+| `account2` | 5h 18% used, resets Dec 2 22:00 UTC, read 0m ago · 7d 2% used, resets Dec 9 16:00 UTC, read 0m ago |
 | New worktree's account | `account2`: five_hour: 82% headroom, resets in 3h39m, 22.4%/h |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -34,8 +34,8 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **A landing runs tier0 whole when its change touches more than Go code**<br>• Narrowed tier0 for Go-only changes; whole tier0 for any other file outside docs and for every beam landing | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) | darn · light | Code-Burler-Fix | neve |  | 2d<br>17m | gate, landing |
-| T6 | **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) | darn | PR-Review | neve |  | 6h<br>4h | gate, report |
+| T4 | **A landing runs tier0 whole when its change touches more than Go code**<br>• Narrowed tier0 for Go-only changes; whole tier0 for any other file outside docs and for every beam landing | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) | darn · light | Code-Bouncer | neve |  | 2d<br>17m | gate, landing |
+| T6 | **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) | darn | landing · Finalize | neve |  | 6h<br>4h | gate, report |
 
 ### Enhancements (1)
 
