@@ -900,9 +900,9 @@
       "isolated": false,
       "brief": "The dry-lane notice reads as an empty lane while a member task runs",
       "body": "## Seen (2026-12-02)\n\nThe dobby posts `\u003cproject\u003e: the fast-lane project has no released task that can start before another entry is done`\nthe moment a lane's last startable task starts (`noticeDryLanes` in `internal/dobbyengine/starts.go`).\nThat is by design, so the next task is proposed while the current one runs, but it reads as a lane with nothing going:\nit came for `fabric-core` while `fabric-reader-first` started, and for `gate-farm` while `farm-run-shell-locale` started.\n\n## Idea\n\nThe notice names the member run going and the released tasks that wait on it, such as\n`gate-farm: farm-run-shell-locale runs; farm-tmux-rest-diagnose waits on it; no other released task can start; way forward: propose the next task to the operator`.\n",
-      "status": "draft",
       "created": "2026-12-02T18:41:32Z",
       "revised": "2026-12-02T20:40:44Z",
+      "released": "2026-12-02T20:40:45Z",
       "profile": "light"
     },
     {
@@ -963,10 +963,10 @@
     },
     {
       "id": 2179,
-      "handle": "E13",
+      "handle": "T3",
       "slug": "pattern-github-auth-guard-line",
       "title": "PATTERN-github-auth index line hides that importing internal/pullrequest is guarded",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "pattern",
@@ -980,6 +980,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #368](https://github.com/Knatte18/loomyard/issues/368).\n\nA Darn-Write agent adding a read-only pull request call (a `Head` call on `internal/pullrequest`) for `lym pr review` read the `PATTERN-github-auth` index line, which names only who may open, reopen, merge or close a pull request. A read-only call looked allowed.\n\n`cmd/lym/ghguard_test.go` refuses any import of `internal/pullrequest` outside its allowlist, reads included. The agent found this only after committing the call, and reverted the commit to read GitHub through `githubclient` directly.\n\nThis is abnormal: the index line understates the guard, so an agent trusting it loses a commit cycle. Fix: make the `PATTERN-github-auth` index line or its background state that the import itself is guarded, not only the mutating operations.\n\nProvenance: task `pr-review-pair-verb`, note `Darn-Write.md`.",
+      "status": "draft",
       "created": "2026-12-02T20:33:28Z",
       "revised": "2026-12-02T20:33:28Z"
     },
