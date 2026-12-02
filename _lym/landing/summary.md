@@ -58,6 +58,7 @@ The same background now also records the build-skew rule above.
 - `TestStep_ProducerErrorWritesTheHaltNoteAndNoReflection` (loomcli): new row in which a wrapped `NewerBuildError` writes `anomaly: build-skew`.
 - `TestVerify_ReadsTheRunnerCrashAndTimeoutLines` (verifytree): new row for the config refusal line, which counts as unjudged.
 - `TestVerifyGate_RerunsATestFailureOnce` (landingshed): a config-refused call runs once more and passes, does so with no flaky sink too, and halts on the rerun's log when it refuses again.
+- `TestGateTest_Scenario` (gatecli): the config refusal scenario reads the error envelope after the closing config refusal line.
 - The gateslot line-finder table gains rows for `FindConfigRefusal`.
 
 ## Merge danger
