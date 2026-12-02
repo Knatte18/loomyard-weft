@@ -626,34 +626,6 @@
       "project": "gate-farm"
     },
     {
-      "id": 2149,
-      "handle": "T23",
-      "slug": "account-usage-ledger",
-      "title": "Claude account usage moves machine-wide, and every launch's status line records its account, kind, model and launch in a session ledger and sample log",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "claude",
-        "cwd",
-        "shuttle",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `claude-accounts-design`.\n\nTakes: account-registry's machine-wide directory and operator launch, and the machine's hub record in internal/hubregistry\nDelivers: D6 whole: each account's usage record in the machine-wide store, written by the status line and the usage-limit switch with today's merge rule and lock; the once-only take of the newest per-hub reading; a block read as the latest of the machine store's and every hub's per-hub block. PATTERN-lym-files names machine-wide state under the user state dir. D7 whole: lym claude statusline \u003caccount\u003e --kind --model --launch [--activity] on every launch lym builds, the operator launch included, with refreshInterval at the sample spacing; activity from the stamp or the transcripts; the ledger entry and the sample appended on a change or after a minute; 24-hour pruning; the named constants\nExports: the machine-wide usage record, the ledger entry {launch, account, hub, kind, model, last activity} and the sample {time, windows, active launches' kind and model} under the ledger's lock, which account-forecast reads\n\nThe part changes these packages:\n\n- internal/shuttleengine/claudeengine (about 1050 changed lines)\n- internal/lymdirs (about 20 changed lines)\n- internal/shuttleengine (about 250 changed lines)\n- internal/claudecli (about 80 changed lines)\n- PATTERN.md (about 2 changed lines)\n- pattern/PATTERN-lym-files.md (about 20 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-02T12:21:32Z",
-      "revised": "2026-12-02T12:21:32Z",
-      "released": "2026-12-02T12:29:16Z",
-      "profile": "light",
-      "project": "claude-accounts",
-      "discussed": true,
-      "record_body_sha256": "547df214fc7490e7f61dcc0671a1987f9fd15a82ac666b5cb0009225e25be71e"
-    },
-    {
       "id": 2150,
       "handle": "T26",
       "slug": "account-forecast",
@@ -670,13 +642,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "account-usage-ledger"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `claude-accounts-design`.\n\nTakes: account-usage-ledger's readings, ledger and samples\nDelivers: D8 whole: rates per kind and model, kind and account over the rate span with the minimum active time, the burn, the forecast at the five-hour horizon, admission against the target, the fallback cap of 2, claude.pacing.enabled, target and rate_span as Machine keys with rate_span refused past the pruning age. It fixes the reservation record in the ledger, {id, account, kind, model, written or renewed time, lapse 10 minutes}, and counts open ones in the burn; account-pick-admission writes it. It also builds D9's candidate order and its removal of the expiring-quota pick: today's auto pick takes the forecast order. D15 whole: an account block in lym batten overview and lym beam status, each registered account with its letters and number, each window with use, reset, reading age and forecast, an absent window named, a stale reading marked, a block named; lym claude account show by letter and number with the forecast and active launches per kind; the README's per-account Settings rows read the machine-wide store\nExports: the capability's admit check for an account, kind and model, the candidate order and the account overview with forecasts, which account-pick-admission uses\n\nThe part changes these packages:\n\n- internal/shuttleengine/claudeengine (about 950 changed lines)\n- internal/battencli (about 200 changed lines)\n- internal/beamcli (about 60 changed lines)\n- internal/boardengine (about 120 changed lines)\n- internal/hubgeom (about 40 changed lines)\n- internal/claudecli (about 30 changed lines)\n- internal/shuttleengine (about 40 changed lines)\n\n## Operator decision (2026-12-02)\n\n- One algorithm picks the account for a launch from the factors the operator wants, and its code is easy to change:\n  one function or table in one place, with the factors as named inputs, so a new factor or weight is a small edit.\n- The factors the operator steers by today:\n  - Spend every account's weekly quota before its reset, the earliest weekly reset first.\n  - Spread that spending over the week's five-hour windows, pacing each to end near 80-90%, never overloading one.\n  - A quota left in the week that the five-hour windows cannot reach before the weekly reset counts as lost, not as headroom.\n  - An account whose window has reset is picked from the first launch after the reset, never from a stale reading.\n- The algorithm is the same on every machine; its inputs vary: the machine's numbered accounts and its Machine pacing keys.\n- It works on numbered accounts, never on letters: two letters mapped to one number, such as A and B to account 1, are one quota, counted once.\n- The record carries this as \"Added after Discussion (operator, 2026-12-02): One easily changed pick algorithm over named factors\".\n- The algorithm is tuned over many iterations: every weight and threshold it reads is a Machine key under `claude.pacing`, changed with `lym config` and no deploy.\n- Each pick records every candidate's factor inputs, scores and total in the session ledger, and `lym claude account show --explain` prints the latest picks.\n  The record carries this as \"Added after Discussion (operator, 2026-12-02): The pick is tuned from config and explains each choice\".\n",
-      "status": "starting · Seed-Child",
+      "status": "running · Darn-Write",
       "created": "2026-12-02T12:21:32Z",
       "revised": "2026-12-02T13:35:31Z",
       "released": "2026-12-02T12:29:16Z",
@@ -828,36 +798,6 @@
       "project": "gate-farm"
     },
     {
-      "id": 2156,
-      "handle": "T1",
-      "slug": "intake-agent-guard",
-      "title": "An intake agent started by lym board intake start, issue author trust, and a board guard and outsider mark for the intake strand",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "board",
-        "git",
-        "shuttle",
-        "stencil",
-        "orch",
-        "cwd"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: The hub's issues through internal/hubissues and githubclient's token; the board's write section and its task-creation check (internal/boardengine/taskguard.go, board.go); the board-tidy agent's start through shuttle (internal/dobbyengine/tidy.go, beamcli's runnerAgentShuttle) as the model for the intake agent's launch; the intake verbs in internal/boardcli/intake.go and internal/boardengine/intake.go.\nDelivers: D1's reads, which D5's marks need: hubissues gains each issue's and comment's author login, the token's own login from GET /user through githubclient, and a trust verdict from a fresh read, an author that does not read making the issue untrusted; dobby-intake-triage lists D1 and builds its use in the dobby. D2 whole: internal/intakeagent with its record under the prime's .lym/beam/ named in internal/lymdirs and written under a lock (strand GUID, full agent name, start time, report path, starter, and the listing's issues with their untrusted flags), its start through shuttle as role intake with a 30-minute timeout extended by usage-limit waits and the nearest live orch as parent, its agentconfig role entry, its stencil under contracts/stencils/beam carrying the four outcomes, the refused-fold-imported-as-new-note rule and the done line, the conclude calls the dobby drives (stop the strand, read the report, clear the record), and lym board intake start over every open issue with its live-strand and owner-machine refusals; contracts/orchrole/role-intake.md keeps only the orch's part. D5 whole: the intake-strand guard in the write section beside checkTaskCreation, judging Config.StrandName against the record, with each refusal's way forward; list and import from the strand writing their verdicts into the record before any issue text prints or the board is written; GitHub reads before the write lock; the outsider_text field set by import, by intake-strand writes and by merge, no verb clearing it and no payload setting it, sticky in replayFields.\nExports: intakeagent's record read, its start taking an issue list and a starter, and its conclude call, which dobby-intake-triage drives; hubissues' trust verdict per issue, which the dobby's listing reads; the outsider_text field, which the dobby's triage reads.\n\nThe part changes these packages:\n\n- internal/hubissues (about 160 changed lines)\n- internal/githubclient (about 50 changed lines)\n- internal/intakeagent (about 450 changed lines)\n- internal/boardcli (about 280 changed lines)\n- internal/boardengine (about 380 changed lines)\n- internal/agentconfig (about 20 changed lines)\n- internal/lymdirs (about 5 changed lines)\n- contracts/stencils/beam (about 90 changed lines)\n- contracts/orchrole (about 40 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-02T17:00:57Z",
-      "revised": "2026-12-02T17:00:57Z",
-      "released": "2026-12-02T18:39:14Z",
-      "profile": "light",
-      "project": "self-healing-autonomy",
-      "discussed": true,
-      "record_body_sha256": "d6b59014cad855a5020d320b104a43b3a7763d3a8c7247cf37a1fc7a001fd306"
-    },
-    {
       "id": 2157,
       "handle": "T5",
       "slug": "dobby-intake-triage",
@@ -871,13 +811,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "intake-agent-guard"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: intake-agent-guard's intakeagent record, start and conclude calls, hubissues' trust verdict and the outsider_text field; dobbyengine.LookupAutonomy (internal/dobbyengine/tasksetting.go); the dobby's state record (internal/dobbyengine/state.go), tick and idleCeiling (internal/dobbyengine/loop.go) and the probe interval as project-lanes leaves them; the hub settings table (boardView.hubSettingsTable in internal/boardengine/beammodes.go).\nDelivers: D1's use in the dobby: a fresh trust read per listing, and the agent started over the trusted issues alone (intake-agent-guard builds D1's reads). D3 whole: beam.intake_interval_min in internal/dobbyengine/template.yaml, default 60, below 5 refused at load as beam.halt_chase_min is; one listing per interval in the prime's dobby on the owner machine under full; the last listing's time and the failed issue numbers in the state record. D4 whole: conclusion at every level on a done report, an ended strand or a passed deadline, the [dobby intake] line to the nearest live orch before the record clears. D6 whole with F21: beam.triage_wait_h, default 24, at least 1; the seen and held sets, the triage stamp, each tick's start, end, bug notes and prime level; the full-since and full-left times; the gap rule on every recording tick with the gap bound as one named constant, twice the longer of idleCeiling and the probe interval; the [dobby triage] line with new and due marks, a note entering the seen set only once the post succeeds. D11 whole: the README hub settings row with both keys as the prime resolves them and whether automatic intake runs.\nExports: the dobby's intake start, intake conclusion and triage-line sites, where hub-event-writers writes their events.\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 950 changed lines)\n- internal/beamcli (about 150 changed lines)\n- internal/boardengine (about 60 changed lines)\n- internal/hubgeom (about 30 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-02T17:00:57Z",
       "revised": "2026-12-02T17:00:57Z",
       "released": "2026-12-02T18:39:14Z",
@@ -1091,9 +1029,7 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "account-usage-ledger"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-02)\n\n`account-usage-ledger`'s Code-Review round 1 found that the status line's `--kind` is the strand's role segment, such as `darn` or `\u003cprefix\u003e-\u003cseat\u003e`, not the row name its D7 asks for, such as `Darn-Write`.\n`shuttleengine.Spec` carries no row name, so `sessionKind` in `internal/shuttleengine/claudeengine/statusline.go` can only return the role.\nThe docs, the `--kind` flag help in `internal/claudecli/cli.go`, `claudeengine/doc.go`, `StatusLineCall.Kind`, `ledgerEntry.Kind` and `docs/reference/claude-accounts.md` say row name.\nThe orch accepted the round with the finding open, since the fix reaches packages outside that task.\nThe account forecast reads the ledger by kind, so its groups are coarser than meant: every darn row records `darn`.\n\n## Idea\n\nAdd a row-name field to `shuttleengine.Spec`, fill it wherever a run spawns a producer, perch or fixer\n(seatengine and the darn, drift, landing, loom and shed adapters, the gate fixer, the tackler, webster),\nand have `sessionKind` return it first, then `orch` for an orch, then the role.\nThe docs that say row name then hold.\n",

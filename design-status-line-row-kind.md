@@ -2,8 +2,6 @@
 
 `status-line-row-kind` · Note · bug, shuttle
 
-Depends on: [`account-usage-ledger`](design-account-usage-ledger.md)
-
 ## Seen (2026-12-02)
 
 `account-usage-ledger`'s Code-Review round 1 found that the status line's `--kind` is the strand's role segment, such as `darn` or `<prefix>-<seat>`, not the row name its D7 asks for, such as `Darn-Write`.
