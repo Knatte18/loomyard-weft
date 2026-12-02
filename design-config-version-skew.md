@@ -1,10 +1,12 @@
-# A hub config reconcile by a newer build fails an older build's running gate test and halts Finalize
+# A running older build survives a newer build's config, and reinterpretation can move a pin to a new default
 
-`old-build-reads-new-config` · Note · bug, config, gate, reconcile
+`config-version-skew` · Task · bug, enhancement, config, gate, reconcile, docs, pattern · draft
+
+# A hub config reconcile by a newer build fails an older build's running gate test and halts Finalize (`old-build-reads-new-config`)
 
 Imported from [issue #362](https://github.com/Knatte18/loomyard/issues/362).
 
-## What happened
+### What happened
 
 A newer lym build was installed while a Finalize `lym gate test --wait --gate finalize` call from the older build was running.
 The newer build reconciled the hub-wide `gate.yaml`, writing the new gate scope `own`.
@@ -23,13 +25,13 @@ Timeline (local time, 2026-12-01):
 
 Finalize counted this as a failed landing gate. The fixer had no turn left, so the run halted `blocked` with anomaly `escalation-to-human`.
 
-## Why it is abnormal
+### Why it is abnormal
 
 - No test failed in that call. A binary update on the same machine halted the run; the same gate command passed later, on a head that had also merged the parent branch.
 - A newer stencil read by an older build is classed `build-skew`. A newer config value read by an older build gets no such class and counts as a gate failure.
 - The way forward in the error says to fix the config with `lym config gate`. The config is valid for the newer build; the stale process is what needs replacing.
 
-## What to do
+### What to do
 
 - Make a config that a newer build reconciled either readable by older running processes (tolerate or ignore unknown values) or detectably newer, and class the refusal as `build-skew`.
 - Alternatively, have `gate test` read the gate config once at its start, so a reconcile during the call cannot change its outcome.
@@ -38,7 +40,7 @@ Finalize counted this as a failed landing gate. The fixer had no turn left, so t
 Provenance: task `area-creel-identity`, note `loom-halt-2.md`.
 
 
-## From issue #364
+### From issue #364
 
 Imported from [issue #364](https://github.com/Knatte18/loomyard/issues/364).
 
@@ -76,7 +78,7 @@ The same trace also logged a `creel: no daemon answers` warning shortly before, 
 Provenance: task `fabric-rules-into-core`; notes `loom-halt.md` and `burler-code-r1.md`.
 
 
-## From issue #365
+### From issue #365
 
 Imported from [issue #365](https://github.com/Knatte18/loomyard/issues/365).
 
@@ -106,7 +108,7 @@ What to do:
 Provenance: task `circling-decision-routes`; notes `loom-halt-2.md`, `gate-fixer-darn-write.md`.
 
 
-## From issue #366
+### From issue #366
 
 Imported from [issue #366](https://github.com/Knatte18/loomyard/issues/366).
 
@@ -119,3 +121,19 @@ Abnormal: a scope value the config holds, and that a run reads only at Darn-Writ
 To do: find where "own" came from (a shipped default, a stale stored value or an accepted set), make `lym config gate` reject or migrate it when set, and consider checking gate scopes at Preflight so a run does not halt late.
 
 Provenance: task project-chain-settings; note loom-halt.md.
+# Let a config reinterpretation move a whole-entry pin forward to a new default (`reinterpret-forward-to-default`)
+
+### Seen (2026-12-01)
+
+`gate-diff-own-packages` added the reinterpretation `gate-writer-keys-scope-own` (`MoveWriterKeysToOwnScope` in `internal/gateslot/reinterpret.go`).
+It rewrites a hub's explicit `scope: diff` on the `darn-write` and `code-burler-fix` gates to `scope: own`, as that task's entry asked.
+The rule "Config reinterpretation" in `pattern/PATTERN-config-layers.md`, the `configreg.Reinterpretation` type doc in `internal/configreg/configreg.go`
+and the Reinterpretations section of `internal/configreg/doc.go` allow only a rewrite that keeps the hub's old meaning, or a flag with a way forward.
+The run's scope had closed, so it could not change them (its Code-Review round 1, finding F1).
+
+### Idea
+
+Widen the rule and both docs with the case the code now holds:
+a reinterpretation may move a value a hub pinned only by holding a whole per-name entry forward to a new template default,
+reporting each rewrite.
+

@@ -939,26 +939,6 @@
       "revised": "2026-12-01T17:58:01Z"
     },
     {
-      "id": 2094,
-      "handle": "E9",
-      "slug": "reinterpret-forward-to-default",
-      "title": "Let a config reinterpretation move a whole-entry pin forward to a new default",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "docs",
-        "config",
-        "pattern"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-01)\n\n`gate-diff-own-packages` added the reinterpretation `gate-writer-keys-scope-own` (`MoveWriterKeysToOwnScope` in `internal/gateslot/reinterpret.go`).\nIt rewrites a hub's explicit `scope: diff` on the `darn-write` and `code-burler-fix` gates to `scope: own`, as that task's entry asked.\nThe rule \"Config reinterpretation\" in `pattern/PATTERN-config-layers.md`, the `configreg.Reinterpretation` type doc in `internal/configreg/configreg.go`\nand the Reinterpretations section of `internal/configreg/doc.go` allow only a rewrite that keeps the hub's old meaning, or a flag with a way forward.\nThe run's scope had closed, so it could not change them (its Code-Review round 1, finding F1).\n\n## Idea\n\nWiden the rule and both docs with the case the code now holds:\na reinterpretation may move a value a hub pinned only by holding a whole per-name entry forward to a new template default,\nreporting each rewrite.\n",
-      "created": "2026-12-01T17:59:24Z",
-      "revised": "2026-12-01T17:59:24Z"
-    },
-    {
       "id": 2095,
       "handle": "E12",
       "slug": "board-shows-picked-account",
@@ -1362,26 +1342,6 @@
       "revised": "2026-12-02T08:01:13Z"
     },
     {
-      "id": 2123,
-      "handle": "B9",
-      "slug": "land-deploy-waits-for-push",
-      "title": "Land pushes the landed tip to origin before its deploy",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "batten",
-        "landing",
-        "deploy"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Land deployed before the landing pusher had pushed main, and halted; it should push now and wait for origin first",
-      "body": "## Seen (2026-12-02)\n\n`gate-filter-report-fixes` landed 8eae748d0 on the prime's `main`, and its batten Land row ran the deploy at 08:57 UTC.\nThe deploy refused: \"HEAD 8eae748d0 is not on origin/main; push it to main before deploying to production\".\nThe landing pusher (`lym loom pusher --landing`) was running, started about ten minutes before, but had not pushed:\nit was waiting out its interval.\nThe orch ran `lym loom pusher --worktree \u003cprime\u003e --landing --push-now`, origin took the commit at once,\nand `lym batten run gate-filter-report-fixes` resumed Land.\n\n## Idea\n\n- Land marks the landing target push-now before its deploy, and waits for origin's `main` to hold the landed tip,\n  up to a bound, before it runs the deploy.\n- A deploy refused only because the tip is not yet on origin retries after the push, rather than halting the run for the orch.\n",
-      "created": "2026-12-02T08:59:21Z",
-      "revised": "2026-12-02T08:59:21Z"
-    },
-    {
       "id": 2124,
       "handle": "T4",
       "slug": "farm-refusals-and-tier-counts",
@@ -1445,16 +1405,44 @@
       "revised": "2026-12-02T09:30:52Z"
     },
     {
-      "id": 2127,
-      "handle": "B6",
-      "slug": "old-build-reads-new-config",
-      "title": "A hub config reconcile by a newer build fails an older build's running gate test and halts Finalize",
-      "kind": "note",
+      "id": 2128,
+      "handle": "T5",
+      "slug": "landing-halt-fixes",
+      "title": "Land pushes before its deploy, and a Finalize halt names the log of the failure it judged",
+      "kind": "task",
       "labels": [
         "bug",
+        "batten",
+        "landing",
+        "deploy",
+        "gate"
+      ],
+      "issues": [
+        363
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "# Land pushes the landed tip to origin before its deploy (`land-deploy-waits-for-push`)\n\n### Seen (2026-12-02)\n\n`gate-filter-report-fixes` landed 8eae748d0 on the prime's `main`, and its batten Land row ran the deploy at 08:57 UTC.\nThe deploy refused: \"HEAD 8eae748d0 is not on origin/main; push it to main before deploying to production\".\nThe landing pusher (`lym loom pusher --landing`) was running, started about ten minutes before, but had not pushed:\nit was waiting out its interval.\nThe orch ran `lym loom pusher --worktree \u003cprime\u003e --landing --push-now`, origin took the commit at once,\nand `lym batten run gate-filter-report-fixes` resumed Land.\n\n### Idea\n\n- Land marks the landing target push-now before its deploy, and waits for origin's `main` to hold the landed tip,\n  up to a bound, before it runs the deploy.\n- A deploy refused only because the tip is not yet on origin retries after the push, rather than halting the run for the orch.\n\n# Finalize halt names a stale verify log when the landing failure record cannot be rewritten (`finalize-halt-stale-log`)\n\nImported from [issue #363](https://github.com/Knatte18/loomyard/issues/363).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `/.lym/verify/verify-13.log`.\n\n### What happened\n\nFinalize halted `blocked` with:\n\n```\nlanding stop: the fixer spent every attempt of Finalize and the landing gate still fails; log: \u003cworktree\u003e/.lym/verify/verify-13.log; fixer commits: b2c3cbb373c1..bd35f9e5f4a7; way forward: fix the failure on the task branch, then `lym loom resume`\n```\n\n`verify-13.log` was the single-test rerun made before the fixer session. The fixer had since committed a fix for that test.\nThe gate run that ended the halt was the next one, `verify-14.log`, and it failed for another reason: `gate test` could not load the hub's `gate.yaml` and ran no test.\n\nThe trace shows why the log was stale:\n\n```\nlevel=WARN msg=\"landingshed: could not read the gate's tiers for the landing failure record\" gate=finalize tiers=0 cause=\"config key \\\"gate.gates.code-burler-fix\\\": scope \\\"own\\\"; want card, diff, all or marked; ...\"\nlevel=INFO msg=\"landingshed: fixer run ended\" row=Finalize mode=finalize end=spent spent=2 cap=2\n```\n\nIn `internal/landingshed`, `recordFailure` (`verifygate.go`) found no failing tier in the log, fell back to reading the gate's tiers from config, and returned without writing when that read failed.\nThe spent end of the fixer run (`judge` in `fixerrun.go`) then read the landing failure record left by the earlier failed verify and put its log path in the halt reason.\n\n### Why it is abnormal\n\n- The halt reason names a log of a failure already fixed, and omits the log that shows the real cause.\n- Its way forward, \"fix the failure on the task branch\", sends the reader after a test failure when the task branch needed no fix.\n\n### What to do\n\n- Take the halt's log path from the verify result that was just judged, not from the landing failure record on disk.\n- When `recordFailure` cannot write a record, remove the earlier one, or write one with no tier, so a stale record is never read as the current failure.\n- When the gate call failed before running any test, say so in the halt reason and give a way forward that fits.\n\nProvenance: task `area-creel-identity`, note `loom-halt-2.md`.\n\n",
+      "status": "draft",
+      "created": "2026-12-02T08:59:21Z",
+      "revised": "2026-12-02T09:37:06Z",
+      "project": "fix-wave"
+    },
+    {
+      "id": 2129,
+      "handle": "T7",
+      "slug": "config-version-skew",
+      "title": "A running older build survives a newer build's config, and reinterpretation can move a pin to a new default",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "enhancement",
         "config",
         "gate",
-        "reconcile"
+        "reconcile",
+        "docs",
+        "pattern"
       ],
       "issues": [
         362,
@@ -1465,30 +1453,11 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #362](https://github.com/Knatte18/loomyard/issues/362).\n\n## What happened\n\nA newer lym build was installed while a Finalize `lym gate test --wait --gate finalize` call from the older build was running.\nThe newer build reconciled the hub-wide `gate.yaml`, writing the new gate scope `own`.\nThe older, still-running `gate test` then re-read the file when it asked for a gate slot, rejected the value and exited 1:\n\n```\n{\"error\":\"gate test: cannot acquire a gate slot: read gate limits: load \u003chub\u003e/_bolt/_lym/config/gate.yaml: config key \\\"gate.gates.code-burler-fix\\\": scope \\\"own\\\"; want card, diff, all or marked; fix it with \\\"lym config gate\\\" from the prime; ...\n```\n\nTimeline (local time, 2026-12-01):\n\n- 19:10:14 the Finalize gate call starts.\n- 19:10:36 the lym binary is replaced.\n- 19:10:39 the hub config commit `lym: reconcile hub-wide config for build (d18cbab21907 ...)` lands.\n- 19:10:41 the gate call exits 1 with the error above.\n\nFinalize counted this as a failed landing gate. The fixer had no turn left, so the run halted `blocked` with anomaly `escalation-to-human`.\n\n## Why it is abnormal\n\n- No test failed in that call. A binary update on the same machine halted the run; the same gate command passed later, on a head that had also merged the parent branch.\n- A newer stencil read by an older build is classed `build-skew`. A newer config value read by an older build gets no such class and counts as a gate failure.\n- The way forward in the error says to fix the config with `lym config gate`. The config is valid for the newer build; the stale process is what needs replacing.\n\n## What to do\n\n- Make a config that a newer build reconciled either readable by older running processes (tolerate or ignore unknown values) or detectably newer, and class the refusal as `build-skew`.\n- Alternatively, have `gate test` read the gate config once at its start, so a reconcile during the call cannot change its outcome.\n- Do not charge a fixer attempt, or halt for a human, on a config load error.\n\nProvenance: task `area-creel-identity`, note `loom-halt-2.md`.\n\n\n## From issue #364\n\nImported from [issue #364](https://github.com/Knatte18/loomyard/issues/364).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/logs/trace-20261201T180101Z-3bde80c27565be31-2344438.log`.\n\nThe loom run halted `failed` at Code-Burler-Fix (anomaly `producer-hard-failure`) because the hub's gate config held an unknown scope value.\nThe step's gate read refused with:\n\n```\nconfig key \"gate.gates.code-burler-fix\": scope \"own\"; want card, diff, all or marked; fix it with \"lym config gate\" from the prime\n```\n\nThe refusal arrived while the Code-Burler-Fix agent had been running about 26 minutes.\nEarlier gate reads in the same run passed, and the fix agent's own `lym gate test` call failed once with the same message.\nIts immediate re-run loaded the config without complaint.\nSo the same `gate.gates.code-burler-fix` entry read as invalid at one moment and valid at the next.\n\nThis is abnormal for two reasons.\nA config value that is rejected once and accepted on the next read points to a transient or racy config state, such as a concurrent rewrite of the gate config, or a read of a half-written file.\nA single failed gate read also halted the whole run as a hard failure, not a retry.\n\nWhat to do:\n- find out why `gate.gates.code-burler-fix` can hold or read as scope `own`, and which writer produces that value;\n- make the config read tolerant of a concurrent rewrite, or have the loom step retry the gate read once before it halts the run.\n\nTrace lines (from `.lym/logs/trace-20261201T180101Z-3bde80c27565be31-2344438.log`):\n\n```\nlevel=WARN msg=\"hubgeom: gate.slots did not read, the board files show it as not read\" error=\"config key \\\"gate.gates.code-burler-fix\\\": scope \\\"own\\\"; want card, diff, all or marked; ...\"\nlevel=WARN msg=\"shed: step refused\" kind=producer transient=\"\" error=\"shedadapters: Code-Burler-Fix (burler-fix): round 1 attempt 1: fix: burler: shuttle run: seatengine: chair wait: shuttle: gate: loomshed: verify gate: read the verify command: config key \\\"gate.gates.code-burler-fix\\\": scope \\\"own\\\"; ...\"\n```\n\nThe same trace also logged a `creel: no daemon answers` warning shortly before, when the reply probe failed.\n\nProvenance: task `fabric-rules-into-core`; notes `loom-halt.md` and `burler-code-r1.md`.\n\n\n## From issue #365\n\nImported from [issue #365](https://github.com/Knatte18/loomyard/issues/365).\n\nA `gate.gates.code-burler-fix` scope in `_bolt/_lym/config/gate.yaml` held a value the gate loader rejects, and it broke two runs of the gate.\n\nWhat happened:\n\n- A loom run halted `failed` at Darn-Write (anomaly `producer-hard-failure`) with this error:\n  `verify gate: read the verify command: config key \"gate.gates.code-burler-fix\": scope \"own\"; want card, diff, all or marked; fix it with \"lym config gate\" from the prime; a session that is not the prime takes none of these steps; it reports status: FAILED and the orch runs them`.\n- Separately, `lym gate test --gate darn-write` ran `tier1` with no failures, then exited 1 with `cannot acquire a gate slot`.\n  The cause was the same rejected scope.\n  A second identical run passed, at the cost of a second `tier1` run.\n\nWhy it is abnormal:\n\n- The scope `own` is not among the loader's accepted values (`card`, `diff`, `all`, `marked`), yet the config held it.\n  Either lym wrote a stale or renamed scope value, or an earlier build did, and no migration or validation caught it before a run depended on it.\n- The gate ran the whole tier before it failed on config, so the check came too late and wasted a full tier run.\n- The fix path in the error needs the prime, so a non-prime session or a run halts with no way to self-repair.\n\nWhat to do:\n\n- Find where the `own` scope came from (a default, a stencil, a prior build) and stop it being written, or map it to a valid value.\n- Validate gate scopes at gate start, before running any tier, so the failure is immediate and cheap.\n- Consider letting `lym doctor` or the run's Preflight flag an invalid gate scope before Darn-Write.\n\nProvenance: task `circling-decision-routes`; notes `loom-halt-2.md`, `gate-fixer-darn-write.md`.\n\n\n## From issue #366\n\nImported from [issue #366](https://github.com/Knatte18/loomyard/issues/366).\n\nA run halted failed at Darn-Write (anomaly producer-hard-failure). The seat's gate could not read the verify command: config key \"gate.gates.code-burler-fix\" holds scope \"own\", and the reader accepts only card, diff, all or marked. The halt text:\n\nshedadapters: Darn-Write (seats): seat resume: seatengine: chair wait: shuttle: gate: loomshed: verify gate: read the verify command: config key \"gate.gates.code-burler-fix\": scope \"own\"; want card, diff, all or marked; fix it with \"lym config gate\" from the prime.\n\nAbnormal: a scope value the config holds, and that a run reads only at Darn-Write, is rejected there as a hard failure; the run died after Preflight and Record-Write. Either an earlier scope name (\"own\") was renamed without migrating stored config, or the config verb accepted a value the gate reader refuses.\n\nTo do: find where \"own\" came from (a shipped default, a stale stored value or an accepted set), make `lym config gate` reject or migrate it when set, and consider checking gate scopes at Preflight so a run does not halt late.\n\nProvenance: task project-chain-settings; note loom-halt.md.",
-      "created": "2026-12-02T09:33:44Z",
-      "revised": "2026-12-02T09:33:57Z"
-    },
-    {
-      "id": 2128,
-      "handle": "B7",
-      "slug": "finalize-halt-stale-log",
-      "title": "Finalize halt names a stale verify log when the landing failure record cannot be rewritten",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "landing",
-        "gate"
-      ],
-      "issues": [
-        363
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #363](https://github.com/Knatte18/loomyard/issues/363).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `/.lym/verify/verify-13.log`.\n\n## What happened\n\nFinalize halted `blocked` with:\n\n```\nlanding stop: the fixer spent every attempt of Finalize and the landing gate still fails; log: \u003cworktree\u003e/.lym/verify/verify-13.log; fixer commits: b2c3cbb373c1..bd35f9e5f4a7; way forward: fix the failure on the task branch, then `lym loom resume`\n```\n\n`verify-13.log` was the single-test rerun made before the fixer session. The fixer had since committed a fix for that test.\nThe gate run that ended the halt was the next one, `verify-14.log`, and it failed for another reason: `gate test` could not load the hub's `gate.yaml` and ran no test.\n\nThe trace shows why the log was stale:\n\n```\nlevel=WARN msg=\"landingshed: could not read the gate's tiers for the landing failure record\" gate=finalize tiers=0 cause=\"config key \\\"gate.gates.code-burler-fix\\\": scope \\\"own\\\"; want card, diff, all or marked; ...\"\nlevel=INFO msg=\"landingshed: fixer run ended\" row=Finalize mode=finalize end=spent spent=2 cap=2\n```\n\nIn `internal/landingshed`, `recordFailure` (`verifygate.go`) found no failing tier in the log, fell back to reading the gate's tiers from config, and returned without writing when that read failed.\nThe spent end of the fixer run (`judge` in `fixerrun.go`) then read the landing failure record left by the earlier failed verify and put its log path in the halt reason.\n\n## Why it is abnormal\n\n- The halt reason names a log of a failure already fixed, and omits the log that shows the real cause.\n- Its way forward, \"fix the failure on the task branch\", sends the reader after a test failure when the task branch needed no fix.\n\n## What to do\n\n- Take the halt's log path from the verify result that was just judged, not from the landing failure record on disk.\n- When `recordFailure` cannot write a record, remove the earlier one, or write one with no tier, so a stale record is never read as the current failure.\n- When the gate call failed before running any test, say so in the halt reason and give a way forward that fits.\n\nProvenance: task `area-creel-identity`, note `loom-halt-2.md`.\n",
-      "created": "2026-12-02T09:34:01Z",
-      "revised": "2026-12-02T09:34:01Z"
+      "body": "# A hub config reconcile by a newer build fails an older build's running gate test and halts Finalize (`old-build-reads-new-config`)\n\nImported from [issue #362](https://github.com/Knatte18/loomyard/issues/362).\n\n### What happened\n\nA newer lym build was installed while a Finalize `lym gate test --wait --gate finalize` call from the older build was running.\nThe newer build reconciled the hub-wide `gate.yaml`, writing the new gate scope `own`.\nThe older, still-running `gate test` then re-read the file when it asked for a gate slot, rejected the value and exited 1:\n\n```\n{\"error\":\"gate test: cannot acquire a gate slot: read gate limits: load \u003chub\u003e/_bolt/_lym/config/gate.yaml: config key \\\"gate.gates.code-burler-fix\\\": scope \\\"own\\\"; want card, diff, all or marked; fix it with \\\"lym config gate\\\" from the prime; ...\n```\n\nTimeline (local time, 2026-12-01):\n\n- 19:10:14 the Finalize gate call starts.\n- 19:10:36 the lym binary is replaced.\n- 19:10:39 the hub config commit `lym: reconcile hub-wide config for build (d18cbab21907 ...)` lands.\n- 19:10:41 the gate call exits 1 with the error above.\n\nFinalize counted this as a failed landing gate. The fixer had no turn left, so the run halted `blocked` with anomaly `escalation-to-human`.\n\n### Why it is abnormal\n\n- No test failed in that call. A binary update on the same machine halted the run; the same gate command passed later, on a head that had also merged the parent branch.\n- A newer stencil read by an older build is classed `build-skew`. A newer config value read by an older build gets no such class and counts as a gate failure.\n- The way forward in the error says to fix the config with `lym config gate`. The config is valid for the newer build; the stale process is what needs replacing.\n\n### What to do\n\n- Make a config that a newer build reconciled either readable by older running processes (tolerate or ignore unknown values) or detectably newer, and class the refusal as `build-skew`.\n- Alternatively, have `gate test` read the gate config once at its start, so a reconcile during the call cannot change its outcome.\n- Do not charge a fixer attempt, or halt for a human, on a config load error.\n\nProvenance: task `area-creel-identity`, note `loom-halt-2.md`.\n\n\n### From issue #364\n\nImported from [issue #364](https://github.com/Knatte18/loomyard/issues/364).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/logs/trace-20261201T180101Z-3bde80c27565be31-2344438.log`.\n\nThe loom run halted `failed` at Code-Burler-Fix (anomaly `producer-hard-failure`) because the hub's gate config held an unknown scope value.\nThe step's gate read refused with:\n\n```\nconfig key \"gate.gates.code-burler-fix\": scope \"own\"; want card, diff, all or marked; fix it with \"lym config gate\" from the prime\n```\n\nThe refusal arrived while the Code-Burler-Fix agent had been running about 26 minutes.\nEarlier gate reads in the same run passed, and the fix agent's own `lym gate test` call failed once with the same message.\nIts immediate re-run loaded the config without complaint.\nSo the same `gate.gates.code-burler-fix` entry read as invalid at one moment and valid at the next.\n\nThis is abnormal for two reasons.\nA config value that is rejected once and accepted on the next read points to a transient or racy config state, such as a concurrent rewrite of the gate config, or a read of a half-written file.\nA single failed gate read also halted the whole run as a hard failure, not a retry.\n\nWhat to do:\n- find out why `gate.gates.code-burler-fix` can hold or read as scope `own`, and which writer produces that value;\n- make the config read tolerant of a concurrent rewrite, or have the loom step retry the gate read once before it halts the run.\n\nTrace lines (from `.lym/logs/trace-20261201T180101Z-3bde80c27565be31-2344438.log`):\n\n```\nlevel=WARN msg=\"hubgeom: gate.slots did not read, the board files show it as not read\" error=\"config key \\\"gate.gates.code-burler-fix\\\": scope \\\"own\\\"; want card, diff, all or marked; ...\"\nlevel=WARN msg=\"shed: step refused\" kind=producer transient=\"\" error=\"shedadapters: Code-Burler-Fix (burler-fix): round 1 attempt 1: fix: burler: shuttle run: seatengine: chair wait: shuttle: gate: loomshed: verify gate: read the verify command: config key \\\"gate.gates.code-burler-fix\\\": scope \\\"own\\\"; ...\"\n```\n\nThe same trace also logged a `creel: no daemon answers` warning shortly before, when the reply probe failed.\n\nProvenance: task `fabric-rules-into-core`; notes `loom-halt.md` and `burler-code-r1.md`.\n\n\n### From issue #365\n\nImported from [issue #365](https://github.com/Knatte18/loomyard/issues/365).\n\nA `gate.gates.code-burler-fix` scope in `_bolt/_lym/config/gate.yaml` held a value the gate loader rejects, and it broke two runs of the gate.\n\nWhat happened:\n\n- A loom run halted `failed` at Darn-Write (anomaly `producer-hard-failure`) with this error:\n  `verify gate: read the verify command: config key \"gate.gates.code-burler-fix\": scope \"own\"; want card, diff, all or marked; fix it with \"lym config gate\" from the prime; a session that is not the prime takes none of these steps; it reports status: FAILED and the orch runs them`.\n- Separately, `lym gate test --gate darn-write` ran `tier1` with no failures, then exited 1 with `cannot acquire a gate slot`.\n  The cause was the same rejected scope.\n  A second identical run passed, at the cost of a second `tier1` run.\n\nWhy it is abnormal:\n\n- The scope `own` is not among the loader's accepted values (`card`, `diff`, `all`, `marked`), yet the config held it.\n  Either lym wrote a stale or renamed scope value, or an earlier build did, and no migration or validation caught it before a run depended on it.\n- The gate ran the whole tier before it failed on config, so the check came too late and wasted a full tier run.\n- The fix path in the error needs the prime, so a non-prime session or a run halts with no way to self-repair.\n\nWhat to do:\n\n- Find where the `own` scope came from (a default, a stencil, a prior build) and stop it being written, or map it to a valid value.\n- Validate gate scopes at gate start, before running any tier, so the failure is immediate and cheap.\n- Consider letting `lym doctor` or the run's Preflight flag an invalid gate scope before Darn-Write.\n\nProvenance: task `circling-decision-routes`; notes `loom-halt-2.md`, `gate-fixer-darn-write.md`.\n\n\n### From issue #366\n\nImported from [issue #366](https://github.com/Knatte18/loomyard/issues/366).\n\nA run halted failed at Darn-Write (anomaly producer-hard-failure). The seat's gate could not read the verify command: config key \"gate.gates.code-burler-fix\" holds scope \"own\", and the reader accepts only card, diff, all or marked. The halt text:\n\nshedadapters: Darn-Write (seats): seat resume: seatengine: chair wait: shuttle: gate: loomshed: verify gate: read the verify command: config key \"gate.gates.code-burler-fix\": scope \"own\"; want card, diff, all or marked; fix it with \"lym config gate\" from the prime.\n\nAbnormal: a scope value the config holds, and that a run reads only at Darn-Write, is rejected there as a hard failure; the run died after Preflight and Record-Write. Either an earlier scope name (\"own\") was renamed without migrating stored config, or the config verb accepted a value the gate reader refuses.\n\nTo do: find where \"own\" came from (a shipped default, a stale stored value or an accepted set), make `lym config gate` reject or migrate it when set, and consider checking gate scopes at Preflight so a run does not halt late.\n\nProvenance: task project-chain-settings; note loom-halt.md.\n# Let a config reinterpretation move a whole-entry pin forward to a new default (`reinterpret-forward-to-default`)\n\n### Seen (2026-12-01)\n\n`gate-diff-own-packages` added the reinterpretation `gate-writer-keys-scope-own` (`MoveWriterKeysToOwnScope` in `internal/gateslot/reinterpret.go`).\nIt rewrites a hub's explicit `scope: diff` on the `darn-write` and `code-burler-fix` gates to `scope: own`, as that task's entry asked.\nThe rule \"Config reinterpretation\" in `pattern/PATTERN-config-layers.md`, the `configreg.Reinterpretation` type doc in `internal/configreg/configreg.go`\nand the Reinterpretations section of `internal/configreg/doc.go` allow only a rewrite that keeps the hub's old meaning, or a flag with a way forward.\nThe run's scope had closed, so it could not change them (its Code-Review round 1, finding F1).\n\n### Idea\n\nWiden the rule and both docs with the case the code now holds:\na reinterpretation may move a value a hub pinned only by holding a whole per-name entry forward to a new template default,\nreporting each rewrite.\n\n",
+      "status": "draft",
+      "created": "2026-12-01T17:59:24Z",
+      "revised": "2026-12-02T09:37:07Z",
+      "project": "fix-wave"
     }
   ],
   "prime_owner": "neve",
