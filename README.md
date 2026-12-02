@@ -34,7 +34,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **A landing runs tier0 whole when its change touches more than Go code**<br>• Narrowed tier0 for Go-only changes; whole tier0 for any other file outside docs and for every beam landing | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) | darn · light | Code-Burler-Review | neve |  | 2d<br>14m | gate, landing |
+| T4 | **A landing runs tier0 whole when its change touches more than Go code**<br>• Narrowed tier0 for Go-only changes; whole tier0 for any other file outside docs and for every beam landing | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) | darn · light | Code-Burler-Review | neve |  | 2d<br>15m | gate, landing |
 | T6 | **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) | darn | halted · Code-Bouncer | neve |  | 6h<br>4h | gate, report |
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (6)
@@ -99,7 +99,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **The engine's remaining rules move into fabriccore as table rows over read facts** | [`fabric-core-last-rules`](design-fabric-core-last-rules.md)<br>[Sketch](decision-fabric-core-last-rules.md) | darn · light | Code-Bouncer | neve | `2` | 10h<br>5h | fabric |
+| T18 | **The engine's remaining rules move into fabriccore as table rows over read facts** | [`fabric-core-last-rules`](design-fabric-core-last-rules.md)<br>[Sketch](decision-fabric-core-last-rules.md) | darn · light | Describe | neve | `2` | 10h<br>5h | fabric |
 
 ### Layer A (1)
 
@@ -217,4 +217,4 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 3d<br>1h | weaver |
-| E6 |  | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) |  |  | 39m<br>3m | fabric, shuttle, gate |
+| E6 |  | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) |  |  | 39m<br>4m | fabric, shuttle, gate |
