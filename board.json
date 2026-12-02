@@ -644,7 +644,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `claude-accounts-design`.\n\nTakes: account-registry's machine-wide directory and operator launch, and the machine's hub record in internal/hubregistry\nDelivers: D6 whole: each account's usage record in the machine-wide store, written by the status line and the usage-limit switch with today's merge rule and lock; the once-only take of the newest per-hub reading; a block read as the latest of the machine store's and every hub's per-hub block. PATTERN-lym-files names machine-wide state under the user state dir. D7 whole: lym claude statusline \u003caccount\u003e --kind --model --launch [--activity] on every launch lym builds, the operator launch included, with refreshInterval at the sample spacing; activity from the stamp or the transcripts; the ledger entry and the sample appended on a change or after a minute; 24-hour pruning; the named constants\nExports: the machine-wide usage record, the ledger entry {launch, account, hub, kind, model, last activity} and the sample {time, windows, active launches' kind and model} under the ledger's lock, which account-forecast reads\n\nThe part changes these packages:\n\n- internal/shuttleengine/claudeengine (about 1050 changed lines)\n- internal/lymdirs (about 20 changed lines)\n- internal/shuttleengine (about 250 changed lines)\n- internal/claudecli (about 80 changed lines)\n- PATTERN.md (about 2 changed lines)\n- pattern/PATTERN-lym-files.md (about 20 changed lines)\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-02T12:21:32Z",
       "revised": "2026-12-02T12:21:32Z",
       "released": "2026-12-02T12:29:16Z",
