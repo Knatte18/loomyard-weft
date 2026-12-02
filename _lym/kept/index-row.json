@@ -1,0 +1,17 @@
+{
+  "slug": "project-lanes",
+  "handle": "T12",
+  "title": "Projects carry a lane, and the dobby keeps a fast-lane project running",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e32536ed414aaff3a99b7348424ff65bd33cabb3",
+  "landing_time": "2026-12-02T17:20:28Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
