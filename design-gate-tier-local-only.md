@@ -1,6 +1,6 @@
 # A gate tier can stay off the farm
 
-`gate-tier-local-only` · Task · enhancement, gate · starting · Open-IDE
+`gate-tier-local-only` · Task · enhancement, gate · running · Darn-Write
 
 ## Seen (2026-12-02)
 
