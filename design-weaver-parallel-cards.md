@@ -9,6 +9,7 @@ Weaver and Webster run cards one at a time in one working tree: git's index is o
 
 Since `3630becca` (`weaver-tuning`) Weaver no longer defaults to one card per batch:
 its `dag` batchifier (`internal/batcher/dag.go`) puts up to 6 cards in a batch within a context budget.
+Since `4eb1faff4` (`webster-dag-style-batching`) Webster's `wide` profile uses the `dag` batchifier too, so its batches may hold cards apart in the plan; `cautious` stays on the contiguous `cost` batchifier.
 The batches still run one at a time.
 
 ## Operator decision (2026-12-01)
