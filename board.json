@@ -778,6 +778,11 @@
       "created": "2026-12-01T20:17:44Z",
       "revised": "2026-12-02T10:19:55Z",
       "released": "2026-12-02T10:19:55Z",
+      "run_settings": {
+        "beam": {
+          "autonomy": false
+        }
+      },
       "project": "gate-time-down",
       "discussed": true,
       "record_body_sha256": "11b186184a09ddecf361ec31ff7dcce82338e7d7a064fdeb28ba9ba972a112b2"

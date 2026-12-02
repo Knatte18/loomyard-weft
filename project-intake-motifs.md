@@ -1,6 +1,6 @@
 # P6 Intake motifs: run watch, landed records, closed area
 
-Rendered 2026-12-02 10:19 UTC; every age below is as of then.
+Rendered 2026-12-02 10:20 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `intake-motifs` · Age 6d · Owner `neve`
