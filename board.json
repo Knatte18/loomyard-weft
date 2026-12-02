@@ -310,13 +310,15 @@
         "landing"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "Narrowed tier0 for Go-only changes; whole tier0 for any other file outside docs and for every beam landing",
       "body": "## Seen\n\n`4dc99a25d` (`finalize-tier0-merged-scope`) narrows `Finalize`'s tier0 to the packages the merged change reaches when the parent moved, and `d193c1ae0` narrows its gate on an unmoved parent.\nThe import graph is exact for Go code, but a narrowed landing misses a test that a change reaches outside imports,\nsuch as one that reads testdata, templates, skills or config templates, or another package's files by path.\nSuch a miss lands faulty code on the parent.\nThe coverage maps (`077e1f48a`, `docs/research/testmap-worth-evaluation.md`) were removed for their upkeep cost, so the fix keeps no map.\n\n## Operator decision (2026-12-02)\n\nA landing runs tier0 whole, before it merges, when the narrowing cannot be trusted:\n\n- A task landing whose change touches only `.go` files keeps the narrowed tier0.\n- A task landing whose change touches any other file, outside `docs/`, runs tier0 whole (about 100 s).\n- A beam landing on its parent always runs tier0 whole.\n\nThis hub lands most tasks on `main` with no beam between, so the first two rules carry the safety here.\nA run after the merge, on a schedule, is rejected: it finds faulty code only once it has landed.\n\n## Open for Discussion\n\n- Whether the narrowed scope already takes in tests that build and run the `lym` binary, which depend on the whole module;\n  if not, the narrowed scope adds them, or a change that reaches the binary runs tier0 whole.\n- Whether the rules belong in `Finalize`'s scope choice alone or also in the landing queue's batch gate.\n",
-      "status": "draft",
       "created": "2026-11-30T17:58:03Z",
-      "revised": "2026-12-02T18:02:35Z",
+      "revised": "2026-12-02T18:02:36Z",
+      "released": "2026-12-02T18:02:37Z",
+      "profile": "light",
       "project": "gate-time-down"
     },
     {
@@ -653,7 +655,7 @@
       "isolated": false,
       "brief": "Move board-policy into heddle as a rendered skill so a hub keeps its own board rules, the motif rule first",
       "body": "## Operator view (2026-12-02)\n\nRepository-specific instructions such as board policy belong in heddle, so everything of that kind is kept in one place.\nA skill can be rendered from heddle entries like any other target.\n\n## Seen (2026-12-02)\n\n`ly:board-policy` is a plugin skill, `plugins/ly/skills/board-policy/SKILL.md`, shipped to every hub with the plugin.\nChanging a rule in it for one repository means a landing on lym's `main` and a deploy,\nand the rule then holds for every hub.\nThe operator wanted a rule only this hub needs: propose a motif only when the work is expected to split into three or more tasks,\nor when its design is open enough to need a Discussion with the operator;\notherwise send it straight to darn, with profile `solid` when it needs more review.\nA motif costs about 26 USD for Discussion alone, against about 10 USD for a darn `light` run (`lym report cost`, 2026-11-25 to 2026-12-02).\n\n## Idea\n\n- Heddle gains a skill target: a skill whose text heddle renders from its layers, the shipped layer holding lym's general policy\n  and the repository layer adding or overriding rules for the hub.\n- `ly:board-policy` moves into heddle as the first such skill, so a hub changes its board policy with `lym heddle` and no release.\n- The motif rule above is the first repository entry.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-02T09:26:15Z",
       "revised": "2026-12-02T13:22:16Z",
       "released": "2026-12-02T13:22:16Z",
