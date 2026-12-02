@@ -1,6 +1,6 @@
 # A gate tier can stay off the farm
 
-`gate-tier-local-only` · Task · enhancement, gate · starting · Worktree-Create
+`gate-tier-local-only` · Task · enhancement, gate · starting · Seed-Child
 
 ## Seen (2026-12-02)
 
