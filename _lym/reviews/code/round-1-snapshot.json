@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "2107f20c46fb098dea722f58434168c7416d7403",
+  "added_decisions": [
+    {
+      "title": "Scope widened: recipe config follows motif and jacquard",
+      "digest": "b55a557aad876906e591e195ae65603e6eca0f286f9e5bce315d910a246cfdf4"
+    },
+    {
+      "title": "Scope narrowed back: recipe config stays out of this run",
+      "digest": "b03d7127f917d73554667849d1a08874344f00b5e3c078bfe3398420bea37c0d"
+    }
+  ]
+}
