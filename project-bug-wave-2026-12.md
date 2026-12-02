@@ -1,6 +1,6 @@
 # P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package
 
-Rendered 2026-12-02 08:02 UTC; every age below is as of then.
+Rendered 2026-12-02 08:03 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 17h · Owner `neve`
@@ -10,11 +10,11 @@ Groups the darn tasks bundled from the board's bug and enhancement notes on 2026
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **lym gate test selects one test of any tier, prints every finding and names memory holders** | [`gate-filter-report-fixes`](design-gate-filter-report-fixes.md) | darn |  | 1 |  | 23h<br>15h | gate, dotnet |
+| T20 | **lym gate test selects one test of any tier, prints every finding and names memory holders** | [`gate-filter-report-fixes`](design-gate-filter-report-fixes.md) | darn | starting · Worktree-Create | neve |  | 23h<br>15h | gate, dotnet |
 
 ## Layer A (2)
 
