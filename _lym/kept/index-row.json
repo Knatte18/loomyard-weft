@@ -1,0 +1,16 @@
+{
+  "slug": "farm-tmux-rest-diagnose",
+  "handle": "T9",
+  "title": "Diagnose what the farm tmux fix leaves open",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ed84e585aab1c8e269146e810fdbd4fbad1f4da4",
+  "landing_time": "2026-12-02T19:26:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
