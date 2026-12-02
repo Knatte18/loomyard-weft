@@ -178,6 +178,12 @@ Decision: The build of this task lands only after config-version-skew (T7) has l
 
 Rationale: The operator chose on 2026-12-02 to run this as a motif with its build chained after config-version-skew, which changes the same config loading; options (b) and (c) break older running builds or widen scope.
 
+### Added after Discussion (parent, 2026-12-02): F4: editor saves refuse a moved-away key too
+
+Decision: D5 reaches editor saves: a card adds a check after the save in configcli's worktree editor path and in copyStagedToHub (internal/configcli/hubwide.go). It refuses a saved key that configengine.MovedAwayName answers, names the new full key and restores the file. The load itself keeps warning, as D5's bound requires.
+
+Rationale: D5 says every place a person or agent writes a key refuses an old name; an editor save that writes a value lym then silently ignores is the failure D5 exists to prevent, and the check is one card.
+
 ## Constraints
 
 - `PATTERN-config-layers`: the file move runs only in `configsync` and `hubreconcile`'s walk,
