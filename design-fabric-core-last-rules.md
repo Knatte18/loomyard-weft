@@ -1,6 +1,6 @@
 # The engine's remaining rules move into fabriccore as table rows over read facts
 
-`fabric-core-last-rules` · Task · enhancement, fabric · starting · Seed-IDE
+`fabric-core-last-rules` · Task · enhancement, fabric · starting · Open-IDE
 
 Decision record: [Sketch](decision-fabric-core-last-rules.md)
 

@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 17:50 UTC; every age below is as of then.
+Rendered 2026-12-02 17:51 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -111,7 +111,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **The engine's remaining rules move into fabriccore as table rows over read facts** | [`fabric-core-last-rules`](design-fabric-core-last-rules.md)<br>[Sketch](decision-fabric-core-last-rules.md) | darn · light | starting · Seed-IDE | neve | `2` | 10h<br>5h | fabric |
+| T18 | **The engine's remaining rules move into fabriccore as table rows over read facts** | [`fabric-core-last-rules`](design-fabric-core-last-rules.md)<br>[Sketch](decision-fabric-core-last-rules.md) | darn · light | starting · Open-IDE | neve | `2` | 10h<br>5h | fabric |
 
 ### Layer A (1)
 
