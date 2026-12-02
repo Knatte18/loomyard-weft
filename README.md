@@ -53,11 +53,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T32 | **hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries** | [`account-walk-letters`](design-account-walk-letters.md)<br>[Sketch](decision-account-walk-letters.md) | darn · solid | T31 |  | `A` | 8h<br>8h | reconcile, dobby, board |
 
-### Enhancements (1)
+### Draft (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| E5 |  | **Every board view shows the account a running task uses**<br>• Always show the account number a running task runs on, with its current letter, as A [1] | [`board-account-always`](design-board-account-always.md) | `A` | 2h<br>1h | board, claude |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | `draft` **Every board view shows the account a running task uses**<br>• Always show the account number a running task runs on, with its current letter, as A [1] | [`board-account-always`](design-board-account-always.md) | darn |  |  | `A` | 2h<br>1h | board, claude |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (3)
 
@@ -171,24 +171,19 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T33 | **Config modules motif and jacquard replace tapestry and loom.discussion, moved by a cross-module move table** | [`motif-jacquard-config`](design-motif-jacquard-config.md)<br>[Sketch](decision-motif-jacquard-config.md) | jacquard · solid | landing · Finalize | neve | `1` | 7h<br>7h | config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern |
 
-### Ready (2)
+### Ready (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Seat death after api-error stall halts as producer-hard-failure, not transient** | [`seat-death-api-error-transient`](design-seat-death-api-error-transient.md) | darn · light |  | 1 | `A` | 7m<br>0m | shuttle, shed |
 | T2 | **The dry fast-lane notice names the run going and what waits**<br>• The dry-lane notice reads as an empty lane while a member task runs | [`dry-lane-notice-wording`](design-dry-lane-notice-wording.md) | darn · light |  | 2 | `A` | 1h<br>0m | dobby |
+| T3 | **PATTERN-github-auth index line hides that importing internal/pullrequest is guarded** | [`pattern-github-auth-guard-line`](design-pattern-github-auth-guard-line.md) | darn · docs |  | 3 | `A` | 7m<br>0m | pattern, landing, git |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | T30 |  | `A` | 1d<br>7h | claude, gate, testkit |
-
-### Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **PATTERN-github-auth index line hides that importing internal/pullrequest is guarded** | [`pattern-github-auth-guard-line`](design-pattern-github-auth-guard-line.md) | darn |  |  | `A` | 7m<br>7m | pattern, landing, git |
 
 ### Research (1)
 
