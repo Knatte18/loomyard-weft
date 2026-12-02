@@ -1,0 +1,2286 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index bed25c041..dbffbe620 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -7,7 +7,7 @@
+ ## Paths and geometry
+ 
+ - `PATTERN-cwd-resolution` — Resolving a cwd, worktree root or anchor: only `lymcwd`, from the worktree's weft-root `.lym-anchor`; only `fabricengine` writes or git-reads it; engines get absolute paths, never import lymcwd; hub containers and workspace files stay hub-reachable only. (test) — [background](pattern/PATTERN-cwd-resolution.md)
+-- `PATTERN-lym-files` — Placing a file, temp dir, lock or link: tracked under `_lym`, never-tracked under `.lym` as a cache a fresh machine rebuilds or starts without; named only by `lymdirs`; temp under `lymtemp`, lock paths via `lock`, links via `fslink`. (test) — [background](pattern/PATTERN-lym-files.md)
++- `PATTERN-lym-files` — Placing a file, temp dir, lock or link: tracked under `_lym`, never-tracked under `.lym` as a cache a fresh machine rebuilds or starts without, machine-wide state under the user state dir; named only by `lymdirs`; temp under `lymtemp`, lock paths via `lock`, links via `fslink`. (test) — [background](pattern/PATTERN-lym-files.md)
+ - `PATTERN-leaf-packages` — Importing into a leaf package: only closed import set; `fabriccore` and `fabriclayout` run no git and do no I/O. — [background](pattern/PATTERN-leaf-packages.md)
+ 
+ ## CLI and config
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 6c6f58437..4d8dc5685 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -148,7 +148,9 @@ A list naming no numbered directory is left as it is, and so is its warning.
+ 
+ ## At a usage limit
+ 
+-The limit is recorded against the account number the run launched under.
++The limit is recorded against the account number the run launched under, in the usage record every hub on the machine reads,
++so no hub picks the account again before the limit resets.
++A block an older build recorded in a hub's own usage record still counts until it passes.
+ An `auto` row switches to the best other logged-in account the hub's letters map to with headroom, and stays `auto`.
+ A fixed row waits out the limit's reset, as does an `auto` row with no other candidate.
+ Neither falls back to `~/.claude` or to an unregistered number.
+@@ -171,8 +173,13 @@ Neither falls back to `~/.claude` or to an unregistered number.
+   and for each registered account the hub letters that map to it, its directory, headroom,
+   fastest-expiring window or that it is passed over, the time a usage limit blocks it until, and each usage window.
+   Its last line names the account a new `auto` worktree would take now, and why.
+-- Every session lym launches runs lym's status line, which records the account's usage windows as the session works.
++- Every session lym launches, your own `lym claude login` and `lym claude run` sessions included, runs lym's status line.
++  It records the account's usage windows as the session works, in one record per account that every hub on the machine shares.
+   It shows `<account>: [5h: <n>%] [7d: <n>%]`, such as `account2: [5h: 1%] [7d: 0%]`.
++- The status line also stamps its launch in the machine's session ledger with the account, hub, kind of session, model and last activity,
++  and samples the account's windows with the kind and model of each session active on it in the last ten minutes.
++  It samples when a window changes or a minute has passed, and drops entries and samples older than a day.
++  Both live under `claude-accounts` in the per-user lym state directory.
+ 
+ `lym claude account set` pins or unpins at the worktree's next Claude launch,
+ which carries the session's transcript into the new account's directory.
+diff --git a/internal/claudecli/cli.go b/internal/claudecli/cli.go
+index b33389231..292b5c8a1 100644
+--- a/internal/claudecli/cli.go
++++ b/internal/claudecli/cli.go
+@@ -209,24 +209,31 @@ Example:
+ 
+ // statuslineCmd returns the `claude statusline` verb Claude Code's status line runs.
+ func statuslineCmd() *cobra.Command {
+-	return &cobra.Command{
++	var call shuttleengine.StatusLineCall
++	cmd := &cobra.Command{
+ 		Use:         "statusline <account>",
+-		Short:       "record an account's usage from the status line payload on standard input",
++		Short:       "record an account's usage and the session's launch from the status line payload on standard input",
+ 		Hidden:      true,
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
+ 		Long: `statusline reads Claude Code's status line payload on standard input and records the
+-usage windows it reports for a registered account number; a reading on default is
+-shown and not recorded. It prints the status bar's line, such as
++usage windows it reports for a registered account number in this machine's usage
++record, from a worktree of any hub or from outside every hub. With --launch it also
++stamps the launch in the machine's session ledger with its account, hub, kind, model
++and last activity, and samples the account's windows and the launches active on it.
++The last activity is the --activity stamp's modification time, or without one the
++newest write of the session's transcripts. A call on default records nothing and
++shows the reading. It prints the status bar's line, such as
+ account2: [5h: 1%] [7d: 0%]. It refuses any other account and writes nothing, and
+ it never writes or clears a usage limit's block.`,
+ 		Args: cobra.ExactArgs(1),
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+-			return withKeeper(cmd, func(out io.Writer, keeper shuttleengine.AccountKeeper) int {
++			return withMachineKeeper(cmd, func(out io.Writer, keeper shuttleengine.AccountKeeper) int {
+ 				input, err := io.ReadAll(cmd.InOrStdin())
+ 				if err != nil {
+ 					return output.Err(out, fmt.Sprintf("read the status line payload: %v", err))
+ 				}
+-				line, err := keeper.RecordStatusLine(args[0], input)
++				call.Account, call.Input, call.Hub = args[0], input, currentHubPath()
++				line, err := keeper.RecordStatusLine(call)
+ 				if err != nil {
+ 					return output.Err(out, err.Error())
+ 				}
+@@ -235,4 +242,22 @@ it never writes or clears a usage limit's block.`,
+ 			})
+ 		},
+ 	}
++	cmd.Flags().StringVar(&call.Kind, "kind", "", "the kind of session: a run's row name, orch, operator or the role name")
++	cmd.Flags().StringVar(&call.Model, "model", "", "the model key the launch resolved")
++	cmd.Flags().StringVar(&call.Launch, "launch", "", "the launch's id; without it only the usage reading is recorded")
++	cmd.Flags().StringVar(&call.Activity, "activity", "", "the path of the launch's activity stamp, for a launch whose hooks touch one")
++	return cmd
++}
++
++// currentHubPath returns the path of the hub the working directory lies in, empty outside every hub.
++func currentHubPath() string {
++	cwd, err := lymcwd.Getwd()
++	if err != nil {
++		return ""
++	}
++	location, err := lymcwd.Resolve(cwd)
++	if err != nil {
++		return ""
++	}
++	return location.HubPath
+ }
+diff --git a/internal/claudecli/cli_test.go b/internal/claudecli/cli_test.go
+index d19393e6c..9882ebc35 100644
+--- a/internal/claudecli/cli_test.go
++++ b/internal/claudecli/cli_test.go
+@@ -52,7 +52,6 @@ func TestCommand(t *testing.T) {
+ 		{name: "RunTakesAtMostOneAccountBeforeTheDashes", args: []string{"run", "2", "3"}, wantMessage: "run takes at most one account before --, got 2"},
+ 		{name: "SetRefusesOutsideAHub", args: []string{"account", "set", "a"}, wantMessage: "run the verb from a worktree of a hub"},
+ 		{name: "ShowRefusesOutsideAHub", args: []string{"account", "show"}, wantMessage: "Claude accounts belong to a hub"},
+-		{name: "StatuslineRefusesOutsideAHub", args: []string{"statusline", "a"}, wantMessage: "run the verb from a worktree of a hub"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/claudecli/doc.go b/internal/claudecli/doc.go
+index e50e906db..1b2f7e840 100644
+--- a/internal/claudecli/doc.go
++++ b/internal/claudecli/doc.go
+@@ -2,7 +2,7 @@
+ // It holds the account verbs, the operator's own sessions and the status line verb.
+ // The package reaches the provider only through shuttleengines.AccountKeeper.
+ //
+-// `account set <account>`, `account show` and `statusline <account>` run from a worktree of a hub.
++// `account set <account>` and `account show` run from a worktree of a hub.
+ // Each refuses anywhere else, naming that accounts belong to a hub.
+ // Their keeper is built over the worktree's config directories and the worktree geometry hubgeom tells.
+ // `set` and `show` carry the operator audience and print their result in the standard envelope.
+@@ -10,9 +10,12 @@
+ // It refuses a session whose strand name, read from agentname.StrandNameEnv, carries a task's slug.
+ // The refusal names the operator's or the hub orch's `env -C <worktree>` route.
+ // It reports the account it wrote under `set`, with the note that it takes effect at the worktree's next launch.
+-// `statusline` takes a registered account number, or the `default` a session an older build launched names.
+ // `show` reports its lines under `lines`.
+-// `statusline` is hidden, carries the internal audience, and reads the provider's status line payload on standard input.
++// `statusline <account>` runs anywhere, since an account's usage is the machine's.
++// It takes a registered account number, or the `default` a session an older build launched names.
++// Its `--kind`, `--model`, `--launch` and `--activity` flags name the launch it stamps in the machine's session ledger,
++// and it passes the hub the working directory lies in, or none outside every hub.
++// It is hidden, carries the internal audience, and reads the provider's status line payload on standard input.
+ // It prints one short line to standard output for the provider to show, and a refusal goes through output.Err.
+ //
+ // The machine-wide verbs run anywhere; in a worktree of a hub their keeper reads that hub's claude.yaml.
+diff --git a/internal/fabriclayout/hubpaths.go b/internal/fabriclayout/hubpaths.go
+index 9f09179a1..b177f2005 100644
+--- a/internal/fabriclayout/hubpaths.go
++++ b/internal/fabriclayout/hubpaths.go
+@@ -106,7 +106,8 @@ func AdoptScratchDir(hub string) string {
+ 	return filepath.Join(HubScratchDir(hub), lymdirs.AdoptDirName)
+ }
+ 
+-// ClaudeAccountsDir returns the directory that holds the Claude account file and usage records.
++// ClaudeAccountsDir returns the directory that holds the Claude account file.
++// It also holds the per-hub usage records an older build wrote.
+ // It is `.lym/claude` in the Bolt checkout, a cache a fresh machine starts without.
+ func ClaudeAccountsDir(hub string) string {
+ 	return filepath.Join(HubScratchDir(hub), lymdirs.ClaudeAccountsDirName)
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 1175cbe79..d9b8da833 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -1,6 +1,6 @@
+ // dirs.go declares the names of lym's directories.
+-// They are the two worktree-level directories and the Bolt checkout;
+-// the subdirectories under a worktree's `.lym` and under a hub's `.lym` are declared here too.
++// They are the two worktree-level directories and the Bolt checkout.
++// The subdirectories of a worktree's `.lym`, a hub's `.lym` and the per-user lym state directory are declared here too.
+ // The gate farm's directories and files on the calling machine and on the farm machine are declared here as well.
+ // internal/lymdirs is the sole declarer of the worktree-level and Bolt literals;
+ // TestEnforcement_GeometryLiterals in internal/lymcwd/enforcement_test.go enforces it.
+@@ -50,14 +50,16 @@ const RunProcDirName = "runproc"
+ const AdoptDirName = "adopt"
+ 
+ // ClaudeAccountsDirName is the directory under the hub's board-level `.lym`.
+-// It holds the Claude account file and usage records.
++// It holds the Claude account file and the per-hub usage records an older build wrote.
+ const ClaudeAccountsDirName = "claude"
+ 
+ // ClaudeAccountsFileName is the name of the Claude account file under that directory.
+ // It maps each worktree to its account and holds the pick counters.
+ const ClaudeAccountsFileName = "accounts.json"
+ 
+-// ClaudeUsageDirName is the directory under the Claude accounts directory that holds one usage record per account.
++// ClaudeUsageDirName is the directory that holds one usage record per Claude account.
++// It sits under the machine-wide Claude account directory.
++// It also sits under a hub's Claude accounts directory, for an older build's records.
+ const ClaudeUsageDirName = "usage"
+ 
+ // FrontTaskDirName is the directory under the hub's board-level `.lym` that holds the front-task record and its lock.
+@@ -118,13 +120,23 @@ const CreelSocketName = "creel.sock"
+ // It holds the machine record of hubs and the area registry with their locks, and nothing else.
+ const HubsDirName = "hubs"
+ 
+-// ClaudeRegistryDirName is the directory under the per-user lym state directory, a sibling of the hub directory.
+-// It holds the machine-wide registry of Claude account numbers and its lock.
++// ClaudeRegistryDirName is the machine-wide Claude account directory under the per-user lym state directory.
++// It is a sibling of the hub directory.
++// It holds the registry of Claude account numbers, the usage records, the session ledger and the sample logs.
++// It holds their locks too.
+ const ClaudeRegistryDirName = "claude-accounts"
+ 
+ // ClaudeRegistryFileName is the name of the machine-wide Claude account registry under that directory.
+ const ClaudeRegistryFileName = "registry.json"
+ 
++// ClaudeLedgerFileName is the name of the session ledger under the machine-wide Claude account directory.
++// It holds one entry per launch that ran a status line: its account, hub, kind, model and last activity.
++const ClaudeLedgerFileName = "ledger.json"
++
++// ClaudeSamplesDirName is the directory that holds one sample log per account.
++// It sits under the machine-wide Claude account directory.
++const ClaudeSamplesDirName = "samples"
++
+ // ParentReviewDirName is the directory under a worktree's `.lym` that holds a run's parent-review asks.
+ // It holds the ask record and the parent orch's report for each answered ask.
+ const ParentReviewDirName = "parent-review"
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index a729da4d9..178149ea8 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -8,6 +8,8 @@
+ // The other constants name the directories modules keep under a worktree's or the hub's never-tracked directory.
+ // HandOverDirName sits beside the other hub-level names and holds a machine's hand-over marks.
+ // HubsDirName and ClaudeRegistryDirName sit under the per-user lym state directory, outside every hub.
++// ClaudeRegistryDirName is the machine-wide Claude account directory:
++// the account registry, the usage records, the session ledger and the sample logs, which every hub of the machine shares.
+ // FarmDirName sits there too and, with the other `Farm` constants, names the gate farm's files:
+ // the listener's side under the hub's directory, and the install, memory and Go directories on the farm machine.
+ // The memory directory holds one directory per run, beside the prebuilt binaries and Go caches the runs share.
+diff --git a/internal/shuttleengine/accountkeeper.go b/internal/shuttleengine/accountkeeper.go
+index c8269d9c7..4265c6f20 100644
+--- a/internal/shuttleengine/accountkeeper.go
++++ b/internal/shuttleengine/accountkeeper.go
+@@ -51,15 +51,36 @@ type AccountKeeper interface {
+ 	OperatorLaunch(number int, requireLogin bool, args []string) (OperatorLaunch, error)
+ 	// ShowAccounts returns a readable report of the told worktree's account, its setting and each account's usage.
+ 	ShowAccounts() (string, error)
+-	// RecordStatusLine records the usage the provider's status line payload input reports for the account name names.
++	// RecordStatusLine records, machine-wide, the usage that a status line call's payload reports for the account it names.
++	// A call naming its launch also stamps the launch in the machine's session ledger and samples the account's use.
+ 	// It returns one short line for the status line to show.
+-	// A non-nil error refuses a name the engine knows no account by, and nothing is recorded.
+-	RecordStatusLine(name string, input []byte) (string, error)
+-	// AccountOverview returns the accounts registered on this machine and their latest usage in the hub.
++	// A non-nil error refuses an account the engine knows by no name, and nothing is recorded.
++	RecordStatusLine(call StatusLineCall) (string, error)
++	// AccountOverview returns the accounts registered on this machine and their latest usage.
+ 	// It writes nothing but the registry's one-time seed on a machine that has no registry yet.
+ 	AccountOverview() (AccountOverview, error)
+ }
+ 
++// StatusLineCall is one run of a session's status line.
++// It carries the account and launch its command names, and the provider's payload.
++type StatusLineCall struct {
++	// Account names the account the session runs under, in the engine's own terms.
++	Account string
++	// Launch is the id of the launch the session belongs to.
++	// It is empty for a session an older build launched, whose call records its reading alone.
++	Launch string
++	// Kind is the kind of session: a run's row name, `orch`, `operator` for the operator's own session, or the role name.
++	Kind string
++	// Model is the model key the launch resolved.
++	Model string
++	// Activity is the path of the launch's activity stamp; empty for a launch whose hooks touch none.
++	Activity string
++	// Hub is the path of the hub the session runs in; empty outside any hub.
++	Hub string
++	// Input is the provider's status line payload.
++	Input []byte
++}
++
+ // RegisteredAccount is one account registered on a machine.
+ type RegisteredAccount struct {
+ 	// Number is the account's number.
+diff --git a/internal/shuttleengine/claudeengine/accountenv.go b/internal/shuttleengine/claudeengine/accountenv.go
+index 44e62b56b..0051f16e3 100644
+--- a/internal/shuttleengine/claudeengine/accountenv.go
++++ b/internal/shuttleengine/claudeengine/accountenv.go
+@@ -108,18 +108,16 @@ func (c *Claude) resolveLaunchAccount() (accountEnv, launchedAccount, error) {
+ }
+ 
+ // unboundAccount returns the account a launch with no worktree row runs under: auto over every registered account.
+-// The pick judges the usage records of the told account directory, and with none every account as unread.
++// The pick judges the machine-wide usage records.
+ // With no registered account holding a login it refuses, naming the verbs that register and log in one.
+ func (c *Claude) unboundAccount() (numberedAccount, error) {
+ 	accounts, err := c.registeredAccounts()
+ 	if err != nil {
+ 		return numberedAccount{}, err
+ 	}
+-	var usage map[string]usageRecord
+-	if c.worktree.AccountDir != "" {
+-		if usage, err = readUsage(c.worktree.AccountDir, accounts); err != nil {
+-			return numberedAccount{}, fmt.Errorf("claudeengine: %w", err)
+-		}
++	usage, err := c.accountUsage(accounts)
++	if err != nil {
++		return numberedAccount{}, err
+ 	}
+ 	account, ok := pickAccount(pickRequest{
+ 		accounts: accounts,
+diff --git a/internal/shuttleengine/claudeengine/accountenv_test.go b/internal/shuttleengine/claudeengine/accountenv_test.go
+index 616f75470..e08ebe76d 100644
+--- a/internal/shuttleengine/claudeengine/accountenv_test.go
++++ b/internal/shuttleengine/claudeengine/accountenv_test.go
+@@ -35,7 +35,7 @@ func engineWithAccounts(t testing.TB, machineDocument string, worktree shuttleen
+ 	engine := NewForWorktree(shuttleCfg, configengine.Dirs{Board: board, Anchor: anchor}, worktree)
+ 	engine.claudeDir = t.TempDir()
+ 	engine.home = t.TempDir()
+-	engine.registryDir = t.TempDir()
++	engine.stateDir = t.TempDir()
+ 	registerNumbers(t, engine, numbers...)
+ 	return engine, board
+ }
+@@ -223,17 +223,19 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 			}
+ 			var document struct {
+ 				StatusLine *struct {
+-					Type    string `json:"type"`
+-					Command string `json:"command"`
++					Type            string `json:"type"`
++					Command         string `json:"command"`
++					RefreshInterval int    `json:"refreshInterval"`
+ 				} `json:"statusLine"`
+ 				Hooks map[string]json.RawMessage `json:"hooks"`
+ 			}
+ 			if err := json.Unmarshal(settings, &document); err != nil {
+ 				t.Fatalf("parse settings.json %q: %v", settings, err)
+ 			}
+-			wantCommand := fmt.Sprintf("'%s' claude statusline '%s'", testLymPath, tt.wantStatusLine)
+-			if document.StatusLine == nil || document.StatusLine.Type != "command" || document.StatusLine.Command != wantCommand {
+-				t.Errorf("settings.json statusLine = %+v; want a command entry running %q", document.StatusLine, wantCommand)
++			wantCommand := fmt.Sprintf("'%s' claude statusline '%s' --kind 'session' --model 'default' --launch '%s' --activity '%s'",
++				testLymPath, tt.wantStatusLine, launch.SessionID, filepath.Join(runDir, shuttleengine.ActivityStampFileName))
++			if document.StatusLine == nil || document.StatusLine.Type != "command" || document.StatusLine.Command != wantCommand || document.StatusLine.RefreshInterval != 60 {
++				t.Errorf("settings.json statusLine = %+v; want a command entry running %q every 60 seconds", document.StatusLine, wantCommand)
+ 			}
+ 			for _, hook := range []string{"PostToolUse", "Stop"} {
+ 				if _, ok := document.Hooks[hook]; !ok {
+diff --git a/internal/shuttleengine/claudeengine/accountkeeper_test.go b/internal/shuttleengine/claudeengine/accountkeeper_test.go
+index 9684ef106..18ba62704 100644
+--- a/internal/shuttleengine/claudeengine/accountkeeper_test.go
++++ b/internal/shuttleengine/claudeengine/accountkeeper_test.go
+@@ -98,7 +98,7 @@ func TestClaude_PickAccount(t *testing.T) {
+ 				wantRows[worktree.Name] = *tt.held
+ 				seedRows(t, accountDir, wantRows)
+ 			}
+-			seedUsage(t, accountDir, tt.usage)
++			seedUsage(t, engine, tt.usage)
+ 
+ 			err := engine.PickAccount(tt.keepEntry)
+ 			if (err != nil) != tt.wantErr {
+diff --git a/internal/shuttleengine/claudeengine/accountmigrate_test.go b/internal/shuttleengine/claudeengine/accountmigrate_test.go
+index 3ee1567bc..9a0915572 100644
+--- a/internal/shuttleengine/claudeengine/accountmigrate_test.go
++++ b/internal/shuttleengine/claudeengine/accountmigrate_test.go
+@@ -76,13 +76,13 @@ func TestClaude_MigratesTheRetiredAccounts(t *testing.T) {
+ 
+ 			worktree := shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}
+ 			var engine *Claude
+-			accountDir := t.TempDir()
+ 			if tt.noAccountDir {
+ 				engine, _ = engineWithAccounts(t, tt.machine, worktree, tt.registered...)
+ 				engine.now = func() time.Time { return now }
+ 			} else {
+-				engine, accountDir = verbsEngine(t, tt.machine, worktree, now, tt.registered...)
++				engine, _ = verbsEngine(t, tt.machine, worktree, now, tt.registered...)
+ 			}
++			usageDir := machineDirOf(t, engine)
+ 			if tt.linkedToDefault != 0 {
+ 				defaultDir := filepath.Join(engine.home, claudeConfigDirName)
+ 				if err := os.MkdirAll(defaultDir, 0o755); err != nil {
+@@ -92,7 +92,7 @@ func TestClaude_MigratesTheRetiredAccounts(t *testing.T) {
+ 					t.Skipf("link account %d to the default directory: %v", tt.linkedToDefault, err)
+ 				}
+ 			}
+-			if err := updateCacheRecord(usageFilePath(accountDir, "work"), func(usageRecord) (usageRecord, error) { return kept, nil }); err != nil {
++			if err := updateCacheRecord(usageFilePath(usageDir, "work"), func(usageRecord) (usageRecord, error) { return kept, nil }); err != nil {
+ 				t.Fatalf("seed the usage kept under the retired name: %v", err)
+ 			}
+ 
+@@ -118,12 +118,20 @@ func TestClaude_MigratesTheRetiredAccounts(t *testing.T) {
+ 			if got := slices.Sorted(maps.Keys(keys)); !slices.Equal(got, tt.wantKeys) {
+ 				t.Errorf("machine file keys = %v; want %v\n%s", got, tt.wantKeys, document)
+ 			}
+-			seeded, err := readCacheRecord[usageRecord](usageFilePath(accountDir, "2"))
++			seeded, err := readCacheRecord[usageRecord](usageFilePath(usageDir, "2"))
+ 			if err != nil {
+ 				t.Fatalf("read the usage record of account 2: %v", err)
+ 			}
+-			if !reflect.DeepEqual(seeded, usageRecord{}) {
+-				t.Errorf("account 2's usage = %+v; want no record seeded from the retired one", seeded)
++			// A registered account 2 is read once on the show, which marks its empty record as having taken the hubs' reading.
++			want := usageRecord{}
++			if slices.Contains(tt.wantRegistered, 2) {
++				want = usageRecord{HubReadingTaken: true}
++			}
++			if len(seeded.Windows) == 0 {
++				seeded.Windows = nil
++			}
++			if !reflect.DeepEqual(seeded, want) {
++				t.Errorf("account 2's usage = %+v; want %+v, nothing seeded from the retired one", seeded, want)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/accountregistry.go b/internal/shuttleengine/claudeengine/accountregistry.go
+index 1444b3bab..a8c3ca14d 100644
+--- a/internal/shuttleengine/claudeengine/accountregistry.go
++++ b/internal/shuttleengine/claudeengine/accountregistry.go
+@@ -35,15 +35,33 @@ var sharedAccountEntries = []string{"settings.json", "plugins", "CLAUDE.md"}
+ // accountRegisterCommand is the verb that registers an account number, with `%d` standing for the number.
+ const accountRegisterCommand = "lym claude account register %d"
+ 
++// userStateDir returns the per-user lym state directory.
++func (c *Claude) userStateDir() (string, error) {
++	if c.stateDir != "" {
++		return c.stateDir, nil
++	}
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return "", fmt.Errorf("claudeengine: resolve the per-user lym state directory: %w", err)
++	}
++	return stateDir, nil
++}
++
++// machineDir returns the machine-wide Claude account directory under the per-user lym state directory.
++// It holds the account registry, the usage records, the session ledger and the sample logs.
++func (c *Claude) machineDir() (string, error) {
++	stateDir, err := c.userStateDir()
++	if err != nil {
++		return "", err
++	}
++	return filepath.Join(stateDir, lymdirs.ClaudeRegistryDirName), nil
++}
++
+ // registryPath returns the path of the machine-wide account registry.
+ func (c *Claude) registryPath() (string, error) {
+-	dir := c.registryDir
+-	if dir == "" {
+-		stateDir, err := standalonestate.UserStateDir()
+-		if err != nil {
+-			return "", fmt.Errorf("claudeengine: resolve the per-user lym state directory of the account registry: %w", err)
+-		}
+-		dir = filepath.Join(stateDir, lymdirs.ClaudeRegistryDirName)
++	dir, err := c.machineDir()
++	if err != nil {
++		return "", err
+ 	}
+ 	return filepath.Join(dir, lymdirs.ClaudeRegistryFileName), nil
+ }
+@@ -264,6 +282,7 @@ func (c *Claude) RegisteredAccounts() ([]shuttleengine.RegisteredAccount, error)
+ // OperatorLaunch implements shuttleengine.AccountKeeper.
+ // It refuses a number this machine does not register, naming the verb that registers it.
+ // The session exports the account's directory as CLAUDE_CONFIG_DIR.
++// Its arguments open with the settings that run lym's status line as an `operator` session, ahead of args.
+ // The executable is claude.binary when the engine is told a hub's directories, and `claude` on PATH otherwise.
+ func (c *Claude) OperatorLaunch(number int, requireLogin bool, args []string) (shuttleengine.OperatorLaunch, error) {
+ 	accounts, err := c.registeredAccounts()
+@@ -292,5 +311,9 @@ func (c *Claude) OperatorLaunch(number int, requireLogin bool, args []string) (s
+ 	if err != nil {
+ 		return shuttleengine.OperatorLaunch{}, err
+ 	}
+-	return shuttleengine.OperatorLaunch{Binary: binary, Args: args, Env: map[string]string{claudeConfigDirEnv: env.dir}}, nil
++	launchArgs, err := operatorStatusLineArgs(number, args)
++	if err != nil {
++		return shuttleengine.OperatorLaunch{}, err
++	}
++	return shuttleengine.OperatorLaunch{Binary: binary, Args: append(launchArgs, args...), Env: map[string]string{claudeConfigDirEnv: env.dir}}, nil
+ }
+diff --git a/internal/shuttleengine/claudeengine/accountregistry_test.go b/internal/shuttleengine/claudeengine/accountregistry_test.go
+index 72ac62f33..78f756f35 100644
+--- a/internal/shuttleengine/claudeengine/accountregistry_test.go
++++ b/internal/shuttleengine/claudeengine/accountregistry_test.go
+@@ -180,7 +180,7 @@ func TestClaude_AccountRegistry(t *testing.T) {
+ 			home := t.TempDir()
+ 			engine := New()
+ 			engine.home = home
+-			engine.registryDir = t.TempDir()
++			engine.stateDir = t.TempDir()
+ 			tt.setup(t, home, engine)
+ 
+ 			if tt.act != nil {
+diff --git a/internal/shuttleengine/claudeengine/accountrow.go b/internal/shuttleengine/claudeengine/accountrow.go
+index a8ea9894e..a74cfbb32 100644
+--- a/internal/shuttleengine/claudeengine/accountrow.go
++++ b/internal/shuttleengine/claudeengine/accountrow.go
+@@ -180,9 +180,9 @@ func (c *Claude) resolveSetting(accounts []numberedAccount, letters letterMap, v
+ // With no candidate whose directory holds a login it refuses, naming the verbs that register and log in one.
+ func (c *Claude) pickRow(accounts []numberedAccount, letters letterMap) (accountRow, error) {
+ 	candidates, letterOf := letters.hubCandidates(accounts)
+-	usage, err := readUsage(c.worktree.AccountDir, accounts)
++	usage, err := c.accountUsage(accounts)
+ 	if err != nil {
+-		return accountRow{}, fmt.Errorf("claudeengine: %w", err)
++		return accountRow{}, err
+ 	}
+ 	account, ok := pickAccount(pickRequest{
+ 		accounts: candidates,
+diff --git a/internal/shuttleengine/claudeengine/accountrow_test.go b/internal/shuttleengine/claudeengine/accountrow_test.go
+index dcaf80fa5..b87119678 100644
+--- a/internal/shuttleengine/claudeengine/accountrow_test.go
++++ b/internal/shuttleengine/claudeengine/accountrow_test.go
+@@ -59,11 +59,22 @@ func loginAccounts(t testing.TB, home string, numbers ...int) {
+ func useLoggedInAccount(t testing.TB, engine *Claude) {
+ 	t.Helper()
+ 	engine.home = t.TempDir()
+-	engine.registryDir = t.TempDir()
++	engine.stateDir = t.TempDir()
+ 	registerNumbers(t, engine, 1)
+ 	loginAccounts(t, engine.home, 1)
+ }
+ 
++// machineDirOf returns engine's machine-wide Claude account directory.
++// It holds the usage records, the ledger and the sample logs.
++func machineDirOf(t testing.TB, engine *Claude) string {
++	t.Helper()
++	dir, err := engine.machineDir()
++	if err != nil {
++		t.Fatalf("resolve the machine-wide Claude account directory: %v", err)
++	}
++	return dir
++}
++
+ // seedRows sets the rows of the account file in dir, keeping every other key the file holds.
+ func seedRows(t testing.TB, dir string, rows map[string]accountRow) {
+ 	t.Helper()
+@@ -88,9 +99,10 @@ func readRows(t testing.TB, dir string) map[string]accountRow {
+ 	return file.Rows
+ }
+ 
+-// seedUsage stores each usage record under its account id in dir.
+-func seedUsage(t testing.TB, dir string, usage map[string]usageRecord) {
++// seedUsage stores each usage record under its account id in engine's machine-wide usage records.
++func seedUsage(t testing.TB, engine *Claude, usage map[string]usageRecord) {
+ 	t.Helper()
++	dir := machineDirOf(t, engine)
+ 	for id, record := range usage {
+ 		if err := updateCacheRecord(usageFilePath(dir, id), func(usageRecord) (usageRecord, error) { return record, nil }); err != nil {
+ 			t.Fatalf("seed the usage of account %s: %v", id, err)
+@@ -234,7 +246,7 @@ func TestPrepare_SettlesTheRowAtLaunch(t *testing.T) {
+ 				wantRows[name] = *tt.held
+ 				seedRows(t, accountDir, wantRows)
+ 			}
+-			seedUsage(t, accountDir, tt.usage)
++			seedUsage(t, engine, tt.usage)
+ 
+ 			runDir := t.TempDir()
+ 			_, err := engine.Prepare(runDir, shuttleengine.Spec{Prompt: "do the thing", PromptEngine: engineName}, shuttleengine.Config{})
+diff --git a/internal/shuttleengine/claudeengine/accountstore.go b/internal/shuttleengine/claudeengine/accountstore.go
+index fcc37ab6d..6b71d388b 100644
+--- a/internal/shuttleengine/claudeengine/accountstore.go
++++ b/internal/shuttleengine/claudeengine/accountstore.go
+@@ -1,11 +1,12 @@
+ // accountstore.go reads and rewrites the machine-local Claude account file and the per-account usage records.
+-// Both are caches under the hub's `.lym`, so an absent or undecodable file reads as the zero record.
++// The account file is a cache under the hub's `.lym`.
++// The usage records sit in the machine-wide Claude account directory.
++// Both are caches, so an absent or undecodable file reads as the zero record.
+ 
+ package claudeengine
+ 
+ import (
+ 	"errors"
+-	"fmt"
+ 	"path/filepath"
+ 	"time"
+ 
+@@ -37,6 +38,9 @@ type usageRecord struct {
+ 	Windows map[string]usageWindow `json:"windows"`
+ 	// BlockedUntil is the time before which a usage limit blocks the account; the zero time means no block.
+ 	BlockedUntil time.Time `json:"blocked_until,omitzero"`
++	// HubReadingTaken marks a machine-wide record that has taken the newest reading of the per-hub records once.
++	// A record holding it never takes one again.
++	HubReadingTaken bool `json:"hub_reading_taken,omitempty"`
+ }
+ 
+ // accountFilePath returns the path of the account file in dir.
+@@ -101,27 +105,14 @@ func updateAccountFile(dir string, mutate func(accountFile) (accountFile, error)
+ 	return updateCacheRecord(accountFilePath(dir), mutate)
+ }
+ 
+-// readUsage reads from dir the usage record of each account accounts holds, keyed by the account's id.
+-// An account with no record, or an undecodable one, maps to the zero usageRecord.
+-func readUsage(dir string, accounts []numberedAccount) (map[string]usageRecord, error) {
+-	usage := make(map[string]usageRecord, len(accounts))
+-	for _, account := range accounts {
+-		record, err := readCacheRecord[usageRecord](usageFilePath(dir, account.id()))
+-		if err != nil {
+-			return nil, fmt.Errorf("read the usage record of account %s: %w", account.id(), err)
+-		}
+-		usage[account.id()] = record
+-	}
+-	return usage, nil
+-}
+-
+ // mergeUsage merges the reading read into the stored record and returns the result.
+ // Per window a later reset replaces the stored window, the same reset replaces it only with a higher percentage,
+ // and an earlier reset is dropped.
+ // A same-reset reading that does not replace the stored window still moves its ReadAt to the later of the two.
+-// A window only one side holds is kept, and the stored BlockedUntil is always kept.
++// A window only one side holds is kept, and every other field of stored, its BlockedUntil among them, is always kept.
+ func mergeUsage(stored, read usageRecord) usageRecord {
+-	merged := usageRecord{Windows: make(map[string]usageWindow, len(stored.Windows)+len(read.Windows)), BlockedUntil: stored.BlockedUntil}
++	merged := stored
++	merged.Windows = make(map[string]usageWindow, len(stored.Windows)+len(read.Windows))
+ 	for name, window := range stored.Windows {
+ 		merged.Windows[name] = window
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/accountstore_test.go b/internal/shuttleengine/claudeengine/accountstore_test.go
+index 5031fdbe4..bd832d99a 100644
+--- a/internal/shuttleengine/claudeengine/accountstore_test.go
++++ b/internal/shuttleengine/claudeengine/accountstore_test.go
+@@ -23,7 +23,6 @@ func TestMergeUsage(t *testing.T) {
+ 	}
+ 	record := func(windows map[string]usageWindow) usageRecord { return usageRecord{Windows: windows} }
+ 	blockedUntil := time.Unix(5_000, 0).UTC()
+-	accountOne := []numberedAccount{{number: 1}}
+ 
+ 	merges := []struct {
+ 		name         string
+@@ -56,9 +55,9 @@ func TestMergeUsage(t *testing.T) {
+ 	t.Run("AMissingUsageFileReadsAsTheZeroRecord", func(t *testing.T) {
+ 		t.Parallel()
+ 
+-		got, err := readUsage(t.TempDir(), accountOne)
+-		if want := map[string]usageRecord{"1": {}}; err != nil || !reflect.DeepEqual(got, want) {
+-			t.Errorf("readUsage() = %+v, %v; want %+v, nil", got, err, want)
++		got, err := readCacheRecord[usageRecord](usageFilePath(t.TempDir(), "1"))
++		if err != nil || !reflect.DeepEqual(got, usageRecord{}) {
++			t.Errorf("readCacheRecord() = %+v, %v; want the zero record, nil", got, err)
+ 		}
+ 	})
+ 
+@@ -77,8 +76,8 @@ func TestMergeUsage(t *testing.T) {
+ 		if file, err := readAccountFile(dir); err != nil || !reflect.DeepEqual(file, accountFile{}) {
+ 			t.Errorf("readAccountFile() = %+v, %v; want the zero file, nil", file, err)
+ 		}
+-		if usage, err := readUsage(dir, accountOne); err != nil || !reflect.DeepEqual(usage["1"], usageRecord{}) {
+-			t.Errorf("readUsage() = %+v, %v; want the zero record, nil", usage, err)
++		if usage, err := readCacheRecord[usageRecord](usageFilePath(dir, "1")); err != nil || !reflect.DeepEqual(usage, usageRecord{}) {
++			t.Errorf("readCacheRecord() = %+v, %v; want the zero record, nil", usage, err)
+ 		}
+ 	})
+ 
+@@ -102,10 +101,10 @@ func TestMergeUsage(t *testing.T) {
+ 				t.Fatalf("step %d: %v", i, err)
+ 			}
+ 		}
+-		got, err := readUsage(dir, accountOne)
++		got, err := readCacheRecord[usageRecord](usageFilePath(dir, "1"))
+ 		want := usageRecord{Windows: map[string]usageWindow{"five_hour": window(50, 100)}, BlockedUntil: later}
+-		if err != nil || !got["1"].BlockedUntil.Equal(later) || !reflect.DeepEqual(got["1"].Windows, want.Windows) {
+-			t.Errorf("readUsage() = %+v, %v; want %+v", got["1"], err, want)
++		if err != nil || !got.BlockedUntil.Equal(later) || !reflect.DeepEqual(got.Windows, want.Windows) {
++			t.Errorf("readCacheRecord() = %+v, %v; want %+v", got, err, want)
+ 		}
+ 	})
+ 
+diff --git a/internal/shuttleengine/claudeengine/accountswitch.go b/internal/shuttleengine/claudeengine/accountswitch.go
+index 0738fe75c..e7723d4b0 100644
+--- a/internal/shuttleengine/claudeengine/accountswitch.go
++++ b/internal/shuttleengine/claudeengine/accountswitch.go
+@@ -16,7 +16,8 @@ var _ shuttleengine.AccountSwitcher = (*Claude)(nil)
+ 
+ // SwitchAccount implements shuttleengine.AccountSwitcher.
+ // It reads the account number the run in runDir launched under.
+-// It blocks that account until the reset the turn end's usage limit states.
++// It blocks that account in its machine-wide usage record until the reset the turn end's usage limit states,
++// so a pick in every hub of the machine passes it over.
+ // A limit that states no reset blocks for shuttleengine.UsageLimitFallback from now.
+ // A block already stored for a later time stays.
+ // A run that recorded no account, or one an older build named otherwise, blocks nothing.
+@@ -40,20 +41,21 @@ func (c *Claude) SwitchAccount(runDir string, turnEnd shuttleengine.Event) (bool
+ 		return false, fmt.Errorf("claudeengine: read the account the run in %s launched under: %w", runDir, err)
+ 	}
+ 	recorded = recorded && launched.known()
+-	worktree := c.worktree
+-	if worktree.AccountDir == "" {
+-		return false, nil
+-	}
+ 	if recorded && launched.Account != beamsetting.AccountLegacyDefault {
+ 		until := c.TurnEndActivity(turnEnd).UsageLimit.ResetsAt
+ 		if until.IsZero() {
+ 			until = c.now().Add(shuttleengine.UsageLimitFallback)
+ 		}
+-		if err := recordBlocked(worktree.AccountDir, launched.Account, until); err != nil {
++		dir, err := c.machineDir()
++		if err != nil {
++			return false, err
++		}
++		if err := recordBlocked(dir, launched.Account, until); err != nil {
+ 			return false, fmt.Errorf("claudeengine: record the usage limit of account %s: %w", launched.Account, err)
+ 		}
+ 	}
+-	if worktree.Name == "" {
++	worktree := c.worktree
++	if worktree.Name == "" || worktree.AccountDir == "" {
+ 		return false, nil
+ 	}
+ 	accounts, letters, err := c.accountContext()
+@@ -72,7 +74,7 @@ func (c *Claude) SwitchAccount(runDir string, turnEnd shuttleengine.Event) (bool
+ 		if recorded {
+ 			launchedAccount = launched.Account
+ 		}
+-		usage, err := readUsage(worktree.AccountDir, accounts)
++		usage, err := c.accountUsage(accounts)
+ 		if err != nil {
+ 			return accountFile{}, err
+ 		}
+diff --git a/internal/shuttleengine/claudeengine/accountswitch_test.go b/internal/shuttleengine/claudeengine/accountswitch_test.go
+index 6cde0ee9a..99287be8f 100644
+--- a/internal/shuttleengine/claudeengine/accountswitch_test.go
++++ b/internal/shuttleengine/claudeengine/accountswitch_test.go
+@@ -80,7 +80,7 @@ func newSwitchRig(t *testing.T, row switchRow) *switchRig {
+ 		seedRows(t, accountDir, map[string]accountRow{"t": *row.row})
+ 	}
+ 	for account, until := range row.blocked {
+-		if err := recordBlocked(accountDir, account, until); err != nil {
++		if err := recordBlocked(machineDirOf(t, engine), account, until); err != nil {
+ 			t.Fatalf("seed the block of account %s: %v", account, err)
+ 		}
+ 	}
+@@ -109,12 +109,12 @@ func newSwitchRig(t *testing.T, row switchRow) *switchRig {
+ 	return &switchRig{accountDir: accountDir, runDir: runDir, engine: engine, turnEnd: shuttleengine.Event{Kind: shuttleengine.EventStop, Raw: raw}, now: now}
+ }
+ 
+-// state reads the account file and the usage records the switches left.
++// state reads the account file and the machine-wide usage records the switches left.
+ func (rig *switchRig) state(t *testing.T) switchState {
+ 	t.Helper()
+ 	usage := map[string]usageRecord{}
+ 	for _, id := range []string{"1", "2", beamsetting.AccountLegacyDefault} {
+-		record, err := readCacheRecord[usageRecord](usageFilePath(rig.accountDir, id))
++		record, err := readCacheRecord[usageRecord](usageFilePath(machineDirOf(t, rig.engine), id))
+ 		if err != nil {
+ 			t.Fatalf("read the usage record of %s: %v", id, err)
+ 		}
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index 00b6f16cb..5fa98c47c 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -1,11 +1,10 @@
+ // accountverbs.go implements the operator verbs of shuttleengine.AccountKeeper for the Claude engine:
+-// setting the told worktree's account, showing the accounts, and recording a status line's usage reading.
++// setting the told worktree's account, showing the accounts, and recording a status line's usage reading and launch.
+ 
+ package claudeengine
+ 
+ import (
+ 	"encoding/json"
+-	"errors"
+ 	"fmt"
+ 	"strings"
+ 	"time"
+@@ -92,9 +91,9 @@ func (c *Claude) CheckAccountValue(value string, requireRegistered bool) error {
+ // ResolveAccount implements shuttleengine.AccountKeeper.
+ // A letter, or a legacy number from 1 to 26, resolves to its letter and the number this machine maps it to.
+ // It does so whether or not the machine registers that number.
+-// auto resolves to the account a new auto worktree would take now, judged on the told worktree's usage records.
++// auto resolves to the account a new auto worktree would take now, judged on the machine-wide usage records.
+ // It refuses a value the account setting refuses, and auto with no logged-in account the hub's letters map to.
+-// It writes nothing but the registry's one-time seed.
++// It writes nothing but the registry's one-time seed and a usage record's one-time take of the hubs' reading.
+ func (c *Claude) ResolveAccount(value string) (shuttleengine.AccountPick, error) {
+ 	accounts, letters, err := c.accountContext()
+ 	if err != nil {
+@@ -107,11 +106,9 @@ func (c *Claude) ResolveAccount(value string) (shuttleengine.AccountPick, error)
+ 	if !choice.auto {
+ 		return shuttleengine.AccountPick{Letter: choice.letter, Number: choice.number}, nil
+ 	}
+-	var usage map[string]usageRecord
+-	if dir := c.worktree.AccountDir; dir != "" {
+-		if usage, err = readUsage(dir, accounts); err != nil {
+-			return shuttleengine.AccountPick{}, fmt.Errorf("claudeengine: %w", err)
+-		}
++	usage, err := c.accountUsage(accounts)
++	if err != nil {
++		return shuttleengine.AccountPick{}, err
+ 	}
+ 	candidates, letterOf := letters.hubCandidates(accounts)
+ 	account, _, ok := nextAutoPick(candidates, usage, c.now())
+@@ -160,14 +157,14 @@ func (c *Claude) ShowAccounts() (string, error) {
+ 	}
+ 	hub := letters.hubLetters(accounts)
+ 	var file accountFile
+-	usage := map[string]usageRecord{}
+ 	if dir := c.worktree.AccountDir; dir != "" {
+ 		if file, err = readAccountFile(dir); err != nil {
+ 			return "", fmt.Errorf("claudeengine: read the Claude account file: %w", err)
+ 		}
+-		if usage, err = readUsage(dir, accounts); err != nil {
+-			return "", fmt.Errorf("claudeengine: %w", err)
+-		}
++	}
++	usage, err := c.accountUsage(accounts)
++	if err != nil {
++		return "", err
+ 	}
+ 	now := c.now()
+ 
+@@ -249,11 +246,9 @@ func (c *Claude) AccountOverview() (shuttleengine.AccountOverview, error) {
+ 	if err != nil {
+ 		return shuttleengine.AccountOverview{}, err
+ 	}
+-	usage := map[string]usageRecord{}
+-	if dir := c.worktree.AccountDir; dir != "" {
+-		if usage, err = readUsage(dir, accounts); err != nil {
+-			return shuttleengine.AccountOverview{}, fmt.Errorf("claudeengine: %w", err)
+-		}
++	usage, err := c.accountUsage(accounts)
++	if err != nil {
++		return shuttleengine.AccountOverview{}, err
+ 	}
+ 	var overview shuttleengine.AccountOverview
+ 	for _, account := range accounts {
+@@ -296,43 +291,70 @@ func (c *Claude) AccountOverview() (shuttleengine.AccountOverview, error) {
+ }
+ 
+ // RecordStatusLine implements shuttleengine.AccountKeeper.
+-// name is a registered account number in decimal, or the `default` a session an older build launched names.
+-// It merges the usage windows of the status line payload input into a number's usage record.
+-// The record's blocked-until time is kept.
+-// A reading on `default` is shown and never recorded, since a usage record on `default` reads as none.
++// call.Account is a registered account number in decimal, or the `default` a session an older build launched names.
++// A call on `default` records nothing, since a usage record on `default` reads as none.
++// Otherwise the payload's usage windows merge into the number's machine-wide usage record.
++// That holds whichever hub the session runs in, or none, and the record's blocked-until time is kept.
++// A call naming its launch then stamps the launch in the session ledger.
++// The entry holds the launch's account, hub, kind, model and last activity.
++// It also samples the account's windows and active launches when the payload holds a reading.
++// The last activity is the modification time of call.Activity, the launch's activity stamp.
++// Without a stamp it is the newest write of the payload's transcript_path or of the session's subagents' transcripts.
++// A call naming no launch, from a session an older build launched, records the reading alone.
+ // It returns the status bar's line, `<account>: [5h: <n>%] [7d: <n>%]`.
+ // `<account>` is `account<n>` for a number and `default` for a session an older build launched with no account.
+-// It refuses any other name, and writes nothing.
+-// A payload with no readable window writes nothing and returns the account alone.
+-func (c *Claude) RecordStatusLine(name string, input []byte) (string, error) {
+-	if _, err := c.loadAccountConfig(); err != nil {
+-		return "", err
++// It refuses any other account, and writes nothing.
++// A payload with no readable window records no reading and returns the account alone.
++func (c *Claude) RecordStatusLine(call shuttleengine.StatusLineCall) (string, error) {
++	now := c.now()
++	record, read := parseStatusLine(call.Input, now)
++	if call.Account == beamsetting.AccountLegacyDefault {
++		return statusBarLine(beamsetting.AccountLegacyDefault, record), nil
+ 	}
+-	label := beamsetting.AccountLegacyDefault
+-	if name != beamsetting.AccountLegacyDefault {
+-		accounts, err := c.registeredAccounts()
+-		if err != nil {
++	if c.dirs.Board != "" || c.dirs.Anchor != "" {
++		if _, err := c.loadAccountConfig(); err != nil {
+ 			return "", err
+ 		}
+-		number, numbered := parseAccountNumber(name)
+-		_, registered := findAccount(accounts, number)
+-		if !numbered || !registered {
+-			return "", fmt.Errorf("claudeengine: %q is neither %s nor a number registered on this machine, so nothing is recorded; %s; way forward: run the status line with %s or a registered number",
+-				name, beamsetting.AccountLegacyDefault, registeredNumbersText(accounts), beamsetting.AccountLegacyDefault)
+-		}
+-		label = fmt.Sprintf("%s%d", numberedAccountLabelPrefix, number)
+ 	}
+-	dir := c.worktree.AccountDir
+-	if dir == "" {
+-		return "", errors.New("claudeengine: no worktree is told, so no usage is recorded; way forward: run the verb from a worktree of a hub")
++	accounts, err := c.registeredAccounts()
++	if err != nil {
++		return "", err
++	}
++	number, numbered := parseAccountNumber(call.Account)
++	if _, registered := findAccount(accounts, number); !numbered || !registered {
++		return "", fmt.Errorf("claudeengine: %q is neither %s nor a number registered on this machine, so nothing is recorded; %s; way forward: run the status line with %s or a registered number",
++			call.Account, beamsetting.AccountLegacyDefault, registeredNumbersText(accounts), beamsetting.AccountLegacyDefault)
+ 	}
+-	record, ok := parseStatusLine(input, c.now())
+-	if ok && name != beamsetting.AccountLegacyDefault {
+-		if err := writeUsage(dir, name, record); err != nil {
+-			return "", fmt.Errorf("claudeengine: record the usage of account %s: %w", name, err)
++	dir, err := c.machineDir()
++	if err != nil {
++		return "", err
++	}
++	if read {
++		if err := writeUsage(dir, call.Account, record); err != nil {
++			return "", fmt.Errorf("claudeengine: record the usage of account %s: %w", call.Account, err)
+ 		}
+ 	}
+-	return statusBarLine(label, record), nil
++	if call.Launch != "" {
++		entry := ledgerEntry{
++			Account: call.Account, Hub: call.Hub, Kind: call.Kind, Model: call.Model,
++			LastActivity: launchActivity(call.Activity, statusLineTranscript(call.Input)),
++		}
++		if err := recordLaunch(dir, call.Launch, entry, read, now); err != nil {
++			return "", fmt.Errorf("claudeengine: record launch %s of account %s in the session ledger: %w", call.Launch, call.Account, err)
++		}
++	}
++	return statusBarLine(fmt.Sprintf("%s%d", numberedAccountLabelPrefix, number), record), nil
++}
++
++// statusLineTranscript returns the transcript_path of a status line payload, empty when it names none or does not decode.
++func statusLineTranscript(input []byte) string {
++	var payload struct {
++		TranscriptPath string `json:"transcript_path"`
++	}
++	if json.Unmarshal(input, &payload) != nil {
++		return ""
++	}
++	return payload.TranscriptPath
+ }
+ 
+ // statusBarLine returns the status bar's line for the account label and its reading:
+diff --git a/internal/shuttleengine/claudeengine/accountverbs_test.go b/internal/shuttleengine/claudeengine/accountverbs_test.go
+index 9daf23981..e79b82778 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs_test.go
++++ b/internal/shuttleengine/claudeengine/accountverbs_test.go
+@@ -95,22 +95,28 @@ func TestClaude_RecordStatusLine(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			engine, accountDir := verbsEngine(t, "", shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}, now, tt.registered...)
++			engine, _ := verbsEngine(t, "", shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}, now, tt.registered...)
++			usageDir := machineDirOf(t, engine)
+ 			blockedUntil := now.Add(time.Hour)
+ 			if tt.blocked {
+-				if err := recordBlocked(accountDir, tt.account, blockedUntil); err != nil {
++				if err := recordBlocked(usageDir, tt.account, blockedUntil); err != nil {
+ 					t.Fatalf("seed the block: %v", err)
+ 				}
+ 			}
+ 
+-			line, err := engine.RecordStatusLine(tt.account, []byte(tt.input))
++			line, err := engine.RecordStatusLine(shuttleengine.StatusLineCall{Account: tt.account, Input: []byte(tt.input)})
+ 			if (err != nil) != tt.wantErr {
+ 				t.Fatalf("RecordStatusLine(%q) error = %v; want error %v", tt.account, err, tt.wantErr)
+ 			}
+ 			if line != tt.wantLine {
+ 				t.Errorf("RecordStatusLine(%q) = %q; want %q", tt.account, line, tt.wantLine)
+ 			}
+-			path := usageFilePath(accountDir, tt.account)
++			for _, path := range []string{ledgerPath(usageDir), samplePath(usageDir, tt.account)} {
++				if _, statErr := os.Stat(path); !os.IsNotExist(statErr) {
++					t.Errorf("stat %s error = %v; want nothing written by a call naming no launch", path, statErr)
++				}
++			}
++			path := usageFilePath(usageDir, tt.account)
+ 			if tt.wantWindows == nil && !tt.blocked {
+ 				if _, statErr := os.Stat(path); !os.IsNotExist(statErr) {
+ 					t.Errorf("usage record stat error = %v; want no record written", statErr)
+@@ -196,7 +202,7 @@ func TestClaude_SetAccount(t *testing.T) {
+ 				wantRows[name] = held
+ 				seedRows(t, accountDir, wantRows)
+ 			}
+-			seedUsage(t, accountDir, tt.usage)
++			seedUsage(t, engine, tt.usage)
+ 
+ 			err := engine.SetAccount(tt.value)
+ 			for _, want := range tt.wantErr {
+@@ -268,7 +274,7 @@ func TestClaude_AccountOverview(t *testing.T) {
+ 			engine, _ := verbsEngine(t, tt.machine, shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}, now, tt.registered...)
+ 			loginAccounts(t, engine.home, 1, 2)
+ 			if len(tt.want.Accounts) > 0 {
+-				if _, err := engine.RecordStatusLine("1", []byte(reading)); err != nil {
++				if _, err := engine.RecordStatusLine(shuttleengine.StatusLineCall{Account: "1", Input: []byte(reading)}); err != nil {
+ 					t.Fatalf("RecordStatusLine: %v", err)
+ 				}
+ 			}
+@@ -298,21 +304,22 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 
+ 		worktree := task
+ 		worktree.Account = toldAccountSetting("auto")
+-		engine, accountDir := verbsEngine(t, "", worktree, now, registeredOneTwo...)
++		engine, _ := verbsEngine(t, "", worktree, now, registeredOneTwo...)
+ 		loginAccounts(t, engine.home, 1, 2)
+ 		if err := engine.SetAccount("1"); err != nil {
+ 			t.Fatalf("SetAccount: %v", err)
+ 		}
++		usageDir := machineDirOf(t, engine)
+ 		reset := now.Add(time.Hour)
+-		if err := writeUsage(accountDir, "1", usageRecord{Windows: map[string]usageWindow{"five_hour": {UsedPercentage: 90, ResetsAt: reset.Unix()}}}); err != nil {
++		if err := writeUsage(usageDir, "1", usageRecord{Windows: map[string]usageWindow{"five_hour": {UsedPercentage: 90, ResetsAt: reset.Unix()}}}); err != nil {
+ 			t.Fatalf("seed usage: %v", err)
+ 		}
+ 		blockedFirst := now.Add(time.Hour)
+-		if err := recordBlocked(accountDir, "1", blockedFirst); err != nil {
++		if err := recordBlocked(usageDir, "1", blockedFirst); err != nil {
+ 			t.Fatalf("seed the block of account 1: %v", err)
+ 		}
+ 		blocked := now.Add(2 * time.Hour)
+-		if err := recordBlocked(accountDir, "2", blocked); err != nil {
++		if err := recordBlocked(usageDir, "2", blocked); err != nil {
+ 			t.Fatalf("seed the block: %v", err)
+ 		}
+ 
+@@ -357,10 +364,10 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 	t.Run("AnAccountWithEveryWindowUsedIsTakenWithNothingToDiscard", func(t *testing.T) {
+ 		t.Parallel()
+ 
+-		engine, accountDir := verbsEngine(t, "", task, now, registeredOneTwo...)
++		engine, _ := verbsEngine(t, "", task, now, registeredOneTwo...)
+ 		loginAccounts(t, engine.home, 1)
+ 		used := usageRecord{Windows: map[string]usageWindow{"seven_day": {UsedPercentage: 100, ResetsAt: now.Add(time.Hour).Unix()}}}
+-		if err := writeUsage(accountDir, "1", used); err != nil {
++		if err := writeUsage(machineDirOf(t, engine), "1", used); err != nil {
+ 			t.Fatalf("seed usage: %v", err)
+ 		}
+ 
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index 459d192e8..35f582517 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -70,8 +70,9 @@ type Claude struct {
+ 	worktree shuttleengine.Worktree
+ 	// home, when set, replaces the process's home directory as the parent of the default and numbered config directories.
+ 	home string
+-	// registryDir, when set, replaces the directory under the per-user lym state directory that holds the account registry.
+-	registryDir string
++	// stateDir, when set, replaces the per-user lym state directory.
++	// The machine-wide account registry, usage records, session ledger and sample logs sit under it, beside the hub record.
++	stateDir string
+ }
+ 
+ // homeDir returns the directory the default config directory `.claude` and each numbered `.claude-account<n>` sit in.
+@@ -168,6 +169,8 @@ func validateSessionID(id string) error {
+ // account.json records the directory and account the run launched under.
+ // The scope's installed plugins and the manifest's user setup are read from that directory.
+ // The settings run lym's account status line, whatever account the session runs under.
++// It names the session's kind, from spec.Role else spec.ConfigRole.
++// It also names the model key, the session id as its launch, and the run's activity stamp, which its hooks touch.
+ // Last it writes the launch manifest, read back from the artifacts above and the launch line.
+ // It refuses the launch when that write fails.
+ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengine.Config) (shuttleengine.Launch, error) {
+@@ -290,7 +293,13 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, fmt.Errorf("build settings: %w", err)
+ 	}
+-	settingsJSON, err = addStatusLine(settingsJSON, statusLineCommand(lymPath, launched.statusLineAccount()))
++	statusLine := statusLineCommand(lymPath, launched.statusLineAccount(), statusLineLaunch{
++		kind:     sessionKind(spec.Role, spec.ConfigRole),
++		model:    modelKey(spec.Model),
++		id:       sessionID,
++		activity: filepath.Join(filepath.Dir(promptPath), shuttleengine.ActivityStampFileName),
++	})
++	settingsJSON, err = addStatusLine(settingsJSON, statusLine)
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, fmt.Errorf("add the status line to the settings: %w", err)
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/command.go b/internal/shuttleengine/claudeengine/command.go
+index 173b79b7f..cf3ee0242 100644
+--- a/internal/shuttleengine/claudeengine/command.go
++++ b/internal/shuttleengine/claudeengine/command.go
+@@ -441,7 +441,11 @@ func buildOpenCmd(sh shell.Shell, bin, firstTurn, sessionID, model, effort, sett
+ // so the session gets its mail through its hooks, as a run session does.
+ // It also writes account.json there, naming the config directory and the account the session launched under.
+ // The settings run lym's account status line, whatever account the session runs under.
+-// Without a hub board directory, it writes nothing, creates no dir and marks nothing.
++// It names the session's kind from spec.Role, its model key and the session id as its launch, and no activity stamp,
++// so the status line reads the session's activity from its transcripts.
++// Without a hub board directory, it creates dir and writes a settings.json into it.
++// That file holds the status line alone, both lines name it, and nothing is marked.
++// When the running lym binary does not resolve, it writes nothing and the session runs without the status line.
+ // A failure after dir is created removes it.
+ // Bypass is the default, and spec.PermissionMode "prompt" opts out per call.
+ // "prompt" adds nothing, so it cannot override a default mode the settings set.
+@@ -500,14 +504,28 @@ func (c *Claude) OpenLaunch(dir string, spec shuttleengine.OpenSpec, cfg shuttle
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, fmt.Errorf("mint session id: %w", err)
+ 	}
++	lymPath, lymErr := LymBinary()
++	if lymErr != nil {
++		if creelFlagDirForHook != "" {
++			return shuttleengine.Launch{}, fmt.Errorf("resolve the lym binary the status line runs: %w", lymErr)
++		}
++		logger.Warn("claudeengine: the open session runs without lym's status line, since the running lym binary does not resolve", "error", lymErr)
++	}
++	statusLine := ""
++	if lymErr == nil {
++		statusLine = statusLineCommand(lymPath, launched.statusLineAccount(), statusLineLaunch{
++			kind: sessionKind(spec.Role, ""), model: modelKey(spec.Model), id: sessionID,
++		})
++	}
+ 	settingsPath, appendPromptPath := "", ""
+-	if creelFlagDirForHook != "" {
+-		scope := c.sessionScopeFor(claude.SessionScope, spec.Skills, spec.Role, launched.ConfigDir)
+-		lymPath, err := LymBinary()
+-		if err != nil {
+-			return shuttleengine.Launch{}, fmt.Errorf("resolve the lym binary the status line runs: %w", err)
++	if creelFlagDirForHook == "" {
++		if statusLine != "" {
++			if settingsPath, err = writeStatusLineSettings(dir, statusLine); err != nil {
++				return shuttleengine.Launch{}, err
++			}
+ 		}
+-		statusLine := statusLineCommand(lymPath, launched.statusLineAccount())
++	} else {
++		scope := c.sessionScopeFor(claude.SessionScope, spec.Skills, spec.Role, launched.ConfigDir)
+ 		settingsPath, appendPromptPath, err = writeOpenFiles(dir, creelFlagDirForHook, scope, statusLine)
+ 		if err != nil {
+ 			return shuttleengine.Launch{}, err
+@@ -571,6 +589,34 @@ func writeOpenFiles(dir, creelFlagDirPosix string, scope sessionScope, statusLin
+ 	return settingsPath, appendPromptPath, nil
+ }
+ 
++// writeStatusLineSettings creates dir and writes a settings.json into it.
++// The file holds the status line command statusLine alone.
++// It returns the file's absolute path.
++// A failure after the directory is created removes it, so a failed launch leaves nothing behind.
++func writeStatusLineSettings(dir, statusLine string) (settingsPath string, err error) {
++	absDir, err := filepath.Abs(dir)
++	if err != nil {
++		return "", fmt.Errorf("resolve the open session directory: %w", err)
++	}
++	if err := os.MkdirAll(absDir, 0o755); err != nil {
++		return "", fmt.Errorf("create the open session directory: %w", err)
++	}
++	defer func() {
++		if err != nil {
++			_ = os.RemoveAll(absDir)
++		}
++	}()
++	settingsJSON, err := addStatusLine([]byte("{}"), statusLine)
++	if err != nil {
++		return "", fmt.Errorf("build the status line settings of the open session: %w", err)
++	}
++	settingsPath = filepath.Join(absDir, settingsFileName)
++	if err := os.WriteFile(settingsPath, settingsJSON, 0o644); err != nil {
++		return "", fmt.Errorf("write open settings: %w", err)
++	}
++	return settingsPath, nil
++}
++
+ // Compile-time proof that Claude can open a session with no prompt.
+ var _ shuttleengine.SessionOpener = (*Claude)(nil)
+ 
+diff --git a/internal/shuttleengine/claudeengine/command_test.go b/internal/shuttleengine/claudeengine/command_test.go
+index 23193fd7d..ee0872933 100644
+--- a/internal/shuttleengine/claudeengine/command_test.go
++++ b/internal/shuttleengine/claudeengine/command_test.go
+@@ -481,10 +481,8 @@ func TestOpenLaunch(t *testing.T) {
+ 				if !strings.HasPrefix(fresh, sh.Invoke("claude")) {
+ 					t.Errorf("fresh line = %q; want it to start with the invoked binary", fresh)
+ 				}
+-				for _, banned := range []string{"--settings", "Read "} {
+-					if strings.Contains(fresh, banned) {
+-						t.Errorf("fresh line = %q; want no %q", fresh, banned)
+-					}
++				if strings.Contains(fresh, "Read ") {
++					t.Errorf("fresh line = %q; want no %q", fresh, "Read ")
+ 				}
+ 				if got := strings.Count(resume, "--dangerously-skip-permissions"); got != 2 {
+ 					t.Errorf("resume line = %q holds --dangerously-skip-permissions %d times; want 2, the empty mode's bypass default", resume, got)
+@@ -681,11 +679,27 @@ func TestOpenLaunch(t *testing.T) {
+ 			if strings.Contains(launch.Cmd+launch.ResumeCmd, "--append-system-prompt-file") {
+ 				t.Errorf("launch = %+v; want no --append-system-prompt-file on an open session without a board", launch)
+ 			}
+-			if strings.Contains(launch.Cmd+launch.ResumeCmd, "--settings") {
+-				t.Errorf("launch = %+v; want no --settings on an open session without a board", launch)
++			settingsPath := filepath.Join(dir, settingsFileName)
++			for _, line := range []string{launch.Cmd, launch.ResumeCmd} {
++				if want := "--settings " + sh.Quote(settingsPath); !strings.Contains(line, want) {
++					t.Errorf("line = %q; want it to hold %q, the status line settings of a session without a board", line, want)
++				}
++			}
++			settingsData, readErr := os.ReadFile(settingsPath)
++			var settingsDoc struct {
++				StatusLine struct {
++					Command string `json:"command"`
++				} `json:"statusLine"`
++			}
++			var settingsKeys map[string]json.RawMessage
++			if readErr != nil || json.Unmarshal(settingsData, &settingsDoc) != nil || json.Unmarshal(settingsData, &settingsKeys) != nil {
++				t.Fatalf("read the status line settings %s = %q, %v; want a JSON document", settingsPath, settingsData, readErr)
++			}
++			if wantEnd := " --launch '" + launch.SessionID + "'"; len(settingsKeys) != 1 || !strings.Contains(settingsDoc.StatusLine.Command, "claude statusline") || !strings.HasSuffix(settingsDoc.StatusLine.Command, wantEnd) {
++				t.Errorf("settings = %s; want the status line alone, a command running claude statusline and ending %q", settingsData, wantEnd)
+ 			}
+-			if _, statErr := os.Stat(dir); !os.IsNotExist(statErr) {
+-				t.Errorf("Stat(%s) error = %v; want the directory uncreated without a board", dir, statErr)
++			if _, statErr := os.Stat(filepath.Join(dir, appendPromptFileName)); !os.IsNotExist(statErr) {
++				t.Errorf("Stat(append prompt) error = %v; want no append-system-prompt file without a board", statErr)
+ 			}
+ 			if tt.check != nil {
+ 				tt.check(t, launch, fresh, resume)
+@@ -697,7 +711,10 @@ func TestOpenLaunch(t *testing.T) {
+ // checkOpenCreelFiles asserts what an open launch with a board directory leaves:
+ // CreelHooks is set, and both launch lines name the settings and append-prompt files in dir.
+ // The settings document holds creel's hooks and the session scope.
+-// It also holds wantStatusLine as the status line command when that is set.
++// It also holds a status line command when wantStatusLine is set.
++// That command is wantStatusLine followed by the kind `explore` and the model `default`.
++// Every board row's spec gives both.
++// It then names the launch's session id as its launch, with no activity stamp.
+ // The append prompt holds the trust sentence alone.
+ func checkOpenCreelFiles(t *testing.T, launch shuttleengine.Launch, dir, boardDir string, sh shell.Shell, wantStatusLine string) {
+ 	t.Helper()
+@@ -753,8 +770,9 @@ func checkOpenCreelFiles(t *testing.T, launch shuttleengine.Launch, dir, boardDi
+ 			Type    string `json:"type"`
+ 			Command string `json:"command"`
+ 		}
+-		if err := json.Unmarshal(keys["statusLine"], &statusLine); err != nil || statusLine.Type != "command" || statusLine.Command != wantStatusLine {
+-			t.Errorf("statusLine = %s, err %v; want a command entry running %q", keys["statusLine"], err, wantStatusLine)
++		wantCommand := wantStatusLine + " --kind 'explore' --model 'default' --launch '" + launch.SessionID + "'"
++		if err := json.Unmarshal(keys["statusLine"], &statusLine); err != nil || statusLine.Type != "command" || statusLine.Command != wantCommand {
++			t.Errorf("statusLine = %s, err %v; want a command entry running %q", keys["statusLine"], err, wantCommand)
+ 		}
+ 	}
+ 	if len(doc.Hooks) != 2 {
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 96e3eb4ba..d0970dc50 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -86,7 +86,14 @@
+ // NewFromConfig keeps the zero Worktree, which means no worktree is told.
+ //
+ // The told worktree's account directory holds the account file `accounts.json`.
+-// It also holds the usage records `usage/<n>.json`, one per account number.
++// The usage records `usage/<n>.json`, one per account number, are the machine's, in the registry's directory:
++// every hub reads them, and the status line and the usage-limit switch of every hub write them.
++// An account whose machine-wide record holds no reading takes the newest per-hub reading by its read time.
++// It does so once, on its first read.
++// It looks in the `usage/<n>.json` an older build kept in the account directory of each hub.
++// Those hubs are the ones the machine's hub record names.
++// After that the per-hub readings stay unread, but a per-hub block still counts:
++// an account's block reads as the latest of the machine-wide one and every such hub's.
+ // A row or a usage record that names `default` reads as none.
+ // Both are caches a fresh machine starts without:
+ // a missing, empty or undecodable file reads as the zero record.
+@@ -154,8 +161,25 @@
+ // With none holding a login it refuses, naming `lym claude account register` and `lym claude login`.
+ // A strand relaunched from its stored line keeps the account it launched under.
+ // Every session gets the lym status line, which replaces the operator's own.
+-// It records the usage reading under the launched number;
++// That includes the operator's own `lym claude` sessions.
++// Its command names the launched number, the session's kind, the model key the launch resolved and the launch's id.
++// It also names a run's activity stamp, which every tool call, a fork's included, and every compaction touch.
++// The kind is a run's row name, `orch`, `operator` for the operator's own session, or the role name.
++// Its refreshInterval is the sample spacing, a minute, since the event-driven runs can go quiet while forks work.
++// It records the usage reading under the launched number in the machine-wide record;
+ // a reading on the `default` a session an older build launched names is shown and not recorded.
++// A call naming its launch also stamps the launch in the machine-wide session ledger `ledger.json`.
++// The entry holds its account, hub, kind, model, last activity and the time of its newest call.
++// Neither time moves back.
++// The last activity is the activity stamp's modification time.
++// For a launch with no stamp it is the newest write of the session's transcript and its subagents' transcripts.
++// With a reading the call then appends a sample to the account's log `samples/<n>.json`.
++// A sample holds the time and each window's percentage and reset.
++// It also holds the kind and model of each launch on the account active within ten minutes.
++// A sample is appended only when a window changed or a minute has passed since the last one.
++// Ledger entries and samples older than a day are pruned on write.
++// The sample log is written only under the ledger's lock.
++// A call naming no launch, from a session an older build launched, records the reading alone.
+ // It shows `<account>: [5h: <n>%] [7d: <n>%]`, `<account>` being `account<n>` or `default`.
+ // ScrubbedEnv names `CLAUDE_CONFIG_DIR`,
+ // so a server spawned from a pane on one account never hands it to a pane with no export.
+@@ -358,7 +382,8 @@
+ // Settings render at spawn, so a running session keeps the list it started with.
+ //
+ // The open launch (Claude.OpenLaunch) starts a named interactive session with no prompt.
+-// An engine told no board directory passes no `--settings`, so the session takes the worktree's own settings.
++// An engine told no board directory writes a settings.json holding the status line alone.
++// Every other setting stays the worktree's.
+ // An engine told one writes a settings.json holding creel's hook delivery and the session scope.
+ // It also writes an append-system-prompt file holding the creel trust sentence alone.
+ // Both go into the directory Runner.Open names.
+@@ -379,7 +404,7 @@
+ // A session whose strand role is the orch's alone keeps its auto-memory.
+ // The scope denies no tool, since every agent keeps the same tool set.
+ // A config directory or plugins file the engine cannot read is logged and names no plugin.
+-// An opened session outside a hub writes no settings and gets no scope.
++// An opened session outside a hub gets no scope; its settings hold the status line alone.
+ //
+ // A replay corpus of real turn ends lives under testdata/corpus, one directory per case:
+ // transcript.jsonl, events.jsonl and case.yaml, which gives the reading each turn end must get.
+diff --git a/internal/shuttleengine/claudeengine/machineusage.go b/internal/shuttleengine/claudeengine/machineusage.go
+new file mode 100644
+index 000000000..29da5bb63
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/machineusage.go
+@@ -0,0 +1,135 @@
++// machineusage.go reads the machine-wide usage records the account picks judge.
++// A record with no reading takes the newest reading of the per-hub records an older build wrote, once,
++// and every hub's per-hub block still counts beside the machine-wide one.
++
++package claudeengine
++
++import (
++	"fmt"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubregistry"
++)
++
++// accountUsage returns the machine-wide usage record of each account accounts holds, keyed by the account's id.
++// An account whose machine-wide record holds no reading and has never taken one first takes the newest per-hub reading.
++// It is judged by its read time, across every hub the machine's hub record names.
++// After that the per-hub readings stay unread.
++// Each record's block reads as the latest of its own and every such hub's per-hub block.
++// An account with no record maps to the zero usageRecord.
++func (c *Claude) accountUsage(accounts []numberedAccount) (map[string]usageRecord, error) {
++	dir, err := c.machineDir()
++	if err != nil {
++		return nil, err
++	}
++	hubDirs, err := c.knownHubAccountDirs()
++	if err != nil {
++		return nil, err
++	}
++	usage := make(map[string]usageRecord, len(accounts))
++	for _, account := range accounts {
++		id := account.id()
++		path := usageFilePath(dir, id)
++		record, err := readCacheRecord[usageRecord](path)
++		if err != nil {
++			return nil, fmt.Errorf("claudeengine: read the usage record of account %s: %w", id, err)
++		}
++		if len(record.Windows) == 0 && !record.HubReadingTaken {
++			if record, err = takeHubReading(path, id, hubDirs); err != nil {
++				return nil, fmt.Errorf("claudeengine: take the hubs' usage reading of account %s: %w", id, err)
++			}
++		}
++		for _, hubDir := range hubDirs {
++			hubRecord, err := readCacheRecord[usageRecord](usageFilePath(hubDir, id))
++			if err != nil {
++				return nil, fmt.Errorf("claudeengine: read the usage record of account %s in %s: %w", id, hubDir, err)
++			}
++			if hubRecord.BlockedUntil.After(record.BlockedUntil) {
++				record.BlockedUntil = hubRecord.BlockedUntil
++			}
++		}
++		usage[id] = record
++	}
++	return usage, nil
++}
++
++// takeHubReading merges the newest per-hub reading of account id in hubDirs into the machine-wide record at path.
++// It also marks the record as having taken it, under one hold of the record's lock.
++// A record that holds a reading or the mark by then is returned as it stands.
++func takeHubReading(path, id string, hubDirs []string) (usageRecord, error) {
++	var taken usageRecord
++	err := updateCacheRecord(path, func(stored usageRecord) (usageRecord, error) {
++		if len(stored.Windows) == 0 && !stored.HubReadingTaken {
++			newest, err := newestHubReading(id, hubDirs)
++			if err != nil {
++				return usageRecord{}, err
++			}
++			stored = mergeUsage(stored, usageRecord{Windows: newest})
++			stored.HubReadingTaken = true
++		}
++		taken = stored
++		return stored, nil
++	})
++	return taken, err
++}
++
++// newestHubReading returns the windows of the per-hub record of account id whose reading is newest across hubDirs.
++// A record's read time is the latest of its windows' read times, and a tie goes to the earlier directory.
++// It returns no windows when no hub holds a reading.
++func newestHubReading(id string, hubDirs []string) (map[string]usageWindow, error) {
++	var newest map[string]usageWindow
++	newestAt := int64(-1)
++	for _, hubDir := range hubDirs {
++		record, err := readCacheRecord[usageRecord](usageFilePath(hubDir, id))
++		if err != nil {
++			return nil, fmt.Errorf("read the usage record in %s: %w", hubDir, err)
++		}
++		if len(record.Windows) == 0 {
++			continue
++		}
++		readAt := int64(0)
++		for _, window := range record.Windows {
++			readAt = max(readAt, window.ReadAt)
++		}
++		if readAt > newestAt {
++			newest, newestAt = record.Windows, readAt
++		}
++	}
++	return newest, nil
++}
++
++// knownHubAccountDirs returns the Claude account directory of every hub the machine's hub record names,
++// and the told worktree's own account directory, each once.
++func (c *Claude) knownHubAccountDirs() ([]string, error) {
++	dirs, err := c.recordedHubAccountDirs()
++	if err != nil {
++		return nil, err
++	}
++	if own := c.worktree.AccountDir; own != "" && !slices.Contains(dirs, own) {
++		dirs = append(dirs, own)
++	}
++	return dirs, nil
++}
++
++// recordedHubAccountDirs returns the Claude account directory of every hub that the machine's hub record names.
++// That record sits under the per-user lym state directory.
++func (c *Claude) recordedHubAccountDirs() ([]string, error) {
++	stateDir, err := c.userStateDir()
++	if err != nil {
++		return nil, err
++	}
++	records, err := hubregistry.Open(stateDir)
++	if err != nil {
++		return nil, fmt.Errorf("claudeengine: open the machine's hub record: %w", err)
++	}
++	hubs, err := records.Live()
++	if err != nil {
++		return nil, fmt.Errorf("claudeengine: read the machine's hub record: %w", err)
++	}
++	dirs := make([]string, 0, len(hubs))
++	for _, hub := range hubs {
++		dirs = append(dirs, fabriclayout.ClaudeAccountsDir(hub.HubPath))
++	}
++	return dirs, nil
++}
+diff --git a/internal/shuttleengine/claudeengine/machineusage_test.go b/internal/shuttleengine/claudeengine/machineusage_test.go
+new file mode 100644
+index 000000000..b1f74ae9a
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/machineusage_test.go
+@@ -0,0 +1,168 @@
++// machineusage_test.go tests that usage readings and usage-limit blocks are the machine's, shared by every hub.
++
++package claudeengine
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubregistry"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// otherHubEngine returns an engine over another hub of engine's machine, told the task worktree u:
++// it shares engine's home and per-user state directory, and has a board and an account directory of its own.
++func otherHubEngine(t *testing.T, engine *Claude, now time.Time) *Claude {
++	t.Helper()
++	other, _ := verbsEngine(t, "", shuttleengine.Worktree{Name: "u", Kind: shuttleengine.WorktreeTask}, now)
++	other.home, other.stateDir = engine.home, engine.stateDir
++	return other
++}
++
++// TestClaude_UsageIsMachineWide pins that every hub of a machine reads and writes one usage record per account.
++// It also pins that a block in an older build's per-hub record still counts,
++// and that a record with no reading takes the newest per-hub reading once.
++func TestClaude_UsageIsMachineWide(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Unix(3_000_000, 0)
++	reset := now.Add(2 * time.Hour).Unix()
++	reading := func(percentage float64) []byte {
++		return fmt.Appendf(nil, `{"rate_limits":{"five_hour":{"used_percentage":%g,"resets_at":%d}}}`, percentage, reset)
++	}
++	hubReading := func(percentage float64, readAt time.Time) usageRecord {
++		return usageRecord{Windows: map[string]usageWindow{"five_hour": {UsedPercentage: percentage, ResetsAt: reset, ReadAt: readAt.Unix()}}}
++	}
++	seedHubRecord := func(t *testing.T, hubDir, id string, record usageRecord) {
++		t.Helper()
++		if err := updateCacheRecord(usageFilePath(hubDir, id), func(usageRecord) (usageRecord, error) { return record, nil }); err != nil {
++			t.Fatalf("seed the per-hub record of account %s in %s: %v", id, hubDir, err)
++		}
++	}
++
++	// recordHubs records one hub per name in the machine's hub record under engine's state directory.
++	// Each hub holds the shortname record that keeps the hub live, and the account directories returned are theirs.
++	recordHubs := func(t *testing.T, engine *Claude, names ...string) []string {
++		t.Helper()
++		records, err := hubregistry.Open(engine.stateDir)
++		if err != nil {
++			t.Fatalf("hubregistry.Open() error: %v", err)
++		}
++		accountDirs := make([]string, len(names))
++		for i, name := range names {
++			hub := t.TempDir()
++			boltDir := fabriclayout.BoltDir(hub)
++			if err := os.MkdirAll(boltDir, 0o755); err != nil {
++				t.Fatalf("create the Bolt directory of hub %s: %v", name, err)
++			}
++			if err := os.WriteFile(filepath.Join(boltDir, fabriclayout.ShortnameFileName), []byte(name+"\n"), 0o644); err != nil {
++				t.Fatalf("record the shortname of hub %s: %v", name, err)
++			}
++			if err := records.Record(hubregistry.Entry{HubPath: hub, Shortname: name, RecordedAt: now}); err != nil {
++				t.Fatalf("record hub %s: %v", name, err)
++			}
++			accountDirs[i] = fabriclayout.ClaudeAccountsDir(hub)
++		}
++		return accountDirs
++	}
++
++	t.Run("TwoHubsStatusLinesForOneAccountMergeIntoOneRecord", func(t *testing.T) {
++		t.Parallel()
++
++		first, firstAccountDir := verbsEngine(t, "", shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}, now, registeredOneTwo...)
++		second := otherHubEngine(t, first, now)
++		for engine, percentage := range map[*Claude]float64{first: 30, second: 45} {
++			if _, err := engine.RecordStatusLine(shuttleengine.StatusLineCall{Account: "1", Input: reading(percentage)}); err != nil {
++				t.Fatalf("RecordStatusLine() error: %v", err)
++			}
++		}
++		got, err := readCacheRecord[usageRecord](usageFilePath(machineDirOf(t, first), "1"))
++		want := usageRecord{Windows: map[string]usageWindow{"five_hour": {UsedPercentage: 45, ResetsAt: reset, ReadAt: now.Unix()}}}
++		if err != nil || !reflect.DeepEqual(got, want) {
++			t.Errorf("machine-wide record = %+v, %v; want %+v", got, err, want)
++		}
++		for _, dir := range []string{firstAccountDir, second.worktree.AccountDir} {
++			if _, err := os.Stat(usageFilePath(dir, "1")); !os.IsNotExist(err) {
++				t.Errorf("per-hub record in %s stat error = %v; want none written", dir, err)
++			}
++		}
++	})
++
++	t.Run("ABlockTheUsageLimitSwitchRecordsInOneHubKeepsThePickInAnotherOffThatAccount", func(t *testing.T) {
++		t.Parallel()
++
++		rig := newSwitchRig(t, switchRow{registered: registeredOneTwo, launched: "1", row: &accountRow{Value: beamsetting.AccountAuto, Letter: "A", Account: "1"}})
++		other := otherHubEngine(t, rig.engine, rig.now)
++		if pick, err := other.ResolveAccount(beamsetting.AccountAuto); err != nil || pick.Number != 1 {
++			t.Fatalf("ResolveAccount(auto) before the limit = %+v, %v; want account 1, the tie's lower number", pick, err)
++		}
++		if _, err := rig.engine.SwitchAccount(rig.runDir, rig.turnEnd); err != nil {
++			t.Fatalf("SwitchAccount() error: %v", err)
++		}
++		if pick, err := other.ResolveAccount(beamsetting.AccountAuto); err != nil || pick.Number != 2 {
++			t.Errorf("ResolveAccount(auto) in the other hub = %+v, %v; want account 2", pick, err)
++		}
++	})
++
++	t.Run("ABlockStillAheadInAnyHubsPerHubRecordReadsAsABlock", func(t *testing.T) {
++		t.Parallel()
++
++		engine, _ := verbsEngine(t, "", shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}, now, registeredOneTwo...)
++		loginAccounts(t, engine.home, 1, 2)
++		hubDirs := recordHubs(t, engine, "passed", "block")
++		passedHub, blockingHub := hubDirs[0], hubDirs[1]
++		blockedUntil := now.Add(time.Hour)
++		seedHubRecord(t, passedHub, "2", usageRecord{BlockedUntil: now.Add(-time.Hour)})
++		seedHubRecord(t, blockingHub, "1", usageRecord{BlockedUntil: blockedUntil})
++
++		usage, err := engine.accountUsage([]numberedAccount{{number: 1}, {number: 2}})
++		if err != nil {
++			t.Fatalf("accountUsage() error: %v", err)
++		}
++		if got := usage["1"].BlockedUntil; !got.Equal(blockedUntil) {
++			t.Errorf("account 1 blocked until %v; want %v from the per-hub record", got, blockedUntil)
++		}
++		if pick, err := engine.ResolveAccount(beamsetting.AccountAuto); err != nil || pick.Number != 2 {
++			t.Errorf("ResolveAccount(auto) = %+v, %v; want account 2", pick, err)
++		}
++	})
++
++	t.Run("TheFirstReadTakesTheNewestPerHubReadingOnce", func(t *testing.T) {
++		t.Parallel()
++
++		engine, _ := verbsEngine(t, "", shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}, now, registeredOneTwo...)
++		hubDirs := recordHubs(t, engine, "older", "newer")
++		olderHub, newerHub := hubDirs[0], hubDirs[1]
++		seedHubRecord(t, olderHub, "1", hubReading(70, now.Add(-2*time.Hour)))
++		seedHubRecord(t, newerHub, "1", hubReading(50, now.Add(-time.Hour)))
++		accounts := []numberedAccount{{number: 1}, {number: 2}}
++
++		usage, err := engine.accountUsage(accounts)
++		if err != nil {
++			t.Fatalf("accountUsage() error: %v", err)
++		}
++		if want := hubReading(50, now.Add(-time.Hour)).Windows; !reflect.DeepEqual(usage["1"].Windows, want) {
++			t.Errorf("account 1's windows = %+v; want the newer hub's %+v", usage["1"].Windows, want)
++		}
++		seedHubRecord(t, olderHub, "1", hubReading(90, now))
++		seedHubRecord(t, olderHub, "2", hubReading(90, now))
++		usage, err = engine.accountUsage(accounts)
++		if err != nil {
++			t.Fatalf("accountUsage() a second time error: %v", err)
++		}
++		if want := hubReading(50, now.Add(-time.Hour)).Windows; !reflect.DeepEqual(usage["1"].Windows, want) {
++			t.Errorf("account 1's windows after a later per-hub reading = %+v; want the taken %+v", usage["1"].Windows, want)
++		}
++		if len(usage["2"].Windows) != 0 {
++			t.Errorf("account 2's windows = %+v; want none, since its first read found no per-hub reading and took none", usage["2"].Windows)
++		}
++	})
++}
+diff --git a/internal/shuttleengine/claudeengine/sessionledger.go b/internal/shuttleengine/claudeengine/sessionledger.go
+new file mode 100644
+index 000000000..b8ea70f1c
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/sessionledger.go
+@@ -0,0 +1,226 @@
++// sessionledger.go keeps the machine-wide session ledger and each account's sample log.
++// A status line call that names its launch stamps the launch's entry in the ledger.
++// It also appends a sample of its account's windows and active launches to the account's sample log.
++// The sample log is written only while the ledger's lock is held.
++// A reader of both under the ledger's lock sees them agree.
++
++package claudeengine
++
++import (
++	"cmp"
++	"fmt"
++	"maps"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++)
++
++const (
++	// activeSpan is how recent a launch's last activity must be for the launch to count as active.
++	activeSpan = 10 * time.Minute
++	// sampleSpacing is the longest a sample log goes without a sample while its account's reading holds still.
++	// A launch's status line also runs on a timer of this spacing.
++	sampleSpacing = time.Minute
++	// ledgerPruneAge is the age past which a ledger entry's last activity and newest call are pruned on write.
++	// A sample's time is pruned past the same age.
++	ledgerPruneAge = 24 * time.Hour
++	// minimumActiveTime is the least time a launch must have been active for a pacing forecast to count its account's rate.
++	minimumActiveTime = 15 * time.Minute
++)
++
++// sessionLedger is the machine-wide record of the launches whose status line has run.
++type sessionLedger struct {
++	// Launches maps a launch's id to its entry.
++	Launches map[string]ledgerEntry `json:"launches"`
++}
++
++// ledgerEntry is one launch of the session ledger.
++type ledgerEntry struct {
++	// Account is the account number the launch runs under, in decimal.
++	Account string `json:"account"`
++	// Hub is the path of the hub the launch runs in; empty for a launch outside any hub.
++	Hub string `json:"hub,omitempty"`
++	// Kind is the kind of session: a run's row name, `orch`, `operator`, or the role name.
++	Kind string `json:"kind"`
++	// Model is the model key the launch resolved.
++	Model string `json:"model"`
++	// LastActivity is the time of the launch's newest activity, the zero time when none was ever read.
++	LastActivity time.Time `json:"last_activity,omitzero"`
++	// StampedAt is the time of the launch's newest status line call.
++	// It keeps an entry whose activity was never read from being pruned at once.
++	StampedAt time.Time `json:"stamped_at,omitzero"`
++}
++
++// lastSeen returns the later of the entry's last activity and its newest status line call.
++func (entry ledgerEntry) lastSeen() time.Time {
++	if entry.StampedAt.After(entry.LastActivity) {
++		return entry.StampedAt
++	}
++	return entry.LastActivity
++}
++
++// sampleLog is one account's record of its usage over time.
++type sampleLog struct {
++	// Samples holds the samples oldest first.
++	Samples []usageSample `json:"samples"`
++}
++
++// usageSample is one account's usage at one time and the launches burning it then.
++type usageSample struct {
++	// At is the time the sample was taken.
++	At time.Time `json:"at"`
++	// Windows maps a window name, `five_hour` or `seven_day`, to its reading.
++	Windows map[string]sampleWindow `json:"windows"`
++	// Active holds the kind and model of each launch on the account that was active at the time, one per launch.
++	Active []activeLaunch `json:"active"`
++}
++
++// sampleWindow is one usage window of a sample.
++type sampleWindow struct {
++	// UsedPercentage is the share of the window's allowance used.
++	UsedPercentage float64 `json:"used_percentage"`
++	// ResetsAt is the Unix time in seconds at which the window resets.
++	ResetsAt int64 `json:"resets_at"`
++}
++
++// activeLaunch is the kind and model of a launch active at a sample's time.
++type activeLaunch struct {
++	Kind  string `json:"kind"`
++	Model string `json:"model"`
++}
++
++// ledgerPath returns the path of the session ledger in the machine-wide Claude account directory dir.
++func ledgerPath(dir string) string {
++	return filepath.Join(dir, lymdirs.ClaudeLedgerFileName)
++}
++
++// samplePath returns the path of the sample log in dir of the account id names.
++func samplePath(dir, id string) string {
++	return filepath.Join(dir, lymdirs.ClaudeSamplesDirName, id+".json")
++}
++
++// recordLaunch stamps launch with entry in the session ledger in dir, and samples the account's windows.
++// Both happen under one hold of the ledger's lock.
++// The launch's last activity and call time never move back.
++// Every other entry whose last activity and newest call both lie more than ledgerPruneAge before now is pruned.
++// With sampling set and a reading in the account's usage record in dir, it appends a sample of that record's windows.
++// The record is read under the ledger's lock, so samples of one account appear in the order the lock admits them.
++// It appends none when the log's last sample holds the same windows and lies less than sampleSpacing before now.
++// It also appends none when the log's last sample lies after now.
++// The sample's active launches are the ledger's entries on the account whose last activity lies within activeSpan of now.
++// Samples older than ledgerPruneAge are pruned.
++func recordLaunch(dir, launch string, entry ledgerEntry, sampling bool, now time.Time) error {
++	return updateCacheRecord(ledgerPath(dir), func(ledger sessionLedger) (sessionLedger, error) {
++		if ledger.Launches == nil {
++			ledger.Launches = map[string]ledgerEntry{}
++		}
++		entry.StampedAt = now
++		if held, ok := ledger.Launches[launch]; ok {
++			if held.LastActivity.After(entry.LastActivity) {
++				entry.LastActivity = held.LastActivity
++			}
++			if held.StampedAt.After(entry.StampedAt) {
++				entry.StampedAt = held.StampedAt
++			}
++		}
++		maps.DeleteFunc(ledger.Launches, func(id string, held ledgerEntry) bool {
++			return id != launch && now.Sub(held.lastSeen()) > ledgerPruneAge
++		})
++		ledger.Launches[launch] = entry
++		if !sampling {
++			return ledger, nil
++		}
++		stored, err := readCacheRecord[usageRecord](usageFilePath(dir, entry.Account))
++		if err != nil {
++			return ledger, fmt.Errorf("read the usage record of account %s: %w", entry.Account, err)
++		}
++		windows := stored.Windows
++		if len(windows) == 0 {
++			return ledger, nil
++		}
++		sample := usageSample{At: now, Windows: make(map[string]sampleWindow, len(windows)), Active: activeLaunches(ledger, entry.Account, now)}
++		for name, window := range windows {
++			sample.Windows[name] = sampleWindow{UsedPercentage: window.UsedPercentage, ResetsAt: window.ResetsAt}
++		}
++		return ledger, appendSample(samplePath(dir, entry.Account), sample)
++	})
++}
++
++// activeLaunches returns the kind and model of each active launch in ledger on account.
++// A launch is active when its last activity lies within activeSpan of now.
++// They are ordered by kind, then model.
++func activeLaunches(ledger sessionLedger, account string, now time.Time) []activeLaunch {
++	active := []activeLaunch{}
++	for _, entry := range ledger.Launches {
++		if entry.Account == account && !entry.LastActivity.IsZero() && now.Sub(entry.LastActivity) <= activeSpan {
++			active = append(active, activeLaunch{Kind: entry.Kind, Model: entry.Model})
++		}
++	}
++	slices.SortFunc(active, func(a, b activeLaunch) int {
++		return cmp.Or(strings.Compare(a.Kind, b.Kind), strings.Compare(a.Model, b.Model))
++	})
++	return active
++}
++
++// appendSample appends sample to the sample log at path under the log's own lock.
++// It prunes the samples older than ledgerPruneAge.
++// It appends nothing when the log's last sample lies after sample, which keeps the log oldest first.
++// It appends nothing when the log's last sample holds the same windows and lies less than sampleSpacing before sample.
++func appendSample(path string, sample usageSample) error {
++	return updateCacheRecord(path, func(log sampleLog) (sampleLog, error) {
++		log.Samples = slices.DeleteFunc(log.Samples, func(held usageSample) bool { return sample.At.Sub(held.At) > ledgerPruneAge })
++		if count := len(log.Samples); count > 0 {
++			last := log.Samples[count-1]
++			if last.At.After(sample.At) {
++				return log, nil
++			}
++			if maps.Equal(last.Windows, sample.Windows) && sample.At.Sub(last.At) < sampleSpacing {
++				return log, nil
++			}
++		}
++		log.Samples = append(log.Samples, sample)
++		return log, nil
++	})
++}
++
++// launchActivity returns the time of a launch's last activity.
++// With a stamp path it is the modification time of that activity stamp.
++// Without one it is the newest modification time of the transcript at transcriptPath and of its subagents' transcripts.
++// Those sit in the `subagents` directory under the directory named as the transcript without its `.jsonl`.
++// A file that does not stat adds nothing, so a launch with none reads as the zero time.
++func launchActivity(stampPath, transcriptPath string) time.Time {
++	if stampPath != "" {
++		return modTime(stampPath)
++	}
++	if transcriptPath == "" {
++		return time.Time{}
++	}
++	newest := modTime(transcriptPath)
++	subagents := filepath.Join(strings.TrimSuffix(transcriptPath, ".jsonl"), subagentsDirName)
++	entries, err := os.ReadDir(subagents)
++	if err != nil {
++		return newest
++	}
++	for _, entry := range entries {
++		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".jsonl") {
++			continue
++		}
++		if at := modTime(filepath.Join(subagents, entry.Name())); at.After(newest) {
++			newest = at
++		}
++	}
++	return newest
++}
++
++// modTime returns the modification time of the file at path, the zero time when it does not stat.
++func modTime(path string) time.Time {
++	info, err := os.Stat(path)
++	if err != nil {
++		return time.Time{}
++	}
++	return info.ModTime()
++}
+diff --git a/internal/shuttleengine/claudeengine/sessionledger_test.go b/internal/shuttleengine/claudeengine/sessionledger_test.go
+new file mode 100644
+index 000000000..3470acdf8
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/sessionledger_test.go
+@@ -0,0 +1,236 @@
++// sessionledger_test.go tests what a status line call records in the session ledger and the account's sample log.
++
++package claudeengine
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// ledgerRig is an engine on the registered accounts 1 and 2 whose clock the test moves.
++type ledgerRig struct {
++	engine *Claude
++	clock  time.Time
++	reset  int64
++}
++
++// newLedgerRig returns a rig whose clock starts at start, told the task worktree t of a hub.
++func newLedgerRig(t *testing.T, start time.Time) *ledgerRig {
++	t.Helper()
++	rig := &ledgerRig{clock: start, reset: start.Add(3 * time.Hour).Unix()}
++	rig.engine, _ = verbsEngine(t, "", shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}, start, registeredOneTwo...)
++	rig.engine.now = func() time.Time { return rig.clock }
++	return rig
++}
++
++// payload returns a status line payload whose five-hour window is percentage used, naming transcript when it is set.
++func (rig *ledgerRig) payload(percentage float64, transcript string) []byte {
++	return fmt.Appendf(nil, `{"transcript_path":%q,"rate_limits":{"five_hour":{"used_percentage":%g,"resets_at":%d}}}`, transcript, percentage, rig.reset)
++}
++
++// record runs call through RecordStatusLine and fails the test on an error.
++func (rig *ledgerRig) record(t *testing.T, call shuttleengine.StatusLineCall) {
++	t.Helper()
++	if _, err := rig.engine.RecordStatusLine(call); err != nil {
++		t.Fatalf("RecordStatusLine(%+v) error: %v", call, err)
++	}
++}
++
++// ledger reads the session ledger, reporting whether it exists.
++func (rig *ledgerRig) ledger(t *testing.T) (sessionLedger, bool) {
++	t.Helper()
++	ledger, found, err := readJSONFile[sessionLedger](ledgerPath(machineDirOf(t, rig.engine)))
++	if err != nil {
++		t.Fatalf("read the session ledger: %v", err)
++	}
++	return ledger, found
++}
++
++// samples reads the sample log of account id, reporting whether it exists.
++func (rig *ledgerRig) samples(t *testing.T, id string) ([]usageSample, bool) {
++	t.Helper()
++	log, found, err := readJSONFile[sampleLog](samplePath(machineDirOf(t, rig.engine), id))
++	if err != nil {
++		t.Fatalf("read the sample log of account %s: %v", id, err)
++	}
++	return log.Samples, found
++}
++
++// readJSONFile decodes the JSON record at path through readCacheRecord, reporting whether the file exists.
++func readJSONFile[T any](path string) (T, bool, error) {
++	if _, err := os.Stat(path); os.IsNotExist(err) {
++		var zero T
++		return zero, false, nil
++	}
++	record, err := readCacheRecord[T](path)
++	return record, err == nil, err
++}
++
++// touch writes the file at path and sets its modification time to at.
++func touch(t *testing.T, path string, at time.Time) {
++	t.Helper()
++	writeClaudeLayer(t, path, "{}\n")
++	if err := os.Chtimes(path, at, at); err != nil {
++		t.Fatalf("set the modification time of %s: %v", path, err)
++	}
++}
++
++// TestClaude_RecordStatusLineStampsTheLedger pins the ledger entry and the samples a status line call writes.
++// It also pins which launches count as active, and the pruning of entries and samples past their age.
++func TestClaude_RecordStatusLineStampsTheLedger(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	start := time.Unix(4_000_000, 0)
++
++	t.Run("ALaunchCallStampsTheLedgerAndSamplesOnlyOnAChangeOrAfterTheSpacing", func(t *testing.T) {
++		t.Parallel()
++
++		rig := newLedgerRig(t, start)
++		stamp := filepath.Join(t.TempDir(), shuttleengine.ActivityStampFileName)
++		stampedAt := start.Add(-time.Minute)
++		touch(t, stamp, stampedAt)
++		call := shuttleengine.StatusLineCall{Account: "1", Launch: "L1", Kind: "Darn-Write", Model: "opus", Activity: stamp, Hub: "/hubs/a"}
++		steps := []struct {
++			after       time.Duration
++			percentage  float64
++			wantSamples int
++		}{
++			{0, 10, 1},
++			{30 * time.Second, 10, 1},
++			{10 * time.Second, 12, 2},
++			{30 * time.Second, 12, 2},
++			{31 * time.Second, 12, 3},
++		}
++		for i, step := range steps {
++			rig.clock = rig.clock.Add(step.after)
++			call.Input = rig.payload(step.percentage, "")
++			rig.record(t, call)
++			if samples, _ := rig.samples(t, "1"); len(samples) != step.wantSamples {
++				t.Errorf("step %d: %d samples; want %d", i, len(samples), step.wantSamples)
++			}
++		}
++		ledger, _ := rig.ledger(t)
++		wantEntry := ledgerEntry{Account: "1", Hub: "/hubs/a", Kind: "Darn-Write", Model: "opus", LastActivity: stampedAt}
++		if got := ledger.Launches["L1"]; len(ledger.Launches) != 1 || !got.LastActivity.Equal(stampedAt) || got.Account != wantEntry.Account ||
++			got.Hub != wantEntry.Hub || got.Kind != wantEntry.Kind || got.Model != wantEntry.Model {
++			t.Errorf("ledger = %+v; want L1 alone as %+v", ledger.Launches, wantEntry)
++		}
++		samples, _ := rig.samples(t, "1")
++		wantFirst := usageSample{
++			At:      start,
++			Windows: map[string]sampleWindow{"five_hour": {UsedPercentage: 10, ResetsAt: rig.reset}},
++			Active:  []activeLaunch{{Kind: "Darn-Write", Model: "opus"}},
++		}
++		if len(samples) == 0 || !samples[0].At.Equal(wantFirst.At) || !reflect.DeepEqual(samples[0].Windows, wantFirst.Windows) || !reflect.DeepEqual(samples[0].Active, wantFirst.Active) {
++			t.Errorf("first sample = %+v; want %+v", samples, wantFirst)
++		}
++	})
++
++	t.Run("ACallOlderThanTheLogsLastSampleAppendsNothing", func(t *testing.T) {
++		t.Parallel()
++
++		rig := newLedgerRig(t, start)
++		dir := machineDirOf(t, rig.engine)
++		newer := usageSample{At: start.Add(time.Hour), Windows: map[string]sampleWindow{"five_hour": {UsedPercentage: 50, ResetsAt: rig.reset}}}
++		if err := updateCacheRecord(samplePath(dir, "1"), func(sampleLog) (sampleLog, error) {
++			return sampleLog{Samples: []usageSample{newer}}, nil
++		}); err != nil {
++			t.Fatalf("seed the sample log: %v", err)
++		}
++
++		rig.record(t, shuttleengine.StatusLineCall{Account: "1", Launch: "L1", Kind: "orch", Model: "opus", Input: rig.payload(12, "")})
++
++		if samples, _ := rig.samples(t, "1"); len(samples) != 1 || !samples[0].At.Equal(newer.At) {
++			t.Errorf("samples = %+v; want the newer sample alone, with the older call's sample left out", samples)
++		}
++	})
++
++	t.Run("ACallOutsideAnyHubRecordsMachineWideAndStampsItsLaunchWithNoHub", func(t *testing.T) {
++		t.Parallel()
++
++		engine := New()
++		engine.home, engine.stateDir = t.TempDir(), t.TempDir()
++		engine.now = func() time.Time { return start }
++		registerNumbers(t, engine, 1)
++		transcript := filepath.Join(t.TempDir(), "session.jsonl")
++		touch(t, transcript, start.Add(-time.Minute))
++		rig := &ledgerRig{engine: engine, clock: start, reset: start.Add(time.Hour).Unix()}
++		rig.record(t, shuttleengine.StatusLineCall{Account: "1", Launch: "L1", Kind: "operator", Model: "default", Input: rig.payload(10, transcript)})
++
++		if record, err := readCacheRecord[usageRecord](usageFilePath(machineDirOf(t, engine), "1")); err != nil || len(record.Windows) != 1 {
++			t.Errorf("usage record = %+v, %v; want the reading merged", record, err)
++		}
++		ledger, _ := rig.ledger(t)
++		if entry, held := ledger.Launches["L1"]; !held || entry.Hub != "" || entry.Kind != "operator" {
++			t.Errorf("ledger = %+v; want L1 as an operator session with no hub", ledger.Launches)
++		}
++	})
++
++	t.Run("ALaunchWhoseStampOrSubagentTranscriptIsRecentCountsAsActive", func(t *testing.T) {
++		t.Parallel()
++
++		rig := newLedgerRig(t, start)
++		dir := t.TempDir()
++		freshStamp, staleStamp := filepath.Join(dir, "fresh-stamp"), filepath.Join(dir, "stale-stamp")
++		touch(t, freshStamp, start.Add(-5*time.Minute))
++		touch(t, staleStamp, start.Add(-20*time.Minute))
++		transcript := filepath.Join(dir, "project", "session.jsonl")
++		touch(t, transcript, start.Add(-30*time.Minute))
++		touch(t, filepath.Join(dir, "project", "session", subagentsDirName, "agent-fork.jsonl"), start.Add(-2*time.Minute))
++
++		rig.record(t, shuttleengine.StatusLineCall{Account: "1", Launch: "stale", Kind: "Plan-Write", Model: "opus", Activity: staleStamp, Input: rig.payload(10, "")})
++		rig.record(t, shuttleengine.StatusLineCall{Account: "2", Launch: "elsewhere", Kind: "Darn-Write", Model: "sonnet", Activity: freshStamp, Input: rig.payload(10, "")})
++		rig.record(t, shuttleengine.StatusLineCall{Account: "1", Launch: "forked", Kind: "orch", Model: "opus", Input: rig.payload(10, transcript)})
++		rig.record(t, shuttleengine.StatusLineCall{Account: "1", Launch: "fresh", Kind: "Darn-Write", Model: "opus", Activity: freshStamp, Input: rig.payload(11, "")})
++
++		samples, _ := rig.samples(t, "1")
++		want := []activeLaunch{{Kind: "Darn-Write", Model: "opus"}, {Kind: "orch", Model: "opus"}}
++		if len(samples) != 2 || !reflect.DeepEqual(samples[1].Active, want) {
++			t.Errorf("samples = %+v; want two, the last with the active launches %+v", samples, want)
++		}
++	})
++
++	t.Run("EntriesAndSamplesPastTheirAgeArePruned", func(t *testing.T) {
++		t.Parallel()
++
++		rig := newLedgerRig(t, start)
++		dir := machineDirOf(t, rig.engine)
++		old := start.Add(-25 * time.Hour)
++		if err := updateCacheRecord(ledgerPath(dir), func(sessionLedger) (sessionLedger, error) {
++			return sessionLedger{Launches: map[string]ledgerEntry{
++				"old": {Account: "1", Kind: "orch", Model: "opus", LastActivity: old},
++				// A launch whose activity was never read, called a minute ago, stays.
++				"unread": {Account: "1", Kind: "orch", Model: "opus", StampedAt: start.Add(-time.Minute)},
++			}}, nil
++		}); err != nil {
++			t.Fatalf("seed the ledger: %v", err)
++		}
++		if err := updateCacheRecord(samplePath(dir, "1"), func(sampleLog) (sampleLog, error) {
++			return sampleLog{Samples: []usageSample{{At: old, Windows: map[string]sampleWindow{"five_hour": {UsedPercentage: 1, ResetsAt: rig.reset}}}}}, nil
++		}); err != nil {
++			t.Fatalf("seed the sample log: %v", err)
++		}
++		stamp := filepath.Join(t.TempDir(), shuttleengine.ActivityStampFileName)
++		touch(t, stamp, start)
++
++		rig.record(t, shuttleengine.StatusLineCall{Account: "1", Launch: "new", Kind: "orch", Model: "opus", Activity: stamp, Input: rig.payload(10, "")})
++
++		ledger, _ := rig.ledger(t)
++		_, oldHeld := ledger.Launches["old"]
++		_, unreadHeld := ledger.Launches["unread"]
++		if oldHeld || !unreadHeld || len(ledger.Launches) != 2 {
++			t.Errorf("ledger = %+v; want the new launch and the unread one, and the old one pruned", ledger.Launches)
++		}
++		if samples, _ := rig.samples(t, "1"); len(samples) != 1 || !samples[0].At.Equal(start) {
++			t.Errorf("samples = %+v; want the new sample alone", samples)
++		}
++	})
++}
+diff --git a/internal/shuttleengine/claudeengine/settings.go b/internal/shuttleengine/claudeengine/settings.go
+index e99ca9f7d..3f0905f62 100644
+--- a/internal/shuttleengine/claudeengine/settings.go
++++ b/internal/shuttleengine/claudeengine/settings.go
+@@ -261,13 +261,8 @@ func shQuote(s string) string {
+ 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+ }
+ 
+-// statusLineCommand returns the command Claude Code runs as a session's status line on account, a number or `default`.
+-// It is the lym binary at lymPath running `claude statusline` for the account, each value single-quoted.
+-func statusLineCommand(lymPath, account string) string {
+-	return shQuote(lymPath) + " claude statusline " + shQuote(account)
+-}
+-
+ // addStatusLine returns the settings document with its `statusLine` key set to a command entry running command.
++// The entry also runs command every statusLineRefreshSeconds.
+ // Every other key of the document is kept.
+ func addStatusLine(settings []byte, command string) ([]byte, error) {
+ 	var doc map[string]json.RawMessage
+@@ -275,9 +270,10 @@ func addStatusLine(settings []byte, command string) ([]byte, error) {
+ 		return nil, fmt.Errorf("decode the settings document: %w", err)
+ 	}
+ 	statusLine, err := json.Marshal(struct {
+-		Type    string `json:"type"`
+-		Command string `json:"command"`
+-	}{Type: "command", Command: command})
++		Type            string `json:"type"`
++		Command         string `json:"command"`
++		RefreshInterval int    `json:"refreshInterval"`
++	}{Type: "command", Command: command, RefreshInterval: statusLineRefreshSeconds})
+ 	if err != nil {
+ 		return nil, fmt.Errorf("marshal the status line: %w", err)
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/statusline.go b/internal/shuttleengine/claudeengine/statusline.go
+new file mode 100644
+index 000000000..e86840772
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/statusline.go
+@@ -0,0 +1,112 @@
++// statusline.go composes the status line command every launch sets.
++// The command names the account, kind, model and launch it records under.
++
++package claudeengine
++
++import (
++	"fmt"
++	"slices"
++	"strconv"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// operatorKind is the kind of session the status line of the operator's own session records.
++const operatorKind = "operator"
++
++// unnamedKind is the kind of session a launch with no role records.
++const unnamedKind = "session"
++
++// unnamedModelKey is the model key a launch that names no model records: the provider's default model.
++const unnamedModelKey = "default"
++
++// statusLineRefreshSeconds is the status line's refreshInterval, in seconds: the sample spacing,
++// so a session whose event-driven status line runs go quiet still samples its account.
++const statusLineRefreshSeconds = int(sampleSpacing / time.Second)
++
++// statusLineLaunch is what a launch's status line tells of the launch besides its account.
++type statusLineLaunch struct {
++	// kind is the kind of session.
++	kind string
++	// model is the model key the launch resolved.
++	model string
++	// id is the launch's own id.
++	id string
++	// activity is the path of the activity stamp the launch's hooks touch; empty for a launch whose hooks touch none.
++	activity string
++}
++
++// statusLineCommand returns the command Claude Code runs as a session's status line on account, a number or `default`.
++// It is the lym binary at lymPath running `claude statusline` for the account with the launch's kind, model and id,
++// and its activity stamp when it has one, each value single-quoted.
++func statusLineCommand(lymPath, account string, launch statusLineLaunch) string {
++	command := shQuote(lymPath) + " claude statusline " + shQuote(account) +
++		" --kind " + shQuote(launch.kind) + " --model " + shQuote(launch.model) + " --launch " + shQuote(launch.id)
++	if launch.activity != "" {
++		command += " --activity " + shQuote(launch.activity)
++	}
++	return command
++}
++
++// sessionKind returns the kind of session a launch of role, with the agents.yaml role configRole, records.
++// A run's producer, perch or fixer carries its row name as its role, and an orch carries `orch`.
++// A launch with no role takes its config role, and with neither it is unnamedKind.
++func sessionKind(role string, configRole agentconfig.Role) string {
++	switch {
++	case role != "":
++		return role
++	case configRole != "":
++		return string(configRole)
++	}
++	return unnamedKind
++}
++
++// modelKey returns the model key a launch on model records, unnamedModelKey for a launch that names none.
++func modelKey(model string) string {
++	if model == "" {
++		return unnamedModelKey
++	}
++	return model
++}
++
++// operatorModel returns the model key the operator's own session runs on: the value of the last `--model` in args.
++// Args with none run on the provider's default model, unnamedModelKey.
++func operatorModel(args []string) string {
++	model := ""
++	for i, arg := range args {
++		if value, found := strings.CutPrefix(arg, "--model="); found {
++			model = value
++		} else if arg == "--model" && i+1 < len(args) {
++			model = args[i+1]
++		}
++	}
++	return modelKey(model)
++}
++
++// operatorStatusLineArgs returns the arguments that give the operator's session on account number lym's status line.
++// The session is an `operator` session on the model args name, under a newly minted launch id.
++// When the running lym binary does not resolve the session runs without the status line, and the gap is logged.
++// When args carry a `--settings` of their own, the gap that may leave is logged too.
++func operatorStatusLineArgs(number int, args []string) ([]string, error) {
++	if slices.ContainsFunc(args, func(arg string) bool { return arg == "--settings" || strings.HasPrefix(arg, "--settings=") }) {
++		logger.Warn("claudeengine: the operator's own --settings may replace lym's status line in the operator's session", "account", number)
++	}
++	lymPath, err := LymBinary()
++	if err != nil {
++		logger.Warn("claudeengine: the operator's session runs without lym's status line, since the running lym binary does not resolve", "account", number, "error", err)
++		return nil, nil
++	}
++	launchID, err := newSessionID()
++	if err != nil {
++		return nil, fmt.Errorf("claudeengine: mint the launch id of the operator's session: %w", err)
++	}
++	command := statusLineCommand(lymPath, strconv.Itoa(number), statusLineLaunch{kind: operatorKind, model: operatorModel(args), id: launchID})
++	settings, err := addStatusLine([]byte("{}"), command)
++	if err != nil {
++		return nil, fmt.Errorf("claudeengine: build the status line settings of the operator's session: %w", err)
++	}
++	return []string{"--settings", string(settings)}, nil
++}
+diff --git a/internal/shuttleengine/claudeengine/transcriptread_test.go b/internal/shuttleengine/claudeengine/transcriptread_test.go
+index d6ad70018..106128966 100644
+--- a/internal/shuttleengine/claudeengine/transcriptread_test.go
++++ b/internal/shuttleengine/claudeengine/transcriptread_test.go
+@@ -617,7 +617,7 @@ func TestLocateSessions(t *testing.T) {
+ 			name: "a registry that fails to read still reads the default directory",
+ 			run: func(t *testing.T, root, home string) (*Claude, []string) {
+ 				engine, _ := homedEngine(t, "", shuttleengine.Worktree{}, home, registeredOneTwo...)
+-				writeClaudeLayer(t, filepath.Join(engine.registryDir, lymdirs.ClaudeRegistryFileName), "not json")
++				writeClaudeLayer(t, filepath.Join(engine.stateDir, lymdirs.ClaudeRegistryDirName, lymdirs.ClaudeRegistryFileName), "not json")
+ 				writeSession(t, numberedConfigDir(home, 1), "x", earlier)
+ 				return engine, []string{writeSession(t, filepath.Join(home, ".claude"), "h", earlier)}
+ 			},
+diff --git a/internal/shuttleengine/worktree.go b/internal/shuttleengine/worktree.go
+index 4905a85d4..74eadb48c 100644
+--- a/internal/shuttleengine/worktree.go
++++ b/internal/shuttleengine/worktree.go
+@@ -22,7 +22,8 @@ type Worktree struct {
+ 	Name string
+ 	// Kind is whether the worktree is the prime, a beam or a task worktree.
+ 	Kind WorktreeKind
+-	// AccountDir is the absolute path of the hub's machine-local directory for an engine's account file and usage records.
++	// AccountDir is the absolute path of the hub's machine-local directory for an engine's account file.
++	// It also holds the per-hub usage records an older build wrote.
+ 	AccountDir string
+ 	// Account resolves the worktree's account setting when called, reading the hub's settings at that moment.
+ 	// pin is the account a task worktree is pinned to on this machine, in the engine's own terms, "" for none;
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 46e05f864..b05fb28fd 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -1,6 +1,6 @@
+ # PATTERN-lym-files
+ 
+-Placing a file, temp dir, lock or link: tracked under `_lym`, never-tracked under `.lym` as a cache a fresh machine rebuilds or starts without; named only by `lymdirs`; temp under `lymtemp`, lock paths via `lock`, links via `fslink`.
++Placing a file, temp dir, lock or link: tracked under `_lym`, never-tracked under `.lym` as a cache a fresh machine rebuilds or starts without, machine-wide state under the user state dir; named only by `lymdirs`; temp under `lymtemp`, lock paths via `lock`, links via `fslink`.
+ 
+ ## Durable and ephemeral state
+ 
+@@ -53,6 +53,27 @@ Every never-tracked file lives under `.lym`, at the mirrored subpath of the `_ly
+ Only `internal/lymdirs` names `_lym` or `.lym` in a path.
+ The one exception is a `tools/` script's variable block.
+ 
++## Machine-wide state
++
++Rule: Placing state that is a fact of the machine rather than of one hub: under the per-user lym state directory, in a directory `lymdirs` names.
++
++Held by review alone; no test enforces it.
++
++A fact every hub on the machine shares lives once, outside every hub, so no hub reads a stale or missing copy of it.
++
++- The per-user lym state directory is `standalonestate.UserStateDir`.
++  Its subdirectories are named only by `internal/lymdirs`, beside the worktree and hub names.
++- The hub directory `lymdirs.HubsDirName` holds the machine record of hubs and the area registry.
++- The machine-wide Claude account directory `lymdirs.ClaudeRegistryDirName` holds the account registry,
++  each account's usage record, the session ledger and each account's sample log.
++  An account's usage, its window readings and its usage-limit block, is the machine's:
++  every hub's status line and usage-limit switch write the one record, and every hub's pick reads it.
++- What lives there is still a cache a fresh machine starts without, and an absent file reads as empty.
++  It is Go-written JSON read and rewritten through `internal/state`, so an unknown key survives a rewrite.
++- Each file's lock sits beside it, since the directory belongs to no checkout and holds no tracked file.
++- A move of state from a hub's `.lym` to the machine-wide directory keeps every hub's older copy readable across the upgrade.
++  The Claude usage record takes the newest per-hub reading once, and a per-hub usage-limit block counts until it passes.
++
+ ## Temp root
+ 
+ Rule: Creating temp file or dir: under `internal/lymtemp`'s run dir, never `os.TempDir()`. (test)
