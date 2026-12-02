@@ -1,6 +1,6 @@
 # P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board
 
-Rendered 2026-12-02 18:34 UTC; every age below is as of then.
+Rendered 2026-12-02 18:36 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `claude-accounts` · Age 8h · Owner `neve`
@@ -24,7 +24,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T26 | **The auto pick orders Claude accounts by a forecast from measured rates, shown in the overview, lym beam status and lym claude account show** | [`account-forecast`](design-account-forecast.md)<br>[Sketch](decision-account-forecast.md) | darn · light | T23 |  |  | 6h<br>4h | claude, batten, orch, board, cwd, shuttle |
+| T26 | **The auto pick orders Claude accounts by a forecast from measured rates, shown in the overview, lym beam status and lym claude account show** | [`account-forecast`](design-account-forecast.md)<br>[Sketch](decision-account-forecast.md) | darn · light | T23 |  |  | 6h<br>5h | claude, batten, orch, board, cwd, shuttle |
 
 ## Layer C (1)
 
@@ -48,4 +48,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E5 |  | **Every board view shows a running task account as letter and number**<br>• Always show the account a running task uses, as A [1] or B [2], read from the worktree row | [`board-account-always`](design-board-account-always.md) | T22 |  | 0m<br>0m | board, claude |
+| E5 |  | **Every board view shows a running task account as letter and number**<br>• Always show the account a running task uses, as A [1] or B [2], read from the worktree row | [`board-account-always`](design-board-account-always.md) | T22 |  | 3m<br>2m | board, claude |
