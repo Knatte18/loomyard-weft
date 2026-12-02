@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "1993da21755e6c51422fbe4c0eb9d8a124f25789",
+  "added_decisions": [
+    {
+      "title": "Lettered accounts wait for config-version-skew",
+      "digest": "ec4a7e79bdd435e1c1cf9f54da6927c07ffeddc3e9f6c206298987b531f74276"
+    },
+    {
+      "title": "F15: the config-version-skew gap is closed by ordering the code parts, and its Open risks line goes",
+      "digest": "9d7d623217045b987f52b21d02c85fd5b668bb4230ec39d74ebdd94dc5bb7581"
+    }
+  ]
+}
