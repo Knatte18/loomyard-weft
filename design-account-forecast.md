@@ -31,4 +31,6 @@ The part changes these packages:
   - Spread that spending over the week's five-hour windows, pacing each to end near 80-90%, never overloading one.
   - A quota left in the week that the five-hour windows cannot reach before the weekly reset counts as lost, not as headroom.
   - An account whose window has reset is picked from the first launch after the reset, never from a stale reading.
+- The algorithm is the same on every machine; its inputs vary: the machine's numbered accounts and its Machine pacing keys.
+- It works on numbered accounts, never on letters: two letters mapped to one number, such as A and B to account 1, are one quota, counted once.
 - The record carries this as "Added after Discussion (operator, 2026-12-02): One easily changed pick algorithm over named factors".

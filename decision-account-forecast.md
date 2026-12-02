@@ -72,6 +72,9 @@ spend every account's weekly quota before its reset, the earliest weekly reset f
 spread that spending over the week's five-hour windows, pacing each window to end near the target and never overloading one;
 count weekly quota that the five-hour windows cannot reach before the weekly reset as lost, not as headroom;
 pick an account whose window has reset from the first launch after the reset, never from a stale reading.
+The algorithm is the same on every machine; what varies per machine is its input, the machine's registered numbered accounts and its Machine pacing keys.
+It works on numbered accounts, the holders of the quota, never on letters:
+a hub's letters map to numbers per machine, and two letters that map to one number, such as A and B both to account 1, are one account with one quota, counted once in the burn and the forecast.
 
 Rationale: The operator steers accounts by these factors by hand today and expects to change them; one small algorithm keeps that change cheap.
 
