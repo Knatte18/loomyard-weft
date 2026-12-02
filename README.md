@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 98% used, resets Dec 2 13:00 UTC, read 1h ago |
 | `account2` | 5h 38% used, resets Dec 2 17:00 UTC, read 0m ago · 7d 54% used, resets Dec 2 16:00 UTC, read 0m ago |
-| New worktree's account | `account2`: seven_day: 31% headroom, resets in 3h28m, 9.0%/h |
+| New worktree's account | `account2`: seven_day: 31% headroom, resets in 3h27m, 9.0%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
