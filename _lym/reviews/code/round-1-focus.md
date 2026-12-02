@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "internal/landingshed/finalize.go, landingrecord.go: does the kept-tip rule (written before each merge-in; skipped when the task tip is an ancestor of the parent head or equals the last merge-in's MergeCommit/TaskHead) hold across resumes, retry passes and fast-forward merge-ins, so a hand squash then a gate halt then a resume still names the squash commit?"
+  - "internal/fabricengine find-landing search and internal/landingshed record reuse: does a landing commit read back from the record require fabric to show it as an ancestor of the parent head, and does the squash fallback pick the oldest first-parent commit that holds the work while its first parent does not, with the no-net-change case yielding no commit and no time with a stated reason?"
+  - "internal/shedrun, internal/loomcli/landingindexrow.go, finalize ordering: is the index row written after the parent push and any held-merge archive, before pushRecords, from durable fields only, so a resumed Finalize rewrites a byte-identical row, and are records written through internal/state and read tolerantly with unknown keys accepted?"
+  - "Kept directory wiring: lymdirs accessor, statusCommitPathspec, loomengine.PathsOutsideRunRecords and the fabricengine exclude line (opens with **/, seeded via mutateGitExclude only); does a .tmp-* file stay unstaged and not count as dirty, and does reportengine's review-segment walk skip the kept directory?"
+  - "Parent-ask copies (burlerengine ParentReviewFiles and the state write path): within one locked update, are report copies written before the record copy, the seed from the tracked copy done under the lock with report paths and Report fields rewritten to the live path, and does the round settle of a done ask succeed with live files deleted? Check the dropped PR-findings parts of the record are absent from the diff."
+  - "internal/landingshed/fixerrun.go, fixreview.go: are fixer-turn and fix-review reports copied whatever the verdict before re-prompt or halt, with a sequence allocated as the next free number per row, entry and kind, and never replacing an existing file?"
+  - "internal/reportengine/landed.go, internal/reportcli/landed.go: ordering of runs, not-landed versus derived classification from the loom history's Finalize Done entry, and the four extract write-bound rules (regular files only with symlink/submodule skipped, symlink or non-directory or cwd-holding dir refused, --tag confined to the slug, sibling created exclusively and renamed after removing an empty dir); does each refusal name a way forward and does a failure clean up the sibling?"
+  - "internal/pullrequest Merge now returning the SHA and its use in Finalize.mergeOnGitHub: are all callers and test doubles updated, and is the merge commit recorded before the parent-side merge?"
+  - "PATTERN diff: do PATTERN-run-records and PATTERN-pair-remote carry the declared text (archive tags never deleted), and does no diff add a deletion of an archive/ tag? Also check the change description and new docs for names of the tooling."
+---
+
+Round 1 seed. Entries name where to look and which question to settle; none pre-states a verdict.
