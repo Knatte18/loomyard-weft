@@ -1,6 +1,6 @@
 # lym gate report shows gate fixer time, hand-backs and timeouts
 
-`gate-report-fixer-episodes` · Note · enhancement, gate, loom
+`gate-report-fixer-episodes` · Task · enhancement, gate, loom · draft
 
 ## Seen (2026-12-02)
 
