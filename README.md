@@ -18,8 +18,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 92% used, resets Dec 2 13:00 UTC |
-| `account2` | 5h 37% used, resets Dec 2 12:00 UTC, read 0m ago · 7d 41% used, resets Dec 2 16:00 UTC, read 0m ago |
-| New worktree's account | `account2`: five_hour: 38% headroom, resets in 3h48m, 10.0%/h |
+| `account2` | 5h 38% used, resets Dec 2 12:00 UTC, read 0m ago · 7d 41% used, resets Dec 2 16:00 UTC, read 0m ago |
+| New worktree's account | `account2`: five_hour: 37% headroom, resets in 3h48m, 9.7%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
