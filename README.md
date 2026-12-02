@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 9% used, resets Dec 9 13:00 UTC, read 0m ago |
 | `account2` | 5h 10% used, resets Dec 2 22:00 UTC, read 0m ago · 7d 1% used, resets Dec 9 16:00 UTC, read 0m ago |
-| New worktree's account | `account2`: five_hour: 90% headroom, resets in 3h58m, 22.7%/h |
+| New worktree's account | `account2`: five_hour: 90% headroom, resets in 3h57m, 22.7%/h |
 | Warning | the machine file holds the retired keys claude.registered_accounts, which read as absent; the accounts are registered with `lym claude account register <n>`; way forward: lym config claude --layer machine --unset registered_accounts |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -37,11 +37,11 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) | darn | Code-Bouncer | neve |  | 5h<br>4h | gate, report |
 
-### Enhancements (1)
+### Draft (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Finalize narrows tier0 on a moved parent, and nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 2d<br>6h | gate, landing |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | `draft` **A landing runs tier0 whole when its change touches more than Go code**<br>• Narrowed tier0 for Go-only changes; whole tier0 for any other file outside docs and for every beam landing | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) | darn |  |  |  | 2d<br>0m | gate, landing |
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (7)
 
@@ -230,4 +230,4 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 3d<br>1h | weaver |
-| E6 |  | **Replay recorded GitHub answers in the PR-review verb tests**<br>• Swap pr-review-pair-verb tests hand-written GitHub answers for recordings from one approved tier3 run | [`prreview-github-recordings`](design-prreview-github-recordings.md) |  |  | 23m<br>23m | fabric, shuttle |
+| E6 |  | **Replay recorded GitHub answers in the PR-review verb tests**<br>• Swap pr-review-pair-verb tests hand-written GitHub answers for recordings from one approved tier3 run | [`prreview-github-recordings`](design-prreview-github-recordings.md) |  |  | 24m<br>24m | fabric, shuttle |
