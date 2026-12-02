@@ -1,6 +1,6 @@
 # Claude accounts: migrate retired keys, pick by quota about to expire, show accounts in the README Settings
 
-`claude-account-followups` · Task · bug, enhancement, claude, config, batten, board, gate · landing · Finalize
+`claude-account-followups` · Task · bug, enhancement, claude, config, batten, board, gate · running · Friction-Reflect
 
 Migrates retired Claude account keys, picks the account whose quota would go unused first,
 and shows the accounts, gate slots and farm as rows of the Bolt README's Settings table.
