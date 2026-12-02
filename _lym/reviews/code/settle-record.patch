@@ -1,0 +1,1589 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 6cbb15251..48352114a 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -422,7 +422,7 @@ Worktree-Teardown then removes the pair.
+ ## The board
+ 
+ The `ly:board` skill holds the mechanics of the board.
+-The `ly:board-policy` skill holds the policy for keeping it, which you follow.
++The `board-policy` skill holds the policy for keeping it, which you follow, this hub's own rules last.
+ This section holds only the orch's own rules.
+ 
+ An operator decision made in chat is recorded in the same turn:
+diff --git a/docs/overview.md b/docs/overview.md
+index da8cd1339..174691533 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -368,7 +368,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/kwinplace/           the KWin and kscreen boundary, the flow that places a terminal window on a KDE Plasma desktop, the watch that retiles the desktop a placed window leaves when it closes, and the retile that puts a hub's windows back in their places
+ ├── internal/desktoplauncher/     the desktop launchers that run `lym machine start`, one per hub and one for every hub: a `.desktop` file on Linux, a `.cmd` file on the Windows desktop, through `wsl.exe` under WSL, and the sole namer of where they live
+ ├── internal/samplerengine/       the sampler recipe's hub-wide `sampler.yaml` config
+-├── internal/heddleengine/        heddle's instruction layers, the one lym ships in its binary and the repository's `heddle.json`, their rendering into a worktree's CLAUDE and AGENTS files, its `.claude/settings.local.json` and a session's system prompt, the Bolt checkout's `HEDDLE.md` overview of every entry, and the hub-wide `heddle.yaml` that turns the hub's overrides of shipped entries on
++├── internal/heddleengine/        heddle's instruction layers, the one lym ships in its binary and the repository's `heddle.json`, their rendering into a worktree's CLAUDE and AGENTS files, its `.claude/settings.local.json`, its `board-policy` skill and a session's system prompt, the Bolt checkout's `HEDDLE.md` overview of every entry, and the hub-wide `heddle.yaml` that turns the hub's overrides of shipped entries on
+ ├── internal/driftengine/         regression around a task: the hub-wide `drift.yaml` config, the drift paths and records, the capture and compare runs and the Drift rows' producers
+ ├── internal/driftcli/            the `lym drift` commands (`check`, `amend`, `capture`, `defer`, `status` and the hidden `capture-child`) and their worktree wiring over `internal/driftengine`
+ ├── internal/envconfig/           the hub-wide `env.yaml` config: the environment variables lym exports to gate tiers and the shared build, Drift capture and compare, and agent sessions, with a machine layer that wins name by name
+@@ -523,8 +523,9 @@ User-facing modules each get one `lym <module>` namespace:
+   A task may name a run profile in its `profile` field,
+   and `lym board profiles` prints the hub's profiles with their settings and each recipe's default profile.
+   Agents use the board through the `ly:board` skill.
+-  A session keeping it for the operator follows the `ly:board-policy` skill:
++  A session keeping it for the operator follows the `board-policy` skill:
+   the orch, and the board agent the prime's `board` status-bar button opens for a short talk about one or a few entries.
++  Heddle renders that skill into every worktree from lym's own policy and the rules the hub adds with `lym heddle set`.
+   ✅ Implemented.
+ - **config** — bare `lym config` lists modules and verbs.
+   `lym config menu` picks a module to edit interactively, and `lym config <module>` edits that module's config.
+@@ -744,7 +745,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Claude Code's `attribution` with empty commit and pull-request texts, so no session lym launches credits itself and a landing's credit block stays the one credit,
+   prompt suggestions off, which the idle read needs, and claude.ai connectors, Claude Code's bundled skills and its `Workflow` tool off.
+   While the `claude.session_scope` block is on, the documents scope what each session loads, over the user's and the repository's settings:
+-  an installed plugin is on only when the session preloads one of its skills, so the orch and the board session get the `ly` plugin in every hub and a writer does not, the `claude.session_scope.skills_off` list is off, a plugin that is on lists all of its skills, since no setting hides one skill of it,
++  an installed plugin is on only when the session preloads one of its skills, so the orch and the board session get the `ly` plugin in every hub and a writer does not, the `claude.session_scope.skills_off` list is off, the `board-policy` project skill is off in a session that does not preload it, a plugin that is on lists all of its skills, since no setting hides one skill of it,
+   and every session but the orch's gets no auto-memory.
+   Every agent keeps the same tool set, so no document denies a tool to one role.
+   The skills a session loads come from the hub's `agents.skills`, by the config role its spec names, followed by `language.skills` for a code role;
+diff --git a/internal/agentconfig/doc.go b/internal/agentconfig/doc.go
+index 1f0125022..d36f6ba72 100644
+--- a/internal/agentconfig/doc.go
++++ b/internal/agentconfig/doc.go
+@@ -4,6 +4,8 @@
+ // The agents.skills key maps every Role to the list of skills its session loads in its first turn, in order.
+ // Load refuses a role without a list and a role key lym does not start, so no role starts with no list.
+ // A role the hub file leaves out takes the template's list, since the layered load fills a missing key.
++// The board policy is the project skill `board-policy`, rendered into every worktree;
++// a reinterpretation renames its retired plugin name in a hub's file.
+ //
+ // The agents.efforts key maps default, a model alias, a role, or `<role>/<model>` to an effort.
+ // The effort is in Claude Code's vocabulary.
+diff --git a/internal/agentconfig/reinterpret.go b/internal/agentconfig/reinterpret.go
+new file mode 100644
+index 000000000..462fe4318
+--- /dev/null
++++ b/internal/agentconfig/reinterpret.go
+@@ -0,0 +1,45 @@
++// reinterpret.go names the board policy's skill and carries a hub config file across its move out of the ly plugin.
++
++package agentconfig
++
++import (
++	"fmt"
++	"regexp"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++)
++
++// ProjectSkillsDir is the slash-separated folder that holds a directory's project skills, relative to that directory.
++// It holds one folder per skill.
++const ProjectSkillsDir = ".claude/skills"
++
++// BoardPolicySkill is the name a session loads the board policy under:
++// a project skill rendered into every worktree, so a hub adds its own board rules with no lym release.
++const BoardPolicySkill = "board-policy"
++
++// RetiredBoardPolicySkill is the name the board policy had as a skill of the ly plugin.
++const RetiredBoardPolicySkill = "ly:board-policy"
++
++// BoardPolicySkillReinterpretationID names the change that renamed the board policy's skill in agents.yaml.
++const BoardPolicySkillReinterpretationID = "agents-board-policy-skill"
++
++// retiredBoardPolicySkillPattern matches RetiredBoardPolicySkill as a whole name.
++// No word character comes before it.
++// The character after it is none of a letter, a digit or a dash, and the match keeps it as its first group.
++var retiredBoardPolicySkillPattern = regexp.MustCompile(`\b` + regexp.QuoteMeta(RetiredBoardPolicySkill) + `([^A-Za-z0-9-]|$)`)
++
++// RenameBoardPolicySkill carries a hub config file across the board policy's move out of the ly plugin.
++// Every RetiredBoardPolicySkill in the file becomes BoardPolicySkill, and the rewrite line says how many.
++// A longer name that merely starts with RetiredBoardPolicySkill is left alone.
++// It reads the file as text, so it serves a skill list and a command line that names the skill alike.
++// A file that names no RetiredBoardPolicySkill is returned unchanged.
++// The worktrees argument is unused, as the rewrite judges the file alone.
++func RenameBoardPolicySkill(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	count := len(retiredBoardPolicySkillPattern.FindAllIndex(existing, -1))
++	if count == 0 {
++		return existing, nil, nil, nil
++	}
++	return retiredBoardPolicySkillPattern.ReplaceAll(existing, []byte(BoardPolicySkill+"$1")), []string{fmt.Sprintf(
++		"renamed the skill %s to %s, which the board policy is now rendered into every worktree as; occurrences: %d",
++		RetiredBoardPolicySkill, BoardPolicySkill, count)}, nil, nil
++}
+diff --git a/internal/agentconfig/reinterpret_test.go b/internal/agentconfig/reinterpret_test.go
+new file mode 100644
+index 000000000..b8c3ad73e
+--- /dev/null
++++ b/internal/agentconfig/reinterpret_test.go
+@@ -0,0 +1,75 @@
++// reinterpret_test.go covers RenameBoardPolicySkill over hub config bytes.
++
++package agentconfig_test
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestRenameBoardPolicySkill pins the rename in a skill list and in a command line.
++// It also pins that a file naming no such skill is left alone.
++func TestRenameBoardPolicySkill(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name        string
++		input       string
++		want        string
++		wantRewrote string
++	}{
++		{
++			name:        "SkillList",
++			input:       "skills:\n  orch: [scribe:prose, ly:board, ly:board-policy]\n",
++			want:        "skills:\n  orch: [scribe:prose, ly:board, board-policy]\n",
++			wantRewrote: "occurrences: 1",
++		},
++		{
++			name:        "CommandLine",
++			input:       "run: \"lym shuttle open --skill ly:board-policy --skill ly:board\"\nother: \"--skill ly:board-policy\"\n",
++			want:        "run: \"lym shuttle open --skill board-policy --skill ly:board\"\nother: \"--skill board-policy\"\n",
++			wantRewrote: "occurrences: 2",
++		},
++		{
++			name:  "LongerNameWithTheRetiredPrefix",
++			input: "skills:\n  orch: [ly:board-policy-extra]\n",
++			want:  "skills:\n  orch: [ly:board-policy-extra]\n",
++		},
++		{
++			name:  "LongerNameEndingWithTheRetiredName",
++			input: "skills:\n  orch: [xly:board-policy]\n",
++			want:  "skills:\n  orch: [xly:board-policy]\n",
++		},
++		{
++			name:        "NameAtEndOfFile",
++			input:       "skill: ly:board-policy",
++			want:        "skill: board-policy",
++			wantRewrote: "occurrences: 1",
++		},
++		{name: "NoRetiredSkill", input: "skills:\n  orch: [ly:board, board-policy]\n", want: "skills:\n  orch: [ly:board, board-policy]\n"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			rewritten, rewrote, flagged, err := agentconfig.RenameBoardPolicySkill([]byte(tt.input), nil)
++			if err != nil {
++				t.Fatalf("RenameBoardPolicySkill(%q): %v", tt.input, err)
++			}
++			if string(rewritten) != tt.want {
++				t.Errorf("RenameBoardPolicySkill(%q) rewritten = %q; want %q", tt.input, rewritten, tt.want)
++			}
++			if tt.wantRewrote == "" && len(rewrote) != 0 {
++				t.Errorf("RenameBoardPolicySkill(%q) rewrote = %v; want none", tt.input, rewrote)
++			}
++			if tt.wantRewrote != "" && (len(rewrote) != 1 || !strings.Contains(rewrote[0], tt.wantRewrote)) {
++				t.Errorf("RenameBoardPolicySkill(%q) rewrote = %v; want one line naming %q", tt.input, rewrote, tt.wantRewrote)
++			}
++			if len(flagged) != 0 {
++				t.Errorf("RenameBoardPolicySkill(%q) flagged = %v; want none", tt.input, flagged)
++			}
++		})
++	}
++}
+diff --git a/internal/agentconfig/template.yaml b/internal/agentconfig/template.yaml
+index 7ddbcec20..328df7ec1 100644
+--- a/internal/agentconfig/template.yaml
++++ b/internal/agentconfig/template.yaml
+@@ -21,7 +21,7 @@ skills:  # the skills each role lym starts loads in its first turn, in order, ke
+   friction: [scribe:prose]
+   gate-fixer: [scribe:prose, scribe:code-quality, scribe:testing]
+   merge-fixer: [scribe:prose, scribe:code-quality, scribe:testing]
+-  orch: [scribe:prose, scribe:conversation, ly:board, ly:board-policy]
++  orch: [scribe:prose, scribe:conversation, ly:board, board-policy]
+   plan: [scribe:prose, scribe:testing]
+   pr-reviewer: [scribe:prose, scribe:conversation, scribe:code-quality, scribe:testing]
+   raddle: [scribe:prose, scribe:conversation]
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index 8e25c5cd4..a4aff15fd 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -148,7 +148,7 @@ func checkLoadNamed[T any](load func(configengine.Dirs, string) (T, error), modu
+ // Keep new entries in sort order.
+ func Modules() []Module {
+ 	modules := []Module{
+-		{Name: agentconfig.ModuleName, Template: agentconfig.ConfigTemplate, OpenMaps: agentconfig.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(agentconfig.Load), Spec: agentconfig.ConfigSpec},
++		{Name: agentconfig.ModuleName, Template: agentconfig.ConfigTemplate, OpenMaps: agentconfig.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(agentconfig.Load), Reinterpretations: []Reinterpretation{{ID: agentconfig.BoardPolicySkillReinterpretationID, Rewrite: agentconfig.RenameBoardPolicySkill}}, Spec: agentconfig.ConfigSpec},
+ 		{Name: "batcher", Template: batcher.ConfigTemplate, PerNameMaps: batcher.ConfigPerNameMaps(), CheckLoad: checkLoad(batcher.LoadProfiles), Reinterpretations: []Reinterpretation{{ID: batcher.RetiredActiveReinterpretationID, Rewrite: batcher.RetireActive}}, Spec: batcher.ConfigSpec},
+ 		{Name: "batten", Template: battenshed.ConfigTemplate, CheckValues: battenshed.ValidateLocalValues, CheckLoad: checkLoad(battenshed.LoadConfig), Spec: battenshed.ConfigSpec},
+ 		{Name: beamsetting.Module, Template: dobbyengine.ConfigTemplate, DefaultDenied: dobbyengine.TaskSettingKeys(), CheckValues: dobbyengine.CheckLocalValues, CheckLoad: checkLoad(dobbyengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: dobbyengine.PerTaskSettingsReinterpretationID, Rewrite: dobbyengine.ReinterpretPerTaskSettings, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestModes, RunsWithoutFile: true}, {ID: dobbyengine.AutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretAutonomyFull, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestMergeInReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestMergeIn, RunsWithoutFile: true}}, Spec: dobbyengine.ConfigSpec},
+@@ -158,7 +158,7 @@ func Modules() []Module {
+ 		{Name: "desktop", Template: desktophook.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(desktophook.LoadConfig), Spec: desktophook.ConfigSpec},
+ 		{Name: "drift", Template: driftengine.ConfigTemplate, OpenMaps: driftengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(driftengine.LoadConfig), CheckDirs: driftengine.CheckDirs, Spec: driftengine.ConfigSpec},
+ 		{Name: "env", Template: envconfig.ConfigTemplate, PerNameMaps: envconfig.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(envconfig.LoadConfig), Spec: envconfig.ConfigSpec},
+-		{Name: "fabric", Template: fabricengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(fabricengine.LoadConfig), Spec: fabricengine.ConfigSpec},
++		{Name: "fabric", Template: fabricengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(fabricengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: fabricengine.TemplateExcludePathsReinterpretationID, Rewrite: fabricengine.AddTemplateExcludePaths}}, Spec: fabricengine.ConfigSpec},
+ 		{Name: "gate", Template: gateslot.ConfigTemplate, OpenMaps: gateslot.ConfigOpenMaps(), PerNameMaps: gateslot.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(gateslot.LoadConfig), CheckDirs: gateslot.CheckDirs, Reinterpretations: []Reinterpretation{{ID: gateslot.RetiredCopiesReinterpretationID, Rewrite: gateslot.RetireHardenLiveCopies}, {ID: gateslot.OwnScopeReinterpretationID, Rewrite: gateslot.MoveWriterKeysToOwnScope}, {ID: gateslot.RiskProfileSettingsReinterpretationID, Rewrite: gateslot.FlagRiskProfileSettings}, {ID: gateslot.FarmTierParallelPerFarmReinterpretationID, Rewrite: gateslot.FlagFarmTierParallelPerTier}}, Spec: gateslot.ConfigSpec},
+ 		{Name: hardenshed.ConfigModule, Template: hardenshed.ConfigTemplate, OpenMaps: hardenshed.ConfigOpenMaps(), HubWide: true, CheckValues: hardenshed.CheckValues, CheckLoad: checkLoadNamed(hardenshed.LoadConfig, hardenshed.ConfigModule), Spec: hardenshed.ConfigSpec},
+ 		{Name: "heddle", Template: heddleengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(heddleengine.LoadConfig), Spec: heddleengine.ConfigSpec},
+@@ -172,7 +172,7 @@ func Modules() []Module {
+ 		{Name: "models", Template: modelspec.ConfigTemplate, SeedOnly: true, CheckLoad: checkLoad(modelspec.LoadRegistry), Spec: modelspec.ConfigSpec},
+ 		{Name: "orch", Template: orchengine.ConfigTemplate, CheckLoad: checkLoadNamed(orchengine.LoadConfig, "orch"), Reinterpretations: []Reinterpretation{{ID: orchengine.RemoteControlOffReinterpretationID, Rewrite: orchengine.FlagRemoteControlDefault}}, Spec: orchengine.ConfigSpec},
+ 		{Name: runprofile.ModuleName, Template: runprofile.ConfigTemplate, HubWide: true, SeedOnly: true, RunSettingsBlocks: true, CheckLoad: checkProfiles, Reinterpretations: []Reinterpretation{{ID: dobbyengine.ProfilePullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretProfilePullRequestModes}, {ID: dobbyengine.ProfileAutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretProfileAutonomyFull}, {ID: runprofile.ArrasDefaultReinterpretationID, Rewrite: runprofile.ReinterpretArrasDefault}, {ID: runprofile.PawlDefaultReinterpretationID, Rewrite: runprofile.ReinterpretPawlDefault}, {ID: runprofile.JacquardBlocksReinterpretationID, Rewrite: runprofile.ReinterpretJacquardBlocks}}, Spec: runprofile.ConfigSpec},
+-		{Name: "reed", Template: reedengine.ConfigTemplate, OpenMaps: reedengine.ConfigOpenMaps(), CheckLoad: checkLoadNamed(reedengine.LoadConfig, "reed"), Spec: reedengine.ConfigSpec},
++		{Name: "reed", Template: reedengine.ConfigTemplate, OpenMaps: reedengine.ConfigOpenMaps(), CheckLoad: checkLoadNamed(reedengine.LoadConfig, "reed"), Reinterpretations: []Reinterpretation{{ID: reedengine.BoardPolicySkillReinterpretationID, Rewrite: reedengine.RenameBoardPolicySkill, RunsWithoutFile: true}}, Spec: reedengine.ConfigSpec},
+ 		{Name: "report", Template: reportconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(reportconfig.LoadConfig), Spec: reportconfig.ConfigSpec},
+ 		{Name: "sampler", Template: samplerengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoadNamed(samplerengine.LoadConfig, "sampler"), Spec: samplerengine.ConfigSpec},
+ 		{Name: "shed", Template: sheddriver.ConfigTemplate, CheckValues: sheddriver.ValidateLocalValues, CheckLoad: checkLoad(sheddriver.LoadConfig), Spec: sheddriver.ConfigSpec},
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index bc00198fe..50a766192 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -220,6 +220,7 @@
+ // The entry is the junction's anchored path, because a slash-free pattern would untrack same-named directories.
+ // Every mutation goes through `mutateGitExclude`, which holds a repo-wide flock and replaces the file by rename.
+ // The `fabric.warp_exclude` key lists paths lym's rendered files occupy; wiring seeds them and never removes one.
++// A hub that sets its own list gains each path a release adds to the template's through a config reinterpretation.
+ //
+ // The lym-anchor subpath is recorded per worktree as the plain `.lym-anchor` marker at the root of its weft branch.
+ // `lymcwd.Resolve` is the reader and treats a present record as truth.
+diff --git a/internal/fabricengine/reinterpret.go b/internal/fabricengine/reinterpret.go
+new file mode 100644
+index 000000000..b9484503b
+--- /dev/null
++++ b/internal/fabricengine/reinterpret.go
+@@ -0,0 +1,78 @@
++// reinterpret.go carries a hub's own fabric.warp_exclude across a release that adds paths to the template's list.
++
++package fabricengine
++
++import (
++	"bytes"
++	"fmt"
++	"slices"
++	"strings"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++)
++
++// TemplateExcludePathsReinterpretationID names the change that added a skill's file to the template's exclude list.
++const TemplateExcludePathsReinterpretationID = "fabric-warp-exclude-template-paths"
++
++// AddTemplateExcludePaths carries a hub fabric.yaml that sets its own fabric.warp_exclude across a release.
++// The release adds paths to the template's list.
++// Each path of the template's list that the hub's list lacks is appended to it, and the rewrite line names those paths.
++// Without them a file lym renders at a worktree's anchor is left unwritten, since the exclude list does not cover it.
++// A file that sets no fabric.warp_exclude takes the template's list and is returned unchanged.
++// A file whose list holds every path of the template's is returned unchanged too.
++// The worktrees argument is unused, as the rewrite judges the file alone.
++func AddTemplateExcludePaths(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	var document yaml.Node
++	if err := yaml.Unmarshal(existing, &document); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the fabric config: %w", err)
++	}
++	if document.Kind != yaml.DocumentNode || len(document.Content) == 0 || document.Content[0].Kind != yaml.MappingNode {
++		return existing, nil, nil, nil
++	}
++	root := document.Content[0]
++	var list *yaml.Node
++	for i := 0; i+1 < len(root.Content); i += 2 {
++		if root.Content[i].Value == ExcludeListKey {
++			list = root.Content[i+1]
++			break
++		}
++	}
++	if list == nil || list.Kind != yaml.ScalarNode {
++		return existing, nil, nil, nil
++	}
++	var template Config
++	if err := yaml.Unmarshal([]byte(ConfigTemplate()), &template); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the fabric template: %w", err)
++	}
++	// A null list keeps its source text, such as "~", in Value, which is no path.
++	var held []string
++	if list.ShortTag() != "!!null" {
++		held = strings.Fields(list.Value)
++	}
++	var missing []string
++	for _, path := range template.WarpExcludePaths() {
++		if !slices.Contains(held, path) {
++			missing = append(missing, path)
++		}
++	}
++	if len(missing) == 0 {
++		return existing, nil, nil, nil
++	}
++	list.Value = strings.Join(append(held, missing...), " ")
++	// A null list keeps its !!null tag otherwise, and the encoder then writes the tag out, which the strict load refuses.
++	list.Tag = "!!str"
++	list.Style = 0
++	var out bytes.Buffer
++	encoder := yaml.NewEncoder(&out)
++	encoder.SetIndent(2)
++	if err := encoder.Encode(&document); err != nil {
++		return nil, nil, nil, fmt.Errorf("write the fabric config: %w", err)
++	}
++	if err := encoder.Close(); err != nil {
++		return nil, nil, nil, fmt.Errorf("write the fabric config: %w", err)
++	}
++	return out.Bytes(), []string{fmt.Sprintf("added %s to %s, the paths of the files lym renders at every worktree's anchor",
++		strings.Join(missing, " "), configengine.KeyName("fabric", ExcludeListKey))}, nil, nil
++}
+diff --git a/internal/fabricengine/reinterpret_test.go b/internal/fabricengine/reinterpret_test.go
+new file mode 100644
+index 000000000..dced5e2f7
+--- /dev/null
++++ b/internal/fabricengine/reinterpret_test.go
+@@ -0,0 +1,70 @@
++// reinterpret_test.go covers AddTemplateExcludePaths over hub fabric.yaml bytes.
++
++package fabricengine_test
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestAddTemplateExcludePaths pins that a hub's own list gains the template's paths it lacks, after its own.
++// It also pins that a file setting no list, or one holding every path, is left unchanged.
++func TestAddTemplateExcludePaths(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name        string
++		input       string
++		want        string
++		wantRewrote string
++	}{
++		{
++			name:        "OwnListLacksPaths",
++			input:       "# hub fabric config\npathspec: _lym-extra\nwarp_exclude: CLAUDE.local.md mine.txt # keep mine\npush_interval_s: 30\n",
++			want:        "# hub fabric config\npathspec: _lym-extra\nwarp_exclude: CLAUDE.local.md mine.txt AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md # keep mine\npush_interval_s: 30\n",
++			wantRewrote: "AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md",
++		},
++		{
++			name:        "OwnListIsNull",
++			input:       "warp_exclude:\n",
++			want:        "warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md\n",
++			wantRewrote: "CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md",
++		},
++		{
++			name:        "OwnListIsTilde",
++			input:       "warp_exclude: ~\n",
++			want:        "warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md\n",
++			wantRewrote: "CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md",
++		},
++		{
++			name:  "OwnListHoldsEveryPath",
++			input: "warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md\n",
++			want:  "warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md\n",
++		},
++		{name: "NoOwnList", input: "pathspec: _lym\n", want: "pathspec: _lym\n"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			rewritten, rewrote, flagged, err := fabricengine.AddTemplateExcludePaths([]byte(tt.input), nil)
++			if err != nil {
++				t.Fatalf("AddTemplateExcludePaths(%q): %v", tt.input, err)
++			}
++			if string(rewritten) != tt.want {
++				t.Errorf("AddTemplateExcludePaths(%q) rewritten = %q; want %q", tt.input, rewritten, tt.want)
++			}
++			if tt.wantRewrote == "" && len(rewrote) != 0 {
++				t.Errorf("AddTemplateExcludePaths(%q) rewrote = %v; want none", tt.input, rewrote)
++			}
++			if tt.wantRewrote != "" && (len(rewrote) != 1 || !strings.Contains(rewrote[0], tt.wantRewrote)) {
++				t.Errorf("AddTemplateExcludePaths(%q) rewrote = %v; want one line naming %q", tt.input, rewrote, tt.wantRewrote)
++			}
++			if len(flagged) != 0 {
++				t.Errorf("AddTemplateExcludePaths(%q) flagged = %v; want none", tt.input, flagged)
++			}
++		})
++	}
++}
+diff --git a/internal/fabricengine/template.yaml b/internal/fabricengine/template.yaml
+index 75e5c937c..5ed23faa2 100644
+--- a/internal/fabricengine/template.yaml
++++ b/internal/fabricengine/template.yaml
+@@ -1,6 +1,6 @@
+ branch_prefix: ${env:LYM_BRANCH_PREFIX:-}  # prefix prepended to the slug of each new pair (e.g. "hanf/"); a pair keeps the branch name it was made with, so the value can change while pairs are live; a machine key, so each machine may set its own with "lym config fabric --layer machine"; empty = branch == slug
+ pathspec: ""  # OPTIONAL per-repo directory path(s) relative to worktree root, whitespace-separated; _lym and .lym are structural and injected in code by internal/fabricengine, never read from here
+-warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json  # OPTIONAL paths relative to a warp worktree's anchor, whitespace-separated, excluded through the warp repository's info/exclude; separate from fabric.pathspec and never wired as a junction
++warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md  # OPTIONAL paths relative to a warp worktree's anchor, whitespace-separated, excluded through the warp repository's info/exclude; separate from fabric.pathspec and never wired as a junction
+ secret_paths: ""  # OPTIONAL secret-file patterns, whitespace-separated, that fabric's commits and webster's record-batch refuse to add, on top of the patterns lym ships; a pattern holding a slash matches the whole repository-relative path, any other the file's base name
+ push_interval_s: 60  # seconds between two pushes of one branch lym owns while pushing works; a value below 1 is floored to 1; a machine key
+ push_ceiling_s: 300  # the most seconds a retry of a failed push or network call waits; a value below fabric.push_interval_s is raised to it; a machine key
+diff --git a/internal/heddlecli/cli_integration_test.go b/internal/heddlecli/cli_integration_test.go
+index 92f85a1e8..8b42ec010 100644
+--- a/internal/heddlecli/cli_integration_test.go
++++ b/internal/heddlecli/cli_integration_test.go
+@@ -270,6 +270,7 @@ func TestHeddleCLI(t *testing.T) {
+ 			map[string]any{"target": "codex-file", "files": []any{"AGENTS.override.md"}},
+ 			map[string]any{"target": "agents-file", "files": []any{"CLAUDE.local.md", "AGENTS.override.md"}},
+ 			map[string]any{"target": "claude-settings", "files": []any{heddleengine.ClaudeSettingsFile}},
++			map[string]any{"target": "board-policy-skill", "files": []any{heddleengine.BoardPolicySkillFile}},
+ 		}
+ 		if got := listed.Raw["file_targets"]; !reflect.DeepEqual(got, wantFileTargets) {
+ 			t.Errorf("list file_targets = %v; want %v", got, wantFileTargets)
+diff --git a/internal/heddlecli/doc.go b/internal/heddlecli/doc.go
+index a1b151e7c..f1964237d 100644
+--- a/internal/heddlecli/doc.go
++++ b/internal/heddlecli/doc.go
+@@ -22,6 +22,7 @@
+ // `set` takes `--text-file <path>` (`-` reads stdin), `--order <n>` and `--targets <a,b>`.
+ // It changes only the fields given; a new entry needs all three.
+ // An entry aimed at `claude-settings` holds one JSON object and names no text target beside it.
++// An entry aimed at `board-policy-skill` adds a hub rule to the `board-policy` skill, after lym's own policy.
+ // Both take the Bolt write lock, load the store, apply the change, save it, render `HEDDLE.md` and release the lock.
+ // They then render every file target into every live worktree of the hub: the prime, beams and task pairs.
+ // So an agent in a running worktree takes the change at its next compaction instead of waiting for a hand render.
+diff --git a/internal/heddlecli/verbs.go b/internal/heddlecli/verbs.go
+index 8d9b0ce10..8b24ca9a0 100644
+--- a/internal/heddlecli/verbs.go
++++ b/internal/heddlecli/verbs.go
+@@ -226,7 +226,9 @@ slug lym ships is refused: shipped entries change only with a lym release.
+ claude-file reaches Claude sessions alone, codex-file Codex sessions alone, and
+ agents-file both. agents-prompt is the prompt target both engines share. An
+ entry aimed at claude-settings holds one JSON object and no other target; every
+-render merges it into that file.
++render merges it into that file. board-policy-skill renders the board-policy
++skill that orch and board sessions load: lym's own board policy first, then
++each repository entry aimed at it, which wins where the two differ.
+ 
+ The change is saved under the Bolt write lock with HEDDLE.md, the overview of
+ every entry, rendered beside it. Every file target is then rendered into every
+diff --git a/internal/heddleengine/board-policy.md b/internal/heddleengine/board-policy.md
+new file mode 100644
+index 000000000..7549fb500
+--- /dev/null
++++ b/internal/heddleengine/board-policy.md
+@@ -0,0 +1,92 @@
++## What it covers
++
++This is how a session that keeps the board for the operator decides what to write and when.
++The commands that read and write the board are in the `ly:board` skill.
++A rule under "This repository's instructions" at the end of this skill is this hub's own;
++where it differs from a rule above it, the hub's rule wins.
++
++## Notes
++
++- A proposal goes on the board as a note at once, never held in your head.
++- One finding per note, written as what was seen plus the idea; never append a finding to a note about something else.
++- A finding essentially the same as an existing note, or a correction to its subject, goes into that note;
++  any other finding stays its own note, even when its work overlaps another entry.
++  Notes are bundled only when the operator promotes them into a task.
++- A note that must wait for another entry, such as a running task, carries that entry in its `depends_on`, set with `lym board set-deps`;
++  the board then shows what it waits for, and the promoted task keeps it.
++- A board body holds the current design only.
++  When a newer design, decision or answer replaces part of an entry's body, rewrite the body so it holds only what stands now.
++  Remove the replaced drafts, recommendations and open questions in the same write, never keeping them under a "this replaces everything above" line.
++  Bolt's git history keeps the old text.
++- An operator decision made in chat on an entry no run holds is written into that entry's body in the same turn.
++- Every entry carries the labels of the modules it touches beside its type label, an imported issue included.
++- Never set a priority on a board entry unless the operator names one.
++- Triage drafts stay off the board.
++  Show a proposal for curating the board in chat and keep its draft in `.scratch/`;
++  change the board only after the operator decides.
++
++## Tasks
++
++- Which notes become a task, and when a task is released for its run, is the operator's call:
++  propose the bundle and its release, and merge, promote or release only after the operator approves that bundle.
++- A question is never a go-ahead.
++  Release a task only on the operator's explicit go-ahead naming that release.
++  Never infer it from a rejected alternative or from an answer to another question.
++  A release is `lym board set-status '{"slug":"<slug>","status":null}'`; a new task is `draft` until then.
++- Fewer and larger tasks: bundle notes whose fixes touch the same packages into one run.
++  A shared theme is not enough; notes about different packages stay in different tasks.
++- Leave `recipe` empty, so the task takes the hub's `default_recipe`, which is `darn` unless the hub changed it.
++  Never set `recipe: tapestry` on a board entry.
++- Pick a darn task's `profile` by its work:
++  `docs` for docs, benches, studies and trials;
++  else `solid` for data risk, a wide change, a bundle or several bugs;
++  else `light`.
++  A part of a task that looks large raises the task's profile and stays in that task.
++- Tapestry-sized work is proposed as a `motif` task, with `recipe: motif`.
++  Its Motif stores the approved decision record and makes the entry a Sketch;
++  promoting the Sketch runs raddle, which splits it into tasks or a project.
++  The Sketch waits until it is promoted, so a design decided now can be split later, on code that is still changing.
++  A project's release is one release: it releases its draft members at once, and the project keeps the whole record.
++  Raddle chooses each part's recipe, jacquard or darn, and that choice stands:
++  never change, on your own judgment, the recipe of a task raddle filed; the operator may still name darn for it.
++- A rename is a task of its own: mechanical, done by script, with nothing else in it.
++  It runs alone, with no other run in flight:
++  it depends on every task released before it, and every task made before it lands depends on it.
++- A bench, spike or other exploration the operator approves runs as a task with profile `docs`.
++  It runs in its own worktree, so its report lands as a commit.
++  Its body states an exact cap on runs:
++  inputs, models, efforts and repeats by number, one or two inputs unless the operator names more.
++  It never uses an open word such as "many".
++- A full board body is no reason to lower a task's Discussion rounds:
++  Discussion explores the code, bounds the scope and weighs the impact, which a body does not do.
++- A task that needs other review rounds than its recipe's default profile sets a ladder profile in its `profile` field.
++  The ladder's profiles are `speed`, `light`, `solid` and `wide`; set one before the task's batten run starts.
++  The task gets hand-written `run_settings` for its review bounds only when no profile fits.
++- A task's regression scope that the operator decides while discussing it goes in its board entry's `run_settings`.
++  Set it before the task's batten run starts.
++  The forms are `{"drift": {"scope": "full"}}`, `{"drift": {"scope": "off"}}` and `{"drift": {"scope": "partial", "skip": ["<test>", ...]}}`.
++  Drift-Baseline then records it and spawns no agent, which otherwise decides the scope.
++
++## Entries a run holds
++
++- A task whose run has started is frozen: a new finding becomes its own note, even when it fits the task.
++- A decision on a task a run holds, and anything about a run in flight, is the orch's:
++  the orch of the task's worktree records it on the run.
++
++## A session opened for board work
++
++A session opened from the prime's `board` status-bar button exists for one or a few board cases,
++and the board holds all its state.
++
++- Read the board, and the code a case needs, yourself.
++- Talk each case through with the operator before writing it.
++  Then write, merge or remove notes, promote notes to tasks and release tasks as the sections above say.
++- A Sketch is split by promoting it to its raddle task, never by hand.
++  Split any other entry into tasks on the operator's approval:
++  each part is a task with its own body and its `depends_on` set;
++  no two parts that run in parallel change the same package.
++  For a discussed entry, each part's body carries the part of the decision record it builds.
++  `lym board get --record` prints the record.
++  Only lym flags an entry discussed, so each part still runs its own Discussion.
++- A case that belongs to the orch, under Entries a run holds, goes back to the operator naming the orch.
++- When the cases are written, say so in one line; the operator closes the session, and nothing needs handing off.
+diff --git a/internal/heddleengine/doc.go b/internal/heddleengine/doc.go
+index 30b9218fb..c99a360cd 100644
+--- a/internal/heddleengine/doc.go
++++ b/internal/heddleengine/doc.go
+@@ -1,7 +1,8 @@
+ // Package heddleengine holds heddle's instruction layers and renders them.
+ // Two layers hold entries of instruction text, each aimed at targets of a table that is this package's code.
+ // The shipped layer is lym's own: shipped.json, embedded in the binary, read-only and changed only by a lym release.
+-// One shipped entry, `lym-glossary`, comes from glossary.md instead, so its terms are edited as markdown.
++// Two shipped entries come from markdown files instead, so their text is edited as markdown:
++// `lym-glossary` from glossary.md, and `lym-board-policy` from board-policy.md.
+ // The repository layer is heddle.json at the Bolt checkout's root, which the `lym heddle` verbs write.
+ // The file targets are the one place a per-worktree file lym seeds is declared, so a new such file is a new target.
+ // heddle.json carries a format version, which a save writes and a read keeps.
+@@ -28,6 +29,13 @@
+ // so a session started by hand runs at the effort lym's own launches default to.
+ // A setting that differs per session or role stays in the settings document a session is launched with.
+ //
++// A skill target is a file target rendered as a project skill's SKILL.md under the anchor's `.claude/skills`.
++// The file opens with the skill's frontmatter, its name and description fixed by the target's row, and then the marker.
++// A Claude session started in the worktree lists the skill by its bare name, and a Codex session reads the file by path.
++// The board-policy-skill target is the `board-policy` skill.
++// The shipped `lym-board-policy` entry, embedded from board-policy.md, holds lym's board policy.
++// A repository entry aimed at the target adds a rule of the hub's own.
++//
+ // RenderOverview writes HEDDLE.md at the Bolt checkout's root, beside heddle.json.
+ // It holds no state of its own: every `lym heddle` write, Bolt replay and hub config reconcile renders it afresh.
+ //
+diff --git a/internal/heddleengine/overview.go b/internal/heddleengine/overview.go
+index c906f7745..aa4dad2b0 100644
+--- a/internal/heddleengine/overview.go
++++ b/internal/heddleengine/overview.go
+@@ -168,6 +168,8 @@ func placeReach(target Target) string {
+ 	case target.JSONObject:
+ 		return "Merged into the file at every worktree's anchor; a key the file holds that heddle never set stays.\n" +
+ 			"What heddle merges in, with the entry that sets each key:"
++	case target.Skill != "":
++		return "Rendered at every worktree's anchor as the `" + target.Skill + "` skill, which a session loads by that name."
+ 	}
+ 	return "Rendered at every worktree's anchor."
+ }
+diff --git a/internal/heddleengine/render.go b/internal/heddleengine/render.go
+index 3c4097a5d..01b01020e 100644
+--- a/internal/heddleengine/render.go
++++ b/internal/heddleengine/render.go
+@@ -20,6 +20,7 @@ import (
+ )
+ 
+ // Marker opens every file heddle renders, so a later render knows the file is its own to replace or remove.
++// In a skill's file it follows the frontmatter, which must open that file.
+ const Marker = "<!-- rendered by lym heddle: change it with lym heddle set, never by hand -->"
+ 
+ // DefaultBoltLockWait is how long a render waits for the Bolt write lock when its Renderer sets no wait.
+@@ -128,7 +129,7 @@ func (r Renderer) Render(req RenderRequest) (Report, error) {
+ 		if err != nil && !errors.Is(err, os.ErrNotExist) {
+ 			return report, fmt.Errorf("read %s: %w", path, err)
+ 		}
+-		marked := err == nil && strings.HasPrefix(string(existing), Marker)
++		marked := err == nil && renderedByHeddle(string(existing))
+ 		if !held {
+ 			if marked {
+ 				if err := os.Remove(path); err != nil {
+@@ -258,9 +259,29 @@ func removeTempDir(dir string) error {
+ 	return nil
+ }
+ 
++// renderedByHeddle reports whether content is a file heddle rendered:
++// it opens with Marker, or with a frontmatter block and then Marker, as a skill target's file does.
++func renderedByHeddle(content string) bool {
++	if rest, found := strings.CutPrefix(content, frontmatterFence+"\n"); found {
++		if _, body, closed := strings.Cut(rest, "\n"+frontmatterFence+"\n"); closed {
++			content = strings.TrimLeft(body, "\n")
++		}
++	}
++	return strings.HasPrefix(content, Marker)
++}
++
++// frontmatterFence opens and closes a skill file's frontmatter.
++const frontmatterFence = "---"
++
++// skillFrontmatter returns the frontmatter that opens the file of the skill target target:
++// the skill's name and description, which a session's skill listing shows.
++func skillFrontmatter(target Target) string {
++	return strings.Join([]string{frontmatterFence, "name: " + target.Skill, "description: " + target.SkillDescription, frontmatterFence}, "\n")
++}
++
+ // fileText builds the text a file target renders to at anchor from the layered entries that name it.
+ // It reports false when none does.
+-// It opens with Marker.
++// It opens with Marker, which a skill target's frontmatter precedes.
+ // The shipped layer's texts follow under their own heading.
+ // The repository's texts follow them, under a heading of their own only when shipped texts precede them.
+ // The claude-file target imports the AGENTS.md files the anchor holds when the anchor holds no CLAUDE.md.
+@@ -292,6 +313,9 @@ func fileText(target Target, anchor string, entries []LayeredEntry) (text string
+ 		return "", false, nil
+ 	}
+ 	parts := []string{Marker}
++	if target.Skill != "" {
++		parts = []string{skillFrontmatter(target), Marker}
++	}
+ 	switch target.Name {
+ 	case claudeFileTarget:
+ 		if !fileExists(filepath.Join(anchor, "CLAUDE.md")) && !fileExists(filepath.Join(anchor, ".claude", "CLAUDE.md")) {
+diff --git a/internal/heddleengine/render_integration_test.go b/internal/heddleengine/render_integration_test.go
+index fee629af1..f818f934d 100644
+--- a/internal/heddleengine/render_integration_test.go
++++ b/internal/heddleengine/render_integration_test.go
+@@ -51,7 +51,7 @@ func TestRender_WritesAtTheAnchorAndLeavesNoUntrackedFile(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("Render() = %v", err)
+ 			}
+-			files := []string{"CLAUDE.local.md", "AGENTS.override.md", heddleengine.ClaudeSettingsFile}
++			files := []string{"CLAUDE.local.md", "AGENTS.override.md", heddleengine.ClaudeSettingsFile, heddleengine.BoardPolicySkillFile}
+ 			if !slices.Equal(report.Written, files) || len(report.Warnings) != 0 {
+ 				t.Errorf("Render() report = %+v; want %v written and no warnings", report, files)
+ 			}
+diff --git a/internal/heddleengine/render_test.go b/internal/heddleengine/render_test.go
+index 8f50342ac..06c8fc8e6 100644
+--- a/internal/heddleengine/render_test.go
++++ b/internal/heddleengine/render_test.go
+@@ -36,7 +36,7 @@ func newRenderFixture(t *testing.T, store Store) renderFixture {
+ 		anchor:   t.TempDir(),
+ 		scratch:  t.TempDir(),
+ 		bolt:     t.TempDir(),
+-		excluded: []string{"CLAUDE.local.md", "AGENTS.override.md", ".heddle", ClaudeSettingsFile},
++		excluded: []string{"CLAUDE.local.md", "AGENTS.override.md", ".heddle", ClaudeSettingsFile, BoardPolicySkillFile},
+ 	}
+ 	saveStore(t, fixture.bolt, store)
+ 	return fixture
+@@ -335,7 +335,7 @@ func TestRender(t *testing.T) {
+ 		if want := codexFileWant(""); f.readAnchor(t, "AGENTS.override.md") != want {
+ 			t.Errorf("AGENTS.override.md = %q; want %q, the shipped section alone", f.readAnchor(t, "AGENTS.override.md"), want)
+ 		}
+-		if want := []string{"CLAUDE.local.md", "AGENTS.override.md", ClaudeSettingsFile}; !slices.Equal(report.Written, want) || len(report.Warnings) != 0 {
++		if want := []string{"CLAUDE.local.md", "AGENTS.override.md", ClaudeSettingsFile, BoardPolicySkillFile}; !slices.Equal(report.Written, want) || len(report.Warnings) != 0 {
+ 			t.Errorf("report = %+v; want %v written", report, want)
+ 		}
+ 		if f.anchorHas(".heddle") {
+@@ -343,6 +343,31 @@ func TestRender(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("SkillTargetOpensWithItsFrontmatterAndKeepsTheHubsRulesLast", func(t *testing.T) {
++		t.Parallel()
++		f := newRenderFixture(t, Store{Entries: []Entry{entryFor("motif-rule", "## Motifs\n\nPropose a motif only for three or more tasks.", 10, "board-policy-skill")}})
++		mustRender(t, f)
++		policy, _ := shippedStore.Get(BoardPolicySlug)
++		frontmatter := "---\nname: board-policy\ndescription: " + boardPolicySkillDescription + "\n---"
++		want := strings.Join([]string{frontmatter, Marker, shippedHeading, policy.Text, repositoryHeading, "## Motifs\n\nPropose a motif only for three or more tasks."}, "\n\n") + "\n"
++		if got := f.readAnchor(t, BoardPolicySkillFile); got != want {
++			t.Errorf("%s = %q; want %q", BoardPolicySkillFile, got, want)
++		}
++
++		saveStore(t, f.bolt, Store{})
++		report := mustRender(t, f)
++		want = strings.Join([]string{frontmatter, Marker, shippedHeading, policy.Text}, "\n\n") + "\n"
++		if got := f.readAnchor(t, BoardPolicySkillFile); got != want || len(report.Warnings) != 0 {
++			t.Errorf("re-rendered %s = %q, warnings %v; want %q and no warning", BoardPolicySkillFile, got, report.Warnings, want)
++		}
++
++		f.writeAnchor(t, BoardPolicySkillFile, "---\nname: board-policy\n---\n\nmine\n")
++		report = mustRender(t, f)
++		if got := f.readAnchor(t, BoardPolicySkillFile); got != "---\nname: board-policy\n---\n\nmine\n" || !slices.Contains(report.Unwritten, BoardPolicySkillFile) {
++			t.Errorf("unmarked %s = %q, unwritten %v; want it left alone and reported", BoardPolicySkillFile, got, report.Unwritten)
++		}
++	})
++
+ 	t.Run("AgentsFileRendersIntoBothFiles", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newRenderFixture(t, Store{Entries: []Entry{
+@@ -431,7 +456,7 @@ func TestRender(t *testing.T) {
+ 				t.Errorf("AGENTS.override.md lacks the shipped section %q", heading)
+ 			}
+ 		}
+-		if want := []string{"CLAUDE.local.md", "AGENTS.override.md", ClaudeSettingsFile}; !slices.Equal(report.Written, want) {
++		if want := []string{"CLAUDE.local.md", "AGENTS.override.md", ClaudeSettingsFile, BoardPolicySkillFile}; !slices.Equal(report.Written, want) {
+ 			t.Errorf("report = %+v; want %v written", report, want)
+ 		}
+ 	})
+diff --git a/internal/heddleengine/shipped.go b/internal/heddleengine/shipped.go
+index 814d43258..019cd862f 100644
+--- a/internal/heddleengine/shipped.go
++++ b/internal/heddleengine/shipped.go
+@@ -1,4 +1,5 @@
+-// shipped.go holds the shipped layer: lym's own instruction entries, embedded in the binary in heddle.json's format.
++// shipped.go holds the shipped layer: lym's own instruction entries.
++// They are embedded in the binary in heddle.json's format and, for the glossary and the board policy, as markdown.
+ // It also holds the layered read that puts them ahead of the repository's entries, with any lym override in force.
+ 
+ package heddleengine
+@@ -36,15 +37,29 @@ var shippedJSON []byte
+ //go:embed glossary.md
+ var glossaryText string
+ 
++//go:embed board-policy.md
++var boardPolicyText string
++
+ const (
+ 	// GlossarySlug is the slug of the shipped entry that carries lym's glossary to every orch session.
+ 	GlossarySlug = "lym-glossary"
+ 	// glossaryOrder places the glossary after every entry of shipped.json.
+ 	glossaryOrder = 300
++	// BoardPolicySlug is the slug of the shipped entry that holds lym's board policy, the opening of the board-policy skill.
++	BoardPolicySlug = "lym-board-policy"
++	// boardPolicyOrder places the board policy after the glossary.
++	boardPolicyOrder = 400
+ )
+ 
++// markdownEntries are the shipped entries whose text is embedded from a markdown file beside shipped.json,
++// so their text is edited as markdown.
++var markdownEntries = []Entry{
++	{Slug: GlossarySlug, Text: strings.TrimRight(glossaryText, "\n"), Order: glossaryOrder, Targets: []string{OrchPromptTarget}},
++	{Slug: BoardPolicySlug, Text: strings.TrimRight(boardPolicyText, "\n"), Order: boardPolicyOrder, Targets: []string{boardPolicySkillTarget}},
++}
++
+ // shippedStore is the shipped layer, decoded and checked once at package load.
+-var shippedStore = withGlossary(decodeShipped(shippedJSON))
++var shippedStore = withMarkdownEntries(decodeShipped(shippedJSON), markdownEntries)
+ 
+ // Glossary returns lym's glossary: one line per lym term, with its meaning and the words never to use for it.
+ // It is kept apart from shipped.json so a term is edited as markdown.
+@@ -52,17 +67,18 @@ func Glossary() string {
+ 	return glossaryText
+ }
+ 
+-// withGlossary returns store with the glossary entry added, aimed at the orch-prompt target.
+-// It panics when the entry is invalid or its slug is taken, since either is a bug in the lym build itself.
+-func withGlossary(store Store) Store {
+-	entry := Entry{Slug: GlossarySlug, Text: strings.TrimRight(glossaryText, "\n"), Order: glossaryOrder, Targets: []string{OrchPromptTarget}}
+-	if err := ValidateEntry(entry); err != nil {
+-		panic(fmt.Sprintf("heddleengine: the glossary entry is invalid: %v", err))
+-	}
+-	if _, found := store.Get(GlossarySlug); found {
+-		panic(fmt.Sprintf("heddleengine: shipped.json holds the glossary's slug %q", GlossarySlug))
++// withMarkdownEntries returns store with entries added.
++// It panics when an entry is invalid or its slug is taken, since either is a bug in the lym build itself.
++func withMarkdownEntries(store Store, entries []Entry) Store {
++	for _, entry := range entries {
++		if err := ValidateEntry(entry); err != nil {
++			panic(fmt.Sprintf("heddleengine: the shipped markdown entry %q is invalid: %v", entry.Slug, err))
++		}
++		if _, found := store.Get(entry.Slug); found {
++			panic(fmt.Sprintf("heddleengine: the shipped layer holds the slug %q twice", entry.Slug))
++		}
++		store.Entries = append(store.Entries, entry)
+ 	}
+-	store.Entries = append(store.Entries, entry)
+ 	return store
+ }
+ 
+diff --git a/internal/heddleengine/store_test.go b/internal/heddleengine/store_test.go
+index 1d627bb00..114f340b1 100644
+--- a/internal/heddleengine/store_test.go
++++ b/internal/heddleengine/store_test.go
+@@ -192,6 +192,7 @@ func TestStore(t *testing.T) {
+ 			{"lym-session-scope", "claude-settings", "", false},
+ 			{"lym-prompt-suggestion-off", "claude-settings", "", false},
+ 			{"lym-glossary", "orch-prompt", "## ", true},
++			{"lym-board-policy", "board-policy-skill", "## What it covers", false},
+ 		}
+ 		ordered := shippedStore.Ordered()
+ 		if len(ordered) != len(tests) {
+diff --git a/internal/heddleengine/target.go b/internal/heddleengine/target.go
+index 494a86a56..5a9e161d0 100644
+--- a/internal/heddleengine/target.go
++++ b/internal/heddleengine/target.go
+@@ -5,6 +5,7 @@ package heddleengine
+ import (
+ 	"slices"
+ 
++	"github.com/Knatte18/loomyard/internal/agentconfig"
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ )
+ 
+@@ -37,6 +38,15 @@ const CodexOverrideInstructionsFile = "AGENTS.override.md"
+ // the local Claude Code settings every Claude session started in the worktree loads.
+ const ClaudeSettingsFile = ".claude/settings.local.json"
+ 
++// BoardPolicySkillFile is the anchor-relative file the board-policy-skill target renders into:
++// the project skill a Claude session started in the worktree lists, and a Codex session reads by path.
++const BoardPolicySkillFile = agentconfig.ProjectSkillsDir + "/" + agentconfig.BoardPolicySkill + "/SKILL.md"
++
++// boardPolicySkillDescription is the board-policy skill's description, which a session's skill listing shows.
++const boardPolicySkillDescription = "The policy for keeping the board on the operator's behalf — one finding per note, " +
++	"a body holds the current design only, propose bundles and wait for approval, release only on a named go-ahead, " +
++	"and this hub's own rules after lym's. Used beside `ly:board`, which holds the commands."
++
+ const (
+ 	// claudeFileTarget is the file target rendered into CLAUDE.local.md, the instructions a Claude session reads.
+ 	claudeFileTarget = "claude-file"
+@@ -50,6 +60,9 @@ const (
+ 	agentsPromptTarget = "agents-prompt"
+ 	// claudeSettingsTarget is the JSON-object file target merged into ClaudeSettingsFile.
+ 	claudeSettingsTarget = "claude-settings"
++	// boardPolicySkillTarget is the skill target rendered into BoardPolicySkillFile.
++	// It holds the board policy every session keeping the board loads.
++	boardPolicySkillTarget = "board-policy-skill"
+ )
+ 
+ // Target is one place an entry's text is delivered to.
+@@ -62,15 +75,19 @@ const (
+ // Engine must equal the session's engine, and Role must match the session's role or a numbered sibling of it;
+ // an empty field narrows nothing.
+ // A single-engine file target names its engine too, which keys its entries to that engine; it narrows no prompt.
++// Skill marks a skill target: a file target rendered as the SKILL.md of the skill it names.
++// The file opens with frontmatter that carries that name and SkillDescription.
+ type Target struct {
+-	Name        string
+-	Delivery    string
+-	File        string
+-	ReRender    []string
+-	JSONObject  bool
+-	RendersInto []string
+-	Engine      string
+-	Role        string
++	Name             string
++	Delivery         string
++	File             string
++	ReRender         []string
++	JSONObject       bool
++	RendersInto      []string
++	Engine           string
++	Role             string
++	Skill            string
++	SkillDescription string
+ }
+ 
+ // targetTable holds one row per target; a further target is one new row.
+@@ -79,6 +96,7 @@ var targetTable = []Target{
+ 	{Name: codexFileTarget, Delivery: DeliveryFile, File: CodexOverrideInstructionsFile, ReRender: []string{"AGENTS.md", CodexOverrideInstructionsFile}, Engine: codexEngine},
+ 	{Name: agentsFileTarget, Delivery: DeliveryFile, RendersInto: []string{claudeFileTarget, codexFileTarget}},
+ 	{Name: claudeSettingsTarget, Delivery: DeliveryFile, File: ClaudeSettingsFile, JSONObject: true},
++	{Name: boardPolicySkillTarget, Delivery: DeliveryFile, File: BoardPolicySkillFile, Skill: agentconfig.BoardPolicySkill, SkillDescription: boardPolicySkillDescription},
+ 	{Name: "claude-prompt", Delivery: DeliveryPrompt, Engine: claudeEngine},
+ 	{Name: "codex-prompt", Delivery: DeliveryPrompt, Engine: codexEngine},
+ 	{Name: OrchPromptTarget, Delivery: DeliveryPrompt, Role: agentname.RoleOrch},
+diff --git a/internal/reedengine/config_test.go b/internal/reedengine/config_test.go
+index 39d98ef24..2a21467b4 100644
+--- a/internal/reedengine/config_test.go
++++ b/internal/reedengine/config_test.go
+@@ -117,7 +117,7 @@ func TestLoadConfig_TemplateDefaultsResolve(t *testing.T) {
+ 		{Label: "code", Run: "lym ide spawn {slug}"},
+ 		{Label: "terminal", Run: "lym reed window {worktree}"},
+ 		{Label: "agent", Run: "cd {worktree} && lym shuttle agent --name {answer} --model 'opus[high]'", Ask: "Agent name (lowercase letters/digits/dashes; spaces become dashes):", AskDefault: "agent"},
+-		{Label: "board", Run: "cd {worktree} && lym shuttle open --role {answer} --model 'opus[high]' --skill scribe:prose --skill scribe:conversation --skill ly:board-policy --skill ly:board", Ask: "Board agent name (lowercase letters/digits/dashes; spaces become dashes):", AskDefault: "board"},
++		{Label: "board", Run: "cd {worktree} && lym shuttle open --role {answer} --model 'opus[high]' --skill scribe:prose --skill scribe:conversation --skill board-policy --skill ly:board", Ask: "Board agent name (lowercase letters/digits/dashes; spaces become dashes):", AskDefault: "board"},
+ 		{Label: "distill", Run: "lym orch distill", Confirm: "Distill the orch?"},
+ 		{Label: "refresh", Run: "lym orch refresh", Confirm: "Refresh the orch?"},
+ 		{Label: "stop", Run: "lym beam stop --all", Confirm: "Stop every orch, dobby, run and reed session of the hub on this machine?"},
+diff --git a/internal/reedengine/reinterpret.go b/internal/reedengine/reinterpret.go
+new file mode 100644
+index 000000000..ec9774acf
+--- /dev/null
++++ b/internal/reedengine/reinterpret.go
+@@ -0,0 +1,42 @@
++// reinterpret.go names reed.yaml's reinterpretations and carries the board policy skill's rename across hub files.
++
++package reedengine
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++
++	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/configengine"
++)
++
++// BoardPolicySkillReinterpretationID names the change that renamed the board-policy skill in reed's shortcuts.
++const BoardPolicySkillReinterpretationID = "reed-board-policy-skill"
++
++// RenameBoardPolicySkill carries a hub's reed.yaml across the board policy skill's rename.
++// It renames the skill in the hub's base file, which existing holds, nil when the hub has none.
++// A worktree's own reed.yaml stacks above the base file and is never rewritten,
++// so each one that still names the retired skill is flagged with the way forward.
++func RenameBoardPolicySkill(existing []byte, worktrees []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	rewritten, rewrote, flagged, err = agentconfig.RenameBoardPolicySkill(existing, worktrees)
++	if err != nil {
++		return nil, nil, nil, err
++	}
++	for _, worktree := range worktrees {
++		file := configengine.ConfigFile(worktree.Anchor, "reed")
++		data, readErr := os.ReadFile(file)
++		if errors.Is(readErr, fs.ErrNotExist) {
++			continue
++		}
++		if readErr != nil {
++			return nil, nil, nil, fmt.Errorf("read %s: %w", file, readErr)
++		}
++		if _, renames, _, _ := agentconfig.RenameBoardPolicySkill(data, nil); len(renames) > 0 {
++			flagged = append(flagged, fmt.Sprintf("%s names the skill %s, which no longer ships; way forward: replace it with %s and commit",
++				file, agentconfig.RetiredBoardPolicySkill, agentconfig.BoardPolicySkill))
++		}
++	}
++	return rewritten, rewrote, flagged, nil
++}
+diff --git a/internal/reedengine/reinterpret_test.go b/internal/reedengine/reinterpret_test.go
+new file mode 100644
+index 000000000..8149c8147
+--- /dev/null
++++ b/internal/reedengine/reinterpret_test.go
+@@ -0,0 +1,65 @@
++// reinterpret_test.go covers RenameBoardPolicySkill over a hub's base reed.yaml and its worktrees' own files.
++
++package reedengine_test
++
++import (
++	"os"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestRenameBoardPolicySkill pins that the base file is renamed.
++// It also pins that a worktree's own file naming the retired skill is flagged.
++// A worktree file already naming the new skill, or absent, is not flagged.
++func TestRenameBoardPolicySkill(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name        string
++		base        string
++		worktree    string
++		hasWorktree bool
++		wantBase    string
++		wantFlagged bool
++	}{
++		{name: "RetiredNameInBase", base: "run: ly:board-policy\n", wantBase: "run: board-policy\n"},
++		{name: "RetiredNameInWorktreeFile", hasWorktree: true, worktree: "run: ly:board-policy\n", wantFlagged: true},
++		{name: "NewNameInWorktreeFile", hasWorktree: true, worktree: "run: board-policy\n"},
++		{name: "NoWorktreeFile"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			anchor := t.TempDir()
++			if tt.hasWorktree {
++				if err := os.MkdirAll(configengine.ConfigDir(anchor), 0o755); err != nil {
++					t.Fatalf("mkdir config dir: %v", err)
++				}
++				if err := os.WriteFile(configengine.ConfigFile(anchor, "reed"), []byte(tt.worktree), 0o644); err != nil {
++					t.Fatalf("write worktree reed.yaml: %v", err)
++				}
++			}
++			var base []byte
++			if tt.base != "" {
++				base = []byte(tt.base)
++			}
++			rewritten, _, flagged, err := reedengine.RenameBoardPolicySkill(base, []configengine.HubWorktree{{Name: "w", Anchor: anchor}})
++			if err != nil {
++				t.Fatalf("RenameBoardPolicySkill: %v", err)
++			}
++			if string(rewritten) != tt.wantBase {
++				t.Errorf("RenameBoardPolicySkill base = %q; want %q", rewritten, tt.wantBase)
++			}
++			if tt.wantFlagged && (len(flagged) != 1 || !strings.Contains(flagged[0], configengine.ConfigFile(anchor, "reed"))) {
++				t.Errorf("RenameBoardPolicySkill flagged = %v; want one line naming the worktree's reed.yaml", flagged)
++			}
++			if !tt.wantFlagged && len(flagged) != 0 {
++				t.Errorf("RenameBoardPolicySkill flagged = %v; want none", flagged)
++			}
++		})
++	}
++}
+diff --git a/internal/reedengine/template_posix.yaml b/internal/reedengine/template_posix.yaml
+index 3edc063f8..6f3c3c5fa 100644
+--- a/internal/reedengine/template_posix.yaml
++++ b/internal/reedengine/template_posix.yaml
+@@ -68,7 +68,7 @@ buttons:  # status-bar buttons in the groups reed.buttons.task, reed.buttons.bea
+     - label: board
+       ask: "Board agent name (lowercase letters/digits/dashes; spaces become dashes):"
+       ask_default: board
+-      run: "cd {worktree} && lym shuttle open --role {answer} --model 'opus[high]' --skill scribe:prose --skill scribe:conversation --skill ly:board-policy --skill ly:board"
++      run: "cd {worktree} && lym shuttle open --role {answer} --model 'opus[high]' --skill scribe:prose --skill scribe:conversation --skill board-policy --skill ly:board"
+     - label: distill
+       run: lym orch distill
+       confirm: Distill the orch?
+diff --git a/internal/reedengine/template_windows.yaml b/internal/reedengine/template_windows.yaml
+index 212b38bbe..26d2db29d 100644
+--- a/internal/reedengine/template_windows.yaml
++++ b/internal/reedengine/template_windows.yaml
+@@ -68,7 +68,7 @@ buttons:  # status-bar buttons in the groups reed.buttons.task, reed.buttons.bea
+     - label: board
+       ask: "Board agent name (lowercase letters/digits/dashes; spaces become dashes):"
+       ask_default: board
+-      run: "cd {worktree} && lym shuttle open --role {answer} --model 'opus[high]' --skill scribe:prose --skill scribe:conversation --skill ly:board-policy --skill ly:board"
++      run: "cd {worktree} && lym shuttle open --role {answer} --model 'opus[high]' --skill scribe:prose --skill scribe:conversation --skill board-policy --skill ly:board"
+     - label: distill
+       run: lym orch distill
+       confirm: Distill the orch?
+diff --git a/internal/shuttleengine/claudeengine/scope.go b/internal/shuttleengine/claudeengine/scope.go
+index c53456e73..9b12e9b71 100644
+--- a/internal/shuttleengine/claudeengine/scope.go
++++ b/internal/shuttleengine/claudeengine/scope.go
+@@ -14,6 +14,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/agentconfig"
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+@@ -64,6 +65,8 @@ type sessionScope struct {
+ // Otherwise an installed plugin is on exactly when the session preloads a skill listed under the plugin's name;
+ // it is off.
+ // Every skill of cfg.SkillsOff the session does not preload is off.
++// The board policy's project skill is off in a session that does not preload it.
++// It is rendered into every worktree, so nothing else hides it.
+ // A plugin that is on lists all of its skills: no setting hides one skill of it.
+ // The orch session alone keeps its auto-memory; every other session has it off.
+ // The scope changes no session's tools, so every session keeps the same tool set.
+@@ -91,6 +94,9 @@ func resolveSessionScope(cfg ScopeConfig, installed []string, preloaded []string
+ 			overrides[skill] = skillOff
+ 		}
+ 	}
++	if !loaded[agentconfig.BoardPolicySkill] {
++		overrides[agentconfig.BoardPolicySkill] = skillOff
++	}
+ 
+ 	var scope sessionScope
+ 	if len(plugins) > 0 {
+diff --git a/internal/shuttleengine/claudeengine/scope_test.go b/internal/shuttleengine/claudeengine/scope_test.go
+index 2fee13b5d..680ffb748 100644
+--- a/internal/shuttleengine/claudeengine/scope_test.go
++++ b/internal/shuttleengine/claudeengine/scope_test.go
+@@ -88,26 +88,26 @@ func TestSessionScope_WrittenSettingsPerRole(t *testing.T) {
+ 		{
+ 			name:      "Orch",
+ 			cfg:       enabled,
+-			preloaded: []string{"scribe:prose", "scribe:conversation", "ly:board", "ly:board-policy"},
++			preloaded: []string{"scribe:prose", "scribe:conversation", "ly:board", "board-policy"},
+ 			orch:      true,
+ 			want:      `{"enabledPlugins":{"ly@loomyard":true,"mill@millhouse":false,"prowler@scribe":false,"scribe@scribe":true},"skillOverrides":{"anthropic-skills:docx":"off"}}`,
+ 		},
+ 		{
+ 			name: "OpenedSessionWithoutSkills",
+ 			cfg:  enabled,
+-			want: `{"enabledPlugins":{"ly@loomyard":false,"mill@millhouse":false,"prowler@scribe":false,"scribe@scribe":false},"skillOverrides":{"anthropic-skills:docx":"off","scribe:prose":"off"},"autoMemoryEnabled":false}`,
++			want: `{"enabledPlugins":{"ly@loomyard":false,"mill@millhouse":false,"prowler@scribe":false,"scribe@scribe":false},"skillOverrides":{"anthropic-skills:docx":"off","board-policy":"off","scribe:prose":"off"},"autoMemoryEnabled":false}`,
+ 		},
+ 		{
+ 			name:      "BoardSession",
+ 			cfg:       enabled,
+-			preloaded: []string{"scribe:prose", "scribe:conversation", "ly:board-policy", "ly:board"},
++			preloaded: []string{"scribe:prose", "scribe:conversation", "board-policy", "ly:board"},
+ 			want:      `{"enabledPlugins":{"ly@loomyard":true,"mill@millhouse":false,"prowler@scribe":false,"scribe@scribe":true},"skillOverrides":{"anthropic-skills:docx":"off"},"autoMemoryEnabled":false}`,
+ 		},
+ 		{
+ 			name:      "DarnWriter",
+ 			cfg:       enabled,
+ 			preloaded: []string{"scribe:prose", "scribe:golang-testing"},
+-			want:      `{"enabledPlugins":{"ly@loomyard":false,"mill@millhouse":false,"prowler@scribe":false,"scribe@scribe":true},"skillOverrides":{"anthropic-skills:docx":"off"},"autoMemoryEnabled":false}`,
++			want:      `{"enabledPlugins":{"ly@loomyard":false,"mill@millhouse":false,"prowler@scribe":false,"scribe@scribe":true},"skillOverrides":{"anthropic-skills:docx":"off","board-policy":"off"},"autoMemoryEnabled":false}`,
+ 		},
+ 		{
+ 			name:      "ScopeOff",
+diff --git a/internal/shuttleengine/claudeengine/template.yaml b/internal/shuttleengine/claudeengine/template.yaml
+index 575cfa891..9f8c3f034 100644
+--- a/internal/shuttleengine/claudeengine/template.yaml
++++ b/internal/shuttleengine/claudeengine/template.yaml
+@@ -19,7 +19,7 @@ batching_nudge:  # the after-tool-call hook that adds one line to the calling ch
+   max_nudges: 5  # the most nudges one run's session, and each of its subagents and forks, gets, so a session that ignores the line is not nagged on every turn; at least 1
+ registered_accounts: {}  # the Claude accounts registered for this hub on this machine, keyed by account number; account <n> is the login in ~/.claude-account<n>, and each holds windows, the used percentage per five_hour and seven_day (1 to 100) at or above which a pick passes the account over; a new worktree runs under the registered account whose quota would go unused first; machine-local, so set it with lym config claude --layer machine, such as --set registered_accounts.2.windows.five_hour=90, or --set 'registered_accounts.1={}' for no thresholds, never in a tracked file
+ session_scope:  # what every Claude session lym launches loads besides lym's own text, written into the settings it passes with --settings, over the user's and the repository's settings; read when a session starts
+-  enabled: true  # write the scope: an installed plugin is on only when the session preloads one of its skills, and lists all its skills then, every skill of claude.session_scope.skills_off the session does not preload is off, and every session but the orch's gets no auto-memory; false leaves all of it to the other settings; the claude.ai connectors, bundled skills and Workflow tool every session goes without are set by heddle's lym-session-scope entry in the worktree's .claude/settings.local.json, not here
++  enabled: true  # write the scope: an installed plugin is on only when the session preloads one of its skills, and lists all its skills then, every skill of claude.session_scope.skills_off the session does not preload is off, so is the board-policy project skill in a session that does not preload it, and every session but the orch's gets no auto-memory; false leaves all of it to the other settings; the claude.ai connectors, bundled skills and Workflow tool every session goes without are set by heddle's lym-session-scope entry in the worktree's .claude/settings.local.json, not here
+   skills_off:  # skills turned off in every session that does not preload them, named as Claude Code lists them; a plugin's skill named here stays listed, since Claude Code ignores the override for it; the operator's own list
+     - anthropic-skills:built-in-browser
+     - anthropic-skills:chrome-browser
+diff --git a/internal/shuttleengine/claudeengine/usersetup.go b/internal/shuttleengine/claudeengine/usersetup.go
+index 192c00fce..e8bc60af2 100644
+--- a/internal/shuttleengine/claudeengine/usersetup.go
++++ b/internal/shuttleengine/claudeengine/usersetup.go
+@@ -16,6 +16,7 @@ import (
+ 
+ 	"gopkg.in/yaml.v3"
+ 
++	"github.com/Knatte18/loomyard/internal/agentconfig"
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/claudeimports"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -30,8 +31,6 @@ const (
+ 	skillsDirName = "skills"
+ 	// skillFileName is the file that defines a skill.
+ 	skillFileName = "SKILL.md"
+-	// projectClaudeDirName is the directory of a repository that holds its Claude Code settings and skills.
+-	projectClaudeDirName = ".claude"
+ 	// pluginScopeUser and pluginScopeProject are the install scopes installed_plugins.json records.
+ 	pluginScopeUser    = "user"
+ 	pluginScopeProject = "project"
+@@ -284,7 +283,7 @@ func skillListing(configDir, repoRoot, workDir string, plugins map[string]string
+ 		scan(filepath.Join(configDir, skillsDirName), "", true)
+ 	}
+ 	for dir := workDir; ; {
+-		scan(filepath.Join(dir, projectClaudeDirName, skillsDirName), "", true)
++		scan(filepath.Join(dir, filepath.FromSlash(agentconfig.ProjectSkillsDir)), "", true)
+ 		parent := filepath.Dir(dir)
+ 		if dir == repoRoot || parent == dir {
+ 			break
+diff --git a/internal/shuttleengine/claudeengine/usersetup_test.go b/internal/shuttleengine/claudeengine/usersetup_test.go
+index a9f4c4a1f..537ddc2c7 100644
+--- a/internal/shuttleengine/claudeengine/usersetup_test.go
++++ b/internal/shuttleengine/claudeengine/usersetup_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentconfig"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -201,7 +202,7 @@ func TestUserSetup_UnresolvableConfigDir(t *testing.T) {
+ 	f := newUserSetupFixture(t, "")
+ 	f.source.claudeDir = ""
+ 	writeUserSetupFile(t, filepath.Join(f.base, "a", instructionFileName), "outer")
+-	local := writeSkillFile(t, filepath.Join(f.repo, projectClaudeDirName), "local", "Repository skill.")
++	local := writeSkillFile(t, filepath.Join(f.repo, filepath.Dir(filepath.FromSlash(agentconfig.ProjectSkillsDir))), "local", "Repository skill.")
+ 
+ 	setup, err := f.source.UserSetup(shuttleengine.UserSetupRequest{WorkDir: f.repo, RepoRoot: f.repo})
+ 	if err != nil {
+@@ -275,7 +276,7 @@ func TestUserSetup_SkillListing(t *testing.T) {
+ 		{
+ 			name: "ProjectSkillIsListed", claude: enabledScope,
+ 			setup: func(t *testing.T, f userSetupFixture) ([]string, []string, string) {
+-				local := writeSkillFile(t, filepath.Join(f.repo, projectClaudeDirName), "local", "Repository skill.")
++				local := writeSkillFile(t, filepath.Join(f.repo, filepath.Dir(filepath.FromSlash(agentconfig.ProjectSkillsDir))), "local", "Repository skill.")
+ 				return nil, []string{line("local", "Repository skill.", local)}, ""
+ 			},
+ 		},
+diff --git a/internal/shuttleengine/codexengine/codexengine.go b/internal/shuttleengine/codexengine/codexengine.go
+index 8a183df7a..d54f5181b 100644
+--- a/internal/shuttleengine/codexengine/codexengine.go
++++ b/internal/shuttleengine/codexengine/codexengine.go
+@@ -263,7 +263,7 @@ func (c *Codex) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengin
+ 	// The roots come from the codex.yaml this launch already loaded, so one load serves the whole launch.
+ 	skillRoots := c.expandSkillRoots(codex)
+ 	if len(spec.Skills) > 0 && !spec.SkipSkillLoadTurn {
+-		firstTurn, promptLine = skillLoadOver(spec.Skills, skillRoots), firstTurn
++		firstTurn, promptLine = skillLoadOver(spec.Skills, skillRoots, workDir), firstTurn
+ 	}
+ 
+ 	sh := shell.ForGOOS()
+diff --git a/internal/shuttleengine/codexengine/doc.go b/internal/shuttleengine/codexengine/doc.go
+index 5f532f7ec..066ab5f71 100644
+--- a/internal/shuttleengine/codexengine/doc.go
++++ b/internal/shuttleengine/codexengine/doc.go
+@@ -55,6 +55,9 @@
+ //
+ // A skill `<plugin>:<name>` is a file the model reads:
+ // the load line names its SKILL.md under codex.skill_roots, and a skill under no root is reported unknown.
++// A skill named with no plugin is a project skill.
++// It is read from the project skills folder of the anchor or of a directory above it, up to the repository root.
++// Heddle renders a worktree's skills there.
+ //
+ // A run whose engine is told a hub board directory carries creel's hook delivery and is marked CreelHooks:
+ // creel hands its mail over at the session's boundaries and wakes it when idle.
+diff --git a/internal/shuttleengine/codexengine/manifest.go b/internal/shuttleengine/codexengine/manifest.go
+index a3e63f125..0825487b3 100644
+--- a/internal/shuttleengine/codexengine/manifest.go
++++ b/internal/shuttleengine/codexengine/manifest.go
+@@ -180,7 +180,7 @@ func manifestCandidates(launched launchFacts) []manifestCandidate {
+ 		})
+ 	}
+ 	for _, skill := range launched.spec.Skills {
+-		file := skillPath(skill, launched.skillRoots)
++		file := skillPath(skill, launched.skillRoots, launched.workDir)
+ 		if file == "" {
+ 			continue
+ 		}
+diff --git a/internal/shuttleengine/codexengine/skillload.go b/internal/shuttleengine/codexengine/skillload.go
+index ab523aef5..dbfc3fc8e 100644
+--- a/internal/shuttleengine/codexengine/skillload.go
++++ b/internal/shuttleengine/codexengine/skillload.go
+@@ -16,6 +16,7 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentconfig"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+@@ -25,10 +26,12 @@ var _ shuttleengine.SkillLoader = (*Codex)(nil)
+ // A load turn is one short model turn.
+ const defaultSkillLoadTimeout = 2 * time.Minute
+ 
+-// The folder and file names of a skill in the Claude plugin cache's layout.
++// The folder and file names of a skill in the Claude plugin cache's layout and in a project's skills folder.
+ const (
+ 	skillsDirName = "skills"
+ 	skillFileName = "SKILL.md"
++	// gitEntryName is the entry that marks the root of a repository or worktree.
++	gitEntryName = ".git"
+ )
+ 
+ // DefaultSkillLoadTimeout returns the engine-owned bound on one load turn of the whole skill list.
+@@ -38,22 +41,22 @@ func (c *Codex) DefaultSkillLoadTimeout() time.Duration {
+ 
+ // SkillLoadMessage returns the one line asking the model to read each skill's SKILL.md by absolute path and follow it.
+ // The line asks for all of them in one turn, in the order given.
+-// A skill that no skill root holds is left out of the line,
++// A skill that neither a skill root nor the anchor's project skills hold is left out of the line,
+ // and the load check reports it as unknown.
+ func (c *Codex) SkillLoadMessage(skills []string) string {
+-	return skillLoadOver(skills, c.skillRoots())
++	return skillLoadOver(skills, c.skillRoots(), c.dirs.Anchor)
+ }
+ 
+-// skillLoadOver returns the load line over the SKILL.md files skills have under the already expanded roots.
+-func skillLoadOver(skills, roots []string) string {
+-	return skillLoadLine(resolvedSkillPaths(skills, roots))
++// skillLoadOver returns the load line over the SKILL.md files skills have under the already expanded roots or anchor.
++func skillLoadOver(skills, roots []string, anchor string) string {
++	return skillLoadLine(resolvedSkillPaths(skills, roots, anchor))
+ }
+ 
+ // ClassifySkillLoad sorts skills into loaded, missing and unknown, from the rollout turnEnd's transcript_path names.
+ // The latest user message that is a load message starts the turn, and only the tool calls and outputs after it count;
+ // a load message is recognised by its fixed text, not by the paths it names,
+ // so a skill file that appeared after the launch does not hide it.
+-// A skill is unknown when no skill root holds it.
++// A skill is unknown when neither a skill root nor the anchor's project skills hold it.
+ // It is loaded when a call names its skills/<name>/SKILL.md tail.
+ // It is also loaded when the calls' outputs hold the whole of its SKILL.md.
+ // A read through a path built in a loop leaves such an output.
+@@ -71,7 +74,7 @@ func (c *Codex) ClassifySkillLoad(turnEnd shuttleengine.Event, skills []string)
+ 	}
+ 	report := shuttleengine.SkillLoadReport{Verified: true}
+ 	for _, skill := range skills {
+-		file := skillPath(skill, roots)
++		file := skillPath(skill, roots, c.dirs.Anchor)
+ 		switch {
+ 		case file == "":
+ 			report.Unknown = append(report.Unknown, skill)
+@@ -131,24 +134,31 @@ func (c *Codex) expandSkillRoots(codex Config) []string {
+ 	return roots
+ }
+ 
+-// resolvedSkillPaths returns the SKILL.md path of each skill that some root holds, in order.
+-func resolvedSkillPaths(skills, roots []string) []string {
++// resolvedSkillPaths returns the SKILL.md path of each skill that some root or the anchor holds, in order.
++func resolvedSkillPaths(skills, roots []string, anchor string) []string {
+ 	var paths []string
+ 	for _, skill := range skills {
+-		if found := skillPath(skill, roots); found != "" {
++		if found := skillPath(skill, roots, anchor); found != "" {
+ 			paths = append(paths, found)
+ 		}
+ 	}
+ 	return paths
+ }
+ 
+-// skillPath returns the SKILL.md path of skill, `<plugin>:<name>`, under the first of roots that holds it.
+-// The path follows the Claude plugin cache's layout:
+-// `<root>/<marketplace>/<plugin>/<version>/skills/<name>/SKILL.md`, for the newest version.
+-// It returns "" for a skill that names no plugin or that no root holds.
+-func skillPath(skill string, roots []string) string {
++// skillPath returns the SKILL.md path of skill.
++// A plugin's skill, `<plugin>:<name>`, is found under the first of roots that holds it.
++// The layout is the Claude plugin cache's: `<root>/<marketplace>/<plugin>/<version>/skills/<name>/SKILL.md`.
++// The newest version is taken.
++// A skill named with no plugin is a project skill.
++// It is found in the project skills folder of the anchor or of the nearest directory above it that holds one.
++// A worktree's rendered skills sit at its anchor.
++// It returns "" for a skill that neither holds.
++func skillPath(skill string, roots []string, anchor string) string {
+ 	plugin, name, ok := strings.Cut(skill, ":")
+-	if !ok || plugin == "" || name == "" {
++	if !ok {
++		return projectSkillPath(anchor, skill)
++	}
++	if plugin == "" || name == "" {
+ 		return ""
+ 	}
+ 	for _, root := range roots {
+@@ -163,6 +173,30 @@ func skillPath(skill string, roots []string) string {
+ 	return ""
+ }
+ 
++// projectSkillPath returns the SKILL.md of the project skill name, or "" when no directory holds such a file.
++// It looks in anchor and then in each directory above it.
++// It stops after the first directory that holds a `.git` entry.
++// That is how far a Claude session's skill listing reaches.
++func projectSkillPath(anchor, name string) string {
++	if anchor == "" || name == "" {
++		return ""
++	}
++	for dir := filepath.Clean(anchor); ; {
++		file := filepath.Join(dir, filepath.FromSlash(agentconfig.ProjectSkillsDir), name, skillFileName)
++		if info, err := os.Stat(file); err == nil && info.Mode().IsRegular() {
++			return file
++		}
++		if _, err := os.Stat(filepath.Join(dir, gitEntryName)); err == nil {
++			return ""
++		}
++		parent := filepath.Dir(dir)
++		if parent == dir {
++			return ""
++		}
++		dir = parent
++	}
++}
++
+ // skillFiles returns the SKILL.md of plugin's skill name in every marketplace and version folder under root.
+ // The files come in folder order.
+ // It lists folders rather than globbing, so a root holding a glob metacharacter resolves as written;
+@@ -220,9 +254,12 @@ func compareVersionFields(a, b string) int {
+ }
+ 
+ // skillFileTail returns the path tail that a read of skill's SKILL.md names:
+-// skills/<name>/SKILL.md, with <name> being what follows the plugin's colon.
++// skills/<name>/SKILL.md, with <name> being what follows the plugin's colon, or the whole skill when it names no plugin.
+ func skillFileTail(skill string) string {
+-	_, name, _ := strings.Cut(skill, ":")
++	name := skill
++	if _, afterPlugin, qualified := strings.Cut(skill, ":"); qualified {
++		name = afterPlugin
++	}
+ 	return path.Join(skillsDirName, name, skillFileName)
+ }
+ 
+diff --git a/internal/shuttleengine/codexengine/skillload_test.go b/internal/shuttleengine/codexengine/skillload_test.go
+index e41ed4d92..c49349dd5 100644
+--- a/internal/shuttleengine/codexengine/skillload_test.go
++++ b/internal/shuttleengine/codexengine/skillload_test.go
+@@ -86,7 +86,8 @@ func rolloutBlocksOutput(texts ...string) string {
+ }
+ 
+ // TestSkillPath pins that the lookup returns the newest version under the first root holding the skill.
+-// It returns none for a skill no root holds or one that names no plugin.
++// A skill that names no plugin is found among the anchor's project skills.
++// It returns none for a skill that neither holds.
+ // The newest is the highest number field by field;
+ // a number orders above text, so a release beats its pre-release and a hash-named folder,
+ // and a set of versions that would cycle under a mixed comparison still yields one answer.
+@@ -107,6 +108,10 @@ func TestSkillPath(t *testing.T) {
+ 	writeSkill(t, third, "market", "cycle", "2", "prose")
+ 	writeSkill(t, third, "market", "cycle", "1a", "prose")
+ 	roots := []string{first, second, third}
++	anchor := t.TempDir()
++	project := filepath.Join(anchor, ".claude", "skills", "board-policy", skillFileName)
++	mkdirAll(t, filepath.Dir(project))
++	writeFile(t, project, skillBody("board-policy"))
+ 
+ 	tests := []struct {
+ 		skill string
+@@ -118,14 +123,40 @@ func TestSkillPath(t *testing.T) {
+ 		{"cycle:prose", ten},
+ 		{"scribe:absent", ""},
+ 		{"prose", ""},
++		{"board-policy", project},
+ 	}
+ 	for _, tt := range tests {
+-		if got := skillPath(tt.skill, roots); got != tt.want {
++		if got := skillPath(tt.skill, roots, anchor); got != tt.want {
+ 			t.Errorf("skillPath(%q) = %q; want %q", tt.skill, got, tt.want)
+ 		}
+ 	}
+ }
+ 
++// TestSkillPath_ProjectSkillAboveTheAnchor pins that a project skill is found in a directory above the anchor.
++// The search stops at the repository root.
++func TestSkillPath_ProjectSkillAboveTheAnchor(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	outer := t.TempDir()
++	outside := filepath.Join(outer, ".claude", "skills", "outside", skillFileName)
++	mkdirAll(t, filepath.Dir(outside))
++	writeFile(t, outside, skillBody("outside"))
++	repo := filepath.Join(outer, "repo")
++	mkdirAll(t, filepath.Join(repo, ".git"))
++	inside := filepath.Join(repo, ".claude", "skills", "inside", skillFileName)
++	mkdirAll(t, filepath.Dir(inside))
++	writeFile(t, inside, skillBody("inside"))
++	anchor := filepath.Join(repo, "sub", "deeper")
++	mkdirAll(t, anchor)
++
++	if got := skillPath("inside", nil, anchor); got != inside {
++		t.Errorf("skillPath(inside) = %q; want %q", got, inside)
++	}
++	if got := skillPath("outside", nil, anchor); got != "" {
++		t.Errorf("skillPath(outside) = %q; want none, as it lies above the repository root", got)
++	}
++}
++
+ // TestSkillLoadMessage pins the load line: each found skill's path in order and an unfound one left out.
+ // When no skill is found, the line asks for no read.
+ func TestSkillLoadMessage(t *testing.T) {
+diff --git a/pattern/PATTERN-heddle-instructions.md b/pattern/PATTERN-heddle-instructions.md
+index a132163d8..bd62d3a84 100644
+--- a/pattern/PATTERN-heddle-instructions.md
++++ b/pattern/PATTERN-heddle-instructions.md
+@@ -34,6 +34,9 @@ Heddle's instruction text is stored once per layer and rendered from those store
+   The effort defaults come from `agents.yaml` through an entry heddle derives at each render, never from a copy in an entry.
+   A setting every session of a worktree shares lives only there;
+   a setting that differs per session or role lives only in the `--settings` document a session is launched with.
++- A skill target renders a project skill's `SKILL.md` under the anchor's `.claude/skills`, its frontmatter first.
++  The `board-policy` skill is one: lym's board policy is its shipped entry, and a hub adds or tunes board rules there,
++  never in a plugin skill, which changes only with a release and holds for every hub.
+ - `HEDDLE.md` at the Bolt checkout's root shows every entry heddle holds.
+   Only `heddleengine.RenderOverview` writes it: the `lym heddle` write path after each save, heddle's Bolt replayer after each replay,
+   and the hub config reconcile's board write once per lym build.
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index f70f9addb..46e05f864 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -42,7 +42,7 @@ Every never-tracked file lives under `.lym`, at the mirrored subpath of the `_ly
+   Such a worktree has `_lym` at the anchor.
+   A plain checkout gets no sink rather than a `.lym` lym does not own.
+ - Heddle's rendered files and its `.heddle` temporary directory sit at a warp worktree's anchor, outside `.lym`.
+-  The rendered files are `CLAUDE.local.md` and `AGENTS.override.md`.
++  The rendered files are the paths of heddle's file targets, such as `CLAUDE.local.md` and `AGENTS.override.md`.
+   They stay untracked through the warp repository's `info/exclude` lines.
+   Fabric seeds those lines from its exclude-list key under the anchor.
+   The files sit beside the repository's own instruction files in the sessions' working directory.
+diff --git a/plugins/ly/skills/INDEX.md b/plugins/ly/skills/INDEX.md
+index 56ea83324..c8230f94f 100644
+--- a/plugins/ly/skills/INDEX.md
++++ b/plugins/ly/skills/INDEX.md
+@@ -3,7 +3,6 @@
+ | Skill | Description |
+ | --- | --- |
+ | [board](board/SKILL.md) | Read or write the board — create or promote an entry, find or list entries, prune done ones, take in the hub repository's GitHub issues — always through `lym board`, never by touching the board's JSON files in the Bolt checkout. |
+-| [board-policy](board-policy/SKILL.md) | The policy for keeping the board on the operator's behalf — one finding per note, a body holds the current design only, propose bundles and wait for approval, release only on a named go-ahead. |
+ | [cli](cli/SKILL.md) | Load the index of every `lym` command an operator may use into the session. |
+ | [distill](distill/SKILL.md) | Request a compact cycle of the orch session through `lym orch distill`. |
+ | [refresh](refresh/SKILL.md) | Request a clear cycle of the orch session through `lym orch refresh`. |
+diff --git a/plugins/ly/skills/board-policy/SKILL.md b/plugins/ly/skills/board-policy/SKILL.md
+deleted file mode 100644
+index eeba0baa8..000000000
+--- a/plugins/ly/skills/board-policy/SKILL.md
++++ /dev/null
+@@ -1,97 +0,0 @@
+----
+-name: board-policy
+-description: The policy for keeping the board on the operator's behalf — one finding per note, a body holds the current design only, propose bundles and wait for approval, release only on a named go-ahead. Used beside `ly:board`, which holds the commands.
+----
+-
+-# board-policy
+-
+-## What it covers
+-
+-This is how a session that keeps the board for the operator decides what to write and when.
+-The commands that read and write the board are in the `ly:board` skill.
+-
+-## Notes
+-
+-- A proposal goes on the board as a note at once, never held in your head.
+-- One finding per note, written as what was seen plus the idea; never append a finding to a note about something else.
+-- A finding essentially the same as an existing note, or a correction to its subject, goes into that note;
+-  any other finding stays its own note, even when its work overlaps another entry.
+-  Notes are bundled only when the operator promotes them into a task.
+-- A note that must wait for another entry, such as a running task, carries that entry in its `depends_on`, set with `lym board set-deps`;
+-  the board then shows what it waits for, and the promoted task keeps it.
+-- A board body holds the current design only.
+-  When a newer design, decision or answer replaces part of an entry's body, rewrite the body so it holds only what stands now.
+-  Remove the replaced drafts, recommendations and open questions in the same write, never keeping them under a "this replaces everything above" line.
+-  Bolt's git history keeps the old text.
+-- An operator decision made in chat on an entry no run holds is written into that entry's body in the same turn.
+-- Every entry carries the labels of the modules it touches beside its type label, an imported issue included.
+-- Never set a priority on a board entry unless the operator names one.
+-- Triage drafts stay off the board.
+-  Show a proposal for curating the board in chat and keep its draft in `.scratch/`;
+-  change the board only after the operator decides.
+-
+-## Tasks
+-
+-- Which notes become a task, and when a task is released for its run, is the operator's call:
+-  propose the bundle and its release, and merge, promote or release only after the operator approves that bundle.
+-- A question is never a go-ahead.
+-  Release a task only on the operator's explicit go-ahead naming that release.
+-  Never infer it from a rejected alternative or from an answer to another question.
+-  A release is `lym board set-status '{"slug":"<slug>","status":null}'`; a new task is `draft` until then.
+-- Fewer and larger tasks: bundle notes whose fixes touch the same packages into one run.
+-  A shared theme is not enough; notes about different packages stay in different tasks.
+-- Leave `recipe` empty, so the task takes the hub's `default_recipe`, which is `darn` unless the hub changed it.
+-  Never set `recipe: tapestry` on a board entry.
+-- Pick a darn task's `profile` by its work:
+-  `docs` for docs, benches, studies and trials;
+-  else `solid` for data risk, a wide change, a bundle or several bugs;
+-  else `light`.
+-  A part of a task that looks large raises the task's profile and stays in that task.
+-- Tapestry-sized work is proposed as a `motif` task, with `recipe: motif`.
+-  Its Motif stores the approved decision record and makes the entry a Sketch;
+-  promoting the Sketch runs raddle, which splits it into tasks or a project.
+-  The Sketch waits until it is promoted, so a design decided now can be split later, on code that is still changing.
+-  A project's release is one release: it releases its draft members at once, and the project keeps the whole record.
+-  Raddle chooses each part's recipe, jacquard or darn, and that choice stands:
+-  never change, on your own judgment, the recipe of a task raddle filed; the operator may still name darn for it.
+-- A rename is a task of its own: mechanical, done by script, with nothing else in it.
+-  It runs alone, with no other run in flight:
+-  it depends on every task released before it, and every task made before it lands depends on it.
+-- A bench, spike or other exploration the operator approves runs as a task with profile `docs`.
+-  It runs in its own worktree, so its report lands as a commit.
+-  Its body states an exact cap on runs:
+-  inputs, models, efforts and repeats by number, one or two inputs unless the operator names more.
+-  It never uses an open word such as "many".
+-- A full board body is no reason to lower a task's Discussion rounds:
+-  Discussion explores the code, bounds the scope and weighs the impact, which a body does not do.
+-- A task that needs other review rounds than its recipe's default profile sets a ladder profile in its `profile` field.
+-  The ladder's profiles are `speed`, `light`, `solid` and `wide`; set one before the task's batten run starts.
+-  The task gets hand-written `run_settings` for its review bounds only when no profile fits.
+-- A task's regression scope that the operator decides while discussing it goes in its board entry's `run_settings`.
+-  Set it before the task's batten run starts.
+-  The forms are `{"drift": {"scope": "full"}}`, `{"drift": {"scope": "off"}}` and `{"drift": {"scope": "partial", "skip": ["<test>", ...]}}`.
+-  Drift-Baseline then records it and spawns no agent, which otherwise decides the scope.
+-
+-## Entries a run holds
+-
+-- A task whose run has started is frozen: a new finding becomes its own note, even when it fits the task.
+-- A decision on a task a run holds, and anything about a run in flight, is the orch's:
+-  the orch of the task's worktree records it on the run.
+-
+-## A session opened for board work
+-
+-A session opened from the prime's `board` status-bar button exists for one or a few board cases,
+-and the board holds all its state.
+-
+-- Read the board, and the code a case needs, yourself.
+-- Talk each case through with the operator before writing it.
+-  Then write, merge or remove notes, promote notes to tasks and release tasks as the sections above say.
+-- A Sketch is split by promoting it to its raddle task, never by hand.
+-  Split any other entry into tasks on the operator's approval:
+-  each part is a task with its own body and its `depends_on` set;
+-  no two parts that run in parallel change the same package.
+-  For a discussed entry, each part's body carries the part of the decision record it builds.
+-  `lym board get --record` prints the record.
+-  Only lym flags an entry discussed, so each part still runs its own Discussion.
+-- A case that belongs to the orch, under Entries a run holds, goes back to the operator naming the orch.
+-- When the cases are written, say so in one line; the operator closes the session, and nothing needs handing off.
