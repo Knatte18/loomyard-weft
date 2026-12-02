@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 11:21 UTC; every age below is as of then.
+Rendered 2026-12-02 11:22 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -36,12 +36,6 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | `draft` **A budget-only gate result is never rerun, bisected or handed to a fixer, and every row gate halts on it** | [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)<br>[Sketch](decision-budget-only-verdict-sites.md) | darn · solid |  |  |  | 0m<br>0m | gate, landing, webster, weaver, loom |
 | T10 | `draft` **The gate fails a touched Go test package over its time budget after one re-run, with hub-set exemptions** | [`budget-package-check`](design-budget-package-check.md)<br>[Sketch](decision-budget-package-check.md) | darn · solid | T2<br>T3 |  |  | 0m<br>0m | gate, pattern |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T4 | **The gate fails a Go test package over its 60 s time budget**<br>• `beam: autonomy false` | [`test-package-time-budget`](design-test-package-time-budget.md)<br>[Sketch](decision-test-package-time-budget.md) |  | 15h<br>1h | gate, testkit |
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (1)
 
