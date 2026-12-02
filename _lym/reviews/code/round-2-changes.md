@@ -1,0 +1,2 @@
+internal/shuttleengine/codexengine/manifest.go
+internal/shuttleengine/codexengine/manifest_test.go
