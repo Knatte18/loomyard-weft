@@ -1,0 +1,16 @@
+{
+  "slug": "webster-dag-style-batching",
+  "handle": "T11",
+  "title": "Webster batches by dependency and shared code, not only adjacent cards",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4eb1faff490b795adaae78f3ea507d113237e9db",
+  "landing_time": "2026-12-02T16:27:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
