@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-02 20:32 UTC; every age below is as of then.
+Rendered 2026-12-02 20:33 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -46,4 +46,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E8 |  | **intakeagent.Deadline has no caller outside tests**<br>• Upkeep: Deadline is reached by no main | [`dead-intakeagent-deadline`](design-dead-intakeagent-deadline.md) |  | `A` | 53m<br>52m | board, shuttle |
 | E9 |  | **intakeagent.Conclude has no caller outside tests**<br>• Upkeep: Conclude is reached by no main | [`dead-intakeagent-conclude`](design-dead-intakeagent-conclude.md) |  | `A` | 53m<br>52m | board, shuttle |
 | E10 |  | **intakeagent.takeRecord has no caller outside tests**<br>• Upkeep: takeRecord is reached by no main | [`dead-intakeagent-takerecord`](design-dead-intakeagent-takerecord.md) |  | `A` | 53m<br>52m | board, shuttle |
-| E12 |  | **intakeagent.Shuttle.UsageLimitWaitWithin has no caller outside tests**<br>• Upkeep: UsageLimitWaitWithin is reached by no main | [`dead-intakeagent-usagewait`](design-dead-intakeagent-usagewait.md) |  | `A` | 52m<br>52m | board, shuttle |
+| E12 |  | **intakeagent.Shuttle.UsageLimitWaitWithin has no caller outside tests**<br>• Upkeep: UsageLimitWaitWithin is reached by no main | [`dead-intakeagent-usagewait`](design-dead-intakeagent-usagewait.md) |  | `A` | 53m<br>52m | board, shuttle |
