@@ -76,10 +76,26 @@ Six forks returned reports: interactions, existing-paths, bound-breaker, walkthr
 - A config key for the bundle size: two notes sharing a module label is the board policy's rule, and nobody asked to tune it.
 - Triage limited to darn `light`, as the earlier task's D14 had it: the operator now asks for bundles over many small tasks, and a bundle runs `solid` by the board policy.
 - Trust carried from the dobby's listing into the agent's writes: a comment arriving after the listing would land unmarked.
+- The outsider mark judged per issue a note names: the agent's context holds every issue the strand read, so a note naming a trusted issue can carry an outsider's text.
 
 ## Review rounds
 
-_No rounds yet._
+- Round 1 (16 findings, all fixed): the outsider mark is judged per strand from the reads the intake record keeps, and every GitHub read runs before the board lock (D5);
+  the intake record holds the strand's name and a refused fold becomes a new note (D2, D5); a label-only upsert adds module labels only (D5);
+  the held set also takes the backlog built while `full` was off, keyed on a triage stamp (D6);
+  the orch acts only on `<shortname>:DOBBY`'s triage line and re-reads the kept entry before it promotes, and class 2's wording names the exception (D7);
+  appends outside the write section take the lock with a bounded wait and commit their line in the same hold (D8);
+  config events are written by `configcli` and each rewriting program, never `configengine`, replay losses are appended by the board caller after the pull, and the run's own status writes are named (D9);
+  the D2 refusal test joins the D9 tier1 test, whose config event carries no entry.
+- Round 2 (4 findings, all fixed): an intake strand's read records its verdicts before it prints issue text or writes, and fails closed (D5);
+  the dobby records the prime's level each tick and holds unseen bug notes filed while the prime was below `full` or no dobby ran (D6);
+  every event append commits its own line in its lock hold through a new Bolt verb that takes no lock (D8);
+  replay losses are appended after the board pusher's push, `pushOwnerCommit` and the dobby's Bolt pull too (D9).
+- Round 3 (2 findings, all fixed): the full-left time is the last tick read at `full`,
+  and the gap rule runs on every recording tick against a bound measured from the last tick's end,
+  so a dobby restarted below `full` holds the outage's notes (D6);
+  a push reports the losses of every replay its retries ran, failed or not,
+  and the catch-up's Bolt pull and `boardengine`'s pulled writes append their losses too (D9).
 
 ## Question ledger
 
@@ -90,5 +106,10 @@ _No rounds yet._
 - Q5 (resolved, auto-pick): Where does the event record live? One JSON-lines file under Bolt's `_lym`, replayed by line id (D8).
 - Q6 (resolved, auto-pick): Retention default? 14 days, `report.event_retention_days`, hub-wide.
 - Q7 (resolved, auto-pick): Are bug notes on the board when triage first runs triaged? No: they go into a held set that is never listed or due, and stay the operator's (D6).
+  The first run is keyed on a triage stamp, and notes that become bug notes because their chain reached `full`, rather than by being filed, are held too, as is every bug note filed while the prime was below `full` or no dobby ran.
+- Q10 (resolved, auto-pick): How long does an event append outside the board's write section wait for the lock? At most 5 seconds; a longer wait would stall the verb that made the event, which a missed line never does (D8).
 - Q8 (resolved, auto-pick): Should `why` be required? Optional in code, asked of the orch by role text (D9).
 - Q9 (resolved, auto-pick): Digest default span? 12 hours, covering a night away.
+- Q11 (resolved, auto-pick): How long a gap between ticks reads as an absence (D6)?
+  Twice the longer of the loop's idle ceiling and the probe interval, measured from the last tick's end;
+  the loop never waits longer than that between ticks unless the dobby was down or the machine slept.
