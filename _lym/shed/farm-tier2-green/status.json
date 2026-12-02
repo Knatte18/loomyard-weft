@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -196,6 +196,52 @@
       "output": "",
       "at": "2026-12-02T20:29:06Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-tier2-green/_lym/landing/summary.md",
+      "at": "2026-12-02T20:30:19Z",
+      "started_at": "2026-12-02T20:29:06Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T20:29:40.281553957Z",
+          "end": "2026-12-02T20:29:40.281620872Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T20:30:17.846822339Z",
+          "end": "2026-12-02T20:30:17.846890777Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-02T20:29:40.438453528Z",
+          "end": "2026-12-02T20:29:40.438598819Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-02T20:29:40.505418582Z",
+          "end": "2026-12-02T20:30:02.988568665Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-02T20:30:03.489485444Z",
+          "end": "2026-12-02T20:30:17.568632357Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-02T20:30:17.930783726Z",
+          "end": "2026-12-02T20:30:17.930802702Z"
+        }
+      ]
     }
   ],
   "product": {
