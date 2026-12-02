@@ -6,7 +6,7 @@
      Every marker below is a top-level {{.X}} substitution, and stencil.Fill requires each to be non-empty.
      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=9678b35d9226a73c8e45cbb84a62e2e6a173c7d08b81d579acac2a4db264afc4 build=e0e69cc36be8919e0ace81db6a934cfdcafdeba7 time=2026-11-29T09:33:38Z -->
+lym-stencil: sha256=43aee41013a67958c6454b1df07a3057c7a3930833d449e7bd3ba7bae0344dd3 build=cbc061bc7d91b1ccbb47a6ed758db66eb01be5b6 time=2026-12-02T17:42:43Z -->
 
 # Reflection — read the friction notes, file every distinct lym problem
 
@@ -46,7 +46,7 @@ intake filters later.
 
 For a `loom-halt` or `loom-crash-resume` note, file an issue only when the notes, the reason or the trace show a lym problem behind the event.
 A halt caused by the task's own code, or a review segment that did not converge, is dropped; a process signal such as a spent budget or an escalation is not a defect.
-A `build-skew` halt is dropped too: the run's lym was older than a board stencil it read,
+A `build-skew` halt is dropped too: the run's lym was older than a board stencil or a config it read,
 which is a binary to update and not a lym defect;
 the driver hands such a run to a fresh driver when a newer build is on disk.
 A `transient-stop` halt is dropped too: an infrastructure failure that lym classed transient, which a re-step can clear.
