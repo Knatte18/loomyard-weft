@@ -1,6 +1,6 @@
 # The gate fails a Go test package over its 60 s time budget
 
-`test-package-time-budget` · Task · enhancement, gate, testkit · starting · Seed-Child
+`test-package-time-budget` · Task · enhancement, gate, testkit · starting · Open-Window
 
 ## Seen (2026-12-01)
 
