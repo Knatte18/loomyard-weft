@@ -1,6 +1,6 @@
 # One verb to check out a colleague's pull request in a pair and open a review agent on it
 
-`pr-review-pair-verb` · Task · feature, fabric, shuttle · running · PR-Review
+`pr-review-pair-verb` · Task · feature, fabric, shuttle · landing · Finalize
 
 Imported from [issue #325](https://github.com/Knatte18/loomyard/issues/325).
 
