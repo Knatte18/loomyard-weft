@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 06:59 UTC; every age below is as of then.
+Rendered 2026-12-02 07:00 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -26,7 +26,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Risk rank lays the whole review profile, and the risk budget code meets its patterns** | [`risk-budget-full-profile`](design-risk-budget-full-profile.md) | darn | Code-Burler-Review | neve |  | 11h<br>10h | loom, gate, profiles |
+| T6 | **Risk rank lays the whole review profile, and the risk budget code meets its patterns** | [`risk-budget-full-profile`](design-risk-budget-full-profile.md) | darn | Code-Burler-Fix | neve |  | 11h<br>10h | loom, gate, profiles |
 
 ### Ready (2)
 
