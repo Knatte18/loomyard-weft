@@ -1,0 +1,1910 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 16c419dc9..79c82251c 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -303,7 +303,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/agentconfig/         the hub-wide `agents.yaml` config: the skills each role lym starts loads, and the effort of its Claude sessions and their subagents by role and model, a leaf
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+ ├── internal/beamcli/             the beam CLI command (`lym beam`, the making and starting of beams from board project entries, and the wiring of their dobby, the prime's carrying the hibernate request and bringing back the Slack relay)
+-├── internal/dobbyengine/         dobby, the daemon of a beam worktree: it starts released tasks, drives their batten runs in passes and spawns the board-tidy agent and a beam's describer agent
++├── internal/dobbyengine/         dobby, the daemon of a beam worktree: it starts released tasks, drives their batten runs in passes and spawns the board-tidy agent and a beam's describer agent; the prime's also starts and concludes the intake agent and lists bug notes for triage
+ ├── internal/boardcli/            the board CLI command
+ ├── internal/boardengine/         the board domain kernel
+ ├── internal/boardserve/          the board's loopback server: the viewer page, the board's view projection, its live changes and the page's writes
+@@ -505,6 +505,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym board intake start` starts the intake agent, which triages every open issue in its own window.
+   The board bounds that agent's strand to its listing's four outcomes,
+   and marks `outsider_text` on an entry holding text from an issue an outsider wrote to.
++  While the prime's `beam.autonomy` is full, the prime's dobby lists the open issues every `beam.intake_interval_min`
++  and starts the agent over the issues written wholly by the hub's own token; at every level it concludes the agent.
+   The README renders tasks in sections by Running, Ready (waiting on nothing open) and dependency layer.
+   The entries of one dependency layer can run in parallel.
+   It then renders one section per note type label, Sketches first, and leaves out every section with no entry.
+@@ -517,7 +519,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The README's Settings section shows, as read on the machine it names, the settings an operator acts on:
+   the root's and each open beam's autonomy, pull-request setting, window mode and max runs,
+   beside each the hub's max runs across the prime and every beam on that machine,
+-  and under them a hub settings table with a row each for the gate slots, the farm and the default recipe and profiles.
++  and under them a hub settings table with a row each for the gate slots, the farm, the intake and the default recipe and profiles.
+   It also has a row per Claude account registered on the rendering machine,
+   a row naming the account a new auto worktree gets and why,
+   and a warning row when no account is registered or a retired account key is still set.
+@@ -904,6 +906,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Status prints, once, the dobby section a beam's window draws, for the prime and for each local beam:
+   alive or not, the runs it drives with their state, stage, time in stage and last pass, under a run at the implementer row its batches, and each released task it has not started with what the task waits on, and the beam's orch: strand live, watcher live and the recorded session, then one adopt check item per subject, shown only when the hub holds a record of it: the subject, its state, the tier in flight, the tiers done and the paths of its log and output.
+   Dobby starts the beam's released tasks from an empty status, drives their batten runs in short passes, sends its beam's orch, or while that orch is not started or is stopped the nearest live orch above, its own notices, the `[dobby notice]` lines of a running child (a dead driver, an API-error stall, a usage limit, idle agents) and the `[run watch]` lines of every run it drives, one per stop or, under `beam.run_watch: rows`, one per change, a landing excepted, and a `[dobby notice]` for a gate slot a driven run holds past its bound, spawns the board-tidy agent every few landings, and, while a beam's pull request is recorded, spawns a describer agent after each member landing to rewrite the beam's change description.
++  The prime's dobby also concludes the intake agent with a `[dobby intake]` line and, under full autonomy, starts it on its timer and sends a `[dobby triage]` line listing the bug notes for the orch to bundle.
+   It logs to its `dobby.log` the changes it sees, such as a task start, a run changing state and a failing pass episode, plus a heartbeat line every ten minutes.
+   A front task, filed through `internal/fronttask`, is the one open task of its worktree that dobby starts first, past `beam.max_runs`, while no other task of that worktree starts.
+   A front task that would start ahead of its dependencies still waits while the plan-ahead runs number `beam.max_runs`.
+diff --git a/internal/battencli/dobbywire.go b/internal/battencli/dobbywire.go
+index 94f7a0e7e..49fa8543e 100644
+--- a/internal/battencli/dobbywire.go
++++ b/internal/battencli/dobbywire.go
+@@ -1,13 +1,19 @@
+-// dobbywire.go exports the two battencli wirings the beam daemon reuses.
+-// One releases a run's parent lock record; the other builds a shuttle runner over a worktree's reed geometry.
++// dobbywire.go exports the battencli wirings the beam daemon and the intake verbs reuse.
++// One releases a run's parent lock record; the others build a shuttle runner over a worktree's reed geometry,
++// and the intake agent's shuttle over the prime's.
+ 
+ package battencli
+ 
+ import (
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/intakeagent"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/parentlock"
++	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ )
+ 
+ // ReleaseRunParentLock releases the parent lock record that names the run of slug's task pair.
+@@ -40,3 +46,20 @@ func ReleaseRunParentLock(prime *lymcwd.Location, slug string) error {
+ func ShuttleRunner(location *lymcwd.Location) (*shuttleengine.Runner, error) {
+ 	return primeShuttleRunner(location)
+ }
++
++// IntakeShuttle builds the shuttle the intake agent runs through over the prime, with reed over the prime's session.
++func IntakeShuttle(prime *lymcwd.Location) (*intakeagent.Shuttle, error) {
++	runner, err := ShuttleRunner(prime)
++	if err != nil {
++		return nil, err
++	}
++	reedConfig, err := reedengine.LoadConfig(fabricengine.ConfigDirs(prime), "reed")
++	if err != nil {
++		return nil, err
++	}
++	reedGeometry, err := hubgeom.ReedGeometry(prime)
++	if err != nil {
++		return nil, err
++	}
++	return intakeagent.NewShuttle(runner, reedengine.New(reedConfig, reedGeometry, shuttleengines.EnvScrub())), nil
++}
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 7841fb913..f85028d97 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -2,6 +2,7 @@
+ // It covers the runs and tasks it reads, the pass it spawns, and the notices it sends.
+ // It also covers the board tidy it sends, a beam's description rewrite, and the teardown of the leftover pairs it starts.
+ // It also covers the hibernate request the prime's dobby carries, and the registration of the dobby process itself.
++// The prime's dobby's issue intake and bug-note triage are wired in dobbyintake.go.
+ 
+ package beamcli
+ 
+@@ -637,6 +638,11 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		}
+ 		deps.CheckBinary = holdReexec(carrier.HoldsReexec, deps.CheckBinary)
+ 		deps.PushSummary = hubPushSummary(prime)
++		if intake, err := hubIntakeDeps(prime, boardDir); err != nil {
++			logger.Warn("beamcli: the intake agent's model or shuttle does not resolve; the dobby's intake and triage are off", "error", err)
++		} else {
++			deps.Intake = intake
++		}
+ 	}
+ 	if geom.Slug != "" {
+ 		// The removed worktree's config is gone by the time this stops a strand, so the runner is built over the prime.
+diff --git a/internal/beamcli/dobbyintake.go b/internal/beamcli/dobbyintake.go
+new file mode 100644
+index 000000000..a5657d47d
+--- /dev/null
++++ b/internal/beamcli/dobbyintake.go
+@@ -0,0 +1,136 @@
++// dobbyintake.go fills the seams of the prime's dobby's issue intake and bug-note triage over a hub.
++
++package beamcli
++
++import (
++	"context"
++	"fmt"
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/battencli"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/hubissues"
++	"github.com/Knatte18/loomyard/internal/intakeagent"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/orchcli"
++)
++
++// hubIntakeDeps fills the intake and triage seams of the prime's dobby over the hub of prime.
++// The dobby's lines go from prime to the nearest live orch, stamped with the level each post names.
++// A model or shuttle that does not resolve is an error, which leaves the intake and the triage off.
++func hubIntakeDeps(prime *lymcwd.Location, boardDir string) (dobbyengine.IntakeDeps, error) {
++	model, err := resolveModel(fabricengine.ConfigDirs(prime), intakeagent.ModelSpec)
++	if err != nil {
++		return dobbyengine.IntakeDeps{}, fmt.Errorf("resolve the intake agent's model %s: %w", intakeagent.ModelSpec, err)
++	}
++	shuttle, err := battencli.IntakeShuttle(prime)
++	if err != nil {
++		return dobbyengine.IntakeDeps{}, fmt.Errorf("open the shuttle the intake agent runs through: %w", err)
++	}
++	var levelReads logger.EpisodeSet
++	return dobbyengine.IntakeDeps{
++		Level: func() (dobbyengine.AutonomyLevel, error) {
++			level, refusal, read := hubgeom.AutonomyWithRefusal(prime, "")
++			switch {
++			case refusal != nil:
++				return level, refusal
++			case !read:
++				return level, fmt.Errorf("the prime's %s does not read", autonomyName())
++			}
++			return level, nil
++		},
++		List:  func() ([]intakeagent.ListedIssue, error) { return unrecordedOpenIssues(prime, boardDir) },
++		Notes: func() ([]dobbyengine.NoteView, error) { return bugNotes(prime, boardDir, &levelReads) },
++		EntriesCreated: func() (map[string]time.Time, error) {
++			tasks, err := boardengine.ReadTasks(boardDir)
++			if err != nil {
++				return nil, err
++			}
++			created := make(map[string]time.Time, len(tasks))
++			for _, task := range tasks {
++				created[task.Slug] = task.Created
++			}
++			return created, nil
++		},
++		Post: func(_ context.Context, line string, level dobbyengine.AutonomyLevel) error {
++			return requirePosted(orchcli.NotifyFromScoped(prime, "", dobbyProgram, orchcli.StampAutonomy(line, level)))
++		},
++		Shuttle: shuttle,
++		Model:   model,
++	}, nil
++}
++
++// unrecordedOpenIssues reads every open issue of the hub's repository that no entry of the board at boardDir records.
++// Each issue carries the trust verdict of this one fresh read.
++func unrecordedOpenIssues(prime *lymcwd.Location, boardDir string) ([]intakeagent.ListedIssue, error) {
++	url, err := fabricengine.HubRepoURL(prime)
++	if err != nil {
++		return nil, err
++	}
++	repo, err := hubissues.Open(url)
++	if err != nil {
++		return nil, err
++	}
++	store := boardengine.NewStore(boardDir)
++	if err := store.Load(); err != nil {
++		return nil, err
++	}
++	recorded := store.RecordedIssues()
++	reads, err := repo.ReadOpenIssues()
++	if err != nil {
++		return nil, err
++	}
++	var issues []intakeagent.ListedIssue
++	for _, read := range reads {
++		if _, found := recorded[read.Issue.Number]; !found {
++			issues = append(issues, intakeagent.ListedIssue{Number: read.Issue.Number, Untrusted: read.Untrusted})
++		}
++	}
++	return issues, nil
++}
++
++// bugNotes reads every open note labelled bug on the board at boardDir.
++// Each note carries the beam.autonomy its board chain resolves to.
++// A level that does not read is logged once per episode in levelReads and marks the note LevelUnread.
++// Such a note is not listed.
++func bugNotes(prime *lymcwd.Location, boardDir string, levelReads *logger.EpisodeSet) ([]dobbyengine.NoteView, error) {
++	tasks, err := boardengine.ReadTasks(boardDir)
++	if err != nil {
++		return nil, err
++	}
++	var notes []dobbyengine.NoteView
++	for _, task := range tasks {
++		if task.Kind != boardengine.KindNote || boardengine.IsDoneStatus(task.Status) || !slices.Contains(task.Labels, gateslot.BugLabel) {
++			continue
++		}
++		level := dobbyengine.AutonomyOff
++		unread := false
++		chain, err := hubgeom.TaskSettingChainFromBoard(prime, tasks, task.Slug)
++		if err == nil {
++			level, err = dobbyengine.LookupAutonomy(chain)
++		}
++		if err != nil {
++			unread = true
++			levelReads.Fail(task.Slug, "beamcli: a bug note's "+autonomyName()+" does not read, so the triage leaves it out", "note", task.Slug, "error", err)
++		} else {
++			levelReads.Recover(task.Slug, "beamcli: a bug note's "+autonomyName()+" reads again", "note", task.Slug)
++		}
++		notes = append(notes, dobbyengine.NoteView{
++			Slug:         task.Slug,
++			Handle:       task.Handle,
++			Created:      task.Created,
++			ModuleLabels: slices.DeleteFunc(slices.Clone(task.Labels), func(label string) bool { return label == gateslot.BugLabel }),
++			Sketch:       boardengine.IsSketch(task.Kind, task.Labels),
++			OutsiderText: task.OutsiderText,
++			Level:        level,
++			LevelUnread:  unread,
++		})
++	}
++	return notes, nil
++}
+diff --git a/internal/boardcli/intakestart.go b/internal/boardcli/intakestart.go
+index 1037b2233..2cafe784b 100644
+--- a/internal/boardcli/intakestart.go
++++ b/internal/boardcli/intakestart.go
+@@ -1,6 +1,5 @@
+ // intakestart.go holds `lym board intake start` and the intake wiring the verbs share.
+ // The wiring says where the intake agent's files lie under the prime and which session an intake verb runs for.
+-// It also says which shuttle the agent runs through.
+ 
+ package boardcli
+ 
+@@ -8,7 +7,6 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io"
+-	"path/filepath"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+@@ -21,14 +19,11 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubissues"
+ 	"github.com/Knatte18/loomyard/internal/intakeagent"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/output"
+-	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+-	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ )
+ 
+ // intakeGeometry is where the intake agent's files lie, in the prime's `.lym/beam/` directory.
+@@ -51,7 +46,7 @@ func resolveIntakeGeometry(location *lymcwd.Location) (intakeGeometry, error) {
+ 	return intakeGeometry{
+ 		prime:      prime,
+ 		recordPath: recordPath,
+-		reportDir:  filepath.Join(hubgeom.DobbyBeamDir(prime), lymdirs.IntakeReportDirName),
++		reportDir:  hubgeom.IntakeReportDir(prime),
+ 	}, nil
+ }
+ 
+@@ -151,7 +146,7 @@ func intakeStart(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, plac
+ 	if starter == "" {
+ 		starter = agentname.CallerOperator
+ 	}
+-	shuttle, err := newIntakeShuttle(places.prime)
++	shuttle, err := battencli.IntakeShuttle(places.prime)
+ 	if err != nil {
+ 		return outputError(out, fmt.Sprintf("open the shuttle the intake agent runs through: %v", err))
+ 	}
+@@ -211,20 +206,3 @@ func resolveIntakeModel(dirs configengine.Dirs) (shuttleengine.ModelChoice, erro
+ 	}
+ 	return shuttleengine.NewModelChoice(resolved), nil
+ }
+-
+-// newIntakeShuttle builds the shuttle the intake agent runs through over the prime, with reed over the prime's session.
+-func newIntakeShuttle(prime *lymcwd.Location) (*intakeagent.Shuttle, error) {
+-	runner, err := battencli.ShuttleRunner(prime)
+-	if err != nil {
+-		return nil, err
+-	}
+-	reedConfig, err := reedengine.LoadConfig(fabricengine.ConfigDirs(prime), "reed")
+-	if err != nil {
+-		return nil, err
+-	}
+-	reedGeometry, err := hubgeom.ReedGeometry(prime)
+-	if err != nil {
+-		return nil, err
+-	}
+-	return intakeagent.NewShuttle(runner, reedengine.New(reedConfig, reedGeometry, shuttleengines.EnvScrub())), nil
+-}
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index 071716cfe..d5e5acca4 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -77,6 +77,9 @@ type HubSettings struct {
+ 	DefaultProfilesUnread bool
+ 	// Farm is whether the hub sends gate tier runs to a farm, and this machine's farm listener when it does.
+ 	Farm SettingValue
++	// IntakeIntervalMin is beam.intake_interval_min and TriageWaitH is beam.triage_wait_h, as the prime resolves them.
++	IntakeIntervalMin SettingValue
++	TriageWaitH       SettingValue
+ 	// Accounts are the accounts registered for the hub on this machine and their latest usage.
+ 	Accounts HubAccounts
+ }
+@@ -189,11 +192,23 @@ const (
+ 	defaultRecipeLabel   = "Default recipe"
+ 	defaultProfilesLabel = "Default profiles"
+ 	farmLabel            = "Farm"
++	intakeLabel          = "Intake"
+ 	accountsLabel        = "Accounts"
+ 	nextAccountLabel     = "New worktree's account"
+ 	warningLabel         = "Warning"
+ )
+ 
++// AutonomyFullText is the autonomy value the board files show for beam.autonomy full.
++const AutonomyFullText = "full"
++
++// The texts of the intake row saying whether intake runs on its own.
++const (
++	// intakeAutomaticText says the prime's dobby starts the intake agent on its timer.
++	intakeAutomaticText = "automatic, since the root's autonomy is full"
++	// intakeManualText says intake runs only when the operator asks.
++	intakeManualText = "on the operator's word"
++)
++
+ // The columns of the hub settings table.
+ const (
+ 	columnHubSetting = "Hub setting"
+@@ -306,7 +321,7 @@ func (b boardView) settingCells(project Task) []string {
+ }
+ 
+ // hubSettingsTable is the hub settings table under the beams' table, and the blank line after it.
+-// Its rows are the gate slots, the farm, the default recipe and each recipe's default run profile.
++// Its rows are the gate slots, the farm, the intake, the default recipe and each recipe's default run profile.
+ // A row follows for each account registered on this machine.
+ // One row names the account a new worktree gets, and one row follows for each warning about the accounts.
+ func (b boardView) hubSettingsTable() []string {
+@@ -322,6 +337,7 @@ func (b boardView) hubSettingsTable() []string {
+ 	rows := [][]string{
+ 		{gateSlotsLabel, slots},
+ 		{farmLabel, farm},
++		{intakeLabel, b.intakeText()},
+ 		{defaultRecipeLabel, codeSpan(b.out.DefaultRecipe)},
+ 		{defaultProfilesLabel, b.defaultProfilesText()},
+ 	}
+@@ -333,6 +349,27 @@ func (b boardView) hubSettingsTable() []string {
+ 	return append(lines, "")
+ }
+ 
++// intakeText is the intake row's value.
++// It shows the minutes between two issue listings and the hours a bug note waits for triage.
++// It also shows whether intake runs on its own, which it does while the root's autonomy is full.
++func (b boardView) intakeText() string {
++	hub := b.modes.Hub
++	interval, wait, mode := "interval "+unreadText, "triage wait "+unreadText, intakeManualText
++	if !hub.IntakeIntervalMin.Unread {
++		interval = "every " + codeSpan(hub.IntakeIntervalMin.Value) + " min"
++	}
++	if !hub.TriageWaitH.Unread {
++		wait = "triage wait " + codeSpan(hub.TriageWaitH.Value) + " h"
++	}
++	switch root := b.modes.Root.Autonomy; {
++	case root.Unread:
++		mode = "automatic intake " + unreadText
++	case root.Value == AutonomyFullText:
++		mode = intakeAutomaticText
++	}
++	return interval + ", " + wait + "; " + mode
++}
++
+ // defaultProfilesText names each recipe's default run profile, by recipe name.
+ func (b boardView) defaultProfilesText() string {
+ 	hub := b.modes.Hub
+diff --git a/internal/boardengine/beammodes_test.go b/internal/boardengine/beammodes_test.go
+index 48f9381cb..4dec60c87 100644
+--- a/internal/boardengine/beammodes_test.go
++++ b/internal/boardengine/beammodes_test.go
+@@ -93,6 +93,48 @@ func TestRenderToDisk_ShowsTheAccounts(t *testing.T) {
+ 	}
+ }
+ 
++// TestRenderToDisk_ShowsTheIntakeRow pins the hub settings table's intake row:
++// the interval and the triage wait as the prime resolves them, and whether intake runs on its own.
++// It runs on its own only while the root's autonomy is full.
++func TestRenderToDisk_ShowsTheIntakeRow(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name     string
++		autonomy string
++		want     string
++	}{
++		{"UnderFull", "full", "| Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |"},
++		{"UnderTrue", "on", "| Intake | every `60` min, triage wait `24` h; on the operator's word |"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			reader := func(string, []string) (boardengine.BeamModes, error) {
++				return boardengine.BeamModes{
++					Root: boardengine.BeamMode{Autonomy: boardengine.SettingValue{Value: tt.autonomy, SetBy: boardengine.RootSubject}},
++					Hub: boardengine.HubSettings{
++						IntakeIntervalMin: boardengine.SettingValue{Value: "60"},
++						TriageWaitH:       boardengine.SettingValue{Value: "24"},
++					},
++				}, nil
++			}
++			dir := t.TempDir()
++			out := boardengine.Outputs{Readme: "README.md", DesignPrefix: "proposal-", BeamModes: reader}
++			if err := boardengine.RenderToDisk(dir, nil, "", nil, out, renderTime); err != nil {
++				t.Fatalf("RenderToDisk() = %v; want nil", err)
++			}
++			readme, err := os.ReadFile(filepath.Join(dir, "README.md"))
++			if err != nil {
++				t.Fatalf("read README.md: %v", err)
++			}
++			if !strings.Contains(string(readme), tt.want) {
++				t.Errorf("README.md = %q; want it to hold %q", readme, tt.want)
++			}
++		})
++	}
++}
++
+ // TestRenderToDisk_ReadsTheInstalledBeamModes pins that a render asks the installed reader for the open beams alone.
+ // A done beam and a plain project are left out.
+ // It pins that a reader's failure still renders the README.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index e49ce5bea..acd38cb29 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -185,7 +185,9 @@
+ // A row shows autonomy, the pull-request setting, the window mode in force and max runs.
+ // It also shows the account, the tasks' account and the hub's max runs.
+ // The account is the orch's; the tasks' account is beam.task_account, else beam.account, with the place that set it.
+-// A hub settings table under it has a row each for the gate slots, the farm and the default recipe.
++// A hub settings table under it has a row each for the gate slots, the farm, the intake and the default recipe.
++// The intake row shows beam.intake_interval_min and beam.triage_wait_h as the prime resolves them.
++// It also shows whether intake runs on its own, which it does while the root's autonomy is full.
+ // It has a row too for each recipe's default run profile.
+ // It goes on with a row for each account registered on the rendering machine.
+ // Each such row gives each usage window's use, reset and reading age.
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index 7092e9abe..bdcf76dd9 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -111,6 +111,20 @@ const MaxRunsKey = "max_runs"
+ // Only the value the prime's config stack resolves applies.
+ const HubMaxRunsKey = "hub_max_runs"
+ 
++// The keys of the prime's dobby's intake and triage; only the value the prime's config stack resolves applies.
++const (
++	// IntakeIntervalMinKey is the minutes between two listings of the hub's open issues under full autonomy.
++	IntakeIntervalMinKey = "intake_interval_min"
++	// TriageWaitHKey is the hours a bug note waits before the triage line lists it as due.
++	TriageWaitHKey = "triage_wait_h"
++)
++
++// The fewest each intake and triage key takes.
++const (
++	minIntakeIntervalMin = 5
++	minTriageWaitH       = 1
++)
++
+ // Config is the resolved beam.yaml's worktree-wide keys.
+ // The per-task keys, the ones TaskSettingKeys returns, are read only through their Lookup functions and LookupWithSource.
+ type Config struct {
+@@ -136,6 +150,10 @@ type Config struct {
+ 	// HaltChaseMin is the minutes a stall under autonomy stands before the orch is chased about it.
+ 	// Under full autonomy it is also the minutes the chase stands before the stall is posted to Slack as severe.
+ 	HaltChaseMin int `yaml:"halt_chase_min"`
++	// IntakeIntervalMin is the minutes between two listings of the hub's open issues by the prime's dobby under full.
++	IntakeIntervalMin int `yaml:"intake_interval_min"`
++	// TriageWaitH is the hours a bug note waits since its creation before the triage line lists it as due.
++	TriageWaitH int `yaml:"triage_wait_h"`
+ }
+ 
+ // ConfigSpec returns beam's layered-load spec: a per-worktree module.
+@@ -168,6 +186,8 @@ func ConfigSpec() configengine.Spec {
+ 			gateHoldFactorKey:        configengine.CategoryNone,
+ 			gateHoldMinKey:           configengine.CategoryNone,
+ 			haltChaseMinKey:          configengine.CategoryNone,
++			IntakeIntervalMinKey:     configengine.CategoryNone,
++			TriageWaitHKey:           configengine.CategoryNone,
+ 		},
+ 		RetiredKeys: map[string]configengine.Category{
+ 			"test_map_upkeep": configengine.CategoryNone,
+@@ -180,6 +200,7 @@ func ConfigSpec() configengine.Spec {
+ // LoadConfig resolves beam.yaml strictly from the layer stack under dirs, since dobby only ever runs inside a hub.
+ // A negative value is refused, naming its key.
+ // So is a beam.gate_hold_factor that is negative or not finite, and a beam.gate_hold_min or beam.halt_chase_min below 1.
++// So is a beam.intake_interval_min below 5 and a beam.triage_wait_h below 1.
+ // A resolved per-task key holding a value it does not take is refused too.
+ // beam.pull_request takes review, off or trail, and beam.land_notice takes on or off.
+ // beam.run_watch takes stops, rows or off, and beam.autonomy takes false, true or full.
+@@ -220,14 +241,16 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 		return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q is %v: must be a finite number that is not negative; way forward: fix it with `lym config beam --set %s=<value>`", keyName(gateHoldFactorKey), factor, gateHoldFactorKey))
+ 	}
+ 	for _, key := range []struct {
+-		name  string
+-		value int
++		name         string
++		value, least int
+ 	}{
+-		{gateHoldMinKey, cfg.GateHoldMin},
+-		{haltChaseMinKey, cfg.HaltChaseMin},
++		{gateHoldMinKey, cfg.GateHoldMin, 1},
++		{haltChaseMinKey, cfg.HaltChaseMin, 1},
++		{IntakeIntervalMinKey, cfg.IntakeIntervalMin, minIntakeIntervalMin},
++		{TriageWaitHKey, cfg.TriageWaitH, minTriageWaitH},
+ 	} {
+-		if key.value < 1 {
+-			return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q is %d: must be at least 1; way forward: fix it with `lym config beam --set %s=<value>`", keyName(key.name), key.value, key.name))
++		if key.value < key.least {
++			return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q is %d: must be at least %d; way forward: fix it with `lym config beam --set %s=<value>`", keyName(key.name), key.value, key.least, key.name))
+ 		}
+ 	}
+ 	var perTask map[string]any
+diff --git a/internal/dobbyengine/config_test.go b/internal/dobbyengine/config_test.go
+index 5907f5503..c5900ef45 100644
+--- a/internal/dobbyengine/config_test.go
++++ b/internal/dobbyengine/config_test.go
+@@ -33,6 +33,7 @@ func defaultsWith(change func(*Config)) Config {
+ 		MaxRuns: 3, HubMaxRuns: 8, BoardTidyEvery: 5, BoardTidyTimeoutMin: 30,
+ 		TaskHeadroom: 500, AdoptFixTries: 3,
+ 		GateHoldFactor: 1.5, GateHoldMin: 90, HaltChaseMin: 10,
++		IntakeIntervalMin: 60, TriageWaitH: 24,
+ 	}
+ 	change(&cfg)
+ 	return cfg
+@@ -100,6 +101,9 @@ func TestLoadConfig(t *testing.T) {
+ 		{name: "a gate_hold_min of 0 is refused naming the key", worktree: "gate_hold_min: 0\n", wantErr: []string{"gate_hold_min", "at least 1", "lym config beam --set"}},
+ 		{name: "a halt_chase_min of 25 resolves as set", worktree: "halt_chase_min: 25\n", want: defaultsWith(func(c *Config) { c.HaltChaseMin = 25 })},
+ 		{name: "a halt_chase_min of 0 is refused naming the key in full", worktree: "halt_chase_min: 0\n", wantErr: []string{`"beam.halt_chase_min"`, "at least 1", "lym config beam --set halt_chase_min=<value>"}},
++		{name: "an intake_interval_min of 5 and a triage_wait_h of 1 resolve as set", worktree: "intake_interval_min: 5\ntriage_wait_h: 1\n", want: defaultsWith(func(c *Config) { c.IntakeIntervalMin, c.TriageWaitH = 5, 1 })},
++		{name: "an intake_interval_min of 4 is refused naming the key in full", worktree: "intake_interval_min: 4\n", wantErr: []string{`"beam.intake_interval_min"`, "at least 5", "lym config beam --set intake_interval_min=<value>"}},
++		{name: "a triage_wait_h of 0 is refused naming the key in full", local: "triage_wait_h: 0\n", wantErr: []string{`"beam.triage_wait_h"`, "at least 1", "lym config beam --set triage_wait_h=<value>"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 0b6a5e2dc..57a4a320b 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -516,6 +516,37 @@
+ //   - Once nothing is owed after a summary, one notice says every branch is pushed, and the period ends.
+ //   - A failed post is tried again on the next tick and logged once per episode.
+ //
++// The intake and the triage:
++//
++//   - Only the prime's dobby, the one wired with Deps.Intake, runs them, and only while no adopt hold stands.
++//     A dobby runs only on its worktree's owner machine, so they run on the prime's owner machine.
++//   - At every level it concludes the intake agent its record names once the report ends with `done`,
++//     its strand has ended or its deadline has passed, whoever started it.
++//     It posts one `[dobby intake]` line to the nearest live orch naming the notes filed, the entries folded into,
++//     the issues closed and each failed line, records the failed issues and then clears the record and stops the strand,
++//     so a line that fails to post is posted again on the next tick.
++//     A report without `done` counts as none, and the line names the agent's start time and `lym board intake start`.
++//   - While the prime's `beam.autonomy` is full and the tick schedules, it lists the hub repository's open issues
++//     no entry records once per `beam.intake_interval_min`, keeping the listing's time in State.Intake.
++//     A listing that holds an issue written wholly by the hub's own token starts the intake agent over those alone.
++//     No listing goes while an agent's record stands, and a listing error is retried at the next interval.
++//     An issue an agent reported failed is left out until a listing no longer shows it open.
++//   - A bug note is an open note labelled bug, no Sketch and not marked `outsider_text`,
++//     whose `beam.autonomy` resolves to full over its board chain.
++//     State.Triage keeps the seen and held sets, the first triage's stamp, the full-since and full-left times,
++//     and every tick's start, end, bug notes and prime level.
++//     The held set takes, at every tick, each unseen bug note filed since the last tick ended when the tick starts
++//     more than the gap bound after it.
++//     The gap bound is twice the longer of idleCeiling and the probe interval.
++//     At the first triage it takes every bug note; at every triage, each one filed from the full-left time
++//     to the full-since time, and each one filed before the last tick that was no bug note at that tick.
++//     A held note is never listed and never comes due.
++//   - Under full, one `[dobby triage]` line stamped `autonomy: full` lists every bug note outside the held set
++//     with its handle, slug, module labels and age, marking each new or due.
++//     It goes after an intake conclusion or a listing that started no agent while a note is unseen,
++//     and on a probe tick once a note has waited `beam.triage_wait_h` since its creation and no line listed it due.
++//     A note enters the seen set, or is recorded as listed due, only once the post succeeds.
++//
+ // The desktop launcher:
+ //
+ //   - Each start of the dobby adds the hub's desktop launcher when Deps.Owner reads the worktree owned by this machine.
+diff --git a/internal/dobbyengine/geometry.go b/internal/dobbyengine/geometry.go
+index d15daf723..3ead93024 100644
+--- a/internal/dobbyengine/geometry.go
++++ b/internal/dobbyengine/geometry.go
+@@ -71,4 +71,8 @@ type Geometry struct {
+ 	// MoveRecords are the paths of the anchor-move records whose standing keeps this dobby from scheduling.
+ 	// The records sit on this worktree's records worktree and on the prime's; an empty list gates nothing.
+ 	MoveRecords []string
++	// IntakeRecord is the intake agent's record under the prime's `.lym/beam/` directory.
++	IntakeRecord string
++	// IntakeReports is the directory of the intake agent's reports under the prime's `.lym/beam/` directory.
++	IntakeReports string
+ }
+diff --git a/internal/dobbyengine/intake.go b/internal/dobbyengine/intake.go
+new file mode 100644
+index 000000000..cd6faf703
+--- /dev/null
++++ b/internal/dobbyengine/intake.go
+@@ -0,0 +1,376 @@
++// intake.go runs the prime's dobby's issue intake.
++// Under full autonomy it lists the open issues once per beam.intake_interval_min and starts the intake agent.
++// At every level it concludes the agent.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"slices"
++	"strconv"
++	"strings"
++	"time"
++	"unicode"
++
++	"github.com/Knatte18/loomyard/internal/intakeagent"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// The prefixes of the prime's dobby's intake and triage lines to the nearest live orch.
++const (
++	intakeLinePrefix = "[dobby intake] "
++	triageLinePrefix = "[dobby triage] "
++)
++
++// intakeStartVerb is the verb a line names for starting the intake agent again by hand.
++const intakeStartVerb = "lym board intake start"
++
++// IntakeDeps are the seams of the intake and the triage, which the hub wiring gives to the prime's dobby alone.
++// A nil Level runs neither.
++type IntakeDeps struct {
++	// Level reads the beam.autonomy the prime's own chain resolves to; a failed read is an error, never a level.
++	Level func() (AutonomyLevel, error)
++	// List reads every open issue of the hub's repository that no board entry records, pull requests left out.
++	// Each issue carries the trust verdict of this fresh read.
++	List func() ([]intakeagent.ListedIssue, error)
++	// Notes reads every open board note labelled bug, with the beam.autonomy its board chain resolves to.
++	Notes func() ([]NoteView, error)
++	// EntriesCreated reads when each board entry was created, by slug.
++	EntriesCreated func() (map[string]time.Time, error)
++	// Post sends one line to the nearest live orch, stamped with level as the line's autonomy.
++	Post func(ctx context.Context, line string, level AutonomyLevel) error
++	// Shuttle is the shuttle the intake agent runs through.
++	Shuttle *intakeagent.Shuttle
++	// Model is the model the intake agent runs on.
++	Model shuttleengine.ModelChoice
++}
++
++// IntakeState is the prime's dobby's memory of its listings of the hub's open issues.
++type IntakeState struct {
++	// ListedAt is when the dobby last listed the open issues, so a re-exec inside the interval lists nothing.
++	ListedAt time.Time `json:"listed_at,omitzero"`
++	// Failed holds the issues an intake agent reported failed.
++	// The dobby's listing leaves them out until a listing no longer shows them open.
++	Failed []int `json:"failed,omitempty"`
++}
++
++// intakeStep runs one tick of the prime's dobby's intake and triage.
++// It concludes an intake agent the record names at every level.
++// Under full autonomy it lists the open issues once per beam.intake_interval_min while the tick schedules.
++// Under full autonomy it also posts the triage line when one is owed.
++// It returns the tick's triage reading, without an End, for the caller to record once the whole tick has ended.
++// A read of the level, beam.yaml or the bug notes that fails returns an error and no reading.
++// So does a failed write of the state record.
++func (d *daemon) intakeStep(ctx context.Context, now time.Time, scheduling bool) (TriageTick, error) {
++	level, levelErr := d.deps.Intake.Level()
++	if levelErr != nil {
++		level = AutonomyOff
++	}
++	concluded := d.concludeIntake(ctx, now, level)
++	if levelErr != nil {
++		return TriageTick{}, fmt.Errorf("read the prime's %s: %w", keyName(AutonomyKey), levelErr)
++	}
++	cfg, err := d.deps.LoadConfig()
++	if err != nil {
++		return TriageTick{}, fmt.Errorf("load beam.yaml: %w", err)
++	}
++	notes, err := d.deps.Intake.Notes()
++	if err != nil {
++		return TriageTick{}, fmt.Errorf("read the bug notes: %w", err)
++	}
++	reading := triageReading{Start: now, Level: level, Notes: notes, GapBound: triageGapBound(d.probe)}
++	tick := TriageTick{Start: now, Level: level}
++	err = UpdateState(d.geom.StatePath, func(s *State) error {
++		tick.BugNotes = recordedBugNotes(notes, s.Triage.LastTick)
++		advanceTriage(&s.Triage, reading)
++		s.Triage.LineOwed = s.Triage.LineOwed || (concluded && level == AutonomyFull)
++		return nil
++	})
++	if err != nil {
++		return TriageTick{}, err
++	}
++	if level == AutonomyFull {
++		if scheduling && d.listIntake(now, time.Duration(cfg.IntakeIntervalMin)*time.Minute) {
++			if err := UpdateState(d.geom.StatePath, func(s *State) error { s.Triage.LineOwed = true; return nil }); err != nil {
++				return TriageTick{}, err
++			}
++		}
++		d.postTriage(ctx, now, time.Duration(cfg.TriageWaitH)*time.Hour, notes)
++	}
++	return tick, nil
++}
++
++// recordTriageTick records tick as the last recorded tick, ended now.
++func (d *daemon) recordTriageTick(tick TriageTick) error {
++	tick.End = d.deps.Now()
++	return UpdateState(d.geom.StatePath, func(s *State) error {
++		s.Triage.LastTick = &tick
++		return nil
++	})
++}
++
++// concludeIntake concludes the intake agent the record names, and reports whether it concluded one.
++// It concludes once the agent's report ends with the completion line, its strand has ended or its deadline has passed.
++// It posts the `[dobby intake]` line, stamped with the prime's level, and records the failed issues.
++// It does both before it clears the record and stops the strand.
++// So a line that fails to post is posted again on the next tick.
++// An agent still running keeps the loop out of its idle backoff.
++// A failure is logged once per episode.
++func (d *daemon) concludeIntake(ctx context.Context, now time.Time, level AutonomyLevel) bool {
++	failed := func(what string, err error) { stepFailed(&d.concludeFailures, d.geom.WorktreeName, what, err) }
++	record, found, err := intakeagent.ReadRecord(d.geom.IntakeRecord)
++	if err != nil || !found {
++		failed("read the intake record", err)
++		return false
++	}
++	report, done, err := intakeagent.ReadReport(record.ReportPath)
++	if err != nil {
++		failed("read the intake report", err)
++		return false
++	}
++	if !done {
++		running, err := d.intakeRunning(record, now)
++		if err != nil || running {
++			d.busy = d.busy || running
++			failed("read whether the intake agent runs", err)
++			return false
++		}
++	}
++	var outcomes intakeOutcomes
++	if done {
++		created, err := d.deps.Intake.EntriesCreated()
++		if err != nil {
++			failed("read the board's entries for the intake line", err)
++			return false
++		}
++		outcomes = readIntakeOutcomes(report, record.StartedAt, created)
++	}
++	if err := d.deps.Intake.Post(ctx, intakeLine(record, done, outcomes), level); err != nil {
++		failed("post the intake line", err)
++		return false
++	}
++	err = UpdateState(d.geom.StatePath, func(s *State) error {
++		for _, number := range outcomes.FailedIssues {
++			if !slices.Contains(s.Intake.Failed, number) {
++				s.Intake.Failed = append(s.Intake.Failed, number)
++			}
++		}
++		return nil
++	})
++	if err != nil {
++		failed("record the intake agent's failed issues", err)
++		return false
++	}
++	if _, _, err := intakeagent.Conclude(d.deps.Intake.Shuttle, d.geom.IntakeRecord); err != nil {
++		failed("conclude the intake agent", err)
++		return false
++	}
++	failed("", nil)
++	d.logLine(now, fmt.Sprintf("intake agent %s concluded, report done: %t", record.AgentName, done))
++	return true
++}
++
++// intakeRunning reports whether the intake agent of record still runs: its strand is live and its deadline is ahead.
++func (d *daemon) intakeRunning(record intakeagent.Record, now time.Time) (bool, error) {
++	live, err := d.deps.Intake.Shuttle.StrandLive(record.AgentName)
++	if err != nil || !live {
++		return false, err
++	}
++	deadline, err := intakeagent.Deadline(d.deps.Intake.Shuttle, record, now)
++	if err != nil {
++		return false, err
++	}
++	return now.Before(deadline), nil
++}
++
++// listIntake lists the open issues once beam.intake_interval_min has passed since the last listing.
++// It does nothing while an intake agent's record stands.
++// It starts the intake agent over the trusted issues alone.
++// It reports whether a listing was read and started no agent, which owes the triage line.
++// The listing's time is recorded whatever the listing gives, so an error is retried at the next interval.
++// A failure is logged once per episode.
++func (d *daemon) listIntake(now time.Time, interval time.Duration) (listedWithoutStart bool) {
++	failed := func(what string, err error) { stepFailed(&d.listFailures, d.geom.WorktreeName, what, err) }
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		failed("read the state record", err)
++		return false
++	}
++	if !current.Intake.ListedAt.IsZero() && now.Sub(current.Intake.ListedAt) < interval {
++		return false
++	}
++	if _, inFlight, err := intakeagent.ReadRecord(d.geom.IntakeRecord); err != nil || inFlight {
++		failed("read the intake record", err)
++		return false
++	}
++	issues, listErr := d.deps.Intake.List()
++	var trusted []intakeagent.ListedIssue
++	err = UpdateState(d.geom.StatePath, func(s *State) error {
++		s.Intake.ListedAt = now
++		if listErr != nil {
++			return nil
++		}
++		s.Intake.Failed = slices.DeleteFunc(s.Intake.Failed, func(number int) bool {
++			return !slices.ContainsFunc(issues, func(issue intakeagent.ListedIssue) bool { return issue.Number == number })
++		})
++		for _, issue := range issues {
++			if !issue.Untrusted && !slices.Contains(s.Intake.Failed, issue.Number) {
++				trusted = append(trusted, issue)
++			}
++		}
++		return nil
++	})
++	if err := errors.Join(listErr, err); err != nil {
++		failed("list the open issues", err)
++		return false
++	}
++	if len(trusted) == 0 {
++		failed("", nil)
++		return true
++	}
++	if err := d.startIntake(now, trusted); err != nil {
++		failed("start the intake agent", err)
++		return true
++	}
++	failed("", nil)
++	return false
++}
++
++// startIntake starts the intake agent over issues, with the nearest live orch as its parent.
++func (d *daemon) startIntake(now time.Time, issues []intakeagent.ListedIssue) error {
++	orch, err := d.deps.NearestOrch()
++	if err != nil {
++		return fmt.Errorf("read the nearest live orch: %w", err)
++	}
++	record, err := intakeagent.Start(d.deps.Intake.Shuttle, intakeagent.StartRequest{
++		RecordPath:  d.geom.IntakeRecord,
++		ReportDir:   d.geom.IntakeReports,
++		StencilsDir: d.deps.StencilsDir,
++		Parent:      orch,
++		Model:       d.deps.Intake.Model,
++		Starter:     intakeagent.StarterDobby,
++		Issues:      issues,
++		Now:         now,
++	})
++	if err != nil {
++		return err
++	}
++	logger.Info("dobbyengine: the intake agent started", "worktree", d.geom.WorktreeName, "strand", record.AgentName, "issues", record.Numbers())
++	d.logLine(now, fmt.Sprintf("intake agent %s started over %s", record.AgentName, record.Numbers()))
++	return nil
++}
++
++// stepFailed logs a failed intake or triage step of the dobby of worktree once per episode, naming what failed.
++// A nil err ends the episode.
++func stepFailed(episode *logger.Episode, worktree, what string, err error) {
++	if err == nil {
++		episode.Recover("dobbyengine: an intake or triage step succeeds again", "worktree", worktree)
++		return
++	}
++	episode.Fail("dobbyengine: an intake or triage step failed; a later tick tries again", "worktree", worktree, "step", what, "error", err)
++}
++
++// intakeOutcomes is what a finished intake report says the agent did.
++type intakeOutcomes struct {
++	// Filed holds the notes created since the agent started, and Folded the older entries an issue was folded into.
++	Filed, Folded []string
++	// Closed holds the issues closed.
++	Closed []int
++	// Failed holds each failed line as the report wrote it, and FailedIssues their issue numbers.
++	Failed       []string
++	FailedIssues []int
++}
++
++// intakeWordCutset is what a report word is trimmed of before it is read as an outcome or a slug.
++const intakeWordCutset = "`'\".:()"
++
++// readIntakeOutcomes reads a finished report's lines, one per issue: the number, then the outcome and its details.
++// An outcome of `closed` or `failed` says so.
++// Any word after the number that is the slug of an entry created at or after startedAt names a note filed.
++// The outcome word alone, when it is the slug of an older entry, names an entry folded into.
++// created maps each board entry's slug to when it was created.
++// A line that opens with no issue number is passed over.
++func readIntakeOutcomes(report string, startedAt time.Time, created map[string]time.Time) intakeOutcomes {
++	var outcomes intakeOutcomes
++	for line := range strings.Lines(report) {
++		line = strings.TrimSpace(strings.TrimLeft(line, "-* \t"))
++		words := strings.FieldsFunc(line, func(r rune) bool { return unicode.IsSpace(r) || r == ',' || r == ';' })
++		if len(words) < 2 {
++			continue
++		}
++		number, err := strconv.Atoi(strings.Trim(words[0], "#:."))
++		if err != nil {
++			continue
++		}
++		switch strings.Trim(words[1], intakeWordCutset) {
++		case "closed":
++			outcomes.Closed = append(outcomes.Closed, number)
++			continue
++		case "failed":
++			outcomes.Failed = append(outcomes.Failed, line)
++			outcomes.FailedIssues = append(outcomes.FailedIssues, number)
++			continue
++		}
++		for i, word := range words[1:] {
++			slug := strings.Trim(word, intakeWordCutset)
++			at, isEntry := created[slug]
++			switch {
++			case !isEntry:
++			case !at.Before(startedAt.Truncate(time.Second)):
++				outcomes.Filed = appendNew(outcomes.Filed, slug)
++			case i == 0:
++				outcomes.Folded = appendNew(outcomes.Folded, slug)
++			}
++		}
++	}
++	return outcomes
++}
++
++// appendNew appends value to values unless values holds it.
++func appendNew(values []string, value string) []string {
++	if slices.Contains(values, value) {
++		return values
++	}
++	return append(values, value)
++}
++
++// intakeLine is the `[dobby intake]` line of a concluded agent.
++// A finished report's line names the notes filed, the entries folded into, the issues closed and each failed line.
++// Without one, the line names the agent's start time and the verb that starts an agent again.
++func intakeLine(record intakeagent.Record, done bool, outcomes intakeOutcomes) string {
++	if !done {
++		return fmt.Sprintf("%sthe intake agent %s, started at %s over %s, ended with no finished report; "+
++			"way forward: take its issues in again with `%s`",
++			intakeLinePrefix, record.AgentName, record.StartedAt.UTC().Format(time.RFC3339), record.Numbers(), intakeStartVerb)
++	}
++	closed := make([]string, len(outcomes.Closed))
++	for i, number := range outcomes.Closed {
++		closed[i] = "#" + strconv.Itoa(number)
++	}
++	line := fmt.Sprintf("%sthe intake agent %s took in %s: notes filed: %s; folded into: %s; issues closed: %s",
++		intakeLinePrefix, record.AgentName, record.Numbers(), listOrNone(codeSpans(outcomes.Filed)), listOrNone(codeSpans(outcomes.Folded)), listOrNone(closed))
++	for _, failed := range outcomes.Failed {
++		line += "; failed: " + failed
++	}
++	return line
++}
++
++// codeSpans renders each of values in backticks.
++func codeSpans(values []string) []string {
++	spans := make([]string, len(values))
++	for i, value := range values {
++		spans[i] = "`" + value + "`"
++	}
++	return spans
++}
++
++// listOrNone joins values with commas, or says none.
++func listOrNone(values []string) string {
++	if len(values) == 0 {
++		return "none"
++	}
++	return strings.Join(values, ", ")
++}
+diff --git a/internal/dobbyengine/intake_test.go b/internal/dobbyengine/intake_test.go
+new file mode 100644
+index 000000000..cbb5f0318
+--- /dev/null
++++ b/internal/dobbyengine/intake_test.go
+@@ -0,0 +1,406 @@
++// intake_test.go pins the prime's dobby's issue intake and bug-note triage over a temp state record.
++// The intake agent runs through a real shuttle runner over the shuttlefake kit's engine and reed;
++// the listing, the board's notes and the orch's mail are stand-ins.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/intakeagent"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/shuttlefake"
++	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// intakeKitEngine is the engine name the test runner registers its fake engine under.
++const intakeKitEngine = "claude"
++
++// intakePost is one line the dobby posted to the orch, with the autonomy it was stamped with.
++type intakePost struct {
++	line  string
++	level AutonomyLevel
++}
++
++// intakeHarness drives the prime's dobby's intake step over a temp state record and a fake shuttle.
++type intakeHarness struct {
++	t       *testing.T
++	d       *daemon
++	shuttle *intakeagent.Shuttle
++	engine  *shuttlefake.Engine
++	reed    *shuttlefake.Reed
++	cfg     Config
++	level   AutonomyLevel
++	// issues is what the listing answers, and listings counts the listings read.
++	issues   []intakeagent.ListedIssue
++	listings int
++	notes    []NoteView
++	// entries maps each board entry other than the notes to when it was created.
++	entries map[string]time.Time
++	posts   []intakePost
++	// failPosts is how many of the next posts fail, recording nothing.
++	failPosts int
++	now       time.Time
++}
++
++func newIntakeHarness(t *testing.T, intervalMin int) *intakeHarness {
++	t.Helper()
++	engine := &shuttlefake.Engine{}
++	reed := &shuttlefake.Reed{Shortname: "ly"}
++	engines := shuttleengine.NewEngineSet(intakeKitEngine, map[string]shuttleengine.Engine{intakeKitEngine: engine})
++	runDir := t.TempDir()
++	runner := shuttleengine.NewRunner(reed, engines, runDir, runDir,
++		shuttleengine.Config{RunDir: t.TempDir(), RunTimeoutMin: 60, StartupTimeoutS: 30, Agents: shuttlefake.Agents(t)})
++	h := &intakeHarness{
++		t: t, shuttle: intakeagent.NewShuttle(runner, reed), engine: engine, reed: reed,
++		cfg:     Config{IntakeIntervalMin: intervalMin, TriageWaitH: 24},
++		entries: map[string]time.Time{},
++	}
++	stencils := filepath.Join(t.TempDir(), "stencils")
++	stencilkit.SeedInto(t, stencils)
++	root := t.TempDir()
++	h.d = h.daemonOver(Geometry{
++		WorktreeName:  "prime",
++		StatePath:     filepath.Join(root, StateFileName),
++		IntakeRecord:  filepath.Join(root, "intake.json"),
++		IntakeReports: filepath.Join(root, "intake"),
++	}, stencils)
++	return h
++}
++
++// daemonOver builds a prime's dobby over geom, as a restarted dobby would build one over the same record.
++func (h *intakeHarness) daemonOver(geom Geometry, stencils string) *daemon {
++	return &daemon{
++		geom:  geom,
++		probe: 30 * time.Second,
++		deps: Deps{
++			Now:         func() time.Time { return h.now },
++			LoadConfig:  func() (Config, error) { return h.cfg, nil },
++			StencilsDir: stencils,
++			NearestOrch: func() (string, error) { return "ly:orch", nil },
++			Log:         func(string, string, bool) {},
++			Intake: IntakeDeps{
++				Level: func() (AutonomyLevel, error) { return h.level, nil },
++				List: func() ([]intakeagent.ListedIssue, error) {
++					h.listings++
++					return slices.Clone(h.issues), nil
++				},
++				Notes: func() ([]NoteView, error) { return slices.Clone(h.notes), nil },
++				EntriesCreated: func() (map[string]time.Time, error) {
++					created := map[string]time.Time{}
++					for slug, at := range h.entries {
++						created[slug] = at
++					}
++					for _, note := range h.notes {
++						created[note.Slug] = note.Created
++					}
++					return created, nil
++				},
++				Post: func(_ context.Context, line string, level AutonomyLevel) error {
++					if h.failPosts > 0 {
++						h.failPosts--
++						return errors.New("post refused")
++					}
++					h.posts = append(h.posts, intakePost{line: line, level: level})
++					return nil
++				},
++				Shuttle: h.shuttle,
++				Model:   shuttleengine.ModelChoice{Engine: intakeKitEngine, Model: "sonnet"},
++			},
++		},
++	}
++}
++
++// restart replaces the daemon with a fresh one over the same record, as a dobby started again after an outage.
++func (h *intakeHarness) restart() {
++	h.d = h.daemonOver(h.d.geom, h.d.deps.StencilsDir)
++}
++
++// tick runs the intake step at at, a probe tick when probe is set.
++func (h *intakeHarness) tick(at time.Time, probe bool) {
++	h.t.Helper()
++	h.now = at
++	h.d.probeDue = probe
++	recorded, err := h.d.intakeStep(context.Background(), at, true)
++	if err != nil {
++		h.t.Fatalf("intakeStep(%s) = %v; want nil", at.Format(time.TimeOnly), err)
++	}
++	if err := h.d.recordTriageTick(recorded); err != nil {
++		h.t.Fatalf("recordTriageTick(%s) = %v; want nil", at.Format(time.TimeOnly), err)
++	}
++}
++
++func (h *intakeHarness) state() State {
++	h.t.Helper()
++	current, _, err := ReadState(h.d.geom.StatePath)
++	if err != nil {
++		h.t.Fatalf("ReadState() = %v; want nil", err)
++	}
++	return current
++}
++
++// record reads the intake record, failing the test when none stands.
++func (h *intakeHarness) record() intakeagent.Record {
++	h.t.Helper()
++	record, found, err := intakeagent.ReadRecord(h.d.geom.IntakeRecord)
++	if err != nil || !found {
++		h.t.Fatalf("ReadRecord() = %v, %v; want a record", found, err)
++	}
++	return record
++}
++
++// writeReport writes the report of the agent of record.
++func (h *intakeHarness) writeReport(text string) {
++	h.t.Helper()
++	path := h.record().ReportPath
++	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
++		h.t.Fatalf("WriteFile(%s) = %v; want nil", path, err)
++	}
++}
++
++// postsWith returns the lines posted that open with prefix.
++func (h *intakeHarness) postsWith(prefix string) []intakePost {
++	var matching []intakePost
++	for _, post := range h.posts {
++		if strings.HasPrefix(post.line, prefix) {
++			matching = append(matching, post)
++		}
++	}
++	return matching
++}
++
++// bugNoteAt returns a bug note under a chain at full created at.
++func bugNoteAt(slug, handle string, at time.Time) NoteView {
++	return NoteView{Slug: slug, Handle: handle, Created: at, ModuleLabels: []string{"board"}, Level: AutonomyFull}
++}
++
++var intakeStart = time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
++
++// TestIntakeStep_UnderFull pins the prime's dobby under full autonomy.
++// The listing holds one trusted issue and one an outsider commented on.
++// The agent starts over the trusted issue alone, and no second agent starts inside the interval.
++// A report ending done yields one intake line and a triage line listing the new bug note;
++// the intake line names what the report's lines say, and a failed issue stays out of later listings.
++// A line that fails to post leaves the record standing and is posted again on the next tick.
++// A note held at the first triage, a marked note and a note whose chain is below full are never listed,
++// and a held note never comes due.
++// A note past beam.triage_wait_h is listed due once.
++func TestIntakeStep_UnderFull(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	h := newIntakeHarness(t, 60)
++	h.level = AutonomyFull
++	h.issues = []intakeagent.ListedIssue{{Number: 1}, {Number: 2, Untrusted: true}}
++	h.notes = []NoteView{bugNoteAt("old-note", "B1", intakeStart.Add(-48*time.Hour))}
++	h.entries["older-entry"] = intakeStart.Add(-time.Hour)
++	h.entries["old-label"] = intakeStart.Add(-2 * time.Hour)
++
++	h.tick(intakeStart, true)
++
++	if got, want := h.record().Issues, []intakeagent.ListedIssue{{Number: 1}}; !reflect.DeepEqual(got, want) {
++		t.Errorf("started agent's issues = %+v; want %+v", got, want)
++	}
++	if !strings.Contains(h.engine.LastPrompt, "- #1") || strings.Contains(h.engine.LastPrompt, "#2") {
++		t.Errorf("prompt = %q; want it to list #1 alone", h.engine.LastPrompt)
++	}
++
++	h.writeReport("#1 new-bug bug old-label\n#3 closed already fixed\n#4 `failed` close refused\n#5 older-entry dobby\nnotes on the run\ndone\n")
++	marked := bugNoteAt("marked-note", "B3", intakeStart.Add(40*time.Second))
++	marked.OutsiderText = true
++	below := bugNoteAt("below-note", "B4", intakeStart.Add(50*time.Second))
++	below.Level = AutonomyOn
++	h.notes = append(h.notes, bugNoteAt("new-bug", "B2", intakeStart.Add(30*time.Second)), marked, below)
++	h.issues = []intakeagent.ListedIssue{{Number: 2, Untrusted: true}}
++
++	h.failPosts = 1
++	h.tick(intakeStart.Add(time.Minute), false)
++
++	h.record()
++	if seen := h.state().Triage.Seen; len(seen) != 0 || len(h.posts) != 0 {
++		t.Errorf("after a failed post: seen %v and posts %+v; want none", seen, h.posts)
++	}
++
++	h.tick(intakeStart.Add(90*time.Second), false)
++
++	intake := h.postsWith(intakeLinePrefix)
++	wantTail := "notes filed: `new-bug`; folded into: `older-entry`; issues closed: #3; failed: #4 `failed` close refused"
++	if len(intake) != 1 || !strings.HasSuffix(intake[0].line, wantTail) || intake[0].level != AutonomyFull {
++		t.Errorf("intake lines = %+v; want one ending %q, stamped full", intake, wantTail)
++	}
++	if failed := h.state().Intake.Failed; !reflect.DeepEqual(failed, []int{4}) {
++		t.Errorf("failed issues = %v; want [4]", failed)
++	}
++	triage := h.postsWith(triageLinePrefix)
++	if len(triage) != 1 || !strings.Contains(triage[0].line, "B2 `new-bug` (board)") || !strings.HasSuffix(triage[0].line, "new") || triage[0].level != AutonomyFull {
++		t.Fatalf("triage lines = %+v; want one listing new-bug as new, stamped full", triage)
++	}
++	for _, slug := range []string{"old-note", "marked-note", "below-note"} {
++		if strings.Contains(triage[0].line, slug) {
++			t.Errorf("triage line %q lists %s; want it left out", triage[0].line, slug)
++		}
++	}
++	if _, found, _ := intakeagent.ReadRecord(h.d.geom.IntakeRecord); found {
++		t.Errorf("the intake record stands after the conclusion; want it cleared")
++	}
++
++	h.tick(intakeStart.Add(2*time.Minute), true)
++	if h.listings != 1 || h.engine.PrepareCalls != 1 || len(h.posts) != 2 {
++		t.Errorf("inside the interval: %d listings, %d agents, %d posts; want 1, 1 and 2", h.listings, h.engine.PrepareCalls, len(h.posts))
++	}
++
++	h.issues = []intakeagent.ListedIssue{{Number: 2, Untrusted: true}, {Number: 4}}
++	h.tick(intakeStart.Add(25*time.Hour), true)
++	h.tick(intakeStart.Add(25*time.Hour+time.Minute), true)
++
++	due := h.postsWith(triageLinePrefix)[1:]
++	if len(due) != 1 || !strings.Contains(due[0].line, "`new-bug` (board) 1d old due") || strings.Contains(due[0].line, "old-note") {
++		t.Errorf("triage lines after the wait = %+v; want one listing new-bug due and never the held note", due)
++	}
++	if h.listings != 2 || h.engine.PrepareCalls != 1 {
++		t.Errorf("after the interval: %d listings, %d agents; want 2 and 1, since the listing holds no trusted issue and the failed one stays out", h.listings, h.engine.PrepareCalls)
++	}
++}
++
++// TestIntakeStep_HoldsWhatFullCannotVouchFor pins the held set across the prime's level and the dobby's outages.
++// A bug note filed while the prime sat at true is held once the prime is back at full.
++// An unlisted note filed under full before the dip is listed.
++// A note filed while the dobby was down is held when the dobby restarts below full and the prime returns to full.
++// It is also held when the dobby restarts at full, where only the gap rule holds it.
++// A note whose level fails to read at one tick is not held at the next.
++func TestIntakeStep_HoldsWhatFullCannotVouchFor(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	minute := func(n int) time.Time { return intakeStart.Add(time.Duration(n) * time.Minute) }
++
++	t.Run("PrimeDip", func(t *testing.T) {
++		t.Parallel()
++		h := newIntakeHarness(t, 5)
++		h.level = AutonomyFull
++		h.tick(minute(0), true)
++		h.notes = []NoteView{bugNoteAt("before-dip", "B1", minute(0).Add(30*time.Second))}
++		h.tick(minute(1), false)
++		h.level = AutonomyOn
++		h.tick(minute(2), false)
++		h.notes = append(h.notes, bugNoteAt("during-dip", "B2", minute(2).Add(30*time.Second)))
++		h.tick(minute(3), false)
++		h.level = AutonomyFull
++		h.tick(minute(4), false)
++		h.tick(minute(5), false)
++
++		triage := h.postsWith(triageLinePrefix)
++		if len(triage) != 1 || !strings.Contains(triage[0].line, "`before-dip`") || strings.Contains(triage[0].line, "during-dip") {
++			t.Errorf("triage lines = %+v; want one listing before-dip and not during-dip", triage)
++		}
++		if held := h.state().Triage.Held; !reflect.DeepEqual(held, []string{"during-dip"}) {
++			t.Errorf("held = %v; want [during-dip]", held)
++		}
++	})
++
++	t.Run("OutageBelowFull", func(t *testing.T) {
++		t.Parallel()
++		h := newIntakeHarness(t, 5)
++		h.level = AutonomyFull
++		h.tick(minute(0), true)
++		h.tick(minute(1), false)
++		h.notes = []NoteView{bugNoteAt("while-down", "B1", minute(10))}
++		h.level = AutonomyOn
++		h.restart()
++		h.tick(minute(30), false)
++		h.level = AutonomyFull
++		h.tick(minute(31), false)
++
++		if len(h.postsWith(triageLinePrefix)) != 0 {
++			t.Errorf("triage lines = %+v; want none", h.posts)
++		}
++		if held := h.state().Triage.Held; !reflect.DeepEqual(held, []string{"while-down"}) {
++			t.Errorf("held = %v; want [while-down]", held)
++		}
++	})
++
++	t.Run("OutageAtFull", func(t *testing.T) {
++		t.Parallel()
++		h := newIntakeHarness(t, 5)
++		h.level = AutonomyFull
++		h.tick(minute(0), true)
++		h.tick(minute(1), false)
++		h.notes = []NoteView{bugNoteAt("while-down", "B1", minute(10))}
++		h.restart()
++		h.tick(minute(30), false)
++
++		if len(h.postsWith(triageLinePrefix)) != 0 {
++			t.Errorf("triage lines = %+v; want none", h.posts)
++		}
++		if held := h.state().Triage.Held; !reflect.DeepEqual(held, []string{"while-down"}) {
++			t.Errorf("held = %v; want [while-down]", held)
++		}
++	})
++
++	t.Run("UnreadLevelHoldsNothing", func(t *testing.T) {
++		t.Parallel()
++		h := newIntakeHarness(t, 5)
++		h.level = AutonomyFull
++		h.tick(minute(0), true)
++		h.notes = []NoteView{bugNoteAt("flaky-read", "B1", minute(0).Add(30*time.Second))}
++		h.tick(minute(1), false)
++		unread := h.notes[0]
++		unread.Level, unread.LevelUnread = AutonomyOff, true
++		h.notes = []NoteView{unread}
++		h.tick(minute(2), false)
++		h.notes = []NoteView{bugNoteAt("flaky-read", "B1", minute(0).Add(30*time.Second))}
++		h.tick(minute(3), false)
++
++		if held := h.state().Triage.Held; len(held) != 0 {
++			t.Errorf("held = %v; want none, since one unread level is no change of the note's chain", held)
++		}
++	})
++}
++
++// TestIntakeStep_BelowFullConcludesOnly pins that under true no listing or triage runs,
++// yet an agent the verb started is concluded:
++// on its finished report, and with no report once its strand has ended.
++func TestIntakeStep_BelowFullConcludesOnly(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	h := newIntakeHarness(t, 60)
++	h.level = AutonomyOn
++	h.notes = []NoteView{bugNoteAt("a-bug", "B1", intakeStart.Add(-time.Hour))}
++	start := func(at time.Time) {
++		t.Helper()
++		_, err := intakeagent.Start(h.shuttle, intakeagent.StartRequest{
++			RecordPath: h.d.geom.IntakeRecord, ReportDir: h.d.geom.IntakeReports, StencilsDir: h.d.deps.StencilsDir,
++			Parent: "ly:orch", Model: h.d.deps.Intake.Model, Starter: "operator",
++			Issues: []intakeagent.ListedIssue{{Number: 5}}, Now: at,
++		})
++		if err != nil {
++			t.Fatalf("Start() = %v; want nil", err)
++		}
++	}
++
++	start(intakeStart)
++	h.writeReport("#5 closed noise\ndone\n")
++	h.tick(intakeStart.Add(time.Minute), true)
++	start(intakeStart.Add(90 * time.Second))
++	h.reed.Strands = nil
++	h.tick(intakeStart.Add(2*time.Minute), true)
++
++	intake := h.postsWith(intakeLinePrefix)
++	if len(intake) != 2 || !strings.Contains(intake[0].line, "issues closed: #5") ||
++		!strings.Contains(intake[1].line, "no finished report") || !strings.Contains(intake[1].line, intakeStartVerb) {
++		t.Errorf("intake lines = %+v; want the closed issue, then the unfinished agent and its way forward", intake)
++	}
++	if h.listings != 0 || len(h.postsWith(triageLinePrefix)) != 0 {
++		t.Errorf("under true: %d listings and posts %+v; want no listing and no triage line", h.listings, h.posts)
++	}
++	if _, found, _ := intakeagent.ReadRecord(h.d.geom.IntakeRecord); found {
++		t.Errorf("the intake record stands after the conclusions; want it cleared")
++	}
++}
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index eb897bb21..dc7c96be6 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -228,6 +228,9 @@ type Deps struct {
+ 	// Log writes one line to the dobby's log file at path; rotate is set for the dobby's own lines while it holds its lock.
+ 	// A nil Log logs nothing.
+ 	Log func(path, line string, rotate bool)
++	// Intake are the seams of the issue intake and the bug-note triage, which the hub wiring gives to the prime's dobby.
++	// A nil Intake.Level runs neither.
++	Intake IntakeDeps
+ }
+ 
+ // reexecLockWait is how long a re-exec waits for the dobby lock, which the process it replaced releases as it execs.
+@@ -522,6 +525,13 @@ type daemon struct {
+ 	orphanFailures logger.Episode
+ 	// pushSummaryFailures is the failure episode of the push summary's reads and posts.
+ 	pushSummaryFailures logger.Episode
++	// intakeReads, concludeFailures, listFailures and triageFailures are the failure episodes of the intake step:
++	// intakeReads covers the step's reads of the level, beam.yaml and the bug notes, and its writes of the state record.
++	// The other three cover the agent's conclusion, the listing and the triage line.
++	intakeReads      logger.Episode
++	concludeFailures logger.Episode
++	listFailures     logger.Episode
++	triageFailures   logger.Episode
+ }
+ 
+ // releaseLock releases the dobby lock when it is held.
+@@ -774,6 +784,8 @@ func (d *daemon) standingMove() string {
+ // and the state record's upkeep and the landing count go on.
+ // The adopt hold holds the scheduling the same way, and the beam's landing step too.
+ // An error of the description step is logged once per episode and holds neither the tidy step nor the landing step.
++// The intake step runs on every tick but under the adopt hold, and its error is logged once per episode too.
++// The tick it read is recorded as the tick's last act, so the tick's end covers every step after the intake step.
+ // A sleep the watch sees owes the catch-up from origin, which runs first, before any scheduling.
+ // While it stands owed the tick holds the scheduling and the landing step as under an anchor change.
+ // The push summary runs whatever else is held, bar an anchor change, since an unreachable origin holds the catch-up.
+@@ -857,6 +869,15 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 			return err
+ 		}
+ 	}
++	if d.deps.Intake.Level != nil && !d.adoptHolds {
++		recorded, err := d.intakeStep(ctx, now, scheduling)
++		stepFailed(&d.intakeReads, d.geom.WorktreeName, "run the intake and triage step", err)
++		if err == nil {
++			defer func() {
++				stepFailed(&d.intakeReads, d.geom.WorktreeName, "record the triage tick", d.recordTriageTick(recorded))
++			}()
++		}
++	}
+ 	if !d.adoptHolds && !catchingUp {
+ 		if err := d.landBeam(ctx); err != nil {
+ 			return err
+diff --git a/internal/dobbyengine/seam_enforcement_test.go b/internal/dobbyengine/seam_enforcement_test.go
+index 8a95c33af..d6deafdc5 100644
+--- a/internal/dobbyengine/seam_enforcement_test.go
++++ b/internal/dobbyengine/seam_enforcement_test.go
+@@ -25,6 +25,7 @@ var dobbyengineAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/desktoplauncher",
+ 	"github.com/Knatte18/loomyard/internal/editdirective",
+ 	"github.com/Knatte18/loomyard/internal/envsource",
++	"github.com/Knatte18/loomyard/internal/intakeagent",
+ 	"github.com/Knatte18/loomyard/internal/lock",
+ 	"github.com/Knatte18/loomyard/internal/logger",
+ 	"github.com/Knatte18/loomyard/internal/machinename",
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 2713d7692..a0492df85 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -63,6 +63,10 @@ type State struct {
+ 	TimingMedians *TimingMediansState `json:"timing_medians,omitempty"`
+ 	// DryLanes holds the fast-lane projects whose dry notice went out in their current dry episode.
+ 	DryLanes []string `json:"dry_lanes,omitempty"`
++	// Intake is the prime's dobby's memory of its listings of the hub's open issues.
++	Intake IntakeState `json:"intake,omitzero"`
++	// Triage is the prime's dobby's memory of the bug notes it listed for triage and of the ticks that read them.
++	Triage TriageState `json:"triage,omitzero"`
+ }
+ 
+ // PushPeriod is one stretch of time in which a push or a network wait stood owed.
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index f522ab708..ba3913702 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -16,3 +16,5 @@ task_account: ""  # per task: the Claude account the tasks below this place run
+ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time, and under beam.autonomy true or full chases the orch about it in place of the notice; 0 sends neither
+ gate_hold_min: 90  # the minutes the gate-hold bound is for a holder with no tier or a tier with no gate.tiers.<tier>.timeout_min, and under beam.autonomy true or full the minutes of awake time a run's verify runs before dobby chases the orch about it; at least 1
+ halt_chase_min: 10  # under beam.autonomy true or full, the minutes a halt handed to the orch, a dead driver past its respawn cap, an agent's unanswered creel question or a halt no hand-back stamped with who settles it (counted in awake time) stands before dobby chases the orch once, while an arbiter attempt left without a driver is chased after the driver start grace instead; a running run whose agents are all idle past the quiet window with no recorded wait, or whose row stands past its usual time, is chased this many minutes after that opens and never posted; under full, a stall still standing this many minutes after the chase is posted to Slack as a severe halt; at least 1
++intake_interval_min: 60  # while the prime's beam.autonomy is full, the minutes between two listings of the hub repository's open issues by the prime's dobby on the prime's owner machine; a listing holding an issue written wholly by the hub's own GitHub token starts the intake agent over those issues alone; only the prime's value applies; at least 5
++triage_wait_h: 24  # while the prime's beam.autonomy is full, the hours a bug note waits since its creation before the prime's dobby lists it to the orch as due for triage; only the prime's value applies; at least 1
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+new file mode 100644
+index 000000000..d908d3166
+--- /dev/null
++++ b/internal/dobbyengine/triage.go
+@@ -0,0 +1,235 @@
++// triage.go holds the prime's dobby's triage of bug notes:
++// the memory of the notes it listed and held and of the ticks that read them, and the `[dobby triage]` line.
++
++package dobbyengine
++
++import (
++	"context"
++	"fmt"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++)
++
++// triageGapFactor times the longest wait between two ticks is the gap bound:
++// a tick that starts longer than that after the last recorded tick ended holds what was filed in between.
++const triageGapFactor = 2
++
++// triageGapBound returns the gap bound of a dobby whose probe interval is probe.
++// The loop waits the probe interval while a run is in flight.
++// While idle it waits a time that doubles up to idleCeiling and is never shorter than the probe interval.
++func triageGapBound(probe time.Duration) time.Duration {
++	return triageGapFactor * max(idleCeiling, probe)
++}
++
++// NoteView is one open board note labelled bug, as the triage reads it.
++type NoteView struct {
++	Slug   string
++	Handle string
++	// Created is when the note was added to the board.
++	Created time.Time
++	// ModuleLabels are the note's labels other than its type label.
++	ModuleLabels []string
++	// Sketch reports whether the note is a Sketch, and OutsiderText whether it holds text an outsider wrote.
++	Sketch       bool
++	OutsiderText bool
++	// Level is the beam.autonomy the note's board chain resolves to.
++	Level AutonomyLevel
++	// LevelUnread reports that the note's chain did not read, so Level says nothing about it.
++	LevelUnread bool
++}
++
++// bugNote reports whether the triage lists note: no Sketch, no outsider's text, and a chain at full autonomy.
++func (note NoteView) bugNote() bool {
++	return !note.Sketch && !note.OutsiderText && note.Level == AutonomyFull
++}
++
++// bugNoteSlugs returns the slugs of the bug notes among notes.
++func bugNoteSlugs(notes []NoteView) []string {
++	var slugs []string
++	for _, note := range notes {
++		if note.bugNote() {
++			slugs = append(slugs, note.Slug)
++		}
++	}
++	return slugs
++}
++
++// recordedBugNotes returns the slugs a tick records as the bug notes the board held:
++// the bug notes among notes, and each note whose level did not read that the last recorded tick held as one.
++func recordedBugNotes(notes []NoteView, last *TriageTick) []string {
++	slugs := bugNoteSlugs(notes)
++	if last == nil {
++		return slugs
++	}
++	for _, note := range notes {
++		if note.LevelUnread && slices.Contains(last.BugNotes, note.Slug) {
++			slugs = append(slugs, note.Slug)
++		}
++	}
++	return slugs
++}
++
++// TriageState is the prime's dobby's memory of the bug notes it listed for triage and of the ticks that read them.
++type TriageState struct {
++	// Stamp is when the dobby first ran triage; a record without it holds every bug note at the first triage.
++	Stamp time.Time `json:"stamp,omitzero"`
++	// Seen holds the bug notes a posted line listed as new.
++	Seen []string `json:"seen,omitempty"`
++	// Held holds the bug notes the dobby never lists, which stay the operator's.
++	Held []string `json:"held,omitempty"`
++	// DueListed holds the bug notes a posted line listed as due.
++	DueListed []string `json:"due_listed,omitempty"`
++	// LineOwed reports that a concluded agent or a listing that started none owes a line while a bug note is unseen.
++	LineOwed bool `json:"line_owed,omitempty"`
++	// FullSince is the start of the first tick that read the prime at full after a tick at a lower level or none.
++	FullSince time.Time `json:"full_since,omitzero"`
++	// FullLeft is the start of the last tick that read the prime at full before a tick read it lower.
++	FullLeft time.Time `json:"full_left,omitzero"`
++	// LastTick is the last tick the dobby recorded, nil before the first.
++	LastTick *TriageTick `json:"last_tick,omitempty"`
++}
++
++// TriageTick is one recorded tick of the prime's dobby.
++type TriageTick struct {
++	Start time.Time `json:"start"`
++	End   time.Time `json:"end"`
++	// BugNotes holds the bug notes the board held at the tick,
++	// and the notes whose level did not read at the tick that the previous recorded tick held as bug notes.
++	BugNotes []string `json:"bug_notes,omitempty"`
++	// Level is the prime's resolved beam.autonomy at the tick.
++	Level AutonomyLevel `json:"level"`
++}
++
++// triageReading is what one tick read for the triage.
++type triageReading struct {
++	// Start is the tick's start.
++	Start time.Time
++	// Level is the prime's resolved beam.autonomy.
++	Level AutonomyLevel
++	// Notes are the board's open notes labelled bug.
++	Notes []NoteView
++	// GapBound is the gap after which the tick holds what was filed since the last recorded tick.
++	GapBound time.Duration
++}
++
++// advanceTriage applies one tick's reading to memory, ahead of the tick's line.
++// It drops the notes the board no longer holds from the seen, held and due sets.
++// It stores the full-since and full-left times.
++// It puts in the held set each unseen bug note the dobby cannot vouch for:
++//
++//   - at a gap past the bound after the last recorded tick ended, every one created since that tick ended;
++//   - at the first triage, with no stamp, every one;
++//   - at a triage, every one created before the full-since time and, with a full-left time, at or after it;
++//   - at a triage, every one created before the last recorded tick started that was no bug note at that tick.
++//
++// Only the gap rule runs at every level, so a dobby restarted below full holds what was filed while it was down.
++// So a note filed while the prime or its own chain stood below full, or while no dobby ran, never comes due at once.
++func advanceTriage(memory *TriageState, reading triageReading) {
++	gone := func(slug string) bool {
++		return !slices.ContainsFunc(reading.Notes, func(note NoteView) bool { return note.Slug == slug })
++	}
++	memory.Seen = slices.DeleteFunc(memory.Seen, gone)
++	memory.Held = slices.DeleteFunc(memory.Held, gone)
++	memory.DueListed = slices.DeleteFunc(memory.DueListed, gone)
++
++	hold := func(note NoteView) {
++		if !slices.Contains(memory.Seen, note.Slug) && !slices.Contains(memory.Held, note.Slug) {
++			memory.Held = append(memory.Held, note.Slug)
++		}
++	}
++	last := memory.LastTick
++	triage := reading.Level == AutonomyFull
++	if triage && (last == nil || last.Level != AutonomyFull) {
++		memory.FullSince = reading.Start
++	}
++	if !triage && last != nil && last.Level == AutonomyFull {
++		memory.FullLeft = last.Start
++	}
++	firstTriage := triage && memory.Stamp.IsZero()
++	if firstTriage {
++		memory.Stamp = reading.Start
++	}
++	for _, note := range reading.Notes {
++		if !note.bugNote() {
++			continue
++		}
++		gap := last != nil && reading.Start.Sub(last.End) > reading.GapBound && note.Created.After(last.End)
++		chainBelow := triage && last != nil && note.Created.Before(last.Start) && !slices.Contains(last.BugNotes, note.Slug)
++		outsideFull := triage && note.Created.Before(memory.FullSince) &&
++			(memory.FullLeft.IsZero() || !note.Created.Before(memory.FullLeft))
++		if gap || chainBelow || firstTriage || outsideFull {
++			hold(note)
++		}
++	}
++}
++
++// postTriage posts the `[dobby triage]` line when one is owed and a listed bug note is unseen.
++// It also posts one on a probe tick for a listed bug note that has waited wait since its creation.
++// A note a line already listed as due is not listed as due again.
++// A note enters the seen set, or is recorded as listed due, only once the post succeeds.
++// An owed line with no unseen note to list is owed no more.
++// A failure is logged once per episode, and an owed line is posted on a later tick.
++func (d *daemon) postTriage(ctx context.Context, now time.Time, wait time.Duration, notes []NoteView) {
++	failed := func(what string, err error) { stepFailed(&d.triageFailures, d.geom.WorktreeName, what, err) }
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		failed("read the state record", err)
++		return
++	}
++	memory := current.Triage
++	var listed []NoteView
++	var fresh, due []string
++	for _, note := range notes {
++		if !note.bugNote() || slices.Contains(memory.Held, note.Slug) {
++			continue
++		}
++		listed = append(listed, note)
++		if !slices.Contains(memory.Seen, note.Slug) {
++			fresh = append(fresh, note.Slug)
++		}
++		if now.Sub(note.Created) >= wait && !slices.Contains(memory.DueListed, note.Slug) {
++			due = append(due, note.Slug)
++		}
++	}
++	owed := memory.LineOwed && len(fresh) > 0
++	if !owed && (!d.probeDue || len(due) == 0) {
++		if memory.LineOwed {
++			failed("drop the owed triage line", UpdateState(d.geom.StatePath, func(s *State) error { s.Triage.LineOwed = false; return nil }))
++		}
++		return
++	}
++	if err := d.deps.Intake.Post(ctx, triageLine(listed, fresh, due, now), AutonomyFull); err != nil {
++		failed("post the triage line", err)
++		return
++	}
++	err = UpdateState(d.geom.StatePath, func(s *State) error {
++		s.Triage.Seen = append(s.Triage.Seen, fresh...)
++		s.Triage.DueListed = append(s.Triage.DueListed, due...)
++		s.Triage.LineOwed = false
++		return nil
++	})
++	failed("record the triage line", err)
++	d.logLine(now, fmt.Sprintf("triage line posted: %d bug notes, %d new, %d due", len(listed), len(fresh), len(due)))
++}
++
++// triageLine is the `[dobby triage]` line listing every bug note outside the held set, oldest first.
++// Each names its handle, slug, module labels and age, marked new when fresh holds it and due when due does.
++func triageLine(listed []NoteView, fresh, due []string, now time.Time) string {
++	listed = slices.Clone(listed)
++	slices.SortStableFunc(listed, func(a, b NoteView) int { return a.Created.Compare(b.Created) })
++	items := make([]string, len(listed))
++	for i, note := range listed {
++		item := fmt.Sprintf("%s `%s` (%s) %s old", note.Handle, note.Slug, listOrNone(note.ModuleLabels), boardengine.FormatAge(note.Created, now))
++		if slices.Contains(fresh, note.Slug) {
++			item += " new"
++		}
++		if slices.Contains(due, note.Slug) {
++			item += " due"
++		}
++		items[i] = item
++	}
++	return triageLinePrefix + "bug notes for triage: " + strings.Join(items, "; ")
++}
+diff --git a/internal/hubgeom/beammodes.go b/internal/hubgeom/beammodes.go
+index cfd9e67d9..0800a484d 100644
+--- a/internal/hubgeom/beammodes.go
++++ b/internal/hubgeom/beammodes.go
+@@ -31,7 +31,7 @@ import (
+ var autonomyTexts = map[dobbyengine.AutonomyLevel]string{
+ 	dobbyengine.AutonomyOff:  "off",
+ 	dobbyengine.AutonomyOn:   "on",
+-	dobbyengine.AutonomyFull: "full",
++	dobbyengine.AutonomyFull: boardengine.AutonomyFullText,
+ }
+ 
+ // errBeamWorktreeAbsent marks a beam whose worktree is not on this machine, which a hub that spans machines expects.
+@@ -44,6 +44,7 @@ func BoardSettingKeys() map[string][]string {
+ 		dobbyengine.ConfigSpec().Name: {
+ 			dobbyengine.AutonomyKey, dobbyengine.PullRequestKey, dobbyengine.WindowPlacementKey, dobbyengine.MaxRunsKey,
+ 			dobbyengine.HubMaxRunsKey, dobbyengine.AccountKey, dobbyengine.TaskAccountKey,
++			dobbyengine.IntakeIntervalMinKey, dobbyengine.TriageWaitHKey,
+ 		},
+ 		desktophook.ConfigSpec().Name: {desktophook.WindowPlacementKey},
+ 		gateslot.ConfigSpec().Name:    {gateslot.SlotsKey, gateslot.FarmKey},
+@@ -275,7 +276,7 @@ func readDesktopPlacement(dirs configengine.Dirs) boardengine.SettingValue {
+ 	return boardengine.SettingValue{Value: cfg.WindowPlacement, SetBy: boardengine.MachineSubject}
+ }
+ 
+-// readHubSettings reads the gate slots, the farm, beam.hub_max_runs and the default run profiles.
++// readHubSettings reads the gate slots, the farm, beam.hub_max_runs, the intake's two keys and the default run profiles.
+ // It reads them through the prime's stack dirs.
+ // Each that does not read is marked unread with a warning.
+ func readHubSettings(dirs configengine.Dirs) boardengine.HubSettings {
+@@ -289,10 +290,13 @@ func readHubSettings(dirs configengine.Dirs) boardengine.HubSettings {
+ 		hub.Farm.Value = farmText(cfg.Farm)
+ 	}
+ 	if cfg, err := dobbyengine.LoadConfig(dirs); err != nil {
+-		logger.Warn("hubgeom: "+configengine.KeyName(dobbyengine.ConfigSpec().Name, dobbyengine.HubMaxRunsKey)+" did not read, the board files show it as not read", "error", err)
+-		hub.MaxRuns.Unread = true
++		logger.Warn("hubgeom: the prime's beam.yaml did not read, the board files show its hub max runs and intake as not read", "error", err)
++		unread := boardengine.SettingValue{Unread: true}
++		hub.MaxRuns, hub.IntakeIntervalMin, hub.TriageWaitH = unread, unread, unread
+ 	} else {
+ 		hub.MaxRuns.Value = strconv.Itoa(cfg.HubMaxRuns)
++		hub.IntakeIntervalMin.Value = strconv.Itoa(cfg.IntakeIntervalMin)
++		hub.TriageWaitH.Value = strconv.Itoa(cfg.TriageWaitH)
+ 	}
+ 	if profiles, err := runprofile.Load(dirs); err != nil {
+ 		logger.Warn("hubgeom: the default run profiles did not read, the board files show them as not read", "error", err)
+diff --git a/internal/hubgeom/beammodes_integration_test.go b/internal/hubgeom/beammodes_integration_test.go
+index c7da519f0..9dfbe5b0e 100644
+--- a/internal/hubgeom/beammodes_integration_test.go
++++ b/internal/hubgeom/beammodes_integration_test.go
+@@ -132,10 +132,12 @@ func TestBeamModes(t *testing.T) {
+ 			PullRequestURL:    pullRequestURL,
+ 		}},
+ 		Hub: boardengine.HubSettings{
+-			GateSlots:       boardengine.SettingValue{Value: "4"},
+-			MaxRuns:         boardengine.SettingValue{Value: "6"},
+-			DefaultProfiles: map[string]string{"darn": "lean"},
+-			Farm:            boardengine.SettingValue{Value: "off"},
++			GateSlots:         boardengine.SettingValue{Value: "4"},
++			MaxRuns:           boardengine.SettingValue{Value: "6"},
++			DefaultProfiles:   map[string]string{"darn": "lean"},
++			Farm:              boardengine.SettingValue{Value: "off"},
++			IntakeIntervalMin: boardengine.SettingValue{Value: "60"},
++			TriageWaitH:       boardengine.SettingValue{Value: "24"},
+ 			Accounts: boardengine.HubAccounts{Warnings: []string{
+ 				"no account is registered on this machine, so a worktree on auto is refused; " +
+ 					"way forward: register one with `lym claude account register <n>`",
+@@ -260,6 +262,8 @@ func TestBeamModes_AFailedReadCostsItsOwnValue(t *testing.T) {
+ 			GateSlots:             unread,
+ 			Farm:                  unread,
+ 			MaxRuns:               boardengine.SettingValue{Value: "8"},
++			IntakeIntervalMin:     boardengine.SettingValue{Value: "60"},
++			TriageWaitH:           boardengine.SettingValue{Value: "24"},
+ 			DefaultProfilesUnread: true,
+ 			Accounts: boardengine.HubAccounts{Warnings: []string{
+ 				"no account is registered on this machine, so a worktree on auto is refused; " +
+diff --git a/internal/hubgeom/dobbygeom.go b/internal/hubgeom/dobbygeom.go
+index 0e8638e64..dfe4c7e5e 100644
+--- a/internal/hubgeom/dobbygeom.go
++++ b/internal/hubgeom/dobbygeom.go
+@@ -23,6 +23,7 @@ import (
+ // The lock, state, log, output and tidy paths lie in the worktree's `.lym/beam/` directory.
+ // That directory is at the worktree's own anchor, and the batten runs directory lies under the prime.
+ // The slug is empty for the prime.
++// The intake agent's record and reports lie in the prime's `.lym/beam/` directory, whichever worktree is named.
+ // MoveRecords holds the anchor-move record paths of the worktree's own records worktree and of the prime's.
+ // The prime's path appears once when the worktree is the prime.
+ // A worktree with no directory in the hub is an error naming it.
+@@ -68,6 +69,8 @@ func DobbyGeometry(prime *lymcwd.Location, worktree string) (dobbyengine.Geometr
+ 		PrimeRunsDir:  shedrun.RunsRoot(prime),
+ 		LymExecutable: executable,
+ 		MoveRecords:   moveRecords,
++		IntakeRecord:  filepath.Join(DobbyBeamDir(prime), lymdirs.IntakeRecordName),
++		IntakeReports: IntakeReportDir(prime),
+ 	}, nil
+ }
+ 
+@@ -88,6 +91,11 @@ func IntakeRecordPath(location *lymcwd.Location) (string, error) {
+ 	return filepath.Join(DobbyBeamDir(prime), lymdirs.IntakeRecordName), nil
+ }
+ 
++// IntakeReportDir returns the directory of the intake agent's reports, in the `.lym/beam/` directory of prime.
++func IntakeReportDir(prime *lymcwd.Location) string {
++	return filepath.Join(DobbyBeamDir(prime), lymdirs.IntakeReportDirName)
++}
++
+ // PawlPaths returns the paths the pawl producers use for the beam whose pair is at beam.
+ // They are the land request, dobby-stop, await, hand-off and drain markers.
+ // They all lie directly in the `.lym/beam/` directory of the beam worktree, at its own anchor.
+diff --git a/internal/intakeagent/agent.go b/internal/intakeagent/agent.go
+index f04489b09..2beb32490 100644
+--- a/internal/intakeagent/agent.go
++++ b/internal/intakeagent/agent.go
+@@ -213,18 +213,22 @@ func Conclude(shuttle *Shuttle, recordPath string) (Conclusion, bool, error) {
+ 		return Conclusion{}, found, err
+ 	}
+ 	stopStrand(shuttle, record.StrandGUID)
+-	conclusion := Conclusion{Record: record}
+-	report, err := os.ReadFile(record.ReportPath)
++	report, done, err := ReadReport(record.ReportPath)
++	return Conclusion{Record: record, Report: report, Done: done}, true, err
++}
++
++// ReadReport reads the intake report at path and reports whether its last line is the completion line.
++// An absent report reads as empty and not done.
++func ReadReport(path string) (report string, done bool, err error) {
++	data, err := os.ReadFile(path)
+ 	switch {
+ 	case errors.Is(err, os.ErrNotExist):
+-		return conclusion, true, nil
++		return "", false, nil
+ 	case err != nil:
+-		return conclusion, true, fmt.Errorf("read the intake report %s: %w", record.ReportPath, err)
++		return "", false, fmt.Errorf("read the intake report %s: %w", path, err)
+ 	}
+-	conclusion.Report = string(report)
+-	lines := strings.Split(strings.TrimSpace(conclusion.Report), "\n")
+-	conclusion.Done = strings.TrimSpace(lines[len(lines)-1]) == DoneLine
+-	return conclusion, true, nil
++	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
++	return string(data), strings.TrimSpace(lines[len(lines)-1]) == DoneLine, nil
+ }
+ 
+ // stopStrand ends the intake agent's strand; a failure is logged, since the agent ends on its own at its time limit.
+diff --git a/internal/intakeagent/doc.go b/internal/intakeagent/doc.go
+index a6bacc0b0..5d661472b 100644
+--- a/internal/intakeagent/doc.go
++++ b/internal/intakeagent/doc.go
+@@ -7,6 +7,7 @@
+ // a new note, a fold into a note, a close as noise or a close as already fixed.
+ // It ends its report with the line `done` and sends no message.
+ // Conclude ends the agent: it stops the strand, reads the report and clears the record.
++// ReadReport reads a report without ending the agent, so a caller can act on it before the record clears.
+ //
+ // The record stands from the start until the conclusion, written under its lock.
+ // It names the strand by GUID and full agent name, the start time, the report path and the starter,
