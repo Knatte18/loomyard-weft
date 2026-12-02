@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-account-letters.md)
 
-Depends on: [`account-registry`](design-account-registry.md), [`board-project-members`](design-board-project-members.md)
+Depends on: [`account-registry`](design-account-registry.md)
 
 Filed from the Sketch `claude-accounts-design`.
 

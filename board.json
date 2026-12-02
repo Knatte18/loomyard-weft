@@ -486,27 +486,6 @@
       "revised": "2026-12-02T09:34:27Z"
     },
     {
-      "id": 2068,
-      "handle": "T12",
-      "slug": "board-project-members",
-      "title": "No board verb lists a project's members, so sessions guess from JSON greps",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-01)\n\nThe orch told the operator that project P6 `intake-motifs` was empty and offered to remove it, while draft task T17 `keep-landed-run-records` sat in it.\nIt had looked for members by grepping `lym board list`'s JSON for `\"project\":\"intake-motifs\"` with a pattern that assumed a field order; the grep found nothing.\nThe operator notes the same mistake has happened before.\n\n`lym board list` has no project filter, its `--text` listing shows no project column, and `lym board get \u003cproject\u003e` does not list the project's members,\nso a session has no verb that answers \"what is in this project\" and falls back to text searches over JSON.\nThe project's `order` field is no full answer either, since membership is set by each entry's `project` field.\n\n## Idea\n\nGive the board a direct answer:\n- `lym board get \u003cproject\u003e` prints the project's members, each with handle, slug, kind and status, open entries and done ones apart.\n- `lym board list --project \u003cslug\u003e` keeps only the entries in that project, in `--text` as in JSON.\n- `lym board list --text` shows each entry's project.\n- A verb that removes a project refuses while it has open members, naming them.\n",
-      "status": "done",
-      "created": "2026-12-01T15:03:37Z",
-      "revised": "2026-12-02T12:09:55Z",
-      "released": "2026-12-02T12:09:59Z",
-      "profile": "light"
-    },
-    {
       "id": 2078,
       "handle": "T25",
       "slug": "fabric-branch-and-handle",
@@ -1071,7 +1050,7 @@
       "isolated": false,
       "brief": "Open tapestry.plan.lenses to the local layer so a profile can bench the plan writer with and without its forks",
       "body": "## Seen (2026-12-02)\n\n`tapestry.plan.lenses` is category guard in `TapestryConfigSpec` (`internal/loomengine/tapestry.go`) since 548291383 (2026-11-26).\nA run profile reaches a run through the pair's local layer, where batten's Seed-Child writes it,\nso no profile can turn the plan writer's forks off or name another fan.\nAdding `\"lenses\": \"\"` to a profile was refused by the loader:\n\"key tapestry.plan.lenses is guard and cannot be set in a local override\".\nBefore that commit the operator benched plans with and without the forks by switching them per run.\n\nThe key switches the whole twill review of Plan-Write:\nset, the lead explores, fork0 writes the plan and one fork per lens reviews it;\nempty, the lead writes the plan alone with no forks.\n\n## Change\n\nOpen `tapestry.plan.lenses` to the local layer, as `loom.code.reviewer_fan` is (`internal/loomengine/config.go`):\nits value names only a fan the guarded `lenses.yaml` defines, or `\"\"` for no forks.\nUpdate the comments in `tapestry.go` and `config.go` that say no local override can turn the lens forks off.\n`loom.discussion.lenses` stays guard.\n\n## Operator decisions (2026-12-02)\n\n- Profile `lean`, already in the hub's `profiles.yaml`, keeps the plan writer's forks:\n  with no Plan-Review round, the lens forks are the plan's only review.\n- The key is opened for benching and for other profiles, never to change `lean`.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-02T11:53:17Z",
       "revised": "2026-12-02T12:39:51Z",
       "released": "2026-12-02T12:39:52Z"
@@ -1142,8 +1121,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "account-registry",
-        "board-project-members"
+        "account-registry"
       ],
       "isolated": false,
       "brief": "",
