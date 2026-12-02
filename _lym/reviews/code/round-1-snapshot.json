@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "d2d9c6f6b0921c405becead7bcc05b9338aad955",
+  "added_decisions": [
+    {
+      "title": "Diagnose and report only; change no lym code",
+      "digest": "1059ff55e5d0c15a1f193dac9a8bf035a51e8e39ec54746d681902b5542c05ef"
+    },
+    {
+      "title": "No bug fixed: this run diagnoses and reports only",
+      "digest": "03fdfd5a60c275933e821e10769a314741d86edadd06be5e30d4016f5558734b"
+    }
+  ]
+}
