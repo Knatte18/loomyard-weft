@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 16:33 UTC; every age below is as of then.
+Rendered 2026-12-02 16:34 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 4% used, resets Dec 9 13:00 UTC, read 0m ago |
 | `account2` | 5h 100% used, resets Dec 2 17:00 UTC, read 2h ago · 7d 62% used, resets Dec 2 16:00 UTC, read 2h ago |
-| New worktree's account | `account1`: seven_day: 86% headroom, resets in 164h26m, 0.5%/h |
+| New worktree's account | `account1`: seven_day: 86% headroom, resets in 164h25m, 0.5%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -118,7 +118,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **The engine's remaining rules move into fabriccore as table rows over read facts** | [`fabric-core-last-rules`](design-fabric-core-last-rules.md)<br>[Sketch](decision-fabric-core-last-rules.md) | darn · light | T13 |  |  | 9h<br>3h | fabric |
+| T18 | **The engine's remaining rules move into fabriccore as table rows over read facts** | [`fabric-core-last-rules`](design-fabric-core-last-rules.md)<br>[Sketch](decision-fabric-core-last-rules.md) | darn · light | T13 |  |  | 9h<br>4h | fabric |
 
 ### Layer B (1)
 
@@ -164,7 +164,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Land pushes before its deploy, and a Finalize halt names the log of the failure it judged** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn | landing · Finalize | neve |  | 7h<br>4h | batten, landing, deploy, gate |
+| T5 | **Land pushes before its deploy, and a Finalize halt names the log of the failure it judged** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn | Friction-Reflect | neve |  | 7h<br>4h | batten, landing, deploy, gate |
 
 ### Layer A (1)
 
@@ -209,7 +209,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **A farm lease hosts the budget re-run of its own attempt** | [`farm-lease-budget-rerun`](design-farm-lease-budget-rerun.md) |  | 18m<br>18m | gate |
+| E4 |  | **A farm lease hosts the budget re-run of its own attempt** | [`farm-lease-budget-rerun`](design-farm-lease-budget-rerun.md) |  | 19m<br>19m | gate |
 | E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 23h<br>20h | farm, gate |
 
 ### Features (2)
@@ -230,7 +230,7 @@ Owner `neve`
 | T1 | **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn | Darn-Write | neve |  | 2d<br>4h | loom, dobby, batten, tender |
 | T4 | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) | darn | Darn-Write | neve |  | 1d<br>3h | reed, testkit |
 | T9 | **Heddle renders skills such as board-policy, with repository rules beside lym defaults**<br>• Move board-policy into heddle as a rendered skill so a hub keeps its own board rules, the motif rule first | [`heddle-renders-board-policy`](design-heddle-renders-board-policy.md) | darn · solid | Code-Burler-Review | neve |  | 7h<br>3h | heddle, orch, board |
-| T13 | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | Darn-Write | neve |  | 1d<br>3h | fabric, shuttle |
+| T13 | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | Darn-Write | neve |  | 1d<br>4h | fabric, shuttle |
 
 ### Ready (1)
 
