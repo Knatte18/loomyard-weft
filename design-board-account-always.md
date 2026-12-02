@@ -1,6 +1,6 @@
 # Every board view shows the account a running task uses
 
-`board-account-always` · Task · enhancement, board, claude · running · PR-Review
+`board-account-always` · Task · enhancement, board, claude · landing · Finalize
 
 ## Seen (2026-12-02)
 
