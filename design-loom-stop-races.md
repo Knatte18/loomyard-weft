@@ -1,6 +1,6 @@
 # One settler per Code-Review stop, and gate and fixer wait for the writer's recorded decision
 
-`loom-stop-races` · Task · bug, loom, darn, shuttle
+`loom-stop-races` · Task · bug, loom, darn, shuttle · starting · Worktree-Create
 
 Depends on: [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)
 
