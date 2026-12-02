@@ -20,7 +20,6 @@ As read on `neve`.
 | `account1` | 5h not reported · 7d 9% used, resets Dec 9 13:00 UTC, read 0m ago |
 | `account2` | 5h 14% used, resets Dec 2 22:00 UTC, read 0m ago · 7d 2% used, resets Dec 9 16:00 UTC, read 0m ago |
 | New worktree's account | `account2`: five_hour: 86% headroom, resets in 3h51m, 22.4%/h |
-| Warning | the machine file holds the retired keys claude.registered_accounts, which read as absent; the accounts are registered with `lym claude account register <n>`; way forward: lym config claude --layer machine --unset registered_accounts |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -46,7 +45,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **beam.task_account sets the tasks' account apart from the orch's, and the board shows the account a running task uses** | [`account-task-account`](design-account-task-account.md)<br>[Sketch](decision-account-task-account.md) | darn · light | starting · Seed-IDE | neve |  | 5h<br>5h | dobby, cwd, board, claude, batten, config, pattern |
+| T22 | **beam.task_account sets the tasks' account apart from the orch's, and the board shows the account a running task uses** | [`account-task-account`](design-account-task-account.md)<br>[Sketch](decision-account-task-account.md) | darn · light | starting · Open-IDE | neve |  | 5h<br>5h | dobby, cwd, board, claude, batten, config, pattern |
 
 ### Layer A (1)
 
@@ -173,8 +172,8 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) | darn · light | landing · Finalize | neve |  | 50m<br>24m | gate, farm |
-| T3 | **tmux-tier tests fail in bulk on the farm**<br>• Real-tmux tests lose their servers under the farm runner on Septim; keep tier2 off the farm until fixed | [`farm-tmux-tier-fails`](design-farm-tmux-tier-fails.md) | darn · docs | Darn-Write | neve | `1` | 4m<br>1m | gate, farm |
+| T2 | **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) | darn · light | landing · Finalize | neve |  | 51m<br>24m | gate, farm |
+| T3 | **tmux-tier tests fail in bulk on the farm**<br>• Real-tmux tests lose their servers under the farm runner on Septim; keep tier2 off the farm until fixed | [`farm-tmux-tier-fails`](design-farm-tmux-tier-fails.md) | darn · docs | Darn-Write | neve | `1` | 5m<br>1m | gate, farm |
 
 ### Enhancements (2)
 
