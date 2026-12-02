@@ -1418,6 +1418,44 @@
       "body": "Follow-up of tests-broad-not-every-corner, which rewrote the test patterns and review rubrics to ask for few broad tests, a test of its own only for a case that broke before or guards something critical.\n\nThe lens library in internal/lenses/template.yaml still asks per case: the `coverage` lens says \"A branch no planned row reaches is a finding\", the `code-tests` lens makes every behaviour with no test row a finding, and `test-gaps` and `guard-reach` lean the same way. internal/lenses/config_test.go pins the coverage and code-tests sentences, so the change touches Go and was left out of that text-only task.\n\nRewrite those lenses to the rubrics new rule and update the pinned sentences in config_test.go.",
       "created": "2026-12-02T07:09:50Z",
       "revised": "2026-12-02T07:09:50Z"
+    },
+    {
+      "id": 2109,
+      "handle": "B6",
+      "slug": "farm-update-refusal-wording",
+      "title": "Farm update refusals name a step that does not resend the update",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Some update refusals tell the caller to start the farm again from its shortcut, which does not resend the update",
+      "body": "## Seen (2026-12-02)\n\nThe Code-Bouncer review of `farm-self-update` rejected it at MEDIUM at most: some of the farm server's update refusals tell the caller to start the farm again from its shortcut, and that step does not resend the update.\n\n## Idea\n\nName a way forward in each update refusal that brings the farm to the caller's build.",
+      "created": "2026-12-02T07:26:29Z",
+      "revised": "2026-12-02T07:26:29Z",
+      "project": "gate-farm"
+    },
+    {
+      "id": 2110,
+      "handle": "B7",
+      "slug": "farm-update-keeps-one-refusal",
+      "title": "The farm update record keeps only one refused build",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The farm server records a single refused build, so an earlier refusal is lost when another build is refused",
+      "body": "## Seen (2026-12-02)\n\nThe Code-Bouncer review of `farm-self-update` rejected it at MEDIUM at most: the farm server's update record keeps only one refused build, so a second refused build overwrites the first.\n\n## Idea\n\nKeep each refused build in the update record, bounded, so the refusal a caller meets names its own build.",
+      "created": "2026-12-02T07:26:30Z",
+      "revised": "2026-12-02T07:26:30Z",
+      "project": "gate-farm"
     }
   ],
   "prime_owner": "neve",
