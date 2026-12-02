@@ -760,8 +760,8 @@
     {
       "id": 2067,
       "handle": "P5",
-      "slug": "bug-wave-2026-12",
-      "title": "Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package",
+      "slug": "fix-wave",
+      "title": "Fixes: bug and enhancement notes bundled into darn tasks by package",
       "kind": "project",
       "labels": [
         "bug"
@@ -770,9 +770,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Groups the darn tasks bundled from the board's bug and enhancement notes on 2026-12-01, each bundle holding notes whose fixes touch the same packages (operator, 2026-12-01).",
+      "body": "Groups the darn tasks bundled from the board's bug and enhancement notes, each bundle holding notes whose fixes touch the same packages (operator, 2026-12-01).\nEach triage of the root project's notes adds its tasks here (operator, 2026-12-02).\n",
       "created": "2026-12-01T15:01:53Z",
-      "revised": "2026-12-01T15:01:53Z"
+      "revised": "2026-12-02T09:34:27Z"
     },
     {
       "id": 2068,
@@ -818,7 +818,7 @@
       "created": "2026-11-30T11:29:37Z",
       "revised": "2026-12-02T07:32:49Z",
       "released": "2026-12-01T15:07:32Z",
-      "project": "bug-wave-2026-12"
+      "project": "fix-wave"
     },
     {
       "id": 2081,
