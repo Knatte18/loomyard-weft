@@ -1,0 +1,16 @@
+internal/battencli/leftoverpairs.go
+internal/battencli/leftoverpairs_integration_test.go
+internal/dobbyengine/doc.go
+internal/dobbyengine/leftover.go
+internal/dobbyengine/orphan.go
+internal/fabriccore/remoteleftover_test.go
+internal/fabricengine/doc.go
+internal/pairteardown/doc.go
+internal/pairteardown/leftover.go
+internal/prcli/cli.go
+internal/prreview/agent.go
+internal/prreview/doc.go
+internal/prreview/record.go
+internal/prreview/review.go
+internal/prreview/review_test.go
+pattern/PATTERN-pair-remote.md
