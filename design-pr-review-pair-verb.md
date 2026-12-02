@@ -1,6 +1,6 @@
 # One verb to check out a colleague's pull request in a pair and open a review agent on it
 
-`pr-review-pair-verb` · Task · feature, fabric, shuttle · draft
+`pr-review-pair-verb` · Task · feature, fabric, shuttle
 
 Depends on: [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md)
 

@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 12:09 UTC; every age below is as of then.
+Rendered 2026-12-02 12:10 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -208,11 +208,11 @@ Owner `neve`
 | T11 | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light | T3<br>T2 |  |  | 2d<br>0m | webster |
 | T12 | **No board verb lists a project's members, so sessions guess from JSON greps** | [`board-project-members`](design-board-project-members.md) | darn · light | T3 |  |  | 21h<br>0m | board |
 
-### Draft (1)
+### Layer I (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | `draft` **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | T25 |  |  | 1d<br>23m | fabric, shuttle |
+| T13 | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | T25 |  |  | 1d<br>23m | fabric, shuttle |
 
 ### Research (1)
 
