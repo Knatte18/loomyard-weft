@@ -34,7 +34,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Every board view shows the account a running task uses**<br>• Always show the account number a running task runs on, with its current letter, as A [1] | [`board-account-always`](design-board-account-always.md) | darn · light | Code-Burler-Fix | neve | `A` | 2h<br>17m | board, claude |
-| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | starting · Worktree-Create | neve | `A` | 8h<br>2h | claude, shuttle, dobby, batten, docs |
+| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | starting · Open-Window | neve | `A` | 8h<br>2h | claude, shuttle, dobby, batten, docs |
 
 ### Layer A (1)
 
@@ -176,5 +176,5 @@ Owner `neve`
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 | `A` | 1d<br>1d | testkit |
 | E2 |  | **Issue-read tests drop their hand-written GitHub servers**<br>• intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them | [`intake-github-stand-ins`](design-intake-github-stand-ins.md) |  | `A` | 1h<br>39m | board, testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | `A` | 3d<br>4h | weaver |
-| E5 |  | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) |  | `A` | 2m<br>2m | fabric |
+| E5 |  | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) |  | `A` | 3m<br>3m | fabric |
 | E6 |  | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) |  | `A` | 3h<br>2h | fabric, shuttle, gate |
