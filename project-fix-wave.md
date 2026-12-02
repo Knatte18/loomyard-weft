@@ -11,19 +11,19 @@ Each triage of the root project's notes adds its tasks here (operator, 2026-12-0
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) | darn | Code-Burler-Fix | neve |  | 1d<br>27m | loom |
+| T13 | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | darn | starting · Worktree-Create | neve |  | 1d<br>27m | shuttle, pattern |
 
-## Ready (3)
+## Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | darn |  | 1 |  | 1d<br>27m | shuttle, pattern |
-| T15 | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | darn |  | 2 |  | 1d<br>27m | termwindow, desktop |
-| T20 | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) | darn |  | 3 |  | 19h<br>27m | heddle, codex |
+| T15 | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | darn |  | 1 |  | 1d<br>27m | termwindow, desktop |
+| T20 | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) | darn |  | 2 |  | 19h<br>27m | heddle, codex |
 
 ## Layer A (1)
 
