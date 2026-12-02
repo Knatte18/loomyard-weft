@@ -1,6 +1,6 @@
 # tmux-tier tests fail in bulk on the farm
 
-`farm-tmux-tier-fails` · Task · bug, gate, farm · running · Code-Burler-Review
+`farm-tmux-tier-fails` · Task · bug, gate, farm · running · Code-Burler-Fix
 
 ## Seen (2026-12-02)
 
