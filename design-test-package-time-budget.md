@@ -1,6 +1,6 @@
 # The gate fails a Go test package over its 60 s time budget
 
-`test-package-time-budget` · Task · sketch, gate, testkit
+`test-package-time-budget` · Task · sketch, gate, testkit · starting · Worktree-Create
 
 Decision record: [Sketch](decision-test-package-time-budget.md)
 
