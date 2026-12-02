@@ -1,6 +1,6 @@
 # No board verb lists a project's members, so sessions guess from JSON greps
 
-`board-project-members` · Task · enhancement, board · running · Code-Burler-Fix
+`board-project-members` · Task · enhancement, board · running · Code-Bouncer
 
 ## Seen (2026-12-01)
 
