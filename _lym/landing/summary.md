@@ -26,7 +26,7 @@ The board now bounds that session's writes to those outcomes, and marks every en
 - **`lym board intake start` (`internal/boardcli`).**
   The verb starts the agent over every open issue no entry records.
   It is refused while the record names a live strand, naming it.
-  Off the machine that owns the prime it is refused too, naming that machine and the prime's orch there as `<machine>::<shortname>:orch`.
+  Off the machine that owns the prime it is refused too, naming that machine and the prime's orch there.
 - **The intake-strand guard (`internal/boardengine/intakeguard.go`).**
   A board built for a session of the intake role reads the record through the new `Config.IntakeListing`.
   The write section then judges the write's net change beside the task-creation check, and three changes pass:
@@ -37,6 +37,7 @@ The board now bounds that session's writes to those outcomes, and marks every en
   Everything else is refused, and so is every write once the record no longer names the strand, which names the strand's end as the way forward.
   The refused writes include a task creation, a promotion, a release, a status change, a removal, a merge, a rename, a fold into a task and an added type label.
   A creation or type-label refusal names a new note; a refused fold names an import of the issue as a new note.
+  `retrocli` opens its board the same way, so the strand cannot file a task through `lym retro` either.
 - **Strand reads before text.**
   From the intake strand, `intake list` prints only the listing.
   `intake import` and `intake close` take only a listed issue, and an unlisted one is refused before GitHub is read.
@@ -53,7 +54,7 @@ The board now bounds that session's writes to those outcomes, and marks every en
 
 ## Design decisions
 
-- `boardengine` reads the record through a `Config` function that `boardcli` fills for a session of the intake role alone.
+- `boardengine` reads the record through a `Config` function that `boardcli` and `retrocli` fill for a session of the intake role alone.
   The board's write section thus compares `Config.StrandName` with the record's agent name without importing shuttle.
 - Every GitHub read runs before the board's write lock is taken, and its verdict is passed in, so no board write waits on GitHub.
 - The guard reads the record under the board lock on each write, so a verdict a read wrote just before the write already marks it.
@@ -74,7 +75,18 @@ The board now bounds that session's writes to those outcomes, and marks every en
   An import after an outsider's late comment marks the note and the record, and an unlisted import or close is refused before any GitHub read.
 - `internal/hubissues`: the trust verdict per author case and per issue of a mixed listing.
 - `internal/intakeagent`: the launch spec and prompt, the live-strand refusal, sticky verdicts, the deadline and the conclusion.
+- `internal/retrocli`: the intake strand files no task through retro.
+
+## To check by hand
+
 - The start verb's shuttle and reed wiring runs only against a live session, so no test drives it.
+  Run `lym board intake start` once against a real hub.
+- The new GitHub tests answer from hand-written servers, not recorded answers:
+  `trustServer` in `internal/hubissues/hubissues_test.go` serves `/user` and author logins,
+  and `fakeInbox` in `internal/boardcli/intake_test.go`, which the diff extends, does the same for the strand tests in `intakestrand_test.go`.
+  `PATTERN-test-stand-ins` asks for recorded answers from the one GitHub stand-in, `internal/testkit/ghrec`,
+  which records pull-request scenarios only.
+  Decide whether to extend `ghrec` with the issue-read scenarios now or to leave these servers to the later sweep of the hand-written GitHub servers.
 
 ## Merge danger
 
