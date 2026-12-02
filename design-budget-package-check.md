@@ -1,10 +1,8 @@
 # The gate fails a touched Go test package over its time budget after one re-run, with hub-set exemptions
 
-`budget-package-check` · Task · feature, gate, pattern · starting · Worktree-Create
+`budget-package-check` · Task · feature, gate, pattern · running · Darn-Write
 
 Decision record: [Sketch](decision-budget-package-check.md)
-
-Depends on: [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)
 
 Filed from the Sketch `test-package-time-budget`.
 

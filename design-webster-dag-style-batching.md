@@ -2,8 +2,6 @@
 
 `webster-dag-style-batching` · Task · enhancement, webster
 
-Depends on: [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)
-
 ## Seen
 
 Webster's `wide` profile uses the `cost` batchifier, which forms only contiguous batches: it can join cards that stand next to each other in the plan, nothing else.
