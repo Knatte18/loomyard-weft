@@ -195,7 +195,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/heddle-renders-board-policy/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-02T16:51:15Z",
-      "started_at": "2026-12-02T16:50:48Z"
+      "started_at": "2026-12-02T16:50:48Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261202T165115.455040163Z-1"
     }
   ],
   "product": {

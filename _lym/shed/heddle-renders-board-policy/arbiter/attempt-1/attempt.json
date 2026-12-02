@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-02T17:51:15.653202042+01:00",
+  "deadline": "2026-12-02T18:21:15.653202042+01:00",
+  "strand_guid": "",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/heddle-renders-board-policy/_lym/shed/heddle-renders-board-policy/drive-reports/drive-envelope-20261202-175115-5829.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/heddle-renders-board-policy/_lym/shed/heddle-renders-board-policy/drive-reports/drive-report-20261202-175115-e808.md",
+  "snapshot": {
+    "head": "8fa05dbfb564b46ef03818fcd45ee6dd02ea56fb",
+    "branch": "heddle-renders-board-policy",
+    "dirty": {}
+  }
+}
