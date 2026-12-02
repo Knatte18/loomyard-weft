@@ -2,7 +2,7 @@
 
 `gate-record-guard-kill` · Task · enhancement, gate
 
-Depends on: [`gate-filter-report-fixes`](design-gate-filter-report-fixes.md), [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md)
+Depends on: [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md)
 
 ## Seen (2026-12-01)
 
