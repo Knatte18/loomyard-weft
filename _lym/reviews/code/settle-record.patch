@@ -1,0 +1,337 @@
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index fc4bae434..44d841eb5 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -39,7 +39,7 @@
+ //
+ // A caller whose farm server binary is of another build than the server's asks for an update by the binary's SHA-256.
+ // The server grants that caller no run from then on.
+-// It takes one update at a time, and at most one per DefaultUpdateEvery.
++// It takes one update at a time, and takes the next as soon as the last one ended, with no gap between them.
+ // While it takes one, every new grant of every caller waits, and the queue report names the update as its hold.
+ // The binary arrives in chunks into a file in the install directory, and must match the SHA-256 asked for.
+ // Once no run holds slots and no provision runs, the server runs the binary's probe mode with its own flags.
+@@ -54,10 +54,8 @@
+ // That refusal lasts until the caller's build changes.
+ // An update the farm cannot receive or put in place, for a cause on the farm machine, is refused for a retry span.
+ // The farm then closes that caller's connection, so its next one sends the update again.
+-// The install directory's update record keeps the last swap's time and each build refused for good across restarts.
++// The install directory's update record keeps each build refused for good across restarts.
+ // It keeps the latest refused builds within a bound, each with its own cause, and drops the oldest past it.
+-// An update asked for within the bound of the last swap is refused until the bound has passed;
+-// the farm then closes that caller's connection, so its next one asks again.
+ // An update asked for while another is taken is refused, and its connection is closed once that one ends.
+ // A lost connection, a chunk out of order or a binary that does not match gives an update up before it arrived whole.
+ // A start removes the files of updates an earlier server left in the install directory.
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index 729a5508b..78d8260f5 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -55,8 +55,6 @@ type Options struct {
+ 	// It waits on the children the replaced image left, before it starts a child of its own.
+ 	// When its start probes fail, it puts the previous binary back and restarts as it.
+ 	Swapped bool
+-	// UpdateEvery is the shortest time between two updates; 0 means DefaultUpdateEvery.
+-	UpdateEvery time.Duration
+ 	// BuildID, Machine, Slots and Threads are what the server tells each caller about itself.
+ 	// A caller whose build id differs updates the server.
+ 	BuildID string
+@@ -178,9 +176,6 @@ func Run(ctx context.Context, opts Options) error {
+ 	if opts.CacheBoundMB == 0 {
+ 		opts.CacheBoundMB = DefaultCacheBoundMB
+ 	}
+-	if opts.UpdateEvery == 0 {
+-		opts.UpdateEvery = DefaultUpdateEvery
+-	}
+ 
+ 	restart, err := serveHeld(ctx, opts)
+ 	if err != nil || restart == "" {
+diff --git a/internal/farmserve/update.go b/internal/farmserve/update.go
+index 67683fd19..80a6f3d85 100644
+--- a/internal/farmserve/update.go
++++ b/internal/farmserve/update.go
+@@ -30,9 +30,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
+-// DefaultUpdateEvery is the shortest time between two updates of a farm.
+-const DefaultUpdateEvery = 10 * time.Minute
+-
+ // maxUpdateBytes bounds the binary an update may send, so a broken caller cannot fill the install directory.
+ const maxUpdateBytes = 512 << 20
+ 
+@@ -60,8 +57,6 @@ const updateRetryAfter = 5 * time.Minute
+ 
+ // updateRecord is what the install directory keeps of the farm's updates across restarts.
+ type updateRecord struct {
+-	// Swapped is when the farm last put an update in place.
+-	Swapped time.Time `json:"swapped"`
+ 	// Refused are the builds the farm refused for good, oldest first, at most maxRefusedBuilds of them.
+ 	Refused []refusedBuild `json:"refused_builds,omitempty"`
+ }
+@@ -135,21 +130,6 @@ func removeUpdateLeftovers(installDir string) {
+ 	}
+ }
+ 
+-// updateRefusal returns why a farm whose update record is record takes no update to build at now, "" when it takes it.
+-// An update the farm refused for good stays refused.
+-// One asked for within every of the last swap is refused until that time has passed, which it also returns.
+-func updateRefusal(record updateRecord, build string, now time.Time, every time.Duration) (refusal string, until time.Time) {
+-	if cause := record.refusal(build); cause != "" {
+-		return cause, time.Time{}
+-	}
+-	if next := record.Swapped.Add(every); now.Before(next) {
+-		return fmt.Sprintf("the farm took an update at %s and takes at most one per %s, so it keeps its build for now; "+
+-			"way forward: it takes lymfarm build %s at this caller's first connection after %s",
+-			record.Swapped.UTC().Format(time.RFC3339), every, shortBuild(build), next.UTC().Format(time.RFC3339)), next
+-	}
+-	return "", time.Time{}
+-}
+-
+ // retryClause returns the way forward of a refusal whose cause lies on the farm machine, and the time the refusal lifts.
+ // The farm closes the caller's connection at that time, so the caller's next connection sends the update again.
+ func (u *updater) retryClause() (string, time.Time) {
+@@ -210,18 +190,14 @@ type incomingUpdate struct {
+ // begin takes c's request to update the farm to build, and returns the update it receives.
+ // It returns why the farm takes no update instead.
+ // While it takes one, every new grant of every caller waits for the update.
+-// A refusal that lifts at a time closes c then, so its caller connects again and asks anew.
++// A build the farm refused for good stays refused.
+ func (u *updater) begin(c *connection, build string) (*incomingUpdate, string) {
+ 	u.mu.Lock()
+ 	defer u.mu.Unlock()
+ 	if u.sched.draining() {
+ 		return nil, drainRefusal
+ 	}
+-	refusal, until := updateRefusal(readUpdateRecord(u.opts.InstallDir), build, u.opts.Now(), u.opts.UpdateEvery)
+-	if refusal != "" {
+-		if !until.IsZero() {
+-			c.closeAt(until)
+-		}
++	if refusal := readUpdateRecord(u.opts.InstallDir).refusal(build); refusal != "" {
+ 		return nil, refusal
+ 	}
+ 	if u.pending != nil {
+@@ -434,7 +410,6 @@ func (u *updater) swap(p *incomingUpdate) (binary, refusal string, retryAt time.
+ 		return "", fmt.Sprintf("the farm could not put lymfarm build %s in place: %v; "+
+ 			"way forward: fix the cause on the farm machine; %s", shortBuild(p.build), err, clause), at
+ 	}
+-	changeUpdateRecord(u.opts.InstallDir, func(record *updateRecord) { record.Swapped = u.opts.Now() })
+ 	logger.Info("farmserve: put an update in place", "build", p.build, "previous", previous)
+ 	return installed, "", time.Time{}
+ }
+diff --git a/internal/farmserve/update_integration_linux_test.go b/internal/farmserve/update_integration_linux_test.go
+index cc8cbad37..1d3ffc409 100644
+--- a/internal/farmserve/update_integration_linux_test.go
++++ b/internal/farmserve/update_integration_linux_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"path/filepath"
+ 	"strconv"
+ 	"strings"
++	"sync"
+ 	"syscall"
+ 	"testing"
+ 	"time"
+@@ -92,10 +93,14 @@ func serveUpdatingFarm(t *testing.T, opts farmlisten.Options, stop func(), insta
+ 	return updatingFarm{listener: opts, stopListener: stop, server: server, installed: installed}
+ }
+ 
++// lowPortsHandedOut holds the ports addressBelowEphemeralPorts returned in this process, which it never returns again.
++var lowPortsHandedOut sync.Map
++
+ // addressBelowEphemeralPorts returns a free loopback address whose port lies below the machine's ephemeral port range.
+ // Neither an outgoing connection nor a bind to port 0 takes such a port,
+ // so a listener stopped there can start there again.
+-// The search starts at an offset taken from the process id, so test processes running at once probe apart.
++// The search starts at an offset taken from the process id, so test processes running at once probe apart,
++// and it skips every port it returned before, so the tests of one process never share one.
+ func addressBelowEphemeralPorts(t *testing.T) string {
+ 	t.Helper()
+ 	const lowestUnprivileged = 1024
+@@ -110,6 +115,9 @@ func addressBelowEphemeralPorts(t *testing.T) string {
+ 	span := firstEphemeral - lowestUnprivileged
+ 	for i := range span {
+ 		port := lowestUnprivileged + (os.Getpid()+i)%span
++		if _, taken := lowPortsHandedOut.LoadOrStore(port, true); taken {
++			continue
++		}
+ 		listener, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+ 		if err != nil {
+ 			continue
+@@ -236,7 +244,10 @@ func TestUpdate(t *testing.T) {
+ 		installed := lymbin.InstallFarm(t, bin)
+ 		own, _ := buildOf(t, bin, "")
+ 		dirty, dirtyBuild := buildOf(t, bin, "dirty")
+-		first := startUpdatingFarm(t, installed, own)
++		// The first hub's listener restarts on its address below, so the address must stay free while it is down.
++		firstListener := farmkit.ListenerOptions(addressBelowEphemeralPorts(t), farmkit.ShortPaths(t))
++		firstListener.FarmBinary = own
++		first := serveUpdatingFarm(t, firstListener, farmkit.StartListener(t, firstListener), installed)
+ 		farmkit.WaitState(t, first.listener.Paths, farmOf(built, ""))
+ 		active := leaseThrough(t, first.listener.Paths)
+ 		marker := filepath.Join(t.TempDir(), "active")
+@@ -279,9 +290,15 @@ func TestUpdate(t *testing.T) {
+ 			_ = got.lease.Release()
+ 			t.Error("the first hub's held request was granted; want it lost with the restart")
+ 		}
++		// The first hub's build changes to the second hub's, as a deploy does, so the two callers ask for one build.
++		// Until its listener stops, the restarted farm may swap back to the first hub's old build;
++		// the waits below hold once both callers ask for the second hub's.
++		first.stopListener()
++		redeployed := first.listener
++		redeployed.FarmBinary = dirty
++		farmkit.StartListener(t, redeployed)
+ 		farmkit.WaitState(t, second, farmOf(dirtyBuild, ""))
+-		// The first hub's build is now the other one, and the farm took an update less than its bound ago.
+-		farmkit.WaitState(t, first.listener.Paths, farmOf(dirtyBuild, "takes at most one per 10m0s"))
++		farmkit.WaitState(t, redeployed.Paths, farmOf(dirtyBuild, ""))
+ 		if !running(first.server) {
+ 			t.Error("the server's process ended; want it replaced in place")
+ 		}
+diff --git a/internal/farmserve/update_test.go b/internal/farmserve/update_test.go
+index 743092f3b..fcd558418 100644
+--- a/internal/farmserve/update_test.go
++++ b/internal/farmserve/update_test.go
+@@ -64,7 +64,7 @@ func updaterIn(t *testing.T, installDir string) *updater {
+ 		goroutines.Wait()
+ 	})
+ 	return &updater{
+-		opts:    Options{InstallDir: installDir, Now: time.Now, UpdateEvery: DefaultUpdateEvery},
++		opts:    Options{InstallDir: installDir, Now: time.Now},
+ 		sched:   newScheduler(1, &fakeRoot{free: 8000}, time.Now),
+ 		machine: &machine{goDir: t.TempDir()},
+ 		ctx:     ctx,
+@@ -85,44 +85,6 @@ func updateRequestBody(t *testing.T, build string) []byte {
+ 	return body
+ }
+ 
+-func TestUpdateRefusal(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	swapped := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+-	build, refused, alsoRefused := strings.Repeat("b", 64), strings.Repeat("c", 64), strings.Repeat("d", 64)
+-	cause := "the farm refused lymfarm build cccccccccccc: its probe failed"
+-	alsoCause := "the farm refused lymfarm build dddddddddddd: its start probes fail on this machine"
+-	afterASwap := updateRecord{Swapped: swapped, Refused: []refusedBuild{{refused, cause}, {alsoRefused, alsoCause}}}
+-	tests := []struct {
+-		name   string
+-		record updateRecord
+-		build  string
+-		now    time.Time
+-		// want is what the refusal names; empty means the update is taken.
+-		want      string
+-		wantUntil time.Time
+-	}{
+-		{"AFarmThatNeverSwappedTakesAnUpdate", updateRecord{}, build, swapped, "", time.Time{}},
+-		{"ARefusedBuildStaysRefusedPastTheBound", afterASwap, refused, swapped.Add(time.Hour), cause, time.Time{}},
+-		{"EachRefusedBuildNamesItsOwnCause", afterASwap, alsoRefused, swapped.Add(time.Hour), alsoCause, time.Time{}},
+-		{"AnotherBuildWithinTheBoundWaitsForIt", afterASwap, build, swapped.Add(9 * time.Minute),
+-			"takes at most one per 10m0s, so it keeps its build for now; way forward: it takes lymfarm build bbbbbbbbbbbb",
+-			swapped.Add(10 * time.Minute)},
+-		{"AnotherBuildOnceTheBoundPassedIsTaken", afterASwap, build, swapped.Add(10 * time.Minute), "", time.Time{}},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-
+-			refusal, until := updateRefusal(tt.record, tt.build, tt.now, DefaultUpdateEvery)
+-
+-			if (tt.want == "" && refusal != "") || !strings.Contains(refusal, tt.want) || !until.Equal(tt.wantUntil) {
+-				t.Errorf("updateRefusal() = %q, %v; want a refusal naming %q until %v", refusal, until, tt.want, tt.wantUntil)
+-			}
+-		})
+-	}
+-}
+-
+ func TestTheUpdateRecordKeepsEachRefusedBuildWithinItsBound(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -169,7 +131,7 @@ func TestACallerOfAnotherBuildIsGrantedNoRun(t *testing.T) {
+ 		c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
+ 		c.dialer.opts.BuildID = own
+ 		c.dialer.updates = &updater{
+-			opts:  Options{InstallDir: installDir, Now: time.Now, UpdateEvery: DefaultUpdateEvery},
++			opts:  Options{InstallDir: installDir, Now: time.Now},
+ 			sched: newScheduler(1, &fakeRoot{free: 8000}, time.Now),
+ 		}
+ 
+@@ -306,56 +268,36 @@ func TestASecondCallerAskingForAnUpdateWhileOneIsPendingIsRefusedAndClosedOnceIt
+ 	awaited(t, closed, "close of the second caller's connection")
+ }
+ 
+-func TestACallerRefusedForAWhileIsClosedWhenTheRefusalLifts(t *testing.T) {
++func TestACallerWhoseUpdateTheFarmCannotReceiveIsClosedWhenTheRetrySpanPasses(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	now := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+-	tests := []struct {
+-		name string
+-		// installDir returns the farm's install directory.
+-		installDir func(t *testing.T) string
+-		wantWait   time.Duration
+-	}{
+-		{"WithinTheBoundOfTheLastSwap", func(t *testing.T) string {
+-			installDir := t.TempDir()
+-			changeUpdateRecord(installDir, func(record *updateRecord) { record.Swapped = now.Add(-9 * time.Minute) })
+-			return installDir
+-		}, time.Minute},
+-		{"WhoseUpdateTheFarmCannotReceive", func(t *testing.T) string {
+-			return filepath.Join(t.TempDir(), "absent")
+-		}, updateRetryAfter},
++	u := updaterIn(t, filepath.Join(t.TempDir(), "absent"))
++	u.opts.Now = func() time.Time { return now }
++	farmEnd, callerEnd := callerPair(t)
++	c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
++	c.dialer.updates = u
++	c.dialer.opts.BuildID = strings.Repeat("a", 64)
++	c.dialer.opts.Now = u.opts.Now
++	lifted, waits := make(chan time.Time), make(chan time.Duration, 1)
++	c.dialer.opts.After = func(wait time.Duration) <-chan time.Time {
++		waits <- wait
++		return lifted
+ 	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			u := updaterIn(t, tt.installDir(t))
+-			u.opts.Now = func() time.Time { return now }
+-			farmEnd, callerEnd := callerPair(t)
+-			c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
+-			c.dialer.updates = u
+-			c.dialer.opts.BuildID = strings.Repeat("a", 64)
+-			c.dialer.opts.Now = u.opts.Now
+-			lifted, waits := make(chan time.Time), make(chan time.Duration, 1)
+-			c.dialer.opts.After = func(wait time.Duration) <-chan time.Time {
+-				waits <- wait
+-				return lifted
+-			}
+-			closed := closedBy(callerEnd)
++	closed := closedBy(callerEnd)
+ 
+-			c.requestUpdate(updateRequestBody(t, strings.Repeat("b", 64)))
++	c.requestUpdate(updateRequestBody(t, strings.Repeat("b", 64)))
+ 
+-			if wait := awaited(t, waits, "wait for the refusal to lift"); wait != tt.wantWait {
+-				t.Errorf("wait for the refusal to lift = %v; want %v", wait, tt.wantWait)
+-			}
+-			select {
+-			case <-closed:
+-				t.Fatal("the caller's connection closed before the refusal lifted; want it open")
+-			default:
+-			}
+-			lifted <- now.Add(tt.wantWait)
+-			awaited(t, closed, "close of the caller's connection")
+-		})
++	if wait := awaited(t, waits, "wait for the retry span"); wait != updateRetryAfter {
++		t.Errorf("wait for the retry span = %v; want %v", wait, updateRetryAfter)
++	}
++	select {
++	case <-closed:
++		t.Fatal("the caller's connection closed before the retry span passed; want it open")
++	default:
+ 	}
++	lifted <- now.Add(updateRetryAfter)
++	awaited(t, closed, "close of the caller's connection")
+ }
+ 
+ func TestBeginRefusesWhileTheFarmDrains(t *testing.T) {
