@@ -916,34 +916,6 @@
       "project": "gate-time-down"
     },
     {
-      "id": 2146,
-      "handle": "T3",
-      "slug": "account-registry",
-      "title": "A machine-wide Claude account registry, lym claude login and run, and one desktop launcher per registered account",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "claude",
-        "cwd",
-        "shuttle",
-        "desktop"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `claude-accounts-design`.\n\nTakes: today's per-hub claude.registered_accounts and the retired accounts list, internal/state, internal/lock and internal/fslink, and the hand-opened launch in claudeengine's command.go\nDelivers: D2 whole: the registry record in its own directory under the per-user lym state directory, named by lymdirs; its one-time seed from the ~/.claude-account\u003cn\u003e directories; lym claude account register \u003cn\u003e, creating a missing directory and linking only absent shared entries, and unregister; claude.registered_accounts with its thresholds joins the retired account keys, the retired accounts migration writes the registry, a default row or record reads as none; the threshold check of today's auto pick goes, since its thresholds retire (D9's removal of the threshold check). D4 for a number: lym claude login \u003cn\u003e and lym claude run \u003cn\u003e in the operator's terminal, the chooser over the registered numbers and its non-terminal refusal, the child logged and waited on; account-letters adds the letter form. D5 whole: lym-account-\u003cn\u003e launchers beside the hub launchers, added by register and removed by unregister, kept equal to the registry by lym machine start, whose gone-hub removal matches only hub launchers\nExports: the account capability's registry methods on shuttleengine.AccountKeeper: register, unregister, and the registered numbers each with its directory and whether it holds a login; the operator launch, which account-usage-ledger gives its status line with kind operator\n\nThe part changes these packages:\n\n- internal/shuttleengine/claudeengine (about 850 changed lines)\n- internal/claudecli (about 400 changed lines)\n- internal/lymdirs (about 30 changed lines)\n- internal/shuttleengine (about 100 changed lines)\n- internal/shuttleengines (about 20 changed lines)\n- internal/desktoplauncher (about 220 changed lines)\n- internal/machinecli (about 100 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-02T12:21:32Z",
-      "revised": "2026-12-02T12:21:32Z",
-      "released": "2026-12-02T12:29:16Z",
-      "profile": "solid",
-      "project": "claude-accounts",
-      "discussed": true,
-      "record_body_sha256": "5c6a340f64c79bc7973c3b6b9bc713895b6ad448cb22a9a4a63fa34c07ee0510"
-    },
-    {
       "id": 2147,
       "handle": "T20",
       "slug": "account-letters",
@@ -961,9 +933,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "account-registry"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `claude-accounts-design`.\n\nTakes: account-registry's registry methods and login verbs\nDelivers: D3 whole: claude.account_letters, refused in the worktree layer, claude.account_numbers as a Machine key, the positional default, the hub's letters while no list is set, the refusal of an unlisted letter and of a list write that drops a letter a board entry or beam.yaml names, the launch refusal naming register, login and the map key, and the glossary's account line. D4's letter form: login and run take a letter, and the chooser shows the letters this hub maps to each number. D1's steps but the walk: beam.account and an entry's account field take auto or a letter in every validator (beamsetting, dobbyengine, boardengine, boardcli, claudeengine), the template default becomes auto, every launch, an engine told no worktree included, runs on a registered number with its directory exported, a launch with no logged-in account is refused, and default, a legacy number 1 to 26 and a number above 26 read as D1 states. The worktree row's pick record holds the letter and number it took\nExports: the capability's letter resolution: a setting value to its letter and number, the hub's letters, and the row's pick record {letter, number}, which account-task-account renders on the board and account-pick-admission writes per launch\n\nThe part changes these packages:\n\n- internal/shuttleengine/claudeengine (about 600 changed lines)\n- internal/beamsetting (about 40 changed lines)\n- internal/dobbyengine (about 80 changed lines)\n- internal/boardengine (about 80 changed lines)\n- internal/boardcli (about 120 changed lines)\n- internal/battencli (about 60 changed lines)\n- internal/claudecli (about 80 changed lines)\n- internal/shuttleengine (about 50 changed lines)\n- internal/heddleengine (about 2 changed lines)\n",
@@ -1181,8 +1151,7 @@
       "issues": [],
       "recipe": "jacquard",
       "depends_on": [
-        "config-version-skew",
-        "account-registry"
+        "config-version-skew"
       ],
       "isolated": false,
       "brief": "",
