@@ -1,6 +1,6 @@
 # areaengine.Scope is reached by no main package
 
-`areaengine-scope-unreached` · Task · enhancement, creel, cwd · starting · Worktree-Create
+`areaengine-scope-unreached` · Task · enhancement, creel, cwd · starting · Seed-Child
 
 ## Seen (2026-12-01)
 
