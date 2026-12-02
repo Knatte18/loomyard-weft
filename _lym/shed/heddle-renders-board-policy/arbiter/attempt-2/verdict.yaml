@@ -1,0 +1,19 @@
+verdict: hand-on
+reason: |-
+  Round 2 escalated with cause `decision`, no BLOCKING finding, no refusal and a green live gate.
+  F1 (LOW, design; the `~` form of a null warp_exclude) is already fixed: commit 1be48eb64 starts `held` empty for a `!!null` node and adds the OwnListIsTilde row. The round-2 fixer report shows that the change failed a red-check and then passed the gate.
+  F2 (MEDIUM, decision; ledger key motif-rule-not-landed) is the only open question, and the same question was left open at round 1 (F4), where the parent continued without settling it.
+  The board entry puts "the motif rule is the first repository entry" under `## Idea`, not as a dated operator decision. The decision record has no Decisions entry and the support log has no interview, so neither says how the rule lands.
+  The code confirms the reviewer's facts. The repository layer is the Bolt checkout's heddle.json (internal/heddleengine/doc.go), which only `lym heddle` writes. That file is outside this worktree's diff, and `lym heddle set` refuses the new `board-policy-skill` target until a binary that holds it is deployed. So the post-deploy `lym heddle set` in _lym/landing/summary.md is the only route that keeps the rule limited to this hub.
+  I cannot settle the finding inside this run. The scope is closed, so `lym loom decision add` refuses a ruling that is not a bug entry. Ruling F2 in scope with `--in-scope` would hand the next fixer a change that the code diff cannot carry, so the round would circle. The remaining step, a board note for after the deploy, needs `lym board upsert`, which is not one of my repair verbs.
+  I made no commit and ran no verb.
+verbs: []
+question: |-
+  Task heddle-renders-board-policy, review round 2: one decision finding, F2 (motif-rule-not-landed, MEDIUM), is open. Nothing is BLOCKING, and F1 is already fixed at commit 1be48eb64.
+  F2: the board entry's Idea makes the motif rule ("propose a motif only for three or more tasks or an open design; otherwise darn, `solid` when it needs more review") the first repository entry of the new board-policy skill. The diff does not land it. That rule is hub data in the Bolt checkout's heddle.json, which only `lym heddle` writes, and `lym heddle set` refuses the `board-policy-skill` target until the new binary is deployed. _lym/landing/summary.md therefore defers it to this command after the deploy: `lym heddle set motif-threshold --order 10 --targets board-policy-skill --text-file rule.md` (the summary gives rule.md's text).
+  Do you accept the post-deploy route? I recommend accepting it, because no other route keeps the rule limited to this hub.
+  If you accept it, run these in the task worktree:
+  1. `lym board upsert` a note that says to run that `lym heddle set` once the release is deployed.
+  2. `lym loom circling accept heddle-renders-board-policy`.
+  3. `lym loom resume`.
+  If you rule that the rule must land with this task by some other route, name that route. That widens the task's closed scope, so it needs a new task.
