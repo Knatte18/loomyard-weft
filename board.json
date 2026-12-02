@@ -20,23 +20,6 @@
       "revised": "2026-11-17T18:54:35Z"
     },
     {
-      "id": 1662,
-      "handle": "P6",
-      "slug": "intake-motifs",
-      "title": "Intake motifs: run watch, landed records, closed area",
-      "kind": "project",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "",
-      "created": "2026-11-26T08:19:25Z",
-      "revised": "2026-11-26T08:20:40Z"
-    },
-    {
       "id": 1678,
       "handle": "P7",
       "slug": "closed-area",
