@@ -1,0 +1,109 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index acfd0586c..da8cd1339 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1687,6 +1687,8 @@ User-facing modules each get one `lym <module>` namespace:
+   Its gate refuses Done until `lens-review.md` holds the lens review.
+   The row keeps its name, `gates` key and routing;
+   a fork-authorized run's plan gate also requires the lens review.
++  With `tapestry.plan.lenses` empty, the plan writer writes the plan alone with no forks.
++  The key is open to the local layer, so a run profile or a task's `run_settings` can name another fan or turn the forks off.
+   Plan has no advisor key.
+   With `tapestry.plan.split` true, the plan is written in two steps by the `Parts-Write` and `Parts-Plan-Write` rows.
+   They sit between `Drift-Baseline` and `Plan-Write`.
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 4f318e5f7..758adf300 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -251,7 +251,7 @@ func TestModules_EveryTemplateKeyClassified(t *testing.T) {
+ 		"reed":     {"buttons", "debug_log", "mouse", "shell", "tmux", "tmux_conf"},
+ 		"shuttle":  {"deny_python", "run_dir"},
+ 		"loom":     {"code.auto_accept", "code.fixer_fan", "discussion.advisors", "discussion.auto_accept", "discussion.fixer_fan", "discussion.lenses", "discussion.reviewer_fan", "split.auto_accept", "split.fixer_fan", "split.reviewer_fan"},
+-		"tapestry": {"plan.auto_accept", "plan.fixer_fan", "plan.lenses", "plan.reviewer_fan"},
++		"tapestry": {"plan.auto_accept", "plan.fixer_fan", "plan.reviewer_fan"},
+ 		"lenses":   {"fans", "lens_set", "lenses", "remove"},
+ 		"weaver":   {"verify_gate"},
+ 	}
+@@ -405,7 +405,7 @@ func TestModules_LocalLayerRefusals(t *testing.T) {
+ 		{"reed", "mouse: true\n", "mouse", false},
+ 		{"loom", "discussion:\n  advisors:\n    - name: critic\n      model: sonnet[low]\n", "discussion.advisors", false},
+ 		{"loom", "discussion: {lenses: twill-discussion}\n", "discussion.lenses", false},
+-		{"tapestry", "plan: {lenses: twill-plan}\n", "plan.lenses", false},
++		{"tapestry", "plan: {lenses: \"\"}\n", "plan.lenses", true},
+ 		{"tapestry", "plan: {reviewer_fan: \"\"}\n", "plan.reviewer_fan", false},
+ 		{"shuttle", "claude_prompt_cache_ttl_roles:\n  worker: 1h\n", "", true},
+ 	}
+diff --git a/internal/loomengine/config.go b/internal/loomengine/config.go
+index d1834138a..0750f3cad 100644
+--- a/internal/loomengine/config.go
++++ b/internal/loomengine/config.go
+@@ -655,7 +655,7 @@ func ConfigOpenMaps() []string {
+ // The budget, hard-cap and auto-accept keys come from reviewbudget.
+ // A budget of 0 is the per-run off switch and no guard; the auto-accept keys are guards.
+ // loom.discussion.advisors and loom.discussion.lenses are barred too.
+-// No local override or task run_settings can start advisors, turn the lens forks off or change their fan.
++// No local override or task run_settings can start advisors, turn Discussion-Write's lens forks off or change their fan.
+ // loom.code.reviewer_fan is the one reviewer fan key open to the local layer.
+ // It is open because its value names only a fan the guarded lenses.yaml defines, or "" for a solo round.
+ // The perch's round count, rubric and whole-diff read stay barred.
+diff --git a/internal/loomengine/tapestry.go b/internal/loomengine/tapestry.go
+index 1a51e8437..daf6fb215 100644
+--- a/internal/loomengine/tapestry.go
++++ b/internal/loomengine/tapestry.go
+@@ -146,8 +146,11 @@ func TapestryConfigOpenMaps() []string {
+ 
+ // TapestryConfigSpec returns tapestry's layered-load spec.
+ // The module is per-worktree.
+-// tapestry.plan.lenses, the two plan fan keys and tapestry.plan.auto_accept can hollow a review or approval gate.
++// The two plan fan keys and tapestry.plan.auto_accept can hollow a review or approval gate.
+ // They are barred from the local layer; every other key may be overridden there.
++// tapestry.plan.lenses is open to the local layer,
++// so a run profile can turn the plan writer's lens forks off or name another fan.
++// Its value names only a fan the guarded lenses.yaml defines, or "" for no forks.
+ // The plan perch's budget keys come from reviewbudget, without the three run-wide keys, which loom.yaml owns.
+ func TapestryConfigSpec() configengine.Spec {
+ 	none := configengine.CategoryNone
+@@ -161,7 +164,7 @@ func TapestryConfigSpec() configengine.Spec {
+ 			"plan.model":          none,
+ 			"plan.timeout_min":    none,
+ 			"implementer":         none,
+-			"plan.lenses":         guard,
++			"plan.lenses":         none,
+ 			"plan.gate_fixer":     none,
+ 			"plan.reviewer_model": none,
+ 			"plan.fixer_model":    none,
+@@ -263,6 +266,7 @@ func LoadTapestryConfig(dirs configengine.Dirs, module string) (TapestryConfig,
+ 		{Key: segmentKey(areaPlan, leafReviewerFan), Fans: cfg.Plan.ReviewerFan},
+ 		{Key: segmentKey(areaPlan, leafFixerFan), Fans: cfg.Plan.FixerFan},
+ 		{Key: segmentKey(areaPlan, leafAssistReviewerFan), Fans: cfg.Plan.AssistReviewerFan},
++		{Key: planLensesKey, Fans: lenses.FanList{cfg.Plan.Lenses}},
+ 	}); err != nil {
+ 		return TapestryConfig{}, err
+ 	}
+diff --git a/internal/shedrecipe/entries_planwrite.go b/internal/shedrecipe/entries_planwrite.go
+index 881956a89..ca921f685 100644
+--- a/internal/shedrecipe/entries_planwrite.go
++++ b/internal/shedrecipe/entries_planwrite.go
+@@ -109,7 +109,7 @@ func planLensesSet(env Env) (bool, error) {
+ 	}
+ 	lenses, ok := value.(string)
+ 	if !ok {
+-		return false, fmt.Errorf("shedrecipe: PlanWrite: setting tapestry.plan.lenses holds %v, want a string; way forward: set tapestry.plan.lenses in tapestry.yaml to a fan name or \"\"", value)
++		return false, fmt.Errorf("shedrecipe: PlanWrite: setting tapestry.plan.lenses holds %v, want a string; way forward: set tapestry.plan.lenses to a fan name or \"\" in tapestry.yaml, or in the run profile or the task's run_settings that writes the pair's local tapestry layer", value)
+ 	}
+ 	return lenses != "", nil
+ }
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index 4aab69f1e..7da0ce575 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -25,6 +25,9 @@ Machine alone opens a key to the machine layer.
+   `loom.code.reviewer_fan` is the one reviewer fan key open to the local layer:
+   its value names only a fan the guarded `lenses.yaml` defines, or `""` for a solo round,
+   and the perch's rounds, rubric and whole-diff read are unchanged.
++  `tapestry.plan.lenses`, the plan writer's own lens fan, is open to the local layer on the same ground:
++  its value names only a fan the guarded `lenses.yaml` defines, or `""` for a plan written with no lens forks.
++  `loom.discussion.lenses` stays closed.
+ - **Machine**: the key's value is a property of the machine.
+   It is a bound on a resource every worktree of the hub on that machine shares, or a fact of the machine.
+   It may also be a convention of the person working on that machine.
