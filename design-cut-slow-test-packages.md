@@ -1,6 +1,6 @@
 # Cut the Go test packages over one minute to broad tests
 
-`cut-slow-test-packages` · Task · enhancement, testkit · starting · Open-IDE
+`cut-slow-test-packages` · Task · enhancement, testkit · running · Drift-Baseline
 
 ## Seen (2026-12-01)
 
