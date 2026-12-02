@@ -1109,6 +1109,25 @@
       "created": "2026-12-02T19:26:49Z",
       "revised": "2026-12-02T19:26:50Z",
       "project": "gate-farm"
+    },
+    {
+      "id": 2171,
+      "handle": "E2",
+      "slug": "intake-github-stand-ins",
+      "title": "Issue-read tests drop their hand-written GitHub servers",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "board",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them",
+      "body": "## Seen (2026-12-02)\n\n`intake-agent-guard` added hand-written GitHub answers: a `trustServer` in `internal/hubissues/hubissues_test.go`, and `GET /user` plus author logins in boardcli's `fakeInbox`.\nPATTERN-test-stand-ins asks for one GitHub stand-in; the orch accepted the gap (its review F3), since the operator rejected recorded replays as going stale.\nThe inventory `docs/research/no-fake-other-modules/mail-board.md` already lists the hubissues and boardcli rows for a later sweep.\n\n## Idea\n\nThe sweep of those rows covers the new `trustServer` and `fakeInbox` additions, and tests them against real GitHub on the network tier, as `prreview-real-github-test` does for the PR-review verb.\n",
+      "created": "2026-12-02T19:26:58Z",
+      "revised": "2026-12-02T19:26:58Z"
     }
   ],
   "prime_owner": "neve",
