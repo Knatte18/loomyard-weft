@@ -3,6 +3,7 @@
   "state": "awaiting",
   "error": "bouncer Code-Bouncer: round 1 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/chase-idle-gate-overrun/_lym/reviews/code/round-1-escalation.md; decide with `lym loom circling accept chase-idle-gate-overrun` or `lym loom circling continue chase-idle-gate-overrun`, then run `lym loom resume` in the task worktree to resume",
   "parent_notice": "Review segment of task `chase-idle-gate-overrun` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/chase-idle-gate-overrun/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with \"lym loom circling accept chase-idle-gate-overrun\" or \"lym loom circling continue chase-idle-gate-overrun\".",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
