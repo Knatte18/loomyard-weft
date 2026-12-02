@@ -1,6 +1,6 @@
 # Patterns and review rubrics ask for few broad tests, never one per case
 
-`tests-broad-not-every-corner` · Task · enhancement, pattern, gate, testkit, stencil, burler, loom · starting · Worktree-Create
+`tests-broad-not-every-corner` · Task · enhancement, pattern, gate, testkit, stencil, burler, loom · starting · Seed-Child
 
 ## Operator decision (2026-12-01)
 
