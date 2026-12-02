@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 12:25 UTC; every age below is as of then.
+Rendered 2026-12-02 12:26 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -84,7 +84,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Engine git-output parsers move into internal/gitrepo typed reads, with one ahead-and-behind count per pair** | [`fabric-git-reads-typed`](design-fabric-git-reads-typed.md)<br>[Sketch](decision-fabric-git-reads-typed.md) | darn · solid | halted · Darn-Write | neve |  | 4h<br>4h | fabric, git |
+| T6 | **Engine git-output parsers move into internal/gitrepo typed reads, with one ahead-and-behind count per pair** | [`fabric-git-reads-typed`](design-fabric-git-reads-typed.md)<br>[Sketch](decision-fabric-git-reads-typed.md) | darn · solid | Darn-Write | neve |  | 4h<br>4h | fabric, git |
 
 ### Layer A (1)
 
