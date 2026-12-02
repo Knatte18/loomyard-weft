@@ -1,6 +1,6 @@
 # Automatic intake and bug triage under full autonomy, and one rolling event record per hub
 
-`intake-under-full-autonomy` · Task · feature, dobby, board, orch, report · running · Discussion-Burler-Fix
+`intake-under-full-autonomy` · Task · feature, dobby, board, orch, report · running · Discussion-Bouncer
 
 Two parts, designed together because the second records what the first does:
 automatic intake and bug triage under `beam.autonomy: full`, and one rolling event record per hub.
