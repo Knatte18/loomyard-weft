@@ -1,0 +1,16 @@
+{
+  "slug": "codex-file-copies-claude-md",
+  "handle": "T20",
+  "title": "heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f6b040dfd8ecc5e9a925fbb588cc009fe6bf6a7d",
+  "landing_time": "2026-12-02T10:51:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
