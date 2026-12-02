@@ -158,7 +158,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Seat death after api-error stall halts as producer-hard-failure, not transient** | [`seat-death-api-error-transient`](design-seat-death-api-error-transient.md) | darn · light | Darn-Write | neve | `A` | 21m<br>14m | shuttle, shed |
+| T1 | **Seat death after api-error stall halts as producer-hard-failure, not transient** | [`seat-death-api-error-transient`](design-seat-death-api-error-transient.md) | darn · light | Code-Bouncer | neve | `A` | 21m<br>14m | shuttle, shed |
 | T2 | **The dry fast-lane notice names the run going and what waits**<br>• The dry-lane notice reads as an empty lane while a member task runs | [`dry-lane-notice-wording`](design-dry-lane-notice-wording.md) | darn · light | landing · Finalize | neve | `A` | 2h<br>14m | dobby |
 | T3 | **PATTERN-github-auth index line hides that importing internal/pullrequest is guarded** | [`pattern-github-auth-guard-line`](design-pattern-github-auth-guard-line.md) | darn · docs | landing · Finalize | neve | `A` | 21m<br>14m | pattern, landing, git |
 | T5 | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | darn · solid | Code-Bouncer | neve | `A` | 1h<br>14m | shuttle |
