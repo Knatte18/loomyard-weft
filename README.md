@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 13% used, resets Dec 9 13:00 UTC, read 0m ago |
 | `account2` | 5h 75% used, resets Dec 2 22:00 UTC, read 0m ago · 7d 10% used, resets Dec 9 16:00 UTC, read 0m ago |
-| New worktree's account | `account2`: five_hour: 25% headroom, resets in 1h57m, 12.8%/h |
+| New worktree's account | `account2`: five_hour: 25% headroom, resets in 1h57m, 12.9%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -66,7 +66,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Under full autonomy the dobby starts intake on a timer, concludes the intake agent, and lists bug notes to the orch for triage** | [`dobby-intake-triage`](design-dobby-intake-triage.md)<br>[Sketch](decision-dobby-intake-triage.md) | darn · light | Darn-Write | neve | `auto → B` | 3h<br>3h | dobby, board, cwd |
+| T5 | **Under full autonomy the dobby starts intake on a timer, concludes the intake agent, and lists bug notes to the orch for triage** | [`dobby-intake-triage`](design-dobby-intake-triage.md)<br>[Sketch](decision-dobby-intake-triage.md) | darn · light | Code-Bouncer | neve | `auto → B` | 3h<br>3h | dobby, board, cwd |
 
 ### Layer D (1)
 
@@ -192,7 +192,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | `auto` | 32m<br>32m | shuttle |
+| B2 |  | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | `auto` | 33m<br>33m | shuttle |
 
 ### Enhancements (9)
 

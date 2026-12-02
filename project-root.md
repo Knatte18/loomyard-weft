@@ -32,7 +32,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | `auto` | 32m<br>32m | shuttle |
+| B2 |  | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | `auto` | 33m<br>33m | shuttle |
 
 ## Enhancements (9)
 
