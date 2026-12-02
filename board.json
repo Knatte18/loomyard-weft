@@ -666,7 +666,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-02)\n\nMeasuring darn's gate fixer since 2026-11-25 had to go through Claude Code transcripts, because lym keeps nothing of it durably:\n\n- Gate run records in `_bolt/.lym/gate/runs/` hold nothing about the fixer.\n- The fixer's records (`records.json`, `report-N.md`, `reply-N.md` under `\u003cweft\u003e/.lym/shed/\u003cslug\u003e/gatefix/Darn-Write-*/verify/`) are deleted with the worktree and are not in the archive tags.\n- A fixer's outcome, done or handed back, and why it stopped are recorded nowhere, so a hand-back had to be inferred from the writer's next prompt.\n- 10 episodes ran into the 30-minute `fixer_timeout_min`, which is also visible only in transcripts.\n\n## Idea\n\nKeep each fixer episode's start, end, outcome and reason in the gate run record or the archived run records,\nso `lym gate report` and `lym report` can show fixer time, hand-backs and timeouts per run and over a period.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-02T12:11:03Z",
       "revised": "2026-12-02T13:21:50Z",
       "released": "2026-12-02T13:21:52Z",

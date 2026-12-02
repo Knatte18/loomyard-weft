@@ -1,6 +1,6 @@
 # Keep each gate fixer episode's start, end, outcome and reason durably
 
-`fixer-outcome-record` · Task · enhancement, gate, report · landing · Finalize
+`fixer-outcome-record` · Task · enhancement, gate, report · running · Friction-Reflect
 
 ## Seen (2026-12-02)
 
