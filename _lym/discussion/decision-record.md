@@ -85,6 +85,12 @@ Rationale: implement-row-name and this run both change internal/loomshed and int
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - bisect-batch-budget-only-giveup-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D4: in the existing broad tests of `verifytree.Verify`, the landing verify, Webster's verify gate and Weaver's plan-level verify, tier0:
