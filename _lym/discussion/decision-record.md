@@ -112,6 +112,15 @@ Rationale: The operator expects to tune the algorithm over many iterations; conf
 
 - The equal share among active launches spreads a heavy row's burn over a light one in the same sample; the per-kind means separate them only as samples accumulate.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - launch-path-writes-reservations-out-of-scope (class scope, severity MEDIUM, open in rounds 1)
+  - overview-omits-accounts-block (class consistency, severity MEDIUM, open in rounds 1)
+  - switchaccount-doc-describes-removed-pick (class consistency, severity MEDIUM, open in rounds 1)
+  - template-comment-describes-removed-pick (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - tier0: an account at 50% with 4 hours to its five_hour reset and 8 points an hour per run admits a first run, forecast 82%, and refuses a second, forecast 114%; an open reservation counts in the burn;
