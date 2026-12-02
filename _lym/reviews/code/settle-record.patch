@@ -1,0 +1,546 @@
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index 28ebcc98d..9195cc1a1 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -98,6 +98,7 @@ var intentionallyNil = map[string]string{
+ 	"Landing.VerifyHold":                  "loom-only seam, batten lands no branch",
+ 	"Landing.GateTiers":                   "loom-only seam, batten lands no branch",
+ 	"Landing.GateRunsWhole":               "loom-only seam, batten lands no branch",
++	"Landing.GateNarrowingTrusted":        "loom-only seam, batten lands no branch",
+ 	"Landing.OpenFabric":                  "loom-only seam, batten lands no branch",
+ 	"Landing.OpenParentFabric":            "loom-only seam, batten lands no branch",
+ 	"Landing.TaskHead":                    "loom-only seam, batten lands no branch",
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index b0c839610..769d560a7 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -177,6 +177,43 @@ func (c Config) RedFirstMode() RedFirstMode {
+ 	return scoperRedFirstMode[c.Scoper]
+ }
+ 
++// docsDir is the worktree-relative directory of prose that no test reads.
++const docsDir = "docs/"
++
++// scoperSource names the source files whose tests a scoper's import graph reaches.
++type scoperSource struct {
++	// extension is the file extension of the scoper's source files.
++	extension string
++	// fixtureDir is the name of a directory whose files tests read by path, outside the import graph.
++	fixtureDir string
++}
++
++// scoperSources holds, per scoper, the source files a gate narrowed to its import graph is trusted over.
++// A scoper with no row is trusted over no change.
++var scoperSources = map[string]scoperSource{ScoperGo: {extension: ".go", fixtureDir: "testdata"}}
++
++// NarrowingTrusted reports whether a gate narrowed to the scoper's import graph may judge a change of paths.
++// The paths are worktree-relative with forward slashes.
++// It holds when every path lies under docs/ or is a source file of the scoper outside a fixture directory.
++// Any other file may be read by a test the import graph does not reach from the change.
++// Such a file is a template, a skill, a config file or a module file, and a narrowed gate could miss it.
++// A scoper with no source row is never trusted.
++func (c Config) NarrowingTrusted(paths []string) bool {
++	source, ok := scoperSources[c.Scoper]
++	if !ok {
++		return false
++	}
++	for _, changed := range paths {
++		if strings.HasPrefix(changed, docsDir) {
++			continue
++		}
++		if path.Ext(changed) != source.extension || slices.Contains(strings.Split(path.Dir(changed), "/"), source.fixtureDir) {
++			return false
++		}
++	}
++	return true
++}
++
+ // BuildStep is the build a gate call runs once for every tier that sets shared_build.
+ type BuildStep struct {
+ 	// About is one line saying what the build produces.
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 4fb3e3a1f..7ebf8f76b 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -171,6 +171,37 @@ func TestConfig_RedFirstMode(t *testing.T) {
+ 	}
+ }
+ 
++// TestConfig_NarrowingTrusted pins which changes a narrowed gate is trusted over:
++// under the go scoper, Go files outside testdata and files under docs/ alone; under any other scoper, none.
++func TestConfig_NarrowingTrusted(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name   string
++		scoper string
++		paths  []string
++		want   bool
++	}{
++		{"GoFilesAndDocs", "go", []string{"cmd/lym/main.go", "docs/overview.md", "internal/a/a_test.go"}, true},
++		{"NoChange", "go", nil, true},
++		{"TemplateBesideGoFile", "go", []string{"internal/a/a.go", "internal/a/template.yaml"}, false},
++		{"MarkdownOutsideDocs", "go", []string{"internal/a/SKILL.md"}, false},
++		{"ModuleFile", "go", []string{"go.mod"}, false},
++		{"GoFileUnderTestdata", "go", []string{"internal/a/testdata/fixture/b.go"}, false},
++		{"DocsUnderAPackage", "go", []string{"internal/docs/a.txt"}, false},
++		{"NoneScoper", "none", []string{"internal/a/a.go"}, false},
++		{"DotnetScoper", "dotnet", []string{"src/A.cs"}, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := (Config{Scoper: tt.scoper}).NarrowingTrusted(tt.paths); got != tt.want {
++				t.Errorf("Config{Scoper: %q}.NarrowingTrusted(%q) = %t; want %t", tt.scoper, tt.paths, got, tt.want)
++			}
++		})
++	}
++}
++
+ // TestResolveCommandDir pins the one base every hub command's dir resolves against:
+ // the anchor for no dir, the worktree root for a relative dir, and an absolute dir as written.
+ func TestResolveCommandDir(t *testing.T) {
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index e40f6fe81..bae3b7a2f 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -388,6 +388,12 @@ type Deps struct {
+ 	// Nil, or an error, keeps the gate's call as it is.
+ 	// `internal/loomcli`'s `landingDeps` fills it.
+ 	GateRunsWhole func(gate string) (bool, error)
++	// GateNarrowingTrusted reports whether a gate narrowed to the import graph may judge a change of the given paths.
++	// The paths are worktree-relative, and the hub's gate config rules.
++	// It is read at each narrowing decision the key's scope allows.
++	// Nil, false or an error keeps the gate's call as it is.
++	// `internal/loomcli`'s `landingDeps` fills it.
++	GateNarrowingTrusted func(paths []string) (bool, error)
+ 	// VerifyWaitMark sets or clears the pane mark of the run's driver strand around the post-merge verify.
+ 	// It lets the wait show on screen.
+ 	// The gate clears the mark before each verify.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 4b8cad090..151cbe2d4 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -95,9 +95,13 @@
+ // tier0 then runs over the packages the run's whole change and the parent commits merged by that merge reach,
+ // and the key's other tiers run whole.
+ // A darn tree-scoped call keeps its targets, which that narrowing does not touch.
++// Neither narrowing applies to a beam's landing on its parent, or when no merge base was read before the merge.
++// Neither applies when the diff from that merge base to the task head touches an untrusted file.
++// A trusted file is a source file of the scoper outside a fixture directory, or a file under `docs/`.
++// A template, a skill, a config file or testdata may be read by a test the import graph does not reach.
+ // Otherwise it runs the key's call as it is.
+ // Bound: no such landing runs a test the import graph cannot reach from the change in a tier it narrows.
+-// A test reading another package's files is one example.
++// A test that reads another package's source files is one example.
+ // Bound: such a landing trusts the parent's tip as it stands, however that tip was made.
+ // A whole gate, a narrowed one or a commit outside Finalize may have made it.
+ // Finalize holds the lock until every way out of its locked pass.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index f95206405..4db8c0000 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -1300,6 +1300,9 @@ func (fz *Finalize) mergeAndGate(ctx context.Context, parentHandle parentMerger)
+ // That diff holds the run's whole change and the parent commits merged by that merge,
+ // so a break between the two that each passed alone still reaches tier0.
+ // A darn tree-scoped call keeps its targets, which that narrowing does not touch.
++// Neither narrowing applies to a beam's landing, or when no merge base was read before the merge-in.
++// Neither applies when the diff from that merge base to the task head touches an untrusted file.
++// The gate config does not trust a narrowed gate over such a file, for example a template a test reads by path.
+ // Any other pass runs the key's call as it is.
+ // A failing gate writes the landing failure record, and a verify that writes none, a passing one included, removes it.
+ // The fixer and the fix review run with the parent lock freed.
+@@ -1351,11 +1354,11 @@ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ 	gate := fz.gate
+ 	switch {
+ 	case fz.mergedUpToDate:
+-		gate.overDiff = gate.keyRunsWhole(finalizeName) && gate.passedByAnotherCall(finalizeName)
++		gate.overDiff = gate.keyRunsWhole(finalizeName) && gate.passedByAnotherCall(finalizeName) && fz.changeTrustsNarrowing()
+ 		if gate.overDiff {
+ 			logger.Info("landingshed: the merge-in brought no parent commits onto a tree another verify passed, so the gate runs over the diff", "producer", finalizeName)
+ 		}
+-	case fz.mergeInBase != "" && gate.keyRunsWhole(finalizeName):
++	case fz.mergeInBase != "" && gate.keyRunsWhole(finalizeName) && fz.changeTrustsNarrowing():
+ 		gate.tier0Base = fz.mergeInBase
+ 		logger.Info("landingshed: the merge-in brought parent commits, so the gate's call names the task's merge base with the parent before that merge for tier0 to diff from; a call with explicit targets keeps them", "producer", finalizeName, "base", fz.mergeInBase)
+ 	}
+@@ -1385,6 +1388,41 @@ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ 	return fz.runFixer(ctx, rec)
+ }
+ 
++// changeTrustsNarrowing reports whether the landing gate may narrow its call to the import graph of the landed change.
++// The change is the diff from the merge base read before the latest merge-in to the task head,
++// so it holds the run's whole change and the parent commits that merge-in brought.
++// A beam's landing on its parent never narrows: it lands many runs' work at once.
++// Nor does a landing with no merge base read, or one whose change the gate config does not trust a narrowed gate over.
++// A failed read is logged, and the gate then runs its call as it is.
++func (fz *Finalize) changeTrustsNarrowing() bool {
++	switch {
++	case fz.deps.PullRequest.BeamRecord != nil:
++		logger.Info("landingshed: a beam's landing on its parent runs the gate's call as it is", "producer", finalizeName)
++		return false
++	case fz.mergeInBase == "" || fz.deps.ChangedPaths == nil || fz.deps.TaskHead == nil || fz.deps.GateNarrowingTrusted == nil:
++		return false
++	}
++	head, err := fz.deps.TaskHead()
++	if err != nil {
++		logger.Warn("landingshed: could not read the task head, so the gate runs its call as it is", "producer", finalizeName, "cause", err)
++		return false
++	}
++	paths, err := fz.deps.ChangedPaths(fz.mergeInBase, head)
++	if err != nil {
++		logger.Warn("landingshed: could not read the landed change's files, so the gate runs its call as it is", "producer", finalizeName, "base", fz.mergeInBase, "cause", err)
++		return false
++	}
++	trusted, err := fz.deps.GateNarrowingTrusted(paths)
++	if err != nil {
++		logger.Warn("landingshed: could not read whether the gate config trusts a narrowed gate, so the gate runs its call as it is", "producer", finalizeName, "cause", err)
++		return false
++	}
++	if !trusted {
++		logger.Info("landingshed: the landed change touches a file a narrowed gate may miss, so the gate runs its call as it is", "producer", finalizeName, "base", fz.mergeInBase)
++	}
++	return trusted
++}
++
+ // rebaseAfterParentMerge moves the entry's Baseline to the task head.
+ // It does so when this pass's merge brought parent commits onto the head the fixer's change was last let through at.
+ // This keeps the parent's commits from counting as the fixer's change,
+diff --git a/internal/landingshed/finalize_gate_test.go b/internal/landingshed/finalize_gate_test.go
+index 3f1abf68c..52d5e2962 100644
+--- a/internal/landingshed/finalize_gate_test.go
++++ b/internal/landingshed/finalize_gate_test.go
+@@ -1279,3 +1279,49 @@ func TestFinalize_GateAndFixer(t *testing.T) {
+ 		}
+ 	})
+ }
++
++// TestFinalize_ChangeTrustsNarrowing pins which landings may narrow their gate.
++// The change is read from the merge base kept before the merge-in to the task head,
++// and the gate config's rule judges it, here under the go scoper.
++// A beam's landing and a change that cannot be read never narrow.
++func TestFinalize_ChangeTrustsNarrowing(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name       string
++		mergeBase  string
++		beam       bool
++		changed    []string
++		changedErr error
++		want       bool
++	}{
++		{name: "GoFilesAndDocs", mergeBase: "base-1", changed: []string{"docs/a.md", "internal/a/a.go"}, want: true},
++		{name: "BeamLanding", mergeBase: "base-1", beam: true, changed: []string{"internal/a/a.go"}},
++		{name: "UnreadableChange", mergeBase: "base-1", changedErr: errors.New("git failed")},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			deps := newTestDeps(t)
++			var asked []string
++			deps.ChangedPaths = func(from, to string) ([]string, error) {
++				asked = append(asked, from+".."+to)
++				return tt.changed, tt.changedErr
++			}
++			deps.GateNarrowingTrusted = func(paths []string) (bool, error) {
++				return gateslot.Config{Scoper: gateslot.ScoperGo}.NarrowingTrusted(paths), nil
++			}
++			if tt.beam {
++				deps.PullRequest.BeamRecord = func() (BeamPullRequest, bool, error) { return BeamPullRequest{}, true, nil }
++			}
++			fz := &Finalize{deps: deps, mergeInBase: tt.mergeBase}
++
++			if got := fz.changeTrustsNarrowing(); got != tt.want {
++				t.Errorf("changeTrustsNarrowing() = %t; want %t", got, tt.want)
++			}
++			if tt.want && strings.Join(asked, ",") != "base-1..task-head" {
++				t.Errorf("ChangedPaths calls = %q; want the diff from the kept merge base to the task head", asked)
++			}
++		})
++	}
++}
+diff --git a/internal/landingshed/verifygate_integration_test.go b/internal/landingshed/verifygate_integration_test.go
+index 45505081d..aba34afd9 100644
+--- a/internal/landingshed/verifygate_integration_test.go
++++ b/internal/landingshed/verifygate_integration_test.go
+@@ -24,9 +24,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+-// gateRunsWholeOver returns a scope lookup over a real gate config whose `finalize` key has scope.
++// gateLookupsOver returns the scope lookup and the narrowing trust lookup over a real gate config.
++// The config's `finalize` key has scope, and its scoper is go.
+ // An empty scope writes no config, so every lookup fails.
+-func gateRunsWholeOver(t *testing.T, scope string) func(string) (bool, error) {
++func gateLookupsOver(t *testing.T, scope string) (runsWhole func(string) (bool, error), trusted func([]string) (bool, error)) {
+ 	t.Helper()
+ 	dir := t.TempDir()
+ 	if err := os.MkdirAll(filepath.Join(dir, lymdirs.LymDirName), 0o755); err != nil {
+@@ -34,12 +35,15 @@ func gateRunsWholeOver(t *testing.T, scope string) func(string) (bool, error) {
+ 	}
+ 	dirs := configengine.Dirs{Anchor: dir, Board: dir}
+ 	if scope != "" {
+-		key := []yamlengine.KV{{Key: "gates.finalize", Value: "{tiers: [0], scope: " + scope + "}"}}
+-		if _, err := configengine.Set(dirs, gateslot.ConfigSpec(), configengine.LayerDefault, key); err != nil {
++		keys := []yamlengine.KV{
++			{Key: "gates.finalize", Value: "{tiers: [0], scope: " + scope + "}"},
++			{Key: "scoper", Value: gateslot.ScoperGo},
++		}
++		if _, err := configengine.Set(dirs, gateslot.ConfigSpec(), configengine.LayerDefault, keys); err != nil {
+ 			t.Fatalf("configengine.Set() error = %v", err)
+ 		}
+ 	}
+-	return func(gate string) (bool, error) {
++	runsWhole = func(gate string) (bool, error) {
+ 		cfg, err := gateslot.LoadConfig(dirs)
+ 		if err != nil {
+ 			return false, err
+@@ -47,11 +51,20 @@ func gateRunsWholeOver(t *testing.T, scope string) func(string) (bool, error) {
+ 		key, err := cfg.Gate(gate)
+ 		return key.RunsWhole(), err
+ 	}
++	trusted = func(paths []string) (bool, error) {
++		cfg, err := gateslot.LoadConfig(dirs)
++		if err != nil {
++			return false, err
++		}
++		return cfg.NarrowingTrusted(paths), nil
++	}
++	return runsWhole, trusted
+ }
+ 
+ // TestFinalize_NarrowsTheGateToTheDiff pins when Finalize's gate runs its key over the diff from the merge base.
+ // It also pins when tier0 runs over the diff from the merge base read before a merge-in that brought parent commits.
+-// It runs over a real verified-tree record of a scratch repo, and the key's scope comes from a real gate config.
++// It runs over a real verified-tree record of a scratch repo,
++// and the key's scope and the trust in a narrowed gate come from a real gate config.
+ // A fixer's change after a failed narrowed gate is gated by the key's own call.
+ func TestFinalize_NarrowsTheGateToTheDiff(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -62,12 +75,16 @@ func TestFinalize_NarrowsTheGateToTheDiff(t *testing.T) {
+ 	narrowed := gateslot.DiffCall(own)
+ 	const mergeBase = "base-1"
+ 	tier0Narrowed := gateslot.Tier0BaseCall(own, mergeBase)
++	goOnly := []string{"docs/a.md", "internal/a/a.go"}
++	withTemplate := []string{"internal/a/a.go", "internal/a/template.yaml"}
+ 	tests := []struct {
+ 		name     string
+ 		upToDate bool
+ 		// mergeBase is the merge base with the parent read before the merge-in; empty reads none.
+ 		mergeBase string
+ 		scope     string
++		// changed is the landed change's files, read from the merge base.
++		changed []string
+ 		// passes are the commands that pass the tree before Finalize is called.
+ 		passes []string
+ 		// noRepo makes the record read run over a directory that is no git repository.
+@@ -76,18 +93,20 @@ func TestFinalize_NarrowsTheGateToTheDiff(t *testing.T) {
+ 		gateFails bool
+ 		want      string
+ 	}{
+-		{name: "an unmoved parent and another call's pass of the tree", upToDate: true, scope: "all", passes: []string{other, own}, want: narrowed},
+-		{name: "an unmoved parent and only the key's own passes", upToDate: true, scope: "all", passes: []string{own, narrowed, tier0Narrowed}, want: own},
+-		{name: "only the pass of a few named tests", upToDate: true, scope: "all", passes: []string{other + " -- -run TestA"}, want: own},
+-		{name: "only the pass of a card's call", upToDate: true, scope: "all", passes: []string{other + " --card 1"}, want: own},
+-		{name: "a merge that brought parent commits", mergeBase: mergeBase, scope: "all", want: tier0Narrowed},
+-		{name: "a merge that brought parent commits with no merge base read", scope: "all", passes: []string{other}, want: own},
+-		{name: "a merge that brought parent commits under a key of scope diff", mergeBase: mergeBase, scope: "diff", want: own},
+-		{name: "a failed tier0-narrowed gate", mergeBase: mergeBase, scope: "all", gateFails: true, want: tier0Narrowed + "," + own},
+-		{name: "a record that cannot be read", upToDate: true, scope: "all", passes: []string{other}, noRepo: true, want: own},
+-		{name: "a key of scope diff", upToDate: true, scope: "diff", passes: []string{other}, want: own},
+-		{name: "a gate config that cannot be read", upToDate: true, passes: []string{other}, want: own},
+-		{name: "a failed narrowed gate", upToDate: true, scope: "all", passes: []string{other}, gateFails: true, want: narrowed + "," + own},
++		{name: "an unmoved parent and another call's pass of the tree", upToDate: true, mergeBase: mergeBase, scope: "all", changed: goOnly, passes: []string{other, own}, want: narrowed},
++		{name: "an unmoved parent and a change beyond Go files and docs", upToDate: true, mergeBase: mergeBase, scope: "all", changed: withTemplate, passes: []string{other}, want: own},
++		{name: "an unmoved parent and only the key's own passes", upToDate: true, mergeBase: mergeBase, scope: "all", changed: goOnly, passes: []string{own, narrowed, tier0Narrowed}, want: own},
++		{name: "only the pass of a few named tests", upToDate: true, mergeBase: mergeBase, scope: "all", changed: goOnly, passes: []string{other + " -- -run TestA"}, want: own},
++		{name: "only the pass of a card's call", upToDate: true, mergeBase: mergeBase, scope: "all", changed: goOnly, passes: []string{other + " --card 1"}, want: own},
++		{name: "a merge that brought parent commits", mergeBase: mergeBase, scope: "all", changed: goOnly, want: tier0Narrowed},
++		{name: "a merge that brought parent commits and a change beyond Go files and docs", mergeBase: mergeBase, scope: "all", changed: withTemplate, want: own},
++		{name: "a merge that brought parent commits with no merge base read", scope: "all", changed: goOnly, passes: []string{other}, want: own},
++		{name: "a merge that brought parent commits under a key of scope diff", mergeBase: mergeBase, scope: "diff", changed: goOnly, want: own},
++		{name: "a failed tier0-narrowed gate", mergeBase: mergeBase, scope: "all", changed: goOnly, gateFails: true, want: tier0Narrowed + "," + own},
++		{name: "a record that cannot be read", upToDate: true, mergeBase: mergeBase, scope: "all", changed: goOnly, passes: []string{other}, noRepo: true, want: own},
++		{name: "a key of scope diff", upToDate: true, mergeBase: mergeBase, scope: "diff", changed: goOnly, passes: []string{other}, want: own},
++		{name: "a gate config that cannot be read", upToDate: true, mergeBase: mergeBase, changed: goOnly, passes: []string{other}, want: own},
++		{name: "a failed narrowed gate", upToDate: true, mergeBase: mergeBase, scope: "all", changed: goOnly, passes: []string{other}, gateFails: true, want: narrowed + "," + own},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -103,7 +122,8 @@ func TestFinalize_NarrowsTheGateToTheDiff(t *testing.T) {
+ 			if tt.noRepo {
+ 				deps.WorktreeRoot = t.TempDir()
+ 			}
+-			deps.GateRunsWhole = gateRunsWholeOver(t, tt.scope)
++			var trusted func([]string) (bool, error)
++			deps.GateRunsWhole, trusted = gateLookupsOver(t, tt.scope)
+ 			wired := newVerifyGate(deps)
+ 
+ 			fx := newFinalizeGateFixture(t)
+@@ -111,6 +131,8 @@ func TestFinalize_NarrowsTheGateToTheDiff(t *testing.T) {
+ 			if tt.mergeBase != "" {
+ 				fx.fz.deps.MergeBase = func(string) (string, error) { return tt.mergeBase, nil }
+ 			}
++			fx.fz.deps.ChangedPaths = func(string, string) ([]string, error) { return tt.changed, nil }
++			fx.fz.deps.GateNarrowingTrusted = trusted
+ 			fx.fz.gate.command = func(string) (string, error) { return own, nil }
+ 			fx.fz.gate.treePasses, fx.fz.gate.runsWhole = wired.treePasses, wired.runsWhole
+ 			if tt.gateFails {
+diff --git a/internal/loomcli/arm.go b/internal/loomcli/arm.go
+index bbc89ab7d..f54d22829 100644
+--- a/internal/loomcli/arm.go
++++ b/internal/loomcli/arm.go
+@@ -388,7 +388,7 @@ func recipeIsLoom(recipe string) bool {
+ // darn.yaml's for a recipe whose verify_source is tree_scope, and the hub's gate-call source otherwise.
+ // A pawl run sets verify_source to plan and reads no plan.
+ // Its Finalize therefore runs the `finalize` gate key over the merged tree.
+-// That run is whole unless Finalize narrows the call with `--diff` or `--tier0-base`.
++// That run is always whole, since Finalize never narrows a beam's landing on its parent.
+ // A recipe that selects no embedded recipe reads as the tapestry recipe.
+ func (c *loomCLI) verifySource() verifySource {
+ 	source, err := loomrecipe.VerifySource(c.recipe)
+diff --git a/internal/loomcli/darnwiring.go b/internal/loomcli/darnwiring.go
+index dea1f052b..b782aae52 100644
+--- a/internal/loomcli/darnwiring.go
++++ b/internal/loomcli/darnwiring.go
+@@ -55,9 +55,10 @@ func darnVerifySource(l *lymcwd.Location, trees func() (map[string]string, error
+ 			}
+ 			return call(gateKey)
+ 		},
+-		baseCommand:   func() (string, error) { return call("code-burler-fix") },
+-		gateTiers:     gateTiersLookup(dirs),
+-		gateRunsWhole: gateRunsWholeLookup(dirs),
++		baseCommand:          func() (string, error) { return call("code-burler-fix") },
++		gateTiers:            gateTiersLookup(dirs),
++		gateRunsWhole:        gateRunsWholeLookup(dirs),
++		gateNarrowingTrusted: gateNarrowingTrustedLookup(dirs),
+ 	}
+ }
+ 
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index c82613225..24038fb67 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -328,17 +328,18 @@ func landingDeps(
+ 			_, err := orchcli.NotifyParent(l, loomProgram, line)
+ 			return err
+ 		},
+-		VerifyCommand:  verify.command,
+-		BaseCommand:    verify.baseCommand,
+-		GateTiers:      verify.gateTiers,
+-		GateRunsWhole:  verify.gateRunsWhole,
+-		FailingTests:   failingTestsOf,
+-		TraceFailure:   traceFailure,
+-		VerifyDir:      verifytree.Dir(l.AnchorPath()),
+-		VerifyWaitMark: verifyWaitMark,
+-		VerifyHold:     verifytree.NewPauseHold(runner.PauseGeometry(), holdsParentLock(lock.Store, l.WorktreeName)),
+-		Shuttle:        runner,
+-		EnginesRun:     runner.EnginesRun,
++		VerifyCommand:        verify.command,
++		BaseCommand:          verify.baseCommand,
++		GateTiers:            verify.gateTiers,
++		GateRunsWhole:        verify.gateRunsWhole,
++		GateNarrowingTrusted: verify.gateNarrowingTrusted,
++		FailingTests:         failingTestsOf,
++		TraceFailure:         traceFailure,
++		VerifyDir:            verifytree.Dir(l.AnchorPath()),
++		VerifyWaitMark:       verifyWaitMark,
++		VerifyHold:           verifytree.NewPauseHold(runner.PauseGeometry(), holdsParentLock(lock.Store, l.WorktreeName)),
++		Shuttle:              runner,
++		EnginesRun:           runner.EnginesRun,
+ 		// DriftVerdict reads the committed drift records at call time, so it renders the check recorded after bootstrap.
+ 		DriftVerdict: func() (string, error) { return driftengine.Verdict(driftRecordsDeps(l)) },
+ 		Registry:     registry,
+@@ -926,6 +927,9 @@ type verifySource struct {
+ 	gateTiers func(gate string) ([]int, error)
+ 	// gateRunsWhole reports whether a named gate has scope all, read from the hub's gate config at each call.
+ 	gateRunsWhole func(gate string) (bool, error)
++	// gateNarrowingTrusted reports whether a narrowed gate may judge a change of paths.
++	// It is read from the hub's gate config at each call.
++	gateNarrowingTrusted func(paths []string) (bool, error)
+ }
+ 
+ // planVerifySource returns loom's verify source.
+@@ -937,10 +941,11 @@ func planVerifySource(l *lymcwd.Location) verifySource {
+ 	dirs := fabricengine.ConfigDirs(l)
+ 	call := gateCallSource(dirs)
+ 	return verifySource{
+-		command:       call,
+-		baseCommand:   func() (string, error) { return call("code-burler-fix") },
+-		gateTiers:     gateTiersLookup(dirs),
+-		gateRunsWhole: gateRunsWholeLookup(dirs),
++		command:              call,
++		baseCommand:          func() (string, error) { return call("code-burler-fix") },
++		gateTiers:            gateTiersLookup(dirs),
++		gateRunsWhole:        gateRunsWholeLookup(dirs),
++		gateNarrowingTrusted: gateNarrowingTrustedLookup(dirs),
+ 	}
+ }
+ 
+diff --git a/internal/loomcli/landingdeps_verify_test.go b/internal/loomcli/landingdeps_verify_test.go
+index 6abf5cee9..50ef4f254 100644
+--- a/internal/loomcli/landingdeps_verify_test.go
++++ b/internal/loomcli/landingdeps_verify_test.go
+@@ -81,6 +81,12 @@ func TestLandingDeps_VerifyCommandReadsPlanAtCallTime(t *testing.T) {
+ 			t.Errorf("GateRunsWhole(%s) = (%t, %v), want (%t, nil)", gate, got, err, want)
+ 		}
+ 	}
++	writeHubGateConfig(t, loc.HubPath, strings.Replace(gateConfigWithTwoTiers(), "scoper: none", "scoper: go", 1))
++	for path, want := range map[string]bool{"internal/a/a.go": true, "internal/a/template.yaml": false} {
++		if got, err := deps.GateNarrowingTrusted([]string{path}); err != nil || got != want {
++			t.Errorf("GateNarrowingTrusted([%s]) under scoper go = (%t, %v), want (%t, nil)", path, got, err, want)
++		}
++	}
+ 
+ 	// An edit between two calls is seen: the finalize key names a tier the hub does not declare.
+ 	edited := strings.NewReplacer("  finalize: {tiers: [0, 1]", "  finalize: {tiers: [0, 7]").Replace(gateConfigWithTwoTiers())
+diff --git a/internal/loomcli/roundgate.go b/internal/loomcli/roundgate.go
+index 2f26f7c52..ed84494b6 100644
+--- a/internal/loomcli/roundgate.go
++++ b/internal/loomcli/roundgate.go
+@@ -34,6 +34,18 @@ func gateRunsWholeLookup(dirs configengine.Dirs) func(gate string) (bool, error)
+ 	}
+ }
+ 
++// gateNarrowingTrustedLookup returns a lookup of whether a gate narrowed to the import graph may judge a change of paths.
++// The lookup loads the config over dirs at each call.
++func gateNarrowingTrustedLookup(dirs configengine.Dirs) func(paths []string) (bool, error) {
++	return func(paths []string) (bool, error) {
++		cfg, err := gateslot.LoadConfig(dirs)
++		if err != nil {
++			return false, err
++		}
++		return cfg.NarrowingTrusted(paths), nil
++	}
++}
++
+ // gateTiersLookup returns a lookup of a named gate's tier list that loads the config over dirs at each call.
+ func gateTiersLookup(dirs configengine.Dirs) func(gate string) ([]int, error) {
+ 	return func(gate string) ([]int, error) {
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 1142757a3..dc0107c75 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -16,6 +16,7 @@ var intentionallyNil = map[string]string{
+ 	"Landing.VerifyHold":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.GateTiers":                   "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.GateRunsWhole":               "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.GateNarrowingTrusted":        "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.OpenFabric":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.OpenParentFabric":            "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.TaskHead":                    "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index 4e47b6589..4b44cf1f9 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -130,6 +130,9 @@ the `landing` gate's at Parent-Align, Finalize, Code-Burler-Fix and Darn-Write.
+   tier0 runs over what the run's whole change and the parent commits merged by that merge reach,
+   and the other tiers whole.
+   A darn Finalize's tree-scoped call keeps its targets, which the flag does not narrow.
++  Neither flag is added for a beam's landing on its parent,
++  nor when the diff from that merge base to the task head touches a file `gateslot.Config.NarrowingTrusted` does not trust:
++  any file but the scoper's source files outside a fixture directory and the files under `docs/`.
+   The call is resolved each time it runs and is one `lym gate test --wait` call;
+   an empty one, rendered when no touched tree contributes a target, runs nothing.
+   A Finalize gate failure whose report lists tier and guard runs alone reruns once on the same head before any fixer,
