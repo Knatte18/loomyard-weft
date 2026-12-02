@@ -44,6 +44,12 @@ The report goes to `docs/research/` and lands as the run's commit.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-02): Septim takes one script; everything else goes over SSH
+
+Decision: On Septim the operator runs one script, neve-tilgang.cmd, which exposes WSL's sshd on port 2222; it is already run. Every other step goes from Neve over `ssh -p 2222 root@septim.lan`: put lymfarm into the WSL distro (scp or a fetch run over SSH), pair it, and start it in WSL so it dials Neve's listener. Drop the Windows-hands items: the paste into a fresh distro's Windows console, the desktop shortcut, the 'Press a key' wait and the Windows listener lock probe. Ask the parent nothing for Windows. Where today's lym has no verb for a step over SSH, run that step by hand over SSH and write in the report what lym would need to do it itself.
+
+Rationale: Operator decision (2026-12-02): the least possible setup on Septim, one script that exposes SSH, and a machine with lym does absolutely everything else.
+
 ## Constraints
 
 ## Auto-mode assumptions
