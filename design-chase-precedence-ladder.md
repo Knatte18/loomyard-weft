@@ -1,6 +1,6 @@
 # The stall chase's precedence: severe and slow kinds, covers that last while their stall stands, and the orch role's Chases section
 
-`chase-precedence-ladder` · Task · feature, dobby, orch · running · Code-Burler-Fix
+`chase-precedence-ladder` · Task · feature, dobby, orch · running · Code-Bouncer
 
 Decision record: [Sketch](decision-chase-precedence-ladder.md)
 
