@@ -1180,7 +1180,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-02)\n\nA tier run goes to the farm whenever `gate.farm.enabled` is set and a farm is connected;\n`farmchoice.go` then waits on the machine expected to finish first.\nNothing lets an operator or a caller choose the machine:\nto run `septim-farm-trial`'s Neve side of a parity comparison, the run had to stop `lymfarm` on Septim over SSH.\n\n## Operator decision (2026-12-02)\n\nEvery gate can be told where it runs, with `auto` as the default that places it where there is room and where it fits.\nSeptim is measured faster than Neve, so `auto` uses the farm when one is connected and has room.\nGates run from many places all the time, so `auto` stays the default everywhere;\n`local` and `farm` are overrides for when someone asks for them, such as a measurement or a trial of the farm.\n\n## Design\n\n- One setting, `host: auto | local | farm`, set and inherited the way lym's other run settings are,\n  such as `beam.pull_request` and a task's `account`:\n  a task's value, else its project's, else P0's, which is the hub's default, `auto`.\n  No value means inherit from the level above.\n  No per-gate key (operator, 2026-12-02).\n- A `--host` flag on `lym gate test` overrides it for one call.\n- `auto` is today's choice in `farmchoice.go`: the machine expected to finish first.\n- `local` never asks the farm.\n- `farm` waits for a farm slot, and runs on this machine when no farm is connected, so a gate never waits on an absent farm.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-02T17:18:14Z",
       "revised": "2026-12-02T17:44:54Z",
       "released": "2026-12-01T15:07:31Z",
