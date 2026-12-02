@@ -1,6 +1,6 @@
 # Land pushes before its deploy, and a Finalize halt names the log of the failure it judged
 
-`landing-halt-fixes` · Task · bug, batten, landing, deploy, gate · running · Code-Burler-Review
+`landing-halt-fixes` · Task · bug, batten, landing, deploy, gate · running · Code-Burler-Fix
 
 # Land pushes the landed tip to origin before its deploy (`land-deploy-waits-for-push`)
 
