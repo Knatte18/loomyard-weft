@@ -1,6 +1,6 @@
 # The caller brings the farm server up to its own build
 
-`farm-self-update` · Task · feature, gate · running · Drift-Recheck
+`farm-self-update` · Task · feature, gate · running · Describe
 
 Decision record: [Sketch](decision-farm-self-update.md)
 
