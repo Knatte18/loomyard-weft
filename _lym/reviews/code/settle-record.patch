@@ -1,0 +1,68 @@
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 82f5de059..fc4bae434 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -193,6 +193,7 @@
+ // The commands' process reads one run request from its input and runs the request's commands in the run's tree.
+ // The commands run under the guards and the timeout the request sends, with its grace added.
+ // A command's environment starts from a PATH of Go's directory and the distribution's program directories.
++// It starts with a SHELL of /bin/sh and a LANG of C.UTF-8 too, which tmux needs to start a pane and to write tabs.
+ // Go's directory is that of the Go version the request names, in the Go directory;
+ // a request that names none takes the go on the server's PATH.
+ // It then takes the entries the caller sent.
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index d97f7f40f..6b0dc5c32 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -27,6 +27,15 @@ import (
+ // distroPath holds the directories of the farm distribution's own programs, which a run's PATH holds after Go's.
+ const distroPath = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+ 
++// runShell is the SHELL of a run's commands.
++// The farm's run user has no login shell.
++// Tmux starts a session's first pane with SHELL or else that login shell, so the pane would exit at once.
++const runShell = "/bin/sh"
++
++// runLocale is the LANG of a run's commands.
++// Without a UTF-8 locale tmux writes a tab in its -F output as `_`, which breaks tab-separated pane lists.
++const runLocale = "C.UTF-8"
++
+ // sessionBusEnv names the variables that reach a user session bus, which no build or command of a run gets.
+ var sessionBusEnv = []string{"XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"}
+ 
+@@ -84,7 +93,8 @@ func RunRunner(ctx context.Context, opts RunnerOptions) error {
+ }
+ 
+ // runRequest runs request in the run directory of opts, holding the run's one slot.
+-// Each command's environment starts from a PATH of Go's directory and the distribution's, then takes the sent entries.
++// Each command's environment starts from a PATH of Go's directory and the distribution's.
++// It starts with runShell and runLocale too, then takes the sent entries.
+ // The attempt's final override set then gives it the run's settings, the run marker and the run's slot.
+ // It also appends runGoFlags to its GOFLAGS, so neither a sent entry nor the tier's env undoes any of these.
+ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunRequest) (farmwire.RunResult, error) {
+@@ -116,7 +126,11 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 	}()
+ 
+ 	root := filepath.Dir(opts.RunDir)
+-	baseEnv := []string{"PATH=" + filepath.Dir(goBinary) + string(filepath.ListSeparator) + distroPath}
++	baseEnv := []string{
++		"PATH=" + filepath.Dir(goBinary) + string(filepath.ListSeparator) + distroPath,
++		"SHELL=" + runShell,
++		"LANG=" + runLocale,
++	}
+ 	final := gaterun.FinalEnv{
+ 		Set: slices.Concat(runSettings(opts.Home, temp, root),
+ 			// This process's pid, as its PID namespace numbers it, marks the processes of this run alone for the process cap.
+diff --git a/internal/farmserve/runner_integration_linux_test.go b/internal/farmserve/runner_integration_linux_test.go
+index e15f49c92..2bc337e28 100644
+--- a/internal/farmserve/runner_integration_linux_test.go
++++ b/internal/farmserve/runner_integration_linux_test.go
+@@ -235,6 +235,8 @@ func TestRunnerMode(t *testing.T) {
+ 			"GOTELEMETRY":       "off",
+ 			"GOFLAGS":           "-count=1 -trimpath -mod=readonly",
+ 			"PATH":              sentPath,
++			"SHELL":             "/bin/sh",
++			"LANG":              "C.UTF-8",
+ 			"LYM_GATE_TEST_PID": vars["PPID"],
+ 			"SENT_ONLY":         "kept",
+ 		}
