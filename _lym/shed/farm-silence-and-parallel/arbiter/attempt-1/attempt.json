@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-02T10:02:16.918980238+01:00",
+  "deadline": "2026-12-02T10:32:16.918980238+01:00",
+  "strand_guid": "48bf51086b84b6eb9561ad92de016ca2",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/farm-silence-and-parallel/_lym/shed/farm-silence-and-parallel/drive-reports/drive-envelope-20261202-100216-828e.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/farm-silence-and-parallel/_lym/shed/farm-silence-and-parallel/drive-reports/drive-report-20261202-100216-fa05.md",
+  "snapshot": {
+    "head": "4fd0f727fd34ec3e4d7e28de88bb0311d2db8e6b",
+    "branch": "farm-silence-and-parallel",
+    "dirty": {}
+  }
+}

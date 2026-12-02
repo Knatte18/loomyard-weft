@@ -195,7 +195,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/farm-silence-and-parallel/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-02T09:02:16Z",
-      "started_at": "2026-12-02T09:01:16Z"
+      "started_at": "2026-12-02T09:01:16Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261202T090216.732214028Z-1"
     }
   ],
   "product": {

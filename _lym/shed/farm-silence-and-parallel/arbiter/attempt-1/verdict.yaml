@@ -1,0 +1,40 @@
+verdict: hand-on
+reason: |-
+  The review escalated round 1 of Code-Bouncer with cause `decision` on one finding, F4: where the per-tier parallel override for a farm lives.
+  The round's BLOCKING findings F1 and F2 are closed: round-1-verification.md confirms commit 21bfc731b fixes F1 and commit 5388fee40 fixes F2, and the bouncer log reports no open BLOCKING entry.
+  No refusal is named and no gate is red.
+  The fixer reports F3 and F5 to F10 as fixed in commits a4115bf8c, 95f09df34, 5388fee40, e3d5b2144, 817544159, 947a5f53d and 4fd0f727f.
+  Their ledger entries stay open until a later round's review confirms the fixes.
+  F4 is a choice between designs that the board entry leaves open, and the decision record adds nothing: its Decisions section is empty and the support log holds no interview.
+  The board entry's only guidance is an `Idea` passage, not an operator decision: "A farm host carries its own parallel settings for each tier, `-p` and `GOMAXPROCS`, beside its registration, defaulting to its thread count rather than the hub machine's tier values."
+  The thread-count default is built: the farm sends `threads` in its Hello, and `farmTierRun` falls back to it.
+  "Beside its registration" fits more than one place in this codebase, though:
+  - the hub side, where `lym gate farm pair` writes `gate.farm.listen` to the hub machine's layer and the change already puts `gate.farm.tier_parallel` next to it (option a);
+  - the farm side, where the farm server keeps one stored pairing per hub (`internal/farmserve/pairings.go`) and could send per-tier counts in its Hello (option b1);
+  - a hub map keyed by farm machine, `gate.farm.tier_parallel.<farm machine>.<tier>` (option b2).
+  "A farm host carries its own" leans toward the farm side, but the entry does not settle it.
+  The task's scope closed at the first Code-Review round, so `lym loom decision add` would refuse a ruling.
+  Ruling F4 in scope with `--in-scope F4` would hand the next fixer a choice between designs, which is not mine to make.
+  I made no commit and ran no repair verb.
+verbs:
+  - |-
+    lym board get '{"slug":"farm-silence-and-parallel"}'
+  - |-
+    lym loom circling --help
+question: |-
+  Finding F4 of round 1 of Code-Review for task `farm-silence-and-parallel`: where should a farm's per-tier parallel override live?
+  The board entry says only that a farm host carries its own per-tier settings "beside its registration", defaulting to its thread count.
+  The default is built: the farm's Hello carries `threads`.
+  The override is `gate.farm.tier_parallel`, one hub-side map keyed by tier alone (`internal/gateslot/config.go`, read by `farmTierRun` in `internal/gatecli/farmattempt.go`).
+  It sits beside `gate.farm.listen` on the hub machine's layer, so another farm paired later inherits the counts.
+  The options:
+  (a) Keep the hub-side map as built.
+  (b1) The farm sends per-tier counts in its Hello, from a setting on the farm machine.
+  (b2) Key the hub map by farm machine, `gate.farm.tier_parallel.<farm machine>.<tier>`, so that `farmTierRun` reads the entry for `farmView.machine`.
+  The task's scope is closed, so `lym loom decision add` refuses a ruling.
+  On (a): F1 and F2 are closed and no BLOCKING entry is open.
+  The fixer reports F3 and F5 to F10 fixed, but no review has confirmed those fixes yet.
+  So `lym loom circling continue farm-silence-and-parallel` runs round 2 to confirm them, and `lym loom circling accept farm-silence-and-parallel` passes the round as it stands.
+  On (b1) or (b2): either file the change as a board note for a new task and continue or accept as for (a), or rule F4 in scope with `lym loom circling continue farm-silence-and-parallel --in-scope F4`.
+  Ruling it in scope leaves the next fixer to choose between (b1) and (b2) from the finding's text, since no decision can record the choice.
+  Which option do you choose?
