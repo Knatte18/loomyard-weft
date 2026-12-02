@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 16:39 UTC; every age below is as of then.
+Rendered 2026-12-02 16:40 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -48,57 +48,57 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Finalize narrows tier0 on a moved parent, and nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 1d<br>4h | gate, landing |
 
-## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (8)
+## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (7)
 
 `claude-accounts` · Age 7h · Owner `neve`
 
-### Running (1)
+### Ready (1)
 
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A machine-wide Claude account registry, lym claude login and run, and one desktop launcher per registered account** | [`account-registry`](design-account-registry.md)<br>[Sketch](decision-account-registry.md) | darn · solid | Friction-Reflect | neve |  | 4h<br>4h | claude, cwd, shuttle, desktop |
+| T20 | **A hub names Claude accounts by letter, each machine maps a letter to a number, and every launch runs on a registered numbered account** | [`account-letters`](design-account-letters.md)<br>[Sketch](decision-account-letters.md) | darn · light |  | 1 |  | 4h<br>4h | claude, config, dobby, board, batten, shuttle, heddle |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **A hub names Claude accounts by letter, each machine maps a letter to a number, and every launch runs on a registered numbered account** | [`account-letters`](design-account-letters.md)<br>[Sketch](decision-account-letters.md) | darn · light | T3 |  |  | 4h<br>4h | claude, config, dobby, board, batten, shuttle, heddle |
+| T22 | **beam.task_account sets the tasks' account apart from the orch's, and the board shows the account a running task uses** | [`account-task-account`](design-account-task-account.md)<br>[Sketch](decision-account-task-account.md) | darn · light | T20 |  |  | 4h<br>4h | dobby, cwd, board, claude, batten, config, pattern |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **beam.task_account sets the tasks' account apart from the orch's, and the board shows the account a running task uses** | [`account-task-account`](design-account-task-account.md)<br>[Sketch](decision-account-task-account.md) | darn · light | T20 |  |  | 4h<br>4h | dobby, cwd, board, claude, batten, config, pattern |
+| T23 | **Claude account usage moves machine-wide, and every launch's status line records its account, kind, model and launch in a session ledger and sample log** | [`account-usage-ledger`](design-account-usage-ledger.md)<br>[Sketch](decision-account-usage-ledger.md) | darn · light | T22 |  |  | 4h<br>4h | claude, cwd, shuttle, pattern |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T23 | **Claude account usage moves machine-wide, and every launch's status line records its account, kind, model and launch in a session ledger and sample log** | [`account-usage-ledger`](design-account-usage-ledger.md)<br>[Sketch](decision-account-usage-ledger.md) | darn · light | T22 |  |  | 4h<br>4h | claude, cwd, shuttle, pattern |
+| T26 | **The auto pick orders Claude accounts by a forecast from measured rates, shown in the overview, lym beam status and lym claude account show** | [`account-forecast`](design-account-forecast.md)<br>[Sketch](decision-account-forecast.md) | darn · light | T23 |  |  | 4h<br>3h | claude, batten, orch, board, cwd, shuttle |
 
 ### Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T26 | **The auto pick orders Claude accounts by a forecast from measured rates, shown in the overview, lym beam status and lym claude account show** | [`account-forecast`](design-account-forecast.md)<br>[Sketch](decision-account-forecast.md) | darn · light | T23 |  |  | 4h<br>3h | claude, batten, orch, board, cwd, shuttle |
+| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | T26 |  |  | 4h<br>4h | claude, shuttle, dobby, batten, docs |
 
 ### Layer E (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | T26 |  |  | 4h<br>4h | claude, shuttle, dobby, batten, docs |
+| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | T30<br>T7 |  |  | 4h<br>4h | orch, claude, shuttle |
 
 ### Layer F (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | T30<br>T7 |  |  | 4h<br>4h | orch, claude, shuttle |
-
-### Layer G (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T32 | **hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries** | [`account-walk-letters`](design-account-walk-letters.md)<br>[Sketch](decision-account-walk-letters.md) | darn · solid | T31<br>T7 |  |  | 4h<br>4h | reconcile, dobby, board |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T3 | **A machine-wide Claude account registry, lym claude login and run, and one desktop launcher per registered account** | [`account-registry`](design-account-registry.md)<br>[Sketch](decision-account-registry.md) |  | 4h<br>4h | claude, cwd, shuttle, desktop |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (1)
 
@@ -108,7 +108,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Automatic intake and bug triage under full autonomy, and one rolling event record per hub**<br>• Dobby runs intake on a timer, the orch bundles bug notes, and every action and choice lands in order in one hub record | [`intake-under-full-autonomy`](design-intake-under-full-autonomy.md)<br>[Sketch](decision-intake-under-full-autonomy.md) | raddle |  | 1 |  | 2d<br>24m | dobby, board, orch, report |
+| T2 | **Automatic intake and bug triage under full autonomy, and one rolling event record per hub**<br>• Dobby runs intake on a timer, the orch bundles bug notes, and every action and choice lands in order in one hub record | [`intake-under-full-autonomy`](design-intake-under-full-autonomy.md)<br>[Sketch](decision-intake-under-full-autonomy.md) | raddle |  | 2 |  | 2d<br>25m | dobby, board, orch, report |
 
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (7)
 
@@ -227,7 +227,7 @@ Owner `neve`
 | T12 | **Projects carry a lane, and the dobby keeps a fast-lane project running**<br>• A project lane field such as fast makes the dobby keep one run going per fast-lane project and tell the orch when one runs dry | [`project-lanes`](design-project-lanes.md) | darn · light | Darn-Write | neve |  | 7h<br>3h | board, dobby |
 | T13 | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | Code-Burler-Review | neve |  | 1d<br>4h | fabric, shuttle |
 
-### Layer F (1)
+### Layer E (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -237,7 +237,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T33 | `draft` **Config modules motif and jacquard replace tapestry and loom.discussion, moved by a cross-module move table** | [`motif-jacquard-config`](design-motif-jacquard-config.md)<br>[Sketch](decision-motif-jacquard-config.md) | jacquard · solid | T7<br>T3 |  |  | 3h<br>3h | config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern |
+| T33 | `draft` **Config modules motif and jacquard replace tapestry and loom.discussion, moved by a cross-module move table** | [`motif-jacquard-config`](design-motif-jacquard-config.md)<br>[Sketch](decision-motif-jacquard-config.md) | jacquard · solid | T7 |  |  | 3h<br>3h | config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern |
 
 ### Research (1)
 

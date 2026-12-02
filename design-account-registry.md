@@ -1,6 +1,6 @@
 # A machine-wide Claude account registry, lym claude login and run, and one desktop launcher per registered account
 
-`account-registry` · Task · feature, claude, cwd, shuttle, desktop · running · Friction-Reflect
+`account-registry` · Task · feature, claude, cwd, shuttle, desktop · done
 
 Decision record: [Sketch](decision-account-registry.md)
 
