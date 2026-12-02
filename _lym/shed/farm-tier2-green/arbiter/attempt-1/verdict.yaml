@@ -1,0 +1,23 @@
+verdict: hand-on
+reason: |-
+  The round-1 Code-Review escalation has cause `decision` with one decision finding, F2 (LOW), and no BLOCKING findings, no refusal and no red gate.
+  The other open ledger entries F1, F3 and F4 are already fixed: commits 9b4ee7054 (F1), 97b3d4c70 and f0e8be803 (F4), and `_lym/landing/summary.md` now names `reed` as the blast radius (F3).
+  F2 asks whether the diff may narrow the Goal's bullet "Reed's no-memory-cap warning never reaches output a caller parses as JSON" to the no-user-bus case.
+  The diff (`internal/reedengine/panememory.go`) logs only a `proc.ErrNoUserBus` cap failure at Info, and every other cap failure on a host with a user bus still logs at Warn on stderr.
+  The board entry and the decision record do not settle this.
+  The bullet's "never" reads as covering every cap failure.
+  But the Seen section, the title ("Tier2 passes whole on the farm") and the brief tie the failure only to the farm's missing user bus, and no record entry weighs hiding a real cap fault on a host with a bus.
+  The task's scope closed at its first Code-Review round, so `lym loom decision add` would refuse a ruling for option (a), the narrowing.
+  `--in-scope F2` would order option (b), which leaves its method open and lowers a genuine fault's log level on every host, a design choice the board entry leaves open.
+  So I ran no verb and made no commit.
+verbs: []
+question: |-
+  Task farm-tier2-green is halted at Code-Bouncer round 1 (cause `decision`), with one open question: finding F2 (LOW) in `_lym/reviews/code/round-1-review.md`.
+  F1, F3 and F4 are already fixed, and the round has no BLOCKING finding and no red gate.
+  The Goal says "Reed's no-memory-cap warning never reaches output a caller parses as JSON".
+  The diff logs only the no-user-bus cap failure at Info (`internal/reedengine/panememory.go`), so a cap that fails on a host with a user bus (missing busctl, refused scope, no memory controller) still logs its Warn line on stderr.
+  Which do you choose?
+  (a) Accept the narrowing: the Seen section and the title tie the failure to the farm's missing user bus, and a cap that fails on a host with a bus is a real fault worth a warning. Then run `lym loom circling accept farm-tier2-green`.
+  (b) Widen the fix so no cap failure's line reaches a verb's JSON output, for example by logging every cap failure at Info. Then run `lym loom circling continue farm-tier2-green --in-scope F2`.
+  The arbiter recommends (a), since (b) would hide a genuine cap fault on every host, a fault the board entry never observed.
+  The arbiter made no commit.

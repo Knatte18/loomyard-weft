@@ -177,7 +177,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/farm-tier2-green/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-02T20:27:41Z",
-      "started_at": "2026-12-02T20:27:19Z"
+      "started_at": "2026-12-02T20:27:19Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261202T202741.585992215Z-1"
     }
   ],
   "product": {
