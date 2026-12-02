@@ -9,7 +9,7 @@ As read on `neve`.
 
 | Beam | Autonomy | PR setting | Window | Max runs | Account | Hub max runs |
 | --- | --- | --- | --- | --- | --- | --- |
-| P0 | **full** | **off** | **off** | **7** | **2** | `8` |
+| P0 | **full** | **off** | **off** | **7** | **auto** | `8` |
 
 | Hub setting | Value |
 | --- | --- |
@@ -125,7 +125,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T19 | **One snapshot reader keyed on fabriccore's fields, used by add, clone, checkout, detach, cleanup, prune, remove, takeover and reconcile** | [`fabric-reader-first`](design-fabric-reader-first.md)<br>[Sketch](decision-fabric-reader-first.md) | darn · solid | halted · Darn-Write | neve |  | 11h<br>11h | fabric, git |
+| T19 | **One snapshot reader keyed on fabriccore's fields, used by add, clone, checkout, detach, cleanup, prune, remove, takeover and reconcile** | [`fabric-reader-first`](design-fabric-reader-first.md)<br>[Sketch](decision-fabric-reader-first.md) | darn · solid | Darn-Write | neve |  | 11h<br>11h | fabric, git |
 
 ### Layer A (1)
 
