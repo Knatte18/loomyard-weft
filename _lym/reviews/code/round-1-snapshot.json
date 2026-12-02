@@ -11,5 +11,6 @@
       "title": "F22: D9's replay losses are reported from a failed push and from the dobby's catch-up pull",
       "digest": "9db1d69c01711c9709a5a4b2f438dcb5cad0a0a4c6feefa06296e26f9ccbe6b4"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
