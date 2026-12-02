@@ -1,0 +1,22 @@
+verdict: hand-on
+reason: |-
+  The escalation's cause is `decision`, round 1, with no refusal named, live gate not red, every input readable.
+  Its one decision finding, F13 (LOW, the 10-minute update bound counts only a successful swap), is settled by the decision record:
+  D7's Bound ("two callers of different builds swap the server at most once per 10 minutes") and its Rationale ("the 10-minute bound limits swaps ... to one per 10 minutes") put the bound on swaps,
+  and D7 says a failed probe keeps the farm down for that caller "until the caller's build changes", which counting a failed probe toward the bound (the finding's second option) would contradict for a changed build within 10 minutes.
+  The code (update.go records `Swapped` only on a swap) matches, and internal/farmserve/doc.go:55-56 already says the record keeps the last swap's time and the bound runs from the last swap, so F13 needs no fix.
+  The round's only BLOCKING finding, F1, is closed in the ledger and confirmed by the verifier (ec71706f5).
+  The judge's verdict for the round is CONTINUE: the round-1 fixes of the gating design findings F2, F3, F5, F6 and F8 (F2 and F3 tagged design-wrong) have not been re-reviewed, and round-2-focus.md is already written for them.
+  So my ruling is a plain continue, with nothing ruled in scope.
+  The continue verb refused, because a circling decision is already recorded for this round:
+  _lym/reviews/code/round-1-circling-decision.md, written at 08:20:31, six seconds after the escalation, holds `decision: continue`, `settled: false`, `automatic: false`.
+  A refusal from a repair verb makes me hand on. I made no commit and changed no file but this verdict.
+verbs:
+  - |-
+    lym loom circling continue farm-self-update
+question: |-
+  `lym loom circling continue farm-self-update` refused: "loom: circling continue: a decision is already recorded for the escalated round at Code-Bouncer; way forward: the decision for this round is recorded and stays; run "lym loom resume" in the task worktree to resume the run".
+  The recorded decision (_lym/reviews/code/round-1-circling-decision.md, written 08:20:31, 6 s after the escalation, not by this arbiter) is `continue`, which is my ruling too.
+  F13 needs no fix and no in-scope ruling. D7's Bound and Rationale limit swaps, not probes, to one per 10 minutes, and D7 lets a changed build be taken after a failed probe. The code and doc.go:55-56 already match that.
+  Round 2 then re-reviews the round-1 fixes the judge's CONTINUE left gating.
+  Was that `continue` recorded on purpose? If so, resume the run with `lym loom resume` in /home/knatte/Code/loomyard-LYMHUB/farm-self-update. If not, say what should be recorded instead.
