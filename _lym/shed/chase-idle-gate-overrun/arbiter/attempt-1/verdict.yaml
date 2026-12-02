@@ -1,0 +1,6 @@
+verdict: resume
+reason: |-
+  Cause budget at round 1, every input read, live gate green. Two BLOCKING ledger entries are open: dobbyengine-tests-fake-foreign-seams (F1) and battencli-tests-handwrite-foreign-records (F2). The fixer report defers only F1; F2 is marked fixed-differently, so not every open BLOCKING entry is a deferred finding and the accept is closed. The continue is open and the segment's one continue past a spent budget is not spent, so by the budget rules the round continues to buy one more round for F1 and F2. The task's scope is closed at its first Code-Review round, so no decision was recorded.
+verbs:
+  - |-
+    lym loom circling continue chase-idle-gate-overrun

@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-02T09:00:49.180532783+01:00",
+  "deadline": "2026-12-02T09:30:49.180532783+01:00",
+  "strand_guid": "ae80580f61e44a89a9177c795cf1816c",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/chase-idle-gate-overrun/_lym/shed/chase-idle-gate-overrun/drive-reports/drive-envelope-20261202-090048-1018.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/chase-idle-gate-overrun/_lym/shed/chase-idle-gate-overrun/drive-reports/drive-report-20261202-090049-cb13.md",
+  "snapshot": {
+    "head": "c85d6eafac9ab7cc80a9a73fac00fd8968b2663b",
+    "branch": "chase-idle-gate-overrun",
+    "dirty": {}
+  }
+}
