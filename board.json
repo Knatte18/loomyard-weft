@@ -1148,6 +1148,46 @@
       "body": "## Seen\n\nTapestry is motif followed by jacquard, but its config is not split that way (operator, 2026-11-30):\n\n- `tapestry.yaml` (`internal/loomengine/tapestry.yaml`) holds `plan`, `plan_ahead`, `implementer` and `parts`.\n  Every one of them governs a row after Discussion, so all of it is jacquard's config,\n  and a jacquard run reads its implementer from `tapestry.implementer`.\n- Discussion's settings, motif's part, live in `loom.yaml` under `discussion:` (`internal/loomengine/template.yaml`).\n\n## Idea\n\nConfig follows the recipes:\n\n- `tapestry.yaml` becomes `jacquard.yaml`, with its keys unchanged under the new module name.\n- `loom.discussion` becomes `motif` config.\n- Tapestry gets no config of its own: it runs motif's settings, then jacquard's.\n\n## Found while scoping it (2026-12-02)\n\nThe move is no mechanical rename.\n`implement-row-name` took it on and its writer stopped before starting it:\n\n- The old settings sit in `tapestry.yaml` in `_bolt` and in every worktree's weft, and in the local and machine layers.\n- `profiles.yaml` nests them per recipe, such as `{tapestry: {loom: {discussion: ...}, tapestry: {plan: ...}}}`.\n- Board `run_settings` hold `tapestry.implementer`, and `_bolt`'s `loom.yaml` holds `discussion.reviewer_fan`.\n- lym's key move tables move keys only inside one module.\n  An automatic move from `tapestry` to `jacquard` and from `loom.discussion` to `motif` needs cross-module machinery in hubreconcile, configsync, profiles and run_settings.\n- Refusing the old names instead, with a way forward, would stop every lym on every hub until each layer is moved by hand.\n\nThe design of the cross-module move is open, and it touches the same config loading as `config-version-skew`.\n",
       "created": "2026-12-02T11:43:26Z",
       "revised": "2026-12-02T11:43:26Z"
+    },
+    {
+      "id": 2142,
+      "handle": "E5",
+      "slug": "darn-red-gate-rate",
+      "title": "Darn writers hand a red gate to the fixer far more often, and no fixer outcome is kept",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "loom",
+        "gate",
+        "report"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "78% of darn runs needed the gate fixer since 2026-11-25 against 50%; fixer start, end and outcome are recorded nowhere durable",
+      "body": "## Seen (2026-12-02)\n\nMeasured from Claude Code transcripts of 258 darn runs since 2026-11-25 (scripts and tables in `.scratch/fixer-wait/`):\n\n| | since 2026-11-25 | baseline 2026-11-08 |\n|---|---|---|\n| darn runs that needed a gate fixer | 78% | 50% |\n| median fixer episode | 515 s | 409 s |\n| p90 fixer episode | 1,162 s | - |\n| episodes over 10 min | 45% | - |\n| episodes handed back to the writer | 23% | 34% |\n\nThe baseline is `docs/research/loom/darn-writer-anatomy-2026-11-08/report.md`.\nDarn fixers cost about $72 in the period, about $0.34 an episode and 8% of the darn writer's cost.\n10 episodes ran into the 30-minute `fixer_timeout_min`.\n\nlym keeps none of this durably:\n\n- Gate run records in `_bolt/.lym/gate/runs/` hold nothing about the fixer.\n- The fixer's records (`records.json`, `report-N.md`, `reply-N.md` under `\u003cweft\u003e/.lym/shed/\u003cslug\u003e/gatefix/Darn-Write-*/verify/`) are deleted with the worktree and are not in the archive tags.\n- A fixer's outcome, done or handed back, and why it stopped are recorded nowhere, so a hand-back had to be inferred from the writer's next prompt.\n\n## Idea\n\n- Find why the darn writer hands a red gate to the fixer far more often than on 2026-11-08,\n  such as the writer skipping its own gate before handing over, or tests that changed.\n- Keep each fixer episode's start, end, outcome and reason in the gate run record or the archived run records,\n  so `lym gate report` and `lym report` can show fixer time and hand-backs without the transcripts.\n",
+      "created": "2026-12-02T11:53:16Z",
+      "revised": "2026-12-02T11:53:16Z"
+    },
+    {
+      "id": 2143,
+      "handle": "E7",
+      "slug": "lean-jacquard",
+      "title": "A very light jacquard: Opus medium planner with no plan review, then Weaver",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "loom",
+        "profiles",
+        "weaver"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A cheaper alternative to darn for settled designs: planner without plan review fork, Weaver implements",
+      "body": "## Idea (operator, 2026-12-02)\n\nA very light jacquard as a cheaper alternative to darn for a task whose design is settled, such as a Sketch's part:\n\n- A planner on Opus at medium effort writes the plan, with no plan review fork.\n- Weaver, as it stands, implements the plan batch by batch.\n- Code review as in profile `light` or `speed`.\n\n## Seen (2026-12-02)\n\n- Tokencount since 2026-11-25 puts an average jacquard run at about $86:\n  planner $15, plan review $23, implementer $16, Code-Review $21, fixed cost about $9.\n  Code-Review is 41% of all run cost, and the darn writer 19%.\n- Darn's writer designs and builds in one session, and its Code-Review checks design as well as code.\n- 78% of darn runs since 2026-11-25 handed a red gate to the gate fixer, against 50% on 2026-11-08.\n- Profile `speed` already sets jacquard's plan review to `max_bounces` 0 and code review to one bounce with no reviewer fan,\n  but it still runs one plan review round.\n\n## Open\n\n- Whether this is a profile, such as a `lean` that turns plan review off and sets the planner's model, or needs a recipe change.\n- Whether it beats darn `light` on cost and on red gates, measured on the same tasks.\n",
+      "created": "2026-12-02T11:53:17Z",
+      "revised": "2026-12-02T11:53:17Z"
     }
   ],
   "prime_owner": "neve",
