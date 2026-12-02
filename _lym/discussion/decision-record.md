@@ -22,4 +22,12 @@ Record in each gate run record whether the memory guard killed the run, and whic
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - guardkill-shape-change-no-protocol-bump (class consistency, severity MEDIUM, open in rounds 1)
+  - merge-danger-door-two-way-wrong (class consistency, severity MEDIUM, open in rounds 1)
+  - merged-copies-drop-guard-kills (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
