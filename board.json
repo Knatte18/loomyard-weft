@@ -377,7 +377,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\n`internal/reedengine`'s tests drive a hand-written `fakeTmux` that types tmux's answers by hand, across many test files.\n`creel-daemon-idle-cpu` (`b3823ba6e`) added more cases on it in `serverpanes_test.go`.\n`pattern/PATTERN-test-stand-ins.md` says a test drives the real module and that no change adds such a stand-in.\n\n## Idea\n\nMove the cases that check tmux's answers onto the real tmux in the tmux tier, and keep `fakeTmux` only where the real one cannot be driven into the case, or remove it.\n\n## Time cap (operator, 2026-12-02)\n\nThe moved cases share tmux servers and sessions where they can, so the tmux tier's run of `internal/reedengine` grows by no more than 30 seconds.\nThe change description states the package's tmux-tier time before and after.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-01T08:37:21Z",
       "revised": "2026-12-02T13:21:41Z",
       "released": "2026-12-02T13:21:51Z"
