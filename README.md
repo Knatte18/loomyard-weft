@@ -9,7 +9,7 @@ As read on `neve`.
 
 | Beam | Autonomy | PR setting | Window | Max runs | Account | Hub max runs |
 | --- | --- | --- | --- | --- | --- | --- |
-| P0 | **full** | **off** | **off** | **7** | **auto** | `8` |
+| P0 | **full** | **off** | **off** | **4** | **auto** | `8` |
 
 | Hub setting | Value |
 | --- | --- |
@@ -34,7 +34,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **The gate fails a touched Go test package over its time budget after one re-run, with hub-set exemptions** | [`budget-package-check`](design-budget-package-check.md)<br>[Sketch](decision-budget-package-check.md) | darn · light | halted · Darn-Write | neve |  | 1h<br>1h | gate, pattern |
+| T10 | **The gate fails a touched Go test package over its time budget after one re-run, with hub-set exemptions** | [`budget-package-check`](design-budget-package-check.md)<br>[Sketch](decision-budget-package-check.md) | darn · light | Darn-Write | neve |  | 1h<br>1h | gate, pattern |
 
 ### Enhancements (1)
 
