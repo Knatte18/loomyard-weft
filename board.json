@@ -859,32 +859,6 @@
       "project": "gate-farm"
     },
     {
-      "id": 2179,
-      "handle": "T3",
-      "slug": "pattern-github-auth-guard-line",
-      "title": "PATTERN-github-auth index line hides that importing internal/pullrequest is guarded",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "pattern",
-        "landing",
-        "git"
-      ],
-      "issues": [
-        368
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #368](https://github.com/Knatte18/loomyard/issues/368).\n\nA Darn-Write agent adding a read-only pull request call (a `Head` call on `internal/pullrequest`) for `lym pr review` read the `PATTERN-github-auth` index line, which names only who may open, reopen, merge or close a pull request. A read-only call looked allowed.\n\n`cmd/lym/ghguard_test.go` refuses any import of `internal/pullrequest` outside its allowlist, reads included. The agent found this only after committing the call, and reverted the commit to read GitHub through `githubclient` directly.\n\nThis is abnormal: the index line understates the guard, so an agent trusting it loses a commit cycle. Fix: make the `PATTERN-github-auth` index line or its background state that the import itself is guarded, not only the mutating operations.\n\nProvenance: task `pr-review-pair-verb`, note `Darn-Write.md`.",
-      "status": "done",
-      "created": "2026-12-02T20:33:28Z",
-      "revised": "2026-12-02T20:40:47Z",
-      "released": "2026-12-02T20:40:49Z",
-      "profile": "docs"
-    },
-    {
       "id": 2180,
       "handle": "T1",
       "slug": "seat-death-api-error-transient",
