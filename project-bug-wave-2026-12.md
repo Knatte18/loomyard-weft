@@ -1,6 +1,6 @@
 # P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package
 
-Rendered 2026-12-02 07:12 UTC; every age below is as of then.
+Rendered 2026-12-02 07:13 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 16h · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **beam.pull_request loses merge-in, and lym beam ready waits at the pull request under review** | [`beam-pull-request-modes`](design-beam-pull-request-modes.md) | darn | Code-Bouncer | neve |  | 1d<br>16h | config, landing, batten |
+| T22 | **beam.pull_request loses merge-in, and lym beam ready waits at the pull request under review** | [`beam-pull-request-modes`](design-beam-pull-request-modes.md) | darn | halted · Code-Bouncer | neve |  | 1d<br>16h | config, landing, batten |
 | T23 | **Claude accounts: migrate retired keys, pick by quota about to expire, show accounts in the README Settings** | [`claude-account-followups`](design-claude-account-followups.md) | darn | Code-Burler-Fix | neve |  | 19h<br>16h | claude, config, batten, board, gate |
 
 ## Layer A (2)
