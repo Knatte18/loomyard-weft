@@ -2,6 +2,8 @@
 
 `board-project-members` · Task · enhancement, board · draft
 
+Depends on: [`implement-row-name`](design-implement-row-name.md)
+
 ## Seen (2026-12-01)
 
 The orch told the operator that project P6 `intake-motifs` was empty and offered to remove it, while draft task T17 `keep-landed-run-records` sat in it.

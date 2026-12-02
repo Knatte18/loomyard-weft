@@ -1,6 +1,6 @@
 # Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run
 
-`parked-run-gaps` · Task · bug, loom, dobby, batten, tender · draft
+`parked-run-gaps` · Task · bug, loom, dobby, batten, tender
 
 Depends on: [`implement-row-name`](design-implement-row-name.md)
 
