@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) | darn · light | PR-Review | neve |  | 47m<br>21m | gate, farm |
+| T2 | **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) | darn · light | landing · Finalize | neve |  | 47m<br>21m | gate, farm |
 
 ## Bugs (1)
 
