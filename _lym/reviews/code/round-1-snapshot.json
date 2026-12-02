@@ -11,5 +11,6 @@
       "title": "No bug fixed: this run diagnoses and reports only",
       "digest": "03fdfd5a60c275933e821e10769a314741d86edadd06be5e30d4016f5558734b"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
