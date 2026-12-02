@@ -1,16 +1,16 @@
 {
   "runGuid": "f04ad4b94034aa308551dccef1c57617",
   "planRecordsCommit": "9096b8b38d9463191db8a1e4bac8357c3d20a659",
-  "planFingerprint": "962163a0ade569f64b177391564fa1f5f4ce45d731b4d6de03328178baee35a2",
+  "planFingerprint": "108a196ccc13a41c7a6608df92b1db6a99cc3647a8b481084bfdb83baedc7f1e",
   "planFileHashes": {
     "00-overview.md": "d352d1c82e82f81f35f25430dc8ba44745878b0507c685405240428ff93dd639",
     "01-kept-directory.md": "a97d203aa7be9b1c5da5b7d13d917dda645b9bfa75ec3c0c5fb8d8c7f7cb7f8d",
     "02-landing-records.md": "8928bdc7f834c5f5049b770f3e271b33fdbdc4ecccc4f3d25c92be9f467f503f",
-    "03-kept-parent-asks.md": "fc741fc35921163223c53770a5ef3d917fc4d1039a18669b7730a5601b63d48c",
+    "03-kept-parent-asks.md": "7508c62b56f20245adc218d34836cd2ce0bb860a0c5bb62c7bbd662d27b9e595",
     "04-kept-landing-fixer-reports.md": "cf13efacdcdf9fc366d60f4a8bb9ca36c3d57da17c5cba4a5070a982e6b774b7",
     "05-merge-returns-sha.md": "02d2472e867e6b474432865325d92e07760cb87d2fc3b533310682fc69e0a829",
-    "06-find-landing.md": "9b79d4f308c1904d66dc6688d7d1e1c6605e43a5e1bfbe048ffcf5a8411b9448",
-    "07-finalize-index-row.md": "af76943a608bc45386542b29197dc5dbfa38581aefc60f0b10f306ec6a68cab0",
+    "06-find-landing.md": "f5e7b3ddc31943d0d6144b1c4446f1914de4a3ecadfe884dda93b661b0e41511",
+    "07-finalize-index-row.md": "cd988f9ad9cb5b136e5ec71ff2acd41933c047cca2180b69e1835fc31cf16912",
     "08-tree-entries.md": "f978e9ccdd71c8015611a8be9b34d091f755ebd1bfb6009bac1d70931ecd9011",
     "09-report-landed.md": "8dbb5d2f6a8d06895a5b448bc85a7f33596cbb42c6e31bc68682725c2989b21c",
     "10-pattern-retention.md": "991ac182fdcc9827ed783536a602d7d94248f1aaa22f914670a2d27c90a480c1"
@@ -384,6 +384,35 @@
       "cardShas": [
         "8018cd7019ea61ac34601b0458ffaa393c19db1f"
       ]
+    },
+    "3": {
+      "slug": "kept-parent-asks",
+      "cards": [
+        "03-kept-parent-asks",
+        "06-find-landing"
+      ],
+      "cardHashes": {
+        "03-kept-parent-asks": "7508c62b56f20245adc218d34836cd2ce0bb860a0c5bb62c7bbd662d27b9e595",
+        "06-find-landing": "f5e7b3ddc31943d0d6144b1c4446f1914de4a3ecadfe884dda93b661b0e41511"
+      },
+      "startSha": "8018cd7019ea61ac34601b0458ffaa393c19db1f",
+      "kind": "strand",
+      "spawnedAt": "2026-12-02T09:20:01Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-kept-parent-asks",
+        "status": "done",
+        "head_sha": "e8cceb3a948f63c08f94bc403bf312ec8c2bee40",
+        "deviations": [
+          "internal/burlerengine/parentreview.go",
+          "internal/burlerengine/testmain_test.go",
+          "internal/fabricengine/builderbudget_test.go"
+        ]
+      },
+      "cardShas": [
+        "e8cceb3a948f63c08f94bc403bf312ec8c2bee40"
+      ]
     }
   },
   "attempts": [
@@ -406,11 +435,22 @@
       "strandName": "ly:keep-landed-run-records:weaver",
       "outcome": "done",
       "beganAt": "2026-12-02T09:13:27Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/keep-landed-run-records/_lym/weaver/reports/03-kept-parent-asks-a1.yaml",
+      "strandGuid": "eedaccbf5b1cad3d46c67a63f277d4a1",
+      "strandName": "ly:keep-landed-run-records:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-02T09:20:01Z"
     }
   ],
   "batchEnds": {
     "1": "fe9101dc8e6072317dab87554187a5595c9c4426",
-    "2": "8018cd7019ea61ac34601b0458ffaa393c19db1f"
+    "2": "8018cd7019ea61ac34601b0458ffaa393c19db1f",
+    "3": "e8cceb3a948f63c08f94bc403bf312ec8c2bee40"
   },
-  "lastEnd": "8018cd7019ea61ac34601b0458ffaa393c19db1f"
+  "lastEnd": "e8cceb3a948f63c08f94bc403bf312ec8c2bee40"
 }

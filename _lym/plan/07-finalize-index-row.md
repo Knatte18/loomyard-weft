@@ -33,9 +33,9 @@
 - `internal/shedrun#IndexRowRel`
 - `internal/shedrun#LandingRecordRel`
 - `internal/shedrun#KeptDirRel`
-- `plan:internal/fabricengine#LandingSearch`
-- `plan:internal/fabricengine#Fabric.FindLanding`
-- `plan:internal/fabricengine#Fabric.CommitTime`
+- `internal/fabricengine#LandingSearch`
+- `internal/fabricengine#Fabric.FindLanding`
+- `internal/fabricengine#Fabric.CommitTime`
 - `internal/landingshed#ReadMergeRecord`
 - `internal/landingshed#MergeRecord`
 - `internal/landingshed#Finalize.handedOverStop`

@@ -1,11 +1,11 @@
 # Card 3 — kept-parent-asks
 
 **Create:**
-- `plan:internal/burlerengine#updateParentAsks` -> `func updateParentAsks(files ParentReviewFiles, mutate func(record ParentAskRecord, found bool) (ParentAskRecord, error)) error`
-- `plan:internal/burlerengine#seedParentAsks` -> `func seedParentAsks(files ParentReviewFiles) (ParentAskRecord, bool, error)`
-- `plan:internal/burlerengine#keepParentAsks` -> `func keepParentAsks(files ParentReviewFiles, record ParentAskRecord) error`
-- `plan:internal/burlerengine_test#TestParentAsks_KeptCopies` -> `func TestParentAsks_KeptCopies(t *testing.T)`
-- `plan:internal/burlerengine_test#TestParentAsks_KeptCopiesAcrossProcesses` -> `func TestParentAsks_KeptCopiesAcrossProcesses(t *testing.T)`
+- `internal/burlerengine#updateParentAsks`
+- `internal/burlerengine#seedParentAsks`
+- `internal/burlerengine#keepParentAsks`
+- `internal/burlerengine_test#TestParentAsks_KeptCopies`
+- `internal/burlerengine_test#TestParentAsks_KeptCopiesAcrossProcesses`
 
 **Edit:**
 - `internal/burlerengine#TestMain`

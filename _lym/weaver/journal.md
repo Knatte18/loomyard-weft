@@ -27,3 +27,18 @@ Reads:
 - `internal/landingshed/fixreview.go` lines 190-270: runFixReview, with the copy right after the session ran
 - `internal/landingshed/finalize.go` lines 1478-1545: Finalize.judgeFixerChange and its fix review loop, the one runFixReview caller
 - `internal/loomcli/landingdeps.go` lines 120-135: the landingshed.Deps literal landingDeps returns
+
+## Batch 03-kept-parent-asks, attempt 1
+
+Card 3 is committed, and card 6 is committed with a fix commit that raises builderCallCap from 2001 to 2005, as the parent approved (Loosened-Check trailer).
+The batch gate (tier0 card and guard) is green; the tier1 rows were not run beyond TestFindLanding, which passed alone.
+The cap counts static gitkit and hubforge call sites per test file, so a later fabricengine test costs cap headroom; TestFindLanding uses four through a step table.
+ParentReviewFiles gained Kept; every ask-record writer now goes through updateParentAsks, which seeds from the copy and mirrors reports before the record.
+The burlerengine test binary is a second writer process when ExpireParentAskAnchorEnv is set (testmain_test.go).
+A tier1 filter is passed as `lym gate test --tier 1 <pkg> -- -run '^TestX$' -count=1`.
+
+Reads:
+- `internal/burlerengine/parentreview.go`: the ask record, its writers and ParentReviewFilesOf; every writer now calls updateParentAsks
+- `internal/burlerengine/testmain_test.go`: TestMain and the child-process branch that expires an anchor's latest ask
+- `internal/fabricengine/parenttips.go`: HoldsWork and the new FindLanding and CommitTime beside it
+- `internal/fabricengine/builderbudget_test.go` lines 24-28: builderCallCap, the static count of gitkit and hubforge calls in the package's tests

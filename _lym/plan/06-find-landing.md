@@ -1,12 +1,12 @@
 # Card 6 — find-landing
 
 **Create:**
-- `plan:internal/fabricengine#LandingSearch` -> `type LandingSearch struct`
-- `plan:internal/fabricengine#LandingNoNetChange` -> `const LandingNoNetChange = "the task's commits add no net code change against their merge base with the parent"`
-- `plan:internal/fabricengine#LandingNotFound` -> `const LandingNotFound = "no commit on the parent branch's first-parent history holds the task's work"`
-- `plan:internal/fabricengine#Fabric.FindLanding` -> `func (f *Fabric) FindLanding(parentBranch, keptTip string) (LandingSearch, error)`
-- `plan:internal/fabricengine#Fabric.CommitTime` -> `func (f *Fabric) CommitTime(sha string) (time.Time, error)`
-- `plan:internal/fabricengine_test#TestFindLanding` -> `func TestFindLanding(t *testing.T)`
+- `internal/fabricengine#LandingSearch`
+- `internal/fabricengine#LandingNoNetChange`
+- `internal/fabricengine#LandingNotFound`
+- `internal/fabricengine#Fabric.FindLanding`
+- `internal/fabricengine#Fabric.CommitTime`
+- `internal/fabricengine_test#TestFindLanding`
 
 **Uses:**
 - `internal/fabricengine#Fabric.HoldsWork`
