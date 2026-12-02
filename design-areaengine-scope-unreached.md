@@ -1,6 +1,6 @@
 # areaengine.Scope is reached by no main package
 
-`areaengine-scope-unreached` · Task · enhancement, creel, cwd · running · Code-Burler-Review
+`areaengine-scope-unreached` · Task · enhancement, creel, cwd · running · Code-Burler-Fix
 
 ## Seen (2026-12-01)
 
