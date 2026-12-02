@@ -2,7 +2,7 @@
 
 `webster-dag-style-batching` · Task · enhancement, webster
 
-Depends on: [`implement-row-name`](design-implement-row-name.md), [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)
+Depends on: [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)
 
 ## Seen
 

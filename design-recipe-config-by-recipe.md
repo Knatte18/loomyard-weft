@@ -2,8 +2,6 @@
 
 `recipe-config-by-recipe` · Note · enhancement, config, loom, weaver, webster
 
-Depends on: [`implement-row-name`](design-implement-row-name.md)
-
 ## Seen
 
 Tapestry is motif followed by jacquard, but its config is not split that way (operator, 2026-11-30):

@@ -2,7 +2,7 @@
 
 `parked-run-gaps` · Task · bug, loom, dobby, batten, tender
 
-Depends on: [`implement-row-name`](design-implement-row-name.md), [`loom-stop-races`](design-loom-stop-races.md)
+Depends on: [`loom-stop-races`](design-loom-stop-races.md)
 
 ## Why now
 

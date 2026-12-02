@@ -253,27 +253,6 @@
       "record_body_sha256": "8143b16a029730c923519a6737a654e590130d2b4586b8f59507eff205737814"
     },
     {
-      "id": 1923,
-      "handle": "T32",
-      "slug": "darn-asks-parent-deferred-428132",
-      "title": "darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1",
-      "kind": "task",
-      "labels": [
-        "bug"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Status after the landing (`41c7557e0`)\n\nF2's change is on main: the constants `gatedReportedFailureRun` and `gatedReportedFailureAsk` and their assertions are gone, so nothing named below is left to delete.\nThe landed change description says no test covers the new wording.\nNot done: no `No test seam` entry was recorded for the run.\nStill to judge: the `gatedNoGateStep` match in `internal/darnengine/spec_test.go` and `internal/loomcli/wiring_darn_test.go`, which the landing only shortened.\nThe landing's \"To check by hand\" asks whether that remaining match is acceptable.\n\n## As filed\n\nRun darn-asks-parent-for-test-run accepted round 1 at Code-Bouncer past its spent review budget with BLOCKING findings open.\nThe round's fixer deferred them, and the task's scope was closed, so they are filed here for a new task.\n\nOpen BLOCKING ledger entries: spec-test-pins-gated-fragment-prose.\n\nDeferred findings:\n\n- F2: The new constants gatedReportedFailureRun and gatedReportedFailureAsk, and their uses in TestDarnSpec's gate-fixed row, pin the gated fragment's static prose, which PATTERN-test-speed's test economy forbids; gatedNoGateStep already shows Go chose the gated fragment. Deferred because: The two assertions and their constants are deleted and the change description says No test seam, but the parent's No test seam entry is not recorded and was not asked for: this session may message the parent only to flag a ruling.\n",
-      "status": "done",
-      "created": "2026-11-30T06:47:09Z",
-      "revised": "2026-11-30T08:31:22Z",
-      "released": "2026-11-30T08:31:35Z",
-      "profile": "light"
-    },
-    {
       "id": 1953,
       "handle": "T11",
       "slug": "webster-dag-style-batching",
@@ -285,7 +264,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "implement-row-name",
         "budget-only-verdict-sites"
       ],
       "isolated": false,
@@ -391,7 +369,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "implement-row-name",
         "loom-stop-races"
       ],
       "isolated": false,
@@ -515,13 +492,11 @@
         "board"
       ],
       "issues": [],
-      "depends_on": [
-        "implement-row-name"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe orch told the operator that project P6 `intake-motifs` was empty and offered to remove it, while draft task T17 `keep-landed-run-records` sat in it.\nIt had looked for members by grepping `lym board list`'s JSON for `\"project\":\"intake-motifs\"` with a pattern that assumed a field order; the grep found nothing.\nThe operator notes the same mistake has happened before.\n\n`lym board list` has no project filter, its `--text` listing shows no project column, and `lym board get \u003cproject\u003e` does not list the project's members,\nso a session has no verb that answers \"what is in this project\" and falls back to text searches over JSON.\nThe project's `order` field is no full answer either, since membership is set by each entry's `project` field.\n\n## Idea\n\nGive the board a direct answer:\n- `lym board get \u003cproject\u003e` prints the project's members, each with handle, slug, kind and status, open entries and done ones apart.\n- `lym board list --project \u003cslug\u003e` keeps only the entries in that project, in `--text` as in JSON.\n- `lym board list --text` shows each entry's project.\n- A verb that removes a project refuses while it has open members, naming them.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-01T15:03:37Z",
       "revised": "2026-12-02T12:09:55Z",
       "released": "2026-12-02T12:09:59Z",
@@ -920,7 +895,6 @@
         323
       ],
       "depends_on": [
-        "implement-row-name",
         "budget-only-verdict-sites"
       ],
       "isolated": false,
@@ -978,29 +952,6 @@
       "revised": "2026-12-02T09:37:33Z"
     },
     {
-      "id": 2133,
-      "handle": "T3",
-      "slug": "implement-row-name",
-      "title": "Rename the implementer row Webster to Weave, showing the implementer beside it",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shed",
-        "loom",
-        "webster",
-        "weaver"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The row shows Webster while Weaver runs it; the shared row name Weave, the implementer shown beside it",
-      "body": "## Operator decisions (2026-12-02)\n\n- The implementer row gets one shared name that fits both implementers, rather than a name that changes with the implementer.\n- The name is `Weave`, from `docs/reference/weaving-glossary.md`: the act both Webster and Weaver do.\n  It sits close to `Weaver`, and the operator took it anyway, since the implementer shown beside it tells them apart.\n\n## Seen (2026-12-02)\n\n`keep-landed-run-records` was implemented by Weaver, but the board and the run's overview showed its state as `Webster`.\nTapestry's implementer row is named `Webster` (`NameWebster` in `internal/loomshed/loomshed.go`),\nwhile the row runs either Webster or Weaver (`internal/weaverengine/doc.go`).\n\n## Idea\n\n- Rename the row `Webster` to `Weave`.\n- The overview and the board show the implementer beside the row: `Weave · Weaver` or `Weave · Webster`.\n- `docs/reference/weaving-glossary.md` marks `weaving` taken by the row, and lym's glossary gains the row's term.\n- The rename is a task of its own: mechanical, by script, run alone with no other run in flight,\n  since the row name sits in status files, recipe config, history and stencils.\n",
-      "status": "done",
-      "created": "2026-12-02T09:41:44Z",
-      "revised": "2026-12-02T09:44:12Z",
-      "released": "2026-12-01T15:07:31Z"
-    },
-    {
       "id": 2134,
       "handle": "T15",
       "slug": "claude-accounts-design",
@@ -1046,12 +997,11 @@
         "cli"
       ],
       "issues": [],
-      "depends_on": [
-        "implement-row-name"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "The overview shows each batch of Webster or Weaver with its cards, state, duration and how many remain",
       "body": "## Seen (2026-12-02)\n\nWhile Webster or Weaver implements, neither the overview nor the implementer pane shows how far the row has come.\nWeaver runs one agent per batch, as it should, but gives no sign of which batch it is on or how many are left.\nWebster shows the same gap.\n\n## Idea\n\nUnder the implementer row in the overview, such as `Weave: Weaver` once `implement-row-name` lands, show per batch:\n\n- the cards it holds;\n- whether it has run, is running or waits;\n- how long each finished batch took;\n- how many batches are left.\n\nBoth implementers, Webster and Weaver, show it the same way.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-02T09:47:23Z",
       "revised": "2026-12-02T11:35:39Z",
       "released": "2026-12-02T12:09:57Z"
@@ -1166,9 +1116,7 @@
         "webster"
       ],
       "issues": [],
-      "depends_on": [
-        "implement-row-name"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nTapestry is motif followed by jacquard, but its config is not split that way (operator, 2026-11-30):\n\n- `tapestry.yaml` (`internal/loomengine/tapestry.yaml`) holds `plan`, `plan_ahead`, `implementer` and `parts`.\n  Every one of them governs a row after Discussion, so all of it is jacquard's config,\n  and a jacquard run reads its implementer from `tapestry.implementer`.\n- Discussion's settings, motif's part, live in `loom.yaml` under `discussion:` (`internal/loomengine/template.yaml`).\n\n## Idea\n\nConfig follows the recipes:\n\n- `tapestry.yaml` becomes `jacquard.yaml`, with its keys unchanged under the new module name.\n- `loom.discussion` becomes `motif` config.\n- Tapestry gets no config of its own: it runs motif's settings, then jacquard's.\n\n## Found while scoping it (2026-12-02)\n\nThe move is no mechanical rename.\n`implement-row-name` took it on and its writer stopped before starting it:\n\n- The old settings sit in `tapestry.yaml` in `_bolt` and in every worktree's weft, and in the local and machine layers.\n- `profiles.yaml` nests them per recipe, such as `{tapestry: {loom: {discussion: ...}, tapestry: {plan: ...}}}`.\n- Board `run_settings` hold `tapestry.implementer`, and `_bolt`'s `loom.yaml` holds `discussion.reviewer_fan`.\n- lym's key move tables move keys only inside one module.\n  An automatic move from `tapestry` to `jacquard` and from `loom.discussion` to `motif` needs cross-module machinery in hubreconcile, configsync, profiles and run_settings.\n- Refusing the old names instead, with a way forward, would stop every lym on every hub until each layer is moved by hand.\n\nThe design of the cross-module move is open, and it touches the same config loading as `config-version-skew`.\n",
