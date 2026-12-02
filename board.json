@@ -500,7 +500,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `full-autonomy-dobby-check`.\n\nTakes: Every new stall kind from chase-arbiter-unsettled-halt (D4, D5) and chase-idle-gate-overrun (D6, D7, D8), with their stall records, chase lines, awake-time intervals and severe posts.\nDelivers: D1's remaining steps: every new kind running on the dobby's probe tick under true and full and, across a dobby restart, never repeating a chase or a severe post. D9's remaining steps: each chase line naming the run, what is stuck, since when and its kind's action; the severe kinds (the three existing kinds, D4, D5, D7) and the slow kinds (D6, D8); a chase of a severe kind at a stop key, or at a row for a running run, covering every later stall at that key while it stands, and a slow kind's chase covering only slow kinds; covered stalls chased on their own interval once the cover ends; a covering stall held by a pause covering nothing once the pause lifts, with each never-chased covered stall chased from the lift as liftStall treats an unchased stall; a chased stall leaving the severe memory when it ends; the three existing kinds kept on wall-clock intervals; contracts/orchrole/role-autonomy.md's Chases section naming each new kind with its action. The tier0 test the D1, D9 criterion names.\nExports: No new symbol: the severe memory's kind class and cover rules over every stall kind.\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 470 changed lines)\n- contracts/orchrole (about 30 changed lines)\n",
-      "status": "running · PR-Review",
+      "status": "landing · Finalize",
       "created": "2026-11-30T16:41:51Z",
       "revised": "2026-11-30T16:41:51Z",
       "released": "2026-12-01T15:09:10Z",
