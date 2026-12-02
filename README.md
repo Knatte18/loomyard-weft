@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 17:42 UTC; every age below is as of then.
+Rendered 2026-12-02 17:44 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,8 +18,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 8% used, resets Dec 9 13:00 UTC, read 0m ago |
-| `account2` | 5h 5% used, resets Dec 2 22:00 UTC, read 11m ago · 7d 1% used, resets Dec 9 16:00 UTC, read 11m ago |
-| New worktree's account | `account2`: five_hour: 95% headroom, resets in 4h17m, 22.2%/h |
+| `account2` | 5h 5% used, resets Dec 2 22:00 UTC, read 13m ago · 7d 1% used, resets Dec 9 16:00 UTC, read 13m ago |
+| New worktree's account | `account2`: five_hour: 95% headroom, resets in 4h15m, 22.3%/h |
 | Warning | the machine file holds the retired keys claude.registered_accounts, which read as absent; the accounts are registered with `lym claude account register <n>`; way forward: lym config claude --layer machine --unset registered_accounts |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -41,7 +41,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Finalize narrows tier0 on a moved parent, and nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 1d<br>5h | gate, landing |
+| E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Finalize narrows tier0 on a moved parent, and nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 1d<br>6h | gate, landing |
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (7)
 
@@ -97,11 +97,11 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **An intake agent started by lym board intake start, issue author trust, and a board guard and outsider mark for the intake strand** | [`intake-agent-guard`](design-intake-agent-guard.md)<br>[Sketch](decision-intake-agent-guard.md) | darn · light | T20 |  |  | 42m<br>42m | board, git, shuttle, stencil, orch, cwd |
-| T5 | `draft` **Under full autonomy the dobby starts intake on a timer, concludes the intake agent, and lists bug notes to the orch for triage** | [`dobby-intake-triage`](design-dobby-intake-triage.md)<br>[Sketch](decision-dobby-intake-triage.md) | darn · light | T1<br>T7 |  |  | 42m<br>42m | dobby, board, cwd |
-| T8 | `draft` **One rolling event record per hub in Bolt, written by every board write and every replay loss** | [`hub-event-record`](design-hub-event-record.md)<br>[Sketch](decision-hub-event-record.md) | darn · solid | T5<br>T28 |  |  | 42m<br>42m | fabric, board, batten, dobby, report, cwd, testkit, pattern |
-| T10 | `draft` **Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy** | [`hub-event-writers`](design-hub-event-writers.md)<br>[Sketch](decision-hub-event-writers.md) | darn · light | T8<br>T9 |  |  | 42m<br>42m | config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle |
-| T11 | `draft` **lym report digest renders a span of the hub event record as a short summary grouped by entry** | [`hub-event-digest`](design-hub-event-digest.md)<br>[Sketch](decision-hub-event-digest.md) | darn · light | T8 |  |  | 42m<br>42m | report |
+| T1 | `draft` **An intake agent started by lym board intake start, issue author trust, and a board guard and outsider mark for the intake strand** | [`intake-agent-guard`](design-intake-agent-guard.md)<br>[Sketch](decision-intake-agent-guard.md) | darn · light | T20 |  |  | 43m<br>43m | board, git, shuttle, stencil, orch, cwd |
+| T5 | `draft` **Under full autonomy the dobby starts intake on a timer, concludes the intake agent, and lists bug notes to the orch for triage** | [`dobby-intake-triage`](design-dobby-intake-triage.md)<br>[Sketch](decision-dobby-intake-triage.md) | darn · light | T1<br>T7 |  |  | 43m<br>43m | dobby, board, cwd |
+| T8 | `draft` **One rolling event record per hub in Bolt, written by every board write and every replay loss** | [`hub-event-record`](design-hub-event-record.md)<br>[Sketch](decision-hub-event-record.md) | darn · solid | T5<br>T28 |  |  | 43m<br>43m | fabric, board, batten, dobby, report, cwd, testkit, pattern |
+| T10 | `draft` **Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy** | [`hub-event-writers`](design-hub-event-writers.md)<br>[Sketch](decision-hub-event-writers.md) | darn · light | T8<br>T9 |  |  | 43m<br>43m | config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle |
+| T11 | `draft` **lym report digest renders a span of the hub event record as a short summary grouped by entry** | [`hub-event-digest`](design-hub-event-digest.md)<br>[Sketch](decision-hub-event-digest.md) | darn · light | T8 |  |  | 43m<br>43m | report |
 
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (7)
 
@@ -190,15 +190,20 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | darn · docs | Darn-Write | neve |  | 2d<br>54m | farm, gate |
+| T3 | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | darn · docs | Darn-Write | neve |  | 2d<br>56m | farm, gate |
 
-### Enhancements (3)
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | `draft` **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) | darn |  |  |  | 26m<br>0m | gate, farm |
+
+### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E4 |  | **A farm lease hosts the budget re-run of its own attempt** | [`farm-lease-budget-rerun`](design-farm-lease-budget-rerun.md) |  | 1h<br>1h | gate |
-| E5 |  | **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) |  | 24m<br>0m | gate, farm |
-| E11 |  | **One script on Septim, and lym on Neve starts the farm over SSH** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 1d<br>49m | farm, gate |
+| E11 |  | **One script on Septim, and lym on Neve starts the farm over SSH** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 1d<br>51m | farm, gate |
 
 ### Features (2)
 
@@ -241,5 +246,5 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
-| E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 3d<br>50m | weaver |
-| E6 |  | **Replay recorded GitHub answers in the PR-review verb tests**<br>• Swap pr-review-pair-verb tests hand-written GitHub answers for recordings from one approved tier3 run | [`prreview-github-recordings`](design-prreview-github-recordings.md) | T13 |  | 4m<br>4m | fabric, shuttle |
+| E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 3d<br>52m | weaver |
+| E6 |  | **Replay recorded GitHub answers in the PR-review verb tests**<br>• Swap pr-review-pair-verb tests hand-written GitHub answers for recordings from one approved tier3 run | [`prreview-github-recordings`](design-prreview-github-recordings.md) | T13 |  | 6m<br>6m | fabric, shuttle |

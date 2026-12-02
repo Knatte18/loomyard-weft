@@ -1,6 +1,6 @@
 # Each gate chooses where it runs: auto, local or farm
 
-`gate-host-choice` · Note · enhancement, gate, farm
+`gate-host-choice` · Task · enhancement, gate, farm · draft
 
 ## Seen (2026-12-02)
 
@@ -18,7 +18,12 @@ Gates run from many places all the time, so `auto` stays the default everywhere;
 
 ## Design
 
-- A per-gate key, `gate.gates.<key>.host: auto | local | farm`, and a `--host` flag on `lym gate test` that overrides it for one call.
+- One setting, `host: auto | local | farm`, set and inherited the way lym's other run settings are,
+  such as `beam.pull_request` and a task's `account`:
+  a task's value, else its project's, else P0's, which is the hub's default, `auto`.
+  No value means inherit from the level above.
+  No per-gate key (operator, 2026-12-02).
+- A `--host` flag on `lym gate test` overrides it for one call.
 - `auto` is today's choice in `farmchoice.go`: the machine expected to finish first.
 - `local` never asks the farm.
 - `farm` waits for a farm slot, and runs on this machine when no farm is connected, so a gate never waits on an absent farm.
