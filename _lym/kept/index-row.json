@@ -1,0 +1,17 @@
+{
+  "slug": "gate-host-choice",
+  "handle": "T2",
+  "title": "Each gate chooses where it runs: auto, local or farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "93abe2e0a94cd3c1e2721c8857fe6fbb028d322a",
+  "landing_time": "2026-12-02T18:32:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
