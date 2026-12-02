@@ -70,12 +70,6 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Automatic intake and bug triage under full autonomy** | [`intake-under-full-autonomy`](design-intake-under-full-autonomy.md) | T5 |  | 1d<br>1d | dobby, board, orch |
 
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T3 | **The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included** | [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)<br>[Sketch](decision-chase-arbiter-unsettled-halt.md) |  | 1d<br>16h | dobby, shuttle, batten |
-
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (1)
 
 [`fabric-core`](design-fabric-core.md) · Age 5d · Owner `neve`

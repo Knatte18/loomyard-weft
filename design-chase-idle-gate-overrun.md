@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-chase-idle-gate-overrun.md)
 
-Depends on: [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)
-
 Filed from the Sketch `full-autonomy-dobby-check`.
 
 Takes: chase-arbiter-unsettled-halt's new kinds, run view and stall records; darn-gate-time-cut's verify marker (internal/verifytree/marker.go, Started) and gate slots; dependency-await-realign's plan-ahead parked mark (internal/loomshed/dependencyawait.go).
