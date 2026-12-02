@@ -18,8 +18,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 8% used, resets Dec 9 13:00 UTC, read 0m ago |
-| `account2` | 5h 5% used, resets Dec 2 22:00 UTC, read 2m ago · 7d 1% used, resets Dec 9 16:00 UTC, read 2m ago |
-| New worktree's account | `account2`: five_hour: 95% headroom, resets in 4h30m, 21.1%/h |
+| `account2` | 5h 5% used, resets Dec 2 22:00 UTC, read 0m ago · 7d 1% used, resets Dec 9 16:00 UTC, read 0m ago |
+| New worktree's account | `account2`: five_hour: 95% headroom, resets in 4h29m, 21.2%/h |
 | Warning | the machine file holds the retired keys claude.registered_accounts, which read as absent; the accounts are registered with `lym claude account register <n>`; way forward: lym config claude --layer machine --unset registered_accounts |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 Cut gate, test and verify time](project-gate-time-down.md) (2)
 
-[`gate-time-down`](design-gate-time-down.md) · Age 2d · Owner `neve`
+[`gate-time-down`](design-gate-time-down.md) · Age 2d · Lane `fast` · Owner `neve`
 
 The findings and fixes that bring gate, test and verify time back down
 
@@ -105,7 +105,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (7)
 
-[`fabric-core`](design-fabric-core.md) · Age 5d · Owner `neve`
+[`fabric-core`](design-fabric-core.md) · Age 5d · Lane `fast` · Owner `neve`
 
 ### Layer A (1)
 
@@ -157,7 +157,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A running older build survives a newer build's config, and reinterpretation can move a pin to a new default** | [`config-version-skew`](design-config-version-skew.md) | darn | Code-Bouncer | neve |  | 23h<br>5h | config, gate, reconcile, docs, pattern |
+| T7 | **A running older build survives a newer build's config, and reinterpretation can move a pin to a new default** | [`config-version-skew`](design-config-version-skew.md) | darn | Describe | neve |  | 23h<br>5h | config, gate, reconcile, docs, pattern |
 
 ### Layer H (1)
 
@@ -184,21 +184,21 @@ The findings and fixes that bring gate, test and verify time back down
 
 ## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (6)
 
-[`gate-farm`](design-gate-farm.md) · Age 3d · Owner `neve`
+[`gate-farm`](design-gate-farm.md) · Age 3d · Lane `fast` · Owner `neve`
 
 ### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | darn · docs | Darn-Write | neve |  | 2d<br>41m | farm, gate |
+| T3 | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | darn · docs | Darn-Write | neve |  | 2d<br>42m | farm, gate |
 
 ### Enhancements (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E4 |  | **A farm lease hosts the budget re-run of its own attempt** | [`farm-lease-budget-rerun`](design-farm-lease-budget-rerun.md) |  | 1h<br>1h | gate |
-| E5 |  | **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) |  | 11m<br>11m | gate, farm |
-| E11 |  | **One script on Septim, and lym on Neve starts the farm over SSH** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 1d<br>36m | farm, gate |
+| E5 |  | **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) |  | 12m<br>12m | gate, farm |
+| E11 |  | **One script on Septim, and lym on Neve starts the farm over SSH** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 1d<br>37m | farm, gate |
 
 ### Features (2)
 
@@ -228,7 +228,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | T30 |  |  | 1d<br>3h | claude, gate, testkit |
+| T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | T30 |  |  | 1d<br>4h | claude, gate, testkit |
 
 ### Research (1)
 
