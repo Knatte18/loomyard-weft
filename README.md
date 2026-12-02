@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 18:51 UTC; every age below is as of then.
+Rendered 2026-12-02 18:52 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -34,17 +34,17 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **lym gate report shows gate fixer time, hand-backs and timeouts**<br>• Extend lym gate report with the kept gate fixer episodes, the half fixer-outcome-record narrowed away | [`gate-report-fixer-episodes`](design-gate-report-fixer-episodes.md) | darn · light | Darn-Write | neve |  | 34m<br>2m | gate, loom |
+| T2 | **lym gate report shows gate fixer time, hand-backs and timeouts**<br>• Extend lym gate report with the kept gate fixer episodes, the half fixer-outcome-record narrowed away | [`gate-report-fixer-episodes`](design-gate-report-fixer-episodes.md) | darn · light | Darn-Write | neve |  | 34m<br>3m | gate, loom |
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (6)
 
 `claude-accounts` · Age 9h · Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T23 | **Claude account usage moves machine-wide, and every launch's status line records its account, kind, model and launch in a session ledger and sample log** | [`account-usage-ledger`](design-account-usage-ledger.md)<br>[Sketch](decision-account-usage-ledger.md) | darn · light |  | 1 |  | 6h<br>6h | claude, cwd, shuttle, pattern |
+| T23 | **Claude account usage moves machine-wide, and every launch's status line records its account, kind, model and launch in a session ledger and sample log** | [`account-usage-ledger`](design-account-usage-ledger.md)<br>[Sketch](decision-account-usage-ledger.md) | darn · light | starting · Worktree-Create | neve |  | 6h<br>6h | claude, cwd, shuttle, pattern |
 
 ### Layer A (1)
 
@@ -216,7 +216,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T33 | **Config modules motif and jacquard replace tapestry and loom.discussion, moved by a cross-module move table** | [`motif-jacquard-config`](design-motif-jacquard-config.md)<br>[Sketch](decision-motif-jacquard-config.md) | jacquard · solid | Plan-Burler-Review | neve | `1` | 5h<br>5h | config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern |
+| T33 | **Config modules motif and jacquard replace tapestry and loom.discussion, moved by a cross-module move table** | [`motif-jacquard-config`](design-motif-jacquard-config.md)<br>[Sketch](decision-motif-jacquard-config.md) | jacquard · solid | Plan-Burler-Fix | neve | `1` | 5h<br>5h | config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern |
 
 ### Layer C (1)
 
