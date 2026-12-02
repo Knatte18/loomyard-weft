@@ -2,9 +2,13 @@
 
 `project-lanes` · Note · feature, board, dobby
 
-## Operator decision (2026-12-02)
+## Operator decisions (2026-12-02)
 
-Lanes such as `fast` become a board feature, so the fast lane is no longer a rule the orch must remember.
+- Lanes such as `fast` become a board feature, so the fast lane is no longer a rule the orch must remember.
+- The fast lane never starts a run past `max_runs`, which keeps the gates from overload; it only takes the first free slot.
+- A fast-lane project whose released tasks all wait on other entries counts as dry, and the orch gets the notice.
+- When several fast-lane projects lack a run at once, they take free slots among themselves in plain queue order.
+- When this lands, the fast-lane rule in heddle is removed or rewritten to point at the lane field.
 
 ## Seen (2026-12-02)
 
@@ -13,11 +17,10 @@ It lives only as an orch rule in heddle: the orch checks it by hand after each l
 and the dobby starts the release queue in queue order with no regard to it.
 Which projects are in the lane changes over time, but the rule itself does not.
 
-## Idea
+## Design
 
 - A project carries a `lane` field, set with a board write; `fast` is the first lane.
-- The dobby keeps each fast-lane project with one run going:
-  when a slot frees, a released task of a fast-lane project whose project has no run going starts before the rest of the queue.
-- When a fast-lane project has no released task left, the dobby posts the orch a notice naming it,
+- When a slot under `max_runs` frees, a startable released task of a fast-lane project with no run going starts before the rest of the queue.
+- When a fast-lane project has no startable released task left, the dobby posts the orch a notice naming it,
   so the orch proposes its next task to the operator.
 - `lym board list --text` and the README show each project's lane.
