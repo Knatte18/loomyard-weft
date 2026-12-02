@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 14% used, resets Dec 9 13:00 UTC, read 0m ago |
 | `account2` | 5h 89% used, resets Dec 2 22:00 UTC, read 2m ago · 7d 12% used, resets Dec 9 16:00 UTC, read 2m ago |
-| New worktree's account | `account2`: five_hour: 11% headroom, resets in 1h41m, 6.5%/h |
+| New worktree's account | `account2`: five_hour: 11% headroom, resets in 1h41m, 6.6%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -66,7 +66,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Under full autonomy the dobby starts intake on a timer, concludes the intake agent, and lists bug notes to the orch for triage** | [`dobby-intake-triage`](design-dobby-intake-triage.md)<br>[Sketch](decision-dobby-intake-triage.md) | darn · light | halted · Code-Bouncer | neve | `1` | 3h<br>3h | dobby, board, cwd |
+| T5 | **Under full autonomy the dobby starts intake on a timer, concludes the intake agent, and lists bug notes to the orch for triage** | [`dobby-intake-triage`](design-dobby-intake-triage.md)<br>[Sketch](decision-dobby-intake-triage.md) | darn · light | Drift-Recheck | neve | `1` | 3h<br>3h | dobby, board, cwd |
 
 ### Layer D (1)
 
@@ -199,7 +199,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | `A` | 49m<br>48m | shuttle |
+| B2 |  | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | `A` | 49m<br>49m | shuttle |
 
 ### Enhancements (9)
 
