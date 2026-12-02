@@ -1,0 +1,415 @@
+diff --git a/contracts/stencils/gatefix/gatefix-body-card.md b/contracts/stencils/gatefix/gatefix-body-card.md
+index 65d2c1d78..19ecf549a 100644
+--- a/contracts/stencils/gatefix/gatefix-body-card.md
++++ b/contracts/stencils/gatefix/gatefix-body-card.md
+@@ -1,6 +1,6 @@
+ <!-- This is the job body of the cold fixer for a Webster card gate's red `lym gate test --gate card` call.
+      internal/gatefixer's RenderPrompt joins it behind the shared cold frame gatefix-frame-cold and fills it via internal/stencil.
+-     Its markers are required top-level {{.X}} substitutions ({{.worktree_root}}, {{.card_ids}}, {{.gate_call}}),
++     Its markers are required top-level {{.X}} substitutions ({{.worktree_root}}, {{.card_ids}}, {{.gate_call}}, {{.earlier_commits}}),
+      and stencil.FillOptional requires each to be non-empty.
+      There are no {{if}}/{{range}} conditionals in this file. -->
+ 
+@@ -10,6 +10,15 @@ An implementer fork's card gate call failed, and the report names each failure.
+ The fork is implementing the card or cards `{{.card_ids}}` of the plan, and it has not committed them yet: their uncommitted change is in the worktree.
+ You fix the code the failures point at.
+ 
++## The earlier commits
++
++The task branch already holds these commits beyond its parent branch, oldest first: the plan's earlier cards and the fixes made since.
++
++{{.earlier_commits}}
++
++A failure in code the fork's uncommitted diff does not touch often comes from one of them.
++Read such a commit with `git show <commit>` before you change the code it touched.
++
+ ## The rules
+ 
+ Your session's working directory already is the worktree root, `{{.worktree_root}}`: run every Bash command from there, give the paths in Bash commands worktree-relative, and follow the gate rule in {{template "engine-standing-instructions"}} for `cd` and for quick checks.
+@@ -45,4 +54,6 @@ You never run a Bash call in the background.
+     Its call takes `-C <the module's worktree-relative directory>` right after `lym gate test` or `go vet`.
+ - Never run the whole card gate call `{{.gate_call}}`: it runs again over your tree after you end, and that run judges the fix.
+ 
++{{template "gatefix-fragment-stale-allowlist"}}
++
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/gatefix/gatefix-body-darn.md b/contracts/stencils/gatefix/gatefix-body-darn.md
+index ca261684a..1417e5b3e 100644
+--- a/contracts/stencils/gatefix/gatefix-body-darn.md
++++ b/contracts/stencils/gatefix/gatefix-body-darn.md
+@@ -28,6 +28,8 @@ You never run a Bash call in the background.
+ - Re-run the check that failed first, then run `{{.fix_gate}}` as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports.
+ - Leave the worktree clean: no uncommitted change may remain when you write your reply.
+ 
++{{template "gatefix-fragment-stale-allowlist"}}
++
+ {{template "loom-fragment-loosened-check"}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/gatefix/gatefix-fragment-stale-allowlist.md b/contracts/stencils/gatefix/gatefix-fragment-stale-allowlist.md
+new file mode 100644
+index 000000000..80b9f129d
+--- /dev/null
++++ b/contracts/stencils/gatefix/gatefix-fragment-stale-allowlist.md
+@@ -0,0 +1,11 @@
++<!-- This is the stale-allowlist rule every cold fixer that changes code follows.
++     Each such fixer's job body includes this fragment by name, with no pipeline.
++     It declares no marker and no engine block. -->
++
++## A guard's stale allowlist entry
++
++A guard or lint that checks the code against a list of allowed sites, such as an allowlist, an exemption table or a pinned path, fails when an earlier commit moved or renamed an allowed site.
++Before you change code a guard flags, read the commits that touched the flagged file and the guard's list, with `git log -- <path>` and `git show <commit>`.
++When a commit moved or renamed the site an entry names and kept its behaviour, update the entry to the site's new file or name, and change nothing in the code it allows.
++Never change the behaviour of product code to satisfy a guard.
++When you cannot tell whether the entry is stale or the guard caught a real fault, change neither: leave the failure, and name in your reply the entry, the code and the two ways to clear it.
+diff --git a/contracts/stencils/markers_test.go b/contracts/stencils/markers_test.go
+index e5927e03d..2ba144993 100644
+--- a/contracts/stencils/markers_test.go
++++ b/contracts/stencils/markers_test.go
+@@ -84,7 +84,8 @@ func TestStencils_TopLevelMarkers(t *testing.T) {
+ 		{"gatefix-body-darn", GatefixBodyDarn, []string{"decision_record_path", "fix_gate", "worktree_root"}},
+ 		{"gatefix-body-plan", GatefixBodyPlan, []string{"lens_review_path", "plan_dir", "recheck_command"}},
+ 		{"gatefix-body-discussion", GatefixBodyDiscussion, []string{"decision_record_path", "recheck_command", "relevant_path", "support_log_path"}},
+-		{"gatefix-body-card", GatefixBodyCard, []string{"card_ids", "gate_call", "worktree_root"}},
++		{"gatefix-body-card", GatefixBodyCard, []string{"card_ids", "earlier_commits", "gate_call", "worktree_root"}},
++		{"gatefix-fragment-stale-allowlist", GatefixFragmentStaleAllowlist, nil},
+ 		{"webster-template-plan-fix", WebsterTemplatePlanFix, []string{"edit_directive", "friction_directive", "parent_directive", "plan_dir", "record_path", "reply_path", "specs_dir", "worktree_root"}},
+ 		{"bouncer-template-escalation", BouncerTemplateEscalation, []string{"cause", "cause_detail", "decide_options", "decision_record_path", "judge_stencil_path", "ledger_path", "review_path", "round", "segment", "slug", "verdict_path", "worktree"}},
+ 		{"bouncer-template-verify", BouncerTemplateVerify, []string{"edit_directive", "fixed_findings", "fixer_report_path", "ledger_entries", "ledger_path", "parent_directive", "review_path", "round", "verification_path", "worktree"}},
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index 63f416606..abaa9c730 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -966,6 +966,13 @@ var GatefixBodyDiscussion []byte
+ //go:embed gatefix/gatefix-body-card.md
+ var GatefixBodyCard []byte
+ 
++// GatefixFragmentStaleAllowlist is the rule for a guard's stale allowlist entry.
++// A cold fixer updates the entry or names the choice, and never changes product behaviour to satisfy the guard.
++// Every job body of a cold fixer that changes code includes it.
++//
++//go:embed gatefix/gatefix-fragment-stale-allowlist.md
++var GatefixFragmentStaleAllowlist []byte
++
+ // registryEntry pairs one stencil's registered name with the embedded default bytes behind it.
+ type registryEntry struct {
+ 	name string
+@@ -1139,6 +1146,7 @@ var entries = []registryEntry{
+ 	{"gatefix-body-plan", &GatefixBodyPlan},
+ 	{"gatefix-body-discussion", &GatefixBodyDiscussion},
+ 	{"gatefix-body-card", &GatefixBodyCard},
++	{"gatefix-fragment-stale-allowlist", &GatefixFragmentStaleAllowlist},
+ }
+ 
+ // roleOpeningStencils maps each spawned role other than the orch to the stencils that open its session.
+diff --git a/contracts/stencils/weaver/weaver-body-verify-fix.md b/contracts/stencils/weaver/weaver-body-verify-fix.md
+index eba90e06a..b8018e2ed 100644
+--- a/contracts/stencils/weaver/weaver-body-verify-fix.md
++++ b/contracts/stencils/weaver/weaver-body-verify-fix.md
+@@ -41,6 +41,8 @@ You never run a Bash call in the background, and you end your turn only after yo
+ - Never run the plan-level verify yourself: Weaver runs it again once you end.
+ - Leave the worktree clean: no uncommitted change may remain when you end your turn.
+ 
++{{template "gatefix-fragment-stale-allowlist"}}
++
+ {{template "loom-fragment-loosened-check"}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/webster/webster-body-verify-fix.md b/contracts/stencils/webster/webster-body-verify-fix.md
+index fa74f2df8..b66d0cadc 100644
+--- a/contracts/stencils/webster/webster-body-verify-fix.md
++++ b/contracts/stencils/webster/webster-body-verify-fix.md
+@@ -41,6 +41,8 @@ You never run a Bash call in the background, and you end your turn only after yo
+ - Before your final action, run `{{.fix_gate}}` as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports.
+ - Leave the worktree clean: no uncommitted change may remain when you end your turn.
+ 
++{{template "gatefix-fragment-stale-allowlist"}}
++
+ {{template "loom-fragment-loosened-check"}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/internal/fabricengine/beamline.go b/internal/fabricengine/beamline.go
+index 757269d37..5135a7315 100644
+--- a/internal/fabricengine/beamline.go
++++ b/internal/fabricengine/beamline.go
+@@ -1,4 +1,4 @@
+-// beamline.go reads the commits on a beam pair's first-parent line beyond its parent branch.
++// beamline.go reads the commits on a worktree pair's first-parent line beyond its parent branch, a beam pair among them.
+ // It also lists the part of that line that a merged pull request lacks.
+ 
+ package fabricengine
+@@ -15,7 +15,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
+-// LineCommit is one commit on a beam pair's first-parent line.
++// LineCommit is one commit on a worktree pair's first-parent line.
+ type LineCommit struct {
+ 	// SHA is the commit's full hex object name.
+ 	SHA string
+@@ -31,10 +31,11 @@ type LineCommit struct {
+ 	RecordsOnly bool
+ }
+ 
+-// BeamLineCommits lists the commits on the beam pair's first-parent line that its merge base with parentBranch lacks.
++// BeamLineCommits lists the commits on a worktree pair's first-parent line that its merge base with parentBranch lacks.
++// A beam pair is one such pair.
+ // They are oldest first.
+-// The first-parent line holds what landed on the beam branch itself:
+-// a squash or merge of each member, each merge from the parent, and each commit made on the beam directly.
++// The first-parent line holds what landed on the pair's branch itself:
++// a squash or merge of each member of a beam, each merge from the parent, and each commit made on the branch directly.
+ // It never holds the commits a merge brought in.
+ // An empty parentBranch, meaning a pair with no origin record, is refused.
+ // The error names the way forward: make the beam through `lym beam create`.
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index 69ecaa21a..a73eeff7e 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -52,7 +52,8 @@
+ // `Fabric.RemoteOnlyCommits` reads the warp origin's branch of the checkout's own name.
+ // It returns that remote tip and the commits on it that HEAD lacks, newest first.
+ // It mutates no ref except the remote-tracking refs its fetch refreshes.
+-// `BeamLineCommits` and `BeamCommitsPast` (beamline.go) read a beam pair's own first-parent line.
++// `BeamLineCommits` and `BeamCommitsPast` (beamline.go) read a worktree pair's first-parent line past its parent branch.
++// A beam pair is one such pair.
+ // Records-only commits, lym's own bookkeeping, are never a landing of work.
+ //
+ // # Origin reconcile
+diff --git a/internal/gatecli/cardfixer.go b/internal/gatecli/cardfixer.go
+index f62763efb..a3df3163c 100644
+--- a/internal/gatecli/cardfixer.go
++++ b/internal/gatecli/cardfixer.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/languageconfig"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+@@ -34,6 +35,12 @@ const (
+ 	fixerBodyStencil = "gatefix-body-card"
+ 	// cardFixerProgram is the program name the card fixer's reply probe signs with.
+ 	cardFixerProgram = "GATE"
++	// noEarlierCommits is the earlier-commit list of a task branch that holds no commit of its own beyond its parent branch.
++	noEarlierCommits = "none"
++	// unreadEarlierCommits is the earlier-commit list when the task branch's commits cannot be read.
++	unreadEarlierCommits = "none could be read; `git log` lists the branch's history"
++	// shortSHALength is how many characters of a commit's object name the earlier-commit list shows.
++	shortSHALength = 12
+ )
+ 
+ // cardFixerKit is what the detached runner needs to hand a red call to a cold fixer.
+@@ -51,6 +58,10 @@ type cardFixerKit struct {
+ 	skills []string
+ 	// engine is the engine model launches on, which the fixer's prompt is rendered for.
+ 	engine string
++	// earlierCommits reads the markdown list of the commits the task branch holds beyond its parent branch,
++	// so the fixer sees what the plan's earlier cards moved.
++	// It reads git on each call, so it is called only when a fixer is spawned.
++	earlierCommits func() string
+ }
+ 
+ // wallClock is the real time source of a fixer's wait.
+@@ -142,6 +153,8 @@ func newStrandRig(location *lymcwd.Location) (strandRig, error) {
+ // The kit's fixer is a strand over the worktree's reed geometry, registered under the slug with the gate fixer role.
+ // Its model is the one the key's `fixer` names, and its timeout is gate.fixer_timeout_min.
+ // Its stencils and language skills come from the hub.
++// Its earlier-commit list holds the task branch's commits beyond its parent branch.
++// That list is read when the fixer is spawned.
+ // A call outside a hub, or one whose verdict stands, returns false.
+ // A config or model that cannot be loaded or resolved is an error.
+ func newCardFixer(request detachRequest) (cardFixerKit, bool, error) {
+@@ -195,16 +208,51 @@ func newCardFixer(request detachRequest) (cardFixerKit, bool, error) {
+ 	})
+ 	model := shuttleengine.NewModelChoice(resolved)
+ 	return cardFixerKit{
+-		fixer:        fixer,
+-		timeout:      cfg.FixerTimeout(),
+-		worktreeRoot: location.WorktreePath(),
+-		stencilsDir:  fabriclayout.StencilsDir(location.HubPath),
+-		model:        model,
+-		skills:       language.Skills,
+-		engine:       rig.engines.EngineName(model),
++		fixer:          fixer,
++		timeout:        cfg.FixerTimeout(),
++		worktreeRoot:   location.WorktreePath(),
++		stencilsDir:    fabriclayout.StencilsDir(location.HubPath),
++		model:          model,
++		skills:         language.Skills,
++		engine:         rig.engines.EngineName(model),
++		earlierCommits: func() string { return earlierCommitList(location) },
+ 	}, true, nil
+ }
+ 
++// earlierCommitList renders the commits location's task branch holds beyond its parent branch as a markdown list.
++// A branch whose commits cannot be read is logged and renders unreadEarlierCommits, so the fixer still starts.
++func earlierCommitList(location *lymcwd.Location) string {
++	origin, _, err := fabricengine.ReadOrigin(location)
++	var line []fabricengine.LineCommit
++	if err == nil {
++		line, err = fabricengine.BeamLineCommits(location, origin.ParentBranch)
++	}
++	if err != nil {
++		logger.Warn("gate test: could not list the task branch's earlier commits for the card fixer", "cause", err)
++		return unreadEarlierCommits
++	}
++	return renderEarlierCommits(line)
++}
++
++// renderEarlierCommits renders line as a markdown list in line's order.
++// Each item is a commit's object name cut to shortSHALength characters, and its subject.
++// It leaves out a commit that changes only the pair's records.
++// It renders noEarlierCommits when no commit is left.
++func renderEarlierCommits(line []fabricengine.LineCommit) string {
++	var items []string
++	for _, commit := range line {
++		if commit.RecordsOnly {
++			continue
++		}
++		subject, _, _ := strings.Cut(commit.Message, "\n")
++		items = append(items, fmt.Sprintf("- `%s` %s", commit.SHA[:min(shortSHALength, len(commit.SHA))], subject))
++	}
++	if len(items) == 0 {
++		return noEarlierCommits
++	}
++	return strings.Join(items, "\n")
++}
++
+ // newFixerStopper builds the strand stop over request's worktree's reed geometry alone.
+ // It needs no fixer setting, so a live fixer an earlier run left stays stoppable.
+ // That holds when the key's `fixer` was emptied since, or the kit cannot be built.
+diff --git a/internal/gatecli/cardfixer_test.go b/internal/gatecli/cardfixer_test.go
+index 5638f0f0d..acbf359e7 100644
+--- a/internal/gatecli/cardfixer_test.go
++++ b/internal/gatecli/cardfixer_test.go
+@@ -1,5 +1,5 @@
+ // cardfixer_test.go covers the card fixer of the detached runner.
+-// It checks which requests hand a red verdict to a cold fixer.
++// It checks which requests hand a red verdict to a cold fixer, and the earlier-commit list the fixer reads.
+ // It also checks the runner's fixer phase over a scripted gate tree and a scripted fixer.
+ 
+ package gatecli
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/spf13/cobra"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gatefixer"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/parentdirective"
+@@ -60,6 +61,35 @@ func TestHandsOff(t *testing.T) {
+ 	}
+ }
+ 
++func TestRenderEarlierCommits(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	move := fabricengine.LineCommit{SHA: "0123456789abcdef0123", Message: "Move the write to its own file\n\nBody line."}
++	records := fabricengine.LineCommit{SHA: "fedcba9876543210fedc", Message: "Record the run", RecordsOnly: true}
++	fix := fabricengine.LineCommit{SHA: "1111111111112222", Message: "fix: allow the moved write"}
++	tests := []struct {
++		name string
++		line []fabricengine.LineCommit
++		want string
++	}{
++		{"NoCommits", nil, "none"},
++		{"RecordsOnlyCommitsAlone", []fabricengine.LineCommit{records}, "none"},
++		{"CodeCommitsInLineOrder", []fabricengine.LineCommit{move, records, fix}, "- `0123456789ab` Move the write to its own file\n- `111111111111` fix: allow the moved write"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := renderEarlierCommits(tt.line); got != tt.want {
++				t.Errorf("renderEarlierCommits() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
++
++// earlierCommitsOfRig is the earlier-commit list the fixer rig's kit carries.
++const earlierCommitsOfRig = "- `0123456789ab` Move the allowlisted write to its own file"
++
+ // fakeCardFixer is a scripted gatefixer.Fixer.
+ // It records the spec it is handed and the phase the run was in at its spawn and at its first wait,
+ // and it answers each call as its fields say.
+@@ -212,7 +242,7 @@ func (r *fixerRig) seams() detachSeams {
+ 			if r.kitErr != nil || !r.on {
+ 				return cardFixerKit{}, false, r.kitErr
+ 			}
+-			return cardFixerKit{fixer: r.fixer, timeout: time.Minute, worktreeRoot: "/work", stencilsDir: r.stencil, engine: r.engine}, true, nil
++			return cardFixerKit{fixer: r.fixer, timeout: time.Minute, worktreeRoot: "/work", stencilsDir: r.stencil, engine: r.engine, earlierCommits: func() string { return earlierCommitsOfRig }}, true, nil
+ 		},
+ 		fixerStopper: func(detachRequest) (func(string) error, error) {
+ 			return func(guid string) error {
+@@ -287,7 +317,7 @@ func TestRunWithFixer(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatal(err)
+ 		}
+-		for _, want := range []string{"lym gate test --gate=card --card=3-core --card=4", "3-core, 4", rig.run.path(fixerReplyFile), "/work", noParent} {
++		for _, want := range []string{"lym gate test --gate=card --card=3-core --card=4", "3-core, 4", rig.run.path(fixerReplyFile), "/work", noParent, earlierCommitsOfRig} {
+ 			if !strings.Contains(string(spec.Prompt), want) {
+ 				t.Errorf("the fixer's prompt lacks %q", want)
+ 			}
+diff --git a/internal/gatecli/detachfixer.go b/internal/gatecli/detachfixer.go
+index c59928120..d5a0b9a80 100644
+--- a/internal/gatecli/detachfixer.go
++++ b/internal/gatecli/detachfixer.go
+@@ -252,7 +252,8 @@ func (d detachRun) fixAndRerun(ctx context.Context, request detachRequest, gateT
+ 
+ // cardFixerSpec builds the launch of the fixer of request's red call.
+ // It renders the card body into the shared cold frame.
+-// The body fills in the gate call, the card ids named by the call's arguments, and the worktree root.
++// The body fills in the gate call and the card ids named by the call's arguments.
++// It also fills in the worktree root and the kit's earlier-commit list.
+ // The launch has no parent.
+ func cardFixerSpec(kit cardFixerKit, request detachRequest, reportPath, replyPath string) (gatefixer.Spec, error) {
+ 	cardIDs := "none"
+@@ -263,9 +264,10 @@ func cardFixerSpec(kit cardFixerKit, request detachRequest, reportPath, replyPat
+ 		StencilsDir: kit.stencilsDir,
+ 		BodyStencil: fixerBodyStencil,
+ 		BodyValues: map[string]string{
+-			"gate_call":     "lym gate test " + strings.Join(request.Args, " "),
+-			"card_ids":      cardIDs,
+-			"worktree_root": kit.worktreeRoot,
++			"gate_call":       "lym gate test " + strings.Join(request.Args, " "),
++			"card_ids":        cardIDs,
++			"worktree_root":   kit.worktreeRoot,
++			"earlier_commits": kit.earlierCommits(),
+ 		},
+ 		ReportPath: reportPath,
+ 		ReplyPath:  replyPath,
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index d8a0be1bb..6b6f2012c 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -854,6 +854,8 @@
+ //
+ // On a red verdict, once the slots are released, the runner writes the phase `fixing`.
+ // It writes the stderr report to `fixer-report.md` and spawns one fixer with the shared cold frame and the card body.
++// The body lists the commits the task branch holds beyond its parent branch, the plan's earlier cards among them,
++// so a fixer sees a move that left a guard's allowlist entry stale.
+ // It then runs the gate again.
+ // It appends the fixer's reply or the dead note to the re-run's stderr under `## Cold fixer reply`.
+ // A pass, an abandoned exit, a `card-verify` request and a refusal end with the first run's result.
+diff --git a/internal/shuttleparity/producers_test.go b/internal/shuttleparity/producers_test.go
+index d7261d5fb..53b07bfd6 100644
+--- a/internal/shuttleparity/producers_test.go
++++ b/internal/shuttleparity/producers_test.go
+@@ -515,9 +515,10 @@ func buildGateFixer(fx parityFixture, engine string) (shuttleengine.Spec, error)
+ 		StencilsDir: env.StencilsDir,
+ 		BodyStencil: standInGateFixerBody,
+ 		BodyValues: map[string]string{
+-			"gate_call":     "lym gate test --gate card --card 1-stand-in",
+-			"card_ids":      "1-stand-in",
+-			"worktree_root": worktree,
++			"gate_call":       "lym gate test --gate card --card 1-stand-in",
++			"card_ids":        "1-stand-in",
++			"worktree_root":   worktree,
++			"earlier_commits": "- `abc1234` an earlier commit",
+ 		},
+ 		ReportPath: standInPath(env, "gate-report.md"),
+ 		ReplyPath:  standInPath(env, "gate-fixer-reply.md"),
