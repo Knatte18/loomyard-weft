@@ -1,0 +1,17 @@
+{
+  "slug": "account-registry",
+  "handle": "T3",
+  "title": "A machine-wide Claude account registry, lym claude login and run, and one desktop launcher per registered account",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f1f9174824b9a4ea6ece012b25ea915bdff893e5",
+  "landing_time": "2026-12-02T16:39:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
