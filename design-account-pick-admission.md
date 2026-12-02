@@ -1,6 +1,6 @@
 # Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session
 
-`account-pick-admission` · Task · feature, claude, shuttle, dobby, batten, docs · running · Darn-Write
+`account-pick-admission` · Task · feature, claude, shuttle, dobby, batten, docs · running · Code-Bouncer
 
 Decision record: [Sketch](decision-account-pick-admission.md)
 
