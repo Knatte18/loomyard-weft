@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 09:21 UTC; every age below is as of then.
+Rendered 2026-12-02 09:22 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 93% used, resets Dec 2 13:00 UTC, read 0m ago |
 | `account2` | 5h 87% used, resets Dec 2 12:00 UTC, read 0m ago · 7d 47% used, resets Dec 2 16:00 UTC, read 0m ago |
-| New worktree's account | `account1`: seven_day: 7% headroom, resets in 3h38m, 1.9%/h |
+| New worktree's account | `account1`: seven_day: 7% headroom, resets in 3h37m, 1.9%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -40,7 +40,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **The gate fails a Go test package over its 60 s time budget** | [`test-package-time-budget`](design-test-package-time-budget.md)<br>[Sketch](decision-test-package-time-budget.md) |  | 13h<br>50m | gate, testkit |
+| S1 |  | **The gate fails a Go test package over its 60 s time budget** | [`test-package-time-budget`](design-test-package-time-budget.md)<br>[Sketch](decision-test-package-time-budget.md) |  | 13h<br>51m | gate, testkit |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (1)
 
@@ -89,7 +89,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T26 | **Cold gate fixer updates a stale allowlist entry instead of changing behaviour** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) | darn | Describe | neve |  | 1d<br>18h | gate |
+| T26 | **Cold gate fixer updates a stale allowlist entry instead of changing behaviour** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) | darn | PR-Review | neve |  | 1d<br>18h | gate |
 
 ### Layer A (1)
 
@@ -126,7 +126,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Farm update refusals name a working way forward and keep each build; per-tier counts keyed to the farm**<br>• Two farm update refusal bugs and the per-farm tier_parallel override, in the farm server and the gate farm caller | [`farm-refusals-and-tier-counts`](design-farm-refusals-and-tier-counts.md) | darn | Darn-Write | neve |  | 1h<br>7m | farm, gate, config |
+| T4 | **Farm update refusals name a working way forward and keep each build; per-tier counts keyed to the farm**<br>• Two farm update refusal bugs and the per-farm tier_parallel override, in the farm server and the gate farm caller | [`farm-refusals-and-tier-counts`](design-farm-refusals-and-tier-counts.md) | darn | Darn-Write | neve |  | 1h<br>8m | farm, gate, config |
 
 ### Research (1)
 
@@ -172,7 +172,7 @@ Owner `neve`
 | B4 |  | **An orch session runs on the account lym picks for its prime or beam**<br>• Orch launches and relaunches export CLAUDE_CONFIG_DIR from beam.account, and a verb moves a running orch to another account | [`orch-follows-beam-account`](design-orch-follows-beam-account.md) |  | 2h<br>2h | claude, orch, batten |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) |  | 1d<br>1d | loom |
 | B8 |  | **A beam sets its orch's account and its tasks' account apart, both inherited**<br>• Two account settings per beam or project: its own orch session and the tasks under it, each inherited downward | [`task-account-not-inherited`](design-task-account-not-inherited.md) |  | 1h<br>1h | claude, config, batten |
-| B9 |  | **Land pushes the landed tip to origin before its deploy**<br>• Land deployed before the landing pusher had pushed main, and halted; it should push now and wait for origin first | [`land-deploy-waits-for-push`](design-land-deploy-waits-for-push.md) |  | 22m<br>22m | batten, landing, deploy |
+| B9 |  | **Land pushes the landed tip to origin before its deploy**<br>• Land deployed before the landing pusher had pushed main, and halted; it should push now and wait for origin first | [`land-deploy-waits-for-push`](design-land-deploy-waits-for-push.md) |  | 23m<br>23m | batten, landing, deploy |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  | 1d<br>1d | shuttle, pattern |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) |  | 1d<br>18h | termwindow, desktop |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) |  | 1d<br>1d | darn, shuttle, loom |
@@ -195,7 +195,7 @@ Owner `neve`
 | E10 | L | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) |  |  | 16h<br>16h | report, gate |
 | E12 |  | **The board always shows the account a running task uses** | [`board-shows-picked-account`](design-board-shows-picked-account.md) |  |  | 15h<br>15h | board, claude |
 | E13 |  | **Review lenses stop asking for a test row per branch** | [`lenses-broad-tests`](design-lenses-broad-tests.md) |  |  | 2h<br>2h | lenses |
-| E14 |  | **lym runs only on named, numbered Claude accounts and logs each in with one verb**<br>• Drop the default login from lym, name accounts per hub and map names to machine account numbers, and add lym claude login | [`claude-accounts-named-no-default`](design-claude-accounts-named-no-default.md) |  |  | 1h<br>47m | claude, config, desktop |
+| E14 |  | **lym runs only on named, numbered Claude accounts and logs each in with one verb**<br>• Drop the default login from lym, name accounts per hub and map names to machine account numbers, and add lym claude login | [`claude-accounts-named-no-default`](design-claude-accounts-named-no-default.md) |  |  | 1h<br>48m | claude, config, desktop |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  |  | 18h<br>18h | claude, gate, testkit |
 | E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  |  | 18h<br>18h | tools |
 | E21 |  | **No board verb lists a project's members, so sessions guess from JSON greps** | [`board-project-members`](design-board-project-members.md) |  |  | 18h<br>18h | board |
