@@ -4,7 +4,7 @@
 
 ## Seen (2026-12-02)
 
-Upkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.Conclude` (`internal/intakeagent/agent.go:210`` as reached by no main package.
+Upkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.Conclude` (`internal/intakeagent/agent.go:210`) as reached by no main package.
 
 ## Idea
 

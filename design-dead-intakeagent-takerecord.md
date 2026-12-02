@@ -4,7 +4,7 @@
 
 ## Seen (2026-12-02)
 
-Upkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.takeRecord` (`internal/intakeagent/record.go:97`` as reached by no main package.
+Upkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.takeRecord` (`internal/intakeagent/record.go:97`) as reached by no main package.
 
 ## Idea
 
