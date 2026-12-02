@@ -1,4 +1,4 @@
-# Card 5 — configreg-old-names
+# Card 6 — configreg-old-names
 
 **Create:**
 - `plan:internal/configreg#RetiredModules` -> `func RetiredModules() map[string]string`
@@ -32,7 +32,7 @@
 Refuse every old cross-module name on write, naming the new full key (D5), and let the profiles check read old names by moving them in memory first (D4).
 
 `RetiredModules` maps each module a registered module's `CrossMoves` entry takes whole (`Key` empty) and that no registered module is named, to the owning module: today `{"tapestry": "jacquard"}`.
-`CheckModuleName` refuses a retired module name with `config module "tapestry" was renamed to "jacquard"; way forward: run "lym config jacquard …"` and answers nil for any other name; Card 7's `lym config tapestry` refusal calls it.
+`CheckModuleName` refuses a retired module name with `config module "tapestry" was renamed to "jacquard"; way forward: run "lym config jacquard …"` and answers nil for any other name; Card 8's `lym config tapestry` refusal calls it.
 `movedAcrossName` answers the full new name of `<module>.<path>`: under a retired module the owning module with the same path (`jacquard.implementer`), and in a registered module whatever `configengine.MovedAwayName` answers over its spec (`motif.discussion.reviewer_fan` for `loom`'s `discussion.reviewer_fan`).
 
 `PrepareRunSettings` refuses, ahead of its refusal of an unregistered module, each leaf of a retired module, and through `refuseMovedKeys` each key of a registered module that `movedAcrossName` answers, with `run setting <old full name> was moved to <new full name>; way forward: name it <new full name>`.
@@ -43,7 +43,7 @@ The input that reaches it is a board `run_settings` write holding `tapestry.impl
 `checkProfiles`, the profiles module's `CheckLoad`, runs each recipe block through `MoveRunSettings` and checks the moved block, writing nothing, so a profile an older build wrote with `tapestry.implementer` still loads and its runs start (D4, Bound of D5).
 `checkProfilesWrite` is `checkProfiles` as it stands today, with no move: each block straight through `PrepareRunSettings`, so an old cross-module name is refused naming the profile, the recipe and the new full key.
 `Module` gains a field `CheckWrite func(configengine.Dirs) error`, the check of a write to the module's file when it is stricter than `CheckLoad`; `Modules` sets the profiles module's `CheckWrite` to `checkProfilesWrite`, and every other module leaves it nil.
-Card 7 makes `lym config profiles --set` run it.
+Card 8 makes `lym config profiles --set` run it.
 
 `TestOldNamesRefusedOnWrite` is the one broad tier0 test of the acceptance criteria, a table over refusals, each row asserting the error names the new full key:
 `CheckModuleName("tapestry")` names `jacquard`;

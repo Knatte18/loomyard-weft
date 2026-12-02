@@ -18,7 +18,6 @@
 - `plan:internal/loomengine#TestLoadMotifConfig` -> `func TestLoadMotifConfig(t *testing.T)`
 - `plan:internal/loomengine#TestLoadConfig_WarnsOfADiscussionBlockInLoom` -> `func TestLoadConfig_WarnsOfADiscussionBlockInLoom(t *testing.T)`
 - `plan:internal/configreg#crossMoveTable` -> `func crossMoveTable(document []byte, prefix []string) (map[string]string, error)`
-- `plan:internal/runprofile#motifModule` -> `const motifModule = "motif"`
 - `plan:internal/loomcli#discussionAskParentModule` -> `const discussionAskParentModule = loomengine.MotifModule`
 
 **Delete:**
@@ -125,6 +124,7 @@
 - `internal/runprofile/template.yaml`
 - `internal/runprofile/doc.go`
 - `internal/runprofile#jacquardSettings`
+- `internal/runprofile#ReinterpretJacquardBlocks`
 - `internal/runprofile_test#TestReinterpretJacquardBlocks`
 - `internal/runprofile_test#TestLoad`
 - `internal/runprofile_test#TestSettings`
@@ -166,6 +166,8 @@
 - `internal/loomcli#TestWire_LanguageSkills`
 - `internal/loomcli#TestWire_ReviewKeysReachTheEnv`
 - `internal/loomcli#TestWriterFixerOn`
+- `internal/loomcli#TestSpecFor_FillsRunIdentityForSelf`
+- `internal/loomcli#seedLoomConfigWithFriction`
 - `internal/shuttleparity#loomConfigOf`
 - `internal/shuttleparity#newParityFixture`
 - `internal/fabriccli#websterInFlightWarnings`
@@ -227,18 +229,6 @@
 - `contracts/stencils#LoomFragmentPartsMedium`
 - `contracts/recipes/jacquard-recipe.yaml`
 - `contracts/recipes/motif-recipe.yaml`
-- `contracts/stencils/loom/loom-fragment-parts-light.md`
-- `contracts/stencils/loom/loom-fragment-parts-medium.md`
-- `contracts/stencils/loom/loom-template-discussion-advisor.md`
-- `contracts/stencils/loom/loom-template-discussion-chair.md`
-- `contracts/stencils/loom/loom-template-parts.md`
-- `contracts/specs/implementer-spec.md`
-- `contracts/specs/llm-model-spec.md`
-- `contracts/specs/loom-parts-spec.md`
-- `contracts/specs/shed-recipe-spec.md`
-- `contracts/orchrole/orch-role.md`
-- `docs/overview.md`
-- `internal/heddleengine/glossary.md`
 
 **Uses:**
 - `plan:internal/configengine#CrossMove`
@@ -264,7 +254,7 @@
 
 **Intent:**
 Replace the `tapestry` module by `jacquard` and `loom`'s `discussion:` block by the `motif` module (D1), switch every reader, recipe, test and doc to the new names (D6), and carry settings blocks across modules (D4's in-memory and block move), in one card so the tree builds and its tier0 tests pass after it.
-The card covers every instance of a `tapestry` or `loom.discussion` config key across the repository.
+The card covers every instance of a `tapestry` or `loom.discussion` config key across the repository, but the stencil, spec, orch-role, overview and glossary prose, which Card 5 renames since no gate reads it.
 The repository search that found them is `grep -rnE 'tapestry\.[a-z_]|tapestry\.yaml|loom\.discussion|lym config tapestry|"tapestry", "|Module: "tapestry"|discussion:|discussion_[a-z]' internal contracts docs/overview.md`, then the same search without `--include` over `.md` and `.yaml` files; a hit naming the recipe `tapestry`, a profile's recipe block, a `_lym/discussion/` path or a test's arbitrary key fixture (as in `seatengine`, `burlerengine`, `shuttleengine` and `yamlengine` tests, which pass any module name through) stays.
 Dated research records under `docs/research/`, `internal/configsync/testdata/profiles-flat.yaml` (the pre-move profiles file the block move is tested on) and `internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml` (the pre-split rows) record old states and stay as written.
 
@@ -287,7 +277,7 @@ A `discussion:` block an older build writes into a worktree or hub `loom.yaml` i
 `FullKeyName` answers `motif` for a path under `discussion` and `jacquard` for one under `plan`, `parts` or `plan_ahead`.
 `loomSegmentModelSource`, `resolveAssistModels`, `PartsTable`, `PartsPlanTable` and `planLensDirective` name `JacquardModule`; `DiscussionTable` and `discussionLensDirective` name `MotifModule` in their model keys and lens keys.
 `tapestryPlanKeyWayForward`, the refusal of a plan key in `loom.yaml`, names module `jacquard` (D6).
-The other listed loomengine members change only comments and messages that name a `tapestry.<key>` or `loom.discussion.<key>`; the file comments of `config.go`, `keys.go`, `movedkeys.go` and `jacquard.go` follow.
+The other listed loomengine members change only comments and messages that name a `tapestry.<key>` or `loom.discussion.<key>`; the file comments of `config.go`, `keys.go`, `movedkeys.go`, `jacquard.go` and `plan.go` (which names `tapestry.plan.lenses` twice, edited through `PlanTable`) follow.
 
 **configreg.**
 `Modules` registers `jacquard` (the old `tapestry` entry renamed, `CheckLoad: checkLoadNamed(loomengine.LoadTapestryConfig, loomengine.JacquardModule)`) and `motif` (`Template: loomengine.MotifConfigTemplate`, `OpenMaps: loomengine.MotifConfigOpenMaps()`, `CheckValues: loomengine.ValidateMotifLocalValues`, `CheckLoad: checkLoadNamed(loomengine.LoadMotifConfig, loomengine.MotifModule)`, `Spec: loomengine.MotifConfigSpec`), both per-worktree, and no `tapestry`.
@@ -297,7 +287,9 @@ The other listed loomengine members change only comments and messages that name 
 
 **runprofile.**
 `template.yaml` names `motif: {discussion: …}` where its blocks hold `loom: {discussion: …}` and `jacquard: {plan: …}` where they hold `tapestry: {plan: …}`, with its header comments; the recipe block names stay (Scope).
-`jacquardSettings` leaves module `motif` out of the derived `jacquard` recipe block, beside the `loom.discussion` it leaves out today, so the derived block holds no Discussion setting whichever of the reinterpretation and the block move runs first (D4); `motifModule` names the module.
+`jacquardSettings` leaves module `motif` out of the derived `jacquard` recipe block, beside the `loom.discussion` it leaves out today, so the derived block holds no Discussion setting whichever of the reinterpretation and the block move runs first (D4); it names the module through `loomengine.MotifModule`, which runprofile imports with no cycle, since loomengine depends on neither runprofile nor configreg.
+`ReinterpretJacquardBlocks`'s doc comment and the rewrote line it builds name both `loom.discussion` and module `motif` as what the derived `jacquard` block leaves out;
+`TestReinterpretJacquardBlocks` matches each rewrote line by its opening only, so the new wording changes none of its rows, and its doc comment names module `motif` beside `loom.discussion` too.
 `doc.go` lines 34-45 say so and name the `jacquard` module for the plan perch keys.
 
 **Readers.**
@@ -306,12 +298,13 @@ The Discussion-Review parent seat reads `motif.discussion.review_ask_parent`: `d
 `perchHardCap` picks the raise's owner by the cap's key, as it does today for the plan perch: `MotifConfigSpec` when `caps.HardKey` is `reviewbudget.HardKey("discussion")`, and the loom spec otherwise, so the shipped 0 discussion cap, which falls back to `review.hard_max_bounces`, names `lym config loom`.
 `loomReviewBudget`'s template fallback unmarshals `MotifConfigTemplate()` into a `MotifConfig` and sets `Config.Discussion` from it, beside the loom and jacquard templates it reads today, so its Discussion soft cap stays the template's `discussion.max_bounces`.
 Messages and comments that name `lym config tapestry` or a `tapestry.<key>` name `lym config jacquard` and `jacquard.<key>`: `settingRefusal`, `settingImplementer`, `implementerGuard`, `implementerEntry`'s example, `checkSegmentBudgets`, the `boardcli` help example (`{"jacquard":{…}}` inside the `tapestry` recipe block), `FullEnv`'s realign-cap key and the `stencils.go` comments.
-`jacquard-recipe.yaml` names `jacquard.*` and `motif-recipe.yaml` names `motif.discussion.*` in every setting reference and comment (D6).
-The stencils, specs, `orch-role.md`, `docs/overview.md` and `glossary.md` name the new keys and `lym config jacquard` / `lym config motif`; a mention of the recipe `tapestry` stays.
+`jacquard-recipe.yaml` names `jacquard.*` and `motif-recipe.yaml` names `motif.discussion.*` in every setting reference and comment (D6); the recipes stay in this card because `CheckSettingKey` reads them.
 
 **Tests.**
 Every listed test, helper and fixture that names a `tapestry` module key, a `loom.discussion` key or `lym config tapestry` names the `jacquard` or `motif` one, and one that seeds `tapestry.yaml` or a loom `discussion:` block seeds `jacquard.yaml` or `motif.yaml`; a config-package row that used `loom`'s `discussion.timeout_min` only as a sample loom key takes a key of another `loom` area, as `code.max_bounces`, so each row keeps what it asserts.
-`LoadConfig` now needs a `motif.yaml` base wherever it finds a `loom.yaml` base, so every listed helper that writes a `loom.yaml` base (`seedLoomConfig`, `seedLoomConfigWithKeys`, `hubLocation`, `newParityFixture` and the rest) writes the shipped `motif.yaml` beside it, and so does each hand-written fixture in the listed test members (`TestHubLandDeps_FileTaskReleasesTheTaskAndCodeReviewCapsReadTheHubConfig`, `TestWireDobby_StaleStampReconcilesTheHubBase`, the two `loomcli` risk-budget tests, `seedLoomConfigWithFriction` and `TestWireHub_FrictionDirResolution`); `config_test.go`'s file comment says its tests seed both files.
+`LoadConfig` now needs a `motif.yaml` base wherever it finds a `loom.yaml` base, so every listed helper that writes a `loom.yaml` base (`seedLoomConfig`, `seedLoomConfigWithKeys`, `hubLocation`, `newParityFixture` and the rest) writes the shipped `motif.yaml` beside it, and so does each hand-written fixture in the listed test members (`TestHubLandDeps_FileTaskReleasesTheTaskAndCodeReviewCapsReadTheHubConfig`, `TestWireDobby_StaleStampReconcilesTheHubBase`, the two `loomcli` risk-budget tests and `TestWireHub_FrictionDirResolution`); `config_test.go`'s file comment says its tests seed both files.
+Both `seedLoomConfigWithFriction` helpers, `webstercli`'s and `loomcli`'s (`internal/loomcli/wiring_test.go`), move the `discussion:` block out of their `loom.yaml` literal into a `motif.yaml` they write beside it.
+`TestSpecFor_FillsRunIdentityForSelf` derives each review row's expected cap from `ConfigTemplate()` unmarshalled into `loomengine.Config`; with `Config.Discussion` tagged `yaml:"-"` it takes the Discussion perch's expected soft cap from `MotifConfigTemplate()`'s `discussion.max_bounces`, the value `loomReviewBudget`'s fallback now reads, and the row is checked to fail with that fallback removed.
 A hub gets its `motif.yaml` from the walk's seed of every registered module.
 `TestArmFromSeed_RefusalPrecedence` and `parityLightweightWiringStatusSucceedsWhenRunRefuses` break their `loom.yaml` with `driver: "::not-a-valid-modelspec::"`, a model key the `loom` template keeps, since a `discussion` key there now only warns.
 `TestFullEnv_FillsEverySeam` asks `TemplateSetting("jacquard", "plan.auto_accept")`.
@@ -327,4 +320,4 @@ It is a top-level test, not a row of `TestLoadConfig_Loads`, and never calls `t.
 `TestReinterpretJacquardBlocks` gains a row whose `tapestry` recipe block holds a `motif` module: the derived `jacquard` block holds no `motif`; the row with a `loom.discussion` still holds.
 The new rows add under 0.5 s; with `TestLoadMotifConfig` the card adds about 1 s to one tier0 run.
 
-**ImpactSummary:** Renames two config modules across loomengine, configreg's registry and block move, runprofile's template, every reader, both recipes, the prose and every test naming an old key; `AutonomyForcedSetting`, `askParentSetting` and `baseParentSeat` re-signed with every caller listed.
+**ImpactSummary:** Renames two config modules across loomengine, configreg's registry and block move, runprofile's template, every reader, both recipes and every test naming an old key; `AutonomyForcedSetting`, `askParentSetting` and `baseParentSeat` re-signed with every caller listed.
