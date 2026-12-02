@@ -1450,6 +1450,24 @@
       "body": "## Seen (2026-12-02)\n\nThe prime's orch session ran with no `CLAUDE_CONFIG_DIR`, so it ran on the default `~/.claude` login,\nwhile `lym claude account show` named the prime's row `auto`, running on account 2.\nThe orch had been relaunched from its stored launch line, which keeps the account it first launched under,\nso the row's pick never reached the session.\nThe operator could move the orch to another account only by `/login` inside the session,\noutside every lym mechanism, and an orch left on a nearly spent account stops following up the runs.\n\n## Operator decision (2026-12-02)\n\nAn orch session, the prime's and a beam's, runs on an account through lym's own mechanism,\nthe same `CLAUDE_CONFIG_DIR` export every spawned session gets,\nfrom the moment the beam starts.\n\n## Idea\n\n- Every orch launch, a refresh or distill relaunch included, resolves `beam.account` and exports its `CLAUDE_CONFIG_DIR`,\n  instead of reusing the account in its stored launch line.\n- `lym beam create` and the beam's first orch launch resolve the beam's account the same way.\n- A verb moves a running orch to another account: it records the new account on the prime's or beam's row\n  and relaunches the orch session on it, resuming its conversation.\n",
       "created": "2026-12-02T07:08:17Z",
       "revised": "2026-12-02T07:08:17Z"
+    },
+    {
+      "id": 2108,
+      "handle": "E13",
+      "slug": "lenses-broad-tests",
+      "title": "Review lenses stop asking for a test row per branch",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "lenses"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Follow-up of tests-broad-not-every-corner, which rewrote the test patterns and review rubrics to ask for few broad tests, a test of its own only for a case that broke before or guards something critical.\n\nThe lens library in internal/lenses/template.yaml still asks per case: the `coverage` lens says \"A branch no planned row reaches is a finding\", the `code-tests` lens makes every behaviour with no test row a finding, and `test-gaps` and `guard-reach` lean the same way. internal/lenses/config_test.go pins the coverage and code-tests sentences, so the change touches Go and was left out of that text-only task.\n\nRewrite those lenses to the rubrics new rule and update the pinned sentences in config_test.go.",
+      "created": "2026-12-02T07:09:50Z",
+      "revised": "2026-12-02T07:09:50Z"
     }
   ],
   "prime_owner": "neve",
