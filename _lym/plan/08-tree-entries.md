@@ -1,13 +1,13 @@
 # Card 8 — tree-entries
 
 **Create:**
-- `plan:internal/gitrepo#TreeEntry` -> `type TreeEntry struct`
-- `plan:internal/gitrepo#TreeEntryKind` -> `type TreeEntryKind string`
-- `plan:internal/gitrepo#TreeEntryFile` -> `const TreeEntryFile TreeEntryKind = "file"`
-- `plan:internal/gitrepo#TreeEntryExecutable` -> `const TreeEntryExecutable TreeEntryKind = "executable"`
-- `plan:internal/gitrepo#TreeEntrySymlink` -> `const TreeEntrySymlink TreeEntryKind = "symlink"`
-- `plan:internal/gitrepo#TreeEntrySubmodule` -> `const TreeEntrySubmodule TreeEntryKind = "submodule"`
-- `plan:internal/gitrepo#Repo.TreeEntriesUnderDirAtRevision` -> `func (r *Repo) TreeEntriesUnderDirAtRevision(rev, dir string) ([]TreeEntry, error)`
+- `internal/gitrepo#TreeEntry`
+- `internal/gitrepo#TreeEntryKind`
+- `internal/gitrepo#TreeEntryFile`
+- `internal/gitrepo#TreeEntryExecutable`
+- `internal/gitrepo#TreeEntrySymlink`
+- `internal/gitrepo#TreeEntrySubmodule`
+- `internal/gitrepo#Repo.TreeEntriesUnderDirAtRevision`
 
 **Edit:**
 - `internal/gitrepo_test#TestHistoryReads`

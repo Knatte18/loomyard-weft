@@ -42,3 +42,18 @@ Reads:
 - `internal/burlerengine/testmain_test.go`: TestMain and the child-process branch that expires an anchor's latest ask
 - `internal/fabricengine/parenttips.go`: HoldsWork and the new FindLanding and CommitTime beside it
 - `internal/fabricengine/builderbudget_test.go` lines 24-28: builderCallCap, the static count of gitkit and hubforge calls in the package's tests
+
+## Batch 05-merge-returns-sha, attempt 1
+
+Cards 5, 8 and 10 are committed; the card gates and the batch gate are green at tier0.
+Card 5's `pullrequest.API.Merge` now returns (string, error); `Finalize.mergeOnGitHub` discards the SHA with `_, err :=` and card 7 records it.
+Card 8's `TreeEntriesUnderDirAtRevision` is in internal/gitrepo/blobread.go; its TestHistoryReads step builds its own repository with update-index cacheinfo entries for the symlink and submodule, and passed alone at tier 1.
+Card 10 edited PATTERN.md and three pattern/ backgrounds only.
+
+Reads:
+- `internal/pullrequest/client.go` lines 120-138, 434-457: the API interface's Merge method and Client.Merge
+- `internal/testkit/prkit/prkit.go`: Answer and the scripted API, whose Merge returns Answer.Err
+- `internal/landingshed/prreview_test.go` lines 33-38, 129-131: scriptedCall and fakePullRequestAPI.Merge
+- `internal/landingshed/finalize_pr.go` lines 499-510: the one production Merge call in mergeOnGitHub's retry loop
+- `internal/gitrepo/blobread.go` lines 196-226, 507-525: FilesUnderDirAtRevision and dirTreeAtRevision, which TreeEntriesUnderDirAtRevision sits beside
+- `internal/gitrepo/blobread_integration_test.go` lines 43-66, 189-211: TestHistoryReads setup and its step table

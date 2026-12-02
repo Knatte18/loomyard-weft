@@ -1,0 +1,25 @@
+status: OK
+head_sha: be981f577bec659fd3247d9024fb77e314c66586
+journal: |
+  Cards 5, 8 and 10 are committed; the card gates and the batch gate are green at tier0.
+  Card 5's `pullrequest.API.Merge` now returns (string, error); `Finalize.mergeOnGitHub` discards the SHA with `_, err :=` and card 7 records it.
+  Card 8's `TreeEntriesUnderDirAtRevision` is in internal/gitrepo/blobread.go; its TestHistoryReads step builds its own repository with update-index cacheinfo entries for the symlink and submodule, and passed alone at tier 1.
+  Card 10 edited PATTERN.md and three pattern/ backgrounds only.
+reads:
+  - path: internal/pullrequest/client.go
+    lines: 120-138, 434-457
+    holds: "the API interface's Merge method and Client.Merge"
+  - path: internal/testkit/prkit/prkit.go
+    holds: "Answer and the scripted API, whose Merge returns Answer.Err"
+  - path: internal/landingshed/prreview_test.go
+    lines: 33-38, 129-131
+    holds: "scriptedCall and fakePullRequestAPI.Merge"
+  - path: internal/landingshed/finalize_pr.go
+    lines: 499-510
+    holds: "the one production Merge call in mergeOnGitHub's retry loop"
+  - path: internal/gitrepo/blobread.go
+    lines: 196-226, 507-525
+    holds: "FilesUnderDirAtRevision and dirTreeAtRevision, which TreeEntriesUnderDirAtRevision sits beside"
+  - path: internal/gitrepo/blobread_integration_test.go
+    lines: 43-66, 189-211
+    holds: "TestHistoryReads setup and its step table"

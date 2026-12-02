@@ -25,8 +25,8 @@
 - `internal/shedrun#IndexRow`
 - `internal/shedrun#IndexRowRel`
 - `internal/shedrun#KeptDirRel`
-- `plan:internal/gitrepo#TreeEntry`
-- `plan:internal/gitrepo#Repo.TreeEntriesUnderDirAtRevision`
+- `internal/gitrepo#TreeEntry`
+- `internal/gitrepo#Repo.TreeEntriesUnderDirAtRevision`
 - `internal/reportengine#Open`
 - `internal/reportengine#Compute`
 - `internal/reportengine#Landing`
