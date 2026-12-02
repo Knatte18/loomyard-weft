@@ -1,6 +1,6 @@
 # P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server
 
-Rendered 2026-12-02 18:39 UTC; every age below is as of then.
+Rendered 2026-12-02 18:40 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-farm`](design-gate-farm.md) · Age 3d · Lane `fast` · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A farm run gets SHELL and a UTF-8 locale, so tmux-tier tests pass on the farm**<br>• The farm runner sets SHELL=/bin/sh and LANG=C.UTF-8 for every run | [`farm-run-shell-locale`](design-farm-run-shell-locale.md) | darn · light | starting · Worktree-Create | neve |  | 20m<br>10m | gate, farm |
+| T7 | **A farm run gets SHELL and a UTF-8 locale, so tmux-tier tests pass on the farm**<br>• The farm runner sets SHELL=/bin/sh and LANG=C.UTF-8 for every run | [`farm-run-shell-locale`](design-farm-run-shell-locale.md) | darn · light | starting · Seed-Child | neve |  | 20m<br>10m | gate, farm |
 
 ## Layer A (1)
 

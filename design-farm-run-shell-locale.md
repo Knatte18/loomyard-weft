@@ -1,6 +1,6 @@
 # A farm run gets SHELL and a UTF-8 locale, so tmux-tier tests pass on the farm
 
-`farm-run-shell-locale` · Task · bug, gate, farm · starting · Worktree-Create
+`farm-run-shell-locale` · Task · bug, gate, farm · starting · Seed-Child
 
 ## Seen (2026-12-02)
 
