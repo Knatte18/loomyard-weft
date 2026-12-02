@@ -1,0 +1,413 @@
+diff --git a/contracts/specs/loom-plan-checks-spec.md b/contracts/specs/loom-plan-checks-spec.md
+index 22f17e45f..505caa738 100644
+--- a/contracts/specs/loom-plan-checks-spec.md
++++ b/contracts/specs/loom-plan-checks-spec.md
+@@ -135,6 +135,10 @@ Under `language: none` the glyph checks are skipped:
+ - `rename-old-unresolved` *(planglyph)* — a pair's `Old` side does not resolve in the tree.
+   A symbol the same plan creates does not resolve either.
+   Way forward: give the `Create` target its final name.
++  Under an unmerged plan-ahead record, an `Old` side a dependency's snapshot plan creates through a `Create` declaration
++  takes its declaration head from that plan.
++  One the snapshot plan creates with no declaration head, as a glyph `Create` target or a `Rename` `New` side, stays unresolved:
++  a card renames it only after that dependency merges.
+ - `rename-mechanic-missing` — a `Rename` group, but no `## Rename mechanic` section.
+ - `rename-leaves-test` — under `go`, a pair renames `unit#Name` or the method `unit#T.M` and leaves its test:
+   a card lists a test named after it under `Edit` in the same unit, and no pair renames that test.
+diff --git a/contracts/stencils/loom/loom-fragment-plan-ahead.md b/contracts/stencils/loom/loom-fragment-plan-ahead.md
+index 6a5471a61..26b043ad1 100644
+--- a/contracts/stencils/loom/loom-fragment-plan-ahead.md
++++ b/contracts/stencils/loom/loom-fragment-plan-ahead.md
+@@ -15,3 +15,5 @@ and no card carries work a snapshot plan holds.
+ A snapshot plan creates symbols and files the tree does not hold yet, and the plan gate reads each of them as present.
+ Name such a symbol by its plain glyph or path, never by the dependency's `plan:` handle:
+ write `<unit>#<Member>` for the dependency's `plan:<unit>#<Member>`.
++A card may rename a member a snapshot plan creates through a `Create` declaration;
++a member it creates any other way, as a glyph `Create` target or a `Rename` `New` side, is renamed only after that dependency merges.
+diff --git a/internal/planglyph/doc.go b/internal/planglyph/doc.go
+index 5b06c6bbc..7257f2603 100644
+--- a/internal/planglyph/doc.go
++++ b/internal/planglyph/doc.go
+@@ -59,6 +59,7 @@
+ //     a declaration that fails to parse, or two draft handles that canonicalize to the same glyph.
+ //   - rename-old-unresolved (blocking): a Rename pair's Old side that does not resolve found,
+ //     so no declaration can be derived for its handle-shaped New side.
++//     An Old side the plan's ahead scope creates through a Create declaration derives from that declaration's head instead.
+ //   - bind-count-mismatch (blocking): BindHandles, a card whose record-batch delta matched fewer handles than it owns.
+ //   - plan-references-deleted-symbol (blocking), rename-candidate (informational): DetectDrift,
+ //     the exact-tier and evidence-tier halves of drift detection.
+diff --git a/internal/planglyph/handle.go b/internal/planglyph/handle.go
+index e25cdf499..d1d509162 100644
+--- a/internal/planglyph/handle.go
++++ b/internal/planglyph/handle.go
+@@ -73,58 +73,25 @@ func renameSignature(signature, oldName, newName string) (string, bool) {
+ 	return signature[:start] + newName + signature[end:], true
+ }
+ 
+-// renameDeclSource derives a Rename pair's to-side declaration from its resolved Old glyph: the
+-// Old side's own found declaration text (Symbol.Signature, verbatim), with the declared identifier
+-// (Symbol.Glyph.Name) swapped for the bare identifier the draft to-side handle itself carries, via
+-// renameSignature. The derived Declaration's Unit is Old's own resolved unit (Symbol.Glyph.Unit) —
+-// a Rename keeps its symbol in the same package — never the draft handle's own unit half, so a
+-// draft that misspells the unit is corrected by canonicalization rather than propagated. Only the
+-// identifier is taken from the draft handle, never its glyph spelling — the spelling is what
+-// quarry.Name computes.
++// renameDeclSource derives a Rename pair's to-side declaration from the Old side's declaration renameOldSymbol finds.
++// It takes that declaration's text (Symbol.Signature) verbatim.
++// renameSignature swaps its declared identifier (Symbol.Glyph.Name) for the bare identifier of the draft handle.
++// The derived Declaration's Unit is Old's resolved unit (Symbol.Glyph.Unit), never the draft handle's unit half.
++// A Rename keeps its symbol in its package, and a draft that misspells the unit is corrected by canonicalization.
++// Only the identifier comes from the draft handle; quarry.Name computes the glyph spelling.
+ // A var or const carries its whole spec as its signature, which can declare several names and which quarry.Name rejects then;
+ // its declaration is derived as a one-name spec from the kind and the new identifier alone, since the declaration only feeds quarry.Name's glyph prediction.
+ // An interface method's signature is its bare method spec, with no "func" and no receiver, which quarry.Name rejects;
+ // the declaration is then derived as a method on the symbol's owner, "func (Owner) Spec".
+ // A C# symbol takes none of those paths: its head is derived by renameCSharpHead and the declaration is the head under the old symbol's unit and owner chain.
+-// It reports ok false, with a rename-old-unresolved Finding, when Old did not resolve found, when Old resolved found but carries no symbol declaration (a self glyph's answer — a file or unit, not a symbol), when the new-side handle carries no member name, or when Old's own signature carries no occurrence of the identifier it is supposed to declare.
+-//
+-// The r.Status != quarry.StatusFound check below is Found-only by design, not an oversight left
+-// over from before the vocabulary was widened: StatusMultipart is deliberately excluded alongside
+-// StatusNotFound/StatusAmbiguous/the fail-closed default, because accepting a multipart answer would
+-// mean arbitrarily choosing r.Symbols[0] as "the" declaration to rename from, out of several
+-// declarations the language itself allows to differ from each other. A Rename pair's old side must
+-// name exactly one declaration for renameSignature to have anything unambiguous to derive from.
++// It reports ok false with a rename-old-unresolved Finding when renameOldSymbol finds no declaration.
++// It does the same when the new-side handle carries no member name or Old's signature does not hold Old's identifier.
+ func renameDeclSource(plan *planparser.Plan, card, oldRef, newHandle, worktreeRoot string, results map[string]quarry.ResolveResult) (declSource, Finding, bool) {
+-	r, resolved := results[oldRef]
+-	if !resolved || r.Status != quarry.StatusFound {
+-		detail := fmt.Sprintf("Rename pair's old side %q did not resolve found; nothing to derive the new declaration from", oldRef)
+-		if resolved && r.Status == quarry.StatusAmbiguous {
+-			if classified := classifyAmbiguity(worktreeRoot, r.Candidates); classified.Partitioned {
+-				detail = partitionedRenameOldDetail(oldRef, classified.Candidates)
+-			}
+-		}
+-		return declSource{}, Finding{
+-			Check:    "rename-old-unresolved",
+-			Card:     card,
+-			Detail:   detail,
+-			Severity: SeverityBlocking,
+-		}, false
+-	}
+-	if len(r.Symbols) == 0 {
+-		// A found answer with no Symbols is a SELF glyph's answer (a found self glyph carries a
+-		// Listing instead) — a shape mistake, not a resolution failure, and the old detail's "did
+-		// not resolve found" sent the operator at a resolution problem for what was a wrong-shaped
+-		// pair. checkRenamePairShape now refuses this pair up front; this arm stays as the resolve
+-		// pass's own accurate fail-closed answer (crucible round fable-high-r10, F5).
+-		return declSource{}, Finding{
+-			Check:    "rename-old-unresolved",
+-			Card:     card,
+-			Detail:   fmt.Sprintf("Rename pair's old side %q resolved found but names a file or unit, not a symbol; a symbol rename's old side must be a member glyph", oldRef),
+-			Severity: SeverityBlocking,
+-		}, false
++	sym, finding, ok := renameOldSymbol(plan, card, oldRef, worktreeRoot, results)
++	if !ok {
++		return declSource{}, finding, false
+ 	}
+ 
+-	sym := r.Symbols[0]
+ 	if sym.Glyph.Lang == glyph.CSharp {
+ 		head, finding, ok := renameCSharpHead(plan, card, oldRef, newHandle, sym)
+ 		if !ok {
+@@ -166,6 +133,61 @@ func renameDeclSource(plan *planparser.Plan, card, oldRef, newHandle, worktreeRo
+ 	return declSource{handle: newHandle, decl: quarry.Declaration{Lang: sym.Glyph.Lang, Unit: sym.Glyph.Unit, Decl: decl}}, Finding{}, true
+ }
+ 
++// renameOldSymbol returns the one declaration a Rename pair's Old side names.
++// It reports ok false, with a rename-old-unresolved Finding, when it names none.
++// A member a dependency's snapshot plan creates is not in the tree yet.
++// When plan's ahead scope holds a Create declaration for oldRef, the symbol is built from that declaration.
++// Its signature is the declaration's head and its kind stays unset.
++// Otherwise the symbol is the resolved answer's own.
++// Old must then resolve found with a symbol declaration, not a self glyph's file or unit.
++//
++// The r.Status != quarry.StatusFound check below is Found-only by design, not an oversight left
++// over from before the vocabulary was widened: StatusMultipart is deliberately excluded alongside
++// StatusNotFound/StatusAmbiguous/the fail-closed default, because accepting a multipart answer would
++// mean arbitrarily choosing r.Symbols[0] as "the" declaration to rename from, out of several
++// declarations the language itself allows to differ from each other. A Rename pair's old side must
++// name exactly one declaration for renameSignature to have anything unambiguous to derive from.
++func renameOldSymbol(plan *planparser.Plan, card, oldRef, worktreeRoot string, results map[string]quarry.ResolveResult) (quarry.Symbol, Finding, bool) {
++	if head, ok := plan.Ahead.Declaration(oldRef); ok {
++		if g, err := planparser.ParseRef(plan, oldRef); err == nil && !g.IsSelf() {
++			return quarry.Symbol{Glyph: g, Signature: head}, Finding{}, true
++		}
++	}
++
++	r, resolved := results[oldRef]
++	if !resolved || r.Status != quarry.StatusFound {
++		detail := fmt.Sprintf("Rename pair's old side %q did not resolve found; nothing to derive the new declaration from", oldRef)
++		if resolved && r.Status == quarry.StatusAmbiguous {
++			if classified := classifyAmbiguity(worktreeRoot, r.Candidates); classified.Partitioned {
++				detail = partitionedRenameOldDetail(oldRef, classified.Candidates)
++			}
++		} else if plan.Ahead.Creates(oldRef) {
++			detail = fmt.Sprintf("Rename pair's old side %q is created by a dependency's snapshot plan with no declaration head to derive the new declaration from; "+
++				"rename it once that dependency merges", oldRef)
++		}
++		return quarry.Symbol{}, Finding{
++			Check:    "rename-old-unresolved",
++			Card:     card,
++			Detail:   detail,
++			Severity: SeverityBlocking,
++		}, false
++	}
++	if len(r.Symbols) == 0 {
++		// A found answer with no Symbols is a SELF glyph's answer (a found self glyph carries a
++		// Listing instead) — a shape mistake, not a resolution failure, and the old detail's "did
++		// not resolve found" sent the operator at a resolution problem for what was a wrong-shaped
++		// pair. checkRenamePairShape now refuses this pair up front; this arm stays as the resolve
++		// pass's own accurate fail-closed answer (crucible round fable-high-r10, F5).
++		return quarry.Symbol{}, Finding{
++			Check:    "rename-old-unresolved",
++			Card:     card,
++			Detail:   fmt.Sprintf("Rename pair's old side %q resolved found but names a file or unit, not a symbol; a symbol rename's old side must be a member glyph", oldRef),
++			Severity: SeverityBlocking,
++		}, false
++	}
++	return r.Symbols[0], Finding{}, true
++}
++
+ // renameCSharpHead derives the declaration head of a C# Rename pair's to-side from its resolved old symbol, and reports ok false, with a rename-old-unresolved Finding, when no head can be derived.
+ // The new identifier is the name of the new handle's body parsed in the plan's alphabet, without its generic arity suffix, never a last-dot split, since a parameter type may hold dots.
+ func renameCSharpHead(plan *planparser.Plan, card, oldRef, newHandle string, sym quarry.Symbol) (string, Finding, bool) {
+diff --git a/internal/planglyph/handle_test.go b/internal/planglyph/handle_test.go
+index 0a1838128..95ca9bd2c 100644
+--- a/internal/planglyph/handle_test.go
++++ b/internal/planglyph/handle_test.go
+@@ -439,6 +439,69 @@ func TestCanonicalizeHandles_RenameOldSelfGlyphNamesTheShapeMistake(t *testing.T
+ 	}
+ }
+ 
++// TestCanonicalizeHandles_RenameOldAheadCreated covers a Rename whose Old side a dependency's snapshot plan creates.
++// The tree does not hold the Old side, so the new declaration derives from the snapshot plan's Create declaration.
++// It takes the Old side's unit, for a type and a method alike.
++// A member the snapshot plan creates with no declaration head stays unresolved.
++// That covers a glyph Create target and a Rename New side.
++// Its finding says to rename it once the dependency merges.
++func TestCanonicalizeHandles_RenameOldAheadCreated(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	_, dependency := writePlanFixture(t, map[int]string{
++		1: "**Create:**\n- `plan:sub#Widget` -> `type Widget struct{}`\n- `plan:sub#Counter.Count` -> `func (c *Counter) Count() int`\n\n**Intent:** create\n",
++	})
++	dir, plan := writePlanFixture(t, map[int]string{
++		1: "**Rename:**\n- `sub#Widget` -> `plan:other#Gadget`\n- `sub#Counter.Count` -> `plan:other#Counter.Tally`\n\n**Intent:** rename\n\n## Rename mechanic\n",
++	})
++	plan.Ahead = planparser.AheadCreates([]*planparser.Plan{dependency})
++
++	findings, rewrote, err := CanonicalizeHandles(plan, "", nil)
++	if err != nil {
++		t.Fatalf("CanonicalizeHandles(...) returned error: %v", err)
++	}
++	if len(findings) != 0 {
++		t.Errorf("CanonicalizeHandles(...) findings = %+v; want none", findings)
++	}
++	if !rewrote {
++		t.Errorf("CanonicalizeHandles(...) rewrote = false; want true")
++	}
++	got := readCardFile(t, dir, 1, "card1")
++	for _, want := range []string{"`plan:sub#Gadget`", "`plan:sub#Counter.Tally`"} {
++		if !strings.Contains(got, want) {
++			t.Errorf("card file = %q; want it to contain %s", got, want)
++		}
++	}
++
++	t.Run("created with no declaration head", func(t *testing.T) {
++		t.Parallel()
++		_, dependency := writePlanFixture(t, map[int]string{
++			1: "**Create:**\n- `sub#Helper`\n\n**Rename:**\n- `sub#Old` -> `plan:sub#Fresh`\n\n**Intent:** create\n\n## Rename mechanic\n",
++		})
++		_, plan := writePlanFixture(t, map[int]string{
++			1: "**Rename:**\n- `sub#Helper` -> `plan:sub#Aid`\n- `sub#Fresh` -> `plan:sub#Newer`\n\n**Intent:** rename\n\n## Rename mechanic\n",
++		})
++		plan.Ahead = planparser.AheadCreates([]*planparser.Plan{dependency})
++
++		findings, _, err := CanonicalizeHandles(plan, "", nil)
++		if err != nil {
++			t.Fatalf("CanonicalizeHandles(...) returned error: %v", err)
++		}
++		if len(findings) != 2 {
++			t.Fatalf("findings = %+v; want exactly two rename-old-unresolved findings", findings)
++		}
++		for _, finding := range findings {
++			if finding.Check != "rename-old-unresolved" {
++				t.Errorf("finding = %+v; want check rename-old-unresolved", finding)
++			}
++			if want := "rename it once that dependency merges"; !strings.Contains(finding.Detail, want) {
++				t.Errorf("finding detail = %q; want it to contain %q", finding.Detail, want)
++			}
++		}
++	})
++}
++
+ func TestCanonicalizeHandles_OneFailingDeclarationLeavesOthersRewritten(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	// Card 1's draft handle misspells the declared identifier ("Good" versus the declaration head's own "ActualGood"),
+diff --git a/internal/planglyph/status_enforcement_test.go b/internal/planglyph/status_enforcement_test.go
+index 6c7632d91..f93063a0a 100644
+--- a/internal/planglyph/status_enforcement_test.go
++++ b/internal/planglyph/status_enforcement_test.go
+@@ -74,7 +74,8 @@ var allowedStatusConsumers = []scankit.Entry{
+ 	{Key: "internal/planglyph/donecheck.go:signatureMismatchFinding", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
+ 	{Key: "internal/planglyph/donecheck.go:declarationList", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
+ 	{Key: "internal/planglyph/deleteorder.go:answerSymbols", Why: "fail-closed status reader"},
+-	{Key: "internal/planglyph/handle.go:renameDeclSource", Why: "fail-closed status reader"},
++	{Key: "internal/planglyph/handle.go:renameOldSymbol", Why: "fail-closed status reader"},
++	{Key: "internal/planglyph/handle.go:renameDeclSource", Why: "reads glyph.Glyph.Unit, a name-shape match for the status vocabulary's Unit selector that is no resolve status"},
+ 	{Key: "internal/planglyph/resign.go:RebindResigns", Why: "fail-closed status reader: only found passes, every other answer is resign-not-done"},
+ 	{
+ 		Key: "internal/planglyph/resign.go:nameResigns",
+diff --git a/internal/planparser/ahead.go b/internal/planparser/ahead.go
+index 92cb25d09..4293d4d4d 100644
+--- a/internal/planparser/ahead.go
++++ b/internal/planparser/ahead.go
+@@ -16,13 +16,18 @@ type AheadScope struct {
+ 	Refs []string
+ 	// Paths are the worktree-relative paths the plans create: each created file, and the unit of each created Go member.
+ 	Paths []string
++	// Declarations maps the glyph each Create declaration's handle names to that declaration's head,
++	// so a plan can rename a member the scope creates.
++	Declarations map[string]string
+ }
+ 
+ // AheadCreates returns the scope of what plans create, each ref read in its own plan's alphabet.
+-// It reads each Create target and each Rename pair's New side, and nothing a plan only edits or uses.
++// It reads each Create target, each Create declaration and each Rename pair's New side.
++// It reads nothing a plan only edits or uses.
+ func AheadCreates(plans []*Plan) *AheadScope {
+ 	refs := make(map[string]bool)
+ 	paths := make(map[string]bool)
++	declarations := make(map[string]string)
+ 	for _, plan := range plans {
+ 		add := func(raw string) {
+ 			if body, ok := HandleBody(raw); ok {
+@@ -53,9 +58,24 @@ func AheadCreates(plans []*Plan) *AheadScope {
+ 					}
+ 				}
+ 			}
++			for _, d := range c.Declarations {
++				body, _ := HandleBody(d.Handle)
++				if _, err := ParseRef(plan, body); err == nil {
++					declarations[body] = d.Decl
++				}
++			}
+ 		}
+ 	}
+-	return &AheadScope{Refs: slices.Sorted(maps.Keys(refs)), Paths: slices.Sorted(maps.Keys(paths))}
++	return &AheadScope{Refs: slices.Sorted(maps.Keys(refs)), Paths: slices.Sorted(maps.Keys(paths)), Declarations: declarations}
++}
++
++// Declaration returns the declaration head the scope's plans give the member ref names, and whether they give one.
++func (s *AheadScope) Declaration(ref string) (string, bool) {
++	if s == nil {
++		return "", false
++	}
++	head, ok := s.Declarations[ref]
++	return head, ok
+ }
+ 
+ // CreatesPath reports whether the scope creates the worktree-relative path p.
+diff --git a/internal/planparser/ahead_test.go b/internal/planparser/ahead_test.go
+index 0456f3653..b71805c08 100644
+--- a/internal/planparser/ahead_test.go
++++ b/internal/planparser/ahead_test.go
+@@ -13,13 +13,14 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestAheadCreates asserts the scope holds each created glyph, file and Go unit.
++// TestAheadCreates asserts the scope holds each created glyph, file and Go unit, and each Create declaration's head.
+ // It holds nothing a plan only edits or renames away.
+ func TestAheadCreates(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	create := cardOfType(1, "create", planparser.CardTypeCreate, []string{"plan:internal/dep#Widget", "internal/dep/new.go#", "internal/dep#Helper"})
++	create.Declarations = []planparser.CardDeclaration{{Handle: "plan:internal/dep#Widget", Decl: "type Widget struct{}"}}
+ 	rename := cardOfType(2, "rename", planparser.CardTypeRename, nil)
+ 	rename.TargetGroups[0].Pairs = []planparser.MovePair{{Old: "internal/dep#Old", New: "plan:internal/dep#Renamed"}}
+ 	edit := cardOfType(3, "edit", planparser.CardTypeEdit, []string{"internal/other#Edited"})
+@@ -56,6 +57,21 @@ func TestAheadCreates(t *testing.T) {
+ 	if none.CreatesPath("internal/dep/new.go") {
+ 		t.Error("CreatesPath on a nil scope = true; want false")
+ 	}
++
++	for _, tt := range []struct {
++		scope    *planparser.AheadScope
++		ref      string
++		wantHead string
++		wantOK   bool
++	}{
++		{scope, "internal/dep#Widget", "type Widget struct{}", true},
++		{scope, "internal/dep#Helper", "", false},
++		{none, "internal/dep#Widget", "", false},
++	} {
++		if head, ok := tt.scope.Declaration(tt.ref); head != tt.wantHead || ok != tt.wantOK {
++			t.Errorf("Declaration(%q) on scope %v = %q, %v; want %q, %v", tt.ref, tt.scope, head, ok, tt.wantHead, tt.wantOK)
++		}
++	}
+ }
+ 
+ // TestValidate_AheadScope asserts path-missing reads a path the ahead scope creates as present,
+diff --git a/internal/planparser/doc.go b/internal/planparser/doc.go
+index 571266493..1282e818b 100644
+--- a/internal/planparser/doc.go
++++ b/internal/planparser/doc.go
+@@ -91,6 +91,7 @@
+ // Plan.Ahead, an *AheadScope, holds what the plans of a run's unlanded dependencies create.
+ // A caller sets it after parsing.
+ // AheadCreates builds it from those plans: each Create target and Rename New side, and the paths and units they name.
++// It also keeps each Create declaration's head, keyed by the glyph its handle names.
+ // path-missing reads a path the scope creates as present.
+ // It is nil for a plan written ahead of nothing, and Plan.Reparse keeps it.
+ //
+diff --git a/internal/planparser/handle.go b/internal/planparser/handle.go
+index 5b5eced29..d7db2accc 100644
+--- a/internal/planparser/handle.go
++++ b/internal/planparser/handle.go
+@@ -148,13 +148,14 @@ type handleClaim struct {
+ // either, handle-collision count both, and checkHandleMalformed's file-unit rule apply to only the
+ // one whose unit half is actually read (validate.go).
+ //
+-// Counting only Create declarations, as handle-collision did before, let a handle claimed by both
+-// sources — or by two Rename to-sides — pass validation clean and then be resolved by silent map
+-// overwrite inside internal/planglyph's CanonicalizeHandles, which derives a Create declaration's
+-// unit from the handle itself but a Rename to-side's unit from the RESOLVED old side: two
+-// different canonical forms, one substitution key, the later one winning and rewriting the Create
+-// card's own declaration bullet to point at the rename's destination (crucible round opus-high-r9,
+-// R9-3).
++// Handle-collision once counted only Create declarations.
++// A handle claimed by both sources, or by two Rename to-sides, then passed validation clean.
++// It was then resolved by silent map overwrite inside internal/planglyph's CanonicalizeHandles.
++// That derives a Create declaration's unit from the handle itself,
++// but a Rename to-side's unit from the old side, as resolved or as a snapshot plan declares it.
++// The result was two different canonical forms under one substitution key, the later one winning.
++// It rewrote the Create card's own declaration bullet to point at the rename's destination.
++// This was crucible round opus-high-r9, R9-3.
+ func handleClaims(plan *Plan) map[string][]handleClaim {
+ 	claims := make(map[string][]handleClaim)
+ 	for _, c := range plan.Cards {
+@@ -175,13 +176,14 @@ func handleClaims(plan *Plan) map[string][]handleClaim {
+ // fileUnitRuleApplies reports whether checkHandleMalformed's file-unit rule (validate.go) binds a
+ // handle carrying claims.
+ //
+-// It does not bind a handle claimed ONLY as a Rename pair's to-side, because such a handle's unit
+-// half is never read: internal/planglyph's renameDeclSource takes the derived declaration's Unit
+-// from the RESOLVED old side, deliberately, so that a draft misspelling the unit is corrected by
+-// canonicalization rather than propagated. The rule's whole stated consequence — quarry's Name
+-// echoes a file-unit member ID its own Resolve will never answer — cannot arise for that handle,
+-// so firing on it refused a plan that would have canonicalized correctly, with a detail asserting
+-// something untrue of it (crucible round opus-high-r9, R9-5).
++// It does not bind a handle claimed ONLY as a Rename pair's to-side, because such a handle's unit half is never read.
++// internal/planglyph's renameDeclSource takes the derived declaration's Unit from the old side.
++// The old side is resolved in the tree or declared by a dependency's snapshot plan.
++// It does so deliberately, so that a draft misspelling the unit is corrected by canonicalization rather than propagated.
++// The rule's whole stated consequence cannot arise for that handle:
++// quarry's Name echoes a file-unit member ID its own Resolve will never answer.
++// Firing on it refused a plan that would have canonicalized correctly.
++// Its detail asserted something untrue of the handle (crucible round opus-high-r9, R9-5).
+ //
+ // A handle with NO claim at all keeps the rule: handle-dangling is already reporting it, nothing
+ // says which source was intended, and the extra diagnostic can only help.
