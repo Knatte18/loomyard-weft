@@ -1,6 +1,6 @@
 # Cut the Go test packages over one minute to broad tests
 
-`cut-slow-test-packages` · Task · enhancement, testkit · landing · Finalize
+`cut-slow-test-packages` · Task · enhancement, testkit · running · Friction-Reflect
 
 ## Seen (2026-12-01)
 
