@@ -1,0 +1,9 @@
+verdict: resume
+reason: |-
+  Cause `decision`, round 1. The one decision finding, F15 (whether to order this task after draft task config-version-skew, T7), is a run-level ordering call. The decision record already answers it in the entry "Lettered accounts wait for config-version-skew": the design run is not ordered after T7, and every code part that writes a letter to a board entry or beam.yaml depends on T7 while T7 has not landed. That answer does not widen the task's scope. That entry was first committed only after the escalation, so I recorded the ruling again as an arbiter decision. It also names the exact edit: delete the Open risks bullet that begins "D1's walk writes letters that an older build on another machine refuses until it updates", with no replacement.
+  Accepting was not possible: under autonomy `full`, the round's ledger still has open BLOCKING entries for F1, F2 and F3. The fixer reports them fixed in the record, so fresh reviewers in another round should confirm them. The round is 1, below the hard cap, so the right outcome is continue. A `continue` for round 1 was already recorded in round-1-circling-decision.md (decision: continue, cause: decision). My own `lym loom circling continue` was refused because that decision already exists, so the circling decision this resume needs is in place. I made no commit in the worktree, so no goto is needed.
+verbs:
+  - |-
+    lym loom decision add claude-accounts-design --by arbiter --title "F15: the config-version-skew gap is closed by ordering the code parts, and its Open risks line goes" --decision "…" --rationale "…"
+  - |-
+    lym loom circling continue claude-accounts-design (refused: "a decision is already recorded for the escalated round at Discussion-Bouncer; ... the decision for this round is recorded and stays"; the recorded decision is continue)
