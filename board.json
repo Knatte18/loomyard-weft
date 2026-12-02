@@ -1239,7 +1239,7 @@
       "isolated": false,
       "brief": "Upkeep test flags internal/areaengine.Scope as dead production code",
       "body": "## Seen (2026-12-01)\n\n`lym gate test --gate upkeep` fails `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go:97`):\n\n```\ninternal/areaengine/area.go:75:6: internal/areaengine.Scope is reached by no main package of the module -- a function only tests call lives in a _test.go file or a test-support package, never a production file (see `PATTERN-test-only-code`)\n```\n\n`area-creel-identity` landed `areaengine.Scope`, the builder of a per-process area scope name, before any caller exists:\nno area starts yet, and `lym area start` is not built.\n\n## Idea\n\nRemove `Scope` and the tests that test only it, or give it its first caller when the supervisor that makes scopes lands (`area-seccomp-core`).\n",
-      "status": "running · Preflight",
+      "status": "running · Darn-Write",
       "created": "2026-12-01T19:15:55Z",
       "revised": "2026-12-01T19:15:55Z",
       "released": "2026-12-01T20:07:27Z"
