@@ -64,6 +64,12 @@ Rationale: a cold fixer told only to make the gate green would delete tests or c
 a rerun of the whole verify would re-judge D3's measurement outside D3;
 `PATTERN-refusal-way-forward` bars naming a step the agent's settings deny.
 
+### Added after Discussion (parent, 2026-12-02): The implementer row is named Weave
+
+Decision: implement-row-name renames the implementer row from Webster to Weave and shows the implementer (Webster or Weaver) beside it; it is landing on main now. Any row name this run writes or matches for the implementer row, in code, tests or text, uses Weave, and Finalize takes that change in from the moved parent.
+
+Rationale: implement-row-name and this run both change internal/loomshed and internal/weaverengine; the rename lands first, so this run must not reintroduce the old row name.
+
 ## Constraints
 
 - `PATTERN-config-layers`, `PATTERN-config-key-names`: both keys are template keys of the gate module in `internal/gateslot/template.yaml`, classified in its `ConfigSpec`; messages name them in full through `configengine`'s key-name helper.
