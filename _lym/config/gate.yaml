@@ -11,6 +11,7 @@ tiers:
         parallel: 4
         timeout_min: 10
         test_cache: true
+        farm: false
     tier1:
         about: integration tests with build and vet first
         command: go vet {targets} && go test -json {test_targets} {args}
