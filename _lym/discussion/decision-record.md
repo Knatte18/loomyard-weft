@@ -81,6 +81,13 @@ Keeping the medians in the state record spares the archive reads on every dobby 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - battencli-tests-handwrite-foreign-records (class design, severity BLOCKING, open in rounds 1, 2)
+  - dobbyengine-tests-fake-foreign-seams (class design, severity BLOCKING, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D6: a tier0 test checks that the idle condition opens a stall after the quiet window and is chased `beam.halt_chase_min` of awake time after that and not before,
