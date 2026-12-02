@@ -1,60 +1,54 @@
-# Projects carry a lane, and the dobby keeps a fast-lane project running
+# Projects carry a lane; dobby keeps a fast-lane project running
 
-A project entry now takes a `lane` field, and `fast` is its one lane.
-The dobby of the worktree that starts a fast-lane project's tasks keeps one run of that project going,
-and tells the orch when the project runs dry.
-This replaces a hand-kept orch rule with a board setting.
+A project can now carry a `lane`, and `fast` is the first lane.
+The operator's fast lane used to be a rule the orch kept by hand after each landing, while dobby started the release queue in plain queue order.
+Dobby now enforces it: a fast-lane project with no run going has its ready tasks start first, and the orch is told when one has nothing left to start.
 
 ## What changes
 
 - **Board field.**
-  `lym board upsert '{"slug":"<project>","lane":"fast"}'` puts a project in the fast lane, and `"lane":""` takes it out.
-  Only a project carries a lane, a beam among them; a lane on a task or a note is refused, and so is any value but `fast`.
-  A lane change is no scope change, so a run-held project takes it, and the replay merges it as a field.
+  A project takes `lane` through `lym board upsert`; `"fast"` sets it and `""` clears it.
+  Any other value is refused, and so is a `lane` on a task or note, since only a project carries one.
+  The field rides the replay table, so a merge keeps it, and a run-held entry takes a lane change as it takes an account change.
+- **Display.**
+  `lym board list --text` adds a `lane <lane>` column after the project column, left out when no entry has a lane.
+  `BriefTask` carries `Lane`, the rendered board's project facts line shows `Lane`, and `docs/overview.md` and the board skill describe the field.
+  `README.md` is untouched and does not show the lane.
 - **Start order.**
-  While a fast-lane project has no run going, its ready tasks go ahead of the rest of the release queue, in queue order.
-  When several fast-lane projects lack a run, they take free slots among themselves in plain queue order, one task each;
-  once one of a project's tasks starts, its other tasks keep their places in the queue.
-  The lane changes only the order: `beam.max_runs`, `beam.hub_max_runs`, the task-limit hold, pauses and refusals all still apply,
-  and an open front task still goes first.
-  A run going is a listed run of a member task that is not done and whose entry has not ended, or a pass in flight.
+  In `internal/dobbyengine/starts.go`, `startReady` puts the ready tasks of its fast-lane projects ahead of the release queue, in queue order.
+  This applies only to a project with no run going, counting runs listed and passes in flight, so one project takes one slot ahead of the queue.
+  An open front task still goes first, and the `beam.max_runs`, pause and hold checks apply unchanged.
+  The fast lane therefore never starts a run past `max_runs`; it only takes the first free slot.
+  When several fast-lane projects lack a run, they take free slots among themselves in queue order.
 - **Dry notice.**
-  A fast-lane project with no run going whose released tasks all wait on a dependency, or that has none, runs dry.
-  The dobby posts one notice per dry episode naming the project, whose way forward is to propose its next task to the operator.
-  The dobby's state record keeps the noticed projects under `dry_lanes`, so a restart posts none twice;
-  a project that is no longer dry leaves the record, so its next dry episode is noticed again.
-- **Listing and README.**
-  `lym board list --text` shows a `lane fast` column on a fast-lane project's row, left out when no project has a lane,
-  and a project's facts line in the README names its lane.
+  A fast-lane project with no released task that can start, because each waits on an unmet dependency or it has none, gets one notice to the orch naming it.
+  The notice goes out while a run of the project is still going, so the orch can propose the next task early.
+  `State.DryLanes` records the projects already noticed, so the notice does not repeat until the project has been startable again.
+  A failed post is retried at the next tick and logged once per episode.
 
 ## Design decisions
 
-- A project's member tasks are the tasks whose `project` is that project itself; a sub-project's tasks do not count toward it.
-- The dobby that owns a lane is the one whose beam starts the project's tasks:
-  the project itself while it is an open beam, otherwise the beam above it, or the prime.
-  `DobbyTasks` resolves that beam into `TaskView.LaneBeam`, so the engine still reads no board.
-- The fast-lane pass is a prefix of the candidate list, not a second loop.
-  A task it starts is skipped at its own place by the existing in-flight check,
-  so every cap and hold runs through the one start loop.
-- A released task held for some other reason than a dependency, such as another machine's ownership or a start refusal,
-  keeps its project from reading as dry, since those holds have notices of their own.
-- The hub's orch instructions still carry the hand-kept fast-lane rule.
-  Those instructions live outside this repository, so they are rewritten to point at the lane field once this lands.
+- A dobby serves only the fast-lane projects whose member tasks it starts: `TaskView.LaneBeam`, filled by `laneBeam` in `internal/battencli/dobbyreads.go`, names the beam whose dobby owns the project's tasks.
+- A task put ahead of the queue also keeps its place further down it.
+  Within a tick, a task whose first pass was attempted is skipped on its second appearance, so a failed spawn is not retried in the same tick.
+  `TestStartReady_FastLaneSpawnRefused` pins that case only; a task refused by the pause, hold or cap checks is weighed again from its queue place.
+- Lane is a project field, so the set of projects in the lane can change with one board write while the rule stays the same.
 
-## Tests
+## To check by hand
 
-- `TestProjectRules_Membership` gains rows refusing a lane on a task and an unknown lane,
-  and a case setting and clearing a lane on a run-held project.
-- `TestStartReady_FastLane` pins the start order: the first free slot, queue order across projects with one task each,
-  a project with a run going keeping queue order, no start past `beam.max_runs`, a project in no lane,
-  and another beam's fast-lane project.
-- `TestStartReady_DryFastLane` pins one notice per dry episode across a restart,
-  none for a project whose released task waits on no dependency, and a new one after a run going ended.
+- The fast-lane rule in heddle is not touched by this change.
+  Remove it or rewrite it to point at the `lane` field once this lands.
+- Set `lane` to `fast` on `gate-time-down`, `fabric-core` and `gate-farm` after the merge; no existing entry carries one.
+- Board skill, queue order and lane: `plugins/ly/skills/board/SKILL.md` documents the `lane` field and the fast-lane start order after a front task; confirm its queue-order paragraph reads right beside the new sentence.
+- Dry notice timing: `noticeDryLanes` in `internal/dobbyengine/starts.go` notices a dry project while its last run still goes; confirm that is the wanted moment.
+- Same-tick retry: a refused fast-lane start is not tried again from its queue place in the same tick (`tried` in `startReady`); confirm no start is lost by that.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** dobby
+**Blast radius:** board
 
-A board that carries a `lane` key keeps it after a revert, and an older binary keeps it as an unknown key.
-A wrong start order would put fast-lane tasks ahead of others, but never past the run caps.
+The door is one-way because the change persists new keys another binary reads:
+`lane` in board entries, and `dry_lanes` in the dobby state file.
+The radius reaches past `internal/dobbyengine` into every board upsert through `internal/boardengine` validation and replay,
+into `internal/boardcli` list output, and into `internal/battencli` dobby reads.
