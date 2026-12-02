@@ -36,6 +36,12 @@ Diagnose it now, while Septim's farm is up, straight over SSH, and fix it in thi
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-02): Diagnose and report only; change no lym code
+
+Decision: This run tests things out on Septim over SSH and writes a report to docs/research/; it changes no code in LoomYard. The body's 'Fix the cause in lym', 'add a test that pins it' and 'Prove the fix' steps are dropped. The report names the cause found, the evidence, and the fix it proposes. The 20 single-test runs on Septim stay the cap; the 2 package runs and the gate call for proving a fix are dropped.
+
+Rationale: The operator ruled it (2026-12-02): the task is an exploration that writes a report, as a darn docs run; a fix is a later task.
+
 ## Constraints
 
 ## Auto-mode assumptions
