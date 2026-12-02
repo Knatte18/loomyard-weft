@@ -1,6 +1,8 @@
 # Overview shows the implementer row's batches: cards, done, time, left
 
-`implementer-batch-progress` · Note · enhancement, webster, weaver, cli
+`implementer-batch-progress` · Task · enhancement, webster, weaver, cli · draft
+
+Depends on: [`implement-row-name`](design-implement-row-name.md)
 
 ## Seen (2026-12-02)
 

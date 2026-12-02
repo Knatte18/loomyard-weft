@@ -1006,22 +1006,23 @@
       "id": 2131,
       "handle": "T9",
       "slug": "raddle-and-lens-cost",
-      "title": "Raddle files fewer, larger parts, and review lenses stop asking for a test row per branch",
+      "title": "Raddle files fewer, larger parts with risk dependencies and light darn parts; review lenses stop asking for a test row per branch",
       "kind": "task",
       "labels": [
         "enhancement",
         "stencil",
         "loom",
-        "lenses"
+        "lenses",
+        "profiles"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "# Raddle splits a Sketch into too many tasks (`raddle-fewer-larger-parts`)\n\n### Seen (2026-12-01)\n\nRaddle split the Sketch `board-entry-claude-account` into seven darn tasks under one project.\nMost of them change the same packages, so they could only run one after another, and each paid a run's fixed cost.\nThe operator merged them into four by hand before release, and ruled that raddle files far too many tasks to run unattended (operator, 2026-12-01).\nRaddle also filed straight away, with no wait for the operator's approval of the split.\n\n### Idea\n\nTune the raddle stencil to fewer and larger parts, as the board policy asks for tasks:\nmerge parts that change the same packages, or that must run in series anyway, into one part;\nsplit only where parts can run in parallel on different packages, or where one part would exceed what one run builds.\nWeigh each part's fixed run cost against its size in the proposal, and state why each split stands.\n\n# Review lenses stop asking for a test row per branch (`lenses-broad-tests`)\n\nFollow-up of tests-broad-not-every-corner, which rewrote the test patterns and review rubrics to ask for few broad tests, a test of its own only for a case that broke before or guards something critical.\n\nThe lens library in internal/lenses/template.yaml still asks per case: the `coverage` lens says \"A branch no planned row reaches is a finding\", the `code-tests` lens makes every behaviour with no test row a finding, and `test-gaps` and `guard-reach` lean the same way. internal/lenses/config_test.go pins the coverage and code-tests sentences, so the change touches Go and was left out of that text-only task.\n\nRewrite those lenses to the rubrics new rule and update the pinned sentences in config_test.go.\n",
+      "body": "# Raddle splits a Sketch into too many tasks (`raddle-fewer-larger-parts`)\n\n### Seen (2026-12-01)\n\nRaddle split the Sketch `board-entry-claude-account` into seven darn tasks under one project.\nMost of them change the same packages, so they could only run one after another, and each paid a run's fixed cost.\nThe operator merged them into four by hand before release, and ruled that raddle files far too many tasks to run unattended (operator, 2026-12-01).\nRaddle also filed straight away, with no wait for the operator's approval of the split.\n\n### Idea\n\nTune the raddle stencil to fewer and larger parts, as the board policy asks for tasks:\nmerge parts that change the same packages, or that must run in series anyway, into one part;\nsplit only where parts can run in parallel on different packages, or where one part would exceed what one run builds.\nWeigh each part's fixed run cost against its size in the proposal, and state why each split stands.\n\n# Raddle turns an open risk on an unlanded task into a dependency (`raddle-risks-to-deps`)\n\n### Seen (2026-12-02)\n\nThe operator adjusts every raddle proposal before approving it.\nIn the proposal for `test-package-time-budget`:\n\n- An open risk named an unlanded task, `fabric-tests-flows`, that a part could fail, yet the part carried no `depends_on` on it; the orch had to ask for the edge.\n- Two open risks named tasks that had already landed on main (`finalize-tier2-no-cache`, `gate-filter-report-fixes`).\n  Raddle could not drop them: its risk-uncarried check fails on any record risk no part carries, so a settled risk stays until the record is replaced.\n\n### Idea\n\n- When an open risk names a task that is not landed and a part could break it or be broken by it, raddle puts that task in the part's `depends_on` itself.\n- Raddle checks each risk's named tasks against the board and main; a risk whose tasks have all landed counts as settled.\n  The risk-uncarried check passes a settled risk, and the proposal lists it apart, never as a part's open risk.\n\n# Raddle gives a darn part from a Sketch light, and solid only when it risks data (`raddle-sketch-darn-light`)\n\n### Operator decision (2026-12-02)\n\nA darn part raddle files from a Sketch takes profile `light`, one Code-Review round, and `solid` only when it risks data.\nIts size, the packages it touches or the lines it changes are no reason for `solid`: the Sketch's Discussion already reviewed its design.\nA darn task made from a plain note keeps its two rounds, since nobody reviewed its design.\n\n### Seen (2026-12-02)\n\nThe raddle stencil (`contracts/stencils/raddle/raddle-template-agent.md`) gives a darn part `light`,\nand `solid` when it \"risks data, changes widely or bundles unrelated changes\".\nRaddle used \"changes widely\" to give both parts of `test-package-time-budget` `solid`, one for nine packages and one for about 1,400 lines;\nthe orch set both back to `light` by hand.\nTokencount since 2026-11-25 puts Code-Review at 41% of all run cost, most of it in darn, where the review checks design as well as code.\n\n### Idea\n\n- The stencil's rule reads: a darn part takes `light`, and `solid` only when it risks data; say so in the text around the table.\n- A part that bundles unrelated changes is split instead of raised to `solid`.\n\n# Review lenses stop asking for a test row per branch (`lenses-broad-tests`)\n\nFollow-up of tests-broad-not-every-corner, which rewrote the test patterns and review rubrics to ask for few broad tests, a test of its own only for a case that broke before or guards something critical.\n\nThe lens library in internal/lenses/template.yaml still asks per case: the `coverage` lens says \"A branch no planned row reaches is a finding\", the `code-tests` lens makes every behaviour with no test row a finding, and `test-gaps` and `guard-reach` lean the same way. internal/lenses/config_test.go pins the coverage and code-tests sentences, so the change touches Go and was left out of that text-only task.\n\nRewrite those lenses to the rubrics new rule and update the pinned sentences in config_test.go.\n",
       "status": "draft",
       "created": "2026-12-01T08:37:22Z",
-      "revised": "2026-12-02T09:37:08Z",
+      "revised": "2026-12-02T11:35:38Z",
       "project": "fix-wave"
     },
     {
@@ -1097,10 +1098,10 @@
     },
     {
       "id": 2135,
-      "handle": "E5",
+      "handle": "T4",
       "slug": "implementer-batch-progress",
       "title": "Overview shows the implementer row's batches: cards, done, time, left",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "webster",
@@ -1108,12 +1109,15 @@
         "cli"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "implement-row-name"
+      ],
       "isolated": false,
       "brief": "The overview shows each batch of Webster or Weaver with its cards, state, duration and how many remain",
       "body": "## Seen (2026-12-02)\n\nWhile Webster or Weaver implements, neither the overview nor the implementer pane shows how far the row has come.\nWeaver runs one agent per batch, as it should, but gives no sign of which batch it is on or how many are left.\nWebster shows the same gap.\n\n## Idea\n\nUnder the implementer row in the overview, such as `Weave: Weaver` once `implement-row-name` lands, show per batch:\n\n- the cards it holds;\n- whether it has run, is running or waits;\n- how long each finished batch took;\n- how many batches are left.\n\nBoth implementers, Webster and Weaver, show it the same way.\n",
+      "status": "draft",
       "created": "2026-12-02T09:47:23Z",
-      "revised": "2026-12-02T09:47:23Z"
+      "revised": "2026-12-02T11:35:39Z"
     },
     {
       "id": 2136,
@@ -1154,25 +1158,6 @@
       "created": "2026-12-02T10:15:33Z",
       "revised": "2026-12-02T10:26:22Z",
       "project": "gate-farm"
-    },
-    {
-      "id": 2138,
-      "handle": "E8",
-      "slug": "raddle-risks-to-deps",
-      "title": "Raddle turns an open risk on an unlanded task into a dependency, and drops risks whose tasks landed",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "loom",
-        "stencil"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Raddle sets depends_on from open risks naming unlanded tasks and treats risks on landed tasks as settled",
-      "body": "## Seen (2026-12-02)\n\nThe operator adjusts every raddle proposal before approving it.\nIn the proposal for `test-package-time-budget`:\n\n- An open risk named an unlanded task, `fabric-tests-flows`, that a part could fail, yet the part carried no `depends_on` on it; the orch had to ask for the edge.\n- Two open risks named tasks that had already landed on main (`finalize-tier2-no-cache`, `gate-filter-report-fixes`).\n  Raddle could not drop them: its risk-uncarried check fails on any record risk no part carries, so a settled risk stays until the record is replaced.\n\n## Idea\n\n- When an open risk names a task that is not landed and a part could break it or be broken by it, raddle puts that task in the part's `depends_on` itself.\n- Raddle checks each risk's named tasks against the board and main; a risk whose tasks have all landed counts as settled.\n  The risk-uncarried check passes a settled risk, and the proposal lists it apart, never as a part's open risk.\n",
-      "created": "2026-12-02T11:15:21Z",
-      "revised": "2026-12-02T11:15:21Z"
     },
     {
       "id": 2139,
@@ -1228,26 +1213,6 @@
       "project": "gate-time-down",
       "discussed": true,
       "record_body_sha256": "cf461f4739fcf99c2c1e5a4c7d3e2efadb9e8ee47b37a91756996a2f4200e881"
-    },
-    {
-      "id": 2141,
-      "handle": "E9",
-      "slug": "raddle-sketch-darn-light",
-      "title": "Raddle gives a darn part from a Sketch light, and solid only when it risks data",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "stencil",
-        "loom",
-        "profiles"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Narrow raddle's solid exception for darn parts to data risk, since the Sketch already reviewed the design",
-      "body": "## Operator decision (2026-12-02)\n\nA darn part raddle files from a Sketch takes profile `light`, one Code-Review round, and `solid` only when it risks data.\nIts size, the packages it touches or the lines it changes are no reason for `solid`: the Sketch's Discussion already reviewed its design.\nA darn task made from a plain note keeps its two rounds, since nobody reviewed its design.\n\n## Seen (2026-12-02)\n\nThe raddle stencil (`contracts/stencils/raddle/raddle-template-agent.md`) gives a darn part `light`,\nand `solid` when it \"risks data, changes widely or bundles unrelated changes\".\nRaddle used \"changes widely\" to give both parts of `test-package-time-budget` `solid`, one for nine packages and one for about 1,400 lines;\nthe orch set both back to `light` by hand.\nTokencount since 2026-11-25 puts Code-Review at 41% of all run cost, most of it in darn, where the review checks design as well as code.\n\n## Idea\n\n- The stencil's rule reads: a darn part takes `light`, and `solid` only when it risks data; say so in the text around the table.\n- A part that bundles unrelated changes is split instead of raised to `solid`.\n",
-      "created": "2026-12-02T11:28:27Z",
-      "revised": "2026-12-02T11:28:27Z"
     }
   ],
   "prime_owner": "neve",
