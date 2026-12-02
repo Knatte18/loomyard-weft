@@ -85,7 +85,7 @@
         "04-jacquard-motif-modules"
       ],
       "profile": "dag",
-      "estimate": 1033696,
+      "estimate": 1034044,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -101,7 +101,7 @@
         },
         "position": 2,
         "startup": 78600,
-        "read_union": 116596,
+        "read_union": 116944,
         "cards": [
           {
             "card": 4,
@@ -112,6 +112,7 @@
               "file:internal/boardcli/doc.go": 1008,
               "file:internal/fabriccli/doc.go": 2148,
               "file:internal/loomcli/doc.go": 4716,
+              "file:internal/loomengine/jacquard.yaml": 348,
               "file:internal/loomengine/template.yaml": 780,
               "file:internal/loomrecipe/doc.go": 468,
               "file:internal/loomshed/doc.go": 2412,
@@ -401,6 +402,21 @@
       "cardShas": [
         "404a8c82d7dfda5cd528e903c62050c3958807b6"
       ]
+    },
+    "4": {
+      "slug": "jacquard-motif-modules",
+      "cards": [
+        "04-jacquard-motif-modules"
+      ],
+      "cardHashes": {
+        "04-jacquard-motif-modules": "b1db78816b30859586cd3073c62016e69d5eadf2b4c6cbb7bbc44fac2f905462"
+      },
+      "startSha": "404a8c82d7dfda5cd528e903c62050c3958807b6",
+      "kind": "strand",
+      "spawnedAt": "2026-12-02T19:01:20Z",
+      "begunAt": "2026-12-02T19:01:20Z",
+      "terminal": false,
+      "status": ""
     }
   },
   "attempts": [
@@ -413,10 +429,23 @@
       "strandName": "ly:motif-jacquard-config:weaver",
       "outcome": "done",
       "beganAt": "2026-12-02T18:56:02Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/_lym/weaver/reports/04-jacquard-motif-modules-a1.yaml",
+      "strandGuid": "5b381a5c5e2b2d2c7ab68a2239174eff",
+      "strandName": "ly:motif-jacquard-config:weaver",
+      "inFlight": true,
+      "outcome": "failed",
+      "cause": "the attempt's report does not parse: runplan: report /home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/_lym/weaver/reports/04-jacquard-motif-modules-a1.yaml: yaml: unmarshal errors:\n  line 4: cannot unmarshal !!str `loomeng...` into runplan.ReportSignatureChange\n  line 5: cannot unmarshal !!str `loomcli...` into runplan.ReportSignatureChange\n  line 6: cannot unmarshal !!str `loomcli...` into runplan.ReportSignatureChange\n  line 8: cannot unmarshal !!seq into string",
+      "beganAt": "2026-12-02T19:01:20Z"
     }
   ],
   "batchEnds": {
-    "1": "404a8c82d7dfda5cd528e903c62050c3958807b6"
+    "1": "404a8c82d7dfda5cd528e903c62050c3958807b6",
+    "4": "bf248ed719810b630e86f382fd3e6e5c792d6837"
   },
-  "lastEnd": "404a8c82d7dfda5cd528e903c62050c3958807b6"
+  "lastEnd": "bf248ed719810b630e86f382fd3e6e5c792d6837"
 }

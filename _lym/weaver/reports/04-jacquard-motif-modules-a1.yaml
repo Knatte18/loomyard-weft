@@ -1,0 +1,26 @@
+status: OK
+head_sha: bf248ed719810b630e86f382fd3e6e5c792d6837
+signature_changes:
+  - "loomengine.AutonomyForcedSetting(key) became AutonomyForcedSetting(module, key)."
+  - "loomcli.askParentSetting(setting, key) became askParentSetting(setting, module, key)."
+  - "loomcli.baseParentSeat(in, perch, key) became baseParentSeat(in, perch, module, key)."
+journal:
+  - "Added the motif config module (motif.go, motif.yaml, MotifConfigSpec, LoadMotifConfig); loom's discussion block moved there, with cross-module moves from loom and MovedAway refusals in loom."
+  - "Replaced the tapestry config module with jacquard; TapestryConfigSpec carries a cross-move for the retired tapestry module. Go identifiers kept."
+  - "Switched every reader, recipe, template, run-profile template and doc comment to jacquard.* and motif.discussion.*; MoveSettings runs the cross-module pass first."
+  - "Migrated tests across all affected packages; added TestLoadMotifConfig, TestLoadConfig_WarnsOfADiscussionBlockInLoom, TestMoveSettings rows, a TestPerchHardCap discussion row and a TestReinterpretJacquardBlocks row."
+  - "Card gate green: tier0 card 7283 passed, guard 95 passed. Tier1 tests run per package by the forks passed: TestConfigOverRealHub, TestConfigReconcileInGitRepo, the two beamcli tests and the loomcli tier1 set; the full TestCommand_MergeScenario output was only partly checked."
+  - "Not verified: that the TestSpecFor_FillsRunIdentityForSelf discussion row fails with loomReviewBudget's motif fallback removed."
+reads:
+  - path: "internal/loomengine/config_test.go"
+    lines: "1-1424"
+    holds: "LoadConfig tests, move tables, autonomy and template reflection tests"
+  - path: "internal/loomengine/jacquard_test.go"
+    lines: "1-431"
+    holds: "LoadTapestryConfig tests and seed helpers"
+  - path: "internal/loomengine/motif.go"
+    lines: "1-140"
+    holds: "motif module template, spec, move tables"
+  - path: "contracts/recipes/motif-recipe.yaml"
+    lines: "1-137"
+    holds: "motif recipe rows and setting names"
