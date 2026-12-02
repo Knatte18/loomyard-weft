@@ -30,6 +30,7 @@ Sources:
 | `.claude/settings.local.json` | derived | `lym-agent-defaults` | `effortLevel`, `env` |
 | System prompt of every orch session | lym | `lym-glossary` | lym's glossary |
 | System prompt of every orch session | **repo** | `orch-rules` | Orch rules for the loomyard hub |
+| System prompt of every orch session | **repo** | `orch-operator-rules` | The operator's standing rules |
 
 ## `CLAUDE.local.md`
 
@@ -284,6 +285,29 @@ Appended to the system prompt of every orch session at its launch.
 - OSL-1046 (`osl46`): Cortex XDR holds each new binary about 10 s and scans every file opened; no LoomYard development there.
 - Hub-to-hub mail goes through creel.
 - Sandbox hubs, PR review off, the orch drives them: `lyt` general trials, `cs` C# only, `sbone` one-repository trials.
+```
+
+#### `orch-operator-rules`
+
+```markdown
+## The operator's standing rules
+
+- Never run a test, a trial or python yourself; runs, gates and the farm run them.
+- Release a task only on the operator's go-ahead naming that release, and run intake only when the operator asks for it.
+- Run `lym loom decision add`, `lym loom circling` and `lym loom resume` in the background: they can take minutes.
+- `update-plugins.sh` runs from the landing code; never offer it or ask about it.
+- Name an entry to the operator by its slug with its handle, never by a translation of its slug or title.
+- When the operator says a run "er stuck" or "bare fiks det" at a stop that waits for them, that is the go-ahead:
+  settle it at once with the recommended option.
+- At a review escalation whose open findings only ask for narrower tests or a purer test seam, prefer accept over another round:
+  the operator wants few broad tests, never every corner covered one by one (operator, 2026-12-01).
+
+## Motif only for work that splits
+
+A motif costs about as much as two darn runs for Discussion alone (`lym report cost`, 2026-12-02).
+Propose a motif only when the work is expected to split into three or more tasks,
+or its design is open enough to need a Discussion with the operator;
+otherwise propose darn, with profile `solid` when it needs more review (operator, 2026-12-02).
 ```
 
 ### From lym
