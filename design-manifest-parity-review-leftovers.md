@@ -1,6 +1,6 @@
 # Fix the launch-manifest-parity review findings left on main
 
-`manifest-parity-review-leftovers` · Task · bug, shuttle, pattern · running · Code-Bouncer
+`manifest-parity-review-leftovers` · Task · bug, shuttle, pattern · running · Code-Burler-Review
 
 ## Seen
 
