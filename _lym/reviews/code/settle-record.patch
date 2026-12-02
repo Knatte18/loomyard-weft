@@ -1,0 +1,561 @@
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 36fd2d230..77e3325e0 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -690,6 +690,17 @@
+ // and a gate call from a card's `**Verify:**` line or a drift step caches too.
+ // Any other `-count` in GOFLAGS, the tier env's own included, or one in the words after `--`, still wins.
+ //
++// A tier that `gate.tiers.<tier>.covers` a caching tier runs that tier's tests in their own cache entry.
++// The split looks at the packages its `{test_targets}` keeps and at the tiers the run executes.
++// A package whose tests belong to one covered caching tier alone runs first under that tier's own command and env.
++// The exception is a split that would leave the tier's own command no package.
++// `go test` then reuses the result a run of the covered tier kept, and the tier's own command takes the other packages.
++// A test function without `tiergate.Require` counts for every tier, so its package stays with the tier's own command.
++// The split needs a covered command that takes targets and `{args}`, and the same counter as the tier.
++// A run that must start its tests splits off nothing, nor does a run on the farm, whose commands share one env.
++// An invocation whose packages would all go to covered tiers runs unsplit under the tier's own command.
++// Anything else that command runs, such as a `go vet` step, then still runs over those packages.
++//
+ // # Child lifetime
+ //
+ // The tied child lives in `internal/gaterun`.
+diff --git a/internal/gatecli/testtargets_test.go b/internal/gatecli/testtargets_test.go
+index f30260011..a94e935b9 100644
+--- a/internal/gatecli/testtargets_test.go
++++ b/internal/gatecli/testtargets_test.go
+@@ -1,4 +1,5 @@
+ // testtargets_test.go covers how a tier's {test_targets} narrows its targets to the packages holding a test of the tier.
++// It also covers how the packages of a covered caching tier go to that tier's own command.
+ 
+ package gatecli
+ 
+@@ -8,6 +9,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -137,3 +139,103 @@ func TestRunInvocationsTestTargets(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestRunInvocationsCoveredTierShares pins how a tier run hands the packages of a covered caching tier to that tier.
++// Each such package runs under the covered tier's command with its cache flag, and the rest under the tier's own.
++func TestRunInvocationsCoveredTierShares(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	if runtime.GOOS == "windows" {
++		t.Skip("the commands echo a POSIX shell variable")
++	}
++
++	moduleDir := writeTierModule(t)
++	mixed := "package p\n\nimport (\n\t\"testing\"\n\n\t\"github.com/Knatte18/loomyard/internal/testkit/tiergate\"\n)\n\n" +
++		"func TestZero(t *testing.T) {\n\ttiergate.Require(t, 0)\n}\n\nfunc TestOne(t *testing.T) {\n\ttiergate.Require(t, 1)\n}\n"
++	if err := os.MkdirAll(filepath.Join(moduleDir, "c"), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(filepath.Join(moduleDir, "c", "p_test.go"), []byte(mixed), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	env := slices.DeleteFunc(os.Environ(), func(entry string) bool { return strings.HasPrefix(entry, "GOFLAGS=") })
++	cachedTier0 := gateslot.Tier{Command: "echo zero {test_targets} {args} $GOFLAGS", Counter: counterGoJSON, TestCache: true}
++	uncachedTier0 := cachedTier0
++	uncachedTier0.TestCache = false
++	argslessTier0 := cachedTier0
++	argslessTier0.Command = "echo zero {test_targets} $GOFLAGS"
++	unsplit := "narrowed ./a ./b ./c -count=1\nwhole ./a ./b ./c\n"
++
++	tests := []struct {
++		name       string
++		covered    gateslot.Tier
++		targets    []string
++		runsLive   bool
++		wantOutput string
++		wantStderr string
++	}{
++		{
++			name:       "a package with tests of a cached covered tier alone runs under that tier's command and cache flag",
++			covered:    cachedTier0,
++			targets:    []string{"./a", "./b", "./c"},
++			wantOutput: "zero ./b -skip=^tier0$\nnarrowed ./a ./c -count=1\nwhole ./a ./b ./c\n",
++		},
++		{
++			name:       "a covered tier without test_cache runs inside the tier's own command",
++			covered:    uncachedTier0,
++			targets:    []string{"./a", "./b", "./c"},
++			wantOutput: unsplit,
++		},
++		{
++			name:       "a call whose runs must start their tests hands no package to a covered tier",
++			covered:    cachedTier0,
++			targets:    []string{"./a", "./b", "./c"},
++			runsLive:   true,
++			wantOutput: unsplit,
++		},
++		{
++			name:       "a covered tier whose command lacks {args} runs inside the tier's own command",
++			covered:    argslessTier0,
++			targets:    []string{"./a", "./b", "./c"},
++			wantOutput: unsplit,
++		},
++		{
++			name:       "an invocation whose packages would all go to a covered tier runs unsplit under the tier's own command",
++			covered:    cachedTier0,
++			targets:    []string{"./b"},
++			wantOutput: "narrowed ./b -count=1\nwhole ./b\n",
++			wantStderr: "",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var output, stderr bytes.Buffer
++			counter, err := newCounter(counterGoJSON, &output)
++			if err != nil {
++				t.Fatal(err)
++			}
++			run := tierRun{
++				number:       1,
++				tier:         gateslot.Tier{Command: "echo narrowed {test_targets} $GOFLAGS && echo whole {targets}", Counter: counterGoJSON, Covers: []int{0}},
++				invocations:  []invocation{{dir: moduleDir, targets: tt.targets}},
++				coveredTiers: map[int]gateslot.Tier{0: tt.covered},
++			}
++			request := testRequest{goBinary: defaultGoBinary, root: moduleDir, stderr: &stderr, pipeWaitDelay: defaultPipeWaitDelay, runsLive: tt.runsLive}
++
++			exit, _, _, refusal := runInvocations(context.Background(), run, counter, env, request, func(string) {})
++			if err := counter.Flush(); err != nil {
++				t.Fatal(err)
++			}
++			if exit != 0 || refusal != "" {
++				t.Errorf("runInvocations() = exit %d, refusal %q; want exit 0 and no refusal", exit, refusal)
++			}
++			if output.String() != tt.wantOutput {
++				t.Errorf("command output = %q; want %q", output.String(), tt.wantOutput)
++			}
++			if stderr.String() != tt.wantStderr {
++				t.Errorf("stderr = %q; want %q", stderr.String(), tt.wantStderr)
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index e6fbca015..ea1af323a 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -207,7 +207,7 @@ func runTierChecked(ctx context.Context, out io.Writer, run tierRun, env []strin
+ // env is the environment every command gets, before the tier's own env is added.
+ // When the resulting GOFLAGS carries `-trimpath`, it logs a line saying so before the first command,
+ // and it returns that line for the caller to print.
+-// Every command gets tierCommandEnv's environment.
++// The tier's own command gets tierCommandEnv's environment, and a covered tier's share gets env with that tier's own env.
+ // A passing `vstest` invocation that reported no test prints the line naming it to stderr and the log.
+ // A failed run prints and logs each run-level message its test results files report, such as a test host crash.
+ // It counts each among the causes.
+@@ -237,7 +237,7 @@ func runTierCommands(ctx context.Context, out io.Writer, run tierRun, env []stri
+ 		logBuffer.WriteString(line + "\n")
+ 		printLine(request.stderr, line)
+ 	}
+-	exit, commands, stops, refusal := runInvocations(tierCtx, run, counter, tierCommandEnv(run, env, request), request, notice)
++	exit, commands, stops, refusal := runInvocations(tierCtx, run, counter, env, request, notice)
+ 	if refusal != "" {
+ 		return tierResult{refusal: refusal}
+ 	}
+@@ -248,17 +248,132 @@ func runTierCommands(ctx context.Context, out io.Writer, run tierRun, env []stri
+ 	}, &logBuffer)
+ }
+ 
+-// tierCommandEnv returns the environment each command of run gets, on this machine or the farm:
++// tierCommandEnv returns the environment the tier's own command of run gets, on this machine or the farm:
+ // env, then the tier's own env, with a GOFLAGS that opens with the tier's test cache flag that gateslot.TierEnv sets.
+ // A tier without `gate.tiers.<tier>.test_cache` keeps no test result cache, nor does a run that must start its tests;
+ // any other run keeps the results under an entry of the tier's own.
+ func tierCommandEnv(run tierRun, env []string, request testRequest) []string {
+-	tier := run.tier
+-	// A manual tier and the billed tier run only when named, so a call that names one wants its tests run.
+-	if request.runsLive || tier.Manual || run.number == gateslot.BilledTier {
++	return numberedTierEnv(run.number, run.tier, env, request)
++}
++
++// numberedTierEnv returns env, then the own env of tier number.
++// Its GOFLAGS opens with the tier's test cache flag.
++// The flag is the one gateslot.TierEnv sets, and a run that must start its tests gets the flag that keeps no cache.
++func numberedTierEnv(number int, tier gateslot.Tier, env []string, request testRequest) []string {
++	if mustStartTests(number, tier, request) {
+ 		tier.TestCache = false
+ 	}
+-	return gateslot.TierEnv(slices.Concat(env, renderTierEnv(tier)), run.number, tier)
++	return gateslot.TierEnv(slices.Concat(env, renderTierEnv(tier)), number, tier)
++}
++
++// mustStartTests reports whether a run of tier number in a call of request starts every test.
++// It does so whatever the tier's test_cache says.
++func mustStartTests(number int, tier gateslot.Tier, request testRequest) bool {
++	// A manual tier and the billed tier run only when named, so a call that names one wants its tests run.
++	return request.runsLive || tier.NoCarry || tier.Manual || number == gateslot.BilledTier
++}
++
++// cachedCoveredTiers returns the tiers run's tier covers whose runs keep the `go test` result cache, ascending.
++// Each has the run's counter and a command that takes targets and {args},
++// so it can run a share of the run's packages and the share keeps the run's args.
++// A run that must start its tests gets none, since every test it covers must start too.
++func cachedCoveredTiers(run tierRun, request testRequest) []int {
++	if mustStartTests(run.number, run.tier, request) {
++		return nil
++	}
++	var cached []int
++	for number, tier := range run.coveredTiers {
++		if tier.TestCache && !mustStartTests(number, tier, request) && tier.Counter == run.tier.Counter && gateslot.HoldsTargets(tier.Command) && strings.Contains(tier.Command, "{args}") {
++			cached = append(cached, number)
++		}
++	}
++	slices.Sort(cached)
++	return cached
++}
++
++// coveredShare is the packages of one invocation that run under the command of a tier the run's tier covers.
++type coveredShare struct {
++	number   int
++	packages []string
++}
++
++// splitCachedCovered splits testTargets, the packages of one invocation in the module at moduleDir.
++// A package that holds a test of one tier of cached and of no other tier the run executes goes to that tier's share.
++// The shares come in the order of cached.
++// Every other target, one that names no directory such as an import path included, stays in rest, in its order.
++func splitCachedCovered(moduleDir string, run tierRun, cached []int, testTargets []string) (shares []coveredShare, rest []string) {
++	if len(cached) == 0 {
++		return nil, testTargets
++	}
++	executed := append([]int{run.number}, run.tier.Covers...)
++	byTier := map[int][]string{}
++	for _, target := range testTargets {
++		number, alone := 0, false
++		if strings.HasPrefix(target, ".") {
++			number, alone = soleCachedTier(filepath.Join(moduleDir, filepath.FromSlash(target)), executed, cached)
++		}
++		if !alone {
++			rest = append(rest, target)
++			continue
++		}
++		byTier[number] = append(byTier[number], target)
++	}
++	for _, number := range cached {
++		if packages := byTier[number]; len(packages) > 0 {
++			shares = append(shares, coveredShare{number: number, packages: packages})
++		}
++	}
++	return shares, rest
++}
++
++// soleCachedTier returns the tier of cached that the package in dir holds tests of.
++// It also reports whether those are its only tests among the tiers of executed.
++func soleCachedTier(dir string, executed, cached []int) (int, bool) {
++	for _, number := range cached {
++		others := slices.DeleteFunc(slices.Clone(executed), func(other int) bool { return other == number })
++		if impactset.HoldsTierTest(dir, []int{number}) && !impactset.HoldsTierTest(dir, others) {
++			return number, true
++		}
++	}
++	return 0, false
++}
++
++// commandStep is one command an invocation runs: the tier whose command it renders, the words its placeholders take,
++// and the environment it runs with.
++type commandStep struct {
++	number int
++	tier   gateslot.Tier
++	// targets fill {targets}, and testTargets fill {test_targets}.
++	targets     []string
++	testTargets []string
++	env         []string
++}
++
++// narrowedSteps returns the commands one invocation of run makes when the tier's command holds {test_targets}.
++// It also returns the line saying why no command runs there, empty when one does.
++// The tier's own command takes the packages of the invocation's targets that hold a test of a tier the run executes.
++// A package whose tests belong to one tier of cached alone runs first, under that tier's own command and env,
++// so `go test` reuses the results the tier's own runs keep.
++// When that would leave the tier's own command no package, the invocation is not split:
++// the tier's own command runs over every kept package, so whatever else it runs still covers them.
++// env is the call's environment before any tier's env, and commandEnv is the one the tier's own command gets.
++func narrowedSteps(ctx context.Context, run tierRun, inv invocation, dir string, cached []int, env, commandEnv []string, request testRequest) ([]commandStep, string) {
++	testTargets := tierTestTargets(ctx, request.goBinary, dir, run, inv.targets, commandEnv)
++	shares, rest := splitCachedCovered(dir, run, cached, testTargets)
++	steps := make([]commandStep, 0, len(shares)+1)
++	for _, share := range shares {
++		tier := run.coveredTiers[share.number]
++		steps = append(steps, commandStep{number: share.number, tier: tier, targets: share.packages, testTargets: share.packages, env: numberedTierEnv(share.number, tier, env, request)})
++	}
++	targets, own := strings.Join(inv.targets, " "), tierName(run.number)
++	switch {
++	case len(rest) > 0:
++		return append(steps, commandStep{number: run.number, tier: run.tier, targets: inv.targets, testTargets: rest, env: commandEnv}), ""
++	case len(shares) == 0:
++		return nil, fmt.Sprintf("gate test: no package of %s in %s holds a %s test, so the command of %s does not run there", targets, dir, own, own)
++	default:
++		return []commandStep{{number: run.number, tier: run.tier, targets: inv.targets, testTargets: testTargets, env: commandEnv}}, ""
++	}
+ }
+ 
+ // tierEnd is how the commands of a tier run ended.
+@@ -602,9 +717,13 @@ func retryTier(ctx context.Context, stderr io.Writer, tier string, delay time.Du
+ 
+ // runInvocations prebuilds `lym` when the tier asks and a test the run executes may use it.
+ // It then runs each invocation of run in order under ctx, stopping at the first non-zero exit.
+-// For a command holding {test_targets} it first narrows each invocation's targets.
++// env is the call's environment before the tier's own env, which tierCommandEnv adds.
++// For a command holding {test_targets} it first narrows each invocation's targets, as narrowedSteps does.
+ // It keeps the packages holding a test of the tier.
+-// An invocation left with no package runs no command, and a line on request.stderr says so.
++// It runs those whose tests belong to one covered tier that keeps its test results under that tier's command.
++// An invocation whose every package would go to covered tiers runs unsplit under the tier's own command.
++// An invocation with no package holding a test the run executes runs no command.
++// A line on request.stderr says so.
+ // While a command runs, the process cap watches every process carrying env's run marker, when env sets one,
+ // and the memory guard watches its test binaries, when the request turns it on.
+ // A tier with memory_mb runs each command under that cap, and a command that cannot be started under it is a refusal.
+@@ -637,6 +756,8 @@ func runInvocations(ctx context.Context, run tierRun, counter counter, env []str
+ 		}
+ 	}
+ 
++	commandEnv := tierCommandEnv(run, env, request)
++	cached := cachedCoveredTiers(run, request)
+ 	guards := gaterun.Guards{
+ 		PipeWaitDelay: request.pipeWaitDelay, Niceness: request.niceness, SamplePeriod: request.samplePeriod,
+ 		BusyQuit: request.busyQuit, Watching: request.watching,
+@@ -645,72 +766,91 @@ func runInvocations(ctx context.Context, run tierRun, counter counter, env []str
+ 	}
+ 	for _, invocation := range run.invocations {
+ 		dir := resolveRunDir(request.root, invocation.dir)
+-		testTargets := invocation.targets
++		steps := []commandStep{{number: run.number, tier: run.tier, targets: invocation.targets, testTargets: invocation.targets, env: commandEnv}}
+ 		if strings.Contains(run.tier.Command, gateslot.TestTargetsPlaceholder) {
+-			testTargets = tierTestTargets(ctx, request.goBinary, dir, run, invocation.targets, env)
+-			if len(testTargets) == 0 {
+-				printLine(request.stderr, fmt.Sprintf("gate test: no package of %s in %s holds a %s test, so the command of %s does not run there", strings.Join(invocation.targets, " "), dir, tierName(run.number), tierName(run.number)))
+-				continue
++			var skipped string
++			steps, skipped = narrowedSteps(ctx, run, invocation, dir, cached, env, commandEnv, request)
++			if skipped != "" {
++				printLine(request.stderr, skipped)
+ 			}
+ 		}
+-		args, resultsDir := run.args, ""
+-		// A summary or a failure block the last invocation left open ends here, with or without a results file.
+-		vstest, _ := counter.(*vstestCounter)
+-		if vstest != nil {
+-			vstest.startInvocation()
+-		}
+-		if run.tier.Results == gateslot.ResultsTRX {
+-			if dir, err := lymtemp.MkdirTemp("gate-vstest-"); err != nil {
+-				logger.Warn("gate test: could not make the vstest results directory; the console counts stand", "tier", tierName(run.number), "cause", err)
+-			} else {
+-				resultsDir = dir
+-				args = append(vstestResultsArgs(dir), run.args...)
++		for _, step := range steps {
++			command, stepExit, stepStops, stepRefusal := runCommandStep(ctx, run, step, invocation, dir, counter, guards, request, notice)
++			if command != "" {
++				commands = append(commands, command)
+ 			}
+-		}
+-		command, err := renderTierCommand(run.number, run.tier, invocation.targets, testTargets, invocation.terms, args)
+-		if err != nil {
+-			removeResultsDir(resultsDir)
+-			return 0, commands, gaterun.Stops{}, err.Error()
+-		}
+-		commands = append(commands, command)
+-		discoveredBefore := counter.Counts().discovered
+-
+-		outcome := gaterun.RunCommand(ctx, gaterun.Command{
+-			Tier: tierName(run.number), Line: command, Dir: dir, Env: env, Output: counter,
+-			MemoryLimit: run.tier.MemoryLimit(), MemoryMB: run.tier.MemoryMB,
+-			SessionCapKey: configengine.KeyName(reedengine.ConfigSpec().Name, reedengine.PaneMemoryMaxKey),
+-		}, guards)
+-		stops = outcome.Stops
+-		runErr := outcome.WaitErr
+-		exit = gaterun.TierExitCode(runErr)
+-		logger.Info("gate test: tier command ended", "tier", tierName(run.number), "exit", exit, "error", runErr, "memory_cap_kill", outcome.CapKilled, "session_cap_kill", outcome.CarriedCapKilled)
+-		if resultsDir != "" {
+-			// A last console line without a newline is still pending, and would count on top of the file's results.
+-			if err := counter.Flush(); err != nil {
+-				logger.Warn("gate test: could not flush the tier's output", "tier", tierName(run.number), "cause", err)
++			if stepRefusal != "" {
++				return 0, commands, gaterun.Stops{}, stepRefusal
+ 			}
+-			if results, read := readTRXResults(resultsDir); read {
+-				vstest.replaceInvocation(results)
++			if stepExit != 0 || ctx.Err() != nil || stepStops.Stopped() {
++				return stepExit, commands, stepStops, ""
+ 			}
+-			removeResultsDir(resultsDir)
+ 		}
+-		if errors.Is(runErr, proc.ErrMemoryCap) && ctx.Err() == nil {
+-			if run.tier.MemoryMB == 0 {
+-				return 0, commands, gaterun.Stops{}, gaterun.ScopeStartRefusal("the command of "+tierName(run.number), dir, runErr)
+-			}
+-			return 0, commands, gaterun.Stops{}, gaterun.TierMemoryCapRefusal(tierName(run.number), run.tier.MemoryMB, dir, runErr)
++	}
++	return 0, commands, gaterun.Stops{}, ""
++}
++
++// runCommandStep renders the command of step for invocation inv of run and runs it in dir under ctx, into counter.
++// It returns the rendered command, empty when it could not be rendered, its exit code, what the guards stopped,
++// and a refusal when the command could not be run at all.
++// After a passing command it hands notice the line of noTestNotice, when that line is not empty.
++func runCommandStep(ctx context.Context, run tierRun, step commandStep, inv invocation, dir string, counter counter, guards gaterun.Guards, request testRequest, notice func(string)) (command string, exit int, stops gaterun.Stops, refusal string) {
++	args, resultsDir := run.args, ""
++	// A summary or a failure block the last invocation left open ends here, with or without a results file.
++	vstest, _ := counter.(*vstestCounter)
++	if vstest != nil {
++		vstest.startInvocation()
++	}
++	if run.tier.Results == gateslot.ResultsTRX {
++		if made, err := lymtemp.MkdirTemp("gate-vstest-"); err != nil {
++			logger.Warn("gate test: could not make the vstest results directory; the console counts stand", "tier", tierName(run.number), "cause", err)
++		} else {
++			resultsDir = made
++			args = append(vstestResultsArgs(made), run.args...)
+ 		}
+-		if !outcome.Started && ctx.Err() == nil {
+-			return 0, commands, gaterun.Stops{}, fmt.Sprintf("gate test: could not start the shell for %s in %s: %v; way forward: make the tier's dir an existing directory and put the platform shell on PATH, then re-run the same command", tierName(run.number), dir, runErr)
++	}
++	command, err := renderTierCommand(step.number, step.tier, step.targets, step.testTargets, inv.terms, args)
++	if err != nil {
++		removeResultsDir(resultsDir)
++		return "", 0, gaterun.Stops{}, err.Error()
++	}
++	discoveredBefore := counter.Counts().discovered
++
++	outcome := gaterun.RunCommand(ctx, gaterun.Command{
++		Tier: tierName(run.number), Line: command, Dir: dir, Env: step.env, Output: counter,
++		MemoryLimit: run.tier.MemoryLimit(), MemoryMB: run.tier.MemoryMB,
++		SessionCapKey: configengine.KeyName(reedengine.ConfigSpec().Name, reedengine.PaneMemoryMaxKey),
++	}, guards)
++	stops = outcome.Stops
++	runErr := outcome.WaitErr
++	exit = gaterun.TierExitCode(runErr)
++	logger.Info("gate test: tier command ended", "tier", tierName(run.number), "exit", exit, "error", runErr, "memory_cap_kill", outcome.CapKilled, "session_cap_kill", outcome.CarriedCapKilled)
++	if resultsDir != "" {
++		// A last console line without a newline is still pending, and would count on top of the file's results.
++		if err := counter.Flush(); err != nil {
++			logger.Warn("gate test: could not flush the tier's output", "tier", tierName(run.number), "cause", err)
+ 		}
+-		if exit != 0 || ctx.Err() != nil || stops.Stopped() {
+-			return exit, commands, stops, ""
++		if results, read := readTRXResults(resultsDir); read {
++			vstest.replaceInvocation(results)
+ 		}
+-		if line := noTestNotice(run, invocation, dir, counter.Counts().discovered-discoveredBefore); line != "" {
+-			notice(line)
++		removeResultsDir(resultsDir)
++	}
++	if errors.Is(runErr, proc.ErrMemoryCap) && ctx.Err() == nil {
++		if run.tier.MemoryMB == 0 {
++			return command, 0, gaterun.Stops{}, gaterun.ScopeStartRefusal("the command of "+tierName(run.number), dir, runErr)
+ 		}
++		return command, 0, gaterun.Stops{}, gaterun.TierMemoryCapRefusal(tierName(run.number), run.tier.MemoryMB, dir, runErr)
+ 	}
+-	return 0, commands, gaterun.Stops{}, ""
++	if !outcome.Started && ctx.Err() == nil {
++		return command, 0, gaterun.Stops{}, fmt.Sprintf("gate test: could not start the shell for %s in %s: %v; way forward: make the tier's dir an existing directory and put the platform shell on PATH, then re-run the same command", tierName(run.number), dir, runErr)
++	}
++	if exit != 0 || ctx.Err() != nil || stops.Stopped() {
++		return command, exit, stops, ""
++	}
++	if line := noTestNotice(run, inv, dir, counter.Counts().discovered-discoveredBefore); line != "" {
++		notice(line)
++	}
++	return command, 0, gaterun.Stops{}, ""
+ }
+ 
+ // removeResultsDir removes a vstest invocation's results directory, doing nothing for an empty dir.
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index deed3538b..00dc51081 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -69,6 +69,9 @@ type tierRun struct {
+ 	// reusedFrom names, by log path, the earlier passes of the targets the green record took out of this run.
+ 	// The run's records carry them; it is empty for a run the record took nothing out of.
+ 	reusedFrom []string
++	// coveredTiers holds the declaration of each tier the run's tier covers, by number.
++	// It is nil for a guard or vet run, whose packages all run under the tier's own command.
++	coveredTiers map[int]gateslot.Tier
+ }
+ 
+ // greenArgs returns the args a green entry of run records and matches on: args without the held tests' skip.
+@@ -118,6 +121,7 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 	}
+ 	numbers := listedTiers(cfg, request)
+ 	tiers := make(map[int]gateslot.Tier, len(numbers))
++	coveredTiers := make(map[int]map[int]gateslot.Tier, len(numbers))
+ 	for _, number := range numbers {
+ 		tier, err := cfg.Tier(number)
+ 		if err != nil {
+@@ -126,9 +130,14 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 		tier.NoCarry = tier.NoCarry || request.noCarry
+ 		tiers[number] = tier
+ 		for _, covered := range tier.Covers {
+-			if _, err := cfg.Tier(covered); err != nil {
++			coveredTier, err := cfg.Tier(covered)
++			if err != nil {
+ 				return nil, fmt.Errorf("gate test: %s covers %s: %w", tierName(number), tierName(covered), err)
+ 			}
++			if coveredTiers[number] == nil {
++				coveredTiers[number] = map[int]gateslot.Tier{}
++			}
++			coveredTiers[number][covered] = coveredTier
+ 		}
+ 	}
+ 
+@@ -159,12 +168,13 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 			wholeTiers = append(wholeTiers, number)
+ 		}
+ 		run := tierRun{
+-			number:      number,
+-			tier:        tier,
+-			scopeForm:   sc.form,
+-			invocations: invocations,
+-			args:        request.args,
+-			buildOnly:   tier.SharedBuild && share.noTests && len(invocations) == 0,
++			number:       number,
++			tier:         tier,
++			scopeForm:    sc.form,
++			invocations:  invocations,
++			args:         request.args,
++			buildOnly:    tier.SharedBuild && share.noTests && len(invocations) == 0,
++			coveredTiers: coveredTiers[number],
+ 		}
+ 		var watched []string
+ 		if !share.whole {
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index cc0ed21f6..0fce4558d 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -7,8 +7,8 @@ plan_tier0_budget_sec: 60  # seconds a plan's new and changed tier0 tests may ad
+ # The hub's test tiers, keyed tier0, tier1, and so on; the template declares none.
+ # A tier is written whole with one flow mapping: lym config gate --set 'tiers.tier0={command: "go test -json {targets} {args}", all_targets: ./..., timeout_min: 60, counter: go-json}'
+ # A gate.tiers.<tier> entry holds command (with {targets}, {test_targets}, {parallel}, {args} and {test_timeout} placeholders; {test_targets} is {targets} narrowed to the packages holding a test of the tier, for go test), timeout_min (at least 1) and counter (go-json or vstest), and all_targets when the command holds {targets} or {test_targets}.
+-# It may also hold about, dir (absolute or relative to the worktree root, the base drift.capture.dir uses too; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime), env, parallel (at least 1, default 1), covers (lower tier numbers its command runs anyway), slots (a count of at least 1, or all; default 1), prebuilt_lym and manual (true keeps a tier above tier0 out of lym gate test --upto, so it runs only when --tier names it).
+-# Six more keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints) and test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with counter go-json; default false).
++# It may also hold about, dir (absolute or relative to the worktree root, the base drift.capture.dir uses too; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime), env, parallel (at least 1, default 1), covers (lower tier numbers whose tests its run executes too), slots (a count of at least 1, or all; default 1), prebuilt_lym and manual (true keeps a tier above tier0 out of lym gate test --upto, so it runs only when --tier names it).
++# Six more keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints) and test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a tier whose covers names this one runs each package whose tests all belong to this tier under this tier's command and env, so it reuses the same results, when this tier's command holds {targets} and {args}, bar an invocation whose packages would all go so, which runs unsplit under the covering tier's command; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with counter go-json; default false).
+ # A tier with counter vstest and {args} in its command may hold results: trx, which makes the gate put the options that write a TRX results file at the front of {args} and take the run's counts, failed tests and a crashed test host's cause from that file; a call's own words after -- may then hold no results directory and no trx logger.
+ # Inside the mapping a value holding a brace, comma or bracket is a double-quoted string.
+ # One key of a declared tier is set alone with its dotted path: lym config gate --set tiers.tier0.env.LYM_TEST_TIER=0
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 8018ced78..ee228ae86 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -41,7 +41,7 @@ type Tier struct {
+ 	// ResultsTRX makes the gate ask the command for a TRX results file, which then decides the run's counts and failures.
+ 	// It fits only a vstest tier whose command holds {args}, where the gate puts the options that write the file.
+ 	Results string
+-	// Covers lists lower tier numbers this tier's command runs anyway.
++	// Covers lists lower tier numbers whose tests this tier's run executes too.
+ 	Covers []int
+ 	// Slots is how many gate slots the tier holds; 0 means every slot.
+ 	Slots int
