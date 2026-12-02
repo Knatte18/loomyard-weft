@@ -1,71 +1,55 @@
-# Typed git reads: the fabric engine no longer parses git's output
+# Move fabric's git-output parsers into gitrepo typed reads
 
-The fabric engine used to run git read commands itself and split their text by hand:
-porcelain status, the worktree list, `ls-remote`, `ls-tree`, `diff-tree`, numstat, `ls-files -z`, `check-ignore -z`,
-`branch --format`, `for-each-ref`, config, reflog and log output.
-Each of those reads is now a typed method on `internal/gitrepo`'s `Repo`, and the engine calls the method.
-Git's text is parsed once, in one package, and covered by one broad test there.
+`internal/fabricengine` no longer parses git's text.
+Each parse of porcelain status, `worktree list`, `ls-remote` heads and tags, `ls-tree`, `diff-tree`, numstat,
+`ls-files -z`, `check-ignore -z`, `branch --format` and log output is now a typed read on `internal/gitrepo`'s `Repo`,
+and the engine calls that read.
+`internal/gitrepo` already parses git's output for every other caller,
+so the engine and `internal/fabriccore` no longer carry git's output formats.
 
-## What changed
+## What changes
 
-- **New typed reads in `internal/gitrepo`.**
-  `Status`, `ForEachRef`, `RefObject`, `BranchCheckouts`, `BranchUpstreamRef`, `HeadUpstreamRef`, `SymbolicRef`,
-  `Reflog`, `Config`, `ConfigEntries`, `RemoteNames`, `HooksDir`, `HasCommit`, `VerifyCommit`, `SharesHistory`,
-  `ListRemote`, `Commits`, `CountCommits`, `RecentMessages`, `FirstParentMessages`, `TrailerScan`, `CommitSubjects`,
-  `AuthorOf`, `Worktrees`, the tree reads (`TreeDirs`, `TreeHasDir`, `TreeHasPath`, `FileAt`, `TreeFiles`, `Blob`),
-  the diff reads (`ChangedPaths`, `StagedPaths`, `TreeChanges`, `LineCounts`, `AddedLines`, `PatchID`),
-  `IndexEntriesIn`, `Files`, `IgnoredPaths` and `WorktreeTree`.
-  Each returns typed values; exit codes that mean "nothing" (an unset config key, no ignored path, no merge base,
-  an unborn HEAD in a trailer scan) come back as empty results, not errors.
-- **One ahead-and-behind count per pair.**
-  `AheadBehind(a, b)` runs one `rev-list --left-right --count a...b`.
-  Where the engine asked a pair of ancestry questions about the same two commits
-  (`IsAncestor` both ways, or `CommitsNotIn`, `HasUnpushed` and `HasUnpulled` together), it now asks this once.
-  The older methods stay for callers outside the engine.
-- **Three more checked runners.**
-  `runCheckedStdin`, `runCheckedEnv` and `runCheckedWithin` join `runChecked`,
-  so a read that feeds revisions on stdin, sets a temporary index or bounds a remote call still runs checked.
-  The boundary guard in `cmd/lym/gitrepoboundary_test.go` now treats every runner alike:
-  each holds exactly one `gitexec` call, and every method calling any runner is pinned.
-- **The core takes typed input.**
-  The `fabriccore` functions that took raw git text now take the parsed values:
-  `UncommittedPaths` and `UnsettledMoveSource` take changed paths, `AnchorMoveSource.Staged` is a path list,
-  `RecordsStoreClaim` takes config settings, the origin-layout and tracking reads take typed entries,
-  and the trailer-scan record parser became `WarpSHATrailerOfCommit` over typed values.
-  So no git text crosses from the engine into the core either.
-- **`WorktreeTreeID` moved into `gitrepo`.**
-  Its temporary index lives under a directory made through `internal/lymtemp` and removed afterwards;
-  the engine file lost its entry on the destructive-primitive allowlist.
+- New typed reads in `internal/gitrepo`, in `refscan.go`, `remotelisting.go`, `revwalk.go`, `statusreads.go`, `treereads.go` and `worktreelist.go`.
+  They cover refs, reflogs, config, remotes, status, worktrees, remote listings, commit walks and counts, trailer scans,
+  tree and diff listings, line counts, patch ids, index entries, ignore rules and the worktree tree id.
+- `Repo.AheadBehind(a, b)` runs one `git rev-list --left-right --count a...b` and returns `Ahead` and `Behind` counts.
+  `Behind` is 0 exactly when `b` is an ancestor of `a`.
+  The engine's merge guards, origin reconcile, parent tips, pull, reflog and remote-leftover checks use it in place of
+  paired `IsAncestor`, `CommitsNotIn`, `HasUnpushed` and `HasUnpulled` calls on one pair.
+  Those four methods stay for callers outside fabric.
+- `destroy.go` keeps its destructive git calls, but the reads it parsed, such as porcelain status and NUL-separated path lists,
+  now go through `gitrepo`.
+- `internal/fabriccore` takes parsed values instead of git text:
+  `UnsettledMoveSource` takes the changed paths, and `ParseTrailerScanRecord` is replaced by `WarpSHATrailerOfCommit`,
+  which takes the commit's SHA and its already-split trailer values.
+- `WorktreeTree` removes only the temporary index directory it created through `internal/lymtemp`,
+  so the `worktreetree.go` entry leaves the destructive-guard allowlist.
+- `Repo` gains `runCheckedStdin`, `runCheckedEnv` and `runCheckedWithin`, the checked runners for stdin, environment and bounded remote commands.
 
-Mutating git calls in the engine (checkout, commit, tag, worktree, branch delete, reset, clean, clone, push)
-are unchanged, and destroy's destructive calls stay where the destructive guard sees them.
+Fabric's exported verbs, handles and types keep their names and signatures.
+The git commands, their order and their count may differ from before;
+what each verb leaves (refs, worktrees, tags, files, locks, mutation records and refusals by class) stays.
 
-## Behaviour notes
+## Design decisions
 
-- Status and file listings now use `-z`, so a path with a space, a quote or a non-ASCII character comes back verbatim.
-- The changed-path listing runs with `--no-renames`, so a rename lists both its old and its new path.
-- A rename in a status listing counts by its new path; listings that used to show `old -> new` show the new path.
-- Refusal messages that printed a commit count now format it as a number; the wording is otherwise unchanged.
-- Failed, ignored or missing remote listings keep their old meaning at every call site.
-- A tag or branch lookup by name matches that exact ref; it used to match refs nested under the name as well.
-- A commit carrying several Warp-SHA trailers takes the last, as git's own trailer reading does;
-  the old scan joined them into one value.
-- A pair whose two ancestry answers are both needed now reads them together,
-  so a failure of the second direction surfaces one step earlier in the handover and branch-discard flows.
-- Reads that need the commit lists themselves, not counts, still list them both ways.
-
-What a command leaves behind, its refusals, error types and sentinels, its locks and its mutation records are unchanged.
-The exported engine API stays source-compatible.
+- Parsers of git's text live in `internal/gitrepo`, not in `internal/fabriccore`.
+  The core stays free of git and I/O, and every verb shares one set of reads.
+- `rev-list --left-right --count a...b` prints the count only in `a`, a tab, then the count only in `b`.
+  Checked on git 2.53.0: with `main` two commits past a fork and `up` one, `main...up` printed `2	1`, and `main...main~1` printed `1	0`.
+- `AheadBehind` rejects a revision that starts with a dash with `ErrInvalidSHA`.
+- `PATTERN-gitrepo-client-boundary` now allows a local read to run git where the answer is git's own judgment or listing.
+  `cmd/lym/gitrepoboundary_test.go` pins every new git-running method in `gitrepoPinnedRunBoundMethods`,
+  and its scan now requires exactly one `gitexec` call inside the body of each runner.
 
 ## Tests
 
-`internal/gitrepo` gains one ahead-and-behind test (counts on both sides of a fork, zero behind for an ancestor)
-and one broad test that builds a clone with renames, trailers, tags, a linked worktree, staged, unstaged,
-untracked and ignored files, and reads it through every new method.
-Engine tests that fed hand-written git text to the removed parsers went with them;
-core tests now feed typed rows.
+- `internal/gitrepo` gains tier1 integration tests for the new reads, including `AheadBehind` counts on both sides of a fork
+  and a `Behind` of 0 when `b` is an ancestor of `a`.
+- The `internal/fabriccore` tests of the changed functions take the parsed values.
+  No engine test changed: the broad engine tests are the behaviour guard.
+- Nothing was run by hand beyond the test suites.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** fabricengine
+**Blast radius:** fabric
