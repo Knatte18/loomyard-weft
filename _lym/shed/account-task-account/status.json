@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,64 @@
       "output": "",
       "at": "2026-12-02T18:09:34Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/account-task-account/_lym/landing/summary.md",
+      "at": "2026-12-02T18:26:41Z",
+      "started_at": "2026-12-02T18:09:34Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-02T18:22:05.958146539Z",
+          "end": "2026-12-02T18:22:05.970932481Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-02T18:26:09.500209402Z",
+          "end": "2026-12-02T18:26:09.521020964Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-02T18:22:06.371239381Z",
+          "end": "2026-12-02T18:25:51.204801839Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-02T18:25:52.036000519Z",
+          "end": "2026-12-02T18:26:09.119782471Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-02T18:26:09.60533237Z",
+          "end": "2026-12-02T18:26:39.197810877Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-02T18:26:39.563219602Z",
+          "end": "2026-12-02T18:26:39.573173658Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-02T18:26:39.660374267Z",
+          "end": "2026-12-02T18:26:39.801140644Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T18:26:39.886516581Z",
+          "end": "2026-12-02T18:26:39.886732084Z"
+        }
+      ]
     }
   ],
   "product": {
