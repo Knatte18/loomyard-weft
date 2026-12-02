@@ -8,8 +8,8 @@ Under: [Board](README.md).
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Draft (1)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | `draft` **Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board** | [`claude-accounts-design`](design-claude-accounts-design.md) | motif |  |  |  | 1d<br>2m | claude, config, board, orch, desktop |
+| T22 | **Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board** | [`claude-accounts-design`](design-claude-accounts-design.md) | motif |  | 6 |  | 1d<br>2m | claude, config, board, orch, desktop |
