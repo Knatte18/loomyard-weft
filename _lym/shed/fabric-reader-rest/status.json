@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-02T20:03:04Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-reader-rest/_lym/landing/summary.md",
+      "at": "2026-12-02T20:13:30Z",
+      "started_at": "2026-12-02T20:03:04Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-02T20:11:51.601619356Z",
+          "end": "2026-12-02T20:11:51.66547852Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-02T20:11:51.830994882Z",
+          "end": "2026-12-02T20:13:27.60403052Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-02T20:13:28.124860915Z",
+          "end": "2026-12-02T20:13:28.199493997Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-02T20:13:28.327789071Z",
+          "end": "2026-12-02T20:13:28.503755035Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T20:13:28.577164939Z",
+          "end": "2026-12-02T20:13:28.578783767Z"
+        }
+      ]
     }
   ],
   "product": {
