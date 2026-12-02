@@ -751,33 +751,6 @@
       "project": "gate-farm"
     },
     {
-      "id": 2157,
-      "handle": "T5",
-      "slug": "dobby-intake-triage",
-      "title": "Under full autonomy the dobby starts intake on a timer, concludes the intake agent, and lists bug notes to the orch for triage",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "dobby",
-        "board",
-        "cwd"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: intake-agent-guard's intakeagent record, start and conclude calls, hubissues' trust verdict and the outsider_text field; dobbyengine.LookupAutonomy (internal/dobbyengine/tasksetting.go); the dobby's state record (internal/dobbyengine/state.go), tick and idleCeiling (internal/dobbyengine/loop.go) and the probe interval as project-lanes leaves them; the hub settings table (boardView.hubSettingsTable in internal/boardengine/beammodes.go).\nDelivers: D1's use in the dobby: a fresh trust read per listing, and the agent started over the trusted issues alone (intake-agent-guard builds D1's reads). D3 whole: beam.intake_interval_min in internal/dobbyengine/template.yaml, default 60, below 5 refused at load as beam.halt_chase_min is; one listing per interval in the prime's dobby on the owner machine under full; the last listing's time and the failed issue numbers in the state record. D4 whole: conclusion at every level on a done report, an ended strand or a passed deadline, the [dobby intake] line to the nearest live orch before the record clears. D6 whole with F21: beam.triage_wait_h, default 24, at least 1; the seen and held sets, the triage stamp, each tick's start, end, bug notes and prime level; the full-since and full-left times; the gap rule on every recording tick with the gap bound as one named constant, twice the longer of idleCeiling and the probe interval; the [dobby triage] line with new and due marks, a note entering the seen set only once the post succeeds. D11 whole: the README hub settings row with both keys as the prime resolves them and whether automatic intake runs.\nExports: the dobby's intake start, intake conclusion and triage-line sites, where hub-event-writers writes their events.\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 950 changed lines)\n- internal/beamcli (about 150 changed lines)\n- internal/boardengine (about 60 changed lines)\n- internal/hubgeom (about 30 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-02T17:00:57Z",
-      "revised": "2026-12-02T17:00:57Z",
-      "released": "2026-12-02T18:39:14Z",
-      "profile": "light",
-      "project": "self-healing-autonomy",
-      "discussed": true,
-      "record_body_sha256": "655a0ee43559371a2f28f8bb881002b7a9d466e6afb2c2c82c7011ba153568de"
-    },
-    {
       "id": 2158,
       "handle": "T8",
       "slug": "hub-event-record",
@@ -797,7 +770,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "dobby-intake-triage",
         "fabric-engine-comment-cut"
       ],
       "isolated": false,
@@ -1005,9 +977,7 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "dobby-intake-triage"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Upkeep: Deadline is reached by no main",
       "body": "## Seen (2026-12-02)\n\nUpkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.Deadline` (`internal/intakeagent/agent.go:187`) as reached by no main package.\n\n## Idea\n\nRemove it with the tests that test only it, or give it its first caller. `dobby-intake-triage` (T5) concludes the intake agent and may supply that caller; check it before removing.\n",
@@ -1026,9 +996,7 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "dobby-intake-triage"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Upkeep: Conclude is reached by no main",
       "body": "## Seen (2026-12-02)\n\nUpkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.Conclude` (`internal/intakeagent/agent.go:210`) as reached by no main package.\n\n## Idea\n\nRemove it with the tests that test only it, or give it its first caller. `dobby-intake-triage` (T5) concludes the intake agent and may supply that caller; check it before removing.\n",
@@ -1047,9 +1015,7 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "dobby-intake-triage"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Upkeep: takeRecord is reached by no main",
       "body": "## Seen (2026-12-02)\n\nUpkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.takeRecord` (`internal/intakeagent/record.go:97`) as reached by no main package.\n\n## Idea\n\nRemove it with the tests that test only it, or give it its first caller. `dobby-intake-triage` (T5) concludes the intake agent and may supply that caller; check it before removing.\n",
@@ -1068,37 +1034,12 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "dobby-intake-triage"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Upkeep: UsageLimitWaitWithin is reached by no main",
       "body": "## Seen (2026-12-02)\n\nUpkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.Shuttle.UsageLimitWaitWithin` (`internal/intakeagent/shuttle.go:44`) as reached by no main package.\n\n## Idea\n\nRemove it with the tests that test only it, or give it its first caller. `dobby-intake-triage` (T5) concludes the intake agent and may supply that caller; check it before removing.\n",
       "created": "2026-12-02T19:39:59Z",
       "revised": "2026-12-02T19:40:32Z"
-    },
-    {
-      "id": 2177,
-      "handle": "T2",
-      "slug": "gate-tier-local-only",
-      "title": "A gate tier can stay off the farm",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-02)\n\nSince the farm took gate runs on 2026-12-02, the median tier run took:\n\n| Tier | Neve | Septim |\n|---|---|---|\n| tier0 | 4 s | 13 s |\n| tier1 | 15 s | 13 s, 2 s of it transfer |\n\nA farm run of a small tier gains nothing, and a tier1 package that reads the machine's Claude account registry,\nsuch as `internal/battencli`, fails on the farm, whose user registers no account.\n`farmRoute` in `internal/gatecli/farmroute.go` sends every `go-json` tier without a shared build or memory cap;\nno gate setting keeps one tier on this machine.\n\n## Idea\n\nA gate tier key, such as `farm: false`, keeps that tier's runs on the caller's machine whatever `beam.gate_host` says;\n`--host farm` still sends it.\nThis hub sets it on tier0 and tier1, so only tier2 and above go to the farm.\n\n## Operator decision (2026-12-02)\n\nTier1 does not run on the farm.\n",
-      "status": "done",
-      "created": "2026-12-02T20:04:31Z",
-      "revised": "2026-12-02T20:10:56Z",
-      "released": "2026-12-02T20:10:57Z",
-      "profile": "light",
-      "project": "gate-farm"
     },
     {
       "id": 2178,

@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-hub-event-record.md)
 
-Depends on: [`dobby-intake-triage`](design-dobby-intake-triage.md), [`fabric-engine-comment-cut`](design-fabric-engine-comment-cut.md)
+Depends on: [`fabric-engine-comment-cut`](design-fabric-engine-comment-cut.md)
 
 Filed from the Sketch `intake-under-full-autonomy`.
 
