@@ -1,6 +1,6 @@
 # Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board
 
-`claude-accounts-design` · Task · sketch, claude, config, board, orch, desktop · running · Raddle-Write
+`claude-accounts-design` · Task · sketch, claude, config, board, orch, desktop · done
 
 Decision record: [Sketch](decision-claude-accounts-design.md)
 

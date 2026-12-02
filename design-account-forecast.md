@@ -1,0 +1,23 @@
+# The auto pick orders Claude accounts by a forecast from measured rates, shown in the overview, lym beam status and lym claude account show
+
+`account-forecast` · Task · feature, claude, batten, orch, board, cwd, shuttle · draft
+
+Decision record: [Sketch](decision-account-forecast.md)
+
+Depends on: [`account-usage-ledger`](design-account-usage-ledger.md)
+
+Filed from the Sketch `claude-accounts-design`.
+
+Takes: account-usage-ledger's readings, ledger and samples
+Delivers: D8 whole: rates per kind and model, kind and account over the rate span with the minimum active time, the burn, the forecast at the five-hour horizon, admission against the target, the fallback cap of 2, claude.pacing.enabled, target and rate_span as Machine keys with rate_span refused past the pruning age. It fixes the reservation record in the ledger, {id, account, kind, model, written or renewed time, lapse 10 minutes}, and counts open ones in the burn; account-pick-admission writes it. It also builds D9's candidate order and its removal of the expiring-quota pick: today's auto pick takes the forecast order. D15 whole: an account block in lym batten overview and lym beam status, each registered account with its letters and number, each window with use, reset, reading age and forecast, an absent window named, a stale reading marked, a block named; lym claude account show by letter and number with the forecast and active launches per kind; the README's per-account Settings rows read the machine-wide store
+Exports: the capability's admit check for an account, kind and model, the candidate order and the account overview with forecasts, which account-pick-admission uses
+
+The part changes these packages:
+
+- internal/shuttleengine/claudeengine (about 950 changed lines)
+- internal/battencli (about 200 changed lines)
+- internal/beamcli (about 60 changed lines)
+- internal/boardengine (about 120 changed lines)
+- internal/hubgeom (about 40 changed lines)
+- internal/claudecli (about 30 changed lines)
+- internal/shuttleengine (about 40 changed lines)
