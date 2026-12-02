@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-02T09:03:20Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/cold-fixer-changes-behaviour/_lym/landing/summary.md",
+      "at": "2026-12-02T09:12:40Z",
+      "started_at": "2026-12-02T09:03:20Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-02T09:07:02.959192767Z",
+          "end": "2026-12-02T09:07:02.972376332Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-02T09:07:03.185632504Z",
+          "end": "2026-12-02T09:12:31.365183785Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-02T09:12:31.598693208Z",
+          "end": "2026-12-02T09:12:38.417853345Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-02T09:12:38.723256978Z",
+          "end": "2026-12-02T09:12:39.011096078Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T09:12:39.284325415Z",
+          "end": "2026-12-02T09:12:39.284519408Z"
+        }
+      ]
     }
   ],
   "product": {
