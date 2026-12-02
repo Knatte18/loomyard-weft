@@ -1,0 +1,17 @@
+{
+  "verdict": "hand-on",
+  "reason": "Round 2 of Code-Bouncer escalated with cause `decision` on one finding, F11 (MEDIUM, class decision), which carries round 1's F4: where the per-tier farm parallel override lives.\nThe round is at the hard cap, so accept is its only option.\nThe round has no BLOCKING finding, no refusal, no red live gate and no unreadable input (round-2-escalation.md front matter and sections; round-2-bouncer-ledger.md has F11's key as the only open entry, severity MEDIUM).\nThe judge's verdict is CONVERGED, and F1 to F3 and F5 to F10 are resolved per round-2-review.md's prior answers.\nThe run's parent already settled F4/F11 after arbiter attempt 1.\nBoard note E15 `farm-tier-parallel-per-farm` (2026-12-02T09:02:35Z) says the orch kept the hub-side `gate.farm.tier_parallel` map for this run because the scope was closed.\nThe note files per-farm keying, options (b1) and (b2), as a new idea.\nThat is option (a) of F11, with the code left as it is, so accept is the right outcome and widens nothing.\nI ran `lym loom circling accept farm-silence-and-parallel` and it refused, because a decision is already recorded for this round.\n`_lym/reviews/code/round-2-circling-decision.md`, written at 10:07:13 after this escalation, already records `decision: accept`.\nA refusal from a repair verb makes me hand on, so I hand on and quote it.\nThe recorded accept is the outcome I would have chosen, so only a resume remains.\nI made no commit and recorded no decision.",
+  "question": "Round 2 of Code-Bouncer for task `farm-silence-and-parallel` escalated F11, which carries F4.\nYou settled F4 by keeping the hub-side `gate.farm.tier_parallel` map and filing per-farm keying as board note E15 `farm-tier-parallel-per-farm`.\n`lym loom circling accept farm-silence-and-parallel` refused with:\n\"loom: circling accept: a decision is already recorded for the escalated round at Code-Bouncer; way forward: the decision for this round is recorded and stays; run \"lym loom resume\" in the task worktree to resume the run\".\n`_lym/reviews/code/round-2-circling-decision.md` already records `decision: accept` for round 2.\nThat matches your F4 ruling, and the round has no BLOCKING finding and no red gate.\nWill you run `lym loom resume` in /home/knatte/Code/loomyard-LYMHUB/farm-silence-and-parallel to resume the run on that accept?",
+  "goto": "",
+  "verbs": [
+    "lym board get '{\"slug\":\"farm-silence-and-parallel\"}'",
+    "lym board list '{\"kind\":\"note\"}'",
+    "lym board get '{\"slug\":\"farm-tier-parallel-per-farm\"}'",
+    "lym loom circling accept farm-silence-and-parallel"
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-silence-and-parallel/_lym/shed/farm-silence-and-parallel/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-silence-and-parallel/_lym/shed/farm-silence-and-parallel/arbiter/attempt-2/verdict.yaml",
+  "relaunch": ""
+}
