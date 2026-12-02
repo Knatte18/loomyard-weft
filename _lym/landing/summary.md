@@ -7,9 +7,9 @@ The fixer records already outlive the worktree in each run's kept directory, so 
 
 - Inside a hub, the report's JSON envelope gains two lists after `droppable_exemptions`:
   - `fixers`, one row per reported slug and run row, such as `Darn-Write`.
-    A row holds `episodes`, `running`, `done`, `dead`, `timeouts`, `interrupted`, `passed`, `handed_back`, `pending`, `terminal`, `seconds` and `timed`, the same tally `lym report fixers` gives per run.
+    A row holds the same tally `lym report fixers` gives per run: episodes, how many replied, how many ended without a reply, timeouts, interruptions, passed and handed-back counts, and the summed spawn-to-end `seconds` over the `timed` episodes.
   - `fixer_findings`, each fixer records file that does not decode and each fixer directory that names no run row.
-  Outside every hub both lists are empty, since no fixer runs there.
+  Outside a hub both lists are empty.
 - The slugs are those of the gate rows the report keeps, so `--slug` narrows the fixers too.
   `--since` drops a fixer spawned before that day, as it drops a tier run record started before it.
 - The records come from the hub's records repository: every archive tag of a reported slug, and its records branch.
@@ -25,8 +25,7 @@ The fixer records already outlive the worktree in each run's kept directory, so 
 - The fixers are a list of their own rather than columns on each gate row.
   A row is keyed by gate key and host, and a fixer by run row; folding one into the other would count a slug's fixers once per host or gate key.
 - Only slugs that this machine's tier run records name are read, which keeps the fixers to this machine's runs.
-  A run on the prime records no slug, so it has no fixer row.
-- A fixer whose spawn time does not parse is kept under `--since`, as it cannot be judged; it adds no time.
+- A fixer whose spawn time does not parse is kept under `--since`, as it cannot be judged.
 
 ## Check by hand
 
@@ -35,4 +34,4 @@ Inside a hub with a landed run whose writer gate needed a fixer, run `lym gate r
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** gate
+**Blast radius:** reports
