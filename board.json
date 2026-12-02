@@ -343,7 +343,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: Every code part of the project, landed. D19 whole: docs/gate-farm.md with the .wslconfig and wsl.conf settings, the Windows hibernation and fast-startup settings, the pairing step and its pasted command, the desktop shortcut and the caller's inbound port, and the statement that the farm installs its own packages, toolchain and updates and refuses to start while swap, a mounted Windows drive or interop is on, with the cause in the shortcut's window; docs/overview.md naming gate.farm.enabled and gate.farm.listen; internal/gateslot/doc.go listing the farm lease as a slot form. D20 whole: the glossary line for farm.\nDelivers: The one place the operator reads to set Septim up, and the farm term in the glossary.\nExports: none.\n\nThe part changes these packages:\n\n- docs (about 250 changed lines)\n- internal/heddleengine (about 2 changed lines)\n- internal/gateslot (about 10 changed lines)\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-11-29T15:02:54Z",
       "revised": "2026-12-01T20:25:37Z",
       "released": "2026-11-30T17:02:35Z",
