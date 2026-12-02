@@ -19,5 +19,6 @@
       "title": "Protected-branch refusal is out of scope for the index row",
       "digest": "da5ebb88ea49641be71d9a9a29ebec580f74248b5a9010cf421b4118b954f653"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
