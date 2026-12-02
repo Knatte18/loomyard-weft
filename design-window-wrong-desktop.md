@@ -1,6 +1,6 @@
 # A run window opened on desktop B4 while B3 had room
 
-`window-wrong-desktop` · Task · bug, termwindow, desktop · starting · Worktree-Create
+`window-wrong-desktop` · Task · bug, termwindow, desktop · starting · Seed-Child
 
 ## Seen
 
