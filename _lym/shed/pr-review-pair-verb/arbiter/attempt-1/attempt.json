@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 14,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-02T18:17:09.089954533+01:00",
+  "deadline": "2026-12-02T18:47:09.089954533+01:00",
+  "strand_guid": "",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/pr-review-pair-verb/_lym/shed/pr-review-pair-verb/drive-reports/drive-envelope-20261202-181708-6341.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/pr-review-pair-verb/_lym/shed/pr-review-pair-verb/drive-reports/drive-report-20261202-181708-8a45.md",
+  "snapshot": {
+    "head": "5af8186d92e2b9fa04c57bbeb4ca1ba2577d69c5",
+    "branch": "pr-review-pair-verb",
+    "dirty": {}
+  }
+}
