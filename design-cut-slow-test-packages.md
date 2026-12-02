@@ -1,6 +1,6 @@
 # Cut the Go test packages over one minute to broad tests
 
-`cut-slow-test-packages` · Task · enhancement, testkit · running · Describe
+`cut-slow-test-packages` · Task · enhancement, testkit · running · PR-Review
 
 ## Seen (2026-12-01)
 
