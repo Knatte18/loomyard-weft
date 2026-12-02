@@ -1,0 +1,17 @@
+{
+  "slug": "board-project-members",
+  "handle": "T12",
+  "title": "No board verb lists a project's members, so sessions guess from JSON greps",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fcf66d2729c9dd60f925ce35d9e8cec90ee7789b",
+  "landing_time": "2026-12-02T12:50:13Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
