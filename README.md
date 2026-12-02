@@ -18,7 +18,7 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 98% used, resets Dec 2 13:00 UTC, read 1h ago |
-| `account2` | 5h 98% used, resets Dec 2 17:00 UTC, read 0m ago · 7d 62% used, resets Dec 2 16:00 UTC, read 0m ago |
+| `account2` | 5h 99% used, resets Dec 2 17:00 UTC, read 0m ago · 7d 62% used, resets Dec 2 16:00 UTC, read 0m ago |
 | New worktree's account | `account1`: seven_day: 90% headroom, a fresh window of 168h00m, 0.5%/h |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -227,7 +227,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light | starting · Open-IDE | neve |  | 2d<br>1h | webster |
+| T11 | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light | Darn-Write | neve |  | 2d<br>1h | webster |
 
 ### Layer A (2)
 
