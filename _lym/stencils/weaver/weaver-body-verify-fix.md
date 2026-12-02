@@ -3,7 +3,7 @@
      Its required markers are {{.findings}}, {{.journal_path}}, {{.plan_dir}} and {{.worktree_root}}.
      The frame fills report_path and reply_path.
      It holds no {{if}} or {{range}} conditional.
-lym-stencil: sha256=68ff44881d5ba1e3dacef96331f158571c7bd6cbc2f62caf6cfddb0b6b392971 build=d51900fb264f4423409439bc74805c8a92b0ab77 time=2026-11-27T09:14:38Z -->
+lym-stencil: sha256=5d5aab1d9994b84bb2e616d2364bb0fb24967dbd5a48a8434b3bccfd8264f12e build=8e67ce6fcecd9e27aa65c85c1b42c9f406b431ac time=2026-12-02T09:27:23Z -->
 
 ## The findings — read them first
 
@@ -41,6 +41,8 @@ You never run a Bash call in the background, and you end your turn only after yo
 - A fix that departs from a PATTERN entry because the entry forbids the way the findings call for records the departure as a `Pattern-Departure:` trailer in that `fix:` commit.
 - Never run the plan-level verify yourself: Weaver runs it again once you end.
 - Leave the worktree clean: no uncommitted change may remain when you end your turn.
+
+{{template "gatefix-fragment-stale-allowlist"}}
 
 {{template "loom-fragment-loosened-check"}}
 

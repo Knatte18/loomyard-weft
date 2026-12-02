@@ -3,7 +3,7 @@
      Its markers are required top-level {{.X}} substitutions ({{.worktree_root}}, {{.decision_record_path}}, {{.fix_gate}}),
      and stencil.FillOptional requires each to be non-empty.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=7611daf76f107acdfec123ccdd20c8299a22a5372de23e02c40ff854447ec9f2 build=d51900fb264f4423409439bc74805c8a92b0ab77 time=2026-11-27T09:14:38Z -->
+lym-stencil: sha256=dd77b3950a24a9aedbdac871310b6be07f121c2ad3cdf297e616a3eda7ed3b3d build=8e67ce6fcecd9e27aa65c85c1b42c9f406b431ac time=2026-12-02T09:27:23Z -->
 
 ## The failure
 
@@ -28,6 +28,8 @@ You never run a Bash call in the background.
   Name each one you leave in your reply, with why.
 - Re-run the check that failed first, then run `{{.fix_gate}}` as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports.
 - Leave the worktree clean: no uncommitted change may remain when you write your reply.
+
+{{template "gatefix-fragment-stale-allowlist"}}
 
 {{template "loom-fragment-loosened-check"}}
 

@@ -3,7 +3,7 @@
      both fill it via internal/stencil.
      Its markers are required top-level {{.X}} substitutions ({{.report_path}}, {{.plan_dir}}, {{.worktree_root}}, {{.outcome_path}}, {{.summary_path}}, {{.fix_gate}}), and stencil.FillOptional requires each non-empty.
      It holds no {{if}} or {{range}} conditional.
-lym-stencil: sha256=5fb8e4993bea3d4223b0d8986b25782c536b18fafe12d258db94d73bb4867717 build=d51900fb264f4423409439bc74805c8a92b0ab77 time=2026-11-27T09:14:38Z -->
+lym-stencil: sha256=ab7a2ab2b9d060fd80063bac8633aec94db7521bbf6fa1838845fefcd6a2ddbd build=8e67ce6fcecd9e27aa65c85c1b42c9f406b431ac time=2026-12-02T09:27:23Z -->
 
 ## The findings — read them first
 
@@ -41,6 +41,8 @@ You never run a Bash call in the background, and you end your turn only after yo
 - Never run the plan-level verify: the gate runs it again once Merriam's turn ends.
 - Before your final action, run `{{.fix_gate}}` as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports.
 - Leave the worktree clean: no uncommitted change may remain when you end your turn.
+
+{{template "gatefix-fragment-stale-allowlist"}}
 
 {{template "loom-fragment-loosened-check"}}
 
