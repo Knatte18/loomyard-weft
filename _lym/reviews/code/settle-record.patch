@@ -1,0 +1,2309 @@
+diff --git a/internal/boardengine/originreconcile_integration_test.go b/internal/boardengine/originreconcile_integration_test.go
+index 98255e5de..9ddce7b3a 100644
+--- a/internal/boardengine/originreconcile_integration_test.go
++++ b/internal/boardengine/originreconcile_integration_test.go
+@@ -5,6 +5,7 @@
+ package boardengine_test
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -15,6 +16,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+@@ -730,8 +732,9 @@ func TestReconcileOrigin_OwnedElsewhere(t *testing.T) {
+ 		}
+ 
+ 		_, err := fabricengine.ReconcileOrigin(absentHub(t, false).Location, fabriclayout.ReconcileScope{Run: "task"}, fabricengine.OriginSeams{}, fabricengine.ReconcileOptions{})
+-		if err == nil || !strings.Contains(err.Error(), "no pair worktree") {
+-			t.Errorf("ReconcileOrigin() without the option error = %v; want one naming no pair worktree", err)
++		var refusal *fabriccore.Refusal
++		if !errors.As(err, &refusal) {
++			t.Errorf("ReconcileOrigin() without the option error = %v; want a *fabriccore.Refusal", err)
+ 		}
+ 		reconcile(t, absentHub(t, true), fabriclayout.ReconcileScope{Run: "task"}, fabricengine.OriginSeams{})
+ 	})
+diff --git a/internal/fabriccore/doc.go b/internal/fabriccore/doc.go
+index 3eccd0ccc..4d93e3880 100644
+--- a/internal/fabriccore/doc.go
++++ b/internal/fabriccore/doc.go
+@@ -26,8 +26,10 @@
+ // They also judge from a branch's local refs whether it is ahead of origin or held there.
+ //
+ // So are the rules of judging local branches against origin.
++// They choose the branches a reconcile judges, from the worktree lists, the detach markers and the run's parent.
+ // They decide what is read, when origin is read again and which heads are fetched.
+-// They also give the verdict on each branch and each entry, and the repair step of a stopped branch.
++// They also give the verdict on each branch and each entry.
++// They give the repair step of a stopped branch, with what that step needs read.
+ //
+ // So are the rules of moving the judged branches.
+ // They order the moves, say whether each branch moves and judge a records branch once its locks were asked for.
+@@ -47,6 +49,7 @@
+ //
+ // So are the rules of removing a pair.
+ // They refuse it, order its local steps, build its remote job and report what it did.
++// They also scope the records worktree's dirt that refuses it.
+ //
+ // So are the rules of the two sweeps.
+ // One names the primary records branch, classes each listed records branch and orders the steps of an orphan.
+@@ -108,6 +111,7 @@
+ // So is the flow of the reconcile sweep.
+ // It walks each pair, recreates or adopts a missing records worktree and records a missing anchor marker.
+ // It rewires a broken junction set and removes the stale junctions, then compares the warp binding.
++// It settles a pair's anchor marker from the marker's reads, refusing a blank one.
+ //
+ // So are the rules of the task patch's skip list and of a history that only merges from the parent made.
+ //
+@@ -144,6 +148,7 @@
+ // They also say which generated beam files are stale.
+ //
+ // So are the rules of the exclude lines fabric writes and strips.
++// They take the census of a repository's other worktrees, which keeps a line one of them still needs.
+ //
+ // So are the rules of the wired and pathspec name sets.
+ //
+@@ -173,6 +178,10 @@
+ // It refuses its arguments before anything is fetched, and reads origin only when a refusal or the hub's name needs it.
+ // It makes the hub, and tears down a half-built hub on a failure.
+ //
++// So are the rules of a one-repository clone's seed push that failed.
++// They say whether origin may have taken it all the same.
++// For a push origin never answered, they list origin's ref, withdraw a pushed tip and keep or roll back the hub.
++//
+ // So are the rules of the commit trailers.
+ // They validate and append them, and read the last value of a key.
+ // They also parse the records of the trailer scan and list the commits that carry a key.
+@@ -183,6 +192,7 @@
+ // So is the flow of a commit.
+ // It refuses a never-committed path or a secret file before any lock, then commits the warp side before the weft side.
+ // It composes the weft message and records the correspondence of a weft commit made on a born warp.
++// A records commit stages only the pathspec entries that match a path of its worktree.
+ //
+ // So are the rules of the anchor.
+ // They word the refusal of a blank marker and pick the directory a tree's anchor is read from.
+@@ -246,10 +256,11 @@
+ // So are the rules of a pair's health.
+ // They say whether the records branch is the one paired with the code branch.
+ // They say whether each wired junction is present, a link and pointing at its target.
++// They word the junction verdict a code worktree reports.
+ // They also give the sync line a pair's status reports and the entry a failed pollution scan records.
+ //
+ // So are the rules of a hub's code store binding and of a clone's own checks.
+-// They compare two code store URLs and settle a recorded binding against a supplied URL.
++// They compare two code store URLs and settle a recorded binding against a supplied URL or the code origin.
+ // They also say where a hub's repository URL comes from and derive a hub's name from a URL.
+ // They refuse a clone's unusable directory and a fresh code store with nothing checked out.
+ //
+diff --git a/internal/fabriccore/excludelines.go b/internal/fabriccore/excludelines.go
+index 8facb0b89..2e94ab0ec 100644
+--- a/internal/fabriccore/excludelines.go
++++ b/internal/fabriccore/excludelines.go
+@@ -5,9 +5,58 @@ package fabriccore
+ import (
+ 	"path"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ )
+ 
++// SiblingCensus is what is read of a repository's other worktrees.
++// It serves keeping the exclude lines a worktree that unwires still shares with them.
++type SiblingCensus struct {
++	// ListFailed reports that the repository's worktrees could not be listed.
++	ListFailed bool
++	Siblings   []SiblingFacts
++}
++
++// SiblingFacts is what is read of one other worktree of a repository.
++type SiblingFacts struct {
++	// AnchorError is the failure to read the worktree's anchor, empty when AnchorRel was read.
++	AnchorError string
++	AnchorRel   string
++	// Linked holds the names that stand as links in the worktree's own anchored directory.
++	Linked map[string]bool
++	// ScratchPresent reports that an entry, a link or not, stands at the census's anchored `.scratch` path.
++	// ScratchError is the failure to inspect that path.
++	ScratchPresent bool
++	ScratchError   string
++}
++
++// NamesWiredInSiblings returns the names among names that another worktree still links at anchorRel.
++// A sibling at another anchor links at another path, so it holds no line of anchorRel.
++// A census that could not list the worktrees reports every name as wired.
++// So does a census that holds a sibling whose anchor could not be read.
++// Keeping a dead line costs a stale line in a file only lym writes.
++// Stripping a live one shows a sibling's junctions as untracked dirt.
++func NamesWiredInSiblings(census SiblingCensus, anchorRel string, names []string) map[string]bool {
++	unread := census.ListFailed || slices.ContainsFunc(census.Siblings, func(sibling SiblingFacts) bool { return sibling.AnchorError != "" })
++	wired := make(map[string]bool, len(names))
++	for _, name := range names {
++		wired[name] = unread || slices.ContainsFunc(census.Siblings, func(sibling SiblingFacts) bool {
++			return filepath.Clean(sibling.AnchorRel) == filepath.Clean(anchorRel) && sibling.Linked[name]
++		})
++	}
++	return wired
++}
++
++// ScratchHeldBySibling reports whether another worktree has an entry at the census's anchored `.scratch` path,
++// so that path's exclude line stays.
++// A census that could not list the worktrees, or a sibling entry that could not be inspected, holds the line:
++// keeping a dead line costs less than dirtying a live entry.
++func ScratchHeldBySibling(census SiblingCensus) bool {
++	return census.ListFailed || slices.ContainsFunc(census.Siblings, func(sibling SiblingFacts) bool {
++		return sibling.ScratchPresent || sibling.ScratchError != ""
++	})
++}
++
+ // ExcludePattern returns the gitignore pattern that excludes the link named name at the anchor subpath anchorRel only.
+ // A bare name would match at any depth, and so untrack every same-named directory elsewhere in the repository.
+ // The leading slash anchors the pattern to the repository root, where `info/exclude` is evaluated.
+diff --git a/internal/fabriccore/excludelines_test.go b/internal/fabriccore/excludelines_test.go
+index 6dc100986..198cab2ab 100644
+--- a/internal/fabriccore/excludelines_test.go
++++ b/internal/fabriccore/excludelines_test.go
+@@ -3,6 +3,7 @@
+ package fabriccore_test
+ 
+ import (
++	"maps"
+ 	"path/filepath"
+ 	"slices"
+ 	"testing"
+@@ -71,6 +72,54 @@ func TestExcludeLines(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("SiblingCensus", func(t *testing.T) {
++		t.Parallel()
++		linked := func(anchorRel string, names ...string) fabriccore.SiblingFacts {
++			sibling := fabriccore.SiblingFacts{AnchorRel: anchorRel, Linked: map[string]bool{}}
++			for _, name := range names {
++				sibling.Linked[name] = true
++			}
++			return sibling
++		}
++		all := map[string]bool{"_lym": true, ".lym": true}
++		tests := []struct {
++			name   string
++			census fabriccore.SiblingCensus
++			want   map[string]bool
++		}{
++			{"SiblingAtTheSameAnchorKeepsItsNames", fabriccore.SiblingCensus{Siblings: []fabriccore.SiblingFacts{linked("sub", "_lym")}},
++				map[string]bool{"_lym": true, ".lym": false}},
++			{"SiblingAtAnotherAnchorKeepsNothing", fabriccore.SiblingCensus{Siblings: []fabriccore.SiblingFacts{linked(".", "_lym", ".lym")}},
++				map[string]bool{"_lym": false, ".lym": false}},
++			{"UnlistedWorktreesKeepEveryName", fabriccore.SiblingCensus{ListFailed: true}, all},
++			{"UnreadSiblingAnchorKeepsEveryName", fabriccore.SiblingCensus{Siblings: []fabriccore.SiblingFacts{
++				linked("sub"), {AnchorError: "unreadable"},
++			}}, all},
++		}
++		for _, tt := range tests {
++			got := fabriccore.NamesWiredInSiblings(tt.census, "sub", []string{"_lym", ".lym"})
++			if !maps.Equal(got, tt.want) {
++				t.Errorf("%s: NamesWiredInSiblings() = %v; want %v", tt.name, got, tt.want)
++			}
++		}
++
++		scratch := []struct {
++			name   string
++			census fabriccore.SiblingCensus
++			want   bool
++		}{
++			{"NoSiblingEntryDropsTheLine", fabriccore.SiblingCensus{Siblings: []fabriccore.SiblingFacts{{}}}, false},
++			{"SiblingEntryHoldsTheLine", fabriccore.SiblingCensus{Siblings: []fabriccore.SiblingFacts{{}, {ScratchPresent: true}}}, true},
++			{"UninspectedSiblingEntryHoldsTheLine", fabriccore.SiblingCensus{Siblings: []fabriccore.SiblingFacts{{ScratchError: "denied"}}}, true},
++			{"UnlistedWorktreesHoldTheLine", fabriccore.SiblingCensus{ListFailed: true}, true},
++		}
++		for _, tt := range scratch {
++			if got := fabriccore.ScratchHeldBySibling(tt.census); got != tt.want {
++				t.Errorf("%s: ScratchHeldBySibling() = %v; want %v", tt.name, got, tt.want)
++			}
++		}
++	})
++
+ 	t.Run("WarpLines", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+diff --git a/internal/fabriccore/failedpush_test.go b/internal/fabriccore/failedpush_test.go
+index 27fb05879..b6a96755f 100644
+--- a/internal/fabriccore/failedpush_test.go
++++ b/internal/fabriccore/failedpush_test.go
+@@ -187,6 +187,33 @@ func TestFailedPushWayForward(t *testing.T) {
+ 		})
+ 	}
+ 
++	reads := []struct {
++		name                string
++		outcome             fabriclayout.BranchOutcome
++		wantDirs, wantBlank bool
++		want                string
++	}{
++		{"LevelBranchReadsNothingAndHasNoStep", fabriclayout.BranchOutcome{State: fabriclayout.BranchLevel}, false, false, ""},
++		{"MoveWayForwardStandsWithNoRead", fabriclayout.BranchOutcome{State: fabriclayout.BranchDirty, MoveWayForward: "wait"}, false, false, "wait"},
++		{"AnchoredStopReadsTheDirectories", fabriclayout.BranchOutcome{State: fabriclayout.BranchAnchorStopped, Anchor: "sub"}, true, false, ""},
++		{"AnchorlessStopAlsoReadsTheBlankMarker", fabriclayout.BranchOutcome{Worktree: "/hub/a-weft", State: fabriclayout.BranchAnchorStopped}, true, true, "blank marker refused"},
++	}
++	for _, tt := range reads {
++		t.Run("StopReads_"+tt.name, func(t *testing.T) {
++			t.Parallel()
++			dirs, blank := fabriccore.BranchStopReads(tt.outcome)
++			if dirs != tt.wantDirs || blank != tt.wantBlank {
++				t.Errorf("BranchStopReads() = (%v, %v); want (%v, %v)", dirs, blank, tt.wantDirs, tt.wantBlank)
++			}
++			if tt.want == "" {
++				return
++			}
++			if got := fabriccore.BranchStopWayForward(tt.outcome, nil, "blank marker refused"); got != tt.want {
++				t.Errorf("BranchStopWayForward() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++
+ 	heldBack := []struct {
+ 		name     string
+ 		prime    bool
+diff --git a/internal/fabriccore/health.go b/internal/fabriccore/health.go
+index cd1b073f7..0d0b16c50 100644
+--- a/internal/fabriccore/health.go
++++ b/internal/fabriccore/health.go
+@@ -63,6 +63,21 @@ func JudgeJunctionsHealth(
+ 	return fabriclayout.HealthReason{}, nil
+ }
+ 
++// JudgeWarpJunctions says whether every junction a code worktree wires exists and points at its weft target.
++// A pair's status and the reconcile sweep report its verdict.
++// The reason of an unhealthy verdict names the first unhealthy junction after "warp ".
++// A junction that cannot be read is unhealthy, with the read's failure as the reason.
++func JudgeWarpJunctions(configLoadErr error, names []string, readJunction func(name string) (JunctionFacts, error)) (healthy bool, reason string) {
++	verdict, err := JudgeJunctionsHealth(configLoadErr, names, readJunction)
++	switch {
++	case err != nil:
++		return false, err.Error()
++	case verdict != (fabriclayout.HealthReason{}):
++		return false, "warp " + verdict.Detail
++	}
++	return true, ""
++}
++
+ // judgeJunctionHealth classifies one junction as missing, not a link, pointing elsewhere, or healthy (the zero reason).
+ func judgeJunctionHealth(facts JunctionFacts) fabriclayout.HealthReason {
+ 	switch {
+diff --git a/internal/fabriccore/health_test.go b/internal/fabriccore/health_test.go
+index 368314455..03c58478c 100644
+--- a/internal/fabriccore/health_test.go
++++ b/internal/fabriccore/health_test.go
+@@ -180,6 +180,33 @@ func TestJudgeJunctionsHealth(t *testing.T) {
+ 	if got.Cause != fabriclayout.CauseConfigLoadFailed {
+ 		t.Errorf("JudgeJunctionsHealth cause = %q; want %q", got.Cause, fabriclayout.CauseConfigLoadFailed)
+ 	}
++
++	t.Run("WarpVerdict", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name        string
++			configErr   error
++			junction    fabriccore.JunctionFacts
++			readErr     error
++			wantHealthy bool
++			wantReason  string
++		}{
++			{"HealthyJunctions", nil, healthyJunction("_lym"), nil, true, ""},
++			{"UnhealthyJunctionIsNamedAsWarp", nil, fabriccore.JunctionFacts{Name: "_lym"}, nil, false, "warp _lym junction missing"},
++			{"ConfigLoadFailureIsNamedAsWarp", errors.New("bad yaml"), healthyJunction("_lym"), nil, false, "warp junction check unavailable: cannot load fabric.yaml: bad yaml"},
++			{"UnreadJunctionIsUnhealthyWithTheFailure", nil, fabriccore.JunctionFacts{}, errors.New("check warp junction: denied"), false, "check warp junction: denied"},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				read := func(string) (fabriccore.JunctionFacts, error) { return tt.junction, tt.readErr }
++				healthy, reason := fabriccore.JudgeWarpJunctions(tt.configErr, []string{"_lym"}, read)
++				if healthy != tt.wantHealthy || reason != tt.wantReason {
++					t.Errorf("JudgeWarpJunctions() = (%v, %q); want (%v, %q)", healthy, reason, tt.wantHealthy, tt.wantReason)
++				}
++			})
++		}
++	})
+ }
+ 
+ func TestJudgePairSync(t *testing.T) {
+diff --git a/internal/fabriccore/originjudge.go b/internal/fabriccore/originjudge.go
+index 886c2259f..38c4c24ef 100644
+--- a/internal/fabriccore/originjudge.go
++++ b/internal/fabriccore/originjudge.go
+@@ -227,12 +227,23 @@ func ClassifyEntries(scope fabriclayout.ReconcileScope, recorded []string, branc
+ 	return entries
+ }
+ 
+-// BranchStopWayForward returns the repair step for a stopped branch, and "" for a state that does not stop.
+-// A way forward a move already set stands.
++// BranchStopReads says what the way forward of b needs read:
++// the directories the lym verbs of its worktrees run in, and the refusal of its worktree's blank anchor marker.
++// A branch that does not stop, or whose move already set a way forward, needs neither.
++// Only an anchor stop with no anchor needs the marker's refusal.
++func BranchStopReads(b fabriclayout.BranchOutcome) (dirs, marker bool) {
++	if b.MoveWayForward != "" || !b.State.Stops() {
++		return false, false
++	}
++	return true, b.State == fabriclayout.BranchAnchorStopped && b.Anchor == ""
++}
++
++// BranchStopWayForward returns the repair step for a stopped branch.
++// A way forward a move already set stands, and a state that does not stop has no other.
+ // emptyMarkerRefusal is the refusal of a blank anchor marker, empty when the marker is not blank;
+ // it is the step of an anchor stop that has no anchor.
+ func BranchStopWayForward(b fabriclayout.BranchOutcome, dirs VerbDirs, emptyMarkerRefusal string) string {
+-	if b.MoveWayForward != "" {
++	if b.MoveWayForward != "" || !b.State.Stops() {
+ 		return b.MoveWayForward
+ 	}
+ 	record := fabriclayout.FailedPush{Repo: b.Repo, RepoPath: b.Worktree, CodeWorktree: b.CodeWorktree, Branch: b.Branch, Prime: b.Prime}
+diff --git a/internal/fabriccore/origintargets.go b/internal/fabriccore/origintargets.go
+new file mode 100644
+index 000000000..08a17d5be
+--- /dev/null
++++ b/internal/fabriccore/origintargets.go
+@@ -0,0 +1,174 @@
++// origintargets.go holds the rule that chooses the local branches a reconcile judges against origin.
++
++package fabriccore
++
++import (
++	"fmt"
++	"path/filepath"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++)
++
++// OriginTarget is one local branch a reconcile judges, with where it lives.
++type OriginTarget struct {
++	// Repo is the repository side: code, records or bolt.
++	Repo   string
++	Branch string
++	// RepoDir is the repository the branch's network calls run in.
++	RepoDir  string
++	Worktree string
++	// CodeWorktree is the code worktree of the branch's pair, empty for Bolt.
++	CodeWorktree string
++	// Slug is the pair's slug, empty for the prime and for Bolt.
++	Slug  string
++	Prime bool
++	// Detached reports that the pair's code worktree is detached under a detach marker.
++	// The code target then names the marker's branch.
++	Detached bool
++	// Tracking is the commit the branch's origin tracking ref holds, and TrackingFound whether that ref exists.
++	Tracking      string
++	TrackingFound bool
++}
++
++// OriginTargetFacts is what the choice of a reconcile's judged branches reads.
++type OriginTargetFacts struct {
++	Scope fabriclayout.ReconcileScope
++	// OwnWorktree is where the run scope's code worktree sits, empty for a hub scope.
++	OwnWorktree string
++	// ParentRead reports that the run's origin record was read.
++	// ParentBranch is its parent branch, empty when no record names one.
++	ParentRead   bool
++	ParentBranch string
++	// CodeEntries and RecordsEntries are the worktree lists of the code and records repositories.
++	CodeEntries    []fabriclayout.WorktreeEntry
++	RecordsEntries []fabriclayout.WorktreeEntry
++	// DetachedBranches maps the listed path of each detached code worktree to the branch its detach marker names.
++	// The branch is empty when no marker stands.
++	DetachedBranches map[string]string
++	// UnreadMarkers holds the listed path of each detached code worktree whose detach marker could not be read.
++	UnreadMarkers map[string]bool
++	// RecordsSiblings maps the listed path of each code worktree to where its records sibling sits.
++	RecordsSiblings map[string]string
++	RecordsDir      string
++	BoltDir         string
++}
++
++// OriginTargetChoice is the answer of the choice of a reconcile's judged branches.
++// Its targets still lack their tracking refs, which TrackedOriginTargets reads them by.
++type OriginTargetChoice struct {
++	Refusal *Refusal
++	// ReadParent asks for the run's origin record before the targets are chosen.
++	ReadParent bool
++	Targets    []OriginTarget
++	// Pairs are the slugs of the pairs the scope covers.
++	Pairs []string
++	// CodeDir is the code repository's main worktree.
++	CodeDir string
++	// Absent reports that the run scope's own pair is not there.
++	Absent bool
++}
++
++// ChooseOriginTargets chooses the branches a reconcile judges: every pair's code and records branch, and Bolt's.
++// A run scope keeps only its own pair and the pair standing on its recorded parent branch.
++// It asks for that record first.
++// A detached code worktree is listed under the branch its detach marker names.
++// When no marker names one, it is left out with its records branch.
++// A detached worktree whose marker cannot be read is left out the same way, so it fails no reconcile.
++// A run scope whose code worktree is not registered is refused, unless the scope may find its pair absent.
++// With that allowance an unregistered or prunable pair is absent:
++// its slug joins the pairs and no branch but Bolt's is listed.
++func ChooseOriginTargets(f OriginTargetFacts) OriginTargetChoice {
++	var choice OriginTargetChoice
++	wanted := func(path, branch string) bool { return true }
++	if f.Scope.Run != "" {
++		own := slices.IndexFunc(f.CodeEntries, func(entry fabriclayout.WorktreeEntry) bool { return SamePath(entry.Path, f.OwnWorktree) })
++		registered := own >= 0
++		switch {
++		case !registered && !f.Scope.PairMayBeAbsent:
++			return OriginTargetChoice{Refusal: &Refusal{
++				Reason:     fmt.Sprintf("origin reconcile of run %s: no pair worktree %s", f.Scope.Run, f.OwnWorktree),
++				WayForward: "check that the slug names a pair of this hub; a run whose pair is gone takes no run-scoped reconcile",
++			}}
++		case !registered || (f.CodeEntries[own].Prunable && f.Scope.PairMayBeAbsent):
++			choice.Absent = true
++			choice.Pairs = append(choice.Pairs, f.Scope.Run)
++			wanted = func(string, string) bool { return false }
++		case !f.ParentRead:
++			return OriginTargetChoice{ReadParent: true}
++		default:
++			wanted = func(path, branch string) bool {
++				return SamePath(path, f.OwnWorktree) || (f.ParentBranch != "" && branch == f.ParentBranch)
++			}
++		}
++	}
++
++	for _, entry := range f.CodeEntries {
++		if entry.Main {
++			choice.CodeDir = filepath.FromSlash(entry.Path)
++		}
++		if entry.Prunable || entry.Branch == "" || f.UnreadMarkers[entry.Path] {
++			continue
++		}
++		branch, detached := f.DetachedBranches[entry.Path]
++		if !detached {
++			branch = entry.Branch
++		}
++		if branch == "" || !wanted(entry.Path, branch) {
++			continue
++		}
++		worktree := filepath.FromSlash(entry.Path)
++		slug := ""
++		if !entry.Main {
++			slug = filepath.Base(filepath.Clean(worktree))
++			choice.Pairs = append(choice.Pairs, slug)
++		}
++		code := OriginTarget{Repo: fabriclayout.RepoCode, Branch: branch, Worktree: worktree, CodeWorktree: worktree, Slug: slug, Prime: entry.Main, Detached: detached}
++		choice.Targets = append(choice.Targets, code)
++		if sibling, found := recordsBranchAt(f.RecordsEntries, f.RecordsSiblings[entry.Path]); found {
++			records := code
++			records.Repo, records.Branch, records.Worktree = fabriclayout.RepoRecords, sibling, f.RecordsSiblings[entry.Path]
++			choice.Targets = append(choice.Targets, records)
++		}
++	}
++	if branch, found := recordsBranchAt(f.RecordsEntries, f.BoltDir); found {
++		choice.Targets = append(choice.Targets, OriginTarget{Repo: fabriclayout.RepoBolt, Branch: branch, Worktree: f.BoltDir})
++	}
++
++	for i := range choice.Targets {
++		choice.Targets[i].RepoDir = f.RecordsDir
++		if choice.Targets[i].Repo == fabriclayout.RepoCode {
++			choice.Targets[i].RepoDir = choice.CodeDir
++		}
++	}
++	return choice
++}
++
++// recordsBranchAt returns the branch the records worktree at path stands on, and whether one stands there on a branch.
++func recordsBranchAt(entries []fabriclayout.WorktreeEntry, path string) (string, bool) {
++	if path == "" {
++		return "", false
++	}
++	i := slices.IndexFunc(entries, func(entry fabriclayout.WorktreeEntry) bool { return SamePath(entry.Path, path) })
++	if i < 0 || entries[i].Branch == "" {
++		return "", false
++	}
++	return entries[i].Branch, true
++}
++
++// TrackedOriginTargets returns the targets that have an origin tracking ref, in order.
++// A branch never pushed has no origin head to judge against.
++func TrackedOriginTargets(targets []OriginTarget) []OriginTarget {
++	var kept []OriginTarget
++	for _, target := range targets {
++		if target.TrackingFound {
++			kept = append(kept, target)
++		}
++	}
++	return kept
++}
++
++// SamePath reports whether a worktree path as git lists it and a path built by fabric name the same directory.
++func SamePath(listed, built string) bool {
++	return filepath.Clean(filepath.FromSlash(listed)) == filepath.Clean(built)
++}
+diff --git a/internal/fabriccore/origintargets_test.go b/internal/fabriccore/origintargets_test.go
+new file mode 100644
+index 000000000..a0f070b6b
+--- /dev/null
++++ b/internal/fabriccore/origintargets_test.go
+@@ -0,0 +1,141 @@
++// origintargets_test.go tests the choice of the branches a reconcile judges against origin.
++
++package fabriccore_test
++
++import (
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabriccore"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestChooseOriginTargets(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	hub := func(change func(*fabriccore.OriginTargetFacts)) fabriccore.OriginTargetFacts {
++		facts := fabriccore.OriginTargetFacts{
++			CodeEntries: []fabriclayout.WorktreeEntry{
++				{Path: "/hub/main", Branch: "main", Main: true},
++				{Path: "/hub/a", Branch: "a"},
++				{Path: "/hub/b", Branch: "(detached)"},
++				{Path: "/hub/gone", Branch: "gone", Prunable: true},
++			},
++			RecordsEntries: []fabriclayout.WorktreeEntry{
++				{Path: "/hub/main-weft", Branch: "main-weft", Main: true},
++				{Path: "/hub/a-weft", Branch: "a-weft"},
++				{Path: "/hub/b-weft", Branch: "b-weft"},
++				{Path: "/hub/boltdir", Branch: "bolt"},
++			},
++			DetachedBranches: map[string]string{"/hub/b": "b"},
++			RecordsSiblings:  map[string]string{"/hub/main": "/hub/main-weft", "/hub/a": "/hub/a-weft", "/hub/b": "/hub/b-weft"},
++			RecordsDir:       "/hub/main-weft",
++			BoltDir:          "/hub/boltdir",
++		}
++		if change != nil {
++			change(&facts)
++		}
++		return facts
++	}
++	code := func(path, branch, slug string, prime, detached bool) fabriccore.OriginTarget {
++		return fabriccore.OriginTarget{Repo: "code", Branch: branch, RepoDir: "/hub/main", Worktree: path, CodeWorktree: path, Slug: slug, Prime: prime, Detached: detached}
++	}
++	records := func(path, branch, codePath, slug string, prime, detached bool) fabriccore.OriginTarget {
++		return fabriccore.OriginTarget{Repo: "records", Branch: branch, RepoDir: "/hub/main-weft", Worktree: path, CodeWorktree: codePath, Slug: slug, Prime: prime, Detached: detached}
++	}
++	bolt := fabriccore.OriginTarget{Repo: "bolt", Branch: "bolt", RepoDir: "/hub/main-weft", Worktree: "/hub/boltdir"}
++	run := func(slug string, mayBeAbsent bool) func(*fabriccore.OriginTargetFacts) {
++		return func(f *fabriccore.OriginTargetFacts) {
++			f.Scope = fabriclayout.ReconcileScope{Run: slug, PairMayBeAbsent: mayBeAbsent}
++			f.OwnWorktree = "/hub/" + slug
++		}
++	}
++	withParent := func(slug, parent string) func(*fabriccore.OriginTargetFacts) {
++		return func(f *fabriccore.OriginTargetFacts) {
++			run(slug, false)(f)
++			f.ParentRead, f.ParentBranch = true, parent
++		}
++	}
++
++	tests := []struct {
++		name  string
++		facts fabriccore.OriginTargetFacts
++		want  fabriccore.OriginTargetChoice
++	}{
++		{"HubScopeListsEveryPairAndBolt", hub(nil), fabriccore.OriginTargetChoice{
++			CodeDir: "/hub/main",
++			Pairs:   []string{"a", "b"},
++			Targets: []fabriccore.OriginTarget{
++				code("/hub/main", "main", "", true, false), records("/hub/main-weft", "main-weft", "/hub/main", "", true, false),
++				code("/hub/a", "a", "a", false, false), records("/hub/a-weft", "a-weft", "/hub/a", "a", false, false),
++				code("/hub/b", "b", "b", false, true), records("/hub/b-weft", "b-weft", "/hub/b", "b", false, true),
++				bolt,
++			},
++		}},
++		{"UnmarkedDetachedPairIsLeftOutWithItsRecords", hub(func(f *fabriccore.OriginTargetFacts) { f.DetachedBranches["/hub/b"] = "" }), fabriccore.OriginTargetChoice{
++			CodeDir: "/hub/main",
++			Pairs:   []string{"a"},
++			Targets: []fabriccore.OriginTarget{
++				code("/hub/main", "main", "", true, false), records("/hub/main-weft", "main-weft", "/hub/main", "", true, false),
++				code("/hub/a", "a", "a", false, false), records("/hub/a-weft", "a-weft", "/hub/a", "a", false, false),
++				bolt,
++			},
++		}},
++		{"UnreadMarkerLeavesTheDetachedPairOutWithItsRecords", hub(func(f *fabriccore.OriginTargetFacts) {
++			delete(f.DetachedBranches, "/hub/b")
++			f.UnreadMarkers = map[string]bool{"/hub/b": true}
++		}), fabriccore.OriginTargetChoice{
++			CodeDir: "/hub/main",
++			Pairs:   []string{"a"},
++			Targets: []fabriccore.OriginTarget{
++				code("/hub/main", "main", "", true, false), records("/hub/main-weft", "main-weft", "/hub/main", "", true, false),
++				code("/hub/a", "a", "a", false, false), records("/hub/a-weft", "a-weft", "/hub/a", "a", false, false),
++				bolt,
++			},
++		}},
++		{"RunScopeAsksForItsParentFirst", hub(run("a", false)), fabriccore.OriginTargetChoice{ReadParent: true}},
++		{"RunScopeKeepsItsPairAndItsParent", hub(withParent("a", "main")), fabriccore.OriginTargetChoice{
++			CodeDir: "/hub/main",
++			Pairs:   []string{"a"},
++			Targets: []fabriccore.OriginTarget{
++				code("/hub/main", "main", "", true, false), records("/hub/main-weft", "main-weft", "/hub/main", "", true, false),
++				code("/hub/a", "a", "a", false, false), records("/hub/a-weft", "a-weft", "/hub/a", "a", false, false),
++				bolt,
++			},
++		}},
++		{"RunScopeWithNoParentKeepsItsPairAlone", hub(withParent("b", "")), fabriccore.OriginTargetChoice{
++			CodeDir: "/hub/main",
++			Pairs:   []string{"b"},
++			Targets: []fabriccore.OriginTarget{code("/hub/b", "b", "b", false, true), records("/hub/b-weft", "b-weft", "/hub/b", "b", false, true), bolt},
++		}},
++		{"UnregisteredRunIsRefused", hub(run("x", false)), fabriccore.OriginTargetChoice{Refusal: &fabriccore.Refusal{
++			Reason:     "origin reconcile of run x: no pair worktree /hub/x",
++			WayForward: "check that the slug names a pair of this hub; a run whose pair is gone takes no run-scoped reconcile",
++		}}},
++		{"UnregisteredRunMayBeAbsent", hub(run("x", true)), fabriccore.OriginTargetChoice{
++			CodeDir: "/hub/main", Pairs: []string{"x"}, Absent: true, Targets: []fabriccore.OriginTarget{bolt},
++		}},
++		{"PrunableRunMayBeAbsent", hub(run("gone", true)), fabriccore.OriginTargetChoice{
++			CodeDir: "/hub/main", Pairs: []string{"gone"}, Absent: true, Targets: []fabriccore.OriginTarget{bolt},
++		}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := fabriccore.ChooseOriginTargets(tt.facts); !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("ChooseOriginTargets() = %+v; want %+v", got, tt.want)
++			}
++		})
++	}
++
++	t.Run("UntrackedBranchesAreDropped", func(t *testing.T) {
++		t.Parallel()
++		tracked := fabriccore.OriginTarget{Branch: "a", Tracking: "abc", TrackingFound: true}
++		got := fabriccore.TrackedOriginTargets([]fabriccore.OriginTarget{{Branch: "never-pushed"}, tracked})
++		if want := []fabriccore.OriginTarget{tracked}; !reflect.DeepEqual(got, want) {
++			t.Errorf("TrackedOriginTargets() = %+v; want %+v", got, want)
++		}
++	})
++}
+diff --git a/internal/fabriccore/reconcile.go b/internal/fabriccore/reconcile.go
+index fbe7f09b6..a558e2c06 100644
+--- a/internal/fabriccore/reconcile.go
++++ b/internal/fabriccore/reconcile.go
+@@ -22,9 +22,11 @@ const (
+ 	FieldSweepVanished Field = "sweep_vanished"
+ 	// FieldSweepRaw is whether the code worktree was never wired.
+ 	FieldSweepRaw Field = "sweep_raw"
+-	// FieldSweepMarker is the pair's layout from its own anchor marker, with the marker committed on its records.
+-	// Read a second time, it is the layout after a recorded marker.
++	// FieldSweepMarker is the pair's layout from its own anchor marker.
++	// It carries the refusal of a blank marker and the marker committed on its records.
+ 	FieldSweepMarker Field = "sweep_marker"
++	// FieldSweepMigrated is the pair's layout again, once the sweep recorded its marker.
++	FieldSweepMigrated Field = "sweep_migrated"
+ 	// FieldSweepTreeAnchor is the anchor that the records tree implies.
+ 	FieldSweepTreeAnchor Field = "sweep_tree_anchor"
+ 	// FieldSweepJunctions is the junctions' health and the wired names.
+@@ -58,30 +60,30 @@ const (
+ 
+ // WarpBindingFacts holds what the comparison of the recorded warp binding with the code origin reads.
+ type WarpBindingFacts struct {
+-	// Origin is the code origin's URL, empty with no origin remote or a failed read.
++	// Origin is the code origin's URL, empty with no origin remote.
++	// OriginError is the failure to read it.
+ 	Origin        string
++	OriginError   string
+ 	Recorded      string
+ 	RecordedFound bool
+-	// NormalizedOrigin and NormalizedRecorded are the spellings that are compared for equality.
+-	NormalizedOrigin   string
+-	NormalizedRecorded string
+-	// OriginTransport and RecordedTransport are the identities that ignore the transport a URL names.
+-	OriginTransport   string
+-	RecordedTransport string
+ }
+ 
+ // WarpBindingVerdict compares the recorded warp binding with the code origin and returns the outcome and its detail.
++// A code worktree with no readable origin skips the comparison with no detail:
++// a hub made locally has none, and the comparison never fails or downgrades a reconcile.
++// The two URLs are compared by their normalized spellings.
++// A detail of two that name the same repository over different transports says the difference is advisory.
+ func WarpBindingVerdict(facts WarpBindingFacts) (fabriclayout.WarpBindingOutcome, string) {
+ 	switch {
+-	case facts.Origin == "":
++	case facts.Origin == "" || facts.OriginError != "":
+ 		return fabriclayout.WarpBindingOutcomeSkipped, ""
+ 	case !facts.RecordedFound:
+ 		return fabriclayout.WarpBindingOutcomeSkipped, "no warp binding is recorded"
+-	case facts.NormalizedRecorded == facts.NormalizedOrigin:
++	case NormalizeWarpURL(facts.Recorded) == NormalizeWarpURL(facts.Origin):
+ 		return fabriclayout.WarpBindingOutcomePresent, ""
+ 	}
+ 	detail := fmt.Sprintf("recorded warp binding %s does not match warp origin %s", facts.Recorded, facts.Origin)
+-	if facts.RecordedTransport == facts.OriginTransport {
++	if WarpURLTransportIdentity(facts.Recorded) == WarpURLTransportIdentity(facts.Origin) {
+ 		detail += "; the two spellings differ only by transport, which is advisory: the record does not describe the transport in use"
+ 	}
+ 	return fabriclayout.WarpBindingOutcomeDiverged, detail
+@@ -167,10 +169,13 @@ type ReconcilePairFacts struct {
+ 
+ 	MarkerRead        bool
+ 	MarkerLayoutError string
+-	MarkerError       string
+-	MarkerFound       bool
+-	MigratedRead      bool
+-	MigratedError     string
++	// MarkerError is the refusal of a marker that is blank in the records worktree.
++	MarkerError string
++	// CommittedMarkerError is the failure to read the marker committed on the records branch.
++	CommittedMarkerError string
++	MarkerFound          bool
++	MigratedRead         bool
++	MigratedError        string
+ 
+ 	TreeAnchorRead  bool
+ 	NamesError      string
+@@ -438,6 +443,8 @@ func recreateRecordsWorktree(sweep ReconcileSweepFacts, pair ReconcilePairFacts,
+ 
+ // settleReconcileMarker judges the pair's anchor marker, recording one for a records branch that commits none.
+ // It reports whether wiring may go on, or the next step.
++// A marker blank in the records worktree is refused, since the layout reads a blank marker as absent:
++// wiring against that fallback would lay a second junction set at the repository root beside the live one.
+ func settleReconcileMarker(sweep ReconcileSweepFacts, pair ReconcilePairFacts, outcomes []Outcome, pr *fabriclayout.ReconcilePairResult) (bool, *Answer) {
+ 	switch {
+ 	case !pair.MarkerRead:
+@@ -448,6 +455,9 @@ func settleReconcileMarker(sweep ReconcileSweepFacts, pair ReconcilePairFacts, o
+ 	case pair.MarkerError != "":
+ 		pr.Error = pair.MarkerError
+ 		return false, nil
++	case pair.CommittedMarkerError != "":
++		pr.Error = pair.CommittedMarkerError
++		return false, nil
+ 	case pair.MarkerFound:
+ 		return true, nil
+ 	case !pair.TreeAnchorRead:
+@@ -470,7 +480,7 @@ func settleReconcileMarker(sweep ReconcileSweepFacts, pair ReconcilePairFacts, o
+ 	}
+ 	addDetail(pr, fmt.Sprintf("recorded anchor %s in %s", pair.Anchor, sweep.AnchorFile))
+ 	if !pair.MigratedRead {
+-		return false, readSweep(FieldSweepMarker)
++		return false, readSweep(FieldSweepMigrated)
+ 	}
+ 	if pair.MigratedError != "" {
+ 		pr.Error = "read the recorded anchor: " + pair.MigratedError
+diff --git a/internal/fabriccore/reconcile_test.go b/internal/fabriccore/reconcile_test.go
+index a40797d85..e1756fa59 100644
+--- a/internal/fabriccore/reconcile_test.go
++++ b/internal/fabriccore/reconcile_test.go
+@@ -16,14 +16,10 @@ func TestReconcileVerdicts(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	binding := func(origin, recorded, originTransport, recordedTransport string) fabriccore.WarpBindingFacts {
+-		return fabriccore.WarpBindingFacts{
+-			Origin: origin, Recorded: recorded, RecordedFound: true,
+-			NormalizedOrigin: origin, NormalizedRecorded: recorded,
+-			OriginTransport: originTransport, RecordedTransport: recordedTransport,
+-		}
++	binding := func(origin, recorded string) fabriccore.WarpBindingFacts {
++		return fabriccore.WarpBindingFacts{Origin: origin, Recorded: recorded, RecordedFound: true}
+ 	}
+-	const diverged = "recorded warp binding a does not match warp origin b"
++	const diverged = "recorded warp binding https://host/a does not match warp origin https://host/b"
+ 	pair := fabriclayout.ReconcilePairResult{CodeWorktree: "/hub/a", Action: fabriclayout.ReconcileActionWeftRecreated, Error: "boom"}
+ 
+ 	tests := []struct {
+@@ -31,11 +27,13 @@ func TestReconcileVerdicts(t *testing.T) {
+ 		got, want any
+ 	}{
+ 		{"BindingNoOrigin", verdictOf(fabriccore.WarpBindingFacts{}), []string{"skipped", ""}},
++		{"BindingUnreadOrigin", verdictOf(fabriccore.WarpBindingFacts{Origin: "b", OriginError: "boom", Recorded: "a", RecordedFound: true}), []string{"skipped", ""}},
+ 		{"BindingNoRecord", verdictOf(fabriccore.WarpBindingFacts{Origin: "b"}), []string{"skipped", "no warp binding is recorded"}},
+-		{"BindingPresent", verdictOf(binding("a", "a", "a", "a")), []string{"present", ""}},
+-		{"BindingDiverged", verdictOf(binding("b", "a", "y", "x")), []string{"diverged", diverged}},
+-		{"BindingDivergedByTransport", verdictOf(binding("b", "a", "x", "x")), []string{"diverged",
+-			diverged + "; the two spellings differ only by transport, which is advisory: the record does not describe the transport in use"}},
++		{"BindingPresentAfterNormalizing", verdictOf(binding("https://Host/a.git", "https://host/a")), []string{"present", ""}},
++		{"BindingDiverged", verdictOf(binding("https://host/b", "https://host/a")), []string{"diverged", diverged}},
++		{"BindingDivergedByTransport", verdictOf(binding("https://host/a", "git@host:a")), []string{"diverged",
++			"recorded warp binding git@host:a does not match warp origin https://host/a" +
++				"; the two spellings differ only by transport, which is advisory: the record does not describe the transport in use"}},
+ 		{"StaleNamesInOnDiskOrder", fabriccore.StaleJunctions([]string{"_lym"}, []string{"_z", "_lym", "_a"}), []string{"_z", "_a"}},
+ 		{"StaleNone", fabriccore.StaleJunctions([]string{"_lym"}, []string{"_lym"}), []string(nil)},
+ 		{"NoneRemoved", afterRemoval(fabriclayout.ReconcileActionAlreadyHealthy), []string{"already_healthy", ""}},
+@@ -149,7 +147,7 @@ func TestReconcileSweepFlow(t *testing.T) {
+ 		{"MarkerAsked", at(existing, done(restore)...), ask(fabriccore.FieldSweepMarker)},
+ 		{"NoMarkerAsksForTheTreeAnchor", at(unmarked, done(restore)...), ask(fabriccore.FieldSweepTreeAnchor)},
+ 		{"ImpliedAnchorIsCommitted", at(implied, done(restore)...), list(commit)},
+-		{"CommittedAnchorIsReadAgain", at(implied, done(restore, commit)...), ask(fabriccore.FieldSweepMarker)},
++		{"CommittedAnchorIsReadAgain", at(implied, done(restore, commit)...), ask(fabriccore.FieldSweepMigrated)},
+ 		{"ThenPushed", at(migrated, done(restore, commit)...), list(push)},
+ 		{"FailedPushStillWires", at(migrated, slices.Concat(done(restore, commit), failed(push))...), ask(fabriccore.FieldSweepJunctions)},
+ 		{"HealthAsked", at(marked, done(restore)...), ask(fabriccore.FieldSweepJunctions)},
+@@ -235,6 +233,11 @@ func TestReconcileSweepFlow(t *testing.T) {
+ 			result(unmanaged, "", "read the anchor: boom")},
+ 		{"RefusedMarker", at(with(unmarked, func(f *fabriccore.ReconcilePairFacts) { f.MarkerError = "boom" }), done(restore)...),
+ 			result(unmanaged, "", "boom")},
++		{"BlankMarkerRefusalWinsOverAnUnreadCommittedMarker", at(with(unmarked, func(f *fabriccore.ReconcilePairFacts) {
++			f.MarkerError, f.CommittedMarkerError = "blank", "unread"
++		}), done(restore)...), result(unmanaged, "", "blank")},
++		{"UnreadCommittedMarker", at(with(unmarked, func(f *fabriccore.ReconcilePairFacts) { f.CommittedMarkerError = "boom" }), done(restore)...),
++			result(unmanaged, "", "boom")},
+ 		{"Rewired", at(broken, done(restore, wire, scratch)...),
+ 			result(fabriclayout.ReconcileActionJunctionRepointed, "missing; repointed", "")},
+ 		{"ScratchNote", at(with(healthy, func(f *fabriccore.ReconcilePairFacts) { f.ScratchDetail = "left as found" }), done(restore, scratch)...),
+diff --git a/internal/fabriccore/removal.go b/internal/fabriccore/removal.go
+index af8370e17..8e8c65b33 100644
+--- a/internal/fabriccore/removal.go
++++ b/internal/fabriccore/removal.go
+@@ -4,6 +4,7 @@ package fabriccore
+ 
+ import (
+ 	"fmt"
++	"path/filepath"
+ 	"slices"
+ 	"strings"
+ 
+@@ -173,6 +174,16 @@ func RefuseRemoval(snapshot Snapshot) (Answer, *RemoveRefusal) {
+ 	return Answer{}, nil
+ }
+ 
++// SiblingDirtPathspec returns the pathspec of a records worktree's uncommitted paths that refuse a removal:
++// the whole worktree but the record pathspec at anchorRel, whose changes the removal commits.
++func SiblingDirtPathspec(anchorRel string, recordNames []string) []string {
++	pathspec := []string{"."}
++	for _, path := range fabriclayout.ScopedPathspec(anchorRel, recordNames) {
++		pathspec = append(pathspec, ":(exclude)"+filepath.ToSlash(path))
++	}
++	return pathspec
++}
++
+ // warpBranch returns the task branch the removal acts on.
+ // Origin's name wins outside local mode, which a pair made under an earlier branch prefix needs.
+ func (f RemoveFacts) warpBranch() string {
+diff --git a/internal/fabriccore/removal_test.go b/internal/fabriccore/removal_test.go
+index b3b77b2a1..95d62a36d 100644
+--- a/internal/fabriccore/removal_test.go
++++ b/internal/fabriccore/removal_test.go
+@@ -108,6 +108,27 @@ func TestRefuseRemoval(t *testing.T) {
+ 	}
+ }
+ 
++func TestSiblingDirtPathspec(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name, anchorRel string
++		want            []string
++	}{
++		{"RootAnchor", ".", []string{".", ":(exclude)_lym", ":(exclude)notes"}},
++		{"SubpathAnchor", "sub", []string{".", ":(exclude)sub/_lym", ":(exclude)sub/notes"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := fabriccore.SiblingDirtPathspec(tt.anchorRel, []string{"_lym", "notes"}); !slices.Equal(got, tt.want) {
++				t.Errorf("SiblingDirtPathspec(%q) = %q; want %q", tt.anchorRel, got, tt.want)
++			}
++		})
++	}
++}
++
+ // walkRemoval drives Removal over what hub's reads find and returns one line per read and action, and the last snapshot.
+ // The first read finds no records tip, and the read after the commit finds hub's.
+ // An action whose line is in fails ends its list failed.
+diff --git a/internal/fabriccore/seedpush.go b/internal/fabriccore/seedpush.go
+new file mode 100644
+index 000000000..a5c8175d4
+--- /dev/null
++++ b/internal/fabriccore/seedpush.go
+@@ -0,0 +1,135 @@
++// seedpush.go holds the rules of a one-repository clone's seed push that failed:
++// whether origin may have taken it all the same, and what is done about a push origin never answered.
++
++package fabriccore
++
++import (
++	"fmt"
++	"strings"
++)
++
++// SeedPushFailure is what is read of the error of a failed seed push.
++type SeedPushFailure struct {
++	// LeaseLost and AuthRefused report a lost lease and a refused credential.
++	LeaseLost   bool
++	AuthRefused bool
++	// GitRan reports that the push's git ran; the fields after it are read only then.
++	GitRan bool
++	// Stalled reports that origin sent no answer within the stall bound.
++	Stalled bool
++	// Killed reports that git was killed before it exited.
++	Killed bool
++	Stderr string
++}
++
++// SeedPushMayHaveLanded reports whether a failed seed push may have landed on origin all the same.
++// A git killed before it exited, or one that exited printing no rejection line, leaves that open:
++// origin's receive-pack can apply the update after its client is gone.
++// A lost lease, a rejection, a stall origin never answered and a git that never ran each leave origin as it was.
++// So does a refused credential, since origin refuses it before it takes any update.
++func SeedPushMayHaveLanded(f SeedPushFailure) bool {
++	switch {
++	case f.LeaseLost || f.AuthRefused || !f.GitRan || f.Stalled:
++		return false
++	case f.Killed:
++		return true
++	}
++	return !strings.Contains(f.Stderr, "[remote rejected]") && !strings.Contains(f.Stderr, "! [rejected]")
++}
++
++// UnansweredSeedPush is what is read of one seed push that ended without origin's answer.
++type UnansweredSeedPush struct {
++	// Board reports the board's push; otherwise it is the push of the prime's records branch.
++	Board bool
++	// Ref is the pushed branch's ref on origin, and RecordsRef the records branch's ref there.
++	Ref         string
++	RecordsRef  string
++	HubPath     string
++	RecordsPath string
++	// PushedTip is the tip the seed pushed.
++	// ObservedTip is the records branch's tip on origin at the precondition check, empty when origin held none.
++	PushedTip   string
++	ObservedTip string
++	// Cause is the failed push's error.
++	Cause error
++	// ListRead reports that origin's ref was listed.
++	// ListError is the failure of the listing, and ListedTip the tip it found, empty for none.
++	ListRead  bool
++	ListError error
++	ListedTip string
++	// WithdrawRan reports that the pushed tip was taken off origin, and WithdrawError the failure of that.
++	WithdrawRan   bool
++	WithdrawError error
++}
++
++// SeedPushStep is what is done next about a seed push origin never answered.
++type SeedPushStep int
++
++const (
++	// SeedPushListOrigin lists origin's ref of the pushed branch.
++	SeedPushListOrigin SeedPushStep = iota + 1
++	// SeedPushWithdraw takes the pushed tip off origin again.
++	SeedPushWithdraw
++	// SeedPushRollBack lets the seed roll back and remove the hub, failing with the verdict's error.
++	SeedPushRollBack
++	// SeedPushKeep keeps the hub and fails with the verdict's error.
++	SeedPushKeep
++)
++
++// SeedPushVerdict is the answer about a seed push origin never answered.
++type SeedPushVerdict struct {
++	Step SeedPushStep
++	// Err is the failure the seed stops on, set for SeedPushRollBack and SeedPushKeep.
++	Err error
++	// LeaseLost reports a board push that met another clone's board, which the seed fails as a lost lease.
++	LeaseLost bool
++}
++
++// JudgeUnansweredSeedPush answers what is done about a seed push that ended without origin's answer.
++// Origin's ref is listed first.
++// A ref at the pushed tip is withdrawn, and the seed then rolls back, its error saying what was withdrawn.
++// A ref still at the tip the push was leased on keeps the hub, since a push origin is still applying can land later;
++// rolling back before it lands would leave origin a ref of this seed with no hub.
++// A ref at any other tip is another clone's and is left alone, and the seed rolls back.
++// For the board, which is leased on absence, that means another clone's board stands, a lost lease.
++// A failed listing or withdrawal keeps the hub too.
++// A kept hub's error names the refs origin may hold and how to delete them.
++func JudgeUnansweredSeedPush(f UnansweredSeedPush) SeedPushVerdict {
++	what, leasedTip, mayHold := "records branch", f.ObservedTip, []string{f.Ref}
++	if f.Board {
++		// The board is pushed once the records branch landed, so origin may hold both refs.
++		what, leasedTip, mayHold = "board", "", []string{f.Ref, f.RecordsRef}
++	}
++	keep := func(reason string) SeedPushVerdict {
++		return SeedPushVerdict{Step: SeedPushKeep, Err: fmt.Errorf(
++			"the seed push of the %s ended without origin's answer: %w; %s, so the hub at %s is kept and origin may hold %s; "+
++				"way forward: list what origin holds with `git -C %s ls-remote origin %s`, delete each ref listed with `git -C %s push origin --delete <ref>`, "+
++				"then remove the hub at %s and run the same clone again",
++			what, f.Cause, reason, f.HubPath, strings.Join(mayHold, " and "), f.RecordsPath, strings.Join(mayHold, " "), f.RecordsPath, f.HubPath)}
++	}
++	rollBack := func(err error) SeedPushVerdict {
++		return SeedPushVerdict{Step: SeedPushRollBack, Err: err}
++	}
++
++	switch {
++	case !f.ListRead:
++		return SeedPushVerdict{Step: SeedPushListOrigin}
++	case f.ListError != nil:
++		return keep(fmt.Sprintf("origin's %s could not be read afterwards (%v)", what, f.ListError))
++	case f.ListedTip == f.PushedTip && !f.WithdrawRan:
++		return SeedPushVerdict{Step: SeedPushWithdraw}
++	case f.ListedTip == f.PushedTip && f.WithdrawError != nil:
++		return keep(fmt.Sprintf("origin took the %s, and withdrawing it failed (%v)", what, f.WithdrawError))
++	case f.ListedTip == f.PushedTip && f.Board:
++		return rollBack(fmt.Errorf("origin took the records branch and, after its push ended without an answer, the board; the seed deleted the board: %w", f.Cause))
++	case f.ListedTip == f.PushedTip:
++		return rollBack(fmt.Errorf("origin took the records branch after its push ended without an answer, and the seed withdrew it: %w", f.Cause))
++	case f.ListedTip == leasedTip:
++		return keep(fmt.Sprintf("origin does not hold the pushed %s yet, and may still take it", what))
++	case f.Board:
++		verdict := rollBack(fmt.Errorf("origin's board stands at another tip after the board's push ended without an answer (%v)", f.Cause))
++		verdict.LeaseLost = true
++		return verdict
++	}
++	return rollBack(f.Cause)
++}
+diff --git a/internal/fabriccore/seedpush_test.go b/internal/fabriccore/seedpush_test.go
+new file mode 100644
+index 000000000..6271c5233
+--- /dev/null
++++ b/internal/fabriccore/seedpush_test.go
+@@ -0,0 +1,118 @@
++// seedpush_test.go tests whether a failed seed push may have landed, and what is done about one origin never answered.
++
++package fabriccore_test
++
++import (
++	"errors"
++	"fmt"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabriccore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestSeedPushMayHaveLanded(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name    string
++		failure fabriccore.SeedPushFailure
++		want    bool
++	}{
++		{"KilledGitMayHaveLanded", fabriccore.SeedPushFailure{GitRan: true, Killed: true}, true},
++		{"ExitWithoutARejectionLineMayHaveLanded", fabriccore.SeedPushFailure{GitRan: true, Stderr: "fatal: the remote end hung up unexpectedly"}, true},
++		{"RemoteRejectionLeftOriginAsItWas", fabriccore.SeedPushFailure{GitRan: true, Stderr: " ! [remote rejected] main (hook declined)"}, false},
++		{"RejectionLeftOriginAsItWas", fabriccore.SeedPushFailure{GitRan: true, Stderr: " ! [rejected] main (stale info)"}, false},
++		{"LostLeaseLeftOriginAsItWas", fabriccore.SeedPushFailure{LeaseLost: true, GitRan: true, Killed: true}, false},
++		{"RefusedCredentialLeftOriginAsItWas", fabriccore.SeedPushFailure{AuthRefused: true, GitRan: true}, false},
++		{"StallLeftOriginAsItWas", fabriccore.SeedPushFailure{GitRan: true, Stalled: true, Killed: true}, false},
++		{"GitThatNeverRanLeftOriginAsItWas", fabriccore.SeedPushFailure{}, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := fabriccore.SeedPushMayHaveLanded(tt.failure); got != tt.want {
++				t.Errorf("SeedPushMayHaveLanded(%+v) = %v; want %v", tt.failure, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestJudgeUnansweredSeedPush(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	cause := errors.New("killed")
++	push := func(board bool, change func(*fabriccore.UnansweredSeedPush)) fabriccore.UnansweredSeedPush {
++		f := fabriccore.UnansweredSeedPush{
++			Ref: "refs/lym/heads/main-weft", RecordsRef: "refs/lym/heads/main-weft", HubPath: "/hub", RecordsPath: "/hub/main-weft",
++			PushedTip: "pushed", ObservedTip: "observed", Cause: cause, ListRead: true,
++		}
++		if board {
++			f.Board, f.Ref = true, "refs/lym/heads/bolt"
++		}
++		if change != nil {
++			change(&f)
++		}
++		return f
++	}
++	listed := func(tip string) func(*fabriccore.UnansweredSeedPush) {
++		return func(f *fabriccore.UnansweredSeedPush) { f.ListedTip = tip }
++	}
++	withdrawn := func(err error) func(*fabriccore.UnansweredSeedPush) {
++		return func(f *fabriccore.UnansweredSeedPush) {
++			f.ListedTip, f.WithdrawRan, f.WithdrawError = "pushed", true, err
++		}
++	}
++	const recordsKept = "the seed push of the records branch ended without origin's answer: killed; %s, so the hub at /hub is kept and origin may hold refs/lym/heads/main-weft; " +
++		"way forward: list what origin holds with `git -C /hub/main-weft ls-remote origin refs/lym/heads/main-weft`, " +
++		"delete each ref listed with `git -C /hub/main-weft push origin --delete <ref>`, then remove the hub at /hub and run the same clone again"
++	const boardKept = "the seed push of the board ended without origin's answer: killed; %s, so the hub at /hub is kept and origin may hold refs/lym/heads/bolt and refs/lym/heads/main-weft; " +
++		"way forward: list what origin holds with `git -C /hub/main-weft ls-remote origin refs/lym/heads/bolt refs/lym/heads/main-weft`, " +
++		"delete each ref listed with `git -C /hub/main-weft push origin --delete <ref>`, then remove the hub at /hub and run the same clone again"
++	fill := fmt.Sprintf
++
++	tests := []struct {
++		name          string
++		facts         fabriccore.UnansweredSeedPush
++		wantStep      fabriccore.SeedPushStep
++		wantErr       string
++		wantLeaseLost bool
++	}{
++		{"OriginIsListedFirst", push(false, func(f *fabriccore.UnansweredSeedPush) { f.ListRead = false }), fabriccore.SeedPushListOrigin, "", false},
++		{"UnreadOriginKeepsTheHub", push(false, func(f *fabriccore.UnansweredSeedPush) { f.ListError = errors.New("offline") }),
++			fabriccore.SeedPushKeep, fill(recordsKept, "origin's records branch could not be read afterwards (offline)"), false},
++		{"PushedTipIsWithdrawn", push(false, listed("pushed")), fabriccore.SeedPushWithdraw, "", false},
++		{"FailedWithdrawalKeepsTheHub", push(false, withdrawn(errors.New("denied"))),
++			fabriccore.SeedPushKeep, fill(recordsKept, "origin took the records branch, and withdrawing it failed (denied)"), false},
++		{"WithdrawnRecordsRollBack", push(false, withdrawn(nil)), fabriccore.SeedPushRollBack,
++			"origin took the records branch after its push ended without an answer, and the seed withdrew it: killed", false},
++		{"WithdrawnBoardRollsBack", push(true, withdrawn(nil)), fabriccore.SeedPushRollBack,
++			"origin took the records branch and, after its push ended without an answer, the board; the seed deleted the board: killed", false},
++		{"RecordsAtTheLeasedTipKeepTheHub", push(false, listed("observed")),
++			fabriccore.SeedPushKeep, fill(recordsKept, "origin does not hold the pushed records branch yet, and may still take it"), false},
++		{"AbsentBoardKeepsTheHub", push(true, listed("")),
++			fabriccore.SeedPushKeep, fill(boardKept, "origin does not hold the pushed board yet, and may still take it"), false},
++		{"RecordsOfAnotherCloneRollBack", push(false, listed("other")), fabriccore.SeedPushRollBack, "killed", false},
++		{"BoardOfAnotherCloneIsALostLease", push(true, listed("other")), fabriccore.SeedPushRollBack,
++			"origin's board stands at another tip after the board's push ended without an answer (killed)", true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got := fabriccore.JudgeUnansweredSeedPush(tt.facts)
++			gotErr := ""
++			if got.Err != nil {
++				gotErr = got.Err.Error()
++			}
++			if got.Step != tt.wantStep || gotErr != tt.wantErr || got.LeaseLost != tt.wantLeaseLost {
++				t.Errorf("JudgeUnansweredSeedPush() = step %d, lease lost %v, error\n%s\nwant step %d, lease lost %v, error\n%s",
++					got.Step, got.LeaseLost, gotErr, tt.wantStep, tt.wantLeaseLost, tt.wantErr)
++			}
++			if got.Step == fabriccore.SeedPushKeep && !errors.Is(got.Err, cause) {
++				t.Errorf("JudgeUnansweredSeedPush() kept error %v does not wrap the push's cause", got.Err)
++			}
++		})
++	}
++}
+diff --git a/internal/fabriccore/weftpathspec.go b/internal/fabriccore/weftpathspec.go
+new file mode 100644
+index 000000000..b5460f6a5
+--- /dev/null
++++ b/internal/fabriccore/weftpathspec.go
+@@ -0,0 +1,37 @@
++// weftpathspec.go holds the rule of which pathspec entries a records commit stages.
++
++package fabriccore
++
++import "strings"
++
++// PlainPathspecEntries returns the entries of pathspec that are not magic, in order.
++// A magic entry starts with ":".
++// A plain entry is staged only when it matches a path of the records worktree, so its match is read.
++func PlainPathspecEntries(pathspec []string) []string {
++	var plain []string
++	for _, entry := range pathspec {
++		if !strings.HasPrefix(entry, ":") {
++			plain = append(plain, entry)
++		}
++	}
++	return plain
++}
++
++// FilterWeftPathspec keeps the pathspec entries `git add` can stage in a records worktree.
++// A magic entry passes through unchanged.
++// A plain entry is kept only when matched holds it:
++// it matches a tracked path or an untracked one git does not ignore, the matching `git add` uses.
++// Dropping the others matters because `git add` fails its whole run on one entry that matches nothing.
++// positive reports whether at least one plain entry is kept.
++func FilterWeftPathspec(pathspec []string, matched map[string]bool) (filtered []string, positive bool) {
++	for _, entry := range pathspec {
++		switch {
++		case strings.HasPrefix(entry, ":"):
++			filtered = append(filtered, entry)
++		case matched[entry]:
++			filtered = append(filtered, entry)
++			positive = true
++		}
++	}
++	return filtered, positive
++}
+diff --git a/internal/fabriccore/weftpathspec_test.go b/internal/fabriccore/weftpathspec_test.go
+new file mode 100644
+index 000000000..f375239cb
+--- /dev/null
++++ b/internal/fabriccore/weftpathspec_test.go
+@@ -0,0 +1,40 @@
++// weftpathspec_test.go tests which pathspec entries a records commit stages.
++
++package fabriccore_test
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabriccore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestFilterWeftPathspec(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	pathspec := []string{"_lym", ":(exclude)_lym/tmp", "notes", "gone"}
++	if got, want := fabriccore.PlainPathspecEntries(pathspec), []string{"_lym", "notes", "gone"}; !slices.Equal(got, want) {
++		t.Errorf("PlainPathspecEntries() = %q; want %q", got, want)
++	}
++
++	tests := []struct {
++		name         string
++		matched      map[string]bool
++		want         []string
++		wantPositive bool
++	}{
++		{"MatchedEntriesAndMagicOnesAreKept", map[string]bool{"_lym": true, "notes": true}, []string{"_lym", ":(exclude)_lym/tmp", "notes"}, true},
++		{"MagicEntriesAloneAreNotPositive", nil, []string{":(exclude)_lym/tmp"}, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, positive := fabriccore.FilterWeftPathspec(pathspec, tt.matched)
++			if !slices.Equal(got, tt.want) || positive != tt.wantPositive {
++				t.Errorf("FilterWeftPathspec() = (%q, %v); want (%q, %v)", got, positive, tt.want, tt.wantPositive)
++			}
++		})
++	}
++}
+diff --git a/internal/fabricengine/addadopt.go b/internal/fabricengine/addadopt.go
+index 500274cee..e1bbbd426 100644
+--- a/internal/fabricengine/addadopt.go
++++ b/internal/fabricengine/addadopt.go
+@@ -39,7 +39,7 @@ func findAdoptLocalCheckedOut(l *lymcwd.Location, warpBranch, weftBranch string,
+ 		}
+ 		if reusedWeft != "" {
+ 			weftEntries = slices.DeleteFunc(weftEntries, func(entry fabriclayout.WorktreeEntry) bool {
+-				return samePath(entry.Path, reusedWeft)
++				return fabriccore.SamePath(entry.Path, reusedWeft)
+ 			})
+ 		}
+ 		held = fabriccore.FindAdoptCheckedOut(nil, weftEntries, warpBranch, weftBranch)
+diff --git a/internal/fabricengine/addadoptonly.go b/internal/fabricengine/addadoptonly.go
+index 4614f9105..a661328a0 100644
+--- a/internal/fabricengine/addadoptonly.go
++++ b/internal/fabricengine/addadoptonly.go
+@@ -8,6 +8,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 
++	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+@@ -112,7 +113,7 @@ func reusableRecordsWorktree(recordsRoot, path, branch string) (bool, error) {
+ 		return false, err
+ 	}
+ 	for _, entry := range entries {
+-		if !entry.Prunable && entry.Branch == branch && samePath(entry.Path, path) {
++		if !entry.Prunable && entry.Branch == branch && fabriccore.SamePath(entry.Path, path) {
+ 			return true, nil
+ 		}
+ 	}
+diff --git a/internal/fabricengine/destroy.go b/internal/fabricengine/destroy.go
+index c60f15025..5b74925b2 100644
+--- a/internal/fabricengine/destroy.go
++++ b/internal/fabricengine/destroy.go
+@@ -1778,15 +1778,13 @@ func pushCloneSeed(rec *Mutations, seed *cloneSeed) error {
+ 		seedPushHook(ns.Branch(seed.recordsBranch))
+ 	}
+ 	if err := records.UpdateRemoteBranchLeased(originRemoteName, seed.recordsBranch, recordsTip, seed.observedTip, ns); err != nil {
+-		if seedPushOutcomeUnknown(err) {
++		if fabriccore.SeedPushMayHaveLanded(seedPushFailureOf(err)) {
+ 			restoreRecords := func() error { return restoreSeededRecordsBranch(seed, recordsTip) }
+-			withdrawn, keepErr := withdrawUnansweredSeedPush(seed, seed.recordsBranch, recordsTip, restoreRecords, err)
+-			if keepErr != nil {
+-				return keepErr
+-			}
+-			if withdrawn {
+-				err = fmt.Errorf("origin took the records branch after its push ended without an answer, and the seed withdrew it: %w", err)
++			keep, cause := settleUnansweredSeedPush(seed, false, recordsTip, restoreRecords, err)
++			if keep != nil {
++				return keep
+ 			}
++			err = cause
+ 		}
+ 		return fail(seedPushCause("records branch", false, err), "")
+ 	}
+@@ -1799,18 +1797,13 @@ func pushCloneSeed(rec *Mutations, seed *cloneSeed) error {
+ 		seedPushHook(ns.Branch(fabriclayout.OneRepositoryBoardBranch))
+ 	}
+ 	if err := records.UpdateRemoteBranchLeased(originRemoteName, fabriclayout.OneRepositoryBoardBranch, boardTip, "", ns); err != nil {
+-		if seedPushOutcomeUnknown(err) {
++		if fabriccore.SeedPushMayHaveLanded(seedPushFailureOf(err)) {
+ 			deleteBoard := func() error { return deleteSeededBoard(seed, boardTip) }
+-			withdrawn, keepErr := withdrawUnansweredSeedPush(seed, fabriclayout.OneRepositoryBoardBranch, boardTip, deleteBoard, err)
+-			if keepErr != nil {
+-				return keepErr
+-			}
+-			if withdrawn {
+-				err = fmt.Errorf("origin took the records branch and, after its push ended without an answer, the board; the seed deleted the board: %w", err)
+-			} else {
+-				// With the board leased on absence, an answerless push that left no pushed tip means another clone's board stands.
+-				err = fmt.Errorf("%w: origin's board stands at another tip after the board's push ended without an answer (%v)", gitrepo.ErrLeaseRejected, err)
++			keep, cause := settleUnansweredSeedPush(seed, true, boardTip, deleteBoard, err)
++			if keep != nil {
++				return keep
+ 			}
++			err = cause
+ 		}
+ 		return fail(seedPushCause("board", true, err), recordsTip)
+ 	}
+@@ -1832,66 +1825,61 @@ func pushCloneSeed(rec *Mutations, seed *cloneSeed) error {
+ 	return nil
+ }
+ 
+-// seedPushOutcomeUnknown reports whether a failed seed push may have landed on origin all the same.
+-// A git killed before it exited, or one that exited printing no rejection line, leaves that open:
+-// origin's receive-pack can apply the update after its client is gone.
+-// A lost lease, a rejection, a stall origin never answered and a git that never ran each leave origin as it was.
+-// So does a refused credential, since origin refuses it before it takes any update.
+-func seedPushOutcomeUnknown(cause error) bool {
+-	if errors.Is(cause, gitrepo.ErrLeaseRejected) || errors.Is(cause, gitrepo.ErrPushAuthRefused) {
+-		return false
++// seedPushFailureOf reads what the rules of a failed seed push take from its error.
++func seedPushFailureOf(cause error) fabriccore.SeedPushFailure {
++	failure := fabriccore.SeedPushFailure{
++		LeaseLost:   errors.Is(cause, gitrepo.ErrLeaseRejected),
++		AuthRefused: errors.Is(cause, gitrepo.ErrPushAuthRefused),
+ 	}
+ 	var gitErr *gitexec.GitError
+-	if !errors.As(cause, &gitErr) || gitErr.Stalled {
+-		return false
+-	}
+-	if gitErr.ExitCode == -1 {
+-		return true
+-	}
+-	return !strings.Contains(gitErr.Stderr, "[remote rejected]") && !strings.Contains(gitErr.Stderr, "! [rejected]")
+-}
+-
+-// withdrawUnansweredSeedPush takes one seed push off origin again after it ended without origin's answer.
+-// branch is the pushed branch, the board's or the prime's records branch.
+-// pushedTip is the tip the seed pushed to it, and withdraw is the act that removes that tip from origin.
+-// It returns a nil error once origin holds no pushedTip on branch, and the caller may then roll back and remove the hub;
+-// withdrawn reports whether origin had taken pushedTip and withdraw removed it.
+-// A branch at a tip that is neither pushedTip nor the push's lease is another clone's, and is left alone.
+-// It returns the error to stop on, with the hub kept, when origin's branch cannot be read or withdrawn.
+-// It returns that error too while origin's branch still stands as the push was leased on it.
+-// A push origin is still applying can land after the read.
+-// Rolling back before it lands would leave origin a ref of this seed with no hub.
+-// cause is the failed push's error.
+-func withdrawUnansweredSeedPush(seed *cloneSeed, branch, pushedTip string, withdraw func() error, cause error) (withdrawn bool, err error) {
+-	ns := oneRepositoryNamespace()
+-	ref := ns.Branch(branch)
+-	what, leasedTip, mayHold := "records branch", seed.observedTip, []string{ref}
+-	if branch == fabriclayout.OneRepositoryBoardBranch {
+-		// The board is pushed on a lease of absence once the records branch landed, so origin may hold both refs.
+-		what, leasedTip, mayHold = "board", "", []string{ref, ns.Branch(seed.recordsBranch)}
+-	}
+-	keep := func(reason string) error {
+-		return fmt.Errorf("the seed push of the %s ended without origin's answer: %w; %s, so the hub at %s is kept and origin may hold %s; "+
+-			"way forward: list what origin holds with `git -C %s ls-remote origin %s`, delete each ref listed with `git -C %s push origin --delete <ref>`, "+
+-			"then remove the hub at %s and run the same clone again",
+-			what, cause, reason, seed.hubPath, strings.Join(mayHold, " and "), seed.recordsPath, strings.Join(mayHold, " "), seed.recordsPath, seed.hubPath)
++	if errors.As(cause, &gitErr) {
++		failure.GitRan, failure.Stalled, failure.Killed, failure.Stderr = true, gitErr.Stalled, gitErr.ExitCode == -1, gitErr.Stderr
+ 	}
++	return failure
++}
+ 
+-	listing, err := gitrepo.New(seed.recordsPath).ListRemote(originRemoteName, gitrepo.RemoteQuery{Patterns: []string{ref}})
+-	if err != nil {
+-		return false, keep(fmt.Sprintf("origin's %s could not be read afterwards (%v)", what, err))
+-	}
+-	listedTip, _ := listing.Tip(ref)
+-	switch listedTip {
+-	case pushedTip:
+-		if err := withdraw(); err != nil {
+-			return false, keep(fmt.Sprintf("origin took the %s, and withdrawing it failed (%v)", what, err))
++// settleUnansweredSeedPush reads and runs what fabriccore asks about a seed push that ended without origin's answer:
++// a listing of origin's ref, and the withdrawal of the pushed tip.
++// board names the board's push; otherwise it is the push of the prime's records branch.
++// pushedTip is the tip the seed pushed, withdraw the act that takes it off origin, and cause the push's error.
++// keep is the error to stop on with the hub kept.
++// Otherwise rollBack is the error the seed rolls back and removes the hub with.
++// It matches gitrepo.ErrLeaseRejected when another clone's board stands.
++func settleUnansweredSeedPush(seed *cloneSeed, board bool, pushedTip string, withdraw func() error, cause error) (keep, rollBack error) {
++	ns := oneRepositoryNamespace()
++	branch := seed.recordsBranch
++	if board {
++		branch = fabriclayout.OneRepositoryBoardBranch
++	}
++	facts := fabriccore.UnansweredSeedPush{
++		Board:       board,
++		Ref:         ns.Branch(branch),
++		RecordsRef:  ns.Branch(seed.recordsBranch),
++		HubPath:     seed.hubPath,
++		RecordsPath: seed.recordsPath,
++		PushedTip:   pushedTip,
++		ObservedTip: seed.observedTip,
++		Cause:       cause,
++	}
++	for {
++		verdict := fabriccore.JudgeUnansweredSeedPush(facts)
++		switch verdict.Step {
++		case fabriccore.SeedPushListOrigin:
++			listing, err := gitrepo.New(seed.recordsPath).ListRemote(originRemoteName, gitrepo.RemoteQuery{Patterns: []string{facts.Ref}})
++			facts.ListRead, facts.ListError = true, err
++			if err == nil {
++				facts.ListedTip, _ = listing.Tip(facts.Ref)
++			}
++		case fabriccore.SeedPushWithdraw:
++			facts.WithdrawRan, facts.WithdrawError = true, withdraw()
++		case fabriccore.SeedPushKeep:
++			return verdict.Err, nil
++		default:
++			if verdict.LeaseLost {
++				return nil, fmt.Errorf("%w: %w", gitrepo.ErrLeaseRejected, verdict.Err)
++			}
++			return nil, verdict.Err
+ 		}
+-		return true, nil
+-	case leasedTip:
+-		return false, keep(fmt.Sprintf("origin does not hold the pushed %s yet, and may still take it", what))
+-	default:
+-		return false, nil
+ 	}
+ }
+ 
+@@ -2297,15 +2285,15 @@ func DropLocal(rec *Mutations, l *lymcwd.Location, slug string) (res DropLocalRe
+ 	}
+ 	var plans []dropLocalPlan
+ 	for _, target := range targets {
+-		repo := gitrepo.New(target.worktree)
++		repo := gitrepo.New(target.Worktree)
+ 		var tip string
+ 		var localOnly []string
+-		acts, err := fabriccore.DropLocalActsOn(fabriccore.DropLocalPair{Prime: target.prime, Slug: target.slug, Detached: target.detached}, slug, func() (int, error) {
++		acts, err := fabriccore.DropLocalActsOn(fabriccore.DropLocalPair{Prime: target.Prime, Slug: target.Slug, Detached: target.Detached}, slug, func() (int, error) {
+ 			var err error
+ 			if tip, err = repo.CurrentSHA(); err != nil {
+ 				return 0, err
+ 			}
+-			if localOnly, err = repo.CommitsNotIn(tip, target.tracking); err != nil {
++			if localOnly, err = repo.CommitsNotIn(tip, target.Tracking); err != nil {
+ 				return 0, err
+ 			}
+ 			return len(localOnly), nil
+@@ -2316,29 +2304,29 @@ func DropLocal(rec *Mutations, l *lymcwd.Location, slug string) (res DropLocalRe
+ 		if !acts {
+ 			continue
+ 		}
+-		if target.side == fabriclayout.RepoRecords {
+-			if err := refuseDropLocalAnchorChange(l, slug, target.worktree, target.tracking); err != nil {
++		if target.Repo == fabriclayout.RepoRecords {
++			if err := refuseDropLocalAnchorChange(l, slug, target.Worktree, target.Tracking); err != nil {
+ 				return res, err
+ 			}
+ 		}
+-		touched, err := pathsChangedBetween(target.worktree, "HEAD", target.tracking)
++		touched, err := pathsChangedBetween(target.Worktree, "HEAD", target.Tracking)
+ 		if err != nil {
+ 			return res, err
+ 		}
+ 		req := pathRequest{
+ 			what:      "drop local commits to origin's tip",
+-			container: filepath.Dir(target.worktree),
+-			target:    target.worktree,
+-			ownership: ownedRegisteredLinkedWorktree(target.repoDir),
++			container: filepath.Dir(target.Worktree),
++			target:    target.Worktree,
++			ownership: ownedRegisteredLinkedWorktree(target.RepoDir),
+ 			dirtiness: dirtyTrackedOn(touched),
+ 			force:     false,
+ 		}
+ 		if err := checkPathRequest(req); err != nil {
+ 			return res, err
+ 		}
+-		plan := dropLocalPlan{req: req, repo: repo, tip: tip, onto: target.tracking, localOnly: localOnly}
+-		if target.side == fabriclayout.RepoRecords {
+-			if plan.untracked, err = untrackedOnPaths(target.worktree, touched); err != nil {
++		plan := dropLocalPlan{req: req, repo: repo, tip: tip, onto: target.Tracking, localOnly: localOnly}
++		if target.Repo == fabriclayout.RepoRecords {
++			if plan.untracked, err = untrackedOnPaths(target.Worktree, touched); err != nil {
+ 				return res, err
+ 			}
+ 		}
+diff --git a/internal/fabricengine/junction.go b/internal/fabricengine/junction.go
+index a5252748e..95d2e7ee0 100644
+--- a/internal/fabricengine/junction.go
++++ b/internal/fabricengine/junction.go
+@@ -502,7 +502,7 @@ func unseedGitExclude(rec *Mutations, l *lymcwd.Location, slug string, names []s
+ 		// The sibling census runs inside the lock.
+ 		// A concurrent wire in another worktree cannot invalidate its answer before the write it feeds.
+ 		wired := namesWiredInSiblingWorktrees(l, slug, names)
+-		stripped := fabriccore.WithoutExcludeLines(content, fabriccore.ExcludeLinesToStrip(l.AnchorRel, names, wired.sameAnchor))
++		stripped := fabriccore.WithoutExcludeLines(content, fabriccore.ExcludeLinesToStrip(l.AnchorRel, names, wired))
+ 		if dryRun {
+ 			wouldChange = stripped != content
+ 			return content, nil
+@@ -521,52 +521,28 @@ func unseedGitExclude(rec *Mutations, l *lymcwd.Location, slug string, names []s
+ 	return changed, nil
+ }
+ 
+-// siblingWiring is the census of the names the other warp worktrees of a repo still have linked.
+-type siblingWiring struct {
+-	// sameAnchor holds the names that another worktree has linked at the same anchored path as this one.
+-	sameAnchor map[string]bool
+-}
+-
+ // namesWiredInSiblingWorktrees takes the census of names over the other warp worktrees registered in this repo.
+-// Each sibling is checked at its own anchored directory.
+-// It is what keeps one worktree's unwire from dirtying every sibling:
+-// the exclude file it would edit is repo-wide.
+-// An anchored entry is only genuinely dead once no worktree links the same anchored path.
+-//
+-// A failure to enumerate worktrees, or a sibling whose anchor cannot be read, reports every name as still wired.
+-// Keeping a dead exclude line costs a stale line in a file only lym writes.
+-// Removing a live one costs untracked-junction noise in a working tree the caller never asked to touch.
+-func namesWiredInSiblingWorktrees(l *lymcwd.Location, slug string, names []string) siblingWiring {
+-	wired := siblingWiring{sameAnchor: make(map[string]bool, len(names))}
+-	markAllWired := func() {
+-		for _, name := range names {
+-			wired.sameAnchor[name] = true
+-		}
+-	}
+-
++// Each is read at its own anchored directory.
++// It returns the names fabriccore says another worktree still links.
++// It is what keeps one worktree's unwire from dirtying every sibling: the exclude file it would edit is repo-wide.
++func namesWiredInSiblingWorktrees(l *lymcwd.Location, slug string, names []string) map[string]bool {
+ 	siblings, err := siblingWorktreePaths(l, slug)
+-	if err != nil {
+-		markAllWired()
+-		return wired
+-	}
+-
++	census := fabriccore.SiblingCensus{ListFailed: err != nil}
+ 	for _, entryPath := range siblings {
+-		sibling, err := lymcwd.NamedWorktree(l.HubPath, filepath.Base(entryPath))
++		sibling := fabriccore.SiblingFacts{Linked: map[string]bool{}}
++		named, err := lymcwd.NamedWorktree(l.HubPath, filepath.Base(entryPath))
+ 		if err != nil {
+-			markAllWired()
+-			return wired
+-		}
+-		if filepath.Clean(sibling.AnchorRel) != filepath.Clean(l.AnchorRel) {
+-			continue
+-		}
+-		for _, name := range names {
+-			isLink, linkErr := fslink.IsLink(filepath.Join(entryPath, sibling.AnchorRel, name))
+-			if linkErr == nil && isLink {
+-				wired.sameAnchor[name] = true
++			sibling.AnchorError = err.Error()
++		} else {
++			sibling.AnchorRel = named.AnchorRel
++			for _, name := range names {
++				isLink, linkErr := fslink.IsLink(filepath.Join(entryPath, named.AnchorRel, name))
++				sibling.Linked[name] = linkErr == nil && isLink
+ 			}
+ 		}
++		census.Siblings = append(census.Siblings, sibling)
+ 	}
+-	return wired
++	return fabriccore.NamesWiredInSiblings(census, l.AnchorRel, names)
+ }
+ 
+ // siblingWorktreePaths returns the cleaned path of every worktree of the repo other than slug's own.
+diff --git a/internal/fabricengine/originjudge.go b/internal/fabricengine/originjudge.go
+index 5e7910bcc..f00202725 100644
+--- a/internal/fabricengine/originjudge.go
++++ b/internal/fabricengine/originjudge.go
+@@ -15,7 +15,7 @@ type reconcileReader struct {
+ 	scope fabriclayout.ReconcileScope
+ 	opts  ReconcileOptions
+ 	// targets holds, index for index, the targets of the snapshot's reconcile facts.
+-	targets []originTarget
++	targets []fabriccore.OriginTarget
+ }
+ 
+ // read fills the named fields of snapshot.
+@@ -61,13 +61,13 @@ func (r *reconcileReader) readTargets(facts *fabriccore.ReconcileFacts) error {
+ 	}
+ 	for _, target := range targets {
+ 		facts.Targets = append(facts.Targets, fabriccore.BranchFacts{
+-			Repo:         target.side,
+-			Branch:       target.branch,
+-			Worktree:     target.worktree,
+-			CodeWorktree: target.codeWorktree,
+-			Slug:         target.slug,
+-			Prime:        target.prime,
+-			Tracking:     target.tracking,
++			Repo:         target.Repo,
++			Branch:       target.Branch,
++			Worktree:     target.Worktree,
++			CodeWorktree: target.CodeWorktree,
++			Slug:         target.Slug,
++			Prime:        target.Prime,
++			Tracking:     target.Tracking,
+ 		})
+ 	}
+ 	return nil
+@@ -91,10 +91,10 @@ func (r *reconcileReader) readOriginHeads(snapshot *fabriccore.Snapshot) error {
+ 	}
+ 	for i, target := range r.targets {
+ 		heads := recordsHeads
+-		if target.side == fabriclayout.RepoCode {
++		if target.Repo == fabriclayout.RepoCode {
+ 			heads = warpHeads
+ 		}
+-		snapshot.Reconcile.Targets[i].OriginHead = heads[target.branch]
++		snapshot.Reconcile.Targets[i].OriginHead = heads[target.Branch]
+ 	}
+ 	return nil
+ }
+@@ -103,8 +103,8 @@ func (r *reconcileReader) readOriginHeads(snapshot *fabriccore.Snapshot) error {
+ func (r *reconcileReader) fetchMoved(facts *fabriccore.ReconcileFacts) error {
+ 	moved := map[string]map[string]string{facts.CodeDir: {}, facts.RecordsDir: {}}
+ 	for i, target := range r.targets {
+-		if head := facts.Targets[i].OriginHead; head != "" && head != target.tracking {
+-			moved[target.repoDir][target.branch] = head
++		if head := facts.Targets[i].OriginHead; head != "" && head != target.Tracking {
++			moved[target.RepoDir][target.Branch] = head
+ 		}
+ 	}
+ 	for _, dir := range []string{facts.CodeDir, facts.RecordsDir} {
+@@ -119,7 +119,7 @@ func (r *reconcileReader) fetchMoved(facts *fabriccore.ReconcileFacts) error {
+ func (r *reconcileReader) readBranches(facts *fabriccore.ReconcileFacts) error {
+ 	for i, target := range r.targets {
+ 		r.opts.verdictHook()
+-		if err := judgeBranch(target.repoDir, &facts.Targets[i]); err != nil {
++		if err := judgeBranch(target.RepoDir, &facts.Targets[i]); err != nil {
+ 			return err
+ 		}
+ 	}
+diff --git a/internal/fabricengine/originreconcile.go b/internal/fabricengine/originreconcile.go
+index 94de9095b..cef43d195 100644
+--- a/internal/fabricengine/originreconcile.go
++++ b/internal/fabricengine/originreconcile.go
+@@ -119,20 +119,21 @@ type OriginSeams struct {
+ // so no owner is ever compared with an empty name.
+ type OwnerReader func(hubPath string, ledger []byte, slug string) (owner, subject string, elsewhere bool, err error)
+ 
+-// branchStopWayForward returns the repair step for a stopped branch.
+-// It reads from disk the directories the step names, and a blank anchor marker for an anchor stop with no anchor.
+-// A state that does not stop returns the empty string.
++// branchStopWayForward returns the repair step for a judged branch.
++// It reads from disk only what the step needs: the directories it names, and the refusal of a blank anchor marker.
+ func branchStopWayForward(b fabriclayout.BranchOutcome) string {
+-	if !b.State.Stops() {
+-		return b.MoveWayForward
++	readDirs, readMarker := fabriccore.BranchStopReads(b)
++	var dirs fabriccore.VerbDirs
++	if readDirs {
++		dirs = verbDirsOf(b.Worktree, b.CodeWorktree)
+ 	}
+ 	emptyMarkerRefusal := ""
+-	if b.State == fabriclayout.BranchAnchorStopped && b.Anchor == "" {
++	if readMarker {
+ 		if err := refuseEmptyOwnMarker(b.Worktree); err != nil {
+ 			emptyMarkerRefusal = err.Error()
+ 		}
+ 	}
+-	return fabriccore.BranchStopWayForward(b, verbDirsOf(b.Worktree, b.CodeWorktree), emptyMarkerRefusal)
++	return fabriccore.BranchStopWayForward(b, dirs, emptyMarkerRefusal)
+ }
+ 
+ // lsRemoteOnce runs the two ls-remote calls once, in parallel.
+@@ -276,134 +277,76 @@ func judgeBranch(repoDir string, facts *fabriccore.BranchFacts) error {
+ 	return nil
+ }
+ 
+-// originTarget is one local branch a reconcile judges, with where it lives.
+-type originTarget struct {
+-	side         string
+-	branch       string
+-	repoDir      string
+-	worktree     string
+-	codeWorktree string
+-	slug         string
+-	prime        bool
+-	tracking     string
+-	// detached reports that the code worktree is detached under a detach marker, whose branch the code target names.
+-	detached bool
+-}
+-
+-// originTargets lists the branches of the scope that have an origin tracking ref.
+-// A branch never pushed has no origin head to judge against.
+-// A detached code worktree is listed under the branch its detach marker names.
+-// One with no marker, or whose marker cannot be read, is left out with its records branch.
+-// It also returns the slug of every pair the scope covers, for classifying their entries.
+-// The repository directories the network calls run in are returned as well.
+-// A run scope whose task worktree is not registered refuses, unless `scope.PairMayBeAbsent` is set.
+-// With it set, absent is true when the pair is not registered.
+-// Absent is also true when the registration's directory is gone and not yet pruned.
+-// In that case the slug still joins pairs, and no warp or records branch of the run or of its parent is listed.
+-// Bolt's target is still listed.
+-func originTargets(l *lymcwd.Location, scope fabriclayout.ReconcileScope) (targets []originTarget, pairs []string, warpDir, recordsDir string, absent bool, err error) {
+-	warpEntries, err := List(l.AnchorPath())
+-	if err != nil {
++// originTargets reads what the choice of the scope's judged branches takes.
++// It returns the targets fabriccore chooses that have an origin tracking ref.
++// It also returns the slug of every pair the scope covers and the repository directories the network calls run in.
++// The last result is whether the run scope's own pair is absent.
++// A detached code worktree's marker that cannot be read is logged and passed on as an unread marker.
++func originTargets(l *lymcwd.Location, scope fabriclayout.ReconcileScope) (targets []fabriccore.OriginTarget, pairs []string, warpDir, recordsDir string, absent bool, err error) {
++	facts := fabriccore.OriginTargetFacts{
++		Scope:            scope,
++		BoltDir:          fabriclayout.BoltDir(l.HubPath),
++		DetachedBranches: map[string]string{},
++		UnreadMarkers:    map[string]bool{},
++		RecordsSiblings:  map[string]string{},
++	}
++	if facts.CodeEntries, err = List(l.AnchorPath()); err != nil {
+ 		return nil, nil, "", "", false, err
+ 	}
+-	recordsDir, err = RecordsRepoRoot(l)
+-	if err != nil {
++	if facts.RecordsDir, err = RecordsRepoRoot(l); err != nil {
+ 		return nil, nil, "", "", false, err
+ 	}
+-	recordsEntries, err := List(recordsDir)
+-	if err != nil {
++	if facts.RecordsEntries, err = List(facts.RecordsDir); err != nil {
+ 		return nil, nil, "", "", false, err
+ 	}
+-
+-	wanted := func(entry fabriclayout.WorktreeEntry) bool { return true }
+ 	if scope.Run != "" {
+-		own := WorktreePath(l, scope.Run)
+-		ownIndex := slices.IndexFunc(warpEntries, func(entry fabriclayout.WorktreeEntry) bool { return samePath(entry.Path, own) })
+-		registered := ownIndex >= 0
+-		// A registration whose directory is gone reads as an absent pair only when the scope may find its pair absent.
+-		absentPair := !registered || (warpEntries[ownIndex].Prunable && scope.PairMayBeAbsent)
+-		switch {
+-		case !registered && !scope.PairMayBeAbsent:
+-			return nil, nil, "", "", false, fmt.Errorf("fabricengine: origin reconcile of run %s: no pair worktree %s", scope.Run, own)
+-		case absentPair:
+-			absent = true
+-			pairs = append(pairs, scope.Run)
+-			wanted = func(fabriclayout.WorktreeEntry) bool { return false }
+-		default:
+-			origin, found, err := ReadOriginFor(l, scope.Run)
+-			if err != nil {
+-				return nil, nil, "", "", false, err
+-			}
+-			wanted = func(entry fabriclayout.WorktreeEntry) bool {
+-				return samePath(entry.Path, own) || (found && entry.Branch == origin.ParentBranch)
+-			}
+-		}
++		facts.OwnWorktree = WorktreePath(l, scope.Run)
+ 	}
+-
+-	for _, entry := range warpEntries {
+-		if entry.Main {
+-			warpDir = filepath.FromSlash(entry.Path)
+-		}
+-		if entry.Prunable || entry.Branch == "" {
++	for _, entry := range facts.CodeEntries {
++		worktree := filepath.FromSlash(entry.Path)
++		facts.RecordsSiblings[entry.Path] = RecordsWorktreePath(l, filepath.Base(filepath.Clean(worktree)))
++		if entry.Prunable || entry.Branch != detachedBranch {
+ 			continue
+ 		}
+-		detached := entry.Branch == detachedBranch
+-		if detached {
+-			// Any detached worktree of the repository lands here, so one that cannot be read fails no reconcile.
+-			_, branch, marked, err := markedWorktree(filepath.FromSlash(entry.Path))
+-			if err != nil {
+-				logger.Warn("fabricengine: a detached worktree's marker cannot be read, so its branches are not judged", "worktree", entry.Path, "cause", err)
+-			}
+-			if err != nil || !marked {
+-				continue
+-			}
+-			entry.Branch = branch
+-		}
+-		if !wanted(entry) {
++		_, branch, marked, err := markedWorktree(worktree)
++		if err != nil {
++			logger.Warn("fabricengine: a detached worktree's marker cannot be read, so its branches are not judged", "worktree", entry.Path, "cause", err)
++			facts.UnreadMarkers[entry.Path] = true
+ 			continue
+ 		}
+-		worktree := filepath.FromSlash(entry.Path)
+-		name := filepath.Base(filepath.Clean(worktree))
+-		slug := ""
+-		if !entry.Main {
+-			slug = name
+-			pairs = append(pairs, slug)
++		if !marked {
++			branch = ""
+ 		}
+-		targets = append(targets, originTarget{side: fabriclayout.RepoCode, branch: entry.Branch, worktree: worktree, codeWorktree: worktree, slug: slug, prime: entry.Main, detached: detached})
++		facts.DetachedBranches[entry.Path] = branch
++	}
+ 
+-		sibling := RecordsWorktreePath(l, name)
+-		if i := slices.IndexFunc(recordsEntries, func(candidate fabriclayout.WorktreeEntry) bool { return samePath(candidate.Path, sibling) }); i >= 0 && recordsEntries[i].Branch != "" {
+-			targets = append(targets, originTarget{side: fabriclayout.RepoRecords, branch: recordsEntries[i].Branch, worktree: sibling, codeWorktree: worktree, slug: slug, prime: entry.Main, detached: detached})
++	choice := fabriccore.ChooseOriginTargets(facts)
++	if choice.ReadParent {
++		origin, found, err := ReadOriginFor(l, scope.Run)
++		if err != nil {
++			return nil, nil, "", "", false, err
++		}
++		facts.ParentRead = true
++		if found {
++			facts.ParentBranch = origin.ParentBranch
+ 		}
++		choice = fabriccore.ChooseOriginTargets(facts)
+ 	}
+-
+-	board := fabriclayout.BoltDir(l.HubPath)
+-	if i := slices.IndexFunc(recordsEntries, func(candidate fabriclayout.WorktreeEntry) bool { return samePath(candidate.Path, board) }); i >= 0 && recordsEntries[i].Branch != "" {
+-		targets = append(targets, originTarget{side: fabriclayout.RepoBolt, branch: recordsEntries[i].Branch, worktree: board})
++	if choice.Refusal != nil {
++		return nil, nil, "", "", false, choice.Refusal
+ 	}
+-
+-	kept := targets[:0]
+-	for _, target := range targets {
+-		target.repoDir = warpDir
+-		if target.side != fabriclayout.RepoCode {
+-			target.repoDir = recordsDir
+-		}
+-		sha, err := gitrepo.New(target.repoDir).RefSHA(originRefPrefix + target.branch)
++	for i := range choice.Targets {
++		target := &choice.Targets[i]
++		sha, err := gitrepo.New(target.RepoDir).RefSHA(originRefPrefix + target.Branch)
+ 		if errors.Is(err, gitrepo.ErrRefNotFound) {
+ 			continue
+ 		}
+ 		if err != nil {
+ 			return nil, nil, "", "", false, err
+ 		}
+-		target.tracking = sha
+-		kept = append(kept, target)
++		target.Tracking, target.TrackingFound = sha, true
+ 	}
+-	return kept, pairs, warpDir, recordsDir, absent, nil
+-}
+-
+-// samePath reports whether a porcelain worktree path and a path built by fabric name the same directory.
+-func samePath(porcelain, built string) bool {
+-	return filepath.Clean(filepath.FromSlash(porcelain)) == filepath.Clean(built)
++	return fabriccore.TrackedOriginTargets(choice.Targets), choice.Pairs, choice.CodeDir, facts.RecordsDir, choice.Absent, nil
+ }
+ 
+ // ReconcileOrigin judges this machine's local branches against origin.
+@@ -549,8 +492,8 @@ func judgeAgainstOrigin(l *lymcwd.Location, scope fabriclayout.ReconcileScope, o
+ // The tip's objects are present even for a judge-only scope, which fetches them by SHA,
+ // so a dry run reads owners too and moves nothing.
+ // A seam error is returned, so no verdict is ever compared with an empty machine name.
+-func readOriginOwners(l *lymcwd.Location, seams OriginSeams, targets []originTarget, outcomes []fabriclayout.BranchOutcome, slugs []string) (owners, subjects map[string]string, err error) {
+-	boltIndex := slices.IndexFunc(targets, func(target originTarget) bool { return target.side == fabriclayout.RepoBolt })
++func readOriginOwners(l *lymcwd.Location, seams OriginSeams, targets []fabriccore.OriginTarget, outcomes []fabriclayout.BranchOutcome, slugs []string) (owners, subjects map[string]string, err error) {
++	boltIndex := slices.IndexFunc(targets, func(target fabriccore.OriginTarget) bool { return target.Repo == fabriclayout.RepoBolt })
+ 	if seams.OwnerOf == nil || len(slugs) == 0 || boltIndex < 0 || outcomes[boltIndex].OriginHead == "" {
+ 		return nil, nil, nil
+ 	}
+@@ -558,7 +501,7 @@ func readOriginOwners(l *lymcwd.Location, seams OriginSeams, targets []originTar
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+-	ledgerBytes, err := blobAt(gitrepo.New(targets[boltIndex].worktree), outcomes[boltIndex].OriginHead, ledger.File())
++	ledgerBytes, err := blobAt(gitrepo.New(targets[boltIndex].Worktree), outcomes[boltIndex].OriginHead, ledger.File())
+ 	if err != nil {
+ 		return nil, nil, fmt.Errorf("fabricengine: read %s at origin's Bolt tip: %w", ledger.File(), err)
+ 	}
+diff --git a/internal/fabricengine/originreconcilemoves.go b/internal/fabricengine/originreconcilemoves.go
+index 640b2b953..d6be255e1 100644
+--- a/internal/fabricengine/originreconcilemoves.go
++++ b/internal/fabricengine/originreconcilemoves.go
+@@ -271,7 +271,7 @@ type originMover struct {
+ 	seams    OriginSeams
+ 	opts     ReconcileOptions
+ 	ended    EndedSet
+-	targets  []originTarget
++	targets  []fabriccore.OriginTarget
+ 	outcomes []fabriclayout.BranchOutcome
+ 	live     map[string]bool
+ 	// ownedByEnded holds the slugs of pairs the ended-entries step already judged, whose branches no move touches.
+@@ -287,7 +287,7 @@ type originMover struct {
+ func (m *originMover) moveAll(pairs []string) error {
+ 	targets := make([]fabriccore.MoveTarget, len(m.targets))
+ 	for i, target := range m.targets {
+-		targets[i] = fabriccore.MoveTarget{Repo: target.side, Slug: target.slug, Prime: target.prime}
++		targets[i] = fabriccore.MoveTarget{Repo: target.Repo, Slug: target.Slug, Prime: target.Prime}
+ 	}
+ 	bolt, prime, pair := fabriccore.MoveOrder(targets, pairs)
+ 
+@@ -310,13 +310,13 @@ func (m *originMover) moveAll(pairs []string) error {
+ // moveFacts returns what is known of the judged branch at index i before any probe, with busy the held lock's name.
+ func (m *originMover) moveFacts(i int, busy string) fabriccore.MoveFacts {
+ 	target := m.targets[i]
+-	_, elsewhere := m.owners[target.slug]
++	_, elsewhere := m.owners[target.Slug]
+ 	return fabriccore.MoveFacts{
+ 		State:          m.outcomes[i].State,
+ 		Run:            m.scope.Run,
+-		Repo:           target.side,
+-		Slug:           target.slug,
+-		OwnedByEnded:   m.ownedByEnded[target.slug],
++		Repo:           target.Repo,
++		Slug:           target.Slug,
++		OwnedByEnded:   m.ownedByEnded[target.Slug],
+ 		OwnedElsewhere: elsewhere,
+ 		BusyLock:       busy,
+ 	}
+@@ -370,7 +370,7 @@ func (m *originMover) move(i int, busy string) error {
+ 	facts := m.moveFacts(i, busy)
+ 	step := fabriccore.MoveVerdict(facts)
+ 	if step == fabriccore.MoveProbeLive {
+-		live, err := m.pairLive(target.slug)
++		live, err := m.pairLive(target.Slug)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -378,9 +378,9 @@ func (m *originMover) move(i int, busy string) error {
+ 		step = fabriccore.MoveVerdict(facts)
+ 	}
+ 	var moveWayForward, anchor string
+-	if step == fabriccore.MoveRecords && target.side == fabriclayout.RepoRecords {
++	if step == fabriccore.MoveRecords && target.Repo == fabriclayout.RepoRecords {
+ 		var err error
+-		moveWayForward, facts.MoveStanding, err = MoveInProgress(filepath.Base(target.codeWorktree), target.worktree)
++		moveWayForward, facts.MoveStanding, err = MoveInProgress(filepath.Base(target.CodeWorktree), target.Worktree)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -409,14 +409,14 @@ func (m *originMover) move(i int, busy string) error {
+ 		}
+ 	case fabriccore.MoveFastForward:
+ 		// A fast-forward acts on HEAD, which a detached code worktree holds off the judged branch.
+-		if target.detached {
++		if target.Detached {
+ 			return nil
+ 		}
+-		headBefore, err := gitrepo.New(target.worktree).CurrentSHA()
++		headBefore, err := gitrepo.New(target.Worktree).CurrentSHA()
+ 		if err != nil {
+ 			return err
+ 		}
+-		state, dirty, err := ffWorktree(m.rec, target.worktree, outcome.OriginHead)
++		state, dirty, err := ffWorktree(m.rec, target.Worktree, outcome.OriginHead)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -425,18 +425,18 @@ func (m *originMover) move(i int, busy string) error {
+ 		outcome.Moved = state == fabriclayout.BranchLevel
+ 		outcome.WayForward = branchStopWayForward(*outcome)
+ 		if outcome.Moved {
+-			outcome.Warning = fireTookInAt(target.worktree, headBefore, outcome.OriginHead)
++			outcome.Warning = fireTookInAt(target.Worktree, headBefore, outcome.OriginHead)
+ 		}
+ 		return nil
+ 	case fabriccore.MoveRecords:
+ 		location := m.l
+-		if target.slug != "" && target.slug != m.scope.Run {
++		if target.Slug != "" && target.Slug != m.scope.Run {
+ 			var err error
+-			if location, err = lymcwd.ResolveWorktree(target.codeWorktree); err != nil {
++			if location, err = lymcwd.ResolveWorktree(target.CodeWorktree); err != nil {
+ 				return err
+ 			}
+ 		}
+-		moved, err := reconcileRecordsBranch(m.rec, location, target.worktree, outcome.OriginHead, m.ended, target.side == fabriclayout.RepoBolt, m.opts)
++		moved, err := reconcileRecordsBranch(m.rec, location, target.Worktree, outcome.OriginHead, m.ended, target.Repo == fabriclayout.RepoBolt, m.opts)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -456,11 +456,11 @@ func (m *originMover) move(i int, busy string) error {
+ // Otherwise it stops when taking originHead in would cross a change of the anchor marker.
+ // Anchor is the one the way forward sets.
+ // The anchor of a markerless tip falls back to that of the pair's, or the prime's, own worktree.
+-func (m *originMover) weftAnchorStopped(target originTarget, originHead string) (stopped bool, anchor string, err error) {
+-	if emptyMarkerStop(target.worktree) != nil {
++func (m *originMover) weftAnchorStopped(target fabriccore.OriginTarget, originHead string) (stopped bool, anchor string, err error) {
++	if emptyMarkerStop(target.Worktree) != nil {
+ 		return true, "", nil
+ 	}
+-	own, err := lymcwd.NamedWorktree(m.l.HubPath, filepath.Base(target.codeWorktree))
++	own, err := lymcwd.NamedWorktree(m.l.HubPath, filepath.Base(target.CodeWorktree))
+ 	if err != nil {
+ 		return false, "", err
+ 	}
+@@ -468,7 +468,7 @@ func (m *originMover) weftAnchorStopped(target originTarget, originHead string)
+ 	if err != nil {
+ 		return false, "", fmt.Errorf("fabricengine: load the wired names to compare anchor markers: %w", err)
+ 	}
+-	anchor, stopped, err = weftAnchorStop(target.worktree, "HEAD", originHead, names, own.AnchorRel, false)
++	anchor, stopped, err = weftAnchorStop(target.Worktree, "HEAD", originHead, names, own.AnchorRel, false)
+ 	return stopped, anchor, err
+ }
+ 
+@@ -507,12 +507,12 @@ func recordedPairs(l *lymcwd.Location, pairs []string) ([]string, error) {
+ // A run this machine's own landing has reached is dropped from the set,
+ // so no replay sets aside what this machine is landing.
+ // A hub with no Bolt branch to read, or one origin no longer has, has an empty set.
+-func readOriginEnded(l *lymcwd.Location, targets []originTarget, outcomes []fabriclayout.BranchOutcome, runs []string) (EndedSet, error) {
+-	boltIndex := slices.IndexFunc(targets, func(target originTarget) bool { return target.side == fabriclayout.RepoBolt })
++func readOriginEnded(l *lymcwd.Location, targets []fabriccore.OriginTarget, outcomes []fabriclayout.BranchOutcome, runs []string) (EndedSet, error) {
++	boltIndex := slices.IndexFunc(targets, func(target fabriccore.OriginTarget) bool { return target.Repo == fabriclayout.RepoBolt })
+ 	if boltIndex < 0 || outcomes[boltIndex].OriginHead == "" {
+ 		return nil, nil
+ 	}
+-	boardDir := targets[boltIndex].worktree
++	boardDir := targets[boltIndex].Worktree
+ 	board := gitrepo.New(boardDir)
+ 
+ 	candidates := map[string]bool{}
+@@ -524,7 +524,7 @@ func readOriginEnded(l *lymcwd.Location, targets []originTarget, outcomes []fabr
+ 		if outcomes[i].State != fabriclayout.BranchNeedsReplay {
+ 			continue
+ 		}
+-		repo := gitrepo.New(target.worktree)
++		repo := gitrepo.New(target.Worktree)
+ 		head, err := repo.CurrentSHA()
+ 		if err != nil {
+ 			return nil, err
+@@ -533,7 +533,7 @@ func readOriginEnded(l *lymcwd.Location, targets []originTarget, outcomes []fabr
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		if target.side == fabriclayout.RepoBolt {
++		if target.Repo == fabriclayout.RepoBolt {
+ 			slugs, stamps, err := localLedgerRuns(repo, head, ahead)
+ 			if err != nil {
+ 				return nil, err
+diff --git a/internal/fabricengine/reconcile.go b/internal/fabricengine/reconcile.go
+index 3c19dcec6..3cf32e21e 100644
+--- a/internal/fabricengine/reconcile.go
++++ b/internal/fabricengine/reconcile.go
+@@ -102,7 +102,9 @@ func (run *reconcileRun) read(_ fabriccore.Phase, fields []fabriccore.Field, sna
+ 			pair := run.pair()
+ 			pair.RawRead, pair.Raw = true, isRawWarpWorktree(run.layout)
+ 		case fabriccore.FieldSweepMarker:
+-			run.wired = settleWeftMarker(run.l.HubPath, run.pair(), run.wired)
++			run.readMarker()
++		case fabriccore.FieldSweepMigrated:
++			run.readMigrated()
+ 		case fabriccore.FieldSweepTreeAnchor:
+ 			run.readTreeAnchor()
+ 		case fabriccore.FieldSweepJunctions:
+@@ -209,63 +211,47 @@ func (run *reconcileRun) readJunctions() {
+ 	pair.Desired, pair.OnDisk = desired, withoutScratchLink(onDisk)
+ }
+ 
+-// settleWeftMarker reads what judging pair's anchor marker needs, and returns the layout the wiring uses.
+-// Its first call reads the layout from the pair's own marker, the empty marker's refusal and the committed marker.
+-// Its second call, made once a marker was recorded, reads the layout again and keeps wired when that fails.
+-//
+-// A marker that is blank in the working tree is refused, since lymcwd reads a blank marker as absent.
+-// Wiring against that fallback would lay a second junction set at the repo root beside the live one.
+-func settleWeftMarker(hubPath string, pair *fabriccore.ReconcilePairFacts, wired *lymcwd.Location) *lymcwd.Location {
+-	if pair.MarkerRead {
+-		pair.MigratedRead = true
+-		migrated, err := lymcwd.NamedWorktree(hubPath, pair.Slug)
+-		if err != nil {
+-			pair.MigratedError = err.Error()
+-			return wired
+-		}
+-		return migrated
+-	}
+-
++// readMarker reads the pair's layout from its own anchor marker, which the wiring uses.
++// It also reads the refusal of a marker blank in its records worktree.
++// It reads whether its records branch commits a marker.
++func (run *reconcileRun) readMarker() {
++	pair := run.pair()
+ 	pair.MarkerRead = true
+-	current, err := lymcwd.NamedWorktree(hubPath, pair.Slug)
++	wired, err := lymcwd.NamedWorktree(run.l.HubPath, pair.Slug)
+ 	if err != nil {
+ 		pair.MarkerLayoutError = err.Error()
+-		return nil
+ 	}
++	run.wired = wired
+ 	if err := refuseEmptyOwnMarker(pair.RecordsWorktree); err != nil {
+ 		pair.MarkerError = err.Error()
+-		return current
+ 	}
+-	_, found, err := committedMarker(pair.RecordsWorktree, "HEAD")
++	if _, pair.MarkerFound, err = committedMarker(pair.RecordsWorktree, "HEAD"); err != nil {
++		pair.CommittedMarkerError = err.Error()
++	}
++}
++
++// readMigrated reads the pair's layout again once its marker was recorded, for the wiring to use.
++func (run *reconcileRun) readMigrated() {
++	pair := run.pair()
++	pair.MigratedRead = true
++	migrated, err := lymcwd.NamedWorktree(run.l.HubPath, pair.Slug)
+ 	if err != nil {
+-		pair.MarkerError = err.Error()
+-		return current
++		pair.MigratedError = err.Error()
++		return
+ 	}
+-	pair.MarkerFound = found
+-	return current
++	run.wired = migrated
+ }
+ 
+-// reconcileWarpBinding reads the .lym-warp record and the warp origin remote.
+-// It writes nothing and never fails:
+-// the comparison is a convenience that must not fail or downgrade a reconcile verdict.
++// reconcileWarpBinding reads the code origin's URL and the recorded warp binding, and writes nothing.
+ func reconcileWarpBinding(l *lymcwd.Location) fabriccore.WarpBindingFacts {
++	var facts fabriccore.WarpBindingFacts
+ 	origin, err := gitrepo.New(l.WorktreePath()).RemoteURL(originRemoteName)
+-	if err != nil || origin == "" {
+-		// An absent origin remote is a legitimate state, not an error condition.
+-		// It is normal for a synthetic test hub or a locally initialised warp.
+-		return fabriccore.WarpBindingFacts{}
+-	}
+-
+-	recorded, found := readWarpBinding(fabriclayout.BoltDir(l.HubPath))
+-	return fabriccore.WarpBindingFacts{
+-		Origin:             origin,
+-		Recorded:           recorded,
+-		RecordedFound:      found,
+-		NormalizedOrigin:   fabriccore.NormalizeWarpURL(origin),
+-		NormalizedRecorded: fabriccore.NormalizeWarpURL(recorded),
+-		OriginTransport:    fabriccore.WarpURLTransportIdentity(origin),
+-		RecordedTransport:  fabriccore.WarpURLTransportIdentity(recorded),
++	if err != nil {
++		facts.OriginError = err.Error()
+ 	}
++	facts.Origin = origin
++	facts.Recorded, facts.RecordedFound = readWarpBinding(fabriclayout.BoltDir(l.HubPath))
++	return facts
+ }
+ 
+ // restoreWeftLockDir recreates an existing weft worktree's missing .weft lock directory.
+@@ -463,18 +449,11 @@ func readBranch(dir string) (string, error) {
+ 	return branch, nil
+ }
+ 
+-// checkJunctionHealth reports whether every junction the warp worktree wires is a link resolving to its target.
+-// When it is not, reason names the first unhealthy junction found.
++// checkJunctionHealth reads the junctions the warp worktree wires and returns fabriccore's verdict on them.
++// The reason names the first unhealthy one.
+ func checkJunctionHealth(warpLayout *lymcwd.Location) (bool, string) {
+ 	names, configErr := RepoWiredNames(warpLayout)
+-	reason, err := fabriccore.JudgeJunctionsHealth(configErr, names, readWarpJunctionFacts(WarpJunctionsHere(warpLayout, names)))
+-	if err != nil {
+-		return false, err.Error()
+-	}
+-	if reason == (fabriclayout.HealthReason{}) {
+-		return true, ""
+-	}
+-	return false, "warp " + reason.Detail
++	return fabriccore.JudgeWarpJunctions(configErr, names, readWarpJunctionFacts(WarpJunctionsHere(warpLayout, names)))
+ }
+ 
+ // junctionRepointedDetail formats the Detail string of `ReconcileActionJunctionRepointed`.
+diff --git a/internal/fabricengine/recordsgit.go b/internal/fabricengine/recordsgit.go
+index cb877f9ef..d45324860 100644
+--- a/internal/fabricengine/recordsgit.go
++++ b/internal/fabricengine/recordsgit.go
+@@ -102,26 +102,16 @@ func (f *Fabric) warpHeadSHA() (sha string, unborn bool, err error) {
+ 	return "", false, err
+ }
+ 
+-// weftPathspecFilter keeps the pathspec entries that git add can stage in the weft worktree.
+-// Magic entries, which start with ":", pass through unchanged.
+-// A plain entry is kept only when it matches a path in the weft index or worktree, with ignored files not counted.
+-// Dropping the others matters because git add fails its whole invocation on one non-matching entry.
+-// It returns the filtered entries and whether at least one plain entry survived.
++// weftPathspecFilter reads which plain pathspec entries match a path of the weft worktree.
++// It returns the entries fabriccore keeps for git add, with whether at least one plain entry survived.
+ func weftPathspecFilter(weftPath string, pathspec []string) (filtered []string, positive bool, err error) {
+-	for _, entry := range pathspec {
+-		if strings.HasPrefix(entry, ":") {
+-			filtered = append(filtered, entry)
+-			continue
+-		}
+-		matches, err := entryMatchesWeft(weftPath, entry)
+-		if err != nil {
++	matched := map[string]bool{}
++	for _, entry := range fabriccore.PlainPathspecEntries(pathspec) {
++		if matched[entry], err = entryMatchesWeft(weftPath, entry); err != nil {
+ 			return nil, false, err
+ 		}
+-		if matches {
+-			filtered = append(filtered, entry)
+-			positive = true
+-		}
+ 	}
++	filtered, positive = fabriccore.FilterWeftPathspec(pathspec, matched)
+ 	return filtered, positive, nil
+ }
+ 
+diff --git a/internal/fabricengine/remove.go b/internal/fabricengine/remove.go
+index c48dfadd7..886ce2886 100644
+--- a/internal/fabricengine/remove.go
++++ b/internal/fabricengine/remove.go
+@@ -892,21 +892,17 @@ func localBranchExists(repoDir, branch string) (bool, error) {
+ 	return exists, nil
+ }
+ 
+-// siblingDirtOutsideRecords returns the weft worktree's uncommitted paths outside the record pathspec.
+-// Changes inside the pathspec are not listed: removal commits them.
+-//
+-// An absent weft worktree has none: there is no uncommitted work to lose,
+-// and a half-present pair is what removal tears down.
++// siblingDirtOutsideRecords returns the weft worktree's uncommitted paths that refuse a removal.
++// fabriccore scopes which paths refuse it.
++// An absent weft worktree has no status to read, and so none:
++// there is no uncommitted work to lose, and a half-present pair is what removal tears down.
+ // An unreadable one is an error, so a git that fails to run cannot make the weft side look clean.
+ func siblingDirtOutsideRecords(weftTarget, anchorRel string, recordNames []string) ([]string, error) {
+ 	if _, statErr := os.Stat(weftTarget); os.IsNotExist(statErr) {
+ 		return nil, nil
+ 	}
+ 
+-	pathspec := []string{"."}
+-	for _, p := range fabriclayout.ScopedPathspec(anchorRel, recordNames) {
+-		pathspec = append(pathspec, ":(exclude)"+filepath.ToSlash(p))
+-	}
++	pathspec := fabriccore.SiblingDirtPathspec(anchorRel, recordNames)
+ 	entries, err := gitrepo.New(weftTarget).Status(gitrepo.StatusQuery{Untracked: gitrepo.UntrackedAll, Pathspec: pathspec})
+ 	if err != nil {
+ 		return nil, fmt.Errorf("check weft worktree status in %s: %w", weftTarget, err)
+diff --git a/internal/fabricengine/scratchlink.go b/internal/fabricengine/scratchlink.go
+index bc6be208c..e93aed9f4 100644
+--- a/internal/fabricengine/scratchlink.go
++++ b/internal/fabricengine/scratchlink.go
+@@ -132,21 +132,23 @@ func unseedScratchExclude(rec *Mutations, l *lymcwd.Location, slug, anchorRel st
+ 	return nil
+ }
+ 
+-// scratchLinkedInSibling reports whether a warp worktree other than slug's has an entry at `<anchorRel>/.scratch`.
+-// The entry may be a link, a directory or a file.
+-// A worktree list that cannot be read, or a sibling entry that cannot be inspected, answers true.
+-// Keeping a dead line costs less than dirtying a live entry.
++// scratchLinkedInSibling inspects `<anchorRel>/.scratch` in every warp worktree other than slug's.
++// It reports whether fabriccore says a sibling holds that path's exclude line.
+ func scratchLinkedInSibling(l *lymcwd.Location, slug, anchorRel string) bool {
+ 	siblings, err := siblingWorktreePaths(l, slug)
+-	if err != nil {
+-		return true
+-	}
++	census := fabriccore.SiblingCensus{ListFailed: err != nil}
+ 	for _, entryPath := range siblings {
+-		if _, err := os.Lstat(filepath.Join(entryPath, anchorRel, scratchDirName)); !errors.Is(err, fs.ErrNotExist) {
+-			return true
++		var sibling fabriccore.SiblingFacts
++		_, err := os.Lstat(filepath.Join(entryPath, anchorRel, scratchDirName))
++		switch {
++		case err == nil:
++			sibling.ScratchPresent = true
++		case !errors.Is(err, fs.ErrNotExist):
++			sibling.ScratchError = err.Error()
+ 		}
++		census.Siblings = append(census.Siblings, sibling)
+ 	}
+-	return false
++	return fabriccore.ScratchHeldBySibling(census)
+ }
+ 
+ // wireScratchLink makes the `.scratch` at the anchor of slug's warp worktree a directory link.
