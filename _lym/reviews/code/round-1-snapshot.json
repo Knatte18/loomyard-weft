@@ -7,5 +7,6 @@
       "title": "No test seam: the fix is internal/battencli's own TestMain",
       "digest": "35ecd0d487162f68bd5b840251658341640b3f4b7e16ae5b96e9062e62b7f204"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
