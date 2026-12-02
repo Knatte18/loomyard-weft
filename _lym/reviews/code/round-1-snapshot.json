@@ -11,5 +11,6 @@
       "title": "F4: editor saves refuse a moved-away key too",
       "digest": "f0330b0a37753575de2f6ba582ccbd31eaf04016343bcd87c6ee369c2069d58f"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
