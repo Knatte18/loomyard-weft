@@ -2,8 +2,6 @@
 
 `farm-tmux-rest-diagnose` · Task · bug, gate, farm · starting · Worktree-Create
 
-Depends on: [`farm-run-shell-locale`](design-farm-run-shell-locale.md)
-
 ## Seen (2026-12-02)
 
 `farm-tmux-tier-fails` (report `docs/research/gate/septim-farm-tmux-tier-2026-12-02.md`) left these open:
