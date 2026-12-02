@@ -1,0 +1,12 @@
+internal/boardcli/runsettings.go
+internal/claudecli/cli.go
+internal/configreg/runsettings.go
+internal/dobbyengine/tasksetting.go
+internal/hubgeom/doc.go
+internal/hubgeom/engineworktree_integration_test.go
+internal/runprofile/doc.go
+internal/shuttleengine/claudeengine/accountrow.go
+internal/shuttleengine/claudeengine/accountverbs.go
+internal/shuttleengine/claudeengine/accountverbs_test.go
+internal/shuttleengine/claudeengine/doc.go
+pattern/PATTERN-config-layers.md
