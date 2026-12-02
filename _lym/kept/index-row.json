@@ -1,0 +1,17 @@
+{
+  "slug": "pattern-github-auth-guard-line",
+  "handle": "T3",
+  "title": "PATTERN-github-auth index line hides that importing internal/pullrequest is guarded",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cd08e3228aa7e05f7f036ed9abfe6f8474ed42eb",
+  "landing_time": "2026-12-02T21:18:23Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
