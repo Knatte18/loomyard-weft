@@ -1,47 +1,44 @@
-# A seat death in an API-error stall is transient and names its cause
+# Classify a seat death after an API-error stall as transient
 
-A seat whose agent session stalled on an API error and then died halted the run as a producer hard failure.
-Two defects combined:
-shuttle's `Result` for the died run carried nothing of the API error, since the final `dead` state's cause replaced it,
-and the seats producer wrapped every death alike in `shuttleengine.ErrAgentDied`,
-which `shedtransient.Class` maps to no class unless a spawn was refused for EAGAIN just before.
-The step loop re-steps only a transient failure, so a cheap re-step never happened.
+A seat whose agent session stalled on a provider API error and then died halted the run as `failed` / `producer-hard-failure`.
+The step was refused with no transient class, so the step loop never re-stepped it, although a plain re-step is the cheap recovery.
+The death was recorded as `dead cause=other`, which dropped the earlier `api-error` cause.
+
+Now the death carries its cause through to the step's error, and the step loop re-steps it.
+
+Closes #367
 
 ## What changes
 
-- **shuttle reports the stall a run died in.**
-  `finalize` reads the session states the wait recorded.
-  On a died run that its own `Stop` did not end, it sets the new `Result.DeathCause` to `api-error`, and `Result.APIError` to the stall's text,
-  when the newest state that is neither `dead` nor `unknown` is an `idle-stalled` stall with cause `api-error`.
-  A session that started a new turn after the stall and then died does not count.
-  The `shuttle: run finished` line logs `deathCause`.
-  `shuttleengine.ErrAgentDiedOnAPIError` is the sentinel a caller wraps for such a death.
-- **The seats producer wraps the cause.**
-  For a died chair, and for a writer seat that ended the step by dying,
-  `MultiLLMProducer` wraps `ErrAgentDiedOnAPIError` and the error's text beside `ErrAgentDied`.
-  The error then reads, for example,
-  `shuttle run outcome died: shuttle: the agent died before it wrote its outputs (shuttle: the agent's session stood stalled on an API error: overloaded)`.
-- **The classifier makes it transient.**
-  `shedtransient.Class` maps `ErrAgentDiedOnAPIError` to the new class `agent-api-error`.
-  The class is not driver-bounded, so the step loop re-steps the failure once;
-  a second failure goes on to the Go driver's ordinary transient rule.
+- `shuttleengine`: a run that ends `died` while its session stood stalled on an API error reports it on `Result`.
+  `Result.DeathCause` is `api-error` and `Result.APIError` holds the stall's text.
+  `Result.APIError` is documented as also set on such a died run, besides an `api-error` run.
+  Both stay empty on every other run.
+  The run-finished log line gains a `deathCause` field.
+- `shuttleengine`: new `ErrAgentDiedOnAPIError`, which shuttle never returns itself.
+  A caller that turns such a died result into an error wraps it, as it does `ErrAgentDied`.
+- `shedadapters`: the Multi-LLM producer wraps `ErrAgentDiedOnAPIError` and the error's text beside `ErrAgentDied`.
+  This covers a died chair and a writer seat whose run ended `died`.
+  A writer's wait error carries no death cause and stays a plain `ErrAgentDied`.
+- `shedengine` / `shedtransient`: new transient class `TransientAgentAPIError` (`agent-api-error`), matched by `errors.Is` on `ErrAgentDiedOnAPIError`.
+  The check sits before the host-resources match, so the more specific class wins.
+- `shuttlecli`: `lym shuttle run` prints `deathCause` beside `apiError` on a died run, and its help says so.
 
 ## Design decisions
 
-- The death cause is derived from the shadow session states, and the wait loop still never branches on them:
-  the outcome stays `died`, and only the Result's report and the producer's error change.
-- A run ended by its own `Stop` gets no death cause, since the stop, not the stall, ended it.
-- `Result.APIError` keeps its meaning on an `api-error` outcome and now also carries the stall's text on such a died run.
-  Every reader that acts on it checks the outcome first.
-- Only the seats producer wraps the new sentinel.
-  The other producers that map a died shuttle run, such as the bouncer's judge and the burler halves, still wrap `ErrAgentDied` alone.
+- The stall is read from the session states already folded in shadow mode.
+  `apiErrorStallBeforeDeath` takes the newest state that is neither dead nor unknown.
+  The death counts only when that state is `idle-stalled` with cause `api-error`.
+  A session that left the stall for a new turn before it died, or stalled on no output, does not qualify.
+- A run ended by its own Stop is never marked, because it died of the stop, whatever stall its session stood in.
+- The death is classed through a named error, never the error text, matching the other classes read this way.
+- Wait's classification is unchanged; the cause is only reported on the finished `Result`.
 
-## Tests
+## To check by hand
 
-- `TestAPIErrorStallBeforeDeath` pins which session histories read as a death in an API-error stall, the issue's trace among them.
-- `TestMultiLLMProducer_MapsTheLeadResult` and `TestMultiLLMProducer_MapsAWriterThatEndedTheStep` each gain a row for a death in an API-error stall:
-  the error names the API error and wraps both sentinels.
-- `TestClassAndMark` gains a row that classes such an error `agent-api-error`.
+- The finalize path that fills `DeathCause` and `APIError` (`internal/shuttleengine/wait.go`) has test coverage only through the one `Wait` classification row.
+  Check the remaining paths by hand, such as a Stop-ended run and a death seen before the session state fold.
+- Nothing ran a seat against a real provider API error; the end-to-end re-step is covered only by the unit tests.
 
 ## Merge danger
 
