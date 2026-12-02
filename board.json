@@ -401,7 +401,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: fabric-reader-first's reader and field registry\nDelivers: the rest of D2: pull, hub pull, bolt pull, push (classified, anchored, parent tips), commit of records, merge and its lifecycle, handover, replay, code-tip settle, anchor change and landing read through the reader; a field whose read fetches fetches its side at most once a phase and again only when `Reread` names it, a rejected push and a core backoff wait included, while a by-SHA or by-ref tip fetch stays a separate typed read; the working tree's status one `git status` per side and phase; the exported reads no verb runs through `runRule`, the run listing's among them, use the reader built for the call; a detached child reads its own snapshot under its own lock; every per-verb read closure and `*reads.go` reader is deleted; D8 and D9 bound the change\nExports: nothing new beyond fabric-reader-first's reader\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1100 changed lines)\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-02T07:32:49Z",
       "revised": "2026-12-02T07:32:49Z",
       "released": "2026-12-02T12:06:47Z",
