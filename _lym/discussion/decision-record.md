@@ -27,6 +27,12 @@ Decision: Run lym gate test --tier 2 ./internal/reedengine twice, one call at a 
 
 Rationale: The entry's time cap needs a before and after figure, and recorded tier2 runs of the package vary 20-120s with load, so one call each, repeated only on an unrelated failure, bounds the cost.
 
+### Added after Discussion (parent, 2026-12-02): Run the moved tmux-tier tests before the after-measurement
+
+Decision: Before the approved after-measurement, run the 49 moved tests with lym gate test --tier 2 ./internal/reedengine -- -run '^(<the 49 names>)$', one call in the foreground, and after fixes the same call once more at most: 2 calls. Then run the approved after-measurement of the whole package. A failure in the after-measurement caused by the change is fixed and measured again once.
+
+Rationale: The darn-write gate runs tiers 0 and 1 only, so no gate before landing runs the moved tmux-tier tests; a filtered run checks them cheaply before the measured run.
+
 ## Constraints
 
 ## Auto-mode assumptions
