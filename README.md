@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 16:13 UTC; every age below is as of then.
+Rendered 2026-12-02 16:14 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -34,7 +34,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **The gate fails a touched Go test package over its time budget after one re-run, with hub-set exemptions** | [`budget-package-check`](design-budget-package-check.md)<br>[Sketch](decision-budget-package-check.md) | darn · light | Code-Bouncer | neve |  | 4h<br>4h | gate, pattern |
+| T10 | **The gate fails a touched Go test package over its time budget after one re-run, with hub-set exemptions** | [`budget-package-check`](design-budget-package-check.md)<br>[Sketch](decision-budget-package-check.md) | darn · light | halted · Code-Bouncer | neve |  | 4h<br>4h | gate, pattern |
 
 ### Layer B (1)
 
