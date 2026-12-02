@@ -64,7 +64,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Engine broad tests, part 1: the shared rig, the lock interleaving tests, the unsupplied-seam test and the add, remove, checkout, detach, cleanup and prune flows** | [`fabric-tests-locks`](design-fabric-tests-locks.md)<br>[Sketch](decision-fabric-tests-locks.md) | darn · light | starting · Worktree-Create | neve |  | 2h<br>2h | fabric, git |
+| T2 | **Engine broad tests, part 1: the shared rig, the lock interleaving tests, the unsupplied-seam test and the add, remove, checkout, detach, cleanup and prune flows** | [`fabric-tests-locks`](design-fabric-tests-locks.md)<br>[Sketch](decision-fabric-tests-locks.md) | darn · light | starting · Seed-Child | neve |  | 2h<br>2h | fabric, git |
 
 ### Layer A (1)
 
@@ -181,7 +181,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  | 2d<br>1d | testkit |
-| B2 |  | **Rename the implementer row Webster to Weave, showing the implementer beside it**<br>• The row shows Webster while Weaver runs it; the shared row name Weave, the implementer shown beside it | [`implement-row-name`](design-implement-row-name.md) |  | 31m<br>29m | shed, loom, webster, weaver |
+| B2 |  | **Rename the implementer row Webster to Weave, showing the implementer beside it**<br>• The row shows Webster while Weaver runs it; the shared row name Weave, the implementer shown beside it | [`implement-row-name`](design-implement-row-name.md) |  | 32m<br>29m | shed, loom, webster, weaver |
 
 ### Enhancements (11)
 
