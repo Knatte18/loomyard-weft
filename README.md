@@ -17,9 +17,9 @@ As read on `neve`.
 | Farm | off |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `account1` | 5h not reported · 7d 93% used, resets Dec 2 13:00 UTC, read 0m ago |
+| `account1` | 5h not reported · 7d 93% used, resets Dec 2 13:00 UTC, read 1m ago |
 | `account2` | 5h 90% used, resets Dec 2 12:00 UTC, read 0m ago · 7d 48% used, resets Dec 2 16:00 UTC, read 0m ago |
-| New worktree's account | `account1`: seven_day: 7% headroom, resets in 3h15m, 2.2%/h |
+| New worktree's account | `account1`: seven_day: 7% headroom, resets in 3h14m, 2.2%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -44,7 +44,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (1)
 
-`claude-accounts` · Age 7m · Owner `neve`
+`claude-accounts` · Age 8m · Owner `neve`
 
 ### Ready (1)
 
@@ -99,7 +99,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | darn | starting · Seed-Child | neve |  | 18h<br>8m | dobby |
+| T10 | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | darn | starting · Open-IDE | neve |  | 18h<br>8m | dobby |
 
 ### Ready (4)
 
