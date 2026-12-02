@@ -1,0 +1,16 @@
+internal/fabricengine/broadlocks_test.go
+internal/fabricengine/broadmerge_test.go
+internal/fabricengine/broadrig_test.go
+internal/fabricengine/broadsync_test.go
+internal/fabricengine/builderbudget_test.go
+internal/fabricengine/cleanup.go
+internal/fabricengine/cleanupremotewarp.go
+internal/fabricengine/commit.go
+internal/fabricengine/corrindex.go
+internal/fabricengine/destroy.go
+internal/fabricengine/junction.go
+internal/fabricengine/pendingflags.go
+internal/hubforge/hub.go
+internal/hubforge/seed.go
+pattern/PATTERN-run-fsm.md
+pattern/PATTERN-single-repo-hub.md
