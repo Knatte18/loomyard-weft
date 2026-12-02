@@ -17,9 +17,9 @@ As read on `neve`.
 | Farm | off |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `account1` | 5h not reported · 7d 98% used, resets Dec 2 13:00 UTC, read 43m ago |
-| `account2` | 5h 1% used, resets Dec 2 17:00 UTC, read 2m ago · 7d 49% used, resets Dec 2 16:00 UTC, read 2m ago |
-| New worktree's account | `account2`: five_hour: 74% headroom, resets in 4h53m, 15.2%/h |
+| `account1` | 5h not reported · 7d 98% used, resets Dec 2 13:00 UTC, read 44m ago |
+| `account2` | 5h 2% used, resets Dec 2 17:00 UTC, read 0m ago · 7d 49% used, resets Dec 2 16:00 UTC, read 0m ago |
+| New worktree's account | `account2`: five_hour: 73% headroom, resets in 4h52m, 15.0%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -34,7 +34,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A budget-only gate result is never rerun, bisected or handed to a fixer, and every row gate halts on it** | [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)<br>[Sketch](decision-budget-only-verdict-sites.md) | darn · light | starting · Worktree-Create | neve |  | 45m<br>45m | gate, landing, webster, weaver, loom |
+| T2 | **A budget-only gate result is never rerun, bisected or handed to a fixer, and every row gate halts on it** | [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)<br>[Sketch](decision-budget-only-verdict-sites.md) | darn · light | Darn-Write | neve |  | 45m<br>45m | gate, landing, webster, weaver, loom |
 
 ### Layer A (1)
 
@@ -46,17 +46,17 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Finalize narrows tier0 on a moved parent, and nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 1d<br>23m | gate, landing |
+| E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Finalize narrows tier0 on a moved parent, and nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 1d<br>24m | gate, landing |
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (1)
 
 `claude-accounts` · Age 2h · Owner `neve`
 
-### Sketches (1)
+### Running (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board** | [`claude-accounts-design`](design-claude-accounts-design.md)<br>[Sketch](decision-claude-accounts-design.md) |  | 1d<br>47m | claude, config, board, orch, desktop |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T15 | **Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board**<br>• `beam: autonomy false` | [`claude-accounts-design`](design-claude-accounts-design.md)<br>[Sketch](decision-claude-accounts-design.md) | raddle | starting · Worktree-Create | neve |  | 1d<br>0m | claude, config, board, orch, desktop |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (1)
 
@@ -76,7 +76,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Engine git-output parsers move into internal/gitrepo typed reads, with one ahead-and-behind count per pair** | [`fabric-git-reads-typed`](design-fabric-git-reads-typed.md)<br>[Sketch](decision-fabric-git-reads-typed.md) | darn · solid | starting · Worktree-Create | neve |  | 4h<br>4h | fabric, git |
+| T6 | **Engine git-output parsers move into internal/gitrepo typed reads, with one ahead-and-behind count per pair** | [`fabric-git-reads-typed`](design-fabric-git-reads-typed.md)<br>[Sketch](decision-fabric-git-reads-typed.md) | darn · solid | Darn-Write | neve |  | 4h<br>4h | fabric, git |
 
 ### Layer A (1)
 
@@ -187,7 +187,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Rename the implementer row Webster to Weave, showing the implementer beside it**<br>• The row shows Webster while Weaver runs it; the shared row name Weave, the implementer shown beside it | [`implement-row-name`](design-implement-row-name.md) | darn | Code-Burler-Fix | neve |  | 2h<br>2h | shed, loom, webster, weaver |
+| T3 | **Rename the implementer row Webster to Weave, showing the implementer beside it**<br>• The row shows Webster while Weaver runs it; the shared row name Weave, the implementer shown beside it | [`implement-row-name`](design-implement-row-name.md) | darn | Describe | neve |  | 2h<br>2h | shed, loom, webster, weaver |
 
 ### Draft (5)
 
@@ -197,7 +197,7 @@ Owner `neve`
 | T4 | `draft` **Overview shows the implementer row's batches: cards, done, time, left**<br>• The overview shows each batch of Webster or Weaver with its cards, state, duration and how many remain | [`implementer-batch-progress`](design-implementer-batch-progress.md) | darn | T3 |  |  | 2h<br>31m | webster, weaver, cli |
 | T11 | `draft` **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light |  |  |  | 2d<br>1d | webster |
 | T12 | `draft` **No board verb lists a project's members, so sessions guess from JSON greps** | [`board-project-members`](design-board-project-members.md) | darn · light |  |  |  | 21h<br>21h | board |
-| T13 | `draft` **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | T25 |  |  | 1d<br>20m | fabric, shuttle |
+| T13 | `draft` **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | T25 |  |  | 1d<br>21m | fabric, shuttle |
 
 ### Research (1)
 
@@ -211,10 +211,10 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 19h<br>19h | testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 3d<br>21h | weaver |
-| E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) | T3 |  | 23m<br>23m | config, loom, weaver, webster |
-| E5 |  | **Darn writers hand a red gate to the fixer far more often, and no fixer outcome is kept**<br>• 78% of darn runs needed the gate fixer since 2026-11-25 against 50%; fixer start, end and outcome are recorded nowhere durable | [`darn-red-gate-rate`](design-darn-red-gate-rate.md) |  |  | 13m<br>13m | loom, gate, report |
+| E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) | T3 |  | 24m<br>24m | config, loom, weaver, webster |
+| E5 |  | **Darn writers hand a red gate to the fixer far more often, and no fixer outcome is kept**<br>• 78% of darn runs needed the gate fixer since 2026-11-25 against 50%; fixer start, end and outcome are recorded nowhere durable | [`darn-red-gate-rate`](design-darn-red-gate-rate.md) |  |  | 14m<br>14m | loom, gate, report |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  |  | 1d<br>1d | reed, testkit |
-| E7 |  | **A very light jacquard: Opus medium planner with no plan review, then Weaver**<br>• A cheaper alternative to darn for settled designs: planner without plan review fork, Weaver implements | [`lean-jacquard`](design-lean-jacquard.md) |  |  | 13m<br>11m | loom, profiles, weaver |
+| E7 |  | **A very light jacquard: Opus medium planner with no plan review, then Weaver**<br>• A cheaper alternative to darn for settled designs: planner without plan review fork, Weaver implements | [`lean-jacquard`](design-lean-jacquard.md) |  |  | 14m<br>11m | loom, profiles, weaver |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  |  | 21h<br>21h | claude, gate, testkit |
 
 ### Features (2)
