@@ -1,0 +1,16 @@
+{
+  "slug": "loom-stop-races",
+  "handle": "T8",
+  "title": "One settler per Code-Review stop, and gate and fixer wait for the writer's recorded decision",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8a69062146119cfdfa6311d731dc884aba91807f",
+  "landing_time": "2026-12-02T13:24:37Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
