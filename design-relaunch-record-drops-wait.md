@@ -1,6 +1,6 @@
 # A relaunch record write after two failures drops an ended usage-limit wait
 
-`relaunch-record-drops-wait` · Task · bug, dobby · running · Friction-Reflect
+`relaunch-record-drops-wait` · Task · bug, dobby · done
 
 ## Seen (2026-12-01)
 
