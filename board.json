@@ -818,7 +818,7 @@
       "isolated": false,
       "brief": "Always show the account number a running task runs on, with its current letter, as A [1]",
       "body": "## Seen (2026-12-02)\n\n`lym board list --text` shows a task's account only as a setting number, such as `account 1 (inherited)`,\nand adds `runs on 2` only when the worktree's row differs from it.\nA task that runs on the account it inherits shows no account it runs on, and no view shows the hub letter.\nA letter's number is the machine's map and can change, so a bare number does not say which account a task uses.\n`account-task-account` adds the resolved setting and the latest session's letter, such as `auto → B`, to the README, board.html and `--text`.\n\n## Idea\n\nEvery board view shows, for every running task, always, the account its sessions run on and nothing else:\nthe number from the worktree's row, the pick record written at launch, with the letter the hub's map gives that number now,\nsuch as `account A [1]`, or `account [1]` when no hub letter maps to it.\nThe setting and the letter recorded at launch stay out of the board views;\n`lym claude account show` in the worktree shows them for backtracking a pick.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-02T18:33:49Z",
       "revised": "2026-12-02T20:40:51Z",
       "released": "2026-12-02T20:40:52Z",
