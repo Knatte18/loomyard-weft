@@ -1,6 +1,6 @@
 # Overview shows the implementer row's batches: cards, done, time, left
 
-`implementer-batch-progress` · Task · enhancement, webster, weaver, cli · running · Describe
+`implementer-batch-progress` · Task · enhancement, webster, weaver, cli · landing · Finalize
 
 ## Seen (2026-12-02)
 

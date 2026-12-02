@@ -944,7 +944,7 @@
       "isolated": false,
       "brief": "The overview shows each batch of Webster or Weaver with its cards, state, duration and how many remain",
       "body": "## Seen (2026-12-02)\n\nWhile Webster or Weaver implements, neither the overview nor the implementer pane shows how far the row has come.\nWeaver runs one agent per batch, as it should, but gives no sign of which batch it is on or how many are left.\nWebster shows the same gap.\n\n## Idea\n\nUnder the implementer row in the overview, such as `Weave: Weaver` once `implement-row-name` lands, show per batch:\n\n- the cards it holds;\n- whether it has run, is running or waits;\n- how long each finished batch took;\n- how many batches are left.\n\nBoth implementers, Webster and Weaver, show it the same way.\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-02T09:47:23Z",
       "revised": "2026-12-02T11:35:39Z",
       "released": "2026-12-02T12:09:57Z"
@@ -1064,7 +1064,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nTapestry is motif followed by jacquard, but its config is not split that way (operator, 2026-11-30):\n\n- `tapestry.yaml` (`internal/loomengine/tapestry.yaml`) holds `plan`, `plan_ahead`, `implementer` and `parts`.\n  Every one of them governs a row after Discussion, so all of it is jacquard's config,\n  and a jacquard run reads its implementer from `tapestry.implementer`.\n- Discussion's settings, motif's part, live in `loom.yaml` under `discussion:` (`internal/loomengine/template.yaml`).\n\n## Idea\n\nConfig follows the recipes:\n\n- `tapestry.yaml` becomes `jacquard.yaml`, with its keys unchanged under the new module name.\n- `loom.discussion` becomes `motif` config.\n- Tapestry gets no config of its own: it runs motif's settings, then jacquard's.\n\n## Found while scoping it (2026-12-02)\n\nThe move is no mechanical rename.\n`implement-row-name` took it on and its writer stopped before starting it:\n\n- The old settings sit in `tapestry.yaml` in `_bolt` and in every worktree's weft, and in the local and machine layers.\n- `profiles.yaml` nests them per recipe, such as `{tapestry: {loom: {discussion: ...}, tapestry: {plan: ...}}}`.\n- Board `run_settings` hold `tapestry.implementer`, and `_bolt`'s `loom.yaml` holds `discussion.reviewer_fan`.\n- lym's key move tables move keys only inside one module.\n  An automatic move from `tapestry` to `jacquard` and from `loom.discussion` to `motif` needs cross-module machinery in hubreconcile, configsync, profiles and run_settings.\n- Refusing the old names instead, with a way forward, would stop every lym on every hub until each layer is moved by hand.\n\nThe design of the cross-module move is open, and it touches the same config loading as `config-version-skew`.\n",
-      "status": "starting · Open-IDE",
+      "status": "running · Discussion-Write",
       "created": "2026-12-02T11:43:26Z",
       "revised": "2026-12-02T12:32:17Z",
       "released": "2026-12-02T12:32:18Z"
@@ -1086,7 +1086,7 @@
       "isolated": false,
       "brief": "78% of darn runs needed the gate fixer since 2026-11-25 against 50%; find the causes in 30 runs",
       "body": "## Seen (2026-12-02)\n\nMeasured from Claude Code transcripts of 258 darn runs since 2026-11-25 (scripts and tables in `.scratch/fixer-wait/` in the prime):\n\n| | since 2026-11-25 | baseline 2026-11-08 |\n|---|---|---|\n| darn runs that needed a gate fixer | 78% | 50% |\n| median fixer episode | 515 s | 409 s |\n| p90 fixer episode | 1,162 s | - |\n| episodes over 10 min | 45% | - |\n| episodes handed back to the writer | 23% | 34% |\n\nThe baseline is `docs/research/loom/darn-writer-anatomy-2026-11-08/report.md`.\nDarn fixers cost about $72 in the period, about $0.34 an episode and 8% of the darn writer's cost.\n\n## Scope\n\nFind why the darn writer hands a red gate to the gate fixer far more often than on 2026-11-08.\nCandidates to check: the writer skipping or narrowing its own gate before handing over, tests or tiers that changed, flaky tests, or task size.\n\nExact cap:\n\n- 20 darn runs since 2026-11-25 whose writer handed a red gate to the fixer, and 10 from before 2026-11-10 for comparison.\n- Inputs are the existing Claude Code transcripts under `~/.claude`, `~/.claude-account1` and `~/.claude-account2`, gate run records in `_bolt/.lym/gate/runs/`, and the repository history; no new runs, no models spawned for measuring.\n- For each run: which tier and tests were red, whether the writer ran the gate itself before the hand-over, and what the fixer changed.\n\n## Output\n\nA report under `docs/research/loom/`, with the per-run table, the causes ranked by share, and which fix each cause points to.\nIt also names what a durable record of each fixer episode should hold, as input to `fixer-outcome-record`.\n",
-      "status": "running · Drift-Baseline",
+      "status": "running · Darn-Write",
       "created": "2026-12-02T11:53:16Z",
       "revised": "2026-12-02T12:11:06Z",
       "released": "2026-12-02T12:32:01Z",

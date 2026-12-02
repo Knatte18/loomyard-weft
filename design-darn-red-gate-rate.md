@@ -1,6 +1,6 @@
 # Research: why darn writers hand a red gate to the fixer far more often
 
-`darn-red-gate-rate` · Task · research, loom, gate · running · Drift-Baseline
+`darn-red-gate-rate` · Task · research, loom, gate · running · Darn-Write
 
 ## Seen (2026-12-02)
 
