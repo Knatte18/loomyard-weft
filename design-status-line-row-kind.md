@@ -1,6 +1,6 @@
 # Status line records the row name as its kind
 
-`status-line-row-kind` · Task · bug, shuttle
+`status-line-row-kind` · Task · bug, shuttle · starting · Worktree-Create
 
 ## Seen (2026-12-02)
 
