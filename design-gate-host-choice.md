@@ -1,6 +1,6 @@
 # Each gate chooses where it runs: auto, local or farm
 
-`gate-host-choice` · Task · enhancement, gate, farm · running · Code-Bouncer
+`gate-host-choice` · Task · enhancement, gate, farm · running · Describe
 
 ## Seen (2026-12-02)
 
