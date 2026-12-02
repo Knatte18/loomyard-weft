@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A loaded farm stays connected, and a farm host runs tiers with its own parallel settings** | [`farm-silence-and-parallel`](design-farm-silence-and-parallel.md) | darn |  | 2 |  | 17h<br>11h | farm, gate |
+| T7 | **A loaded farm stays connected, and a farm host runs tiers with its own parallel settings** | [`farm-silence-and-parallel`](design-farm-silence-and-parallel.md) | darn |  | 3 |  | 17h<br>11h | farm, gate |
 
 ## Research (1)
 
@@ -32,7 +32,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B6 |  | **Farm update refusals name a step that does not resend the update**<br>• Some update refusals tell the caller to start the farm again from its shortcut, which does not resend the update | [`farm-update-refusal-wording`](design-farm-update-refusal-wording.md) |  | 34m<br>34m | farm |
+| B6 |  | **Farm update refusals name a step that does not resend the update**<br>• Some update refusals tell the caller to start the farm again from its shortcut, which does not resend the update | [`farm-update-refusal-wording`](design-farm-update-refusal-wording.md) |  | 35m<br>35m | farm |
 | B7 |  | **The farm update record keeps only one refused build**<br>• The farm server records a single refused build, so an earlier refusal is lost when another build is refused | [`farm-update-keeps-one-refusal`](design-farm-update-keeps-one-refusal.md) |  | 34m<br>34m | farm |
 
 ## Enhancements (1)
