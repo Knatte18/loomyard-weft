@@ -2,6 +2,8 @@
 
 `landing-halt-fixes` · Task · bug, batten, landing, deploy, gate · draft
 
+Depends on: [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)
+
 # Land pushes the landed tip to origin before its deploy (`land-deploy-waits-for-push`)
 
 ### Seen (2026-12-02)
