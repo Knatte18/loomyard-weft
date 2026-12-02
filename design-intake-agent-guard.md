@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-intake-agent-guard.md)
 
-Depends on: [`project-lanes`](design-project-lanes.md), [`account-letters`](design-account-letters.md)
+Depends on: [`account-letters`](design-account-letters.md)
 
 Filed from the Sketch `intake-under-full-autonomy`.
 
