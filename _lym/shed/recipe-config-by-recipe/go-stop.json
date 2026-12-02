@@ -1,20 +1,18 @@
 {
   "stop": {
-    "id": "20261202T125606.555174150Z-1",
+    "id": "20261202T130506.736318308Z-2",
     "stop_key": {
-      "current_producer": "Discussion-Bouncer",
-      "history_length": 5,
-      "state": "awaiting"
+      "current_producer": "Discussion-Burler-Review",
+      "history_length": 6,
+      "state": "failed"
     },
-    "history_index": 4,
-    "class": "review-escalation",
+    "class": "stale-build",
     "facts": {
-      "class": "review-escalation",
+      "class": "stale-build",
       "settle": "orch",
-      "halts_at_row": 1,
-      "halt": "Discussion-Bouncer/20261202T125606.555174150Z-1"
+      "halt": "Discussion-Burler-Review/20261202T130506.736318308Z-2"
     }
   },
-  "open": false,
-  "opened": 1
+  "open": true,
+  "opened": 2
 }
