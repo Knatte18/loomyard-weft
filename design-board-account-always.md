@@ -1,6 +1,6 @@
 # Every board view shows the account a running task uses
 
-`board-account-always` · Task · enhancement, board, claude · starting · Worktree-Create
+`board-account-always` · Task · enhancement, board, claude · running · Darn-Write
 
 ## Seen (2026-12-02)
 
