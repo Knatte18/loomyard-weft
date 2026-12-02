@@ -1,6 +1,6 @@
 # Land pushes before its deploy, and a Finalize halt names the log of the failure it judged
 
-`landing-halt-fixes` · Task · bug, batten, landing, deploy, gate
+`landing-halt-fixes` · Task · bug, batten, landing, deploy, gate · starting · Worktree-Create
 
 Depends on: [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)
 
