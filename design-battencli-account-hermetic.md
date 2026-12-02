@@ -1,6 +1,6 @@
 # battencli tests seed their own account registry
 
-`battencli-account-hermetic` · Task · bug, batten · starting · Worktree-Create
+`battencli-account-hermetic` · Task · bug, batten · running · Darn-Write
 
 ## Seen (2026-12-02)
 

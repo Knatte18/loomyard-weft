@@ -1,10 +1,8 @@
 # Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session
 
-`account-pick-admission` · Task · feature, claude, shuttle, dobby, batten, docs
+`account-pick-admission` · Task · feature, claude, shuttle, dobby, batten, docs · starting · Worktree-Create
 
 Decision record: [Sketch](decision-account-pick-admission.md)
-
-Depends on: [`account-forecast`](design-account-forecast.md)
 
 Filed from the Sketch `claude-accounts-design`.
 
