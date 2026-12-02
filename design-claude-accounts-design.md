@@ -1,6 +1,6 @@
 # Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board
 
-`claude-accounts-design` · Task · feature, enhancement, claude, config, board, orch, desktop · starting · Open-Window
+`claude-accounts-design` · Task · feature, enhancement, claude, config, board, orch, desktop · starting · Seed-IDE
 
 The account notes of project `claude-accounts`, bundled into one motif (operator, 2026-12-02).
 
