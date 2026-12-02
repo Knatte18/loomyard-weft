@@ -7,5 +7,6 @@
       "title": "Account-reading tests seed their own registry",
       "digest": "50626bfa6d75c36f6a0764faef6abe824638ace3a64da03cd7ea526bd5c00d8d"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
