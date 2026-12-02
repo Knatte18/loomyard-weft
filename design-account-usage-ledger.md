@@ -1,10 +1,8 @@
 # Claude account usage moves machine-wide, and every launch's status line records its account, kind, model and launch in a session ledger and sample log
 
-`account-usage-ledger` · Task · feature, claude, cwd, shuttle, pattern · starting · Worktree-Create
+`account-usage-ledger` · Task · feature, claude, cwd, shuttle, pattern · running · Darn-Write
 
 Decision record: [Sketch](decision-account-usage-ledger.md)
-
-Depends on: [`account-task-account`](design-account-task-account.md)
 
 Filed from the Sketch `claude-accounts-design`.
 

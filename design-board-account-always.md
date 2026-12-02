@@ -2,8 +2,6 @@
 
 `board-account-always` · Note · enhancement, board, claude
 
-Depends on: [`account-task-account`](design-account-task-account.md)
-
 ## Seen (2026-12-02)
 
 `lym board list --text` shows a task's account only as a setting number, such as `account 1 (inherited)`,
