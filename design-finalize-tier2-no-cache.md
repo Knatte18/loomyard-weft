@@ -1,6 +1,6 @@
 # Finalize runs only tier2, which has no test result cache
 
-`finalize-tier2-no-cache` · Task · enhancement, gate · starting · Seed-Child
+`finalize-tier2-no-cache` · Task · enhancement, gate · starting · Seed-IDE
 
 ## Seen (2026-12-01)
 
