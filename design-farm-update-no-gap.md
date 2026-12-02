@@ -1,6 +1,6 @@
 # A farm takes a new server build without the 10-minute gap
 
-`farm-update-no-gap` · Task · enhancement, farm, gate · starting · Seed-Child
+`farm-update-no-gap` · Task · enhancement, farm, gate · starting · Open-IDE
 
 ## Seen (2026-12-02)
 
