@@ -1,54 +1,62 @@
-# gate test: filter any tier's test, full failure lines, guard kill split
+# gate test: filter any tier's test, show all findings, name memory hogs
 
-`lym gate test` could not run one test of tier 2 in a .NET hub, could not select an NUnit `[Explicit]` test under a tier filter, cut a failure's lines at eight with no sign that more existed, and killed an over-limit test binary without saying where its memory sat.
-This change fixes all four.
+`lym gate test` now lets a call select one test of any tier, an `[Explicit]` one included.
+Its failure report and memory-kill line show what a reader needs to place the fault in one run.
 
-## Changes
+Closes #326
+Closes #332
+Closes #338
+Closes #347
 
-- **Tmux-tier refusal reads the config.**
-  A run agent's call of `gateslot.TmuxTier` that names no package was refused in every hub, before the config was read.
-  In a .NET hub tier 2 is an ordinary `dotnet test` tier whose command names its project itself, so no call form could reach one of its tests.
-  The refusal now runs after the config loads (`tmuxTierRefusal` in `internal/gatecli/run.go`).
-  It applies only under the `go` scoper, and only to a tier whose command takes targets, since only there does naming a package narrow the call.
-- **A caller's `--filter` replaces the tier's filter.**
-  `filterArgument` (`internal/gatecli/tiers.go`) ANDed the tier's own `filter`, such as `Category!=Slow`, with the `--filter` after `--`.
-  NUnit runs an `[Explicit]` test only when every part of the expression selects it, and a category exclusion never does, so the run selected nothing.
-  The caller's filter now stands in for the tier's, still ANDed with the scope's class terms.
-- **The failure report shows every line it can hold.**
-  The go-json and vstest counters and the TRX reader cut each failure at eight lines and kept no count of the rest.
-  A failure now keeps up to the report's own 80-line bound and counts the lines past it.
-  While the whole report fits that bound every kept line shows.
-  Otherwise each failure shows its first eight lines.
-  Either way a `... N more lines of this failure; the log named above holds them` line follows a failure with lines not shown.
-- **An over-limit memory guard kill names what held the memory.**
-  The kill line now says that the processes a test binary starts count toward `gate.memory_quit_mb`.
-  It splits the tree's memory between the binary and the processes it started, and names the three largest executables among them, each with its process count.
-  The way forward now says the memory may sit in the binary or in the processes it starts.
+## What changes
 
-The package docs of `internal/gatecli` and `internal/gaterun`, the `lym gate test` help, the `Tier.Filter` field doc and `docs/dotnet-hub.md` say the same.
+- **Tmux tier outside the `go` scoper (#326).**
+  A run agent's call of `gateslot.TmuxTier` that names no package is refused only under the `go` scoper,
+  and only when that tier's command takes targets.
+  Under any other scoper tier 2 is an ordinary tier, so a filter after `--` alone selects one of its tests.
+  The refusal moved from `flagShapeRefusal` to `tmuxTierRefusal` in `internal/gatecli/run.go`, which reads the loaded config.
+  `cappedCall` in `detachfront.go` skips such a call, so the in-process run, which knows the strand, refuses it.
+- **`--filter` replaces the tier's filter (#332).**
+  `filterArgument` in `internal/gatecli/tiers.go` renders each `--filter` after `--`, or the tier's `filter` when there is none.
+  NUnit runs an `[Explicit]` test only when every part of the expression selects it,
+  so the tier's category filter ANDed with a name filter selected nothing.
+  Class terms from a narrowed scope are still ANDed in.
+  `docs/dotnet-hub.md`, the `gatecli` doc and the verb help say so.
+- **No silent cut of a failure's lines (#338).**
+  The per-failure cap of eight lines is gone from the counters, which now keep up to `failureReportLines` lines and count the rest in `runFailure.dropped`.
+  `renderFailureReport` shows every kept line while all failures shown whole fit the report's 80 lines.
+  Otherwise each failure shows its first `failureShownLines` (eight) and a `... N more lines of this failure; ...` line says where the rest is.
+  `gateslot.ReportedFailures` skips that line when it reads a report back,
+  and `runplan.ParseVerifyRun` keeps the head of a reported failure's lines instead of the tail.
+  The TRX reader counts the lines it drops the same way.
+- **Over-limit memory kill names its holders (#347).**
+  The kill line in `internal/gaterun/memoryguard.go` says subprocesses count toward the limit,
+  splits the tree's memory between the binary and the processes it started,
+  and names up to three executables by memory with their process counts.
+  The way forward says to look in the binary or in the processes it starts.
 
 ## Design decisions
 
-- The tmux tier stays the fixed number 2 for a `go` hub instead of becoming a config key.
-  A new key would have to be set in the hub's own gate config before the refusal applied again there.
-  Scoping by scoper and by a command that takes targets keeps the refusal where it protects something and drops it where its way forward could not be followed.
-- A caller filter replacing the tier's filter means a name filter run through one tier also runs a matching test of another category in the same project.
-  A call that names a test means that test, so this is the intended reading.
-  A call whose `--upto` range or gate key lists several tiers that share a project runs that test once per such tier.
-- A failure keeps at most the report's own bound, so a test printing without end cannot grow the counter's memory without bound.
-  The eight-line view applies only when the report would pass its bound with every failure whole, so a panic's long stack cannot crowd out the other failures.
+- A caller's `--filter` replaces the tier's filter instead of being excluded only for explicit tests:
+  the caller names the tests to run, and a second `--filter` is refused by `dotnet test` anyway.
+- The failure report switches to eight lines per failure only when the whole report would pass its bound,
+  so a short report is never truncated and a long one still shows every failure.
+- The tmux-tier refusal depends on the scoper and the tier's command instead of the tier number alone.
 
-## Tests
+## To check by hand
 
-- `TestTmuxTierRefusal` replaces the flag-shape test.
-  It adds a .NET hub whose tier 2 takes a filter alone or an `--upto` range, and a `go` hub whose tier 2 command takes no targets; all three pass.
-- `TestRenderTierCommand` rows now expect the caller's filter in place of the tier's.
-- `TestCounters` pins the kept lines and the dropped count for a failed test, a package that fails outside any test, and a VSTest block.
-- `TestRenderFailureReport` pins a fitting report that shows every kept line plus the dropped-line count.
-  It also pins a long report that shows each failure's first eight lines and counts the rest.
-- `TestMemoryGuard` pins the new over-limit reason, including a tree whose started processes of three executables take it over the limit.
+- No run against a real .NET hub was made: an `[Explicit]` class selected through `--tier 2 -- --filter ...` is covered by command-rendering tests only.
+- The over-limit kill line was exercised through unit tests on process trees, not through a real kill.
+- `cappedCall` leaves a run agent's tmux-tier call without a package to the in-process run;
+  check that the refusal still reaches an agent that goes through the detached front.
+- The `runplan` verify tail now keeps the head of a reported failure's lines;
+  check that a failure with a hidden-lines marker reads sensibly there.
 
 ## Merge danger
 
-**Door:** two-way
+**Door:** one-way
 **Blast radius:** gate
+
+The failure report gains a line shape, `... N more lines of this failure; ...`, which `gateslot.ReportedFailures` and `runplan.ParseVerifyRun` read back from run logs.
+A revert leaves logs written in that shape for readers that do not skip it.
+The change spans `gatecli`, `gaterun`, `gateslot` and `runplan`.
