@@ -1,6 +1,6 @@
 # A relaunch record write after two failures drops an ended usage-limit wait
 
-`relaunch-record-drops-wait` · Task · bug, dobby
+`relaunch-record-drops-wait` · Task · bug, dobby · starting · Worktree-Create
 
 ## Seen (2026-12-01)
 
