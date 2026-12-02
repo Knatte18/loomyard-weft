@@ -1,0 +1,18 @@
+{
+  "slug": "gate-report-fixer-episodes",
+  "handle": "T2",
+  "title": "lym gate report shows gate fixer time, hand-backs and timeouts",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1dc2db879185664f5e319d0d9d79f6fc401cf6d5",
+  "landing_time": "2026-12-02T19:15:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
