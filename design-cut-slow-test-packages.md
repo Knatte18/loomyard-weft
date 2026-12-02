@@ -1,6 +1,6 @@
 # Cut the Go test packages over one minute to broad tests
 
-`cut-slow-test-packages` · Task · enhancement, testkit · starting · Worktree-Create
+`cut-slow-test-packages` · Task · enhancement, testkit · starting · Open-IDE
 
 ## Seen (2026-12-01)
 

@@ -26,7 +26,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Cut the Go test packages over one minute to broad tests** | [`cut-slow-test-packages`](design-cut-slow-test-packages.md) | darn | starting · Worktree-Create | neve |  | 11h<br>11h | testkit |
+| T10 | **Cut the Go test packages over one minute to broad tests** | [`cut-slow-test-packages`](design-cut-slow-test-packages.md) | darn | starting · Open-IDE | neve |  | 11h<br>11h | testkit |
 | T12 | **Finalize runs only tier2, which has no test result cache** | [`finalize-tier2-no-cache`](design-finalize-tier2-no-cache.md) | darn | Darn-Write | neve |  | 11h<br>11h | gate |
 
 ### Ready (1)
@@ -154,8 +154,8 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B6 |  | **Farm update refusals name a step that does not resend the update**<br>• Some update refusals tell the caller to start the farm again from its shortcut, which does not resend the update | [`farm-update-refusal-wording`](design-farm-update-refusal-wording.md) |  | 16m<br>16m | farm |
-| B7 |  | **The farm update record keeps only one refused build**<br>• The farm server records a single refused build, so an earlier refusal is lost when another build is refused | [`farm-update-keeps-one-refusal`](design-farm-update-keeps-one-refusal.md) |  | 16m<br>16m | farm |
+| B6 |  | **Farm update refusals name a step that does not resend the update**<br>• Some update refusals tell the caller to start the farm again from its shortcut, which does not resend the update | [`farm-update-refusal-wording`](design-farm-update-refusal-wording.md) |  | 17m<br>17m | farm |
+| B7 |  | **The farm update record keeps only one refused build**<br>• The farm server records a single refused build, so an earlier refusal is lost when another build is refused | [`farm-update-keeps-one-refusal`](design-farm-update-keeps-one-refusal.md) |  | 17m<br>17m | farm |
 
 ### Enhancements (1)
 
@@ -192,8 +192,8 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  |  | 1d<br>22h | testkit |
 | B2 |  | **The arbiter and the orch both settle one Code-Review stop** | [`arbiter-orch-in-scope-race`](design-arbiter-orch-in-scope-race.md) |  |  | 13h<br>13h | loom |
-| B3 |  | **Account choice forecasts use and paces sessions to fill each window by its reset**<br>• Replace hard window thresholds with a forecast from measured use per session, pacing sessions so each five-hour window ends near 80-90% at its reset | [`account-threshold-spreads-load`](design-account-threshold-spreads-load.md) | T23 |  | 11h<br>29m | claude |
-| B4 |  | **An orch session runs on the account lym picks for its prime or beam**<br>• Orch launches and relaunches export CLAUDE_CONFIG_DIR from beam.account, and a verb moves a running orch to another account | [`orch-follows-beam-account`](design-orch-follows-beam-account.md) |  |  | 34m<br>34m | claude, orch, batten |
+| B3 |  | **Account choice forecasts use and paces sessions to fill each window by its reset**<br>• Replace hard window thresholds with a forecast from measured use per session, pacing sessions so each five-hour window ends near 80-90% at its reset | [`account-threshold-spreads-load`](design-account-threshold-spreads-load.md) | T23 |  | 11h<br>30m | claude |
+| B4 |  | **An orch session runs on the account lym picks for its prime or beam**<br>• Orch launches and relaunches export CLAUDE_CONFIG_DIR from beam.account, and a verb moves a running orch to another account | [`orch-follows-beam-account`](design-orch-follows-beam-account.md) |  |  | 35m<br>35m | claude, orch, batten |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) |  |  | 1d<br>1d | loom |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  |  | 1d<br>1d | shuttle, pattern |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) |  |  | 1d<br>16h | termwindow, desktop |
