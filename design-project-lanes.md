@@ -1,6 +1,6 @@
 # Projects carry a lane, and the dobby keeps a fast-lane project running
 
-`project-lanes` · Task · feature, board, dobby · starting · Seed-IDE
+`project-lanes` · Task · feature, board, dobby · starting · Open-IDE
 
 ## Operator decisions (2026-12-02)
 
