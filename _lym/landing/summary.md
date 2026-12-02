@@ -1,20 +1,22 @@
-# areaengine: drop Scope, which no main package reaches
+# areaengine: drop Scope until the supervisor that makes scopes lands
 
-`areaengine.Scope` built the name of a per-process area scope, `lym-area-<hub key>-<kind>-<pid>.scope`.
-No main package of the module calls it, because nothing makes such scopes yet: the area supervisor has not landed.
-The test that holds every production function reachable from a main package failed on it.
+`internal/areaengine.Scope`, the builder of a per-process area scope name, had no caller in any main package.
+No area starts yet and `lym area start` is not built, so only its test used it.
+`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) failed on it, flagging `internal/areaengine/area.go` as test-only production code.
 
-The change removes `Scope` and the test rows that covered only it.
-The scope-name test now pins the supervisor's scope name alone, as `TestSupervisorScope`.
+This change deletes `Scope` and the `strconv` import it alone needed.
+`TestScopeNames` is reduced to `TestSupervisorScope`, which keeps the check of `SupervisorScope`'s name and drops the pane, run and attach cases that only exercised `Scope`.
 
 ## Design decisions
 
-- `Scope` is removed rather than kept with an exemption:
-  the supervisor that makes per-process scopes is not built yet, and it can add the builder back with its first caller.
-- `ScopeKind` and its `pane`, `run` and `attach` constants stay.
-  `IsScopeOf` and `ParseScope` still read the kind in a scope's name,
-  so a hub still tells its own per-process scopes from another hub's.
-- The package doc keeps the per-process name form, since the parser still recognizes it.
+- `Scope` is removed rather than given a caller now.
+  The supervisor that makes scopes will need it when it lands.
+- `ScopeKind` and its `KindPane`, `KindRun` and `KindAttach` constants stay; this change does not touch them.
+- `SupervisorScope` and `IsScopeOf` are untouched.
+
+## To check by hand
+
+- Run `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` in `cmd/lym/testonlycode_linux_test.go` and confirm it passes.
 
 ## Merge danger
 
