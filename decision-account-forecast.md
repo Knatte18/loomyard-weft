@@ -78,6 +78,15 @@ a hub's letters map to numbers per machine, and two letters that map to one numb
 
 Rationale: The operator steers accounts by these factors by hand today and expects to change them; one small algorithm keeps that change cheap.
 
+### Added after Discussion (operator, 2026-12-02): The pick is tuned from config and explains each choice
+
+Decision: Every weight and threshold the pick algorithm reads is a Machine key under `claude.pacing`, classified in claudeengine's `ConfigSpec` with its default, so tuning it is a `lym config` change that takes effect at the next pick, with no landing or deploy; only a new factor changes code.
+Each pick writes one record to the session ledger: the time, the kind and model asked for, and for each candidate account its number, every factor's input and score, its total, and whether it admitted; the chosen account is marked.
+`lym claude account show --explain` prints the latest picks from those records, newest first, each candidate with its factor scores, so the operator sees why an account was chosen.
+The pick records are pruned with the ledger's other records at D7's pruning age.
+
+Rationale: The operator expects to tune the algorithm over many iterations; config keys make each iteration cheap, and the recorded factor scores show what to tune.
+
 ## Constraints
 
 - PATTERN-config-layers: every new key goes through `configengine` and is classified in its module's `ConfigSpec`; claude.account_numbers and the pacing keys are Machine keys, and claude.account_letters is refused in the worktree layer.

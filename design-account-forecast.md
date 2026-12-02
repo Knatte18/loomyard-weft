@@ -34,3 +34,6 @@ The part changes these packages:
 - The algorithm is the same on every machine; its inputs vary: the machine's numbered accounts and its Machine pacing keys.
 - It works on numbered accounts, never on letters: two letters mapped to one number, such as A and B to account 1, are one quota, counted once.
 - The record carries this as "Added after Discussion (operator, 2026-12-02): One easily changed pick algorithm over named factors".
+- The algorithm is tuned over many iterations: every weight and threshold it reads is a Machine key under `claude.pacing`, changed with `lym config` and no deploy.
+- Each pick records every candidate's factor inputs, scores and total in the session ledger, and `lym claude account show --explain` prints the latest picks.
+  The record carries this as "Added after Discussion (operator, 2026-12-02): The pick is tuned from config and explains each choice".
