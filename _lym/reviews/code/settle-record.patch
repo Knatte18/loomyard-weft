@@ -1,0 +1,846 @@
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 4d8dc5685..51fea9141 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -158,10 +158,12 @@ Neither falls back to `~/.claude` or to an unregistered number.
+ ## What the views show
+ 
+ - `lym board list --text`, the board README's Account column and each entry's head in `board.html`
+-  show the account each entry uses: its resolved setting,
+-  and for an `auto` task with a row on the rendering machine the letter its latest session took, such as `auto → B`.
+-  A task set to a letter shows the letter, and one with no row there shows its setting alone.
+-  The listing marks a value from a place above `(inherited)`.
++  show, for each task whose worktree holds a row on the rendering machine, the account its sessions run on:
++  the row's account number with the hub letter that maps to it now, such as `A [1]`,
++  or `[1]` when no hub letter maps to it.
++  A task with no row there, a note and a project show no account.
++  No view shows the setting a row was resolved from or the letter its pick recorded;
++  `lym claude account show` in the worktree prints both.
+   An open plain project has no row, so its facts line names its account.
+ - The README's Settings table shows, for the root and each beam, its orch's account in the Account column,
+   and its tasks' account, `task_account` else `account`, in the Tasks' account column, each with the place that set it.
+diff --git a/internal/boardcli/accountlisting.go b/internal/boardcli/accountlisting.go
+index d5aafec74..18e53ab8d 100644
+--- a/internal/boardcli/accountlisting.go
++++ b/internal/boardcli/accountlisting.go
+@@ -1,4 +1,4 @@
+-// accountlisting.go resolves the account each entry of the `list --text` listing uses.
++// accountlisting.go reads the account each running task of the `list --text` listing runs on.
+ // The result fills the listing's account column.
+ 
+ package boardcli
+@@ -10,28 +10,26 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+ 
+-// listedAccountCells returns the account cell of each entry of listed by slug, from one read of the board at boardDir.
+-// Each cell is the one hubgeom.ListedAccounts resolves, such as "account auto → B (inherited)".
+-// An entry that does not resolve shows as not read, and one warning per listing names every failure.
+-func listedAccountCells(location *lymcwd.Location, boardDir string, listed []boardengine.BriefTask) map[string]string {
+-	cells := make(map[string]string, len(listed))
+-	prime, err := hubgeom.PrimeWithoutGit(location)
+-	var tasks []boardengine.Task
+-	if err == nil {
+-		tasks, err = boardengine.ReadTasks(boardDir)
++// listedAccountCells returns the account cell of each task of listed that runs on an account, by slug.
++// Each cell is the one hubgeom.ListedAccounts reads, such as "account A [1]".
++// A task whose account does not read shows as not read, and one warning per listing names every failure.
++func listedAccountCells(location *lymcwd.Location, listed []boardengine.BriefTask) map[string]string {
++	var slugs []string
++	for _, entry := range listed {
++		if entry.Kind == boardengine.KindTask {
++			slugs = append(slugs, entry.Slug)
++		}
+ 	}
++	cells := make(map[string]string, len(slugs))
++	prime, err := hubgeom.PrimeWithoutGit(location)
+ 	if err != nil {
+-		logger.Warn("boardcli: the accounts did not read, listing them as not read", "error", err)
+-		for _, entry := range listed {
+-			cells[entry.Slug] = boardengine.ListedAccount{Unread: true}.Text()
++		logger.Warn("boardcli: the prime did not resolve, listing the accounts as not read", "error", err)
++		for _, slug := range slugs {
++			cells[slug] = boardengine.ListedAccount{Unread: true}.Text()
+ 		}
+ 		return cells
+ 	}
+-	entries := make([]hubgeom.ListedEntry, 0, len(listed))
+-	for _, entry := range listed {
+-		entries = append(entries, hubgeom.ListedEntry{Slug: entry.Slug, Kind: entry.Kind})
+-	}
+-	accounts, failures := hubgeom.ListedAccounts(prime, tasks, entries)
++	accounts, failures := hubgeom.ListedAccounts(prime, slugs)
+ 	if failures != nil {
+ 		logger.Warn("boardcli: some accounts did not read, listing them as not read", "error", failures)
+ 	}
+diff --git a/internal/boardcli/accountlisting_integration_test.go b/internal/boardcli/accountlisting_integration_test.go
+index 765534d45..cab33c320 100644
+--- a/internal/boardcli/accountlisting_integration_test.go
++++ b/internal/boardcli/accountlisting_integration_test.go
+@@ -1,5 +1,5 @@
+ // accountlisting_integration_test.go drives the account cells of the `list --text` listing over a hubforge hub:
+-// what each entry's cell takes from its chain of project links and from the row its worktree holds.
++// what each entry's cell takes from the row its worktree holds and from the hub's letters.
+ 
+ package boardcli
+ 
+@@ -19,12 +19,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestListedAccountCells pins the account cell the listing resolves for each entry.
+-// A value from above is marked inherited, and an auto task with a row also shows the letter its latest session took.
+-// A task's pinned row wins over its entry.
+-// A row that is no pin shows nothing beside a letter.
+-// An entry that is no task shows no row.
+-// A beam not on this machine is named.
++// TestListedAccountCells pins the account cell the listing reads for each entry.
++// A task with a row shows the row's account number with the hub letter that maps to it now.
++// The letter the row recorded, and the row's setting or pin, change nothing.
++// A task with no row, an entry that is no task and the root show none.
+ func TestListedAccountCells(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -39,43 +37,28 @@ func TestListedAccountCells(t *testing.T) {
+ 			t.Fatalf("WriteFile(%q) = %v; want nil", path, err)
+ 		}
+ 	}
+-	for _, slug := range []string{"under", "own", "same", "idea"} {
++	for _, slug := range []string{"remapped", "pinned", "idle", "idea"} {
+ 		hubforge.AddPairWith(t, h, slug, fabricengine.AddOptions{SkipPush: true})
+ 	}
+-	write(configengine.LocalFile(h.Location.AnchorPath(), "beam"), "account: C\n")
+-	write(filepath.Join(h.BoardDir(), "board.json"), `{"version":1,"entries":[`+
+-		`{"id":0,"slug":"grp","title":"Grp","kind":"project","labels":["bug"],"account":"auto"},`+
+-		`{"id":1,"slug":"under","title":"Under","kind":"task","labels":["bug"],"project":"grp"},`+
+-		`{"id":2,"slug":"own","title":"Own","kind":"task","labels":["bug"],"account":"B"},`+
+-		`{"id":3,"slug":"same","title":"Same","kind":"task","labels":["bug"],"account":"B"},`+
+-		`{"id":4,"slug":"idea","title":"Idea","kind":"note","labels":["bug"],"account":"B"},`+
+-		`{"id":5,"slug":"far-beam","title":"Far","kind":"project","labels":["bug"],"beam":true},`+
+-		`{"id":6,"slug":"far","title":"Far task","kind":"task","labels":["bug"],"project":"far-beam"}]}`)
++	// The hub lists its letters, so the cells follow the list and never this machine's registry.
++	write(configengine.ConfigFile(fabriclayout.BoltDir(h.Location.HubPath), "claude"), "account_letters: [A, B, C]\n")
+ 	write(filepath.Join(fabriclayout.ClaudeAccountsDir(h.Location.HubPath), lymdirs.ClaudeAccountsFileName), `{"rows":{`+
+-		`"under":{"value":"auto","letter":"A","account":"1"},`+
+-		`"own":{"value":"A","letter":"A","account":"1","pinned":true},`+
+-		`"same":{"value":"B","letter":"B","account":"2"},`+
++		`"remapped":{"value":"auto","letter":"C","account":"2"},`+
++		`"pinned":{"value":"A","letter":"A","account":"1","pinned":true},`+
+ 		`"idea":{"value":"A","letter":"A","account":"1"}}}`)
+ 
+ 	listed := []boardengine.BriefTask{
+ 		{Slug: boardengine.RootSubject, Kind: boardengine.KindProject},
+-		{Slug: "grp", Kind: boardengine.KindProject},
+-		{Slug: "under", Kind: boardengine.KindTask},
+-		{Slug: "own", Kind: boardengine.KindTask},
+-		{Slug: "same", Kind: boardengine.KindTask},
++		{Slug: "remapped", Kind: boardengine.KindTask},
++		{Slug: "pinned", Kind: boardengine.KindTask},
++		{Slug: "idle", Kind: boardengine.KindTask},
+ 		{Slug: "idea", Kind: boardengine.KindNote},
+-		{Slug: "far", Kind: boardengine.KindTask},
+ 	}
+ 	want := map[string]string{
+-		boardengine.RootSubject: "account C",
+-		"grp":                   "account auto",
+-		"under":                 "account auto → A (inherited)",
+-		"own":                   "account A",
+-		"same":                  "account B",
+-		"idea":                  "account B",
+-		"far":                   "account unresolved (beam far-beam not on this machine)",
++		"remapped": "account B [2]",
++		"pinned":   "account A [1]",
+ 	}
+-	if diff := cmp.Diff(want, listedAccountCells(h.Location, h.BoardDir(), listed)); diff != "" {
++	if diff := cmp.Diff(want, listedAccountCells(h.Location, listed)); diff != "" {
+ 		t.Errorf("listedAccountCells() mismatch (-want +got):\n%s", diff)
+ 	}
+ }
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index a8353fb5f..1fddb0f73 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -566,13 +566,13 @@ Examples:
+ 		}),
+ 	}
+ 
+-	// accountCells resolves the listing's account column from the worktree PersistentPreRunE resolved.
++	// accountCells reads the listing's account column from the worktree PersistentPreRunE resolved.
+ 	// Under --board-path no worktree resolves, so the listing has no account column there.
+ 	accountCells := func(listed []boardengine.BriefTask) map[string]string {
+ 		if location == nil {
+ 			return nil
+ 		}
+-		return listedAccountCells(location, config.Path, listed)
++		return listedAccountCells(location, listed)
+ 	}
+ 	cmd.AddCommand(storeVerbs(board, checks, recordsBranchLive, accountCells)...)
+ 	cmd.AddCommand(
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index edd4075a9..0c1dcee95 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -59,12 +59,11 @@
+ // The promoted task keeps the note's own `depends_on` unless the payload gives one.
+ // `list --text` ends the row of an entry, task or note, that waits on an unmet dependency with `after` and those slugs.
+ // It shows an entry's project after the labels, as `project <slug>`, then a project's lane, as `lane <lane>`,
+-// and the account each entry uses after that, as `account <value>`, read by hubgeom.ListedAccounts.
+-// The cell is marked `(inherited)` when a place above the entry sets the value.
+-// An `auto` task whose worktree holds a row on this machine shows the letter its latest session took, as `auto → B`.
+-// A beam whose worktree is on another machine stops the lookup,
+-// and the cell reads `account unresolved (beam <slug> not on this machine)`.
+-// A lookup that fails reads `account not read`.
++// and after that the account a running task runs on, as `account <letter> [<number>]`, read by hubgeom.ListedAccounts.
++// The number is the one the task's worktree row on this machine names, and the letter the hub's that maps to it now;
++// with no such letter the cell reads `account [<number>]`.
++// A task with no row on this machine, and an entry that is no task, show no account.
++// A read that fails reads `account not read`.
+ // `find --text` and a run under `--board-path` show no account column.
+ // A plain project's `run_settings` hold only the `beam` module's per-task keys other than account.
+ // A Sketch, or any discussed note whose decision record is stored, becomes a task only with recipe raddle.
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index d5e5acca4..42b441d30 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -28,8 +28,8 @@ type BeamModes struct {
+ 	Beams map[string]BeamMode
+ 	// Hub holds the settings the hub holds once for every beam.
+ 	Hub HubSettings
+-	// Accounts holds the account each task and note uses, by slug, as its account cell shows it.
+-	// An entry it lacks shows the account its own entry names.
++	// Accounts holds the account each running task runs on, by slug, as its account cell shows it.
++	// An entry it lacks shows no account.
+ 	Accounts map[string]ListedAccount
+ }
+ 
+diff --git a/internal/boardengine/beammodes_test.go b/internal/boardengine/beammodes_test.go
+index 4dec60c87..1639d7552 100644
+--- a/internal/boardengine/beammodes_test.go
++++ b/internal/boardengine/beammodes_test.go
+@@ -15,9 +15,9 @@ import (
+ )
+ 
+ // TestRenderToDisk_ShowsTheAccounts pins where the README and board.html show an account.
+-// A task or note the modes resolve shows that account in its entry table's Account column:
+-// the setting, and for an auto task with a row the letter its latest session took.
+-// A task, note or done plain project the modes lack shows its own.
++// A running task the modes hold an account for shows it in its entry table's Account column:
++// the hub letter and the account number, or the number alone when no hub letter maps to it.
++// A task, note or done plain project the modes lack shows no account, whatever its own account field names.
+ // An open plain project shows its own in its facts line.
+ // The root's own account and its tasks' account show in the Settings table.
+ // board-data.js carries each entry's account, and board.html shows it.
+@@ -26,12 +26,12 @@ func TestRenderToDisk_ShowsTheAccounts(t *testing.T) {
+ 	t.Parallel()
+ 	done := boardengine.StatusDone
+ 	tasks := []boardengine.Task{
+-		{ID: 0, Handle: "T1", Slug: "acct-task", Title: "Acct task", Kind: boardengine.KindTask, Labels: []string{"enhancement"}, Account: "2"},
++		{ID: 0, Handle: "T1", Slug: "acct-task", Title: "Acct task", Kind: boardengine.KindTask, Labels: []string{"enhancement"}, Account: "B"},
+ 		{ID: 1, Handle: "P1", Slug: "grouping", Title: "Grouping", Kind: boardengine.KindProject, Account: "auto"},
+-		{ID: 2, Handle: "N1", Slug: "acct-note", Title: "Acct note", Kind: boardengine.KindNote, Labels: []string{"enhancement"}, Account: "5"},
+-		{ID: 3, Handle: "P2", Slug: "done-group", Title: "Done group", Kind: boardengine.KindProject, Status: &done, Account: "6"},
+-		{ID: 4, Handle: "T2", Slug: "picked-task", Title: "Picked task", Kind: boardengine.KindTask, Labels: []string{"enhancement"}},
+-		{ID: 5, Handle: "T3", Slug: "rowless-task", Title: "Rowless task", Kind: boardengine.KindTask, Labels: []string{"enhancement"}},
++		{ID: 2, Handle: "N1", Slug: "acct-note", Title: "Acct note", Kind: boardengine.KindNote, Labels: []string{"enhancement"}, Account: "E"},
++		{ID: 3, Handle: "P2", Slug: "done-group", Title: "Done group", Kind: boardengine.KindProject, Status: &done, Account: "F"},
++		{ID: 4, Handle: "T2", Slug: "running-task", Title: "Running task", Kind: boardengine.KindTask, Labels: []string{"enhancement"}, Account: "auto"},
++		{ID: 5, Handle: "T3", Slug: "unlettered-task", Title: "Unlettered task", Kind: boardengine.KindTask, Labels: []string{"enhancement"}},
+ 	}
+ 	rootSet := func(value string) boardengine.SettingValue {
+ 		return boardengine.SettingValue{Value: value, SetBy: boardengine.RootSubject}
+@@ -43,8 +43,8 @@ func TestRenderToDisk_ShowsTheAccounts(t *testing.T) {
+ 				MaxRuns: rootSet("3"), Account: rootSet("A"), TaskAccount: rootSet("C")},
+ 			Hub: boardengine.HubSettings{MaxRuns: rootSet("4")},
+ 			Accounts: map[string]boardengine.ListedAccount{
+-				"picked-task":  {Value: "auto", Inherited: true, RowLetter: "B"},
+-				"rowless-task": {Value: "D", Inherited: true},
++				"running-task":    {Number: 1, Letter: "A"},
++				"unlettered-task": {Number: 3},
+ 			},
+ 		}, nil
+ 	}
+@@ -58,24 +58,26 @@ func TestRenderToDisk_ShowsTheAccounts(t *testing.T) {
+ 		t.Fatalf("read README.md: %v", err)
+ 	}
+ 	tests := []struct {
+-		name string
+-		want string
++		name   string
++		text   string
++		absent bool
+ 	}{
+-		{"EntryTableAccountColumn", "| Account | Age<br>Revised | Labels |"},
+-		{"TaskOwnAccountCell", "| `2` |"},
+-		{"NoteOwnAccountCell", "| `5` |"},
+-		{"DonePlainProjectAccountCell", "| `6` |"},
+-		{"PlainProjectFactsLine", "Account `auto`"},
+-		{"AutoTaskWithARowShowsTheLetterItsLatestSessionTook", "| `auto → B` |"},
+-		{"TaskWithNoRowShowsItsSettingAlone", "| `D` |"},
+-		{"SettingsTableAccountColumns", "| Max runs | Account | Tasks' account | Hub max runs |"},
+-		{"RootAccountCells", "| **3** | **A** | **C** | `4` |"},
++		{name: "EntryTableAccountColumn", text: "| Account | Age<br>Revised | Labels |"},
++		{name: "RunningTaskShowsTheLetterAndTheNumber", text: "| `A [1]` |"},
++		{name: "RunningTaskWithNoHubLetterShowsTheNumber", text: "| `[3]` |"},
++		{name: "TaskOwnAccountFieldIsNotShown", text: "| `B` |", absent: true},
++		{name: "NoteOwnAccountFieldIsNotShown", text: "| `E` |", absent: true},
++		{name: "DonePlainProjectOwnAccountFieldIsNotShown", text: "| `F` |", absent: true},
++		{name: "RunningTaskSettingIsNotShown", text: "`auto` |", absent: true},
++		{name: "PlainProjectFactsLine", text: "Account `auto`"},
++		{name: "SettingsTableAccountColumns", text: "| Max runs | Account | Tasks' account | Hub max runs |"},
++		{name: "RootAccountCells", text: "| **3** | **A** | **C** | `4` |"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if !strings.Contains(string(readme), tt.want) {
+-				t.Errorf("README.md = %q; want it to hold %q", readme, tt.want)
++			if strings.Contains(string(readme), tt.text) == tt.absent {
++				t.Errorf("README.md = %q; holds %q = %v, want %v", readme, tt.text, tt.absent, !tt.absent)
+ 			}
+ 		})
+ 	}
+@@ -83,11 +85,14 @@ func TestRenderToDisk_ShowsTheAccounts(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("read %s: %v", boardengine.BoardDataFile, err)
+ 	}
+-	for _, want := range []string{`"slug":"picked-task"`, `"account":"auto → B"`, `"account":"2"`} {
++	for _, want := range []string{`"slug":"running-task"`, `"account":"A [1]"`, `"account":"[3]"`} {
+ 		if !strings.Contains(string(data), want) {
+ 			t.Errorf("%s = %q; want it to hold %q", boardengine.BoardDataFile, data, want)
+ 		}
+ 	}
++	if strings.Contains(string(data), `"account":"B"`) {
++		t.Errorf("%s = %q; want no entry's own account field as its account", boardengine.BoardDataFile, data)
++	}
+ 	if page := string(boardengine.ViewerPage()); !strings.Contains(page, "entry.account") {
+ 		t.Errorf("ViewerPage() does not show entry.account; want board.html to show each entry's account")
+ 	}
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index acd38cb29..a2c78954a 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -169,10 +169,10 @@
+ // Every project, open or done, renders to project-<slug>.md beside it, and the root to project-root.md.
+ // The split is rendering only: every entry stays in the one store, and handles stay numbered across the hub.
+ // A render rewrites each board file in place, so an open VS Code markdown preview shows the new content.
+-// The Account column of each entry table holds the account the entry uses, from the render's BeamModes.Accounts.
+-// It shows the entry's resolved setting.
+-// An auto task with a row on the rendering machine also shows its latest session's letter, as `auto → B`.
+-// A task set to a letter shows the letter, and an entry the modes lack shows its own account field.
++// The Account column of each entry table holds the account a running task runs on, from the render's BeamModes.Accounts.
++// It is the account number the task's worktree row on the rendering machine names.
++// It shows as `A [1]` with the hub letter that maps to the number now, and as `[1]` when no hub letter maps to it.
++// An entry the modes lack, every entry but a task with a row there, shows none, and no entry shows its account setting.
+ // board.html shows the same account in each entry's head, from the view projection's account.
+ // An open plain project has no row, so its facts line names its own account.
+ // A project's facts line also names its lane when it has one.
+diff --git a/internal/boardengine/listedaccount.go b/internal/boardengine/listedaccount.go
+index cf5dad600..e4c7921a5 100644
+--- a/internal/boardengine/listedaccount.go
++++ b/internal/boardengine/listedaccount.go
+@@ -1,54 +1,34 @@
+-// listedaccount.go holds an entry's account cell, which the README, board.html and the `list --text` listing show.
+-// The caller resolves the cell's value, and the cell prints it.
++// listedaccount.go holds a running task's account cell, which the README, board.html and the `list --text` listing show.
++// The caller reads the cell's account, and the cell prints it.
+ 
+ package boardengine
+ 
+-import "github.com/Knatte18/loomyard/internal/beamsetting"
++import "strconv"
+ 
+-// ListedAccount is the account one listed entry runs under, as its account cell shows it.
++// ListedAccount is the account a running task's sessions run on, as its account cell shows it.
+ type ListedAccount struct {
+-	// Value is the account setting the entry resolves: auto or a letter.
+-	Value string
+-	// Inherited reports that a place above the entry, or the template, sets Value.
+-	Inherited bool
+-	// UnresolvedBeam is the slug of the beam whose worktree is not on this machine, which stops the resolution.
+-	// When set, the cell names it and Value is ignored.
+-	UnresolvedBeam string
++	// Number is the account number the task's worktree runs on, from the row its launch wrote.
++	Number int
++	// Letter is the hub letter that maps to Number now, empty when none does.
++	Letter string
+ 	// Unread reports that the account did not read.
+ 	Unread bool
+-	// RowLetter is the letter of the account the latest session of the entry's worktree took on this machine.
+-	// It is empty when the worktree holds no row here.
+-	RowLetter string
+ }
+ 
+-// accountArrow joins an auto setting to the letter its latest session took.
+-const accountArrow = " → "
+-
+-// Cell returns the account the entry uses: Value, or for an auto Value with a row, `auto → <letter>`.
+-// A beam stop reads "unresolved (beam <slug> not on this machine)", and a failed read "not read".
++// Cell returns the account as `<letter> [<number>]`, or as `[<number>]` when no hub letter maps to the number.
++// A failed read reads "not read".
+ func (a ListedAccount) Cell() string {
+-	switch {
+-	case a.Unread:
++	if a.Unread {
+ 		return unreadText
+-	case a.UnresolvedBeam != "":
+-		return "unresolved (beam " + a.UnresolvedBeam + " not on this machine)"
+-	case a.Value == beamsetting.AccountAuto && a.RowLetter != "":
+-		return a.Value + accountArrow + a.RowLetter
+ 	}
+-	return a.Value
+-}
+-
+-// resolved reports whether the cell names an account rather than why none was read.
+-func (a ListedAccount) resolved() bool {
+-	return !a.Unread && a.UnresolvedBeam == ""
++	number := "[" + strconv.Itoa(a.Number) + "]"
++	if a.Letter == "" {
++		return number
++	}
++	return a.Letter + " " + number
+ }
+ 
+ // Text returns the listing's account cell, "account " and Cell.
+-// The cell is marked "(inherited)" when a place above sets the value.
+ func (a ListedAccount) Text() string {
+-	text := "account " + a.Cell()
+-	if a.resolved() && a.Inherited {
+-		text += " (inherited)"
+-	}
+-	return text
++	return "account " + a.Cell()
+ }
+diff --git a/internal/boardengine/listedaccount_test.go b/internal/boardengine/listedaccount_test.go
+index 5fff0dc40..20d22110e 100644
+--- a/internal/boardengine/listedaccount_test.go
++++ b/internal/boardengine/listedaccount_test.go
+@@ -9,7 +9,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestListedAccount_Text pins the account cell for each way an entry's account resolves.
++// TestListedAccount_Text pins the account cell of a running task, with and without a hub letter for its number.
+ func TestListedAccount_Text(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -19,14 +19,8 @@ func TestListedAccount_Text(t *testing.T) {
+ 		wantCell string
+ 		want     string
+ 	}{
+-		{"OwnValue", boardengine.ListedAccount{Value: "B"}, "B", "account B"},
+-		{"InheritedValueIsMarked", boardengine.ListedAccount{Value: "B", Inherited: true}, "B", "account B (inherited)"},
+-		{"AutoRowShowsTheLetterItsLatestSessionTook", boardengine.ListedAccount{Value: "auto", Inherited: true, RowLetter: "B"},
+-			"auto → B", "account auto → B (inherited)"},
+-		{"AutoWithNoRowShowsTheSettingAlone", boardengine.ListedAccount{Value: "auto"}, "auto", "account auto"},
+-		{"LetterShowsTheLetterWhateverItsRow", boardengine.ListedAccount{Value: "C", RowLetter: "A"}, "C", "account C"},
+-		{"BeamStopNamesTheBeam", boardengine.ListedAccount{UnresolvedBeam: "beam-a", Inherited: true},
+-			"unresolved (beam beam-a not on this machine)", "account unresolved (beam beam-a not on this machine)"},
++		{"LetterAndNumber", boardengine.ListedAccount{Number: 1, Letter: "A"}, "A [1]", "account A [1]"},
++		{"NoHubLetterShowsTheNumberAlone", boardengine.ListedAccount{Number: 3}, "[3]", "account [3]"},
+ 		{"FailedRead", boardengine.ListedAccount{Unread: true}, "not read", "account not read"},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index 685a3a73b..e5c5dbc76 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -999,28 +999,25 @@ func runFieldLines(t Task) []string {
+ 	return lines
+ }
+ 
+-// accountCell is the account t uses as the README shows it, a resolved account as a code span.
+-// It is the account the render's modes resolve for t, such as `auto → B`, or why that did not resolve.
+-// With no such account it is the account t itself names, empty when it names none.
++// accountCell is the account a running t runs on as the README shows it, as a code span such as `A [1]`.
++// A failed read is plain text, and an entry the render's modes hold no account for has an empty cell.
+ func (b boardView) accountCell(t Task) string {
+ 	account, found := b.listedAccount(t)
+ 	switch {
+-	case !found && t.Account == "":
+-		return ""
+ 	case !found:
+-		return codeSpan(t.Account)
+-	case !account.resolved():
++		return ""
++	case account.Unread:
+ 		return cellText(account.Cell())
+ 	}
+ 	return codeSpan(account.Cell())
+ }
+ 
+-// accountText is the account t uses as board.html shows it, plain text in accountCell's terms.
++// accountText is the account a running t runs on as board.html shows it, plain text in accountCell's terms.
+ func (b boardView) accountText(t Task) string {
+ 	if account, found := b.listedAccount(t); found {
+ 		return account.Cell()
+ 	}
+-	return t.Account
++	return ""
+ }
+ 
+ // listedAccount returns the account the render's modes resolve for t, and whether they hold one.
+diff --git a/internal/boardengine/view.go b/internal/boardengine/view.go
+index 94afabca3..6e3ca1de4 100644
+--- a/internal/boardengine/view.go
++++ b/internal/boardengine/view.go
+@@ -85,8 +85,8 @@ type ViewEntry struct {
+ 	Owner string `json:"owner"`
+ 	// Recipe is a task's recipe with the default applied, empty for a note.
+ 	Recipe string `json:"recipe"`
+-	// Account is the account the entry uses, as the README's account column shows it in plain text, such as auto → B.
+-	// It is the entry's own account field when the projection was built with no settings read.
++	// Account is the account a running task runs on, as the README's account column shows it in plain text, such as A [1].
++	// It is empty for an entry the render read no such account for.
+ 	Account string `json:"account"`
+ 	Created string `json:"created"`
+ 	Revised string `json:"revised"`
+diff --git a/internal/hubgeom/beammodes.go b/internal/hubgeom/beammodes.go
+index 0800a484d..e93202693 100644
+--- a/internal/hubgeom/beammodes.go
++++ b/internal/hubgeom/beammodes.go
+@@ -55,7 +55,7 @@ func BoardSettingKeys() map[string][]string {
+ 
+ // BeamModes reads the settings of the root and of each beam named, for the hub whose board directory is boardDir.
+ // It also reads the settings the hub holds once, the accounts registered on this machine and the name of this machine.
+-// It reads the account each open task and note uses too, through ListedAccounts.
++// It reads the account each open task runs on too, through ListedAccounts.
+ // A board that does not read leaves them out.
+ // Each per-task setting is read as the runs read it, through TaskSettingChain and the per-task lookup.
+ // beam.max_runs is read through the worktree's own config stack, and the hub's settings through the prime's.
+@@ -195,22 +195,22 @@ func readBeamSettings(chain dobbyengine.TaskSettingChain, desktop boardengine.Se
+ 	}
+ }
+ 
+-// readEntryAccounts reads the account each open task and note of the board at boardDir uses, by slug.
++// readEntryAccounts reads the account each open task of the board at boardDir runs on, by slug.
+ // A board that does not read gives none.
+-// An entry whose account does not resolve is marked unread, with a warning.
++// A task whose account does not read is marked unread, with a warning.
+ func readEntryAccounts(prime *lymcwd.Location, boardDir string) map[string]boardengine.ListedAccount {
+ 	tasks, err := boardengine.ReadTasks(boardDir)
+ 	if err != nil {
+-		logger.Warn("hubgeom: the board did not read, the board files show each entry's own account", "error", err)
++		logger.Warn("hubgeom: the board did not read, the board files show no task's account", "error", err)
+ 		return nil
+ 	}
+-	var entries []ListedEntry
++	var slugs []string
+ 	for _, task := range tasks {
+-		if task.Kind != boardengine.KindProject && !boardengine.IsDoneStatus(task.Status) {
+-			entries = append(entries, ListedEntry{Slug: task.Slug, Kind: task.Kind})
++		if task.Kind == boardengine.KindTask && !boardengine.IsDoneStatus(task.Status) {
++			slugs = append(slugs, task.Slug)
+ 		}
+ 	}
+-	accounts, failures := ListedAccounts(prime, tasks, entries)
++	accounts, failures := ListedAccounts(prime, slugs)
+ 	if failures != nil {
+ 		logger.Warn("hubgeom: some accounts did not read, the board files show them as not read", "error", failures)
+ 	}
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index e6b520a8b..3c9f71746 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -74,7 +74,8 @@
+ // BeamModes is the board's settings reader.
+ // For the root and each beam it reads beam.autonomy, beam.pull_request and beam.window_placement.
+ // It reads beam.account and beam.task_account for them too.
+-// It also reads the account each open task and note uses, through ListedAccounts.
++// It also reads the account each open task runs on, through ListedAccounts:
++// the account number its worktree's row on this machine names, with the hub letter that maps to it now.
+ // It reads them the way their runs do.
+ // That read goes through TaskSettingChain and the per-task lookup, and each value carries the place that set it.
+ // A window placement of "" reads as this machine's desktop.window_placement.
+diff --git a/internal/hubgeom/listedaccount.go b/internal/hubgeom/listedaccount.go
+index 868adbc3a..8f3bb7190 100644
+--- a/internal/hubgeom/listedaccount.go
++++ b/internal/hubgeom/listedaccount.go
+@@ -1,4 +1,4 @@
+-// listedaccount.go resolves the account each board entry uses, as its account cell shows it.
++// listedaccount.go reads the account each running task runs on, as its account cell shows it.
+ 
+ package hubgeom
+ 
+@@ -8,75 +8,36 @@ import (
+ 	"os"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+-	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ )
+ 
+-// ListedEntry names one board entry whose account cell is resolved.
+-type ListedEntry struct {
+-	// Slug is the entry's slug; boardengine.RootSubject names the root, which resolves the prime alone.
+-	Slug string
+-	// Kind is the entry's kind; only a task's worktree holds an account row.
+-	Kind string
+-}
+-
+-// ListedAccounts returns the account cell of each entry by slug, from the board's entries tasks.
+-// An entry's account is the one its chain of project links resolves, as its runs read it:
+-// a task's, read through its worktree's pin on this machine, and the root's orch's.
+-// A value from above the entry is marked inherited.
+-// A task whose worktree holds a row on this machine also shows the letter its latest session took.
+-// A beam whose worktree is not on this machine stops the resolution and is named in the cell.
+-// An entry that does not resolve is marked unread, and failures joins the error of each.
+-func ListedAccounts(prime *lymcwd.Location, tasks []boardengine.Task, entries []ListedEntry) (accounts map[string]boardengine.ListedAccount, failures error) {
+-	accounts = make(map[string]boardengine.ListedAccount, len(entries))
+-	for _, entry := range entries {
+-		account, err := listedAccount(prime, tasks, entry)
+-		if err != nil {
+-			failures = errors.Join(failures, fmt.Errorf("hubgeom: resolve the account of %q: %w", entry.Slug, err))
+-			account = boardengine.ListedAccount{Unread: true}
++// ListedAccounts returns the account each task of slugs runs on, by slug.
++// It reads the row each task's worktree holds on this machine.
++// The account is the row's account number, with the first hub letter that maps to that number now.
++// A task whose worktree holds no row here runs on none and is left out.
++// A task whose row does not read is marked unread, and failures joins the error of each.
++func ListedAccounts(prime *lymcwd.Location, slugs []string) (accounts map[string]boardengine.ListedAccount, failures error) {
++	accounts = make(map[string]boardengine.ListedAccount, len(slugs))
++	for _, slug := range slugs {
++		held, present, err := heldAccountOf(prime, slug)
++		switch {
++		case err != nil:
++			failures = errors.Join(failures, fmt.Errorf("hubgeom: read the account of %q: %w", slug, err))
++			accounts[slug] = boardengine.ListedAccount{Unread: true}
++		case present:
++			account := boardengine.ListedAccount{Number: held.Pick.Number}
++			if len(held.Letters) > 0 {
++				account.Letter = held.Letters[0]
++			}
++			accounts[slug] = account
+ 		}
+-		accounts[entry.Slug] = account
+ 	}
+ 	return accounts, failures
+ }
+ 
+-// listedAccount resolves the account cell of one entry.
+-func listedAccount(prime *lymcwd.Location, tasks []boardengine.Task, entry ListedEntry) (boardengine.ListedAccount, error) {
+-	slug := entry.Slug
+-	if slug == boardengine.RootSubject {
+-		slug = ""
+-	}
+-	chain, err := TaskSettingChainFromBoard(prime, tasks, slug)
+-	if err != nil {
+-		return boardengine.ListedAccount{}, err
+-	}
+-	var held shuttleengine.HeldAccount
+-	present := false
+-	if entry.Kind == boardengine.KindTask {
+-		if held, present, err = heldAccountOf(prime, slug); err != nil {
+-			return boardengine.ListedAccount{}, err
+-		}
+-		if present && held.Pinned {
+-			chain.Pin = held.Value
+-		}
+-	}
+-	value, source, err := dobbyengine.LookupWithSource(chain, dobbyengine.AccountKey)
+-	if beam, absent := dobbyengine.IsAccountBeamAbsent(err); absent {
+-		return boardengine.ListedAccount{UnresolvedBeam: beam}, nil
+-	}
+-	if err != nil {
+-		return boardengine.ListedAccount{}, err
+-	}
+-	account := boardengine.ListedAccount{Value: value, Inherited: source != 0}
+-	if present {
+-		account.RowLetter = held.Pick.Letter
+-	}
+-	return account, nil
+-}
+-
+ // heldAccountOf returns the account the worktree of slug holds on this machine.
+ // present is false when the worktree is not on this machine or holds no account.
+ func heldAccountOf(prime *lymcwd.Location, slug string) (held shuttleengine.HeldAccount, present bool, err error) {
+diff --git a/internal/shuttleengine/accountkeeper.go b/internal/shuttleengine/accountkeeper.go
+index 4265c6f20..8b2ed9bef 100644
+--- a/internal/shuttleengine/accountkeeper.go
++++ b/internal/shuttleengine/accountkeeper.go
+@@ -13,7 +13,9 @@ type AccountKeeper interface {
+ 	// It writes only machine-local state.
+ 	// A non-nil error names why no account resolves, such as an account this machine does not register, and the way forward.
+ 	PickAccount(keepEntry bool) error
+-	// HeldAccount returns the account the told worktree holds on this machine, without writing.
++	// HeldAccount returns the account the told worktree holds on this machine.
++	// It writes no row.
++	// It may write only the engine's one-time machine-local seed of state it reads, such as an account registry.
+ 	// held is false for a worktree that holds none, and for an engine told no worktree.
+ 	HeldAccount() (account HeldAccount, held bool, err error)
+ 	// DropAccount removes the account the told worktree holds, when the worktree is removed from this machine.
+@@ -155,4 +157,8 @@ type HeldAccount struct {
+ 	// Pinned reports that the worktree is pinned to Value, which then decides its setting over every place of the hub.
+ 	// An account that is not pinned only records the latest pick, for display.
+ 	Pinned bool
++	// Letters are the hub letters that map to Pick's account number now, in alphabetical order.
++	// They follow the hub's letters and the machine's map as they stand, so they may lack Pick's letter;
++	// they are empty when no hub letter maps to the number.
++	Letters []string
+ }
+diff --git a/internal/shuttleengine/claudeengine/accountkeeper.go b/internal/shuttleengine/claudeengine/accountkeeper.go
+index 1f6e95650..dec178b6b 100644
+--- a/internal/shuttleengine/claudeengine/accountkeeper.go
++++ b/internal/shuttleengine/claudeengine/accountkeeper.go
+@@ -39,7 +39,10 @@ func (c *Claude) PickAccount(keepEntry bool) error {
+ // HeldAccount implements shuttleengine.AccountKeeper.
+ // It reads the told worktree's row from the account file; a row that is not usable counts as none.
+ // The pick is the row's letter and account number, and a task worktree's pinned row reads as pinned.
+-// An account file that does not read is an error.
++// The letters are the hub's that map to the row's account number now.
++// An account file or claude.yaml that does not read is an error.
++// It writes no row.
++// While the hub sets no list of letters it reads the machine's registry, seeding it on a machine that holds none.
+ func (c *Claude) HeldAccount() (shuttleengine.HeldAccount, bool, error) {
+ 	if c.worktree.Name == "" || c.worktree.AccountDir == "" {
+ 		return shuttleengine.HeldAccount{}, false, nil
+@@ -52,10 +55,15 @@ func (c *Claude) HeldAccount() (shuttleengine.HeldAccount, bool, error) {
+ 	if !held || !row.usable() {
+ 		return shuttleengine.HeldAccount{}, false, nil
+ 	}
++	letters, err := c.lettersNow(row.number())
++	if err != nil {
++		return shuttleengine.HeldAccount{}, false, err
++	}
+ 	return shuttleengine.HeldAccount{
+-		Value:  row.Value,
+-		Pick:   shuttleengine.AccountPick{Letter: row.Letter, Number: row.number()},
+-		Pinned: row.pinOf(c.worktree.Kind) != "",
++		Value:   row.Value,
++		Pick:    shuttleengine.AccountPick{Letter: row.Letter, Number: row.number()},
++		Pinned:  row.pinOf(c.worktree.Kind) != "",
++		Letters: letters,
+ 	}, true, nil
+ }
+ 
+diff --git a/internal/shuttleengine/claudeengine/accountkeeper_test.go b/internal/shuttleengine/claudeengine/accountkeeper_test.go
+index 18ba62704..b4a9e3aab 100644
+--- a/internal/shuttleengine/claudeengine/accountkeeper_test.go
++++ b/internal/shuttleengine/claudeengine/accountkeeper_test.go
+@@ -1,4 +1,5 @@
+-// accountkeeper_test.go tests the Claude engine's pick of a new worktree's row and the drop of a removed worktree's row.
++// accountkeeper_test.go tests the Claude engine's pick of a new worktree's row.
++// It also tests the read of a held row and the drop of a removed worktree's row.
+ 
+ package claudeengine
+ 
+@@ -6,13 +7,59 @@ import (
+ 	"errors"
+ 	"os"
+ 	"reflect"
++	"slices"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// TestClaude_HeldAccount_NamesTheHubLettersOfItsNumberNow pins the letters a held row's account number maps to.
++// They are the hub's letters as the hub and the machine map them now, whatever letter the row recorded at its pick.
++// Without a hub list the hub's letters are those whose number the machine registers.
++func TestClaude_HeldAccount_NamesTheHubLettersOfItsNumberNow(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name    string
++		machine string
++		list    string
++		row     accountRow
++		want    []string
++	}{
++		{"TheHubListGivesTheNumberAnotherLetterThanTheRowRecorded", "", "[A, B, C]",
++			accountRow{Value: "auto", Letter: "C", Account: "2"}, []string{"B"}},
++		{"TheMachineMapGivesTheNumberEachLetterMappedToIt", "account_numbers: {A: 3, C: 3}\n", "[A, B, C]",
++			accountRow{Value: "A", Letter: "A", Account: "3"}, []string{"A", "C"}},
++		{"NoHubLetterMapsToTheNumber", "", "[A, B]", accountRow{Value: "auto", Letter: "I", Account: "9"}, nil},
++		{"WithNoHubListTheRegisteredNumbersGiveTheLetters", "", "", accountRow{Value: "auto", Letter: "A", Account: "2"}, []string{"B"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			accountDir := t.TempDir()
++			worktree := shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask, AccountDir: accountDir}
++			engine, board := engineWithAccounts(t, tt.machine, worktree, registeredOneTwo...)
++			if tt.list != "" {
++				writeClaudeLayer(t, configengine.ConfigFile(board, "claude"),
++					strings.Replace(ConfigTemplate(), "account_letters: []", "account_letters: "+tt.list, 1))
++			}
++			seedRows(t, accountDir, map[string]accountRow{"t": tt.row})
++
++			held, ok, err := engine.HeldAccount()
++			if err != nil || !ok {
++				t.Fatalf("HeldAccount() = %+v, %v, %v; want a held account", held, ok, err)
++			}
++			if !slices.Equal(held.Letters, tt.want) {
++				t.Errorf("HeldAccount().Letters = %v; want %v", held.Letters, tt.want)
++			}
++		})
++	}
++}
++
+ // TestClaude_PickAccount pins when a pick writes the worktree's row, what it writes and what it leaves alone.
+ func TestClaude_PickAccount(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/shuttleengine/claudeengine/accountletters.go b/internal/shuttleengine/claudeengine/accountletters.go
+index ec39b9bef..fd8045e8d 100644
+--- a/internal/shuttleengine/claudeengine/accountletters.go
++++ b/internal/shuttleengine/claudeengine/accountletters.go
+@@ -109,6 +109,22 @@ func (m letterMap) lettersOf(number int, hub []string) []string {
+ 	return letters
+ }
+ 
++// lettersNow returns the hub letters that map to number now, in alphabetical order.
++// It reads the machine's registry only while the hub sets no list, since the hub's letters then follow it.
++func (c *Claude) lettersNow(number int) ([]string, error) {
++	letters, err := c.letterMap()
++	if err != nil {
++		return nil, err
++	}
++	var accounts []numberedAccount
++	if letters.listed == nil {
++		if accounts, err = c.registeredAccounts(); err != nil {
++			return nil, err
++		}
++	}
++	return letters.lettersOf(number, letters.hubLetters(accounts)), nil
++}
++
+ // hubCandidates returns the accounts of accounts that one of the hub's letters maps to, in ascending number.
+ // It also returns, by number, the first hub letter in alphabetical order that maps to each.
+ func (m letterMap) hubCandidates(accounts []numberedAccount) ([]numberedAccount, map[int]string) {
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index d0970dc50..0d589eb70 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -127,7 +127,8 @@
+ // no path falls back to `~/.claude` or to another number.
+ // PickAccount implements shuttleengine.AccountKeeper and SwitchAccount implements shuttleengine.AccountSwitcher.
+ // PickAccount resolves the row of a worktree being made or taken over.
+-// HeldAccount reads a worktree's row, and DropAccount removes the row of a worktree that goes.
++// HeldAccount reads a worktree's row and the hub letters that map to its account number now.
++// DropAccount removes the row of a worktree that goes.
+ // A pick takes the account whose quota would go unused first.
+ // The candidates are the logged-in registered accounts the hub's letters map to and no usage limit blocks.
+ // A window's headroom is 100 less its use, and its pace is that headroom over the hours to its reset;
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index f5d06588c..1f7139ab4 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -184,8 +184,10 @@ Rule: Reading a per-task beam setting, `beam.pull_request`, `beam.land_notice`,
+ - The board files show the root's and each beam's value, and the place that set it, through the same lookup:
+   `hubgeom.BeamModes` reads them with `LookupWithSource`, `beam.account` and `beam.task_account` included.
+   A beam whose worktree is not on the rendering machine shows no value.
+-- The account each entry uses, which the board files and `lym board list --text` show, is read only by `hubgeom.ListedAccounts`,
+-  through the same lookup and the pin of the task's worktree row.
++- The account a running task runs on, which the board files and `lym board list --text` show,
++  is read only by `hubgeom.ListedAccounts`,
++  from the task's worktree row on the rendering machine and the hub letters that map to its account number now;
++  no setting lookup is involved.
+ 
+ ## Sparse hub base
+ 
