@@ -30,6 +30,12 @@ Tier2 is green on the farm:
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-02): Account-reading tests seed their own registry
+
+Decision: Neither (A) nor (B). TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps and TestIntegrationDriverBootstrap_ReturnsWithoutWaitingOnTheDriver seed their own Claude account registry and login under the test's own HOME and XDG_STATE_HOME, so they pass on any machine, the farm included. TestRunnerMode needs nothing here: gate-tier-local-only keeps tier1 off the farm. If a test turns out to need a live Claude login, not just a registered number, report it and leave it unfixed rather than skipping it on the farm.
+
+Rationale: A test that reads the machine's real account registry is not hermetic; (B) would leave it unrun whenever its tier lands on the farm, and (A) is a large gatecli change for two tests. The battencli tests that fail the same way on the farm are filed as a separate note.
+
 ## Constraints
 
 ## Auto-mode assumptions
