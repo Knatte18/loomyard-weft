@@ -59,3 +59,18 @@ Reads:
 - `internal/hubreconcile/walk.go` lines 599-660: snapshotConfig and restoreConfig
 - `internal/hubreconcile/ensure_integration_test.go` lines 1352-1441: TestEnsure_MovesOldConfigKeysAndMailsTheMoves, the model for the cross-module walk test
 - `internal/battencli/runsettings.go`: prepareRunSettings, which now moves the task's settings and the profile block in memory
+
+## Batch 07-configsync-cross-pass, attempt 1
+
+Card 7 is committed and its card gate passed (tier0 card and guard tests).
+The pass lives in the new internal/configsync/crossmove.go; ReconcileAll, ReconcileHubWideAt and the two per-file helpers read through pendingFiles.
+crossLayer carries a fourth field, RemoveRetiredStubs, which ReconcileHubWideAt sets from HubWideOptions; Card 8's reconcileDefaultLayer only sets the option.
+A retired module's file is stubbed only at the hub base layer (crossLayer.Layer == LayerDefault); a standalone worktree base file is removed.
+Moved lines sit on the old file's Result (Module is the old module, tapestry included); the new file's Result has none.
+Re-run TestEnsure_MovesKeysAcrossModules (tier1, hubreconcile) now that the pass is in the tree, and expect to adjust its mail and file-state assertions.
+
+Reads:
+- `internal/configsync/configsync.go` lines 211-392: ReconcileAll, moveOldKeys, reconcileBaseWorktreeFile and reconcileSparseFile.
+- `internal/configsync/configsync.go` lines 471-684: ReconcileHubWideAt.
+- `internal/yamlengine/move.go` lines 132-274: AreaLeafMoves and MoveBetween.
+- `internal/configreg/runsettings.go` lines 150-167: RetiredModules.

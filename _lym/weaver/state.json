@@ -1,7 +1,7 @@
 {
   "runGuid": "7ba2e2588d26186b331d637d58bc1384",
   "planRecordsCommit": "dee095e6aa269566481e0324ec3f6edd546e97eb",
-  "planFingerprint": "da007b7dcd4aecd736d1571319f5dc6c5e8a3baff9ddc6e3241ae7ac489bc2ad",
+  "planFingerprint": "5b0ed8558721bf260b4d2aa6f4798f913f5499b770b016c078f287b6636cd482",
   "planFileHashes": {
     "00-overview.md": "3c802fae34948f5006f09908f1ec15f605e3c07e27318bbbc966e63e2f7bac43",
     "01-yamlengine-area-moves.md": "5f82a061be550c9155b777ebe0d745163976d823b077edc5c6504ec225d1a6d6",
@@ -10,7 +10,7 @@
     "04-jacquard-motif-modules.md": "fc8a680554ce837abf7e87278774972153edbf4df39572231abf83241e700d7a",
     "05-jacquard-motif-prose.md": "8c33747c4f1f78129e88cde4e51ec9b01ee4d9dccc1b4db099ba1ce6dd690825",
     "06-configreg-old-names.md": "ab50824975053580727018379082885717017d17735b4cd650c6cbf44915520c",
-    "07-configsync-cross-pass.md": "1cb9f0444e08476d3a0495baaea0d52a776fc26486c6c721b55ce1108d1503e1",
+    "07-configsync-cross-pass.md": "1030cb028452965b2fe982ad40f835b16ed17842cf69e9145ce212b93e570261",
     "08-configcli-old-names.md": "c091edaf08b8c75e50db026c885528024b821c0ffe34c3dba17c8de47dfcfc84",
     "09-hubreconcile-walk.md": "5698649809d36996560f2b88e90015a000781a2ddd144ea899f8273b429fb893",
     "10-batten-run-seed-moves.md": "1fb19df795375833c791dde2f125f2785b237ae04c9ad237438d07ba21cbb3eb"
@@ -499,6 +499,34 @@
       "cardShas": [
         "f219b61c3b04683e82045d5cc66d47c9c6088a6e"
       ]
+    },
+    "7": {
+      "slug": "configsync-cross-pass",
+      "cards": [
+        "07-configsync-cross-pass"
+      ],
+      "cardHashes": {
+        "07-configsync-cross-pass": "1030cb028452965b2fe982ad40f835b16ed17842cf69e9145ce212b93e570261"
+      },
+      "startSha": "f219b61c3b04683e82045d5cc66d47c9c6088a6e",
+      "kind": "strand",
+      "spawnedAt": "2026-12-02T19:39:40Z",
+      "begunAt": "2026-12-02T19:39:40Z",
+      "endedAt": "2026-12-02T19:46:00Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-configsync-cross-pass",
+        "status": "done",
+        "head_sha": "31648fedaeea1fece68db8893323aac4031c9dd2",
+        "deviations": [
+          "internal/configsync/configsync_test.go",
+          "internal/configsync/crossmove.go"
+        ]
+      },
+      "cardShas": [
+        "31648fedaeea1fece68db8893323aac4031c9dd2"
+      ]
     }
   },
   "attempts": [
@@ -552,13 +580,24 @@
       "strandName": "ly:motif-jacquard-config:weaver",
       "outcome": "done",
       "beganAt": "2026-12-02T19:27:42Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/_lym/weaver/reports/07-configsync-cross-pass-a1.yaml",
+      "strandGuid": "889afe614affac8adaaffb728cf81b08",
+      "strandName": "ly:motif-jacquard-config:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-02T19:39:40Z"
     }
   ],
   "batchEnds": {
     "1": "404a8c82d7dfda5cd528e903c62050c3958807b6",
     "4": "5fd6190f712431dde8b5ef2019e84ded0b273ec4",
     "5": "e51b8f915ccc71ae3ecb901f5e1a1e7708d5e5c0",
-    "6": "f219b61c3b04683e82045d5cc66d47c9c6088a6e"
+    "6": "f219b61c3b04683e82045d5cc66d47c9c6088a6e",
+    "7": "31648fedaeea1fece68db8893323aac4031c9dd2"
   },
-  "lastEnd": "f219b61c3b04683e82045d5cc66d47c9c6088a6e"
+  "lastEnd": "31648fedaeea1fece68db8893323aac4031c9dd2"
 }

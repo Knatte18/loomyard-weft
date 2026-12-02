@@ -1,13 +1,13 @@
 # Card 7 — configsync-cross-pass
 
 **Create:**
-- `plan:internal/configsync#crossLayer` -> `type crossLayer struct`
-- `plan:internal/configsync#moveAcrossModules` -> `func moveAcrossModules(layer crossLayer, apply bool, pending pendingFiles) ([]Result, error)`
-- `plan:internal/configsync#pendingFiles` -> `type pendingFiles map[string][]byte`
-- `plan:internal/configsync#pendingFiles.read` -> `func (p pendingFiles) read(path string) ([]byte, error)`
-- `plan:internal/configsync#retiredStub` -> `func retiredStub(oldModule, newModule string) []byte`
-- `plan:internal/configsync#TestReconcileHubWideAt_MovesAcrossModules` -> `func TestReconcileHubWideAt_MovesAcrossModules(t *testing.T)`
-- `plan:internal/configsync#TestReconcileAll_MovesAcrossModules` -> `func TestReconcileAll_MovesAcrossModules(t *testing.T)`
+- `internal/configsync#crossLayer`
+- `internal/configsync#moveAcrossModules`
+- `internal/configsync#pendingFiles`
+- `internal/configsync#pendingFiles.read`
+- `internal/configsync#retiredStub`
+- `internal/configsync#TestReconcileHubWideAt_MovesAcrossModules`
+- `internal/configsync#TestReconcileAll_MovesAcrossModules`
 
 **Edit:**
 - `internal/configsync#HubWideOptions`
