@@ -1612,7 +1612,7 @@
       "id": 2122,
       "handle": "B8",
       "slug": "task-account-not-inherited",
-      "title": "A task picks its own account instead of inheriting its beam's",
+      "title": "A beam sets its orch's account and its tasks' account apart, both inherited",
       "kind": "note",
       "labels": [
         "bug",
@@ -1623,10 +1623,10 @@
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "Setting a beam's or the prime's account fixes only its own orch session; its tasks keep auto",
-      "body": "## Operator decision (2026-12-02)\n\nA task spawned by a beam, or by the prime, is not bound to its beam's account. `auto`, or an account set on the task itself, decides the task's account, whatever account the beam's own session runs on.\n\n## Seen (2026-12-02)\n\nOn the scribe hub, `beam.account` set to 1 on the prime (P0) put every task under it on account 1: the board showed T1 `account 1 (inherited)`. Moving the orch to one account then moved every task with it.\n\n## Idea\n\nSplit the setting: one key for the account of the beam's or prime's own orch session, and one for its tasks, which defaults to `auto`. A task worktree's own row, set with `lym claude account set`, still wins.",
+      "brief": "Two account settings per beam or project: its own orch session and the tasks under it, each inherited downward",
+      "body": "## Operator decisions (2026-12-02)\n\n- A project or beam can put itself and every task under it on one account, such as P1 and all its tasks on account 2, or the prime (P0) and everything under it on account 1, and the setting is then inherited all the way down.\n- It can also put its own orch session on one account and leave its tasks to `auto` or another account: the orch's account must not force the tasks'.\n\n## Seen (2026-12-02)\n\nOn the scribe hub, `beam.account` set to 1 on the prime (P0) put every task under it on account 1: the board showed T1 `account 1 (inherited)`. The orch's account and its tasks' account cannot be set apart.\n\n## Idea\n\nTwo settings, each inherited down the project and beam tree:\n\n- `account`: the account of the beam's or prime's own orch session.\n- `task_account`: the account of the tasks under it; unset, it follows `account`, so one setting still puts a project and all its tasks on one account.\n\nA nearer project or beam overrides either setting for its subtree, and a task worktree's own row, set with `lym claude account set`, wins over both.",
       "created": "2026-12-02T07:59:35Z",
-      "revised": "2026-12-02T07:59:35Z"
+      "revised": "2026-12-02T08:01:13Z"
     }
   ],
   "prime_owner": "neve",
