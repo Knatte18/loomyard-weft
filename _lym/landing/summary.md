@@ -1,24 +1,33 @@
 # Give every farm run SHELL=/bin/sh and LANG=C.UTF-8
 
-Real-tmux tests failed in bulk on the Septim farm for two reasons in the run environment, as `docs/research/gate/septim-farm-tmux-tier-2026-12-02.md` reports:
+Real-tmux tests fail in bulk on Septim's farm, and the cause is the run's environment, not the sandbox.
+The runner's base environment held only `PATH`, which broke tmux in two ways:
 
-- A farm run had no `SHELL`, and the run user's login shell is `/usr/sbin/nologin`.
-  tmux started every first pane with `nologin`, so the pane exited, the session ended and the test's tmux server went with it.
-- A farm run had no UTF-8 locale, so tmux wrote a tab in `-F` output as `_`, and reed's tab-separated pane lists misparsed.
+- A run has no `SHELL`, and the run user `lymfarm-run` has `/usr/sbin/nologin` as its login shell.
+  Tmux starts a session's first pane with `SHELL` or else the login shell, so the pane exited at once.
+  The session ended and the test's tmux server went with it (`no server running`, `server exited unexpectedly`).
+- A run has no UTF-8 locale, so tmux wrote a tab in `-F` output as `_`, and reed's tab-separated pane lists misparsed.
 
-## Change
-
-- `internal/farmserve/runner.go`: the runner's base environment for builds and commands now holds `SHELL=/bin/sh` and `LANG=C.UTF-8` beside `PATH`, as the named constants `runShell` and `runLocale`.
-  They sit in the base, not in the final override set, so an entry the caller sends still replaces either one.
-- `internal/farmserve/doc.go` states the new base environment.
-- `TestRunnerMode`'s subtest `ACommandGetsTheRunsEnvironmentOverTheSentOne` pins both values in a command's environment.
-  It fails on the old runner, whose base held only `PATH`.
+`runRequest` in `internal/farmserve/runner.go` now starts each command's environment with `SHELL=/bin/sh` and `LANG=C.UTF-8`, after `PATH`.
+They are constants, `runShell` and `runLocale`.
+`internal/farmserve/doc.go` and the `runRequest` comment describe the new base.
 
 ## Design decisions
 
-- No farm measurement is part of this change.
-  The farm runs the `lymfarm` installed beside the caller's `lym`, not a build of this branch, so a farm run before landing measures the old runner.
-  The pass and fail counts of whole real-tmux test packages on the farm are measured separately, once this fix is deployed there.
+- Both variables sit in the base environment, before the caller's sent entries, so a sent entry can still override them.
+  The attempt's final override set is unchanged.
+## Tests
+
+`TestRunnerMode`'s subtest `ACommandGetsTheRunsEnvironmentOverTheSentOne` now pins `SHELL` and `LANG` in the environment a command sees.
+The test builds its own `lymfarm` binary with `lymbin.BuildFarm` and observes the environment inside its namespaced run.
+By reading the code, the new assertions would fail against a runner that sets only `PATH`; no such run was made.
+The runner's environment is observable only inside that binary, so no narrower seam was added.
+
+## To check by hand
+
+No run on Septim's farm was made for this change: the farm runs the installed `lymfarm`, not this branch's build, so a run before the merge would measure the old runner.
+After this is deployed, run a whole real-tmux package on the farm, for example `./internal/reedengine`, and confirm that its tmux tests pass.
+No pass or fail counts are recorded here.
 
 ## Merge danger
 
