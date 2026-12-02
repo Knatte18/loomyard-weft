@@ -1,0 +1,16 @@
+{
+  "slug": "window-wrong-desktop",
+  "handle": "T15",
+  "title": "A run window opened on desktop B4 while B3 had room",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4077c38ff2c7fa80d39d31f02b9f8d2de3e8bd4d",
+  "landing_time": "2026-12-02T10:35:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
