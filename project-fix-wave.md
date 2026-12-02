@@ -1,6 +1,6 @@
 # P5 Fixes: bug and enhancement notes bundled into darn tasks by package
 
-Rendered 2026-12-02 10:09 UTC; every age below is as of then.
+Rendered 2026-12-02 10:10 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`fix-wave`](design-fix-wave.md) · Age 19h · Owner `neve`
@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) | darn | landing · Finalize | neve |  | 1d<br>32m | loom |
 | T13 | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | darn | Darn-Write | neve |  | 1d<br>32m | shuttle, pattern |
-| T15 | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | darn | starting · Open-Window | neve |  | 1d<br>32m | termwindow, desktop |
+| T15 | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | darn | starting · Open-IDE | neve |  | 1d<br>32m | termwindow, desktop |
 
 ## Ready (1)
 

@@ -1,6 +1,6 @@
 # A run window opened on desktop B4 while B3 had room
 
-`window-wrong-desktop` · Task · bug, termwindow, desktop · starting · Open-Window
+`window-wrong-desktop` · Task · bug, termwindow, desktop · starting · Open-IDE
 
 ## Seen
 
