@@ -1,6 +1,6 @@
 # reedengine tests type tmux answers by hand into fakeTmux
 
-`reed-faketmux-stand-in` · Task · enhancement, reed, testkit · running · Describe
+`reed-faketmux-stand-in` · Task · enhancement, reed, testkit · landing · Finalize
 
 ## Seen (2026-12-01)
 
