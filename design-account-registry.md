@@ -1,6 +1,6 @@
 # A machine-wide Claude account registry, lym claude login and run, and one desktop launcher per registered account
 
-`account-registry` · Task · feature, claude, cwd, shuttle, desktop · running · Code-Burler-Fix
+`account-registry` · Task · feature, claude, cwd, shuttle, desktop · running · Code-Bouncer
 
 Decision record: [Sketch](decision-account-registry.md)
 
