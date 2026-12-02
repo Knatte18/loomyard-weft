@@ -1,0 +1,14 @@
+{
+  "session_id": "68cd9a7b-982a-45ad-8d5f-2992a771c987",
+  "row": "Discussion-Burler-Fix",
+  "role": "discussion-burler-fix",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 74,
+  "cache_write_tokens": 226938,
+  "cache_read_tokens": 2657175,
+  "output_tokens": 40243,
+  "cost_usd": 2.794255,
+  "started": "2026-12-02T13:29:58Z",
+  "ended": "2026-12-02T13:34:17Z"
+}
