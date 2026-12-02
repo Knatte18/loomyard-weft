@@ -16,20 +16,20 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) | motif | Discussion-Burler-Review | neve |  | 59m<br>10m | config, loom, weaver, webster |
 | T12 | **No board verb lists a project's members, so sessions guess from JSON greps** | [`board-project-members`](design-board-project-members.md) | darn · light | landing · Finalize | neve |  | 21h<br>33m | board |
-| T33 | **A run profile can set the plan writer lens fan, or turn it off**<br>• Open tapestry.plan.lenses to the local layer so a profile can bench the plan writer with and without its forks | [`plan-lenses-profile-key`](design-plan-lenses-profile-key.md) | darn | starting · Worktree-Create | neve |  | 49m<br>3m | loom, profiles, weaver, config |
+| T33 | **A run profile can set the plan writer lens fan, or turn it off**<br>• Open tapestry.plan.lenses to the local layer so a profile can bench the plan writer with and without its forks | [`plan-lenses-profile-key`](design-plan-lenses-profile-key.md) | darn | starting · Open-Window | neve |  | 49m<br>3m | loom, profiles, weaver, config |
 
 ## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light | T2 |  |  | 2d<br>33m | webster |
-| T13 | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | T6 |  |  | 1d<br>8m | fabric, shuttle |
+| T13 | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | T6 |  |  | 1d<br>9m | fabric, shuttle |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn | T8 |  |  | 1d<br>32m | loom, dobby, batten, tender |
+| T1 | **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn | T8 |  |  | 1d<br>33m | loom, dobby, batten, tender |
 
 ## Research (1)
 
