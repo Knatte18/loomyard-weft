@@ -1,9 +1,9 @@
 # P5 Fixes: bug and enhancement notes bundled into darn tasks by package
 
-Rendered 2026-12-02 11:01 UTC; every age below is as of then.
+Rendered 2026-12-02 11:04 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`fix-wave`](design-fix-wave.md) · Age 19h · Owner `neve`
+[`fix-wave`](design-fix-wave.md) · Age 20h · Owner `neve`
 
 Groups the darn tasks bundled from the board's bug and enhancement notes, each bundle holding notes whose fixes touch the same packages (operator, 2026-12-01).
 Each triage of the root project's notes adds its tasks here (operator, 2026-12-02).
