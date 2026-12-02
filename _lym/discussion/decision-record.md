@@ -47,4 +47,13 @@ the operator decided on 2026-12-01 that tests stop covering every corner one by 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - applycodeprofile-drifts-from-load-checks (class design, severity MEDIUM, open in rounds 1)
+  - applycodeprofile-refusals-untested (class design, severity MEDIUM, open in rounds 1)
+  - merge-danger-door-two-way (class consistency, severity MEDIUM, open in rounds 1)
+  - runprofile-doc-budget-only (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
