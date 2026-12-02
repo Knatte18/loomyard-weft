@@ -1,0 +1,17 @@
+{
+  "slug": "account-usage-ledger",
+  "handle": "T23",
+  "title": "Claude account usage moves machine-wide, and every launch's status line records its account, kind, model and launch in a session ledger and sample log",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "24e3cc74e64c0028c64482cb56706ab09dcc006b",
+  "landing_time": "2026-12-02T19:33:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
