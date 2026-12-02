@@ -1133,44 +1133,6 @@
       "revised": "2026-12-02T07:09:50Z"
     },
     {
-      "id": 2109,
-      "handle": "B6",
-      "slug": "farm-update-refusal-wording",
-      "title": "Farm update refusals name a step that does not resend the update",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Some update refusals tell the caller to start the farm again from its shortcut, which does not resend the update",
-      "body": "## Seen (2026-12-02)\n\nThe Code-Bouncer review of `farm-self-update` rejected it at MEDIUM at most: some of the farm server's update refusals tell the caller to start the farm again from its shortcut, and that step does not resend the update.\n\n## Idea\n\nName a way forward in each update refusal that brings the farm to the caller's build.",
-      "created": "2026-12-02T07:26:29Z",
-      "revised": "2026-12-02T07:26:29Z",
-      "project": "gate-farm"
-    },
-    {
-      "id": 2110,
-      "handle": "B7",
-      "slug": "farm-update-keeps-one-refusal",
-      "title": "The farm update record keeps only one refused build",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The farm server records a single refused build, so an earlier refusal is lost when another build is refused",
-      "body": "## Seen (2026-12-02)\n\nThe Code-Bouncer review of `farm-self-update` rejected it at MEDIUM at most: the farm server's update record keeps only one refused build, so a second refused build overwrites the first.\n\n## Idea\n\nKeep each refused build in the update record, bounded, so the refusal a caller meets names its own build.",
-      "created": "2026-12-02T07:26:30Z",
-      "revised": "2026-12-02T07:26:30Z",
-      "project": "gate-farm"
-    },
-    {
       "id": 2111,
       "handle": "E14",
       "slug": "claude-accounts-named-no-default",
@@ -1497,23 +1459,27 @@
     },
     {
       "id": 2124,
-      "handle": "E15",
-      "slug": "farm-tier-parallel-per-farm",
-      "title": "Per-tier farm parallelism keyed to the farm machine",
-      "kind": "note",
+      "handle": "T4",
+      "slug": "farm-refusals-and-tier-counts",
+      "title": "Farm update refusals name a working way forward and keep each build; per-tier counts keyed to the farm",
+      "kind": "task",
       "labels": [
+        "bug",
         "enhancement",
         "farm",
         "gate",
         "config"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "farm-silence-and-parallel"
+      ],
       "isolated": false,
-      "brief": "gate.farm.tier_parallel is one hub-side map for whichever farm is held; key it per farm once a hub holds several",
-      "body": "## Seen (2026-12-02)\n\n`farm-silence-and-parallel`'s Code-Bouncer round 1 found that `gate.farm.tier_parallel` is one hub-side map keyed by tier alone.\nIt applies to whichever farm the hub holds, with the override on the hub machine's layer;\nthe default per-tier counts come from the farm's own Hello.\nThe orch kept that design for the run, since the run's scope was closed.\n\n## Idea\n\nKey the per-tier override to the farm, once a hub can hold more than one farm:\neither the farm sends its per-tier counts in its Hello from a setting on the farm machine,\nor the hub's map gains the farm machine as a level, `gate.farm.tier_parallel.\u003cfarm machine\u003e.\u003ctier\u003e`,\nand the tier run reads the entry of the farm it holds.\n",
-      "created": "2026-12-02T09:02:35Z",
-      "revised": "2026-12-02T09:02:35Z",
+      "brief": "Two farm update refusal bugs and the per-farm tier_parallel override, in the farm server and the gate farm caller",
+      "body": "Three farm findings from the reviews of `farm-self-update` and `farm-silence-and-parallel`, bundled by the operator (2026-12-02).\n\n## Update refusals name a working way forward (bug)\n\nThe Code-Bouncer review of `farm-self-update` found that some of the farm server's update refusals tell the caller to start the farm again from its shortcut,\nand that step does not resend the update.\nEach update refusal names a way forward that brings the farm to the caller's build.\n\n## The update record keeps each refused build (bug)\n\nThe same review found that the farm server's update record keeps only one refused build,\nso a second refused build overwrites the first.\nKeep each refused build in the update record, bounded, so the refusal a caller meets names its own build.\n\n## Per-tier parallelism keyed to the farm\n\n`farm-silence-and-parallel` built `gate.farm.tier_parallel` as one hub-side map keyed by tier alone.\nIt applies to whichever farm the hub holds, with the override on the hub machine's layer;\nthe default per-tier counts come from the farm's own Hello.\nKey the per-tier override to the farm instead, so a second farm paired later does not inherit another farm's counts:\neither the farm sends its per-tier counts in its Hello from a setting on the farm machine,\nor the hub's map gains the farm machine as a level, `gate.farm.tier_parallel.\u003cfarm machine\u003e.\u003ctier\u003e`,\nand the tier run reads the entry of the farm it holds.\nDiscussion chooses between the two.\n",
+      "status": "draft",
+      "created": "2026-12-02T07:26:29Z",
+      "revised": "2026-12-02T09:14:20Z",
       "project": "gate-farm"
     }
   ],
