@@ -1,10 +1,8 @@
 # One runner registry per fabriccore action kind, with the ownership token store and the destructive runners in destroy.go, used by the first verbs
 
-`fabric-runners-first` · Task · enhancement, fabric · starting · Seed-Child
+`fabric-runners-first` · Task · enhancement, fabric · starting · Seed-IDE
 
 Decision record: [Sketch](decision-fabric-runners-first.md)
-
-Depends on: [`fabric-reader-rest`](design-fabric-reader-rest.md)
 
 Filed from the Sketch `fabric-engine-redesign`.
 
