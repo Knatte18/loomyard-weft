@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **A farm takes a new server build without the 10-minute gap**<br>• Drop DefaultUpdateEvery: a deploy reaches the farm as soon as its runs drain | [`farm-update-no-gap`](design-farm-update-no-gap.md) | `auto` | 4m<br>4m | farm, gate |
+| E2 |  | **A farm takes a new server build without the 10-minute gap**<br>• Drop DefaultUpdateEvery: a deploy reaches the farm as soon as its runs drain | [`farm-update-no-gap`](design-farm-update-no-gap.md) | `auto` | 5m<br>5m | farm, gate |
 | E4 |  | **A farm lease hosts the budget re-run of its own attempt** | [`farm-lease-budget-rerun`](design-farm-lease-budget-rerun.md) | `auto` | 2h<br>2h | gate |
 | E11 |  | **One script on Septim, and lym on Neve starts the farm over SSH** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) | `auto` | 1d<br>2h | farm, gate |
 
