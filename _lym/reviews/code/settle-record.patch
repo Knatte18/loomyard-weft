@@ -1,0 +1,597 @@
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 2c2542d4e..ffe443e67 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -937,6 +937,8 @@ Examples:
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Remove a task by slug, numeric ID or handle. Errors if the task is not found.
+ Its handle's number is free for the next entry of its letter.
++A project is refused while a member that is not done names it, and the refusal names each such member.
++A change of its kind away from project, by upsert, is judged the same way.
+ 
+ Fields:
+   "slug"   string  — task slug (one of slug, id or handle)
+@@ -971,6 +973,8 @@ Examples:
+ 		Long: `Fetch a single task by slug, numeric ID or handle. Returns {"task":null} if not found (not an error).
+ The result is the envelope {"task": {...}}, which the discussion stencil reads.
+ A task's "owner_machine" is the machine that owns it: the owner it reads as through its beam, or through root.
++A project's envelope also carries "members", the entries whose project is this one, in README order:
++"open" holds those not done and "done" the done ones, each member as its handle, slug, kind and status.
+ --body writes the entry's body alone, verbatim, with no envelope; an empty body writes nothing.
+ With --body a target that does not exist is an error, since there is no task:null to print.
+ A task whose run's Discussion was approved carries "discussed": true, and --record writes its stored
+@@ -1044,9 +1048,17 @@ Examples:
+ 					if err != nil {
+ 						return outputError(out, err.Error())
+ 					}
+-					return outputGetTask(out, &task, parentBeam)
++					var members *projectMembers
++					if task.Kind == boardengine.KindProject {
++						listed, err := board().ListMembersBrief(task.Slug, nil)
++						if err != nil {
++							return outputError(out, err.Error())
++						}
++						members = splitMembers(listed)
++					}
++					return outputGetTask(out, &task, parentBeam, members)
+ 				}
+-				return outputGetTask(out, nil, "") // task: null in JSON output
++				return outputGetTask(out, nil, "", nil) // task: null in JSON output
+ 			})(cmd, args)
+ 		},
+ 	}
+@@ -1055,7 +1067,7 @@ Examples:
+ 
+ 	var listText bool
+ 	var listLabels []string
+-	var listSort string
++	var listSort, listProject string
+ 	listCmd := &cobra.Command{
+ 		Use:         "list",
+ 		Short:       "list all tasks with computed fields",
+@@ -1065,7 +1077,7 @@ beside "prime_owner", the machine that owns the hub's prime ("" when none is rec
+ A task's "owner_machine" is its effective owner, its beam's or root's; only a beam project records one.
+ With --text, print a "prime owner: <machine>" line ("none" when none is recorded),
+ then the compact one-line-per-task listing (handle, kind, priority, age, time since last revision, slug, title, labels,
+-the account, "after <slugs>" naming the dependencies not yet met,
++"project <slug>" for an entry under a project, the account, "after <slugs>" naming the dependencies not yet met,
+ "q<n>" for a released task's place in its release queue, [status]) instead of JSON; errors stay JSON.
+ The account column reads "account <value>", marked "(inherited)" when set above the entry,
+ and ", runs on <n>" when its worktree here runs under another account or under "auto";
+@@ -1073,9 +1085,13 @@ a lookup that does not resolve says so there.
+ A released task's "queue" is its 1-based place in its parent's release queue, the order its parent starts tasks in;
+ "lym board queue" moves it.
+ An entry's "pending" lists its dependencies not yet met, a note's included.
+-Without --label, the --text listing shows the root project, the prime, as a P0 row with slug root
++An entry's "project" is the slug of the project it belongs to, absent for an entry under no project.
++Without --label or --project, the --text listing shows the root project, the prime, as a P0 row with slug root
+ before the first project, note or done entry, and last under --sort; the JSON "tasks" array holds no root row.
+ An entry's "parent_beam" is the slug of the beam above it, "root" when the prime is its parent.
++--project <slug> keeps only the entries whose project is that project, open and done;
++--project root keeps the entries under no project, or whose project names no project on the board;
++a slug that names no project is refused.
+ --label <name> keeps only entries carrying that label; repeat it to require several (AND).
+ A label that is in neither ` + boardKeyName("types") + ` nor ` + boardKeyName("labels") + ` and that no entry carries is refused.
+ --sort age lists the oldest entries first, --sort revised the longest unrevised first;
+@@ -1085,9 +1101,16 @@ Examples:
+   lym board list
+   lym board list --text
+   lym board list --text --sort age
++  lym board list --text --project my-project
+   lym board list --label bug --label enhancement`,
+ 		RunE: clihelp.WrapRun(func(out io.Writer, args []string) int {
+-			tasks, err := board().ListTasksBrief(listLabels)
++			var tasks []boardengine.BriefTask
++			var err error
++			if listProject != "" {
++				tasks, err = board().ListMembersBrief(listProject, listLabels)
++			} else {
++				tasks, err = board().ListTasksBrief(listLabels)
++			}
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+@@ -1101,9 +1124,10 @@ Examples:
+ 			if !listText {
+ 				return output.Ok(out, map[string]any{"prime_owner": primeOwner, "tasks": tasks})
+ 			}
+-			// A label filter keeps only entries carrying the label, and the root carries none.
++			// A label filter keeps only entries carrying the label, and the root carries none;
++			// a project filter keeps only that project's members, and the root is no entry's member.
+ 			// The root has no dates, so a date-sorted listing puts it last, as it does any undated entry.
+-			if len(listLabels) == 0 {
++			if len(listLabels) == 0 && listProject == "" {
+ 				if listSort != "" {
+ 					tasks = append(tasks, boardengine.RootProjectBrief())
+ 				} else {
+@@ -1119,6 +1143,7 @@ Examples:
+ 	listCmd.Flags().BoolVar(&listText, "text", false, "print the compact one-line-per-task listing instead of JSON")
+ 	listCmd.Flags().StringVar(&listSort, "sort", "", "order by date instead of README order: age (oldest first) or revised (longest unrevised first)")
+ 	listCmd.Flags().StringArrayVar(&listLabels, "label", nil, "keep only entries carrying this label; repeatable, all must match")
++	listCmd.Flags().StringVar(&listProject, "project", "", "keep only the members of this project, or with root the entries under no project or a project not on the board")
+ 
+ 	listFullCmd := &cobra.Command{
+ 		Use:         "list-full",
+@@ -1514,7 +1539,8 @@ func outputSuccessWithTask(out io.Writer, task boardengine.Task, notice string)
+ // parentBeam is the slug of the beam the entry belongs to, empty when the prime is its parent;
+ // the envelope prints the prime as boardengine.RootSubject, since an empty value reads as no beam.
+ // The task carries "discussed": true when its run's Discussion was approved, and no discussed key otherwise.
+-func outputGetTask(out io.Writer, task *boardengine.Task, parentBeam string) int {
++// A non-nil members is written as "members", and a nil one writes no members key.
++func outputGetTask(out io.Writer, task *boardengine.Task, parentBeam string, members *projectMembers) int {
+ 	envelope := map[string]any{"task": task}
+ 	if task != nil {
+ 		if parentBeam == "" {
+@@ -1522,9 +1548,41 @@ func outputGetTask(out io.Writer, task *boardengine.Task, parentBeam string) int
+ 		}
+ 		envelope["parent_beam"] = parentBeam
+ 	}
++	if members != nil {
++		envelope["members"] = members
++	}
+ 	return output.Ok(out, envelope)
+ }
+ 
++// projectMember is one member of a project as `get` prints it.
++type projectMember struct {
++	Handle string  `json:"handle,omitempty"`
++	Slug   string  `json:"slug"`
++	Kind   string  `json:"kind"`
++	Status *string `json:"status,omitempty"`
++}
++
++// projectMembers is a project's members as `get` prints them, the done ones apart from the open ones.
++// Both lists print as arrays, empty for none, so an empty project reads as such.
++type projectMembers struct {
++	Open []projectMember `json:"open"`
++	Done []projectMember `json:"done"`
++}
++
++// splitMembers returns members split into the open ones and the done ones, each list keeping the order given.
++func splitMembers(members []boardengine.BriefTask) *projectMembers {
++	split := &projectMembers{Open: []projectMember{}, Done: []projectMember{}}
++	for _, member := range members {
++		row := projectMember{Handle: member.Handle, Slug: member.Slug, Kind: member.Kind, Status: member.Status}
++		if boardengine.IsDoneStatus(member.Status) {
++			split.Done = append(split.Done, row)
++		} else {
++			split.Open = append(split.Open, row)
++		}
++	}
++	return split
++}
++
+ // outputListBrief writes {"ok":true,"tasks":[...]} with BriefTask objects with exit code 0.
+ func outputListBrief(out io.Writer, tasks []boardengine.BriefTask) int {
+ 	return output.Ok(out, map[string]any{"tasks": tasks})
+diff --git a/internal/boardcli/cli_test.go b/internal/boardcli/cli_test.go
+index 0ce8d284b..8028a64dd 100644
+--- a/internal/boardcli/cli_test.go
++++ b/internal/boardcli/cli_test.go
+@@ -151,6 +151,7 @@ func TestCLI(t *testing.T) {
+ 		{"Profiles", stepProfiles},
+ 		{"SiblingWarning", stepSiblingWarning},
+ 		{"Projects", stepProjects},
++		{"ProjectMembers", stepProjectMembers},
+ 		{"ProjectRelease", stepProjectRelease},
+ 	}
+ 	for _, step := range steps {
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 2f2b3d397..013ffc5e6 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -24,6 +24,10 @@
+ // `get` and `list` carry an entry's `parent_beam`, `root` when the prime is the parent.
+ // `list` names the machine that owns the hub's prime as `prime_owner`.
+ // `list` carries each released task's place in its parent's release queue as `queue`, and `queue` moves a task in it.
++// `get` on a project carries its `members`, open apart from done, read from each entry's `project` field.
++// `list --project <slug>` keeps only that project's members, `root` naming the entries under no project,
++// and those whose project names no project on the board.
++// `remove` refuses a project while a member that is not done names it.
+ //
+ // `upsert --body-file <path>` reads `body` from a file, or from stdin when the path is `-`;
+ // it is refused beside a payload `body`, and refused when the file holds a CLI error envelope line.
+@@ -51,7 +55,8 @@
+ // `promote` takes `--recipe <name>`, `--account <value>` and an optional `depends_on`, all set in the promotion's write.
+ // The promoted task keeps the note's own `depends_on` unless the payload gives one.
+ // `list --text` ends the row of an entry, task or note, that waits on an unmet dependency with `after` and those slugs.
+-// It also shows each entry's resolved account after the labels, as `account <value>`.
++// It shows an entry's project after the labels, as `project <slug>`,
++// and each entry's resolved account after that, as `account <value>`.
+ // The cell is marked `(inherited)` when a place above the entry sets the value.
+ // A task's cell may end in `, runs on <n>`, for a task whose worktree is on this machine.
+ // It does so when that worktree runs under another account than the value, or under `auto`.
+diff --git a/internal/boardcli/text.go b/internal/boardcli/text.go
+index ad9269af3..effecaafc 100644
+--- a/internal/boardcli/text.go
++++ b/internal/boardcli/text.go
+@@ -22,6 +22,7 @@ const sketchesHeading = "sketches:"
+ // RenderCompact renders the entries as a compact listing, one line per entry, in the order given.
+ // Each line holds the handle, kind, priority, age, time since last revision, slug and title;
+ // the labels follow, joined by commas.
++// An entry under a project then shows "project" and the project's slug, a column left out when no entry has a project.
+ // An entry that waits on a dependency not yet met then shows "after" and those dependencies' slugs, joined by commas;
+ // the column is left out when no entry waits.
+ // A released task then shows "q" and its place in its release queue, a column left out when no entry is queued.
+@@ -35,7 +36,7 @@ const sketchesHeading = "sketches:"
+ // The ages are as of now, blank for an unknown date, and each age column is left out when no entry has that date.
+ // Empty input renders as the empty string.
+ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, now time.Time) string {
+-	var handleWidth, kindWidth, priorityWidth, ageWidth, revisedWidth, slugWidth, titleWidth, labelsWidth, accountWidth, afterWidth, queueWidth int
++	var handleWidth, kindWidth, priorityWidth, ageWidth, revisedWidth, slugWidth, titleWidth, labelsWidth, projectWidth, accountWidth, afterWidth, queueWidth int
+ 	for _, t := range tasks {
+ 		handleWidth = max(handleWidth, utf8.RuneCountInString(t.Handle))
+ 		kindWidth = max(kindWidth, utf8.RuneCountInString(t.Kind))
+@@ -45,6 +46,7 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 		slugWidth = max(slugWidth, utf8.RuneCountInString(t.Slug))
+ 		titleWidth = max(titleWidth, utf8.RuneCountInString(t.Title))
+ 		labelsWidth = max(labelsWidth, utf8.RuneCountInString(strings.Join(t.Labels, ",")))
++		projectWidth = max(projectWidth, utf8.RuneCountInString(projectText(t)))
+ 		accountWidth = max(accountWidth, utf8.RuneCountInString(accounts[t.Slug]))
+ 		afterWidth = max(afterWidth, utf8.RuneCountInString(afterText(t)))
+ 		queueWidth = max(queueWidth, len(queueText(t)))
+@@ -69,6 +71,9 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 		line += pad(t.Slug, slugWidth) + columnGap +
+ 			pad(t.Title, titleWidth) + columnGap +
+ 			pad(strings.Join(t.Labels, ","), labelsWidth)
++		if projectWidth > 0 {
++			line += columnGap + pad(projectText(t), projectWidth)
++		}
+ 		if accountWidth > 0 {
+ 			line += columnGap + pad(accounts[t.Slug], accountWidth)
+ 		}
+@@ -95,6 +100,15 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 	return sb.String()
+ }
+ 
++// projectText returns the listing's project cell of t:
++// "project" and its project's slug, or "" when it is under no project.
++func projectText(t boardengine.BriefTask) string {
++	if t.Project == "" {
++		return ""
++	}
++	return "project " + t.Project
++}
++
+ // afterText returns the listing's after cell of t:
+ // "after" and the slugs of its unmet dependencies, or "" when it waits on none.
+ func afterText(t boardengine.BriefTask) string {
+diff --git a/internal/boardcli/verbs_test.go b/internal/boardcli/verbs_test.go
+index 3e635cc42..982a64ce7 100644
+--- a/internal/boardcli/verbs_test.go
++++ b/internal/boardcli/verbs_test.go
+@@ -672,6 +672,74 @@ func stepProjects(t *testing.T, f *cliFixture) {
+ 	}
+ }
+ 
++// stepProjectMembers drives the verbs that say what a project holds.
++// get on the project lists its members, open apart from done.
++// list --project keeps only its members, in JSON and --text.
++// list --text shows each member's project; remove refuses the project while a member is open, naming it.
++func stepProjectMembers(t *testing.T, f *cliFixture) {
++	mustUpsert(t, `{"slug":"proj","title":"Proj","kind":"project","labels":["bug"]}`)
++	mustUpsert(t, `{"slug":"open-task","title":"Open","kind":"task","labels":["bug"],"project":"proj"}`)
++	mustUpsert(t, `{"slug":"idea","title":"Idea","kind":"note","labels":["bug"],"project":"proj"}`)
++	mustUpsert(t, `{"slug":"landed","title":"Landed","kind":"task","labels":["bug"],"project":"proj"}`)
++	runJSON(t, 0, "set-status", `{"slug":"landed","status":"done"}`)
++	mustUpsert(t, `{"slug":"outside","title":"Outside","kind":"task","labels":["bug"]}`)
++
++	membersOf := func(group any) (slugs, kinds []string) {
++		for _, entry := range group.([]any) {
++			member := entry.(map[string]any)
++			if handle, _ := member["handle"].(string); handle == "" {
++				t.Errorf("get proj: member %v has no handle", member)
++			}
++			slugs = append(slugs, member["slug"].(string))
++			kinds = append(kinds, member["kind"].(string))
++		}
++		return slugs, kinds
++	}
++	members, _ := runJSON(t, 0, "get", "proj")["members"].(map[string]any)
++	if slugs, kinds := membersOf(members["open"]); !slices.Equal(slugs, []string{"open-task", "idea"}) || !slices.Equal(kinds, []string{"task", "note"}) {
++		t.Errorf("get proj: open members = %v %v; want [open-task idea] [task note]", slugs, kinds)
++	}
++	done := members["done"].([]any)
++	if len(done) != 1 || done[0].(map[string]any)["slug"] != "landed" || done[0].(map[string]any)["status"] != "done" {
++		t.Errorf("get proj: done members = %v; want landed with status done", done)
++	}
++	if _, has := runJSON(t, 0, "get", "outside")["members"]; has {
++		t.Errorf("get outside: envelope has members; want none for a task")
++	}
++
++	if got := slugsOf(t, runJSON(t, 0, "list", "--project", "proj")); !slices.Equal(got, []string{"open-task", "idea", "landed"}) {
++		t.Errorf("list --project proj: slugs = %v; want [open-task idea landed]", got)
++	}
++	if got := slugsOf(t, runJSON(t, 0, "list", "--project", "root")); !slices.Equal(got, []string{"outside", "proj"}) {
++		t.Errorf("list --project root: slugs = %v; want [outside proj]", got)
++	}
++
++	exitCode, stdout := runCLI(t, "list", "--text", "--project", "proj")
++	lines := strings.Split(strings.TrimRight(stdout, "\n"), "\n")
++	if exitCode != 0 || len(lines) != 4 {
++		t.Fatalf("list --text --project proj: exit %d, stdout %q; want exit 0, the prime-owner line and three member rows", exitCode, stdout)
++	}
++	for _, line := range lines[1:] {
++		if !strings.Contains(line, "project proj") {
++			t.Errorf("list --text --project proj: row %q; want it to show project proj", line)
++		}
++	}
++	_, stdout = runCLI(t, "list", "--text")
++	for _, line := range strings.Split(stdout, "\n") {
++		if strings.Contains(line, " outside ") && strings.Contains(line, "project ") {
++			t.Errorf("list --text: row %q of an entry under no project shows a project", line)
++		}
++	}
++
++	msg, _ := runJSON(t, 1, "remove", "proj")["error"].(string)
++	if !strings.Contains(msg, "open-task") || !strings.Contains(msg, "idea") || strings.Contains(msg, "landed") {
++		t.Errorf("remove proj: error = %q; want it to name open-task and idea and not the done landed", msg)
++	}
++	runJSON(t, 0, "upsert", `{"slug":"open-task","project":""}`)
++	runJSON(t, 0, "remove", "idea")
++	runJSON(t, 0, "remove", "proj")
++}
++
+ // formatNumber renders a decoded JSON integer without a fractional part.
+ func formatNumber(f float64) string {
+ 	b, _ := json.Marshal(int(f))
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 870d1c6d8..54bf8b884 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -495,6 +495,44 @@ func (b *Board) ListTasksBrief(labels []string) ([]BriefTask, error) {
+ 	return store.ListTasksBrief(labels), nil
+ }
+ 
++// ListMembersBrief returns the members of project that carry every label in labels, in README order.
++// A member is an entry whose project field names project.
++// RootSubject names the root, whose members name no project or a project the board no longer holds.
++// A done member of a removed project is such a member.
++// It refuses a project that is neither RootSubject nor the slug of a project entry.
++func (b *Board) ListMembersBrief(project string, labels []string) ([]BriefTask, error) {
++	store := NewStore("")
++	if _, statErr := os.Stat(b.boardPath); !os.IsNotExist(statErr) {
++		loadedStore, err := b.loadStore()
++		if err != nil {
++			return nil, err
++		}
++		store = loadedStore
++	}
++	projectSlugs := make(map[string]bool)
++	for _, task := range store.Tasks() {
++		if task.Kind == KindProject {
++			projectSlugs[task.Slug] = true
++		}
++	}
++	isMember := func(brief BriefTask) bool { return brief.Project == project }
++	if project == RootSubject {
++		isMember = func(brief BriefTask) bool { return !projectSlugs[brief.Project] }
++	} else if !projectSlugs[project] {
++		return nil, fmt.Errorf("%q names no project on the board: name a project's slug, or %s for the entries under no project; `lym board list --text` lists the projects", project, RootSubject)
++	}
++	if err := b.checkFilterLabels(store, labels); err != nil {
++		return nil, err
++	}
++	members := []BriefTask{}
++	for _, brief := range store.ListTasksBrief(labels) {
++		if isMember(brief) {
++			members = append(members, brief)
++		}
++	}
++	return members, nil
++}
++
+ // ListTasksFull returns every task with all its fields, or nil when the board directory is absent.
+ func (b *Board) ListTasksFull() ([]Task, error) {
+ 	if _, err := os.Stat(b.boardPath); os.IsNotExist(err) {
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 69f67f789..0f525e752 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -30,6 +30,11 @@
+ // A change of project on an entry whose pair exists is refused naming `lym batten cancel <slug> --remove`.
+ // Config.PairExists reports whether a pair exists, and nil reads as absent for every entry.
+ // Prune keeps a done project while an entry the same prune does not remove names it in project.
++// A remove of a project, or a change of its kind away from project, is refused while a member is not done.
++// A member is an entry the write leaves that names the project, and the refusal names each one.
++// A merge whose remove_slugs names a project is refused while any surviving entry, done or not, names it.
++// Board.ListMembersBrief lists a project's members, or the root's under RootSubject, read from the project field alone.
++// The root's members also include an entry whose project names no project on the board.
+ //
+ // The beam flag marks a project as a beam, and only the beam verbs write it.
+ // A payload may carry beam only as the entry's stored value, which is dropped as a no-op; any other value is refused.
+diff --git a/internal/boardengine/project.go b/internal/boardengine/project.go
+index 246293863..52659b1c3 100644
+--- a/internal/boardengine/project.go
++++ b/internal/boardengine/project.go
+@@ -7,6 +7,7 @@ package boardengine
+ import (
+ 	"fmt"
+ 	"slices"
++	"strings"
+ )
+ 
+ // checkProjectRules refuses a write that leaves a project in a state its rules forbid.
+@@ -15,6 +16,7 @@ import (
+ // pairExists reports whether an entry's pair exists on this machine; nil reads every pair as absent.
+ // An entry is judged only for a field the write sets or changes, an entry new to the board counting as set,
+ // so a stored state that is now refused keeps taking unrelated writes.
++// A project the write removes, or changes to another kind, is judged against the members the write leaves.
+ func checkProjectRules(loaded, after []Task, pairExists func(slug string) bool) error {
+ 	loadedBySlug := make(map[string]Task, len(loaded))
+ 	for _, task := range loaded {
+@@ -41,9 +43,38 @@ func checkProjectRules(loaded, after []Task, pairExists func(slug string) bool)
+ 			}
+ 		}
+ 	}
++	for _, project := range loaded {
++		kept, stays := afterBySlug[project.Slug]
++		if project.Kind != KindProject || (stays && kept.Kind == KindProject) {
++			continue
++		}
++		if err := checkRemovedProject(project.Slug, after); err != nil {
++			return err
++		}
++	}
+ 	return nil
+ }
+ 
++// checkRemovedProject refuses taking the project slug off the board when an entry in after names it as its project.
++// A removal and a change of kind both take it off.
++// Only an entry that is not done counts, and the refusal names each such member by handle and slug.
++// A done member does not hold the removal back, and it keeps its project field.
++func checkRemovedProject(slug string, after []Task) error {
++	var open []string
++	for _, task := range after {
++		if task.Project == slug && !isDone(task) {
++			open = append(open, strings.TrimSpace(task.Handle+" "+task.Slug))
++		}
++	}
++	if len(open) == 0 {
++		return nil
++	}
++	return fmt.Errorf("project %q has open members %s, which would be left naming no project: "+
++		"move each to another project with `lym board upsert '{\"slug\":\"<member>\",\"project\":\"<project>\"}'`, "+
++		"or out of every project with \"project\":\"\", or remove it, then remove the project or change its kind",
++		slug, strings.Join(open, ", "))
++}
++
+ // checkBeamPayload judges the beam key of an upsert payload against the entry's stored flag.
+ // The entry counts as new when the store holds none.
+ // A value equal to the stored one, false for a new entry, is a no-op and is dropped from fields;
+diff --git a/internal/boardengine/project_test.go b/internal/boardengine/project_test.go
+index 82cedc1ec..706e8a858 100644
+--- a/internal/boardengine/project_test.go
++++ b/internal/boardengine/project_test.go
+@@ -213,3 +213,91 @@ func TestProjectRules_Membership(t *testing.T) {
+ 		}
+ 	})
+ }
++
++// TestProjectMembers pins that ListMembersBrief lists the entries whose project field names a project or the root.
++// It also pins that ListMembersBrief refuses a name that is no project.
++// Removing a project is refused while a member is open, naming each.
++// The removal passes once every member is done.
++func TestProjectMembers(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	sortedSlugs := func(briefs []boardengine.BriefTask) []string {
++		slugs := make([]string, len(briefs))
++		for i, brief := range briefs {
++			slugs[i] = brief.Slug
++		}
++		slices.Sort(slugs)
++		return slugs
++	}
++	listed := []struct {
++		name    string
++		project string
++		want    []string
++	}{
++		{"AProjectsMembers", "p1", []string{"m", "p2", "paired"}},
++		{"TheRootsMembers", boardengine.RootSubject, []string{"a", "b", "p1", "pa", "pd", "ph", "pp"}},
++		{"AProjectWithNoMembers", "pd", []string{}},
++	}
++	for _, tt := range listed {
++		t.Run("Listed_"+tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := newMembershipBoard(t).ListMembersBrief(tt.project, nil)
++			if err != nil || !slices.Equal(sortedSlugs(got), tt.want) {
++				t.Errorf("ListMembersBrief(%s) = %v, %v; want %v", tt.project, sortedSlugs(got), err, tt.want)
++			}
++		})
++	}
++	for _, name := range []string{"ghost", "a"} {
++		t.Run("Refused_"+name, func(t *testing.T) {
++			t.Parallel()
++			_, err := newMembershipBoard(t).ListMembersBrief(name, nil)
++			if err == nil || !strings.Contains(err.Error(), `"`+name+`" names no project`) {
++				t.Errorf("ListMembersBrief(%s) error = %v; want a refusal naming %q as no project", name, err, name)
++			}
++		})
++	}
++
++	t.Run("KindChangeAwayFromProjectWaitsForEveryMemberToBeDone", func(t *testing.T) {
++		t.Parallel()
++		_, err := newMembershipBoard(t).UpsertTask(map[string]any{"slug": "p1", "kind": "task"})
++		if err == nil {
++			t.Fatal("UpsertTask(p1 kind task) error = nil; want a refusal naming its open members")
++		}
++		for _, want := range []string{`project "p1" has open members`, " p2,", " m,", " paired,"} {
++			if !strings.Contains(err.Error(), want) {
++				t.Errorf("UpsertTask(p1 kind task) error = %q; want it to contain %q", err, want)
++			}
++		}
++	})
++
++	t.Run("RemovalWaitsForEveryMemberToBeDone", func(t *testing.T) {
++		t.Parallel()
++		b := newMembershipBoard(t)
++		err := b.RemoveTask("p1")
++		if err == nil {
++			t.Fatal("RemoveTask(p1) error = nil; want a refusal naming its open members")
++		}
++		for _, want := range []string{`project "p1" has open members`, " p2,", " m,", " paired,", `"project":""`} {
++			if !strings.Contains(err.Error(), want) {
++				t.Errorf("RemoveTask(p1) error = %q; want it to contain %q", err, want)
++			}
++		}
++		for _, member := range []string{"m", "p2", "paired"} {
++			if err := b.SetStatus(member, strPtr("done")); err != nil {
++				t.Fatalf("SetStatus(%s, done) error = %v; want nil", member, err)
++			}
++		}
++		if err := b.RemoveTask("p1"); err != nil {
++			t.Errorf("RemoveTask(p1) with every member done error = %v; want nil", err)
++		}
++		got, err := b.ListMembersBrief(boardengine.RootSubject, nil)
++		if err != nil {
++			t.Fatalf("ListMembersBrief(root) error = %v; want nil", err)
++		}
++		for _, member := range []string{"m", "p2", "paired"} {
++			if !slices.Contains(sortedSlugs(got), member) {
++				t.Errorf("ListMembersBrief(root) = %v; want it to list %s, whose project was removed", sortedSlugs(got), member)
++			}
++		}
++	})
++}
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index 842aca10e..81405fded 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -55,6 +55,8 @@ type BriefTask struct {
+ 	Revised     time.Time `json:"revised,omitzero"`
+ 	Layer       string    `json:"layer"`
+ 	HasProposal bool      `json:"has_proposal"`
++	// Project is the slug of the project the entry belongs to, empty for an entry under no project.
++	Project string `json:"project,omitempty"`
+ 	// Queue is a released task's 1-based place in its parent's release queue, the order its parent starts tasks in;
+ 	// zero, stored as no key, for every other entry.
+ 	Queue int `json:"queue,omitempty"`
+@@ -962,6 +964,7 @@ func (s *Store) ListTasksBrief(labels []string) []BriefTask {
+ 			Revised:      t.Revised,
+ 			Layer:        layerMap[t.Slug],
+ 			HasProposal:  t.Body != "",
++			Project:      t.Project,
+ 			Queue:        queue[t.Slug],
+ 			OwnerMachine: owner,
+ 			ParentBeam:   parentBeam,
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index dc87df243..94d326668 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -172,10 +172,14 @@ lym board find --label bug retry
+ List every entry and fetch one in full.
+ `--text` prints one line per entry, opening with its handle and showing its age and time since its last revision.
+ A released task's line also shows `q<n>`, its place in its release queue.
++`--text` also shows each entry's project as `project <slug>`, left out when no listed entry has one.
++`--project <slug>` keeps only that project's members, open and done; `--project root` keeps the entries under no project, or whose project names no project on the board.
++`get` on a project carries `members`, the open ones apart from the done ones.
+ `--sort age` or `--sort revised` puts the longest-lying entries first:
+ 
+ ```
+ lym board list --text
++lym board list --text --project my-project
+ lym board list --text --sort age
+ lym board list --label bug --label enhancement
+ lym board get '{"slug":"my-task"}'
