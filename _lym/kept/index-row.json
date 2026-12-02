@@ -1,0 +1,16 @@
+{
+  "slug": "fabric-tests-locks",
+  "handle": "T2",
+  "title": "Engine broad tests, part 1: the shared rig, the lock interleaving tests, the unsupplied-seam test and the add, remove, checkout, detach, cleanup and prune flows",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "762fdbfba6a5cd421ffb4f328238b654f7963105",
+  "landing_time": "2026-12-02T10:45:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
