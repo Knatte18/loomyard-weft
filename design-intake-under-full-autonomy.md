@@ -2,8 +2,6 @@
 
 `intake-under-full-autonomy` · Note · feature, dobby, board, orch
 
-Depends on: [`chase-precedence-ladder`](design-chase-precedence-ladder.md)
-
 ## Seen
 
 `full-autonomy-dobby-check` set out to make dobby take in the hub's GitHub issues and triage new bug notes on its own under `beam.autonomy: full`.
