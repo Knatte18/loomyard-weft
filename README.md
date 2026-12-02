@@ -19,8 +19,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 15% used, resets Dec 9 13:00 UTC, read 0m ago |
-| `account2` | 5h 89% used, resets Dec 2 22:00 UTC, read 22m ago · 7d 12% used, resets Dec 9 16:00 UTC, read 22m ago |
-| New worktree's account | `account2`: five_hour: 11% headroom, resets in 1h21m, 8.2%/h |
+| `account2` | 5h 89% used, resets Dec 2 22:00 UTC, read 23m ago · 7d 12% used, resets Dec 9 16:00 UTC, read 23m ago |
+| New worktree's account | `account2`: five_hour: 11% headroom, resets in 1h20m, 8.2%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -161,12 +161,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | F3 |  | **Reach the Septim farm from away over a private network such as Tailscale**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | `A` | 10h<br>10h | farm, docs |
 | F8 |  | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | `A` | 10h<br>10h | farm, dotnet |
 
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T1 | **Tier2 passes whole on the farm**<br>• SHELL=/bin/bash on farm runs, tests needing a Claude account or nesting a runner stay local, no warning in parsed JSON | [`farm-tier2-green`](design-farm-tier2-green.md) |  | 1h<br>28m | farm, gate, reed, loom |
-
 ## [P0 Root: entries under no project](project-root.md) (15)
 
 Owner `neve`
@@ -194,7 +188,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B2 |  | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | `A` | 1h<br>1h | shuttle |
-| B3 |  | **Seat death after api-error stall halts as producer-hard-failure, not transient** | [`seat-death-api-error-transient`](design-seat-death-api-error-transient.md) | `A` | 5m<br>5m | shuttle, shed |
+| B3 |  | **Seat death after api-error stall halts as producer-hard-failure, not transient** | [`seat-death-api-error-transient`](design-seat-death-api-error-transient.md) | `A` | 6m<br>6m | shuttle, shed |
 
 ### Enhancements (10)
 
@@ -205,8 +199,8 @@ Owner `neve`
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | `A` | 3d<br>3h | weaver |
 | E6 |  | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) |  | `A` | 3h<br>2h | fabric, shuttle, gate |
 | E7 |  | **The dry fast-lane notice names the run going and what waits**<br>• The dry-lane notice reads as an empty lane while a member task runs | [`dry-lane-notice-wording`](design-dry-lane-notice-wording.md) |  | `A` | 1h<br>1h | dobby |
-| E8 |  | **intakeagent.Deadline has no caller outside tests**<br>• Upkeep: Deadline is reached by no main | [`dead-intakeagent-deadline`](design-dead-intakeagent-deadline.md) |  | `A` | 59m<br>58m | board, shuttle |
-| E9 |  | **intakeagent.Conclude has no caller outside tests**<br>• Upkeep: Conclude is reached by no main | [`dead-intakeagent-conclude`](design-dead-intakeagent-conclude.md) |  | `A` | 59m<br>58m | board, shuttle |
-| E10 |  | **intakeagent.takeRecord has no caller outside tests**<br>• Upkeep: takeRecord is reached by no main | [`dead-intakeagent-takerecord`](design-dead-intakeagent-takerecord.md) |  | `A` | 59m<br>58m | board, shuttle |
-| E12 |  | **intakeagent.Shuttle.UsageLimitWaitWithin has no caller outside tests**<br>• Upkeep: UsageLimitWaitWithin is reached by no main | [`dead-intakeagent-usagewait`](design-dead-intakeagent-usagewait.md) |  | `A` | 59m<br>58m | board, shuttle |
-| E13 |  | **PATTERN-github-auth index line hides that importing internal/pullrequest is guarded** | [`pattern-github-auth-guard-line`](design-pattern-github-auth-guard-line.md) |  | `A` | 5m<br>5m | pattern, landing, git |
+| E8 |  | **intakeagent.Deadline has no caller outside tests**<br>• Upkeep: Deadline is reached by no main | [`dead-intakeagent-deadline`](design-dead-intakeagent-deadline.md) |  | `A` | 59m<br>59m | board, shuttle |
+| E9 |  | **intakeagent.Conclude has no caller outside tests**<br>• Upkeep: Conclude is reached by no main | [`dead-intakeagent-conclude`](design-dead-intakeagent-conclude.md) |  | `A` | 59m<br>59m | board, shuttle |
+| E10 |  | **intakeagent.takeRecord has no caller outside tests**<br>• Upkeep: takeRecord is reached by no main | [`dead-intakeagent-takerecord`](design-dead-intakeagent-takerecord.md) |  | `A` | 59m<br>59m | board, shuttle |
+| E12 |  | **intakeagent.Shuttle.UsageLimitWaitWithin has no caller outside tests**<br>• Upkeep: UsageLimitWaitWithin is reached by no main | [`dead-intakeagent-usagewait`](design-dead-intakeagent-usagewait.md) |  | `A` | 59m<br>59m | board, shuttle |
+| E13 |  | **PATTERN-github-auth index line hides that importing internal/pullrequest is guarded** | [`pattern-github-auth-guard-line`](design-pattern-github-auth-guard-line.md) |  | `A` | 6m<br>6m | pattern, landing, git |
