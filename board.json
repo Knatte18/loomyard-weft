@@ -1424,6 +1424,25 @@
       "body": "## Operator view (2026-12-02)\n\nRepository-specific instructions such as board policy belong in heddle, so everything of that kind is kept in one place.\nA skill can be rendered from heddle entries like any other target.\n\n## Seen (2026-12-02)\n\n`ly:board-policy` is a plugin skill, `plugins/ly/skills/board-policy/SKILL.md`, shipped to every hub with the plugin.\nChanging a rule in it for one repository means a landing on lym's `main` and a deploy,\nand the rule then holds for every hub.\nThe operator wanted a rule only this hub needs: propose a motif only when the work is expected to split into three or more tasks,\nor when its design is open enough to need a Discussion with the operator;\notherwise send it straight to darn, with profile `solid` when it needs more review.\nA motif costs about 26 USD for Discussion alone, against about 10 USD for a darn `light` run (`lym report cost`, 2026-11-25 to 2026-12-02).\n\n## Idea\n\n- Heddle gains a skill target: a skill whose text heddle renders from its layers, the shipped layer holding lym's general policy\n  and the repository layer adding or overriding rules for the hub.\n- `ly:board-policy` moves into heddle as the first such skill, so a hub changes its board policy with `lym heddle` and no release.\n- The motif rule above is the first repository entry.\n",
       "created": "2026-12-02T09:26:15Z",
       "revised": "2026-12-02T09:26:15Z"
+    },
+    {
+      "id": 2126,
+      "handle": "F7",
+      "slug": "project-lanes",
+      "title": "Projects carry a lane, and the dobby keeps a fast-lane project running",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "board",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A project lane field such as fast makes the dobby keep one run going per fast-lane project and tell the orch when one runs dry",
+      "body": "## Operator decision (2026-12-02)\n\nLanes such as `fast` become a board feature, so the fast lane is no longer a rule the orch must remember.\n\n## Seen (2026-12-02)\n\nThe operator keeps a fast lane: P1 `gate-time-down`, P4 `fabric-core` and P8 `gate-farm` each always have one run going or a task first in the queue.\nIt lives only as an orch rule in heddle: the orch checks it by hand after each landing,\nand the dobby starts the release queue in queue order with no regard to it.\nWhich projects are in the lane changes over time, but the rule itself does not.\n\n## Idea\n\n- A project carries a `lane` field, set with a board write; `fast` is the first lane.\n- The dobby keeps each fast-lane project with one run going:\n  when a slot frees, a released task of a fast-lane project whose project has no run going starts before the rest of the queue.\n- When a fast-lane project has no released task left, the dobby posts the orch a notice naming it,\n  so the orch proposes its next task to the operator.\n- `lym board list --text` and the README show each project's lane.\n",
+      "created": "2026-12-02T09:30:52Z",
+      "revised": "2026-12-02T09:30:52Z"
     }
   ],
   "prime_owner": "neve",
