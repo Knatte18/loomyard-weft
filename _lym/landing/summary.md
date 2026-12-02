@@ -1,27 +1,39 @@
-# Open tapestry.plan.lenses to the local layer
+# Open tapestry.plan.lenses to the local layer for run profiles
 
-`tapestry.plan.lenses` names the `lenses.yaml` fan the Plan-Write lead forks itself for:
-set, the lead explores, one fork writes the plan and one fork per lens reviews it;
-empty, the lead writes the plan alone.
-The key was a guard in `TapestryConfigSpec`, so the loader refused it in a pair's local layer,
-and a run profile, which reaches a run through that layer, could neither turn the forks off nor name another fan.
+`tapestry.plan.lenses` was a guard key in `TapestryConfigSpec`.
+A run profile reaches a run through the pair's local layer, so no profile could turn the plan writer's lens forks off or name another fan.
+Setting `"lenses": ""` in a profile was refused with "key tapestry.plan.lenses is guard and cannot be set in a local override".
+The operator could no longer bench plans with and without the forks per run.
 
-## Changes
+The key now takes a local override, as `loom.code.reviewer_fan` does.
+Set, the lead explores, one fork writes the plan and one fork per lens reviews it.
+Empty, the lead writes the plan alone with no forks.
 
-- `internal/loomengine/tapestry.go`: `plan.lenses` is `CategoryNone`, and the spec's doc comment states why it is open.
-  Its value names only a fan the guarded `lenses.yaml` defines, or `""` for no forks, as `loom.code.reviewer_fan` does.
-- `internal/loomengine/config.go`: the `ConfigSpec` comment now says the barred lens key is Discussion-Write's.
-  `loom.discussion.lenses` stays a guard.
-- `internal/configreg/configreg_test.go`: the local-layer pins drop `plan.lenses` from tapestry's denied keys,
-  and a local override setting `plan.lenses: ""` is accepted.
-- `pattern/PATTERN-config-layers.md` and `docs/overview.md` name `tapestry.plan.lenses` as open to the local layer.
+## What changes
+
+- `internal/loomengine/tapestry.go`: `plan.lenses` is category none instead of guard.
+  `LoadTapestryConfig` now checks the key's value against the fan names `lenses.yaml` defines, next to the three plan fan keys.
+  A local value therefore names only a defined fan or `""`.
+- `internal/shedrecipe/entries_planwrite.go`: the refusal for a non-string `plan.lenses` names the local layer's sources, the run profile and the task's `run_settings`, as well as `tapestry.yaml`.
+- Comments in `tapestry.go` and `config.go` no longer say no local override can turn the lens forks off.
+  `config.go` now scopes that sentence to Discussion-Write's forks.
+- `pattern/PATTERN-config-layers.md` and `docs/overview.md` record that the key is open and why.
+- `internal/configreg/configreg_test.go`: `plan.lenses` moves out of the tapestry guard list.
+  The local-layer refusal case now expects `plan: {lenses: ""}` to be accepted.
 
 ## Design decisions
 
-- An unknown fan name is still refused, at Plan-Write, by the twill directive's fan lookup, which names the key;
-  the loader adds no check of its own.
-- The `lean` profile keeps the plan writer's forks: with no Plan-Review round, they are the plan's only review.
-  No profile changes here.
+- The key is open on the same ground as `loom.code.reviewer_fan`: its value cannot name anything outside the guarded `lenses.yaml`.
+- `loom.discussion.lenses` stays guard.
+- The `lean` profile in the hub's `profiles.yaml` is unchanged and keeps the plan writer's forks.
+  With no Plan-Review round there, the lens forks are the plan's only review.
+  The key is opened for benching and for other profiles, not to change `lean`.
+
+## To check by hand
+
+- Run a plan with a profile that sets `tapestry.plan.lenses: ""` and confirm Plan-Write runs without forks.
+  Then name an undefined fan and confirm the loader refuses it.
+  Neither was run end to end.
 
 ## Merge danger
 
