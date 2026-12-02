@@ -1456,6 +1456,25 @@
       "created": "2026-12-02T07:26:30Z",
       "revised": "2026-12-02T07:26:30Z",
       "project": "gate-farm"
+    },
+    {
+      "id": 2111,
+      "handle": "E14",
+      "slug": "claude-accounts-named-no-default",
+      "title": "lym runs only on named, numbered Claude accounts and logs each in with one verb",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "claude",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Drop the default login from lym, name accounts per hub and map names to machine account numbers, and add lym claude login",
+      "body": "## Operator decisions (2026-12-02)\n\n- lym keeps the default login out of its account handling: every session lym starts, an orch's included, runs on a numbered account, `~/.claude-account\u003cn\u003e`, and never on the default `~/.claude` login.\n  `~/.claude` stays the shared directory the account directories link their settings, plugins and `CLAUDE.md` from.\n- Only the numbered accounts are logged in and kept logged in; they are per machine.\n- A hub names its accounts with universal names, such as `primary` and `secondary`, the same on every machine.\n  Each machine maps each name to an account number, per hub, and may map two names to the same account.\n- Logging in is one simple step per account: a verb starts Claude with the account's `CLAUDE_CONFIG_DIR` set,\n  given the account's number or name, and asks which account when given none.\n\n## Seen (2026-12-02)\n\nThe machine's account directories each hold their own login (`.credentials.json`), history and sessions,\nand link `settings.json`, `plugins` and `CLAUDE.md` from `~/.claude`.\n`beam.account` accepts `default` beside the numbers, and a `default` launch unsets `CLAUDE_CONFIG_DIR`,\nso the default login is one more login to keep alive beside the numbered ones.\nAccount numbers differ from machine to machine, so a hub's config cannot name an account the same way on every machine.\n\n## Idea\n\n- Drop `default` from `beam.account`: it takes `auto` or an account name.\n- The hub's config lists its account names; the machine layer maps each name to a number of `claude.registered_accounts`.\n- `lym claude login [\u003cname\u003e|\u003cn\u003e]` starts Claude on that account's config directory for `/login`,\n  and lists the accounts and asks when given none.\n- `lym claude run [\u003cname\u003e|\u003cn\u003e]` starts an operator's own Claude session on an account the same way.\n- `lym claude account show` names each account by its name and number.\n",
+      "created": "2026-12-02T07:26:57Z",
+      "revised": "2026-12-02T07:26:57Z"
     }
   ],
   "prime_owner": "neve",
