@@ -1,6 +1,6 @@
 # Research: why darn writers hand a red gate to the fixer far more often
 
-`darn-red-gate-rate` · Task · research, loom, gate · starting · Worktree-Create
+`darn-red-gate-rate` · Task · research, loom, gate · starting · Seed-Child
 
 ## Seen (2026-12-02)
 
