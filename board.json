@@ -169,9 +169,7 @@
       ],
       "issues": [],
       "recipe": "jacquard",
-      "depends_on": [
-        "beam-pull-request-modes"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `keep-landed-records`.\n\nTakes: the Sketch's decision record whole: the archive tags teardown pushes, the loom status commit and run-records set, the parent-review ask record's locked updates in internal/burlerengine, the landing fixer and fix review scratch reports, and Finalize's merge-in, merge and push steps\nDelivers: one kept directory under each run's _lym/ that the status commit stages and the archive tag carries, holding PR findings copies, ask record and report copies seeded back after an adopt, landing fixer and fix review report copies, the landing record and the index row; and a read-only lym report landed verb that lists and extracts every archived run's kept records\nExports: the kept directory's name in internal/lymdirs; the landing record and index row types with their writers and one reader in internal/shedrun; the first-parent landing searches in internal/fabricengine; pullrequest.API.Merge returning the merge commit SHA; the cobra verb lym report landed\n\nThe part changes these packages:\n\n- internal/lymdirs (about 10 changed lines)\n- internal/loomengine (about 20 changed lines)\n- internal/loomcli (about 250 changed lines)\n- internal/fabricengine (about 200 changed lines)\n- internal/burlerengine (about 250 changed lines)\n- internal/landingshed (about 450 changed lines)\n- internal/pullrequest (about 30 changed lines)\n- internal/pairteardown (about 5 changed lines)\n- internal/testkit/prkit (about 5 changed lines)\n- internal/shedrun (about 140 changed lines)\n- internal/gitrepo (about 120 changed lines)\n- internal/reportengine (about 430 changed lines)\n- internal/reportcli (about 170 changed lines)\n- PATTERN.md (about 4 changed lines)\n- pattern (about 20 changed lines)\n",
@@ -930,33 +928,6 @@
       "project": "bug-wave-2026-12"
     },
     {
-      "id": 2076,
-      "handle": "T22",
-      "slug": "beam-pull-request-modes",
-      "title": "beam.pull_request loses merge-in, and lym beam ready waits at the pull request under review",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "enhancement",
-        "config",
-        "landing",
-        "batten"
-      ],
-      "issues": [
-        361
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Drops `merge-in` from the settable `beam.pull_request` values and makes `lym beam ready` wait at the beam's pull request when the parent's mode is `review`.\n\n## Drop merge-in from the settable beam.pull_request values\n\n### Seen\n\n`beam.pull_request` accepts `merge-in` as a settable value (`internal/beamsetting/beamsetting.go`, `PullRequestValues()`), beside `review`, `off` and `trail`.\nIt lands without squash.\n\n### Operator decision (2026-11-30)\n\n`merge-in` was never approved and goes as a setting:\n\n- LoomYard never merges without squash, and the operator never asked for it.\n- It cannot be set together with `trail`, so it clashes with the values that are kept.\n\n### Idea\n\nRemove `merge-in` from the values a user can set in any config layer, and refuse it with a message naming the kept values.\nKeep the true merge internal, for the merge task of `lym beam merge-parent` only, where dropping it would make the beam's pull request conflict again.\nA config that holds `merge-in` today is reported by `lym config reconcile`.\n\n## lym beam ready merges the beam PR at once, even when the parent's pull_request is review\n\nImported from [issue #361](https://github.com/Knatte18/loomyard/issues/361).\n\n### What happened\n\nA beam's members had all landed and its pull request to the parent branch was open.\nThe operator wrote, in their language, \"the beam is done and can start its landing\", meaning: the landing may begin, and the beam's pull request waits for them to review it.\nThe orch ran `lym beam ready \u003cbeam\u003e`.\nThe beam's dobby landed the beam at once: it squash-merged the beam's pull request on GitHub, with the operator's credentials and no review, before the operator had looked at it.\n\nThe parent (the prime) has `beam.pull_request: review`.\n`landingshed.ResolvePullRequest` marks every beam's landing `MergeAtOnce`, whatever the mode: \"A beam always lands by squash on GitHub with no review.\"\n\n### Why this is a trap\n\n- \"Ready\" reads as \"ready for review\", not \"approved, merge now\".\n  Nothing in the verb's name says it merges into the parent branch.\n- It breaks what `pull_request: review` means everywhere else.\n  A task landing under `review` waits at its pull request until the operator approves or merges it; a beam landing into the same parent does not wait, so the parent's most consequential merge is the one with no review gate.\n- An orch that relays the operator's \"start the landing\" has no verb that starts the landing and stops at the pull request.\n\n### Proposal\n\n1. When the parent's `pull_request` is `review`, `lym beam ready` opens or updates the beam's pull request and waits, as a task's landing does, until the operator approves or merges it on GitHub or ends the review on their word.\n   `trail` and `off` keep today's merge at once.\n2. Rename the verb, or add one, so its name says it merges, such as `lym beam land` or `lym beam approve`, and keep `ready` for \"ready for review\" if it stays.\n3. `lym beam ready`'s help and its way-forward line state that it merges the beam's pull request into the parent at once.\n",
-      "status": "done",
-      "created": "2026-11-30T10:05:46Z",
-      "revised": "2026-12-01T15:06:59Z",
-      "released": "2026-12-01T15:07:30Z",
-      "project": "bug-wave-2026-12"
-    },
-    {
       "id": 2078,
       "handle": "T25",
       "slug": "fabric-branch-and-handle",
@@ -1568,8 +1539,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "fabric-runners-rest",
-        "beam-pull-request-modes"
+        "fabric-runners-rest"
       ],
       "isolated": false,
       "brief": "",
