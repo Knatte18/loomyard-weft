@@ -188,11 +188,11 @@ The findings and fixes that bring gate, test and verify time back down
 
 [`gate-farm`](design-gate-farm.md) · Age 3d · Owner `neve`
 
-### Research (1)
+### Draft (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 2d<br>20h | farm, gate |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | `draft` **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | darn · docs |  |  |  | 2d<br>0m | farm, gate |
 
 ### Enhancements (2)
 

@@ -1,8 +1,9 @@
 # Septim farm trial
 
-`septim-farm-trial` · Note · farm, gate, research
+`septim-farm-trial` · Task · farm, gate, research · draft
 
 The trial of the gate farm on Septim, which only the operator can start (D21 of the farm's design).
+The operator started it on 2026-12-02.
 
 It measures:
 
@@ -18,3 +19,24 @@ It measures:
 - A comparison of a real `apt-get update` and install run as root, a held-lock answer included, with their recordings.
 - Name resolution of the caller from inside WSL2.
 - The listener lock probe on Windows.
+
+## Access (2026-12-02)
+
+Neve reaches Septim's WSL2 as root with `ssh -p 2222 root@septim.lan`, through a NAT port proxy the operator's `neve-tilgang.cmd` sets up at every logon.
+WSL2 stays up through a minimized Windows window titled "Neve SSH"; closing it ends the access.
+Septim must keep NAT networking: mirrored networking is ruled out because it makes the farm very slow (operator).
+The run uses that SSH access for every step inside WSL2.
+Every step that needs Windows or the operator's hands (the paste into a fresh distro's Windows console, the desktop shortcut, the "Press a key" wait, sleep and wake, the Windows listener lock probe)
+goes to the parent as one question listing the exact steps, and the parent asks the operator.
+
+## Cap
+
+- One pairing from a fresh distro.
+- One start-probe pass.
+- One pair of concurrent runs of `lym gate test --upto 2` on one tree, measured once.
+- One verdict-parity comparison: the same tree's `lym gate test --upto 2` on Neve and on the farm, once each.
+- One night idle and one wake, only if the operator does them on the same day; otherwise the report names them as not run.
+- One `apt-get update` plus one install as root, and one held-lock answer.
+- The disk listing, the `/mnt/wslg` check and the name-resolution check, once each.
+
+The report goes to `docs/research/` and lands as the run's commit.
