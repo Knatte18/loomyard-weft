@@ -1,0 +1,18 @@
+{
+  "slug": "account-forecast",
+  "handle": "T26",
+  "title": "The auto pick orders Claude accounts by a forecast from measured rates, shown in the overview, lym beam status and lym claude account show",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bbc4aa600aeab5231fa81ce12b4ba783c8522d4f",
+  "landing_time": "2026-12-02T20:56:37Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
