@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-fabric-tests-flows.md)
 
-Depends on: [`fabric-tests-locks`](design-fabric-tests-locks.md)
-
 Filed from the Sketch `fabric-engine-redesign`.
 
 Takes: fabric-tests-locks' rig and assertion helpers; D1's table rows for the test count, the builder calls and the per-call trace2 counting run

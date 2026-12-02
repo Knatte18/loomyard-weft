@@ -728,32 +728,6 @@
       "record_body_sha256": "11b186184a09ddecf361ec31ff7dcce82338e7d7a064fdeb28ba9ba972a112b2"
     },
     {
-      "id": 2112,
-      "handle": "T2",
-      "slug": "fabric-tests-locks",
-      "title": "Engine broad tests, part 1: the shared rig, the lock interleaving tests, the unsupplied-seam test and the add, remove, checkout, detach, cleanup and prune flows",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric",
-        "git"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: D7's list and its constraint that a card adding broad tests removes narrow tests in the same card, so `builderCallCap` (2,001) holds; the record's D7 rule, not PATTERN-fabric-core's current Tests section, decides which engine tests go, since the PATTERN rewrite lands in fabric-engine-comment-cut. `AwaitLockWaitForTest` (`internal/fabricengine/export_test.go`) already fires through `acquireHookedLock` for the weft write lock, the pull wait lock and the pair push lock at `pushclassified.go`, so the extension D7 names adds the remote-refs lock in `internal/gitrepo/remoterefslock.go` and any pair push path the hook misses.\nDelivers: D7's steps: the lock-wait test hook extended to `gitrepo`'s remote-refs lock, the only engine production change before D1's before side; a shared tier1 rig over `internal/hubforge` with assertion helpers for refs, worktrees, tags, junctions, files and `internal/fabriclayout` mutation kinds; one interleaving test per lock with an exported holder (`HoldRecordsWriteLock`, `HoldPairPushLock`, `HoldRemoteRefs`), at least one over a verb whose rule asks a field before and under its lock; the unsupplied-seam test; the broad flow tests of add (rollback, and `core.hooksPath` through `GIT_CONFIG_GLOBAL` without `t.Parallel`), remove (archive tag, remote teardown child), checkout and detach, cleanup and prune; and the deletion of the narrow tests these supersede\nExports: the broad-test rig and assertion helpers in `internal/fabricengine`'s test files, and the remote-refs lock's lock-wait hook in `internal/gitrepo`\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1420 changed lines)\n- internal/gitrepo (about 80 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-02T07:32:49Z",
-      "revised": "2026-12-02T07:32:49Z",
-      "released": "2026-12-02T07:44:51Z",
-      "profile": "light",
-      "project": "fabric-core",
-      "discussed": true,
-      "record_body_sha256": "ce1a58a775b1da0d2557e8a62c6aa93fdeb612f5692291b534c169a40f046aac"
-    },
-    {
       "id": 2113,
       "handle": "T3",
       "slug": "fabric-tests-flows",
@@ -765,9 +739,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "fabric-tests-locks"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: fabric-tests-locks' rig and assertion helpers; D1's table rows for the test count, the builder calls and the per-call trace2 counting run\nDelivers: D7's remaining flow tests: reconcile local and against origin, clone fresh and adopting, pull fast-forward and rewrite, push success and the rejection classes, commit of records scoped, merge landing and handover, takeover; the destruction gate's four checks as one table-driven test through the exported verbs that destroy; D1's per-verb-call `GIT_TRACE2_EVENT` directory, set for that call alone when a counting run asks for it and off otherwise; the deletion of every other engine test but `TestEngineTests_StayWithinTheBuilderCallCap` and `TestBuilderCalls`, with `builderCallCap` set to the measured total. This part's landing commit is D1's before side\nExports: the counting-run switch the broad tests read, documented in the rig, which fabric-redesign-measure runs on both sides\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1500 changed lines)\n",
