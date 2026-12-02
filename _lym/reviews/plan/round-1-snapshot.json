@@ -17,5 +17,6 @@
       "title": "PR-Review findings are gone, so D2 drops and D3 narrows",
       "digest": "d94494eb8c2f16515920b1a1f8e9a1a680fb6216c6ed16879f653b1d7d1e0165"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
