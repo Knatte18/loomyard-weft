@@ -2,6 +2,8 @@
 
 `parked-run-gaps` · Task · bug, loom, dobby, batten, tender · draft
 
+Depends on: [`implement-row-name`](design-implement-row-name.md)
+
 ## Why now
 
 Since `6273c5df0` the dobby starts a task ahead of its dependencies by default, so parked runs arise in ordinary operation.
