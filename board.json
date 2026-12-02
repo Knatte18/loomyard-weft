@@ -1072,6 +1072,25 @@
       "body": "## Seen (2026-12-02)\n\nUpkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.Shuttle.UsageLimitWaitWithin` (`internal/intakeagent/shuttle.go:44`) as reached by no main package.\n\n## Idea\n\nRemove it with the tests that test only it, or give it its first caller. `dobby-intake-triage` (T5) concludes the intake agent and may supply that caller; check it before removing.\n",
       "created": "2026-12-02T19:39:59Z",
       "revised": "2026-12-02T19:40:32Z"
+    },
+    {
+      "id": 2177,
+      "handle": "E13",
+      "slug": "gate-tier-local-only",
+      "title": "A gate tier can stay off the farm",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-02)\n\nSince the farm took gate runs on 2026-12-02, the median tier run took:\n\n| Tier | Neve | Septim |\n|---|---|---|\n| tier0 | 4 s | 13 s |\n| tier1 | 15 s | 13 s, 2 s of it transfer |\n\nA farm run of a small tier gains nothing, and a tier1 package that reads the machine's Claude account registry,\nsuch as `internal/battencli`, fails on the farm, whose user registers no account.\n`farmRoute` in `internal/gatecli/farmroute.go` sends every `go-json` tier without a shared build or memory cap;\nno gate setting keeps one tier on this machine.\n\n## Idea\n\nA gate tier key, such as `farm: false`, keeps that tier's runs on the caller's machine whatever `beam.gate_host` says;\n`--host farm` still sends it.\nThis hub sets it on tier0 and tier1, so only tier2 and above go to the farm.\n\n## Operator decision (2026-12-02)\n\nTier1 does not run on the farm.\n",
+      "created": "2026-12-02T20:04:31Z",
+      "revised": "2026-12-02T20:04:31Z",
+      "project": "gate-farm"
     }
   ],
   "prime_owner": "neve",
