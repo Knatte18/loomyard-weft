@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 20:40 UTC; every age below is as of then.
+Rendered 2026-12-02 20:41 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -20,7 +20,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 15% used, resets Dec 9 13:00 UTC, read 0m ago |
 | `account2` | 5h 89% used, resets Dec 2 22:00 UTC, read 24m ago · 7d 12% used, resets Dec 9 16:00 UTC, read 24m ago |
-| New worktree's account | `account2`: five_hour: 11% headroom, resets in 1h19m, 8.3%/h |
+| New worktree's account | `account2`: five_hour: 11% headroom, resets in 1h19m, 8.4%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -39,7 +39,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Every board view shows the account a running task uses**<br>• Always show the account number a running task runs on, with its current letter, as A [1] | [`board-account-always`](design-board-account-always.md) | darn · light |  | 3 | `A` | 2h<br>0m | board, claude |
+| T4 | **Every board view shows the account a running task uses**<br>• Always show the account number a running task runs on, with its current letter, as A [1] | [`board-account-always`](design-board-account-always.md) | darn · light |  | 2 | `A` | 2h<br>0m | board, claude |
 
 ### Layer A (1)
 
@@ -165,20 +165,20 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Owner `neve`
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Seat death after api-error stall halts as producer-hard-failure, not transient** | [`seat-death-api-error-transient`](design-seat-death-api-error-transient.md) | darn · light | starting · Worktree-Create | neve | `A` | 7m<br>0m | shuttle, shed |
+| T3 | **PATTERN-github-auth index line hides that importing internal/pullrequest is guarded** | [`pattern-github-auth-guard-line`](design-pattern-github-auth-guard-line.md) | darn · docs | starting · Worktree-Create | neve | `A` | 7m<br>0m | pattern, landing, git |
 | T33 | **Config modules motif and jacquard replace tapestry and loom.discussion, moved by a cross-module move table** | [`motif-jacquard-config`](design-motif-jacquard-config.md)<br>[Sketch](decision-motif-jacquard-config.md) | jacquard · solid | landing · Finalize | neve | `1` | 7h<br>7h | config, reconcile, loom, profiles, fsutil, batten, board, shed, stencil, shuttle, weaver, docs, pattern |
 
-### Ready (3)
+### Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **The dry fast-lane notice names the run going and what waits**<br>• The dry-lane notice reads as an empty lane while a member task runs | [`dry-lane-notice-wording`](design-dry-lane-notice-wording.md) | darn · light |  | 1 | `A` | 1h<br>0m | dobby |
-| T3 | **PATTERN-github-auth index line hides that importing internal/pullrequest is guarded** | [`pattern-github-auth-guard-line`](design-pattern-github-auth-guard-line.md) | darn · docs |  | 2 | `A` | 7m<br>0m | pattern, landing, git |
-| T5 | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | darn · solid |  | 4 | `A` | 1h<br>0m | shuttle |
+| T5 | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | darn · solid |  | 3 | `A` | 1h<br>0m | shuttle |
 
 ### Layer B (1)
 
