@@ -1,6 +1,6 @@
 # Webster batches by dependency and shared code, not only adjacent cards
 
-`webster-dag-style-batching` · Task · enhancement, webster · draft
+`webster-dag-style-batching` · Task · enhancement, webster
 
 Depends on: [`implement-row-name`](design-implement-row-name.md), [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)
 

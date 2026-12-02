@@ -291,9 +291,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nWebster's `wide` profile uses the `cost` batchifier, which forms only contiguous batches: it can join cards that stand next to each other in the plan, nothing else.\nWeaver's `dag` batchifier (`internal/batcher/dag.go`) takes cards out of plan order when no dependency forbids it,\nand fills a batch with the cards that share the most files and directories with it.\nIn the bench of 2026-11-30 (`docs/research/weaver-tuning-bench.md`) that cut nine batches to four.\nThat count was made with the `dag` weights of the time.\n`05c5135c2` has since refitted them to the bench run's measured peaks, and under the new weights all four batches are over budget,\nso the batcher would split each (`docs/research/weaver/dag-estimate-calibration-2026-11-30.md`).\nOne run with the new weights is measured, on another plan (`710f6612d`, `docs/research/weaver-bench-quality-review.md`):\nnine cards made six batches, where the old weights make four by computation,\nand three of the six still peaked over the 200k budget, at 308k to 446k against estimates of 181k to 209k.\n\n## Operator view (2026-11-30)\n\nContiguous-only batching is too restrictive; Webster should batch more the way `dag` does.\n\n## Idea\n\nGive Webster a batchifier that groups by the `dag` dependency graph and shared code,\nwhile keeping the `cost` estimator's position terms (`orientation`, `batch_growth`),\nsince a Webster fork inherits Merriam's start and its context grows with its position.\n",
-      "status": "draft",
       "created": "2026-11-30T10:17:26Z",
       "revised": "2026-12-02T12:09:54Z",
+      "released": "2026-12-02T12:09:58Z",
       "profile": "light"
     },
     {
@@ -520,9 +520,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe orch told the operator that project P6 `intake-motifs` was empty and offered to remove it, while draft task T17 `keep-landed-run-records` sat in it.\nIt had looked for members by grepping `lym board list`'s JSON for `\"project\":\"intake-motifs\"` with a pattern that assumed a field order; the grep found nothing.\nThe operator notes the same mistake has happened before.\n\n`lym board list` has no project filter, its `--text` listing shows no project column, and `lym board get \u003cproject\u003e` does not list the project's members,\nso a session has no verb that answers \"what is in this project\" and falls back to text searches over JSON.\nThe project's `order` field is no full answer either, since membership is set by each entry's `project` field.\n\n## Idea\n\nGive the board a direct answer:\n- `lym board get \u003cproject\u003e` prints the project's members, each with handle, slug, kind and status, open entries and done ones apart.\n- `lym board list --project \u003cslug\u003e` keeps only the entries in that project, in `--text` as in JSON.\n- `lym board list --text` shows each entry's project.\n- A verb that removes a project refuses while it has open members, naming them.\n",
-      "status": "draft",
       "created": "2026-12-01T15:03:37Z",
       "revised": "2026-12-02T12:09:55Z",
+      "released": "2026-12-02T12:09:59Z",
       "profile": "light"
     },
     {
