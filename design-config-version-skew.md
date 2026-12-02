@@ -1,6 +1,6 @@
 # A running older build survives a newer build's config, and reinterpretation can move a pin to a new default
 
-`config-version-skew` · Task · bug, enhancement, config, gate, reconcile, docs, pattern · running · Describe
+`config-version-skew` · Task · bug, enhancement, config, gate, reconcile, docs, pattern · running · PR-Review
 
 # A hub config reconcile by a newer build fails an older build's running gate test and halts Finalize (`old-build-reads-new-config`)
 
