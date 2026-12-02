@@ -2,8 +2,6 @@
 
 `config-version-skew` · Task · bug, enhancement, config, gate, reconcile, docs, pattern · running · Darn-Write
 
-Depends on: [`budget-package-check`](design-budget-package-check.md)
-
 # A hub config reconcile by a newer build fails an older build's running gate test and halts Finalize (`old-build-reads-new-config`)
 
 Imported from [issue #362](https://github.com/Knatte18/loomyard/issues/362).
