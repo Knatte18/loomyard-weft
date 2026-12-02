@@ -1051,9 +1051,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Upkeep: Deadline is reached by no main",
-      "body": "## Seen (2026-12-02)\n\nUpkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.Deadline` (`internal/intakeagent/agent.go:187`` as reached by no main package.\n\n## Idea\n\nRemove it with the tests that test only it, or give it its first caller. `dobby-intake-triage` (T5) concludes the intake agent and may supply that caller; check it before removing.\n",
+      "body": "## Seen (2026-12-02)\n\nUpkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.Deadline` (`internal/intakeagent/agent.go:187`) as reached by no main package.\n\n## Idea\n\nRemove it with the tests that test only it, or give it its first caller. `dobby-intake-triage` (T5) concludes the intake agent and may supply that caller; check it before removing.\n",
       "created": "2026-12-02T19:39:49Z",
-      "revised": "2026-12-02T19:39:49Z"
+      "revised": "2026-12-02T19:39:57Z"
     },
     {
       "id": 2174,
@@ -1071,6 +1071,25 @@
       "isolated": false,
       "brief": "Upkeep: Conclude is reached by no main",
       "body": "## Seen (2026-12-02)\n\nUpkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.Conclude` (`internal/intakeagent/agent.go:210`` as reached by no main package.\n\n## Idea\n\nRemove it with the tests that test only it, or give it its first caller. `dobby-intake-triage` (T5) concludes the intake agent and may supply that caller; check it before removing.\n",
+      "created": "2026-12-02T19:39:50Z",
+      "revised": "2026-12-02T19:39:50Z"
+    },
+    {
+      "id": 2175,
+      "handle": "E10",
+      "slug": "dead-intakeagent-takerecord",
+      "title": "intakeagent.takeRecord has no caller outside tests",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "board",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Upkeep: takeRecord is reached by no main",
+      "body": "## Seen (2026-12-02)\n\nUpkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.takeRecord` (`internal/intakeagent/record.go:97`` as reached by no main package.\n\n## Idea\n\nRemove it with the tests that test only it, or give it its first caller. `dobby-intake-triage` (T5) concludes the intake agent and may supply that caller; check it before removing.\n",
       "created": "2026-12-02T19:39:50Z",
       "revised": "2026-12-02T19:39:50Z"
     }
