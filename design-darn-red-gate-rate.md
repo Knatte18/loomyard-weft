@@ -1,10 +1,10 @@
-# Darn writers hand a red gate to the fixer far more often, and no fixer outcome is kept
+# Research: why darn writers hand a red gate to the fixer far more often
 
-`darn-red-gate-rate` · Note · enhancement, loom, gate, report
+`darn-red-gate-rate` · Note · research, loom, gate
 
 ## Seen (2026-12-02)
 
-Measured from Claude Code transcripts of 258 darn runs since 2026-11-25 (scripts and tables in `.scratch/fixer-wait/`):
+Measured from Claude Code transcripts of 258 darn runs since 2026-11-25 (scripts and tables in `.scratch/fixer-wait/` in the prime):
 
 | | since 2026-11-25 | baseline 2026-11-08 |
 |---|---|---|
@@ -16,17 +16,19 @@ Measured from Claude Code transcripts of 258 darn runs since 2026-11-25 (scripts
 
 The baseline is `docs/research/loom/darn-writer-anatomy-2026-11-08/report.md`.
 Darn fixers cost about $72 in the period, about $0.34 an episode and 8% of the darn writer's cost.
-10 episodes ran into the 30-minute `fixer_timeout_min`.
 
-lym keeps none of this durably:
+## Scope
 
-- Gate run records in `_bolt/.lym/gate/runs/` hold nothing about the fixer.
-- The fixer's records (`records.json`, `report-N.md`, `reply-N.md` under `<weft>/.lym/shed/<slug>/gatefix/Darn-Write-*/verify/`) are deleted with the worktree and are not in the archive tags.
-- A fixer's outcome, done or handed back, and why it stopped are recorded nowhere, so a hand-back had to be inferred from the writer's next prompt.
+Find why the darn writer hands a red gate to the gate fixer far more often than on 2026-11-08.
+Candidates to check: the writer skipping or narrowing its own gate before handing over, tests or tiers that changed, flaky tests, or task size.
 
-## Idea
+Exact cap:
 
-- Find why the darn writer hands a red gate to the fixer far more often than on 2026-11-08,
-  such as the writer skipping its own gate before handing over, or tests that changed.
-- Keep each fixer episode's start, end, outcome and reason in the gate run record or the archived run records,
-  so `lym gate report` and `lym report` can show fixer time and hand-backs without the transcripts.
+- 20 darn runs since 2026-11-25 whose writer handed a red gate to the fixer, and 10 from before 2026-11-10 for comparison.
+- Inputs are the existing Claude Code transcripts under `~/.claude`, `~/.claude-account1` and `~/.claude-account2`, gate run records in `_bolt/.lym/gate/runs/`, and the repository history; no new runs, no models spawned for measuring.
+- For each run: which tier and tests were red, whether the writer ran the gate itself before the hand-over, and what the fixer changed.
+
+## Output
+
+A report under `docs/research/loom/`, with the per-run table, the causes ranked by share, and which fix each cause points to.
+It also names what a durable record of each fixer episode should hold, as input to `fixer-outcome-record`.

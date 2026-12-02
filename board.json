@@ -1176,23 +1176,22 @@
     },
     {
       "id": 2142,
-      "handle": "E5",
+      "handle": "R2",
       "slug": "darn-red-gate-rate",
-      "title": "Darn writers hand a red gate to the fixer far more often, and no fixer outcome is kept",
+      "title": "Research: why darn writers hand a red gate to the fixer far more often",
       "kind": "note",
       "labels": [
-        "enhancement",
+        "research",
         "loom",
-        "gate",
-        "report"
+        "gate"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "78% of darn runs needed the gate fixer since 2026-11-25 against 50%; fixer start, end and outcome are recorded nowhere durable",
-      "body": "## Seen (2026-12-02)\n\nMeasured from Claude Code transcripts of 258 darn runs since 2026-11-25 (scripts and tables in `.scratch/fixer-wait/`):\n\n| | since 2026-11-25 | baseline 2026-11-08 |\n|---|---|---|\n| darn runs that needed a gate fixer | 78% | 50% |\n| median fixer episode | 515 s | 409 s |\n| p90 fixer episode | 1,162 s | - |\n| episodes over 10 min | 45% | - |\n| episodes handed back to the writer | 23% | 34% |\n\nThe baseline is `docs/research/loom/darn-writer-anatomy-2026-11-08/report.md`.\nDarn fixers cost about $72 in the period, about $0.34 an episode and 8% of the darn writer's cost.\n10 episodes ran into the 30-minute `fixer_timeout_min`.\n\nlym keeps none of this durably:\n\n- Gate run records in `_bolt/.lym/gate/runs/` hold nothing about the fixer.\n- The fixer's records (`records.json`, `report-N.md`, `reply-N.md` under `\u003cweft\u003e/.lym/shed/\u003cslug\u003e/gatefix/Darn-Write-*/verify/`) are deleted with the worktree and are not in the archive tags.\n- A fixer's outcome, done or handed back, and why it stopped are recorded nowhere, so a hand-back had to be inferred from the writer's next prompt.\n\n## Idea\n\n- Find why the darn writer hands a red gate to the fixer far more often than on 2026-11-08,\n  such as the writer skipping its own gate before handing over, or tests that changed.\n- Keep each fixer episode's start, end, outcome and reason in the gate run record or the archived run records,\n  so `lym gate report` and `lym report` can show fixer time and hand-backs without the transcripts.\n",
+      "brief": "78% of darn runs needed the gate fixer since 2026-11-25 against 50%; find the causes in 30 runs",
+      "body": "## Seen (2026-12-02)\n\nMeasured from Claude Code transcripts of 258 darn runs since 2026-11-25 (scripts and tables in `.scratch/fixer-wait/` in the prime):\n\n| | since 2026-11-25 | baseline 2026-11-08 |\n|---|---|---|\n| darn runs that needed a gate fixer | 78% | 50% |\n| median fixer episode | 515 s | 409 s |\n| p90 fixer episode | 1,162 s | - |\n| episodes over 10 min | 45% | - |\n| episodes handed back to the writer | 23% | 34% |\n\nThe baseline is `docs/research/loom/darn-writer-anatomy-2026-11-08/report.md`.\nDarn fixers cost about $72 in the period, about $0.34 an episode and 8% of the darn writer's cost.\n\n## Scope\n\nFind why the darn writer hands a red gate to the gate fixer far more often than on 2026-11-08.\nCandidates to check: the writer skipping or narrowing its own gate before handing over, tests or tiers that changed, flaky tests, or task size.\n\nExact cap:\n\n- 20 darn runs since 2026-11-25 whose writer handed a red gate to the fixer, and 10 from before 2026-11-10 for comparison.\n- Inputs are the existing Claude Code transcripts under `~/.claude`, `~/.claude-account1` and `~/.claude-account2`, gate run records in `_bolt/.lym/gate/runs/`, and the repository history; no new runs, no models spawned for measuring.\n- For each run: which tier and tests were red, whether the writer ran the gate itself before the hand-over, and what the fixer changed.\n\n## Output\n\nA report under `docs/research/loom/`, with the per-run table, the causes ranked by share, and which fix each cause points to.\nIt also names what a durable record of each fixer episode should hold, as input to `fixer-outcome-record`.\n",
       "created": "2026-12-02T11:53:16Z",
-      "revised": "2026-12-02T11:53:16Z"
+      "revised": "2026-12-02T12:11:04Z"
     },
     {
       "id": 2143,
@@ -1213,6 +1212,25 @@
       "body": "## Idea (operator, 2026-12-02)\n\nA very light jacquard as a cheaper alternative to darn for a task whose design is settled, such as a Sketch's part:\n\n- A planner on Opus at medium effort writes the plan, with no plan review fork.\n- Weaver, as it stands, implements the plan batch by batch.\n- Code review as in profile `light` or `speed`.\n\nWhat it keeps from jacquard that darn lacks (operator, 2026-12-02):\n\n- The plan row's mechanical Go checks on the plan, which catch much of what a plan review would.\n- Jacquard's cascade: a plan written ahead while an earlier task still implements, and Weaver's batches each passing the gate.\n\n## Seen (2026-12-02)\n\n- Tokencount since 2026-11-25 puts an average jacquard run at about $86:\n  planner $15, plan review $23, implementer $16, Code-Review $21, fixed cost about $9.\n  Code-Review is 41% of all run cost, and the darn writer 19%.\n- Darn's writer designs and builds in one session, and its Code-Review checks design as well as code.\n- 78% of darn runs since 2026-11-25 handed a red gate to the gate fixer, against 50% on 2026-11-08.\n- Profile `speed` already sets jacquard's plan review to `max_bounces` 0 and code review to one bounce with no reviewer fan,\n  but it still runs one plan review round.\n\n## Operator decisions (2026-12-02)\n\n- The variant is a named profile on jacquard, `lean`, never a recipe of its own:\n  it turns plan review off and sets the planner's model, and the profile's name gives the variant its name.\n- A profile must be able to turn plan review off and set the planner's model.\n  If it cannot today, this entry builds that.\n\n- Plan-ahead lives in jacquard's config (`internal/loomengine/tapestry.yaml`), so a jacquard profile keeps it, where darn has none.\n\n## Open\n\n- Whether it beats darn `light` on cost and on red gates, measured on the same tasks.\n",
       "created": "2026-12-02T11:53:17Z",
       "revised": "2026-12-02T11:56:02Z"
+    },
+    {
+      "id": 2144,
+      "handle": "E8",
+      "slug": "fixer-outcome-record",
+      "title": "Keep each gate fixer episode's start, end, outcome and reason durably",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "report"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-02)\n\nMeasuring darn's gate fixer since 2026-11-25 had to go through Claude Code transcripts, because lym keeps nothing of it durably:\n\n- Gate run records in `_bolt/.lym/gate/runs/` hold nothing about the fixer.\n- The fixer's records (`records.json`, `report-N.md`, `reply-N.md` under `\u003cweft\u003e/.lym/shed/\u003cslug\u003e/gatefix/Darn-Write-*/verify/`) are deleted with the worktree and are not in the archive tags.\n- A fixer's outcome, done or handed back, and why it stopped are recorded nowhere, so a hand-back had to be inferred from the writer's next prompt.\n- 10 episodes ran into the 30-minute `fixer_timeout_min`, which is also visible only in transcripts.\n\n## Idea\n\nKeep each fixer episode's start, end, outcome and reason in the gate run record or the archived run records,\nso `lym gate report` and `lym report` can show fixer time, hand-backs and timeouts per run and over a period.\n",
+      "created": "2026-12-02T12:11:03Z",
+      "revised": "2026-12-02T12:11:03Z"
     }
   ],
   "prime_owner": "neve",
