@@ -1,0 +1,16 @@
+{
+  "slug": "raddle-and-lens-cost",
+  "handle": "T9",
+  "title": "Raddle files fewer, larger parts with risk dependencies and light darn parts; review lenses stop asking for a test row per branch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8c2df4358219f2e05ef6d121d53a782862a5b39a",
+  "landing_time": "2026-12-02T12:29:28Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
