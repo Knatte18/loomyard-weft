@@ -1,0 +1,770 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 4349bdd19..83a18bfad 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -900,6 +900,8 @@ User-facing modules each get one `lym <module>` namespace:
+   It logs to its `dobby.log` the changes it sees, such as a task start, a run changing state and a failing pass episode, plus a heartbeat line every ten minutes.
+   A front task, filed through `internal/fronttask`, is the one open task of its worktree that dobby starts first, past `beam.max_runs`, while no other task of that worktree starts.
+   A front task that would start ahead of its dependencies still waits while the plan-ahead runs number `beam.max_runs`.
++  A project whose board entry carries `lane: fast` is a fast-lane project: while it has no run going, its ready tasks take the first free slot ahead of the rest of the release queue, never past `beam.max_runs`.
++  A fast-lane project left with no released task that can start, even while a run of it goes, gets one dry notice to the orch, which proposes its next task to the operator.
+   Its `on_land` action runs once it lands or its entry is removed by hand with `lym board remove`, from a closed action table and on the subject's owner machine only.
+   The verbs call each owning module's function in-process, and `internal/dobbyengine` holds the daemon.
+   ✅ Implemented. See the `internal/beamcli` package documentation.
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index bb040f248..00604eddd 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -602,6 +602,15 @@ func readTaskPlacement(prime *lymcwd.Location, parents *DobbyParents, owners boa
+ 	return parent, boardengine.OwnedElsewhere(owner, owners.Registry, here), nil
+ }
+ 
++// laneBeam returns the slug of the beam whose dobby starts project's member tasks, empty for the prime:
++// project itself while it is an open beam, and otherwise the beam above it.
++func laneBeam(tasks []boardengine.Task, project boardengine.Task) string {
++	if project.Beam && !boardengine.IsDoneStatus(project.Status) {
++		return project.Slug
++	}
++	return boardengine.ParentBeam(tasks, project.Slug)
++}
++
+ // DobbyTasks reads the local board under boardDir as TaskViews.
+ // A released task is a task with an empty status.
+ // Released tasks get their parent worktree and owner read.
+@@ -617,6 +626,7 @@ func readTaskPlacement(prime *lymcwd.Location, parents *DobbyParents, owners boa
+ // A plain project is also pending until every landing member of it is done.
+ // A dependency no longer on the board was pruned as done.
+ // A released task with a dependency pending also carries whether it may start ahead of them, as planAheadReader judges.
++// A project in a lane carries its lane and the beam whose dobby starts its member tasks.
+ // The views come in the board's release-queue order, which the dobby starts tasks in:
+ // the released tasks first, oldest release first, then every other entry.
+ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents) ([]dobbyengine.TaskView, error) {
+@@ -640,6 +650,9 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 	views := make([]dobbyengine.TaskView, 0, len(tasks))
+ 	for _, task := range boardengine.QueueOrder(tasks) {
+ 		view := dobbyengine.TaskView{Slug: task.Slug, Kind: task.Kind, Status: task.Status, Front: task.Front, Project: task.Project}
++		if task.Kind == boardengine.KindProject && task.Lane != "" {
++			view.Lane, view.LaneBeam = task.Lane, laneBeam(tasks, task)
++		}
+ 		view.PendingDependencies = dependencies.Pending(task)
+ 		released := task.Kind == boardengine.KindTask && boardengine.IsEmptyStatus(task.Status)
+ 		if released {
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index b7f46bc05..3506c287d 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -720,7 +720,7 @@ func storeVerbs(board func() *boardengine.Board, checks entrySettingsChecks, rec
+ 	// upsert subcommand: create or update a single task.
+ 	var bodyFile, recordFile string
+ 	upsertCmd := &cobra.Command{
+-		Use:         "upsert {slug, title?, brief?, body?, depends_on?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, beam?, front?, on_land?, discussed?}",
++		Use:         "upsert {slug, title?, brief?, body?, depends_on?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?}",
+ 		Short:       "create or update a single task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Create or update a task identified by its slug.
+@@ -752,6 +752,7 @@ Optional fields:
+   "owner_machine" string — the effective owner only; "lym adopt" moves it
+   "project"    string — slug of its open project; "" leaves none
+   "order"      array  — a project's member slugs, in order
++  "lane"       string — a project's lane, "fast" to start its tasks first; "" clears it
+   "beam"       bool   — a project's beam flag; only the "lym beam" verbs set it
+   "front", "on_land", "discussed" — lym-only marks: a front task, its land action, an approved Discussion
+ 
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index b4cd7035b..d56e3ee74 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -56,7 +56,7 @@
+ // `promote` takes `--recipe <name>`, `--account <value>` and an optional `depends_on`, all set in the promotion's write.
+ // The promoted task keeps the note's own `depends_on` unless the payload gives one.
+ // `list --text` ends the row of an entry, task or note, that waits on an unmet dependency with `after` and those slugs.
+-// It shows an entry's project after the labels, as `project <slug>`,
++// It shows an entry's project after the labels, as `project <slug>`, then a project's lane, as `lane <lane>`,
+ // and each entry's resolved account after that, as `account <value>`.
+ // The cell is marked `(inherited)` when a place above the entry sets the value.
+ // A task's cell may end in `, runs on <n>`, for a task whose worktree is on this machine.
+diff --git a/internal/boardcli/text.go b/internal/boardcli/text.go
+index effecaafc..6bc319ec6 100644
+--- a/internal/boardcli/text.go
++++ b/internal/boardcli/text.go
+@@ -23,6 +23,7 @@ const sketchesHeading = "sketches:"
+ // Each line holds the handle, kind, priority, age, time since last revision, slug and title;
+ // the labels follow, joined by commas.
+ // An entry under a project then shows "project" and the project's slug, a column left out when no entry has a project.
++// A project in a lane then shows "lane" and its lane, a column left out when no entry has a lane.
+ // An entry that waits on a dependency not yet met then shows "after" and those dependencies' slugs, joined by commas;
+ // the column is left out when no entry waits.
+ // A released task then shows "q" and its place in its release queue, a column left out when no entry is queued.
+@@ -36,7 +37,7 @@ const sketchesHeading = "sketches:"
+ // The ages are as of now, blank for an unknown date, and each age column is left out when no entry has that date.
+ // Empty input renders as the empty string.
+ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, now time.Time) string {
+-	var handleWidth, kindWidth, priorityWidth, ageWidth, revisedWidth, slugWidth, titleWidth, labelsWidth, projectWidth, accountWidth, afterWidth, queueWidth int
++	var handleWidth, kindWidth, priorityWidth, ageWidth, revisedWidth, slugWidth, titleWidth, labelsWidth, projectWidth, laneWidth, accountWidth, afterWidth, queueWidth int
+ 	for _, t := range tasks {
+ 		handleWidth = max(handleWidth, utf8.RuneCountInString(t.Handle))
+ 		kindWidth = max(kindWidth, utf8.RuneCountInString(t.Kind))
+@@ -47,6 +48,7 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 		titleWidth = max(titleWidth, utf8.RuneCountInString(t.Title))
+ 		labelsWidth = max(labelsWidth, utf8.RuneCountInString(strings.Join(t.Labels, ",")))
+ 		projectWidth = max(projectWidth, utf8.RuneCountInString(projectText(t)))
++		laneWidth = max(laneWidth, utf8.RuneCountInString(laneText(t)))
+ 		accountWidth = max(accountWidth, utf8.RuneCountInString(accounts[t.Slug]))
+ 		afterWidth = max(afterWidth, utf8.RuneCountInString(afterText(t)))
+ 		queueWidth = max(queueWidth, len(queueText(t)))
+@@ -74,6 +76,9 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 		if projectWidth > 0 {
+ 			line += columnGap + pad(projectText(t), projectWidth)
+ 		}
++		if laneWidth > 0 {
++			line += columnGap + pad(laneText(t), laneWidth)
++		}
+ 		if accountWidth > 0 {
+ 			line += columnGap + pad(accounts[t.Slug], accountWidth)
+ 		}
+@@ -109,6 +114,14 @@ func projectText(t boardengine.BriefTask) string {
+ 	return "project " + t.Project
+ }
+ 
++// laneText returns the listing's lane cell of t: "lane" and its lane, or "" when it is in no lane.
++func laneText(t boardengine.BriefTask) string {
++	if t.Lane == "" {
++		return ""
++	}
++	return "lane " + t.Lane
++}
++
+ // afterText returns the listing's after cell of t:
+ // "after" and the slugs of its unmet dependencies, or "" when it waits on none.
+ func afterText(t boardengine.BriefTask) string {
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 0f525e752..21dfb16d6 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -52,6 +52,10 @@
+ // A task, a note and a plain project carry it, a note keeps it on promotion, and a beam project carries none.
+ // It is no scope change, so a run-held entry takes it, and the replay merges it as a field.
+ //
++// The lane field puts a project in a lane, and `fast` (LaneFast) is the one lane; empty means none.
++// Only a project carries it, a beam among them, and a write giving it to another kind or another value is refused.
++// A lane is no scope change, so a run-held project takes it, and the replay merges it as a field.
++//
+ // # Labels
+ //
+ // Each entry carries labels, validated against the types and labels maps in board.yaml.
+@@ -166,6 +170,7 @@
+ // A render rewrites each board file in place, so an open VS Code markdown preview shows the new content.
+ // The Account column of each entry table holds the entry's own account, empty when it names none.
+ // An open plain project has no row, so its facts line names its own account.
++// A project's facts line also names its lane when it has one.
+ //
+ // RenderToDisk reads the beam modes through the BeamModeReader its Outputs carry.
+ // Config.Outputs takes that reader from InstallBeamModeReader;
+diff --git a/internal/boardengine/project_test.go b/internal/boardengine/project_test.go
+index 706e8a858..25cb6b5ba 100644
+--- a/internal/boardengine/project_test.go
++++ b/internal/boardengine/project_test.go
+@@ -140,7 +140,7 @@ func newMembershipBoard(t *testing.T) *boardengine.Board {
+ 	return b
+ }
+ 
+-// TestProjectRules_Membership pins each refusal of a write that sets or changes project or order.
++// TestProjectRules_Membership pins each refusal of a write that sets or changes project, order or lane.
+ // Each refusal names the entry, the field and the slug at fault.
+ // It also pins the writes that pass:
+ // a valid membership, a valid order and a done-mark of a project its members still name.
+@@ -162,6 +162,8 @@ func TestProjectRules_Membership(t *testing.T) {
+ 		{"OrderNamingAnotherProjectsEntry", map[string]any{"slug": "p1", "order": []string{"m", "a"}}, []string{`"p1"`, "order", `"a"`, "no entry of this project"}},
+ 		{"OrderNamingAnEntryTwice", map[string]any{"slug": "p1", "order": []string{"m", "m"}}, []string{`"p1"`, "order", `"m"`, "named twice"}},
+ 		{"ProjectChangeOfAnEntryWithAPair", map[string]any{"slug": "paired", "project": "p2"}, []string{`"paired"`, "lym batten cancel paired --remove"}},
++		{"LaneOnATask", map[string]any{"slug": "a", "lane": "fast"}, []string{`"a"`, "lane", "only a project carries a lane"}},
++		{"LaneNamingNoLane", map[string]any{"slug": "p1", "lane": "slow"}, []string{`"p1"`, `"slow"`, `"fast"`}},
+ 	}
+ 	for _, tt := range refused {
+ 		t.Run("Refused_"+tt.name, func(t *testing.T) {
+@@ -197,6 +199,19 @@ func TestProjectRules_Membership(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("ALaneOnARunHeldProjectIsSetAndCleared", func(t *testing.T) {
++		t.Parallel()
++		b := newMembershipBoard(t)
++		set, err := b.UpsertTask(map[string]any{"slug": "ph", "lane": "fast"})
++		if err != nil || set.Lane != boardengine.LaneFast {
++			t.Fatalf("UpsertTask(ph lane fast) = %+v, %v; want lane fast, since a lane is no scope change", set, err)
++		}
++		cleared, err := b.UpsertTask(map[string]any{"slug": "ph", "lane": ""})
++		if err != nil || cleared.Lane != "" {
++			t.Errorf("UpsertTask(ph lane \"\") = %+v, %v; want the lane cleared", cleared, err)
++		}
++	})
++
+ 	t.Run("TaskJoiningABeamAtBeamAwaitPasses", func(t *testing.T) {
+ 		t.Parallel()
+ 		b := newMembershipBoard(t)
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index 5867d28ed..64cf089e3 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -228,6 +228,9 @@ const (
+ 	columnLabels     = "Labels"
+ )
+ 
++// laneLabel opens the lane part of a project's facts line.
++const laneLabel = "Lane"
++
+ // beamMarker ends a beam project's heading and its Done row, so a reader tells a beam from a plain project.
+ const beamMarker = " · BEAM"
+ 
+@@ -598,6 +601,7 @@ func atxHeading(line string) (level int, rest string) {
+ // The slug links to its design doc when the project has a body.
+ // The age is left out when the created date is unknown.
+ // A plain project's own account follows the age when it sets one; a beam keeps its account in its beam.yaml.
++// The project's lane follows when it has one.
+ // The root's line names only the prime owner, since the root has no board entry to give it a slug or an age.
+ func (b boardView) projectFacts(project Task) string {
+ 	if project.Slug == "" {
+@@ -610,6 +614,9 @@ func (b boardView) projectFacts(project Task) string {
+ 	if project.Account != "" {
+ 		parts = append(parts, accountLabel+" "+codeSpan(project.Account))
+ 	}
++	if project.Lane != "" {
++		parts = append(parts, laneLabel+" "+codeSpan(project.Lane))
++	}
+ 	return strings.Join(append(parts, "Owner "+primeOwnerText(b.ownerOf(project.Slug))), " · ")
+ }
+ 
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index 5e84a5af8..5752534c9 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -211,6 +211,7 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: "owner_machine", Get: func(t Task) any { return t.OwnerMachine }, Set: func(dst *Task, src Task) { dst.OwnerMachine = src.OwnerMachine }},
+ 		{Name: "project", Get: func(t Task) any { return t.Project }, Set: func(dst *Task, src Task) { dst.Project = src.Project }},
+ 		{Name: "order", Get: func(t Task) any { return orEmpty(t.Order) }, Set: func(dst *Task, src Task) { dst.Order = slices.Clone(src.Order) }},
++		{Name: "lane", Get: func(t Task) any { return t.Lane }, Set: func(dst *Task, src Task) { dst.Lane = src.Lane }},
+ 		{Name: "ahead_of", Get: func(t Task) any { return orEmpty(t.AheadOf) }, Set: func(dst *Task, src Task) { dst.AheadOf = slices.Clone(src.AheadOf) }},
+ 		{Name: "beam", Get: func(t Task) any { return t.Beam }, Set: func(dst *Task, src Task) { dst.Beam = src.Beam }},
+ 		{Name: "front", Get: func(t Task) any { return t.Front }, Set: func(dst *Task, src Task) { dst.Front = src.Front }},
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index d507b825b..37bdfa396 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -222,8 +222,8 @@ func removedDoneSlugs(loaded, after []Task) map[string]bool {
+ // Project, Order and Beam are compared, so a held entry takes no membership or beam change.
+ // Front and OnLand are compared as Kind is: they never change after the filing,
+ // and a run-held entry takes no change to them.
+-// RunSettings, Profile, Account, OwnerMachine, Discussed, RecordBodySHA256 and AheadOf are never compared:
+-// a run settings, profile, account, owner, discussed-flag, record-stamp or plan-ahead change is not a scope change,
++// RunSettings, Profile, Account, Lane, OwnerMachine, Discussed, RecordBodySHA256 and AheadOf are never compared:
++// a run settings, profile, account, lane, owner, discussed-flag, record-stamp or plan-ahead change is not a scope change,
+ // so a run-held entry takes it.
+ // Unknown is never compared either, since this binary cannot change a kept key.
+ func scopeChanged(before, now Task, removedDone map[string]bool) bool {
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index 81405fded..c40a43dab 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -57,6 +57,8 @@ type BriefTask struct {
+ 	HasProposal bool      `json:"has_proposal"`
+ 	// Project is the slug of the project the entry belongs to, empty for an entry under no project.
+ 	Project string `json:"project,omitempty"`
++	// Lane is a project's lane, empty for every other entry and for a project in no lane.
++	Lane string `json:"lane,omitempty"`
+ 	// Queue is a released task's 1-based place in its parent's release queue, the order its parent starts tasks in;
+ 	// zero, stored as no key, for every other entry.
+ 	Queue int `json:"queue,omitempty"`
+@@ -628,7 +630,7 @@ type MergeStatusUpdate struct {
+ // "released" is output only too: a write that releases a task stamps it, and `lym board queue` moves it.
+ // "ahead_of" is output only as well: only SetAheadOf writes it, and an upsert naming it is refused as an unknown field.
+ func UpsertPayloadKeys() (required, optional []string) {
+-	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "beam", "front", onLandKey, "discussed"}
++	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed"}
+ }
+ 
+ // upsertAllowedKeys is the set of field names every upsert path accepts, enforced at the store boundary.
+@@ -965,6 +967,7 @@ func (s *Store) ListTasksBrief(labels []string) []BriefTask {
+ 			Layer:        layerMap[t.Slug],
+ 			HasProposal:  t.Body != "",
+ 			Project:      t.Project,
++			Lane:         t.Lane,
+ 			Queue:        queue[t.Slug],
+ 			OwnerMachine: owner,
+ 			ParentBeam:   parentBeam,
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index db3f3b89d..ab0eb8556 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -70,6 +70,9 @@ type Task struct {
+ 	// BeamColor is the #rrggbb colour a beam project's VS Code windows show, recorded once by the owner setter;
+ 	// only a beam project carries it.
+ 	BeamColor string `json:"beam_color,omitempty"`
++	// Lane names the lane a project's tasks start in, LaneFast or empty for the plain release queue;
++	// only a project carries it.
++	Lane string `json:"lane,omitempty"`
+ 	// Front marks a task lym filed ahead of its worktree's other starts; only FileFrontTask sets it.
+ 	Front bool `json:"front,omitempty"`
+ 	// OnLand is the key of the action the front-task package runs when the front task lands; empty for any other entry.
+@@ -301,6 +304,10 @@ const (
+ 	PriorityLow    = "low"
+ )
+ 
++// LaneFast is the lane of a project its dobby keeps one run going for:
++// a task of the project starts ahead of the rest of the release queue while the project has no run going.
++const LaneFast = "fast"
++
+ // CheckAccount refuses an entry account value that is none of its three forms:
+ // beamsetting.AccountDefault, beamsetting.AccountAuto, or a positive account number in plain decimal.
+ // The empty value, unset, passes.
+@@ -320,7 +327,7 @@ func CheckAccount(value string) error {
+ // and the dates are stored in whole UTC seconds.
+ // The owner and beam color are cleared unless t is a beam project.
+ // An entry with no run status holds no ahead_of.
+-// Only a project carries order or beam, and a task's recipe is never the project recipe.
++// Only a project carries order, beam or lane, and a task's recipe is never the project recipe.
+ // A project carries none of depends_on, profile or priority, and a beam project carries no run_settings.
+ // A plain project's run_settings hold only the per-task beam keys other than account.
+ // An account takes one of its forms, and a beam project carries none.
+@@ -361,6 +368,9 @@ func normalizeTask(t *Task) error {
+ 	if t.Beam {
+ 		return fmt.Errorf("%s %q has beam, and only a project can be a beam: drop the beam field", t.Kind, t.Slug)
+ 	}
++	if t.Lane != "" {
++		return fmt.Errorf("%s %q has lane %q, and only a project carries a lane: drop the lane field, or set it on the entry's project", t.Kind, t.Slug, t.Lane)
++	}
+ 	if t.Kind == KindTask && t.Recipe == ProjectRecipe {
+ 		return fmt.Errorf("task %q has recipe %q, and a task's recipe is tapestry, motif, darn, hardener or sampler: %q belongs to a beam project, so set the recipe to tapestry, motif, darn, hardener or sampler", t.Slug, t.Recipe, ProjectRecipe)
+ 	}
+@@ -377,6 +387,7 @@ func clearEndedRunFacts(t *Task) {
+ 
+ // checkProjectFields refuses a project that carries a field only a task carries, naming the field to drop.
+ // A project's recipe is accepted only when it is empty or the project recipe.
++// Its lane is accepted only when it is empty or LaneFast.
+ // A beam project carries no account or run_settings, since a beam keeps its settings in its beam.yaml.
+ // A plain project's run_settings hold only per-task beam keys, which its member tasks inherit.
+ func checkProjectFields(t Task) error {
+@@ -392,6 +403,9 @@ func checkProjectFields(t Task) error {
+ 	if t.Recipe != "" && t.Recipe != ProjectRecipe {
+ 		return fmt.Errorf("project %q has recipe %q, and a project's recipe is %s: set the recipe to %q, or drop the recipe field", t.Slug, t.Recipe, ProjectRecipe, ProjectRecipe)
+ 	}
++	if t.Lane != "" && t.Lane != LaneFast {
++		return fmt.Errorf("project %q has lane %q, and a project's lane is %q: set the lane to %q, or to \"\" to clear it", t.Slug, t.Lane, LaneFast, LaneFast)
++	}
+ 	carried := []struct {
+ 		field   string
+ 		present bool
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 26339d7b0..91dbcbc45 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -103,6 +103,16 @@
+ //     The first start held in an episode logs the count, and the first let through after it logs the resume.
+ //   - Ready tasks start in the order Deps.Tasks gives, the board's release queue: oldest release first.
+ //     A held task keeps its place, so once nothing holds it, it starts ahead of every task released after it.
++//   - A fast-lane project is an open project entry whose lane is `fast`.
++//     Its dobby is the one whose beam starts its member tasks, the tasks whose project is that project itself.
++//     While such a project has no run going, its ready tasks go ahead of the release queue, in queue order;
++//     once one of them starts, the project's other tasks keep their places in the queue.
++//     A run going is a listed run of a member task that is not done and whose entry has not ended, or a pass in flight.
++//     The lane changes only the order: every cap and hold still applies, and an open front task still goes first.
++//   - A fast-lane project runs dry when each of its released tasks waits on a dependency, or it has none.
++//     A run of it going does not hold the notice back, so the orch can propose the next task while the last one runs.
++//     It gets one notice per dry episode naming it, whose way forward is to propose its next task to the operator.
++//     State.DryLanes keeps the noticed projects, so a restart notices none twice, and a failed post is retried each tick.
+ //   - While fewer than `beam.task_headroom` cgroup tasks are free, the tick starts no task.
+ //     The hold only delays starts, never a pass of a run already started.
+ //     `beam.task_headroom: 0`, a nil seam and a limit that does not read hold nothing.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index f3be34b12..0c3e27d44 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -430,6 +430,8 @@ type daemon struct {
+ 	// readyRead and readyPost are the failure episodes of the ready record's read and of the member notices a beam owes.
+ 	readyRead logger.Episode
+ 	readyPost logger.Episode
++	// lanePost is the failure episode of the notices of dry fast-lane projects.
++	lanePost logger.Episode
+ 	// describePullRequest is the failure episode of the description rewrite's read of the beam's landing record.
+ 	describePullRequest logger.Episode
+ 	// describeFailures is the failure episode of the description step, whose error never holds the steps after it.
+diff --git a/internal/dobbyengine/passes_test.go b/internal/dobbyengine/passes_test.go
+index faf084c20..6ec3d564e 100644
+--- a/internal/dobbyengine/passes_test.go
++++ b/internal/dobbyengine/passes_test.go
+@@ -140,6 +140,8 @@ type passFake struct {
+ 	maxRuns  int
+ 	statuses map[string]bool
+ 	covers   map[string]bool
++	// failSpawn holds the slugs whose pass spawn fails.
++	failSpawn map[string]bool
+ 
+ 	// settleErr is the front settle seam's error; settles counts calls, and spawnedAtSettle holds the spawn count at each.
+ 	settleErr       error
+@@ -171,6 +173,9 @@ type spawnedPass struct {
+ 
+ func (f *passFake) spawn(slug string, continuePass, noReopen bool) (<-chan PassExit, error) {
+ 	f.spawned = append(f.spawned, spawnedPass{slug, continuePass, noReopen})
++	if f.failSpawn[slug] {
++		return nil, errors.New("spawn failed")
++	}
+ 	exit := make(chan PassExit, 1)
+ 	if f.hold {
+ 		f.open[slug] = exit
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index 6c22f8bce..1369f06a4 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -54,6 +54,11 @@ type TaskView struct {
+ 	Front bool
+ 	// Project is the slug of the beam project the entry belongs to, empty for the prime's own; read for every entry.
+ 	Project string
++	// Lane is a project entry's lane, empty for a project in no lane and for every other entry.
++	Lane string
++	// LaneBeam is the slug of the beam whose dobby starts a project entry's member tasks, empty for the prime;
++	// read for a project entry in a lane.
++	LaneBeam string
+ 	// Fingerprint changes whenever the entry does.
+ 	Fingerprint string
+ }
+@@ -103,6 +108,10 @@ func readyToStart(task TaskView, here string, covered bool) bool {
+ // startReady starts each ready task of the local board while fewer than beam.max_runs runs it drives are in flight.
+ // It starts them in the order Deps.Tasks gives, the board's release queue,
+ // so a held task keeps its place and starts ahead of later releases once nothing holds it.
++// The ready tasks of this dobby's fast-lane projects with no run going go ahead of that queue, in queue order.
++// Once one of a project's tasks starts, the project's other tasks keep their places in the queue.
++// Every cap and hold below applies to them alike.
++// After the starts it posts the notice of each fast-lane project that runs dry.
+ // Starting runs the task's first pass, a full pass that claims it as batten does.
+ // A slug with a pass in flight is never started twice.
+ // The count covers the runs listed for this tick, halted and done ones included.
+@@ -152,16 +161,26 @@ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 	running := d.runsInFlight(current)
+ 	aheadRuns := d.planAheadRuns(current)
+ 
+-	candidates, pastMaxRuns := tasks, false
++	candidates, pastMaxRuns, laneFirst := tasks, false, 0
+ 	if front, open := openFront(tasks, d.geom.Slug); open {
+ 		candidates, pastMaxRuns = []TaskView{front}, true
++	} else {
++		candidates, laneFirst = d.fastLaneFirst(tasks)
+ 	}
++	projectOf := memberProjects(tasks)
+ 	var hub *HubSlots
+-	for _, task := range candidates {
++	// A task put ahead of the queue appears twice in candidates, so one whose start was refused is not tried again.
++	tried := map[string]bool{}
++	for i, task := range candidates {
+ 		if running >= cfg.MaxRuns && !pastMaxRuns {
+ 			break
+ 		}
+-		if _, flying := d.flights[task.Slug]; flying {
++		if _, flying := d.flights[task.Slug]; flying || tried[task.Slug] {
++			continue
++		}
++		// A task put ahead of the queue goes only while its project has no run going,
++		// so a project one of whose tasks started this tick takes no second slot ahead of the queue.
++		if i < laneFirst && d.projectRunGoing(task.Project, projectOf) {
+ 			continue
+ 		}
+ 		covered, err := d.deps.PauseCovers(task.Slug)
+@@ -209,14 +228,118 @@ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 		if startsAhead(task) {
+ 			aheadRuns++
+ 		}
++		tried[task.Slug] = true
+ 		d.startFirstPass(task, now)
+ 	}
+ 	if len(d.flights) > 0 {
+ 		d.busy = true
+ 	}
++	d.noticeDryLanes(ctx, tasks, current.DryLanes)
+ 	return nil
+ }
+ 
++// fastLanes returns the slugs of the open fast-lane projects whose member tasks this dobby starts, in the order of tasks.
++func (d *daemon) fastLanes(tasks []TaskView) []string {
++	var lanes []string
++	for _, task := range tasks {
++		if task.Kind == boardengine.KindProject && task.Lane == boardengine.LaneFast &&
++			!boardengine.IsDoneStatus(task.Status) && task.LaneBeam == d.geom.Slug {
++			lanes = append(lanes, task.Slug)
++		}
++	}
++	return lanes
++}
++
++// fastLaneFirst returns tasks with the ready tasks of this dobby's fast-lane projects put first, in queue order.
++// It also returns the count put first.
++// A task put first also keeps its own place further on, where the start step skips it once it started.
++// A pause covering a task put first is weighed in the start step, as for any task.
++func (d *daemon) fastLaneFirst(tasks []TaskView) ([]TaskView, int) {
++	lanes := d.fastLanes(tasks)
++	if len(lanes) == 0 {
++		return tasks, 0
++	}
++	var first []TaskView
++	for _, task := range tasks {
++		if slices.Contains(lanes, task.Project) && readyToStart(task, d.geom.WorktreeName, false) {
++			first = append(first, task)
++		}
++	}
++	return append(first, tasks...), len(first)
++}
++
++// memberProjects maps the slug of each entry among tasks that belongs to a project to that project's slug.
++func memberProjects(tasks []TaskView) map[string]string {
++	projectOf := make(map[string]string, len(tasks))
++	for _, task := range tasks {
++		if task.Project != "" {
++			projectOf[task.Slug] = task.Project
++		}
++	}
++	return projectOf
++}
++
++// projectRunGoing reports whether a member task of project has a run going under this dobby:
++// a listed run that is not done and whose board entry has not ended, or a pass in flight.
++// projectOf maps an entry's slug to its project's, and project is never empty.
++func (d *daemon) projectRunGoing(project string, projectOf map[string]string) bool {
++	for _, run := range d.runs {
++		if projectOf[run.Slug] == project && run.State != runStateDone && !run.EntryEnded {
++			return true
++		}
++	}
++	for slug := range d.flights {
++		if projectOf[slug] == project {
++			return true
++		}
++	}
++	return false
++}
++
++// startableIn reports whether a member task of project released to this dobby is not held by its dependencies.
++func (d *daemon) startableIn(tasks []TaskView, project string) bool {
++	return slices.ContainsFunc(tasks, func(task TaskView) bool {
++		return task.Project == project && released(task, d.geom.WorktreeName) && !dependenciesHold(task)
++	})
++}
++
++// noticeDryLanes posts one notice for each fast-lane project of this dobby that runs dry:
++// each of its released tasks waits on a dependency, or it has none, whether or not a run of it is going.
++// noticed holds the projects whose notice went out in their current dry episode, as State.DryLanes records them.
++// A project that is no longer dry leaves the record, so its next dry episode is noticed again.
++// A failed post is retried on the next tick and logged once per episode.
++func (d *daemon) noticeDryLanes(ctx context.Context, tasks []TaskView, noticed []string) {
++	var dry []string
++	for _, project := range d.fastLanes(tasks) {
++		if !d.startableIn(tasks, project) {
++			dry = append(dry, project)
++		}
++	}
++	kept := slices.DeleteFunc(slices.Clone(noticed), func(project string) bool { return !slices.Contains(dry, project) })
++	for _, project := range dry {
++		if slices.Contains(kept, project) {
++			continue
++		}
++		line := fmt.Sprintf("%s: the fast-lane project has no released task that can start before another entry is done; way forward: propose its next task to the operator", project)
++		if err := d.deps.Notice(ctx, line); err != nil {
++			d.lanePost.Fail("dobbyengine: a dry fast-lane project's notice did not go out; the next tick tries again", "worktree", d.geom.WorktreeName, "project", project, "error", err)
++			continue
++		}
++		d.lanePost.Recover("dobbyengine: the dry fast-lane projects' notices go out again", "worktree", d.geom.WorktreeName)
++		kept = append(kept, project)
++	}
++	if slices.Equal(kept, noticed) {
++		return
++	}
++	err := UpdateState(d.geom.StatePath, func(s *State) error {
++		s.DryLanes = kept
++		return nil
++	})
++	if err != nil {
++		logger.Warn("dobbyengine: the noticed dry fast-lane projects could not be recorded; the next tick notices them again", "worktree", d.geom.WorktreeName, "error", err)
++	}
++}
++
+ // holdReadyBeam reports whether the beam of this dobby is flagged ready, so the tick starts no task under it.
+ // While it is, each open member of tasks gets one notice naming it and the cancel that removes it;
+ // a member filed after the flag blocks the landing.
+diff --git a/internal/dobbyengine/starts_test.go b/internal/dobbyengine/starts_test.go
+index 5b8a0817c..46d431c6e 100644
+--- a/internal/dobbyengine/starts_test.go
++++ b/internal/dobbyengine/starts_test.go
+@@ -935,6 +935,144 @@ func TestStartReady_PlanAhead(t *testing.T) {
+ 	})
+ }
+ 
++// laneProject is an open fast-lane project whose member tasks the prime's dobby starts.
++func laneProject(slug string) TaskView {
++	return TaskView{Slug: slug, Kind: "project", Lane: "fast", Fingerprint: slug + "-v1"}
++}
++
++// memberTask is a ready task of project under the prime's dobby.
++func memberTask(slug, project string) TaskView {
++	task := readyTask(slug)
++	task.Project = project
++	return task
++}
++
++func TestStartReady_FastLane(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	running := "running · Run-Shed"
++	busy := memberTask("busy", "p1")
++	busy.Status = &running
++	plain := laneProject("plain")
++	plain.Lane = ""
++	elsewhere := laneProject("p1")
++	elsewhere.LaneBeam = "beam"
++
++	tests := []struct {
++		name    string
++		runs    []RunView
++		maxRuns int
++		tasks   []TaskView
++		want    []string
++	}{
++		{
++			name: "AFastLaneTaskTakesTheFirstFreeSlot", maxRuns: 1,
++			tasks: []TaskView{readyTask("a"), memberTask("l1", "p1"), laneProject("p1")}, want: []string{"l1"},
++		},
++		{
++			name: "FastLaneProjectsTakeSlotsInQueueOrderOneTaskEach", maxRuns: 3,
++			tasks: []TaskView{readyTask("a"), memberTask("l2", "p2"), memberTask("l1", "p1"), memberTask("l1b", "p1"), laneProject("p1"), laneProject("p2")},
++			want:  []string{"l2", "l1", "a"},
++		},
++		{
++			name: "AFastLaneProjectWithARunGoingKeepsQueueOrder", runs: []RunView{haltedRun("busy", producerRunShed)}, maxRuns: 2,
++			tasks: []TaskView{readyTask("a"), memberTask("l1", "p1"), busy, laneProject("p1")}, want: []string{"a"},
++		},
++		{
++			name: "AFastLaneTaskNeverStartsPastMaxRuns", runs: []RunView{haltedRun("r", producerRunShed)}, maxRuns: 1,
++			tasks: []TaskView{memberTask("l1", "p1"), laneProject("p1")},
++		},
++		{
++			name: "AProjectInNoLaneKeepsQueueOrder", maxRuns: 1,
++			tasks: []TaskView{readyTask("a"), memberTask("t", "plain"), plain}, want: []string{"a"},
++		},
++		{
++			name: "AnotherBeamsFastLaneProjectKeepsQueueOrder", maxRuns: 1,
++			tasks: []TaskView{readyTask("a"), memberTask("l1", "p1"), elsewhere}, want: []string{"a"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newPassHarness(t, tt.runs...)
++			h.fake.maxRuns = tt.maxRuns
++			h.fake.tasks = tt.tasks
++			h.tick(true)
++			var got []string
++			for _, spawned := range h.fake.spawned {
++				got = append(got, spawned.slug)
++			}
++			if !slices.Equal(got, tt.want) {
++				t.Errorf("first passes = %v; want %v", got, tt.want)
++			}
++		})
++	}
++}
++
++// TestStartReady_FastLaneSpawnRefused pins that a lane task whose spawn fails is tried once in the tick.
++func TestStartReady_FastLaneSpawnRefused(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	h := newPassHarness(t)
++	h.fake.maxRuns = 3
++	h.fake.failSpawn = map[string]bool{"l1": true}
++	h.fake.tasks = []TaskView{readyTask("a"), memberTask("l1", "p1"), laneProject("p1")}
++	h.tick(true)
++	var got []string
++	for _, spawned := range h.fake.spawned {
++		got = append(got, spawned.slug)
++	}
++	if want := []string{"l1", "a"}; !slices.Equal(got, want) {
++		t.Errorf("first passes = %v; want %v", got, want)
++	}
++}
++
++// TestStartReady_DryFastLane pins the dry notice.
++// It is posted once per dry episode and kept across a restart.
++// A fast-lane project whose released task waits on no dependency gets none.
++// A project whose last task runs is dry too, and a new notice follows once a task of it could start again.
++func TestStartReady_DryFastLane(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const want = "p1: the fast-lane project has no released task that can start before another entry is done; way forward: propose its next task to the operator"
++	held := memberTask("held", "p1")
++	held.PendingDependencies = []string{"dep"}
++	owned := memberTask("owned", "p2")
++	owned.OwnedElsewhere = true
++	running := "running · Run-Shed"
++	started := held
++	started.Status = &running
++
++	h := newPassHarness(t)
++	h.fake.tasks = []TaskView{held, owned, laneProject("p1"), laneProject("p2")}
++	h.tick(true)
++	h.restartDobby()
++	h.tick(true)
++	if !slices.Equal(h.fake.notices, []string{want}) {
++		t.Fatalf("notices after two ticks across a restart = %q; want the one %q", h.fake.notices, want)
++	}
++
++	// A paused startable task of p1 is no start and ends the dry episode.
++	paused := memberTask("paused", "p1")
++	h.fake.covers = map[string]bool{"paused": true}
++	h.fake.tasks = []TaskView{held, paused, owned, laneProject("p1"), laneProject("p2")}
++	h.tick(true)
++	h.fake.tasks = []TaskView{held, owned, laneProject("p1"), laneProject("p2")}
++	h.tick(true)
++	if !slices.Equal(h.fake.notices, []string{want, want}) {
++		t.Fatalf("notices after a startable task came and went = %q; want a second %q", h.fake.notices, want)
++	}
++
++	h.fake.tasks = []TaskView{held, paused, owned, laneProject("p1"), laneProject("p2")}
++	h.tick(true)
++	h.fake.runs = []RunView{haltedRun("held", producerRunShed)}
++	h.fake.tasks = []TaskView{started, owned, laneProject("p1"), laneProject("p2")}
++	h.tick(true)
++	if !slices.Equal(h.fake.notices, []string{want, want, want}) {
++		t.Errorf("notices with the project's only task running = %q; want a third %q", h.fake.notices, want)
++	}
++}
++
+ // frontTask is a released front task of the prime's dobby.
+ func frontTask(slug string) TaskView {
+ 	task := readyTask(slug)
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 15c696277..2713d7692 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -61,6 +61,8 @@ type State struct {
+ 	SlackReachWarned bool `json:"slack_reach_warned,omitempty"`
+ 	// TimingMedians are the phase medians the row-overrun bound was last computed from, nil before the first computation.
+ 	TimingMedians *TimingMediansState `json:"timing_medians,omitempty"`
++	// DryLanes holds the fast-lane projects whose dry notice went out in their current dry episode.
++	DryLanes []string `json:"dry_lanes,omitempty"`
+ }
+ 
+ // PushPeriod is one stretch of time in which a push or a network wait stood owed.
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index 94d326668..fc96fa1e5 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -24,6 +24,7 @@ Every entry carries a `kind`:
+   and a project lists the order of its members in `order`.
+   A project's `beam` field marks it a beam, a long-lived pair that spawns its members from its own worktree;
+   it is set only by `lym beam create`, never by a board write.
++  A project's `lane` field set to `"fast"` with a board write puts it in the fast lane, and `""` clears it.
+   `lym board list` and `lym board get` carry an entry's `parent_beam`:
+   the slug of the nearest beam above it, `root` when the prime is its parent.
+   `lym board list --text` shows the prime as the root project's `P0` row.
+@@ -196,6 +197,7 @@ lym board get '{"slug":"my-task"}' --record
+ It also refuses `--body` beside it.
+ 
+ A parent's dobby starts its released tasks in queue order: its front task first, then the oldest release first.
++A fast-lane project with no run going has its ready tasks start ahead of the rest of the queue, after an open front task and never past `beam.max_runs`.
+ Move a released task before or after another of the same queue, or to `first` or `last`:
+ 
+ ```
