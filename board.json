@@ -949,7 +949,7 @@
       "isolated": false,
       "brief": "",
       "body": "Drops `merge-in` from the settable `beam.pull_request` values and makes `lym beam ready` wait at the beam's pull request when the parent's mode is `review`.\n\n## Drop merge-in from the settable beam.pull_request values\n\n### Seen\n\n`beam.pull_request` accepts `merge-in` as a settable value (`internal/beamsetting/beamsetting.go`, `PullRequestValues()`), beside `review`, `off` and `trail`.\nIt lands without squash.\n\n### Operator decision (2026-11-30)\n\n`merge-in` was never approved and goes as a setting:\n\n- LoomYard never merges without squash, and the operator never asked for it.\n- It cannot be set together with `trail`, so it clashes with the values that are kept.\n\n### Idea\n\nRemove `merge-in` from the values a user can set in any config layer, and refuse it with a message naming the kept values.\nKeep the true merge internal, for the merge task of `lym beam merge-parent` only, where dropping it would make the beam's pull request conflict again.\nA config that holds `merge-in` today is reported by `lym config reconcile`.\n\n## lym beam ready merges the beam PR at once, even when the parent's pull_request is review\n\nImported from [issue #361](https://github.com/Knatte18/loomyard/issues/361).\n\n### What happened\n\nA beam's members had all landed and its pull request to the parent branch was open.\nThe operator wrote, in their language, \"the beam is done and can start its landing\", meaning: the landing may begin, and the beam's pull request waits for them to review it.\nThe orch ran `lym beam ready \u003cbeam\u003e`.\nThe beam's dobby landed the beam at once: it squash-merged the beam's pull request on GitHub, with the operator's credentials and no review, before the operator had looked at it.\n\nThe parent (the prime) has `beam.pull_request: review`.\n`landingshed.ResolvePullRequest` marks every beam's landing `MergeAtOnce`, whatever the mode: \"A beam always lands by squash on GitHub with no review.\"\n\n### Why this is a trap\n\n- \"Ready\" reads as \"ready for review\", not \"approved, merge now\".\n  Nothing in the verb's name says it merges into the parent branch.\n- It breaks what `pull_request: review` means everywhere else.\n  A task landing under `review` waits at its pull request until the operator approves or merges it; a beam landing into the same parent does not wait, so the parent's most consequential merge is the one with no review gate.\n- An orch that relays the operator's \"start the landing\" has no verb that starts the landing and stops at the pull request.\n\n### Proposal\n\n1. When the parent's `pull_request` is `review`, `lym beam ready` opens or updates the beam's pull request and waits, as a task's landing does, until the operator approves or merges it on GitHub or ends the review on their word.\n   `trail` and `off` keep today's merge at once.\n2. Rename the verb, or add one, so its name says it merges, such as `lym beam land` or `lym beam approve`, and keep `ready` for \"ready for review\" if it stays.\n3. `lym beam ready`'s help and its way-forward line state that it merges the beam's pull request into the parent at once.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-11-30T10:05:46Z",
       "revised": "2026-12-01T15:06:59Z",
       "released": "2026-12-01T15:07:30Z",
@@ -1607,6 +1607,26 @@
       "project": "fabric-core",
       "discussed": true,
       "record_body_sha256": "bff8e9d6a28c1ddd3498dcdf8a595cad067e5b6a08636e10d3b11f0edbca4a3b"
+    },
+    {
+      "id": 2122,
+      "handle": "B8",
+      "slug": "task-account-not-inherited",
+      "title": "A task picks its own account instead of inheriting its beam's",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "claude",
+        "config",
+        "batten"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Setting a beam's or the prime's account fixes only its own orch session; its tasks keep auto",
+      "body": "## Operator decision (2026-12-02)\n\nA task spawned by a beam, or by the prime, is not bound to its beam's account. `auto`, or an account set on the task itself, decides the task's account, whatever account the beam's own session runs on.\n\n## Seen (2026-12-02)\n\nOn the scribe hub, `beam.account` set to 1 on the prime (P0) put every task under it on account 1: the board showed T1 `account 1 (inherited)`. Moving the orch to one account then moved every task with it.\n\n## Idea\n\nSplit the setting: one key for the account of the beam's or prime's own orch session, and one for its tasks, which defaults to `auto`. A task worktree's own row, set with `lym claude account set`, still wins.",
+      "created": "2026-12-02T07:59:35Z",
+      "revised": "2026-12-02T07:59:35Z"
     }
   ],
   "prime_owner": "neve",
