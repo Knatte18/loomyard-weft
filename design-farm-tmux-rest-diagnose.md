@@ -1,6 +1,6 @@
 # Diagnose what the farm tmux fix leaves open
 
-`farm-tmux-rest-diagnose` · Task · bug, gate, farm · running · Darn-Write
+`farm-tmux-rest-diagnose` · Task · bug, gate, farm · running · Code-Bouncer
 
 ## Seen (2026-12-02)
 
