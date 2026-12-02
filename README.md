@@ -34,7 +34,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The gate fails a Go test package over its 60 s time budget**<br>• `beam: autonomy false` | [`test-package-time-budget`](design-test-package-time-budget.md)<br>[Sketch](decision-test-package-time-budget.md) | raddle |  | 1 |  | 14h<br>25m | gate, testkit |
+| T4 | **The gate fails a Go test package over its 60 s time budget**<br>• `beam: autonomy false` | [`test-package-time-budget`](design-test-package-time-budget.md)<br>[Sketch](decision-test-package-time-budget.md) | raddle |  | 2 |  | 14h<br>25m | gate, testkit |
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (1)
 
@@ -56,21 +56,15 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Automatic intake and bug triage under full autonomy** | [`intake-under-full-autonomy`](design-intake-under-full-autonomy.md) |  | 1d<br>1d | dobby, board, orch |
 
-## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (10)
+## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (9)
 
 [`fabric-core`](design-fabric-core.md) · Age 5d · Owner `neve`
 
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Engine broad tests, part 1: the shared rig, the lock interleaving tests, the unsupplied-seam test and the add, remove, checkout, detach, cleanup and prune flows** | [`fabric-tests-locks`](design-fabric-tests-locks.md)<br>[Sketch](decision-fabric-tests-locks.md) | darn · light | Friction-Reflect | neve |  | 3h<br>3h | fabric, git |
-
-### Layer A (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Engine broad tests, part 2: the remaining flows, the destruction gate table, per-call trace2 directories and the cut to 60 tests** | [`fabric-tests-flows`](design-fabric-tests-flows.md)<br>[Sketch](decision-fabric-tests-flows.md) | darn · solid | T2 |  |  | 3h<br>3h | fabric |
+| T3 | **Engine broad tests, part 2: the remaining flows, the destruction gate table, per-call trace2 directories and the cut to 60 tests** | [`fabric-tests-flows`](design-fabric-tests-flows.md)<br>[Sketch](decision-fabric-tests-flows.md) | darn · solid |  | 1 |  | 3h<br>3h | fabric |
 
 ### Draft (8)
 
@@ -84,6 +78,12 @@ The findings and fixes that bring gate, test and verify time back down
 | T27 | `draft` **Every verb runs through the runner registry; runRule takes no runner map, and the engine runs git only through gitrepo outside destroy.go and housekeeping.go** | [`fabric-runners-rest`](design-fabric-runners-rest.md)<br>[Sketch](decision-fabric-runners-rest.md) | darn · solid | T24 |  |  | 3h<br>3h | fabric |
 | T28 | `draft` **The engine's comments keep only contract and reason, doc.go documents the package, and PATTERN-fabric-core and PATTERN-gitrepo-client-boundary follow the design** | [`fabric-engine-comment-cut`](design-fabric-engine-comment-cut.md)<br>[Sketch](decision-fabric-engine-comment-cut.md) | darn · light | T27 |  |  | 3h<br>3h | fabric, pattern |
 | T29 | `draft` **Measure the engine redesign's before and after figures into docs/research/speed/fabric-engine-redesign-2026-12.md** | [`fabric-redesign-measure`](design-fabric-redesign-measure.md)<br>[Sketch](decision-fabric-redesign-measure.md) | darn · docs | T28 |  |  | 3h<br>3h | docs, fabric |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T2 | **Engine broad tests, part 1: the shared rig, the lock interleaving tests, the unsupplied-seam test and the add, remove, checkout, detach, cleanup and prune flows** | [`fabric-tests-locks`](design-fabric-tests-locks.md)<br>[Sketch](decision-fabric-tests-locks.md) |  | 3h<br>3h | fabric, git |
 
 ## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (6)
 
@@ -141,8 +141,8 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F3 |  | **Reach the Septim farm from away over a private network such as Tailscale**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) |  | 32m<br>31m | farm, docs |
-| F8 |  | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) |  | 29m<br>18m | farm, dotnet |
+| F3 |  | **Reach the Septim farm from away over a private network such as Tailscale**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) |  | 32m<br>32m | farm, docs |
+| F8 |  | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) |  | 29m<br>19m | farm, dotnet |
 
 ## [P0 Root: entries under no project](project-root.md) (21)
 
