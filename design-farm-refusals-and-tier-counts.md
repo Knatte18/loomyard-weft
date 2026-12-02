@@ -1,6 +1,6 @@
 # Farm update refusals name a working way forward and keep each build; per-tier counts keyed to the farm
 
-`farm-refusals-and-tier-counts` · Task · bug, enhancement, farm, gate, config · running · Code-Bouncer
+`farm-refusals-and-tier-counts` · Task · bug, enhancement, farm, gate, config · running · Code-Burler-Review
 
 Three farm findings from the reviews of `farm-self-update` and `farm-silence-and-parallel`, bundled by the operator (2026-12-02).
 
