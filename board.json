@@ -386,32 +386,6 @@
       "project": "gate-farm"
     },
     {
-      "id": 2116,
-      "handle": "T19",
-      "slug": "fabric-reader-first",
-      "title": "One snapshot reader keyed on fabriccore's fields, used by add, clone, checkout, detach, cleanup, prune, remove, takeover and reconcile",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric",
-        "git"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: `runRule`'s `snapshotRead` parameter in executor.go and the per-verb read methods of the steps and run structs; fabric-git-reads-typed's typed reads; fabric-core-last-rules' fact fields\nDelivers: D2's reader: one read function per fabriccore snapshot field, each field read once a phase and again only when an answer's `Reread` names it, read again under a later phase's lock; ref, `HEAD`, upstream, branch and worktree list reads in-process through `internal/dotgit` and gitrepo's go-git reads, falling back to git when `extensions.refStorage` is not `files`; a new gitrepo typed read of the repository-local `remote.*` and `branch.*` keys through go-git's `Repository.Config`, and one of `git rev-parse --git-path hooks`; `gitrepo.New` called in the reader for the verbs it serves, the reader holding the handles their lock callbacks use. The verbs add, clone, checkout, detach, cleanup and its remote warp, prune, remove and remote teardown, takeover, task-branch discard, reconcile and origin reconcile pass the reader to `runRule` and lose their own read closures; D8 and D9 bound the change\nExports: the reader type, its field registry and its handle accessors in internal/fabricengine, which fabric-reader-rest extends and the runner registry takes\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1150 changed lines)\n- internal/gitrepo (about 200 changed lines)\n- cmd/lym (about 20 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-02T07:32:49Z",
-      "revised": "2026-12-02T07:32:49Z",
-      "released": "2026-12-02T12:06:47Z",
-      "profile": "solid",
-      "project": "fabric-core",
-      "discussed": true,
-      "record_body_sha256": "661d1a69473f36d72a5a7b187d818b388839f1448d006c2f94b281d6b1f52c16"
-    },
-    {
       "id": 2117,
       "handle": "T21",
       "slug": "fabric-reader-rest",
@@ -423,13 +397,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "fabric-reader-first"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: fabric-reader-first's reader and field registry\nDelivers: the rest of D2: pull, hub pull, bolt pull, push (classified, anchored, parent tips), commit of records, merge and its lifecycle, handover, replay, code-tip settle, anchor change and landing read through the reader; a field whose read fetches fetches its side at most once a phase and again only when `Reread` names it, a rejected push and a core backoff wait included, while a by-SHA or by-ref tip fetch stays a separate typed read; the working tree's status one `git status` per side and phase; the exported reads no verb runs through `runRule`, the run listing's among them, use the reader built for the call; a detached child reads its own snapshot under its own lock; every per-verb read closure and `*reads.go` reader is deleted; D8 and D9 bound the change\nExports: nothing new beyond fabric-reader-first's reader\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1100 changed lines)\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-02T07:32:49Z",
       "revised": "2026-12-02T07:32:49Z",
       "released": "2026-12-02T12:06:47Z",
