@@ -104,3 +104,18 @@ What to do:
 - Consider letting `lym doctor` or the run's Preflight flag an invalid gate scope before Darn-Write.
 
 Provenance: task `circling-decision-routes`; notes `loom-halt-2.md`, `gate-fixer-darn-write.md`.
+
+
+## From issue #366
+
+Imported from [issue #366](https://github.com/Knatte18/loomyard/issues/366).
+
+A run halted failed at Darn-Write (anomaly producer-hard-failure). The seat's gate could not read the verify command: config key "gate.gates.code-burler-fix" holds scope "own", and the reader accepts only card, diff, all or marked. The halt text:
+
+shedadapters: Darn-Write (seats): seat resume: seatengine: chair wait: shuttle: gate: loomshed: verify gate: read the verify command: config key "gate.gates.code-burler-fix": scope "own"; want card, diff, all or marked; fix it with "lym config gate" from the prime.
+
+Abnormal: a scope value the config holds, and that a run reads only at Darn-Write, is rejected there as a hard failure; the run died after Preflight and Record-Write. Either an earlier scope name ("own") was renamed without migrating stored config, or the config verb accepted a value the gate reader refuses.
+
+To do: find where "own" came from (a shipped default, a stale stored value or an accepted set), make `lym config gate` reject or migrate it when set, and consider checking gate scopes at Preflight so a run does not halt late.
+
+Provenance: task project-chain-settings; note loom-halt.md.
