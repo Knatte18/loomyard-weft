@@ -172,6 +172,12 @@ Decision: D5 keeps the fixer's rule with one more exception: Finalize never rewr
 
 Rationale: Option (b) of the hard-cap question: it closes F19's hole on resumes and retry passes and still catches a merge fixer's later commits, which option (a) relies on a parent-side merge commit to name.
 
+### Added after Discussion (parent, 2026-12-02): PR-Review findings are gone, so D2 drops and D3 narrows
+
+Decision: D2 is dropped with its acceptance criterion: D1 keeps no PR findings subdirectory, and the Goal, Scope and the D2/D3/D4 archive-tag criterion no longer name D2. D3 narrows to the asks that remain: the Code-Review and Drift parent asks through burlerengine's ParentReviewFiles, with the parent-review answer and await kept. D3's third criterion becomes: after the live record and live reports are deleted with the tracked copies present, the round settle of a done ask reads its report and succeeds. D5's GitHub merge (Finalize.mergeOnGitHub, trail and review modes) and the rest stay as written, and the PATTERN-run-records text stays, since Code-Review findings are still tracked records.
+
+Rationale: pr-modes-no-agent (34e64ac2e) removed lym loom pr-findings, the pr-findings-<n>.md input and the parent's PR-Review ask; PR-Review runs no agent, so no findings file exists to keep. The record's Open risks foresaw this.
+
 ## Constraints
 
 - Every new path is named only through `internal/lymdirs` and the owning package's path accessors (`PATTERN-lym-files`).
