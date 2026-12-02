@@ -1,6 +1,6 @@
 # No board verb lists a project's members, so sessions guess from JSON greps
 
-`board-project-members` · Task · enhancement, board
+`board-project-members` · Task · enhancement, board · starting · Worktree-Create
 
 Depends on: [`implement-row-name`](design-implement-row-name.md)
 
