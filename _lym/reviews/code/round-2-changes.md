@@ -1,0 +1,11 @@
+docs/overview.md
+docs/reference/claude-accounts.md
+internal/claudecli/cli.go
+internal/shuttleengine/claudeengine/accountmigrate.go
+internal/shuttleengine/claudeengine/accountmigrate_test.go
+internal/shuttleengine/claudeengine/accountpick.go
+internal/shuttleengine/claudeengine/accountpick_test.go
+internal/shuttleengine/claudeengine/accountstore_test.go
+internal/shuttleengine/claudeengine/accountverbs.go
+internal/shuttleengine/claudeengine/accountverbs_test.go
+internal/shuttleengine/claudeengine/doc.go
