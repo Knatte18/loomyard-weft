@@ -1,6 +1,6 @@
 # A run profile can set the plan writer lens fan, or turn it off
 
-`plan-lenses-profile-key` · Task · enhancement, loom, profiles, weaver, config · running · Code-Burler-Review
+`plan-lenses-profile-key` · Task · enhancement, loom, profiles, weaver, config · running · Code-Burler-Fix
 
 ## Seen (2026-12-02)
 
