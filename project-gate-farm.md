@@ -1,6 +1,6 @@
 # P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server
 
-Rendered 2026-12-02 09:49 UTC; every age below is as of then.
+Rendered 2026-12-02 09:50 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-farm`](design-gate-farm.md) · Age 2d · Owner `neve`
@@ -21,9 +21,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 16h<br>13h | farm, gate |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T4 | **Farm update refusals name a working way forward and keep each build; per-tier counts keyed to the farm**<br>• Two farm update refusal bugs and the per-farm tier_parallel override, in the farm server and the gate farm caller | [`farm-refusals-and-tier-counts`](design-farm-refusals-and-tier-counts.md) |  | 2h<br>35m | farm, gate, config |
