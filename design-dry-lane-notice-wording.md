@@ -1,6 +1,6 @@
 # The dry fast-lane notice names the run going and what waits
 
-`dry-lane-notice-wording` · Task · enhancement, dobby · running · Friction-Reflect
+`dry-lane-notice-wording` · Task · enhancement, dobby · done
 
 ## Seen (2026-12-02)
 
