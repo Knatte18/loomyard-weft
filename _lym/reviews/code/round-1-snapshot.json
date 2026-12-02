@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "5c6c205b4f2d47d512ef71bdd099e70d8a914d3c",
+  "added_decisions": [
+    {
+      "title": "Account-reading tests seed their own registry",
+      "digest": "50626bfa6d75c36f6a0764faef6abe824638ace3a64da03cd7ea526bd5c00d8d"
+    }
+  ]
+}
