@@ -1055,31 +1055,6 @@
       "revised": "2026-12-02T18:13:42Z"
     },
     {
-      "id": 2163,
-      "handle": "T3",
-      "slug": "farm-tmux-tier-fails",
-      "title": "tmux-tier tests fail in bulk on the farm",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Real-tmux tests lose their servers under the farm runner on Septim; keep tier2 off the farm until fixed",
-      "body": "## Seen (2026-12-02)\n\n`septim-farm-trial`'s report (`docs/research/gate/septim-farm-trial-2026-12-02.md`, section \"tmux-tier tests on the farm\") shows tier2 failing in bulk on Septim's farm:\n341 failed of 39 282 in one run (1 241.7 s), 253 of 39 041 in another, all real-tmux tests.\nThe messages are `no server running on \u003csocket\u003e`, `error connecting to \u003csocket\u003e` and `server exited unexpectedly`, for sockets under the runner's `TMPDIR` on the RAM root.\nOne `reedengine.test` sat idle for over 16 minutes.\nThe kernel log held `potentially unexpected fatal signal 6` and `11` for `sh` and `lymfarm` near the run's start,\nwhich points at the runner's namespaces or syscall filter killing the tests' tmux servers.\nThe same tests pass on Neve.\n\n## Operator decision (2026-12-02)\n\nDiagnose it now, while Septim's farm is up, straight over SSH, and fix it in this run.\n\n## Work\n\n- Septim's WSL2 is reached as root with `ssh -p 2222 root@septim.lan`; the farm server `lymfarm` runs there and connects to Neve's listener.\n- Reproduce one failing real-tmux test inside WSL2 the way the farm runner runs it: as `lymfarm-run`, in its namespaces, under its syscall filter, with its `HOME` and `TMPDIR`.\n  Then without each of those in turn, to find which one kills the tmux server.\n  Read the signal, `dmesg`, the filter's audit lines and `strace` of the tmux server.\n- Fix the cause in lym (the farm runner, its filter, or the tmux setup the tests get) and add a test that pins it where a test can.\n- Prove the fix with real-tmux tests on Septim.\n- Never touch the farm's own tmux session `lymfarm` (socket `/tmp/tmux-0/default`), and never stop `lymfarm` without asking the parent.\n- Run any sampler or long watch loop with `run_in_background`, bounded to what it watches; never block the session on one.\n\n## Cap\n\n- Diagnosis over SSH: as many short commands as the cause needs, with at most 20 runs of a single real-tmux test (one `-run` filter each) on Septim.\n- Proof of the fix: at most 2 runs of one tmux-tier package on Septim, and 1 `lym gate test --tier 2` call naming that package and a filter.\n",
-      "status": "done",
-      "created": "2026-12-02T18:04:14Z",
-      "revised": "2026-12-02T18:07:20Z",
-      "released": "2026-12-01T15:07:31Z",
-      "profile": "docs",
-      "account": "1",
-      "project": "gate-farm"
-    },
-    {
       "id": 2164,
       "handle": "E2",
       "slug": "gate-report-fixer-episodes",
@@ -1112,9 +1087,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-tmux-tier-fails"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "The farm runner sets SHELL=/bin/sh and LANG=C.UTF-8 for every run",
       "body": "## Seen (2026-12-02)\n\n`farm-tmux-tier-fails` found why tmux-tier tests fail in bulk on Septim's farm; neither cause is in the sandbox.\nIts report is `docs/research/gate/septim-farm-tmux-tier-2026-12-02.md`.\n\n- A farm run has no `SHELL`, and `lymfarm-run`'s login shell is `/usr/sbin/nologin`, so tmux starts every first pane with `nologin`;\n  the pane exits, the session ends and the test's tmux server exits (`no server running`, `server exited unexpectedly`).\n- A farm run has no UTF-8 locale, so tmux writes a tab in `-F` output as `_`, and reed's tab-separated pane lists misparse.\n\nSingle real-tmux tests through the real farm runner fail, and pass with `SHELL` and `LANG=C.UTF-8` set.\n\n## Work\n\n- In `internal/farmserve/runner.go`, add `SHELL=/bin/sh` and `LANG=C.UTF-8` to the runner's base environment,\n  so a sent entry can still override them.\n- Pin both in `TestRunnerMode`'s subtest `ACommandGetsTheRunsEnvironmentOverTheSentOne`.\n- Prove it on Septim's farm with 1 `lym gate test --tier 2 ./internal/reedengine --host farm` call\n  (or the farm choice the build offers), and record the pass and fail counts in the change description.\n",

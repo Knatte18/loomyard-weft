@@ -2,8 +2,6 @@
 
 `farm-run-shell-locale` · Task · bug, gate, farm
 
-Depends on: [`farm-tmux-tier-fails`](design-farm-tmux-tier-fails.md)
-
 ## Seen (2026-12-02)
 
 `farm-tmux-tier-fails` found why tmux-tier tests fail in bulk on Septim's farm; neither cause is in the sandbox.
