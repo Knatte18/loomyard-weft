@@ -1525,6 +1525,27 @@
       "body": "## Seen (2026-12-02)\n\n`gate-filter-report-fixes` landed 8eae748d0 on the prime's `main`, and its batten Land row ran the deploy at 08:57 UTC.\nThe deploy refused: \"HEAD 8eae748d0 is not on origin/main; push it to main before deploying to production\".\nThe landing pusher (`lym loom pusher --landing`) was running, started about ten minutes before, but had not pushed:\nit was waiting out its interval.\nThe orch ran `lym loom pusher --worktree \u003cprime\u003e --landing --push-now`, origin took the commit at once,\nand `lym batten run gate-filter-report-fixes` resumed Land.\n\n## Idea\n\n- Land marks the landing target push-now before its deploy, and waits for origin's `main` to hold the landed tip,\n  up to a bound, before it runs the deploy.\n- A deploy refused only because the tip is not yet on origin retries after the push, rather than halting the run for the orch.\n",
       "created": "2026-12-02T08:59:21Z",
       "revised": "2026-12-02T08:59:21Z"
+    },
+    {
+      "id": 2124,
+      "handle": "E15",
+      "slug": "farm-tier-parallel-per-farm",
+      "title": "Per-tier farm parallelism keyed to the farm machine",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "farm",
+        "gate",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "gate.farm.tier_parallel is one hub-side map for whichever farm is held; key it per farm once a hub holds several",
+      "body": "## Seen (2026-12-02)\n\n`farm-silence-and-parallel`'s Code-Bouncer round 1 found that `gate.farm.tier_parallel` is one hub-side map keyed by tier alone.\nIt applies to whichever farm the hub holds, with the override on the hub machine's layer;\nthe default per-tier counts come from the farm's own Hello.\nThe orch kept that design for the run, since the run's scope was closed.\n\n## Idea\n\nKey the per-tier override to the farm, once a hub can hold more than one farm:\neither the farm sends its per-tier counts in its Hello from a setting on the farm machine,\nor the hub's map gains the farm machine as a level, `gate.farm.tier_parallel.\u003cfarm machine\u003e.\u003ctier\u003e`,\nand the tier run reads the entry of the farm it holds.\n",
+      "created": "2026-12-02T09:02:35Z",
+      "revised": "2026-12-02T09:02:35Z",
+      "project": "gate-farm"
     }
   ],
   "prime_owner": "neve",
