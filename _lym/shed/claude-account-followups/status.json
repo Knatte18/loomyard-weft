@@ -248,7 +248,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/claude-account-followups/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-02T07:14:08Z",
-      "started_at": "2026-12-02T07:13:39Z"
+      "started_at": "2026-12-02T07:13:39Z",
+      "class": "operator-step",
+      "settle": "operator",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261202T071408.665775841Z-2"
     }
   ],
   "product": {
