@@ -1,0 +1,17 @@
+{
+  "slug": "farm-tier2-green",
+  "handle": "T1",
+  "title": "Tier2 passes whole on the farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ee7f5e353ab1eda702f85f6ebb968c59438aa5ea",
+  "landing_time": "2026-12-02T20:39:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
