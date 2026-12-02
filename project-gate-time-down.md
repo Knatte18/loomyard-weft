@@ -1,6 +1,6 @@
 # P1 Cut gate, test and verify time
 
-Rendered 2026-12-02 18:37 UTC; every age below is as of then.
+Rendered 2026-12-02 18:38 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-time-down`](design-gate-time-down.md) · Age 2d · Lane `fast` · Owner `neve`
@@ -32,9 +32,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **lym gate report shows gate fixer time, hand-backs and timeouts**<br>• Extend lym gate report with the kept gate fixer episodes, the half fixer-outcome-record narrowed away | [`gate-report-fixer-episodes`](design-gate-report-fixer-episodes.md) |  | 20m<br>20m | gate, loom |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T6 | **Keep each gate fixer episode's start, end, outcome and reason durably** | [`fixer-outcome-record`](design-fixer-outcome-record.md) |  | 6h<br>5h | gate, report |

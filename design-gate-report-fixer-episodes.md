@@ -2,8 +2,6 @@
 
 `gate-report-fixer-episodes` · Note · enhancement, gate, loom
 
-Depends on: [`fixer-outcome-record`](design-fixer-outcome-record.md)
-
 ## Seen (2026-12-02)
 
 `fixer-outcome-record` keeps each gate fixer episode's start, end, outcome and reason, and `lym report` shows fixer time, hand-backs and timeouts from them.
