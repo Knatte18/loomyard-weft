@@ -1121,7 +1121,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nSince 4dc99a25d (2026-11-30) tier2 also runs the tier0 and tier1 tests (`covers: [0, 1]`), so Finalize runs one tier of about 315 s where it ran three.\ntier0 has the Go test result cache back since c8da29a65 (`test_cache: true`), but tier2 has none,\nso Finalize, which now runs only tier2, reruns every tier0 and tier1 test that an earlier gate of the same tree already passed.\n\n## Idea\n\nLet a tier that covers lower tiers use the test result cache for the covered tiers' tests,\nor run the covered tiers with their own cache settings inside the covering tier's call,\nso Finalize gets the cache hits tier0 already has.\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-01T20:20:37Z",
       "revised": "2026-12-01T20:20:37Z",
       "released": "2026-12-01T20:21:02Z",
