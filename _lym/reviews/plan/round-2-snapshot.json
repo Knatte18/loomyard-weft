@@ -1,0 +1,25 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "9d275d66970ca274a21a8a02842a40e44f341a541b29ce55e86f2f0c056dc17b",
+  "added_decisions": [
+    {
+      "title": "Round-3 F20 and F21 are answered by D1 and D5 as written",
+      "digest": "25e7be543a423c07017fa6bfc4cd25fff424b531ec9ce9a7bfd924b8f02590f5"
+    },
+    {
+      "title": "D5 kept tip survives Finalize's repeated merge-ins",
+      "digest": "6443fd0765b5393d7b89515702af972def9789e64b1b24197fa2bcc18eae7b02"
+    },
+    {
+      "title": "PR-Review findings are gone, so D2 drops and D3 narrows",
+      "digest": "d94494eb8c2f16515920b1a1f8e9a1a680fb6216c6ed16879f653b1d7d1e0165"
+    },
+    {
+      "title": "Protected-branch refusal is out of scope for the index row",
+      "digest": "da5ebb88ea49641be71d9a9a29ebec580f74248b5a9010cf421b4118b954f653"
+    }
+  ]
+}
