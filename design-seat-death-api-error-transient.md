@@ -1,6 +1,6 @@
 # Seat death after api-error stall halts as producer-hard-failure, not transient
 
-`seat-death-api-error-transient` · Task · bug, shuttle, shed · running · Describe
+`seat-death-api-error-transient` · Task · bug, shuttle, shed · running · PR-Review
 
 Imported from [issue #367](https://github.com/Knatte18/loomyard/issues/367).
 
