@@ -1,0 +1,730 @@
+diff --git a/internal/burlerengine/fix.go b/internal/burlerengine/fix.go
+index e19c8c420..d5d2df75f 100644
+--- a/internal/burlerengine/fix.go
++++ b/internal/burlerengine/fix.go
+@@ -98,6 +98,7 @@ func (p *Profile) fixTable(opts RunOpts, values map[string]string, skills []stri
+ 		Segment:    p.segment(),
+ 		Gate:       fixGate,
+ 		Round:      opts.Round,
++		RowName:    opts.RowName,
+ 		Timeout:    opts.Timeout,
+ 		Seats: []seatengine.Seat{
+ 			{
+diff --git a/internal/burlerengine/profile.go b/internal/burlerengine/profile.go
+index 91ee798ed..67ee2caa2 100644
+--- a/internal/burlerengine/profile.go
++++ b/internal/burlerengine/profile.go
+@@ -128,6 +128,9 @@ type RunOpts struct {
+ 	FixFanKey string
+ 	Timeout   time.Duration
+ 	Round     string
++	// RowName is the name of the recipe row the round runs for, which both halves' sessions record as their kind.
++	// It is empty for a round no row runs.
++	RowName string
+ 	// NoteID is the caller-supplied friction-note stem for this round, unique across sites.
+ 	// friction.NotePath supplies uniqueness across invocations of the same site.
+ 	// An empty NoteID composes no note path for this round, as an empty friction directory does.
+diff --git a/internal/burlerengine/review.go b/internal/burlerengine/review.go
+index c29a9ab00..1bbf15143 100644
+--- a/internal/burlerengine/review.go
++++ b/internal/burlerengine/review.go
+@@ -75,6 +75,7 @@ func (p *Profile) reviewTable(opts RunOpts, values map[string]string, skills []s
+ 		Segment:    p.segment(),
+ 		Gate:       shuttleengine.GateSpec{ReviewGateEntry(p.ReviewPath), RoundCheckGateEntry(p.ReviewPath, p.Round)},
+ 		Round:      opts.Round,
++		RowName:    opts.RowName,
+ 		Timeout:    opts.Timeout,
+ 		Seats: []seatengine.Seat{
+ 			{
+diff --git a/internal/frictionengine/deps.go b/internal/frictionengine/deps.go
+index 62ac96873..20c2d8836 100644
+--- a/internal/frictionengine/deps.go
++++ b/internal/frictionengine/deps.go
+@@ -51,6 +51,9 @@ type Deps struct {
+ 	// ParentName is the name of the session the reflection agent escalates to, rendered into its parent directive.
+ 	// Told by the caller; empty renders the no-parent variant.
+ 	ParentName string
++	// RowName is the recipe row the reflection agent serves, recorded as the session's kind.
++	// Told by the caller; empty records the session's role instead.
++	RowName string
+ 	// FrictionSpec is the model-spec string (see internal/modelspec) that selects the reflection agent's model.
+ 	// Told by the caller.
+ 	FrictionSpec string
+diff --git a/internal/frictionengine/spec.go b/internal/frictionengine/spec.go
+index ed06c252b..d04a2441d 100644
+--- a/internal/frictionengine/spec.go
++++ b/internal/frictionengine/spec.go
+@@ -64,6 +64,7 @@ func buildReflectionSpec(deps Deps, notes []string, reportPath string) (shuttlee
+ 		Interactive:   false,
+ 		ForkSubagents: false,
+ 		Role:          frictionRole,
++		RowName:       deps.RowName,
+ 		Segment:       segmentcolor.Landing,
+ 		ConfigRole:    agentconfig.RoleFriction,
+ 		Timeout:       deps.Timeout,
+diff --git a/internal/gatefixer/spawn.go b/internal/gatefixer/spawn.go
+index d1315f798..ecc872bf6 100644
+--- a/internal/gatefixer/spawn.go
++++ b/internal/gatefixer/spawn.go
+@@ -79,7 +79,9 @@ type Spec struct {
+ 	// ReplyPath is the reply file the fixer writes as its final action, and the strand's only output file.
+ 	ReplyPath string
+ 	// Role is the strand's reed role, one of Roles.
+-	Role        string
++	Role string
++	// RowName is the name of the recipe row the fixer serves, which its session records as its kind; empty for no row.
++	RowName     string
+ 	ModelChoice shuttleengine.ModelChoice
+ 	// Skills are the skills the strand loads after the gate-fixer role's agents.yaml list, such as the hub's language skills.
+ 	Skills  []string
+@@ -119,6 +121,7 @@ func SpawnOrAttach(deps Deps, store Store, spec Spec) (*Record, bool, error) {
+ 		ConfigRole:   agentconfig.RoleGateFixer,
+ 		Skills:       spec.Skills,
+ 		Role:         spec.Role,
++		RowName:      spec.RowName,
+ 		Segment:      spec.Segment,
+ 		Timeout:      spec.Timeout,
+ 	})
+diff --git a/internal/landingshed/aheadalign.go b/internal/landingshed/aheadalign.go
+index 7308b51e8..3a9c067cc 100644
+--- a/internal/landingshed/aheadalign.go
++++ b/internal/landingshed/aheadalign.go
+@@ -307,6 +307,7 @@ func RunAheadAlign(ctx context.Context, deps Deps, in AheadAlignInputs) (AheadAl
+ 	turnsLeft := aheadAlignTurns - original.Spent
+ 	table.Timeout = time.Duration(deps.Config.FixerTimeoutMin) * time.Minute * time.Duration(turnsLeft)
+ 	table.Gate = shuttleengine.GateSpec{{Name: aheadAlignGateName, Gate: session.check, Attempts: turnsLeft}}
++	table.RowName = in.Row
+ 
+ 	result, runErr := deps.FixerSeats.Run(table)
+ 	if session.err != nil {
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index bae3b7a2f..00b412d6e 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -33,7 +33,8 @@ type resolver interface {
+ var _ resolver = (*mergeresolve.Resolver)(nil)
+ 
+ // newResolver builds the resolver over the task pair deps opens; its errors open with the constructor named caller.
+-func newResolver(deps Deps, caller string) (resolver, error) {
++// The conflict session it spawns is recorded under rowName, the recipe row the resolver serves.
++func newResolver(deps Deps, caller, rowName string) (resolver, error) {
+ 	fabricHandle, err := deps.OpenFabric()
+ 	if err != nil {
+ 		return nil, fmt.Errorf("landingshed: %s: open pair: %w", caller, err)
+@@ -46,6 +47,7 @@ func newResolver(deps Deps, caller string) (resolver, error) {
+ 		StencilsDir:    deps.StencilsDir,
+ 		ParentName:     deps.ParentName,
+ 		LanguageSkills: deps.LanguageSkills,
++		RowName:        rowName,
+ 		ConflictSpec:   deps.Config.Conflict,
+ 		Registry:       deps.Registry,
+ 		Timeout:        time.Duration(deps.Config.ConflictTimeoutMin) * time.Minute,
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 4db8c0000..bc7f85230 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -150,7 +150,7 @@ func NewFinalize(deps Deps) (*Finalize, error) {
+ 		return nil, fmt.Errorf("landingshed: NewFinalize: Deps.ReadParentTips must not be nil")
+ 	}
+ 
+-	res, err := newResolver(deps, "NewFinalize")
++	res, err := newResolver(deps, "NewFinalize", finalizeName)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/landingshed/fixerrun.go b/internal/landingshed/fixerrun.go
+index 32b9e4f19..e54b8a67d 100644
+--- a/internal/landingshed/fixerrun.go
++++ b/internal/landingshed/fixerrun.go
+@@ -194,6 +194,7 @@ func (f fixerRun) run(ctx context.Context, mode FixerMode, rec FixerAttempts, ca
+ 	}
+ 	table.Timeout = turnLimit * time.Duration(turnsLeft)
+ 	table.Gate = shuttleengine.GateSpec{{Name: fixerGateName, Gate: session.check, Attempts: turnsLeft}}
++	table.RowName = f.row
+ 
+ 	result, runErr := f.seats.Run(table)
+ 	if session.err != nil {
+diff --git a/internal/landingshed/fixreview.go b/internal/landingshed/fixreview.go
+index b901e8d42..0d0912e4c 100644
+--- a/internal/landingshed/fixreview.go
++++ b/internal/landingshed/fixreview.go
+@@ -222,6 +222,7 @@ func runFixReview(deps Deps, gate verifyGate, row string, entry int, baseline, h
+ 		}
+ 		return shuttleengine.GateResult{Passed: true}, nil
+ 	}}}
++	table.RowName = row
+ 
+ 	result, runErr := deps.FixerSeats.Run(table)
+ 	if cause := startFailure(result, runErr); cause != nil {
+diff --git a/internal/landingshed/parentalign.go b/internal/landingshed/parentalign.go
+index c4027fecf..3fc5d5451 100644
+--- a/internal/landingshed/parentalign.go
++++ b/internal/landingshed/parentalign.go
+@@ -99,7 +99,7 @@ func NewParentAlign(deps Deps) (*ParentAlign, error) {
+ 		return nil, fmt.Errorf("landingshed: NewParentAlign: Deps.MergeRecordPath must not be empty")
+ 	}
+ 
+-	res, err := newResolver(deps, "NewParentAlign")
++	res, err := newResolver(deps, "NewParentAlign", parentAlignName)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/landingshed/parentmerge.go b/internal/landingshed/parentmerge.go
+index 1af01472d..1e14f8ddb 100644
+--- a/internal/landingshed/parentmerge.go
++++ b/internal/landingshed/parentmerge.go
+@@ -61,7 +61,7 @@ func MergeParent(ctx context.Context, deps Deps, producer string) (mergedTip, st
+ 		// A commit would make the head hold work of its own, which is refused, so the way forward is removal.
+ 		return "", fmt.Sprintf("the task worktree has uncommitted changes before the merge-in: %s; way forward: remove them from the task worktree, keeping them elsewhere, then run \"lym loom resume\" in the task worktree", listShown(dirty)), nil
+ 	}
+-	res, err := newResolver(deps, producer)
++	res, err := newResolver(deps, producer, producer)
+ 	if err != nil {
+ 		return "", "", err
+ 	}
+diff --git a/internal/landingshed/prsession.go b/internal/landingshed/prsession.go
+index 6b7e9b4fb..8ad8c9aca 100644
+--- a/internal/landingshed/prsession.go
++++ b/internal/landingshed/prsession.go
+@@ -161,6 +161,7 @@ func (p *PRReview) sessionSpec(rec pullrequest.Record) (shuttleengine.Spec, erro
+ 		Unawaited:    true,
+ 		DenyPublish:  true,
+ 		Role:         string(agentconfig.RolePRReviewer),
++		RowName:      p.name,
+ 		Segment:      segmentcolor.Landing,
+ 		ConfigRole:   agentconfig.RolePRReviewer,
+ 		Skills:       p.deps.LanguageSkills,
+diff --git a/internal/loomcli/gatefixer.go b/internal/loomcli/gatefixer.go
+index 13812edf1..b9473706f 100644
+--- a/internal/loomcli/gatefixer.go
++++ b/internal/loomcli/gatefixer.go
+@@ -308,6 +308,7 @@ func fixerSpec(in gateFixerInputs, req shedrecipe.GateFixerRequest, choice shutt
+ 			ReportPath:   reportPath,
+ 			ReplyPath:    replyPath,
+ 			Role:         gatefixer.RoleGateFixer,
++			RowName:      req.Row,
+ 			ModelChoice:  choice,
+ 			Skills:       in.languageSkills,
+ 			Segment:      body.segment,
+diff --git a/internal/loomcli/run.go b/internal/loomcli/run.go
+index 56e363405..c239322cf 100644
+--- a/internal/loomcli/run.go
++++ b/internal/loomcli/run.go
+@@ -13,6 +13,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
+ )
+ 
+ // reflectFriction builds Deps from c's resolved fields and calls frictionengine.Reflect.
+@@ -52,6 +53,7 @@ func (c *loomCLI) reflectFriction() string {
+ 		ArchivePrefix: loomengine.LoomFrictionArchivePrefix(c.location),
+ 		StencilsDir:   c.runDeps.Geom.StencilsDir,
+ 		ParentName:    c.parentName,
++		RowName:       loomshed.NameFrictionReflect,
+ 		FrictionSpec:  c.cfg.Friction.Model,
+ 		Registry:      c.registry,
+ 		TaskSlug:      seedSlug(c.location.WorktreeName),
+diff --git a/internal/loomshed/samplersession.go b/internal/loomshed/samplersession.go
+index 5e38d88ed..0734dd108 100644
+--- a/internal/loomshed/samplersession.go
++++ b/internal/loomshed/samplersession.go
+@@ -215,6 +215,7 @@ func (r *samplerRun) ensureSession(ctx context.Context, rec samplerengine.Record
+ 		return rec, &samplerHalt{reason: fmt.Sprintf("the sampler session's spec could not be built: %v; way forward: fix the agent with lym config sampler --set agent=<model-spec> from the prime, or restore the stencil, then run lym loom resume", err)}
+ 	}
+ 	spec.ResumeSessionID = rec.SessionID
++	spec.RowName = r.name
+ 	result, err := r.deps.Sessions.StartSession(spec)
+ 	if err != nil {
+ 		if terr := r.transientFailure(ctx, "start the sampler session", err); terr != nil {
+diff --git a/internal/loomshed/samplersession_test.go b/internal/loomshed/samplersession_test.go
+index 616cc5b44..ef91b2668 100644
+--- a/internal/loomshed/samplersession_test.go
++++ b/internal/loomshed/samplersession_test.go
+@@ -25,6 +25,7 @@ type fakeSamplerSessions struct {
+ 	mu       sync.Mutex
+ 	live     map[string]bool
+ 	resumes  []string
++	rowNames []string
+ 	stops    []string
+ 	started  int
+ 	startErr error
+@@ -37,6 +38,7 @@ func (f *fakeSamplerSessions) StartSession(spec shuttleengine.Spec) (shuttleengi
+ 	f.mu.Lock()
+ 	defer f.mu.Unlock()
+ 	f.resumes = append(f.resumes, spec.ResumeSessionID)
++	f.rowNames = append(f.rowNames, spec.RowName)
+ 	if f.startErr != nil {
+ 		return shuttleengine.OpenResult{}, f.startErr
+ 	}
+@@ -240,6 +242,9 @@ func TestSamplerSession(t *testing.T) {
+ 				if got := w.record(); got.StrandGUID != "guid-1" || got.StrandName != "strand-1" || got.SessionID != "session-1" || got.Engine != "claude" {
+ 					t.Errorf("record = %+v; want the started session recorded", got)
+ 				}
++				if !slices.Equal(w.sessions.rowNames, []string{NameSamplerSession}) {
++					t.Errorf("started row names = %q; want the Sampler-Session row's name", w.sessions.rowNames)
++				}
+ 			},
+ 		},
+ 		{
+diff --git a/internal/mergeresolve/deps.go b/internal/mergeresolve/deps.go
+index 387ae17fc..092cba24f 100644
+--- a/internal/mergeresolve/deps.go
++++ b/internal/mergeresolve/deps.go
+@@ -72,6 +72,9 @@ type Deps struct {
+ 	// ParentName is the name of the session the conflict session escalates to, rendered into its parent directive.
+ 	// The caller supplies it; empty renders the no-parent variant.
+ 	ParentName string
++	// RowName is the recipe row the conflict session serves, recorded as the session's kind.
++	// The caller supplies it; empty records the session's role instead.
++	RowName string
+ 	// ConflictSpec is the model-spec string that selects the model the conflict-resolution session runs under.
+ 	// The format is defined in internal/modelspec, and the caller supplies it.
+ 	ConflictSpec string
+diff --git a/internal/mergeresolve/spec.go b/internal/mergeresolve/spec.go
+index 80e527b9c..bc0572491 100644
+--- a/internal/mergeresolve/spec.go
++++ b/internal/mergeresolve/spec.go
+@@ -83,6 +83,7 @@ func buildConflictSpec(deps Deps, paths []string, attempt int) (shuttleengine.Sp
+ 		ModelChoice:  choice,
+ 		Interactive:  false,
+ 		Role:         ConflictRole,
++		RowName:      deps.RowName,
+ 		Segment:      segmentcolor.Landing,
+ 		ConfigRole:   agentconfig.RoleConflictResolver,
+ 		Skills:       deps.LanguageSkills,
+diff --git a/internal/seatengine/prompt.go b/internal/seatengine/prompt.go
+index b06913b74..49b2c97b7 100644
+--- a/internal/seatengine/prompt.go
++++ b/internal/seatengine/prompt.go
+@@ -258,6 +258,7 @@ func seatSpec(table Table, seat Seat, prompt, promptEngine string) shuttleengine
+ 		Segment:        table.Segment,
+ 		Role:           SeatRole(table.RolePrefix, seat.Name),
+ 		Round:          table.Round,
++		RowName:        table.RowName,
+ 		Timeout:        timeout,
+ 		DeadlineNotice: deadlineNotice,
+ 		ConfigRole:     seat.ConfigRole,
+diff --git a/internal/seatengine/table.go b/internal/seatengine/table.go
+index 6ab8c7848..5fa642321 100644
+--- a/internal/seatengine/table.go
++++ b/internal/seatengine/table.go
+@@ -178,6 +178,9 @@ type Table struct {
+ 	Gate shuttleengine.GateSpec
+ 	// Round names every seat's run directory; empty keeps the default naming.
+ 	Round string
++	// RowName is the name of the recipe row the table runs for, which every seat's session records as its kind.
++	// It is empty for a table no row runs.
++	RowName string
+ 	// Timeout bounds every seat's run, except a seat that sets its own Timeout, which overrides it.
+ 	Timeout time.Duration
+ 	// DeadlineNotice warns the lead's session and the run's parent before the lead's deadline; its zero value is off.
+diff --git a/internal/shedadapters/bouncer.go b/internal/shedadapters/bouncer.go
+index c9132309c..17f2a34a6 100644
+--- a/internal/shedadapters/bouncer.go
++++ b/internal/shedadapters/bouncer.go
+@@ -72,7 +72,8 @@ type BouncerModels struct {
+ 
+ // BouncerConfig configures one Bouncer instance.
+ type BouncerConfig struct {
+-	// Name is a log-field and error-text identity only.
++	// Name is the name of the row the Bouncer runs for.
++	// It is a log-field and error-text identity, and the kind of session each spawned session records.
+ 	// It is never compared, parsed, or used for control flow.
+ 	Name string
+ 	// RunDir is the absolute directory the gated round producer writes its reports into.
+@@ -2045,6 +2046,7 @@ func (b *Bouncer) runSeedSpawn(focusPathValue string) error {
+ 		OutputFiles:  []string{focusPathValue},
+ 		ModelChoice:  b.cfg.Models.Seed,
+ 		Role:         b.role(bouncerSeedRole),
++		RowName:      b.cfg.Name,
+ 		Segment:      b.colorSegment(),
+ 		Round:        "1",
+ 		ConfigRole:   agentconfig.RoleBouncerSeed,
+@@ -2340,6 +2342,7 @@ func (b *Bouncer) judgeCall(ctx context.Context, n int) (shedengine.Outcome, she
+ 		OutputFiles:  outputs,
+ 		ModelChoice:  b.cfg.Models.Judge,
+ 		Role:         b.role(bouncerJudgeRole),
++		RowName:      b.cfg.Name,
+ 		Segment:      b.colorSegment(),
+ 		Round:        strconv.Itoa(n),
+ 		ConfigRole:   agentconfig.RoleBouncerJudge,
+diff --git a/internal/shedadapters/bouncerverify.go b/internal/shedadapters/bouncerverify.go
+index dbff6fc90..a5e0bce48 100644
+--- a/internal/shedadapters/bouncerverify.go
++++ b/internal/shedadapters/bouncerverify.go
+@@ -226,6 +226,7 @@ func (b *Bouncer) runVerifier(round int, keys []string, fixed []burlerengine.Fin
+ 		OutputFiles:  []string{verificationPath(b.cfg.RunDir, round)},
+ 		ModelChoice:  b.cfg.Models.Judge,
+ 		Role:         b.role(bouncerVerifyRole),
++		RowName:      b.cfg.Name,
+ 		Segment:      b.colorSegment(),
+ 		Round:        strconv.Itoa(round),
+ 		ConfigRole:   agentconfig.RoleBouncerJudge,
+diff --git a/internal/shedadapters/burlerfix.go b/internal/shedadapters/burlerfix.go
+index 44c6a59b5..737d4f7e8 100644
+--- a/internal/shedadapters/burlerfix.go
++++ b/internal/shedadapters/burlerfix.go
+@@ -73,6 +73,7 @@ func NewBurlerFixProducer(name, reviewRow string, deps BurlerHalfDeps, profile b
+ 		now = time.Now
+ 	}
+ 	opts.DecisionsRouted = deps.NotifyParent != nil || deps.DecisionsEscalated
++	opts.RowName = name
+ 	return &BurlerFixProducer{name: name, reviewRow: reviewRow, runner: deps.Runner, models: deps.Models, requiresFans: deps.RequiresFans, gateFindingsPath: deps.GateFindingsPath, notifyParent: deps.NotifyParent, decisionsEscalated: deps.DecisionsEscalated, profile: profile, opts: opts, runDir: runDir, now: now}, nil
+ }
+ 
+diff --git a/internal/shedadapters/burlerreview.go b/internal/shedadapters/burlerreview.go
+index 1c45bc767..f973c3ff3 100644
+--- a/internal/shedadapters/burlerreview.go
++++ b/internal/shedadapters/burlerreview.go
+@@ -202,6 +202,7 @@ func NewBurlerReviewProducer(name string, deps BurlerHalfDeps, profile burlereng
+ 	if now == nil {
+ 		now = time.Now
+ 	}
++	opts.RowName = name
+ 	return &BurlerReviewProducer{name: name, runner: deps.Runner, models: deps.Models, fans: deps.Fans, assist: deps.Assist, parent: deps.Parent, snapshot: deps.Snapshot, decisionRecordPath: deps.DecisionRecordPath, amendmentTitles: deps.AmendmentTitles, haltConflictDir: deps.HaltConflictDir, hardenerRound: deps.HardenerRound, diff: deps.Diff, rubric: deps.Rubric, gateFindingsPath: deps.GateFindingsPath, profile: profile, opts: opts, runDir: runDir, now: now}, nil
+ }
+ 
+diff --git a/internal/shedadapters/multillm.go b/internal/shedadapters/multillm.go
+index b54115331..6f58822d2 100644
+--- a/internal/shedadapters/multillm.go
++++ b/internal/shedadapters/multillm.go
+@@ -127,6 +127,7 @@ func (p *MultiLLMProducer) Call(ctx context.Context) (shedengine.Outcome, sheden
+ 		}
+ 		table = built
+ 	}
++	table.RowName = p.name
+ 
+ 	live, err := p.seats.Probe(table)
+ 	if err != nil {
+diff --git a/internal/shedadapters/multillm_test.go b/internal/shedadapters/multillm_test.go
+index a0d8e6dc7..8bb9d64fc 100644
+--- a/internal/shedadapters/multillm_test.go
++++ b/internal/shedadapters/multillm_test.go
+@@ -124,8 +124,10 @@ func TestMultiLLMProducer_ProbesBeforeArchiving(t *testing.T) {
+ 		if evaluations != 1 {
+ 			t.Errorf("table source evaluations = %d, want 1", evaluations)
+ 		}
+-		if !reflect.DeepEqual(runner.GotProbeTables, []seatengine.Table{table}) || !reflect.DeepEqual(runner.GotTables, []seatengine.Table{table}) {
+-			t.Errorf("probed tables = %+v, run tables = %+v, want the source's table in both", runner.GotProbeTables, runner.GotTables)
++		want := table
++		want.RowName = "multi"
++		if !reflect.DeepEqual(runner.GotProbeTables, []seatengine.Table{want}) || !reflect.DeepEqual(runner.GotTables, []seatengine.Table{want}) {
++			t.Errorf("probed tables = %+v, run tables = %+v, want the source's table named for the producer's row in both", runner.GotProbeTables, runner.GotTables)
+ 		}
+ 	})
+ 
+diff --git a/internal/shedadapters/weaver.go b/internal/shedadapters/weaver.go
+index 86b979ef0..9714427d5 100644
+--- a/internal/shedadapters/weaver.go
++++ b/internal/shedadapters/weaver.go
+@@ -47,6 +47,7 @@ var _ shedengine.ShedProducer = (*WeaverProducer)(nil)
+ // NewWeaverProducer returns a WeaverProducer named name that drives deps through run.
+ // A nil run defaults to weaverengine.Run.
+ // An empty deps.ReentryStep becomes "re-step the <name> row", so every way forward in a stop reason names this row.
++// deps.RowName becomes name, so every session the run starts records the row as its kind.
+ func NewWeaverProducer(name string, run WeaverRunner, deps weaverengine.RunDeps) *WeaverProducer {
+ 	if run == nil {
+ 		run = weaverengine.Run
+@@ -54,6 +55,7 @@ func NewWeaverProducer(name string, run WeaverRunner, deps weaverengine.RunDeps)
+ 	if deps.ReentryStep == "" {
+ 		deps.ReentryStep = fmt.Sprintf("re-step the %s row", name)
+ 	}
++	deps.RowName = name
+ 	return &WeaverProducer{name: name, run: run, deps: deps}
+ }
+ 
+diff --git a/internal/shedadapters/webster.go b/internal/shedadapters/webster.go
+index 59e3603d6..829475b35 100644
+--- a/internal/shedadapters/webster.go
++++ b/internal/shedadapters/webster.go
+@@ -49,6 +49,7 @@ var _ shedengine.ShedProducer = (*WebsterProducer)(nil)
+ 
+ // NewWebsterProducer returns a WebsterProducer named name that drives deps through run.
+ // A nil run defaults to websterengine.Run.
++// deps.RowName becomes name, so every session the run starts records the row as its kind.
+ func NewWebsterProducer(name string, run WebsterRunner, deps websterengine.RunDeps) *WebsterProducer {
+ 	if run == nil {
+ 		run = websterengine.Run
+@@ -56,6 +57,7 @@ func NewWebsterProducer(name string, run WebsterRunner, deps websterengine.RunDe
+ 	if deps.ReentryStep == "" {
+ 		deps.ReentryStep = fmt.Sprintf("re-step the %s row", name)
+ 	}
++	deps.RowName = name
+ 	return &WebsterProducer{name: name, run: run, deps: deps}
+ }
+ 
+diff --git a/internal/sheddriver/tackler.go b/internal/sheddriver/tackler.go
+index 44c21534c..293a55ccb 100644
+--- a/internal/sheddriver/tackler.go
++++ b/internal/sheddriver/tackler.go
+@@ -271,7 +271,9 @@ func (c *TacklerCall) settleFresh(attempts []TacklerAttempt) (TacklerEnvelope, e
+ 	}
+ 
+ 	logger.Info("sheddriver: tackler spawn", "run", c.in.RunID, "attempt", number, "producer", c.status.CurrentProducer, "deadline", attempt.Deadline)
+-	run, err := c.deps.Shuttle.Start(tacklerSpec(prompt, promptInput.VerdictPath, promptInput.CaseBriefPath, engine, settings), nil)
++	spec := tacklerSpec(prompt, promptInput.VerdictPath, promptInput.CaseBriefPath, engine, settings)
++	spec.RowName = c.status.CurrentProducer
++	run, err := c.deps.Shuttle.Start(spec, nil)
+ 	if err != nil {
+ 		return c.handBack(attempt, CauseDied, fmt.Sprintf("starting the tackler failed: %v", err))
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/accountenv_test.go b/internal/shuttleengine/claudeengine/accountenv_test.go
+index e08ebe76d..5bd2f6852 100644
+--- a/internal/shuttleengine/claudeengine/accountenv_test.go
++++ b/internal/shuttleengine/claudeengine/accountenv_test.go
+@@ -4,6 +4,7 @@
+ package claudeengine
+ 
+ import (
++	"cmp"
+ 	"encoding/json"
+ 	"fmt"
+ 	"maps"
+@@ -85,6 +86,10 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 		wantRecord launchedAccount
+ 		// wantStatusLine is the account the status line records under.
+ 		wantStatusLine string
++		// rowName and role are the launch spec's row name and role.
++		rowName, role string
++		// wantKind is the kind the status line records; empty means session.
++		wantKind string
+ 		// wantErr lists the texts the refusal holds; empty means the launch resolves.
+ 		wantErr []string
+ 	}{
+@@ -92,6 +97,11 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 			name: "ARowNamingALetterExportsItsAccountsDirectory", registered: registeredOneTwo, worktree: &task, held: &accountRow{Value: "B", Letter: "B", Account: "2", Pinned: true}, wantDir: "HOME/.claude-account2",
+ 			wantRecord: launchedAccount{ConfigDir: "HOME/.claude-account2", Account: "2"}, wantStatusLine: "2",
+ 		},
++		{
++			name: "ARowNameIsTheStatusLineKindAheadOfTheRole", registered: registeredOneTwo, worktree: &task, held: &accountRow{Value: "B", Letter: "B", Account: "2", Pinned: true}, wantDir: "HOME/.claude-account2",
++			wantRecord: launchedAccount{ConfigDir: "HOME/.claude-account2", Account: "2"}, wantStatusLine: "2",
++			rowName: "Darn-Write", role: "darn", wantKind: "Darn-Write",
++		},
+ 		{
+ 			name: "ANumberedDirectoryOnTheDefaultDirectoryUnsetsIt", registered: registeredOneTwo, worktree: &task, held: &accountRow{Value: "A", Letter: "A", Account: "1"}, oneOnDefault: true,
+ 			wantRecord: launchedAccount{ConfigDir: "HOME/.claude", Account: "1"}, wantStatusLine: "1",
+@@ -184,7 +194,7 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 			}
+ 
+ 			runDir := t.TempDir()
+-			launch, err := engine.Prepare(runDir, shuttleengine.Spec{Prompt: "do the thing", PromptEngine: engineName}, shuttleengine.Config{})
++			launch, err := engine.Prepare(runDir, shuttleengine.Spec{Prompt: "do the thing", PromptEngine: engineName, RowName: tt.rowName, Role: tt.role}, shuttleengine.Config{})
+ 			if len(tt.wantErr) > 0 {
+ 				if err == nil {
+ 					t.Fatalf("Prepare() = nil error; want a refusal holding %q", tt.wantErr)
+@@ -232,8 +242,9 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 			if err := json.Unmarshal(settings, &document); err != nil {
+ 				t.Fatalf("parse settings.json %q: %v", settings, err)
+ 			}
+-			wantCommand := fmt.Sprintf("'%s' claude statusline '%s' --kind 'session' --model 'default' --launch '%s' --activity '%s'",
+-				testLymPath, tt.wantStatusLine, launch.SessionID, filepath.Join(runDir, shuttleengine.ActivityStampFileName))
++			wantKind := cmp.Or(tt.wantKind, "session")
++			wantCommand := fmt.Sprintf("'%s' claude statusline '%s' --kind '%s' --model 'default' --launch '%s' --activity '%s'",
++				testLymPath, tt.wantStatusLine, wantKind, launch.SessionID, filepath.Join(runDir, shuttleengine.ActivityStampFileName))
+ 			if document.StatusLine == nil || document.StatusLine.Type != "command" || document.StatusLine.Command != wantCommand || document.StatusLine.RefreshInterval != 60 {
+ 				t.Errorf("settings.json statusLine = %+v; want a command entry running %q every 60 seconds", document.StatusLine, wantCommand)
+ 			}
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index 35f582517..2d1bad054 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -294,7 +294,7 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 		return shuttleengine.Launch{}, fmt.Errorf("build settings: %w", err)
+ 	}
+ 	statusLine := statusLineCommand(lymPath, launched.statusLineAccount(), statusLineLaunch{
+-		kind:     sessionKind(spec.Role, spec.ConfigRole),
++		kind:     sessionKind(spec.RowName, spec.Role, spec.ConfigRole),
+ 		model:    modelKey(spec.Model),
+ 		id:       sessionID,
+ 		activity: filepath.Join(filepath.Dir(promptPath), shuttleengine.ActivityStampFileName),
+diff --git a/internal/shuttleengine/claudeengine/command.go b/internal/shuttleengine/claudeengine/command.go
+index cf3ee0242..c2b52a3f5 100644
+--- a/internal/shuttleengine/claudeengine/command.go
++++ b/internal/shuttleengine/claudeengine/command.go
+@@ -514,7 +514,7 @@ func (c *Claude) OpenLaunch(dir string, spec shuttleengine.OpenSpec, cfg shuttle
+ 	statusLine := ""
+ 	if lymErr == nil {
+ 		statusLine = statusLineCommand(lymPath, launched.statusLineAccount(), statusLineLaunch{
+-			kind: sessionKind(spec.Role, ""), model: modelKey(spec.Model), id: sessionID,
++			kind: sessionKind("", spec.Role, ""), model: modelKey(spec.Model), id: sessionID,
+ 		})
+ 	}
+ 	settingsPath, appendPromptPath := "", ""
+diff --git a/internal/shuttleengine/claudeengine/statusline.go b/internal/shuttleengine/claudeengine/statusline.go
+index e86840772..5b687b608 100644
+--- a/internal/shuttleengine/claudeengine/statusline.go
++++ b/internal/shuttleengine/claudeengine/statusline.go
+@@ -51,11 +51,14 @@ func statusLineCommand(lymPath, account string, launch statusLineLaunch) string
+ 	return command
+ }
+ 
+-// sessionKind returns the kind of session a launch of role, with the agents.yaml role configRole, records.
+-// A run's producer, perch or fixer carries its row name as its role, and an orch carries `orch`.
+-// A launch with no role takes its config role, and with neither it is unnamedKind.
+-func sessionKind(role string, configRole agentconfig.Role) string {
++// sessionKind returns the kind of session a launch records.
++// It reads the launch's row name rowName, its role and its agents.yaml role configRole.
++// A run's producer, perch or fixer records its row name; any other launch records its role, which is `orch` for an orch.
++// A launch with neither takes its config role, and with none of the three it is unnamedKind.
++func sessionKind(rowName, role string, configRole agentconfig.Role) string {
+ 	switch {
++	case rowName != "":
++		return rowName
+ 	case role != "":
+ 		return role
+ 	case configRole != "":
+diff --git a/internal/shuttleengine/spec.go b/internal/shuttleengine/spec.go
+index feb73d4e2..634bfead2 100644
+--- a/internal/shuttleengine/spec.go
++++ b/internal/shuttleengine/spec.go
+@@ -123,6 +123,10 @@ type Spec struct {
+ 	// Round is not part of the name; it names the run's directory.
+ 	Role  string
+ 	Round string
++	// RowName is the name of the recipe row whose producer, perch or fixer the run is, such as `Darn-Write`.
++	// An engine that records the session's usage records it under this kind of session, ahead of Role.
++	// It is empty for a run no row spawns.
++	RowName string
+ 	// Parent is the parent strand's GUID, or "" for a root strand.
+ 	Parent string
+ 	// NameOverride is forwarded verbatim into the reed add spec.
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index dbb40cb3e..c82ab1b5b 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -483,7 +483,7 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 		if err != nil {
+ 			return batchEnd{}, err
+ 		}
+-		spec := attemptSpec(attemptLaunch{Prompt: prompt, Engine: engine, ReportPath: attempt.ReportPath, Choice: deps.Ladder[rung], Label: label, Skills: deps.LanguageSkills, Timeout: deps.attemptTimeout()})
++		spec := attemptSpec(attemptLaunch{Prompt: prompt, Engine: engine, ReportPath: attempt.ReportPath, Choice: deps.Ladder[rung], Label: label, Skills: deps.LanguageSkills, Timeout: deps.attemptTimeout(), RowName: deps.RowName})
+ 
+ 		var verdict attemptVerdict
+ 		run, startErr := deps.Runner.StartGated(spec, gateSpec)
+diff --git a/internal/weaverengine/strand.go b/internal/weaverengine/strand.go
+index 758c2e326..b4f18ca48 100644
+--- a/internal/weaverengine/strand.go
++++ b/internal/weaverengine/strand.go
+@@ -73,6 +73,8 @@ type attemptLaunch struct {
+ 	Skills []string
+ 	// Timeout bounds the attempt's strand from its spawn, or from an attach for a strand a crash left.
+ 	Timeout time.Duration
++	// RowName is the recipe row the run serves, which the attempt's session records as its kind.
++	RowName string
+ }
+ 
+ // attemptSpec builds the spawn of one batch attempt.
+@@ -87,6 +89,7 @@ func attemptSpec(in attemptLaunch) shuttleengine.Spec {
+ 		ConfigRole:   agentconfig.RoleWebster,
+ 		Skills:       in.Skills,
+ 		Role:         BatchStrandRole,
++		RowName:      in.RowName,
+ 		Segment:      segmentcolor.Webster,
+ 		Round:        in.Label,
+ 	}
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index f131ae9ed..7014a4c47 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -86,6 +86,9 @@ type RunDeps struct {
+ 	FrictionDir string
+ 	// ReentryStep is the step that re-enters the run, and an empty one means defaultReentryStep.
+ 	ReentryStep string
++	// RowName is the name of the recipe row the run serves, which every batch and fixer session records as its kind.
++	// Empty for a run no row drives.
++	RowName string
+ 	// Clock stamps attempts; nil takes the wall clock.
+ 	Clock runplan.Clock
+ }
+@@ -367,6 +370,7 @@ func fixerSpec(deps RunDeps, st *State, fixer *FixerState, findings string) (gat
+ 		ReportPath:   reportPath,
+ 		ReplyPath:    replyPath,
+ 		Role:         gatefixer.RoleVerifyFixer,
++		RowName:      deps.RowName,
+ 		ModelChoice:  deps.Ladder[fixer.Rung],
+ 		Skills:       deps.LanguageSkills,
+ 		Segment:      segmentcolor.Webster,
+diff --git a/internal/websterengine/planfixer.go b/internal/websterengine/planfixer.go
+index 025c6c0a5..2ce84ed24 100644
+--- a/internal/websterengine/planfixer.go
++++ b/internal/websterengine/planfixer.go
+@@ -164,6 +164,7 @@ func FixPlanSpawnOrAttach(deps FixPlanDeps, st *State, clk Clock) (*PlanFixerSta
+ 		ModelChoice:  choice,
+ 		ConfigRole:   agentconfig.RoleWebster,
+ 		Role:         planFixerStrandRole,
++		RowName:      st.MasterRow,
+ 		Segment:      segmentcolor.Webster,
+ 		Timeout:      time.Duration(deps.Config.RecoveryTimeoutMin) * time.Minute,
+ 	}
+diff --git a/internal/websterengine/recoverbatch.go b/internal/websterengine/recoverbatch.go
+index 1f0a37be9..f02f6d49c 100644
+--- a/internal/websterengine/recoverbatch.go
++++ b/internal/websterengine/recoverbatch.go
+@@ -362,6 +362,7 @@ func recoverSpawn(deps RecoverDeps, batch batcher.Batch, prior *BatchState, prev
+ 		ConfigRole:   agentconfig.RoleWebster,
+ 		Skills:       deps.LanguageSkills,
+ 		Role:         string(RoleRecovery),
++		RowName:      deps.State.MasterRow,
+ 		Segment:      segmentcolor.Webster,
+ 		Round:        batchName,
+ 		Timeout:      time.Duration(deps.Config.RecoveryTimeoutMin) * time.Minute,
+diff --git a/internal/websterengine/runlevel.go b/internal/websterengine/runlevel.go
+index c13a970e8..5752dbb08 100644
+--- a/internal/websterengine/runlevel.go
++++ b/internal/websterengine/runlevel.go
+@@ -150,6 +150,10 @@ type RunDeps struct {
+ 	// It closes every pending-findings and run-exit way forward; the reset route archives the run record first.
+ 	ReentryStep string
+ 
++	// RowName is the name of the recipe row the run serves, which Master and the sessions it starts record as their kind.
++	// Empty for a run no row drives.
++	RowName string
++
+ 	// LanguageSkills are the hub's language skills that Master loads after the webster role's agents.yaml skills.
+ 	// Empty means none.
+ 	LanguageSkills []string
+@@ -777,6 +781,7 @@ func Run(deps RunDeps, opts RunOptions) (_ RunResult, err error) {
+ 		// The wait marker omits recover-batch, fix-verify and fix-plan; webster.recovery_timeout_min bounds each.
+ 		AwaitedShellPrefixes: slices.Clone(masterAwaitedShellPrefixes),
+ 		Role:                 MerriamStrandRole,
++		RowName:              deps.RowName,
+ 		Segment:              segmentcolor.Webster,
+ 		Interactive:          false,
+ 		Timeout:              time.Duration(deps.Config.MasterTimeoutMin) * time.Minute,
+@@ -812,6 +817,7 @@ func Run(deps RunDeps, opts RunOptions) (_ RunResult, err error) {
+ 		st.MasterNotePaths = append(st.MasterNotePaths, masterNotePath)
+ 	}
+ 	st.MasterRecordsBase = masterRecordsBase
++	st.MasterRow = deps.RowName
+ 	if err := SaveState(deps.Geom.WebsterDir, deps.Geom.ScratchDir, st); err != nil {
+ 		return RunResult{}, err
+ 	}
+diff --git a/internal/websterengine/state.go b/internal/websterengine/state.go
+index daec0b83e..d0f178337 100644
+--- a/internal/websterengine/state.go
++++ b/internal/websterengine/state.go
+@@ -106,6 +106,10 @@ type State struct {
+ 	// accept-audit compares a suspect records-side path against it.
+ 	// Empty when the records side held no commit, and for a state written before the field existed.
+ 	MasterRecordsBase string `json:"masterRecordsBase,omitempty"`
++	// MasterRow is the recipe row the most recent Master spawn served, recorded at that spawn.
++	// The recovery, plan fixer and verify fixer sessions Master starts record it as their kind.
++	// Empty for a run no row drives, and for a state written before the field existed.
++	MasterRow string `json:"masterRow,omitempty"`
+ 	// SeenForkTranscripts holds every subagent transcript path already attributed to a batch.
+ 	// The set spans all batches in this run.
+ 	// record-batch's incremental audit consults it to parse only what is new.
+diff --git a/internal/websterengine/verifyfixer.go b/internal/websterengine/verifyfixer.go
+index 1a1fc3f40..835fe94b4 100644
+--- a/internal/websterengine/verifyfixer.go
++++ b/internal/websterengine/verifyfixer.go
+@@ -240,6 +240,7 @@ func FixVerifySpawnOrAttach(deps FixVerifyDeps, st *State, clk Clock) (*VerifyFi
+ 		ReportPath:   reportPath,
+ 		ReplyPath:    replyPath,
+ 		Role:         gatefixer.RoleVerifyFixer,
++		RowName:      st.MasterRow,
+ 		ModelChoice:  choice,
+ 		Skills:       deps.LanguageSkills,
+ 		Segment:      segmentcolor.Webster,
