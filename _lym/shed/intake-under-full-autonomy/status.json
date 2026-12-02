@@ -1,12 +1,11 @@
 {
   "current_producer": "Discussion-Bouncer",
-  "state": "running",
+  "state": "done",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Discussion-Bouncer",
-    "last": "Discussion-Bouncer → awaiting",
+    "last": "Discussion-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -205,6 +204,14 @@
       "settle": "orch",
       "halts_at_row": 1,
       "halt": "Discussion-Bouncer/20261202T133454.572293430Z-1"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/intake-under-full-autonomy/_lym/reviews/discussion/round-3-bouncer-ledger.md",
+      "at": "2026-12-02T13:36:05Z",
+      "started_at": "2026-12-02T13:36:04Z",
+      "by": "shed"
     }
   ],
   "product": {
