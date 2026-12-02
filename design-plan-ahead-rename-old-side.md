@@ -1,6 +1,6 @@
 # Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass
 
-`plan-ahead-rename-old-side` · Task · bug, loom · landing · Finalize
+`plan-ahead-rename-old-side` · Task · bug, loom · done
 
 ## Seen
 
