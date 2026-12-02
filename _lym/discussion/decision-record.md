@@ -149,6 +149,19 @@ Rationale: Round 3's F22 named the two replays with no appender; its fix adds on
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F1 (class decision, severity BLOCKING, open in rounds 1)
+  - F2 (class consistency, severity BLOCKING, open in rounds 1)
+  - backticked-outcome-words-unread (class design, severity MEDIUM, open in rounds 1)
+  - chain-below-hold-at-every-level (class scope, severity MEDIUM, open in rounds 1)
+  - failed-post-untested (class design, severity MEDIUM, open in rounds 1)
+  - gap-rule-not-isolated-by-test (class design, severity MEDIUM, open in rounds 1)
+  - intake-tests-stand-in-for-modules (class decision, severity BLOCKING, open in rounds 1)
+  - last-tick-end-set-mid-tick (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1, D2, D3, D4, D6: a tier0 dobby test with a stand-in shuttle and recorded GitHub answers runs under `full` on a listing holding one trusted and one outsider-commented issue.
