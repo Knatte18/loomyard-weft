@@ -216,6 +216,13 @@ Rationale: D5 says every place a person or agent writes a key refuses an old nam
 - `config-version-skew` (T7) changes the same config loading and `hubreconcile` walk, and owns the older-build failure on settings blocks named in Constraints.
   Whether this task's build waits for it, or the reverse, is the parent's ordering call when the Sketch is split.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - empty-old-area-refused-on-read (class design, severity MEDIUM, open in rounds 1)
+  - loosened-rows-no-trailer (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - One broad `hubreconcile` walk test, tier1, on a hub fixture holding every old place at once:
