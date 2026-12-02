@@ -1,0 +1,542 @@
+diff --git a/internal/kwinplace/doc.go b/internal/kwinplace/doc.go
+index 1385f4b6e..224f753b0 100644
+--- a/internal/kwinplace/doc.go
++++ b/internal/kwinplace/doc.go
+@@ -52,8 +52,15 @@
+ // A parent with no entry in the places file is waited for only briefly.
+ // A parent whose window was never placed never gets one.
+ // A parent wait that gives up logs why, and the window is then counted from a stand-in anchor:
+-// the desktop KWin shows the parent's window on, else the parent's home, else the current desktop.
++// the desktop KWin shows the parent's window on, else the parent's home.
++// Failing both, the window starts at the first desktop that is home to a counted window of the hub.
++// The mode takes no step from it.
++// Only an open window the next mode placed counts.
++// The prime's window, a window under another mode, and a closed window or one off its home do not.
++// Failing that too, the mode counts from the current desktop.
+ // A parent with no entry is known by the title its window opens with, when exactly one Konsole window bears it.
++// A shell that retitles the window hides it so.
++// Each plan is logged with its anchor, where the anchor came from, the desktop it chose and why.
+ // It then takes the placement lock, kwinplace.lock beside the script lock.
+ // Under that lock it queries, plans, applies and records.
+ // A placement that fails because the window did not appear or a lock stayed taken is tried again a few times.
+diff --git a/internal/kwinplace/flow.go b/internal/kwinplace/flow.go
+index 373146284..f9a192090 100644
+--- a/internal/kwinplace/flow.go
++++ b/internal/kwinplace/flow.go
+@@ -48,6 +48,9 @@ type Request struct {
+ 	PID      int
+ 	// Prime reports that the window is the prime worktree's own.
+ 	Prime bool
++	// PrimeWorktree is the name of the hub's prime worktree.
++	// Its window is homed where it was planned with no step from a parent, so it never marks where the hub's windows start.
++	PrimeWorktree string
+ 	// Parent is the name of the worktree whose window this one is placed from, "" only for the prime's own window.
+ 	Parent string
+ 	// ParentTitle is the title the parent's window opens with, "" when it is not known.
+@@ -69,6 +72,17 @@ type Request struct {
+ 	WhenPlaced func(desktop string)
+ }
+ 
++// homeIsCounted reports whether the home of the worktree's window lies one step past its parent's desktop:
++// the worktree is not the prime and its window placement mode is next.
++// A worktree whose mode cannot be read does not count.
++func (r Request) homeIsCounted(worktree string) bool {
++	if worktree == r.PrimeWorktree || r.ModeOf == nil {
++		return false
++	}
++	mode, err := r.ModeOf(worktree)
++	return err == nil && mode == beamsetting.WindowPlacementNext
++}
++
+ // Mode returns the window placement mode in force: the task's own value unless it is empty, else the machine's.
+ func Mode(perTask, machine string) string {
+ 	if perTask != beamsetting.WindowPlacementInherit {
+@@ -320,18 +334,23 @@ func (f Flow) placeLocked(ctx context.Context, run *flowRun, needsAnchor *bool)
+ 	}
+ 
+ 	*needsAnchor = *needsAnchor || run.needsAnchor(snap, places)
+-	anchor, fallback := snap.CurrentDesktop, false
++	anchor, anchorFrom, counted, fallback := snap.CurrentDesktop, "the current desktop", false, false
+ 	if *needsAnchor {
+ 		parentDesktop, known := Anchor(snap, places, req.Parent)
+ 		switch {
+ 		case known && snap.hasDesktop(parentDesktop):
+-			anchor = parentDesktop
++			anchor, anchorFrom = parentDesktop, "the parent's place"
+ 		case !known && (run.parentDeadline.IsZero() || f.now().Before(run.parentDeadline)):
+ 			return true, nil
+ 		default:
+-			anchor, fallback = StandInAnchor(snap, places, req.Parent, req.ParentTitle), true
++			standIn := StandInAnchor(snap, places, req.Parent, req.ParentTitle, req.homeIsCounted)
++			anchor, anchorFrom, counted, fallback = standIn.Desktop, standIn.From, standIn.Counted, true
+ 		}
+ 	}
++	anchorLabel := snap.desktopLabel(anchor)
++	if !*needsAnchor && !req.Prime {
++		anchorLabel, anchorFrom = "", "none, the window starts at its home"
++	}
+ 
+ 	plan := Plan(PlanInput{
+ 		Snapshot:       snap,
+@@ -346,8 +365,12 @@ func (f Flow) placeLocked(ctx context.Context, run *flowRun, needsAnchor *bool)
+ 		Title:          req.Title,
+ 		Prime:          req.Prime,
+ 		Anchor:         anchor,
++		AnchorCounted:  counted,
+ 		AnchorFallback: fallback,
+ 	})
++	logger.Info("kwinplace: planned the window's place",
++		"worktree", req.Worktree, "mode", req.Mode, "anchor", anchorLabel, "anchor_from", anchorFrom,
++		"target", snap.desktopLabel(plan.Target), "reason", plan.Reason)
+ 	if len(plan.Create) > 0 {
+ 		if run.created {
+ 			return false, fmt.Errorf("kwinplace: window left where it is: KWin did not create the desktops %+v", plan.Create)
+diff --git a/internal/kwinplace/planner.go b/internal/kwinplace/planner.go
+index 7cedbc62e..3f14f3c41 100644
+--- a/internal/kwinplace/planner.go
++++ b/internal/kwinplace/planner.go
+@@ -56,26 +56,62 @@ func Anchor(snap Snapshot, places Places, parent string) (string, bool) {
+ 	return entry.LastDesktop, true
+ }
+ 
+-// StandInAnchor returns the desktop a window counts from while its parent's place is not known:
+-// the one desktop the parent's window sits on when KWin shows it, else the parent's home, else the current desktop.
++// StandIn is the desktop a window counts from while its parent's place is not known.
++type StandIn struct {
++	Desktop string
++	// Counted reports that Desktop is where the hub's windows already start, so the mode takes no step from it.
++	Counted bool
++	// From says which rule chose Desktop, for the placement's log.
++	From string
++}
++
++// StandInAnchor returns the desktop a window counts from while its parent's place is not known.
++// It is the one desktop the parent's window sits on when KWin shows it, else the parent's home.
++// Failing both it is the first desktop that is home to a counted window of the hub.
++// The mode has counted to that desktop already.
++// Failing that too it is the current desktop.
+ // parentTitle is the title the parent's window opened with.
+ // While places hold no entry of the parent, its window is the one Konsole window whose caption holds that title.
+-// The current desktop stands in when no such window, or more than one, is shown.
+-func StandInAnchor(snap Snapshot, places Places, parent, parentTitle string) string {
++// A caption the window's shell has since retitled holds it no longer.
++// A window is counted when countsHome names its worktree and the window is open on its home desktop alone.
++// countsHome reports whether a worktree's home lies one step past its parent's desktop.
++// That holds only for a window the next mode placed.
++func StandInAnchor(snap Snapshot, places Places, parent, parentTitle string, countsHome func(worktree string) bool) StandIn {
+ 	entry, found := places[parent]
+ 	if !found {
+ 		if window, titled := onlyWindowTitled(snap, parentTitle); titled && desktopOf(window) != "" {
+-			return desktopOf(window)
++			return StandIn{Desktop: desktopOf(window), From: "the parent's window, found by its title"}
++		}
++	} else {
++		if window, open := windowIn(snap, entry.PID, entry.Title); open && desktopOf(window) != "" {
++			return StandIn{Desktop: desktopOf(window), From: "the parent's window"}
++		}
++		if home := snap.homeOf(entry); home != "" {
++			return StandIn{Desktop: home, From: "the parent's home"}
+ 		}
+-		return snap.CurrentDesktop
+ 	}
+-	if window, open := windowIn(snap, entry.PID, entry.Title); open && desktopOf(window) != "" {
+-		return desktopOf(window)
++	// The current desktop is wherever the operator looks, so the hub's windows place a window better.
++	if home := firstHubHome(snap, places, countsHome); home != "" {
++		return StandIn{Desktop: home, Counted: true, From: "the first desktop that is home to a window of the hub"}
+ 	}
+-	if home := snap.homeOf(entry); home != "" {
+-		return home
++	return StandIn{Desktop: snap.CurrentDesktop, From: "the current desktop"}
++}
++
++// firstHubHome returns the first desktop, in position order, that is home to a counted window, "" when none is.
++// A window is counted when countsHome names its worktree and the window is open on that desktop alone.
++func firstHubHome(snap Snapshot, places Places, countsHome func(worktree string) bool) string {
++	for _, desktop := range snap.orderedDesktops() {
++		for worktree, entry := range places {
++			if snap.homeOf(entry) != desktop.ID {
++				continue
++			}
++			// countsHome may read the worktree's settings from disk, so it is asked last.
++			if window, open := windowIn(snap, entry.PID, entry.Title); open && desktopOf(window) == desktop.ID && countsHome(worktree) {
++				return desktop.ID
++			}
++		}
+ 	}
+-	return snap.CurrentDesktop
++	return ""
+ }
+ 
+ // onlyWindowTitled returns the one Konsole window whose caption holds title, and whether exactly one does.
+@@ -139,6 +175,8 @@ type PlanInput struct {
+ 	Prime bool
+ 	// Anchor is the desktop the mode counts from.
+ 	Anchor string
++	// AnchorCounted reports that the mode has already counted to Anchor, so it takes no step from it.
++	AnchorCounted bool
+ 	// AnchorFallback reports that Anchor stands in for a parent's unknown place.
+ 	AnchorFallback bool
+ }
+@@ -160,12 +198,15 @@ type Placement struct {
+ 	Create []NewDesktop
+ 	// Warning says why the window is left where it is, "" when it is placed or desktops are to be created.
+ 	Warning string
++	// Reason says, for the placement's log, which desktop the plan started at and which full ones it passed.
++	Reason string
+ }
+ 
+ // Plan returns where the placed window goes.
+ // The window starts at its home while that desktop exists.
+ // A home that stood past the last desktop is to be created first.
+ // Otherwise the window starts at a desktop counted from the anchor by the mode.
++// When the mode has already counted to the anchor, the window starts at the anchor itself.
+ // It passes on to later desktops while one is full, so a full desktop is never the target.
+ // A desktop after the last one is to be created when no desktop is left:
+ // the mode counts past the last one, or each desktop from the start on is full.
+@@ -193,24 +234,36 @@ func Plan(in PlanInput) Placement {
+ 	}
+ 	entry := in.Places[in.Worktree]
+ 	if in.Snapshot.wantsNewHome(entry) {
+-		return Placement{Placed: placed.InternalID, Create: missingDesktops(len(desktops), entry.HomeNumber-1, in.Places)}
++		return Placement{
++			Placed: placed.InternalID,
++			Create: missingDesktops(len(desktops), entry.HomeNumber-1, in.Places),
++			Reason: fmt.Sprintf("its home, desktop %d, stood past the last desktop", entry.HomeNumber),
++		}
+ 	}
+ 	start := indexOf(in.Snapshot.homeOf(entry))
+ 	fromHome := start >= 0
+-	if !fromHome {
+-		start = indexOf(in.Anchor)
+-		if start < 0 {
+-			start = max(0, indexOf(in.Snapshot.CurrentDesktop))
++	var reason string
++	if fromHome {
++		reason = "starts at its home " + in.Snapshot.desktopLabel(desktops[start].ID)
++	} else {
++		anchor := in.Anchor
++		if indexOf(anchor) < 0 {
++			anchor = in.Snapshot.CurrentDesktop
+ 		}
+-		if !in.Prime && in.Mode == beamsetting.WindowPlacementNext {
++		start = max(0, indexOf(anchor))
++		reason = "starts at the anchor " + in.Snapshot.desktopLabel(anchor)
++		if !in.Prime && !in.AnchorCounted && in.Mode == beamsetting.WindowPlacementNext {
+ 			start++
++			reason = fmt.Sprintf("starts after the anchor %s, the mode being %s", in.Snapshot.desktopLabel(anchor), in.Mode)
+ 		}
+ 	}
+ 
++	size := capacity.Rows * capacity.Cols
+ 	for i := start; i < len(desktops); i++ {
+ 		target := desktops[i].ID
+ 		windows := hubWindowsOn(in, placed, target)
+-		if len(windows) >= capacity.Rows*capacity.Cols {
++		if len(windows) >= size {
++			reason += fmt.Sprintf("; passed %s, full at %d windows of the hubs", in.Snapshot.desktopLabel(target), len(windows))
+ 			continue
+ 		}
+ 		grid := GridFor(len(windows)+1, capacity)
+@@ -225,9 +278,14 @@ func Plan(in PlanInput) Placement {
+ 			Zones:      zones,
+ 			Overflowed: fromHome && i != start,
+ 			Homeless:   !fromHome && in.AnchorFallback,
++			Reason:     fmt.Sprintf("%s; %s has room for %d of %d windows", reason, in.Snapshot.desktopLabel(target), len(windows)+1, size),
+ 		}
+ 	}
+-	return Placement{Placed: placed.InternalID, Create: missingDesktops(len(desktops), len(desktops), in.Places)}
++	return Placement{
++		Placed: placed.InternalID,
++		Create: missingDesktops(len(desktops), len(desktops), in.Places),
++		Reason: reason + "; no desktop from there on has room",
++	}
+ }
+ 
+ // hubWindowsOn returns the windows on desktop that belong to the hub's other worktrees or to the machine's other hubs.
+diff --git a/internal/kwinplace/planner_test.go b/internal/kwinplace/planner_test.go
+index 7e16c311f..4718597c1 100644
+--- a/internal/kwinplace/planner_test.go
++++ b/internal/kwinplace/planner_test.go
+@@ -102,21 +102,30 @@ func TestStandInAnchor(t *testing.T) {
+ 	orchOnEvery.Desktops = []string{"d1", "d2", "d3"}
+ 	notKonsole := orch
+ 	notKonsole.ResourceClass = "com.microsoft.VSCode"
++	hubHomes := Places{"t2": homed(2, "d3", 0), "t3": homed(3, "d2", 0)}
++	parentAndHubHomes := Places{"parent": homeless, "t2": homed(2, "d3", 0)}
+ 	tests := []struct {
+ 		name    string
+ 		windows []Window
+ 		places  Places
+ 		want    string
++		counted bool
+ 	}{
+-		{"TheParentsWindowWhereKWinShowsIt", []Window{live}, Places{"parent": unsettled}, "d2"},
+-		{"TheParentsHomeWhileItsWindowIsNotShown", nil, Places{"parent": unsettled}, "d3"},
+-		{"TheParentsHomeWhileItsWindowIsOnEveryDesktop", []Window{onEvery}, Places{"parent": unsettled}, "d3"},
+-		{"TheCurrentDesktopWithNeither", nil, Places{"parent": homeless}, "d1"},
+-		{"TheParentsTitledWindowWithNoEntry", []Window{live, orch}, Places{}, "d3"},
+-		{"TheCurrentDesktopWithNoEntryAndNoTitledWindow", []Window{live}, Places{}, "d1"},
+-		{"TheCurrentDesktopWithNoEntryAndTwoTitledWindows", []Window{orch, orchAgain}, Places{}, "d1"},
+-		{"TheCurrentDesktopWithNoEntryAndTheTitledWindowOnEveryDesktop", []Window{orchOnEvery}, Places{}, "d1"},
+-		{"TheCurrentDesktopWithNoEntryAndOnlyANonKonsoleWindowTitled", []Window{notKonsole}, Places{}, "d1"},
++		{"TheParentsWindowWhereKWinShowsIt", []Window{live}, Places{"parent": unsettled}, "d2", false},
++		{"TheParentsHomeWhileItsWindowIsNotShown", nil, Places{"parent": unsettled}, "d3", false},
++		{"TheParentsHomeWhileItsWindowIsOnEveryDesktop", []Window{onEvery}, Places{"parent": unsettled}, "d3", false},
++		{"TheCurrentDesktopWithNeither", nil, Places{"parent": homeless}, "d1", false},
++		{"TheParentsTitledWindowWithNoEntry", []Window{live, orch}, Places{}, "d3", false},
++		{"TheCurrentDesktopWithNoEntryAndNoTitledWindow", []Window{live}, Places{}, "d1", false},
++		{"TheCurrentDesktopWithNoEntryAndTwoTitledWindows", []Window{orch, orchAgain}, Places{}, "d1", false},
++		{"TheCurrentDesktopWithNoEntryAndTheTitledWindowOnEveryDesktop", []Window{orchOnEvery}, Places{}, "d1", false},
++		{"TheCurrentDesktopWithNoEntryAndOnlyANonKonsoleWindowTitled", []Window{notKonsole}, Places{}, "d1", false},
++		{"TheHubsFirstHomeWithNoEntryAndNoTitledWindow", []Window{live, planWindow(2, "d3"), planWindow(3, "d2")}, hubHomes, "d2", true},
++		{"TheHubsFirstHomeWhenTheParentHasNeitherWindowNorHome", []Window{planWindow(2, "d3")}, parentAndHubHomes, "d3", true},
++		{"AHomeWhoseWindowIsClosedIsNotCounted", []Window{planWindow(3, "d3")}, Places{"t2": homed(2, "d2", 0), "t3": homed(3, "d3", 0)}, "d3", true},
++		{"AHomeWhoseWindowLeftItIsNotCounted", []Window{planWindow(2, "d3")}, Places{"t2": homed(2, "d2", 0)}, "d1", false},
++		{"ThePrimesHomeIsNotCounted", []Window{planWindow(5, "d2")}, Places{"prime": homed(5, "d2", 0)}, "d1", false},
++		{"AHomeOfASameModeWorktreeIsNotCounted", []Window{planWindow(5, "d2")}, Places{"same": homed(5, "d2", 0)}, "d1", false},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -126,8 +135,10 @@ func TestStandInAnchor(t *testing.T) {
+ 				Desktops:       []Desktop{{ID: "d1", Order: 0}, {ID: "d2", Order: 1}, {ID: "d3", Order: 2}},
+ 				Windows:        tt.windows,
+ 			}
+-			if got := StandInAnchor(snap, tt.places, "parent", "ORCH [ly:P0] root"); got != tt.want {
+-				t.Errorf("StandInAnchor() = %q; want %q", got, tt.want)
++			countsHome := func(worktree string) bool { return worktree != "prime" && worktree != "same" }
++			got := StandInAnchor(snap, tt.places, "parent", "ORCH [ly:P0] root", countsHome)
++			if got.Desktop != tt.want || got.Counted != tt.counted {
++				t.Errorf("StandInAnchor() = %q, counted %v; want %q, counted %v", got.Desktop, got.Counted, tt.want, tt.counted)
+ 			}
+ 		})
+ 	}
+@@ -408,6 +419,8 @@ func TestPlan(t *testing.T) {
+ 				}
+ 				return
+ 			}
++			// Only a person reads the reason, in the placement's log.
++			got.Reason = ""
+ 			want := Placement{Placed: "w1", Create: tt.create}
+ 			if tt.create == nil {
+ 				want = Placement{
+diff --git a/internal/kwinplace/recordings_test.go b/internal/kwinplace/recordings_test.go
+index af489ee7e..f2f66c041 100644
+--- a/internal/kwinplace/recordings_test.go
++++ b/internal/kwinplace/recordings_test.go
+@@ -1,5 +1,5 @@
+ // recordings_test.go runs the readers over every recording of KWin and kscreen-doctor.
+-// It also plans placements and runs a retile over the recordings of a desktop over its capacity.
++// It also plans and places windows and runs a retile over the recordings of a desktop at and over its capacity.
+ 
+ package kwinplace
+ 
+@@ -80,7 +80,7 @@ func requireTiledUnderPanel(t *testing.T, report ApplyReport, windowID string, z
+ // TestRecordings_PlanPassesADesktopOverCapacity plans two placements over recorded states of desktop B3.
+ // B3 holds more of the hub's windows than its screen's grid takes in both states.
+ // It holds three tiled and two loose windows in the first, and six windows in the second.
+-// No window titled as the prime's is shown in either state.
++// No window titled as the prime's is shown in either state, so the window starts at B3, the hub's first home.
+ // The places entries are not recorded.
+ // Their titles are taken from the recorded captions, and their homes and order keys list the windows homed on B3.
+ func TestRecordings_PlanPassesADesktopOverCapacity(t *testing.T) {
+@@ -146,9 +146,9 @@ func TestRecordings_PlanPassesADesktopOverCapacity(t *testing.T) {
+ 			if got, want := Capacity(snap.Outputs[0].Geometry, 500, 600), (Grid{Rows: 1, Cols: 4}); got != want {
+ 				t.Errorf("Capacity(%+v) = %+v; want %+v", snap.Outputs[0].Geometry, got, want)
+ 			}
+-			anchor := StandInAnchor(snap, places, "loomyard", "ORCH [ly:P0] root")
+-			if anchor != b2 {
+-				t.Errorf("StandInAnchor() = %q; want the current desktop %q", anchor, b2)
++			anchor := StandInAnchor(snap, places, "loomyard", "ORCH [ly:P0] root", func(string) bool { return true })
++			if anchor.Desktop != b3 || !anchor.Counted {
++				t.Errorf("StandInAnchor() = %+v; want the hub's first home %q, counted", anchor, b3)
+ 			}
+ 
+ 			got := Plan(PlanInput{
+@@ -161,10 +161,13 @@ func TestRecordings_PlanPassesADesktopOverCapacity(t *testing.T) {
+ 				Worktree:       tt.worktree,
+ 				PID:            tt.pid,
+ 				Title:          tt.title,
+-				Anchor:         anchor,
++				Anchor:         anchor.Desktop,
++				AnchorCounted:  anchor.Counted,
+ 				AnchorFallback: true,
+ 			})
+ 
++			// Only a person reads the reason, in the placement's log.
++			got.Reason = ""
+ 			want := Placement{Target: b4, Placed: tt.placed, Grid: Grid{Rows: 1, Cols: 1}, Zones: []string{tt.placed}, Homeless: true}
+ 			if diff := cmp.Diff(want, got); diff != "" {
+ 				t.Errorf("Plan() mismatch (-want +got):\n%s", diff)
+@@ -173,6 +176,61 @@ func TestRecordings_PlanPassesADesktopOverCapacity(t *testing.T) {
+ 	}
+ }
+ 
++// TestRecordings_PlaceFillsTheHubsFirstDesktopWithRoom places a window over a recorded state of desktop B3 with room.
++// B3's grid holds three tiled windows and an empty zone, on a screen whose grid takes four.
++// The hub remembers the three tiled windows, homed on B3, and B3's two loose windows belong to no hub.
++// The parent's window bears a caption its shell has retitled and has no entry, so its place is never known.
++// The places entries and the current desktop are not recorded: the operator is taken to view B3.
++func TestRecordings_PlaceFillsTheHubsFirstDesktopWithRoom(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const (
++		b3     = "5d6bb87b-8f11-4cb4-b721-297136f4e2c2"
++		placed = "{f485327c-de7e-4910-b038-470f594f95e0}"
++	)
++	lines, ended := ReportLines(readRecording(t, "neve-query-over-capacity/journal.txt"), "488818c1ef66")
++	if !ended {
++		t.Fatal("ReportLines() did not end")
++	}
++	snap, err := ParseQueryReport(lines)
++	if err != nil {
++		t.Fatalf("ParseQueryReport() error = %v", err)
++	}
++	snap.CurrentDesktop = b3
++
++	h := newFlowHarness(t)
++	h.req.Worktree, h.req.PID, h.req.Title = "kwinplace-shared-desktop-hubs", 1497621, "T33 [ly:P0] kwinplace-shared-desktop-hubs"
++	h.req.Mode, h.req.ParentTitle = "next", "ORCH [ly:P0] root"
++	h.req.ModeOf = func(string) (string, error) { return "next", nil }
++	for key, window := range []struct {
++		worktree string
++		pid      int
++		title    string
++	}{
++		{"fabric-core-pull-replay", 2926639, "T26 [ly:P4] fabric-core-pull-replay"},
++		{"farm-core-connect", 10058, "T6 [ly:P8] farm-core-connect"},
++		{"ahead-await-merge", 3208202, "T13 [ly:P5] ahead-await-merge"},
++	} {
++		h.seed(Entry{Worktree: window.worktree, PID: window.pid, Title: window.title, SettledBy: window.pid, Home: b3, OrderKey: key, LastDesktop: b3})
++	}
++	h.flow.ReadTilingOutput = func(context.Context) (string, error) { return "DP-2", nil }
++	h.flow.Query = func(context.Context, string, time.Time, time.Duration) (Snapshot, time.Time, error) {
++		shown := snap
++		shown.Windows = slices.Clone(snap.Windows)
++		return shown, h.now, nil
++	}
++
++	if err := h.place(); err != nil {
++		t.Fatalf("Place() error = %v", err)
++	}
++	zones := []string{
++		"{1253cbe5-5e2b-4a1b-8875-4b1a09a5e549}", "{606ad68b-f214-42e0-8582-c5ea6de119ea}",
++		"{1539c39c-befc-48a7-bf63-969018a6d131}", placed,
++	}
++	h.wantApplies([]ApplyOrder{{TilingOutput: "DP-2", Desktop: b3, Rows: 1, Cols: 4, Zones: zones, Moved: []string{placed}}})
++}
++
+ // TestRecordings_RetileLeavesNoDesktopOverCapacity retiles a recorded state of desktop B3.
+ // B3 holds seven of the hub's windows there, on a screen whose grid takes four.
+ // The places entries are not recorded.
+diff --git a/internal/kwinplace/snapshot.go b/internal/kwinplace/snapshot.go
+index fb78cff3d..28cd6c7fd 100644
+--- a/internal/kwinplace/snapshot.go
++++ b/internal/kwinplace/snapshot.go
+@@ -85,6 +85,14 @@ func (s Snapshot) hasDesktop(id string) bool {
+ 	return slices.ContainsFunc(s.Desktops, func(d Desktop) bool { return d.ID == id })
+ }
+ 
++// desktopLabel returns the name of the snapshot's desktop of id desktop, for a log, else the id itself.
++func (s Snapshot) desktopLabel(desktop string) string {
++	if i := slices.IndexFunc(s.Desktops, func(d Desktop) bool { return d.ID == desktop }); i >= 0 && s.Desktops[i].Name != "" {
++		return s.Desktops[i].Name
++	}
++	return desktop
++}
++
+ // homeOf returns the id of the snapshot's desktop that the entry's home is, "" when none is.
+ func (s Snapshot) homeOf(entry Entry) string {
+ 	return homeIn(s.Desktops, entry)
+diff --git a/internal/reedcli/placewindowchild.go b/internal/reedcli/placewindowchild.go
+index f5f0049c3..41449d069 100644
+--- a/internal/reedcli/placewindowchild.go
++++ b/internal/reedcli/placewindowchild.go
+@@ -58,7 +58,6 @@ func (c *reedCLI) placeWindowCmd() *cobra.Command {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+ 			}
+-			logger.SetDurableSinkDir(fabriclayout.HubLogsDir(window.hubPath))
+ 			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
+ 			defer stop()
+ 			placeHandedWindow(ctx, window)
+@@ -83,16 +82,20 @@ func (c *reedCLI) placeWindowCmd() *cobra.Command {
+ }
+ 
+ // placeHandedWindow places the window, logging whatever fails.
++// Its trace goes among the logs of the window's worktree, so a run's logs show where its window went and why.
++// A worktree that does not resolve has its trace go among the hub's logs.
+ // A window not moved into a desktop's grid gets the window command of its worktree.
+ // A window whose placement cannot be resolved is still recorded and settled, so no other window waits on it.
+ func placeHandedWindow(ctx context.Context, window handedWindow) {
+ 	location, err := lymcwd.NamedWorktree(window.hubPath, window.worktree)
+ 	if err != nil {
++		logger.SetDurableSinkDir(fabriclayout.HubLogsDir(window.hubPath))
+ 		recordUnplacedWindow(window)
+ 		logger.Warn("reed place-window: the worktree does not resolve; the window is left where it opened and no window command runs",
+ 			"worktree", window.worktree, "hub", window.hubPath, "error", err)
+ 		return
+ 	}
++	logger.SetDurableSinkDir(logger.LogsDir(location))
+ 	dirs := fabricengine.ConfigDirs(location)
+ 	afterPlace := func(ctx context.Context) error {
+ 		return desktophook.AfterPlacement(ctx, dirs, location.AnchorPath())
+@@ -199,6 +202,7 @@ func placementRequest(location *lymcwd.Location, dirs configengine.Dirs, window
+ 		Title:         window.title,
+ 		PID:           window.pid,
+ 		Prime:         window.prime,
++		PrimeWorktree: primeName,
+ 		Parent:        parent,
+ 		ParentTitle:   parentTitle,
+ 		Mode:          mode,
+diff --git a/internal/reedcli/placewindowchild_integration_test.go b/internal/reedcli/placewindowchild_integration_test.go
+index 72d51ee95..53755d6af 100644
+--- a/internal/reedcli/placewindowchild_integration_test.go
++++ b/internal/reedcli/placewindowchild_integration_test.go
+@@ -85,9 +85,9 @@ func fileExists(path string) bool {
+ 	return err == nil
+ }
+ 
+-// logsHold reports whether any log of the hub's logs directory holds every one of the wanted texts on one line.
+-func logsHold(hubPath string, wanted ...string) bool {
+-	logs, _ := filepath.Glob(filepath.Join(fabriclayout.HubLogsDir(hubPath), "*"))
++// logsHold reports whether any log of the logs directory dir holds every one of the wanted texts on one line.
++func logsHold(dir string, wanted ...string) bool {
++	logs, _ := filepath.Glob(filepath.Join(dir, "*"))
+ 	return slices.ContainsFunc(logs, func(log string) bool {
+ 		data, _ := os.ReadFile(log)
+ 		return slices.ContainsFunc(strings.Split(string(data), "\n"), func(line string) bool {
+@@ -178,7 +178,7 @@ func TestWindowWatch(t *testing.T) {
+ 
+ 	closeWindow()
+ 	eventually(t, "the failed regrid's warning", func() bool {
+-		return logsHold(hubPath, "WARN", "the desktop the window left was not retiled", "read the tiling screen")
++		return logsHold(fabriclayout.HubLogsDir(hubPath), "WARN", "the desktop the window left was not retiled", "read the tiling screen")
+ 	})
+ 	eventually(t, "the watch to end", func() bool { return !proc.IsAlive(watchPID) })
+ }
+@@ -337,6 +337,9 @@ func TestPlacementRequest(t *testing.T) {
+ 			if mode, err := got.ModeOf("task"); err != nil || mode != "next" {
+ 				t.Errorf("ModeOf(task) = %q, %v; want next", mode, err)
+ 			}
++			if got.PrimeWorktree != primeName {
++				t.Errorf("placementRequest() prime worktree = %q; want %q", got.PrimeWorktree, primeName)
++			}
+ 			if got.ParentTitle != tt.wantParentTitle {
+ 				t.Errorf("placementRequest() parent title = %q; want %q", got.ParentTitle, tt.wantParentTitle)
+ 			}
+@@ -508,7 +511,12 @@ func TestPlaceWindowChild(t *testing.T) {
+ 				t.Errorf("entry = %+v; want title %q and pid %d", entry, "title", window.Process.Pid)
+ 			}
+ 			if tt.wantLog != "" {
+-				eventually(t, "a warning naming "+tt.wantLog, func() bool { return logsHold(hubPath, "WARN", tt.wantLog) })
++				// The child's trace goes among the logs of the window's worktree.
++				location, err := lymcwd.NamedWorktree(hubPath, tt.worktree)
++				if err != nil {
++					t.Fatal(err)
++				}
++				eventually(t, "a warning naming "+tt.wantLog, func() bool { return logsHold(logger.LogsDir(location), "WARN", tt.wantLog) })
+ 			}
+ 			owners := []string{tt.worktree}
+ 			if tt.prime {
