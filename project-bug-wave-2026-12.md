@@ -1,9 +1,9 @@
 # P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package
 
-Rendered 2026-12-02 09:01 UTC; every age below is as of then.
+Rendered 2026-12-02 09:02 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 17h · Owner `neve`
+[`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 18h · Owner `neve`
 
 Groups the darn tasks bundled from the board's bug and enhancement notes on 2026-12-01, each bundle holding notes whose fixes touch the same packages (operator, 2026-12-01).
 
