@@ -1,0 +1,17 @@
+{
+  "slug": "fabric-reader-rest",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "aabc7b09d7173bd1a2891e87b60619d1a1f67149",
+  "landing_time": "2026-12-02T20:39:22Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
