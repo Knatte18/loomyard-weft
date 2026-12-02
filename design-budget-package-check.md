@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-budget-package-check.md)
 
-Depends on: [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md), [`fabric-tests-flows`](design-fabric-tests-flows.md)
+Depends on: [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)
 
 Filed from the Sketch `test-package-time-budget`.
 

@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-fabric-git-reads-typed.md)
 
-Depends on: [`fabric-tests-flows`](design-fabric-tests-flows.md)
-
 Filed from the Sketch `fabric-engine-redesign`.
 
 Takes: the engine's parsers of porcelain status, `worktree list`, `ls-remote` heads and tags, `ls-tree`, `diff-tree`, numstat, `ls-files -z`, `check-ignore -z`, `branch --format` and log output, in `destroy.go`, `pushclassified.go`, `remoteleftover.go`, `worktreelist.go`, `linechange.go`, `dirtiness.go` and about 25 other engine files; the broad tests as the behaviour guard

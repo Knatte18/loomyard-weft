@@ -675,31 +675,6 @@
       "project": "gate-farm"
     },
     {
-      "id": 2113,
-      "handle": "T3",
-      "slug": "fabric-tests-flows",
-      "title": "Engine broad tests, part 2: the remaining flows, the destruction gate table, per-call trace2 directories and the cut to 60 tests",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: fabric-tests-locks' rig and assertion helpers; D1's table rows for the test count, the builder calls and the per-call trace2 counting run\nDelivers: D7's remaining flow tests: reconcile local and against origin, clone fresh and adopting, pull fast-forward and rewrite, push success and the rejection classes, commit of records scoped, merge landing and handover, takeover; the destruction gate's four checks as one table-driven test through the exported verbs that destroy; D1's per-verb-call `GIT_TRACE2_EVENT` directory, set for that call alone when a counting run asks for it and off otherwise; the deletion of every other engine test but `TestEngineTests_StayWithinTheBuilderCallCap` and `TestBuilderCalls`, with `builderCallCap` set to the measured total. This part's landing commit is D1's before side\nExports: the counting-run switch the broad tests read, documented in the rig, which fabric-redesign-measure runs on both sides\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1500 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-02T07:32:49Z",
-      "revised": "2026-12-02T07:32:49Z",
-      "released": "2026-12-02T07:44:52Z",
-      "profile": "solid",
-      "project": "fabric-core",
-      "discussed": true,
-      "record_body_sha256": "99d728901e9caf208800aeada57286a289058b319361eb9bc61abda576fbb310"
-    },
-    {
       "id": 2114,
       "handle": "T6",
       "slug": "fabric-git-reads-typed",
@@ -712,9 +687,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "fabric-tests-flows"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: the engine's parsers of porcelain status, `worktree list`, `ls-remote` heads and tags, `ls-tree`, `diff-tree`, numstat, `ls-files -z`, `check-ignore -z`, `branch --format` and log output, in `destroy.go`, `pushclassified.go`, `remoteleftover.go`, `worktreelist.go`, `linechange.go`, `dirtiness.go` and about 25 other engine files; the broad tests as the behaviour guard\nDelivers: D4's parser step: each parse becomes an `internal/gitrepo` typed read, or goes where an in-process read replaces it, and its engine callers call that read; destroy.go's parsed reads move the same way while its destructive git calls stay; a read moved into gitrepo removes only a temporary directory it made through `internal/lymtemp`; a moved parser takes no engine test with it, and gains a gitrepo test only where no gitrepo test reaches it. D4's ahead-and-behind step: one `rev-list --left-right --count A...B` typed read, which replaces the engine's paired `IsAncestor`, `CommitsNotIn`, `HasUnpushed` and `HasUnpulled` reads of one pair; those methods stay for callers outside fabric. Each new read that runs git joins `gitrepoPinnedRunBoundMethods`. D8 and D9 bound the change: git commands may change, what each verb leaves and the exported API stay\nExports: the typed reads in internal/gitrepo, the ahead-and-behind read among them, that fabric-reader-first and fabric-runners-first call\n\nThe part changes these packages:\n\n- internal/gitrepo (about 1100 changed lines)\n- internal/fabricengine (about 550 changed lines)\n- cmd/lym (about 50 changed lines)\n",
@@ -1241,8 +1214,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "budget-only-verdict-sites",
-        "fabric-tests-flows"
+        "budget-only-verdict-sites"
       ],
       "isolated": false,
       "brief": "",
