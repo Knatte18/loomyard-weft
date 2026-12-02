@@ -25,6 +25,12 @@ Single real-tmux tests through the real farm runner fail, and pass with `SHELL` 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-02): Farm proof moves to farm-tmux-rest-diagnose
+
+Decision: The run makes no farm proof call before landing. The farm runs the installed lymfarm, not this branch's build, so a call now would measure the old runner. farm-tmux-rest-diagnose, which depends on this task, runs whole tmux-tier packages on the farm after this fix is deployed and records the counts.
+
+Rationale: A proof before landing cannot reach the changed runner, and the follow-up task already holds the farm measurement with a cap.
+
 ## Constraints
 
 ## Auto-mode assumptions
