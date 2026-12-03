@@ -1,21 +1,21 @@
 # Remove dobbyengine.LookupWindowPlacement, which no main reaches
 
-`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` failed on `internal/dobbyengine.LookupWindowPlacement`:
-only `tasksetting_test.go` called it.
-The one production read of `beam.window_placement`, in `reedcli/placewindowchild.go`, goes through `dobbyengine.LookupWithSource`,
-since it logs which place set the mode.
+`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` fails on `internal/dobbyengine.LookupWindowPlacement`:
+only `tasksetting_test.go` called it, and no main package reaches it.
+The function is deleted.
 
-## What changes
+`beam.window_placement` stays a per-task setting, and `LookupWithSource` still reads it.
+`doc.go` no longer lists `LookupWindowPlacement` among the setting readers and says the key has no lookup of its own.
+The test helper `lookupAsText` and the window-placement subtest in `TestLookupTaskSettings` now read the key through `LookupWithSource`,
+so the chain and precedence rows they cover are unchanged.
 
-- `LookupWindowPlacement` is removed from `internal/dobbyengine/tasksetting.go`.
-- The tests that drove it read the key through `LookupWithSource` instead, with the same rows and expected values.
-  `LookupWindowPlacement` was a bare call of `LookupWithSource` through `lookupTaskSetting`, so the tests pin the same behaviour.
-- The package doc in `internal/dobbyengine/doc.go` drops it from the list of per-task lookups and names `LookupWithSource` as the reader of `beam.window_placement`.
+The alternative was to route the placement read in `reedcli/placewindowchild.go` through the function.
+That read is left as it is: `reedcli/placewindowchild.go` is untouched.
 
-## Design decisions
+## Check by hand
 
-- The function is removed rather than given a production caller.
-  Routing `placewindowchild.go` through it would lose the source that call site logs, so it would need `LookupWithSource` anyway.
+- `go test ./internal/dobbyengine ./cmd/lym` was not run for this description;
+  the upkeep test named above is the one that should now pass.
 
 ## Merge danger
 
