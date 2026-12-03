@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-fabric-runners-rest.md)
 
-Depends on: [`fabric-runners-first`](design-fabric-runners-first.md), [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md)
+Depends on: [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md)
 
 Filed from the Sketch `fabric-engine-redesign`.
 

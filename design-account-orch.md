@@ -1,10 +1,8 @@
 # An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch
 
-`account-orch` · Task · feature, orch, claude, shuttle · starting · Seed-Child
+`account-orch` · Task · feature, orch, claude, shuttle · running · Darn-Write
 
 Decision record: [Sketch](decision-account-orch.md)
-
-Depends on: [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md)
 
 Filed from the Sketch `claude-accounts-design`.
 
