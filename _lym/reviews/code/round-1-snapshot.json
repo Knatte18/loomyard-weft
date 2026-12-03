@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "9ba2919719c4a62b22fb7f5f347b7164da715d8e",
+  "added_decisions": [
+    {
+      "title": "Leave for the trial's measurements",
+      "digest": "bb33fda43205e3a73476101a25e12fc2480a25ff12d678b46141233bbbd2f68e"
+    },
+    {
+      "title": "A self-building tier for the farm calls",
+      "digest": "5d845275492033e0b2813ba127dc643f6e2fc8ada5acde6af13f7bb61c5da048"
+    }
+  ]
+}
