@@ -19,9 +19,9 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent |
-|  | 7d 45% · read 0m ago · forecast 62% · resets in 5d 21h (Dec 9 13:00 UTC) |
-| `B [2]` | 5h 53% · read 0m ago · forecast 98% · resets in 1h 50m (Dec 3 17:30 UTC) |
-|  | 7d 31% · read 0m ago · forecast 41% · resets in 6d (Dec 9 16:00 UTC) |
+|  | 7d 45% · read 0m ago · forecast 63% · resets in 5d 21h (Dec 9 13:00 UTC) |
+| `B [2]` | 5h 53% · read 0m ago · forecast 101% · resets in 1h 50m (Dec 3 17:30 UTC) |
+|  | 7d 31% · read 0m ago · forecast 42% · resets in 6d (Dec 9 16:00 UTC) |
 | Fresh session's account | `A [1]`: admits the session; total 0.39: weekly_spend 0.39 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -95,8 +95,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>56m | reed, termwindow |
-| T3 | **Hub event record pushes local config values to Bolt**<br>• Config events copy machine and local layer values into the pushed Bolt record | [`event-record-local-config-values`](design-event-record-local-config-values.md) | darn | Darn-Write | neve |  | 40m<br>25m | config, report |
+| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | Code-Bouncer | neve | `A [1]` | 1h<br>56m | reed, termwindow |
+| T3 | **Hub event record pushes local config values to Bolt**<br>• Config events copy machine and local layer values into the pushed Bolt record | [`event-record-local-config-values`](design-event-record-local-config-values.md) | darn | Darn-Write | neve | `A [1]` | 40m<br>25m | config, report |
 | T17 | **hubreconcile and farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md) | darn | Describe | neve | `A [1]` | 2h<br>1h | testkit, reconcile, farm |
 
 ### Research (2)
