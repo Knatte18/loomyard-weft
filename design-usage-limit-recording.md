@@ -1,6 +1,6 @@
 # Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins
 
-`usage-limit-recording` · Task · enhancement, claude, gate, testkit · running · Drift-Recheck
+`usage-limit-recording` · Task · enhancement, claude, gate, testkit · running · Describe
 
 ## Seen (2026-12-01)
 
