@@ -1,6 +1,6 @@
 # Timing report splits review out of the implementer phase
 
-`timing-report-implementer-split` · Note · enhancement, report
+`timing-report-implementer-split` · Task · enhancement, report · draft
 
 ## Seen (2026-12-03)
 
