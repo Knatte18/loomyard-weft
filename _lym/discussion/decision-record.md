@@ -27,6 +27,12 @@ Decision: The writer may make the four planned lym gate test calls in lym-csharp
 
 Rationale: The operator released the trial under project farm-dotnet-proof; the run cap in the entry's body is the bound.
 
+### Added after Discussion (parent, 2026-12-03): A self-building tier for the farm calls
+
+Decision: farmRoute keeps every shared_build tier off the farm, and lym-csharp's tier0 and tier1 both use the shared build. The orch added a manual tier2 to lym-csharp: tier0's filter with shared_build false and a command that builds itself. The remaining runs are tier2 --host farm cold, tier2 --host farm warm and one tier2 --host local, one at a time; no other rerun. The report keeps call (a) as the finding that a shared_build tier stays local with no notice.
+
+Rationale: Without a self-building tier the trial gives no farm figures; one extra local run of the same tier makes the comparison fair. tier0 stays as it is, so the hub's normal gates are unchanged.
+
 ## Constraints
 
 ## Auto-mode assumptions
