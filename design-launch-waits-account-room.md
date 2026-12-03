@@ -1,6 +1,6 @@
 # A later launch in a run waits for account room
 
-`launch-waits-account-room` · Note · feature, claude, shuttle
+`launch-waits-account-room` · Task · feature, claude, shuttle
 
 ## Seen (2026-12-03)
 

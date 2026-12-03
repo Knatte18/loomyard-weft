@@ -1,8 +1,10 @@
 # Stage 1 of the closed area: supervisor, Landlock ABI 9 ruleset and socket grants, attach client and the in-area engines, token and relay
 
-`area-seccomp-core` · Task · feature, reed, shuttle, claude, codex, creel, dobby, slack, process, cwd, git, cli, docs, pattern, batten · draft
+`area-seccomp-core` · Task · feature, reed, shuttle, claude, codex, creel, dobby, slack, process, cwd, git, cli, docs, pattern, batten
 
 Decision record: [Sketch](decision-area-seccomp-core.md)
+
+Depends on: [`seedchild-named-module-overrides`](design-seedchild-named-module-overrides.md), [`launch-waits-account-room`](design-launch-waits-account-room.md)
 
 Builds Stage 1 of P7's decision record: D1 to D7, D9 to D12, D16 and D17's remaining backgrounds (D14 step 2).
 
