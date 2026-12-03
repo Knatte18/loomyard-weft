@@ -1,0 +1,8 @@
+---
+round: 2
+focus:
+  - "internal/shuttleengine/claudeengine/forecast.go, measureRates and rateOf: for a kind-and-model or kind tally that met the minimum active time with zero rise, does the rate stay within what the samples bear out, both when the key ran concurrently with busy keys and when it ran apart from them (a build alone 20 min rising 6, a review alone 40 min rising 0)? Do the rateOf doc comment, the package doc.go and docs/reference/claude-accounts.md state the rule the code applies, and does a test pin it with an independently worked value?"
+  - "internal/shuttleengine/claudeengine/forecast.go, accountForecast.refusal and the account ranking: what happens to an account whose seven-day reading is already at 100 % with no recorded usage-limit block (recordBlocked is reached from accountswitch.go after a launched session hit the limit), including where it ranks against others when its five-hour window is idle? Is that behavior what the amended answer key, with any entry added by the parent, asks for?"
+  - "A machine config file that still sets the retired claude.pacing.target beside the new claude.pacing.five_hour_target: is the operator told, in the load path and the account overview, that the old value reads as absent, and does the way forward the warning names work against configengine's unset of that dotted key in the machine layer?"
+  - "_lym/landing/summary.md: do the Merge danger door and blast radius match what the diff can break, given that the diff retires claude.pacing.target, adds claude.pacing.five_hour_target, and ValidateMachine refuses a machine-layer path the template lacks? Do the Tests section's claims name every test total the diff moves, including those in TestClaude_ShowAccounts and TestClaude_AccountOverview?"
+---
