@@ -10,3 +10,4 @@
 {"time":"2026-12-03T13:21:09.294796893Z","id":"f1ab4db174b08324","machine":"neve","actor":"ly:orch","handle":"E9","slug":"farm-dotnet-nuget-fixture","kind":"board-write","what":"created E9 farm-dotnet-nuget-fixture (note)","why":""}
 {"time":"2026-12-03T13:21:10.23949932Z","id":"2392b9faa42eb9a3","machine":"neve","actor":"ly:orch","handle":"R1","slug":"farm-dotnet-live-trial","kind":"board-write","what":"created R1 farm-dotnet-live-trial (note)","why":""}
 {"time":"2026-12-03T13:21:11.189918224Z","id":"a3ac9011ba131869","machine":"neve","actor":"ly:orch","handle":"E4","slug":"farm-dotnet-warm-tree","kind":"board-write","what":"changed E4 farm-dotnet-warm-tree: project gate-farm → farm-dotnet-proof","why":""}
+{"time":"2026-12-03T13:21:18.186169914Z","id":"1e7a56fccfe4f8f8","machine":"neve","actor":"ly:orch","handle":"E9","slug":"farm-dotnet-nuget-fixture","kind":"board-write","what":"changed E9 farm-dotnet-nuget-fixture: depends_on","why":""}
