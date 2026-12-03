@@ -198,3 +198,4 @@
 {"time":"2026-12-03T16:19:34.424183106Z","id":"ef2afe21be4b6155","machine":"neve","actor":"ly:orch","handle":"B3","slug":"farm-dotnet-exec-denied","kind":"board-write","what":"created B3 farm-dotnet-exec-denied (note)","why":""}
 {"time":"2026-12-03T16:19:35.603275648Z","id":"8b6b3760a170a859","machine":"neve","actor":"ly:orch","handle":"E4","slug":"farm-dotnet-warm-tree","kind":"board-write","what":"changed E4 farm-dotnet-warm-tree: depends_on","why":""}
 {"time":"2026-12-03T16:25:41.793746869Z","id":"a66ac9403c5034af","machine":"neve","actor":"operator","handle":"T1","slug":"kwin-window-not-placed","kind":"board-write","what":"removed T1 kwin-window-not-placed","why":""}
+{"time":"2026-12-03T16:25:43.772728005Z","id":"eb7da5129c664e94","machine":"neve","actor":"ly:DOBBY","slug":"kwin-window-not-placed","kind":"landing","what":"kwin-window-not-placed: landed as 752960a0df2a","why":""}
