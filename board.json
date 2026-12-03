@@ -811,7 +811,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-02)\n\n`account-usage-ledger`'s Code-Review round 1 found that the status line's `--kind` is the strand's role segment, such as `darn` or `\u003cprefix\u003e-\u003cseat\u003e`, not the row name its D7 asks for, such as `Darn-Write`.\n`shuttleengine.Spec` carries no row name, so `sessionKind` in `internal/shuttleengine/claudeengine/statusline.go` can only return the role.\nThe docs, the `--kind` flag help in `internal/claudecli/cli.go`, `claudeengine/doc.go`, `StatusLineCall.Kind`, `ledgerEntry.Kind` and `docs/reference/claude-accounts.md` say row name.\nThe orch accepted the round with the finding open, since the fix reaches packages outside that task.\nThe account forecast reads the ledger by kind, so its groups are coarser than meant: every darn row records `darn`.\n\n## Idea\n\nAdd a row-name field to `shuttleengine.Spec`, fill it wherever a run spawns a producer, perch or fixer\n(seatengine and the darn, drift, landing, loom and shed adapters, the gate fixer, the tackler, webster),\nand have `sessionKind` return it first, then `orch` for an orch, then the role.\nThe docs that say row name then hold.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-02T19:30:07Z",
       "revised": "2026-12-02T20:40:54Z",
       "released": "2026-12-02T20:40:55Z",
@@ -857,9 +857,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`internal/beamcli` failed tier2 outside any test twice, with the same leak:\n`tmuxkit: process \u003cpid\u003e left running by the package` for a `lym loom pusher --worktree ...` process\nstarted under `TestDobby_ReexecsOntoAReplacedBinary`'s temp dirs, its `_bolt` already deleted.\nGate logs `_bolt/.lym/gate/runs/20261202T211233Z-tier2-1680637.log` and `20261203T070412Z-tier2-463471.log`;\nthe second spent `status-line-row-kind`'s last Finalize attempt, though that run touches no beamcli code.\n\n## Idea\n\nThe test, or the dobby re-exec path it drives, starts a pair's pusher that outlives the test.\nMake the test stop every pusher it starts, or keep the re-exec path from starting one under test, before the package's leak check runs.\n",
-      "status": "draft",
       "created": "2026-12-03T07:04:53Z",
       "revised": "2026-12-03T07:12:15Z",
+      "released": "2026-12-03T07:12:16Z",
       "profile": "light"
     },
     {
@@ -873,13 +873,15 @@
         "orch"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission`'s fixer, fixing finding F1 (a session resumed under auto names no run directory, and `Runner.start`'s orphan sweep can remove the recorded run directory before Prepare runs),\nfound the same resume-without-run-dir defect in `internal/orchcli/start.go` `resumeOrch`, outside that review's findings.\n\n## Idea\n\nGive the orch's resume the same fix F1 gets: resume names the run directory it reattaches to, and the orphan sweep keeps it.\n",
-      "status": "draft",
       "created": "2026-12-03T07:09:31Z",
-      "revised": "2026-12-03T07:09:31Z"
+      "revised": "2026-12-03T07:12:17Z",
+      "released": "2026-12-03T07:12:17Z",
+      "profile": "light"
     },
     {
       "id": 2184,
@@ -893,15 +895,17 @@
         "claude"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [
         "account-pick-admission"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission` review finding F3 (MEDIUM, deferred): dobby records an account reservation with an empty kind and model.\nDecision D10 asks for the run's first row's kind and model, but no code reads them before the run starts.\nThe run's scope had closed, so neither a first-row reader nor an amendment of D10 could be recorded there.\n\n## Idea\n\nAdd a reader that resolves a recipe's first row's kind and model before launch, and have dobby's reservation carry them;\nor amend D10 so a reservation without them is the design.\n",
-      "status": "draft",
       "created": "2026-12-03T07:09:32Z",
-      "revised": "2026-12-03T07:09:33Z"
+      "revised": "2026-12-03T07:12:18Z",
+      "released": "2026-12-03T07:12:19Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
