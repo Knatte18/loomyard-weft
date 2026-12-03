@@ -1,0 +1,17 @@
+{
+  "slug": "landingshed-batch-rule-tests",
+  "handle": "T10",
+  "title": "Tier0 table tests for the landing batch take and bisect rules",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ea597f8acab80ebcf1b5365afb6718aff11a5f70",
+  "landing_time": "2026-12-03T16:29:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
