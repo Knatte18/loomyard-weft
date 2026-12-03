@@ -348,7 +348,7 @@
       "isolated": false,
       "brief": "farmserve and gatecli farm tests wait on events or short settable waits, not fixed durations",
       "body": "## Seen (2026-12-03)\n\n### A flaky farmserve test\n\nThe landing gate of `fabric-branch-and-handle` failed on the `internal/farmserve` tier2 test\n`TestACallerWhoseUpdateTheFarmCannotPutInPlaceIsClosedWhenTheRefusalLifts`; a second run of the same head passed.\nAn earlier landing failed on the same test, after `farm-language-seam` landed its robustness fixes.\n\n### Slow gatecli farm flows\n\n`broad-tests-gatecli` (`65dc89da1`) cut the gatecli tests, but its timed runs showed no gain:\nmedian 71.9 s before and 81.5 s after, the after runs at load 29 to 51.\nThe slowest tests are farm flows that wait out durations inside the farm listener and server subprocesses,\nand no test seam reaches those durations.\n\n## Fix\n\n- Find what the farmserve test waits on that load can outrun, and make the wait follow the event it needs, not a time.\n- Make the farm listener's and server's waits settable from a test, through a flag or environment value the subprocess reads,\n  so the gatecli farm flows run with short waits.\n- Time the gatecli package before and after (three runs each), then lower or drop gatecli's `package_budget_exempt` row\n  to match, or name why it stays.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-03T14:08:43Z",
       "revised": "2026-12-03T15:31:57Z",
       "released": "2026-12-03T15:31:59Z",
