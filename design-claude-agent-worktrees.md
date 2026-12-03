@@ -1,6 +1,6 @@
 # Claude subagent worktrees dirty the prime and look like orphan pairs
 
-`claude-agent-worktrees` · Task · bug, dobby, claude
+`claude-agent-worktrees` · Task · bug, dobby, claude · starting · Worktree-Create
 
 ## Seen (2026-12-03)
 
