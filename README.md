@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 19:58 UTC; every age below is as of then.
+Rendered 2026-12-03 19:59 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -32,14 +32,14 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Time a .NET tier on the farm against a local run** | [`farm-dotnet-timing`](design-farm-dotnet-timing.md) | darn · docs | Drift-Recheck | neve | `B [2]` | 1h<br>1h | farm, dotnet |
+| T1 | **Time a .NET tier on the farm against a local run** | [`farm-dotnet-timing`](design-farm-dotnet-timing.md) | darn · docs | landing · Finalize | neve | `B [2]` | 1h<br>1h | farm, dotnet |
 | T6 | **A test runs a .NET tier through a root-mode farm server** | [`farm-rootmode-dotnet-test`](design-farm-rootmode-dotnet-test.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>1h | farm, dotnet, testkit |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **A test farm in root mode through a user namespace** | [`farm-rootmode-userns-test`](design-farm-rootmode-userns-test.md) | darn · solid | T6 |  |  | 1m<br>1m | farm, testkit, pattern, dotnet |
+| T5 | **A test farm in root mode through a user namespace** | [`farm-rootmode-userns-test`](design-farm-rootmode-userns-test.md) | darn · solid | T6 |  |  | 2m<br>2m | farm, testkit, pattern, dotnet |
 | T7 | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | darn · solid | T1 |  |  | 8h<br>1h | farm, dotnet |
 
 ### Layer B (1)
@@ -48,7 +48,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | **A shared_build tier runs on the farm** | [`farm-shared-build-tier`](design-farm-shared-build-tier.md) | darn · solid | T1<br>T7<br>T8 |  |  | 1h<br>1h | gate, farm |
 
-## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (7)
+## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (8)
 
 [`fix-wave`](design-fix-wave.md) · Age 2d · Owner `neve`
 
@@ -66,13 +66,19 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Landing lock: no full rerun on a repeat failure, pattern tests before Finalize** | [`landing-lock-rerun-waste`](design-landing-lock-rerun-waste.md) | darn · solid |  | 1 |  | 39m<br>39m | landing, gate, pattern |
-| T3 | **TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests fails on the upkeep gate**<br>• Test wants the run on farm neve but the gate reran it locally after a dotnet-missing skip | [`umask077-farm-test-host-check`](design-umask077-farm-test-host-check.md) | darn · light |  | 2 |  | 7m<br>6m | farm, gate, dotnet |
+| T3 | **TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests fails on the upkeep gate**<br>• Test wants the run on farm neve but the gate reran it locally after a dotnet-missing skip | [`umask077-farm-test-host-check`](design-umask077-farm-test-host-check.md) | darn · light |  | 2 |  | 7m<br>7m | farm, gate, dotnet |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T21 | **Waiting runs pre-verify their landing on the farm** | [`landing-farm-preverify`](design-landing-farm-preverify.md) | darn · solid | T2 |  |  | 36m<br>36m | landing, farm, gate |
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T10 | `draft` **Flaky: loomcli smoke status strand across driver seeds** | [`flake-loomcli-smoke-status`](design-flake-loomcli-smoke-status.md) | darn · light |  |  |  | 0m<br>0m | loom |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 

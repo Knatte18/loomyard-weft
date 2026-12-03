@@ -1,6 +1,6 @@
 # Time a .NET tier on the farm against a local run
 
-`farm-dotnet-timing` · Task · research, farm, dotnet · running · Drift-Recheck
+`farm-dotnet-timing` · Task · research, farm, dotnet · landing · Finalize
 
 ## Idea
 
