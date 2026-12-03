@@ -734,7 +734,7 @@
       "isolated": false,
       "brief": "Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package",
       "body": "## Seen (2026-12-02)\n\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` in `cmd/lym` (upkeep gate) fails:\n\n`internal/fabricengine/pull.go:171:18: internal/fabricengine.Fabric.warpWorktreeDirty is reached by no main package of the module`\n\n`fabricengine: every verb reads its snapshot through the shared reader` (aabc7b09d) moved pull's dirty read onto `snapshotReader.dirty`, and no caller of the method remains.\n\n## Idea\n\nRemove `Fabric.warpWorktreeDirty` from `internal/fabricengine/pull.go`, or give it its first caller.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-02T20:55:04Z",
       "revised": "2026-12-03T07:12:11Z",
       "released": "2026-12-03T07:12:12Z",
