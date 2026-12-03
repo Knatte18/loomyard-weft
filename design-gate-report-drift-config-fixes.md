@@ -1,6 +1,6 @@
 # Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides
 
-`gate-report-drift-config-fixes` · Task · bug, gate, report, drift, config
+`gate-report-drift-config-fixes` · Task · bug, gate, report, drift, config · starting · Worktree-Create
 
 Depends on: [`broad-tests-gatecli`](design-broad-tests-gatecli.md)
 
