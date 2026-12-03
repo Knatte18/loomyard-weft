@@ -697,7 +697,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, operator)\n\nAccount B's five-hour window reset at 17:50 UTC.\nAn hour later it stood at 16% used with five sessions, and admission refused a sixth:\nthe forecast counted the burn over the whole horizon to the 22:50 reset, 103% with the session against a 95% target.\nAccount A has no five-hour window, so every other run went to A.\n\nThe operator shuts the machine down in the evening.\nRoom left in a five-hour window when the machine goes off, or at the reset, is lost,\nwhile room spent early is never wasted: the worst case of spending too early is sessions waiting near the window's end.\nThe operator wants the window spent from its start, as much as it allows.\n\nAs a stopgap the orch set `claude.pacing.horizon=2h` and `claude.pacing.five_hour_target=100` on Neve's machine layer.\n\n## Idea\n\nMake admission front-load each five-hour window by default, so a fresh window takes sessions as fast as its limit allows,\ninstead of spreading the forecast burn evenly to the reset.\nFor example, count the burn over a short span early in a window and up to the reset only near its end,\nor admit while the window's used share stays under a target that falls as the window ages.\nDocument the rule in `docs/reference/claude-accounts.md`, and once it lands remove the stopgap keys from Neve's machine layer.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-03T18:52:31Z",
       "revised": "2026-12-03T18:52:31Z",
       "released": "2026-12-03T18:52:33Z",
