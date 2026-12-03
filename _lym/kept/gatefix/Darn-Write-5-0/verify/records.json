@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "e10f317161e0bb66ba7dd268bf7c9ead",
+    "sessionId": "1a37994a-4266-40d0-9d00-8d7527dddfee",
+    "engine": "claude",
+    "spawnedAt": "2026-12-03T12:00:59Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/arbiter-verbs-refused-no-hold/.lym/shuttle/4e59f46b595b716dc96b9d70dc37bff0",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/arbiter-verbs-refused-no-hold/.lym/shuttle/4e59f46b595b716dc96b9d70dc37bff0/events.jsonl",
+    "eventsOffset": 2183,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/arbiter-verbs-refused-no-hold/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/arbiter-verbs-refused-no-hold/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-03T12:02:23Z",
+    "verdict": "passed"
+  }
+]

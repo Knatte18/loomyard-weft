@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-03T11:48:51Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/arbiter-verbs-refused-no-hold/_lym/landing/summary.md",
+      "at": "2026-12-03T12:03:18Z",
+      "started_at": "2026-12-03T11:48:51Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-03T12:00:35.515256406Z",
+          "end": "2026-12-03T12:00:35.560661111Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-03T12:00:35.691126772Z",
+          "end": "2026-12-03T12:02:42.021566556Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-03T12:02:42.639991795Z",
+          "end": "2026-12-03T12:03:16.562433219Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-03T12:03:17.000627962Z",
+          "end": "2026-12-03T12:03:17.17648428Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-03T12:03:17.608942536Z",
+          "end": "2026-12-03T12:03:17.614688751Z"
+        }
+      ]
     }
   ],
   "product": {
