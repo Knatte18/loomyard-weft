@@ -1,6 +1,6 @@
 # Issue-read tests drop their hand-written GitHub servers
 
-`intake-github-stand-ins` · Note · enhancement, board, testkit
+`intake-github-stand-ins` · Task · enhancement, board, testkit · draft
 
 ## Seen (2026-12-02)
 

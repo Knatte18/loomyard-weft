@@ -772,10 +772,10 @@
     },
     {
       "id": 2171,
-      "handle": "E2",
+      "handle": "T2",
       "slug": "intake-github-stand-ins",
       "title": "Issue-read tests drop their hand-written GitHub servers",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "board",
@@ -786,6 +786,7 @@
       "isolated": false,
       "brief": "intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them",
       "body": "## Seen (2026-12-02)\n\n`intake-agent-guard` added hand-written GitHub answers: a `trustServer` in `internal/hubissues/hubissues_test.go`, and `GET /user` plus author logins in boardcli's `fakeInbox`.\n`dobby-intake-triage` fed its dobbyengine intake tests hand-written values through the List, Notes, EntriesCreated, Level and Post seams,\nin place of beamcli, hubissues, boardengine, hubgeom and orchcli,\nand no test reaches beamcli's `unrecordedOpenIssues` or `bugNotes`, where the trust verdict and the bug-note filter live.\nPATTERN-test-stand-ins asks for one GitHub stand-in and no stand-ins for other modules;\nthe orch accepted both gaps, since the operator rejected recorded replays as going stale.\nThe inventory `docs/research/no-fake-other-modules/mail-board.md` already lists the hubissues and boardcli rows for a later sweep.\n\n## Idea\n\nThe sweep of those rows covers the `trustServer` and `fakeInbox` additions and the dobby intake seams.\nIt tests the GitHub reads against real GitHub on the network tier, as `prreview-real-github-test` does for the PR-review verb,\nand tests `unrecordedOpenIssues` and `bugNotes` over a board written through boardengine's own writer.\n",
+      "status": "draft",
       "created": "2026-12-02T19:26:58Z",
       "revised": "2026-12-02T20:18:15Z"
     },
@@ -813,10 +814,10 @@
     },
     {
       "id": 2181,
-      "handle": "E5",
+      "handle": "T1",
       "slug": "dead-warpworktreedirty",
       "title": "Remove dead Fabric.warpWorktreeDirty",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "fabric"
@@ -826,6 +827,7 @@
       "isolated": false,
       "brief": "Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package",
       "body": "## Seen (2026-12-02)\n\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` in `cmd/lym` (upkeep gate) fails:\n\n`internal/fabricengine/pull.go:171:18: internal/fabricengine.Fabric.warpWorktreeDirty is reached by no main package of the module`\n\n`fabricengine: every verb reads its snapshot through the shared reader` (aabc7b09d) moved pull's dirty read onto `snapshotReader.dirty`, and no caller of the method remains.\n\n## Idea\n\nRemove `Fabric.warpWorktreeDirty` from `internal/fabricengine/pull.go`, or give it its first caller.\n",
+      "status": "draft",
       "created": "2026-12-02T20:55:04Z",
       "revised": "2026-12-02T20:55:04Z"
     },
