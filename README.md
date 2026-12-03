@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 33% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 35% |
-| `B [2]` | 5h 81% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 92% · 7d 22% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 32% |
-| Fresh session's account | `B [2]`: admits the session; total 2.18: weekly_spend 0.53 × 1, window_room 1.65 × 1 |
+| `A [1]` | 5h absent · 7d 33% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 37% |
+| `B [2]` | 5h 81% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 95% · 7d 22% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 34% |
+| Fresh session's account | `A [1]`: admits the session; total 0.46: weekly_spend 0.46 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -129,7 +129,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | T18 |  |  | 35m<br>30m | docs, darn, stencil, pattern, board |
+| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | T18 |  |  | 35m<br>31m | docs, darn, stencil, pattern, board |
 
 ### Research (2)
 
