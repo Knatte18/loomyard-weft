@@ -1,0 +1,17 @@
+{
+  "slug": "readme-accounts-hub-letters",
+  "handle": "T4",
+  "title": "Board README lists machine accounts outside the hub's account_letters",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d0df3467c938fa5629febf30a309b2bbd011f840",
+  "landing_time": "2026-12-03T08:17:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
