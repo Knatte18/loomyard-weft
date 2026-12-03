@@ -6,21 +6,23 @@ Depends on: [`prreview-real-github-test`](design-prreview-real-github-test.md)
 
 ## Seen (2026-12-03)
 
-`intake-github-stand-ins` built only the board half of its record, and its Code-Review accepted two gaps unconverged:
+`intake-github-stand-ins` built only the board half of its record, and its Code-Review accepted a gap unconverged: dobbyengine's intake seam tests did not move onto beamcli's real wiring.
 
 - `trustServer` in `internal/hubissues/hubissues_test.go` and `GET /user` plus author logins in boardcli's `fakeInbox` are hand-written GitHub answers,
   and no test reads issues from real GitHub.
-- `TestHubIntakeDeps_ReadsTheBoard` (`internal/beamcli/dobbyintake_integration_test.go`) hand-writes `hubissues.IssueRead` values, trust verdicts included,
-  to test the recorded-issue filter split out of `unrecordedOpenIssues`.
-- dobbyengine's `intakeHarness` keeps its Level, Notes and EntriesCreated closures.
-  The run said moving them onto beamcli's real wiring needs a test-only exported tick entry, but the exported `dobbyengine.Run` already runs the intake step.
+- `TestHubIntakeDeps_ReadsTheBoard` (`internal/beamcli/dobbyintake_integration_test.go`) drives the real `Level`, `Notes` and `EntriesCreated` seams over a board written through boardengine.
+  No beamcli test reaches `unrecordedOpenIssues`, neither its recorded-issue filter nor its trust verdicts:
+  a test feeding it hand-written `hubissues.IssueRead` values was removed in the run as a forbidden stand-in.
+- dobbyengine's `intakeHarness` keeps its List, Level, Notes, EntriesCreated and Post closures.
+  Their rows in `docs/research/no-fake-other-modules/mail-board.md` name the route: the cases move to beamcli through the exported `dobbyengine.Run`.
+  A case whose tick starts an agent also needs the real listing, one that runs an agent a recorded LLM session, and one that reads a posted line a live orch.
 
 The trust verdict needs at least one open issue by the token's own login and one issue or comment by another account.
 
 ## Idea
 
 - Once `prreview-real-github-test` has added the network tier, test the issue reads against real GitHub there,
-  and drop the hand-written `IssueRead` values for hubissues' real reader.
+  `unrecordedOpenIssues`' filter and verdicts included.
 - Drive dobbyengine's intake cases through `dobbyengine.Run` over beamcli's `hubIntakeDeps` on a hubforge hub at tier1, and delete the matching `intakeHarness` closures.
 
 Open questions for the operator before it runs:
