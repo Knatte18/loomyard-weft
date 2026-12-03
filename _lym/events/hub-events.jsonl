@@ -351,3 +351,4 @@
 {"time":"2026-12-03T18:26:30.418034757Z","id":"55d79f3b687bf07d","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 7 → 12 in the worktree layer","why":"Operator wants more of account 2 used; five more runs are ready"}
 {"time":"2026-12-03T18:26:35.639977655Z","id":"aa413f3aef76d233","machine":"neve","actor":"ly:DOBBY","slug":"cold-fixer-comment-lint-blind","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-03T18:26:36.7540196Z","id":"68fcee3e1fc70273","machine":"neve","actor":"ly:DOBBY","slug":"stays-local-claim-and-test","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-03T18:26:38.485108826Z","id":"424cb76846c3bea6","machine":"neve","actor":"ly:DOBBY","slug":"flake-shuttle-concurrent-sends","kind":"run-start","what":"started the run's first pass","why":""}
