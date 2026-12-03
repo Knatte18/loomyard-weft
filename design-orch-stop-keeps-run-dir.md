@@ -1,6 +1,6 @@
 # lym orch stop keeps the orch run directory until its resume
 
-`orch-stop-keeps-run-dir` · Task · bug, orch, shuttle · running · Describe
+`orch-stop-keeps-run-dir` · Task · bug, orch, shuttle · running · PR-Review
 
 ## Seen (2026-12-03)
 
