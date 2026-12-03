@@ -47,4 +47,23 @@ seed:
       tokens_known: true
       fresh_tokens: 44249
       cache_read_tokens: 198938
+judge:
+    - engine: claude
+      model: sonnet
+      effort: medium
+      start: 2026-12-03T13:38:25Z
+      end: 2026-12-03T14:38:55.579038174+01:00
+      wall_seconds: 30.579038174
+      tokens_known: true
+      fresh_tokens: 40033
+      cache_read_tokens: 133790
+    - engine: claude
+      model: sonnet
+      effort: medium
+      start: 2026-12-03T13:38:58Z
+      end: 2026-12-03T14:39:25.250988443+01:00
+      wall_seconds: 27.250988443
+      tokens_known: true
+      fresh_tokens: 35351
+      cache_read_tokens: 194826
 attempt: "1"

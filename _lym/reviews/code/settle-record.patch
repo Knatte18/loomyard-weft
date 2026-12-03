@@ -1,0 +1,1018 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 1fb26145d..d73911e4d 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -331,8 +331,8 @@ github.com/Knatte18/loomyard/
+ ├── internal/reedcli/             the reed CLI command
+ ├── internal/reedengine/          the reed domain kernel (overlay + strand bookkeeping)
+ ├── internal/reedengine/render/   pure display-vocabulary leaf (Anchor, Display, ValidateDisplay)
+-├── internal/reportcli/           the report CLI command (`lym report convergence`, the read-only convergence report, `lym report timing`, the read-only timing report, `lym report cost`, the read-only cost report, `lym report raddle`, the read-only predicted-against-actual cost of each filed Sketch, `lym report replies`, the read-only count of creel's expected replies, `lym report landed`, which lists archived runs and extracts one run's kept records, and `lym report fixers`, the read-only tally of archived runs' gate fixer episodes, prime only)
+-├── internal/reportengine/        the report domain kernel (finished runs, wakes, stops, repairs, review rounds and landings for convergence, per-run time, waits, attempts and stop settlers for timing, per-cell dollars, hours and cost fits from the runs' usage records for cost, each filed Sketch's predicted cost against its parts' actual cost from the raddle store for raddle, read from git objects, and the per-role count of creel's expected replies, read from the creel log, and each archived run's per-row tally of its gate fixers' outcomes and time, read from the kept gate fixer records)
++├── internal/reportcli/           the report CLI command (`lym report convergence`, the read-only convergence report, `lym report timing`, the read-only timing report, `lym report cost`, the read-only cost report, `lym report raddle`, the read-only predicted-against-actual cost of each filed Sketch, `lym report replies`, the read-only count of creel's expected replies, `lym report landed`, which lists archived runs and extracts one run's kept records, `lym report fixers`, the read-only tally of archived runs' gate fixer episodes, and `lym report digest`, a span of the hub's event record summarized by entry, prime only)
++├── internal/reportengine/        the report domain kernel (finished runs, wakes, stops, repairs, review rounds and landings for convergence, per-run time, waits, attempts and stop settlers for timing, per-cell dollars, hours and cost fits from the runs' usage records for cost, each filed Sketch's predicted cost against its parts' actual cost from the raddle store for raddle, read from git objects, and the per-role count of creel's expected replies, read from the creel log, and each archived run's per-row tally of its gate fixers' outcomes and time, read from the kept gate fixer records, and the hub digest, a span of the hub's event record grouped by entry beside the board)
+ ├── internal/retrocli/            the retro CLI command (`lym retro`, filing and releasing the darn task that audits landed runs from their transcripts, prime only)
+ ├── internal/retroengine/         the retro domain kernel (the last retro's stamp, the landed runs a retro covers under its cap, and the retro task's body and board fields)
+ ├── internal/orchcli/             the orch CLI command
+@@ -933,11 +933,12 @@ User-facing modules each get one `lym <module>` namespace:
+   Its `on_land` action runs once it lands or its entry is removed by hand with `lym board remove`, from a closed action table and on the subject's owner machine only.
+   The verbs call each owning module's function in-process, and `internal/dobbyengine` holds the daemon.
+   ✅ Implemented. See the `internal/beamcli` package documentation.
+-- **report** — the read-only convergence, timing, cost, raddle, replies and fixers reports (`internal/reportcli` + `internal/reportengine` + `internal/reportconfig`; `lym report convergence [--since <date>] [--fresh-days <n>] [--format json|markdown]`, `lym report timing [--since <date>] [--by day|week] [--format json|markdown]`, `lym report cost [--since <date>] [--format json|markdown]`, `lym report raddle [--format json|markdown]`, `lym report replies`, `lym report landed [--slug <slug>] [--tag <tag>] [--extract <dir>]` and `lym report fixers [--since <date>] [--format json|markdown]`, prime only).
++- **report** — the read-only convergence, timing, cost, raddle, replies, fixers and digest reports (`internal/reportcli` + `internal/reportengine` + `internal/reportconfig`; `lym report convergence [--since <date>] [--fresh-days <n>] [--format json|markdown]`, `lym report timing [--since <date>] [--by day|week] [--format json|markdown]`, `lym report cost [--since <date>] [--format json|markdown]`, `lym report raddle [--format json|markdown]`, `lym report replies`, `lym report landed [--slug <slug>] [--tag <tag>] [--extract <dir>]`, `lym report fixers [--since <date>] [--format json|markdown]` and `lym report digest [--since <time|duration>] [--format json|markdown]`, prime only).
+   The convergence report says, per finished run and per ISO week, what woke the orch, what stopped and repaired runs, how many review rounds each segment took and how landings fared.
+   The timing report says where run time went, per run, per phase and per day or week, with machine sleep, waits and the time a run stood paused apart, and who settled each stop.
+   The cost report says, per recipe, profile and stored-record flag, what landed runs cost in dollars and hours, read from the usage records each run keeps, with a fixed cost and a cost per 100 changed lines fitted over the runs that landed code;
+   a cell under `report.cost_min_runs` reads "too few runs".
++  The digest summarizes a span of the hub's event record, grouped by entry.
+   The raddle report says, per Sketch a raddle run filed, the cost its approved proposal predicted against the summed cost of its filed parts' runs, the parts not yet landed and whether the operator changed the proposal, read from the raddle store on the board branch.
+   The replies report counts, per receiver role over the creel journal's seven days, the replies creel was asked for, the replies it got, the chases it sent and the messages left unanswered.
+   Convergence and timing cover tapestry, jacquard, darn and hardener runs, each tagged with its recipe, and read records lym already writes.
+diff --git a/internal/boardengine/events.go b/internal/boardengine/events.go
+index 81f8daef9..6c1a11974 100644
+--- a/internal/boardengine/events.go
++++ b/internal/boardengine/events.go
+@@ -20,6 +20,25 @@ var eventUnstampedKeys = []string{"created", "revised"}
+ // eventValuedKeys are the entry keys an event names with their values before and after, not by name alone.
+ var eventValuedKeys = []string{"handle", "kind", "status", "recipe", "profile", "project"}
+ 
++// The wording of a board write's event text: what separates its parts, and the words of the part naming a rename.
++const (
++	eventPartSeparator = "; "
++	eventRenameLead    = "renamed "
++	eventRenameJoin    = " to "
++)
++
++// RenameInWriteText reads the text of a board write's event for the rename the write made:
++// the entry's slug before it and after it.
++// renamed is false for a text naming no rename.
++func RenameInWriteText(what string) (from, to string, renamed bool) {
++	for _, part := range strings.Split(what, eventPartSeparator) {
++		if slugs, opens := strings.CutPrefix(part, eventRenameLead); opens {
++			return strings.Cut(slugs, eventRenameJoin)
++		}
++	}
++	return "", "", false
++}
++
+ // WithWhy returns a copy of the board whose writes record why in the hub's event record.
+ // The receiver is unchanged.
+ func (b *Board) WithWhy(why string) *Board {
+@@ -138,7 +157,7 @@ func (b *Board) boardWriteDraft(loaded, written []Task, result any, renamedFrom,
+ 		case !existed:
+ 			parts = append(parts, fmt.Sprintf("created %s %s (%s)", task.Handle, task.Slug, task.Kind))
+ 		case task.Slug == renamedTo && renamedFrom != "":
+-			parts = append(parts, fmt.Sprintf("renamed %s to %s", renamedFrom, renamedTo))
++			parts = append(parts, eventRenameLead+renamedFrom+eventRenameJoin+renamedTo)
+ 		default:
+ 			if changes := changedTaskFields(prior, task); len(changes) > 0 {
+ 				parts = append(parts, fmt.Sprintf("changed %s %s: %s", task.Handle, task.Slug, strings.Join(changes, ", ")))
+@@ -161,7 +180,7 @@ func (b *Board) boardWriteDraft(loaded, written []Task, result any, renamedFrom,
+ 		return hubevents.Draft{}, false
+ 	}
+ 
+-	draft := hubevents.Draft{Actor: b.eventActor(), Kind: hubevents.KindBoardWrite, What: strings.Join(parts, "; "), Why: b.why}
++	draft := hubevents.Draft{Actor: b.eventActor(), Kind: hubevents.KindBoardWrite, What: strings.Join(parts, eventPartSeparator), Why: b.why}
+ 	if len(touched) == 1 {
+ 		draft.Entry = hubevents.Entry{Handle: touched[0].Handle, Slug: touched[0].Slug}
+ 	}
+diff --git a/internal/dobbyengine/seam_enforcement_test.go b/internal/dobbyengine/seam_enforcement_test.go
+index d6deafdc5..2da0478a5 100644
+--- a/internal/dobbyengine/seam_enforcement_test.go
++++ b/internal/dobbyengine/seam_enforcement_test.go
+@@ -37,6 +37,7 @@ var dobbyengineAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor",
+ 	"github.com/Knatte18/loomyard/internal/selfexec",
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine",
++	"github.com/Knatte18/loomyard/internal/slackengine",
+ 	"github.com/Knatte18/loomyard/internal/state",
+ 	"github.com/Knatte18/loomyard/internal/stencil",
+ 	"github.com/Knatte18/loomyard/internal/stencilstore",
+diff --git a/internal/dobbyengine/severe.go b/internal/dobbyengine/severe.go
+index ef8b07402..b4c930d6a 100644
+--- a/internal/dobbyengine/severe.go
++++ b/internal/dobbyengine/severe.go
+@@ -21,6 +21,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/slackengine"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+@@ -28,7 +29,7 @@ import (
+ const chasePrefix = "[dobby chase]"
+ 
+ // severeHaltPrefix opens every severe post; the Slack relay mentions the operator on a post that opens with it.
+-const severeHaltPrefix = "[operator] severe halt"
++const severeHaltPrefix = slackengine.OperatorPostPrefix + slackengine.SevereHaltPhrase
+ 
+ // The ways forward the chase lines name, by the kind of stall.
+ const (
+diff --git a/internal/hubevents/event.go b/internal/hubevents/event.go
+index 527952fae..261662d23 100644
+--- a/internal/hubevents/event.go
++++ b/internal/hubevents/event.go
+@@ -34,6 +34,32 @@ const (
+ 	KindReplayRefused = "replay-refused"
+ )
+ 
++// The event kinds the dobby, the stop-settling verbs, config changes and Slack posts record.
++const (
++	// KindRunStart is the dobby's start of a run.
++	KindRunStart = "run-start"
++	// KindLanding is a run's landing on its parent branch.
++	KindLanding = "landing"
++	// KindHalt is a run's halt.
++	KindHalt = "halt"
++	// KindChase is the dobby's chase of a halted run.
++	KindChase = "chase"
++	// KindSeverePost is a severe halt posted to the operator.
++	KindSeverePost = "severe-post"
++	// KindIntakeStart is the start of an intake.
++	KindIntakeStart = "intake-start"
++	// KindIntakeConclusion is the end of an intake.
++	KindIntakeConclusion = "intake-conclusion"
++	// KindTriage is the orch's triage of a bug note.
++	KindTriage = "triage"
++	// KindSettle is a settled stop, by a stop-settling verb or the shed driver.
++	KindSettle = "settle"
++	// KindConfigChange is a change of a config module.
++	KindConfigChange = "config-change"
++	// KindSlackPost is a post to Slack.
++	KindSlackPost = "slack-post"
++)
++
+ // ActorOperator is the actor of an event that a call with no strand made: the operator at a terminal.
+ const ActorOperator = "operator"
+ 
+diff --git a/internal/reportcli/cli.go b/internal/reportcli/cli.go
+index d49c527b0..379cb064c 100644
+--- a/internal/reportcli/cli.go
++++ b/internal/reportcli/cli.go
+@@ -33,7 +33,7 @@ const (
+ )
+ 
+ // Command returns the cobra command for the report module.
+-// The bare `report` group holds the verbs convergence, timing, cost, raddle, replies, landed and fixers.
++// The bare `report` group holds the verbs convergence, timing, cost, raddle, replies, landed, fixers and digest.
+ func Command() *cobra.Command {
+ 	report := &cobra.Command{
+ 		Use:   "report",
+@@ -44,8 +44,9 @@ which asks where run time went, cost, which asks what landed runs cost in
+ dollars and hours, raddle, which asks what each filed Sketch's parts cost
+ against its proposal's prediction, and replies, which asks which roles often
+ need chasing for a reply, landed, which lists and extracts landed runs'
+-kept records, and fixers, which asks how archived runs' gate fixers ended and
+-how long they took. Every verb runs from the hub's prime worktree only and
++kept records, fixers, which asks how archived runs' gate fixers ended and
++how long they took, and digest, which summarizes a span of the hub's event
++record grouped by entry. Every verb runs from the hub's prime worktree only and
+ changes nothing.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+@@ -56,6 +57,7 @@ changes nothing.`,
+ 	report.AddCommand(repliesCommand())
+ 	report.AddCommand(landedCommand())
+ 	report.AddCommand(fixersCommand())
++	report.AddCommand(digestCommand())
+ 	return report
+ }
+ 
+diff --git a/internal/reportcli/cli_test.go b/internal/reportcli/cli_test.go
+index 8cad8aedf..f92129993 100644
+--- a/internal/reportcli/cli_test.go
++++ b/internal/reportcli/cli_test.go
+@@ -1,6 +1,7 @@
+ // cli_test.go covers the flag refusals and defaults of both report verbs, which come before any cwd resolution or read.
+ // It also covers the prime-only refusal decision.
+-// It also covers the timing verb's sleep and its note, which come from the journal or from the hub's pauses.
++// It also covers the timing verb's sleep and its note, which come from the journal or from the hub's pauses,
++// and the digest verb's reading of its span's opening.
+ 
+ package reportcli
+ 
+@@ -43,6 +44,9 @@ func TestReportVerbs_RefuseBadFlags(t *testing.T) {
+ 		{"fixers: a since date with no such month", "fixers", []string{"--since", "2026-13-01"}, []string{"--since", "2026-13-01", "YYYY-MM-DD"}},
+ 		{"fixers: a format that is neither json nor markdown", "fixers", []string{"--format", "yaml"}, []string{"--format", "yaml", "json", "markdown"}},
+ 		{"raddle: a format that is neither json nor markdown", "raddle", []string{"--format", "yaml"}, []string{"--format", "yaml", "json", "markdown"}},
++		{"digest: a since that is neither a time nor a duration", "digest", []string{"--since", "yesterday"}, []string{"--since", "yesterday", "RFC 3339", "8h"}},
++		{"digest: a since that is a negative duration", "digest", []string{"--since", "-8h"}, []string{"--since", "-8h", "RFC 3339", "8h"}},
++		{"digest: a format that is neither json nor markdown", "digest", []string{"--format", "yaml"}, []string{"--format", "yaml", "json", "markdown"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -93,6 +97,36 @@ func TestParseTimingOptions(t *testing.T) {
+ 	}
+ }
+ 
++func TestParseDigestSince(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Date(2026, 12, 3, 20, 0, 0, 0, time.UTC)
++	tests := []struct {
++		name  string
++		since string
++		want  time.Time
++	}{
++		{"no since opens twelve hours before now", "", time.Date(2026, 12, 3, 8, 0, 0, 0, time.UTC)},
++		{"a duration opens that long before now", "90m", time.Date(2026, 12, 3, 18, 30, 0, 0, time.UTC)},
++		{"an RFC 3339 time with an offset opens at that time in UTC", "2026-12-02T23:00:00+01:00", time.Date(2026, 12, 2, 22, 0, 0, 0, time.UTC)},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			got, err := parseDigestSince(tt.since, now)
++
++			if err != nil {
++				t.Fatalf("parseDigestSince(%q) error = %v", tt.since, err)
++			}
++			if !got.Equal(tt.want) {
++				t.Errorf("parseDigestSince(%q) = %v; want %v", tt.since, got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestTimingSleepNote(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/reportcli/digest.go b/internal/reportcli/digest.go
+new file mode 100644
+index 000000000..f5585375a
+--- /dev/null
++++ b/internal/reportcli/digest.go
+@@ -0,0 +1,118 @@
++// digest.go implements the `report digest` verb.
++// It reads a span of the hub's event record and the board, and prints the engine's digest grouped by entry.
++
++package reportcli
++
++import (
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/reportengine"
++	"github.com/spf13/cobra"
++)
++
++// defaultDigestSpan is how far back from now the digest opens when --since is not given.
++const defaultDigestSpan = 12 * time.Hour
++
++// parseDigestSince reads --since as an RFC 3339 time, or as a positive duration back from now;
++// empty opens defaultDigestSpan before now.
++// The refusal names the flag, the value given and the forms accepted.
++func parseDigestSince(since string, now time.Time) (time.Time, error) {
++	if since == "" {
++		return now.Add(-defaultDigestSpan), nil
++	}
++	if parsed, err := time.Parse(time.RFC3339, since); err == nil {
++		return parsed.UTC(), nil
++	}
++	if span, err := time.ParseDuration(since); err == nil && span > 0 {
++		return now.Add(-span), nil
++	}
++	return time.Time{}, fmt.Errorf("report: --since %q is neither an RFC 3339 time nor a duration back from now: expected a time such as 2026-12-03T08:00:00Z or a duration such as 8h", since)
++}
++
++// digestCommand returns the `report digest` verb.
++func digestCommand() *cobra.Command {
++	var since, format string
++	cmd := &cobra.Command{
++		Use:         "digest",
++		Short:       "summarize a span of the hub's event record, grouped by entry",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `digest reads the hub's event record and the board and prints a short summary of
++a span, grouped by entry: what landed, what runs or stands halted and at which
++row, what was chosen and why, and what waits for the operator: the span's posts
++of a severe halt, a held run, a beam ready to merge or a split ready for
++approval whose entry is still open on the board. Events with no entry, such as
++config changes, form a group of their own. A span that opens before the
++record's earliest event shows what the record holds and says where it starts.
++
++  --since <when>      an RFC 3339 time, or a duration back from now such as 8h
++                      (default 12h)
++  --format <form>     json (default) or markdown
++
++It runs from the hub's prime worktree only and writes nothing.
++
++Example:
++  lym report digest --since 8h --format markdown`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			ctx := cmd.Context()
++			out := cmd.OutOrStdout()
++			fail := func(err error) error {
++				clihelp.SetExit(ctx, output.Err(out, err.Error()))
++				return nil
++			}
++
++			opens, err := parseDigestSince(since, time.Now().UTC())
++			if err != nil {
++				return fail(err)
++			}
++			if format != formatJSON && format != formatMarkdown {
++				return fail(fmt.Errorf("report: --format %q is not a report form: expected %s or %s", format, formatJSON, formatMarkdown))
++			}
++
++			location, err := resolvePrime(ctx, "digest")
++			if err != nil {
++				return fail(err)
++			}
++			geometry, err := PrimeGeometry(location)
++			if err != nil {
++				return fail(err)
++			}
++			sources, err := reportengine.Open(geometry)
++			if err != nil {
++				return fail(err)
++			}
++			board, err := reportengine.BoardTasks(sources)
++			if err != nil {
++				return fail(err)
++			}
++			span, err := hubevents.ReadSpan(geometry.BoardRepo, opens)
++			if err != nil {
++				return fail(fmt.Errorf("report: read the hub's event record: %w", err))
++			}
++			digest := reportengine.ComputeDigest(span, board, opens)
++
++			if format == formatMarkdown {
++				fmt.Fprint(out, reportengine.RenderDigestMarkdown(digest))
++				return nil
++			}
++			clihelp.SetExit(ctx, output.Ok(out, map[string]any{
++				"since":           digest.Since,
++				"record_start":    digest.RecordStart,
++				"predates_record": digest.PredatesRecord,
++				"entries":         digest.Entries,
++				"no_entry":        digest.NoEntry,
++			}))
++			return nil
++		},
++	}
++	cmd.Flags().StringVar(&since, "since", "", "an RFC 3339 time, or a duration back from now such as 8h (default 12h)")
++	cmd.Flags().StringVar(&format, "format", formatJSON, "output form: json or markdown")
++	return cmd
++}
+diff --git a/internal/reportcli/doc.go b/internal/reportcli/doc.go
+index b729c9041..cb3caa093 100644
+--- a/internal/reportcli/doc.go
++++ b/internal/reportcli/doc.go
+@@ -7,6 +7,7 @@
+ //   - `lym report replies`, the count of creel's expected replies.
+ //   - `lym report landed [--slug <slug>] [--tag <tag>] [--extract <dir>]`, the archived runs and one run's kept records.
+ //   - `lym report fixers [--since <date>] [--format json|markdown]`, the archived runs' gate fixer episodes.
++//   - `lym report digest [--since <time|duration>] [--format json|markdown]`, a span of hub events by entry.
+ //
+ // Each verb validates its flags, resolves the prime's geometry and hands it to internal/reportengine.
+ // The engine does the computing, and its package documentation describes every figure.
+@@ -21,6 +22,9 @@
+ // `--since` takes a `YYYY-MM-DD` date in UTC.
+ // It defaults to twelve weeks before now for `convergence` and seven days before today for `timing`, `cost` and `fixers`.
+ // A date after today is accepted and gives an empty report.
++// `digest` takes its `--since` as an RFC 3339 time or a positive duration back from now, such as `8h`.
++// Its `--since` defaults to `12h`.
++// It reads the event record from the hub's Bolt checkout and the board at the board branch's tip.
+ // `--format` is `json` (the default) or `markdown`.
+ // `--fresh-days` is an integer of at least 1 and defaults to 3.
+ // `--by` is `day` (the default) or `week`, the bucket width.
+@@ -68,6 +72,7 @@
+ //   - `cost` holds `selection`, `cells` and `findings`.
+ //   - `raddle` holds `selection`, `rows` and `findings`.
+ //   - `fixers` holds `selection`, `runs`, `total` and `findings`.
++//   - `digest` holds `since`, `record_start`, `predates_record`, `entries` and `no_entry`.
+ //
+ // With `markdown` each prints its rendered document instead.
+ // The report verbs exit 0 whatever findings the report holds.
+diff --git a/internal/reportengine/boardhistory.go b/internal/reportengine/boardhistory.go
+index 1c80a6c31..8b3ff89e8 100644
+--- a/internal/reportengine/boardhistory.go
++++ b/internal/reportengine/boardhistory.go
+@@ -128,12 +128,9 @@ func (h *boardHistory) readOlderLabels(slugs []string) error {
+ // boardTasksAt returns the board entries at a board commit.
+ // A commit holding no board, or one that does not parse, holds none.
+ func boardTasksAt(board Reader, sha string) ([]boardengine.Task, error) {
+-	data, err := board.FileAtRevision(sha, boardengine.BoardFileRel())
+-	switch {
+-	case errors.Is(err, gitrepo.ErrPathNotAtRevision):
+-		return nil, nil
+-	case err != nil:
+-		return nil, fmt.Errorf("reportengine: read the board at %s: %w", sha, err)
++	data, found, err := boardFileAt(board, sha)
++	if err != nil || !found {
++		return nil, err
+ 	}
+ 	tasks, err := boardengine.ParseBoardTasks(data)
+ 	if err != nil {
+@@ -142,6 +139,18 @@ func boardTasksAt(board Reader, sha string) ([]boardengine.Task, error) {
+ 	return tasks, nil
+ }
+ 
++// boardFileAt returns the board file's bytes at a board commit; found is false for a commit holding no board.
++func boardFileAt(board Reader, sha string) (data []byte, found bool, err error) {
++	data, err = board.FileAtRevision(sha, boardengine.BoardFileRel())
++	switch {
++	case errors.Is(err, gitrepo.ErrPathNotAtRevision):
++		return nil, false, nil
++	case err != nil:
++		return nil, false, fmt.Errorf("reportengine: read the board at %s: %w", sha, err)
++	}
++	return data, true, nil
++}
++
+ // add appends the board commit committed at committed, holding tasks, as the newest commit read.
+ // A slug's first entry on the board gives its labels, and any of its entries reading done marks it done.
+ func (h *boardHistory) add(committed time.Time, tasks []boardengine.Task) {
+diff --git a/internal/reportengine/digest.go b/internal/reportengine/digest.go
+new file mode 100644
+index 000000000..ff9b9b694
+--- /dev/null
++++ b/internal/reportengine/digest.go
+@@ -0,0 +1,258 @@
++// digest.go builds the hub digest: a span of the hub's event record beside the board's entries, grouped by entry.
++// It sorts each group's events into what landed, what halted, what was chosen and why, and what waits for the operator.
++
++package reportengine
++
++import (
++	"fmt"
++	"maps"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/slackengine"
++)
++
++// operatorWaits are the words after the operator marker of a post that waits on the operator.
++// They cover a severe halt, a held run, a beam ready to merge and a split ready for approval.
++// Each waits until the operator acts on the entry the post names.
++var operatorWaits = []string{slackengine.SevereHaltPhrase, slackengine.HeldPhrase, slackengine.MergeReadyPhrase, slackengine.SplitReadyPhrase}
++
++// DigestEvent is one event of the span as the digest shows it.
++type DigestEvent struct {
++	Time  time.Time `json:"time"`
++	Kind  string    `json:"kind"`
++	Actor string    `json:"actor"`
++	What  string    `json:"what"`
++	Why   string    `json:"why,omitempty"`
++}
++
++// DigestWait is a post of the span that waits on the operator: Wait names what it waits for, such as `held`.
++type DigestWait struct {
++	Wait string `json:"wait"`
++	DigestEvent
++}
++
++// DigestRun is an entry's run as the board shows it now: its state, such as running or halted, and the row it stands at.
++type DigestRun struct {
++	State string `json:"state"`
++	Row   string `json:"row"`
++}
++
++// DigestGroup is the digest of one board entry, or of the events that concern no entry.
++// Handle, Slug and Title are empty for the group of events with no entry.
++// Title is also empty for an entry the board no longer holds.
++// Run is nil when the board shows no run for the entry.
++// Other counts the span's events of the group that no other part shows.
++type DigestGroup struct {
++	Handle  string        `json:"handle,omitempty"`
++	Slug    string        `json:"slug,omitempty"`
++	Title   string        `json:"title,omitempty"`
++	Run     *DigestRun    `json:"run,omitempty"`
++	Landed  []DigestEvent `json:"landed"`
++	Halted  []DigestEvent `json:"halted"`
++	Chosen  []DigestEvent `json:"chosen"`
++	Waiting []DigestWait  `json:"waiting"`
++	Other   int           `json:"other"`
++}
++
++// Digest is the summary of a span of the hub's event record.
++// RecordStart is the time of the record's earliest event, zero for an empty record.
++// PredatesRecord is true when the span opens before that event, or the record is empty,
++// so the digest shows only what the record still holds.
++// Entries holds one group per entry, in slug order; NoEntry holds the events that concern no entry.
++type Digest struct {
++	Since          time.Time     `json:"since"`
++	RecordStart    time.Time     `json:"record_start,omitzero"`
++	PredatesRecord bool          `json:"predates_record"`
++	Entries        []DigestGroup `json:"entries"`
++	NoEntry        DigestGroup   `json:"no_entry"`
++}
++
++// BoardTasks returns the board's entries at the snapshot's board tip.
++// A tip holding no board holds none, and a board that does not parse is an error.
++func BoardTasks(src Sources) ([]boardengine.Task, error) {
++	data, found, err := boardFileAt(src.Board, src.BoardTip)
++	if err != nil || !found {
++		return nil, err
++	}
++	tasks, err := boardengine.ParseBoardTasks(data)
++	if err != nil {
++		return nil, fmt.Errorf("reportengine: read the board at %s: %w", src.BoardTip, err)
++	}
++	return tasks, nil
++}
++
++// ComputeDigest groups span's events, read from since on, by the entry each concerns, beside board's entries.
++// An event's entry is the slug it names, read from the text for a post opening with an operator wait.
++// A slug that a later board write of the span renames is followed to the new one.
++// An event naming no slug takes the slug the board gives its handle.
++// An entry with a run on the board gets a group even with no event in the span.
++// In each group a landing lands, and a halt or severe post halts.
++// A settle, a triage or any other event with a why is a choice.
++// A Slack post opening with an operator wait waits on the operator while its entry stays on the board and is not done.
++// For each wait only the entry's latest such post is kept.
++// It reads no clock.
++func ComputeDigest(span hubevents.Span, board []boardengine.Task, since time.Time) Digest {
++	bySlug := map[string]boardengine.Task{}
++	slugOfHandle := map[string]string{}
++	for _, task := range board {
++		bySlug[task.Slug] = task
++		if task.Handle != "" {
++			slugOfHandle[task.Handle] = task.Slug
++		}
++	}
++
++	// A group is keyed by its entry's slug, or by its handle when the event names no slug and the board no such handle.
++	groups := map[string]*DigestGroup{}
++	group := func(slug, handle string) *DigestGroup {
++		key := slug
++		if key == "" {
++			key = handle
++		}
++		if existing := groups[key]; existing != nil {
++			if existing.Handle == "" {
++				existing.Handle = handle
++			}
++			return existing
++		}
++		created := newDigestGroup()
++		created.Slug, created.Handle = slug, handle
++		if task, onBoard := bySlug[slug]; onBoard {
++			created.Handle, created.Title, created.Run = task.Handle, task.Title, digestRun(task.Status)
++		}
++		groups[key] = created
++		return created
++	}
++	for _, task := range board {
++		if digestRun(task.Status) != nil {
++			group(task.Slug, task.Handle)
++		}
++	}
++
++	noEntry := newDigestGroup()
++	slugs := slugsAfterRenames(span.Events)
++	for i, event := range span.Events {
++		slug := slugs[i]
++		if slug == "" {
++			slug = slugOfHandle[event.Entry.Handle]
++		}
++		target, open := noEntry, true
++		switch {
++		case slug != "":
++			target = group(slug, event.Entry.Handle)
++			task, onBoard := bySlug[slug]
++			open = onBoard && !boardengine.IsDoneStatus(task.Status)
++		case event.Entry.Handle != "":
++			target, open = group("", event.Entry.Handle), false
++		}
++		target.add(event, open)
++	}
++
++	digest := Digest{Since: since, RecordStart: span.Start, NoEntry: *noEntry, Entries: []DigestGroup{}}
++	digest.PredatesRecord = span.Start.IsZero() || since.Before(span.Start)
++	for _, key := range slices.Sorted(maps.Keys(groups)) {
++		digest.Entries = append(digest.Entries, *groups[key])
++	}
++	return digest
++}
++
++// slugsAfterRenames returns, for each of events in time order, the slug it names as the later renames leave it.
++// The slug is empty for an event naming none.
++// Only a recorded rename links two slugs: a removed entry's handle is given out again, so a handle does not.
++func slugsAfterRenames(events []hubevents.Event) []string {
++	slugs := make([]string, len(events))
++	renamedTo := map[string]string{}
++	for i, event := range slices.Backward(events) {
++		slug := event.Entry.Slug
++		// A post's recorded slug can keep the colon that follows it in the text, so the text is read instead.
++		if event.Kind == hubevents.KindSlackPost {
++			if wait, named := operatorWait(event.What); wait != "" {
++				slug = named
++			}
++		}
++		if later, renamed := renamedTo[slug]; renamed {
++			slug = later
++		}
++		slugs[i] = slug
++		if event.Kind != hubevents.KindBoardWrite {
++			continue
++		}
++		if from, to, renamed := boardengine.RenameInWriteText(event.What); renamed {
++			final, again := renamedTo[to]
++			if !again {
++				final = to
++			}
++			// Before this rename the new slug was not this entry's, so its later renames do not reach further back.
++			delete(renamedTo, to)
++			renamedTo[from] = final
++		}
++	}
++	return slugs
++}
++
++// newDigestGroup returns a group whose parts are empty lists, so each part encodes as a list.
++func newDigestGroup() *DigestGroup {
++	return &DigestGroup{Landed: []DigestEvent{}, Halted: []DigestEvent{}, Chosen: []DigestEvent{}, Waiting: []DigestWait{}}
++}
++
++// add files event into the group's part its kind and why pick.
++// open reports whether the event's entry is still open on the board.
++func (g *DigestGroup) add(event hubevents.Event, open bool) {
++	shown := DigestEvent{Time: event.Time, Kind: event.Kind, Actor: event.Actor, What: event.What, Why: event.Why}
++	wait, _ := operatorWait(event.What)
++	switch {
++	case event.Kind == hubevents.KindLanding:
++		g.Landed = append(g.Landed, shown)
++	case event.Kind == hubevents.KindHalt || event.Kind == hubevents.KindSeverePost:
++		g.Halted = append(g.Halted, shown)
++	case event.Kind == hubevents.KindSettle || event.Kind == hubevents.KindTriage || event.Why != "":
++		g.Chosen = append(g.Chosen, shown)
++	case event.Kind == hubevents.KindSlackPost && open && wait != "":
++		g.addWait(DigestWait{Wait: wait, DigestEvent: shown})
++	default:
++		g.Other++
++	}
++}
++
++// addWait keeps wait as the group's one wait of its kind, replacing an earlier one, which then counts under Other.
++// The span's events come in time order, so the wait kept is the latest.
++func (g *DigestGroup) addWait(wait DigestWait) {
++	for i, existing := range g.Waiting {
++		if existing.Wait == wait.Wait {
++			g.Waiting[i] = wait
++			g.Other++
++			return
++		}
++	}
++	g.Waiting = append(g.Waiting, wait)
++}
++
++// operatorWait returns the operator wait a post's text opens with and the slug the post names after it.
++// Both are empty when the text opens with no operator wait.
++func operatorWait(text string) (wait, slug string) {
++	rest, found := strings.CutPrefix(strings.TrimSpace(text), slackengine.OperatorPostPrefix)
++	if !found {
++		return "", ""
++	}
++	for _, candidate := range operatorWaits {
++		if named, opens := strings.CutPrefix(rest, candidate+" "); opens {
++			first, _, _ := strings.Cut(strings.TrimSpace(named), " ")
++			return candidate, strings.TrimSuffix(first, ":")
++		}
++	}
++	return "", ""
++}
++
++// digestRun returns the run a board status shows, nil for a status that is no run status.
++// A run status opens with the run's state, one word, and names the row after it.
++func digestRun(status *string) *DigestRun {
++	row, isRun := boardengine.RunStatusProducer(status)
++	if !isRun {
++		return nil
++	}
++	state, _, _ := strings.Cut(*status, " ")
++	return &DigestRun{State: state, Row: row}
++}
+diff --git a/internal/reportengine/digest_test.go b/internal/reportengine/digest_test.go
+new file mode 100644
+index 000000000..f9c6e5b3d
+--- /dev/null
++++ b/internal/reportengine/digest_test.go
+@@ -0,0 +1,111 @@
++// digest_test.go tests ComputeDigest over a fixture span of the event record and a fixture board.
++
++package reportengine
++
++import (
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestComputeDigest(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	since := time.Date(2026, 12, 3, 0, 0, 0, 0, time.UTC)
++	at := func(hour, minute int) time.Time { return time.Date(2026, 12, 3, hour, minute, 0, 0, time.UTC) }
++	status := func(s string) *string { return &s }
++	board := []boardengine.Task{
++		{Handle: "T1", Slug: "alpha", Title: "Alpha", Status: status("halted · Darn-Write")},
++		{Handle: "T2", Slug: "beta", Title: "Beta", Status: status("done")},
++		{Handle: "T3", Slug: "gamma", Title: "Gamma", Status: status("running · Weave")},
++		{Handle: "T4", Slug: "delta", Title: "Delta"},
++	}
++	alpha := hubevents.Entry{Handle: "T1", Slug: "alpha"}
++	beta := hubevents.Entry{Handle: "T2", Slug: "beta"}
++	events := []hubevents.Event{
++		{Time: at(8, 0), Actor: "ly:DOBBY", Entry: alpha, Kind: hubevents.KindHalt, What: "halted at Darn-Write"},
++		{Time: at(8, 5), Actor: "ly:orch", Entry: alpha, Kind: hubevents.KindSlackPost, What: "[operator] severe halt alpha gate: first"},
++		{Time: at(8, 10), Actor: "ly:orch", Entry: alpha, Kind: hubevents.KindSlackPost, What: "[operator] severe halt alpha gate: second"},
++		{Time: at(8, 20), Actor: "ly:orch", Entry: alpha, Kind: hubevents.KindSettle, What: "circling continue", Why: "the finding is in scope"},
++		{Time: at(9, 0), Actor: "ly:DOBBY", Entry: beta, Kind: hubevents.KindLanding, What: "landed on main"},
++		{Time: at(9, 1), Actor: "ly:orch", Entry: hubevents.Entry{Slug: "beta:"}, Kind: hubevents.KindSlackPost, What: "[operator] merge ready beta: the pull request"},
++		{Time: at(9, 30), Actor: "ly:orch", Entry: hubevents.Entry{Handle: "T4"}, Kind: hubevents.KindBoardWrite, What: "changed delta", Why: "bundle the notes"},
++		{Time: at(10, 0), Actor: "operator", Kind: hubevents.KindConfigChange, What: "report.event_retention_days 14 to 7", Why: "a shorter record"},
++		{Time: at(10, 5), Actor: "operator", Kind: hubevents.KindBoardWrite, What: "created a note"},
++		{Time: at(10, 10), Actor: "ly:DOBBY", Entry: hubevents.Entry{Slug: "gone"}, Kind: hubevents.KindRunStart, What: "started"},
++		{Time: at(10, 15), Actor: "operator", Entry: hubevents.Entry{Handle: "T1", Slug: "alpha-old"}, Kind: hubevents.KindBoardWrite, What: "changed alpha-old"},
++		{Time: at(10, 20), Actor: "ly:orch", Entry: hubevents.Entry{Slug: "alpha-old:"}, Kind: hubevents.KindSlackPost, What: "[operator] held alpha-old: findings open"},
++		{Time: at(10, 25), Actor: "operator", Entry: hubevents.Entry{Handle: "T3", Slug: "gone"}, Kind: hubevents.KindBoardWrite, What: "removed T3 gone"},
++		{Time: at(10, 30), Actor: "operator", Entry: alpha, Kind: hubevents.KindBoardWrite, What: "renamed alpha-old to alpha"},
++	}
++	shown := func(event hubevents.Event) DigestEvent {
++		return DigestEvent{Time: event.Time, Kind: event.Kind, Actor: event.Actor, What: event.What, Why: event.Why}
++	}
++	group := func(handle, slug, title string, run *DigestRun) DigestGroup {
++		return DigestGroup{Handle: handle, Slug: slug, Title: title, Run: run, Landed: []DigestEvent{}, Halted: []DigestEvent{}, Chosen: []DigestEvent{}, Waiting: []DigestWait{}}
++	}
++	alphaRun, gammaRun := &DigestRun{State: "halted", Row: "Darn-Write"}, &DigestRun{State: "running", Row: "Weave"}
++
++	wantAlpha := group("T1", "alpha", "Alpha", alphaRun)
++	wantAlpha.Halted = []DigestEvent{shown(events[0])}
++	wantAlpha.Waiting = []DigestWait{{Wait: "severe halt", DigestEvent: shown(events[2])}, {Wait: "held", DigestEvent: shown(events[11])}}
++	wantAlpha.Chosen = []DigestEvent{shown(events[3])}
++	wantAlpha.Other = 3
++	wantBeta := group("T2", "beta", "Beta", nil)
++	wantBeta.Landed = []DigestEvent{shown(events[4])}
++	wantBeta.Other = 1
++	wantDelta := group("T4", "delta", "Delta", nil)
++	wantDelta.Chosen = []DigestEvent{shown(events[6])}
++	// The removed entry's handle is gamma's by now.
++	wantGone := group("T3", "gone", "", nil)
++	wantGone.Other = 2
++	wantNoEntry := group("", "", "", nil)
++	wantNoEntry.Chosen = []DigestEvent{shown(events[7])}
++	wantNoEntry.Other = 1
++
++	recordStart := time.Date(2026, 12, 2, 22, 0, 0, 0, time.UTC)
++	lateStart := at(6, 0)
++	tests := []struct {
++		name  string
++		span  hubevents.Span
++		board []boardengine.Task
++		want  Digest
++	}{
++		{
++			"a span inside the record groups by entry into landed, halted, chosen and waiting parts",
++			hubevents.Span{Events: events, Start: recordStart},
++			board,
++			Digest{Since: since, RecordStart: recordStart, Entries: []DigestGroup{
++				wantAlpha, wantBeta, wantDelta, group("T3", "gamma", "Gamma", gammaRun), wantGone,
++			}, NoEntry: wantNoEntry},
++		},
++		{
++			"a span reaching back before the record notes where the record starts and shows the board's runs",
++			hubevents.Span{Start: lateStart},
++			board,
++			Digest{Since: since, RecordStart: lateStart, PredatesRecord: true, Entries: []DigestGroup{
++				group("T1", "alpha", "Alpha", alphaRun), group("T3", "gamma", "Gamma", gammaRun),
++			}, NoEntry: group("", "", "", nil)},
++		},
++		{
++			"an empty record predates every span",
++			hubevents.Span{},
++			nil,
++			Digest{Since: since, PredatesRecord: true, Entries: []DigestGroup{}, NoEntry: group("", "", "", nil)},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			if got := ComputeDigest(tt.span, tt.board, since); !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("ComputeDigest() = %+v; want %+v", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/reportengine/digestmarkdown.go b/internal/reportengine/digestmarkdown.go
+new file mode 100644
+index 000000000..d838a79b9
+--- /dev/null
++++ b/internal/reportengine/digestmarkdown.go
+@@ -0,0 +1,72 @@
++// digestmarkdown.go renders the hub digest as a short markdown summary for the operator.
++
++package reportengine
++
++import (
++	"fmt"
++	"strings"
++	"time"
++)
++
++// digestTimeLayout is how the digest prints an event's time, in UTC.
++const digestTimeLayout = "01-02 15:04"
++
++// RenderDigestMarkdown renders d as markdown, opening with a note when the span reaches back before the record.
++// One section per entry follows, and one for the events with no entry.
++// Each section names its parts only when they hold something.
++func RenderDigestMarkdown(d Digest) string {
++	var b strings.Builder
++	fmt.Fprintf(&b, "# Hub digest since %s\n\n", d.Since.UTC().Format(time.RFC3339))
++	switch {
++	case d.RecordStart.IsZero():
++		b.WriteString("The event record holds no event.\n\n")
++	case d.PredatesRecord:
++		fmt.Fprintf(&b, "The event record starts at %s; nothing before it is shown.\n\n", d.RecordStart.UTC().Format(time.RFC3339))
++	}
++	for _, group := range d.Entries {
++		heading := strings.TrimSpace(strings.Join([]string{group.Handle, group.Slug}, " "))
++		if group.Title != "" {
++			heading += " — " + group.Title
++		}
++		writeDigestGroup(&b, heading, group)
++	}
++	writeDigestGroup(&b, "Events with no entry", d.NoEntry)
++	return b.String()
++}
++
++// joinLines returns text with each run of line breaks replaced by one space, so it stays inside its list item.
++func joinLines(text string) string {
++	lines := strings.FieldsFunc(text, func(r rune) bool { return r == '\r' || r == '\n' })
++	return strings.Join(lines, " ")
++}
++
++// writeDigestGroup writes one group's section under heading; a group with nothing to show writes nothing.
++func writeDigestGroup(b *strings.Builder, heading string, g DigestGroup) {
++	if g.Run == nil && len(g.Landed)+len(g.Halted)+len(g.Chosen)+len(g.Waiting) == 0 && g.Other == 0 {
++		return
++	}
++	fmt.Fprintf(b, "## %s\n\n", heading)
++	if g.Run != nil {
++		fmt.Fprintf(b, "- Now %s at %s\n", g.Run.State, g.Run.Row)
++	}
++	for _, event := range g.Landed {
++		fmt.Fprintf(b, "- Landed %s: %s\n", event.Time.UTC().Format(digestTimeLayout), joinLines(event.What))
++	}
++	for _, event := range g.Halted {
++		fmt.Fprintf(b, "- Halted %s: %s\n", event.Time.UTC().Format(digestTimeLayout), joinLines(event.What))
++	}
++	for _, event := range g.Chosen {
++		fmt.Fprintf(b, "- Chose %s, %s by %s: %s", event.Time.UTC().Format(digestTimeLayout), event.Kind, event.Actor, joinLines(event.What))
++		if event.Why != "" {
++			fmt.Fprintf(b, ", because %s", joinLines(event.Why))
++		}
++		b.WriteString("\n")
++	}
++	for _, wait := range g.Waiting {
++		fmt.Fprintf(b, "- Waits for the operator (%s) since %s: %s\n", wait.Wait, wait.Time.UTC().Format(digestTimeLayout), joinLines(wait.What))
++	}
++	if g.Other > 0 {
++		fmt.Fprintf(b, "- %d other events\n", g.Other)
++	}
++	b.WriteString("\n")
++}
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index 10827cf93..377ceb2eb 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -1,6 +1,6 @@
+ // Package reportengine computes the read-only reports behind `lym report`,
+ // and the per-slug fixer tally `lym gate report` shows.
+-// The reports behind `lym report` are convergence, timing, cost, raddle, replies, landed and fixers.
++// The reports behind `lym report` are convergence, timing, cost, raddle, replies, landed, fixers and digest.
+ // Compute reports, per finished run and per ISO week:
+ // what woke the orch, what stopped and repaired runs, and how the parent branch's landings fared.
+ // Every figure comes from records lym already writes, read from git objects.
+@@ -223,6 +223,21 @@
+ // It tallies them per slug and row, counting an episode kept at several refs once, by its strand.
+ // It reads the refs its caller lists, not an Open snapshot.
+ //
++// # Digest
++//
++// ComputeDigest is pure over a span of the hub's event record, read through hubevents.ReadSpan, and the board's entries.
++// BoardTasks reads those entries at the snapshot's board tip, and a board there that does not parse is an error.
++// It groups the span's events by entry: by the slug the event names, or by the slug the board gives its handle.
++// The slug of a post opening with an operator wait is read from its text.
++// A slug that a later board write of the span renames is followed to the new one.
++// The events that concern no entry, such as config changes, form a group of their own.
++// An entry the board shows a run for gets a group with its state and row even with no event in the span.
++// Each group lists what landed, what halted, what was chosen and why, and what waits for the operator.
++// A wait is shown as its latest Slack post, such as for a severe halt, a held run or a beam ready to merge.
++// It is listed only while its entry stays on the board and is not done.
++// Every other event of the group is counted, not listed.
++// When the span opens before the record's earliest event, the digest says where the record starts.
++//
+ // # Outputs
+ //
+ // The JSON envelope is the Report itself.
+diff --git a/internal/reportengine/seam_enforcement_test.go b/internal/reportengine/seam_enforcement_test.go
+index 01f576123..aa8bf42c1 100644
+--- a/internal/reportengine/seam_enforcement_test.go
++++ b/internal/reportengine/seam_enforcement_test.go
+@@ -1,5 +1,6 @@
+-// seam_enforcement_test.go enforces this package's told-geometry membership:
+-// production code in internal/reportengine imports only the packages whose records it reads, and never internal/lymcwd.
++// seam_enforcement_test.go enforces this package's told-geometry membership.
++// Production code in internal/reportengine imports only the packages whose records and post forms it reads.
++// It never imports internal/lymcwd.
+ 
+ package reportengine
+ 
+@@ -38,6 +39,8 @@ var allowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/runplan",
+ 	"github.com/Knatte18/loomyard/internal/websterengine",
+ 	"github.com/Knatte18/loomyard/internal/weaverengine",
++	"github.com/Knatte18/loomyard/internal/hubevents",
++	"github.com/Knatte18/loomyard/internal/slackengine",
+ 	"gopkg.in/yaml.v3",
+ }
+ 
+diff --git a/internal/slackcli/hook.go b/internal/slackcli/hook.go
+index ce010b602..7296945d3 100644
+--- a/internal/slackcli/hook.go
++++ b/internal/slackcli/hook.go
+@@ -34,9 +34,6 @@ const (
+ 	// lymLinePrefix opens every line lym's own modules type into a pane without creel.
+ 	// Examples are shuttle's API-error retry line and tender's resume line.
+ 	lymLinePrefix = "[lym]"
+-	// operatorMarker opens a reply the orch means for the operator.
+-	// While the orch's autonomy is on, only a reply that opens with it is forwarded to Slack.
+-	operatorMarker = "[operator]"
+ )
+ 
+ // The actions a hook run reports, under `action`.
+@@ -164,7 +161,7 @@ func (c *slackCLI) promptHook(prompt string) (map[string]any, error) {
+ // replyHook posts reply, a turn's final text, to the relay as the orch while the presence is slack.
+ // The relay posts it to that orch's own channel.
+ // An empty reply, any presence but slack, and an orch whose slack button is off send nothing.
+-// While the orch's autonomy is on, a reply that does not open with operatorMarker sends nothing either.
++// While the orch's autonomy is on, a reply that does not open with the operator marker sends nothing either.
+ func (c *slackCLI) replyHook(reply string) (map[string]any, error) {
+ 	if reply == "" {
+ 		return hookAction(hookActionNone), nil
+@@ -176,7 +173,7 @@ func (c *slackCLI) replyHook(reply string) (map[string]any, error) {
+ 	if presence != slackengine.PresenceSlack {
+ 		return hookAction(hookActionNone), nil
+ 	}
+-	if c.orchAutonomous != nil && c.orchAutonomous() && !strings.HasPrefix(reply, operatorMarker) {
++	if c.orchAutonomous != nil && c.orchAutonomous() && !strings.HasPrefix(reply, slackengine.OperatorMarker) {
+ 		return hookAction(hookActionUnmarked), nil
+ 	}
+ 	client, strand, err := c.orchClient()
+diff --git a/internal/slackengine/severemention.go b/internal/slackengine/severemention.go
+index 1f5e81256..a18769cc7 100644
+--- a/internal/slackengine/severemention.go
++++ b/internal/slackengine/severemention.go
+@@ -1,4 +1,5 @@
+-// severemention.go decides which outbound posts mention the configured operator.
++// severemention.go declares the words that open a post meant for the operator.
++// It also decides which outbound posts mention the configured operator.
+ // A severe-halt post mentions them, so Slack notifies their phone; a repeat of the same halt within the window does not.
+ 
+ package slackengine
+@@ -10,9 +11,25 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
++// The words that open a post meant for the operator: the marker, then the phrase naming what the post is about.
++const (
++	// OperatorMarker marks a post or a reply as meant for the operator.
++	OperatorMarker = "[operator]"
++	// OperatorPostPrefix is the marker, with the space that follows it.
++	OperatorPostPrefix = OperatorMarker + " "
++	// SevereHaltPhrase names a severe halt.
++	SevereHaltPhrase = "severe halt"
++	// HeldPhrase names a held run.
++	HeldPhrase = "held"
++	// MergeReadyPhrase names a beam ready to merge.
++	MergeReadyPhrase = "merge ready"
++	// SplitReadyPhrase names a split ready for approval.
++	SplitReadyPhrase = "split ready"
++)
++
+ // SevereHaltPrefix opens the first line of every severe-halt post, lym's and an orch's alike.
+ // The slug follows it, then the halt's key when the halt has one, then a colon.
+-const SevereHaltPrefix = "[operator] severe halt "
++const SevereHaltPrefix = OperatorPostPrefix + SevereHaltPhrase + " "
+ 
+ // severeHaltHeader returns the slug and the key a body's first line names after SevereHaltPrefix.
+ // The key is empty for a keyless post.
