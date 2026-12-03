@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 35% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 54% |
+| `A [1]` | 5h absent · 7d 35% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 55% |
 | `B [2]` | 5h 90% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 95% · 7d 24% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 43% |
 | Fresh session's account | `A [1]`: admits the session; total 0.45: weekly_spend 0.45 × 1, window_room 0 × 1 |
 
@@ -56,19 +56,14 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 [`fix-wave`](design-fix-wave.md) · Age 1d · Owner `neve`
 
-### Running (3)
+### Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Arbiter circling verbs are refused: no attempt holds the stop**<br>• 4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on | [`arbiter-verbs-refused-no-hold`](design-arbiter-verbs-refused-no-hold.md) | darn | landing · Finalize | neve | `A [1]` | 1h<br>29m | arbiter, loom |
-| T4 | **Batten Run-Shed fails while its inner run lives on** | [`batten-shed-spawn-false-fail`](design-batten-shed-spawn-false-fail.md) | darn | Code-Burler-Fix | neve | `A [1]` | 49m<br>29m | batten, loom |
+| T4 | **Batten Run-Shed fails while its inner run lives on** | [`batten-shed-spawn-false-fail`](design-batten-shed-spawn-false-fail.md) | darn | Code-Burler-Fix | neve | `A [1]` | 50m<br>29m | batten, loom |
 | T5 | **Account show prints a stale blocked-until time** | [`account-blocked-until-stale`](design-account-blocked-until-stale.md) | darn | landing · Finalize | neve | `A [1]` | 58m<br>29m | claude |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T25 | **Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing** | [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md) | darn |  | 1 |  | 3d<br>1d | fabric, batten, dobby |
+| T25 | **Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing** | [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md) | darn | starting · Worktree-Create | neve |  | 3d<br>1d | fabric, batten, dobby |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
@@ -85,7 +80,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 1d<br>5m | tools |
+| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 1d<br>6m | tools |
 
 ## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (2)
 

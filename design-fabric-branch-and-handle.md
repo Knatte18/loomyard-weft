@@ -1,6 +1,6 @@
 # Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing
 
-`fabric-branch-and-handle` · Task · bug, enhancement, fabric, batten, dobby
+`fabric-branch-and-handle` · Task · bug, enhancement, fabric, batten, dobby · starting · Worktree-Create
 
 Makes fabric remove every branch a pair made, keep another run's unpushed landing commit on the parent,
 and open one repository handle per run listing.
