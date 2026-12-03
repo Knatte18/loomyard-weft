@@ -1,6 +1,6 @@
 # Board README publishes the farm address and account usage
 
-`readme-public-machine-details` · Task · bug, board, farm · landing · Finalize
+`readme-public-machine-details` · Task · bug, board, farm · done
 
 ## Seen (2026-12-03)
 
