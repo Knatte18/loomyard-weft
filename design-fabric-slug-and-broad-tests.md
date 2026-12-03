@@ -1,6 +1,6 @@
 # Fabric: colleague-branch slug fix, and broad flow tests in fabriccli and pairteardown
 
-`fabric-slug-and-broad-tests` · Task · bug, enhancement, fabric, testkit
+`fabric-slug-and-broad-tests` · Task · bug, enhancement, fabric, testkit · starting · Worktree-Create
 
 Depends on: [`broad-tests-loomcli`](design-broad-tests-loomcli.md)
 
