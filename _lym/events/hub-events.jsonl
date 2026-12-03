@@ -230,3 +230,4 @@
 {"time":"2026-12-03T16:59:38.726740594Z","id":"905c5c3585cfb73e","machine":"neve","actor":"ly:DOBBY","slug":"lookupwindowplacement-dead","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-03T16:59:39.169799161Z","id":"1e19a5609538bdaa","machine":"neve","actor":"ly:orch","handle":"T2","slug":"farm-host-silent-local","kind":"board-write","what":"changed T2 farm-host-silent-local: recipe none → darn","why":""}
 {"time":"2026-12-03T16:59:39.832111536Z","id":"3fcc0a782eed0146","machine":"neve","actor":"ly:orch","handle":"T2","slug":"farm-host-silent-local","kind":"board-write","what":"changed T2 farm-host-silent-local: released, status draft → none","why":""}
+{"time":"2026-12-03T16:59:40.799341203Z","id":"f10e39a9234b29ce","machine":"neve","actor":"ly:DOBBY","slug":"farm-host-silent-local","kind":"run-start","what":"started the run's first pass","why":""}
