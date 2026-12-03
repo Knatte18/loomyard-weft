@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause budget at round 1. Every input read and the live gate is green.\nThe one open BLOCKING ledger entry, seed-child-removes-local-overrides (review F1), is not deferred:\nthe round's fixer report marks F1 fixed in af16063fa (writeRunSettings now removes only local files an earlier call recorded writing).\nSo the accept is closed and the continue is open, and by the budget rules the segment takes its one more round, which verifies that fix and the F2, F3, F4, F6 and F7 fixes.\nF5 (decision class, no before/after timing for `lym report landed`) stays open for the parent: the task's scope is closed and `--in-scope` is refused at cause budget, so this verdict records no ruling on it.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue gate-report-drift-config-fixes --why \"Budget escalation, round 1: the open BLOCKING entry seed-child-removes-local-overrides is not deferred (the fixer reports it fixed in af16063fa), the live gate is green, accept is closed and continue is open, so the segment takes its one more round to verify the fix.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/gate-report-drift-config-fixes/_lym/shed/gate-report-drift-config-fixes/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/gate-report-drift-config-fixes/_lym/shed/gate-report-drift-config-fixes/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step gate-report-drift-config-fixes --until-stop --arbiter-attempt 1"
+}

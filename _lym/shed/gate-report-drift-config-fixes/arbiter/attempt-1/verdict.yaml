@@ -1,0 +1,10 @@
+verdict: resume
+reason: |-
+  Cause budget at round 1. Every input read and the live gate is green.
+  The one open BLOCKING ledger entry, seed-child-removes-local-overrides (review F1), is not deferred:
+  the round's fixer report marks F1 fixed in af16063fa (writeRunSettings now removes only local files an earlier call recorded writing).
+  So the accept is closed and the continue is open, and by the budget rules the segment takes its one more round, which verifies that fix and the F2, F3, F4, F6 and F7 fixes.
+  F5 (decision class, no before/after timing for `lym report landed`) stays open for the parent: the task's scope is closed and `--in-scope` is refused at cause budget, so this verdict records no ruling on it.
+verbs:
+  - |-
+    lym loom circling continue gate-report-drift-config-fixes --why "Budget escalation, round 1: the open BLOCKING entry seed-child-removes-local-overrides is not deferred (the fixer reports it fixed in af16063fa), the live gate is green, accept is closed and continue is open, so the segment takes its one more round to verify the fix."
