@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Code-Review round 1 escalated with cause decision over one decision finding, F5 (MEDIUM): bug notes the dobby holds (filed before full, internal/dobbyengine/triage.go:187 and doc.go:568-573) are never listed and so never released, while every other note from that time is released at once.\nThe board entry settles it: under full the orch releases every note it can build on its own, leaving only a note that waits on something outside lym, and a held bug note is buildable and waits on nothing outside lym.\nChoice 1 (leave held bug notes to the operator) would leave buildable notes waiting, which is the failure the entry was filed for, and choice 2 edits only role-autonomy.md, which the entry names, so the ruling does not widen the scope.\nThe task's scope closed at the first Code-Review round, so the finding was ruled in scope with the continue verb rather than recorded as a decision; the --why names choice 2 for the fixer.\nNo open BLOCKING entry stands: the verifier closed F1 (round-1-verification.md), the escalation names no refusal and no red live gate, and the round (1) is below the hard cap, so another round is open.\nThe round-2 focus already asks how notes filed before full are treated.\nThe fixer deferred one call (whether full releases a raddle-filed project before it can be made a beam), which is not part of this stop; the next round's reviewers may raise it again.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue full-auto-releases-all-notes --in-scope F5 --why \"F5 is ruled in scope: the board entry asks that under full the orch release every note it can build on its own, leaving only a note that waits on something outside lym, so a buildable bug note the dobby holds and never lists must not be left waiting; the fixer takes the finding's second choice (Releasing every other note also takes such a bug note of its worktree, bundled as Triage of bug notes bundles), stating in role-autonomy.md how the orch tells such a note. F1, the round's one BLOCKING entry, is closed by the verifier.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/full-auto-releases-all-notes/_lym/shed/full-auto-releases-all-notes/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/full-auto-releases-all-notes/_lym/shed/full-auto-releases-all-notes/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step full-auto-releases-all-notes --until-stop --arbiter-attempt 1"
+}
