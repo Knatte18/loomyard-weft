@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 11:55 UTC; every age below is as of then.
+Rendered 2026-12-03 11:56 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -19,8 +19,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 33% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 35% |
-| `B [2]` | 5h 81% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 89% · 7d 22% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 29% |
-| Fresh session's account | `B [2]`: admits the session; total 6.63: weekly_spend 0.53 × 1, window_room 6.1 × 1 |
+| `B [2]` | 5h 81% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 92% · 7d 22% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 32% |
+| Fresh session's account | `B [2]`: admits the session; total 1.27: weekly_spend 0.53 × 1, window_room 0.74 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -45,7 +45,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **One rolling event record per hub in Bolt, written by every board write and every replay loss** | [`hub-event-record`](design-hub-event-record.md)<br>[Sketch](decision-hub-event-record.md) | darn · solid |  | 2 |  | 18h<br>18h | fabric, board, batten, dobby, report, cwd, testkit, pattern |
+| T8 | **One rolling event record per hub in Bolt, written by every board write and every replay loss** | [`hub-event-record`](design-hub-event-record.md)<br>[Sketch](decision-hub-event-record.md) | darn · solid |  | 1 |  | 18h<br>18h | fabric, board, batten, dobby, report, cwd, testkit, pattern |
 
 ### Layer A (2)
 
@@ -58,11 +58,11 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 [`fabric-core`](design-fabric-core.md) · Age 6d · Lane `fast` · Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T29 | **Measure the engine redesign's before and after figures into docs/research/speed/fabric-engine-redesign-2026-12.md** | [`fabric-redesign-measure`](design-fabric-redesign-measure.md)<br>[Sketch](decision-fabric-redesign-measure.md) | darn · docs |  | 1 |  | 1d<br>1d | docs, fabric |
+| T29 | **Measure the engine redesign's before and after figures into docs/research/speed/fabric-engine-redesign-2026-12.md** | [`fabric-redesign-measure`](design-fabric-redesign-measure.md)<br>[Sketch](decision-fabric-redesign-measure.md) | darn · docs | starting · Worktree-Create | neve |  | 1d<br>1d | docs, fabric |
 
 ### Done (1)
 
@@ -84,8 +84,8 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Batten Run-Shed fails while its inner run lives on** | [`batten-shed-spawn-false-fail`](design-batten-shed-spawn-false-fail.md) | darn |  | 3 |  | 28m<br>7m | batten, loom |
-| T5 | **Account show prints a stale blocked-until time** | [`account-blocked-until-stale`](design-account-blocked-until-stale.md) | darn |  | 4 |  | 36m<br>7m | claude |
+| T4 | **Batten Run-Shed fails while its inner run lives on** | [`batten-shed-spawn-false-fail`](design-batten-shed-spawn-false-fail.md) | darn |  | 2 |  | 28m<br>7m | batten, loom |
+| T5 | **Account show prints a stale blocked-until time** | [`account-blocked-until-stale`](design-account-blocked-until-stale.md) | darn |  | 3 |  | 37m<br>7m | claude |
 
 ### Layer A (1)
 
