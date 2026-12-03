@@ -2,3 +2,4 @@
 {"time":"2026-12-03T13:12:48.380349537Z","id":"9d190bfe71173ab7","machine":"neve","actor":"operator","handle":"T10","slug":"hub-event-writers","kind":"board-write","what":"replaced the decision record of T10 hub-event-writers","why":""}
 {"time":"2026-12-03T13:13:42.867166872Z","id":"1dfc1e8d6fa5c42e","machine":"neve","actor":"ly:orch","handle":"E8","slug":"broad-tests-slow-packages","kind":"board-write","what":"created E8 broad-tests-slow-packages (note)","why":""}
 {"time":"2026-12-03T13:15:39.91162429Z","id":"ceb1c3a0ab9fb988","machine":"neve","actor":"ly:orch","handle":"T2","slug":"broad-tests-gatecli","kind":"board-write","what":"created T2 broad-tests-gatecli (task)","why":""}
+{"time":"2026-12-03T13:15:40.673944355Z","id":"0f9b8e69193768ef","machine":"neve","actor":"ly:orch","handle":"T4","slug":"broad-tests-loomcli","kind":"board-write","what":"created T4 broad-tests-loomcli (task)","why":""}
