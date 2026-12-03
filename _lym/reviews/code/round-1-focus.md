@@ -1,0 +1,12 @@
+---
+round: 1
+focus:
+  - "internal/shedarbiter/call.go settleFresh: the marker now exists with an empty StrandGUID while Start runs, which can last until the session ends. Check every reader of the marker against that state, among them arbiterInFlightFrom in internal/battencli/wire.go with its use by arbiterHolds in internal/battenshed/notice.go: does an arbiter that is running read as live there for as long as the amended board entry and the code's own contracts require?"
+  - "internal/shedarbiter/call.go settleFresh and settleExisting: trace each exit between the first marker write and the call's finish (start failure, record failure, stop failure, a killed or crashed process, a failed marker removal). Who holds the stop afterwards, for how long, and can a later call attach to, stop or duplicate a live arbiter whose strand was recorded nowhere or only in the attempt record?"
+  - "internal/shedarbiter/call.go settleExisting and extendDeadline: with a strandless marker treated as not owned, check that the marker's deadline, the hold settlerRefusal in internal/loomcli/circling.go reads, and the attempt record's deadline agree while an arbiter may still be live, including after a usage-limit extension."
+  - "The amended board entry reports the arbiter's own `lym loom circling accept` or `continue` refused. Check that the diff removes that refusal on the real path from shuttle Start to the verb's marker read (same marker path, nothing removing or overwriting it while the agent runs), and that the Root-Cause trailer and the causal claims in _lym/landing/summary.md are borne out by the code."
+  - "internal/shedarbiter/call_test.go: check that the changed unwritable-marker case and the new start-failure test still check what their names and comments state, and judge them and the other exits of the new hold against the rubric's Test economy and Loosened checks bullets."
+  - "internal/shedarbiter/doc.go and the comments in call.go: check each statement about when the marker stands and when it is removed against every code path, and whether other docs or comments that describe the marker (for example on ArbiterMarker in internal/loomengine/arbiter.go) still hold. Check the change description's Merge danger door and blast radius against what reads the marker."
+---
+
+The diff is small; the risk lies in the new intermediate marker state and in readers of the marker outside the changed package.
