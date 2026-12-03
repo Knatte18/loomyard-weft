@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-hub-event-writers.md)
 
-Depends on: [`hub-event-record`](design-hub-event-record.md)
-
 Filed from the Sketch `intake-under-full-autonomy`.
 
 Takes: hub-event-record's hubevents.Append and the board's why payload key; dobby-intake-triage's intake start, conclusion and triage-line sites; board-policy's text where heddle-renders-board-policy leaves it, which may be heddle's shipped layer (internal/heddleengine/board-policy.md) rather than plugins/ly/skills/board-policy/SKILL.md: D12's Tasks exception and its Review criterion then read at that place.

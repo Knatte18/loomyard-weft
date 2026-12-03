@@ -1,10 +1,8 @@
 # lym report digest renders a span of the hub event record as a short summary grouped by entry
 
-`hub-event-digest` · Task · feature, report · starting · Worktree-Create
+`hub-event-digest` · Task · feature, report · running · Darn-Write
 
 Decision record: [Sketch](decision-hub-event-digest.md)
-
-Depends on: [`hub-event-record`](design-hub-event-record.md)
 
 Filed from the Sketch `intake-under-full-autonomy`.
 
