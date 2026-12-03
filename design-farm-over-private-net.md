@@ -1,6 +1,6 @@
 # Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease
 
-`farm-over-private-net` · Task · feature, farm, gate, docs
+`farm-over-private-net` · Task · feature, farm, gate, docs · starting · Worktree-Create
 
 Depends on: [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md)
 
