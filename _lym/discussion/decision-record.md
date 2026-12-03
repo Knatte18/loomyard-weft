@@ -42,6 +42,12 @@ only the module versions the farm lacks are sent beside it.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): septim-farm-trial measurement dropped from this task
+
+Decision: The guest-network against home-LAN measurement is not made in this run; it is filed as a later operator trial.
+
+Rationale: It needs Neve on a guest network or tailnet away from the farm's LAN with the farm paired at its tailnet address, a setup only the operator can make; the farm on Septim is not yet running (swap probe failing).
+
 ## Constraints
 
 ## Auto-mode assumptions
