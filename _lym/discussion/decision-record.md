@@ -37,6 +37,18 @@ It also added `gate.tiers.<tier>.diff_only`, so a `--gate` call runs such a tier
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): Real reads use lym-test's pull requests, with no pinned issue
+
+Decision: The tier4 test reads pull requests #2 and #3 of Knatte18/lym-test through GetIssue, ListIssueComments and ReadIssue, asserting fields, oldest-first comments and the trust verdict's shape. It asserts ListOpenIssues drops PR #2 and runs unrecordedOpenIssues over the empty listing. No issue is opened on lym-test.
+
+Rationale: lym-test holds no issue, and opening one is an outward write outside this run. The recorded-issue filter over a real open issue is filed as a board note that waits on a pinned issue.
+
+### Added after Discussion (parent, 2026-12-03): dobbyengine's intake cases stay on intakeHarness
+
+Decision: Idea bullet 2, driving dobbyengine's intake cases through dobbyengine.Run over beamcli's hubIntakeDeps and deleting the intakeHarness closures, is dropped from this run and filed as a board note.
+
+Rationale: Run needs the whole loop's Deps; the agent-starting cases need a recorded LLM session and the posted-line cases a live orch, none of which exist yet.
+
 ## Constraints
 
 ## Auto-mode assumptions
