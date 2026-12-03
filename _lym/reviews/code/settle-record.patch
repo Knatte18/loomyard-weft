@@ -1,0 +1,359 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 73f0fed2b..3d0467890 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -521,11 +521,8 @@ User-facing modules each get one `lym <module>` namespace:
+   the root's and each open beam's autonomy, pull-request setting, window mode and max runs,
+   beside each the hub's max runs across the prime and every beam on that machine,
+   and under them a hub settings table with a row each for the gate slots, the farm, the intake and the default recipe and profiles.
+-  It also has a row per Claude account of the hub registered on the rendering machine,
+-  only those its `claude.account_letters` map to while that list is set,
+-  a row naming the account a fresh auto session would take now and why,
+-  and a warning row when no account is registered, that list maps to none registered,
+-  or a retired account key or pacing target is still set.
++  The farm row reads on or off alone, and the table holds no farm address and no account usage,
++  since the README may be pushed to a public remote; account usage shows in a beam's window and `lym beam status`.
+   A hub names its accounts by letter, and each machine maps the letters to its own account numbers.
+   `beam.account` is a letter or `auto`, and `beam.task_account` sets it for a project's tasks.
+   Under `auto`, each fresh session picks its account at launch by a forecast of the accounts' usage windows.
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index b91f52c2b..c00a12364 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -267,16 +267,16 @@ so a beam never launches its first orch on an account that refuses it.
+   An open plain project has no row, so its facts line names its account.
+ - The README's Settings table shows, for the root and each beam, its orch's account in the Account column,
+   and its tasks' account, `task_account` else `account`, in the Tasks' account column, each with the place that set it.
+-  The hub settings table under it has a row for each of the hub's accounts registered on the rendering machine,
+-  named by letter and number, such as `A, B [1]`, from the machine-wide usage record:
+-  each window's use, its reset, the age of the reading and its forecast, that a reading is stale or the window absent,
+-  and the time a usage limit blocks the account until.
+-  A row names the account a fresh `auto` session gets now and why,
+-  and a warning row says when no account is registered, when `claude.account_letters` maps to none registered
+-  or when a retired account key is still set.
++- A beam's window and `lym beam status` carry an accounts block
++  with an entry for each of the hub's accounts registered on this machine, named by letter and number, such as `A, B [1]`.
++  It shows each window's use, reset, reading age and forecast, a stale or absent window, a usage limit's block,
++  the account a fresh `auto` session gets now and why,
++  and warning rows when no account is registered, when `claude.account_letters` maps to none registered
++  or when the machine file still holds a retired account key or the retired pacing target.
+   The hub's accounts are those its letters map to on that machine while `claude.account_letters` is set,
+-  so an account the machine registers for other hubs has no row; with the list empty they are every registered account.
+-- A beam's window and `lym beam status` carry an accounts block with the same accounts and facts.
++  so an account the machine registers for other hubs is not in the block;
++  with the list empty they are every registered account.
++  The board README shows none of this block, since it may be pushed to a public remote.
+ - `lym claude account show` prints the current worktree's row and the `beam.account` it follows with the place that set it,
+   then the account number each hub letter maps to and the registered numbers.
+   For each registered account by letter and number it prints its directory, whether it admits a session or why not,
+diff --git a/internal/battencli/overviewaccounts.go b/internal/battencli/overviewaccounts.go
+index 2c0c73a80..7cba75c66 100644
+--- a/internal/battencli/overviewaccounts.go
++++ b/internal/battencli/overviewaccounts.go
+@@ -50,7 +50,7 @@ func AccountLines(overview shuttleengine.AccountOverview, now time.Time) []strin
+ 
+ // hubAccountOf is account in the form the account usage lines draw.
+ func hubAccountOf(account shuttleengine.AccountUsage) boardengine.HubAccount {
+-	shown := boardengine.HubAccount{Name: account.Name, BlockedUntil: account.BlockedUntil}
++	shown := boardengine.HubAccount{BlockedUntil: account.BlockedUntil}
+ 	for _, window := range account.Windows {
+ 		shown.Windows = append(shown.Windows, boardengine.HubAccountWindow(window))
+ 	}
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index 8569236e8..85a135c2c 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -76,33 +76,15 @@ type HubSettings struct {
+ 	DefaultProfiles map[string]string
+ 	// DefaultProfilesUnread reports that the run profiles did not read.
+ 	DefaultProfilesUnread bool
+-	// Farm is whether the hub sends gate tier runs to a farm, and this machine's farm listener when it does.
++	// Farm is whether the hub sends gate tier runs to a farm: on or off.
+ 	Farm SettingValue
+ 	// IntakeIntervalMin is beam.intake_interval_min and TriageWaitH is beam.triage_wait_h, as the prime resolves them.
+ 	IntakeIntervalMin SettingValue
+ 	TriageWaitH       SettingValue
+-	// Accounts are the accounts registered for the hub on this machine and their latest usage.
+-	Accounts HubAccounts
+-}
+-
+-// HubAccounts are the accounts an engine keeps for the hub on the machine the settings were read on.
+-type HubAccounts struct {
+-	// Accounts holds each of the hub's registered accounts.
+-	Accounts []HubAccount
+-	// Next names the account a fresh session that lets the engine pick would run under now, empty when none would.
+-	Next string
+-	// NextReason says why Next is the pick, or why no account would be; empty when no account is registered.
+-	NextReason string
+-	// Warnings each name a fault in the accounts' setup and its way forward.
+-	Warnings []string
+-	// Unread reports that the accounts did not read.
+-	Unread bool
+ }
+ 
+ // HubAccount is one account, the usage its sessions last reported and the forecast of each window.
+ type HubAccount struct {
+-	// Name is the account as the board files name it: its hub letters and its number.
+-	Name string
+ 	// BlockedUntil is when a usage limit's block of the account ends, the zero time while none blocks it.
+ 	BlockedUntil time.Time
+ 	// Windows holds each usage window of the account, whether or not it was reported.
+@@ -202,9 +184,6 @@ const (
+ 	defaultProfilesLabel = "Default profiles"
+ 	farmLabel            = "Farm"
+ 	intakeLabel          = "Intake"
+-	accountsLabel        = "Accounts"
+-	nextAccountLabel     = "Fresh session's account"
+-	warningLabel         = "Warning"
+ )
+ 
+ // AutonomyFullText is the autonomy value the board files show for beam.autonomy full.
+@@ -257,8 +236,6 @@ const (
+ 	unnamedMachineText = "a machine whose name did not read"
+ 	// noProfilesText follows the default profiles label when the hub names none.
+ 	noProfilesText = "none"
+-	// noAccountText stands for the account a fresh session gets when none would.
+-	noAccountText = "none"
+ 	// unreportedWindowText follows the label of a usage window the account has not reported.
+ 	unreportedWindowText = "not reported"
+ 	// absentWindowText follows the label of a usage window the account's plan lacks.
+@@ -273,7 +250,7 @@ const (
+ // It names the machine the settings were read on, since a machine's own layers decide some of them.
+ // Its table holds a row for each open beam and for the root, in the order their README sections stand.
+ // Each row ends in the hub's max runs, the same in every row, a beam not read on this machine included.
+-// A second table under it holds the other settings the hub holds once and the hub's accounts registered on this machine.
++// A second table under it holds the other settings the hub holds once.
+ func (b boardView) settingsSection() []string {
+ 	if b.modes == nil {
+ 		return nil
+@@ -337,8 +314,8 @@ func (b boardView) settingCells(project Task) []string {
+ 
+ // hubSettingsTable is the hub settings table under the beams' table, and the blank line after it.
+ // Its rows are the gate slots, the farm, the intake, the default recipe and each recipe's default run profile.
+-// A row follows for each of the hub's accounts registered on this machine.
+-// One row names the account a fresh session gets, and one row follows for each warning about the accounts.
++// It holds no farm address and no account usage:
++// they describe one machine, and the README is pushed to the Bolt remote, which may be public.
+ func (b boardView) hubSettingsTable() []string {
+ 	hub := b.modes.Hub
+ 	slots := unreadText
+@@ -356,7 +333,6 @@ func (b boardView) hubSettingsTable() []string {
+ 		{defaultRecipeLabel, codeSpan(b.out.DefaultRecipe)},
+ 		{defaultProfilesLabel, b.defaultProfilesText()},
+ 	}
+-	rows = append(rows, b.accountRows()...)
+ 	lines := []string{tableRow([]string{columnHubSetting, columnValue}), tableRow([]string{"---", "---"})}
+ 	for _, row := range rows {
+ 		lines = append(lines, tableRow(row))
+@@ -401,36 +377,6 @@ func (b boardView) defaultProfilesText() string {
+ 	return strings.Join(named, ", ")
+ }
+ 
+-// accountRows are the hub settings table's rows of the hub's accounts registered on this machine:
+-// one per line of each account's usage, the account named in its first row only,
+-// then one naming the account a fresh session gets and why, and one per warning.
+-// Accounts that did not read show one row saying so.
+-func (b boardView) accountRows() [][]string {
+-	accounts := b.modes.Hub.Accounts
+-	if accounts.Unread {
+-		return [][]string{{accountsLabel, unreadText}}
+-	}
+-	var rows [][]string
+-	for _, account := range accounts.Accounts {
+-		name := codeSpan(account.Name)
+-		for _, line := range AccountUsageLines(account, b.now) {
+-			rows = append(rows, []string{name, cellText(line)})
+-			name = ""
+-		}
+-	}
+-	if accounts.NextReason != "" {
+-		next := noAccountText
+-		if accounts.Next != "" {
+-			next = codeSpan(accounts.Next)
+-		}
+-		rows = append(rows, []string{nextAccountLabel, next + ": " + cellText(accounts.NextReason)})
+-	}
+-	for _, warning := range accounts.Warnings {
+-		rows = append(rows, []string{warningLabel, cellText(warning)})
+-	}
+-	return rows
+-}
+-
+ // AccountUsageLines is account's usage at now as plain text lines, without the account's name:
+ // a line for an active usage limit's block, then one line per window led by the window's label.
+ // A read window's line gives its use, the age of the reading, whether the reading is stale, the forecast,
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index c6457a65f..1d2435503 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -189,14 +189,11 @@
+ // The intake row shows beam.intake_interval_min and beam.triage_wait_h as the prime resolves them.
+ // It also shows whether intake runs on its own, which it does while the root's autonomy is full.
+ // It has a row too for each recipe's default run profile.
+-// It goes on with a row for each of the hub's accounts registered on the rendering machine:
+-// while the hub sets `claude.account_letters`, only the accounts those letters map to there.
+-// Each such account takes a row per line, and its first row names it by letters and number.
+-// A line names an active usage-limit block, and a line per usage window gives the window's use, reading age, forecast,
+-// and the time to its reset with the reset's date and time.
+-// A reading older than its window is marked stale, and a window the plan lacks absent.
+-// A row names the account a fresh session gets with the reason, and a row follows per account warning.
+-// The hub's max runs is the same in every row, as a code span with no source.
++// The farm row says on or off alone.
++// The table holds no farm address and no account usage:
++// they describe one machine, and the README is pushed to the Bolt remote, which may be public.
++// AccountUsageLines renders an account's usage as plain lines for a reader that stays on the machine.
++// In the beams' table, the hub's max runs is the same in every row, as a code span with no source.
+ // A value that did not read costs its own cell, and an unread hub's max runs costs that cell in every row.
+ // The own settings of an open beam the reader leaves out read as not read on this machine,
+ // and a beam whose worktree is elsewhere is one such beam.
+diff --git a/internal/hubgeom/beammodes.go b/internal/hubgeom/beammodes.go
+index bc731d919..f8deb5110 100644
+--- a/internal/hubgeom/beammodes.go
++++ b/internal/hubgeom/beammodes.go
+@@ -55,7 +55,7 @@ func BoardSettingKeys() map[string][]string {
+ }
+ 
+ // BeamModes reads the settings of the root and of each beam named, for the hub whose board directory is boardDir.
+-// It also reads the settings the hub holds once, the hub's accounts registered on this machine and this machine's name.
++// It also reads the settings the hub holds once and this machine's name.
+ // It reads the account each open task runs on too, through ListedAccounts.
+ // A board that does not read leaves them out.
+ // Each per-task setting is read as the runs read it, through TaskSettingChain and the per-task lookup.
+@@ -79,7 +79,6 @@ func BeamModes(boardDir string, beams []string) (boardengine.BeamModes, error) {
+ 		Beams:   make(map[string]boardengine.BeamMode, len(beams)),
+ 		Hub:     readHubSettings(primeDirs),
+ 	}
+-	modes.Hub.Accounts = readAccounts(prime)
+ 	modes.Accounts = readEntryAccounts(prime, boardDir)
+ 	for _, slug := range beams {
+ 		mode, err := readBeamMode(prime, slug, desktop)
+@@ -308,15 +307,13 @@ func readHubSettings(dirs configengine.Dirs) boardengine.HubSettings {
+ 	return hub
+ }
+ 
+-// farmText is the board files' text of the hub's farm setting: off, or on with this machine's listener.
++// farmText is the board files' text of the hub's farm setting: on or off.
++// It leaves out this machine's listener address, since the board files are pushed to a remote that may be public.
+ func farmText(farm gateslot.FarmConfig) string {
+-	switch {
+-	case !farm.Enabled:
+-		return "off"
+-	case farm.Listen == "":
+-		return "on, no listener paired on this machine"
++	if farm.Enabled {
++		return "on"
+ 	}
+-	return "on, listening at " + farm.Listen
++	return "off"
+ }
+ 
+ // ReadAccountOverview reads the accounts an engine keeps for the hub of prime on this machine, through the prime's dirs:
+@@ -332,28 +329,6 @@ func ReadAccountOverview(prime *lymcwd.Location) (overview shuttleengine.Account
+ 	return overview, true, err
+ }
+ 
+-// readAccounts reads the accounts an engine keeps for the hub on this machine, through the prime's dirs.
+-// It reads none when no engine keeps accounts, and accounts that do not read are marked unread with a warning.
+-func readAccounts(prime *lymcwd.Location) boardengine.HubAccounts {
+-	overview, kept, err := ReadAccountOverview(prime)
+-	if !kept {
+-		return boardengine.HubAccounts{}
+-	}
+-	if err != nil {
+-		logger.Warn("hubgeom: the accounts did not read, the board files show them as not read", "error", err)
+-		return boardengine.HubAccounts{Unread: true}
+-	}
+-	accounts := boardengine.HubAccounts{Next: overview.Next, NextReason: overview.NextReason, Warnings: overview.Warnings}
+-	for _, account := range overview.Accounts {
+-		shown := boardengine.HubAccount{Name: account.Name, BlockedUntil: account.BlockedUntil}
+-		for _, window := range account.Windows {
+-			shown.Windows = append(shown.Windows, boardengine.HubAccountWindow(window))
+-		}
+-		accounts.Accounts = append(accounts.Accounts, shown)
+-	}
+-	return accounts
+-}
+-
+ // readMachineName returns this machine's name, or "" with a warning when it does not read.
+ func readMachineName() string {
+ 	name, err := machinename.Name()
+diff --git a/internal/hubgeom/beammodes_integration_test.go b/internal/hubgeom/beammodes_integration_test.go
+index 9dfbe5b0e..7f862bd50 100644
+--- a/internal/hubgeom/beammodes_integration_test.go
++++ b/internal/hubgeom/beammodes_integration_test.go
+@@ -26,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runprofile"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+ // writeBeamFile writes document as the beam.yaml under dir, replacing any file there.
+@@ -71,7 +72,7 @@ func writeMachineFile(t *testing.T, l *lymcwd.Location, spec configengine.Spec,
+ // The beam also gets its parent branch from its origin record and its pull request from its landing record.
+ // The hub's gate slots, with this machine's override, its beam.hub_max_runs and its default run profiles are read once.
+ // A beam named with no worktree on this machine is left out.
+-// The machine registers no Claude account, which the hub's account warning names.
++// A farm the hub enables reads as on, with no trace of this machine's listener address.
+ // It sets HOME and XDG_STATE_HOME, so it does not run in parallel.
+ func TestBeamModes(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -89,7 +90,11 @@ func TestBeamModes(t *testing.T) {
+ 	writeBeamFile(t, l.AnchorPath(), "autonomy: true\nwindow_placement: same\n")
+ 	writeBeamFile(t, beamLocation.AnchorPath(), "autonomy: full\npull_request: \"trail\"\nwindow_placement: \"\"\nmax_runs: 2\nhub_max_runs: 1\n")
+ 	writeMachineFile(t, l, desktophook.ConfigSpec(), "window_placement: next\n")
+-	writeMachineFile(t, l, gateslot.ConfigSpec(), "slots: 4\n")
++	enableFarm := []yamlengine.KV{{Key: gateslot.FarmEnabledKey, Value: "true"}}
++	if _, err := configengine.Set(fabricengine.ConfigDirs(l), gateslot.ConfigSpec(), configengine.LayerDefault, enableFarm); err != nil {
++		t.Fatalf("enable the farm: %v", err)
++	}
++	writeMachineFile(t, l, gateslot.ConfigSpec(), "slots: 4\nfarm:\n  listen: 0.0.0.0:45027\n")
+ 	writeFile(t, configengine.ConfigFile(h.BoardDir(), runprofile.ModuleName),
+ 		"lean:\n  darn:\n    loom: {code: {max_bounces: 1}}\ndefaults:\n  darn: lean\n")
+ 	machine, err := machinename.Name()
+@@ -135,13 +140,9 @@ func TestBeamModes(t *testing.T) {
+ 			GateSlots:         boardengine.SettingValue{Value: "4"},
+ 			MaxRuns:           boardengine.SettingValue{Value: "6"},
+ 			DefaultProfiles:   map[string]string{"darn": "lean"},
+-			Farm:              boardengine.SettingValue{Value: "off"},
++			Farm:              boardengine.SettingValue{Value: "on"},
+ 			IntakeIntervalMin: boardengine.SettingValue{Value: "60"},
+ 			TriageWaitH:       boardengine.SettingValue{Value: "24"},
+-			Accounts: boardengine.HubAccounts{Warnings: []string{
+-				"no account is registered on this machine, so a worktree on auto is refused; " +
+-					"way forward: register one with `lym claude account register <n>`",
+-			}},
+ 		},
+ 		Accounts: map[string]boardengine.ListedAccount{},
+ 	}
+@@ -265,10 +266,6 @@ func TestBeamModes_AFailedReadCostsItsOwnValue(t *testing.T) {
+ 			IntakeIntervalMin:     boardengine.SettingValue{Value: "60"},
+ 			TriageWaitH:           boardengine.SettingValue{Value: "24"},
+ 			DefaultProfilesUnread: true,
+-			Accounts: boardengine.HubAccounts{Warnings: []string{
+-				"no account is registered on this machine, so a worktree on auto is refused; " +
+-					"way forward: register one with `lym claude account register <n>`",
+-			}},
+ 		},
+ 		Accounts: map[string]boardengine.ListedAccount{},
+ 	}
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index a0b1ab13c..c9cced712 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -83,11 +83,12 @@
+ // It adds a beam's parent branch from its origin record and its pull request from its landing record.
+ // It reads the hub's gate.slots, gate.farm, beam.hub_max_runs and default run profiles once, through the prime's stack,
+ // and this machine's name.
+-// It reads the hub's accounts on this machine through the engine registry's account keeper.
++// gate.farm reads as on or off alone, with no listener address, since the board files may be pushed to a public remote.
++// ReadAccountOverview reads the hub's accounts on this machine through the engine registry's account keeper.
++// Its result feeds the accounts block of a beam's window and status.
+ // While the hub sets `claude.account_letters`, those are only the registered accounts its letters map to.
+ // Otherwise they are every registered account.
+-// The keeper is told the prime's worktree, and its overview maps into the board's own types.
+-// ReadAccountOverview gives the same overview unmapped, for the accounts block of a beam's window and status.
++// The keeper is told the prime's worktree.
+ // A setting that does not read is marked unread, so it costs only its own cell.
+ // The one wider cost is beam.max_runs, read by loading the worktree's whole beam.yaml as its runs do:
+ // a value that load refuses marks it unread too.
