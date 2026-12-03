@@ -1,0 +1,18 @@
+{
+  "slug": "gate-findings-name-farm-host",
+  "handle": "T3",
+  "title": "Gate names the farm host and keeps missing-tool skips off green",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e8a18b3ec1b2c39b89735783829a2babcd38aafc",
+  "landing_time": "2026-12-03T19:27:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
