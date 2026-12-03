@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 10:51 UTC; every age below is as of then.
+Rendered 2026-12-03 10:52 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -62,7 +62,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **The engine's comments keep only contract and reason, doc.go documents the package, and PATTERN-fabric-core and PATTERN-gitrepo-client-boundary follow the design** | [`fabric-engine-comment-cut`](design-fabric-engine-comment-cut.md)<br>[Sketch](decision-fabric-engine-comment-cut.md) | darn · light | starting · Worktree-Create | neve |  | 1d<br>6m | fabric, pattern |
+| T28 | **The engine's comments keep only contract and reason, doc.go documents the package, and PATTERN-fabric-core and PATTERN-gitrepo-client-boundary follow the design** | [`fabric-engine-comment-cut`](design-fabric-engine-comment-cut.md)<br>[Sketch](decision-fabric-engine-comment-cut.md) | darn · light | starting · Open-Window | neve |  | 1d<br>7m | fabric, pattern |
 
 ### Layer A (1)
 
@@ -78,7 +78,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | Code-Bouncer | neve | `A [1]` | 16m<br>6m | drift, arbiter |
+| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | Code-Bouncer | neve | `A [1]` | 16m<br>7m | drift, arbiter |
 | T5 | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>6m | dobby, claude |
 | T6 | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) | darn | Darn-Write | neve | `B [2]` | 3h<br>6m | orch, shuttle |
 
@@ -119,7 +119,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Farm: loom resume misses the driver that start spawned** | [`farm-resume-driver-live`](design-farm-resume-driver-live.md) | darn | landing · Finalize | neve | `A [1]` | 25m<br>18m | farm, loom |
+| T1 | **Farm: loom resume misses the driver that start spawned** | [`farm-resume-driver-live`](design-farm-resume-driver-live.md) | darn | landing · Finalize | neve | `A [1]` | 25m<br>19m | farm, loom |
 | T9 | **Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | darn | landing · Finalize | neve | `A [1]` | 1d<br>2h | farm, gate, docs |
 
 ### Layer A (1)
