@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-03 18:14 UTC; every age below is as of then.
+Rendered 2026-12-03 18:15 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -23,14 +23,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 | R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm, home LAN and away, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 8h<br>7h | farm |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 2w<br>4h | shuttle |
 
-## Bugs (4)
+## Bugs (6)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A tmux recording run without --host local fails with a misleading no-such-file error** | [`tmux-record-host-local`](design-tmux-record-host-local.md) |  | 22m<br>22m | testkit, gate, farm |
 | B2 |  | **The --host farm stays-local notice: claim matches code, line tested** | [`stays-local-claim-and-test`](design-stays-local-claim-and-test.md) |  | 0m<br>0m | gate, farm |
+| B3 |  | **Flaky: shuttleengine concurrent sends beside a gated re-prompt** | [`flake-shuttle-concurrent-sends`](design-flake-shuttle-concurrent-sends.md) |  | 0m<br>0m | shuttle |
 | B4 |  | **beam status -vv reads the dobby's saved listing, so it measures nothing about run listing** | [`beam-status-vv-saved-listing`](design-beam-status-vv-saved-listing.md) |  | 22m<br>22m | dobby, cli |
-| B8 |  | **A run claim blocks when another run start holds the board lock** | [`claim-push-lock-blocks-start`](design-claim-push-lock-blocks-start.md) |  | 21m<br>21m | batten, board |
+| B5 |  | **Flaky: loomcli RecordSeedStuck resume runs Discussion (Tapestry)** | [`flake-loomcli-recordseed-stuck`](design-flake-loomcli-recordseed-stuck.md) |  | 0m<br>0m | loom |
+| B8 |  | **A run claim blocks when another run start holds the board lock** | [`claim-push-lock-blocks-start`](design-claim-push-lock-blocks-start.md) |  | 22m<br>22m | batten, board |
 
 ## Enhancements (3)
 
