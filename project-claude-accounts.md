@@ -1,6 +1,6 @@
 # P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board
 
-Rendered 2026-12-03 08:06 UTC; every age below is as of then.
+Rendered 2026-12-03 08:07 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `claude-accounts` · Age 22h · Owner `neve`
@@ -12,8 +12,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Account admission guards the five-hour window only, close to its limit** | [`pacing-five-hour-only`](design-pacing-five-hour-only.md) | darn · solid | Darn-Write | neve | `A [1]` | 13m<br>13m | claude, dobby, docs |
-| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | Darn-Write | neve | `A [1]` | 19h<br>51m | orch, claude, shuttle |
+| T12 | **Account admission guards the five-hour window only, close to its limit** | [`pacing-five-hour-only`](design-pacing-five-hour-only.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 14m<br>14m | claude, dobby, docs |
+| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | Darn-Write | neve | `A [1]` | 19h<br>52m | orch, claude, shuttle |
 
 ## Layer A (1)
 
