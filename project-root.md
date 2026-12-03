@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-03 12:41 UTC; every age below is as of then.
+Rendered 2026-12-03 12:42 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **README account rows: one line per window, short** | [`readme-account-two-lines`](design-readme-account-two-lines.md) | sampler | Sampler-Session | neve | `B [2]` | 21m<br>21m | board, claude |
+| T3 | **README account rows: one line per window, short** | [`readme-account-two-lines`](design-readme-account-two-lines.md) | sampler | Sampler-Session | neve | `B [2]` | 22m<br>22m | board, claude |
 | T18 | **Study: one-shot agent against LoomYard on three landed tasks** | [`one-shot-comparison`](design-one-shot-comparison.md) | darn · docs | Darn-Write | neve | `A [1]` | 1h<br>1h | docs |
 
 ## Layer A (1)
@@ -34,8 +34,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) |  | 38m<br>38m | dobby, fabric |
-| B2 |  | **Batten notice hold misses an arbiter still starting** | [`batten-notice-strandless-arbiter`](design-batten-notice-strandless-arbiter.md) |  | 29m<br>29m | batten, arbiter |
+| B1 |  | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) |  | 39m<br>39m | dobby, fabric |
+| B2 |  | **Batten notice hold misses an arbiter still starting** | [`batten-notice-strandless-arbiter`](design-batten-notice-strandless-arbiter.md) |  | 30m<br>30m | batten, arbiter |
 
 ## Enhancements (6)
 
@@ -46,7 +46,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 3h<br>3h | claude |
 | E5 |  | **Under full autonomy the orch triages and releases bug fixes itself** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) |  |  | 53m<br>53m | orch, dobby, board |
 | E6 |  | **Reed status line button that sets the autonomy level** | [`reed-autonomy-button`](design-reed-autonomy-button.md) |  |  | 53m<br>53m | reed, config |
-| E7 |  | **lym stops typing /color into the sessions it starts** | [`drop-session-color`](design-drop-session-color.md) |  |  | 0m<br>0m | shuttle, orch |
+| E7 |  | **lym stops typing /color into the sessions it starts** | [`drop-session-color`](design-drop-session-color.md) |  |  | 1m<br>1m | shuttle, orch |
 
 ## Features (1)
 
