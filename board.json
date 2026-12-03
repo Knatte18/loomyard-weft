@@ -946,6 +946,25 @@
       "body": "## Seen (2026-12-03)\n\n`orch-resume-no-run-dir` made the resuming start's own orphan sweep spare the orch's recorded run directory.\nAnother start's sweep can still remove it first, for example after `lym orch stop` removes the strand while the run still reads running;\nthe resume then picks an account afresh.\n\n## Idea\n\nKeep the directory until the resume: `stopOrch` (`internal/orchcli/stop.go`) marks the orch run stopped and interrupted through shuttle,\nso the stopped-and-resumable keep in `sweepOrphans` (`rundir.go`, the `runOutcomeStopped` branch) spares it.\n",
       "created": "2026-12-03T07:46:53Z",
       "revised": "2026-12-03T07:46:53Z"
+    },
+    {
+      "id": 2193,
+      "handle": "E5",
+      "slug": "claude-accounts-doc-update",
+      "title": "claude-accounts reference matches per-session picks",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "docs",
+        "claude"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-03)\n\n`account-pick-admission` (f78299882) says in its change description that `docs/reference/claude-accounts.md` still needs updating\nin its passages on a launch keeping or checking the account row, on when a reservation lapses, and on the row deciding the usage-limit switch.\nNo later landing touched the file.\n\n## Idea\n\nBring those passages in line with per-session auto picks and dobby's admission as landed.\n",
+      "created": "2026-12-03T07:46:54Z",
+      "revised": "2026-12-03T07:46:54Z"
     }
   ],
   "prime_owner": "neve",
