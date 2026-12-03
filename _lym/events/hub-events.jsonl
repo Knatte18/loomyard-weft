@@ -287,3 +287,4 @@
 {"time":"2026-12-03T18:12:27.676217362Z","id":"87fefd821ed9ebd3","machine":"neve","actor":"ly:farm-dotnet-exec-denied:arbiter","slug":"farm-dotnet-exec-denied","kind":"settle","what":"circling continue: Code-Bouncer round 1","why":""}
 {"time":"2026-12-03T18:12:40.282716439Z","id":"59aa5ff62fce14d2","machine":"neve","actor":"arbiter","slug":"farm-dotnet-exec-denied","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-03T18:12:40.321650673Z","id":"722e07895c9597aa","machine":"neve","actor":"arbiter","slug":"farm-dotnet-exec-denied","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":""}
+{"time":"2026-12-03T18:14:00.886154382Z","id":"ff6650b3bb65b496","machine":"neve","actor":"ly:board-tidy","handle":"E4","slug":"farm-dotnet-warm-tree","kind":"board-write","what":"changed E4 farm-dotnet-warm-tree: body","why":""}
