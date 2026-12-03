@@ -1,0 +1,13 @@
+internal/battencli/run_test.go
+internal/battencli/wire.go
+internal/battenshed/deps.go
+internal/battenshed/doc.go
+internal/battenshed/seamchild.go
+internal/battenshed/seamchild_test.go
+internal/driftengine/doc.go
+internal/driftengine/judgesnapshot.go
+internal/driftengine/verify.go
+internal/gatecli/detachfront.go
+internal/gatecli/report.go
+internal/hubreconcile/doc.go
+internal/hubreconcile/walk.go
