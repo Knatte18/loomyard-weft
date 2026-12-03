@@ -509,7 +509,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `claude-accounts-design`.\n\nTakes: account-pick-admission's relaunch on a freshly resolved account, account-task-account's lookup and task_account, and the launched-account record\nDelivers: D12 whole: beam-up checks an alive orch's launched account against its setting and relaunches it with a resume when the check fails; lym beam create resolves the account before the first orch launch. D13's prime and beam steps: lym claude account set \u003cletter|auto\u003e in the prime or a beam writes beam.account through the config verb, first writing the tasks' resolved account into an unset task_account, and hands the orch's relaunch to a detached child started as orchcli starts its watcher\nExports: nothing new\n\nThe part changes these packages:\n\n- internal/orchcli (about 550 changed lines)\n- internal/claudecli (about 200 changed lines)\n- internal/shuttleengine/claudeengine (about 150 changed lines)\n- internal/shuttleengine (about 50 changed lines)\n- internal/beamcli (about 40 changed lines)\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-02T12:21:32Z",
       "revised": "2026-12-03T07:14:55Z",
       "released": "2026-12-02T12:29:16Z",
