@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Worktree-Create",
+    "history_length": 1,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "",
+    "branch": "",
+    "dirty": null
+  },
+  "spawned_at": "2026-12-03T18:00:14.664078298+01:00",
+  "deadline": "2026-12-03T18:10:14.664078298+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/lookupwindowplacement-dead/drive-reports/drive-envelope-20261203-180014-1737.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/lookupwindowplacement-dead/drive-reports/drive-report-20261203-180014-7f36.md",
+  "strand_guid": "48be8f8f59da2b466f4b2d2b723d6237"
+}

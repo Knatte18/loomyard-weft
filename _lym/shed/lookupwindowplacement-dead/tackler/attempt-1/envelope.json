@@ -1,0 +1,11 @@
+{
+  "verdict": "resume",
+  "reason": "The Worktree-Create row stopped at its claim of the board entry. Its board commit f78b03c6 landed on origin main at 18:00:00 (trace a009b360ae4a5957, drive-envelope steps/a009b360ae4a5957.trace.log lines 29-32). The first push was refused because origin main had moved under it (expected 28ab98b2, actual f78b03c6). The second push also raced: origin main was at aa973413 when the retry expected f78b03c6. The retry then landed at 18:00:13.611 (trace line 32). The stop reason says the board was still ahead of origin, a held board lock deferred the push, and the fix is `lym board sync` then re-running the verb. Those are transient push-race conditions, not a defect in the row. Read-only checks now: origin main is at 2c40f1e4, the local _bolt HEAD matches it, _bolt has no uncommitted changes, and f78b03c6 is an ancestor of aa973413 (so the claim commit is on origin). The race has cleared, so a plain re-run of Worktree-Create should settle it.",
+  "question": "",
+  "goto": "Worktree-Create",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/lookupwindowplacement-dead/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/lookupwindowplacement-dead/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}
