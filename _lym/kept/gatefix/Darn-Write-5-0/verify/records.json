@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "6eda0ae5fc0ea65b33a30ce785c8df56",
+    "sessionId": "188112b2-b1f9-4207-b84c-e4e8ab5c9f65",
+    "engine": "claude",
+    "spawnedAt": "2026-12-03T08:00:26Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/readme-accounts-hub-letters/.lym/shuttle/8865f0eb5b964d97ce767a2950d62ca6",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/readme-accounts-hub-letters/.lym/shuttle/8865f0eb5b964d97ce767a2950d62ca6/events.jsonl",
+    "eventsOffset": 2419,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/readme-accounts-hub-letters/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/readme-accounts-hub-letters/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-03T08:03:01Z",
+    "verdict": "passed"
+  }
+]
