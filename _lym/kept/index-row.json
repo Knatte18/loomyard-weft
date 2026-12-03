@@ -1,0 +1,18 @@
+{
+  "slug": "farm-language-seam",
+  "handle": "T13",
+  "title": "Farm language seam: Go and .NET as implementations, shaped for Python later",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "17b00ba3afc27a7bfbeda3f68e0321f35899dbff",
+  "landing_time": "2026-12-03T13:39:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
