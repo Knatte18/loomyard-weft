@@ -1,12 +1,11 @@
 {
-  "current_producer": "Finalize",
+  "current_producer": "Friction-Reflect",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Finalize",
-    "last": "Finalize → stuck",
+    "now": "Friction-Reflect",
+    "last": "Finalize → done",
     "wait": ""
   },
   "history": [
@@ -294,6 +293,14 @@
       "settle": "orch",
       "halts_at_row": 1,
       "halt": "Finalize/20261203T070413.032169525Z-1"
+    },
+    {
+      "producer": "Finalize",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-03T07:12:18Z",
+      "started_at": "2026-12-03T07:04:41Z",
+      "by": "shed"
     }
   ],
   "product": {
