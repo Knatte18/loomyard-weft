@@ -1,0 +1,383 @@
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index f43b325be..5abd3e82b 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -194,6 +194,9 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	case RenameResult:
+ 		r.Task, _ = store.GetTask(r.Task.Slug)
+ 		result = r
++	case mergeResult:
++		r.task, _ = store.GetTask(r.task.Slug)
++		result = r
+ 	}
+ 
+ 	if err := checkRunLocks(loaded, store.Tasks(), b.vocab); err != nil {
+@@ -386,14 +389,19 @@ func RemoveCommand(slug string) string {
+ // It also returns the siblings the merge created.
+ func (b *Board) MergeTasks(removeSlugs []string, upsert map[string]any, setStatus *MergeStatusUpdate) (Task, []Sibling, error) {
+ 	result, siblings, err := b.writeReportingSiblings(func(store *Store) (any, error) {
+-		return store.MergeTasks(removeSlugs, upsert, setStatus)
++		task, err := store.MergeTasks(removeSlugs, upsert, setStatus)
++		return mergeResult{task: task}, err
+ 	})
+ 	if err != nil {
+ 		return Task{}, nil, err
+ 	}
+-	return result.(Task), siblings, nil
++	return result.(mergeResult).task, siblings, nil
+ }
+ 
++// mergeResult is a merge's result inside the write section.
++// It holds the entry the merge upserted, which every entry the merge removed was folded into.
++type mergeResult struct{ task Task }
++
+ // SetDeps replaces the depends_on of the task identified by selector under the write lock.
+ // It returns the siblings the write created.
+ func (b *Board) SetDeps(selector any, dependsOn []string) ([]Sibling, error) {
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 1d2435503..88055284f 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -464,6 +464,7 @@
+ // It appends under the lock the section holds, after the save and the render.
+ // The event carries the actor, the net change and the why WithWhy gave.
+ // A replacement of an entry's stored decision record is part of that change, even when the entry stays as it was.
++// A merge names each entry it removed as merged into the entry it upserted, and its event names that entry.
+ // An intake import names its issue, and whether it made a note or was folded into an entry.
+ // SetRunStatus, a run's own status write, makes none, and neither do the pulled writes outside the section.
+ // The board's pulls and pushes record each local change a Bolt replay lost or refused.
+diff --git a/internal/boardengine/events.go b/internal/boardengine/events.go
+index 8279765df..d4138c734 100644
+--- a/internal/boardengine/events.go
++++ b/internal/boardengine/events.go
+@@ -20,11 +20,14 @@ var eventUnstampedKeys = []string{"created", "revised"}
+ // eventValuedKeys are the entry keys an event names with their values before and after, not by name alone.
+ var eventValuedKeys = []string{"handle", "kind", "status", "recipe", "profile", "project"}
+ 
+-// The wording of a board write's event text: what separates its parts, and the words of the part naming a rename.
++// The wording of a board write's event text: what separates its parts,
++// and the words of the parts naming a rename and an entry a merge folded into another.
+ const (
+ 	eventPartSeparator = "; "
+ 	eventRenameLead    = "renamed "
+ 	eventRenameJoin    = " to "
++	eventMergeLead     = "merged "
++	eventMergeJoin     = " into "
+ )
+ 
+ // RenameInWriteText reads the text of a board write's event for the rename the write made:
+@@ -39,6 +42,37 @@ func RenameInWriteText(what string) (from, to string, renamed bool) {
+ 	return "", "", false
+ }
+ 
++// MergesInWriteText reads the text of a board write's event for the entries a merge removed:
++// the slug of each removed entry and the slug of the entry the merge folded them into.
++// merged is empty for a text naming no merge.
++func MergesInWriteText(what string) (merged []string, into string) {
++	for _, part := range strings.Split(what, eventPartSeparator) {
++		folded, opens := strings.CutPrefix(part, eventMergeLead)
++		if !opens {
++			continue
++		}
++		named, target, joined := strings.Cut(folded, eventMergeJoin)
++		// The part names the removed entry by its handle, which is empty when it held none, and then its slug.
++		// The slug may hold spaces, and may look like a handle when the entry held none.
++		if first, rest, spaced := strings.Cut(named, " "); spaced && (first == "" || isHandle(first)) {
++			named = rest
++		}
++		named = strings.TrimSpace(named)
++		if !joined || named == "" {
++			continue
++		}
++		merged = append(merged, named)
++		into = target
++	}
++	return merged, into
++}
++
++// isHandle reports whether text is an entry handle.
++func isHandle(text string) bool {
++	_, _, ok := ParseHandle(text)
++	return ok
++}
++
+ // WithWhy returns a copy of the board whose writes record why in the hub's event record.
+ // The receiver is unchanged.
+ func (b *Board) WithWhy(why string) *Board {
+@@ -144,8 +178,11 @@ func (b *Board) eventActor() string {
+ // loaded holds the entries before the write, under the slugs a rename gave them.
+ // An intake import is named by its issue.
+ // Any other write lists each entry it created, changed or removed, and the decision record it replaced.
+-// The event names the entry when the write touched exactly one.
++// A merge names each entry it removed as merged into the entry it upserted,
++// and a merge that removed entries names that entry.
++// Any other event names the entry when the write touched exactly one.
+ func (b *Board) boardWriteDraft(loaded, written []Task, result any, renamedFrom, renamedTo string) (hubevents.Draft, bool) {
++	merged, isMerge := result.(mergeResult)
+ 	before := map[string]Task{}
+ 	for _, task := range loaded {
+ 		before[task.Slug] = task
+@@ -157,6 +194,7 @@ func (b *Board) boardWriteDraft(loaded, written []Task, result any, renamedFrom,
+ 
+ 	var parts []string
+ 	var touched []Task
++	removed := 0
+ 	for _, task := range written {
+ 		prior, existed := before[task.Slug]
+ 		described := len(parts)
+@@ -179,8 +217,13 @@ func (b *Board) boardWriteDraft(loaded, written []Task, result any, renamedFrom,
+ 	}
+ 	for _, task := range loaded {
+ 		if _, kept := after[task.Slug]; !kept {
+-			parts = append(parts, fmt.Sprintf("removed %s %s", task.Handle, task.Slug))
++			if isMerge {
++				parts = append(parts, fmt.Sprintf("%s%s %s%s%s", eventMergeLead, task.Handle, task.Slug, eventMergeJoin, merged.task.Slug))
++			} else {
++				parts = append(parts, fmt.Sprintf("removed %s %s", task.Handle, task.Slug))
++			}
+ 			touched = append(touched, task)
++			removed++
+ 		}
+ 	}
+ 	if len(parts) == 0 {
+@@ -188,7 +231,10 @@ func (b *Board) boardWriteDraft(loaded, written []Task, result any, renamedFrom,
+ 	}
+ 
+ 	draft := hubevents.Draft{Actor: b.eventActor(), Kind: hubevents.KindBoardWrite, What: strings.Join(parts, eventPartSeparator), Why: b.why}
+-	if len(touched) == 1 {
++	switch {
++	case isMerge && removed > 0:
++		draft.Entry = hubevents.Entry{Handle: merged.task.Handle, Slug: merged.task.Slug}
++	case len(touched) == 1:
+ 		draft.Entry = hubevents.Entry{Handle: touched[0].Handle, Slug: touched[0].Slug}
+ 	}
+ 	if imported, ok := result.(ImportResult); ok && imported.issue > 0 {
+diff --git a/internal/boardengine/events_test.go b/internal/boardengine/events_test.go
+index 396221ddd..2544d18f1 100644
+--- a/internal/boardengine/events_test.go
++++ b/internal/boardengine/events_test.go
+@@ -55,7 +55,8 @@ func TestAppendReplayLossesNamesABoardEntryForTheBoardsFindingsAlone(t *testing.
+ 
+ // TestBoardWritesRecordEvents pins one event per write that changes an entry.
+ // The event carries the write's actor, net change and why.
+-// It also pins that a run's own status write makes no event.
++// It also pins that a run's own status write makes no event,
++// and that a merge's event names the entry each removed entry was folded into.
+ func TestBoardWritesRecordEvents(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -70,6 +71,12 @@ func TestBoardWritesRecordEvents(t *testing.T) {
+ 	if err := b.SetStatus("my-task", nil); err != nil {
+ 		t.Fatalf("SetStatus() = %v; want nil", err)
+ 	}
++	if _, err := b.UpsertTask(map[string]any{"slug": "my-note", "title": "Note", "kind": "note", "labels": bugLabels}); err != nil {
++		t.Fatalf("UpsertTask() = %v; want nil", err)
++	}
++	if _, _, err := b.MergeTasks([]string{"my-note"}, map[string]any{"slug": "merged-task", "title": "Merged", "kind": "task", "labels": bugLabels}, nil); err != nil {
++		t.Fatalf("MergeTasks() = %v; want nil", err)
++	}
+ 
+ 	span, err := hubevents.ReadSpan(dir, time.Time{})
+ 	if err != nil {
+@@ -79,6 +86,8 @@ func TestBoardWritesRecordEvents(t *testing.T) {
+ 	want := []event{
+ 		{hubevents.KindBoardWrite, hubevents.ActorOperator, "T1", "my-task", "created T1 my-task (task)", "the operator asked for it"},
+ 		{hubevents.KindBoardWrite, hubevents.ActorOperator, "T1", "my-task", "changed T1 my-task: status running → none", ""},
++		{hubevents.KindBoardWrite, hubevents.ActorOperator, "B1", "my-note", "created B1 my-note (note)", ""},
++		{hubevents.KindBoardWrite, hubevents.ActorOperator, "T2", "merged-task", "created T2 merged-task (task); merged B1 my-note into merged-task", ""},
+ 	}
+ 	var got []event
+ 	for _, e := range span.Events {
+@@ -92,4 +101,7 @@ func TestBoardWritesRecordEvents(t *testing.T) {
+ 			t.Errorf("event %d = %+v; want %+v", i, got[i], want[i])
+ 		}
+ 	}
++	if merged, into := boardengine.MergesInWriteText(want[3].what); len(merged) != 1 || merged[0] != "my-note" || into != "merged-task" {
++		t.Errorf("MergesInWriteText(%q) = %v, %q; want [my-note], %q", want[3].what, merged, into, "merged-task")
++	}
+ }
+diff --git a/internal/reportengine/digest.go b/internal/reportengine/digest.go
+index ff9b9b694..e6e4ec934 100644
+--- a/internal/reportengine/digest.go
++++ b/internal/reportengine/digest.go
+@@ -44,6 +44,7 @@ type DigestRun struct {
+ // DigestGroup is the digest of one board entry, or of the events that concern no entry.
+ // Handle, Slug and Title are empty for the group of events with no entry.
+ // Title is also empty for an entry the board no longer holds.
++// Handle is empty for an entry the board does not hold open, since the board gives a gone entry's handle out again.
+ // Run is nil when the board shows no run for the entry.
+ // Other counts the span's events of the group that no other part shows.
+ type DigestGroup struct {
+@@ -87,8 +88,10 @@ func BoardTasks(src Sources) ([]boardengine.Task, error) {
+ 
+ // ComputeDigest groups span's events, read from since on, by the entry each concerns, beside board's entries.
+ // An event's entry is the slug it names, read from the text for a post opening with an operator wait.
+-// A slug that a later board write of the span renames is followed to the new one.
++// A slug that a later board write of the span renames is followed to the new one,
++// and a slug that a later merge of the span removes is followed to the entry the merge folded it into.
+ // An event naming no slug takes the slug the board gives its handle.
++// A group shows its entry's handle only while the board holds the entry open.
+ // An entry with a run on the board gets a group even with no event in the span.
+ // In each group a landing lands, and a halt or severe post halts.
+ // A settle, a triage or any other event with a why is a choice.
+@@ -105,48 +108,41 @@ func ComputeDigest(span hubevents.Span, board []boardengine.Task, since time.Tim
+ 		}
+ 	}
+ 
+-	// A group is keyed by its entry's slug, or by its handle when the event names no slug and the board no such handle.
++	// A group is keyed by its entry's slug.
+ 	groups := map[string]*DigestGroup{}
+-	group := func(slug, handle string) *DigestGroup {
+-		key := slug
+-		if key == "" {
+-			key = handle
+-		}
+-		if existing := groups[key]; existing != nil {
+-			if existing.Handle == "" {
+-				existing.Handle = handle
+-			}
++	group := func(slug string) *DigestGroup {
++		if existing := groups[slug]; existing != nil {
+ 			return existing
+ 		}
+ 		created := newDigestGroup()
+-		created.Slug, created.Handle = slug, handle
++		created.Slug = slug
+ 		if task, onBoard := bySlug[slug]; onBoard {
+-			created.Handle, created.Title, created.Run = task.Handle, task.Title, digestRun(task.Status)
++			created.Title, created.Run = task.Title, digestRun(task.Status)
++			if !boardengine.IsDoneStatus(task.Status) {
++				created.Handle = task.Handle
++			}
+ 		}
+-		groups[key] = created
++		groups[slug] = created
+ 		return created
+ 	}
+ 	for _, task := range board {
+ 		if digestRun(task.Status) != nil {
+-			group(task.Slug, task.Handle)
++			group(task.Slug)
+ 		}
+ 	}
+ 
+ 	noEntry := newDigestGroup()
+-	slugs := slugsAfterRenames(span.Events)
++	slugs := slugsAfterRenamesAndMerges(span.Events)
+ 	for i, event := range span.Events {
+ 		slug := slugs[i]
+ 		if slug == "" {
+ 			slug = slugOfHandle[event.Entry.Handle]
+ 		}
+ 		target, open := noEntry, true
+-		switch {
+-		case slug != "":
+-			target = group(slug, event.Entry.Handle)
++		if slug != "" {
++			target = group(slug)
+ 			task, onBoard := bySlug[slug]
+ 			open = onBoard && !boardengine.IsDoneStatus(task.Status)
+-		case event.Entry.Handle != "":
+-			target, open = group("", event.Entry.Handle), false
+ 		}
+ 		target.add(event, open)
+ 	}
+@@ -159,10 +155,12 @@ func ComputeDigest(span hubevents.Span, board []boardengine.Task, since time.Tim
+ 	return digest
+ }
+ 
+-// slugsAfterRenames returns, for each of events in time order, the slug it names as the later renames leave it.
++// slugsAfterRenamesAndMerges returns the slug each of events names after the later renames and merges.
++// The events come in time order.
++// A merged slug leads to the entry the merge folded it into.
+ // The slug is empty for an event naming none.
+-// Only a recorded rename links two slugs: a removed entry's handle is given out again, so a handle does not.
+-func slugsAfterRenames(events []hubevents.Event) []string {
++// Only a recorded rename or merge links two slugs: a removed entry's handle is given out again, so a handle does not.
++func slugsAfterRenamesAndMerges(events []hubevents.Event) []string {
+ 	slugs := make([]string, len(events))
+ 	renamedTo := map[string]string{}
+ 	for i, event := range slices.Backward(events) {
+@@ -189,6 +187,15 @@ func slugsAfterRenames(events []hubevents.Event) []string {
+ 			delete(renamedTo, to)
+ 			renamedTo[from] = final
+ 		}
++		if merged, into := boardengine.MergesInWriteText(event.What); len(merged) > 0 {
++			final, again := renamedTo[into]
++			if !again {
++				final = into
++			}
++			for _, slug := range merged {
++				renamedTo[slug] = final
++			}
++		}
+ 	}
+ 	return slugs
+ }
+diff --git a/internal/reportengine/digest_test.go b/internal/reportengine/digest_test.go
+index f9c6e5b3d..888f1ea3a 100644
+--- a/internal/reportengine/digest_test.go
++++ b/internal/reportengine/digest_test.go
+@@ -24,6 +24,7 @@ func TestComputeDigest(t *testing.T) {
+ 		{Handle: "T2", Slug: "beta", Title: "Beta", Status: status("done")},
+ 		{Handle: "T3", Slug: "gamma", Title: "Gamma", Status: status("running · Weave")},
+ 		{Handle: "T4", Slug: "delta", Title: "Delta"},
++		{Handle: "T5", Slug: "epsilon", Title: "Epsilon"},
+ 	}
+ 	alpha := hubevents.Entry{Handle: "T1", Slug: "alpha"}
+ 	beta := hubevents.Entry{Handle: "T2", Slug: "beta"}
+@@ -42,6 +43,8 @@ func TestComputeDigest(t *testing.T) {
+ 		{Time: at(10, 20), Actor: "ly:orch", Entry: hubevents.Entry{Slug: "alpha-old:"}, Kind: hubevents.KindSlackPost, What: "[operator] held alpha-old: findings open"},
+ 		{Time: at(10, 25), Actor: "operator", Entry: hubevents.Entry{Handle: "T3", Slug: "gone"}, Kind: hubevents.KindBoardWrite, What: "removed T3 gone"},
+ 		{Time: at(10, 30), Actor: "operator", Entry: alpha, Kind: hubevents.KindBoardWrite, What: "renamed alpha-old to alpha"},
++		{Time: at(10, 35), Actor: "ly:orch", Entry: hubevents.Entry{Handle: "B1", Slug: "note-a"}, Kind: hubevents.KindBoardWrite, What: "created B1 note-a (note)", Why: "a bug seen"},
++		{Time: at(10, 40), Actor: "ly:orch", Entry: hubevents.Entry{Handle: "T5", Slug: "epsilon"}, Kind: hubevents.KindBoardWrite, What: "created T5 epsilon (task); merged B1 note-a into epsilon", Why: "bundle the note"},
+ 	}
+ 	shown := func(event hubevents.Event) DigestEvent {
+ 		return DigestEvent{Time: event.Time, Kind: event.Kind, Actor: event.Actor, What: event.What, Why: event.Why}
+@@ -56,13 +59,17 @@ func TestComputeDigest(t *testing.T) {
+ 	wantAlpha.Waiting = []DigestWait{{Wait: "severe halt", DigestEvent: shown(events[2])}, {Wait: "held", DigestEvent: shown(events[11])}}
+ 	wantAlpha.Chosen = []DigestEvent{shown(events[3])}
+ 	wantAlpha.Other = 3
+-	wantBeta := group("T2", "beta", "Beta", nil)
++	// A done entry is headed by its slug alone, as a removed one is.
++	wantBeta := group("", "beta", "Beta", nil)
+ 	wantBeta.Landed = []DigestEvent{shown(events[4])}
+ 	wantBeta.Other = 1
+ 	wantDelta := group("T4", "delta", "Delta", nil)
+ 	wantDelta.Chosen = []DigestEvent{shown(events[6])}
+-	// The removed entry's handle is gamma's by now.
+-	wantGone := group("T3", "gone", "", nil)
++	// The merged note's events join the entry it was folded into.
++	wantEpsilon := group("T5", "epsilon", "Epsilon", nil)
++	wantEpsilon.Chosen = []DigestEvent{shown(events[14]), shown(events[15])}
++	// The removed entry's handle is gamma's by now, so its group shows none.
++	wantGone := group("", "gone", "", nil)
+ 	wantGone.Other = 2
+ 	wantNoEntry := group("", "", "", nil)
+ 	wantNoEntry.Chosen = []DigestEvent{shown(events[7])}
+@@ -81,7 +88,7 @@ func TestComputeDigest(t *testing.T) {
+ 			hubevents.Span{Events: events, Start: recordStart},
+ 			board,
+ 			Digest{Since: since, RecordStart: recordStart, Entries: []DigestGroup{
+-				wantAlpha, wantBeta, wantDelta, group("T3", "gamma", "Gamma", gammaRun), wantGone,
++				wantAlpha, wantBeta, wantDelta, wantEpsilon, group("T3", "gamma", "Gamma", gammaRun), wantGone,
+ 			}, NoEntry: wantNoEntry},
+ 		},
+ 		{
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index 73e44dbef..f2a140d0f 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -231,7 +231,10 @@
+ // BoardTasks reads those entries at the snapshot's board tip, and a board there that does not parse is an error.
+ // It groups the span's events by entry: by the slug the event names, or by the slug the board gives its handle.
+ // The slug of a post opening with an operator wait is read from its text.
+-// A slug that a later board write of the span renames is followed to the new one.
++// A slug that a later board write of the span renames is followed to the new one,
++// and a slug that a later merge removes is followed to the entry the merge folded it into.
++// A group is headed by its entry's handle only while the board holds the entry open;
++// the board gives a gone entry's handle out again, so a gone or done entry is headed by its slug alone.
+ // The events that concern no entry, such as config changes, form a group of their own.
+ // An entry the board shows a run for gets a group with its state and row even with no event in the span.
+ // Each group lists what landed, what halted, what was chosen and why, and what waits for the operator.
