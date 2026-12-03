@@ -35,6 +35,12 @@ Six timing runs of the package: three before, three after, each `--host local`; 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): Timing runs and the farm test files
+
+Decision: Granted: 3 before and 3 after runs of lym gate test --host local --tier 1 --no-carry ./internal/gatecli -- -count=1, one at a time in the foreground, plus at most 1 rerun of a run failing for a reason outside the change (7 calls at most). Every internal/gatecli farm*_test.go file stays untouched in this task, and the change description names that.
+
+Rationale: The entry's run cap names these calls; farm-language-seam is changing those farm test files, so leaving them avoids a merge conflict, and their cut can follow once it lands.
+
 ## Constraints
 
 ## Auto-mode assumptions
