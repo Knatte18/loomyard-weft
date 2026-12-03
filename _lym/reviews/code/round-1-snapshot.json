@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "b74ea7ca28008130766a3c5885d400a8437ce3e3",
+  "added_decisions": [
+    {
+      "title": "septim-farm-trial measurement dropped from this task",
+      "digest": "e1640bbe28fe706183f81f05377f988dd6d6efe01129cd1cb5c432d562a09b09"
+    }
+  ]
+}
