@@ -898,6 +898,26 @@
       "body": "Imported from [issue #370](https://github.com/Knatte18/loomyard/issues/370).\n\n## What happened\n\nA Finalize landing gate ran 39918 tests with none failed and exited 1 on one package-level failure:\na `tmuxkit: process \u003cpid\u003e left running by the package` line for `internal/beamcli`, reported as `failed outside any test`.\nThe landing gate did not run it once more on the same head, as it does for failed tests.\nThe fixer attempts were already spent, so the run halted at once:\n\n```\nlandingshed: producer stuck producer=Finalize reason=\"landing stop: the fixer spent every attempt of Finalize and the landing gate still fails; ...\"\n```\n\n## Why it is abnormal\n\nA leaked-process failure depends on timing, like a test that fails on a race.\nThe same-head rerun excludes every package that failed outside any test, on the ground that a rerun repeats it, which holds for a build error and not for a leaked process.\nA flaky leak therefore costs a fixer attempt, or halts the run for a human when none is left.\n\n## What to do\n\nLet the landing gate rerun a failure whose only package-level cause is a leaked process, running that package once more, and record it as flaky when the rerun passes.\nBuild, vet and lint failures keep their present handling.\n\nProvenance: task `status-line-row-kind`, note `loom-halt.md`.\n",
       "created": "2026-12-03T07:41:24Z",
       "revised": "2026-12-03T07:41:24Z"
+    },
+    {
+      "id": 2188,
+      "handle": "B2",
+      "slug": "finalize-halt-fixer-range",
+      "title": "Finalize spent-attempts halt reports an empty fixer commit range and blames a failure no fixer saw",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "landing"
+      ],
+      "issues": [
+        371
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #371](https://github.com/Knatte18/loomyard/issues/371).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `/.lym/verify/verify-9.log`.\n\n## What happened\n\nIn one Finalize step:\n\n1. The fixer repaired a failing landing gate in two attempts (`landingshed: fixer run ended mode=finalize end=fixed spent=2 cap=2`), committing its fixes.\n2. The fix review approved that range (`landingshed: fix review ended end=approved`).\n3. The parent branch moved, Finalize merged it again (with a conflict session), and the gate failed on a new, unrelated failure.\n4. The run halted with:\n\n```\nlanding stop: the fixer spent every attempt of Finalize and the landing gate still fails; log: \u003cworktree\u003e/.lym/verify/verify-9.log; fixer commits: \u003cX\u003e..\u003cX\u003e; way forward: fix the failure on the task branch, then `lym loom resume`\n```\n\nBoth ends of the `fixer commits` range are the same commit, the head after the second parent merge.\n\n## Why it is abnormal\n\n- The range is empty although the fixer had committed fixes earlier in the step, so it reads as \"the fixer committed nothing\" and points a human at nothing.\n- \"Still fails\" reads as the fixer failing to repair this failure. It had repaired the earlier one, and no fixer ever saw the new one.\n- An approved repair left no attempt for a failure that a later parent merge brought.\n\n## What to do\n\n- Leave the `fixer commits` clause out, or name the commits the fixer did make in this entry, when the range is empty.\n- Say in the reason that the attempts were spent on an earlier, since repaired failure when that is the case.\n- Decide whether an approved fixer range followed by a new parent merge should refill the attempts.\n\nProvenance: task `status-line-row-kind`, note `loom-halt.md`.\n",
+      "created": "2026-12-03T07:41:28Z",
+      "revised": "2026-12-03T07:41:28Z"
     }
   ],
   "prime_owner": "neve",
