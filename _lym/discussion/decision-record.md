@@ -28,6 +28,18 @@ the run met it first at landing, under the lock.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): Bisection probes each prefix with the chain's failed tests first
+
+Decision: The batch bisection probes each prefix with the chain's failed tests first: a repeat failure marks the prefix failing at once, and only a passing probe runs the whole gate. The same-head rerun drops its whole-verify fallback when the failed tests cannot be named.
+
+Rationale: The trace shows the same-head rerun already ran only the failed tests; the ten minutes under the lock were the bisection's whole gate of the leader's prefix.
+
+### Added after Discussion (parent, 2026-12-03): The tiers lint runs in darn task gates
+
+Decision: Option A: gates.darn-write and gates.code-burler-fix carry lints: [tiers], set on the hub by the orch and as the default in internal/gateslot/template.yaml. The //lym:only markers of cmd/lym's whole-repo guards stay as PATTERN-test-speed sets them.
+
+Rationale: The tiers lint catches a test file naming two tiers at no build cost; widening the guards would add a cmd/lym test-binary build and the slow guards to every task gate call.
+
 ## Constraints
 
 ## Auto-mode assumptions
