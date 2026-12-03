@@ -1,6 +1,6 @@
 # A network-tier test runs the PR-review verb against real GitHub when its code changes
 
-`prreview-real-github-test` · Note · enhancement, fabric, shuttle, gate
+`prreview-real-github-test` · Task · enhancement, fabric, shuttle, gate · draft
 
 ## Seen (2026-12-02)
 
