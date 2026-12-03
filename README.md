@@ -56,7 +56,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Gate names the farm host and keeps missing-tool skips off green** | [`gate-findings-name-farm-host`](design-gate-findings-name-farm-host.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 22m<br>21m | gate, farm, dotnet, loom |
+| T3 | **Gate names the farm host and keeps missing-tool skips off green** | [`gate-findings-name-farm-host`](design-gate-findings-name-farm-host.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 22m<br>21m | gate, farm, dotnet, loom |
 
 ### Layer A (1)
 
@@ -94,7 +94,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) | darn | Describe | neve | `A [1]` | 10h<br>22m | claude, shuttle |
+| T2 | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) | darn | landing · Finalize | neve | `A [1]` | 10h<br>22m | claude, shuttle |
 
 ### Research (2)
 
