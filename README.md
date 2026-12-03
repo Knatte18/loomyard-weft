@@ -19,7 +19,7 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 29% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 76% |
-| `B [2]` | 5h 58% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 94% · 7d 19% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 36% |
+| `B [2]` | 5h 58% used, resets Dec 3 12:30 UTC, read 1m ago, forecast 94% · 7d 19% used, resets Dec 9 16:00 UTC, read 1m ago, forecast 36% |
 | Fresh session's account | `A [1]`: admits the session; total 0.49: weekly_spend 0.49 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -84,8 +84,8 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | starting · Seed-IDE | neve |  | 10m<br>0m | drift, arbiter |
-| T5 | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) | darn | starting · Seed-Child | neve |  | 1h<br>0m | dobby, claude |
+| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | starting · Open-IDE | neve |  | 10m<br>0m | drift, arbiter |
+| T5 | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) | darn | starting · Open-Window | neve |  | 1h<br>0m | dobby, claude |
 
 ### Ready (2)
 
