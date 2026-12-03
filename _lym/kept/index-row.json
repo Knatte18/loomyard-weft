@@ -1,0 +1,18 @@
+{
+  "slug": "hub-event-writers",
+  "handle": "T10",
+  "title": "Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4cbbdb61b4a2f38044b8e0a528efc36f0c0e5c1d",
+  "landing_time": "2026-12-03T14:26:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
