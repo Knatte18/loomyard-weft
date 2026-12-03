@@ -1,6 +1,6 @@
 # Board README publishes the farm address and account usage
 
-`readme-public-machine-details` · Task · bug, board, farm · running · Drift-Baseline
+`readme-public-machine-details` · Task · bug, board, farm · running · Darn-Write
 
 ## Seen (2026-12-03)
 
