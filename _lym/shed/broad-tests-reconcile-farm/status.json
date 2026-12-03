@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-03T14:55:31Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/broad-tests-reconcile-farm/_lym/landing/summary.md",
+      "at": "2026-12-03T15:21:34Z",
+      "started_at": "2026-12-03T14:55:32Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-03T15:18:48.479558383Z",
+          "end": "2026-12-03T15:18:48.501802615Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-03T15:18:48.625262274Z",
+          "end": "2026-12-03T15:21:31.350063851Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-03T15:21:31.827413018Z",
+          "end": "2026-12-03T15:21:31.834171958Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-03T15:21:31.937125476Z",
+          "end": "2026-12-03T15:21:32.122749437Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-03T15:21:32.652920703Z",
+          "end": "2026-12-03T15:21:32.656473377Z"
+        }
+      ]
     }
   ],
   "product": {

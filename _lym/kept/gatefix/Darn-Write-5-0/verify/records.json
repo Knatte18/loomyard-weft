@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "bafa8de230f199aa7d9357366d5a3214",
+    "sessionId": "ab423998-8193-405e-85d0-1f99116e381a",
+    "engine": "claude",
+    "spawnedAt": "2026-12-03T15:18:58Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/broad-tests-reconcile-farm/.lym/shuttle/03f2225adb1caae01dc88c85cb18a98f",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/broad-tests-reconcile-farm/.lym/shuttle/03f2225adb1caae01dc88c85cb18a98f/events.jsonl",
+    "eventsOffset": 2159,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/broad-tests-reconcile-farm/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/broad-tests-reconcile-farm/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-03T15:20:38Z",
+    "verdict": "passed"
+  }
+]
