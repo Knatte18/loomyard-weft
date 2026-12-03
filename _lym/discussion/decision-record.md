@@ -30,4 +30,13 @@ Related: Knatte18/loomyard#145, the same guard tripping on `lym loom decision ad
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - ask-exemption-spans-all-judge-spawns (class scope, severity MEDIUM, open in rounds 1)
+  - colliding-ask-number-exempts-non-judge-report (class design, severity MEDIUM, open in rounds 1)
+  - snapshot-ask-copy-untested (class design, severity MEDIUM, open in rounds 1)
+  - undecodable-ask-copy-bare-error (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
