@@ -2,8 +2,6 @@
 
 `farm-dotnet-timing` · Task · research, farm, dotnet
 
-Depends on: [`farm-dotnet-exec-denied`](design-farm-dotnet-exec-denied.md)
-
 ## Idea
 
 Once `farm-dotnet-exec-denied` has landed and Septim's farm server runs the fixed build, time the lym-csharp hub's manual `tier2` from its `dotnet` dir:
