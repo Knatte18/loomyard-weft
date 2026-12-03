@@ -338,7 +338,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: the engine as fabric-runners-rest leaves it; PATTERN.md and `pattern/PATTERN-fabric-core.md` after tests-broad-not-every-corner and beam-pull-request-modes land\nDelivers: D6: engine comments cut to a function's contract where name and signature leave it open and a non-obvious reason, rule detail that lives in the core removed, and `doc.go` documenting only the reader, the runner registry, the guard and lock placement and the seams. D10: PATTERN-fabric-core's line and background take D2, D3 and D7, drop \"fabric's tests import no module above fabric\" and the rule that a narrow engine test whose rule a core row covers is deleted, with the Tests section rewritten to D7; PATTERN-gitrepo-client-boundary's line and background state that fabric parses no git output, gitrepo and dotgit do\nExports: nothing\n\nThe part changes these packages:\n\n- internal/fabricengine (about 300 changed lines)\n- PATTERN.md (about 4 changed lines)\n- pattern (about 60 changed lines)\n\n## Also: remove the uncalled `createArchiveTag`\n\nThe upkeep run after `fabric-runners-first` (`628d65b23`) failed\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`):\n`internal/fabricengine.createArchiveTag` (`internal/fabricengine/archive.go`) is reached by no main package and has no caller.\nRemove it, unless fabric-runners-rest gave it a caller; its helper `createTagAt` keeps its callers.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-02T07:32:49Z",
       "revised": "2026-12-03T10:44:57Z",
       "released": "2026-12-02T12:06:47Z",
