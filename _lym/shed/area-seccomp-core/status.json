@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Bouncer",
+  "current_producer": "Plan-Burler-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Bouncer",
-    "last": "Plan-Write → done",
+    "now": "Plan-Burler-Review",
+    "last": "Plan-Bouncer → bounced to Plan-Burler-Review",
     "wait": ""
   },
   "history": [
@@ -94,6 +94,15 @@
           "end": "2026-12-03T19:01:32.255691419Z"
         }
       ],
+      "block": "Jacquard"
+    },
+    {
+      "producer": "Plan-Bouncer",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-03T19:02:11Z",
+      "started_at": "2026-12-03T19:01:39Z",
+      "routed_to": "Plan-Burler-Review",
       "block": "Jacquard"
     }
   ],
