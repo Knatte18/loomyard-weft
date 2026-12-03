@@ -951,22 +951,25 @@
     },
     {
       "id": 2193,
-      "handle": "E5",
+      "handle": "T9",
       "slug": "claude-accounts-doc-update",
       "title": "claude-accounts reference matches per-session picks",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "docs",
         "claude"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission` (f78299882) says in its change description that `docs/reference/claude-accounts.md` still needs updating\nin its passages on a launch keeping or checking the account row, on when a reservation lapses, and on the row deciding the usage-limit switch.\nNo later landing touched the file.\n\n## Idea\n\nBring those passages in line with per-session auto picks and dobby's admission as landed.\n",
       "created": "2026-12-03T07:46:54Z",
-      "revised": "2026-12-03T07:46:54Z"
+      "revised": "2026-12-03T07:48:12Z",
+      "released": "2026-12-03T07:48:13Z",
+      "profile": "docs"
     }
   ],
   "prime_owner": "neve",
