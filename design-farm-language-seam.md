@@ -1,6 +1,6 @@
 # Farm language seam: Go and .NET as implementations, shaped for Python later
 
-`farm-language-seam` · Task · feature, farm, dotnet · running · Describe
+`farm-language-seam` · Task · feature, farm, dotnet · running · PR-Review
 
 ## Seen (2026-12-02)
 
