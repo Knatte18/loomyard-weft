@@ -1,69 +1,62 @@
-# A running orch follows its account setting, and account set moves it
+# Check a running orch's account and let account set move it
 
-An orch whose session was rebuilt from a stored launch line kept the account it first launched under,
-so a change of `beam.account`, or an account that had become unusable, never reached it.
+An orch found alive could keep running on an account its setting no longer names, such as `~/.claude`,
+because a stored launch line replays the account it first launched under.
 The only way to move it was `/login` inside the session.
-This change makes the orch follow its setting: at every bring-up that finds it alive, and at once when the operator sets its account.
 
 ## What changes
 
-- **Renewing a run's account (`shuttleengine`, `claudeengine`).**
-  `AccountKeeper` gains `RenewLaunchedAccount(runDir, always)`, and the runner `RenewAccount(guid, always)`.
-  It checks the account a run's `account.json` records against the worktree's setting.
-  Under a letter the launched number must be that letter's number on this machine.
-  Under `auto` the account must be one the hub's letters map to, registered, logged in and not blocked by a usage limit.
-  A record with no number, `default` included, fails.
-  On a failed check, or always when told so, it settles the worktree's row afresh and rewrites `account.json` to that account,
-  so the resume that follows runs there and carries the transcript, the same way the usage-limit switch moves a run.
-  A fresh resolution that lands on the launched number moves nothing.
-- **Beam-up checks a live orch (`orchcli`).**
-  When `startOrch` finds the orch strand alive, with or without a live watcher, it renews the strand's run without `always`.
-  A moved run is relaunched through `relaunchStrand` as a resume of that run's session and run directory, and a watcher is spawned.
-  A check that cannot be made becomes a warning and leaves the orch running.
-- **`lym claude account set` in the prime or a beam (`claudecli`).**
-  The verb used to refuse these worktrees.
-  It now checks the value, and when the worktree's own files set no `beam.task_account`,
-  it writes there the account the tasks resolve to before the change, read through `dobbyengine.LookupTaskAccount`.
-  It writes that key and `beam.account` with one `lym config beam --set ... --set ...` call run in process, so the config verb commits and syncs them.
-  It then calls `orchcli.StartAccountMove`, which starts the hidden `lym orch move-account --after-pid <pid>` detached,
-  the same way the watcher is started, and returns.
-  The child waits for the verb's process to exit, at most 30 seconds, then under `start.lock` renews the live orch with `always` and relaunches it when the account moved.
-- **`lym beam create` (`beamcli`).**
-  Before it starts the beam's run, create drops any account row the slug left and runs `CheckAccount` over the beam's orch setting,
-  the nearest `beam.account` above it, since the pair does not exist yet.
-  A setting that resolves to no usable account refuses the create with its way forward, before the run's Beam-Up launches the orch.
-- `dobbyengine.OwnTaskAccount` reads whether a place's own files set `beam.task_account`, so the per-task setting is still read only through `dobbyengine`.
-- The docs follow: the package docs of the changed packages, the `beam.account` template comment, and `docs/reference/claude-accounts.md`,
-  which gains a section on the orch's account.
+- A bring-up (`lym beam start` and the like) that finds the orch alive checks the account its run launched under against the orch's `beam.account`.
+  A failing orch is relaunched with a resume on the account the setting resolves to now, carrying the transcript there.
+  A run that recorded no account, or `default`, fails.
+- A dead orch strand that is still listed and recorded in the orch state is checked the same way before its resume.
+- `lym claude account set <letter|auto>` now works in the prime and in a beam, where it was refused.
+  When that worktree's own files set no `beam.task_account`, it first writes there the account its tasks resolve to, so they keep it.
+  It writes `beam.account` through `lym config beam`, which commits and pushes `beam.yaml`.
+  It then starts a hidden `lym orch move-account` child, detached, and returns.
+  The child waits for the verb to exit, so the orch can run the verb from its own shell, then relaunches the live orch on the new account.
+  A beam below that sets no `account` of its own now follows the new value.
+  The written `task_account` no longer follows a later change of the account at a place above.
+- The verb refuses a prime or beam whose local override file holds a key it would write, since that value would win.
+- The refusal of a task's own sessions now lets every orch session through, a beam's orch included.
+- `lym beam create` drops any account row an earlier worktree of the slug left and checks the new beam's setting before it starts the run.
+  It refuses a setting that resolves to no account this machine can run on.
 
 ## Design decisions
 
-- The check is of usability, not of equality with the account a pick would take now.
-  Otherwise an `auto` orch would be relaunched every time the forecast order shifts.
-- The renewal moves the run's account record and then resumes that run, rather than resuming with no run directory.
-  The resume then reads one record, as the usage-limit relaunch does, and the transcript carry follows it.
-- The detached move waits for the calling process before it relaunches.
-  When the orch runs the verb through its own shell, the verb's output reaches the orch before its session is ended.
-- The move renews with `always`, so `set auto` also moves an orch whose pick changed.
-  It still leaves alone an orch already on the account the new setting resolves to.
-- A beam orch's own session may now run `account set`: the run-session refusal passes any strand whose role is `orch`, not only the prime's.
-  A task run's own sessions are still refused.
-- A beam below the changed place gets no immediate relaunch.
-  Its orch is moved at its next `lym beam start` when the new setting fails the check, which is the beam-up check above with no extra code.
-- A refresh or distill keeps the session's process, so it does not move the account; the next launch does.
+- The bring-up check asks whether the launched account is usable, not whether it is the one a pick would take now.
+  Under a letter the number must be the letter's.
+  Under `auto` the account must be one the hub's letters map to, registered, logged in and not blocked by a usage limit.
+  This keeps an `auto` orch from relaunching each time the pick order shifts.
+- The detached move after `account set` is stricter: it relaunches whenever the new setting resolves to another account,
+  so `set auto` in a place can move that place's own orch even when its account is usable.
+  The orch of a beam below that sets no account is only checked at its next bring-up:
+  under a letter it moves from any other number, and under `auto` only from an unusable account.
+- The run's account record and the worktree's account row are rewritten before the resume.
+  If the relaunch fails and the orch may still be running, both are put back.
+  The record of an `auto` pick made for that move stays in the ledger.
+- The relaunch resumes the session the orch state holds, which follows a refresh or distill, and falls back to the run record's session.
+- A check that cannot be made during a bring-up is a warning, and the orch runs or resumes on the recorded account.
+  The detached move reports the same failure as an error in the orch's watch log.
+- The watcher's own restart now takes `start.lock` and launches nothing when its strand was replaced or removed meanwhile,
+  so it cannot race a bring-up or the move.
+- `refresh` and `distill` keep the session's process, so they do not move the orch.
 
-## Tests
+## To check by hand
 
-- `TestClaude_RenewLaunchedAccount` covers the check under a letter and under `auto`: a blocked account, an unregistered number, `default`, `always`, and a refused setting that moves nothing.
-- `TestStart_LiveOrchAccountCheck` covers beam-up over a live orch, with and without a live watcher.
-  A failed check relaunches it as a resume of the renewed run; a passing or unreadable check leaves it alone.
-- `TestMoveAccount` covers the move verb's relaunch, an orch already on its account, and an orch with no live strand.
-- `TestSetPlaceAccount_PrimeMovesTheOrchAndKeepsTheTasksAccount` runs over a real hub.
-  It shows that `set` in the prime changes the orch's account, keeps the tasks' account through the task account it writes once, and refuses an unregistered letter.
-  The detached spawn is a no-op under test, so the child process itself is not exercised.
-- The `beam create` table gains the account step before each run start, and a row for its failure.
+- No test runs the detached spawn itself, since `StartAccountMove` does nothing under `go test`.
+  Run `lym claude account set` from a live orch's own shell and confirm the orch resumes on the new account with its conversation.
+- A new pair in a test hub started with the prime's `beam.yaml`, `task_account` included.
+  Whether `lym beam create` does the same is unverified.
+  If it does, such a beam would not follow a later `account set` in the prime, contrary to what `docs/reference/claude-accounts.md` says of a beam with no account of its own.
+- The Windows branch of `TestMoveAccountVerb_RelaunchesOnlyOnceTheStartingProcessHasExited` (`internal/orchcli/moveaccount_integration_test.go`) was not run.
+- With no orch strand listed, a bring-up resumes the orch on its recorded account unchecked,
+  and only the following bring-up checks it (`startOrch`, `internal/orchcli/start.go`).
+- The watcher's restart now takes `start.lock` (`restartForWatcher`, `internal/orchcli/watch.go`).
+  Confirm that no path reaches it with the lock already held.
+- The integration test of `account set` (`internal/claudecli/placeaccount_integration_test.go`) does not exercise the local-file refusal.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** orch
+**Door:** one-way
+**Blast radius:** hub
