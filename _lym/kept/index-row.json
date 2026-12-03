@@ -1,0 +1,17 @@
+{
+  "slug": "seedchild-named-module-overrides",
+  "handle": "T1",
+  "title": "Seed-Child still replaces local overrides of modules the run settings name",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d3c8dcc45e71a04d59f5fbd2cbab6b53709c5edf",
+  "landing_time": "2026-12-03T18:11:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
