@@ -539,12 +539,14 @@
       "id": 2220,
       "handle": "T6",
       "slug": "batten-notice-strandless-arbiter",
-      "title": "Batten notice hold misses an arbiter still starting",
+      "title": "Batten notice holds for a starting arbiter, and arbiter marker writes and shuttle start returns are logged",
       "kind": "task",
       "labels": [
         "bug",
+        "enhancement",
         "batten",
-        "arbiter"
+        "arbiter",
+        "shuttle"
       ],
       "issues": [],
       "recipe": "darn",
@@ -553,7 +555,7 @@
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`arbiter-verbs-refused-no-hold`'s Code-Review (finding F2) found that the batten notice hold, `arbiterHolds` in `internal/battenshed/notice.go`, still misses a running arbiter for as long as `Shuttle.Start` blocks.\n`arbiterInFlightFrom` reads `Alive` only when a live reed row carries `marker.StrandGUID`, so a marker with no strand yet never holds the notice.\nIt is the same cause that task fixed for the circling verbs.\n\n## Idea\n\n`arbiterInFlightFrom` treats a strandless arbiter marker as alive until its deadline,\nso the batten notice waits for an arbiter that is still starting, as the circling verbs now do.\n",
       "created": "2026-12-03T12:11:45Z",
-      "revised": "2026-12-03T13:36:39Z",
+      "revised": "2026-12-03T13:38:52Z",
       "released": "2026-12-03T13:37:33Z",
       "project": "fix-wave"
     },
@@ -778,6 +780,30 @@
       "status": "draft",
       "created": "2026-12-03T13:37:16Z",
       "revised": "2026-12-03T13:38:47Z"
+    },
+    {
+      "id": 2240,
+      "handle": "T18",
+      "slug": "gate-report-drift-config-fixes",
+      "title": "Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "gate",
+        "report",
+        "drift",
+        "config"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Darn bundle of small bugs taken in from GitHub (operator, 2026-12-03: mix everything together for fewer runs).\nEach part below is one issue; fix them one after the other.\n",
+      "status": "draft",
+      "created": "2026-12-03T13:38:53Z",
+      "revised": "2026-12-03T13:38:53Z",
+      "project": "fix-wave"
     }
   ],
   "prime_owner": "neve",
