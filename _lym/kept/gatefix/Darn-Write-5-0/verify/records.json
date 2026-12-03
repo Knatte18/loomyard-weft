@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "00a8bbe566f956a05f831bbeb171a2c8",
+    "sessionId": "53d4a6bf-32f2-406b-8edd-24a136b93286",
+    "engine": "claude",
+    "spawnedAt": "2026-12-03T18:27:40Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/tmux-record-host-local/.lym/shuttle/85ac4ea4333d2eae187f4027d7799f61",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/tmux-record-host-local/.lym/shuttle/85ac4ea4333d2eae187f4027d7799f61/events.jsonl",
+    "eventsOffset": 2127,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tmux-record-host-local/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/tmux-record-host-local/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-03T18:29:54Z",
+    "verdict": "passed"
+  }
+]
