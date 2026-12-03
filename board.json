@@ -314,7 +314,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #388](https://github.com/Knatte18/loomyard/issues/388).\n\nA reed code-review fixer re-recorded the tmux sessions with the record command named in `internal/testkit/tmuxrec/recordings_realtmux_test.go`.\nThat command carries no `--host local`.\nRun as written, every scenario failed to save with `no such file or directory` for a directory that exists on the local machine.\nThe run's temp paths suggest it went to the farm, where the worktree path is absent.\nWith `--host local` added, the same command wrote all the recordings.\n\nThis is abnormal: nothing in the failure says the run left the machine, so the agent had to infer the cause.\nFix both: make the documented record command carry `--host local` (or default to local when the worktree path is not on the farm), and make the save failure name the host the run executed on.\n\nProvenance: task `reed-button-and-broad-tests`, note `burler-code-r1.md`.",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-03T17:52:32Z",
       "revised": "2026-12-03T18:23:57Z",
       "released": "2026-12-03T18:23:59Z",
