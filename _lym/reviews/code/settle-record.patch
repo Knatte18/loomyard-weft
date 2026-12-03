@@ -1,0 +1,60 @@
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 5e40d404f..ac25795b9 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -337,8 +337,8 @@
+ //
+ //   - `beam.pull_request`, `beam.land_notice`, `beam.autonomy`, `beam.run_watch`, `beam.window_placement`,
+ //     `beam.plan_ahead` and `beam.gate_host` are per-task settings, read only through LookupPullRequest,
+-//     LookupLandNotice, LookupAutonomy, LookupRunWatch, LookupWindowPlacement, LookupPlanAhead, LookupGateHost
+-//     and LookupWithSource.
++//     LookupLandNotice, LookupAutonomy, LookupRunWatch, LookupPlanAhead, LookupGateHost and LookupWithSource.
++//     `beam.window_placement` has no lookup of its own: LookupWithSource reads it.
+ //     LookupWithSource also names the place of the chain that set the value, or TemplateSource.
+ //     The chain's places run up the board's project links, nearest first, and the first that sets the key decides.
+ //     A board entry's place reads its worktree's own files on this machine, then its run_settings' beam key.
+diff --git a/internal/dobbyengine/tasksetting.go b/internal/dobbyengine/tasksetting.go
+index fef7a8069..e39085824 100644
+--- a/internal/dobbyengine/tasksetting.go
++++ b/internal/dobbyengine/tasksetting.go
+@@ -132,14 +132,6 @@ func LookupRunWatch(chain TaskSettingChain) (string, error) {
+ 	return lookupTaskSetting(chain, RunWatchKey)
+ }
+ 
+-// LookupWindowPlacement returns the beam.window_placement of the task at the chain's head: "", off, same or next.
+-// It is the only reader of the key, and "" hands the decision over to the machine's desktop.window_placement.
+-// A task's own worktree files never set it, since they hold its parent's value as it stood when the task forked.
+-// A value the key does not take is refused, naming the place that set it.
+-func LookupWindowPlacement(chain TaskSettingChain) (string, error) {
+-	return lookupTaskSetting(chain, WindowPlacementKey)
+-}
+-
+ // LookupPlanAhead reports whether beam.plan_ahead is on for the task at the chain's head.
+ // A task with it on may start ahead of unlanded dependencies whose plans are approved.
+ // The setting is read before the task has a worktree, so its own board entry is the first place that can set it.
+diff --git a/internal/dobbyengine/tasksetting_test.go b/internal/dobbyengine/tasksetting_test.go
+index ad640fd40..e92a7670a 100644
+--- a/internal/dobbyengine/tasksetting_test.go
++++ b/internal/dobbyengine/tasksetting_test.go
+@@ -62,7 +62,8 @@ func lookupAsText(key string, chain TaskSettingChain) (string, error) {
+ 		return LookupRunWatch(chain)
+ 	}
+ 	if key == WindowPlacementKey {
+-		return LookupWindowPlacement(chain)
++		got, _, err := LookupWithSource(chain, key)
++		return got, err
+ 	}
+ 	if key == AccountKey {
+ 		got, _, err := LookupAccount(chain)
+@@ -204,9 +205,9 @@ func TestLookupTaskSettings(t *testing.T) {
+ 					writeBeamLocalLayer(t, headDir, settingDocument(WindowPlacementKey, row.headLocal))
+ 				}
+ 
+-				got, err := LookupWindowPlacement(anchorChain(headDir, beamDir, primeDir))
++				got, _, err := LookupWithSource(anchorChain(headDir, beamDir, primeDir), WindowPlacementKey)
+ 				if err != nil || got != row.want {
+-					t.Errorf("LookupWindowPlacement() = %q, %v; want %q", got, err, row.want)
++					t.Errorf("LookupWithSource(window_placement) = %q, %v; want %q", got, err, row.want)
+ 				}
+ 			})
+ 		}
