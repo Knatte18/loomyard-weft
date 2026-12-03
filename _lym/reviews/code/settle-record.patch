@@ -1,0 +1,629 @@
+diff --git a/docs/benchmarks/running-tests.md b/docs/benchmarks/running-tests.md
+index 3c408e06b..9826d9925 100644
+--- a/docs/benchmarks/running-tests.md
++++ b/docs/benchmarks/running-tests.md
+@@ -1,17 +1,17 @@
+ # Running the tests
+ 
+-How to run Loomyard's Go test suite, what the four tiers mean,
++How to run Loomyard's Go test suite, what the five tiers mean,
+ and the timing harness that produces the tables in [test-suite-timing.md](test-suite-timing.md).
+ For the recorded numbers themselves, see that file — this one is the "how", not the "how fast".
+ 
+-## The four tiers
++## The five tiers
+ 
+-The suite is split into four tiers, and which tier a test belongs to is decided by one rule: **a test earns a tier above `tier0` for touching a real substrate, never merely for being slow.**
++The suite is split into five tiers, and which tier a test belongs to is decided by one rule: **a test earns a tier above `tier0` for touching a real substrate, never merely for being slow.**
+ A test names its tier in its opening `tiergate.Require(t, N)` call, and one test binary per package holds every tier: `LYM_TEST_TIER`, which each tier in `gate.yaml` sets, chooses at run time which tier's tests run, and an unset variable runs `tier0`.
+-"Substrate" means one of a fixed set of categories a hermetic, in-process unit test cannot fake: real `git` subprocess spawning, real filesystem junction/symlink creation, real `tmux` sessions, and real cross-compilation.
++"Substrate" means one of a fixed set of categories a hermetic, in-process unit test cannot fake: real `git` subprocess spawning, real filesystem junction/symlink creation, real `tmux` sessions, real cross-compilation, and a real network service.
+ A test that is merely slow — a big table-driven case, a large in-memory fixture — stays in `tier0`.
+ 
+-The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier3`, and `lym gate test --tier <n>` runs one over a scope lym computes or `--all`.
++The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier4`, and `lym gate test --tier <n>` runs one over a scope lym computes or `--all`.
+ 
+ - **`tier0` — the default offline loop** (`lym gate test --tier 0`): pure-unit and static-guard tests only.
+   No `git init` / `git worktree add` / fixture-tree copies anywhere in a `tier0` test — that is the tier's **premise** (a cheap, expected-to-fail `git rev-parse` on an error path, e.g. via `hubgeometry.Resolve`, is still allowed and does not violate it).
+@@ -26,7 +26,7 @@ The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier3`, and
+ 
+ > **`tier1` is not a regression of `tier0`.** The heavy git work used to run inside the default loop and made it slow (~82 s historically); the two-tier split moved that work behind `-tags integration`. Same work, now off the default path. When reading a timing table, compare _down_ a column (is this package fast in the loop I run?), never _across_ (`tier0` vs `tier1` are not comparable — `tier1` is the superset).
+ 
+-Two further opt-in tags exist alongside `integration`, each gating a distinct kind of live substrate rather than widening `integration` itself:
++Further opt-in tiers exist alongside `integration`, each gating a distinct kind of live substrate rather than widening `integration` itself:
+ 
+ - **`tier2` — `tmux`** (`lym gate test --tier 2`): tests that start a real tmux server and drive real panes.
+   It needs `tmux` on `$PATH` and spends no tokens.
+@@ -34,8 +34,11 @@ Two further opt-in tags exist alongside `integration`, each gating a distinct ki
+ - **`tier3` — `llm`** (`go vet -tags llm ./...` to compile; `lym gate test --tier 3 <package> -- -run <Test>` by hand to run): tests that spawn a real `claude` session or drive a real desktop session.
+   An LLM test needs a logged-in `claude` and costs tokens, wall-clock and RAM; a desktop test needs the desktop session it names.
+   No gate ever runs `llm`; the plan verify and the card gates only compile it.
++- **`tier4` — the network** (`lym gate test --tier 4 <package>`): tests that reach a real GitHub repository over the network.
++  It spends no tokens.
++  Finalize runs it over the packages a landing's change reaches.
+ 
+-The tiers do not nest: `LYM_TEST_TIER=1` does not run `tier0`'s tests and does not include `tier2` or `tier3`, and a run that wants several names a range (`LYM_TEST_TIER=1-2`).
++The tiers do not nest: `LYM_TEST_TIER=1` does not run `tier0`'s tests and does not include a higher tier, and a run that wants several names a range (`LYM_TEST_TIER=1-2`).
+ `cmd/lym/tierpurity_test.go` holds `tier0` to its premise and `cmd/lym/llmtier_test.go` keeps LLM spawns inside `tier3`.
+ The rules behind the tiers live in `PATTERN-test-speed` in `PATTERN.md`, which this page does not restate.
+ 
+@@ -56,6 +59,9 @@ lym gate test --tier 2 --all
+ go vet -tags llm ./...
+ lym gate test --tier 3 ./internal/<package> -- -run <TestName>
+ 
++# tier4 — a real GitHub repository over the network, one package by hand.
++lym gate test --tier 4 ./internal/prreview
++
+ # One package of a tier, verbose, with per-test seconds.
+ lym gate test --tier 0 ./internal/fabricengine -- -v
+ ```
+diff --git a/internal/gatecli/budget.go b/internal/gatecli/budget.go
+index ab18af302..6d9e8a845 100644
+--- a/internal/gatecli/budget.go
++++ b/internal/gatecli/budget.go
+@@ -200,6 +200,7 @@ type budgetRerunner func(run tierRun) (tierResult, string)
+ // It writes the findings and notices into the result's record.
+ // The result then fails on a finding, as a budget-only result when nothing else failed it.
+ // Each finding's line joins its causes and log.
++// A guard run, which times only the tests it names, gives no notice that an exemption can go.
+ // A result that judged no code, a vet run and a run that measured no package are left as they are.
+ func (e *execution) checkBudget(run tierRun, result tierResult, rerunner budgetRerunner) tierResult {
+ 	if e.budget.off || run.vetStep || result.packageTimes == nil || result.refusal != "" || result.buildFailed || result.noVerdict != "" ||
+@@ -213,7 +214,9 @@ func (e *execution) checkBudget(run tierRun, result tierResult, rerunner budgetR
+ 		measured := e.budgetRerun(run, slices.Sorted(maps.Keys(touched)), rerunner, &result)
+ 		rerun = &measured
+ 	}
+-	findings, notices := judgeBudget(e.budget, first, touched, rerun)
++	policy := e.budget
++	policy.droppable = policy.droppable && !run.guardStep
++	findings, notices := judgeBudget(policy, first, touched, rerun)
+ 	label := runLabel(run)
+ 	for _, notice := range notices {
+ 		line := e.budget.noticeLine(label, notice)
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 0af9597c1..dd1ef13df 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -88,7 +88,7 @@ func newCommand(goBinary string, samplePeriod, preTierCeiling, timeoutUnit, reru
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `test runs the tiers of gate.tiers in ascending order, going on past a failed one unless --stop-on-fail.
+ --gate K runs the tiers and the scope that key K of ` + keyName(gatesKey) + ` names, and goes with none of --tier, --upto, --all and --base.
+-Scope card needs --card <id> per card, all runs every tier whole bar --diff and --tier0-base, diff the diff scope, own the changed packages alone.
++Scope card needs --card <id> per card, all runs every tier whole bar --diff, --tier0-base and ` + tierKeyName("<tier>", tierDiffOnlyLeaf) + `, diff the diff scope, own the changed packages alone.
+ Scope marked runs only the key's //lym:only tests.
+ While ` + keyName(scoperKey) + ` is go, a --gate call skips other keys' //lym:only tests.
+ <targets> beside --gate replace the scope, or narrow scope marked.
+@@ -311,7 +311,7 @@ func guardScanRefusal(moduleDir string, err error) string {
+ 		// The scan error names the marker and carries its own way forward.
+ 		return fmt.Sprintf("gate test: the guard step cannot use the marker at %s: %v; then re-run the same command", location, err)
+ 	case impactset.GuardWrongTier:
+-		return fmt.Sprintf("gate test: the guard step found a //lym:guard marker at %s in a tier2 or tier3 file; way forward: move the marked test into a tier0 or tier1 file, then re-run the same command", location)
++		return fmt.Sprintf("gate test: the guard step found a //lym:guard marker at %s in a file of a tier above tier1; way forward: move the marked test into a tier0 or tier1 file, then re-run the same command", location)
+ 	default:
+ 		return fmt.Sprintf("gate test: the guard step cannot parse %s: %v; way forward: make the file readable or fix it until it parses, then re-run the same command", location, err)
+ 	}
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 91734f0b1..8ce5e74aa 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -45,9 +45,15 @@
+ // and the key's other tiers whole, under the `go` scoper; under any other scoper every tier runs whole.
+ // A landing gate takes it when its merge-in brought parent commits.
+ // The revision it names is the task's merge base with the parent before that merge.
+-// A call that narrows tier0 records scope form `base` for every listed tier, the tiers that run whole included;
+-// one that runs every tier whole records `all`.
++// A call that narrows any tier records scope form `base` for every listed tier, the tiers that run whole included.
++// The narrowed tier is tier0, or one that sets `gate.tiers.<tier>.diff_only`.
++// A call that runs every tier whole records `all`.
+ // `--tier0-base` with no `--gate`, beside `--diff` or beside a key of another scope is refused.
++// Under the `go` scoper a key of scope `all` narrows a tier with `gate.tiers.<tier>.diff_only: true`.
++// It runs over the impacted set of the diff from the merge base with the parent branch.
++// A change of inert files alone leaves every tier of the key that carries nothing to run, this one included.
++// It runs whole when the worktree has no parent branch or the set falls back to whole.
++// It also runs whole under `--no-carry` and when its command takes no targets.
+ // A key of scope `marked` runs only the tests marked for it, as Held tests below says.
+ // Explicit `<targets>` beside `--gate` replace the key's scope, bar a key of scope `marked`, whose call they narrow.
+ // Each run record carries the key as `gate_key`.
+@@ -195,7 +201,9 @@
+ // each other listed tier passes with zero discovered and takes no slot, and only the guard step runs.
+ // A tier with `carry: false` runs whole over its `all_targets` under every scope form but explicit targets.
+ // The import graph cannot see everything a narrower run skips, such as `go build ./...`;
+-// the whole runs at `final` and `landing` cover that, bar a landing gate a `--diff` or `--tier0-base` call narrows.
++// the whole runs at `final` and `landing` cover that.
++// A landing gate that a `--diff` or `--tier0-base` call narrows lacks that cover.
++// So does a tier that sets `gate.tiers.<tier>.diff_only`.
+ //
+ // Under the `dotnet` scoper the forms are derived through `dotnetimpact` over test projects and their classes.
+ // A narrowed share runs each selected test project once in the tier's `dir`.
+@@ -276,6 +284,7 @@
+ //
+ // The verb runs the guard step after the listed tiers when given `--guards`.
+ // Under the `go` scoper it also runs after any computed, `--base` or `--card` scope.
++// So it does after a `--gate` call of scope `all` that narrows tier0 or a `gate.tiers.<tier>.diff_only` tier.
+ // It covers the module's `//lym:guard` tests outside the scope, so a narrower gate keeps full guard coverage.
+ // A `--gate card` call without `--guards` takes only the guard tests of the tiers its listed runs are or cover:
+ // a card's gate catches a break of a cheap repository-wide guard before its commit,
+diff --git a/internal/gatecli/keynames.go b/internal/gatecli/keynames.go
+index 4d4a47c5c..795b26074 100644
+--- a/internal/gatecli/keynames.go
++++ b/internal/gatecli/keynames.go
+@@ -19,11 +19,12 @@ const (
+ 	scoperKey       = "scoper"
+ 	gatesKey        = "gates"
+ 	tiersKey        = gaterun.TiersKey
+-	// tierDirLeaf, tierMemoryMBLeaf, tierTimeoutMinLeaf and tierFilterLeaf are keys of one tier's mapping.
++	// tierDirLeaf, tierMemoryMBLeaf, tierTimeoutMinLeaf, tierFilterLeaf and tierDiffOnlyLeaf are keys of one tier's mapping.
+ 	tierDirLeaf        = "dir"
+ 	tierMemoryMBLeaf   = gaterun.TierMemoryMBLeaf
+ 	tierTimeoutMinLeaf = "timeout_min"
+ 	tierFilterLeaf     = "filter"
++	tierDiffOnlyLeaf   = "diff_only"
+ )
+ 
+ // keyName returns the full name of the gate.yaml key at path.
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 7851f9e47..27f367b3f 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -73,7 +73,8 @@ type scope struct {
+ 	// tiers holds the share of each listed tier of a diff scope, which derives one impacted set per base.
+ 	// A tier it does not name takes whole and modules.
+ 	tiers map[int]tierScope
+-	// guardStep means the scope form plans a guard step: a computed, --base or --card scope under the go scoper.
++	// guardStep means the scope plans a guard step:
++	// a computed, --base or --card scope under the go scoper, or a --gate key of scope all that narrows a tier.
+ 	guardStep bool
+ 	// guardTiers are the tiers whose guard tests the guard step takes; nil takes every tier.
+ 	// A --card scope under the card key takes the tiers its listed runs are or cover, unless the call has --guards,
+@@ -163,6 +164,7 @@ func runTiers(cfg gateslot.Config, numbers []int) []int {
+ // computeScope returns the scope of request over the worktree at root, for the config cfg.
+ // Explicit targets take no computation, and --all takes only allScope's inert check.
+ // A --gate key of scope all under --tier0-base takes that check, then tier0BaseScope's narrowing of tier0.
++// Either --all form then takes narrowDiffOnlyTiers's narrowing of the tiers that set gate.tiers.<tier>.diff_only.
+ // Otherwise the form is --card when a card is named, --base when a base is given, and the computed form otherwise.
+ // The computed form takes its base per listed tier.
+ // A computed tier's base is the newest ancestor of HEAD that green holds whole-green for the tier.
+@@ -216,11 +218,14 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 		}
+ 		return scope{form: scopeTargets}, nil
+ 	case request.all:
+-		whole := allScope(ctx, cfg, location, root, request)
+-		if request.tier0Base == "" || !whole.whole {
+-			return whole, nil
++		sc := allScope(ctx, cfg, location, root, request)
++		if request.tier0Base != "" && sc.whole {
++			var err error
++			if sc, err = tier0BaseScope(ctx, cfg, root, request); err != nil {
++				return scope{}, err
++			}
+ 		}
+-		return tier0BaseScope(ctx, cfg, root, request)
++		return narrowDiffOnlyTiers(ctx, cfg, location, root, request, sc)
+ 	}
+ 	form := scopeComputed
+ 	if request.base != "" {
+@@ -643,6 +648,74 @@ func tier0BaseScope(ctx context.Context, cfg gateslot.Config, root string, reque
+ 	return scope{form: scopeBase, tiers: shares, guardStep: true, guardDir: tier0.Dir}, nil
+ }
+ 
++// narrowDiffOnlyTiers returns sc with narrower shares for the kept gate.tiers.<tier>.diff_only tiers it runs whole.
++// That share is the impacted set of the diff from the merge base with the parent branch.
++// Such a tier's tests cost too much to run over the whole tree, so a --gate call runs them only where its change reaches.
++// A scope it narrows takes form base and plans a guard step, which takes the guard tests the narrowed share leaves out.
++// A call without --gate, a --no-carry call, a hub under another scoper and a scope that runs nothing return sc as it is.
++// A tier whose command takes no targets runs whole and is not narrowed.
++// A worktree with no parent branch, an unreadable merge base and a set that falls back leave the tiers whole.
++// Each of those cases prints its reason on request.stderr.
++// A guard or watch scan error refuses with its file, line and way forward.
++func narrowDiffOnlyTiers(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, sc scope) (scope, error) {
++	if request.gate == "" || request.noCarry || cfg.Scoper != gateslot.ScoperGo {
++		return sc, nil
++	}
++	var numbers []int
++	for _, number := range keptTiers(cfg, request) {
++		if tier, err := cfg.Tier(number); err == nil && tier.DiffOnly && gateslot.HoldsTargets(tier.Command) && sc.forTier(number).whole {
++			numbers = append(numbers, number)
++		}
++	}
++	if len(numbers) == 0 {
++		return sc, nil
++	}
++	names := tierNames(numbers)
++	key := tierKeyName("<tier>", tierDiffOnlyLeaf)
++	base, ok, err := parentMergeBase(location)
++	switch {
++	case err != nil:
++		printLine(request.stderr, fmt.Sprintf("gate test: %s runs whole although it sets %s: cannot read the merge base with the parent branch: %v", names, key, err))
++		return sc, nil
++	case !ok:
++		printLine(request.stderr, fmt.Sprintf("gate test: %s runs whole although it sets %s: the worktree names no parent branch to diff from", names, key))
++		return sc, nil
++	}
++	targets, err := impactset.DeriveTargets(ctx, root, base)
++	if err != nil {
++		if impactset.IsGuardScanError(err) {
++			return scope{}, errors.New(guardScanRefusal(root, err))
++		}
++		return scope{}, fmt.Errorf("gate test: cannot derive the impacted set of the diff from %s: %w; way forward: re-run the same command", base, err)
++	}
++	printLine(request.stderr, fmt.Sprintf("gate test: diff scope from %s for %s", base, names))
++	if targets.Whole {
++		printLine(request.stderr, "gate test: the scope falls back to whole: "+targets.Fallback)
++		return sc, nil
++	}
++	share := tierScope{modules: make([]moduleTargets, len(targets.Modules)), skip: skipNames(targets.Unwatched)}
++	for i, module := range targets.Modules {
++		share.modules[i] = moduleTargets{dir: module.Dir, targets: module.Packages}
++	}
++	if sc.guardDir == "" {
++		tier0, err := cfg.Tier(0)
++		if err != nil {
++			return scope{}, fmt.Errorf("gate test: %w", err)
++		}
++		sc.guardDir = tier0.Dir
++	}
++	sc.form, sc.guardStep = scopeBase, true
++	tiers := maps.Clone(sc.tiers)
++	if tiers == nil {
++		tiers = map[int]tierScope{}
++	}
++	for _, number := range numbers {
++		tiers[number] = share
++	}
++	sc.tiers = tiers
++	return sc, nil
++}
++
+ // allInertSince reports whether every changed file matches the hub's gate.inert_paths.
+ // The changed files are those that differ between base and the working tree, untracked files included.
+ // A hub with no gate.inert_paths, an empty diff and a diff that cannot be read report false.
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index 6915c73ac..947467b8e 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -495,6 +495,36 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a diff_only tier of a key of scope all runs over the diff from the merge base and the key's other tiers whole", func(t *testing.T) {
++		t.Parallel()
++		f := newScopesHub(t)
++		config := scopesConfigWith(t, "go", func(cfg map[string]any) {
++			tier1 := cfg["tiers"].(map[string]any)["tier1"].(map[string]any)
++			delete(tier1, "covers")
++			tier1["diff_only"] = true
++			cfg["gates"] = map[string]any{"finalize": map[string]any{"tiers": []int{0, 1}, "scope": "all"}}
++		})
++		if err := os.WriteFile(f.configPath, config, 0o644); err != nil {
++			t.Fatal(err)
++		}
++		gitkit.CommitFile(t, f.prime, "guardpkg/g1_test.go", "//go:build tier1\n\npackage guardpkg\n\nimport \"testing\"\n\n//lym:guard\nfunc TestGuardOne(t *testing.T) {}\n", "seed a tier1 guard test")
++		gitkit.Git(t, f.pair, "merge", "--ff-only", "-q", "main")
++		f.mergeBase = gitkit.RevParse(t, f.prime, "HEAD")
++		tier1Guard := []string{"./guardpkg", "-run", "^(TestGuardOne)$"}
++		f.edit(t, "lib/lib.go", "package lib\n\nfunc One() int { return 2 }\n")
++		g := f.gate(t, f.pair, nil, "--gate", "finalize")
++		f.wantArgs(t, g, []string{"./..."}, []string{"./lib", "./user"}, tier1Guard)
++		f.wantDerivation(t, g, f.mergeBase, "tier1")
++		if run, _ := runRecordOf(t, g.stdout.String(), 1); run.ScopeForm != "base" {
++			t.Errorf("tier1 run record scope form = %q; want base", run.ScopeForm)
++		}
++
++		base := f.commitChange(t, "other/other.go", "package other\n\nvar Changed = true\n")
++		g = f.gate(t, f.pair, nil, "--gate", "finalize", "--tier0-base", base)
++		f.wantArgs(t, g, []string{"./lib", "./user"}, []string{"./lib", "./other", "./user"}, guardInvocation, tier1Guard)
++		f.wantDerivation(t, g, f.mergeBase, "tier1")
++	})
++
+ 	t.Run("--tier0-base narrows tier0 only where there is a set to narrow it to", func(t *testing.T) {
+ 		t.Parallel()
+ 		afterCommit := func(rel, content string) func(*testing.T, *scopesHub) string {
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 83dbf8559..09c581eef 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -458,6 +458,7 @@ inert_paths: ["*.md", "docs/*"]
+ 			}), "",
+ 		},
+ 		{"test_cache on a vstest tier", baseKeys + `tiers: {tier0: {command: x, test_cache: true, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.test_cache": true, but the counter is "vstest"; want counter go-json, whose go test keeps the result cache, or no test_cache` + fixIt},
++		{"diff_only beside carry false", baseKeys + `tiers: {tier0: {command: x, diff_only: true, carry: false, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.diff_only": true beside gate.tiers.tier0.carry false, which runs the tier whole; want one of the two dropped` + fixIt},
+ 		{"filter on a command with no {filter}", baseKeys + `tiers: {tier0: {command: x, filter: "A", timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.filter": set, but the command holds no {filter}; want {filter} in the command or no filter` + fixIt},
+ 		{
+ 			"test_timeout_min defaults or loads on a command with {test_timeout}", baseKeys + `tiers: {tier0: {command: "go test -timeout {test_timeout}", timeout_min: 30, counter: go-json}, tier1: {command: "go test -timeout {test_timeout}", test_timeout_min: 25, timeout_min: 30, counter: go-json}}`,
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index fef53c35e..cbb761f32 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -143,6 +143,8 @@
+ // Config load fills a template key a tuned `gate.gates` entry lacks into that entry.
+ // It ignores a key the GateKey does not hold, such as the `reports` list of an older template.
+ // A Tier's `manual: true` keeps it out of a `lym gate test --upto` range.
++// A Tier's `gate.tiers.<tier>.diff_only: true` makes a gate key of scope all run it over the packages its change reaches.
++// A tier may not set it beside `gate.tiers.<tier>.carry: false`.
+ // A Tier's `carry: false` keeps a green run from being carried over an unchanged tree.
+ // A Tier's `gate.tiers.<tier>.test_cache: true` lets `go test` keep and reuse its results;
+ // only a go-json tier may set it.
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index fba8fc15b..c25cf1ba2 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -15,6 +15,7 @@ package_budget_exempt: []
+ # A gate.tiers.<tier> entry holds command (with {targets}, {test_targets}, {parallel}, {args} and {test_timeout} placeholders; {test_targets} is {targets} narrowed to the packages holding a test of the tier, for go test), timeout_min (at least 1) and counter (go-json or vstest), and all_targets when the command holds {targets} or {test_targets}.
+ # It may also hold about, dir (absolute or relative to the worktree root, the base drift.capture.dir uses too; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime), env, parallel (at least 1, default 1), covers (lower tier numbers whose tests its run executes too), slots (a count of at least 1, or all; default 1), prebuilt_lym and manual (true keeps a tier above tier0 out of lym gate test --upto, so it runs only when --tier names it).
+ # More keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints), test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a tier whose covers names this one runs each package whose tests all belong to this tier under this tier's command and env, so it reuses the same results, when this tier's command holds {targets} and {args}, bar an invocation whose packages would all go so, which runs unsplit under the covering tier's command; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with counter go-json; default false) and farm (false keeps the tier's runs on the calling machine whatever beam.gate_host says, while a call's --host farm still sends them to the farm; default true).
++# A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it under the go scoper over the impacted set of the diff from the merge base with the parent branch, never over the whole tree; such a call runs it whole only when that set cannot be derived, when its command takes no targets or under --no-carry; refused beside gate.tiers.<tier>.carry: false; default false; it fits a tier whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches them.
+ # A tier with counter vstest and {args} in its command may hold results: trx, which makes the gate put the options that write a TRX results file at the front of {args} and take the run's counts, failed tests and a crashed test host's cause from that file; a call's own words after -- may then hold no results directory and no trx logger.
+ # Inside the mapping a value holding a brace, comma or bracket is a double-quoted string.
+ # One key of a declared tier is set alone with its dotted path: lym config gate --set tiers.tier0.env.LYM_TEST_TIER=0
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 3d393382f..bef29415f 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -67,6 +67,9 @@ type Tier struct {
+ 	// the zero value lets them go to the farm.
+ 	// It fits a tier too small to gain from the farm, or one whose tests read state only the calling machine holds.
+ 	NoFarm bool
++	// DiffOnly makes a gate key of scope all run the tier over the packages its change reaches, never the whole tree.
++	// It fits a tier whose tests cost too much to run on every landing, such as one that reaches a network service.
++	DiffOnly bool
+ }
+ 
+ // MemoryLimit returns the tier's memory cap in bytes, 0 for a tier with no cap of its own.
+@@ -96,6 +99,7 @@ type tierFile struct {
+ 	TestCache      bool              `yaml:"test_cache"`
+ 	MemoryMB       *int              `yaml:"memory_mb"`
+ 	Farm           *bool             `yaml:"farm"`
++	DiffOnly       bool              `yaml:"diff_only"`
+ }
+ 
+ // TestTimeoutPlaceholder is the tier command placeholder a run fills with the tier's TestTimeoutMin followed by `m`.
+@@ -142,7 +146,8 @@ func (k GateKey) Reuses() bool {
+ 	return k.Reuse == nil || *k.Reuse
+ }
+ 
+-// RunsWhole reports whether the key has scope all, whose call runs every tier over the whole tree.
++// RunsWhole reports whether the key has scope all.
++// Such a key's call runs every tier over the whole tree unless a flag of the call or a tier's own setting narrows it.
+ func (k GateKey) RunsWhole() bool {
+ 	return k.Scope == scopeAll
+ }
+@@ -246,6 +251,7 @@ func decodeTier(key string, number int, file tierFile) (Tier, error) {
+ 		NoCarry:     file.Carry != nil && !*file.Carry,
+ 		TestCache:   file.TestCache,
+ 		NoFarm:      file.Farm != nil && !*file.Farm,
++		DiffOnly:    file.DiffOnly,
+ 	}
+ 	if tier.Manual && number == 0 {
+ 		return Tier{}, refuse("manual", "true; want false, since tier0 is the tier a call with no tier flag runs")
+@@ -303,6 +309,9 @@ func decodeTier(key string, number int, file tierFile) (Tier, error) {
+ 	if tier.TestCache && tier.Counter != "go-json" {
+ 		return Tier{}, refuse("test_cache", fmt.Sprintf("true, but the counter is %q; want counter go-json, whose go test keeps the result cache, or no test_cache", tier.Counter))
+ 	}
++	if tier.DiffOnly && tier.NoCarry {
++		return Tier{}, refuse("diff_only", "true beside "+keyName("tiers."+key+".carry")+" false, which runs the tier whole; want one of the two dropped")
++	}
+ 	switch tier.Results {
+ 	case "":
+ 	case ResultsTRX:
+diff --git a/internal/impactset/doc.go b/internal/impactset/doc.go
+index 7d11ee098..044e6ee55 100644
+--- a/internal/impactset/doc.go
++++ b/internal/impactset/doc.go
+@@ -48,7 +48,7 @@
+ // The tier is 0 when the line names none.
+ //
+ // A static parse of every `_test.go` file under every tag finds the markers.
+-// A marker in a `tier2` or `tier3` file is an error naming the file and line.
++// A marker in a file of a tier above `tier1` is an error naming the file and line.
+ // So is a marker not directly above a top-level `func Test…` line.
+ // That error is a *GuardScanError.
+ // Its Kind is GuardMisplaced, GuardWrongTier, GuardParse, SeamMalformed or WatchMalformed.
+diff --git a/internal/impactset/guards.go b/internal/impactset/guards.go
+index 6f44ac311..bd973e647 100644
+--- a/internal/impactset/guards.go
++++ b/internal/impactset/guards.go
+@@ -36,7 +36,7 @@ type GuardScanKind string
+ const (
+ 	// GuardMisplaced is a marker not directly above a top-level `func Test…` line.
+ 	GuardMisplaced GuardScanKind = "misplaced"
+-	// GuardWrongTier is a marker in a `tier2` or `tier3` test file, a tier a gate runs only whole or by hand.
++	// GuardWrongTier is a marker in a test file of a tier above `tier1`.
+ 	GuardWrongTier GuardScanKind = "wrong-tier"
+ 	// GuardParse is a file the Go parser rejects, including a file that cannot be read.
+ 	GuardParse GuardScanKind = "parse"
+@@ -52,7 +52,7 @@ type GuardTest struct {
+ 
+ // GuardScanError is a failure of the guard, seam or watch scan that sits in the content of a test file:
+ // a file that does not parse; a `//lym:guard`, `//lym:seam` or `//lym:watch` marker not directly above a top-level test;
+-// a guard marker in a `tier2` or `tier3` file; a seam marker whose argument is not a `<unit>#<Type>` glyph;
++// a guard marker in a file of a tier above `tier1`; a seam marker whose argument is not a `<unit>#<Type>` glyph;
+ // and a watch marker with no pattern or a malformed one.
+ // The author of the change can fix each one.
+ type GuardScanError struct {
+@@ -78,7 +78,7 @@ func IsGuardScanError(err error) bool {
+ // FindGuardTests returns, per package directory, the tests marked `//lym:guard` in its `_test.go` files.
+ // Each directory's tests are sorted by name, and each test carries the tier of its file.
+ // The caller passes the package directories, worktree-relative and slash-separated.
+-// A marker not directly above a top-level `func Test…` line is an error, as is one in a `tier2` or `tier3` file.
++// A marker not directly above a top-level `func Test…` line is an error, as is one in a file of a tier above `tier1`.
+ // Such an error names the file and line.
+ func FindGuardTests(worktree string, dirs []string) (map[string][]GuardTest, error) {
+ 	guards := map[string][]GuardTest{}
+diff --git a/internal/prreview/export_test.go b/internal/prreview/export_test.go
+index e0d1be90d..882d3c429 100644
+--- a/internal/prreview/export_test.go
++++ b/internal/prreview/export_test.go
+@@ -1,6 +1,13 @@
+-// export_test.go exposes the pull request read's mapping to the external test package.
++// export_test.go exposes the pull request read and its mapping to the external test package.
+ 
+ package prreview
+ 
++import "github.com/google/go-github/v75/github"
++
+ // HeadOf exposes headOf.
+ var HeadOf = headOf
++
++// GitHubHeads returns the reader of the pull requests of owner/repo through gh.
++func GitHubHeads(gh *github.Client, owner, repo string) HeadReader {
++	return githubHeads{gh: gh, owner: owner, repo: repo}
++}
+diff --git a/internal/prreview/review_realgithub_test.go b/internal/prreview/review_realgithub_test.go
+new file mode 100644
+index 000000000..21b6c5fff
+--- /dev/null
++++ b/internal/prreview/review_realgithub_test.go
+@@ -0,0 +1,104 @@
++// review_realgithub_test.go drives Review against a real pull request on GitHub,
++// so a change in how GitHub answers the read or serves the head branch fails it.
++// It needs the network; a GitHub token in GH_TOKEN or GITHUB_TOKEN is used when set.
++
++package prreview_test
++
++import (
++	"fmt"
++	"os"
++	"strings"
++	"testing"
++
++	"github.com/google/go-github/v75/github"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/pairteardown"
++	"github.com/Knatte18/loomyard/internal/prreview"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// The pull request the real-GitHub test reviews: an open one of a public repository, from a branch of that repository.
++const (
++	realOwner  = "Knatte18"
++	realRepo   = "lym-test"
++	realNumber = 2
++	realBranch = "dummy-r2-greet"
++)
++
++// realOrigin is the clone URL of the repository that holds the reviewed pull request.
++const realOrigin = "https://github.com/" + realOwner + "/" + realRepo + ".git"
++
++// realHeads returns the reader of the pull requests behind h's origin.
++// With a token in the environment it is the one Review gets in production;
++// without one it reads the public repository unauthenticated.
++func realHeads(t *testing.T, h *hubforge.Hub) prreview.HeadReader {
++	t.Helper()
++	if os.Getenv("GH_TOKEN") == "" && os.Getenv("GITHUB_TOKEN") == "" {
++		return prreview.GitHubHeads(github.NewClient(nil), realOwner, realRepo)
++	}
++	heads, err := prreview.OriginHeads(h.Location)
++	if err != nil {
++		t.Fatalf("OriginHeads() error = %v", err)
++	}
++	return heads
++}
++
++// TestReview_RealGitHub reviews the pull request the constants name, from a hub whose origin is its repository.
++// The pair stands on the head branch at the tip GitHub serves.
++// The record names the pull request, and the agent opens in the pair.
++// Removing the pair then leaves no worktree.
++func TestReview_RealGitHub(t *testing.T) {
++	tiergate.Require(t, 4)
++	t.Parallel()
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	prime := h.PrimeWorktree()
++	gitkit.Git(t, prime, "remote", "set-url", "origin", realOrigin)
++	// The hermetic git environment refuses every transport but file, so the code repository allows https itself.
++	gitkit.Git(t, prime, "config", "protocol.https.allow", "always")
++	remoteTip, _, _ := strings.Cut(gitkit.Git(t, prime, "ls-remote", "origin", "refs/heads/"+realBranch), "\t")
++	if remoteTip == "" {
++		t.Fatalf("%s holds no branch %s; the test needs pull request #%d open from it", realOrigin, realBranch, realNumber)
++	}
++
++	var opened []prreview.AgentRequest
++	deps := prreview.Deps{Heads: realHeads(t, h), OpenAgent: func(req prreview.AgentRequest) (string, error) {
++		opened = append(opened, req)
++		return req.Role, nil
++	}}
++	result, err := prreview.Review(t.Context(), h.Location, prreview.Request{Number: realNumber}, deps)
++	if err != nil {
++		t.Fatalf("Review(#%d of %s/%s) error = %v; the test needs that pull request open on GitHub", realNumber, realOwner, realRepo, err)
++	}
++	slug := prreview.Slug(realNumber)
++	wantURL := fmt.Sprintf("https://github.com/%s/%s/pull/%d", realOwner, realRepo, realNumber)
++	if result.Slug != slug || result.Branch != realBranch || result.URL != wantURL || result.Agent != slug+"-review" || result.AgentError != "" {
++		t.Errorf("Review() = %+v; want pair %s on %s at %s with agent %s-review", result, slug, realBranch, wantURL, slug)
++	}
++	pair := h.PairCodeWorktree(slug)
++	if got := strings.TrimSpace(gitkit.Git(t, pair, "rev-parse", "HEAD")); got != remoteTip {
++		t.Errorf("the pair's HEAD = %s; want GitHub's tip of %s, %s", got, realBranch, remoteTip)
++	}
++	if got := strings.TrimSpace(gitkit.Git(t, pair, "rev-parse", "--abbrev-ref", "@{upstream}")); got != "origin/"+realBranch {
++		t.Errorf("the pair's upstream = %q; want origin/%s", got, realBranch)
++	}
++	rec, err := prreview.ReadRecord(h.Path)
++	if err != nil {
++		t.Fatalf("ReadRecord() error = %v", err)
++	}
++	if want := (prreview.Pair{Number: realNumber, Branch: realBranch, URL: wantURL}); rec.Pairs[slug] != want {
++		t.Errorf("review-pair record = %+v; want %s as %+v", rec.Pairs, slug, want)
++	}
++	if len(opened) != 1 || opened[0].Dir != pair || opened[0].Role != slug+"-review" {
++		t.Errorf("agents opened = %+v; want one %s-review in %s", opened, slug, pair)
++	}
++
++	if _, err := pairteardown.RemoveReviewPair(t.Context(), h.Location, slug, false); err != nil {
++		t.Fatalf("RemoveReviewPair(%s) error = %v", slug, err)
++	}
++	if _, err := os.Stat(fabricengine.WorktreePath(h.Location, slug)); !os.IsNotExist(err) {
++		t.Errorf("pair %s stands after its removal (stat error %v); want it gone", slug, err)
++	}
++}
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 60368f631..fc647f04a 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -3,9 +3,9 @@
+ Tests stay fast: `tier0` is offline and spawns nothing, no test waits out a production duration,
+ and tests run in parallel.
+ 
+-## Four tiers
++## Five tiers
+ 
+-The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier3`, and `lym gate test --tier <n>` runs one.
++The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier4`, and `lym gate test --tier <n>` runs one.
+ 
+ | Tier | Needs | Costs |
+ |---|---|---|
+@@ -13,6 +13,7 @@ The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier3`, and
+ | `tier1` | git, a built `lym`, subprocesses; no tmux server and no LLM, which `tmuxkit.Main` checks at the end of the package | tens of seconds, runs in the keys that list it |
+ | `tier2` | a real tmux server, no LLM | slower, runs in the keys that list it and by hand |
+ | `tier3` | a real LLM session or a real desktop session | billed for an LLM, compiled by every gate and run by hand only |
++| `tier4` | the network and a real GitHub repository, no LLM | run by Finalize over the packages a landing's change reaches, as `gate.tiers.tier4.diff_only` sets |
+ 
+ - A package builds one test binary that holds every tier's tests, and the tier is chosen at run time.
+   `internal/testkit/tiergate` reads `LYM_TEST_TIER`, one tier (`1`) or a range up to a tier (`0-2`),
+@@ -68,6 +69,15 @@ Every gate compiles the `tier3` tests, since every test binary holds them, and n
+ Running it is the operator's call, because a `tier3` run needs a live LLM or desktop session,
+ and an LLM run is billed and nondeterministic.
+ 
++### `tier4` runs where a landing's change reaches
++
++A `tier4` test drives a lym verb against real GitHub, so a change in how GitHub answers fails it.
++The lower tiers keep their hand-written GitHub answers for every other gate.
++The hub sets `gate.tiers.tier4.manual` and `gate.tiers.tier4.diff_only`, and lists `tier4` on the `finalize` key alone.
++A `finalize` call then runs it over the impacted set of the diff from the merge base with the parent branch,
++so a landing that does not reach a `tier4` test's package runs none.
++A change on GitHub's side shows at the next landing that reaches the verb.
++
+ ### Every gate run takes a slot
+ 
+ Every gate build or test run holds slots of the hub's gate-slot pool,
+@@ -141,7 +151,7 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+   Two stacked keeps stay an error.
+ - A test that reads only its own package directory is left unmarked.
+   The impacted set selects it whenever that package changes.
+-- No marked test sits in a `tier2` or `tier3` file.
++- No marked test sits in a file of a tier above `tier1`.
+ - Whether a scanning test carries the marker is review discipline, not a test.
+ - Bound: an unmarked scanning test is not run by the round gate or darn's writer gates, so a violation passes those.
+   The whole verify catches it at the sites that keep it for a diff touching production code, never on `main`.
