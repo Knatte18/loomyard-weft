@@ -26,12 +26,6 @@ The farm must be tested with C# code and with NuGet packages, set up as a projec
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | darn | Friction-Reflect | neve | `A [1]` | 2h<br>1h | farm, dotnet, testkit |
-
 ## Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
@@ -43,3 +37,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | R1 |  | 4h<br>1h | farm, dotnet |
+
+## Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T15 | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) |  | 2h<br>1h | farm, dotnet, testkit |
