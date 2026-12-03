@@ -1,0 +1,28 @@
+verdict: hand-on
+reason: |-
+  The escalation's cause is `decision`, at round 1, with no refusal, no red live gate and no unreadable input.
+  The round's one BLOCKING finding, F1 (spec_test.go pinned the stencil prose `status: open`), is closed: round-1-verification.md confirms commit 9491a660d, and the ledger marks it resolved.
+  The fixer reports F2 and F4 to F12 as fixed or fixed differently. No finding is disputed. One self-check finding is deferred: the rendered `.claude/skills/board-policy/SKILL.md` must be rendered again after landing.
+  The one decision finding is F3. Work item 3 of the board entry asks for it: "the board policy and the hub rules that send an exploration to darn `docs` name `research` instead".
+  The shipped board policy in internal/heddleengine/board-policy.md is changed. Two places outside this repository are not:
+  the `research` type label in the hub's board.yaml, which still says "runs as darn with profile docs",
+  and one line of the hub's heddle orch rules (landing summary, lines 61-62: "need a hand edit").
+  Both are hub-wide config modules, which neither a task session nor I may write.
+  Ruling F3 in scope with `--in-scope` would hand it to a fixer who cannot write those modules, so it would only be deferred again.
+  `lym loom decision add` refuses, because the task's scope closed at the first Code-Review round.
+  So the board entry settles what has to change, but only the parent or the operator can make the change.
+  Choosing between applying the edit now and accepting the gap is the parent's call, so I ran no verb and made no commit.
+verbs: []
+question: |-
+  Review segment Code-Bouncer of `research-report-preamble` is at round 1, cause `decision`.
+  F1 (BLOCKING) is verified closed. No BLOCKING entry is open, the live gate is not red and every input read.
+  F3 is the one open question. Work item 3 of the board entry asks that the hub rules which send an exploration to darn `docs` name `research` instead.
+  Two hub-wide config entries still name `docs`, and a task session cannot write either one:
+  (a) the hub `board` module's types.research, which still reads "runs as darn with profile docs".
+  The finding proposes "a measurement, bench or study; runs as darn with profile research, never as loom", set through `lym config board`.
+  (b) the line in the hub's heddle orch rules that sends an exploration to profile `docs`. It should name `research`, set through `lym heddle set`.
+  After landing, `.claude/skills/board-policy/SKILL.md` and the hub's HEDDLE.md should also be rendered again from a build that holds the new board policy.
+  Please choose one: apply (a) and (b) from the prime worktree, or accept the gap, which the landing summary already notes.
+  Then decide the segment. I recommend `lym loom circling continue research-report-preamble` with no `--in-scope`, since no fixer can act on F3.
+  That way a fresh round re-reviews the F2 rework. F2 is a design-class finding the fixer answered by rewording the darn report passage in contracts/stencils/darn/darn-fragment-report.md so it applies only when the index defines a preamble, and no reviewer has seen that rework yet.
+  `lym loom circling accept research-report-preamble` is also open, because no BLOCKING entry is open.
