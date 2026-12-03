@@ -650,7 +650,7 @@
       "isolated": false,
       "brief": "lym report timing counts review, description and waiting batches as implementer time",
       "body": "## Seen (2026-12-03)\n\n`implementer-time-breakdown` (`docs/research/implementer-time-breakdown.md`) found that `lym report timing` misreads the implementer phase:\n\n- Its `webster` phase also counts code review and the change description.\n  Over seven jacquard runs the reported median was 150.7 min, while the median implementer row was 82.9 min.\n- A batch recorded `waiting`, such as `kde-window-placement-build`'s 506 min of waiting on operator probes, counts as active implementer time.\n\n## Idea\n\n`lym report timing` reports code review and the change description apart from the implementer row,\nand counts a batch recorded `waiting` as a wait.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-03T09:00:33Z",
       "revised": "2026-12-03T10:45:14Z",
       "released": "2026-12-03T10:45:15Z"
