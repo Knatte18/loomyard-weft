@@ -1,0 +1,200 @@
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 58082028f..b91f52c2b 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -280,7 +280,9 @@ so a beam never launches its first orch on an account that refuses it.
+ - `lym claude account show` prints the current worktree's row and the `beam.account` it follows with the place that set it,
+   then the account number each hub letter maps to and the registered numbers.
+   For each registered account by letter and number it prints its directory, whether it admits a session or why not,
+-  the time a usage limit blocks it until, each window's use, reset and forecast, and its active sessions per kind.
++  the time its current refusal ends, each window's use, reset and forecast, and its active sessions per kind.
++  That time is a usage limit's block's end or the reset of the window that refuses,
++  and it is none when nothing refuses or no known reset ends the refusal.
+   An account no hub letter maps to shows by its number alone, such as `[2]`.
+   In place of its admission it says that no session of the hub runs on it.
+   Its last line names the account a fresh `auto` session would take now, and why.
+diff --git a/internal/claudecli/cli.go b/internal/claudecli/cli.go
+index 9c72d0dcf..fc49f0807 100644
+--- a/internal/claudecli/cli.go
++++ b/internal/claudecli/cli.go
+@@ -228,15 +228,16 @@ func accountShowCmd() *cobra.Command {
+ 		Long: `show prints the worktree's account row, the account setting it follows and the place
+ that set it, the account number each of the hub's letters maps to on this machine,
+ and each registered account by its hub letters and number, such as A, B [1], with its
+-directory, whether it admits one more session or why not, and the time a usage limit
+-blocks it until. An account no hub letter maps to shows as [2] alone and says that
+-no session of the hub runs on it. Under each account come its usage windows, each
+-with its percentage, reset time, reading age and forecast at its horizon, a window
+-the account's plan lacks named absent and a reading older than its window marked
+-stale; then the sessions active on it per kind, and its open reservations. Its last
+-line names the account a fresh auto session would take now, and why. It first
+-migrates a machine file that still holds the retired claude.accounts list into the
+-machine's account registry.
++directory, whether it admits one more session or why not, and the time its current
++refusal ends: a usage limit's block's end or the reset of the window that refuses,
++and none when nothing refuses or no known reset ends the refusal. An account no hub
++letter maps to shows as [2] alone and says that no session of the hub runs on it.
++Under each account come its usage windows, each with its percentage, reset time,
++reading age and forecast at its horizon, a window the account's plan lacks named
++absent and a reading older than its window marked stale; then the sessions active
++on it per kind, and its open reservations. Its last line names the account a fresh
++auto session would take now, and why. It first migrates a machine file that still
++holds the retired claude.accounts list into the machine's account registry.
+ 
+ With --explain it prints instead the latest account picks on this machine, newest
+ first: each pick's time and the session's kind and model, then each account it
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index ea8ee79c9..b0f2b79a8 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -147,7 +147,9 @@ func (c *Claude) HubLetters() ([]string, bool, error) {
+ // The second is the worktree's account setting and the place that set it, or why it does not resolve.
+ // The next names the account number each hub letter maps to on this machine, and the registered numbers.
+ // For each registered account the facts are its hub letters and number, such as `A, B [1]`, and its directory.
+-// Then come whether it admits a session of no known kind, or why not, and the time a limit blocks it until.
++// Then come whether it admits a session of no known kind, or why not, and the time the current refusal ends:
++// a usage limit's block's end, or the reset of the window that refuses;
++// `none` when nothing refuses or no known reset ends it.
+ // An account no hub letter maps to says so in place of its admission, since no session of the hub runs on it.
+ // Under each account come its windows, each with its use, reset, reading age and forecast,
+ // or that the account's plan lacks it; then its active launches and open reservations per kind.
+@@ -202,14 +204,15 @@ func (c *Claude) ShowAccounts() (string, error) {
+ 	for _, forecast := range forecasts {
+ 		shown := accountUsageOf(forecast, letters.lettersOf(forecast.account.number, hub), now)
+ 		admits := "admits a session"
++		refusal, until := forecast.refusalUntil(activeLaunch{}, pacing, now)
+ 		if len(shown.Letters) == 0 {
+ 			admits = "no letter of the hub maps to it, so no session of the hub runs on it"
+-		} else if refusal := forecast.refusal(activeLaunch{}, pacing, now); refusal != "" {
++		} else if refusal != "" {
+ 			admits = "admits no session: " + refusal
+ 		}
+ 		blocked := "none"
+-		if !forecast.usage.BlockedUntil.IsZero() {
+-			blocked = forecast.usage.BlockedUntil.UTC().Format(time.RFC3339)
++		if !until.IsZero() {
++			blocked = until.UTC().Format(time.RFC3339)
+ 		}
+ 		lines = append(lines, fmt.Sprintf("%s (%s): %s, blocked until %s", shown.Name, forecast.account.configDir, admits, blocked))
+ 		for i, window := range shown.Windows {
+diff --git a/internal/shuttleengine/claudeengine/accountverbs_test.go b/internal/shuttleengine/claudeengine/accountverbs_test.go
+index ef767ebf6..17500635a 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs_test.go
++++ b/internal/shuttleengine/claudeengine/accountverbs_test.go
+@@ -434,6 +434,52 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 		}
+ 	})
+ 
++	refusingTests := []struct {
++		name    string
++		windows map[string]usageWindow
++		// want is the account's line after its directory.
++		want string
++	}{
++		{
++			name:    "AFiveHourRefusalIsBlockedUntilItsResetNotAPassedBlock",
++			windows: map[string]usageWindow{"five_hour": {UsedPercentage: 99.5, ResetsAt: now.Add(time.Hour).Unix()}},
++			want: "admits no session: five_hour forecasts 99.5% with the session, over the target of 95%, blocked until " +
++				now.Add(time.Hour).UTC().Format(time.RFC3339),
++		},
++		{
++			name: "ASpentWeekIsBlockedUntilTheWeekResets",
++			windows: map[string]usageWindow{
++				"five_hour": {UsedPercentage: 10, ResetsAt: now.Add(time.Hour).Unix()},
++				"seven_day": {UsedPercentage: 100, ResetsAt: now.Add(48 * time.Hour).Unix()},
++			},
++			want: "admits no session: seven_day is at its limit, 100% used, blocked until " + now.Add(48*time.Hour).UTC().Format(time.RFC3339),
++		},
++	}
++	for _, tt := range refusingTests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			engine, _ := verbsEngine(t, "", task, now, registeredOneTwo...)
++			usageDir := machineDirOf(t, engine)
++			if err := writeUsage(usageDir, "1", usageRecord{Windows: tt.windows}); err != nil {
++				t.Fatalf("seed usage: %v", err)
++			}
++			if err := recordBlocked(usageDir, "1", now.Add(-24*time.Hour)); err != nil {
++				t.Fatalf("seed the passed block: %v", err)
++			}
++
++			got, err := engine.ShowAccounts()
++			if err != nil {
++				t.Fatalf("ShowAccounts() error: %v", err)
++			}
++			lines := strings.Split(got, "\n")
++			want := "A [1] (" + numberedConfigDir(engine.home, 1) + "): " + tt.want
++			if len(lines) < 3 || lines[2] != want {
++				t.Errorf("ShowAccounts() =\n%s\nwant its third line %q", got, want)
++			}
++		})
++	}
++
+ 	noRowTests := []struct {
+ 		name string
+ 		// list is the hub's account_letters as a YAML flow sequence; empty sets none.
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index ade06f78b..329a95c9d 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -162,6 +162,7 @@
+ // AdmitAccount and AccountOrder give the same judgment outside the engine.
+ // ShowAccounts names each registered account's admission, each window's forecast and its active launches per kind,
+ // and the account a fresh `auto` session would take, with the reason.
++// An account's blocked-until time is the end of its current refusal, never a block that has passed.
+ // It names the number each hub letter maps to, and marks an account no hub letter maps to as one the hub does not run on.
+ // ExplainPicks gives the recorded picks newest first.
+ // SwitchAccount records a usage limit against the account the run launched under, whatever that account.
+diff --git a/internal/shuttleengine/claudeengine/forecast.go b/internal/shuttleengine/claudeengine/forecast.go
+index 9c9166172..b485af774 100644
+--- a/internal/shuttleengine/claudeengine/forecast.go
++++ b/internal/shuttleengine/claudeengine/forecast.go
+@@ -223,25 +223,41 @@ func (f accountForecast) weekSpent() bool {
+ // An account none of whose keys gives a rate has a further limit.
+ // It admits a session only while its active launches and open reservations number fewer than the fallback cap.
+ func (f accountForecast) refusal(session activeLaunch, pacing pacingSettings, now time.Time) string {
++	reason, _ := f.refusalUntil(session, pacing, now)
++	return reason
++}
++
++// refusalUntil returns the refusal's reason and the time it is blocked until.
++// That time is the end of the usage limit's block, or the reset of the window that refuses.
++// It is the zero time when the account admits the session.
++// It is also the zero time when the fallback cap refuses the session, since no reset ends that refusal.
++// It is also the zero time when the refusing five-hour window has no live reading.
++// No known reset ends that refusal.
++func (f accountForecast) refusalUntil(session activeLaunch, pacing pacingSettings, now time.Time) (string, time.Time) {
+ 	if f.blocked(now) {
+-		return "a usage limit blocks it until " + f.usage.BlockedUntil.UTC().Format(time.RFC3339)
++		return "a usage limit blocks it until " + f.usage.BlockedUntil.UTC().Format(time.RFC3339), f.usage.BlockedUntil
+ 	}
+ 	if !pacing.enabled {
+-		return ""
++		return "", time.Time{}
+ 	}
+ 	if five := f.window(fiveHourWindow); !five.lacking {
+ 		rate, _ := five.rates.rateOf(session, pacing.minimumActiveTime)
+ 		if forecast := five.forecast(rate); forecast > pacing.fiveHourTarget {
+-			return fmt.Sprintf("%s forecasts %s%% with the session, over the target of %s%%", fiveHourWindow, percentText(forecast), percentText(pacing.fiveHourTarget))
++			var until time.Time
++			if time.Unix(f.usage.Windows[fiveHourWindow].ResetsAt, 0).After(now) {
++				until = now.Add(five.resetsIn)
++			}
++			return fmt.Sprintf("%s forecasts %s%% with the session, over the target of %s%%", fiveHourWindow, percentText(forecast), percentText(pacing.fiveHourTarget)), until
+ 		}
+ 	}
+ 	if f.weekSpent() {
+-		return fmt.Sprintf("%s is at its limit, %s%% used", sevenDayWindow, percentText(f.window(sevenDayWindow).used))
++		week := f.window(sevenDayWindow)
++		return fmt.Sprintf("%s is at its limit, %s%% used", sevenDayWindow, percentText(week.used)), now.Add(week.resetsIn)
+ 	}
+ 	if running := len(f.active) + len(f.reserved); !f.rated && running >= pacing.fallbackCap {
+-		return fmt.Sprintf("no rate is measured on it yet, and %d sessions run or are reserved on it, the most an account without one takes", running)
++		return fmt.Sprintf("no rate is measured on it yet, and %d sessions run or are reserved on it, the most an account without one takes", running), time.Time{}
+ 	}
+-	return ""
++	return "", time.Time{}
+ }
+ 
+ // kindCounts returns how many of launches each kind holds, by kind; nil for no launch.
