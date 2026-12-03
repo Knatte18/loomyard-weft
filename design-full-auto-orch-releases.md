@@ -1,6 +1,6 @@
 # Instructions: under full autonomy the orch releases bug fixes itself; timed gate calls pin a host
 
-`full-auto-orch-releases` · Task · enhancement, orch, dobby, board, stencil · running · Code-Bouncer
+`full-auto-orch-releases` · Task · enhancement, orch, dobby, board, stencil · running · Describe
 
 Darn bundle of instruction changes (operator, 2026-12-03: mix everything together for fewer runs).
 
