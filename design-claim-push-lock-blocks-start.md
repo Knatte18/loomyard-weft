@@ -1,6 +1,6 @@
 # A run claim blocks when another run start holds the board lock
 
-`claim-push-lock-blocks-start` · Task · bug, batten, board · starting · Seed-IDE
+`claim-push-lock-blocks-start` · Task · bug, batten, board · starting · Open-IDE
 
 ## Seen (2026-12-03)
 
