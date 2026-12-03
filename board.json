@@ -693,6 +693,24 @@
       "body": "## Seen (2026-12-03)\n\n`lym gate test --tier 3 ./internal/kwinplace -- -run TestContract_` failed at once in both tests:\n`exec: \"kscreen-doctor\": executable file not found in $PATH`.\nTier 3 in the hub's `gate.yaml` carries no `farm: false`, unlike tier 0 and tier 4, so the gate sent it to the farm.\nA farm run builds its env from scratch (`internal/farmserve/runner.go`) and drops the session bus,\nand the farm machine has no Plasma session and no `kscreen-doctor`.\nWith `--host local` both contract tests passed on Neve (Plasma 6.6.6 Wayland).\n\n## Idea\n\nTier 3 holds tests run by hand that need this machine's desktop session, session bus or logged-in tools,\nso it runs local: `farm: false` on `tiers.tier3`, set with `lym config gate` from the prime.\n",
       "created": "2026-12-03T13:04:09Z",
       "revised": "2026-12-03T13:04:09Z"
+    },
+    {
+      "id": 2224,
+      "handle": "B4",
+      "slug": "fabric-colleague-branch-slug",
+      "title": "Pair removal mistakes a colleague branch ending in the slug for the pair own",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "inspectPair should tell a colleague branch knut/\u003cslug\u003e from the pair warp branch",
+      "body": "## Seen (F11 of `fabric-branch-and-handle`'s code review, 2026-12-03)\n\n`SlugOfBranch` reads any branch through its last slash as the slug, to recognise pairs made under another machine's prefix.\nSo a checked-out colleague branch whose last segment equals the slug, such as `knut/\u003cslug\u003e`, reads as the pair's own:\nthe pair's removal hands that branch's origin delete over, kept only while unlanded,\nand leaves the slug's real own branches behind.\n\n## Idea\n\n`inspectPair` in `internal/fabricengine/remove.go` treats the warp branch as the pair's own\nonly when `pairBranchNames(t.cfg, slug)` holds it or its records branch exists locally or on origin,\nand otherwise takes the own-branch path.\n",
+      "created": "2026-12-03T13:06:05Z",
+      "revised": "2026-12-03T13:06:05Z"
     }
   ],
   "prime_owner": "neve",
