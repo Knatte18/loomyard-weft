@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision, round 1, below the hard cap, no refusal, no BLOCKING finding, live gate not red.\nThe one decision finding, F1 (a run detached while the dobby runs is met by its own pass's scoped catch-up, which succeeds and drops report.Detached, so no notice goes out), is a shortfall against the board entry, which is the decision record's goal: \"The catch-up skips a run whose code worktree is detached ... reports it once, and goes on scheduling\".\nI checked the code: internal/battencli/catchup.go catchUpRun still reads only report.HandedOver, so F1 is still open after the round-1 fixes (F2, F3 and the self-check fixed other paths).\nThe record already asks for the report, so F1 is ruled in scope and the next round's fixer takes it; the --why names option (b), handing the detach to the dobby so reportDetached posts its one notice while the pass goes on, as the option the entry asks for, since option (a) only documents the gap.\nThe task's scope is closed, so no decision entry was recorded.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue dobby-catchup-detached-head --in-scope F1 --why \"The board entry asks the catch-up to report a detached run once; catchUpRun still reads only HandedOver and drops report.Detached, so a run detached mid-run gets no notice. Option (b) of F1 (hand the detach to the dobby so reportDetached posts its one notice, the pass still going on) is what the entry asks; option (a), documenting the gap, leaves the incident's common case unreported.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/dobby-catchup-detached-head/_lym/shed/dobby-catchup-detached-head/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-catchup-detached-head/_lym/shed/dobby-catchup-detached-head/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step dobby-catchup-detached-head --until-stop --arbiter-attempt 1"
+}
