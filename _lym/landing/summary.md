@@ -1,30 +1,32 @@
 # Cap production Go files at 1000 lines, with a ratchet for longer ones
 
-A production Go file is read whole, so a long one costs every reader that opens it.
-41 production Go files under `internal/` and `cmd/` pass 1000 lines today, the longest `internal/fabricengine/destroy.go` at 3365.
-This change stops them growing and stops new ones joining them; it splits no file.
+A production Go file under `internal/` or `cmd/` may now hold at most 1000 lines.
+An agent reads a file whole, so a long file costs every run that touches it.
+This change adds the check and splits no file.
+Splitting the files already over the cap is later work.
 
-## What changes
+The rule is the new `PATTERN-file-length`, listed in `PATTERN.md` with its background in `pattern/PATTERN-file-length.md`.
+`cmd/lym/filelength_test.go` enforces it.
 
-- `cmd/lym/filelength_test.go` adds a `tier0` guard that counts the lines of every production Go file under `internal/` and `cmd/`.
-  A file past 1000 lines fails unless the ratchet in the same file lists it.
-  The ratchet holds each of the 41 files with its line count today.
-  A listed file fails when it grows past its entry,
-  and also when it shrinks below it, reaches the cap, or no longer exists, each failure naming the edit to the list.
-  A table test drives the failure rules over in-memory lengths.
-- `PATTERN.md` gains `PATTERN-file-length`, with its background in `pattern/PATTERN-file-length.md`.
+## What a contributor sees
+
+The files already over the cap are listed with their line counts in `fileLengthRatchet`.
+The guard fails, naming the file and the fix, when:
+
+- an unlisted file passes 1000 lines;
+- a listed file grows past its entry;
+- a listed file shrinks but stays over the cap, until its entry is lowered to the new count;
+- a listed file reaches the cap or less, or is gone, until its entry is removed.
 
 ## Design decisions
 
-- **The ratchet tightens.**
-  A listed file that shrinks fails until its entry is lowered to the new count,
-  so a file cannot regrow up to a ceiling it once had.
-  A change that cuts lines from a listed file therefore also edits the list.
-- **The guard runs at landing.**
-  It carries `//lym:guard` and `//lym:only parent-align finalize`, as the other whole-tree guards of `cmd/lym` do,
-  so a growth fails the landing that brings it rather than each task gate.
-- **Scope is `internal/` and `cmd/`.**
-  Test files and `testdata` trees are not counted; `tools/` is outside the cap and holds no file over it today.
+- An entry must equal its file's current length, so lines cut from a listed file cannot be added back without raising the entry.
+- Test files, files under `testdata` and Go files outside `internal/` and `cmd/` are not counted.
+- The guard runs at landing (`//lym:only parent-align finalize`), like the other whole-repository guards in `cmd/lym`.
+  A break therefore shows up when the change that brings it lands.
+- The guard cannot tell a newly added ratchet entry from an original one.
+  A new long file with its own entry passes, so review has to keep the list closed.
+- A change that shrinks or removes a listed file also has to edit its entry in `cmd/lym/filelength_test.go`.
 
 ## Merge danger
 
