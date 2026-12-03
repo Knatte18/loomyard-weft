@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-03 18:24 UTC; every age below is as of then.
+Rendered 2026-12-03 18:25 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,17 +10,12 @@ Autonomy **full** · PR setting **off** · Window _next_ (machine) · Max runs *
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) | darn | landing · Finalize | neve | `A [1]` | 11h<br>32m | claude, shuttle |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Full autonomy: the orch releases every buildable note, not only triaged bugs** | [`full-auto-releases-all-notes`](design-full-auto-releases-all-notes.md) | darn · light |  | 2 |  | 0m<br>0m | docs |
+| T17 | **Full autonomy: the orch releases every buildable note, not only triaged bugs** | [`full-auto-releases-all-notes`](design-full-auto-releases-all-notes.md) | darn · light | starting · Worktree-Create | neve |  | 0m<br>0m | docs |
 
 ## Research (2)
 
