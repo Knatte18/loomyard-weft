@@ -1,0 +1,16 @@
+{
+  "slug": "research-index-outcomes",
+  "handle": "T1",
+  "title": "Research index and reports state what came of each study",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "62b8de13fab168809b16d9afc048ae5e6a21d18d",
+  "landing_time": "2026-12-03T10:14:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
