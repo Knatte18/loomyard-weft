@@ -529,7 +529,8 @@
       "body": "## Idea (operator, 2026-12-03)\n\nReed's status line gets an autonomy button beside its `slack` and `away` buttons.\nIt shows the hub's `beam.autonomy` level and steps it on click, off, on and full,\nso the operator can turn on full autonomy in the evening with one click and walk away.\nA click writes the setting through `lym config beam`, as a hand edit would, so the change is committed and the orch sees it.\n",
       "status": "draft",
       "created": "2026-12-03T11:48:32Z",
-      "revised": "2026-12-03T13:36:25Z"
+      "revised": "2026-12-03T13:36:44Z",
+      "project": "fix-wave"
     },
     {
       "id": 2219,
