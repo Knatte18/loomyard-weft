@@ -217,3 +217,4 @@
 {"time":"2026-12-03T16:44:07.939431771Z","id":"fe555d5f492716ad","machine":"neve","actor":"operator","handle":"T6","slug":"digest-merge-and-gone-handles","kind":"board-write","what":"removed T6 digest-merge-and-gone-handles","why":""}
 {"time":"2026-12-03T16:44:15.92921247Z","id":"038d7f3cdd738677","machine":"neve","actor":"ly:DOBBY","slug":"digest-merge-and-gone-handles","kind":"landing","what":"digest-merge-and-gone-handles: landed as fbaa9fda2cef","why":""}
 {"time":"2026-12-03T16:45:54.340044582Z","id":"d84412c34acf919e","machine":"neve","actor":"ly:board-tidy","handle":"E4","slug":"farm-dotnet-warm-tree","kind":"board-write","what":"changed E4 farm-dotnet-warm-tree: body","why":""}
+{"time":"2026-12-03T16:45:58.469576647Z","id":"a1a2e53a4cf77390","machine":"neve","actor":"ly:board-tidy","handle":"E5","slug":"lookupwindowplacement-dead","kind":"board-write","what":"created E5 lookupwindowplacement-dead (note)","why":""}
