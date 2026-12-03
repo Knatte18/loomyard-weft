@@ -1,0 +1,17 @@
+{
+  "slug": "readme-public-machine-details",
+  "handle": "T2",
+  "title": "Board README publishes the farm address and account usage",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "455708bbf678e7c941dc28f6865d3e253ec4a9f4",
+  "landing_time": "2026-12-03T15:38:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
