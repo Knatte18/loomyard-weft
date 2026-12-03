@@ -22,7 +22,7 @@ As read on `neve`.
 |  | 7d 44% · read 0m ago · forecast 63% · resets in 5d 21h (Dec 9 13:00 UTC) |
 | `B [2]` | 5h 52% · read 0m ago · forecast 80% · resets in 2h 6m (Dec 3 17:30 UTC) |
 |  | 7d 31% · read 0m ago · forecast 39% · resets in 6d (Dec 9 16:00 UTC) |
-| Fresh session's account | `B [2]`: admits the session; total 2.03: weekly_spend 0.48 × 1, window_room 1.55 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 2.05: weekly_spend 0.48 × 1, window_room 1.58 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -60,7 +60,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) | darn | landing · Finalize | neve | `A [1]` | 3h<br>1h | dobby, fabric |
-| T7 | **Fabric: colleague-branch slug fix, and broad flow tests in fabriccli and pairteardown** | [`fabric-slug-and-broad-tests`](design-fabric-slug-and-broad-tests.md) | darn | Darn-Write | neve | `A [1]` | 2h<br>1h | fabric, testkit |
+| T7 | **Fabric: colleague-branch slug fix, and broad flow tests in fabriccli and pairteardown** | [`fabric-slug-and-broad-tests`](design-fabric-slug-and-broad-tests.md) | darn | Code-Bouncer | neve | `B [2]` | 2h<br>1h | fabric, testkit |
 | T9 | **Reed: autonomy button, and broad flow tests in reedengine and reedcli** | [`reed-button-and-broad-tests`](design-reed-button-and-broad-tests.md) | darn | Darn-Write | neve | `A [1]` | 3h<br>1h | reed, config, testkit |
 | T18 | **Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides** | [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md) | darn | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | gate, report, drift, config |
 
@@ -90,7 +90,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>40m | reed, termwindow |
-| T2 | **Board README publishes the farm address and account usage**<br>• The rendered board README in a public Bolt repo shows the farm listen address and per-machine details | [`readme-public-machine-details`](design-readme-public-machine-details.md) | darn | starting · Open-Window | neve |  | 24m<br>9m | board, farm |
+| T2 | **Board README publishes the farm address and account usage**<br>• The rendered board README in a public Bolt repo shows the farm listen address and per-machine details | [`readme-public-machine-details`](design-readme-public-machine-details.md) | darn | starting · Open-IDE | neve |  | 24m<br>10m | board, farm |
 | T17 | **hubreconcile and farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md) | darn | Code-Burler-Review | neve | `A [1]` | 1h<br>1h | testkit, reconcile, farm |
 
 ### Ready (1)
