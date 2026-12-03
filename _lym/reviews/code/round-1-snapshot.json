@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "41ac3f91813e48eb79d03deade7cd0894ffdd4f8",
+  "added_decisions": [
+    {
+      "title": "No test seam: the defect depends on the host's Claude account registry",
+      "digest": "1fa58145e34feada9c5cd37726bb5d2e13f963b896456cfa9a55521576f336cc"
+    }
+  ]
+}
