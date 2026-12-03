@@ -337,7 +337,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nReaching WSL2 on Septim from Neve over SSH took the operator many hand steps across a root WSL shell and an admin PowerShell.\nUnder NAT, WSL's address changes at each restart, so the port proxy goes stale after a reboot,\nand WSL shuts its VM down soon after its last process ends.\n\n## Done by hand (2026-12-02)\n\nThe operator's `neve-tilgang.cmd` now does the Windows side once and again at every logon:\n`vmIdleTimeout=-1`, systemd, sshd on port 2222 with Neve's key for root, a minimized \"Neve SSH\" window that keeps WSL up,\nthe port proxy to WSL's current NAT address with its firewall rule, and a logon task.\nSeptim keeps NAT networking; mirrored is ruled out as too slow (operator).\n\n## Operator decision (2026-12-02)\n\nThe operator runs ONE script on Septim, and lym on Neve does all the rest over SSH, starting the farm included.\nWhen Septim's WSL answers `ssh -p 2222 root@septim.lan`, lym may use it as the farm; when it does not, the gate runs on Neve.\nSleep and wake need no handling: the operator shuts Septim down when it is not in use.\n\n## Idea\n\n- lym ships the Septim script, so `lym gate farm pair` prints or writes it instead of the operator keeping a copy.\n- lym on Neve installs or updates `lymfarm` in the WSL distro over that SSH and starts it there, so it dials Neve's listener;\n  no desktop shortcut or paste on Windows is needed.\n- lym starts it when the gate wants the farm and Septim answers, and finds a farm already running.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-01T17:11:39Z",
       "revised": "2026-12-02T16:53:08Z",
       "released": "2026-12-03T08:25:04Z",
@@ -653,13 +653,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "pacing-five-hour-only"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission` landed with two departures from its decision D10, both accepted unconverged at its Code-Review:\n\n- Dobby records an account reservation with an empty kind and model (review F2/F3).\n  D10 asks for the run's first row's kind and model, but no code reads them before the run starts.\n- `recordLaunch` (`internal/shuttleengine/claudeengine/sessionledger.go`) removes the reservation at the launch's first status line call that carries activity,\n  where D10 and its tier1 criterion say the first status line call.\n  The orch ruled the code right: `activeLaunches` counts only launches with a non-zero `LastActivity`,\n  so removing the reservation earlier would drop the session from the burn until its first activity.\n\n## Idea\n\n- Amend D10's sentence \"so that launch's first status line call finds and removes the reservation\", and the matching tier1 criterion,\n  to say the first status line call that carries the launch's activity.\n- For the kind and model: add a reader that resolves a recipe's first row's kind and model before launch, and have dobby's reservation carry them;\n  or amend D10 so a reservation without them is the design and the admission rates by the account's own measurements.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-03T07:09:32Z",
       "revised": "2026-12-03T07:52:56Z",
       "released": "2026-12-03T07:12:19Z",
@@ -721,31 +719,6 @@
       "body": "## Seen (2026-12-03)\n\n`orch-resume-no-run-dir` made the resuming start's own orphan sweep spare the orch's recorded run directory.\nAnother start's sweep can still remove it first, for example after `lym orch stop` removes the strand while the run still reads running;\nthe resume then picks an account afresh.\n\n## Idea\n\nKeep the directory until the resume: `stopOrch` (`internal/orchcli/stop.go`) marks the orch run stopped and interrupted through shuttle,\nso the stopped-and-resumable keep in `sweepOrphans` (`rundir.go`, the `runOutcomeStopped` branch) spares it.\n",
       "created": "2026-12-03T07:46:53Z",
       "revised": "2026-12-03T07:46:53Z"
-    },
-    {
-      "id": 2194,
-      "handle": "T12",
-      "slug": "pacing-five-hour-only",
-      "title": "Account admission guards the five-hour window only, close to its limit",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "claude",
-        "dobby",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03)\n\nWith `beam.account: auto`, dobby held every released task with `waiting for account room on A [1] (7d 146.4%)`:\nA had used 22 % of its seven-day window, yet its forecast with one more session was over 130 %.\nAdmission (`internal/shuttleengine/claudeengine/forecast.go`) applies one `claude.pacing.target`, 85 % by default, to every window an account reports,\nand counts each window's burn up to `claude.pacing.horizon`, five hours.\nSo the weekly window refuses a session whenever five hours at the present burn would pass the target,\nwhich holds back a day the operator wants to run at full speed.\nThe measured burn also looks high: over 20 points an hour on A, where A used 22 % in about 19 hours.\n\n## Operator decision (2026-12-03)\n\n- The seven-day window does not hold a session back here and now.\n  The hub does not run around the clock, and a day may run as much as it can with nothing the rest of the week, so the weekly forecast never refuses a session.\n- The five-hour window is guarded: a session is refused when it would bring the account to its five-hour limit,\n  and admission keeps the account as close to that limit as it can without reaching it.\n\n## Work\n\n- Admission checks the five-hour window only; the seven-day window stays out of admission (it may still weigh in the order).\n- The five-hour target sits close to the limit, as its own setting.\n- Check the burn measurement against the account's real usage and fix it if it overcounts,\n  for example when the rise between two samples is shared out per session and then summed per active session.\n- `docs/reference/claude-accounts.md` describes the new rule.\n",
-      "status": "done",
-      "created": "2026-12-03T07:52:53Z",
-      "revised": "2026-12-03T07:52:53Z",
-      "released": "2026-12-01T15:07:31Z",
-      "profile": "solid",
-      "project": "claude-accounts"
     },
     {
       "id": 2195,
@@ -847,6 +820,25 @@
       "body": "## Seen (2026-12-03)\n\n`usage-limit-recording` landed its usage-limit turn-end corpus with hook lines rebuilt by hand:\n`internal/shuttleengine/claudeengine/testdata/corpus/usage-limit-turn-end/events.jsonl` carries `events_reconstructed: true`.\nIts landing summary calls this a departure from `PATTERN-test-stand-ins`,\nsince no session had recorded a real usage-limited turn end when it ran.\n\n## Idea\n\nThe next time a Claude session hits a usage limit, keep its hook lines and transcript.\nCompare them with the rebuilt corpus, replace the rebuilt lines with the recorded ones,\nand drop `events_reconstructed`.\n",
       "created": "2026-12-03T08:48:32Z",
       "revised": "2026-12-03T08:48:32Z"
+    },
+    {
+      "id": 2201,
+      "handle": "B2",
+      "slug": "claude-agent-worktrees",
+      "title": "Claude subagent worktrees dirty the prime and look like orphan pairs",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "dobby",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan",
+      "body": "## Seen (2026-12-03)\n\nA Claude session in the prime spawned subagents with `isolation: \"worktree\"`.\nClaude Code put their worktrees under the prime's `.claude/worktrees/` as locked git worktrees on branches `worktree-agent-\u003cid\u003e`.\nTwo things then went wrong:\n\n- Land's deploy for `pacing-five-hour-only` refused the prime as dirty (`?? .claude/`),\n  because the prime's `.git/info/exclude` names only `.claude/settings.local.json` and the board-policy skill.\n  The orch added `/.claude/worktrees` to the exclude by hand to let the landing through.\n- The dobby flagged each of them as an orphan pair and schedules their teardown, though they are no lym pairs.\n\n## Idea\n\n- lym writes `/.claude/worktrees` into the exclude it already keeps for the prime and every worktree.\n- The dobby's orphan scan skips worktrees under `.claude/worktrees/`, or the session's Agent tool denies `isolation: \"worktree\"`,\n  so subagents of lym sessions never make worktrees of their own.\n",
+      "created": "2026-12-03T08:54:05Z",
+      "revised": "2026-12-03T08:54:05Z"
     }
   ],
   "prime_owner": "neve",
