@@ -1,0 +1,3435 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 5080e3637..3065e323b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -521,8 +521,20 @@ User-facing modules each get one `lym <module>` namespace:
+   beside each the hub's max runs across the prime and every beam on that machine,
+   and under them a hub settings table with a row each for the gate slots, the farm, the intake and the default recipe and profiles.
+   It also has a row per Claude account registered on the rendering machine,
+-  a row naming the account a new auto worktree gets and why,
++  a row naming the account a fresh auto session would take now and why,
+   and a warning row when no account is registered or a retired account key is still set.
++  A hub names its accounts by letter, and each machine maps the letters to its own account numbers.
++  `beam.account` is a letter or `auto`, and `beam.task_account` sets it for a project's tasks.
++  Under `auto`, each fresh session picks its account at launch by a forecast of the accounts' usage windows.
++  Accounts that admit the session come first.
++  The forecast is tuned by `claude.pacing.target`, `claude.pacing.rate_span`, `claude.pacing.minimum_active_time`,
++  `claude.pacing.fallback_cap`, `claude.pacing.horizon` and `claude.pacing.weights`.
++  A worktree's creation only checks that its account setting resolves, and picks nothing.
++  Dobby starts a task's run only while its account admits a session, and reserves the room for the run's first launch.
++  A task held for room shows the account and its forecast in its dobby line.
++  A resume stays on the account its run directory records.
++  Under `auto`, a session that meets a usage limit switches to the first other unblocked, logged-in account of the forecast order,
++  and waits for the reset when there is none.
+   A released task's Queue cell holds its start number and nothing else,
+   and is empty while a dependency, an adopt hold or an open front task holds it.
+   A project file shows its project and the projects under it.
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index b6bc5e3b2..83a91c496 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -196,13 +196,13 @@ Neither falls back to `~/.claude` or to an unregistered number.
+   such as `A, B [1]`, from the machine-wide usage record:
+   each window's use, its reset, the age of the reading and its forecast, that a reading is stale or the window absent,
+   and the time a usage limit blocks the account until.
+-  A row names the account a new `auto` worktree gets now and why,
++  A row names the account a fresh `auto` session gets now and why,
+   and a warning row says when no account is registered or a retired account key is still set.
+ - A beam's window and `lym beam status` carry an accounts block with the same facts per account.
+ - `lym claude account show` prints the current worktree's row and the `beam.account` it follows with the place that set it,
+   and for each registered account by letter and number its directory, whether it admits a session or why not,
+   the time a usage limit blocks it until, each window's use, reset and forecast, and its active sessions per kind.
+-  Its last line names the account a new `auto` worktree would take now, and why.
++  Its last line names the account a fresh `auto` session would take now, and why.
+   `lym claude account show --explain` prints the latest picks on the machine, newest first:
+   each candidate's factors, total, admission and whether it was chosen.
+ - Every session lym launches, your own `lym claude login` and `lym claude run` sessions included, runs lym's status line.
+diff --git a/internal/adoptcli/deps.go b/internal/adoptcli/deps.go
+index 08c222a8d..d54b91a22 100644
+--- a/internal/adoptcli/deps.go
++++ b/internal/adoptcli/deps.go
+@@ -84,7 +84,7 @@ func hubDepsAs(prime *lymcwd.Location, machine func() (string, error)) (adoptDep
+ 		AddPair: func(slug string) (fabriclayout.AddResult, error) {
+ 			return topology.Add(prime, slug, fabricengine.AddOptions{})
+ 		},
+-		ResolveAccount: func(slug string) error { return battencli.ResolveWorktreeAccount(prime, slug, false) },
++		ResolveAccount: func(slug string) error { return battencli.CheckWorktreeAccount(prime, slug, false) },
+ 		WriteAdopt: func(req boardengine.AdoptRequest) (boardengine.AdoptWrite, error) {
+ 			own, err := boardengine.EnsureIdentity()
+ 			if err != nil {
+diff --git a/internal/battencli/accountpick.go b/internal/battencli/accountpick.go
+index 42b1740f6..c4fb3cf8e 100644
+--- a/internal/battencli/accountpick.go
++++ b/internal/battencli/accountpick.go
+@@ -5,6 +5,7 @@ package battencli
+ import (
+ 	"fmt"
+ 
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+@@ -28,16 +29,14 @@ func dropWorktreeAccountRow(prime *lymcwd.Location, slug string) error {
+ 	return nil
+ }
+ 
+-// ResolveWorktreeAccount resolves beam.account for the worktree slug, which the hub of prime holds.
+-// It looks the value up its board entry's project chain.
+-// It writes the worktree's row in the hub's machine-local account file.
+-// With keepRow set, a worktree that already holds a usable row keeps it, as a rebuild of an existing pair does.
+-// Otherwise any row the slug still holds is dropped first, and the row is resolved afresh from the entry's current value.
+-// It runs whatever the number of registered accounts, and does nothing when no engine keeps accounts.
++// CheckWorktreeAccount checks, when the worktree slug is created, that its account setting resolves.
++// It refuses early and picks nothing, since each fresh session picks its account at launch.
++// With keepRow unset, any row the slug still holds is dropped first.
++// It does nothing when no engine keeps accounts.
+ // A refusal names its way forward.
+-// The refused cases are a number this machine does not register, a number whose directory holds no login,
++// The refused cases are a letter this machine maps to no account, an account whose directory holds no login,
+ // and a chain that reaches a beam whose worktree is not on this machine.
+-func ResolveWorktreeAccount(prime *lymcwd.Location, slug string, keepRow bool) error {
++func CheckWorktreeAccount(prime *lymcwd.Location, slug string, keepRow bool) error {
+ 	pair, err := lymcwd.NamedWorktree(prime.HubPath, slug)
+ 	if err != nil {
+ 		return fmt.Errorf("locate the worktree of %q to resolve its Claude account: %w", slug, err)
+@@ -51,8 +50,54 @@ func ResolveWorktreeAccount(prime *lymcwd.Location, slug string, keepRow bool) e
+ 			return fmt.Errorf("drop the Claude account row %q still holds before resolving it afresh: %w", slug, err)
+ 		}
+ 	}
+-	if err := keeper.PickAccount(keepRow); err != nil {
++	if err := keeper.CheckAccount(); err != nil {
+ 		return fmt.Errorf("resolve the Claude account of the worktree %q: %w", slug, err)
+ 	}
+ 	return nil
+ }
++
++// AdmitTaskStart asks whether the account of the task slug admits a session now, and reserves the room when it does.
++// The run's first launch takes the reservation by the worktree's name within its lapse.
++// An engine without the account capability admits every start.
++// A refusal carries the account's forecast and the reason it does not admit.
++func AdmitTaskStart(prime *lymcwd.Location, slug string) (dobbyengine.StartAdmission, error) {
++	worktree := shuttleengine.Worktree{
++		Name:       slug,
++		Kind:       shuttleengine.WorktreeTask,
++		AccountDir: fabriclayout.ClaudeAccountsDir(prime.HubPath),
++		Account: func(pin string) (shuttleengine.WorktreeAccount, error) {
++			chain, err := hubgeom.TaskSettingChain(prime, slug)
++			if err != nil {
++				return shuttleengine.WorktreeAccount{}, err
++			}
++			chain.Pin = pin
++			value, place, err := dobbyengine.LookupTaskAccount(chain)
++			if err != nil {
++				return shuttleengine.WorktreeAccount{}, err
++			}
++			return shuttleengine.WorktreeAccount{Value: value, Place: place}, nil
++		},
++	}
++	keeper, ok := shuttleengines.AccountKeeper(fabricengine.ConfigDirs(prime), worktree)
++	if !ok {
++		return dobbyengine.StartAdmission{Admitted: true}, nil
++	}
++	reservation, err := keeper.ReserveAccount("", "")
++	if err != nil {
++		return dobbyengine.StartAdmission{}, fmt.Errorf("reserve the Claude account of the task %q: %w", slug, err)
++	}
++	return dobbyengine.StartAdmission{
++		Admitted: reservation.Admitted,
++		Account:  renderAccountPick(reservation.Account),
++		Forecast: reservation.Forecast,
++		Reason:   reservation.Reason,
++	}, nil
++}
++
++// renderAccountPick renders a pick as `<letter> [<number>]`, leaving out the letter when it is empty.
++func renderAccountPick(pick shuttleengine.AccountPick) string {
++	if pick.Letter == "" {
++		return fmt.Sprintf("[%d]", pick.Number)
++	}
++	return fmt.Sprintf("%s [%d]", pick.Letter, pick.Number)
++}
+diff --git a/internal/battencli/accountpick_integration_test.go b/internal/battencli/accountpick_integration_test.go
+index 3565e1717..19f800ac7 100644
+--- a/internal/battencli/accountpick_integration_test.go
++++ b/internal/battencli/accountpick_integration_test.go
+@@ -1,5 +1,5 @@
+-// accountpick_integration_test.go drives the Worktree-Create row's Claude account resolution over a hubforge hub:
+-// where the row resolves a worktree's account, and the row the real resolution writes or refuses.
++// accountpick_integration_test.go drives the Worktree-Create row's Claude account check over a hubforge hub:
++// where the row checks a worktree's account, and what the real check refuses or drops.
+ 
+ package battencli
+ 
+@@ -90,14 +90,18 @@ func TestWire_CreateWorktreeResolvesTheNewWorktreesAccount(t *testing.T) {
+ }
+ 
+ // accountRowOf reads the row the hub's account file holds for worktree, and whether it holds one.
+-func accountRowOf(t *testing.T, h *hubforge.Hub, worktree string) (map[string]string, bool) {
++// An absent account file holds no row.
++func accountRowOf(t *testing.T, h *hubforge.Hub, worktree string) (map[string]any, bool) {
+ 	t.Helper()
+ 	data, err := os.ReadFile(filepath.Join(fabriclayout.ClaudeAccountsDir(h.Location.HubPath), lymdirs.ClaudeAccountsFileName))
++	if errors.Is(err, os.ErrNotExist) {
++		return nil, false
++	}
+ 	if err != nil {
+ 		t.Fatalf("read the account file: %v", err)
+ 	}
+ 	var file struct {
+-		Rows map[string]map[string]string `json:"rows"`
++		Rows map[string]map[string]any `json:"rows"`
+ 	}
+ 	if err := json.Unmarshal(data, &file); err != nil {
+ 		t.Fatalf("decode the account file: %v", err)
+@@ -117,17 +121,15 @@ func writeTestFile(t *testing.T, path, content string) {
+ 	}
+ }
+ 
+-// TestResolveWorktreeAccount_WritesOrRefusesTheRow pins the row the real resolution writes at worktree creation.
++// TestCheckWorktreeAccount_RefusesEarlyAndPicksNothing pins the real account check at worktree creation.
+ // The machine registers account 1 and the prime's beam.account is 1.
+ // An account directory with no login stops the create naming the directory.
+-// A worktree made with a login gets the row of value 1 on letter A and account 1,
+-// and a rebuild keeps it after the prime's value changes.
+-// A new worktree under a slug whose old row survives writes its row from the current value.
+-// So does one whose create stopped between the add and the resolution, once it is created again.
++// A worktree made with a login gets no row, since each session picks its account at its own launch.
++// A new worktree under a slug whose old row survives drops that row.
+ // An entry naming a number the machine does not register stops the create naming the way to register it.
+ //
+ // It is not parallel: the account directories are read under HOME and the registry under XDG_STATE_HOME, which it sets.
+-func TestResolveWorktreeAccount_WritesOrRefusesTheRow(t *testing.T) {
++func TestCheckWorktreeAccount_RefusesEarlyAndPicksNothing(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 
+ 	home := t.TempDir()
+@@ -147,7 +149,6 @@ func TestResolveWorktreeAccount_WritesOrRefusesTheRow(t *testing.T) {
+ 	create := func(slug string) error {
+ 		return wireForHub(t, h, slug, nil).env.CreateWorktree(context.Background(), holdNothing)
+ 	}
+-	wantFixed := map[string]string{"value": "1", "letter": "A", "account": "1"}
+ 
+ 	const noLogin = "acct-no-login"
+ 	if err := create(noLogin); err == nil || !strings.Contains(err.Error(), accountDir) {
+@@ -159,43 +160,18 @@ func TestResolveWorktreeAccount_WritesOrRefusesTheRow(t *testing.T) {
+ 	if err := create(fixed); err != nil {
+ 		t.Fatalf("CreateWorktree(%s) = %v; want nil", fixed, err)
+ 	}
+-	if row, held := accountRowOf(t, h, fixed); !held || !reflect.DeepEqual(row, wantFixed) {
+-		t.Errorf("row of %s = %v, %v; want %v", fixed, row, held, wantFixed)
+-	}
+-
+-	writeTestFile(t, primeAccount, "account: default\n")
+-	if err := create(fixed); err != nil {
+-		t.Fatalf("CreateWorktree(%s) rebuilt = %v; want nil", fixed, err)
+-	}
+-	if row, held := accountRowOf(t, h, fixed); !held || !reflect.DeepEqual(row, wantFixed) {
+-		t.Errorf("row of %s after a rebuild = %v, %v; want the kept %v", fixed, row, held, wantFixed)
++	if row, held := accountRowOf(t, h, fixed); held {
++		t.Errorf("row of %s = %v; want none, since a creation picks nothing", fixed, row)
+ 	}
+ 
+-	writeTestFile(t, primeAccount, "account: 1\n")
+ 	const reused = "acct-reused"
+ 	accountFile := filepath.Join(fabriclayout.ClaudeAccountsDir(h.Location.HubPath), lymdirs.ClaudeAccountsFileName)
+-	stale := `{"rows":{"` + fixed + `":{"value":"1","account":"1"},"` + reused + `":{"value":"default","account":"default"}}}`
+-	writeTestFile(t, accountFile, stale)
++	writeTestFile(t, accountFile, `{"rows":{"`+reused+`":{"value":"A","letter":"A","account":"1","pinned":true}}}`)
+ 	if err := create(reused); err != nil {
+ 		t.Fatalf("CreateWorktree(%s) = %v; want nil", reused, err)
+ 	}
+-	if row, held := accountRowOf(t, h, reused); !held || !reflect.DeepEqual(row, wantFixed) {
+-		t.Errorf("row of %s over a surviving row = %v, %v; want %v", reused, row, held, wantFixed)
+-	}
+-
+-	const interrupted = "acct-interrupted"
+-	writeTestFile(t, accountFile, `{"rows":{"`+interrupted+`":{"value":"default","account":"default"}}}`)
+-	stopped := errors.New("stopped before the resolution")
+-	interruptedRun := wireForHub(t, h, interrupted, nil)
+-	interruptedRun.resolveAccount = func(*lymcwd.Location, string, bool) error { return stopped }
+-	if err := interruptedRun.env.CreateWorktree(context.Background(), holdNothing); !errors.Is(err, stopped) {
+-		t.Fatalf("CreateWorktree(%s) stopped before the resolution = %v; want the stop", interrupted, err)
+-	}
+-	if err := create(interrupted); err != nil {
+-		t.Fatalf("CreateWorktree(%s) created again = %v; want nil", interrupted, err)
+-	}
+-	if row, held := accountRowOf(t, h, interrupted); !held || !reflect.DeepEqual(row, wantFixed) {
+-		t.Errorf("row of %s created again over a surviving row = %v, %v; want %v", interrupted, row, held, wantFixed)
++	if row, held := accountRowOf(t, h, reused); held {
++		t.Errorf("row of %s over a surviving row = %v; want it dropped", reused, row)
+ 	}
+ 
+ 	const unregistered = "acct-unregistered"
+diff --git a/internal/battencli/overview.go b/internal/battencli/overview.go
+index b70ba3150..4bdc09840 100644
+--- a/internal/battencli/overview.go
++++ b/internal/battencli/overview.go
+@@ -689,8 +689,8 @@ with its state, its time and its cards. Below it come the Claude accounts
+ registered on this machine, each named by its letters and number, such as
+ A, B [1], with each usage window's use, reset, reading age and forecast, a
+ window the account's plan lacks named absent, a reading older than its window
+-marked stale and an active usage limit's block, then the account a new auto
+-worktree takes; they are read again every 30 seconds. Below them comes one
++marked stale and an active usage limit's block, then the account a fresh auto
++session takes; they are read again every 30 seconds. Below them comes one
+ orch line per orch -- the session's context reading against the soft and hard
+ thresholds, its cycle phase and cycle count -- for the worktree's own orch and
+ the orch of every beam below it; the prime's window shows every orch. It redraws
+diff --git a/internal/battencli/overviewaccounts.go b/internal/battencli/overviewaccounts.go
+index 2a28b4f7b..3f35b2b6e 100644
+--- a/internal/battencli/overviewaccounts.go
++++ b/internal/battencli/overviewaccounts.go
+@@ -24,7 +24,7 @@ const (
+ )
+ 
+ // AccountLines draws overview at now.
+-// It gives a heading, one line per account, one naming the account a new auto worktree takes, and one per warning.
++// It gives a heading, one line per account, one naming the account a fresh auto session takes, and one per warning.
+ // An account's line names it by its letters and number, then an active usage limit's block, then each window.
+ // A window shows its use, reset, reading age and forecast, with a reading older than its window marked stale.
+ // A window the account's plan lacks, or one the account never reported, is named as such.
+diff --git a/internal/battencli/overviewdobby.go b/internal/battencli/overviewdobby.go
+index d32d7e0dd..9e0cbc274 100644
+--- a/internal/battencli/overviewdobby.go
++++ b/internal/battencli/overviewdobby.go
+@@ -186,6 +186,13 @@ func dobbyTaskWait(task dobbyengine.WaitingTask, maxRuns int, hubMaxRuns *int, n
+ 	if task.AtHubMaxRuns && hubMaxRuns != nil {
+ 		reasons = append(reasons, fmt.Sprintf("%s %d", hubMaxRunsName(), *hubMaxRuns))
+ 	}
++	if wait := task.AccountWait; wait != nil {
++		reason := "account room on " + wait.Account
++		if wait.Forecast != "" {
++			reason += ", forecast " + wait.Forecast
++		}
++		reasons = append(reasons, reason)
++	}
+ 	if task.HubUnread {
+ 		reasons = append(reasons, "an unread "+hubMaxRunsName())
+ 	}
+diff --git a/internal/battencli/overviewdobby_test.go b/internal/battencli/overviewdobby_test.go
+index ca8bc57cb..aa01b79f0 100644
+--- a/internal/battencli/overviewdobby_test.go
++++ b/internal/battencli/overviewdobby_test.go
+@@ -48,6 +48,7 @@ func TestDobbyLines(t *testing.T) {
+ 					{Slug: "behind", FrontFirst: "fix"},
+ 					{Slug: "ahead", Dependencies: []string{"x"}, PlanAhead: true},
+ 					{Slug: "queued", Dependencies: []string{"x"}, PlanAhead: true, AtPlanAheadMax: true},
++					{Slug: "acct", AccountWait: &dobbyengine.AccountWait{Account: "A [1]", Forecast: "5h 92%, 7d 60%"}},
+ 				},
+ 			},
+ 			cells: map[string]RunCells{
+@@ -70,6 +71,7 @@ func TestDobbyLines(t *testing.T) {
+ 				"  behind   waits on front task fix runs first",
+ 				"  ahead    ready to start ahead of dependencies x",
+ 				"  queued   waits on runs ahead of their dependencies at beam.max_runs 2",
++				"  acct     waits on account room on A [1], forecast 5h 92%, 7d 60%",
+ 			},
+ 		},
+ 		{
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 0934b6054..10b26e05a 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -1773,7 +1773,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 	env.Command = c.commandDeps(location, slug, executable, locateTask)
+ 
+ 	c.beam = hubLandingSeams(location, slug)
+-	c.resolveAccount = ResolveWorktreeAccount
++	c.resolveAccount = CheckWorktreeAccount
+ 	c.dropAccountRow = dropWorktreeAccountRow
+ 	c.clientAttached = func() (bool, error) {
+ 		taskLocation, err := locateTask()
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index f85028d97..77cfb5efc 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -558,7 +558,10 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		Tasks:      func() ([]dobbyengine.TaskView, error) { return battencli.DobbyTasks(prime, boardDir, parents) },
+ 		LoadConfig: func() (dobbyengine.Config, error) { return dobbyengine.LoadConfig(dirs) },
+ 		HubSlots:   func() (dobbyengine.HubSlots, error) { return battencli.HubSlots(prime, geom, parents) },
+-		TaskLimit:  proc.ReadTaskLimit,
++		AdmitStart: func(slug string) (dobbyengine.StartAdmission, error) {
++			return battencli.AdmitTaskStart(prime, slug)
++		},
++		TaskLimit: proc.ReadTaskLimit,
+ 		StatusExists: func(slug string) (bool, error) {
+ 			return fileExists(shedrun.StatusFile(prime, slug))
+ 		},
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index d376ecb06..8646617bf 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -217,7 +217,7 @@
+ // each account by its letters and number, such as A, B [1],
+ // with each usage window's use, reset, reading age and forecast.
+ // A window the account's plan lacks is named absent, a reading older than its window is marked stale,
+-// and an active usage limit's block and the account a new auto worktree takes are shown.
++// and an active usage limit's block and the account a fresh auto session takes are shown.
+ // The envelope also carries `adopt_checks` and `adopt`, each absent when the hub holds no such record.
+ // An `adopt_checks` item holds the subject, its state, the tier in flight and the tiers done,
+ // and the paths of its log and output.
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index 42a061a81..4d3f8df3c 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -88,7 +88,7 @@ type HubSettings struct {
+ type HubAccounts struct {
+ 	// Accounts holds each registered account.
+ 	Accounts []HubAccount
+-	// Next names the account a new worktree that lets the engine pick would run under now, empty when none would.
++	// Next names the account a fresh session that lets the engine pick would run under now, empty when none would.
+ 	Next string
+ 	// NextReason says why Next is the pick, or why no account would be; empty when no account is registered.
+ 	NextReason string
+@@ -202,7 +202,7 @@ const (
+ 	farmLabel            = "Farm"
+ 	intakeLabel          = "Intake"
+ 	accountsLabel        = "Accounts"
+-	nextAccountLabel     = "New worktree's account"
++	nextAccountLabel     = "Fresh session's account"
+ 	warningLabel         = "Warning"
+ )
+ 
+@@ -256,7 +256,7 @@ const (
+ 	unnamedMachineText = "a machine whose name did not read"
+ 	// noProfilesText follows the default profiles label when the hub names none.
+ 	noProfilesText = "none"
+-	// noAccountText stands for the account a new worktree gets when none would.
++	// noAccountText stands for the account a fresh session gets when none would.
+ 	noAccountText = "none"
+ 	// unreportedWindowText follows the label of a usage window the account has not reported.
+ 	unreportedWindowText = "not reported"
+@@ -337,7 +337,7 @@ func (b boardView) settingCells(project Task) []string {
+ // hubSettingsTable is the hub settings table under the beams' table, and the blank line after it.
+ // Its rows are the gate slots, the farm, the intake, the default recipe and each recipe's default run profile.
+ // A row follows for each account registered on this machine.
+-// One row names the account a new worktree gets, and one row follows for each warning about the accounts.
++// One row names the account a fresh session gets, and one row follows for each warning about the accounts.
+ func (b boardView) hubSettingsTable() []string {
+ 	hub := b.modes.Hub
+ 	slots := unreadText
+@@ -401,7 +401,7 @@ func (b boardView) defaultProfilesText() string {
+ }
+ 
+ // accountRows are the hub settings table's rows of the accounts registered on this machine:
+-// one per account with its windows, one naming the account a new worktree gets and why, and one per warning.
++// one per account with its windows, one naming the account a fresh session gets and why, and one per warning.
+ // Accounts that did not read show one row saying so.
+ func (b boardView) accountRows() [][]string {
+ 	accounts := b.modes.Hub.Accounts
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index f8f324e2f..75250f418 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -193,7 +193,7 @@
+ // Each such row names the account by letters and number and any usage-limit block.
+ // It gives each usage window's use, reset, reading age and forecast.
+ // A reading older than its window is marked stale, and a window the plan lacks absent.
+-// A row names the account a new worktree gets with the reason, and a row follows per account warning.
++// A row names the account a fresh session gets with the reason, and a row follows per account warning.
+ // The hub's max runs is the same in every row, as a code span with no source.
+ // A value that did not read costs its own cell, and an unread hub's max runs costs that cell in every row.
+ // The own settings of an open beam the reader leaves out read as not read on this machine,
+diff --git a/internal/claudecli/cli.go b/internal/claudecli/cli.go
+index 2d3f371af..ea8fb31e5 100644
+--- a/internal/claudecli/cli.go
++++ b/internal/claudecli/cli.go
+@@ -191,7 +191,7 @@ time a usage limit blocks it until. Under each account come its usage windows, e
+ with its percentage, reset time, reading age and forecast at its horizon, a window
+ the account's plan lacks named absent and a reading older than its window marked
+ stale; then the sessions active on it per kind, and its open reservations. Its last
+-line names the account a new auto worktree would take now, and why. It first
++line names the account a fresh auto session would take now, and why. It first
+ migrates a machine file that still holds the retired claude.accounts list into the
+ machine's account registry.
+ 
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 57a4a320b..7090fed92 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -117,6 +117,11 @@
+ //   - While fewer than `beam.task_headroom` cgroup tasks are free, the tick starts no task.
+ //     The hold only delays starts, never a pass of a run already started.
+ //     `beam.task_headroom: 0`, a nil seam and a limit that does not read hold nothing.
++//   - A start also needs a Claude account to admit it: once every other hold has let a task through,
++//     the start step asks Deps.AdmitStart to admit and reserve its session, and a nil seam admits every start.
++//     A refusal spawns no pass and sets no backoff; the task waits with StartState.AccountWait,
++//     which the view shows with the account and its forecast, and the next tick asks again.
++//     An error of the seam is a refused start.
+ //   - A first pass refused for a covering pause is no refused start and waits for the lift.
+ //     A first pass whose catch-up could not reach origin is no refused start either:
+ //     it owes the catch-up from origin, and the task starts once the catch-up succeeds.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index dc7c96be6..e9b298a41 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -167,6 +167,11 @@ type Deps struct {
+ 	// It is read only when a start or a parked run's resume is about to go ahead;
+ 	// a nil HubSlots caps nothing beyond beam.max_runs.
+ 	HubSlots func() (HubSlots, error)
++	// AdmitStart asks the account capability to admit and reserve one session for the run of the task slug.
++	// The session is on the account the task resolves to.
++	// It is asked once every other hold has let the task's start through, and a refusal leaves the task waiting.
++	// A nil AdmitStart admits every start.
++	AdmitStart func(slug string) (StartAdmission, error)
+ 	// TaskLimit reads the cgroup task limit the dobby sits under, `proc.ReadTaskLimit` in production;
+ 	// found is false where none reads; a nil TaskLimit holds no start.
+ 	TaskLimit func() (limit proc.TaskLimit, found bool)
+@@ -783,6 +788,7 @@ func (d *daemon) standingMove() string {
+ // That is logged once per episode,
+ // and the state record's upkeep and the landing count go on.
+ // The adopt hold holds the scheduling the same way, and the beam's landing step too.
++// A tick that holds the scheduling asks no task for account room, so it clears every recorded account wait.
+ // An error of the description step is logged once per episode and holds neither the tidy step nor the landing step.
+ // The intake step runs on every tick but under the adopt hold, and its error is logged once per episode too.
+ // The tick it read is recorded as the tick's last act, so the tick's end covers every step after the intake step.
+@@ -854,6 +860,8 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 		if err := d.startReady(ctx, now); err != nil {
+ 			return err
+ 		}
++	} else if err := d.clearEveryAccountWait(); err != nil {
++		return err
+ 	}
+ 	if err := d.countLandings(now); err != nil {
+ 		return err
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index 26f3127fa..fc6e5d180 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -134,25 +134,29 @@ func readyToStart(task TaskView, here string, covered bool) bool {
+ // It starts the front task itself once it is released.
+ // Runs in flight that fill beam.max_runs or beam.hub_max_runs do not hold that start.
+ // The plan-ahead bound still holds it when it is a plan-ahead start.
++// Once every hold has let a task through, Deps.AdmitStart asks for an account to admit and reserve its session.
++// A refusal leaves the task waiting for the next tick with no backoff, and an error is a refused start.
++// A task that is not asked in a tick has its recorded account wait cleared.
++// Another hold then holds it.
+ // While the beam is flagged ready, the step starts no task at all.
+ // Nor does it while the catch-up from origin is owed, which a first pass read earlier in the tick can owe.
+ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 	if d.catchUpOwed {
+-		return nil
++		return d.clearEveryAccountWait()
+ 	}
+ 	cfg, err := d.deps.LoadConfig()
+ 	if err != nil {
+ 		return fmt.Errorf("load beam.yaml: %w", err)
+ 	}
+ 	if cfg.MaxRuns == 0 {
+-		return nil
++		return d.clearEveryAccountWait()
+ 	}
+ 	tasks, err := d.deps.Tasks()
+ 	if err != nil {
+ 		return fmt.Errorf("read the board: %w", err)
+ 	}
+ 	if d.holdReadyBeam(ctx, tasks) {
+-		return nil
++		return d.clearEveryAccountWait()
+ 	}
+ 	current, _, err := ReadState(d.geom.StatePath)
+ 	if err != nil {
+@@ -171,6 +175,7 @@ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 	var hub *HubSlots
+ 	// A task put ahead of the queue appears twice in candidates, so one whose start was refused is not tried again.
+ 	tried := map[string]bool{}
++	asked := map[string]bool{}
+ 	for i, task := range candidates {
+ 		if running >= cfg.MaxRuns && !pastMaxRuns {
+ 			break
+@@ -224,6 +229,11 @@ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 				break
+ 			}
+ 		}
++		asked[task.Slug] = true
++		if !d.admitStart(task, attempt, now) {
++			tried[task.Slug] = true
++			continue
++		}
+ 		running++
+ 		if startsAhead(task) {
+ 			aheadRuns++
+@@ -231,6 +241,7 @@ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 		tried[task.Slug] = true
+ 		d.startFirstPass(task, now)
+ 	}
++	d.clearStaleAccountWaits(current.Starts, asked)
+ 	if len(d.flights) > 0 {
+ 		d.busy = true
+ 	}
+@@ -557,6 +568,90 @@ func countsAhead(run RunView, record State) bool {
+ 	return !record.Runs[run.Slug].OwnedElsewhere && !run.EntryEnded && (run.AheadMarked || run.DependencyPending)
+ }
+ 
++// StartAdmission is the answer of Deps.AdmitStart to a start.
++type StartAdmission struct {
++	// Admitted reports whether an account admitted the session and reserved it for the run.
++	Admitted bool
++	// Account is the account as views name it, such as `A [1]`.
++	Account string
++	// Forecast is the account's forecast, such as `5h 82%, 7d 60%`.
++	Forecast string
++	// Reason is why no account admits the session.
++	Reason string
++}
++
++// admitStart reports whether an account admits the first pass of task, asking Deps.AdmitStart.
++// A nil Deps.AdmitStart admits every start.
++// An error is a refused start with a backoff.
++// A refusal records the wait in the task's start record with no backoff and logs one line per episode,
++// so the task is asked again on the next tick.
++// attempt is the task's start record as the tick read it.
++func (d *daemon) admitStart(task TaskView, attempt StartState, now time.Time) bool {
++	if d.deps.AdmitStart == nil {
++		return true
++	}
++	admission, err := d.deps.AdmitStart(task.Slug)
++	if err != nil {
++		d.refusedStart(task.Slug, task.Fingerprint, err.Error(), now)
++		return false
++	}
++	if admission.Admitted {
++		if attempt.AccountWait != nil {
++			err := d.updateStart(task.Slug, func(s *StartState) { s.AccountWait = nil })
++			if err != nil {
++				logger.Warn("dobbyengine: the account wait could not be cleared", "slug", task.Slug, "error", err)
++			}
++		}
++		return true
++	}
++	wait := AccountWait{Account: admission.Account, Forecast: admission.Forecast, Reason: admission.Reason}
++	if attempt.AccountWait != nil && *attempt.AccountWait == wait {
++		return false
++	}
++	err = d.updateStart(task.Slug, func(s *StartState) {
++		if s.EntryFingerprint != task.Fingerprint {
++			*s = StartState{}
++		}
++		s.EntryFingerprint, s.AccountWait = task.Fingerprint, &wait
++	})
++	if err != nil {
++		logger.Warn("dobbyengine: the account wait could not be recorded", "slug", task.Slug, "error", err)
++		return false
++	}
++	if attempt.AccountWait == nil {
++		line := fmt.Sprintf("hold start %s: waiting for account room on %s", task.Slug, wait.Account)
++		if wait.Forecast != "" {
++			line += fmt.Sprintf(" (%s)", wait.Forecast)
++		}
++		d.logLine(now, line)
++	}
++	return false
++}
++
++// clearEveryAccountWait clears the recorded account wait of every start record, for a tick that asks no task.
++// It returns an error when the state record does not read.
++func (d *daemon) clearEveryAccountWait() error {
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		return err
++	}
++	d.clearStaleAccountWaits(current.Starts, nil)
++	return nil
++}
++
++// clearStaleAccountWaits clears the account wait of each start record in starts whose task was not asked in this tick.
++// Such a task is held by something else, which its record must not hide behind a wait for account room.
++func (d *daemon) clearStaleAccountWaits(starts map[string]StartState, asked map[string]bool) {
++	for slug, start := range starts {
++		if start.AccountWait == nil || asked[slug] {
++			continue
++		}
++		if err := d.updateStart(slug, func(s *StartState) { s.AccountWait = nil }); err != nil {
++			logger.Warn("dobbyengine: the stale account wait could not be cleared", "slug", slug, "error", err)
++		}
++	}
++}
++
+ // startFirstPass spawns the first pass of task, a full pass, and keeps it as a flight.
+ // A spawn that fails is a refused start with the spawn error as its text.
+ func (d *daemon) startFirstPass(task TaskView, now time.Time) {
+@@ -692,7 +787,7 @@ func (d *daemon) updateStart(slug string, mutate func(*StartState)) error {
+ 		st := s.Starts[slug]
+ 		mutate(&st)
+ 		switch {
+-		case st.NextTry.IsZero() && st.Interval == 0 && len(st.Noticed) == 0 && st.Refusal == "" && st.EntryFingerprint == "":
++		case st.NextTry.IsZero() && st.Interval == 0 && len(st.Noticed) == 0 && st.Refusal == "" && st.EntryFingerprint == "" && st.AccountWait == nil:
+ 			delete(s.Starts, slug)
+ 		default:
+ 			if s.Starts == nil {
+diff --git a/internal/dobbyengine/starts_test.go b/internal/dobbyengine/starts_test.go
+index 46d431c6e..84c678856 100644
+--- a/internal/dobbyengine/starts_test.go
++++ b/internal/dobbyengine/starts_test.go
+@@ -11,6 +11,8 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/google/go-cmp/cmp"
++
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -686,6 +688,130 @@ func TestStartReady_RefusalsAndBackoff(t *testing.T) {
+ 	})
+ }
+ 
++func TestStartReady_AccountAdmission(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	refusal := StartAdmission{Account: "A [1]", Forecast: "5h 82%, 7d 60%", Reason: "every account is over its limit"}
++	wantWait := &AccountWait{Account: "A [1]", Forecast: "5h 82%, 7d 60%", Reason: "every account is over its limit"}
++
++	t.Run("a refusal holds the start without backoff, shows in the view, and the next admission starts the pass", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t)
++		lines := h.recordLog()
++		h.fake.tasks = []TaskView{readyTask("a")}
++		admission := refusal
++		asks := 0
++		h.d.deps.AdmitStart = func(slug string) (StartAdmission, error) {
++			asks++
++			return admission, nil
++		}
++
++		h.tick(true)
++		h.tick(true)
++
++		if len(h.fake.spawned) != 0 || asks != 2 {
++			t.Fatalf("passes, asks while refused = %d, %d; want no pass and one ask per tick, 2", len(h.fake.spawned), asks)
++		}
++		record := h.stateRecord().Starts["a"]
++		if diff := cmp.Diff(wantWait, record.AccountWait); diff != "" {
++			t.Errorf("start record account wait mismatch (-want +got):\n%s", diff)
++		}
++		if record.EntryFingerprint != "a-v1" || !record.NextTry.IsZero() || record.Refusal != "" {
++			t.Errorf("start record = %+v; want the entry's fingerprint and no backoff or refusal", record)
++		}
++		wantLog := []string{"hold start a: waiting for account room on A [1] (5h 82%, 7d 60%)"}
++		if !slices.Equal(*lines, wantLog) {
++			t.Errorf("log lines = %q; want %q", *lines, wantLog)
++		}
++		if len(h.fake.notices) != 0 {
++			t.Errorf("notices = %q; want none for a wait for account room", h.fake.notices)
++		}
++
++		admission = StartAdmission{Admitted: true}
++		h.tick(true)
++		if len(h.fake.spawnsOf("a")) != 1 {
++			t.Fatalf("passes of the task once admitted = %d; want the start, 1", len(h.fake.spawnsOf("a")))
++		}
++		if got := h.stateRecord().Starts["a"].AccountWait; got != nil {
++			t.Errorf("start record account wait after the start = %+v; want none", got)
++		}
++	})
++
++	t.Run("a refusal does not stop a later task another account admits", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t)
++		h.fake.tasks = []TaskView{readyTask("a"), readyTask("b")}
++		h.d.deps.AdmitStart = func(slug string) (StartAdmission, error) {
++			if slug == "a" {
++				return refusal, nil
++			}
++			return StartAdmission{Admitted: true}, nil
++		}
++
++		h.tick(true)
++
++		if len(h.fake.spawnsOf("a")) != 0 || len(h.fake.spawnsOf("b")) != 1 {
++			t.Errorf("first passes = %+v; want only b", h.fake.spawned)
++		}
++	})
++
++	holds := []struct {
++		name string
++		hold func(h *passHarness)
++	}{
++		{"runs in flight filling beam.max_runs", func(h *passHarness) {
++			h.fake.maxRuns = 1
++			h.fake.runs = []RunView{runningRun("r")}
++		}},
++		{"beam.max_runs 0", func(h *passHarness) { h.fake.maxRuns = 0 }},
++		{"a beam flagged ready", func(h *passHarness) {
++			h.d.deps.BeamReady = func() (bool, error) { return true, nil }
++		}},
++		{"a catch-up the tick comes to owe", func(h *passHarness) {
++			h.d.deps.CatchUp = fakeCatchUpDeps(func() error { return nil })
++			h.fake.runs = []RunView{handOverRun("r", true)}
++		}},
++		{"a catch-up that stands owed", func(h *passHarness) {
++			h.d.deps.CatchUp = fakeCatchUpDeps(func() error { return ErrOriginUnreachable })
++			h.d.catchUpOwed = true
++		}},
++	}
++	for _, tt := range holds {
++		t.Run("a task then held by "+tt.name+" loses its recorded wait for account room", func(t *testing.T) {
++			t.Parallel()
++			h := newPassHarness(t)
++			h.fake.tasks = []TaskView{readyTask("a")}
++			h.d.deps.AdmitStart = func(string) (StartAdmission, error) { return refusal, nil }
++
++			h.tick(true)
++			if h.stateRecord().Starts["a"].AccountWait == nil {
++				t.Fatalf("start record account wait after the refusal = nil; want the wait recorded")
++			}
++
++			tt.hold(h)
++			h.tick(true)
++
++			if got := h.stateRecord().Starts["a"].AccountWait; got != nil {
++				t.Errorf("start record account wait under the hold = %+v; want none", got)
++			}
++		})
++	}
++
++	t.Run("an error of the seam is a refused start with a backoff", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t)
++		h.fake.tasks = []TaskView{readyTask("a")}
++		h.d.deps.AdmitStart = func(string) (StartAdmission, error) { return StartAdmission{}, errors.New("account store unreadable") }
++
++		h.tick(true)
++
++		record := h.stateRecord().Starts["a"]
++		if len(h.fake.spawned) != 0 || record.Refusal != "account store unreadable" || record.NextTry.IsZero() || record.AccountWait != nil {
++			t.Errorf("passes, start record = %d, %+v; want no pass and a refusal with a backoff", len(h.fake.spawned), record)
++		}
++	})
++}
++
+ func TestStartReady_TaskLimitHold(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index a0492df85..13b42cdeb 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -135,6 +135,19 @@ type StartState struct {
+ 	Refusal string `json:"refusal,omitempty"`
+ 	// EntryFingerprint is the fingerprint of the board entry the last attempt read.
+ 	EntryFingerprint string `json:"entry_fingerprint,omitempty"`
++	// AccountWait is the wait for account room that holds the task's start, nil while no account refuses it.
++	AccountWait *AccountWait `json:"account_wait,omitempty"`
++}
++
++// AccountWait is a start held because no Claude account admits the task's session.
++// It carries no backoff: the start step asks again on every tick.
++type AccountWait struct {
++	// Account is the account as views name it, such as `A [1]`.
++	Account string `json:"account"`
++	// Forecast is the account's forecast, such as `5h 82%, 7d 60%`.
++	Forecast string `json:"forecast,omitempty"`
++	// Reason is why no account admits the session.
++	Reason string `json:"reason,omitempty"`
+ }
+ 
+ // TidyState is the board-tidy agent in flight.
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 76d775d57..9767e68b2 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -11,7 +11,7 @@ run_watch: "stops"  # per task: which changes of a task's run dobby mails the or
+ window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request
+ plan_ahead: true  # per task: whether dobby may start a released task before its dependencies land, once each one's plan is approved: true or false; only a task whose recipe waits for its dependencies at a Dependency-Await row and needs no Discussion starts so, and a dependency that itself started ahead of its own holds the task back; decided like beam.pull_request
+ gate_host: "auto"  # per task: where the gate's tier runs of the task's worktree go: auto (the machine expected to finish the run first, this one or a connected farm), local (this machine, never asking the farm) or farm (the farm's slots alone, and this machine while no farm is connected or when the tier cannot go to a farm); lym gate test --host overrides it for one call; decided like beam.pull_request
+-account: "auto"  # per task: the Claude account the worktree's sessions run under: auto (the account the forecast pick of claude.pacing ranks first among those the hub's letters map to, picked when the worktree's account is first resolved) or a letter of claude.account_letters, such as B, which each machine maps to its own account number with claude.account_numbers; default and an account number from 1 to 26, which an older build wrote, read as auto and as the letter at that position; the prime's and a beam's own orch runs under its own value, else the nearest place above's; a task runs under its entry's account, else the nearest place's beam.task_account, else its beam.account, looked up at each launch, and a task's own beam.yaml never sets it; lym claude account set <letter> run in a task worktree pins that task to the letter on this machine, and set auto clears the pin
++account: "auto"  # per task: the Claude account the worktree's sessions run under: auto (picked for each fresh session by the forecast, among the accounts the hub's letters map to on this machine) or a letter of claude.account_letters, such as B, which each machine maps to its own account number with claude.account_numbers; the prime's and a beam's own orch runs under its own value, else the nearest place above's; a task runs under its entry's account, else the nearest place's beam.task_account, else its beam.account, looked up at each launch, and a task's own beam.yaml never sets it; lym claude account set <letter> run in a task worktree pins that task to the letter on this machine, and set auto clears the pin
+ task_account: ""  # per task: the Claude account the tasks below this place run under, apart from beam.account, which then decides only this place's own orch: "" (the tasks follow beam.account), auto or a letter of claude.account_letters; set only in the prime's or a beam's beam.yaml, and refused in a board entry's run_settings, where a plain project or a task sets its tasks' account through its account field
+ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time, and under beam.autonomy true or full chases the orch about it in place of the notice; 0 sends neither
+ gate_hold_min: 90  # the minutes the gate-hold bound is for a holder with no tier or a tier with no gate.tiers.<tier>.timeout_min, and under beam.autonomy true or full the minutes of awake time a run's verify runs before dobby chases the orch about it; at least 1
+diff --git a/internal/dobbyengine/view.go b/internal/dobbyengine/view.go
+index ba9bd857a..2cfab5e83 100644
+--- a/internal/dobbyengine/view.go
++++ b/internal/dobbyengine/view.go
+@@ -93,11 +93,14 @@ type WaitingTask struct {
+ 	FrontFirst string `json:"front_first,omitempty"`
+ 	// ReadyHold reports whether the beam is flagged ready, which holds every start of the worktree back.
+ 	ReadyHold bool `json:"ready_hold,omitempty"`
++	// AccountWait is the wait for account room that holds the task's start, nil when no account refuses it.
++	// A task in that wait takes no slot.
++	AccountWait *AccountWait `json:"account_wait,omitempty"`
+ }
+ 
+ // Ready reports whether nothing holds the task back, so the dobby starts it on its next tick.
+ func (w WaitingTask) Ready() bool {
+-	return (len(w.Dependencies) == 0 || w.PlanAhead) && !w.OwnedElsewhere && !w.Paused && w.HeldBy == "" && w.StartRefusal == "" && w.NextTry.IsZero() && !w.AtMaxRuns && !w.AtPlanAheadMax && !w.AtHubMaxRuns && !w.HubUnread && w.FrontFirst == "" && !w.ReadyHold
++	return (len(w.Dependencies) == 0 || w.PlanAhead) && !w.OwnedElsewhere && !w.Paused && w.HeldBy == "" && w.StartRefusal == "" && w.NextTry.IsZero() && !w.AtMaxRuns && !w.AtPlanAheadMax && !w.AtHubMaxRuns && !w.HubUnread && w.FrontFirst == "" && !w.ReadyHold && w.AccountWait == nil
+ }
+ 
+ // ViewInput is everything one view is built from.
+@@ -134,6 +137,7 @@ type ViewInput struct {
+ // An open front task of the worktree holds every other waiting task back and takes no slot under either cap,
+ // but the plan-ahead bound still holds it.
+ // While the record carries the ready hold, every waiting task is held and none takes a slot.
++// A task whose start record carries an account wait for the entry as it now reads is held and takes no slot either.
+ func BuildView(in ViewInput) View {
+ 	view := View{Alive: in.Alive, MaxRuns: in.Config.MaxRuns, Runs: []ViewRun{}, Waiting: []WaitingTask{}, CatchUp: in.Record.CatchUp}
+ 	// A done run whose driver lock is held has a pass in flight, which keeps it in the scheduler's list and so in its slot count.
+@@ -188,12 +192,13 @@ func BuildView(in ViewInput) View {
+ 		}
+ 		if attempt, found := in.Record.Starts[task.Slug]; found && attempt.EntryFingerprint == task.Fingerprint {
+ 			waiting.Refusal = attempt.Refusal
++			waiting.AccountWait = attempt.AccountWait
+ 			if in.Now.Before(attempt.NextTry) {
+ 				waiting.NextTry = attempt.NextTry
+ 			}
+ 		}
+ 		isFront := frontOpen && task.Slug == front.Slug
+-		if !heldByEntry(task, covered) && waiting.NextTry.IsZero() && waiting.FrontFirst == "" && !isFront && !waiting.ReadyHold {
++		if !heldByEntry(task, covered) && waiting.NextTry.IsZero() && waiting.FrontFirst == "" && !isFront && !waiting.ReadyHold && waiting.AccountWait == nil {
+ 			waiting.AtMaxRuns = slots <= 0
+ 			waiting.AtPlanAheadMax = !waiting.AtMaxRuns && startsAhead(task) && ahead >= in.Config.MaxRuns
+ 			if !waiting.AtPlanAheadMax {
+diff --git a/internal/dobbyengine/view_test.go b/internal/dobbyengine/view_test.go
+index 4a2879d12..f3e8effdd 100644
+--- a/internal/dobbyengine/view_test.go
++++ b/internal/dobbyengine/view_test.go
+@@ -282,6 +282,20 @@ func TestBuildView(t *testing.T) {
+ 				{Slug: "second", ReadyHold: true},
+ 			}},
+ 		},
++		{
++			name: "ATaskWaitingForAccountRoomIsNotReadyAndTakesNoSlot",
++			mutate: func(in *ViewInput) {
++				in.Config.MaxRuns = 1
++				in.Record.Starts = map[string]StartState{
++					"held": {EntryFingerprint: "held-v1", AccountWait: &AccountWait{Account: "A [1]", Forecast: "5h 82%, 7d 60%"}},
++				}
++				in.Tasks = []TaskView{readyTask("held"), readyTask("ready")}
++			},
++			want: View{Alive: true, MaxRuns: 1, Runs: []ViewRun{}, Waiting: []WaitingTask{
++				{Slug: "held", AccountWait: &AccountWait{Account: "A [1]", Forecast: "5h 82%, 7d 60%"}},
++				{Slug: "ready"},
++			}},
++		},
+ 		{
+ 			name: "ACatchUpWaitInTheRecordShowsInTheView",
+ 			mutate: func(in *ViewInput) {
+@@ -324,6 +338,9 @@ func TestBuildView(t *testing.T) {
+ 				t.Errorf("BuildView() mismatch (-want +got):\n%s", diff)
+ 			}
+ 			for _, waiting := range got.Waiting {
++				if waiting.AccountWait != nil && waiting.Ready() {
++					t.Errorf("Ready() of %q = true; want false while it waits for account room", waiting.Slug)
++				}
+ 				if (waiting.AtHubMaxRuns || waiting.HubUnread) && waiting.Ready() {
+ 					t.Errorf("Ready() of %q = true; want false while the hub holds it", waiting.Slug)
+ 				}
+diff --git a/internal/hubgeom/beammodes.go b/internal/hubgeom/beammodes.go
+index cfa18d23c..d8cf285d5 100644
+--- a/internal/hubgeom/beammodes.go
++++ b/internal/hubgeom/beammodes.go
+@@ -320,7 +320,8 @@ func farmText(farm gateslot.FarmConfig) string {
+ }
+ 
+ // ReadAccountOverview reads the accounts an engine keeps for the hub of prime on this machine, through the prime's dirs:
+-// every registered account with its letters, number, windows and forecasts, and the account a new auto worktree takes.
++// every registered account with its letters, number, windows and forecasts,
++// and the account a fresh auto session takes.
+ // kept is false when no engine keeps accounts.
+ func ReadAccountOverview(prime *lymcwd.Location) (overview shuttleengine.AccountOverview, kept bool, err error) {
+ 	keeper, ok := shuttleengines.AccountKeeper(fabricengine.ConfigDirs(prime), EngineWorktree(prime))
+diff --git a/internal/landingshed/prreview_session_test.go b/internal/landingshed/prreview_session_test.go
+index 99a5b28cc..b3f1ef64a 100644
+--- a/internal/landingshed/prreview_session_test.go
++++ b/internal/landingshed/prreview_session_test.go
+@@ -176,7 +176,7 @@ func recordComparison(want pullrequest.Record) []cmp.Option {
+ 	if want.StrandGUID != "" {
+ 		return nil
+ 	}
+-	return []cmp.Option{cmpopts.IgnoreFields(pullrequest.Record{}, "StrandGUID", "StrandName", "SessionID", "Engine")}
++	return []cmp.Option{cmpopts.IgnoreFields(pullrequest.Record{}, "StrandGUID", "StrandName", "SessionID", "Engine", "RunDir")}
+ }
+ 
+ func TestPRReview_Session(t *testing.T) {
+@@ -270,9 +270,13 @@ func TestPRReview_Session(t *testing.T) {
+ 				if err != nil || !found {
+ 					t.Fatalf("ReadRecord() = %+v, %v, %v; want the record", got, found, err)
+ 				}
++				if got.RunDir == "" {
++					t.Errorf("record RunDir is empty; want the run directory of the started session")
++				}
+ 				want := pullrequest.Record{
+ 					Number: 7, URL: recordedURL, Base: "main", Head: "task", GatedHead: "head-new",
+ 					StrandGUID: firstGUID, StrandName: tmuxrec.Shortname + ":pr-reviewer", SessionID: tmuxrec.SessionID, Engine: "claude",
++					RunDir: got.RunDir,
+ 				}
+ 				if diff := cmp.Diff(want, got); diff != "" {
+ 					t.Errorf("record mismatch (-want +got):\n%s", diff)
+@@ -426,6 +430,9 @@ func TestPRReview_Session(t *testing.T) {
+ 				if got := s.session.Engine.LastSpec.ResumeSessionID; got != tmuxrec.SessionID {
+ 					t.Errorf("resume ResumeSessionID = %q; want the session the first start recorded", got)
+ 				}
++				if got := s.session.Engine.LastSpec.ResumeRunDir; got == "" {
++					t.Errorf("resume ResumeRunDir is empty; want the run directory the first start recorded")
++				}
+ 			},
+ 		},
+ 		{
+diff --git a/internal/landingshed/prsession.go b/internal/landingshed/prsession.go
+index 6b7e9b4fb..9aef859a9 100644
+--- a/internal/landingshed/prsession.go
++++ b/internal/landingshed/prsession.go
+@@ -75,6 +75,10 @@ func (p *PRReview) ensureSession(ctx context.Context, rec pullrequest.Record) (p
+ 		return rec, err
+ 	}
+ 	spec.ResumeSessionID = rec.SessionID
++	// The record travels with the pair's push, so its run directory may belong to another machine or be swept.
++	if _, statErr := os.Stat(rec.RunDir); statErr == nil {
++		spec.ResumeRunDir = rec.RunDir
++	}
+ 	result, err := pr.Sessions.StartSession(spec)
+ 	if err != nil {
+ 		if terr := transientFailure(ctx, p.name, "start the PR-Review session", err); terr != nil {
+@@ -85,9 +89,9 @@ func (p *PRReview) ensureSession(ctx context.Context, rec pullrequest.Record) (p
+ 	if err := pr.RegisterSession(result.StrandGUID); err != nil {
+ 		logger.Warn("landingshed: could not register the PR-Review session's process, so a teardown will not end it", "row", p.name, "strand", result.StrandGUID, "cause", err)
+ 	}
+-	rec.StrandGUID, rec.StrandName, rec.SessionID, rec.Engine = result.StrandGUID, result.StrandName, result.SessionID, result.Engine
++	rec.StrandGUID, rec.StrandName, rec.SessionID, rec.Engine, rec.RunDir = result.StrandGUID, result.StrandName, result.SessionID, result.Engine, result.RunDir
+ 	err = p.updateRecord(func(r *pullrequest.Record) {
+-		r.StrandGUID, r.StrandName, r.SessionID, r.Engine = rec.StrandGUID, rec.StrandName, rec.SessionID, rec.Engine
++		r.StrandGUID, r.StrandName, r.SessionID, r.Engine, r.RunDir = rec.StrandGUID, rec.StrandName, rec.SessionID, rec.Engine, rec.RunDir
+ 	})
+ 	if err != nil {
+ 		// A session the record does not name could never be found again, and the re-entry would start a second one.
+diff --git a/internal/loomshed/samplersession.go b/internal/loomshed/samplersession.go
+index 5e38d88ed..143ff18ca 100644
+--- a/internal/loomshed/samplersession.go
++++ b/internal/loomshed/samplersession.go
+@@ -8,6 +8,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"os"
+ 	"strings"
+ 	"time"
+ 
+@@ -215,6 +216,10 @@ func (r *samplerRun) ensureSession(ctx context.Context, rec samplerengine.Record
+ 		return rec, &samplerHalt{reason: fmt.Sprintf("the sampler session's spec could not be built: %v; way forward: fix the agent with lym config sampler --set agent=<model-spec> from the prime, or restore the stencil, then run lym loom resume", err)}
+ 	}
+ 	spec.ResumeSessionID = rec.SessionID
++	// The record travels with the pair's push, so its run directory may belong to another machine or be swept.
++	if _, statErr := os.Stat(rec.RunDir); statErr == nil {
++		spec.ResumeRunDir = rec.RunDir
++	}
+ 	result, err := r.deps.Sessions.StartSession(spec)
+ 	if err != nil {
+ 		if terr := r.transientFailure(ctx, "start the sampler session", err); terr != nil {
+@@ -226,9 +231,9 @@ func (r *samplerRun) ensureSession(ctx context.Context, rec samplerengine.Record
+ 		logger.Warn("loomshed: could not register the sampler session's process, so a teardown will not end it", "row", r.name, "strand", result.StrandGUID, "cause", err)
+ 	}
+ 	r.guid, r.rowStopped = result.StrandGUID, false
+-	rec.StrandGUID, rec.StrandName, rec.SessionID, rec.Engine = result.StrandGUID, result.StrandName, result.SessionID, result.Engine
++	rec.StrandGUID, rec.StrandName, rec.SessionID, rec.Engine, rec.RunDir = result.StrandGUID, result.StrandName, result.SessionID, result.Engine, result.RunDir
+ 	err = samplerengine.UpdateRecord(r.deps.RecordPath, r.deps.RecordLockPath, func(stored *samplerengine.Record) {
+-		stored.StrandGUID, stored.StrandName, stored.SessionID, stored.Engine = rec.StrandGUID, rec.StrandName, rec.SessionID, rec.Engine
++		stored.StrandGUID, stored.StrandName, stored.SessionID, stored.Engine, stored.RunDir = rec.StrandGUID, rec.StrandName, rec.SessionID, rec.Engine, rec.RunDir
+ 	})
+ 	if err != nil {
+ 		// A session the record does not name could never be found again, and the re-entry would start a second one.
+diff --git a/internal/loomshed/samplersession_test.go b/internal/loomshed/samplersession_test.go
+index 616cc5b44..019f643e4 100644
+--- a/internal/loomshed/samplersession_test.go
++++ b/internal/loomshed/samplersession_test.go
+@@ -22,13 +22,15 @@ import (
+ 
+ // fakeSamplerSessions is a SamplerSessions that records every start with its resume id and every stop, and keeps a live set.
+ type fakeSamplerSessions struct {
+-	mu       sync.Mutex
+-	live     map[string]bool
+-	resumes  []string
+-	stops    []string
+-	started  int
+-	startErr error
+-	onStart  func()
++	mu      sync.Mutex
++	live    map[string]bool
++	resumes []string
++	// resumeRunDirs holds the run directory each start named for its resume, in start order.
++	resumeRunDirs []string
++	stops         []string
++	started       int
++	startErr      error
++	onStart       func()
+ }
+ 
+ var _ SamplerSessions = (*fakeSamplerSessions)(nil)
+@@ -37,12 +39,13 @@ func (f *fakeSamplerSessions) StartSession(spec shuttleengine.Spec) (shuttleengi
+ 	f.mu.Lock()
+ 	defer f.mu.Unlock()
+ 	f.resumes = append(f.resumes, spec.ResumeSessionID)
++	f.resumeRunDirs = append(f.resumeRunDirs, spec.ResumeRunDir)
+ 	if f.startErr != nil {
+ 		return shuttleengine.OpenResult{}, f.startErr
+ 	}
+ 	f.started++
+ 	suffix := string(rune('0' + f.started))
+-	result := shuttleengine.OpenResult{StrandGUID: "guid-" + suffix, StrandName: "strand-" + suffix, SessionID: "session-" + suffix, Engine: "claude"}
++	result := shuttleengine.OpenResult{StrandGUID: "guid-" + suffix, StrandName: "strand-" + suffix, SessionID: "session-" + suffix, Engine: "claude", RunDir: "run-" + suffix}
+ 	f.live[result.StrandGUID] = true
+ 	if f.onStart != nil {
+ 		f.onStart()
+@@ -215,7 +218,8 @@ func TestSamplerSession(t *testing.T) {
+ 	dirtyCheckout := [][]string{{"main.go"}}
+ 	invalidRecord := []discussionparser.Finding{{Check: "decision-ids", Detail: "decision D2 is missing"}}
+ 	const gone = "guid-old"
+-	recorded := samplerengine.Record{StrandGUID: gone, StrandName: "strand-old", SessionID: "session-old", Engine: "claude"}
++	resumeRunDir := t.TempDir()
++	recorded := samplerengine.Record{StrandGUID: gone, StrandName: "strand-old", SessionID: "session-old", Engine: "claude", RunDir: "run-old"}
+ 	flagged := func(rec samplerengine.Record, stamp int) samplerengine.Record {
+ 		rec.DoneStamp = stamp
+ 		return rec
+@@ -237,8 +241,8 @@ func TestSamplerSession(t *testing.T) {
+ 			name:    "first entry starts one session and records it",
+ 			wantErr: "cancelled", wantResumes: []string{""},
+ 			check: func(t *testing.T, w *samplerWorld) {
+-				if got := w.record(); got.StrandGUID != "guid-1" || got.StrandName != "strand-1" || got.SessionID != "session-1" || got.Engine != "claude" {
+-					t.Errorf("record = %+v; want the started session recorded", got)
++				if got := w.record(); got.StrandGUID != "guid-1" || got.StrandName != "strand-1" || got.SessionID != "session-1" || got.Engine != "claude" || got.RunDir != "run-1" {
++					t.Errorf("record = %+v; want the started session recorded with its run directory", got)
+ 				}
+ 			},
+ 		},
+@@ -248,12 +252,29 @@ func TestSamplerSession(t *testing.T) {
+ 			wantErr: "cancelled",
+ 		},
+ 		{
+-			name:    "a recorded session id whose strand is gone is resumed and the new strand re-recorded",
++			name: "a recorded session id whose strand is gone is resumed and the new strand re-recorded",
++			setup: func(w *samplerWorld) {
++				held := recorded
++				held.RunDir = resumeRunDir
++				w.writeRecord(held)
++			},
++			wantErr: "cancelled", wantResumes: []string{"session-old"},
++			check: func(t *testing.T, w *samplerWorld) {
++				if got := w.record(); got.StrandGUID != "guid-1" || got.SessionID != "session-1" || got.RunDir != "run-1" {
++					t.Errorf("record = %+v; want the resumed strand recorded with its run directory", got)
++				}
++				if !slices.Equal(w.sessions.resumeRunDirs, []string{resumeRunDir}) {
++					t.Errorf("resume run directories = %q; want the recorded one, %q", w.sessions.resumeRunDirs, resumeRunDir)
++				}
++			},
++		},
++		{
++			name:    "a recorded run directory that is gone is left out of the resume",
+ 			setup:   func(w *samplerWorld) { w.writeRecord(recorded) },
+ 			wantErr: "cancelled", wantResumes: []string{"session-old"},
+ 			check: func(t *testing.T, w *samplerWorld) {
+-				if got := w.record(); got.StrandGUID != "guid-1" || got.SessionID != "session-1" {
+-					t.Errorf("record = %+v; want the resumed strand recorded", got)
++				if !slices.Equal(w.sessions.resumeRunDirs, []string{""}) {
++					t.Errorf("resume run directories = %q; want none named for a swept run directory", w.sessions.resumeRunDirs)
+ 				}
+ 			},
+ 		},
+diff --git a/internal/pullrequest/record.go b/internal/pullrequest/record.go
+index 4f70ddf1a..c03349a4c 100644
+--- a/internal/pullrequest/record.go
++++ b/internal/pullrequest/record.go
+@@ -34,6 +34,8 @@ type Record struct {
+ 	StrandName string `json:"strand_name,omitempty"`
+ 	SessionID  string `json:"session_id,omitempty"`
+ 	Engine     string `json:"engine,omitempty"`
++	// RunDir is the run directory of the session's last launch, so a resume runs under the account that launch recorded.
++	RunDir string `json:"run_dir,omitempty"`
+ 	// Continue is the ending of the review on the operator's word, set by `lym loom pr-continue`.
+ 	Continue bool `json:"continue,omitempty"`
+ 	// ReviewEnded records that the review ended.
+diff --git a/internal/samplerengine/record.go b/internal/samplerengine/record.go
+index ee120b483..a2d9a2e4e 100644
+--- a/internal/samplerengine/record.go
++++ b/internal/samplerengine/record.go
+@@ -17,6 +17,8 @@ type Record struct {
+ 	StrandName string `json:"strand_name,omitempty"`
+ 	SessionID  string `json:"session_id,omitempty"`
+ 	Engine     string `json:"engine,omitempty"`
++	// RunDir is the run directory of the session's last launch, so a resume runs under the account that launch recorded.
++	RunDir string `json:"run_dir,omitempty"`
+ 	// DoneStamp is the entry stamp the operator's done flag carries, 0 meaning no flag.
+ 	DoneStamp int `json:"done_stamp,omitempty"`
+ }
+diff --git a/internal/shuttleengine/accountkeeper.go b/internal/shuttleengine/accountkeeper.go
+index 96e410173..01bf47941 100644
+--- a/internal/shuttleengine/accountkeeper.go
++++ b/internal/shuttleengine/accountkeeper.go
+@@ -7,12 +7,22 @@ import "time"
+ // AccountKeeper is the optional capability of an engine that spreads its sessions over several accounts.
+ // A caller reaches it through the engine registry and never names the engine.
+ type AccountKeeper interface {
+-	// PickAccount is for a worktree that is being made on this machine, or that this machine takes over.
+-	// It resolves the told worktree's account setting and writes the account its sessions run under.
+-	// With keepEntry set, a worktree that already holds an account keeps it.
+-	// It writes only machine-local state.
+-	// A non-nil error names why no account resolves, such as an account this machine does not register, and the way forward.
+-	PickAccount(keepEntry bool) error
++	// CheckAccount is for a worktree that is being made on this machine, or that this machine takes over.
++	// It refuses the told worktree's account setting when it resolves to no account this machine can run a session on.
++	// Such an account is one this machine does not register or one with no login.
++	// The refusal names the way forward.
++	// It writes nothing, since each fresh session picks its account at its own launch.
++	CheckAccount() error
++	// ReserveAccount admits and reserves one session of kind and model for a run's first launch in the told worktree.
++	// It reserves on the account the worktree's setting resolves to:
++	// under the value that lets the engine pick, the first account of the pick's order that admits the session;
++	// under a fixed value, that account.
++	// The admission and the reservation happen under one hold of the machine's session ledger lock.
++	// So reservers in every hub of the machine see each other's.
++	// A refusal writes nothing and reports why.
++	// An empty kind or model leaves the rate to the account's own measurements until the launch names its own.
++	// A non-nil error names why the setting resolves to no account and the way forward.
++	ReserveAccount(kind, model string) (AccountReservation, error)
+ 	// HeldAccount returns the account the told worktree holds on this machine, without writing.
+ 	// held is false for a worktree that holds none, and for an engine told no worktree.
+ 	HeldAccount() (account HeldAccount, held bool, err error)
+@@ -29,7 +39,7 @@ type AccountKeeper interface {
+ 	// A refusal names the way forward.
+ 	CheckAccountValue(value string, requireRegistered bool) error
+ 	// ResolveAccount resolves an account setting value to the letter and account number it runs under on this machine.
+-	// A value that lets the engine pick resolves to the account a new worktree would take now.
++	// A value that lets the engine pick resolves to the account a fresh session would take now.
+ 	// It writes no worktree's account, and a non-nil error names why the value resolves to none and the way forward.
+ 	ResolveAccount(value string) (AccountPick, error)
+ 	// HubLetters returns the letters the hub names its accounts by, in order.
+@@ -81,6 +91,20 @@ type AccountAdmission struct {
+ 	Reason string
+ }
+ 
++// AccountReservation is the outcome of reserving one session on an account for a run's first launch.
++type AccountReservation struct {
++	// ID is the reservation's id, which the run's first launch takes as its launch id; empty when not admitted.
++	ID string
++	// Admitted reports that an account admitted the session and it is reserved.
++	Admitted bool
++	// Account is the account reserved; with none admitting, the account the order would take first.
++	Account AccountPick
++	// Reason says why no account admits the session; empty when admitted.
++	Reason string
++	// Forecast is the account's window forecasts with the session, such as `5h 82%, 7d 60%`.
++	Forecast string
++}
++
+ // AccountCandidate is one account in the order an auto pick takes them.
+ type AccountCandidate struct {
+ 	// Number is the account's number.
+@@ -153,7 +177,7 @@ type OperatorLaunch struct {
+ type AccountOverview struct {
+ 	// Accounts holds each registered account, in the engine's order.
+ 	Accounts []AccountUsage
+-	// Next names the account a new worktree that lets the engine pick would run under now, empty when none would.
++	// Next names the account a fresh session that lets the engine pick would run under now, empty when none would.
+ 	Next string
+ 	// NextReason says why Next is the pick, or why no account would be; empty when no account is registered.
+ 	NextReason string
+diff --git a/internal/shuttleengine/accountrelaunch.go b/internal/shuttleengine/accountrelaunch.go
+index 6153654bf..853deef69 100644
+--- a/internal/shuttleengine/accountrelaunch.go
++++ b/internal/shuttleengine/accountrelaunch.go
+@@ -326,6 +326,7 @@ func (run *Run) relaunchUnderAccount(launch relaunchLaunch, startPath bool) (Res
+ // relaunchSpec builds the spec a relaunch of kind launch starts from, and runs its resume check.
+ // It returns the spec and whether the check copied the session's transcript.
+ // A spec with no session to resume runs no check.
++// A continuing relaunch resumes the session under the account the run's own record names.
+ // A check that cannot rule out a process holding the session refuses the relaunch.
+ func (run *Run) relaunchSpec(launch relaunchLaunch) (Spec, bool, error) {
+ 	spec := run.spec
+@@ -335,11 +336,13 @@ func (run *Run) relaunchSpec(launch relaunchLaunch) (Spec, bool, error) {
+ 			return Spec{}, false, errors.New("the run records no session to resume")
+ 		}
+ 		spec.ResumeSessionID = run.state.SessionID
++		spec.ResumeRunDir = run.runDir
+ 		spec.Prompt = accountSwitchContinueLine
+ 		spec.SkipSkillLoadTurn = true
+ 		spec.TranscriptCopied = false
+ 	case relaunchFresh:
+ 		spec.ResumeSessionID = ""
++		spec.ResumeRunDir = ""
+ 		spec.SkipSkillLoadTurn = false
+ 		spec.TranscriptCopied = false
+ 	}
+diff --git a/internal/shuttleengine/accountrelaunch_test.go b/internal/shuttleengine/accountrelaunch_test.go
+index 1ec92dbcc..3c21aa917 100644
+--- a/internal/shuttleengine/accountrelaunch_test.go
++++ b/internal/shuttleengine/accountrelaunch_test.go
+@@ -97,9 +97,11 @@ func (e *switchFakeEngine) Prepare(runDir string, spec Spec, cfg Config) (Launch
+ 	return launch, nil
+ }
+ 
+-func (e *switchFakeEngine) CarryTranscript(string, string) (bool, error) { return e.carried, nil }
++func (e *switchFakeEngine) CarryTranscript(string, string, string) (bool, error) {
++	return e.carried, nil
++}
+ 
+-func (e *switchFakeEngine) CheckResume(string, string) (string, error) {
++func (e *switchFakeEngine) CheckResume(string, string, string) (string, error) {
+ 	e.mu.Lock()
+ 	e.checks++
+ 	call := e.checks
+@@ -438,8 +440,8 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				if h.record.StrandGUID != "strand-1" || h.record.SessionID != "session-1" || h.record.PromptLine != "" || h.record.RelaunchingAt != "" {
+ 					t.Errorf("record = %+v; want strand-1 and session-1 kept, no prompt line and no relaunching mark", h.record)
+ 				}
+-				if spec := h.engine.prepared[0]; spec.ResumeSessionID != "session-1" || spec.Prompt != accountSwitchContinueLine || !spec.SkipSkillLoadTurn {
+-					t.Errorf("the relaunch's Prepare spec = %+v; want session-1 resumed with the continue line and no skill-load turn", spec)
++				if spec := h.engine.prepared[0]; spec.ResumeSessionID != "session-1" || spec.ResumeRunDir != h.runDir || spec.Prompt != accountSwitchContinueLine || !spec.SkipSkillLoadTurn {
++					t.Errorf("the relaunch's Prepare spec = %+v; want session-1 resumed from run dir %q with the continue line and no skill-load turn", spec, h.runDir)
+ 				}
+ 				if len(h.notices) != 0 {
+ 					t.Errorf("notices = %q; want no hold notice", h.notices)
+diff --git a/internal/shuttleengine/claudeengine/accountenv.go b/internal/shuttleengine/claudeengine/accountenv.go
+index 31df34055..a77fcbf65 100644
+--- a/internal/shuttleengine/claudeengine/accountenv.go
++++ b/internal/shuttleengine/claudeengine/accountenv.go
+@@ -4,6 +4,7 @@
+ package claudeengine
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"path/filepath"
+ 	"runtime"
+@@ -87,26 +88,109 @@ func readLaunchedAccount(dir string) (launchedAccount, bool, error) {
+ 	return state.ReadJSON[launchedAccount](path, lockPathOf(path))
+ }
+ 
++// launchRequest is what a launch tells the account it runs under.
++type launchRequest struct {
++	// session is the kind and model of the launch's session, which the auto pick of a fresh launch weighs and records.
++	// The pick of a resume takes neither.
++	session activeLaunch
++	// resumeRunDir is the run directory whose record names the account the resumed session ran under.
++	// It is empty for a fresh launch and for a resume that names no run directory.
++	resumeRunDir string
++	// resume reports that the launch resumes a session.
++	resume bool
++	// mayTakeReservation lets the launch take the reservation its worktree holds.
++	// Only a fresh launch of a run may.
++	mayTakeReservation bool
++}
++
+ // resolveLaunchAccount resolves the account a launch in the told worktree runs under.
+ // It returns what the launch does with CLAUDE_CONFIG_DIR and the account to record.
+-// A told worktree's row is resolved and written first, and a refused resolution refuses the launch.
++// It also returns the launch id its status line carries, empty for the launch's session id.
++// A launch that resumes a run whose record names a registered number runs on it and settles no row.
++// Any other launch resolves as a fresh one.
++// A resume among them picks as for a session of no known kind,
++// so its kind and model never set it apart from a pick made for its transcript before they were told.
++// A record on `default` or on a number the registry no longer holds counts as none.
++// A fresh launch of a told worktree settles and writes the row, and a refused resolution refuses the launch.
++// One that may take a reservation takes its worktree's first.
++// An auto setting then runs on the reserved account while it is usable, and the launch id is the reservation's id.
++// A launch that settles on another account releases the reservation instead.
+ // An engine told no worktree runs on auto over every registered account, and refuses when none holds a login.
+-// session is the kind and model of the launch's session, which an auto pick weighs and records.
+ // Every launch sets or unsets the variable, so no CLAUDE_CONFIG_DIR of the env module reaches a session.
+-func (c *Claude) resolveLaunchAccount(session activeLaunch) (accountEnv, launchedAccount, error) {
+-	if c.worktree.Name != "" && c.worktree.AccountDir != "" {
+-		row, err := c.settleRow(rowAtLaunch, c.accountSetting, session)
++func (c *Claude) resolveLaunchAccount(launch launchRequest) (accountEnv, launchedAccount, string, error) {
++	if launch.resumeRunDir != "" {
++		env, launched, recorded, err := c.recordedAccountLaunch(launch.resumeRunDir)
++		if err != nil || recorded {
++			return env, launched, "", err
++		}
++	}
++	if launch.resume {
++		// The transcript is carried before the resumed launch's kind and model are told, so the pick weighs neither.
++		launch.session = activeLaunch{}
++	}
++	if c.worktree.Name == "" || c.worktree.AccountDir == "" {
++		account, picked, err := c.unboundAccount(launch.session)
+ 		if err != nil {
+-			return accountEnv{}, launchedAccount{}, err
++			return accountEnv{}, launchedAccount{}, "", err
+ 		}
+-		return c.accountLaunch(row.number())
++		c.recordPick(picked)
++		env, launched, err := c.accountLaunch(account.number)
++		return env, launched, "", err
+ 	}
+-	account, picked, err := c.unboundAccount(session)
++	reserved, reservationID := 0, ""
++	if launch.mayTakeReservation {
++		taken, id, found, err := c.takeReservation(launch.session)
++		if err != nil {
++			return accountEnv{}, launchedAccount{}, "", err
++		}
++		if found {
++			reserved, _ = parseAccountNumber(taken.Account)
++			reservationID = id
++		}
++	}
++	row, err := c.settleRow(rowAtLaunch, c.accountSetting, launch.session, reserved)
+ 	if err != nil {
+-		return accountEnv{}, launchedAccount{}, err
++		if reservationID != "" {
++			err = errors.Join(err, c.releaseReservation(reservationID))
++		}
++		return accountEnv{}, launchedAccount{}, "", err
++	}
++	if reservationID != "" && row.number() != reserved {
++		if err := c.releaseReservation(reservationID); err != nil {
++			return accountEnv{}, launchedAccount{}, "", err
++		}
++		reservationID = ""
++	}
++	env, launched, err := c.accountLaunch(row.number())
++	if err != nil {
++		if reservationID != "" {
++			err = errors.Join(err, c.releaseReservation(reservationID))
++		}
++		return accountEnv{}, launchedAccount{}, "", err
++	}
++	return env, launched, reservationID, nil
++}
++
++// recordedAccountLaunch returns what a launch on the account the run directory dir records does with CLAUDE_CONFIG_DIR.
++// It reports false when dir holds no record, or its record names an account that is no registered number.
++func (c *Claude) recordedAccountLaunch(dir string) (accountEnv, launchedAccount, bool, error) {
++	recorded, found, err := readLaunchedAccount(dir)
++	if err != nil {
++		return accountEnv{}, launchedAccount{}, false, fmt.Errorf("claudeengine: read the account the run in %s launched under: %w", dir, err)
++	}
++	number, numbered := parseAccountNumber(recorded.Account)
++	if !found || !numbered {
++		return accountEnv{}, launchedAccount{}, false, nil
++	}
++	accounts, err := c.registeredAccounts()
++	if err != nil {
++		return accountEnv{}, launchedAccount{}, false, err
++	}
++	if _, registered := findAccount(accounts, number); !registered {
++		return accountEnv{}, launchedAccount{}, false, nil
+ 	}
+-	c.recordPick(picked)
+-	return c.accountLaunch(account.number)
++	env, launched, err := c.accountLaunch(number)
++	return env, launched, err == nil, err
+ }
+ 
+ // unboundAccount returns the account a launch with no worktree row runs under, auto over every registered account.
+@@ -204,7 +288,7 @@ func (c *Claude) launchConfigDir() (string, error) {
+ 	if err != nil {
+ 		return "", fmt.Errorf("read the Claude account file: %w", err)
+ 	}
+-	row, _, err := c.decideRow(file, accounts, letters, rowAtLaunch, c.accountSetting, activeLaunch{})
++	row, _, err := c.decideRow(file, accounts, letters, rowAtLaunch, c.accountSetting, activeLaunch{}, 0)
+ 	if err != nil {
+ 		return c.rowConfigDir()
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/accountkeeper.go b/internal/shuttleengine/claudeengine/accountkeeper.go
+index 4e25e333a..d397e8e99 100644
+--- a/internal/shuttleengine/claudeengine/accountkeeper.go
++++ b/internal/shuttleengine/claudeengine/accountkeeper.go
+@@ -1,10 +1,12 @@
+ // accountkeeper.go implements shuttleengine.AccountKeeper's worktree lifecycle for the Claude engine:
+-// the row a worktree takes when it is made and the removal of the row when it goes.
++// the check of a worktree's account setting when it is made, the read of the row it holds and the removal of the row.
+ 
+ package claudeengine
+ 
+ import (
+ 	"fmt"
++	"runtime"
++	"slices"
+ 
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+@@ -12,28 +14,32 @@ import (
+ // Compile-time proof that Claude keeps each worktree's account.
+ var _ shuttleengine.AccountKeeper = (*Claude)(nil)
+ 
+-// PickAccount implements shuttleengine.AccountKeeper.
+-// It resolves the told worktree's account setting into the worktree's row in the account file.
+-// The resolution runs under one hold of the file's lock.
++// CheckAccount implements shuttleengine.AccountKeeper.
++// It refuses the told worktree's account setting when it resolves to no account this machine can run a session on.
++// The setting is read under the pin of the worktree's row.
+ // It loads claude.yaml and returns its error, and does nothing for an engine told no worktree.
+-// The resolution replaces any row the worktree holds; with keepEntry set a usable row is kept unchecked.
+-// It runs whatever the number of registered accounts.
+ // It refuses a letter whose number is unregistered or holds no login, and a letter the hub's list lacks.
+ // It also refuses a number above 26, and auto with no logged-in account the hub's letters map to.
+-// A refusal writes nothing.
+-func (c *Claude) PickAccount(keepEntry bool) error {
++// It writes nothing, since each fresh session picks its account at its own launch.
++func (c *Claude) CheckAccount() error {
+ 	if _, err := c.loadAccountConfig(); err != nil {
+ 		return err
+ 	}
+ 	if c.worktree.Name == "" || c.worktree.AccountDir == "" {
+ 		return nil
+ 	}
+-	mode := rowFresh
+-	if keepEntry {
+-		mode = rowKeep
++	accounts, letters, err := c.accountContext()
++	if err != nil {
++		return err
++	}
++	candidates, _, auto, err := c.toldCandidates(accounts, letters)
++	if err != nil {
++		return err
++	}
++	if auto && !slices.ContainsFunc(candidates, func(account numberedAccount) bool { return loggedIn(runtime.GOOS, account) }) {
++		return c.noLoginRefusal(accounts, letters)
+ 	}
+-	_, err := c.settleRow(mode, c.accountSetting, activeLaunch{})
+-	return err
++	return nil
+ }
+ 
+ // HeldAccount implements shuttleengine.AccountKeeper.
+diff --git a/internal/shuttleengine/claudeengine/accountkeeper_test.go b/internal/shuttleengine/claudeengine/accountkeeper_test.go
+index 18ba62704..4c3578170 100644
+--- a/internal/shuttleengine/claudeengine/accountkeeper_test.go
++++ b/internal/shuttleengine/claudeengine/accountkeeper_test.go
+@@ -1,4 +1,4 @@
+-// accountkeeper_test.go tests the Claude engine's pick of a new worktree's row and the drop of a removed worktree's row.
++// accountkeeper_test.go tests the check of a new worktree's account setting and the drop of a removed worktree's row.
+ 
+ package claudeengine
+ 
+@@ -7,21 +7,16 @@ import (
+ 	"os"
+ 	"reflect"
+ 	"testing"
+-	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestClaude_PickAccount pins when a pick writes the worktree's row, what it writes and what it leaves alone.
+-func TestClaude_PickAccount(t *testing.T) {
++// TestClaude_CheckAccount pins which settings the check refuses, and that it never writes a row.
++func TestClaude_CheckAccount(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	clock := time.Unix(2_000_000, 0)
+-	sevenDay := func(percentage float64) usageRecord {
+-		return usageRecord{Windows: map[string]usageWindow{"seven_day": {UsedPercentage: percentage, ResetsAt: clock.Add(time.Hour).Unix()}}}
+-	}
+ 	task := shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}
+ 	withSetting := func(worktree shuttleengine.Worktree, value string) shuttleengine.Worktree {
+ 		worktree.Account = toldAccountSetting(value)
+@@ -33,49 +28,25 @@ func TestClaude_PickAccount(t *testing.T) {
+ 		// registered is the registry's numbers.
+ 		registered []int
+ 		worktree   shuttleengine.Worktree
+-		// held is the row the worktree holds before the pick; nil holds none.
+-		held      *accountRow
+-		usage     map[string]usageRecord
+-		keepEntry bool
++		// held is the row the worktree holds before the check; nil holds none.
++		held *accountRow
+ 		// noLogin leaves the accounts without a login.
+ 		noLogin bool
+ 		wantErr bool
+-		// wantRow is the worktree's row after the pick; nil demands it as it was seeded.
+-		wantRow *accountRow
+ 	}{
+-		{name: "AMachineRegisteringNoNumberRefusesTheSettingAndWritesNothing", worktree: withSetting(task, "default"), wantErr: true},
+-		{name: "AnUnnamedWorktreeWritesNothing", registered: registeredOneTwo, worktree: withSetting(shuttleengine.Worktree{Kind: shuttleengine.WorktreeTask}, "2")},
+-		{
+-			name: "AnAutoSettingTakesTheAccountWithTheMostQuotaLeft", registered: registeredOneTwo, worktree: withSetting(task, "auto"),
+-			usage:   map[string]usageRecord{"1": sevenDay(60), "2": sevenDay(10)},
+-			wantRow: &accountRow{Value: "auto", Letter: "B", Account: "2"},
+-		},
+-		{name: "AFixedSettingResolvesToItsLetterAndNumber", registered: registeredOneTwo, worktree: withSetting(shuttleengine.Worktree{Name: "prime", Kind: shuttleengine.WorktreePrime}, "B"), wantRow: &accountRow{Value: "B", Letter: "B", Account: "2"}},
++		{name: "AMachineRegisteringNoNumberRefusesTheSetting", worktree: withSetting(task, "auto"), wantErr: true},
++		{name: "AnUnnamedWorktreeChecksNothing", registered: registeredOneTwo, worktree: withSetting(shuttleengine.Worktree{Kind: shuttleengine.WorktreeTask}, "C")},
++		{name: "AnAutoSettingWithALoggedInAccountPasses", registered: registeredOneTwo, worktree: withSetting(task, "auto")},
++		{name: "ALetterOnARegisteredLoggedInNumberPasses", registered: registeredOneTwo, worktree: withSetting(shuttleengine.Worktree{Name: "prime", Kind: shuttleengine.WorktreePrime}, "B")},
++		{name: "ALetterOnAnUnregisteredNumberIsRefused", registered: registeredOneTwo, worktree: withSetting(task, "C"), wantErr: true},
++		{name: "ALetterOnANumberWithNoLoginIsRefused", registered: registeredOneTwo, worktree: withSetting(task, "B"), noLogin: true, wantErr: true},
++		{name: "AnAutoSettingWithNoLoggedInAccountIsRefused", registered: registeredOneTwo, worktree: withSetting(task, "auto"), noLogin: true, wantErr: true},
+ 		{
+-			name: "WithoutKeepEntryAFreshRowReplacesAUsableOne", registered: registeredOneTwo, worktree: withSetting(task, "auto"),
+-			held: &accountRow{Value: "auto", Letter: "A", Account: "1"}, usage: map[string]usageRecord{"1": sevenDay(95)},
+-			wantRow: &accountRow{Value: "auto", Letter: "B", Account: "2"},
+-		},
+-		{
+-			name: "WithKeepEntryAUsableRowStaysUnchecked", registered: registeredOneTwo, worktree: withSetting(task, "auto"), keepEntry: true,
++			name: "AHeldRowIsNeitherCheckedNorChanged", registered: registeredOneTwo, worktree: withSetting(task, "auto"),
+ 			held: &accountRow{Value: "C", Letter: "C", Account: "3"},
+ 		},
+ 		{
+-			name: "WithKeepEntryAWorktreeWithoutARowResolvesItsSetting", registered: registeredOneTwo, worktree: withSetting(task, "auto"), keepEntry: true,
+-			usage:   map[string]usageRecord{"1": sevenDay(95)},
+-			wantRow: &accountRow{Value: "auto", Letter: "B", Account: "2"},
+-		},
+-		{
+-			name: "WithKeepEntryAnUnusableRowCountsAsNone", registered: registeredOneTwo, worktree: withSetting(task, "B"), keepEntry: true,
+-			held: &accountRow{Value: "B", Letter: "A", Account: "1"}, wantRow: &accountRow{Value: "B", Letter: "B", Account: "2"},
+-		},
+-		{name: "ALetterOnAnUnregisteredNumberIsRefusedAndWritesNothing", registered: registeredOneTwo, worktree: withSetting(task, "C"), wantErr: true},
+-		{
+-			name: "NoLoggedInAccountIsRefusedAndKeepsTheHeldRow", registered: registeredOneTwo, worktree: withSetting(task, "auto"), noLogin: true,
+-			held: &accountRow{Value: "auto", Letter: "A", Account: "1"}, wantErr: true,
+-		},
+-		{
+-			name: "ASettingThatDoesNotResolveIsRefusedAndWritesNothing", registered: registeredOneTwo, wantErr: true,
++			name: "ASettingThatDoesNotResolveIsRefused", registered: registeredOneTwo, wantErr: true,
+ 			worktree: shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask, Account: func(string) (shuttleengine.WorktreeAccount, error) {
+ 				return shuttleengine.WorktreeAccount{}, errors.New("beam.yaml does not parse")
+ 			}},
+@@ -89,7 +60,6 @@ func TestClaude_PickAccount(t *testing.T) {
+ 			worktree := tt.worktree
+ 			worktree.AccountDir = accountDir
+ 			engine, _ := engineWithAccounts(t, "", worktree, tt.registered...)
+-			engine.now = func() time.Time { return clock }
+ 			if !tt.noLogin {
+ 				loginAccounts(t, engine.home, 1, 2)
+ 			}
+@@ -98,14 +68,10 @@ func TestClaude_PickAccount(t *testing.T) {
+ 				wantRows[worktree.Name] = *tt.held
+ 				seedRows(t, accountDir, wantRows)
+ 			}
+-			seedUsage(t, engine, tt.usage)
+ 
+-			err := engine.PickAccount(tt.keepEntry)
++			err := engine.CheckAccount()
+ 			if (err != nil) != tt.wantErr {
+-				t.Fatalf("PickAccount(%v) = %v; want error %v", tt.keepEntry, err, tt.wantErr)
+-			}
+-			if tt.wantRow != nil {
+-				wantRows[worktree.Name] = *tt.wantRow
++				t.Fatalf("CheckAccount() = %v; want error %v", err, tt.wantErr)
+ 			}
+ 			if got := readRows(t, accountDir); !reflect.DeepEqual(got, wantRows) {
+ 				t.Errorf("rows = %+v; want %+v", got, wantRows)
+@@ -113,6 +79,9 @@ func TestClaude_PickAccount(t *testing.T) {
+ 			if _, statErr := os.Stat(accountFilePath(accountDir)); len(wantRows) == 0 && !os.IsNotExist(statErr) {
+ 				t.Errorf("account file stat error = %v; want no file written", statErr)
+ 			}
++			if _, statErr := os.Stat(ledgerPath(machineDirOf(t, engine))); !os.IsNotExist(statErr) {
++				t.Errorf("session ledger stat error = %v; want no pick recorded", statErr)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/shuttleengine/claudeengine/accountreserve.go b/internal/shuttleengine/claudeengine/accountreserve.go
+new file mode 100644
+index 000000000..a97d712de
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/accountreserve.go
+@@ -0,0 +1,162 @@
++// accountreserve.go implements the reservation of a session on an account ahead of its launch.
++// A reservation is admitted under the session ledger's lock, taken by the worktree's next fresh launch or released.
++
++package claudeengine
++
++import (
++	"fmt"
++	"maps"
++	"runtime"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// ReserveAccount implements shuttleengine.AccountKeeper.
++// It reads the told worktree's account setting under the pin of its row.
++// Under auto the candidates are the accounts the hub's letters map to; under a letter the one account of the letter.
++// The candidates are ordered as an auto pick orders them for the session, and the first that holds a login decides.
++// It is admitted when it forecasts no window past the target with the session and no usage limit blocks it.
++// The judgment and the reservation happen under one hold of the session ledger's lock.
++// An admitted reservation replaces the worktree's earlier one that no launch took, and records the pick.
++// Otherwise nothing is written, and the outcome names the account the order takes first with the reason it refuses.
++// It refuses an engine told no worktree, a setting that resolves to no account, and auto with no logged-in candidate.
++func (c *Claude) ReserveAccount(kind, model string) (shuttleengine.AccountReservation, error) {
++	if _, err := c.loadAccountConfig(); err != nil {
++		return shuttleengine.AccountReservation{}, err
++	}
++	hub, name := c.worktree.AccountDir, c.worktree.Name
++	if name == "" || hub == "" {
++		return shuttleengine.AccountReservation{}, errNoWorktreeTold
++	}
++	accounts, letters, err := c.accountContext()
++	if err != nil {
++		return shuttleengine.AccountReservation{}, err
++	}
++	candidates, letterOf, _, err := c.toldCandidates(accounts, letters)
++	if err != nil {
++		return shuttleengine.AccountReservation{}, err
++	}
++	dir, err := c.machineDir()
++	if err != nil {
++		return shuttleengine.AccountReservation{}, err
++	}
++	session := activeLaunch{Kind: kind, Model: model}
++
++	var outcome shuttleengine.AccountReservation
++	err = updateCacheRecord(ledgerPath(dir), func(ledger sessionLedger) (sessionLedger, error) {
++		// The worktree's earlier untaken reservation is replaced, so it does not count in its successor's forecast.
++		judged := ledger.withoutPending(hub, name)
++		forecasts, pacing, err := c.judgeAccountsOver(candidates, judged)
++		if err != nil {
++			return ledger, err
++		}
++		now := c.now()
++		order := orderCandidates(forecasts, session, pacing, now)
++		// An account that admits ranks before every one that refuses, so the first with a login is the one to reserve on.
++		first := slices.IndexFunc(order, func(candidate pickCandidate) bool { return loggedIn(runtime.GOOS, candidate.account) })
++		if first < 0 {
++			return ledger, c.noLoginRefusal(accounts, letters)
++		}
++		chosen := order[first]
++		number := chosen.account.number
++		forecast := forecastsOf(forecasts, []numberedAccount{chosen.account})[0]
++		outcome = shuttleengine.AccountReservation{
++			Account:  shuttleengine.AccountPick{Letter: letterOf[number], Number: number},
++			Reason:   chosen.refusal,
++			Forecast: forecastText(forecast, session, pacing),
++		}
++		if chosen.refusal != "" {
++			return ledger, nil
++		}
++		id, err := newSessionID()
++		if err != nil {
++			return ledger, fmt.Errorf("mint reservation id: %w", err)
++		}
++		judged.Reservations[id] = reservation{Account: chosen.account.id(), Kind: kind, Model: model, At: now, Hub: hub, Worktree: name}
++		judged.Picks = append(judged.Picks, newPickRecord(order, number, session, now))
++		judged.pruneRecords(now)
++		outcome.ID, outcome.Admitted = id, true
++		return judged, nil
++	})
++	if err != nil {
++		return shuttleengine.AccountReservation{}, fmt.Errorf("claudeengine: reserve an account for worktree %q: %w", name, err)
++	}
++	return outcome, nil
++}
++
++// withoutPending returns the ledger with the reservations of worktree in hub that no launch took left out.
++// The returned ledger holds its own reservation map, which is never nil.
++func (l sessionLedger) withoutPending(hub, worktree string) sessionLedger {
++	kept := maps.Clone(l.Reservations)
++	if kept == nil {
++		kept = map[string]reservation{}
++	}
++	maps.DeleteFunc(kept, func(_ string, held reservation) bool {
++		return held.Hub == hub && held.Worktree == worktree && !held.Taken
++	})
++	l.Reservations = kept
++	return l
++}
++
++// forecastText names the forecast of each window the account's plan holds with the session, such as `5h 82%, 7d 60%`.
++func forecastText(forecast accountForecast, session activeLaunch, pacing pacingSettings) string {
++	var parts []string
++	for _, window := range forecast.windows {
++		if window.lacking {
++			continue
++		}
++		rate, _ := window.rates.rateOf(session, pacing.minimumActiveTime)
++		parts = append(parts, statusBarWindowLabels[window.window]+" "+percentText(window.forecast(rate))+"%")
++	}
++	return strings.Join(parts, ", ")
++}
++
++// takeReservation takes the open reservation the told worktree holds that no launch took yet.
++// It marks the reservation taken, renews it and gives it the kind and model of session, all under the ledger's lock.
++// It returns the reservation and its id, and reports false when the worktree holds none.
++func (c *Claude) takeReservation(session activeLaunch) (reservation, string, bool, error) {
++	dir, err := c.machineDir()
++	if err != nil {
++		return reservation{}, "", false, err
++	}
++	now := c.now()
++	var taken reservation
++	var takenID string
++	var found bool
++	err = updateCacheRecord(ledgerPath(dir), func(ledger sessionLedger) (sessionLedger, error) {
++		for _, id := range slices.Sorted(maps.Keys(ledger.Reservations)) {
++			held := ledger.Reservations[id]
++			if held.Taken || !held.open(now) || held.Hub != c.worktree.AccountDir || held.Worktree != c.worktree.Name {
++				continue
++			}
++			held.Taken, held.At, held.Kind, held.Model = true, now, session.Kind, session.Model
++			ledger.Reservations[id] = held
++			taken, takenID, found = held, id, true
++			break
++		}
++		return ledger, nil
++	})
++	if err != nil {
++		return reservation{}, "", false, fmt.Errorf("claudeengine: take the reservation of worktree %q: %w", c.worktree.Name, err)
++	}
++	return taken, takenID, found, nil
++}
++
++// releaseReservation deletes the reservation id from the session ledger, under its lock.
++// A launch that does not run on its reserved account releases it, so it counts in no account's burn.
++func (c *Claude) releaseReservation(id string) error {
++	dir, err := c.machineDir()
++	if err != nil {
++		return err
++	}
++	err = updateCacheRecord(ledgerPath(dir), func(ledger sessionLedger) (sessionLedger, error) {
++		delete(ledger.Reservations, id)
++		return ledger, nil
++	})
++	if err != nil {
++		return fmt.Errorf("claudeengine: release reservation %s: %w", id, err)
++	}
++	return nil
++}
+diff --git a/internal/shuttleengine/claudeengine/accountreserve_test.go b/internal/shuttleengine/claudeengine/accountreserve_test.go
+new file mode 100644
+index 000000000..ea0ae6931
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/accountreserve_test.go
+@@ -0,0 +1,284 @@
++// accountreserve_test.go tests the reservation of a session on an account ahead of its launch:
++// its admission under the ledger's lock, and its taking by the worktree's next fresh launch.
++
++package claudeengine
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// reservingEngine returns an engine told the auto task worktree name, with the logged-in accounts 1 and 2.
++// Its clock reads forecastNow and its registry and ledger are its own.
++func reservingEngine(t *testing.T, machineDocument, name string) *Claude {
++	t.Helper()
++	worktree := shuttleengine.Worktree{Name: name, Kind: shuttleengine.WorktreeTask, Account: toldAccountSetting("auto")}
++	engine, _ := verbsEngine(t, machineDocument, worktree, forecastNow, registeredOneTwo...)
++	loginAccounts(t, engine.home, 1, 2)
++	return engine
++}
++
++// readLedger returns engine's machine-wide session ledger.
++func readLedger(t *testing.T, engine *Claude) sessionLedger {
++	t.Helper()
++	ledger, err := readCacheRecord[sessionLedger](ledgerPath(machineDirOf(t, engine)))
++	if err != nil {
++		t.Fatalf("read the session ledger: %v", err)
++	}
++	return ledger
++}
++
++// TestClaude_ReserveAccount pins a reservation's admission: the account it takes, what it writes and when it refuses.
++func TestClaude_ReserveAccount(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	reset := forecastNow.Add(4 * time.Hour)
++	fiveHourUse := func(percentage float64) usageRecord {
++		return windowsRecord(reset, map[string]float64{fiveHourWindow: percentage})
++	}
++
++	t.Run("AnAccountWithRoomIsAdmittedAndReservedForTheWorktree", func(t *testing.T) {
++		t.Parallel()
++
++		engine := reservingEngine(t, "", "t")
++		seedUsage(t, engine, map[string]usageRecord{"1": fiveHourUse(95), "2": fiveHourUse(50)})
++
++		got, err := engine.ReserveAccount("build", "opus")
++		if err != nil {
++			t.Fatalf("ReserveAccount() error: %v", err)
++		}
++		if !got.Admitted || got.ID == "" || got.Reason != "" || got.Account != (shuttleengine.AccountPick{Letter: "B", Number: 2}) || got.Forecast != "5h 50%" {
++			t.Errorf("ReserveAccount() = %+v; want account B admitted under an id, forecasting 5h 50%%", got)
++		}
++		ledger := readLedger(t, engine)
++		held := ledger.Reservations[got.ID]
++		if !held.At.Equal(forecastNow) {
++			t.Errorf("reservation written at %v; want %v", held.At, forecastNow)
++		}
++		held.At = forecastNow
++		want := reservation{Account: "2", Kind: "build", Model: "opus", At: forecastNow, Hub: engine.worktree.AccountDir, Worktree: "t"}
++		if len(ledger.Reservations) != 1 || held != want || len(ledger.Picks) != 1 {
++			t.Errorf("ledger = %+v; want the reservation %+v under %s and one pick record", ledger, want, got.ID)
++		}
++	})
++
++	t.Run("EveryAccountOverTheTargetRefusesAndWritesNothing", func(t *testing.T) {
++		t.Parallel()
++
++		engine := reservingEngine(t, "", "t")
++		seedUsage(t, engine, map[string]usageRecord{"1": fiveHourUse(95), "2": fiveHourUse(90)})
++
++		got, err := engine.ReserveAccount("build", "opus")
++		if err != nil {
++			t.Fatalf("ReserveAccount() error: %v", err)
++		}
++		if got.Admitted || got.ID != "" || !strings.Contains(got.Reason, "five_hour forecasts") || got.Account.Number != 2 || got.Forecast != "5h 90%" {
++			t.Errorf("ReserveAccount() = %+v; want a refusal naming account 2, the one the order takes first, at 5h 90%%", got)
++		}
++		if ledger := readLedger(t, engine); len(ledger.Reservations) != 0 || len(ledger.Picks) != 0 {
++			t.Errorf("ledger = %+v; want nothing written by a refusal", ledger)
++		}
++	})
++
++	t.Run("ASecondWorktreesReservationCountsTheFirstInItsForecast", func(t *testing.T) {
++		t.Parallel()
++
++		first := reservingEngine(t, "pacing:\n  fallback_cap: 1\n", "t")
++		registerNumbers(t, first, 1)
++		second := *first
++		second.worktree = shuttleengine.Worktree{Name: "u", Kind: shuttleengine.WorktreeTask, AccountDir: t.TempDir(), Account: toldAccountSetting("auto")}
++
++		if got, err := first.ReserveAccount("build", "opus"); err != nil || !got.Admitted {
++			t.Fatalf("first ReserveAccount() = %+v, %v; want admitted", got, err)
++		}
++		got, err := second.ReserveAccount("build", "opus")
++		if err != nil {
++			t.Fatalf("second ReserveAccount() error: %v", err)
++		}
++		if got.Admitted || !strings.Contains(got.Reason, "1 sessions run or are reserved") {
++			t.Errorf("second ReserveAccount() = %+v; want a refusal counting the first reservation", got)
++		}
++	})
++
++	t.Run("TwoAdmissionsThatInterleaveOnOneAccountAdmitNoMoreThanTheForecastAllows", func(t *testing.T) {
++		t.Parallel()
++
++		first := reservingEngine(t, "pacing:\n  fallback_cap: 1\n", "t")
++		registerNumbers(t, first, 1)
++		second := *first
++		second.worktree = shuttleengine.Worktree{Name: "u", Kind: shuttleengine.WorktreeTask, AccountDir: t.TempDir(), Account: toldAccountSetting("auto")}
++
++		engines := []*Claude{first, &second}
++		results := make([]shuttleengine.AccountReservation, len(engines))
++		errs := make([]error, len(engines))
++		var admissions sync.WaitGroup
++		for i, engine := range engines {
++			admissions.Add(1)
++			go func() {
++				defer admissions.Done()
++				results[i], errs[i] = engine.ReserveAccount("build", "opus")
++			}()
++		}
++		admissions.Wait()
++
++		admitted := 0
++		for i, result := range results {
++			if errs[i] != nil {
++				t.Fatalf("ReserveAccount() of engine %d error: %v", i, errs[i])
++			}
++			if result.Admitted {
++				admitted++
++			}
++		}
++		if admitted != 1 {
++			t.Errorf("admitted reservations = %d, results %+v; want exactly 1 under a fallback cap of 1", admitted, results)
++		}
++		if ledger := readLedger(t, first); len(ledger.Reservations) != 1 {
++			t.Errorf("reservations = %+v; want the one admitted", ledger.Reservations)
++		}
++	})
++
++	t.Run("ARepeatedReservationOfOneWorktreeReplacesItsPendingOne", func(t *testing.T) {
++		t.Parallel()
++
++		engine := reservingEngine(t, "pacing:\n  fallback_cap: 1\n", "t")
++		registerNumbers(t, engine, 1)
++		for call := 0; call < 2; call++ {
++			if got, err := engine.ReserveAccount("build", "opus"); err != nil || !got.Admitted {
++				t.Fatalf("ReserveAccount() call %d = %+v, %v; want admitted", call+1, got, err)
++			}
++		}
++		if ledger := readLedger(t, engine); len(ledger.Reservations) != 1 {
++			t.Errorf("reservations = %+v; want the second to have replaced the first", ledger.Reservations)
++		}
++	})
++
++	t.Run("AnEngineToldNoWorktreeIsRefused", func(t *testing.T) {
++		t.Parallel()
++
++		engine, _ := verbsEngine(t, "", shuttleengine.Worktree{}, forecastNow, registeredOneTwo...)
++		if _, err := engine.ReserveAccount("build", "opus"); err == nil {
++			t.Error("ReserveAccount() = nil error; want a refusal for a worktree told none")
++		}
++	})
++}
++
++// TestPrepare_ResumeLeavesTheWorktreesReservationOpen pins that a resume takes no reservation:
++// the reservation stays open for the worktree's next fresh launch.
++// The resume's status line carries its own launch id.
++func TestPrepare_ResumeLeavesTheWorktreesReservationOpen(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	engine := reservingEngine(t, "", "t")
++	reset := forecastNow.Add(4 * time.Hour)
++	seedUsage(t, engine, map[string]usageRecord{"1": windowsRecord(reset, map[string]float64{fiveHourWindow: 95})})
++	reserved, err := engine.ReserveAccount("session", "default")
++	if err != nil || !reserved.Admitted {
++		t.Fatalf("ReserveAccount() = %+v, %v; want admitted", reserved, err)
++	}
++
++	runDir := t.TempDir()
++	launch, err := engine.Prepare(runDir, shuttleengine.Spec{Prompt: "carry on", PromptEngine: engineName, ResumeSessionID: resumeTestID}, shuttleengine.Config{})
++	if err != nil {
++		t.Fatalf("Prepare() error: %v", err)
++	}
++	settings, err := os.ReadFile(filepath.Join(runDir, settingsFileName))
++	if err != nil {
++		t.Fatalf("read settings.json: %v", err)
++	}
++	if want := "--launch '" + launch.SessionID + "'"; !strings.Contains(string(settings), want) || strings.Contains(string(settings), reserved.ID) {
++		t.Errorf("settings.json = %q; want the status line to hold %q and not the reservation id", settings, want)
++	}
++	if held, found := readLedger(t, engine).Reservations[reserved.ID]; !found || held.Taken {
++		t.Errorf("reservation after the resume = %+v, found %v; want it still open", held, found)
++	}
++}
++
++// TestPrepare_TakesTheWorktreesReservation pins that a fresh launch runs on the account its worktree reserved,
++// and that its status line carries the reservation's id as the launch.
++// A reservation that lapsed before the launch is not taken, and the launch picks afresh.
++func TestPrepare_TakesTheWorktreesReservation(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// wait is how long after the reservation the launch runs.
++		wait time.Duration
++		// wantAccount is the account the launch runs on; the reservation is on account 2, a fresh pick takes account 1.
++		wantAccount string
++		// wantReserved reports that the launch carries the reservation's id.
++		wantReserved bool
++	}{
++		{name: "AReservationOpenAtTheLaunchIsTakenAndItsIdIsTheLaunch", wait: time.Minute, wantAccount: "2", wantReserved: true},
++		{name: "ALapsedReservationIsNotTakenAndTheLaunchPicksAfresh", wait: reservationLapse + time.Minute, wantAccount: "1"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			engine := reservingEngine(t, "", "t")
++			reset := forecastNow.Add(4 * time.Hour)
++			seedUsage(t, engine, map[string]usageRecord{"1": windowsRecord(reset, map[string]float64{fiveHourWindow: 95})})
++			reserved, err := engine.ReserveAccount("session", "default")
++			if err != nil || !reserved.Admitted || reserved.Account.Number != 2 {
++				t.Fatalf("ReserveAccount() = %+v, %v; want account 2 admitted", reserved, err)
++			}
++			seedUsage(t, engine, map[string]usageRecord{"1": {}, "2": windowsRecord(reset, map[string]float64{fiveHourWindow: 95})})
++			launchAt := forecastNow.Add(tt.wait)
++			engine.now = func() time.Time { return launchAt }
++
++			runDir := t.TempDir()
++			launch, err := engine.Prepare(runDir, shuttleengine.Spec{Prompt: "do the thing", PromptEngine: engineName}, shuttleengine.Config{})
++			if err != nil {
++				t.Fatalf("Prepare() error: %v", err)
++			}
++			if got, found, err := readLaunchedAccount(runDir); err != nil || !found || got.Account != tt.wantAccount {
++				t.Errorf("account.json = %+v, found %v, err %v; want account %s", got, found, err, tt.wantAccount)
++			}
++			settings, err := os.ReadFile(filepath.Join(runDir, settingsFileName))
++			if err != nil {
++				t.Fatalf("read settings.json: %v", err)
++			}
++			launchID := launch.SessionID
++			if tt.wantReserved {
++				launchID = reserved.ID
++			}
++			if want := "--launch '" + launchID + "'"; !strings.Contains(string(settings), want) {
++				t.Errorf("settings.json = %q; want the status line to hold %q", settings, want)
++			}
++			held, taken := readLedger(t, engine).Reservations[reserved.ID]
++			if tt.wantReserved && (!taken || !held.Taken || !held.At.Equal(launchAt)) {
++				t.Errorf("reservation after the launch = %+v, held %v; want it taken and renewed at %v", held, taken, launchAt)
++			}
++			if !tt.wantReserved {
++				return
++			}
++
++			nextDir := t.TempDir()
++			nextLaunch, err := engine.Prepare(nextDir, shuttleengine.Spec{Prompt: "do it again", PromptEngine: engineName}, shuttleengine.Config{})
++			if err != nil {
++				t.Fatalf("second Prepare() error: %v", err)
++			}
++			nextSettings, err := os.ReadFile(filepath.Join(nextDir, settingsFileName))
++			if err != nil {
++				t.Fatalf("read the second settings.json: %v", err)
++			}
++			if want := "--launch '" + nextLaunch.SessionID + "'"; !strings.Contains(string(nextSettings), want) {
++				t.Errorf("second settings.json = %q; want the status line to hold %q", nextSettings, want)
++			}
++			if strings.Contains(string(nextSettings), reserved.ID) {
++				t.Errorf("second settings.json = %q; want a taken reservation never carried again", nextSettings)
++			}
++		})
++	}
++}
+diff --git a/internal/shuttleengine/claudeengine/accountrow.go b/internal/shuttleengine/claudeengine/accountrow.go
+index e4fc95897..97a0448c5 100644
+--- a/internal/shuttleengine/claudeengine/accountrow.go
++++ b/internal/shuttleengine/claudeengine/accountrow.go
+@@ -1,5 +1,5 @@
+ // accountrow.go resolves each worktree's row in the account file: its account setting and the account it runs under.
+-// A launch, the creation pick and `lym claude account set` resolve and write the row;
++// A launch and `lym claude account set` resolve and write the row, and a usage-limit switch rewrites its pick record;
+ // every other reader only reads it.
+ 
+ package claudeengine
+@@ -16,7 +16,7 @@ import (
+ 
+ // accountRow is one worktree's row of the account file.
+ // Its Letter and Account are the pick record: the hub letter and the account number the worktree took.
+-// A row that is not pinned is read only for display and for keeping an auto pick's account.
++// A row that is not pinned is read only for display.
+ type accountRow struct {
+ 	// Value is the account setting the row was resolved from: `auto`, a hub letter, or a legacy account number as written.
+ 	Value string `json:"value"`
+@@ -73,10 +73,8 @@ var taskAccountSettingKeyName = configengine.KeyName(beamsetting.Module, beamset
+ type rowMode int
+ 
+ const (
+-	// rowAtLaunch resolves the setting with a task worktree's pin, keeping an auto row's account while it stays usable.
++	// rowAtLaunch resolves the setting with a task worktree's pin.
+ 	rowAtLaunch rowMode = iota
+-	// rowKeep keeps a usable row unchecked, and resolves the setting only for a worktree that holds none.
+-	rowKeep
+ 	// rowFresh resolves the setting over any row the worktree holds, its pin dropped.
+ 	rowFresh
+ 	// rowPin resolves the setting over any row the worktree holds and pins the worktree to it.
+@@ -87,11 +85,12 @@ const (
+ // setting returns the account setting to resolve given the worktree's pin, "" for none.
+ // It is called only when the row is resolved from the setting.
+ // session is the kind and model of the session the row is settled for, zero when none is known; an auto pick weighs it.
++// reserved is the number of the account a reservation promised the session, 0 for none; see resolveSetting.
+ // A row the worktree holds that is not usable counts as none.
+ // A refused resolution writes nothing and returns the refusal.
+ // A row an auto pick decided writes the pick's record to the session ledger once the account file is written.
+ // The worktree is told and has an account directory.
+-func (c *Claude) settleRow(mode rowMode, setting func(pin string) (string, error), session activeLaunch) (accountRow, error) {
++func (c *Claude) settleRow(mode rowMode, setting func(pin string) (string, error), session activeLaunch, reserved int) (accountRow, error) {
+ 	accounts, letters, err := c.accountContext()
+ 	if err != nil {
+ 		return accountRow{}, err
+@@ -101,7 +100,7 @@ func (c *Claude) settleRow(mode rowMode, setting func(pin string) (string, error
+ 	var picked *pickRecord
+ 	err = updateAccountFile(worktree.AccountDir, func(file accountFile) (accountFile, error) {
+ 		var err error
+-		settled, picked, err = c.decideRow(file, accounts, letters, mode, setting, session)
++		settled, picked, err = c.decideRow(file, accounts, letters, mode, setting, session, reserved)
+ 		if err != nil {
+ 			return accountFile{}, err
+ 		}
+@@ -122,27 +121,20 @@ func (c *Claude) settleRow(mode rowMode, setting func(pin string) (string, error
+ 
+ // decideRow decides the row the told worktree holds once settled in mode, from the account file's content file.
+ // It writes nothing, and returns the record of the auto pick that decided the row, nil when no pick did.
+-// setting is called only when the row is resolved from the setting.
+ // A row the worktree holds that is not usable counts as none.
+ // At launch a pinned task row passes its pin to setting, so the pin decides and a fixed letter follows the machine's map.
+ // The settled row stays pinned only then, or when mode is rowPin.
+-func (c *Claude) decideRow(file accountFile, accounts []numberedAccount, letters letterMap, mode rowMode, setting func(pin string) (string, error), session activeLaunch) (accountRow, *pickRecord, error) {
+-	held, holds := file.Rows[c.worktree.Name]
+-	holds = holds && held.usable()
+-	if holds && mode == rowKeep {
+-		return held, nil, nil
+-	}
++// reserved is the number of the account a reservation promised the session, 0 for none; see resolveSetting.
++func (c *Claude) decideRow(file accountFile, accounts []numberedAccount, letters letterMap, mode rowMode, setting func(pin string) (string, error), session activeLaunch, reserved int) (accountRow, *pickRecord, error) {
+ 	pin := ""
+-	if holds && mode == rowAtLaunch {
+-		pin = held.pinOf(c.worktree.Kind)
+-	} else {
+-		held = accountRow{}
++	if mode == rowAtLaunch {
++		pin = file.Rows[c.worktree.Name].pinOf(c.worktree.Kind)
+ 	}
+ 	value, err := setting(pin)
+ 	if err != nil {
+ 		return accountRow{}, nil, err
+ 	}
+-	row, picked, err := c.resolveSetting(accounts, letters, value, held, session)
++	row, picked, err := c.resolveSetting(accounts, letters, value, session, reserved)
+ 	if err != nil {
+ 		return accountRow{}, nil, err
+ 	}
+@@ -154,20 +146,20 @@ func (c *Claude) decideRow(file accountFile, accounts []numberedAccount, letters
+ // A letter, or a legacy number read as its letter, runs on the account number the machine maps it to.
+ // That number must be registered and hold a login.
+ // The row keeps value as written, so a legacy number is read again as one at the next launch.
+-// auto keeps held's account while held says auto, held's letter is still the hub's and maps to that registered number.
+-// Otherwise auto picks among the accounts the hub's letters map to for session, and returns the pick's record.
++// auto takes the reserved account when reserved names a usable one, and records no pick then.
++// A usable account is one the hub's letters map to that holds a login and that no usage limit blocks.
++// Otherwise auto picks among those accounts for session anew, and returns the pick's record.
+ // A value in no form, a number above 26 and a letter the hub's list lacks are refused, naming the ways forward.
+ // So is a letter whose number the machine does not register.
+-func (c *Claude) resolveSetting(accounts []numberedAccount, letters letterMap, value string, held accountRow, session activeLaunch) (accountRow, *pickRecord, error) {
++func (c *Claude) resolveSetting(accounts []numberedAccount, letters letterMap, value string, session activeLaunch, reserved int) (accountRow, *pickRecord, error) {
+ 	choice, err := letters.readChoice(value)
+ 	if err != nil {
+ 		return accountRow{}, nil, fmt.Errorf("claudeengine: the account setting of worktree %q: %w", c.worktree.Name, err)
+ 	}
+ 	if choice.auto {
+-		if held.Value == beamsetting.AccountAuto && letters.isListed(held.Letter) && letters.number(held.Letter) == held.number() {
+-			if account, registered := findAccount(accounts, held.number()); registered {
+-				return held, nil, checkLogin(account, held.Letter)
+-			}
++		row, taken, err := c.reservedRow(accounts, letters, reserved)
++		if err != nil || taken {
++			return row, nil, err
+ 		}
+ 		return c.pickRow(accounts, letters, session)
+ 	}
+@@ -181,6 +173,28 @@ func (c *Claude) resolveSetting(accounts []numberedAccount, letters letterMap, v
+ 	return accountRow{Value: value, Letter: choice.letter, Account: account.id()}, nil, nil
+ }
+ 
++// reservedRow returns the auto row of the reserved account, and whether it is usable.
++// It is usable when the hub's letters map to the number, it holds a login and no usage limit blocks it.
++// A reserved of 0 names no account.
++func (c *Claude) reservedRow(accounts []numberedAccount, letters letterMap, reserved int) (accountRow, bool, error) {
++	if reserved == 0 {
++		return accountRow{}, false, nil
++	}
++	candidates, letterOf := letters.hubCandidates(accounts)
++	account, candidate := findAccount(candidates, reserved)
++	if !candidate || !loggedIn(runtime.GOOS, account) {
++		return accountRow{}, false, nil
++	}
++	usage, err := c.accountUsage([]numberedAccount{account})
++	if err != nil {
++		return accountRow{}, false, err
++	}
++	if !hasHeadroom(usage[account.id()], c.now()) {
++		return accountRow{}, false, nil
++	}
++	return accountRow{Value: beamsetting.AccountAuto, Letter: letterOf[reserved], Account: account.id()}, true, nil
++}
++
+ // pickRow returns the auto row of the account the pick's candidate order takes first for session, the fallback on.
+ // It also returns the record of the pick.
+ // The candidates are the registered accounts the hub's letters map to, and the row's letter is the first that maps there.
+@@ -200,13 +214,50 @@ func (c *Claude) pickRow(accounts []numberedAccount, letters letterMap, session
+ 		now:        now,
+ 	})
+ 	if !ok {
+-		return accountRow{}, nil, fmt.Errorf("claudeengine: worktree %q runs on %s, but no account the hub's letters map to holds a login on this machine; %s; way forward: log in to a registered account with `lym claude login <letter>`, or register one with `lym claude account register <n>`",
+-			c.worktree.Name, beamsetting.AccountAuto, letters.hubLettersText(accounts))
++		return accountRow{}, nil, c.noLoginRefusal(accounts, letters)
+ 	}
+ 	record := newPickRecord(order, chosen.account.number, session, now)
+ 	return accountRow{Value: beamsetting.AccountAuto, Letter: letterOf[chosen.account.number], Account: chosen.account.id()}, &record, nil
+ }
+ 
++// noLoginRefusal refuses the told worktree's auto setting, since no account the hub's letters map to holds a login.
++func (c *Claude) noLoginRefusal(accounts []numberedAccount, letters letterMap) error {
++	return fmt.Errorf("claudeengine: worktree %q runs on %s, but no account the hub's letters map to holds a login on this machine; %s; way forward: log in to a registered account with `lym claude login <letter>`, or register one with `lym claude account register <n>`",
++		c.worktree.Name, beamsetting.AccountAuto, letters.hubLettersText(accounts))
++}
++
++// toldCandidates returns the accounts the told worktree's account setting resolves to, and each one's letter by number.
++// The setting is read under the pin of the worktree's row.
++// auto reports that the setting lets the engine pick; its candidates are the accounts the hub's letters map to.
++// A letter resolves to its one account, which must be registered and hold a login.
++// The worktree is told and has an account directory.
++func (c *Claude) toldCandidates(accounts []numberedAccount, letters letterMap) (candidates []numberedAccount, letterOf map[int]string, auto bool, err error) {
++	file, err := readAccountFile(c.worktree.AccountDir)
++	if err != nil {
++		return nil, nil, false, fmt.Errorf("claudeengine: read the Claude account file: %w", err)
++	}
++	value, err := c.accountSetting(file.Rows[c.worktree.Name].pinOf(c.worktree.Kind))
++	if err != nil {
++		return nil, nil, false, err
++	}
++	choice, err := letters.readChoice(value)
++	if err != nil {
++		return nil, nil, false, fmt.Errorf("claudeengine: the account setting of worktree %q: %w", c.worktree.Name, err)
++	}
++	if choice.auto {
++		candidates, letterOf = letters.hubCandidates(accounts)
++		return candidates, letterOf, true, nil
++	}
++	account, registered := findAccount(accounts, choice.number)
++	if !registered {
++		return nil, nil, false, c.unregisteredRefusal(accounts, choice)
++	}
++	if err := checkLogin(account, choice.letter); err != nil {
++		return nil, nil, false, err
++	}
++	return []numberedAccount{account}, map[int]string{account.number: choice.letter}, false, nil
++}
++
+ // checkLogin refuses an account whose directory holds no login, naming the directory.
+ // letter is the hub letter the account was reached by, empty for an account named by its number;
+ // a refusal of a letter also names the map that moves the letter to another account.
+diff --git a/internal/shuttleengine/claudeengine/accountrow_test.go b/internal/shuttleengine/claudeengine/accountrow_test.go
+index b87119678..1826f7625 100644
+--- a/internal/shuttleengine/claudeengine/accountrow_test.go
++++ b/internal/shuttleengine/claudeengine/accountrow_test.go
+@@ -197,9 +197,9 @@ func TestPrepare_SettlesTheRowAtLaunch(t *testing.T) {
+ 			held: &accountRow{Value: "A", Letter: "A", Account: "1"}, wantRow: accountRow{Value: "B", Letter: "B", Account: "2"},
+ 		},
+ 		{
+-			name: "ThePrimeKeepsAnAutoRowsAccountWhileTheSettingStaysAuto", registered: registeredOneTwo, kind: prime, setting: "auto",
++			name: "ThePrimePicksAnAutoRowsAccountAnewAtEveryLaunch", registered: registeredOneTwo, kind: prime, setting: "auto",
+ 			held: &accountRow{Value: "auto", Letter: "B", Account: "2"}, usage: map[string]usageRecord{"1": sevenDay(10), "2": sevenDay(60)},
+-			wantRow: accountRow{Value: "auto", Letter: "B", Account: "2"},
++			wantRow: accountRow{Value: "auto", Letter: "A", Account: "1"},
+ 		},
+ 		{
+ 			name: "ThePrimeTakesANewPickForAnAutoRowOnADroppedNumber", registered: registeredOne, kind: prime, setting: "auto",
+@@ -210,8 +210,8 @@ func TestPrepare_SettlesTheRowAtLaunch(t *testing.T) {
+ 			held: &accountRow{Value: "B", Letter: "B", Account: "2"}, wantErr: []string{"beam.account", registerTwo},
+ 		},
+ 		{
+-			name: "ThePrimeRefusesAnAutoRowOnARegisteredNumberWithNoLoginNamingItsDirectory", registered: registeredOneTwo, kind: prime, setting: "auto",
+-			held: &accountRow{Value: "auto", Letter: "B", Account: "2"}, withoutLogin: []int{2}, wantErr: []string{"{dir2}"},
++			name: "AnAutoRowOnARegisteredNumberWithNoLoginPicksAnAccountThatHoldsOne", registered: registeredOneTwo, kind: prime, setting: "auto",
++			held: &accountRow{Value: "auto", Letter: "B", Account: "2"}, withoutLogin: []int{2}, wantRow: accountRow{Value: "auto", Letter: "A", Account: "1"},
+ 		},
+ 		{
+ 			name: "ABeamFollowsItsSettingAtEveryLaunch", registered: registeredOneTwo, kind: beam, setting: "B",
+@@ -342,7 +342,7 @@ func TestClaude_ReadersOfTheRowWriteNothing(t *testing.T) {
+ 				t.Errorf("resolvedConfigDir() = %q, %v; want %q, true", got, ok, wantDir)
+ 			}
+ 			wantResume := numberedConfigDir(engine.home, tt.wantResumeDir)
+-			if got, err := engine.resumeConfigDir(); err != nil || got != wantResume {
++			if got, err := engine.resumeConfigDir(""); err != nil || got != wantResume {
+ 				t.Errorf("resumeConfigDir() = %q, %v; want %q, nil", got, err, wantResume)
+ 			}
+ 			engine.knownConfigDirs()
+diff --git a/internal/shuttleengine/claudeengine/accountswitch.go b/internal/shuttleengine/claudeengine/accountswitch.go
+index e1f052d88..74aca020c 100644
+--- a/internal/shuttleengine/claudeengine/accountswitch.go
++++ b/internal/shuttleengine/claudeengine/accountswitch.go
+@@ -1,5 +1,5 @@
+ // accountswitch.go implements shuttleengine.AccountSwitcher for the Claude engine:
+-// the record of a usage limit against an account, and the move of an auto worktree to another account.
++// the record of a usage limit against an account, and the move of an auto run to another account.
+ 
+ package claudeengine
+ 
+@@ -22,15 +22,16 @@ var _ shuttleengine.AccountSwitcher = (*Claude)(nil)
+ // A block already stored for a later time stays.
+ // A run that recorded no account, or one an older build named otherwise, blocks nothing.
+ // A run an older build launched on `default` records no block either, since no usage record is read for `default`.
+-// Only a worktree whose row says auto switches; a fixed row, a missing one and an unnamed worktree report false and wait.
+-// An auto row's launched account is the recorded one, or the row's own account when none is recorded.
+-// It decides under one hold of the account file's lock.
+-// The row may already name another account with headroom, as after a sibling session's switch;
+-// then it writes nothing and reports true.
+-// Otherwise it takes the first unblocked logged-in account of the pick's candidate order for a session of no known kind.
++// Only a run whose worktree's account setting resolves to auto switches, whatever its row says;
++// a letter, a setting that does not resolve and an unnamed worktree report false and wait.
++// The setting is read under the pin of the worktree's row.
++// The run then takes the first unblocked logged-in account of the pick's candidate order for a session of no known kind.
+ // The candidates are the accounts the hub's letters map to, except the launched one.
++// The launched one is the recorded one, or the row's own account when none is recorded.
+ // The pick's fallback is off.
+-// It writes that account and its letter into the row, which keeps auto, and reports true.
++// It rewrites the run directory's record to that account, so a resume of the run stays on it.
++// It writes the row's pick record, its letter and account, with `auto` as its value and its pin kept.
++// It then reports true.
+ // With none eligible it changes nothing and reports false.
+ func (c *Claude) SwitchAccount(runDir string, turnEnd shuttleengine.Event) (bool, error) {
+ 	if _, err := c.loadAccountConfig(); err != nil {
+@@ -62,59 +63,60 @@ func (c *Claude) SwitchAccount(runDir string, turnEnd shuttleengine.Event) (bool
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	candidates, letterOf := letters.hubCandidates(accounts)
++	file, err := readAccountFile(worktree.AccountDir)
++	if err != nil {
++		return false, fmt.Errorf("claudeengine: read the Claude account file: %w", err)
++	}
++	row := file.Rows[worktree.Name]
++	value, err := c.accountSetting(row.pinOf(worktree.Kind))
++	if err != nil {
++		return false, nil
++	}
++	if choice, err := letters.readChoice(value); err != nil || !choice.auto {
++		return false, nil
++	}
+ 
+-	switched := false
+-	var picked *pickRecord
++	excluded := 0
++	if number, numbered := parseAccountNumber(launched.Account); recorded && numbered {
++		excluded = number
++	} else if row.usable() {
++		excluded = row.number()
++	}
++	candidates, letterOf := letters.hubCandidates(accounts)
++	forecasts, pacing, err := c.judgeAccounts(candidates)
++	if err != nil {
++		return false, err
++	}
++	now := c.now()
++	order := orderCandidates(forecasts, activeLaunch{}, pacing, now)
++	chosen, ok := pickAccount(pickRequest{
++		candidates: order,
++		loggedIn:   func(account numberedAccount) bool { return loggedIn(runtime.GOOS, account) },
++		exclude:    excluded,
++		now:        now,
++	})
++	if !ok {
++		return false, nil
++	}
++	_, moved, err := c.accountLaunch(chosen.account.number)
++	if err != nil {
++		return false, err
++	}
+ 	err = updateAccountFile(worktree.AccountDir, func(file accountFile) (accountFile, error) {
+-		row, held := file.Rows[worktree.Name]
+-		if !held || !row.usable() || row.Value != beamsetting.AccountAuto {
+-			return file, nil
+-		}
+-		launchedAccount := row.Account
+-		if recorded {
+-			launchedAccount = launched.Account
+-		}
+-		usage, err := c.accountUsage(accounts)
+-		if err != nil {
+-			return accountFile{}, err
+-		}
+-		now := c.now()
+-		if row.Account != launchedAccount {
+-			number, _ := parseAccountNumber(row.Account)
+-			if current, registered := findAccount(accounts, number); registered && hasHeadroom(usage[current.id()], now) {
+-				switched = true
+-				return file, nil
+-			}
+-		}
+-		excluded, _ := parseAccountNumber(launchedAccount)
+-		forecasts, pacing, err := c.judgeAccounts(candidates)
+-		if err != nil {
+-			return accountFile{}, err
+-		}
+-		order := orderCandidates(forecasts, activeLaunch{}, pacing, now)
+-		chosen, ok := pickAccount(pickRequest{
+-			candidates: order,
+-			loggedIn:   func(account numberedAccount) bool { return loggedIn(runtime.GOOS, account) },
+-			exclude:    excluded,
+-			now:        now,
+-		})
+-		if !ok {
+-			return file, nil
++		held := file.Rows[worktree.Name]
++		held.Value, held.Letter, held.Account = beamsetting.AccountAuto, letterOf[chosen.account.number], chosen.account.id()
++		if file.Rows == nil {
++			file.Rows = map[string]accountRow{}
+ 		}
+-		switched = true
+-		record := newPickRecord(order, chosen.account.number, activeLaunch{}, now)
+-		picked = &record
+-		row.Letter = letterOf[chosen.account.number]
+-		row.Account = chosen.account.id()
+-		file.Rows[worktree.Name] = row
++		file.Rows[worktree.Name] = held
+ 		return file, nil
+ 	})
+ 	if err != nil {
+ 		return false, fmt.Errorf("claudeengine: switch the account of worktree %q: %w", worktree.Name, err)
+ 	}
+-	if picked != nil {
+-		c.recordPick(*picked)
++	if err := writeLaunchedAccount(runDir, moved); err != nil {
++		return false, fmt.Errorf("claudeengine: record the account the run in %s moved to: %w", runDir, err)
+ 	}
+-	return switched, nil
++	c.recordPick(newPickRecord(order, chosen.account.number, activeLaunch{}, now))
++	return true, nil
+ }
+diff --git a/internal/shuttleengine/claudeengine/accountswitch_test.go b/internal/shuttleengine/claudeengine/accountswitch_test.go
+index 99287be8f..450cea2b2 100644
+--- a/internal/shuttleengine/claudeengine/accountswitch_test.go
++++ b/internal/shuttleengine/claudeengine/accountswitch_test.go
+@@ -36,13 +36,13 @@ type switchRow struct {
+ 	launched string
+ 	// row is the row worktree t holds; nil holds none.
+ 	row *accountRow
++	// setting is the worktree's beam.account; empty tells the worktree none, which reads as auto.
++	setting string
+ 	// blocked maps an account id to the time a stored limit blocks it until.
+ 	blocked map[string]time.Time
+ 	// message is the usage-limit text of the turn end.
+ 	message string
+-	// calls is how many sessions of the worktree hit the limit; zero means one.
+-	calls int
+-	// wantRelaunch is the result each call must give.
++	// wantRelaunch is the result the call must give.
+ 	wantRelaunch bool
+ 	// check judges the state after the calls; nil judges nothing more.
+ 	check func(t *testing.T, after switchState)
+@@ -51,6 +51,8 @@ type switchRow struct {
+ // switchState is what a switch left behind.
+ type switchState struct {
+ 	rows map[string]accountRow
++	// launched is the account the run directory's record names.
++	launched launchedAccount
+ 	// usage maps an account id, `default` included, to its stored record.
+ 	usage map[string]usageRecord
+ 	now   time.Time
+@@ -71,6 +73,9 @@ func newSwitchRig(t *testing.T, row switchRow) *switchRig {
+ 	t.Helper()
+ 	accountDir, runDir := t.TempDir(), t.TempDir()
+ 	worktree := shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask, AccountDir: accountDir}
++	if row.setting != "" {
++		worktree.Account = toldAccountSetting(row.setting)
++	}
+ 	engine, _ := engineWithAccounts(t, "", worktree, row.registered...)
+ 	loginAccounts(t, engine.home, 1, 2)
+ 	now := time.Date(2026, 10, 28, 10, 0, 0, 0, time.UTC)
+@@ -120,7 +125,11 @@ func (rig *switchRig) state(t *testing.T) switchState {
+ 		}
+ 		usage[id] = record
+ 	}
+-	return switchState{rows: readRows(t, rig.accountDir), usage: usage, now: rig.now}
++	launched, _, err := readLaunchedAccount(rig.runDir)
++	if err != nil {
++		t.Fatalf("read the run's account record: %v", err)
++	}
++	return switchState{rows: readRows(t, rig.accountDir), launched: launched, usage: usage, now: rig.now}
+ }
+ 
+ // TestClaude_SwitchAccount pins what a usage limit records and when it moves the worktree's row.
+@@ -158,6 +167,9 @@ func TestClaude_SwitchAccount(t *testing.T) {
+ 			check: func(t *testing.T, after switchState) {
+ 				blockedUntil(t, after, "1", statedReset)
+ 				rowIs(t, after, map[string]accountRow{"t": *autoOn("2")})
++				if after.launched.Account != "2" {
++					t.Errorf("run record = %+v; want it moved to account 2", after.launched)
++				}
+ 				if hasHeadroom(after.usage["1"], after.now) {
+ 					t.Error("account 1 has headroom before its reset; want none")
+ 				}
+@@ -186,14 +198,28 @@ func TestClaude_SwitchAccount(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "AFixedRowRecordsTheBlockWritesNoRowChangeAndReportsFalse", registered: registeredOneTwo, launched: "2", row: fixedOn("2"),
++			name: "ALetterSettingRecordsTheBlockLeavesTheRowAndTheRunRecordAndReportsFalse", registered: registeredOneTwo, launched: "2", row: fixedOn("2"), setting: "B",
+ 			check: func(t *testing.T, after switchState) {
+ 				blockedUntil(t, after, "2", statedReset)
+ 				rowIs(t, after, map[string]accountRow{"t": *fixedOn("2")})
++				if after.launched.Account != "2" {
++					t.Errorf("run record = %+v; want it left on account 2", after.launched)
++				}
++			},
++		},
++		{
++			name: "TheSettingDecidesNotTheRowsValueSoAnAutoRowUnderALetterSettingReportsFalse", registered: registeredOneTwo, launched: "1", row: autoOn("1"), setting: "A",
++			check: func(t *testing.T, after switchState) {
++				blockedUntil(t, after, "1", statedReset)
++				rowIs(t, after, map[string]accountRow{"t": *autoOn("1")})
+ 			},
+ 		},
+ 		{
+-			name: "ARunLaunchedOnTheLegacyDefaultRecordsNoBlockAndLeavesAnOldDefaultRowAsItWas", registered: registeredOneTwo, launched: beamsetting.AccountLegacyDefault,
++			name: "ASettingThatResolvesToAutoSwitchesWhateverTheRowsValueAndTakesAutoAsItsValue", registered: registeredOneTwo, launched: "1", row: fixedOn("1"), wantRelaunch: true,
++			check: func(t *testing.T, after switchState) { rowIs(t, after, map[string]accountRow{"t": *autoOn("2")}) },
++		},
++		{
++			name: "ARunLaunchedOnTheLegacyDefaultRecordsNoBlockAndLeavesAnOldDefaultRowAsItWas", registered: registeredOneTwo, launched: beamsetting.AccountLegacyDefault, setting: "A",
+ 			row: &accountRow{Value: beamsetting.AccountLegacyDefault, Account: beamsetting.AccountLegacyDefault},
+ 			check: func(t *testing.T, after switchState) {
+ 				blockedUntil(t, after, beamsetting.AccountLegacyDefault, time.Time{})
+@@ -201,10 +227,10 @@ func TestClaude_SwitchAccount(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "AWorktreeWithNoRowRecordsTheBlockWritesNoRowAndReportsFalse", registered: registeredOneTwo, launched: "1",
++			name: "AWorktreeWithNoRowSwitchesUnderAnAutoSettingAndWritesTheRow", registered: registeredOneTwo, launched: "1", wantRelaunch: true,
+ 			check: func(t *testing.T, after switchState) {
+ 				blockedUntil(t, after, "1", statedReset)
+-				rowIs(t, after, map[string]accountRow{})
++				rowIs(t, after, map[string]accountRow{"t": *autoOn("2")})
+ 			},
+ 		},
+ 		{
+@@ -219,11 +245,11 @@ func TestClaude_SwitchAccount(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "AnAutoRowWithNoLetterIsUnusableSoItRecordsTheBlockLeavesTheRowAndReportsFalse", registered: registeredOneTwo, launched: "1",
+-			row: &accountRow{Value: beamsetting.AccountAuto, Account: "1"},
++			name: "AnAutoRowWithNoLetterIsRewrittenWithTheNewPick", registered: registeredOneTwo, launched: "1",
++			row: &accountRow{Value: beamsetting.AccountAuto, Account: "1"}, wantRelaunch: true,
+ 			check: func(t *testing.T, after switchState) {
+ 				blockedUntil(t, after, "1", statedReset)
+-				rowIs(t, after, map[string]accountRow{"t": {Value: beamsetting.AccountAuto, Account: "1"}})
++				rowIs(t, after, map[string]accountRow{"t": *autoOn("2")})
+ 			},
+ 		},
+ 		{
+@@ -233,24 +259,18 @@ func TestClaude_SwitchAccount(t *testing.T) {
+ 				rowIs(t, after, map[string]accountRow{"t": *autoOn("1")})
+ 			},
+ 		},
+-		{
+-			name: "TwoSessionsOfOneWorktreeMakeOneSwitch", registered: registeredOneTwo, launched: "1", row: autoOn("1"), calls: 2, wantRelaunch: true,
+-			check: func(t *testing.T, after switchState) { rowIs(t, after, map[string]accountRow{"t": *autoOn("2")}) },
+-		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+ 			rig := newSwitchRig(t, tt)
+-			for call := 0; call < max(tt.calls, 1); call++ {
+-				got, err := rig.engine.SwitchAccount(rig.runDir, rig.turnEnd)
+-				if err != nil {
+-					t.Fatalf("SwitchAccount() call %d error: %v", call+1, err)
+-				}
+-				if got != tt.wantRelaunch {
+-					t.Errorf("SwitchAccount() call %d = %v; want %v", call+1, got, tt.wantRelaunch)
+-				}
++			got, err := rig.engine.SwitchAccount(rig.runDir, rig.turnEnd)
++			if err != nil {
++				t.Fatalf("SwitchAccount() error: %v", err)
++			}
++			if got != tt.wantRelaunch {
++				t.Errorf("SwitchAccount() = %v; want %v", got, tt.wantRelaunch)
+ 			}
+ 			if tt.check != nil {
+ 				tt.check(t, rig.state(t))
+@@ -269,7 +289,7 @@ func TestClaude_SwitchAccount(t *testing.T) {
+ 		writeClaudeLayer(t, filepath.Join(projectDirUnder(filepath.Join(numberedConfigDir(rig.engine.home, 1), projectsDirName), workdir), resumeTestID+".jsonl"), "{}\n")
+ 
+ 		resumeDir := t.TempDir()
+-		launch, err := rig.engine.Prepare(resumeDir, shuttleengine.Spec{Prompt: "carry on", PromptEngine: engineName, ResumeSessionID: resumeTestID}, shuttleengine.Config{})
++		launch, err := rig.engine.Prepare(resumeDir, shuttleengine.Spec{Prompt: "carry on", PromptEngine: engineName, ResumeSessionID: resumeTestID, ResumeRunDir: rig.runDir}, shuttleengine.Config{})
+ 		if err != nil {
+ 			t.Fatalf("Prepare() error: %v", err)
+ 		}
+@@ -288,13 +308,13 @@ func TestClaude_SwitchAccount(t *testing.T) {
+ 			t.Errorf("settings.json = %q; want the status line of account 2", settings)
+ 		}
+ 
+-		if _, err := rig.engine.CheckResume(resumeTestID, workdir); !errors.Is(err, shuttleengine.ErrNoTranscript) {
++		if _, err := rig.engine.CheckResume(resumeTestID, workdir, rig.runDir); !errors.Is(err, shuttleengine.ErrNoTranscript) {
+ 			t.Fatalf("CheckResume() before the carry = %v; want ErrNoTranscript", err)
+ 		}
+-		if copied, err := rig.engine.CarryTranscript(resumeTestID, workdir); err != nil || !copied {
++		if copied, err := rig.engine.CarryTranscript(resumeTestID, workdir, rig.runDir); err != nil || !copied {
+ 			t.Fatalf("CarryTranscript() = %v, %v; want true", copied, err)
+ 		}
+-		if _, err := rig.engine.CheckResume(resumeTestID, workdir); err != nil {
++		if _, err := rig.engine.CheckResume(resumeTestID, workdir, rig.runDir); err != nil {
+ 			t.Errorf("CheckResume() after the carry error = %v; want nil", err)
+ 		}
+ 	})
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index af1ee0a16..50ac51ca3 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -56,10 +56,10 @@ func (c *Claude) SetAccount(value string) error {
+ 			worktree.Name, worktree.Kind, accountSettingKeyName, accountSettingKeyName, beamsetting.AccountKey)
+ 	}
+ 	if _, form := beamsetting.ReadAccount(value); form == beamsetting.AccountFormAuto {
+-		_, err := c.settleRow(rowFresh, c.accountSetting, activeLaunch{})
++		_, err := c.settleRow(rowFresh, c.accountSetting, activeLaunch{}, 0)
+ 		return err
+ 	}
+-	_, err := c.settleRow(rowPin, func(string) (string, error) { return value, nil }, activeLaunch{})
++	_, err := c.settleRow(rowPin, func(string) (string, error) { return value, nil }, activeLaunch{}, 0)
+ 	return err
+ }
+ 
+@@ -92,7 +92,8 @@ func (c *Claude) CheckAccountValue(value string, requireRegistered bool) error {
+ // ResolveAccount implements shuttleengine.AccountKeeper.
+ // A letter, or a legacy number from 1 to 26, resolves to its letter and the number this machine maps it to.
+ // It does so whether or not the machine registers that number.
+-// auto resolves to the account a new auto worktree would take now, judged by the forecast on the machine-wide records.
++// auto resolves to the account a fresh auto session would take now.
++// The forecast on the machine-wide records judges it.
+ // It refuses a value the account setting refuses, and auto with no logged-in account the hub's letters map to.
+ // It writes nothing but the registry's one-time seed and a usage record's one-time take of the hubs' reading.
+ func (c *Claude) ResolveAccount(value string) (shuttleengine.AccountPick, error) {
+@@ -148,7 +149,7 @@ func (c *Claude) HubLetters() ([]string, bool, error) {
+ // Then come whether it admits a session of no known kind, or why not, and the time a limit blocks it until.
+ // Under each account come its windows, each with its use, reset, reading age and forecast,
+ // or that the account's plan lacks it; then its active launches and open reservations per kind.
+-// The last fact is the account a new worktree that lets the engine pick would take now, and why.
++// The last fact is the account a fresh session that lets the engine pick would take now, and why.
+ func (c *Claude) ShowAccounts() (string, error) {
+ 	if _, err := c.loadAccountConfig(); err != nil {
+ 		return "", err
+@@ -224,7 +225,7 @@ func (c *Claude) ShowAccounts() (string, error) {
+ 		if ok {
+ 			picked = accountLabel(letters.lettersOf(next.account.number, hub), next.account.number)
+ 		}
+-		lines = append(lines, fmt.Sprintf("a new %s worktree gets %s: %s", beamsetting.AccountAuto, picked, reason))
++		lines = append(lines, fmt.Sprintf("a fresh %s session gets %s: %s", beamsetting.AccountAuto, picked, reason))
+ 	}
+ 	return strings.Join(lines, "\n"), nil
+ }
+@@ -260,7 +261,7 @@ func (c *Claude) ExplainPicks() (string, error) {
+ // a window with a reading carries its use, reset and reading time, whether the reading is older than the window,
+ // and the forecast at its horizon; a window the account's plan lacks is marked absent.
+ // An account also carries its active launches per kind and an active usage limit's block.
+-// Next is the account a new `auto` worktree would take now among those the hub's letters map to, with the reason;
++// Next is the account a fresh `auto` session would take now among those the hub's letters map to, with the reason;
+ // with no account registered there is none.
+ // It warns when no account is registered and when the machine file still holds a retired account key.
+ func (c *Claude) AccountOverview() (shuttleengine.AccountOverview, error) {
+diff --git a/internal/shuttleengine/claudeengine/accountverbs_test.go b/internal/shuttleengine/claudeengine/accountverbs_test.go
+index 500e4f7d5..9578a44ef 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs_test.go
++++ b/internal/shuttleengine/claudeengine/accountverbs_test.go
+@@ -350,7 +350,7 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 			"  five_hour: not read, forecast 0%",
+ 			"  seven_day: not read, forecast 0%",
+ 			"  active: none",
+-			"a new auto worktree gets A [1]: every account is blocked by a usage limit, and its block ends first",
++			"a fresh auto session gets A [1]: every account is blocked by a usage limit, and its block ends first",
+ 		}, "\n")
+ 		if got != want {
+ 			t.Errorf("ShowAccounts() =\n%s\nwant\n%s", got, want)
+@@ -391,7 +391,7 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 			t.Fatalf("ShowAccounts() error: %v", err)
+ 		}
+ 		lines := strings.Split(got, "\n")
+-		want := "a new auto worktree gets A [1]: no account with a login admits the session, and it ranks first of them though " +
++		want := "a fresh auto session gets A [1]: no account with a login admits the session, and it ranks first of them though " +
+ 			"seven_day forecasts 100% with the session, over the target of 85%; total 0: weekly_spend 0 × 1, window_room 0 × 1"
+ 		if lines[len(lines)-1] != want {
+ 			t.Errorf("ShowAccounts() last line = %q; want %q", lines[len(lines)-1], want)
+@@ -417,7 +417,7 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 			"  five_hour: not read, forecast 0%",
+ 			"  seven_day: not read, forecast 0%",
+ 			"  active: none",
+-			"a new auto worktree gets no account: no registered account holds a login",
++			"a fresh auto session gets no account: no registered account holds a login",
+ 		}, "\n")
+ 		if got != want {
+ 			t.Errorf("ShowAccounts() =\n%s\nwant\n%s", got, want)
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index c2dfe827f..38dd7ac66 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -7,6 +7,7 @@
+ package claudeengine
+ 
+ import (
++	"cmp"
+ 	"crypto/rand"
+ 	"fmt"
+ 	"os"
+@@ -165,12 +166,19 @@ func validateSessionID(id string) error {
+ // and the appended system prompt tells the session the effort and skills to give each subagent it spawns.
+ // It first refuses a spec whose prompt was not rendered for Claude, unless the prompt is marked hand-written.
+ // It resolves the told worktree's account before writing any artifact, and refuses the launch when that fails.
++// A fresh launch takes the reservation the worktree holds.
++// It runs on the reserved account while the setting is auto and the account is usable.
++// Otherwise it picks anew, or follows a letter, and releases the reservation.
++// A spec that resumes a session stays on the account spec.ResumeRunDir's record names, and takes no reservation.
++// A record on `default` or on a number the registry no longer holds resolves as a fresh launch would.
++// So does a resume with no record, and either picks as for a session of no known kind.
+ // Both launch lines then export or unset CLAUDE_CONFIG_DIR for it.
+ // account.json records the directory and account the run launched under.
+ // The scope's installed plugins and the manifest's user setup are read from that directory.
+ // The settings run lym's account status line, whatever account the session runs under.
+ // It names the session's kind, from spec.Role else spec.ConfigRole.
+-// It also names the model key, the session id as its launch, and the run's activity stamp, which its hooks touch.
++// It also names the model key, the launch id, and the run's activity stamp, which its hooks touch.
++// The launch id is the taken reservation's id, so the first activity stamp drops it, and otherwise the session id.
+ // Last it writes the launch manifest, read back from the artifacts above and the launch line.
+ // It refuses the launch when that write fails.
+ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengine.Config) (shuttleengine.Launch, error) {
+@@ -221,13 +229,13 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 		return shuttleengine.Launch{}, err
+ 	}
+ 	session := activeLaunch{Kind: sessionKind(spec.Role, spec.ConfigRole), Model: modelKey(spec.Model)}
+-	account, launched, err := c.resolveLaunchAccount(session)
++	resume := spec.ResumeSessionID != ""
++	account, launched, launchID, err := c.resolveLaunchAccount(launchRequest{session: session, resumeRunDir: spec.ResumeRunDir, resume: resume, mayTakeReservation: !resume})
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, err
+ 	}
+ 
+ 	// An adopted run takes over an existing session; reject a malformed id before any artifact is written.
+-	resume := spec.ResumeSessionID != ""
+ 	sessionID := spec.ResumeSessionID
+ 	if resume {
+ 		if err := validateSessionID(sessionID); err != nil {
+@@ -297,7 +305,7 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 	statusLine := statusLineCommand(lymPath, launched.statusLineAccount(), statusLineLaunch{
+ 		kind:     sessionKind(spec.Role, spec.ConfigRole),
+ 		model:    modelKey(spec.Model),
+-		id:       sessionID,
++		id:       cmp.Or(launchID, sessionID),
+ 		activity: filepath.Join(filepath.Dir(promptPath), shuttleengine.ActivityStampFileName),
+ 	})
+ 	settingsJSON, err = addStatusLine(settingsJSON, statusLine)
+diff --git a/internal/shuttleengine/claudeengine/command.go b/internal/shuttleengine/claudeengine/command.go
+index 40c776462..bf3f6dcfb 100644
+--- a/internal/shuttleengine/claudeengine/command.go
++++ b/internal/shuttleengine/claudeengine/command.go
+@@ -433,6 +433,8 @@ func buildOpenCmd(sh shell.Shell, bin, firstTurn, sessionID, model, effort, sett
+ // A second statement exports CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL at one hour.
+ // It keeps a fork's gate call from leaving the foreground early.
+ // A statement that exports or unsets CLAUDE_CONFIG_DIR for the worktree's resolved account follows that export.
++// The account is resolved as a fresh launch resolves it, so an auto setting picks anew;
++// an open takes no reservation, and the status line's launch id is the session id.
+ // It runs ahead of both lines.
+ // With a hub board directory, it creates dir and writes two files into it:
+ // settings.json holds creel's hook delivery and the session's scope for spec.Skills alone.
+@@ -483,7 +485,7 @@ func (c *Claude) OpenLaunch(dir string, spec shuttleengine.OpenSpec, cfg shuttle
+ 	}
+ 	logger.Info("claudeengine: resolved the prompt-cache TTL of an opened session", "role", spec.Role, "ttl", promptCacheTTL)
+ 	session := activeLaunch{Kind: sessionKind(spec.Role, ""), Model: modelKey(spec.Model)}
+-	account, launched, err := c.resolveLaunchAccount(session)
++	account, launched, _, err := c.resolveLaunchAccount(launchRequest{session: session})
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, err
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 1f68539b1..6cdafc1b2 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -94,7 +94,7 @@
+ // Those hubs are the ones the machine's hub record names.
+ // After that the per-hub readings stay unread, but a per-hub block still counts:
+ // an account's block reads as the latest of the machine-wide one and every such hub's.
+-// A row or a usage record that names `default` reads as none.
++// A row or a usage record that names the legacy value `default` reads as none.
+ // Both are caches a fresh machine starts without:
+ // a missing, empty or undecodable file reads as the zero record.
+ // Each is rewritten under its own lock with the keys it does not declare kept.
+@@ -104,29 +104,32 @@
+ // For `auto` they are the ones a pick took.
+ // A task worktree's row may carry the pin marker, which SetAccount alone writes for a letter and clears for `auto`.
+ // A pinned row's setting wins over the worktree's setting up the hub; a row without it is read only for display.
+-// A row an older build wrote, naming `default`, a number as its setting or no letter, reads as none.
++// A row an older build wrote, naming the legacy `default`, a number as its setting or no letter, reads as none.
+ // The older `worktrees` map stays in the file unread, so an older build still decodes it.
+ // The engine never reads the board.
+ // shuttleengine.Worktree.Account tells it the worktree's account setting and the place that set it.
+ // That setting is given the task worktree's pin, which the hub's lookup returns over every place.
+-// The setting's `default` reads as `auto`.
++// A setting of the legacy `default` reads as `auto`.
+ // A number from 1 to 26 reads as the letter at that position, which counts as listed.
+ // A number above 26 is refused, and so is a letter written as a letter that a set list lacks.
+-// Only a launch, PickAccount and SetAccount write a row or run a pick;
+-// a transcript read only reads the row, and reads a worktree with none under `~/.claude`,
+-// and a resume probe decides the row its next launch settles and writes nothing.
+-// Every worktree resolves its setting at each launch, a pinned task row through its pin, and writes the row.
+-// Every launch checks the row against the setting, so a fixed letter follows the machine's map,
+-// and `auto` keeps the row's account while its letter still maps to that registered number.
++// A worktree's setting is `auto`, which lets the engine pick, or a letter.
++// A letter names the account its number maps to on this machine, which must be registered and hold a login.
++// A launch, a resume that resolves its account afresh, SetAccount and the usage-limit switch write a row or run a pick.
++// ReserveAccount runs a pick and records it in the session ledger, and writes no row.
++// No other call does: a transcript read only reads the row, and reads a worktree with none under `~/.claude`.
++// Every fresh session resolves its setting at its launch, a pinned task row through its pin, and writes the row.
++// `auto` never keeps the row's account: each fresh session picks anew among the accounts the hub's letters map to,
++// and a fixed letter follows the machine's map.
+ // A letter whose number the machine does not register refuses the launch.
+ // For a task worktree the refusal names `lym claude account set <letter>`, `lym board upsert` and `beam.task_account`.
+ // For the prime or a beam it names `beam.account`.
+ // It also names `lym claude account register`, `lym claude login` and `claude.account_numbers`.
+-// An `auto` row on such a number takes a new pick among the accounts the hub's letters map to.
+ // A number whose directory holds no login refuses the launch naming the directory, and `auto` with no candidate refuses;
+ // no path falls back to `~/.claude` or to another number.
+-// PickAccount implements shuttleengine.AccountKeeper and SwitchAccount implements shuttleengine.AccountSwitcher.
+-// PickAccount resolves the row of a worktree being made or taken over.
++// CheckAccount, ReserveAccount, HeldAccount and DropAccount implement shuttleengine.AccountKeeper.
++// SwitchAccount implements shuttleengine.AccountSwitcher.
++// CheckAccount refuses a new or taken-over worktree whose setting resolves to no account this machine can run on.
++// It writes nothing: no row and no pick.
+ // HeldAccount reads a worktree's row, and DropAccount removes the row of a worktree that goes.
+ // A pick takes the first logged-in candidate of one order over the registered accounts the hub's letters map to.
+ // The order is judged on account numbers, never letters, against `claude.pacing`, whose every key is a machine key.
+@@ -151,18 +154,21 @@
+ // and each candidate's factors with their inputs, scores and weights, its total, its admission and whether it was chosen.
+ // AdmitAccount and AccountOrder give the same judgment outside the engine.
+ // ShowAccounts names each account's admission, each window's forecast and its active launches per kind,
+-// and the account a new `auto` worktree would take, with the reason.
++// and the account a fresh `auto` session would take, with the reason.
+ // ExplainPicks gives the recorded picks newest first.
+ // SwitchAccount records a usage limit against the account the run launched under, whatever that account.
+ // It reads that account from the run directory's `account.json`;
+ // a recorded account that is neither a number nor an older build's `default` counts as none and blocks nothing.
+-// It moves only an `auto` row, and keeps `auto`.
+-// The row goes to the first other unblocked logged-in account of the order that the hub's letters map to.
+-// A fixed row, a missing one and an `auto` row with no candidate report false, so the run waits.
++// It moves a run only when the worktree's setting resolves to `auto`.
++// The setting is read under the pin of its row, not by the row's value.
++// The run goes to the first other unblocked logged-in account of the order that the hub's letters map to.
++// The run directory's record is rewritten to that account, so a resume of the run stays on it,
++// and the row takes `auto` as its value and the pick's letter and number.
++// A letter, a setting that does not resolve and an `auto` run with no candidate report false, so the run waits.
+ // SetAccount, ShowAccounts and RecordStatusLine are the verbs of `lym claude`.
+ // AccountOverview gives a view outside the engine each registered account by letters and number.
+ // Each shows its block, and each window's use, reset, reading time, staleness, absence and forecast.
+-// It also gives the account a new `auto` worktree would take, with the reason.
++// It also gives the account a fresh `auto` session would take, with the reason.
+ // It warns of no registration and of a retired key.
+ // A status line reading stamps each window with the time it was read.
+ // SetAccount pins or unpins a task worktree's row and refuses the prime and a beam.
+@@ -178,10 +184,18 @@
+ // An engine told no worktree launches on `auto` over every registered account.
+ // With none holding a login it refuses, naming `lym claude account register` and `lym claude login`.
+ // A strand relaunched from its stored line keeps the account it launched under.
++// A resume stays on the account the record in the run directory of its session names, when it is a registered number.
++// A record on the legacy `default`, or on a number the registry no longer holds, resolves afresh as a launch would.
++// The resume's transcript read then writes that account to the run directory, and carries the transcript there.
++// A resume no record decides picks as for a session of no known kind at the launch.
++// The transcript read of an engine told a hub board directory picks the same way.
++// The session's kind therefore never parts the two.
+ // Every session gets the lym status line, which replaces the operator's own.
+ // That includes the operator's own `lym claude` sessions.
+-// Its command names the launched number, the session's kind, the model key the launch resolved and the launch's id.
+-// It also names a run's activity stamp, which every tool call, a fork's included, and every compaction touch.
++// Its command names the launched number and the flags `--kind`, `--model`, `--launch` and `--activity`.
++// `--kind` is the session's kind and `--model` the model key the launch resolved.
++// `--launch` is the launch's id: the taken reservation's id when the launch took one, and otherwise the session id.
++// `--activity` is a run's activity stamp, which every tool call, a fork's included, and every compaction touch.
+ // The kind is a run's row name, `orch`, `operator` for the operator's own session, or the role name.
+ // Its refreshInterval is the sample spacing, a minute, since the event-driven runs can go quiet while forks work.
+ // It records the usage reading under the launched number in the machine-wide record;
+@@ -199,8 +213,15 @@
+ // so a rate span longer than a day is refused at load.
+ // The ledger also holds reservations under their launch id,
+ // so the account's burn counts a session before its status line first runs.
++// ReserveAccount admits a run's first session under one hold of the ledger's lock and writes the reservation there.
++// It judges the candidates its worktree's setting resolves to, and a refusal writes nothing.
++// A reservation names the hub and the worktree it is for.
++// A new one replaces the worktree's earlier one that no launch took.
++// The worktree's next fresh launch takes it: the reservation is marked taken and renewed,
++// and the launch runs on its account while the setting is `auto` and the account is logged in and not blocked.
++// A launch that settles on another account releases it.
+ // The first stamp of the launch that carries activity drops its reservation.
+-// A reservation never dropped lapses ten minutes after it was made.
++// A reservation never dropped lapses a short span after it was made or last renewed, and a lapsed one is never taken.
+ // The sample log is written only under the ledger's lock.
+ // A call naming no launch, from a session an older build launched, records the reading alone.
+ // It shows `<account>: [5h: <n>%] [7d: <n>%]`, `<account>` being `account<n>` or `default`.
+@@ -326,9 +347,10 @@
+ // It is also usage-limited when a fork's newest assistant entry is one written after the main chain's previous turn end.
+ // Every failure reads as no limit.
+ //
+-// CarryTranscript runs ahead of the resume check.
+-// It copies the session's newest transcript into the directory of the worktree's resolved account, leaving the source,
+-// so a resume finds its transcript after the worktree's account changed.
++// CarryTranscript runs ahead of the resume check, and both are told the run directory of the session they resume.
++// It copies the session's newest transcript into the account directory the run directory's record names.
++// When the record names no registered account, it copies into the directory of the account resolved afresh.
++// The source stays in place, so a resume finds its transcript after the run's account changed.
+ // The resume check refuses a session whose registry entry names a live pid, with a `shuttleengine.SessionHeldError`.
+ // The refusal is lifted when the process's start time differs from the entry's `procStart`.
+ // That difference proves the pid was reused.
+diff --git a/internal/shuttleengine/claudeengine/forecast.go b/internal/shuttleengine/claudeengine/forecast.go
+index 5e668597c..50305618f 100644
+--- a/internal/shuttleengine/claudeengine/forecast.go
++++ b/internal/shuttleengine/claudeengine/forecast.go
+@@ -35,6 +35,12 @@ type reservation struct {
+ 	Model string `json:"model"`
+ 	// At is when the reservation was written or last renewed.
+ 	At time.Time `json:"at"`
++	// Hub is the account directory of the hub whose worktree the session is promised for.
++	Hub string `json:"hub,omitempty"`
++	// Worktree is the name of the worktree the session is promised for.
++	Worktree string `json:"worktree,omitempty"`
++	// Taken reports that a launch took the reservation, which then lasts until the launch stamps activity or it lapses.
++	Taken bool `json:"taken,omitempty"`
+ }
+ 
+ // open reports whether the reservation holds at now: it was written or renewed less than reservationLapse before.
+diff --git a/internal/shuttleengine/claudeengine/pickorder.go b/internal/shuttleengine/claudeengine/pickorder.go
+index a9065b694..cd38c3efb 100644
+--- a/internal/shuttleengine/claudeengine/pickorder.go
++++ b/internal/shuttleengine/claudeengine/pickorder.go
+@@ -273,6 +273,22 @@ func (r pickRecord) lines() []string {
+ // judgeAccounts returns the forecast of each of accounts at now, in their order, with the pacing settings it applied.
+ // It reads the machine-wide usage records, the session ledger and each account's sample log.
+ func (c *Claude) judgeAccounts(accounts []numberedAccount) ([]accountForecast, pacingSettings, error) {
++	dir, err := c.machineDir()
++	if err != nil {
++		return nil, pacingSettings{}, err
++	}
++	ledger, err := readCacheRecord[sessionLedger](ledgerPath(dir))
++	if err != nil {
++		return nil, pacingSettings{}, fmt.Errorf("claudeengine: read the session ledger: %w", err)
++	}
++	return c.judgeAccountsOver(accounts, ledger)
++}
++
++// judgeAccountsOver returns the forecast of each of accounts at now, in their order, over the session ledger ledger.
++// It also returns the pacing settings it applied.
++// It reads the machine-wide usage records and each account's sample log, and never the ledger file.
++// A caller that holds the ledger's lock judges over the ledger it is about to write.
++func (c *Claude) judgeAccountsOver(accounts []numberedAccount, ledger sessionLedger) ([]accountForecast, pacingSettings, error) {
+ 	pacing, err := c.pacing()
+ 	if err != nil {
+ 		return nil, pacingSettings{}, err
+@@ -285,10 +301,6 @@ func (c *Claude) judgeAccounts(accounts []numberedAccount) ([]accountForecast, p
+ 	if err != nil {
+ 		return nil, pacingSettings{}, err
+ 	}
+-	ledger, err := readCacheRecord[sessionLedger](ledgerPath(dir))
+-	if err != nil {
+-		return nil, pacingSettings{}, fmt.Errorf("claudeengine: read the session ledger: %w", err)
+-	}
+ 	now := c.now()
+ 	forecasts := make([]accountForecast, 0, len(accounts))
+ 	for _, account := range accounts {
+diff --git a/internal/shuttleengine/claudeengine/pickorder_test.go b/internal/shuttleengine/claudeengine/pickorder_test.go
+index 0dc4963b3..1cb7e5e3b 100644
+--- a/internal/shuttleengine/claudeengine/pickorder_test.go
++++ b/internal/shuttleengine/claudeengine/pickorder_test.go
+@@ -98,9 +98,9 @@ func TestOrderCandidates(t *testing.T) {
+ 	}
+ }
+ 
+-// TestClaude_PickAccount_RecordsThePick pins the record an auto pick writes to the session ledger:
++// TestPrepare_RecordsTheAutoPick pins the record an auto pick at a launch writes to the session ledger:
+ // the time, each candidate in order with its factors, total and admission, and the chosen account marked.
+-func TestClaude_PickAccount_RecordsThePick(t *testing.T) {
++func TestPrepare_RecordsTheAutoPick(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+@@ -109,8 +109,8 @@ func TestClaude_PickAccount_RecordsThePick(t *testing.T) {
+ 	loginAccounts(t, engine.home, 1, 2)
+ 	seedUsage(t, engine, map[string]usageRecord{"1": windowsRecord(forecastNow.Add(4*time.Hour), map[string]float64{fiveHourWindow: 95})})
+ 
+-	if err := engine.PickAccount(false); err != nil {
+-		t.Fatalf("PickAccount() error: %v", err)
++	if _, err := engine.Prepare(t.TempDir(), shuttleengine.Spec{Prompt: "do the thing", PromptEngine: engineName}, shuttleengine.Config{}); err != nil {
++		t.Fatalf("Prepare() error: %v", err)
+ 	}
+ 	ledger, err := readCacheRecord[sessionLedger](ledgerPath(machineDirOf(t, engine)))
+ 	if err != nil || len(ledger.Picks) != 1 {
+diff --git a/internal/shuttleengine/claudeengine/resume.go b/internal/shuttleengine/claudeengine/resume.go
+index b43238ebe..5a4c3d5f5 100644
+--- a/internal/shuttleengine/claudeengine/resume.go
++++ b/internal/shuttleengine/claudeengine/resume.go
+@@ -34,12 +34,26 @@ type registryEntry struct {
+ 	ProcStart string `json:"procStart"`
+ }
+ 
+-// resumeConfigDir returns the config directory a resume in the told worktree runs under:
+-// that of the account the worktree's next launch settles its row to, decided without writing.
++// resumeConfigDir returns the config directory a resume of the session that ran in runDir runs under.
++// A record in runDir that names a registered number decides: the resume stays on that account.
++// Otherwise an engine told a hub board directory and a worktree resolves the account afresh, as a launch would.
++// It writes the account to runDir, so the launch that follows reads the same record.
++// That covers a record that names `default` or a number the registry no longer holds, and a runDir with none.
++// An empty runDir decides nothing.
++// The directory is the one the worktree's next launch settles its row to, without writing.
+ // A launch that would refuse reads as the row as it stands.
+ // An engine told no hub board directory takes the first known directory.
+ // An account file that does not read is an error.
+-func (c *Claude) resumeConfigDir() (string, error) {
++func (c *Claude) resumeConfigDir(runDir string) (string, error) {
++	if runDir != "" {
++		_, recorded, found, err := c.recordedAccountLaunch(runDir)
++		if err != nil {
++			return "", err
++		}
++		if found {
++			return recorded.ConfigDir, nil
++		}
++	}
+ 	if c.dirs.Board == "" {
+ 		known := c.knownConfigDirs()
+ 		if len(known) == 0 {
+@@ -47,6 +61,16 @@ func (c *Claude) resumeConfigDir() (string, error) {
+ 		}
+ 		return known[0], nil
+ 	}
++	if runDir != "" && c.worktree.Name != "" && c.worktree.AccountDir != "" {
++		_, fresh, _, err := c.resolveLaunchAccount(launchRequest{})
++		if err != nil {
++			return "", fmt.Errorf("claudeengine: resolve the account the resumed session runs under: %w", err)
++		}
++		if err := writeLaunchedAccount(runDir, fresh); err != nil {
++			return "", fmt.Errorf("claudeengine: record the account the resumed session runs under: %w", err)
++		}
++		return fresh.ConfigDir, nil
++	}
+ 	dir, err := c.launchConfigDir()
+ 	if err != nil {
+ 		return "", fmt.Errorf("claudeengine: resolve the account the resumed session runs under: %w", err)
+@@ -56,15 +80,16 @@ func (c *Claude) resumeConfigDir() (string, error) {
+ 
+ // CarryTranscript implements shuttleengine.TranscriptCarrier.
+ // It finds the newest transcript of sessionID for workdir in every known config directory.
+-// When the directory the resume runs under already holds it, nothing is copied and it reports false.
++// The directory the resume runs under is the one resumeConfigDir names for runDir, the run directory of the session.
++// When that directory already holds the transcript, nothing is copied and it reports false.
+ // Otherwise it copies the transcript there with its session directory, leaves the source in place, and reports true.
+ // A session no known directory holds is copied nowhere and reports false.
+ // A malformed session id is refused before any file is touched.
+-func (c *Claude) CarryTranscript(sessionID, workdir string) (bool, error) {
++func (c *Claude) CarryTranscript(sessionID, workdir, runDir string) (bool, error) {
+ 	if err := validateSessionID(sessionID); err != nil {
+ 		return false, fmt.Errorf("%w; Claude's /status shows the session id", err)
+ 	}
+-	resolved, err := c.resumeConfigDir()
++	resolved, err := c.resumeConfigDir(runDir)
+ 	if err != nil {
+ 		return false, err
+ 	}
+@@ -131,10 +156,10 @@ func copyFile(source, target string) error {
+ }
+ 
+ // CheckResume implements shuttleengine.SessionResumer.
+-// It checks that the session has a transcript for workdir under the directory the resume runs under,
++// It checks that the session has a transcript for workdir under the directory the resume of runDir's session runs under,
+ // and that no live process holds it according to the registries of every known config directory.
+-func (c *Claude) CheckResume(sessionID, workdir string) (string, error) {
+-	resolved, err := c.resumeConfigDir()
++func (c *Claude) CheckResume(sessionID, workdir, runDir string) (string, error) {
++	resolved, err := c.resumeConfigDir(runDir)
+ 	if err != nil {
+ 		return "", err
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/resume_test.go b/internal/shuttleengine/claudeengine/resume_test.go
+index 0564355e4..f9fcd5769 100644
+--- a/internal/shuttleengine/claudeengine/resume_test.go
++++ b/internal/shuttleengine/claudeengine/resume_test.go
+@@ -303,7 +303,7 @@ func TestClaude_CarryTranscript(t *testing.T) {
+ 				}
+ 			}
+ 
+-			copied, err := engine.CarryTranscript(resumeTestID, workdir)
++			copied, err := engine.CarryTranscript(resumeTestID, workdir, "")
+ 			if err != nil {
+ 				t.Fatalf("CarryTranscript() error: %v", err)
+ 			}
+@@ -311,7 +311,7 @@ func TestClaude_CarryTranscript(t *testing.T) {
+ 				t.Errorf("CarryTranscript() = %v; want %v", copied, tt.wantCopied)
+ 			}
+ 
+-			_, checkErr := engine.CheckResume(resumeTestID, workdir)
++			_, checkErr := engine.CheckResume(resumeTestID, workdir, "")
+ 			if accountAfter, err := os.ReadFile(accountFilePath(accountDir)); err != nil || string(accountAfter) != string(accountBefore) {
+ 				t.Errorf("account file after the carry and the check = %q, %v; want %q unchanged", accountAfter, err, accountBefore)
+ 			}
+@@ -339,6 +339,100 @@ func TestClaude_CarryTranscript(t *testing.T) {
+ 	}
+ }
+ 
++// TestClaude_ResumeFollowsTheRunDirRecord pins which account a resume of a run's session runs under.
++// A record naming a registered number decides.
++// A fresh pick would take account 1, which account 2's use ranks last.
++// A record naming `default` or a number the registry lacks resolves afresh.
++// It is rewritten and carries the transcript there.
++func TestClaude_ResumeFollowsTheRunDirRecord(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// record is the account.json the run directory holds.
++		record launchedAccount
++		// copyOn is the account whose directory holds the session's transcript.
++		copyOn int
++		// wantAccount is the account the run directory's record names afterwards, and the one the transcript is carried to.
++		wantAccount string
++	}{
++		{name: "ARecordNamingARegisteredNumberStaysOnItThoughThePickWouldTakeAnother", record: launchedAccount{Account: "2"}, copyOn: 1, wantAccount: "2"},
++		{name: "ARecordNamingDefaultResolvesAfreshAndIsRewritten", record: launchedAccount{Account: "default"}, copyOn: 2, wantAccount: "1"},
++		{name: "ARecordNamingAnUnregisteredNumberResolvesAfreshAndIsRewritten", record: launchedAccount{Account: "3"}, copyOn: 2, wantAccount: "1"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			worktree := shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}
++			engine, _ := verbsEngine(t, "", worktree, forecastNow, registeredOneTwo...)
++			loginAccounts(t, engine.home, 1, 2)
++			seedUsage(t, engine, map[string]usageRecord{"2": windowsRecord(forecastNow.Add(4*time.Hour), map[string]float64{fiveHourWindow: 95})})
++			runDir, workdir := t.TempDir(), filepath.Join(t.TempDir(), "work")
++			if err := writeLaunchedAccount(runDir, tt.record); err != nil {
++				t.Fatalf("write the run's account record: %v", err)
++			}
++			writeClaudeLayer(t, filepath.Join(projectDirUnder(filepath.Join(numberedConfigDir(engine.home, tt.copyOn), projectsDirName), workdir), resumeTestID+".jsonl"), "{}\n")
++
++			copied, err := engine.CarryTranscript(resumeTestID, workdir, runDir)
++			if err != nil {
++				t.Fatalf("CarryTranscript() error: %v", err)
++			}
++			if wantCopied := fmt.Sprint(tt.copyOn) != tt.wantAccount; copied != wantCopied {
++				t.Errorf("CarryTranscript() = %v; want %v", copied, wantCopied)
++			}
++			if got, found, err := readLaunchedAccount(runDir); err != nil || !found || got.Account != tt.wantAccount {
++				t.Errorf("run record = %+v, found %v, err %v; want account %s", got, found, err, tt.wantAccount)
++			}
++			if _, err := engine.CheckResume(resumeTestID, workdir, runDir); err != nil {
++				t.Errorf("CheckResume() error = %v; want the carried transcript found", err)
++			}
++		})
++	}
++}
++
++// TestClaude_ResumeWithNoRunDirLaunchesWhereItsTranscriptWasCarried pins a resume that names no run directory.
++// It launches on the account its transcript was carried to, though a pick for the launch's kind would take another.
++func TestClaude_ResumeWithNoRunDirLaunchesWhereItsTranscriptWasCarried(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	worktree := shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}
++	engine, _ := verbsEngine(t, "", worktree, forecastNow, registeredOneTwo...)
++	loginAccounts(t, engine.home, 1, 2)
++	reset := forecastNow.Add(time.Hour)
++	five := func(percentage float64) map[string]float64 { return map[string]float64{fiveHourWindow: percentage} }
++	seedUsage(t, engine, map[string]usageRecord{"1": windowsRecord(reset, five(20)), "2": windowsRecord(reset, five(42))})
++	// Account 1 measured the launch's kind at 30 points an hour and all its sessions at 15.
++	// At 20% used it therefore outranks account 2 at 42% for a session of no known kind, and not for the launch's.
++	samples := []usageSample{
++		sampleAt(40*time.Minute, reset, five(10), buildOpus),
++		sampleAt(20*time.Minute, reset, five(20), buildOpus),
++		sampleAt(0, reset, five(20), activeLaunch{Kind: "orch", Model: "opus"}),
++	}
++	if err := updateCacheRecord(samplePath(machineDirOf(t, engine), "1"), func(sampleLog) (sampleLog, error) { return sampleLog{Samples: samples}, nil }); err != nil {
++		t.Fatalf("seed the sample log of account 1: %v", err)
++	}
++	workdir := filepath.Join(t.TempDir(), "work")
++	writeClaudeLayer(t, filepath.Join(projectDirUnder(filepath.Join(numberedConfigDir(engine.home, 2), projectsDirName), workdir), resumeTestID+".jsonl"), "{}\n")
++
++	if copied, err := engine.CarryTranscript(resumeTestID, workdir, ""); err != nil || !copied {
++		t.Fatalf("CarryTranscript() = %v, %v; want the transcript copied off account 2", copied, err)
++	}
++	if _, err := engine.CheckResume(resumeTestID, workdir, ""); err != nil {
++		t.Fatalf("CheckResume() error = %v; want the carried transcript found", err)
++	}
++	runDir := t.TempDir()
++	spec := shuttleengine.Spec{Prompt: "carry on", PromptEngine: engineName, Role: "build", ModelChoice: shuttleengine.ModelChoice{Model: "opus"}, ResumeSessionID: resumeTestID}
++	if _, err := engine.Prepare(runDir, spec, shuttleengine.Config{}); err != nil {
++		t.Fatalf("Prepare() error: %v", err)
++	}
++	if got, found, err := readLaunchedAccount(runDir); err != nil || !found || got.Account != "1" {
++		t.Errorf("run record = %+v, found %v, err %v; want account 1, the one the transcript was carried to", got, found, err)
++	}
++}
++
+ func TestSessionHolder(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/shuttleengine/crashresume.go b/internal/shuttleengine/crashresume.go
+index c015724b9..d0310ac96 100644
+--- a/internal/shuttleengine/crashresume.go
++++ b/internal/shuttleengine/crashresume.go
+@@ -56,6 +56,7 @@ type interruptedResume struct {
+ // It resumes a spec that names its output files and no session of its own, on an engine that can resume a session.
+ // It does so when pred declares the same output files and is resumable after its interruption.
+ // The resumed spec's prompt opens with interruptedResumePreamble.
++// The resume names pred's run directory, so the session resumes under the account pred's record names.
+ // It takes no skill-load turn, since the session already holds the skills its first launch loaded.
+ // A resume check can refuse, as for a session with no transcript on this machine or one a live process holds.
+ // The refusal is logged, and the start runs a fresh session.
+@@ -71,6 +72,7 @@ func (r *Runner) resumeInterrupted(spec Spec, engine Engine, pred predecessor, f
+ 	}
+ 	resumed := spec
+ 	resumed.ResumeSessionID = pred.state.SessionID
++	resumed.ResumeRunDir = pred.runDir
+ 	resumed.SkipSkillLoadTurn = true
+ 	resumed.Prompt = interruptedResumePreamble + spec.Prompt
+ 	warning, copied, err := r.checkResume(resumed, engine)
+diff --git a/internal/shuttleengine/crashresume_test.go b/internal/shuttleengine/crashresume_test.go
+index 87c7f6d5f..4c627ee15 100644
+--- a/internal/shuttleengine/crashresume_test.go
++++ b/internal/shuttleengine/crashresume_test.go
+@@ -96,6 +96,13 @@ func TestStart_ResumesAnInterruptedRunsSession(t *testing.T) {
+ 				t.Errorf("prepared ResumeSessionID, Prompt, SkipSkillLoadTurn = %q, %q, %v; want %q, %q, %v",
+ 					got.ResumeSessionID, got.Prompt, got.SkipSkillLoadTurn, wantSession, wantPrompt, wantSkip)
+ 			}
++			wantResumeRunDir := ""
++			if tt.wantResumed {
++				wantResumeRunDir = filepath.Join(fx.RunRoot, "run-old")
++			}
++			if got := fake.PrepareCalls[0].Spec.ResumeRunDir; got != wantResumeRunDir {
++				t.Errorf("prepared ResumeRunDir = %q; want %q", got, wantResumeRunDir)
++			}
+ 			record, _, err := loadRunState(filepath.Join(fx.RunRoot, "run-old"))
+ 			if err != nil {
+ 				t.Fatal(err)
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 9b141c8af..3169f3207 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -127,6 +127,8 @@
+ // A Spec that also sets EndsWithSession needs no stop:
+ // as an opened session does, its strand removes itself when the provider exits, and a resume drops it.
+ // A Spec with ResumeSessionID resumes that session through the engine's resume capability.
++// Its ResumeRunDir names the run directory whose record holds the account the session ran under.
++// The resume stays on that account.
+ //
+ // # Stop verb
+ //
+diff --git a/internal/shuttleengine/engine.go b/internal/shuttleengine/engine.go
+index b720f0bce..8fb47a74b 100644
+--- a/internal/shuttleengine/engine.go
++++ b/internal/shuttleengine/engine.go
+@@ -364,7 +364,10 @@ type SessionResumer interface {
+ 	// A refusal because a live process holds the session is a *SessionHeldError.
+ 	// A refusal because this machine holds no transcript of the session wraps ErrNoTranscript.
+ 	// A non-empty warning means the check could not confirm something, and the resume proceeds.
+-	CheckResume(sessionID, workdir string) (warning string, err error)
++	// runDir is the run directory whose record names the account the session ran under.
++	// It is empty when no run of this machine recorded it.
++	// The resume stays on that account, and one with no usable record runs on a freshly resolved account.
++	CheckResume(sessionID, workdir, runDir string) (warning string, err error)
+ }
+ 
+ // TranscriptCarrier is an optional capability of an engine:
+@@ -377,7 +380,10 @@ type TranscriptCarrier interface {
+ 	// It reports whether it copied.
+ 	// A session this machine holds no transcript of is copied nowhere and reports false with no error.
+ 	// A non-nil error refuses the resume.
+-	CarryTranscript(sessionID, workdir string) (copied bool, err error)
++	// runDir is the run directory whose record names the account the session ran under.
++	// It is empty when no run of this machine recorded it.
++	// The resume stays on that account, and one with no usable record runs on a freshly resolved account.
++	CarryTranscript(sessionID, workdir, runDir string) (copied bool, err error)
+ }
+ 
+ // ErrNoTranscript marks a resume a SessionResumer refused because this machine holds no transcript of the session.
+diff --git a/internal/shuttleengine/fakes_test.go b/internal/shuttleengine/fakes_test.go
+index ab53953f0..af65aa4ae 100644
+--- a/internal/shuttleengine/fakes_test.go
++++ b/internal/shuttleengine/fakes_test.go
+@@ -568,7 +568,7 @@ type resumeFakeEngine struct {
+ 	Order []string
+ }
+ 
+-func (e *resumeFakeEngine) CarryTranscript(sessionID, workdir string) (bool, error) {
++func (e *resumeFakeEngine) CarryTranscript(sessionID, workdir, runDir string) (bool, error) {
+ 	e.Order = append(e.Order, "CarryTranscript")
+ 	e.CarryCalls = append(e.CarryCalls, struct {
+ 		SessionID string
+@@ -577,7 +577,7 @@ func (e *resumeFakeEngine) CarryTranscript(sessionID, workdir string) (bool, err
+ 	return e.Copied, e.CarryErr
+ }
+ 
+-func (e *resumeFakeEngine) CheckResume(sessionID, workdir string) (string, error) {
++func (e *resumeFakeEngine) CheckResume(sessionID, workdir, runDir string) (string, error) {
+ 	e.Order = append(e.Order, "CheckResume")
+ 	e.CheckResumeCalls = append(e.CheckResumeCalls, struct {
+ 		SessionID string
+diff --git a/internal/shuttleengine/gate_test.go b/internal/shuttleengine/gate_test.go
+index c247952c4..0a292bd89 100644
+--- a/internal/shuttleengine/gate_test.go
++++ b/internal/shuttleengine/gate_test.go
+@@ -519,7 +519,7 @@ type resumableFakeEngine struct {
+ 	checkErr     error
+ }
+ 
+-func (e *resumableFakeEngine) CheckResume(string, string) (string, error) {
++func (e *resumableFakeEngine) CheckResume(string, string, string) (string, error) {
+ 	return e.checkWarning, e.checkErr
+ }
+ 
+diff --git a/internal/shuttleengine/open.go b/internal/shuttleengine/open.go
+index 60d390d35..6076087b6 100644
+--- a/internal/shuttleengine/open.go
++++ b/internal/shuttleengine/open.go
+@@ -31,6 +31,9 @@ type OpenResult struct {
+ 	// Engine is the resolved name of the engine the session opened under.
+ 	// No run record is written, so this field is where the engine is recorded.
+ 	Engine string
++	// RunDir is the run directory of the session's launch, which holds the account the session runs under.
++	// A session opened with no prompt has no run directory, and it is empty.
++	RunDir string
+ }
+ 
+ // openMarkerPath returns the exit marker an opened session touches when its provider ends.
+diff --git a/internal/shuttleengine/relaunch.go b/internal/shuttleengine/relaunch.go
+index 753b69772..e33f11f96 100644
+--- a/internal/shuttleengine/relaunch.go
++++ b/internal/shuttleengine/relaunch.go
+@@ -46,6 +46,7 @@ func (run *Run) relaunchForReprompt(text string) (result Result, finished bool,
+ 	runner := run.runner
+ 	spec := run.spec
+ 	spec.ResumeSessionID = run.state.SessionID
++	spec.ResumeRunDir = run.runDir
+ 	spec.Prompt = text
+ 	// The resumed session keeps the skills it loaded, so its first turn is the re-prompt itself.
+ 	// The skills still shape the settings and passages the resumed session runs under.
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 07db9611b..119c1f964 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -603,7 +603,7 @@ func (r *Runner) StartSession(spec Spec) (OpenResult, error) {
+ 	if err != nil {
+ 		return OpenResult{}, err
+ 	}
+-	return OpenResult{StrandGUID: run.state.StrandGUID, StrandName: run.state.StrandName, SessionID: run.state.SessionID, Engine: run.engineName}, nil
++	return OpenResult{StrandGUID: run.state.StrandGUID, StrandName: run.state.StrandName, SessionID: run.state.SessionID, Engine: run.engineName, RunDir: run.runDir}, nil
+ }
+ 
+ // start prepares one run, registers it with reed, and persists run.json.
+@@ -1193,13 +1193,13 @@ func (r *Runner) checkResume(spec Spec, engine Engine) (string, bool, error) {
+ 	}
+ 	copied := spec.TranscriptCopied
+ 	if carrier, ok := engine.(TranscriptCarrier); ok {
+-		carriedNow, err := carrier.CarryTranscript(spec.ResumeSessionID, r.paneCwd)
++		carriedNow, err := carrier.CarryTranscript(spec.ResumeSessionID, r.paneCwd, spec.ResumeRunDir)
+ 		if err != nil {
+ 			return "", false, fmt.Errorf("shuttle: resume check: %w", err)
+ 		}
+ 		copied = copied || carriedNow
+ 	}
+-	warning, err := resumer.CheckResume(spec.ResumeSessionID, r.paneCwd)
++	warning, err := resumer.CheckResume(spec.ResumeSessionID, r.paneCwd, spec.ResumeRunDir)
+ 	if err != nil {
+ 		var held *SessionHeldError
+ 		if errors.As(err, &held) {
+diff --git a/internal/shuttleengine/spec.go b/internal/shuttleengine/spec.go
+index feb73d4e2..1ea529d70 100644
+--- a/internal/shuttleengine/spec.go
++++ b/internal/shuttleengine/spec.go
+@@ -85,6 +85,10 @@ type Spec struct {
+ 	// The engine validates the id's shape; validation does not inspect the field.
+ 	// Whether the session can be resumed at all is decided through the optional SessionResumer capability.
+ 	ResumeSessionID string
++	// ResumeRunDir is the run directory of the run whose session ResumeSessionID names.
++	// It holds the engine's record of the account that session ran under.
++	// Empty when the session was not run by a run of this machine.
++	ResumeRunDir string
+ 	// Interactive encodes !Autonomous.
+ 	// The Go zero value, false, means autonomous.
+ 	// Autonomous runs add the AskUserQuestion PreToolUse deny.
+diff --git a/internal/shuttleengine/startup_test.go b/internal/shuttleengine/startup_test.go
+index 2d932a3fd..f7ba3f835 100644
+--- a/internal/shuttleengine/startup_test.go
++++ b/internal/shuttleengine/startup_test.go
+@@ -886,11 +886,12 @@ func TestRunner_StartSession(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatalf("StartSession() error = %v; want nil", err)
+ 		}
+-		want := OpenResult{StrandGUID: "strand-1", StrandName: "pr-review", SessionID: "session-1", Engine: "fake"}
++		runDir := soleStartupRunDir(t, fastConfig, fx.Anchor)
++		want := OpenResult{StrandGUID: "strand-1", StrandName: "pr-review", SessionID: "session-1", Engine: "fake", RunDir: runDir}
+ 		if got != want {
+ 			t.Errorf("StartSession() = %+v; want %+v", got, want)
+ 		}
+-		rs, found, err := loadRunState(soleStartupRunDir(t, fastConfig, fx.Anchor))
++		rs, found, err := loadRunState(runDir)
+ 		if err != nil || !found {
+ 			t.Fatalf("loadRunState: found=%v err=%v", found, err)
+ 		}
+diff --git a/internal/testkit/shuttlefake/shuttlefake.go b/internal/testkit/shuttlefake/shuttlefake.go
+index 8834b207b..131333abe 100644
+--- a/internal/testkit/shuttlefake/shuttlefake.go
++++ b/internal/testkit/shuttlefake/shuttlefake.go
+@@ -139,7 +139,7 @@ type ResumeEngine struct {
+ var _ shuttleengine.SessionResumer = (*ResumeEngine)(nil)
+ 
+ // CheckResume confirms every session as resumable.
+-func (e *ResumeEngine) CheckResume(sessionID, workdir string) (string, error) {
++func (e *ResumeEngine) CheckResume(sessionID, workdir, runDir string) (string, error) {
+ 	return "", nil
+ }
+ 
