@@ -1,6 +1,6 @@
 # Timing report splits review out of the implementer phase
 
-`timing-report-implementer-split` · Task · enhancement, report · starting · Seed-Child
+`timing-report-implementer-split` · Task · enhancement, report · starting · Seed-IDE
 
 ## Seen (2026-12-03)
 
