@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-03T12:44:44Z",
       "started_at": "2026-12-03T12:44:23Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-branch-and-handle/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-03T12:51:24Z",
+      "started_at": "2026-12-03T12:44:45Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-03T12:51:23.213617133Z",
+          "end": "2026-12-03T12:51:23.216689535Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-03T12:51:23.302813578Z",
+          "end": "2026-12-03T12:51:23.303771118Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
