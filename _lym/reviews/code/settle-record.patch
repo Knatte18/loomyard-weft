@@ -1,0 +1,922 @@
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index 1f302f585..f652032cb 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -47,6 +47,7 @@ var unboundedWaitFiles = []string{
+ 	"internal/pauserecord/hold.go",
+ 	"internal/shuttleengine/wait.go",
+ 	"internal/shuttleengine/loadturn.go",
++	"internal/shuttleengine/accountroom.go",
+ 	"internal/verifytree/verify.go",
+ 	"internal/websterengine/poll.go",
+ 	"internal/runpusher/run.go",
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index c00a12364..78972ccb5 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -175,8 +175,14 @@ A refusal leaves the task waiting, and `lym batten overview` shows `account room
+ The worktree's next fresh run launch takes the reservation and runs on the reserved account
+ while the setting is `auto` and that account is logged in and not blocked;
+ a launch that settles on another account releases it.
+-Only dobby's run starts are held: hand `lym batten run` passes, operator sessions and a running run's later launches are not,
+-and with no account admitting, such a fresh `auto` launch still goes ahead on the account the order falls back to.
++Every other fresh launch in a task worktree whose setting is `auto` waits the same way, before its run directory exists,
++so a running run's later launches and a hand `lym batten run` pass never go ahead on an account that refuses them.
++It asks again after 15 seconds, the wait doubling to a minute, and reserves the account that admits it, which the launch then takes.
++The first launch of a run dobby started takes dobby's reservation and does not wait.
++A waiting launch shows in the account block of `lym batten overview` and `lym beam status`
++as `launch <worktree> <kind>: waits on account room on <account>`, with the forecast and how long it has waited;
++it leaves the block within three minutes of its last ask.
++A launch under a letter, a resume, and the sessions of an orch or the operator do not wait.
+ 
+ ### Order
+ 
+@@ -271,6 +277,7 @@ so a beam never launches its first orch on an account that refuses it.
+   with an entry for each of the hub's accounts registered on this machine, named by letter and number, such as `A, B [1]`.
+   It shows each window's use, reset, reading age and forecast, a stale or absent window, a usage limit's block,
+   the account a fresh `auto` session gets now and why,
++  each launch waiting for account room with its worktree, kind, refusing account, forecast and time waited,
+   and warning rows when no account is registered, when `claude.account_letters` maps to none registered
+   or when the machine file still holds a retired account key or the retired pacing target.
+   The hub's accounts are those its letters map to on that machine while `claude.account_letters` is set,
+@@ -294,7 +301,8 @@ so a beam never launches its first orch on an account that refuses it.
+ - The status line also stamps its launch in the machine's session ledger with the account, hub, kind of session, model and last activity,
+   and samples the account's windows with the kind and model of each session active on it in the last ten minutes.
+   It samples when a window changes or a minute has passed.
+-  The ledger also keeps reservations and a record of each pick, and entries, picks and samples older than a day are dropped.
++  The ledger also keeps reservations, a record of each pick and each launch waiting for account room,
++  which is dropped three minutes after its last ask; entries, picks and samples older than a day are dropped.
+   Both live under `claude-accounts` in the per-user lym state directory.
+ 
+ `lym claude account set` in a task worktree pins or unpins at the worktree's next Claude launch,
+diff --git a/internal/battencli/overviewaccounts.go b/internal/battencli/overviewaccounts.go
+index 7cba75c66..430fc9730 100644
+--- a/internal/battencli/overviewaccounts.go
++++ b/internal/battencli/overviewaccounts.go
+@@ -9,6 +9,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/durfmt"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+@@ -26,6 +27,9 @@ const (
+ // its letters and number on its first line only and padded so every account's lines align.
+ // A window shows its use, reading age, forecast and time to its reset, with a reading older than its window marked stale.
+ // A window the account's plan lacks, or one the account never reported, is named as such.
++// Each launch that waits for account room takes a line after the next auto one.
++// That line names its worktree, its kind of session and the account that refuses it with the forecast.
++// It ends with how long the launch has waited.
+ func AccountLines(overview shuttleengine.AccountOverview, now time.Time) []string {
+ 	lines := []string{accountsHeading}
+ 	nameWidth := 0
+@@ -42,6 +46,13 @@ func AccountLines(overview shuttleengine.AccountOverview, now time.Time) []strin
+ 	if overview.NextReason != "" {
+ 		lines = append(lines, "  next auto: "+cmp.Or(overview.Next, "none")+": "+overview.NextReason)
+ 	}
++	for _, wait := range overview.Waits {
++		line := fmt.Sprintf("  launch %s %s: waits on account room on %s", wait.Worktree, wait.Kind, renderAccountPick(wait.Account))
++		if wait.Forecast != "" {
++			line += ", forecast " + wait.Forecast
++		}
++		lines = append(lines, line+", for "+durfmt.FormatMinutes(now.Sub(wait.Since)))
++	}
+ 	for _, warning := range overview.Warnings {
+ 		lines = append(lines, "  warning: "+warning)
+ 	}
+diff --git a/internal/shuttleengine/accountkeeper.go b/internal/shuttleengine/accountkeeper.go
+index 5101ed5a1..cda8a386a 100644
+--- a/internal/shuttleengine/accountkeeper.go
++++ b/internal/shuttleengine/accountkeeper.go
+@@ -220,6 +220,25 @@ type AccountOverview struct {
+ 	NextReason string
+ 	// Warnings each name a fault in the accounts' setup and its way forward.
+ 	Warnings []string
++	// Waits holds each fresh launch in a task worktree of the hub that waits on this machine for account room.
++	// The longest waiting comes first.
++	Waits []LaunchWait
++}
++
++// LaunchWait is one fresh launch in a task worktree that waits for account room.
++type LaunchWait struct {
++	// Worktree is the name of the worktree the launch is for.
++	Worktree string
++	// Kind is the kind of the launch's session, such as its row name.
++	Kind string
++	// Account is the account the pick would take first, which refuses the session.
++	Account AccountPick
++	// Forecast is that account's window forecasts with the session, such as `5h 97%, 7d 60%`.
++	Forecast string
++	// Reason says why that account admits no session.
++	Reason string
++	// Since is when the launch began to wait.
++	Since time.Time
+ }
+ 
+ // AccountUsage is one account, the usage its sessions last reported and the forecast of each window.
+diff --git a/internal/shuttleengine/accountroom.go b/internal/shuttleengine/accountroom.go
+new file mode 100644
+index 000000000..9d14681be
+--- /dev/null
++++ b/internal/shuttleengine/accountroom.go
+@@ -0,0 +1,77 @@
++// accountroom.go holds a fresh launch until its engine finds an account with room for the launch's session.
++// The wait asks the engine again on a backing-off timer.
++// The engine keeps the wait where an account overview reads it.
++
++package shuttleengine
++
++import (
++	"fmt"
++	"os"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++const (
++	// accountRoomWaitBase is the first wait between two asks for account room.
++	accountRoomWaitBase = 15 * time.Second
++	// accountRoomWaitCeiling is the longest wait between two asks for account room.
++	// An engine shows a launch's wait while its asks come at least this often.
++	accountRoomWaitCeiling = time.Minute
++)
++
++// LaunchRoomKeeper is the optional capability of an engine whose fresh launches may wait for account room.
++type LaunchRoomKeeper interface {
++	// ReserveLaunchRoom asks whether an account has room for the session a fresh launch of spec starts now.
++	// An admitted answer lets the launch go, and the engine holds the room for the launch's Prepare to take.
++	// A refusal names the account the engine would take first and why it refuses,
++	// and the engine keeps the wait for an account overview until a later ask is admitted or the asks stop.
++	// A launch the engine never holds, such as one held to a fixed account, is admitted at once.
++	// A non-nil error refuses the launch, naming why the engine cannot judge it and the way forward.
++	ReserveLaunchRoom(spec Spec) (LaunchRoom, error)
++}
++
++// LaunchRoom is the answer to one ask for a fresh launch's account room.
++type LaunchRoom struct {
++	// Admitted reports that the launch may go now.
++	Admitted bool
++	// Account is the account the engine would take first; zero when admitted.
++	Account AccountPick
++	// Forecast is that account's window forecasts with the session, such as `5h 97%, 7d 60%`; empty when admitted.
++	Forecast string
++	// Reason says why that account admits no session; empty when admitted.
++	Reason string
++}
++
++// waitForAccountRoom holds a fresh launch of spec until engine admits it.
++// The wait between two asks starts at accountRoomWaitBase and doubles to accountRoomWaitCeiling.
++// It returns at once for a resume, whose session keeps its account, and for an engine without the capability.
++// The first refusal is told on stderr and logged, and so is the admission that ends a wait.
++func (r *Runner) waitForAccountRoom(engine Engine, spec Spec) error {
++	keeper, keeps := engine.(LaunchRoomKeeper)
++	if !keeps || spec.ResumeSessionID != "" {
++		return nil
++	}
++	wait := accountRoomWaitBase
++	var since time.Time
++	for {
++		room, err := keeper.ReserveLaunchRoom(spec)
++		if err != nil {
++			return fmt.Errorf("shuttle: ask for account room: %w", err)
++		}
++		if room.Admitted {
++			if !since.IsZero() {
++				logger.Info("shuttle: an account has room for the held launch", "waited", r.clock.Now().Sub(since))
++			}
++			return nil
++		}
++		if since.IsZero() {
++			since = r.clock.Now()
++			account := fmt.Sprintf("%s [%d]", room.Account.Letter, room.Account.Number)
++			fmt.Fprintf(os.Stderr, "lym: launch held until an account has room; %s, forecast %s: %s\n", account, room.Forecast, room.Reason)
++			logger.Info("shuttle: launch waits for account room", "account", account, "forecast", room.Forecast, "reason", room.Reason)
++		}
++		r.clock.Sleep(wait)
++		wait = min(wait*2, accountRoomWaitCeiling)
++	}
++}
+diff --git a/internal/shuttleengine/accountroom_test.go b/internal/shuttleengine/accountroom_test.go
+new file mode 100644
+index 000000000..e34c45693
+--- /dev/null
++++ b/internal/shuttleengine/accountroom_test.go
+@@ -0,0 +1,101 @@
++// accountroom_test.go covers a start's wait for account room: what it registers while held, and when it launches.
++
++package shuttleengine
++
++import (
++	"errors"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// roomEngine is a fakeEngine that implements LaunchRoomKeeper with scripted answers, the last sticking.
++// It records how many strands reed held at each ask, and the time of each ask.
++type roomEngine struct {
++	*fakeEngine
++
++	answers []LaunchRoom
++	err     error
++	reed    *fakeReed
++	clock   Clock
++	// strandsAtAsk is the count of AddStrand calls reed had seen at each ask.
++	strandsAtAsk []int
++	askedAt      []time.Time
++}
++
++// ReserveLaunchRoom records the ask and answers the next scripted answer.
++func (e *roomEngine) ReserveLaunchRoom(Spec) (LaunchRoom, error) {
++	e.strandsAtAsk = append(e.strandsAtAsk, len(e.reed.AddStrandCalls))
++	e.askedAt = append(e.askedAt, e.clock.Now())
++	if e.err != nil {
++		return LaunchRoom{}, e.err
++	}
++	answer := e.answers[min(len(e.strandsAtAsk), len(e.answers))-1]
++	return answer, nil
++}
++
++// TestRunner_Start_WaitsForAccountRoom pins that a fresh start registers no strand and prepares nothing before admission.
++// It asks its engine again on a doubling wait.
++// An error from the ask refuses the start before anything is prepared.
++func TestRunner_Start_WaitsForAccountRoom(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	refused := LaunchRoom{Account: AccountPick{Letter: "A", Number: 1}, Forecast: "5h 97%", Reason: "five_hour forecasts 97%"}
++	tests := []struct {
++		name    string
++		answers []LaunchRoom
++		err     error
++		// wantGaps is the wait before each ask after the first.
++		wantGaps []time.Duration
++		wantErr  bool
++	}{
++		{
++			name:     "ALaunchRefusedThriceStartsAtTheFourthAsk",
++			answers:  []LaunchRoom{refused, refused, refused, {Admitted: true}},
++			wantGaps: []time.Duration{15 * time.Second, 30 * time.Second, time.Minute},
++		},
++		{name: "AnAdmittedLaunchStartsAtOnce", answers: []LaunchRoom{{Admitted: true}}},
++		{name: "AnAskThatFailsRefusesTheStart", err: errors.New("no account"), wantErr: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "strand-1"}}
++			clock := newFakeClock(time.Now())
++			engine := &roomEngine{fakeEngine: &fakeEngine{PrepareLaunch: Launch{Cmd: "launch-cmd", SessionID: "session-1"}}, answers: tt.answers, err: tt.err, reed: reed, clock: clock}
++			readyStart(reed, engine.fakeEngine)
++			fx := newFixture(t, reed, engine, withConfig(fastConfig), withClock(clock))
++
++			_, err := fx.Runner.Start(Spec{Prompt: "do the thing", OutputFiles: []string{"out.md"}})
++
++			if tt.wantErr {
++				if err == nil || len(engine.PrepareCalls) != 0 || len(reed.AddStrandCalls) != 0 {
++					t.Errorf("Start() error = %v, Prepare calls %d, AddStrand calls %d; want an error and nothing prepared",
++						err, len(engine.PrepareCalls), len(reed.AddStrandCalls))
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("Start() error: %v", err)
++			}
++			if want := make([]int, len(tt.answers)); !slices.Equal(engine.strandsAtAsk, want) {
++				t.Errorf("strands registered at each ask = %v; want %v, none before the admission", engine.strandsAtAsk, want)
++			}
++			var gaps []time.Duration
++			for i := 1; i < len(engine.askedAt); i++ {
++				gaps = append(gaps, engine.askedAt[i].Sub(engine.askedAt[i-1]))
++			}
++			if !slices.Equal(gaps, tt.wantGaps) {
++				t.Errorf("waits between asks = %v; want %v", gaps, tt.wantGaps)
++			}
++			if len(engine.PrepareCalls) != 1 || len(reed.AddStrandCalls) != 1 {
++				t.Errorf("Prepare calls %d, AddStrand calls %d; want one of each once admitted", len(engine.PrepareCalls), len(reed.AddStrandCalls))
++			}
++		})
++	}
++}
+diff --git a/internal/shuttleengine/claudeengine/accountreserve.go b/internal/shuttleengine/claudeengine/accountreserve.go
+index 4f36e2762..d68cee247 100644
+--- a/internal/shuttleengine/claudeengine/accountreserve.go
++++ b/internal/shuttleengine/claudeengine/accountreserve.go
+@@ -50,37 +50,12 @@ func (c *Claude) ReserveAccount(kind, model string) (shuttleengine.AccountReserv
+ 	var outcome shuttleengine.AccountReservation
+ 	err = updateCacheRecord(ledgerPath(dir), func(ledger sessionLedger) (sessionLedger, error) {
+ 		// The worktree's earlier untaken reservation is replaced, so it does not count in its successor's forecast.
+-		judged := ledger.withoutPending(hub, name)
+-		forecasts, pacing, err := c.judgeAccountsOver(candidates, judged)
+-		if err != nil {
++		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, session,
++			func() error { return c.noLoginRefusal(accounts, letters) })
++		outcome = reserved
++		if err != nil || !reserved.Admitted {
+ 			return ledger, err
+ 		}
+-		now := c.now()
+-		order := orderCandidates(forecasts, session, pacing, now)
+-		// An account that admits ranks before every one that refuses, so the first with a login is the one to reserve on.
+-		first := slices.IndexFunc(order, func(candidate pickCandidate) bool { return loggedIn(runtime.GOOS, candidate.account) })
+-		if first < 0 {
+-			return ledger, c.noLoginRefusal(accounts, letters)
+-		}
+-		chosen := order[first]
+-		number := chosen.account.number
+-		forecast := forecastsOf(forecasts, []numberedAccount{chosen.account})[0]
+-		outcome = shuttleengine.AccountReservation{
+-			Account:  shuttleengine.AccountPick{Letter: letterOf[number], Number: number},
+-			Reason:   chosen.refusal,
+-			Forecast: forecastText(forecast, session, pacing),
+-		}
+-		if chosen.refusal != "" {
+-			return ledger, nil
+-		}
+-		id, err := newSessionID()
+-		if err != nil {
+-			return ledger, fmt.Errorf("mint reservation id: %w", err)
+-		}
+-		judged.Reservations[id] = reservation{Account: chosen.account.id(), Kind: kind, Model: model, At: now, Hub: hub, Worktree: name}
+-		judged.Picks = append(judged.Picks, newPickRecord(order, number, session, now))
+-		judged.pruneRecords(now)
+-		outcome.ID, outcome.Admitted = id, true
+ 		return judged, nil
+ 	})
+ 	if err != nil {
+@@ -89,6 +64,49 @@ func (c *Claude) ReserveAccount(kind, model string) (shuttleengine.AccountReserv
+ 	return outcome, nil
+ }
+ 
++// admitAndReserve orders candidates for session over ledger, and the first that holds a login decides.
++// When it admits, the session is reserved on it for the told worktree and the pick is recorded;
++// the returned ledger holds both, with the records past their age pruned.
++// The outcome names that account with its forecast, and the reason when it refuses; the ledger is then returned as it is.
++// With no candidate holding a login it returns the refusal noLogin gives.
++// ledger holds its own reservation map, which is never nil.
++func (c *Claude) admitAndReserve(ledger sessionLedger, candidates []numberedAccount, letterOf map[int]string, session activeLaunch, noLogin func() error) (sessionLedger, shuttleengine.AccountReservation, error) {
++	forecasts, pacing, err := c.judgeAccountsOver(candidates, ledger)
++	if err != nil {
++		return ledger, shuttleengine.AccountReservation{}, err
++	}
++	now := c.now()
++	order := orderCandidates(forecasts, session, pacing, now)
++	// An account that admits ranks before every one that refuses, so the first with a login is the one to reserve on.
++	first := slices.IndexFunc(order, func(candidate pickCandidate) bool { return loggedIn(runtime.GOOS, candidate.account) })
++	if first < 0 {
++		return ledger, shuttleengine.AccountReservation{}, noLogin()
++	}
++	chosen := order[first]
++	number := chosen.account.number
++	forecast := forecastsOf(forecasts, []numberedAccount{chosen.account})[0]
++	outcome := shuttleengine.AccountReservation{
++		Account:  shuttleengine.AccountPick{Letter: letterOf[number], Number: number},
++		Reason:   chosen.refusal,
++		Forecast: forecastText(forecast, session, pacing),
++	}
++	if chosen.refusal != "" {
++		return ledger, outcome, nil
++	}
++	id, err := newSessionID()
++	if err != nil {
++		return ledger, shuttleengine.AccountReservation{}, fmt.Errorf("mint reservation id: %w", err)
++	}
++	ledger.Reservations[id] = reservation{
++		Account: chosen.account.id(), Kind: session.Kind, Model: session.Model, At: now,
++		Hub: c.worktree.AccountDir, Worktree: c.worktree.Name,
++	}
++	ledger.Picks = append(ledger.Picks, newPickRecord(order, number, session, now))
++	ledger.pruneRecords(now)
++	outcome.ID, outcome.Admitted = id, true
++	return ledger, outcome, nil
++}
++
+ // withoutPending returns the ledger with the reservations of worktree in hub that no launch took left out.
+ // The returned ledger holds its own reservation map, which is never nil.
+ func (l sessionLedger) withoutPending(hub, worktree string) sessionLedger {
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index b0f2b79a8..2a11c02fc 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -270,6 +270,8 @@ func (c *Claude) ExplainPicks() (string, error) {
+ // An account also carries its active launches per kind and an active usage limit's block.
+ // Next is the account a fresh `auto` session would take now among those the hub's letters map to, with the reason;
+ // with no account registered there is none.
++// Waits are the fresh launches in the hub's task worktrees that wait for account room.
++// Only a launch that asked in the last three minutes is among them.
+ // It warns when no account is registered.
+ // It also warns when the machine file still holds a retired account key or the retired pacing target.
+ // While the hub sets claude.account_letters, it also warns when those letters map to no registered account.
+@@ -312,6 +314,10 @@ func (c *Claude) AccountOverview() (shuttleengine.AccountOverview, error) {
+ 				letters.hubLettersText(accounts), mapWayForward(hub[0])))
+ 		}
+ 	}
++	overview.Waits, err = c.launchWaits(now)
++	if err != nil {
++		return shuttleengine.AccountOverview{}, err
++	}
+ 	retired, err := retiredKeyWarningsOf(c.dirs)
+ 	if err != nil {
+ 		return shuttleengine.AccountOverview{}, fmt.Errorf("claudeengine: %w", err)
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 916f1d9b1..7574d7176 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -158,6 +158,11 @@
+ // Each pick appends a record to the session ledger: its time, kind and model,
+ // and each candidate's factors with their inputs, scores and weights, its total, its admission and whether it was chosen.
+ // AdmitAccount and AccountOrder give the same judgment outside the engine.
++// ReserveLaunchRoom holds a fresh launch in a task worktree on `auto` until an account admits its session.
++// The admitting account is then reserved for the launch to take.
++// A worktree holding a reservation no launch took, such as the one made for its run's start, is admitted at once.
++// While no account admits, the session ledger keeps the launch's wait.
++// AccountOverview lists the waits of the hub whose launch asked in the last three minutes.
+ // ShowAccounts names each registered account's admission, each window's forecast and its active launches per kind,
+ // and the account a fresh `auto` session would take, with the reason.
+ // An account's blocked-until time is the end of its current refusal, never a block that has passed.
+diff --git a/internal/shuttleengine/claudeengine/launchroom.go b/internal/shuttleengine/claudeengine/launchroom.go
+new file mode 100644
+index 000000000..9f339a87d
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/launchroom.go
+@@ -0,0 +1,176 @@
++// launchroom.go holds a fresh launch in a task worktree on `auto` until an account of the hub admits its session.
++// While none admits it, the session ledger keeps the launch's wait, which the account overview lists.
++
++package claudeengine
++
++import (
++	"cmp"
++	"fmt"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// launchWaitLapse is how long a launch's wait shows after its latest ask.
++// A waiting launch asks at least once a minute, so a wait past the lapse is one whose launch stopped asking.
++const launchWaitLapse = 3 * time.Minute
++
++var _ shuttleengine.LaunchRoomKeeper = (*Claude)(nil)
++
++// launchWait is one fresh launch that waits for account room, as the session ledger keeps it.
++type launchWait struct {
++	// Hub is the account directory of the hub whose worktree the launch is for.
++	Hub string `json:"hub"`
++	// Worktree is the name of the worktree the launch is for.
++	Worktree string `json:"worktree"`
++	// Kind is the kind of the launch's session.
++	Kind string `json:"kind"`
++	// Model is the model key of the launch's session.
++	Model string `json:"model"`
++	// Letter is the hub letter of the account the order takes first.
++	Letter string `json:"letter,omitempty"`
++	// Account is that account's number.
++	Account int `json:"account"`
++	// Forecast is that account's window forecasts with the session.
++	Forecast string `json:"forecast,omitempty"`
++	// Reason says why that account admits no session.
++	Reason string `json:"reason"`
++	// Since is when the launch began to wait.
++	Since time.Time `json:"since"`
++	// AskedAt is the time of the launch's latest ask.
++	AskedAt time.Time `json:"asked_at"`
++}
++
++// lapsed reports whether the wait's launch last asked more than launchWaitLapse before now.
++func (w launchWait) lapsed(now time.Time) bool {
++	return now.Sub(w.AskedAt) > launchWaitLapse
++}
++
++// ReserveLaunchRoom implements shuttleengine.LaunchRoomKeeper.
++// It holds only a launch in a told task worktree whose account setting, read under its row's pin, is `auto`;
++// every other launch, an operator's agent session included, is admitted at once, and nothing is written.
++// A worktree holding an open reservation that no launch took is admitted at once, since that reservation is its room.
++// Otherwise the accounts the hub's letters map to are ordered for the session spec starts,
++// and the first that holds a login decides, under one hold of the session ledger's lock.
++// When it admits, the session is reserved on it for the worktree.
++// The pick is then recorded and the worktree's wait is dropped.
++// When it refuses, the ledger keeps the worktree's wait, started at its first refused ask,
++// and the answer names the account with its forecast and the reason.
++// A setting that resolves to no account, and `auto` with no logged-in candidate, are refused, naming the way forward.
++func (c *Claude) ReserveLaunchRoom(spec shuttleengine.Spec) (shuttleengine.LaunchRoom, error) {
++	admitted := shuttleengine.LaunchRoom{Admitted: true}
++	hub, name := c.worktree.AccountDir, c.worktree.Name
++	if c.worktree.Kind != shuttleengine.WorktreeTask || name == "" || hub == "" || spec.ConfigRole == agentconfig.RoleAgent {
++		return admitted, nil
++	}
++	if _, err := c.loadAccountConfig(); err != nil {
++		return shuttleengine.LaunchRoom{}, err
++	}
++	accounts, letters, err := c.accountContext()
++	if err != nil {
++		return shuttleengine.LaunchRoom{}, err
++	}
++	candidates, letterOf, auto, err := c.toldCandidates(accounts, letters)
++	if err != nil {
++		return shuttleengine.LaunchRoom{}, err
++	}
++	if !auto {
++		return admitted, nil
++	}
++	dir, err := c.machineDir()
++	if err != nil {
++		return shuttleengine.LaunchRoom{}, err
++	}
++	session := activeLaunch{Kind: sessionKind(spec.RowName, spec.Role, spec.ConfigRole), Model: modelKey(spec.Model)}
++
++	room := admitted
++	err = updateCacheRecord(ledgerPath(dir), func(ledger sessionLedger) (sessionLedger, error) {
++		now := c.now()
++		if ledger.holdsPending(hub, name, now) {
++			ledger.LaunchWaits = withoutLaunchWait(ledger.LaunchWaits, hub, name)
++			return ledger, nil
++		}
++		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, session,
++			func() error { return c.noLoginRefusal(accounts, letters) })
++		if err != nil {
++			return ledger, err
++		}
++		if reserved.Admitted {
++			judged.LaunchWaits = withoutLaunchWait(judged.LaunchWaits, hub, name)
++			return judged, nil
++		}
++		room = shuttleengine.LaunchRoom{Account: reserved.Account, Forecast: reserved.Forecast, Reason: reserved.Reason}
++		ledger.LaunchWaits = withLaunchWait(ledger.LaunchWaits, launchWait{
++			Hub: hub, Worktree: name, Kind: session.Kind, Model: session.Model,
++			Letter: reserved.Account.Letter, Account: reserved.Account.Number, Forecast: reserved.Forecast, Reason: reserved.Reason,
++			Since: now, AskedAt: now,
++		})
++		return ledger, nil
++	})
++	if err != nil {
++		return shuttleengine.LaunchRoom{}, fmt.Errorf("claudeengine: ask for account room for worktree %q: %w", name, err)
++	}
++	return room, nil
++}
++
++// holdsPending reports whether the ledger holds an open reservation of worktree in hub that no launch took.
++func (l sessionLedger) holdsPending(hub, worktree string, now time.Time) bool {
++	for _, held := range l.Reservations {
++		if !held.Taken && held.open(now) && held.Hub == hub && held.Worktree == worktree {
++			return true
++		}
++	}
++	return false
++}
++
++// withLaunchWait returns waits with wait in place of its worktree's earlier wait.
++// An earlier wait whose launch asked within launchWaitLapse goes on, so wait keeps its start.
++func withLaunchWait(waits []launchWait, wait launchWait) []launchWait {
++	for i, held := range waits {
++		if held.Hub != wait.Hub || held.Worktree != wait.Worktree {
++			continue
++		}
++		if !held.lapsed(wait.AskedAt) {
++			wait.Since = held.Since
++		}
++		waits[i] = wait
++		return waits
++	}
++	return append(waits, wait)
++}
++
++// withoutLaunchWait returns waits with the wait of worktree in hub left out.
++func withoutLaunchWait(waits []launchWait, hub, worktree string) []launchWait {
++	return slices.DeleteFunc(waits, func(held launchWait) bool { return held.Hub == hub && held.Worktree == worktree })
++}
++
++// launchWaits returns the waits for account room the session ledger keeps for the told worktree's hub at now.
++// The longest waiting comes first.
++// A wait whose launch last asked more than launchWaitLapse before now is left out.
++func (c *Claude) launchWaits(now time.Time) ([]shuttleengine.LaunchWait, error) {
++	dir, err := c.machineDir()
++	if err != nil {
++		return nil, err
++	}
++	ledger, err := readCacheRecord[sessionLedger](ledgerPath(dir))
++	if err != nil {
++		return nil, fmt.Errorf("claudeengine: read the session ledger: %w", err)
++	}
++	var waits []shuttleengine.LaunchWait
++	for _, held := range ledger.LaunchWaits {
++		if held.Hub != c.worktree.AccountDir || held.lapsed(now) {
++			continue
++		}
++		waits = append(waits, shuttleengine.LaunchWait{
++			Worktree: held.Worktree, Kind: held.Kind, Account: shuttleengine.AccountPick{Letter: held.Letter, Number: held.Account},
++			Forecast: held.Forecast, Reason: held.Reason, Since: held.Since.UTC(),
++		})
++	}
++	slices.SortFunc(waits, func(a, b shuttleengine.LaunchWait) int {
++		return cmp.Or(a.Since.Compare(b.Since), strings.Compare(a.Worktree, b.Worktree))
++	})
++	return waits, nil
++}
+diff --git a/internal/shuttleengine/claudeengine/launchroom_test.go b/internal/shuttleengine/claudeengine/launchroom_test.go
+new file mode 100644
+index 000000000..c42b0bb55
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/launchroom_test.go
+@@ -0,0 +1,148 @@
++// launchroom_test.go tests the hold of a fresh launch until an account has room:
++// which launches wait, what the session ledger keeps while one waits, and the overview's list of waits.
++
++package claudeengine
++
++import (
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestClaude_ReserveLaunchRoom pins which launches wait for account room, the wait the ledger keeps,
++// and the reservation an admitted launch gets.
++func TestClaude_ReserveLaunchRoom(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	reset := forecastNow.Add(4 * time.Hour)
++	full := map[string]usageRecord{
++		"1": windowsRecord(reset, map[string]float64{fiveHourWindow: 98}),
++		"2": windowsRecord(reset, map[string]float64{fiveHourWindow: 97}),
++	}
++	spec := shuttleengine.Spec{RowName: "Darn-Write", ModelChoice: shuttleengine.ModelChoice{Model: "opus"}}
++
++	// ask asks engine for room at at.
++	ask := func(t *testing.T, engine *Claude, at time.Time) shuttleengine.LaunchRoom {
++		t.Helper()
++		engine.now = func() time.Time { return at }
++		room, err := engine.ReserveLaunchRoom(spec)
++		if err != nil {
++			t.Fatalf("ReserveLaunchRoom() at %v error: %v", at, err)
++		}
++		return room
++	}
++	// waits returns the waits engine's overview lists at at.
++	waits := func(t *testing.T, engine *Claude, at time.Time) []shuttleengine.LaunchWait {
++		t.Helper()
++		engine.now = func() time.Time { return at }
++		overview, err := engine.AccountOverview()
++		if err != nil {
++			t.Fatalf("AccountOverview() at %v error: %v", at, err)
++		}
++		return overview.Waits
++	}
++
++	t.Run("ALaunchNoAccountAdmitsWaitsUntilOneHasRoomAndThenReservesIt", func(t *testing.T) {
++		t.Parallel()
++
++		engine := reservingEngine(t, "", "t")
++		seedUsage(t, engine, full)
++
++		refused := ask(t, engine, forecastNow)
++		if refused.Admitted || refused.Account != (shuttleengine.AccountPick{Letter: "B", Number: 2}) || refused.Forecast != "5h 97%" || refused.Reason == "" {
++			t.Fatalf("first ReserveLaunchRoom() = %+v; want a refusal naming B [2] at 5h 97%% with its reason", refused)
++		}
++		later := forecastNow.Add(time.Minute)
++		ask(t, engine, later)
++		want := shuttleengine.LaunchWait{Worktree: "t", Kind: "Darn-Write", Account: refused.Account, Forecast: "5h 97%", Reason: refused.Reason, Since: forecastNow.UTC()}
++		if got := waits(t, engine, later); len(got) != 1 || got[0] != want {
++			t.Errorf("overview waits after a second refused ask = %+v; want [%+v], started at the first ask", got, want)
++		}
++		if got := waits(t, engine, later.Add(launchWaitLapse+time.Second)); len(got) != 0 {
++			t.Errorf("overview waits once the launch stopped asking = %+v; want none", got)
++		}
++
++		seedUsage(t, engine, map[string]usageRecord{"1": windowsRecord(reset, map[string]float64{fiveHourWindow: 40}), "2": full["2"]})
++		admittedAt := later.Add(time.Minute)
++		if room := ask(t, engine, admittedAt); room != (shuttleengine.LaunchRoom{Admitted: true}) {
++			t.Fatalf("ReserveLaunchRoom() once account 1 has room = %+v; want admitted", room)
++		}
++		ledger := readLedger(t, engine)
++		if len(ledger.LaunchWaits) != 0 || len(ledger.Reservations) != 1 {
++			t.Fatalf("ledger once admitted = %+v; want the wait dropped and one reservation", ledger)
++		}
++		for _, held := range ledger.Reservations {
++			if !held.At.Equal(admittedAt) {
++				t.Errorf("reservation written at %v; want %v", held.At, admittedAt)
++			}
++			held.At = admittedAt
++			want := reservation{Account: "1", Kind: "Darn-Write", Model: "opus", At: admittedAt, Hub: engine.worktree.AccountDir, Worktree: "t"}
++			if held != want {
++				t.Errorf("reservation = %+v; want %+v", held, want)
++			}
++		}
++	})
++
++	t.Run("AReservationNoLaunchTookIsTheLaunchsRoom", func(t *testing.T) {
++		t.Parallel()
++
++		engine := reservingEngine(t, "", "t")
++		if reserved, err := engine.ReserveAccount("Darn-Write", "opus"); err != nil || !reserved.Admitted {
++			t.Fatalf("ReserveAccount() = %+v, %v; want admitted", reserved, err)
++		}
++		seedUsage(t, engine, full)
++
++		if room := ask(t, engine, forecastNow.Add(time.Minute)); !room.Admitted {
++			t.Errorf("ReserveLaunchRoom() = %+v; want admitted on the open reservation", room)
++		}
++		if ledger := readLedger(t, engine); len(ledger.Reservations) != 1 || len(ledger.LaunchWaits) != 0 {
++			t.Errorf("ledger = %+v; want the one reservation and no wait", ledger)
++		}
++	})
++
++	t.Run("AnOperatorAgentSessionDoesNotWait", func(t *testing.T) {
++		t.Parallel()
++
++		engine := reservingEngine(t, "", "t")
++		seedUsage(t, engine, full)
++		engine.now = func() time.Time { return forecastNow }
++
++		agentSpec := spec
++		agentSpec.ConfigRole = agentconfig.RoleAgent
++		room, err := engine.ReserveLaunchRoom(agentSpec)
++		if err != nil || room != (shuttleengine.LaunchRoom{Admitted: true}) {
++			t.Errorf("ReserveLaunchRoom() = %+v, %v; want admitted at once", room, err)
++		}
++		if ledger := readLedger(t, engine); len(ledger.Reservations) != 0 || len(ledger.LaunchWaits) != 0 {
++			t.Errorf("ledger = %+v; want nothing written", ledger)
++		}
++	})
++
++	tests := []struct {
++		name     string
++		worktree shuttleengine.Worktree
++	}{
++		{name: "ALaunchUnderALetterDoesNotWait", worktree: shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask, Account: toldAccountSetting("A")}},
++		{name: "ALaunchInThePrimeDoesNotWait", worktree: shuttleengine.Worktree{Name: "prime", Kind: shuttleengine.WorktreePrime, Account: toldAccountSetting("auto")}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			engine, _ := verbsEngine(t, "", tt.worktree, forecastNow, registeredOneTwo...)
++			loginAccounts(t, engine.home, 1, 2)
++			seedUsage(t, engine, full)
++
++			if room := ask(t, engine, forecastNow); room != (shuttleengine.LaunchRoom{Admitted: true}) {
++				t.Errorf("ReserveLaunchRoom() = %+v; want admitted at once", room)
++			}
++			if ledger := readLedger(t, engine); len(ledger.Reservations) != 0 || len(ledger.LaunchWaits) != 0 {
++				t.Errorf("ledger = %+v; want nothing written", ledger)
++			}
++		})
++	}
++}
+diff --git a/internal/shuttleengine/claudeengine/sessionledger.go b/internal/shuttleengine/claudeengine/sessionledger.go
+index e5bdad727..05e2dc338 100644
+--- a/internal/shuttleengine/claudeengine/sessionledger.go
++++ b/internal/shuttleengine/claudeengine/sessionledger.go
+@@ -31,7 +31,8 @@ const (
+ )
+ 
+ // sessionLedger is the machine-wide record of the launches whose status line has run.
+-// It also holds the sessions reserved on an account ahead of their launch, and the account picks.
++// It also holds the sessions reserved on an account ahead of their launch, the account picks,
++// and the fresh launches that wait for account room.
+ type sessionLedger struct {
+ 	// Launches maps a launch's id to its entry.
+ 	Launches map[string]ledgerEntry `json:"launches"`
+@@ -39,12 +40,16 @@ type sessionLedger struct {
+ 	Reservations map[string]reservation `json:"reservations,omitempty"`
+ 	// Picks holds each account pick's record, oldest first.
+ 	Picks []pickRecord `json:"picks,omitempty"`
++	// LaunchWaits holds each fresh launch that waits for account room, one per worktree of a hub.
++	LaunchWaits []launchWait `json:"launch_waits,omitempty"`
+ }
+ 
+ // pruneRecords drops the reservations and pick records written more than ledgerPruneAge before now.
++// It also drops each launch wait whose launch stopped asking.
+ func (l *sessionLedger) pruneRecords(now time.Time) {
+ 	maps.DeleteFunc(l.Reservations, func(_ string, held reservation) bool { return now.Sub(held.At) > ledgerPruneAge })
+ 	l.Picks = slices.DeleteFunc(l.Picks, func(held pickRecord) bool { return now.Sub(held.At) > ledgerPruneAge })
++	l.LaunchWaits = slices.DeleteFunc(l.LaunchWaits, func(held launchWait) bool { return held.lapsed(now) })
+ }
+ 
+ // ledgerEntry is one launch of the session ledger.
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index e43eeb364..b1bf51ce7 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -103,6 +103,13 @@
+ // While a pause covers a run, Wait skips the deadline check, sends no notice and evaluates no gate.
+ // The first uncovered tick evaluates a gated arrival as if it had just arrived.
+ //
++// # Account room
++//
++// An engine with the LaunchRoomKeeper capability holds a fresh start until an account has room for its session.
++// The start asks before its run directory exists, again after 15 seconds, the wait doubling to a minute,
++// and the engine holds the room that admits it for the launch's Prepare to take.
++// A resume never waits.
++//
+ // # Relaunch under another account
+ //
+ // An engine whose AccountSwitcher takes another account relaunches the run's session under it instead of holding.
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 1efb2321e..b6670a0af 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -132,11 +132,19 @@ func (r *Runner) PauseGeometry() pauserecord.Geometry {
+ // waitWhileCovered returns once no pause covers slug, at once for a runner told no pause geometry.
+ // It writes its one line to stderr and to the trace, and sleeps on the runner's clock.
+ func (r *Runner) waitWhileCovered(slug string) error {
++	_, err := r.waitWhileCoveredReporting(slug)
++	return err
++}
++
++// waitWhileCoveredReporting is waitWhileCovered that also reports whether a pause held it.
++func (r *Runner) waitWhileCoveredReporting(slug string) (bool, error) {
+ 	if r.pause.RecordPath == "" {
+-		return nil
++		return false, nil
+ 	}
+-	return pauserecord.WaitUncovered(context.Background(), r.pause.RecordPath, slug, pauserecord.Waiter{
++	held := false
++	err := pauserecord.WaitUncovered(context.Background(), r.pause.RecordPath, slug, pauserecord.Waiter{
+ 		Notify: func(line string) {
++			held = true
+ 			fmt.Fprintln(os.Stderr, line)
+ 			logger.Info("shuttle: run start held by a pause", "line", line)
+ 		},
+@@ -145,6 +153,7 @@ func (r *Runner) waitWhileCovered(slug string) error {
+ 			return ctx.Err()
+ 		},
+ 	})
++	return held, err
+ }
+ 
+ // SetClock sets the time source of the runs this Runner starts or attaches.
+@@ -612,6 +621,7 @@ func (r *Runner) StartSession(spec Spec) (OpenResult, error) {
+ 
+ // start prepares one run, registers it with reed, and persists run.json.
+ // It then blocks on the new *Run's awaitStartup before returning it.
++// Every fresh attempt first waits until its engine, when it keeps launch room, admits it.
+ // A failure before a run exists returns (nil, Result{}, err).
+ // When awaitStartup does not resolve ready, start returns (nil, result, err) with what awaitStartup returned.
+ // errors.Is(err, ErrNotStarted) holds for a genuine not-ready teardown.
+@@ -676,6 +686,11 @@ func (r *Runner) start(spec Spec, gate GateSpec) (*Run, Result, error) {
+ 
+ 	attempts := 1 + r.cfg.StartRetries
+ 	for attempt := 1; ; attempt++ {
++		// Every attempt waits with its own spec, so the fresh fallback after a resume and each retry ask for room too.
++		// The wait comes before the attempt's run directory exists, so no sweep takes it for an orphan.
++		if err := r.waitForLaunchClearance(engine, spec); err != nil {
++			return nil, Result{}, err
++		}
+ 		run, result, err := r.launch(spec, gate, engine, engineName, resumeWarning, carried, transcriptCopied)
+ 		if err == nil {
+ 			if takesPlace {
+@@ -704,6 +719,25 @@ func (r *Runner) start(spec Spec, gate GateSpec) (*Run, Result, error) {
+ 	}
+ }
+ 
++// waitForLaunchClearance holds one launch attempt of spec until its engine admits it and no pause covers it.
++// A pause that began during the wait for room is honoured.
++// Room is asked for again once such a pause lifts, since the room the first admission held may have lapsed meanwhile.
++// It repeats until a pass finds no pause holding the launch.
++func (r *Runner) waitForLaunchClearance(engine Engine, spec Spec) error {
++	for {
++		if err := r.waitForAccountRoom(engine, spec); err != nil {
++			return err
++		}
++		held, err := r.waitWhileCoveredReporting(r.pause.Slug)
++		if err != nil {
++			return fmt.Errorf("shuttle: wait for the pause to lift: %w", err)
++		}
++		if !held {
++			return nil
++		}
++	}
++}
++
+ // startRetryDelay is the wait before a start attempt that gave up is launched again.
+ // It gives a transient host condition a moment to clear.
+ const startRetryDelay = 5 * time.Second
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 30407c27f..e8028b4b9 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -48,6 +48,9 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+ - the pause hold in `internal/pauserecord/hold.go`:
+   it polls from one second and doubles to five seconds while the covering entry is unchanged,
+ - shuttle's `Wait`,
++- a shuttle start's wait for account room in `internal/shuttleengine/accountroom.go`:
++  it asks its engine again from 15 seconds, doubling to a minute, while no account admits the launch;
++  it spawns nothing,
+ - the load turn's API-error hold in `internal/shuttleengine/loadturn.go`:
+   it wakes once per back-off, from 30 seconds doubling to five minutes while the API keeps failing the load;
+   between turns it reads the events file and reed's status every `pollInterval`, floored at one second like every poll;
