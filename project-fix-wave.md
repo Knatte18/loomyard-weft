@@ -26,4 +26,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T7 | `draft` **Pair removal mistakes a colleague branch ending in the slug for the pair own**<br>• inspectPair should tell a colleague branch knut/<slug> from the pair warp branch | [`fabric-colleague-branch-slug`](design-fabric-colleague-branch-slug.md) | darn | T25 |  |  | 30m<br>0m | fabric |
 | T8 | `draft` **Under full autonomy the orch triages and releases bug fixes itself** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) | darn | T10 |  |  | 1h<br>0m | orch, dobby, board |
 | T9 | `draft` **Reed status line button that sets the autonomy level** | [`reed-autonomy-button`](design-reed-autonomy-button.md) | darn |  |  |  | 1h<br>0m | reed, config |
-| T12 | `draft` **lym stops typing /color into the sessions it starts** | [`drop-session-color`](design-drop-session-color.md) | darn |  |  |  | 55m<br>0m | shuttle, orch |
+| T12 | `draft` **lym stops typing /color into the sessions it starts** | [`drop-session-color`](design-drop-session-color.md) | darn |  |  |  | 56m<br>0m | shuttle, orch |
