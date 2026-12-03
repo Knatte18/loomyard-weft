@@ -1,45 +1,44 @@
-# Farm: open kept toolchains to the run user, so dotnet starts
+# farm: open kept toolchains to the run user whatever the server's umask
 
-A .NET test run sent to a root-mode farm ended at once with exit 127 and `sh: 1: dotnet: Permission denied`.
-`docs/research/farm-dotnet-live-trial.md` records that run.
+A .NET test command sent to a farm ended with exit 127 and `sh: 1: dotnet: Permission denied`.
+A farm server started over SSH inherits the umask 077 of its start program.
+`storeToolchain` reset the mode of the distribution's root directory alone,
+so everything below it stayed closed to the run user, and the sent `dotnet` host could not be executed.
 
-## Cause
+## What changes
 
-The farm server started over SSH inherits `umask 077`.
-The program `renderFarmStartProgram` sends sets that umask for the start script it writes,
-then starts the script with `setsid` in the same shell.
-`storeToolchain` unpacks a sent distribution with each file's sent mode and directories at 0755.
-The umask masks both, and the function reset the mode of the distribution's root directory alone.
-The .NET host and every directory below the root therefore stayed 0700, owned by root.
-A run's commands run as the farm's run user.
-That user could stat the host but not execute it, so dash's PATH search reported "Permission denied" and exit 127.
-
-## Change
-
-- `openToEveryUser` in `internal/farmserve/provision.go` walks a distribution.
-  It gives every directory and every file its owner may execute mode 0755, and every other file 0644.
-  It follows the rule the dependency cache already applies to the package files it keeps.
-- `storeToolchain` applies it to a new distribution before the distribution takes its version's name.
-  When a send finds the version already kept, it opens that kept copy too.
-- `prepareInstallDirs`, run at every root-mode start, opens each distribution already kept in the toolchain directories.
-  A farm that kept a closed copy before this change reports that version as held, so the hub never sends it again.
-  This repair at server start reaches such a copy once the farm's server is updated.
+- A kept toolchain distribution is opened to every user, whatever the server's umask:
+  directories and owner-executable files get mode 0755, other files 0644.
+- Farms that already hold a closed copy are repaired without a resend or hand removal.
+  A root-mode start opens every kept distribution, and a send of a version already kept opens that copy too.
+- If such a send cannot open the kept copy, the server logs a warning and replaces it with the sent one.
+  A root-mode start that cannot open a copy only logs a warning.
+- The preamble of `docs/research/farm-dotnet-live-trial.md` and its index entry name the cause and the fix.
+  The study stays open for a shared build on the farm and the timed farm runs.
 
 ## Design decisions
 
-- The fix sits in the farm server, not in the start program's umask.
-  The server's own files, such as its pairings and log, keep the restrictive umask.
-  The toolchain is the one tree the server writes for another user without setting modes or ownership explicitly.
-- The new test, `TestStoreToolchainOpensTheDistributionToEveryUserUnderAnyUmask`, sets the process umask to 077.
-  It covers a new send and a send over a kept copy whose modes are closed.
-  It does not run in parallel, since the umask belongs to the whole process.
-  `TestPrepareInstallDirsKeepsTheInstallDirectoryToRootAndOpensTheBinary` gains a kept 0700 copy that the start must open.
-- No new end-to-end test runs .NET through a farm server.
-  `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` already runs a C# fixture's tests on a test farm.
-  That farm runs commands as the server's own uid, where the owner bits suffice, so no such test can show this fault.
-- The timed farm and local runs of the .NET hub are left out, and the trial report is left unchanged.
-  Those runs use the installed farm server, which gets this fix only after it lands.
-  They are filed for a run after the farm is updated.
+- The root-mode start repair is needed because the hub sends no distribution for a version the farm already holds,
+  so fixing only the unpack would leave an existing closed copy broken.
+- `openToEveryUser` leaves symlinks alone, so the walk changes no file outside the distribution.
+- A revert leaves copies already opened on a farm at the new modes.
+
+## Tests
+
+- `internal/farmserve/toolchainmode_linux_test.go` keeps a distribution under umask 077,
+  for a new version and for a version already kept with closed modes.
+- `TestPrepareInstallDirsKeepsTheInstallDirectoryToRootAndOpensTheBinary` now also covers a closed kept copy at start.
+- `TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests` runs the C# fixture's tests on a farm started under umask 077.
+  Its setup is shared with the existing package-transfer test through `newDotnetFarmRig`.
+
+## To check by hand
+
+- Decide whether `TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests`
+  in `internal/gatecli/farmdotnet_integration_linux_test.go` is enough farm coverage.
+  A test farm runs commands as the test's own uid,
+  so this test pins that the run passes under the umask but cannot show the closed-mode fault.
+- On a real farm with a separate run user, updated to this change, run a .NET test command
+  and confirm that `dotnet` starts, including for an SDK version the farm already held.
 
 ## Merge danger
 
