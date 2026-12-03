@@ -2,7 +2,7 @@
 
 `reed-button-and-broad-tests` · Task · enhancement, reed, config, testkit
 
-Depends on: [`broad-tests-gatecli`](design-broad-tests-gatecli.md), [`broad-tests-loomcli`](design-broad-tests-loomcli.md)
+Depends on: [`broad-tests-loomcli`](design-broad-tests-loomcli.md)
 
 Darn bundle of reed work (operator, 2026-12-03: mix everything together for fewer runs).
 Add the button first, then cut the tests of both packages.
