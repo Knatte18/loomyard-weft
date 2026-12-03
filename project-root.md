@@ -16,6 +16,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | darn · solid | landing · Finalize | neve | `A [1]` | 11h<br>10h | shuttle |
 
+## Ready (2)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | **Issue-read tests drop their hand-written GitHub servers**<br>• intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them | [`intake-github-stand-ins`](design-intake-github-stand-ins.md) | darn · solid |  | 1 |  | 11h<br>0m | board, testkit |
+| T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light |  | 2 |  | 13h<br>0m | fabric, shuttle, gate |
+
 ## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
@@ -23,13 +30,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T1 | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) | darn · light | T24 |  |  | 10h<br>0m | fabric |
 | T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | T30 |  |  | 1d<br>17h | claude, gate, testkit |
 
-## Draft (5)
+## Draft (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Issue-read tests drop their hand-written GitHub servers**<br>• intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them | [`intake-github-stand-ins`](design-intake-github-stand-ins.md) | darn |  |  |  | 11h<br>10h | board, testkit |
-| T3 | `draft` **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn |  |  |  | 13h<br>12h | fabric, shuttle, gate |
-| T4 | `draft` **beamcli re-exec test leaks a pusher** | [`beamcli-reexec-pusher-leak`](design-beamcli-reexec-pusher-leak.md) | darn |  |  |  | 7m<br>7m | dobby, testkit |
+| T4 | `draft` **beamcli re-exec test leaks a pusher** | [`beamcli-reexec-pusher-leak`](design-beamcli-reexec-pusher-leak.md) | darn · light |  |  |  | 7m<br>0m | dobby, testkit |
 | T6 | `draft` **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn |  |  |  | 2m<br>2m | orch |
 | T7 | `draft` **Dobby reservations carry the first row kind and model** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn | T30 |  |  | 2m<br>2m | dobby, claude |
 
