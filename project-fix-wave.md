@@ -1,6 +1,6 @@
 # P5 Fixes: bug and enhancement notes bundled into darn tasks by package
 
-Rendered 2026-12-03 19:54 UTC; every age below is as of then.
+Rendered 2026-12-03 19:55 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`fix-wave`](design-fix-wave.md) · Age 2d · Owner `neve`
@@ -24,19 +24,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing lock: no full rerun on a repeat failure, pattern tests before Finalize** | [`landing-lock-rerun-waste`](design-landing-lock-rerun-waste.md) | darn · solid |  | 1 |  | 34m<br>34m | landing, gate, pattern |
-| T3 | **TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests fails on the upkeep gate**<br>• Test wants the run on farm neve but the gate reran it locally after a dotnet-missing skip | [`umask077-farm-test-host-check`](design-umask077-farm-test-host-check.md) | darn · light |  | 2 |  | 2m<br>2m | farm, gate, dotnet |
+| T2 | **Landing lock: no full rerun on a repeat failure, pattern tests before Finalize** | [`landing-lock-rerun-waste`](design-landing-lock-rerun-waste.md) | darn · solid |  | 1 |  | 35m<br>35m | landing, gate, pattern |
+| T3 | **TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests fails on the upkeep gate**<br>• Test wants the run on farm neve but the gate reran it locally after a dotnet-missing skip | [`umask077-farm-test-host-check`](design-umask077-farm-test-host-check.md) | darn · light |  | 2 |  | 3m<br>3m | farm, gate, dotnet |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Waiting runs pre-verify their landing on the farm** | [`landing-farm-preverify`](design-landing-farm-preverify.md) | darn · solid | T2 |  |  | 31m<br>31m | landing, farm, gate |
-
-## Done (3)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T10 | **Flaky: shuttleengine concurrent sends beside a gated re-prompt** | [`flake-shuttle-concurrent-sends`](design-flake-shuttle-concurrent-sends.md) |  | 1h<br>1h | shuttle |
-| T18 | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  | 12h<br>1h | board, testkit |
-| T19 | **A plain worktree tier run can be placed on the farm** | [`farmbar-plain-worktree`](design-farmbar-plain-worktree.md) |  | 1h<br>1h | gate, farm |
+| T21 | **Waiting runs pre-verify their landing on the farm** | [`landing-farm-preverify`](design-landing-farm-preverify.md) | darn · solid | T2 |  |  | 32m<br>32m | landing, farm, gate |

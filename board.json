@@ -191,30 +191,6 @@
       "revised": "2026-12-01T16:41:40Z"
     },
     {
-      "id": 2185,
-      "handle": "T18",
-      "slug": "intake-github-real-reads",
-      "title": "Issue-read tests run against real GitHub",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03)\n\n`intake-github-stand-ins` built only the board half of its record, and its Code-Review accepted a gap unconverged: dobbyengine's intake seam tests did not move onto beamcli's real wiring.\n\n- `trustServer` in `internal/hubissues/hubissues_test.go` and `GET /user` plus author logins in boardcli's `fakeInbox` are hand-written GitHub answers,\n  and no test reads issues from real GitHub.\n- `TestHubIntakeDeps_ReadsTheBoard` (`internal/beamcli/dobbyintake_integration_test.go`) drives the real `Level`, `Notes` and `EntriesCreated` seams over a board written through boardengine.\n  No beamcli test reaches `unrecordedOpenIssues`, neither its recorded-issue filter nor its trust verdicts:\n  a test feeding it hand-written `hubissues.IssueRead` values was removed in the run as a forbidden stand-in.\n- dobbyengine's `intakeHarness` keeps its List, Level, Notes, EntriesCreated and Post closures.\n  Their rows in `docs/research/no-fake-other-modules/mail-board.md` name the route: the cases move to beamcli through the exported `dobbyengine.Run`.\n  A case whose tick starts an agent also needs the real listing, one that runs an agent a recorded LLM session, and one that reads a posted line a live orch.\n\n`prreview-real-github-test` (`117e102cd`) has landed the network tier's first real-GitHub test, `TestReview_RealGitHub` in `internal/prreview`:\nit reads a pinned open pull request of the public `Knatte18/lym-test`,\nunauthenticated unless `GH_TOKEN` or `GITHUB_TOKEN` is set.\nIt also added `gate.tiers.\u003ctier\u003e.diff_only`, so a `--gate` call runs such a tier only over the packages the diff reaches.\n\n## Decided (orch, full autonomy, 2026-12-03)\n\n- The reads run against the public `Knatte18/lym-test`, as `TestReview_RealGitHub` does, and assert the issues' fields and the trust verdict's shape, not fixed issue contents.\n  The test creates no issue or comment on GitHub.\n- The token comes from `GH_TOKEN` or `GITHUB_TOKEN`, as in `TestReview_RealGitHub`.\n  Without one, the test runs the unauthenticated reads and skips the trust-verdict rows with a stated reason.\n- The hand-written servers stay for the fast tiers, as the `prreview` tests keep theirs.\n\n## Idea\n\n- Test the issue reads against real GitHub in `tier4`, `unrecordedOpenIssues`' filter and verdicts included.\n- Drive dobbyengine's intake cases through `dobbyengine.Run` over beamcli's `hubIntakeDeps` on a hubforge hub at tier1, and delete the matching `intakeHarness` closures.\n",
-      "status": "done",
-      "created": "2026-12-03T07:15:12Z",
-      "revised": "2026-12-03T18:36:36Z",
-      "released": "2026-12-03T18:36:38Z",
-      "profile": "solid",
-      "project": "fix-wave"
-    },
-    {
       "id": 2200,
       "handle": "E3",
       "slug": "usage-limit-corpus-real",
@@ -365,7 +341,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Idea\n\nOnce `farm-dotnet-exec-denied` has landed and Septim's farm server runs the fixed build, time the lym-csharp hub's manual `tier2` from its `dotnet` dir:\n`lym gate test --wait --all --no-carry --tier 2 --host farm` twice (cold, then warm), and once with `--host local`.\nAdd the three figures to `docs/research/farm-dotnet-live-trial.md`.\n\n## Why\n\n`farm-dotnet-warm-tree` is built only if the build time dominates a farm run, and no farm run of a .NET tier has run a test yet.\nThe timing was dropped from `farm-dotnet-exec-denied`, whose branch cannot time code the installed lym and the farm do not yet run.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-03T18:01:04Z",
       "revised": "2026-12-03T18:23:10Z",
       "released": "2026-12-03T18:23:13Z",
@@ -390,7 +366,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, farm-dotnet-exec-denied)\n\n`farm-dotnet-exec-denied` fixed `dotnet` not starting on the farm: the root-mode server's umask 077 left the kept toolchain closed to the separate run user.\nIts board entry asked for a tier2 test that runs a .NET tier through a farm server, and the run built none:\nevery farm test in the gate runs a non-root server whose commands run as the server's own uid, where owner bits suffice, so no such test can show this fault.\nThe fix is covered by tier0 `TestStoreToolchainOpensTheDistributionToEveryUserUnderAnyUmask` and tier1 `TestPrepareInstallDirsKeepsTheInstallDirectoryToRootAndOpensTheBinary`.\n\n## Idea\n\nAdd a test that starts a root-mode farm server with a separate run user and runs a .NET tier through it,\nafter checking which tier, if any, may run a root-mode farm on the gate host.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-03T18:11:29Z",
       "revised": "2026-12-03T18:23:17Z",
       "released": "2026-12-03T18:23:18Z",
@@ -449,29 +425,6 @@
       "project": "fix-wave"
     },
     {
-      "id": 2263,
-      "handle": "T10",
-      "slug": "flake-shuttle-concurrent-sends",
-      "title": "Flaky: shuttleengine concurrent sends beside a gated re-prompt",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03, landing gate of reed-button-and-broad-tests)\n\n`internal/shuttleengine` `TestRun_Send_ConcurrentSendsTypeInSequence/a_send_beside_a_gated_re-prompt` failed, then passed on a second run of the same head.\n\n## Idea\n\nFind the timing the subtest depends on and make it deterministic.\n",
-      "status": "done",
-      "created": "2026-12-03T18:15:00Z",
-      "revised": "2026-12-03T18:26:19Z",
-      "released": "2026-12-03T18:23:38Z",
-      "profile": "light",
-      "project": "fix-wave"
-    },
-    {
       "id": 2265,
       "handle": "T17",
       "slug": "full-auto-releases-all-notes",
@@ -492,30 +445,6 @@
       "revised": "2026-12-03T18:24:23Z",
       "released": "2026-12-03T18:24:24Z",
       "profile": "light"
-    },
-    {
-      "id": 2266,
-      "handle": "T19",
-      "slug": "farmbar-plain-worktree",
-      "title": "A plain worktree tier run can be placed on the farm",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03, stays-local-claim-and-test)\n\n`internal/gatecli/run.go` resolves `placeOn` and starts the farm listener only in the hub own worktree, with the comment that a farm run ships the tree of the hub worktree, so a plain worktree tiers run on this machine.\n`farmBar` in `internal/gatecli/farmroute.go` has no case for a plain worktree, though: a call there in a hub with the farm on reaches `placeTier`, and with a listener another call started it can lease the farm and ship the plain worktree tree.\nUnverified by a run.\n\n## Idea\n\nGive `farmBar` a reason for a plain worktree, so its tier runs stay local, and a `TestFarmBar` row for it.",
-      "status": "done",
-      "created": "2026-12-03T18:31:41Z",
-      "revised": "2026-12-03T18:36:41Z",
-      "released": "2026-12-03T18:36:43Z",
-      "profile": "light",
-      "project": "fix-wave"
     },
     {
       "id": 2267,
