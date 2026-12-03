@@ -1,6 +1,6 @@
 # Account show prints a stale blocked-until time
 
-`account-blocked-until-stale` · Task · bug, claude · running · PR-Review
+`account-blocked-until-stale` · Task · bug, claude · landing · Finalize
 
 ## Seen (2026-12-03 ~11:25 UTC)
 
