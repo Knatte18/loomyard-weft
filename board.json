@@ -762,7 +762,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-03)\n\nThe board README's account rows put both windows of an account on one line, which is hard to read:\n\n```\nA [1]    5h absent · 7d 35% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 52%\nB [2]    5h 90% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 94% · 7d 24% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 43%\n```\n\n## Wanted\n\nEach account gets two lines, one for its five-hour window and one for its seven-day window.\nEach line is short and holds the use, how long ago it was read, the forecast,\nand how long until the window resets together with the reset's date and time.\nThe forecast stays as it is; the operator finds it strong.\n\nThe README's renderer is in `internal/boardengine/beammodes.go`;\n`internal/battencli/overviewaccounts.go` prints the same line for `lym beam status`.\nThe sampler session settles the exact wording with the operator, and whether `lym beam status` follows the same layout.\n",
-      "status": "running · Record-Write",
+      "status": "running · Sampler-Session",
       "created": "2026-12-03T12:20:06Z",
       "revised": "2026-12-03T12:20:06Z",
       "released": "2026-12-03T12:22:53Z"
