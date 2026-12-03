@@ -1,6 +1,6 @@
 # Every research report opens with a metadata and outcome preamble
 
-`research-report-preamble` · Task · enhancement, docs, darn, stencil, pattern, board
+`research-report-preamble` · Task · enhancement, docs, darn, stencil, pattern, board · starting · Worktree-Create
 
 Depends on: [`one-shot-comparison`](design-one-shot-comparison.md)
 
