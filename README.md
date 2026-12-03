@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 10:56 UTC; every age below is as of then.
+Rendered 2026-12-03 10:57 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,8 +18,8 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 30% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 65% |
-| `B [2]` | 5h 61% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 92% · 7d 20% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 43% |
+| `A [1]` | 5h absent · 7d 30% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 61% |
+| `B [2]` | 5h 61% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 92% · 7d 20% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 42% |
 | Fresh session's account | `A [1]`: admits the session; total 0.48: weekly_spend 0.48 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -62,7 +62,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **The engine's comments keep only contract and reason, doc.go documents the package, and PATTERN-fabric-core and PATTERN-gitrepo-client-boundary follow the design** | [`fabric-engine-comment-cut`](design-fabric-engine-comment-cut.md)<br>[Sketch](decision-fabric-engine-comment-cut.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>11m | fabric, pattern |
+| T28 | **The engine's comments keep only contract and reason, doc.go documents the package, and PATTERN-fabric-core and PATTERN-gitrepo-client-boundary follow the design** | [`fabric-engine-comment-cut`](design-fabric-engine-comment-cut.md)<br>[Sketch](decision-fabric-engine-comment-cut.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>12m | fabric, pattern |
 
 ### Layer A (1)
 
@@ -78,10 +78,10 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | Code-Burler-Fix | neve | `B [2]` | 21m<br>11m | drift, arbiter |
-| T5 | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) | darn | Code-Burler-Review | neve | `A [1]` | 2h<br>11m | dobby, claude |
-| T6 | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) | darn | Darn-Write | neve | `A [1]` | 3h<br>11m | orch, shuttle |
-| T7 | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>11m | config, workspaces |
+| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | Code-Burler-Fix | neve | `B [2]` | 22m<br>12m | drift, arbiter |
+| T5 | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2h<br>12m | dobby, claude |
+| T6 | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) | darn | Darn-Write | neve | `A [1]` | 3h<br>12m | orch, shuttle |
+| T7 | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>12m | config, workspaces |
 
 ### Layer B (1)
 
@@ -130,16 +130,16 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Timing report splits review out of the implementer phase**<br>• lym report timing counts review, description and waiting batches as implementer time | [`timing-report-implementer-split`](design-timing-report-implementer-split.md) | darn |  | 1 |  | 1h<br>11m | report |
-| T15 | **Cap production file length with a ratchet and split the longest files**<br>• 41 production files pass 1000 lines; a pattern check stops growth and the longest are split | [`production-file-size-cap`](design-production-file-size-cap.md) | darn |  | 2 |  | 1h<br>11m | pattern |
-| T17 | **Study: what review rounds and gates caught before landing, and the bugs that escaped** | [`review-catch-count`](design-review-catch-count.md) | darn · docs |  | 3 |  | 7m<br>7m | burler, gate, docs |
-| T18 | **Study: one-shot agent against LoomYard on three landed tasks** | [`one-shot-comparison`](design-one-shot-comparison.md) | darn · docs |  | 4 |  | 7m<br>7m | docs |
+| T12 | **Timing report splits review out of the implementer phase**<br>• lym report timing counts review, description and waiting batches as implementer time | [`timing-report-implementer-split`](design-timing-report-implementer-split.md) | darn |  | 1 |  | 1h<br>12m | report |
+| T15 | **Cap production file length with a ratchet and split the longest files**<br>• 41 production files pass 1000 lines; a pattern check stops growth and the longest are split | [`production-file-size-cap`](design-production-file-size-cap.md) | darn |  | 2 |  | 1h<br>12m | pattern |
+| T17 | **Study: what review rounds and gates caught before landing, and the bugs that escaped** | [`review-catch-count`](design-review-catch-count.md) | darn · docs |  | 3 |  | 8m<br>8m | burler, gate, docs |
+| T18 | **Study: one-shot agent against LoomYard on three landed tasks** | [`one-shot-comparison`](design-one-shot-comparison.md) | darn · docs |  | 4 |  | 8m<br>8m | docs |
 
 ### Research (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm, home LAN and away, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) | T9 |  | 54m<br>22m | farm |
+| R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm, home LAN and away, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) | T9 |  | 55m<br>23m | farm |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  |  | 2w<br>2w | shuttle |
 
 ### Bugs (1)
