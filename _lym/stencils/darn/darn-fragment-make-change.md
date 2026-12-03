@@ -5,7 +5,7 @@
      internal/darnengine's DarnTable reads it for the writer's engine,
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=8c1afa79321b5edd1e8eb395e76000964943b001427d962d485a591219a37bbb build=39bd3bee8bc448dee02639437819592e6a13c777 time=2026-12-03T14:46:56Z -->
+lym-stencil: sha256=ce9a7aa2768cd5787065f55e9301513dcc8a99bab96bf95fd5f377bc33a16455 build=3e7c123d1d1c5e5246772e0a8c96bc57d81df7c6 time=2026-12-03T15:33:24Z -->
 
 1. Edit the repository to make the change.
    Follow the existing patterns, and the PATTERN entries in this prompt.
@@ -27,6 +27,7 @@ lym-stencil: sha256=8c1afa79321b5edd1e8eb395e76000964943b001427d962d485a591219a3
    fall outside these rules.
    Before any of them, ask your parent with `lym creel post --parent --expect-reply "<text>"`,
    naming every call you plan and their count, then end your turn to wait.
+   A measurement of an older commit never detaches HEAD in your worktree: ask your parent for a checkout of that commit outside it.
    Run only the calls your parent's answer allows, within the limits it sets, one at a time in the foreground.
    Run them in this session: no subagent runs them.
    Pass `--host local` on every timed call, or one `--host` value on every run whose times are compared:
