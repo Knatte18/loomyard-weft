@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-03 16:02 UTC; every age below is as of then.
+Rendered 2026-12-03 16:03 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,12 +10,11 @@ Autonomy **on** · PR setting **off** · Window _next_ (machine) · Max runs **7
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | landing · Finalize | neve | `B [2]` | 2h<br>1h | reed, termwindow |
-| T3 | **Hub event record pushes local config values to Bolt**<br>• Config events copy machine and local layer values into the pushed Bolt record | [`event-record-local-config-values`](design-event-record-local-config-values.md) | darn | Friction-Reflect | neve | `B [2]` | 1h<br>49m | config, report |
 
 ## Research (2)
 
@@ -44,3 +43,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) |  | 8h<br>8h | claude, shuttle |
+
+## Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T3 | **Hub event record pushes local config values to Bolt**<br>• Config events copy machine and local layer values into the pushed Bolt record | [`event-record-local-config-values`](design-event-record-local-config-values.md) |  | 1h<br>49m | config, report |
