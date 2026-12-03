@@ -9,7 +9,7 @@ As read on `neve`.
 
 | Beam | Autonomy | PR setting | Window | Max runs | Account | Tasks' account | Hub max runs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| P0 | **full** | **off** | _next_ (machine) | **7** | **auto** | **auto** | `8` |
+| P0 | **full** | **off** | _next_ (machine) | **12** | **auto** | **auto** | `12` |
 
 | Hub setting | Value |
 | --- | --- |
@@ -39,7 +39,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Time a .NET tier on the farm against a local run** | [`farm-dotnet-timing`](design-farm-dotnet-timing.md) | darn · docs | T5 |  |  | 25m<br>3m | farm, dotnet |
-| T6 | **A test runs a .NET tier through a root-mode farm server** | [`farm-rootmode-dotnet-test`](design-farm-rootmode-dotnet-test.md) | darn · light | T5 |  |  | 14m<br>3m | farm, dotnet, testkit |
+| T6 | **A test runs a .NET tier through a root-mode farm server** | [`farm-rootmode-dotnet-test`](design-farm-rootmode-dotnet-test.md) | darn · light | T5 |  |  | 15m<br>3m | farm, dotnet, testkit |
 
 ### Layer B (1)
 
