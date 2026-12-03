@@ -1,6 +1,6 @@
 # One runner registry per fabriccore action kind, with the ownership token store and the destructive runners in destroy.go, used by the first verbs
 
-`fabric-runners-first` · Task · enhancement, fabric · running · Describe
+`fabric-runners-first` · Task · enhancement, fabric · landing · Finalize
 
 Decision record: [Sketch](decision-fabric-runners-first.md)
 
