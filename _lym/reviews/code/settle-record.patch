@@ -1,0 +1,167 @@
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 88055284f..3ffa8ec26 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -103,7 +103,7 @@
+ // Only `lym adopt` passes Takeover, and only `lym machine name` passes Replace.
+ // A competing write origin already holds wins the replay of a rejected push.
+ // An origin that does not answer is ErrOwnerOriginUnreachable,
+-// and a push a held lock keeps deferring is refused naming `lym board sync`.
++// and a push a held lock keeps deferring is refused naming `lym board sync`, bar a claim's.
+ // An upsert payload may carry owner_machine only as the entry's effective owner, which is dropped as a no-op;
+ // any other value is refused naming `lym adopt`.
+ // Board.EndBeam is the one other write of an owner: it clears the owner of a beam whose life ends with no landing.
+@@ -444,6 +444,8 @@
+ // After every other write, spawn.go starts the board's pusher.
+ // That process commits and pushes the changes to the remote, and the write returns without waiting for it.
+ // Those exceptions each pull the Bolt first, commit, wait for their push and spawn no sync.
++// The one exception to that wait is a run claim whose push is still deferred after its retry:
++// the claim stands committed, and the write starts the board's pusher to carry it.
+ // Read methods (Get/List) bypass the lock and load directly from disk, persisting nothing.
+ //
+ // Board.Expecting returns a copy of the board that expects one entry's revision, which Board.View gave a viewer.
+diff --git a/internal/boardengine/ownerset.go b/internal/boardengine/ownerset.go
+index 5229e014c..8ab6681f4 100644
+--- a/internal/boardengine/ownerset.go
++++ b/internal/boardengine/ownerset.go
+@@ -34,7 +34,7 @@ const ownerPushRetryWait = time.Second
+ var ErrOwnerOriginUnreachable = errors.New("board: origin is unreachable, so the owner write was not pushed")
+ 
+ // ErrClaimPushRefused is returned, wrapped, by a claim write committed locally and not pushed.
+-// Origin refused the push over a moved ref, or the push stayed deferred, as under a held board lock.
++// Origin refused its push over a moved ref.
+ // A sync of the board and a retry of the claim can clear it; callers match it with errors.Is.
+ var ErrClaimPushRefused = errors.New("board: the claim was committed and its push was refused")
+ 
+@@ -131,9 +131,10 @@ type OwnerWrite struct {
+ // Each local change the pull's or the push's replay lost or refused is recorded in the hub's event record.
+ // An unreachable origin returns ErrOwnerOriginUnreachable, wrapped with its detail.
+ // A pull that cannot bring the board up to date is refused with an error naming the way forward.
+-// A push that stays deferred is refused the same way.
+-// A claim push that origin refuses over a moved ref, or that a held lock keeps deferred, returns ErrClaimPushRefused.
+-// That error is wrapped with the push's error.
++// A push that stays deferred is refused the same way, bar a claim's.
++// A claim's push that stays deferred is left to the board's background pusher.
++// The claim then stands as written, so a start beside another run's board write goes on.
++// A claim push that origin refuses over a moved ref returns ErrClaimPushRefused, wrapped with the push's error.
+ // BOARD_SKIP_GIT writes board.json with no pull, commit or push, and BOARD_SKIP_PUSH commits with no pull or push.
+ func SetOwners(boardDir string, req OwnerRequest) (OwnerWrite, error) {
+ 	if req.Machine == "" {
+@@ -396,10 +397,12 @@ func renderOwnerWrite(boardDir string, store *Store) ([]string, error) {
+ 
+ // pushOwnerCommit pushes the committed board write, an owner, a claim or a status, of the Bolt at boardDir.
+ // When a held lock deferred the first push, it pushes once more after sleep.
++// A claim whose second push is still deferred is committed all the same:
++// it starts the board's background pusher to carry the commit and returns nil.
+ // Each local change a push's replay lost or refused is recorded in the hub's event record, the push's error or not.
+ // An unreachable origin is ErrOwnerOriginUnreachable wrapped with the push's error,
+ // and any other failed push is returned wrapped with its way forward.
+-// For a claim, a push rejected over a moved ref and one still deferred also wrap ErrClaimPushRefused.
++// For a claim, a push rejected over a moved ref also wraps ErrClaimPushRefused.
+ func pushOwnerCommit(boardDir string, bolt *fabricengine.Bolt, opts fabricengine.SyncOptions, rec *fabricengine.Mutations, sleep func(time.Duration), claim bool) error {
+ 	for attempt := 1; ; attempt++ {
+ 		if err := bolt.PushRecorded(opts, rec); err != nil {
+@@ -425,11 +428,14 @@ func pushOwnerCommit(boardDir string, bolt *fabricengine.Bolt, opts fabricengine
+ 			return nil
+ 		}
+ 		if attempt == 2 {
+-			deferred := errors.New("board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb")
+ 			if claim {
+-				return fmt.Errorf("%w: %w", ErrClaimPushRefused, deferred)
++				logger.Info("boardengine: the claim's push stays deferred after its retry, so the board pusher is started", "path", boardDir)
++				if err := SpawnSync(boardDir); err != nil {
++					logger.Warn("boardengine: the board pusher for a deferred claim did not start, so the commit stays for the board's next push", "path", boardDir, "error", err)
++				}
++				return nil
+ 			}
+-			return deferred
++			return errors.New("board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb")
+ 		}
+ 		sleep(ownerPushRetryWait)
+ 	}
+diff --git a/internal/boardengine/ownerset_integration_test.go b/internal/boardengine/ownerset_integration_test.go
+index 26e0ed0c2..b4aff8acb 100644
+--- a/internal/boardengine/ownerset_integration_test.go
++++ b/internal/boardengine/ownerset_integration_test.go
+@@ -630,7 +630,7 @@ func TestSetOwners(t *testing.T) {
+ 	}{
+ 		{name: "RetriedPushLands", releaseOnSleep: true},
+ 		{name: "PushStillAheadIsRefused"},
+-		{name: "ClaimPushStillAheadIsRefused", claim: true},
++		{name: "ClaimPushStillAheadIsKeptForTheBoardPusher", claim: true},
+ 	}
+ 	for _, tt := range deferrals {
+ 		t.Run("DeferredPush_"+tt.name, func(t *testing.T) {
+@@ -683,12 +683,43 @@ func TestSetOwners(t *testing.T) {
+ 			if len(waits) != 1 || waits[0] != time.Second {
+ 				t.Errorf("SetOwners() waited %v; want one wait of %v", waits, time.Second)
+ 			}
+-			if !tt.releaseOnSleep {
++			if !tt.releaseOnSleep && !tt.claim {
+ 				if err == nil || !strings.Contains(err.Error(), "lym board sync") {
+ 					t.Fatalf("SetOwners() error = %v; want a refusal naming `lym board sync`", err)
+ 				}
+-				if errors.Is(err, ErrClaimPushRefused) != tt.claim {
+-					t.Errorf("SetOwners() error = %v matches %v: %v; want %v", err, ErrClaimPushRefused, !tt.claim, tt.claim)
++				if errors.Is(err, ErrClaimPushRefused) {
++					t.Errorf("SetOwners() error = %v; want it not to match %v", err, ErrClaimPushRefused)
++				}
++				return
++			}
++			if !tt.releaseOnSleep {
++				// The claim stands committed in the local board, and origin holds none until the board pusher carries it.
++				if err != nil {
++					t.Fatalf("SetOwners() error = %v; want nil", err)
++				}
++				if !slices.Equal(got.Recorded, []string{"beamer"}) {
++					t.Errorf("SetOwners() Recorded = %v; want [beamer]", got.Recorded)
++				}
++				claim := RunStatus("running", "Worktree-Create")
++				for _, side := range []struct{ name, board string }{
++					{name: "local", board: gitkit.Git(t, f.boardDir, "show", "HEAD:"+boardFile)},
++					{name: "origin", board: gitkit.Git(t, f.bare, "show", "main:"+boardFile)},
++				} {
++					tasks, err := ParseBoardTasks([]byte(side.board))
++					if err != nil {
++						t.Fatalf("parse %s tasks: %v", side.name, err)
++					}
++					i := slices.IndexFunc(tasks, func(task Task) bool { return task.Slug == "beamer" })
++					if i < 0 {
++						t.Fatalf("%s board.json holds no entry beamer", side.name)
++					}
++					want := claim
++					if side.name == "origin" {
++						want = ""
++					}
++					if got := statusText(tasks[i].Status); got != want {
++						t.Errorf("%s status of beamer = %q; want %q", side.name, got, want)
++					}
+ 				}
+ 				return
+ 			}
+diff --git a/internal/shedengine/transient.go b/internal/shedengine/transient.go
+index 3c1c3f936..67564af21 100644
+--- a/internal/shedengine/transient.go
++++ b/internal/shedengine/transient.go
+@@ -26,7 +26,7 @@ const (
+ 	// TransientHostResources is a process start the host refused for a temporary resource shortage:
+ 	// EAGAIN from fork or exec, or an agent dying soon after such a refusal; any other death or a timeout never qualifies.
+ 	TransientHostResources TransientClass = "host-resources"
+-	// TransientBoardClaim is a board claim committed locally whose push was refused, for a held board lock or a moved ref.
++	// TransientBoardClaim is a board claim committed locally whose push origin refused over a moved ref.
+ 	// A sync of the board and a re-step can clear it; an entry another machine owns never qualifies.
+ 	TransientBoardClaim TransientClass = "board-claim"
+ 	// TransientStrandLost is an agent whose strand can take no keys: reed does not track it or its pane is gone.
+diff --git a/internal/stopclass/stopclass.go b/internal/stopclass/stopclass.go
+index 74032ef5f..0edc238b6 100644
+--- a/internal/stopclass/stopclass.go
++++ b/internal/stopclass/stopclass.go
+@@ -10,7 +10,7 @@ type Class string
+ 
+ // The stop classes, one per row of the settlement table.
+ const (
+-	// ClassBoardClaim is a board claim push refused at Worktree-Create, a start failing on a held board lock among them.
++	// ClassBoardClaim is a board claim push origin refused over a moved ref at Worktree-Create.
+ 	ClassBoardClaim Class = "board-claim"
+ 	// ClassPause is a pause that covers the run.
+ 	ClassPause Class = "pause"
