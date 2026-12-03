@@ -1,6 +1,6 @@
 # P5 Fixes: bug and enhancement notes bundled into darn tasks by package
 
-Rendered 2026-12-03 19:55 UTC; every age below is as of then.
+Rendered 2026-12-03 19:57 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`fix-wave`](design-fix-wave.md) · Age 2d · Owner `neve`
@@ -24,11 +24,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing lock: no full rerun on a repeat failure, pattern tests before Finalize** | [`landing-lock-rerun-waste`](design-landing-lock-rerun-waste.md) | darn · solid |  | 1 |  | 35m<br>35m | landing, gate, pattern |
-| T3 | **TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests fails on the upkeep gate**<br>• Test wants the run on farm neve but the gate reran it locally after a dotnet-missing skip | [`umask077-farm-test-host-check`](design-umask077-farm-test-host-check.md) | darn · light |  | 2 |  | 3m<br>3m | farm, gate, dotnet |
+| T2 | **Landing lock: no full rerun on a repeat failure, pattern tests before Finalize** | [`landing-lock-rerun-waste`](design-landing-lock-rerun-waste.md) | darn · solid |  | 1 |  | 37m<br>37m | landing, gate, pattern |
+| T3 | **TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests fails on the upkeep gate**<br>• Test wants the run on farm neve but the gate reran it locally after a dotnet-missing skip | [`umask077-farm-test-host-check`](design-umask077-farm-test-host-check.md) | darn · light |  | 2 |  | 5m<br>5m | farm, gate, dotnet |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Waiting runs pre-verify their landing on the farm** | [`landing-farm-preverify`](design-landing-farm-preverify.md) | darn · solid | T2 |  |  | 32m<br>32m | landing, farm, gate |
+| T21 | **Waiting runs pre-verify their landing on the farm** | [`landing-farm-preverify`](design-landing-farm-preverify.md) | darn · solid | T2 |  |  | 34m<br>34m | landing, farm, gate |
