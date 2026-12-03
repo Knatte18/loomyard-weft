@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 16:29 UTC; every age below is as of then.
+Rendered 2026-12-03 16:30 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -51,12 +51,6 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | T6 | **Digest: merged notes join their task, gone entries show no reused handle**<br>• The hub-event digest groups a merged note under its task and heads a gone entry by slug | [`digest-merge-and-gone-handles`](design-digest-merge-and-gone-handles.md) | darn | Code-Burler-Fix | neve | `B [2]` | 1h<br>58m | report |
 | T8 | **Farm tests: event waits for the flaky farmserve test, settable waits for gatecli farm flows**<br>• farmserve and gatecli farm tests wait on events or short settable waits, not fixed durations | [`farm-test-waits`](design-farm-test-waits.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2h<br>58m | farm, gate, testkit |
 | T9 | **Reed: autonomy button, and broad flow tests in reedengine and reedcli** | [`reed-button-and-broad-tests`](design-reed-button-and-broad-tests.md) | darn | landing · Finalize | neve | `A [1]` | 4h<br>2h | reed, config, testkit |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T10 | **Tier0 table tests for the landing batch take and bisect rules**<br>• The landing batch take and bisect rules have no tier0 table tests; the judge rule is built | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) |  | 2h<br>57m | landing |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
