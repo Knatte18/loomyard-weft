@@ -1,38 +1,41 @@
-# A run claim stands committed when a held board lock defers its push
+# boardengine: a claim push deferred by a held lock no longer blocks
 
-A run's start writes a claim on its board entry: a pull-first commit of the Bolt, then a push it waits for.
-When another write on the same machine held the board write lock through the push and its one retry,
-the claim came back as `ErrClaimPushRefused`,
-and the start blocked at `Worktree-Create` although the claim commit was already made.
-Two runs released together hit this, one on the other's start.
+Two runs started together stopped at Worktree-Create, each time on the second run's claim:
+`board: the claim was committed and its push was refused: board: a held board lock deferred the push of the commit`.
+The other run's start held the board lock when the claim pushed.
+The claim commit already existed, so a hand re-run of the start went on at once.
 
-## What changes
-
-- `pushOwnerCommit` in `internal/boardengine/ownerset.go`: a claim whose second push a held lock still defers now returns nil.
-  It logs the deferral and starts the board's background pusher, which carries the commit;
-  the push the lock deferred is already recorded as owed, so a failed spawn still leaves it to the board's next push.
-- A claim push that origin rejects over a moved ref still returns `ErrClaimPushRefused`, and so still takes the `board-claim` transient class.
-- An owner write that is not a claim keeps its refusal naming `lym board sync`:
-  ownership decides which machine runs an entry, so it is never left unconfirmed.
-- The doc comments of `ErrClaimPushRefused`, `SetOwners`, `pushOwnerCommit` and `shedengine.TransientBoardClaim`,
-  and the concurrency section of the `boardengine` package doc, now describe the narrower refusal.
+`pushOwnerCommit` in `internal/boardengine/ownerset.go` now treats such a claim as written.
+When a claim's push is still deferred after its one retry, it starts the board's background pusher with `SpawnSync` and returns nil.
+The pusher carries the commit to origin, as it does after any other board write.
+A failure to start the pusher is logged and does not fail the claim, since the commit stays for the board's next push.
 
 ## Design decisions
 
-- The claim goes on rather than waiting for the lock: the lock holder's own push carries the claim commit,
-  and a wait inside the row would only stretch the start beside a long write.
-- The claim records a run status, never an owner, and the start checks the owner after a pull before it claims,
-  so a claim not yet on origin moves no run between machines.
-  Should another machine's write on that entry reach origin first, its replay keeps origin's write, as for any board write.
+- Only a deferred push changed.
+  A claim push that origin refuses over a moved ref still returns `ErrClaimPushRefused`,
+  and a deferred push of an owner or status write is still refused naming `lym board sync`.
+- `ErrClaimPushRefused` therefore no longer covers a deferral.
+  Its doc comment, the `TransientBoardClaim` comment in `internal/shedengine/transient.go`
+  and the `ClassBoardClaim` comment in `internal/stopclass/stopclass.go` now name only the moved-ref refusal.
+- I chose the background pusher over waiting longer for the lock inside the claim.
+  The wait stays at one retry, so a claim cannot stall on a lock another start holds for long.
+- The `SetOwners` doc comment and the board write section of `internal/boardengine/doc.go`
+  record the claim as the one write that does not wait for its push.
 
 ## Tests
 
-`TestSetOwners/DeferredPush_ClaimPushStillAheadIsKeptForTheBoardPusher` in `internal/boardengine/ownerset_integration_test.go` replaces the row that pinned the refusal.
-With the lock held through both pushes, it asserts that the claim returns no error, records the entry,
-and stands in the local board's head while origin holds no status for it yet.
-On the code before this change the row fails, since the claim returned `ErrClaimPushRefused`.
+`TestSetOwners` in `ownerset_integration_test.go`: the deferred-claim case now expects nil, one retry wait and the commit in the local board.
+It also checks that origin holds no such status until the pusher runs.
+The deferred owner-write case still expects the refusal and that it does not match `ErrClaimPushRefused`.
+
+## To check by hand
+
+- Start two runs together and confirm the second reaches Worktree-Create without stopping,
+  and that its claim reaches origin once the first start releases the lock.
+  This was not run.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** board
+**Blast radius:** boardengine
