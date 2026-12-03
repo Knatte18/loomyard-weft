@@ -1,0 +1,16 @@
+cmd/lym/destructiveguard_test.go
+internal/fabriccore/action.go
+internal/fabriccore/add.go
+internal/fabriccore/prune_test.go
+internal/fabriccore/reconcile.go
+internal/fabriccore/removal.go
+internal/fabriccore/removal_test.go
+internal/fabricengine/add.go
+internal/fabricengine/broadguards_test.go
+internal/fabricengine/checkout.go
+internal/fabricengine/doc.go
+internal/fabricengine/executor.go
+internal/fabricengine/remoteteardown.go
+internal/fabricengine/runners.go
+internal/fabricengine/takeoverwrite.go
+internal/fabricengine/taskbranchdiscard.go
