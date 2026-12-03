@@ -1,0 +1,17 @@
+{
+  "slug": "flake-shuttle-concurrent-sends",
+  "handle": "T10",
+  "title": "Flaky: shuttleengine concurrent sends beside a gated re-prompt",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9522113cf56c7459c4053e6950944b4b0ea8575b",
+  "landing_time": "2026-12-03T19:47:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
