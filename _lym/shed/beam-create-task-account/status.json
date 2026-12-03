@@ -195,7 +195,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/beam-create-task-account/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-03T11:21:12Z",
-      "started_at": "2026-12-03T11:20:42Z"
+      "started_at": "2026-12-03T11:20:42Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261203T112112.466402288Z-1"
     }
   ],
   "product": {
