@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "3faf2cc5e81fd118a8f54a60db01632a",
+    "sessionId": "e2c06661-2286-4be0-af9c-a509fc4f56e0",
+    "engine": "claude",
+    "spawnedAt": "2026-12-03T15:59:45Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/landingshed-batch-rule-tests/.lym/shuttle/d7ea2acef0cad87dd9956f9acd501d82",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/landingshed-batch-rule-tests/.lym/shuttle/d7ea2acef0cad87dd9956f9acd501d82/events.jsonl",
+    "eventsOffset": 2175,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/landingshed-batch-rule-tests/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/landingshed-batch-rule-tests/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-03T16:02:39Z",
+    "verdict": "passed"
+  }
+]
