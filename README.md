@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 12:22 UTC; every age below is as of then.
+Rendered 2026-12-03 12:23 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -19,8 +19,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 35% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 39% |
-| `B [2]` | 5h 91% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 92% · 7d 24% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 33% |
-| Fresh session's account | `B [2]`: admits the session; total 17.57: weekly_spend 0.51 × 1, window_room 17.06 × 1 |
+| `B [2]` | 5h 91% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 93% · 7d 24% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 37% |
+| Fresh session's account | `B [2]`: admits the session; total 13.34: weekly_spend 0.51 × 1, window_room 12.83 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -102,17 +102,12 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 Owner `neve`
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | **README account rows: one line per window, short** | [`readme-account-two-lines`](design-readme-account-two-lines.md) | sampler | starting · Worktree-Create | neve |  | 3m<br>3m | board, claude |
 | T18 | **Study: one-shot agent against LoomYard on three landed tasks** | [`one-shot-comparison`](design-one-shot-comparison.md) | darn · docs | Darn-Write | neve | `A [1]` | 1h<br>1h | docs |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **README account rows: one line per window, short** | [`readme-account-two-lines`](design-readme-account-two-lines.md) | sampler |  | 1 |  | 2m<br>2m | board, claude |
 
 ### Layer A (1)
 
@@ -131,7 +126,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) |  | 19m<br>19m | dobby, fabric |
+| B1 |  | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) |  | 20m<br>20m | dobby, fabric |
 | B2 |  | **Batten notice hold misses an arbiter still starting** | [`batten-notice-strandless-arbiter`](design-batten-notice-strandless-arbiter.md) |  | 11m<br>11m | batten, arbiter |
 
 ### Enhancements (5)
