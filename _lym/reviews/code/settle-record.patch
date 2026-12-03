@@ -1,0 +1,609 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index b4fd368d8..18925ec02 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -133,9 +133,11 @@ It installs its own toolchain of the hub's language, which the hub's listener se
+ the Go distribution of the hub's `go env GOVERSION`, or under `gate.scoper` dotnet the .NET distribution of the hub's `dotnet --version`, with that one SDK.
+ A run sends the dependencies the farm lacks from the hub machine's own cache: Go modules from its module cache,
+ and NuGet packages that the projects' `packages.lock.json` or `obj/project.assets.json` files name, from its global packages folder.
+-The farm never fetches from a feed, so a private feed needs no credentials on the farm,
+-and a package the hub's folder lacks keeps the run on the hub until `dotnet restore` fetches it there.
+-So does a .NET project with no lock file and no restore result as new as its project file.
++The farm never fetches from a feed, so a private feed needs no credentials on the farm.
++A package the farm needs and the hub's folder lacks fails the gate call with a refusal that names it,
++until `dotnet restore` fetches it there.
++For a package that restore does not fetch, `lym gate test --host local` runs the tier on the hub.
++A .NET project with no lock file and no restore result as new as its project file keeps the run on the hub.
+ The .NET runtime needs ICU on the farm's distribution: name its package, such as `libicu74` on Ubuntu 24.04, in `gate.farm.packages`.
+ A tier whose tests run only on Windows sets `gate.tiers.<tier>.farm: false`, which keeps its runs on the hub's machine.
+ A vstest tier that asks for a TRX results file, or runs more than one invocation, stays on the hub's machine too.
+diff --git a/internal/farmlisten/dependencies.go b/internal/farmlisten/dependencies.go
+index dbf3ba8aa..61977b12d 100644
+--- a/internal/farmlisten/dependencies.go
++++ b/internal/farmlisten/dependencies.go
+@@ -43,6 +43,10 @@ const (
+ 	objDirName = "obj"
+ )
+ 
++// ErrPackagesLacking marks the failure to send NuGet packages that this machine's global packages folder lacks.
++// A caller matches it with errors.Is to tell that failure, which a restore in the worktree clears, from any other.
++var ErrPackagesLacking = errors.New("farmlisten: packages are missing on this machine")
++
+ // skippedDirNames are the directories a walk of a .NET worktree does not enter, since none holds a project's own files.
+ // A testdata directory holds fixtures, which no build of the worktree restores.
+ var skippedDirNames = []string{".git", "node_modules", "bin", "testdata"}
+@@ -334,8 +338,8 @@ func (s DependencySource) packageArchive(ctx context.Context, missing []farmwire
+ 	}
+ 	folder = strings.TrimSpace(folder)
+ 	if lacking := lackingDependencies(s.Language, folder, missing); len(lacking) > 0 {
+-		return nil, fmt.Errorf("farmlisten: this machine's NuGet global packages folder %s lacks %s; "+
+-			"way forward: run `dotnet restore` in the worktree, which fetches them", folder, dependencyNames(lacking))
++		return nil, fmt.Errorf("%w: its NuGet global packages folder %s lacks %s; "+
++			"way forward: run `dotnet restore` in the worktree, which fetches them", ErrPackagesLacking, folder, dependencyNames(lacking))
+ 	}
+ 	archive := &DependencyArchive{base: folder}
+ 	for _, pkg := range missing {
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 893591e60..f8120f4f7 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -538,11 +538,13 @@
+ // Go's module versions of its go.sum, or .NET's NuGet packages of its lock and assets files.
+ // The grant names those the farm lacks, which the run sends from this machine's dependency cache before the tree.
+ // For Go it first runs `go mod download` for the modules the cache lacks.
+-// A .NET package the global packages folder lacks keeps the tier local, naming `dotnet restore` as the way forward.
+-// So does a .NET project with no lock file and no assets file as new as itself.
++// A .NET package the farm needs and the global packages folder lacks refuses the call.
++// The refusal names the package and `dotnet restore` as the way forward.
++// For a package that a restore does not fetch, it names `--host local`.
++// A .NET project with no lock file and no assets file as new as itself keeps the tier local.
+ // A request whose dependency list passes the farm's frame cap stays local.
+-// Any failure before the run starts prints one line naming the cause and runs the tier on local slots.
+-// A dependency that this machine can neither find nor download is such a failure.
++// Any other failure to send the run to the farm prints one line naming the cause and runs the tier on local slots.
++// A Go module that this machine can neither find nor download is such a failure.
+ // A farm attempt with no verdict keeps its own record and is rerun once on local slots.
+ // So is one that failed on a shortage, a runner crash or slice pressure.
+ // That rerun is the tier's one rerun in the call.
+diff --git a/internal/gatecli/dotnetfixture_integration_test.go b/internal/gatecli/dotnetfixture_integration_test.go
+index 379981d07..006c35a12 100644
+--- a/internal/gatecli/dotnetfixture_integration_test.go
++++ b/internal/gatecli/dotnetfixture_integration_test.go
+@@ -19,7 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/verifyrun"
+ )
+ 
+-// dotnetPackageReferences are the test packages the fixture's test project references.
++// dotnetPackageReferences are the test packages a .NET fixture's test project references.
+ // They are at the versions the offline NuGet global-packages folder is expected to hold.
+ const dotnetPackageReferences = `    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+     <PackageReference Include="NUnit" Version="4.3.2" />
+@@ -107,25 +107,7 @@ func writeDotnetFixture(t *testing.T, dotnet string) (repo, packages string) {
+ func dotnetFixtureFiles(t *testing.T, dotnet string) (files map[string]string, packages string) {
+ 	t.Helper()
+ 
+-	versionOut, err := runDotnetProbe(dotnet, t.TempDir(), "--version")
+-	if err != nil {
+-		t.Skipf("dotnet --version failed, so no .NET SDK is installed: %v\n%s", err, versionOut)
+-	}
+-	major, _, found := strings.Cut(strings.TrimSpace(string(versionOut)), ".")
+-	if !found || major == "" {
+-		t.Fatalf("dotnet --version printed %q; want a dotted SDK version", versionOut)
+-	}
+-	framework := "net" + major + ".0"
+-
+-	listing, err := runDotnetProbe(dotnet, t.TempDir(), "nuget", "locals", "global-packages", "--list")
+-	if err != nil {
+-		t.Skipf("dotnet nuget locals failed: %v\n%s", err, listing)
+-	}
+-	_, packages, found = strings.Cut(strings.TrimSpace(string(listing)), "global-packages:")
+-	if packages = strings.TrimSpace(packages); !found || packages == "" {
+-		t.Fatalf("dotnet nuget locals printed %q; want the global-packages folder", listing)
+-	}
+-
++	framework, packages := requireDotnetTestPackages(t, dotnet)
+ 	testProject := `<Project Sdk="Microsoft.NET.Sdk">
+   <PropertyGroup>
+     <TargetFramework>` + framework + `</TargetFramework>
+@@ -139,24 +121,6 @@ func dotnetFixtureFiles(t *testing.T, dotnet string) (files map[string]string, p
+   </ItemGroup>
+ </Project>
+ `
+-	// The probe restores a copy of the test project's package references outside the fixture.
+-	// A missing package then skips the test and leaves no obj/ in the tree the gate diffs.
+-	probeDir := t.TempDir()
+-	probeProject := `<Project Sdk="Microsoft.NET.Sdk">
+-  <PropertyGroup>
+-    <TargetFramework>` + framework + `</TargetFramework>
+-  </PropertyGroup>
+-  <ItemGroup>
+-` + dotnetPackageReferences + `  </ItemGroup>
+-</Project>
+-`
+-	if err := os.WriteFile(filepath.Join(probeDir, "Probe.csproj"), []byte(probeProject), 0o644); err != nil {
+-		t.Fatal(err)
+-	}
+-	if out, err := runDotnetProbe(dotnet, probeDir, "restore", "Probe.csproj", "--source", packages); err != nil {
+-		t.Skipf("the global-packages folder %s lacks the test packages: %v\n%s", packages, err, out)
+-	}
+-
+ 	library := func(typeName, member string) string {
+ 		return "namespace " + typeName + "s;\n\npublic class " + typeName + "\n{\n    public double " + member + " = 1;\n\n    public double Area() => 3.14 * " + member + " * " + member + ";\n}\n"
+ 	}
+@@ -206,6 +170,49 @@ func dotnetFixtureFiles(t *testing.T, dotnet string) (files map[string]string, p
+ 	}, packages
+ }
+ 
++// requireDotnetTestPackages returns the target framework of this machine's .NET SDK and its NuGet global-packages folder.
++// It skips the test when dotnet has no SDK or the folder lacks the test packages dotnetPackageReferences names.
++func requireDotnetTestPackages(t *testing.T, dotnet string) (framework, packages string) {
++	t.Helper()
++	versionOut, err := runDotnetProbe(dotnet, t.TempDir(), "--version")
++	if err != nil {
++		t.Skipf("dotnet --version failed, so no .NET SDK is installed: %v\n%s", err, versionOut)
++	}
++	major, _, found := strings.Cut(strings.TrimSpace(string(versionOut)), ".")
++	if !found || major == "" {
++		t.Fatalf("dotnet --version printed %q; want a dotted SDK version", versionOut)
++	}
++	framework = "net" + major + ".0"
++
++	listing, err := runDotnetProbe(dotnet, t.TempDir(), "nuget", "locals", "global-packages", "--list")
++	if err != nil {
++		t.Skipf("dotnet nuget locals failed: %v\n%s", err, listing)
++	}
++	_, packages, found = strings.Cut(strings.TrimSpace(string(listing)), "global-packages:")
++	if packages = strings.TrimSpace(packages); !found || packages == "" {
++		t.Fatalf("dotnet nuget locals printed %q; want the global-packages folder", listing)
++	}
++
++	// The probe restores a copy of the test packages outside every fixture.
++	// A missing package then skips the test and leaves no obj/ in a tree the gate diffs.
++	probeDir := t.TempDir()
++	probeProject := `<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <TargetFramework>` + framework + `</TargetFramework>
++  </PropertyGroup>
++  <ItemGroup>
++` + dotnetPackageReferences + `  </ItemGroup>
++</Project>
++`
++	if err := os.WriteFile(filepath.Join(probeDir, "Probe.csproj"), []byte(probeProject), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if out, err := runDotnetProbe(dotnet, probeDir, "restore", "Probe.csproj", "--source", packages); err != nil {
++		t.Skipf("the global-packages folder %s lacks the test packages: %v\n%s", packages, err, out)
++	}
++	return framework, packages
++}
++
+ // dotnetSolution is the classic solution file of the fixture's three projects.
+ // Every configuration builds every project.
+ const dotnetSolution = `Microsoft Visual Studio Solution File, Format Version 12.00
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 0ef11bc53..7edb6f9c6 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -19,6 +19,7 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/buildvcs"
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+@@ -313,6 +314,8 @@ func farmEnv(env, gateSet, session []string, root, treeDir string) []string {
+ // The attempt is bounded by the tier's timeout, twice request.farmGrace and request.farmSetup.
+ // That bound counts from when the tree has been sent.
+ // A result with fallback set says nothing ran, so the tier can still run on this machine; it carries no record.
++// A result with refusal set carries no record either, and the tier runs on neither machine.
++// A NuGet package that the farm needs and this machine lacks gives such a result.
+ // A result with noVerdict set judged no code: the run gave no result in time, ran short of free space,
+ // or the farm could not run it.
+ // The caller releases the lease.
+@@ -338,6 +341,11 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 		return tierResult{fallback: fmt.Sprintf("this machine's toolchain for the worktree is unknown: %v", err)}
+ 	}
+ 	dependencies, err := tree.Dependencies(ctx, answer.MissingDependencies)
++	if errors.Is(err, farmlisten.ErrPackagesLacking) {
++		// A restore cannot clear every such package, such as one only a deleted project's obj directory still names.
++		return tierResult{refusal: fmt.Sprintf("gate test: %s cannot run on the farm: %v; if a restore leaves the refusal standing, pass --%s %s to run the tier on this machine",
++			tierName(run.number), err, hostFlag, beamsetting.GateHostLocal)}
++	}
+ 	if err != nil {
+ 		return tierResult{fallback: fmt.Sprintf("the farm lacks dependencies this machine cannot send it: %v", err)}
+ 	}
+@@ -390,11 +398,13 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	runCtx, cancel := context.WithCancelCause(ctx)
+ 	defer cancel(nil)
+ 	var transfer time.Duration
++	dependenciesSent := false
+ 	sendTree := func(w io.Writer) error {
+ 		sending := time.Now()
+ 		if err := dependencies.Write(w); err != nil {
+ 			return fmt.Errorf("send the dependencies the farm lacks: %w", err)
+ 		}
++		dependenciesSent = true
+ 		if err := tree.Write(w, delta); err != nil {
+ 			return fmt.Errorf("send the worktree to the farm: %w", err)
+ 		}
+@@ -466,6 +476,11 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	}
+ 	farm.record.Host = answer.Machine
+ 	farm.record.TransferSec = transfer.Seconds()
++	if dependenciesSent {
++		for _, dep := range answer.MissingDependencies {
++			farm.record.SentDependencies = append(farm.record.SentDependencies, dep.Name+"@"+dep.Version)
++		}
++	}
+ 	if finished {
+ 		farm.sentBase = delta.base
+ 	}
+diff --git a/internal/gatecli/farmdotnet_integration_linux_test.go b/internal/gatecli/farmdotnet_integration_linux_test.go
+new file mode 100644
+index 000000000..331b2544e
+--- /dev/null
++++ b/internal/gatecli/farmdotnet_integration_linux_test.go
+@@ -0,0 +1,262 @@
++// farmdotnet_integration_linux_test.go runs a vstest tier of a C# fixture on a farm, and on this machine to compare.
++// The fixture's own NuGet packages come from the folder feed under testdata/nugetfeed,
++// and its test packages from this machine's global packages folder.
++
++package gatecli
++
++import (
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// farmDotnetDir is the directory of the prime that holds the C# fixture.
++const farmDotnetDir = "dotnet"
++
++// farmDotnetTestProject is the fixture's test project, relative to farmDotnetDir.
++const farmDotnetTestProject = "Library.Tests/Library.Tests.csproj"
++
++// farmDotnetFixture returns the files of the C# fixture by slash path under farmDotnetDir.
++// A library project references the feed's Fixture.Greeting, which depends on Fixture.Words, and Fixture.Numbers;
++// an NUnit test project references the library and holds two passing tests.
++// Every project writes a packages.lock.json at its restore and builds with no compiler server.
++// The one package source nuget.config names is absent, the path absentFeed, so a restore that needs a feed fails.
++func farmDotnetFixture(framework, absentFeed string) map[string]string {
++	return map[string]string{
++		".gitignore": "bin/\nobj/\n",
++		"Directory.Build.props": `<Project>
++  <PropertyGroup>
++    <TargetFramework>` + framework + `</TargetFramework>
++    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
++    <NuGetAudit>false</NuGetAudit>
++    <UseSharedCompilation>false</UseSharedCompilation>
++  </PropertyGroup>
++</Project>
++`,
++		"nuget.config": `<?xml version="1.0" encoding="utf-8"?>
++<configuration>
++  <packageSources>
++    <clear />
++    <add key="absent" value="` + absentFeed + `" />
++  </packageSources>
++</configuration>
++`,
++		"Library/Library.csproj": `<Project Sdk="Microsoft.NET.Sdk">
++  <ItemGroup>
++    <PackageReference Include="Fixture.Greeting" Version="1.0.0" />
++    <PackageReference Include="Fixture.Numbers" Version="1.0.0" />
++  </ItemGroup>
++</Project>
++`,
++		"Library/Greeter.cs": `namespace Library;
++
++public static class Greeter
++{
++    public static string Greet(string name) => global::Fixture.Greeting.Greeting.For(name);
++
++    public static int Twice(int value) => global::Fixture.Numbers.Numbers.Twice(value);
++}
++`,
++		farmDotnetTestProject: `<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <IsPackable>false</IsPackable>
++  </PropertyGroup>
++  <ItemGroup>
++` + dotnetPackageReferences + `  </ItemGroup>
++  <ItemGroup>
++    <ProjectReference Include="..\Library\Library.csproj" />
++  </ItemGroup>
++</Project>
++`,
++		"Library.Tests/GreeterTests.cs": `using NUnit.Framework;
++
++namespace Library.Tests;
++
++[TestFixture]
++public class GreeterTests
++{
++    [Test]
++    public void GreetsByName() { Assert.That(Greeter.Greet("farm"), Is.EqualTo("Hello, farm")); }
++
++    [Test]
++    public void DoublesANumber() { Assert.That(Greeter.Twice(21), Is.EqualTo(42)); }
++}
++`,
++	}
++}
++
++// farmDotnetPackages are the packages a restore of the fixture resolves, each lower-case `<id>@<version>`, sorted:
++// the feed's three and the closure of the test packages dotnetPackageReferences names.
++// A restore may fetch more into its global packages folder, such as a lower version it read while resolving.
++var farmDotnetPackages = []string{
++	"fixture.greeting@1.0.0",
++	"fixture.numbers@1.0.0",
++	"fixture.words@1.0.0",
++	"microsoft.applicationinsights@2.22.0",
++	"microsoft.codecoverage@17.14.1",
++	"microsoft.net.test.sdk@17.14.1",
++	"microsoft.testing.extensions.telemetry@1.5.3",
++	"microsoft.testing.extensions.trxreport.abstractions@1.5.3",
++	"microsoft.testing.extensions.vstestbridge@1.5.3",
++	"microsoft.testing.platform.msbuild@1.5.3",
++	"microsoft.testing.platform@1.5.3",
++	"microsoft.testplatform.objectmodel@17.14.1",
++	"microsoft.testplatform.testhost@17.14.1",
++	"newtonsoft.json@13.0.3",
++	"nunit3testadapter@5.0.0",
++	"nunit@4.3.2",
++}
++
++// cachedPackages returns the packages the NuGet global packages folder at dir holds.
++// Each is a lower-case `<id>@<version>`, and the result is sorted.
++func cachedPackages(t *testing.T, dir string) []string {
++	t.Helper()
++	ids, err := os.ReadDir(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var packages []string
++	for _, id := range ids {
++		versions, err := os.ReadDir(filepath.Join(dir, id.Name()))
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, version := range versions {
++			packages = append(packages, id.Name()+"@"+version.Name())
++		}
++	}
++	slices.Sort(packages)
++	return packages
++}
++
++// lowerSorted returns names lower-cased and sorted.
++func lowerSorted(names []string) []string {
++	lowered := make([]string, len(names))
++	for i, name := range names {
++		lowered[i] = strings.ToLower(name)
++	}
++	slices.Sort(lowered)
++	return lowered
++}
++
++//lym:only upkeep
++func TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	dotnet, err := exec.LookPath("dotnet")
++	if err != nil {
++		t.Skip("dotnet is not on PATH")
++	}
++	framework, machinePackages := requireDotnetTestPackages(t, dotnet)
++	feed, err := filepath.Abs(filepath.Join("testdata", "nugetfeed"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	rig := newFarmRig(t)
++	for name, content := range farmDotnetFixture(framework, filepath.Join(t.TempDir(), "absent")) {
++		rig.write(t, farmDotnetDir+"/"+name, content)
++	}
++	setGateKey(t, rig.hub, configengine.LayerDefault, "scoper", gateslot.ScoperDotnet)
++	setGateKey(t, rig.hub, configengine.LayerDefault, "tiers.tier0",
++		`{command: "dotnet test {targets}", all_targets: `+farmDotnetTestProject+`, dir: `+farmDotnetDir+`, counter: vstest, timeout_min: 5}`)
++	// hubCache is this machine's global packages folder for every dotnet the test runs, so the operator's stays untouched.
++	hubCache := t.TempDir()
++	dotnetCallEnv := append(dotnetEnv(), "NUGET_PACKAGES="+hubCache)
++	for _, off := range proc.BuildServerOffEnv {
++		dotnetCallEnv = append(dotnetCallEnv, off.Name+"="+off.Value)
++	}
++	// restore restores the fixture from the feed and the test packages into hubCache, which writes its lock files.
++	restore := func(t *testing.T) {
++		t.Helper()
++		cmd := exec.Command(dotnet, "restore", farmDotnetTestProject, "--source", feed, "--source", machinePackages)
++		cmd.Dir, cmd.Env = filepath.Join(rig.prime, farmDotnetDir), append(os.Environ(), dotnetCallEnv...)
++		if out, err := cmd.CombinedOutput(); err != nil {
++			t.Fatalf("dotnet restore of the fixture: %v\n%s", err, out)
++		}
++	}
++	// gate runs tier0 with args, wants it to exit with want, and returns its output and the hub's latest run record.
++	gate := func(t *testing.T, want int, args ...string) (string, gateslot.RunRecord) {
++		t.Helper()
++		out, code, err := rig.gate(callEnv(dotnetCallEnv...), append([]string{"--tier", "0"}, args...)...)
++		if err != nil || code != want {
++			t.Fatalf("gate test %q = exit %d, %v, %s; want exit %d", args, code, err, out, want)
++		}
++		records := rig.records(t)
++		return out, records[len(records)-1]
++	}
++	restore(t)
++	_, local := gate(t, 0)
++	if local.Host != "" || local.Passed != 2 || local.Failed != 0 {
++		t.Fatalf("local record = %+v; want both tests passed on this machine", local)
++	}
++	rig.startFarm(t)
++	farmHost := []string{"--host", beamsetting.GateHostFarm}
++
++	// The subtests share the rig's one farm and run in order.
++	t.Run("APackageThisMachineLacksFailsTheRunNamingIt", func(t *testing.T) {
++		if err := os.RemoveAll(filepath.Join(hubCache, "fixture.words")); err != nil {
++			t.Fatal(err)
++		}
++
++		recorded := len(rig.records(t))
++
++		out, _ := gate(t, 1, farmHost...)
++
++		for _, want := range []string{
++			"lacks Fixture.Words@1.0.0; way forward: run `dotnet restore` in the worktree",
++			"pass --host local to run the tier on this machine",
++		} {
++			if !strings.Contains(out, want) {
++				t.Errorf("gate test = %s; want it to hold %q", out, want)
++			}
++		}
++		if unwanted := "runs on this machine, not the farm"; strings.Contains(out, unwanted) {
++			t.Errorf("gate test = %s; want it not to hold %q", out, unwanted)
++		}
++		// A refusal runs no command on either machine, so it records no run.
++		if got := len(rig.records(t)); got != recorded {
++			t.Errorf("the hub holds %d run records after the refusal; want the %d it held before", got, recorded)
++		}
++	})
++
++	t.Run("TheFarmGetsWhatItLacksOnceAndMatchesTheLocalRun", func(t *testing.T) {
++		restore(t)
++		// A restore's obj directories name the packages too; without them the lock files alone name what is sent.
++		for _, project := range []string{"Library", "Library.Tests"} {
++			if err := os.RemoveAll(filepath.Join(rig.prime, farmDotnetDir, project, "obj")); err != nil {
++				t.Fatal(err)
++			}
++		}
++
++		for run, wantSent := range [][]string{farmDotnetPackages, nil} {
++			out, record := gate(t, 0, farmHost...)
++
++			if record.Host != rig.machine {
++				t.Errorf("run %d went to %q; want the farm %s; the gate call printed:\n%s", run+1, record.Host, rig.machine, out)
++			}
++			if got := lowerSorted(record.SentDependencies); !slices.Equal(got, wantSent) {
++				t.Errorf("run %d sent %q; want %q", run+1, got, wantSent)
++			}
++			if record.Command != local.Command || record.RunDir != local.RunDir || record.Discovered != local.Discovered ||
++				record.Passed != local.Passed || record.Failed != local.Failed || !slices.Equal(record.Failures, local.Failures) {
++				t.Errorf("run %d record on the farm = %+v; want the results of the local %+v", run+1, record, local)
++			}
++		}
++		// The farm's restore names no source it can reach, so its global packages folder holds what it was sent alone.
++		farmCache := filepath.Join("/proc", strconv.Itoa(rig.server.Process.Pid), "root", rig.ramRoot, lymdirs.FarmNuGetPackagesDirName)
++		if got := cachedPackages(t, farmCache); !slices.Equal(got, farmDotnetPackages) {
++			t.Errorf("the farm's global packages folder holds %q; want the %q it was sent", got, farmDotnetPackages)
++		}
++	})
++}
+diff --git a/internal/gatecli/testdata/nugetfeed/Fixture.Greeting.1.0.0.nupkg b/internal/gatecli/testdata/nugetfeed/Fixture.Greeting.1.0.0.nupkg
+new file mode 100644
+index 0000000000000000000000000000000000000000..bdcb3b0db16516a4dc7377ff32e26ddcae0ac044
+GIT binary patch
+literal 952
+zcmWIWW@Zs#U|`^2(5Y;Wb>>W7ugS>3pvJ_&APy9D%d99VElSmMFG@`<$;?aF%PTD|
+zNKH-+yy$n>fT!kuctoZ8O9u~*rE}GmeB`ugKeD({ZDkVsw*Bf$b$KeboZn|X|LZ#u
+zwu<9Ec1Oc<Qk5AN`<^>KJxs(d?rvx7_KS-*=09Uy=;xm0dfw)qw(GXz2_9_u#fwT(
+zGJ^v?=coo;Kl{zibi0<A)WuW6mKSpwN*v72ZJ5~=RdrqVPp7xr&l!R{*JXvyHr_Sk
+z^(yn58C$0rXK;Pj3@)GZeQT7o@tX-b-<18is}oe(QiZN{+x>Fk&{PW0x|t*^A;5D(
+zWMxYh>#;d;7mMDuY)n$wy6Z{oRJWdWZqEw^_vg$zxI1i(yWP?^9)G-QPsQqnyt1FZ
+zE>A*PUhQxGualaM{bd?_(TScjE5fo{E`{|zf5g6h`=6zs4de?JewiM&dj9nnPbc2U
+zwPOr`hprwlbkCT3hNlBVwH}D&fjBuouOv0E#4R%?wOBv7SU)kZQXd}D$;GC<j$DTV
+zcwD|)9=$Mi=_A&z*llsjbxk!LnVvxcM|S_7Xtg@=UbA7HS56E|aqZK0MUgQot8LvD
+zWohQE>3Fh+)zy-zzVTkmwA}sK$?ZZfc@yLQmV{*U+pZJdHG9Rn^b(1>#~$*(m=JC>
+z0J`zZ9<Jg!K(~DXVqqYTc7`}IKBTfBwK!I<A~&bE{~%wJ1CPu5nxo6gHL47bZ72x%
+ze?b1ml_r-Lc{h?iypMhI>fqy&dnHDpn|qooKZ;cAi<P-@wzdA*JN?|DHMw;y%g(L3
+zZCzl}IW^<qLMgwFiE=i(B7Pj0H0PTC;>#+_`I;9me=YGnwbJ3!BAr>Ue=)y$b!hEu
+zcGK&sbGOIMOio}bzIS2k*(UD97bi27E==CkbZ~xVSH0>->qY160=yZS<d|_MXrPZ6
+zfa#lIOCyMdBY7hmf-T-aS|NtS0Vx8ph-?_P07e+b1k7|;f;+&Ql?|kb83-=}>GMEk
+G3=9AYwr>mo
+
+literal 0
+HcmV?d00001
+
+diff --git a/internal/gatecli/testdata/nugetfeed/Fixture.Numbers.1.0.0.nupkg b/internal/gatecli/testdata/nugetfeed/Fixture.Numbers.1.0.0.nupkg
+new file mode 100644
+index 0000000000000000000000000000000000000000..699daa95acf5d1862ea8d5999db882b0aeb5a67f
+GIT binary patch
+literal 911
+zcmWIWW@Zs#U|`^2(64NcU3G4$0yiTA!%-j>1B$w3R+N+$rRw>W<|d^U73<}d78j%@
+z#|GT?J8ZyHdp|s)QvIES2glO6YD;WC@khQ|+o-lOi~ZF7$&>sP<jx;G{>`vmwdaGQ
+z@o$mnt=D^*y7a!<#YInjTJ(Jh-`#UQ*Y@7lb}V$yyQ*MhtGr2CBjVb@-Ij&BI?6N?
+zzD{G<lmCtXhE38Ln~9gXzpuK@IKv^STDy#u_18Y@pRS*LewnrxTOLbzxN67UYf~?m
+zB!6IAow1oG^Vz$g<GlAew7wt7`!;zEv%5f2<5|w_?RM=)STuzSPHkSCB*Ce(L&UQE
+z6N^uAm9ly(XYj=c=|8ih%|&+yOu3x3B1G}J2Alld8P!=+lec{2-Y&j1nf3Xb<Nsbf
+zS^j7GE(gZEg+J`CKFBXldp&d4UGo5x;7dyj;7R}nTQLyJ0daDEUP)?RiCbn)YO#KD
+zv3_D+r9LbulZ#J#pYhez^YHNtEjYbKLsQr5>Syh<zFxXo+nzl-bw=A$_muaUKn*=l
+zos&Lc9_KuD^uiiW6^9mUGB`SB2Jr=Otzuf?thmI+*fNy)h?e&mP2Z~_8@4uY5ZNNq
+zvu0=3P6mYA41iJlWe->J9H5)N0I@I-M>|6t7avktkXjt8SCO03+kcR+$$`h^ea+Ej
+z<r-B6$2JrM{68Rn<4Tjui@Y02AKu44d3Eq{$-NSz(9J!~l^;c_^~K6uIon$Q?45q@
+z(3;%3mSyKw-L@_;>71JJaG{i6$3!`sT@gPHOqz4efAM9N<$TSHm%o<yo?7YfX_3yX
+z*T0xwy*jjZHoNI{)w$c_W+o>v72mtC^=uP&;)|1+N*5+?YC1SSv#Vb9qxGV5b^+du
+zOmfV)Q!3C$48TOou%!{i!k%u?%|MSXkWPph_CN}M<RP1dEqD=T-3FS4C9ng$S=m5}
+On1S#jkY2$A;sF5Dh+ZH7
+
+literal 0
+HcmV?d00001
+
+diff --git a/internal/gatecli/testdata/nugetfeed/Fixture.Words.1.0.0.nupkg b/internal/gatecli/testdata/nugetfeed/Fixture.Words.1.0.0.nupkg
+new file mode 100644
+index 0000000000000000000000000000000000000000..81b5766d34f723f7c26919f7905c96d7b5aa8ca7
+GIT binary patch
+literal 624
+zcmWIWW@Zs#U|`^2(5`HbWs;n0c>~CcU}RtbiMnN0l#~{w>V@YQr4;Msl@=GICj0jL
+z`W-RgY5iWzrJdbjt)S9!sprN4!3g(G>&_W!p>K?A?N;96n)d$qwclq_CG$TxPYph~
+z*Xp$&V`{w9sq1lPjcoR<>b9ME@@IazYR20$d%Kh_ODp~MSe$ID7SBE1af`lk-ra8u
+z^LKqVF4LcpKJUcq*5*y>491goJUFs;(Mgdv?olc0mhAW9&DmfXy+wa>?u>Ulaz)&C
+zbvA}<J6x9Y!C;$(!0%aVk^J`@J6OM|$yj_>5iH95*ZYI<o#9W8<I~Q2sqiv0`A%VW
+zK6&fG|MlA3{|?TOo%`mccmO;k41gi=We->J9AF510b*ewj&{z^D@n~Oi4UnPNG*=l
+ztH{mi?LWxZ<iO+dzUJt%a*Zm3V;c$r{vVLPaiz)SMc$315AS22ygK-}<X(wU=;og0
+z%8w$|`eJ3SoNcXt_D(-{XiaWi%d&H;Zd(_abWY89xKPTkW1^hRu81E8Ce69#zxcAs
+za=zxp%U?@;Ppx$Lv`A;x>tD>TUL9IHo89!f>fG&dGm{gTitk<6dbWu>@x{qZr3;fc
+zH65Iv*;TLl(R$H2y8v%SCOKx@5exJY12B#mwlsoR*rFNP1Z)8U(g!ht3rJxJo&axF
+QHjpAFAZ!NG*FmZo0J9495dZ)H
+
+literal 0
+HcmV?d00001
+
+diff --git a/internal/gatecli/testdata/nugetfeed/README.md b/internal/gatecli/testdata/nugetfeed/README.md
+new file mode 100644
+index 000000000..fb26ce2c2
+--- /dev/null
++++ b/internal/gatecli/testdata/nugetfeed/README.md
+@@ -0,0 +1,11 @@
++# NuGet folder feed of the farm's .NET fixture
++
++The packages a restore of the C# fixture in `farmdotnet_integration_linux_test.go` reads, with no network.
++
++- `Fixture.Greeting` 1.0.0 depends on `Fixture.Words` 1.0.0.
++  It adds one source file, `Greeting.cs`, to the project that references it.
++- `Fixture.Words` 1.0.0 holds its nuspec alone.
++- `Fixture.Numbers` 1.0.0 adds one source file, `Numbers.cs`, to the project that references it.
++
++Each `.nupkg` is a zip of its nuspec and a `[Content_Types].xml`, which `unzip -l` lists.
++`Fixture.Greeting` and `Fixture.Numbers` also hold their `contentFiles/cs/any/` source file.
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index b37f3e497..f7347b94b 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -111,6 +111,9 @@ type RunRecord struct {
+ 	Host string `json:"host,omitempty"`
+ 	// TransferSec is the seconds a farm attempt spent sending the tree.
+ 	TransferSec float64 `json:"transfer_seconds,omitempty"`
++	// SentDependencies are the dependencies a farm attempt sent the farm, each `<name>@<version>`.
++	// The farm's dependency cache lacked them.
++	SentDependencies []string `json:"sent_dependencies,omitempty"`
+ 	// Carried is set for a tier the green record held green over an unchanged tree.
+ 	// The tier took no slot and ran no command.
+ 	Carried bool `json:"carried,omitempty"`
