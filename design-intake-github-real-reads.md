@@ -2,7 +2,7 @@
 
 `intake-github-real-reads` · Note · enhancement, board, testkit
 
-Depends on: [`prreview-real-github-test`](design-prreview-real-github-test.md), [`intake-github-stand-ins`](design-intake-github-stand-ins.md)
+Depends on: [`prreview-real-github-test`](design-prreview-real-github-test.md)
 
 ## Seen (2026-12-03)
 
