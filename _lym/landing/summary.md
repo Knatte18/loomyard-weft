@@ -1,51 +1,37 @@
-# The arbiter holds its review stop from before its agent starts
+# The arbiter holds its stop from before its agent starts
 
-At an escalated Bouncer row, `lym loom circling accept` and `lym loom circling continue` admit one settler.
-While the arbiter's in-flight marker stands before its deadline, only the run's arbiter may settle the stop.
-Once the marker is gone, only another caller may.
-In practice no caller ever saw the hold.
-The arbiter's own verb was refused with "the caller is the run's arbiter, but no arbiter attempt holds the stop",
-and the arbiter handed the stop on.
-Meanwhile the run's parent could record a decision while the arbiter was still judging the same stop.
+At a Bouncer row, `lym loom circling accept` and `continue` admit the run's arbiter while its in-flight marker stands
+before its deadline, and any other caller otherwise.
+`internal/shedarbiter` wrote that marker only after the shuttle's `Start` returned,
+and `Start` returns only once the session reads as started.
+For the arbiter that read came at the session's end:
+the driver logged no busy session state for any arbiter run, only idle-done just before the hand-back.
+So while the arbiter judged, no verb saw the hold:
+the arbiter's own `accept` or `continue` was refused with "no arbiter attempt holds the stop",
+and another caller's was not refused on the arbiter's account.
 
-## Cause
-
-`shedarbiter`'s fresh spawn wrote the marker only after `Shuttle.Start` returned.
-`Start` returns once the session reads as started.
-For the arbiter's session that read came only at its end.
-In the driver traces of the refused runs, the arbiter session logs no `busy` state.
-Its first session-state line is `idle-done`, just before the driver hands the run back.
-So the marker was written once the arbiter had already finished, and the call's finish removed it at once.
-The traces show the same order for `gate-tier-local-only` and `septim-ssh-shortcut`.
-In `gate-tier-local-only`, the arbiter spawned at 21:20:08.
-The run's parent ran `circling accept` at 21:20:14, and it passed.
-The arbiter ran the same verb at 21:20:30, and it was refused.
-The session went `idle-done` at 21:20:47.
-
-## Change
-
-- The call writes the marker, holding the attempt number and its deadline, before it starts the agent.
-  It adds the strand once the start returns.
-- A start that fails removes the marker, so a stop is not held until a deadline no agent works towards.
-  A failed record after the strand was stopped removes it too.
-  If the strand stop fails, the marker stays, since the arbiter may still be live.
-- When a later call settles the same stop, a marker with no strand reads as no marker.
-  Such a call falls back on the attempt record, as it did before for a start that never recorded its strand.
+The call now writes the marker, with the attempt number and deadline, before it starts the agent,
+and adds the strand once `Start` returns.
 
 ## Design decisions
 
-- The fix leaves the shuttle's startup detection unchanged.
-  The hold should not depend on when a session reads as started, so the marker goes down before the start.
-  This change does not trace why the arbiter's session reads as started only at its end.
-- The tackler writes its own marker after its start returns in the same way.
-  No settling verb reads that marker, so this change leaves it alone.
+- A start that fails removes the marker, as does a failed record of the started strand when the arbiter is then stopped.
+  If that stop fails, the marker stays until its deadline, since the arbiter may still be live.
+- A marker write that fails before the start returns an error and starts no agent.
+- When a later call settles the same stop, a marker with no strand counts as no marker for choosing the strand,
+  the deadline and the cause of a hand-on; the attempt record decides those.
+- A usage-limit extension still rewrites a strandless marker of the same attempt when the attempt record has a strand,
+  so the verbs' hold does not end before the extended deadline.
 
-## Tests
+## To check by hand
 
-- `TestCall_SpawnPath` reads the marker from inside the fake shuttle's start.
-  It expects the attempt and its deadline there, with no strand yet.
-  On the code before this change the marker is absent at that point, so the test fails there.
-- `TestCall_StartFailureReleasesTheHold` checks that a failed start names the failure and leaves no marker.
+- The batten notice hold still misses a running arbiter for as long as `Shuttle.Start` blocks
+  (`arbiterInFlightFrom` in `internal/battencli/wire.go`, read by `arbiterHolds` in `internal/battenshed/notice.go`).
+  It reports the arbiter alive only when a live reed row carries the marker's strand,
+  and the marker written before the start has none.
+  This change does not fix that and does not make it worse: no marker existed in that window before.
+- No live run with a real arbiter calling `lym loom circling accept` or `continue` was made.
+  The tests use a fake shuttle.
 
 ## Merge danger
 
