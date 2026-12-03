@@ -1,6 +1,6 @@
 # dobbyengine.LookupWindowPlacement is reached by no main
 
-`lookupwindowplacement-dead` · Note · enhancement, dobby
+`lookupwindowplacement-dead` · Task · enhancement, dobby · draft
 
 ## Seen (2026-12-03, upkeep gate after 752960a0d)
 
