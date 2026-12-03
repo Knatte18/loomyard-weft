@@ -1,0 +1,944 @@
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index c0005232e..19d04daa2 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -155,8 +155,18 @@ A window whose reading has reset reads fresh, and a window the account never rep
+ Dobby starts a task's run only while an account admits it.
+ It judges the candidates and writes the reservation under one hold of the session ledger's lock,
+ so reservations from every hub on the machine count against each other; they do not cross machines.
+-It reserves with no session kind or model, so the rate is the account's own measurements;
+-the launch that takes the reservation writes its kind and model onto it.
++It reserves a session of the kind and model the run's first agent session will have:
++the row it runs for, such as `Darn-Write`, and the model that row's model-spec setting resolves to.
++It reads settings and model aliases as the task's worktree will:
++the task's run profile and run settings are its local layer, as Seed-Child writes it, and the prime's local files do not count.
++It reserves with no kind or model, and the rate is the account's own measurements, in these cases:
++
++- the run may first launch a session whose model it cannot tell from one setting, such as a review's, an llm driver's,
++  or the plan-ahead check of a run with an unlanded dependency;
++- that row's model-spec setting is empty, or names a model of an engine that keeps no accounts;
++- the first session cannot be read, which is logged and never refuses the start.
++
++The launch that takes the reservation writes its own kind and model onto it.
+ A refusal leaves the task waiting, and `lym batten overview` shows `account room on <account>` with the forecast.
+ The worktree's next fresh run launch takes the reservation and runs on the reserved account
+ while the setting is `auto` and that account is logged in and not blocked;
+diff --git a/internal/battencli/accountpick.go b/internal/battencli/accountpick.go
+index c4fb3cf8e..083710c9f 100644
+--- a/internal/battencli/accountpick.go
++++ b/internal/battencli/accountpick.go
+@@ -5,11 +5,19 @@ package battencli
+ import (
+ 	"fmt"
+ 
++	"github.com/Knatte18/loomyard/internal/battenshed"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/configreg"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/modelspec"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ )
+@@ -57,7 +65,10 @@ func CheckWorktreeAccount(prime *lymcwd.Location, slug string, keepRow bool) err
+ }
+ 
+ // AdmitTaskStart asks whether the account of the task slug admits a session now, and reserves the room when it does.
++// The reservation carries the kind and model of the run's first agent session, so the admission rates that session.
+ // The run's first launch takes the reservation by the worktree's name within its lapse.
++// A first session that cannot be read never refuses the start.
++// It is logged, and the reservation carries no kind or model.
+ // An engine without the account capability admits every start.
+ // A refusal carries the account's forecast and the reason it does not admit.
+ func AdmitTaskStart(prime *lymcwd.Location, slug string) (dobbyengine.StartAdmission, error) {
+@@ -82,7 +93,11 @@ func AdmitTaskStart(prime *lymcwd.Location, slug string) (dobbyengine.StartAdmis
+ 	if !ok {
+ 		return dobbyengine.StartAdmission{Admitted: true}, nil
+ 	}
+-	reservation, err := keeper.ReserveAccount("", "")
++	kind, model, err := firstSessionKindAndModel(prime, slug)
++	if err != nil {
++		logger.Warn("battencli: the task's first session is unreadable, reserving with no kind or model", "slug", slug, "error", err)
++	}
++	reservation, err := keeper.ReserveAccount(kind, model)
+ 	if err != nil {
+ 		return dobbyengine.StartAdmission{}, fmt.Errorf("reserve the Claude account of the task %q: %w", slug, err)
+ 	}
+@@ -94,6 +109,93 @@ func AdmitTaskStart(prime *lymcwd.Location, slug string) (dobbyengine.StartAdmis
+ 	}, nil
+ }
+ 
++// firstSessionKindAndModel returns the kind and model of the first agent session the run of the task slug launches.
++// It reads the recipe the task's board entry runs.
++// It reads settings and model aliases as the task worktree will:
++// the entry's run profile and run settings are the local layer, and none of prime's local files count.
++// Both are empty when, before that session, the run may launch one whose model it cannot tell from one setting.
++// An llm driver's session is such a one.
++// Both are empty too when that row's model-spec setting is empty or not a string.
++// The same holds when the setting names a model of an engine that keeps no accounts.
++// Both are empty with an error.
++func firstSessionKindAndModel(prime *lymcwd.Location, slug string) (kind, model string, err error) {
++	board, err := boardengine.OpenHub(prime.HubPath)
++	if err != nil {
++		return "", "", err
++	}
++	task, found, err := board.GetTask(slug)
++	if err != nil {
++		return "", "", err
++	}
++	if !found {
++		return "", "", fmt.Errorf("the board holds no entry %q", slug)
++	}
++	recipe := boardRecipe(board, task)
++	documents, err := prepareRunSettings(configengine.Dirs{Board: fabriclayout.BoltDir(prime.HubPath)},
++		battenshed.RunSettings{Recipe: recipe, Profile: task.Profile, Settings: task.RunSettings})
++	if err != nil {
++		return "", "", err
++	}
++	dirs := fabricengine.ConfigDirs(prime)
++	held := configengine.LocalDocuments(documents)
++	dirs.Local = &held
++	setting := configreg.SettingLookup(dirs)
++	driver, err := firstRunDriver(prime, slug, recipe, dirs)
++	if err != nil || driver == shedrun.DriverLLM {
++		return "", "", err
++	}
++	// A flagged entry with no stored record still enters Discussion, so the record answers, not the flag.
++	_, discussed, err := board.DecisionRecord(slug)
++	if err != nil {
++		return "", "", err
++	}
++	entries, err := board.ListTasksFull()
++	if err != nil {
++		return "", "", err
++	}
++	dependent := len(boardengine.NewDependencies(entries).Pending(task)) > 0
++	session, found, err := loomrecipe.FirstSessionOf(recipe, discussed, dependent, setting)
++	if err != nil || !found {
++		return "", "", err
++	}
++	value, err := setting(session.ModelKey.Module, session.ModelKey.Key)
++	if err != nil {
++		return "", "", err
++	}
++	text, isString := value.(string)
++	if !isString || text == "" {
++		return "", "", nil
++	}
++	keyName := configengine.KeyName(session.ModelKey.Module, session.ModelKey.Key)
++	spec, err := modelspec.Parse(text)
++	if err != nil {
++		return "", "", fmt.Errorf("the model-spec of %s: %w", keyName, err)
++	}
++	registry, err := modelspec.LoadRegistry(dirs)
++	if err != nil {
++		return "", "", err
++	}
++	resolved, err := registry.Resolve(spec)
++	if err != nil {
++		return "", "", fmt.Errorf("the model-spec of %s: %w", keyName, err)
++	}
++	choice := shuttleengine.NewModelChoice(resolved)
++	if !shuttleengines.KeepsAccounts(choice.Engine) {
++		return "", "", nil
++	}
++	return session.Row, choice.Model, nil
++}
++
++// firstRunDriver returns the driver the run of the task slug is seeded with.
++// It is the child driver prime's own seed of the run records, else the driver kind of recipe under dirs.
++func firstRunDriver(prime *lymcwd.Location, slug, recipe string, dirs configengine.Dirs) (string, error) {
++	seed, found, err := shedrun.ReadSeed(prime, slug)
++	if err != nil {
++		return "", err
++	}
++	return childDriverFrom(seed, found, func() (string, error) { return childDriverKind(dirs, recipe) })
++}
++
+ // renderAccountPick renders a pick as `<letter> [<number>]`, leaving out the letter when it is empty.
+ func renderAccountPick(pick shuttleengine.AccountPick) string {
+ 	if pick.Letter == "" {
+diff --git a/internal/battencli/accountpick_integration_test.go b/internal/battencli/accountpick_integration_test.go
+index df638dc55..149bbfcc8 100644
+--- a/internal/battencli/accountpick_integration_test.go
++++ b/internal/battencli/accountpick_integration_test.go
+@@ -1,5 +1,6 @@
+ // accountpick_integration_test.go drives the Worktree-Create row's Claude account check over a hubforge hub:
+ // where the row checks a worktree's account, and what the real check refuses or drops.
++// It also drives dobby's admission of a task start, and the session it reserves.
+ 
+ package battencli
+ 
+@@ -7,6 +8,7 @@ import (
+ 	"context"
+ 	"encoding/json"
+ 	"errors"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
+@@ -21,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -111,6 +114,99 @@ func accountRowOf(t *testing.T, h *hubforge.Hub, worktree string) (map[string]an
+ 	return row, held
+ }
+ 
++// TestAdmitTaskStart_ReservesTheFirstSessionsKindAndModel pins what dobby's admission of a task start reserves.
++// The reservation is a session of the first writer's row, on the model its model-spec resolves to.
++// The model-spec and its aliases are read under the task's own run settings, with none of the prime's local files.
++// It reserves no kind or model where the first session is not that writer's, runs on no account or cannot be read.
++//
++// It is not parallel, since it sets HOME and XDG_STATE_HOME.
++// The account directories are read under the first, and the registry and ledger under the second.
++func TestAdmitTaskStart_ReservesTheFirstSessionsKindAndModel(t *testing.T) {
++	tiergate.Require(t, 1)
++
++	home := t.TempDir()
++	t.Setenv("HOME", home)
++	t.Setenv("XDG_STATE_HOME", t.TempDir())
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	keeper, ok := shuttleengines.AccountKeeper(configengine.Dirs{}, shuttleengine.Worktree{})
++	if !ok {
++		t.Fatal("AccountKeeper() found none")
++	}
++	if err := keeper.RegisterAccount(1); err != nil {
++		t.Fatalf("RegisterAccount(1) = %v; want nil", err)
++	}
++	writeTestFile(t, configengine.LocalFile(h.Location.AnchorPath(), "beam"), "account: 1\n")
++	// The prime's own local file, which no task worktree reads.
++	writeTestFile(t, configengine.LocalFile(h.Location.AnchorPath(), "darn"), "writer: haiku\n")
++	writeTestFile(t, filepath.Join(home, accountkit.AccountDirName, accountkit.CredentialsFileName), "{}")
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		t.Fatalf("UserStateDir() error: %v", err)
++	}
++	ledgerPath := filepath.Join(stateDir, lymdirs.ClaudeRegistryDirName, lymdirs.ClaudeLedgerFileName)
++
++	tests := []struct {
++		slug   string
++		fields string
++		kind   string
++		model  string
++	}{
++		{"acct-darn", `"recipe":"darn"`, "Darn-Write", "opus"},
++		{"acct-settings", `"recipe":"darn","run_settings":{"darn":{"writer":"sonnet"}}`, "Darn-Write", "sonnet"},
++		{"acct-alias", `"recipe":"darn","run_settings":{"models":{"opus":{"engine":"claude","model":"fable"}}}`, "Darn-Write", "fable"},
++		{"acct-no-writer", `"recipe":"darn","run_settings":{"darn":{"writer":""}}`, "", ""},
++		{"acct-codex", `"recipe":"darn","run_settings":{"darn":{"writer":"sol"}}`, "", ""},
++		{"acct-llm-driver", `"recipe":"darn","run_settings":{"shed":{"driver_kind":"llm"}}`, "", ""},
++		{"acct-unreadable", `"recipe":"darn","run_settings":{"nonesuch":{"key":1}}`, "", ""},
++		{"acct-no-record", `"recipe":"tapestry","discussed":true`, "Discussion-Write", "opus"},
++		{"acct-dependent", `"recipe":"jacquard","depends_on":["acct-darn"]`, "", ""},
++	}
++	entries := make([]string, len(tests))
++	for i, tt := range tests {
++		entries[i] = fmt.Sprintf(`{"id":%d,"slug":%q,"title":"T","kind":"task","labels":["bug"],%s}`, i, tt.slug, tt.fields)
++	}
++	writeHubBoard(t, h, `{"version":1,"entries":[`+strings.Join(entries, ",")+`]}`)
++
++	// The subtests are not parallel, since they share one machine's session ledger.
++	for _, tt := range tests {
++		t.Run(tt.slug, func(t *testing.T) {
++			// An account with no measured rate holds only a few reservations, so each start gets an empty ledger.
++			if err := os.Remove(ledgerPath); err != nil && !errors.Is(err, os.ErrNotExist) {
++				t.Fatalf("remove the session ledger: %v", err)
++			}
++			admission, err := AdmitTaskStart(h.Location, tt.slug)
++			if err != nil {
++				t.Fatalf("AdmitTaskStart(%s) error: %v", tt.slug, err)
++			}
++			if !admission.Admitted {
++				t.Fatalf("AdmitTaskStart(%s) = %+v; want admitted", tt.slug, admission)
++			}
++			data, err := os.ReadFile(ledgerPath)
++			if err != nil {
++				t.Fatalf("read the session ledger: %v", err)
++			}
++			type reservation struct {
++				Kind     string `json:"kind"`
++				Model    string `json:"model"`
++				Worktree string `json:"worktree"`
++			}
++			var ledger struct {
++				Reservations map[string]reservation `json:"reservations"`
++			}
++			if err := json.Unmarshal(data, &ledger); err != nil {
++				t.Fatalf("decode the session ledger: %v", err)
++			}
++			var held []reservation
++			for _, r := range ledger.Reservations {
++				held = append(held, r)
++			}
++			if want := []reservation{{tt.kind, tt.model, tt.slug}}; !reflect.DeepEqual(held, want) {
++				t.Errorf("ledger reservations after %s = %+v; want %+v", tt.slug, held, want)
++			}
++		})
++	}
++}
++
+ // writeTestFile writes content at path, creating its directory.
+ func writeTestFile(t *testing.T, path, content string) {
+ 	t.Helper()
+diff --git a/internal/battencli/runsettings.go b/internal/battencli/runsettings.go
+index 83239c679..0fcd23536 100644
+--- a/internal/battencli/runsettings.go
++++ b/internal/battencli/runsettings.go
+@@ -1,6 +1,6 @@
+-// runsettings.go holds Seed-Child's prepare step.
+-// It lays a board task's run settings over its run profile's block for the task's recipe,
+-// and it marks each refusal for the Stuck route.
++// runsettings.go prepares the local-layer documents of a board task's run.
++// It lays the task's run settings over its run profile's block for the task's recipe,
++// and it marks each refusal as invalid run settings.
+ 
+ package battencli
+ 
+diff --git a/internal/configengine/layers.go b/internal/configengine/layers.go
+index f431e1289..a4162ba01 100644
+--- a/internal/configengine/layers.go
++++ b/internal/configengine/layers.go
+@@ -23,13 +23,21 @@ import (
+ // Records is the absolute path of the records checkout paired with the anchor's worktree;
+ // it is empty outside a hub or when that checkout does not exist.
+ // No layer reads it; an engine whose session writes into the checkout takes it from here.
++// Local, when not nil, is a local layer held in memory, which a load reads in place of every local file under Anchor.
++// Like those files it applies only when Anchor is set, and no write reaches it.
++// It serves a load that must answer for a worktree whose local files are not yet written.
++// It is a pointer so that Dirs stays comparable.
+ // The caller sets each field, since none is derived.
+ type Dirs struct {
+ 	Anchor  string
+ 	Board   string
+ 	Records string
++	Local   *LocalDocuments
+ }
+ 
++// LocalDocuments is a local layer's documents, keyed by module name; a module it lacks has no local layer.
++type LocalDocuments map[string][]byte
++
+ // Layer names one layer of the stack, for provenance and for choosing a layer to write.
+ type Layer string
+ 
+@@ -552,7 +560,7 @@ func readLayers(dirs Dirs, spec Spec, anchorLayers bool) ([]LayerDoc, error) {
+ 		if !applies {
+ 			continue
+ 		}
+-		data, err := os.ReadFile(path)
++		data, err := readLayer(dirs, spec.Name, layer, path)
+ 		if os.IsNotExist(err) {
+ 			continue
+ 		}
+@@ -598,6 +606,19 @@ func readLayers(dirs Dirs, spec Spec, anchorLayers bool) ([]LayerDoc, error) {
+ 	return docs, nil
+ }
+ 
++// readLayer returns the bytes of a module's layer: from the local layer dirs hold in memory, else from the file at path.
++// An absent layer is an error that os.IsNotExist reports.
++func readLayer(dirs Dirs, module string, layer Layer, path string) ([]byte, error) {
++	if layer != LayerLocal || dirs.Local == nil {
++		return os.ReadFile(path)
++	}
++	document, held := (*dirs.Local)[module]
++	if !held {
++		return nil, os.ErrNotExist
++	}
++	return document, nil
++}
++
+ // Stack is one module's stacked layers.
+ // Doc is the present file layers merged unexpanded in stack order, with no template key filled.
+ // Layers are the layers Doc was merged from.
+diff --git a/internal/darnengine/keynames.go b/internal/darnengine/keynames.go
+index ec191a306..d60515df9 100644
+--- a/internal/darnengine/keynames.go
++++ b/internal/darnengine/keynames.go
+@@ -2,7 +2,13 @@
+ 
+ package darnengine
+ 
+-import "github.com/Knatte18/loomyard/internal/configengine"
++import (
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// WriterModel names the setting holding the model-spec the darn writer's session runs under.
++var WriterModel = shuttleengine.ModelKey{Module: configModule, Key: writerKey}
+ 
+ // The darn.yaml key paths that messages cite.
+ const (
+diff --git a/internal/driftengine/config.go b/internal/driftengine/config.go
+index 6c364ef2d..10b8caa5e 100644
+--- a/internal/driftengine/config.go
++++ b/internal/driftengine/config.go
+@@ -15,6 +15,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/envconfig"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ 	"gopkg.in/yaml.v3"
+ )
+@@ -30,6 +31,12 @@ func ConfigTemplate() string {
+ // configModule is the config module name drift.yaml is loaded under.
+ const configModule = "drift"
+ 
++// expectModelKey is the drift.yaml key holding the model-spec of the session that seals a task's expectation.
++const expectModelKey = "expect_model"
++
++// ExpectModel names the setting holding the model-spec of the session that seals a task's expectation.
++var ExpectModel = shuttleengine.ModelKey{Module: configModule, Key: expectModelKey}
++
+ // baselineDirPlaceholder is the placeholder a declared command holds for the baseline directory.
+ // A capture writes that directory, and a compare reads it.
+ const baselineDirPlaceholder = "{baseline_dir}"
+@@ -189,7 +196,7 @@ func ConfigSpec() configengine.Spec {
+ 			"key_patterns":      configengine.CategoryGuard,
+ 			"volatile_files":    configengine.CategoryGuard,
+ 			"volatile_keys":     configengine.CategoryGuard,
+-			"expect_model":      configengine.CategoryNone,
++			expectModelKey:      configengine.CategoryNone,
+ 			"judge_model":       configengine.CategoryNone,
+ 			"judge_interactive": configengine.CategoryNone,
+ 			"judge_ask_parent":  configengine.CategoryNone,
+@@ -254,7 +261,7 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 	if err := checkVolatile(file.VolatileFiles, file.VolatileKeys); err != nil {
+ 		return Config{}, err
+ 	}
+-	for key, spec := range map[string]string{"expect_model": file.ExpectModel, "judge_model": file.JudgeModel} {
++	for key, spec := range map[string]string{expectModelKey: file.ExpectModel, "judge_model": file.JudgeModel} {
+ 		if _, err := modelspec.Parse(spec); err != nil {
+ 			return Config{}, refuseKey(key, err.Error())
+ 		}
+diff --git a/internal/loomengine/discussiontable.go b/internal/loomengine/discussiontable.go
+index 1edf38e2b..21584533d 100644
+--- a/internal/loomengine/discussiontable.go
++++ b/internal/loomengine/discussiontable.go
+@@ -158,7 +158,7 @@ func DiscussionTable(layout *lymcwd.Location, dirs configengine.Dirs, stencilsDi
+ 		ConfigRole:    agentconfig.RoleDiscussion,
+ 		Values:        leadValues,
+ 		ForkSubagents: forks,
+-		ModelKey:      shuttleengine.ModelKey{Module: MotifModule, Key: discussionModelKey},
++		ModelKey:      DiscussionModel,
+ 	}
+ 	if forks {
+ 		// The lens directive tells the lead to fork and to end its turn while forks are outstanding.
+diff --git a/internal/loomengine/keys.go b/internal/loomengine/keys.go
+index 3ca67684a..f8c2b56cd 100644
+--- a/internal/loomengine/keys.go
++++ b/internal/loomengine/keys.go
+@@ -8,6 +8,19 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/reviewbudget"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// The settings holding the model-spec of each writer row's session.
++var (
++	// DiscussionModel names the model-spec of the discussion perch's chair.
++	DiscussionModel = shuttleengine.ModelKey{Module: MotifModule, Key: discussionModelKey}
++	// PlanModel names the model-spec of the plan writer.
++	PlanModel = shuttleengine.ModelKey{Module: JacquardModule, Key: planModelKey}
++	// PartsModel names the model-spec of the parts writer.
++	PartsModel = shuttleengine.ModelKey{Module: JacquardModule, Key: partsModelKey}
++	// RaddleModel names the model-spec of the raddle writer.
++	RaddleModel = shuttleengine.ModelKey{Module: loomModule, Key: raddleModelKey}
+ )
+ 
+ // PerchBudgetKeyName returns the full name of the key holding perch's own bounce budget.
+diff --git a/internal/loomengine/parts.go b/internal/loomengine/parts.go
+index 8e1522aea..a3ae7b20c 100644
+--- a/internal/loomengine/parts.go
++++ b/internal/loomengine/parts.go
+@@ -23,7 +23,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pattern"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/stencil"
+ 	"github.com/Knatte18/loomyard/internal/stencilstore"
+ )
+@@ -87,7 +86,7 @@ func PartsTable(layout *lymcwd.Location, stencilsDir, specsDir string, cfg Confi
+ 	lead := seatengine.Seat{
+ 		Stencil:     partsStencil,
+ 		ModelChoice: choice,
+-		ModelKey:    shuttleengine.ModelKey{Module: JacquardModule, Key: partsModelKey},
++		ModelKey:    PartsModel,
+ 		Inputs:      []string{DiscussionDecisionRecord(layout), DiscussionRelevant(layout)},
+ 		Outputs:     []string{partsFile},
+ 		ConfigRole:  agentconfig.RolePlan,
+diff --git a/internal/loomengine/plan.go b/internal/loomengine/plan.go
+index 681cccf65..d870708b7 100644
+--- a/internal/loomengine/plan.go
++++ b/internal/loomengine/plan.go
+@@ -140,7 +140,7 @@ func PlanTable(layout *lymcwd.Location, dirs configengine.Dirs, stencilsDir, spe
+ 	lead := seatengine.Seat{
+ 		Stencil:       planStencil,
+ 		ModelChoice:   choice,
+-		ModelKey:      shuttleengine.ModelKey{Module: JacquardModule, Key: planModelKey},
++		ModelKey:      PlanModel,
+ 		Outputs:       []string{planparser.PlanOverview(layout.AnchorPath())},
+ 		ConfigRole:    agentconfig.RolePlan,
+ 		Values:        leadValues,
+diff --git a/internal/loomengine/raddletable.go b/internal/loomengine/raddletable.go
+index 7492f9a1d..70901dad6 100644
+--- a/internal/loomengine/raddletable.go
++++ b/internal/loomengine/raddletable.go
+@@ -14,7 +14,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+ // raddleRole is the agent-name role that the Raddle-Write spawn carries.
+@@ -135,7 +134,7 @@ func RaddleTable(layout *lymcwd.Location, stencilsDir, specsDir string, cfg Conf
+ 			ModelChoice: choice,
+ 			Outputs:     []string{output},
+ 			ConfigRole:  agentconfig.RoleRaddle,
+-			ModelKey:    shuttleengine.ModelKey{Module: loomModule, Key: raddleModelKey},
++			ModelKey:    RaddleModel,
+ 		}},
+ 	}, nil
+ }
+diff --git a/internal/loomrecipe/doc.go b/internal/loomrecipe/doc.go
+index 6f307f41e..d1a1c0207 100644
+--- a/internal/loomrecipe/doc.go
++++ b/internal/loomrecipe/doc.go
+@@ -30,6 +30,11 @@
+ // from the recipe's first Code-Review row, or after that segment has run, until its Finalize row.
+ // CodeReviewRunSubdir answers the run directory of the recipe's Code-Review perch.
+ //
++// FirstSessionOf answers, before a run starts, the row and model setting of the first agent session it launches.
++// It routes the rows by their gates over told settings.
++// It finds none past a row whose first session it cannot tell from one setting.
++// For a run with an unlanded dependency the plan-ahead check row is one, since it may or may not launch a session.
++//
+ // HoldsSplitPerch and RowsHoldSplitPerch answer whether rows hold a split perch, a Bouncer row over the raddle proposal.
+ // CodePerchGate answers the entry gate of a recipe's Code-Review Bouncer row, nil when the perch carries none;
+ // a reader of whether the perch is off follows that gate as well as the budget.
+diff --git a/internal/loomrecipe/firstsession.go b/internal/loomrecipe/firstsession.go
+new file mode 100644
+index 000000000..6b51d9657
+--- /dev/null
++++ b/internal/loomrecipe/firstsession.go
+@@ -0,0 +1,109 @@
++// firstsession.go finds the first agent session a fresh run of a recipe launches, before the run starts.
++
++package loomrecipe
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/configreg"
++	"github.com/Knatte18/loomyard/internal/shedbuild"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrecipe"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// FirstSession is the first agent session a fresh run launches.
++type FirstSession struct {
++	// Row is the name of the recipe row the session runs for, which the session records as its kind.
++	Row string
++	// ModelKey names the setting that holds the session's model-spec.
++	ModelKey shuttleengine.ModelKey
++}
++
++// FirstSessionOf returns the first agent session a fresh run of the named recipe launches.
++// It follows the rows from the recipe's first row as a run routes them:
++// a row whose gate does not hold is passed to its skip target, and a row that launches no session to its on_done.
++// A row's entry gate reads its settings through setting.
++// discussed reports whether the run's board entry holds its stored decision record.
++// With one, the walk passes over a block that only an undiscussed entry enters.
++// dependent reports whether the run's board entry has a dependency that has not landed.
++// found is false when the walk ends with no session.
++// It is false too when the walk meets a row whose first session's model it cannot tell from one setting.
++// For a dependent run the plan-ahead check row is such a row, since it may or may not launch a session of its own.
++// The recipe names are the shedrun.Recipe* constants, and an empty name reads as the tapestry recipe.
++func FirstSessionOf(recipe string, discussed, dependent bool, setting func(module, key string) (any, error)) (session FirstSession, found bool, err error) {
++	parsed, err := parseEmbeddedRecipe(recipe)
++	if err != nil {
++		return FirstSession{}, false, err
++	}
++	if len(parsed.Producers) == 0 {
++		return FirstSession{}, false, nil
++	}
++	env := shedrecipe.Env{
++		Setting:             setting,
++		SettingKnown:        configreg.CheckSettingKey,
++		SeedDiscussedRecord: func() (bool, error) { return discussed, nil },
++	}
++	rows := make(map[string]shedbuild.Row, len(parsed.Producers))
++	for _, row := range parsed.Producers {
++		rows[row.Name] = row
++	}
++	name := parsed.Producers[0].Name
++	// Each row is met at most once on a walk that ends, so a longer walk has met a routing loop.
++	for range parsed.Producers {
++		row, known := rows[name]
++		if !known {
++			return FirstSession{}, false, nil
++		}
++		holds, err := rowGateHolds(row, env)
++		if err != nil {
++			return FirstSession{}, false, fmt.Errorf("loomrecipe: the first session of the %s recipe: %w", recipe, err)
++		}
++		switch {
++		case !holds:
++			name = row.SkipTo
++			if name == "" {
++				name = row.OnDone
++			}
++			continue
++		case row.Engine == shedrecipe.EngineBlock:
++			name = row.OnDone
++			continue
++		case dependent && row.Engine == shedrecipe.EngineAheadCheck:
++			return FirstSession{}, false, nil
++		}
++		if key, ok := shedrecipe.SessionModelKey(row.Engine); ok {
++			return FirstSession{Row: row.Name, ModelKey: key}, true, nil
++		}
++		if !shedrecipe.StartsWithoutSession(row.Engine) {
++			return FirstSession{}, false, nil
++		}
++		name = row.OnDone
++	}
++	return FirstSession{}, false, nil
++}
++
++// rowGateHolds reports whether the run enters row: its block gate for a block row, otherwise its entry gate.
++// A row with no gate holds.
++func rowGateHolds(row shedbuild.Row, env shedrecipe.Env) (bool, error) {
++	var gate shedengine.EntryGate
++	if row.Engine == shedrecipe.EngineBlock {
++		check, err := shedrecipe.LookupBlockGate(row.BlockGate)
++		if err != nil {
++			return false, err
++		}
++		if gate, err = check(env); err != nil {
++			return false, err
++		}
++	} else {
++		var err error
++		if gate, err = shedbuild.RowEntryGate(row, env); err != nil {
++			return false, err
++		}
++	}
++	if gate == nil {
++		return true, nil
++	}
++	holds, _, err := gate()
++	return holds, err
++}
+diff --git a/internal/loomrecipe/firstsession_test.go b/internal/loomrecipe/firstsession_test.go
+new file mode 100644
+index 000000000..5685e7315
+--- /dev/null
++++ b/internal/loomrecipe/firstsession_test.go
+@@ -0,0 +1,78 @@
++// firstsession_test.go covers the first agent session a fresh run of each kind of recipe launches.
++
++package loomrecipe_test
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/configreg"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// writeConfigFile writes content to the config file at path, creating its directory.
++func writeConfigFile(t *testing.T, path, content string) {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatalf("MkdirAll(%q): %v", filepath.Dir(path), err)
++	}
++	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++		t.Fatalf("WriteFile(%q): %v", path, err)
++	}
++}
++
++// TestFirstSessionOf pins the row and model setting of a fresh run's first session, as the entry and settings route it.
++// A run reaching a session no setting names, as the hardener's review or a beam's, finds none.
++func TestFirstSessionOf(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name      string
++		recipe    string
++		discussed bool
++		dependent bool
++		drift     bool
++		want      loomrecipe.FirstSession
++		wantFound bool
++	}{
++		{"DarnWritesFirst", shedrun.RecipeDarn, false, false, false, loomrecipe.FirstSession{Row: "Darn-Write", ModelKey: shuttleengine.ModelKey{Module: "darn", Key: "writer"}}, true},
++		{"DarnWithDriftSealsTheExpectationFirst", shedrun.RecipeDarn, false, false, true, loomrecipe.FirstSession{Row: "Drift-Expect", ModelKey: shuttleengine.ModelKey{Module: "drift", Key: "expect_model"}}, true},
++		{"UndiscussedTapestryDiscussesFirst", shedrun.RecipeTapestry, false, false, false, loomrecipe.FirstSession{Row: "Discussion-Write", ModelKey: shuttleengine.ModelKey{Module: "motif", Key: "discussion.model"}}, true},
++		{"DiscussedTapestryPlansFirst", shedrun.RecipeTapestry, true, false, false, loomrecipe.FirstSession{Row: "Plan-Write", ModelKey: shuttleengine.ModelKey{Module: "jacquard", Key: "plan.model"}}, true},
++		{"DependentJacquardMayCheckAheadFirst", shedrun.RecipeJacquard, true, true, false, loomrecipe.FirstSession{}, false},
++		{"RaddleWritesFirst", shedrun.RecipeRaddle, false, false, false, loomrecipe.FirstSession{Row: "Raddle-Write", ModelKey: shuttleengine.ModelKey{Module: "loom", Key: "raddle.model"}}, true},
++		{"HardenerReviewsFirst", shedrun.RecipeHardener, false, false, false, loomrecipe.FirstSession{}, false},
++		{"BeamLaunchesNoWriter", shedrun.RecipePawl, false, false, false, loomrecipe.FirstSession{}, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			anchor := t.TempDir()
++			dirs := configengine.Dirs{Anchor: anchor}
++			// A setting is read only where its module's config file exists.
++			for _, module := range configreg.Modules() {
++				if file, applies := configengine.LayerFile(dirs, module.Spec(), configengine.LayerWorktree); applies {
++					writeConfigFile(t, file, module.Template())
++				}
++			}
++			if tt.drift {
++				writeConfigFile(t, configengine.LocalFile(anchor, "drift"), "enabled: true\n")
++			}
++			setting := configreg.SettingLookup(dirs)
++
++			got, found, err := loomrecipe.FirstSessionOf(tt.recipe, tt.discussed, tt.dependent, setting)
++			if err != nil {
++				t.Fatalf("FirstSessionOf(%q, %v) error: %v", tt.recipe, tt.discussed, err)
++			}
++			if got != tt.want || found != tt.wantFound {
++				t.Errorf("FirstSessionOf(%q, %v) = %+v, %v; want %+v, %v", tt.recipe, tt.discussed, got, found, tt.want, tt.wantFound)
++			}
++		})
++	}
++}
+diff --git a/internal/loomrecipe/seam_enforcement_test.go b/internal/loomrecipe/seam_enforcement_test.go
+index 192723aaa..0db06e096 100644
+--- a/internal/loomrecipe/seam_enforcement_test.go
++++ b/internal/loomrecipe/seam_enforcement_test.go
+@@ -22,6 +22,12 @@ import (
+ // loomrecipeAllowedImports lists the only non-stdlib import paths that production code in this package may use.
+ var loomrecipeAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/contracts/recipes",
++	// internal/configreg checks the setting keys a row's entry gate names.
++	// It resolves no geometry.
++	"github.com/Knatte18/loomyard/internal/configreg",
++	// internal/shuttleengine gives the type naming the setting that holds a session's model.
++	// It resolves no geometry.
++	"github.com/Knatte18/loomyard/internal/shuttleengine",
+ 	// internal/loomengine gives the raddle proposal's path, which the split-perch rows test matches.
+ 	// It resolves no geometry.
+ 	"github.com/Knatte18/loomyard/internal/loomengine",
+diff --git a/internal/shedrecipe/doc.go b/internal/shedrecipe/doc.go
+index e15aa1475..d6033fce7 100644
+--- a/internal/shedrecipe/doc.go
++++ b/internal/shedrecipe/doc.go
+@@ -21,6 +21,14 @@
+ // A seed row writes a missing record from the board entry's stored record, beside or in place of the record row.
+ // shedbuild reads them to check a recipe declaring `contract: loom`, so a new loom recipe needs no change to the check.
+ //
++// # A run's sessions before it starts
++//
++// StartsWithoutSession and SessionModelKey tell a reader walking an unstarted run's recipe what each row launches.
++// A row of the first kind passes at a run's start with no agent session.
++// An EngineAheadCheck row is of that kind only for a run with no unlanded dependency.
++// A row of the second launches one writer session, whose model-spec the returned setting holds.
++// A row of neither may launch sessions whose model no one setting names.
++//
+ // # The Implementer row
+ //
+ // The Implementer entry is the one place a setting picks a row's engine.
+diff --git a/internal/shedrecipe/registry.go b/internal/shedrecipe/registry.go
+index 1c5915d46..e304643ec 100644
+--- a/internal/shedrecipe/registry.go
++++ b/internal/shedrecipe/registry.go
+@@ -21,25 +21,25 @@ import (
+ // init() self-registration was rejected: the entries live in packages this one imports directly.
+ // Registering them from init would depend on link-time blank imports, an indirection with no benefit here.
+ var registry = map[string]Constructor{
+-	"Preflight":           preflightEntry,
++	enginePreflight:       preflightEntry,
+ 	"ParentAlign":         parentAlignEntry,
+-	"DarnWrite":           darnWriteEntry,
++	engineDarnWrite:       darnWriteEntry,
+ 	"SamplerSession":      samplerSessionEntry,
+ 	LoomRecordWriteEngine: recordWriteEntry,
+ 	LoomSeedEngine:        recordSeedEntry,
+-	"AheadCheck":          aheadCheckEntry,
+-	"DependencyAwait":     dependencyAwaitEntry,
++	EngineAheadCheck:      aheadCheckEntry,
++	engineDependencyAwait: dependencyAwaitEntry,
+ 	"Finalize":            finalizeEntry,
+ 	"FrictionReflect":     frictionReflectEntry,
+ 	"Implementer":         implementerEntry,
+-	"DiscussionWrite":     discussionWriteEntry,
++	engineDiscussionWrite: discussionWriteEntry,
+ 	"Describe":            describeEntry,
+ 	"BeamUp":              beamUpEntry,
+ 	"BeamAwait":           beamAwaitEntry,
+ 	"BeamDown":            beamDownEntry,
+ 	EngineBlock:           blockEntry,
+-	"PlanWrite":           planWriteEntry,
+-	"PartsWrite":          partsWriteEntry,
++	enginePlanWrite:       planWriteEntry,
++	enginePartsWrite:      partsWriteEntry,
+ 	"PartsPlanWrite":      partsPlanWriteEntry,
+ 	"Stub":                stubEntry,
+ 	"MultiLLM":            multiLLMEntry,
+@@ -54,17 +54,34 @@ var registry = map[string]Constructor{
+ 	"Land":                landEntry,
+ 	"Command":             commandEntry,
+ 	"PRReview":            prReviewEntry,
+-	"DriftBaseline":       driftBaselineEntry,
+-	"DriftExpect":         driftExpectEntry,
+-	"DriftAwait":          driftAwaitEntry,
++	engineDriftBaseline:   driftBaselineEntry,
++	engineDriftExpect:     driftExpectEntry,
++	engineDriftAwait:      driftAwaitEntry,
+ 	"DriftVerify":         driftVerifyEntry,
+-	"RaddleWrite":         raddleWriteEntry,
++	engineRaddleWrite:     raddleWriteEntry,
+ 	"RaddleFile":          raddleFileEntry,
+ }
+ 
++// The registry's engine names that code outside the registry also reads.
++const (
++	enginePreflight       = "Preflight"
++	engineDarnWrite       = "DarnWrite"
++	engineDependencyAwait = "DependencyAwait"
++	engineDiscussionWrite = "DiscussionWrite"
++	enginePlanWrite       = "PlanWrite"
++	enginePartsWrite      = "PartsWrite"
++	engineDriftBaseline   = "DriftBaseline"
++	engineDriftExpect     = "DriftExpect"
++	engineDriftAwait      = "DriftAwait"
++	engineRaddleWrite     = "RaddleWrite"
++)
++
++// EngineAheadCheck is the engine whose row decides whether a run plans ahead of its unlanded dependencies.
++const EngineAheadCheck = "AheadCheck"
++
+ // LoomRecordEngines are the engines whose row is a loom recipe's record row.
+ // That row writes the decision record before the build segment.
+-var LoomRecordEngines = []string{"DiscussionWrite", LoomRecordWriteEngine}
++var LoomRecordEngines = []string{engineDiscussionWrite, LoomRecordWriteEngine}
+ 
+ // LoomRecordWriteEngine is the engine of a loom recipe's Record-Write row.
+ const LoomRecordWriteEngine = "RecordWrite"
+diff --git a/internal/shedrecipe/seam_enforcement_test.go b/internal/shedrecipe/seam_enforcement_test.go
+index 7e31b7bb9..003d71882 100644
+--- a/internal/shedrecipe/seam_enforcement_test.go
++++ b/internal/shedrecipe/seam_enforcement_test.go
+@@ -52,6 +52,8 @@ var shedrecipeAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/agentname",
+ 	// internal/verifytree is imported for the told PauseHold type of Env.VerifyHold; it resolves no geometry.
+ 	"github.com/Knatte18/loomyard/internal/verifytree",
++	// internal/darnengine is imported for the setting naming the darn writer's model; it resolves no geometry.
++	"github.com/Knatte18/loomyard/internal/darnengine",
+ 	// internal/driftengine is imported for the Drift producers and the told Deps type of Env.Drift; it resolves no geometry.
+ 	"github.com/Knatte18/loomyard/internal/driftengine",
+ 	// internal/pawlengine is imported for the pawl producers and the told Deps type of Env.Pawl; it resolves no geometry.
+diff --git a/internal/shedrecipe/sessionrows.go b/internal/shedrecipe/sessionrows.go
+new file mode 100644
+index 000000000..54f1c9fb3
+--- /dev/null
++++ b/internal/shedrecipe/sessionrows.go
+@@ -0,0 +1,46 @@
++// sessionrows.go tells, per row engine, whether a run's start passes the row with no agent session.
++// It also names the setting holding the model of the session a writer row launches.
++
++package shedrecipe
++
++import (
++	"github.com/Knatte18/loomyard/internal/darnengine"
++	"github.com/Knatte18/loomyard/internal/driftengine"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// sessionModelKeys maps each engine of a one-writer-session row to the setting holding that session's model-spec.
++var sessionModelKeys = map[string]shuttleengine.ModelKey{
++	engineDarnWrite:       darnengine.WriterModel,
++	engineDiscussionWrite: loomengine.DiscussionModel,
++	enginePlanWrite:       loomengine.PlanModel,
++	enginePartsWrite:      loomengine.PartsModel,
++	engineRaddleWrite:     loomengine.RaddleModel,
++	engineDriftExpect:     driftengine.ExpectModel,
++}
++
++// sessionlessStartEngines holds the engines whose row a run's start passes with no agent session.
++// An AheadCheck row passes so only for a run with no unlanded dependency, since with one it may launch a check session.
++var sessionlessStartEngines = map[string]bool{
++	enginePreflight:       true,
++	LoomRecordWriteEngine: true,
++	LoomSeedEngine:        true,
++	EngineAheadCheck:      true,
++	engineDependencyAwait: true,
++	engineDriftBaseline:   true,
++	engineDriftAwait:      true,
++}
++
++// SessionModelKey returns the setting holding the model-spec of the one session a row of engine launches.
++// It reports false for an engine whose row launches no such single writer session.
++func SessionModelKey(engine string) (shuttleengine.ModelKey, bool) {
++	key, ok := sessionModelKeys[engine]
++	return key, ok
++}
++
++// StartsWithoutSession reports whether a run's start passes a row of engine with no agent session.
++// For the AheadCheck engine the answer holds only for a run with no unlanded dependency.
++func StartsWithoutSession(engine string) bool {
++	return sessionlessStartEngines[engine]
++}
+diff --git a/internal/shuttleengines/shuttleengines.go b/internal/shuttleengines/shuttleengines.go
+index 29899ecb4..9479b826a 100644
+--- a/internal/shuttleengines/shuttleengines.go
++++ b/internal/shuttleengines/shuttleengines.go
+@@ -146,6 +146,17 @@ func AccountKeeper(dirs configengine.Dirs, worktree shuttleengine.Worktree) (shu
+ 	return nil, false
+ }
+ 
++// KeepsAccounts reports whether the engine registered under name spreads its sessions over accounts.
++// It reports false for a name no engine is registered under.
++func KeepsAccounts(name string) bool {
++	registered, found := registry[name]
++	if !found {
++		return false
++	}
++	_, keeps := registered.constructor(shuttleengine.Config{}, configengine.Dirs{}, LaunchSeams{}, shuttleengine.Worktree{}).(shuttleengine.AccountKeeper)
++	return keeps
++}
++
+ // registeredConstructors returns the constructor of every registered engine, keyed by name.
+ func registeredConstructors() map[string]constructor {
+ 	constructors := make(map[string]constructor, len(registry))
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index bfbe095a4..05769a4b5 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -121,6 +121,7 @@ var nilLegal = map[string]bool{
+ 	"WebsterDeps.InstructionFiles": true,
+ 	"WebsterDeps.Geom.Git":         true,
+ 	"WebsterDeps.Geom.GateSlots":   true,
++	"ConfigDirs.Local":             true,
+ 	"WebsterDeps.Geom.GateConfig":  true,
+ 	"WeaverDeps.Batcher":           true,
+ 	"WeaverDeps.Verify":            true,
