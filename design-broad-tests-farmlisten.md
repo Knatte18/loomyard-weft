@@ -1,6 +1,6 @@
 # farmlisten: broad flow tests in place of narrow ones
 
-`broad-tests-farmlisten` · Task · enhancement, testkit, farm · draft
+`broad-tests-farmlisten` · Task · enhancement, testkit, farm
 
 Depends on: [`broad-tests-gatecli`](design-broad-tests-gatecli.md), [`broad-tests-loomcli`](design-broad-tests-loomcli.md), [`farm-language-seam`](design-farm-language-seam.md)
 

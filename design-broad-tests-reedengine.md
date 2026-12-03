@@ -1,6 +1,6 @@
 # reedengine: broad flow tests in place of narrow ones
 
-`broad-tests-reedengine` · Task · enhancement, testkit, reed · draft
+`broad-tests-reedengine` · Task · enhancement, testkit, reed
 
 Depends on: [`broad-tests-gatecli`](design-broad-tests-gatecli.md), [`broad-tests-loomcli`](design-broad-tests-loomcli.md), [`reed-autonomy-button`](design-reed-autonomy-button.md)
 

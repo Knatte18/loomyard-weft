@@ -1,6 +1,6 @@
 # Farm test over a C# fixture with NuGet packages
 
-`farm-dotnet-nuget-fixture` · Task · enhancement, farm, dotnet, testkit · draft
+`farm-dotnet-nuget-fixture` · Task · enhancement, farm, dotnet, testkit
 
 Depends on: [`farm-language-seam`](design-farm-language-seam.md)
 

@@ -1,6 +1,6 @@
 # hubreconcile: broad flow tests in place of narrow ones
 
-`broad-tests-hubreconcile` · Task · enhancement, testkit, reconcile · draft
+`broad-tests-hubreconcile` · Task · enhancement, testkit, reconcile
 
 Depends on: [`broad-tests-gatecli`](design-broad-tests-gatecli.md), [`broad-tests-loomcli`](design-broad-tests-loomcli.md)
 

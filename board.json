@@ -527,9 +527,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Idea (operator, 2026-12-03)\n\nReed's status line gets an autonomy button beside its `slack` and `away` buttons.\nIt shows the hub's `beam.autonomy` level and steps it on click, off, on and full,\nso the operator can turn on full autonomy in the evening with one click and walk away.\nA click writes the setting through `lym config beam`, as a hand edit would, so the change is committed and the orch sees it.\n",
-      "status": "draft",
       "created": "2026-12-03T11:48:32Z",
       "revised": "2026-12-03T13:36:44Z",
+      "released": "2026-12-03T13:37:37Z",
       "project": "fix-wave"
     },
     {
@@ -617,9 +617,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-03)\n\nlym types `/color \u003cname\u003e` into every claude session it starts, and the orch watcher types it again after each context cycle,\nso a `/color` command shows in every session's transcript.\nThe operator finds it not needed: Reed's status line at the bottom already colour-codes each strand.\n\n## Wanted\n\nlym stops typing the session colour.\nThe start colour in `internal/shuttleengine` (`typeStartupColor`, `typeColor`, the engines' `ColorSequence`)\nand the orch watcher's colour step and reload colour step in `internal/orchengine` go,\nwith their tests and any config key that only feeds them.\nReed's segment colours in its status line stay.\n",
-      "status": "draft",
       "created": "2026-12-03T12:40:46Z",
       "revised": "2026-12-03T13:36:45Z",
+      "released": "2026-12-03T13:37:38Z",
       "project": "fix-wave"
     },
     {
@@ -727,9 +727,9 @@
       "isolated": false,
       "brief": "A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run",
       "body": "## Seen (2026-12-03)\n\n`farm-language-seam` gives the farm a .NET language: SDK provision, a NuGet cache on the farm,\nand the packages `packages.lock.json` or `obj/project.assets.json` names sent from the hub's own cache.\nThe operator wants the farm tested with C# code and with NuGet packages.\n\n## Idea\n\nA test fixture holds a small C# solution, a library and a test project,\nthat references at least two NuGet packages, one of them with a transitive dependency, and carries `packages.lock.json`.\nA test in the farm's test tier runs a gate tier of that fixture through a farm server started by `internal/testkit/farmkit`\nand asserts that:\n\n- the hub side sends exactly the packages the farm's cache lacks, and a second run sends none;\n- the farm restores offline from its cache, never from a feed;\n- the tier's test results match a local run of the same tier;\n- a package missing from the hub's own cache fails the run with a refusal that names the package and a way forward.\n\nThe fixture's packages come from a local folder feed committed beside it, so the test needs no network.\n",
-      "status": "draft",
       "created": "2026-12-03T13:21:09Z",
       "revised": "2026-12-03T13:36:29Z",
+      "released": "2026-12-03T13:37:39Z",
       "project": "farm-dotnet-proof"
     },
     {
@@ -775,9 +775,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n## Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n",
-      "status": "draft",
       "created": "2026-12-03T13:37:03Z",
-      "revised": "2026-12-03T13:37:06Z"
+      "revised": "2026-12-03T13:37:06Z",
+      "released": "2026-12-03T13:37:41Z"
     },
     {
       "id": 2232,
@@ -800,9 +800,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n## Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n",
-      "status": "draft",
       "created": "2026-12-03T13:37:07Z",
-      "revised": "2026-12-03T13:37:09Z"
+      "revised": "2026-12-03T13:37:09Z",
+      "released": "2026-12-03T13:37:43Z"
     },
     {
       "id": 2233,
@@ -825,9 +825,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n## Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n",
-      "status": "draft",
       "created": "2026-12-03T13:37:11Z",
-      "revised": "2026-12-03T13:37:12Z"
+      "revised": "2026-12-03T13:37:12Z",
+      "released": "2026-12-03T13:37:44Z"
     },
     {
       "id": 2234,
@@ -850,9 +850,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n## Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n",
-      "status": "draft",
       "created": "2026-12-03T13:37:14Z",
-      "revised": "2026-12-03T13:37:15Z"
+      "revised": "2026-12-03T13:37:15Z",
+      "released": "2026-12-03T13:37:45Z"
     },
     {
       "id": 2235,
@@ -874,9 +874,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n## Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n",
-      "status": "draft",
       "created": "2026-12-03T13:37:16Z",
-      "revised": "2026-12-03T13:37:18Z"
+      "revised": "2026-12-03T13:37:18Z",
+      "released": "2026-12-03T13:37:47Z"
     },
     {
       "id": 2236,
@@ -899,9 +899,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n## Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n",
-      "status": "draft",
       "created": "2026-12-03T13:37:20Z",
-      "revised": "2026-12-03T13:37:21Z"
+      "revised": "2026-12-03T13:37:21Z",
+      "released": "2026-12-03T13:37:49Z"
     }
   ],
   "prime_owner": "neve",

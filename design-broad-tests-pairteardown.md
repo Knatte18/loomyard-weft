@@ -1,6 +1,6 @@
 # pairteardown: broad flow tests in place of narrow ones
 
-`broad-tests-pairteardown` · Task · enhancement, testkit, fabric · draft
+`broad-tests-pairteardown` · Task · enhancement, testkit, fabric
 
 Depends on: [`broad-tests-gatecli`](design-broad-tests-gatecli.md), [`broad-tests-loomcli`](design-broad-tests-loomcli.md), [`fabric-colleague-branch-slug`](design-fabric-colleague-branch-slug.md)
 

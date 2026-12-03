@@ -1,6 +1,6 @@
 # lym stops typing /color into the sessions it starts
 
-`drop-session-color` · Task · enhancement, shuttle, orch · draft
+`drop-session-color` · Task · enhancement, shuttle, orch
 
 ## Seen (operator, 2026-12-03)
 

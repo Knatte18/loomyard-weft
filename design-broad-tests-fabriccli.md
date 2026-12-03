@@ -1,6 +1,6 @@
 # fabriccli: broad flow tests in place of narrow ones
 
-`broad-tests-fabriccli` · Task · enhancement, testkit, fabric · draft
+`broad-tests-fabriccli` · Task · enhancement, testkit, fabric
 
 Depends on: [`broad-tests-gatecli`](design-broad-tests-gatecli.md), [`broad-tests-loomcli`](design-broad-tests-loomcli.md), [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md)
 
