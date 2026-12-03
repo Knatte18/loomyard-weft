@@ -10,8 +10,8 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Open a lym window straight on its target KDE desktop**<br>• Set the desktop at windowAdded instead of moving the window after it shows on the active desktop | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn |  | 1 |  | 2m<br>0m | desktop, termwindow |
+| T3 | **Open a lym window straight on its target KDE desktop**<br>• Set the desktop at windowAdded instead of moving the window after it shows on the active desktop | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn | starting · Worktree-Create | neve |  | 3m<br>0m | desktop, termwindow |
