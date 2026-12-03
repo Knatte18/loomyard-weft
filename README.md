@@ -20,7 +20,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 34% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 44% |
 | `B [2]` | 5h 82% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 93% · 7d 23% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 41% |
-| Fresh session's account | `B [2]`: admits the session; total 0.63: weekly_spend 0.52 × 1, window_room 0.11 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 0.66: weekly_spend 0.52 × 1, window_room 0.14 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
