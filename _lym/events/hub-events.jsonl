@@ -433,3 +433,4 @@
 {"time":"2026-12-03T20:00:34.03319915Z","id":"0d2339b2d599305d","machine":"neve","actor":"ly:DOBBY","slug":"landing-lock-rerun-waste","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-03T20:01:04.213336584Z","id":"daccdac00933c544","machine":"neve","actor":"operator","kind":"board-write","what":"changed T9 farm-shared-build-tier: depends_on; removed T8 stays-local-claim-and-test","why":""}
 {"time":"2026-12-03T20:01:05.662329802Z","id":"0ba9e4aa27395cc5","machine":"neve","actor":"ly:DOBBY","slug":"stays-local-claim-and-test","kind":"landing","what":"stays-local-claim-and-test: landed as c2790ac9d621","why":""}
+{"time":"2026-12-03T20:02:11.436741561Z","id":"5de9314738677bba","machine":"neve","actor":"ly:DOBBY","slug":"umask077-farm-test-host-check","kind":"run-start","what":"started the run's first pass","why":""}
