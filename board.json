@@ -755,9 +755,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "The landing batch take, judge and bisect rules are reached only by loomcli tier1 flows",
-      "body": "## Seen (2026-12-03, broad-tests-loomcli's timing)\n\nThe landing batch's take, judge and bisect rules in `internal/landingshed` have no tier0 table tests.\nOnly loomcli's tier1 flows reach them, so a change to those rules is checked only through slow end-to-end runs.\n\n## Idea\n\nAdd tier0 table tests for the take, judge and bisect rules in `internal/landingshed`,\nso loomcli's tier1 flows need to cover only the wiring.\n",
+      "body": "## Seen (2026-12-03, broad-tests-loomcli's timing and its Code-Bouncer round 1, finding F3)\n\nThe landing batch's take, judge and bisect rules in `internal/landingshed` have no tier0 table tests.\nOnly loomcli's tier1 flows reach them, so a change to those rules is checked only through slow end-to-end runs.\nbroad-tests-loomcli deferred moving them out; the orch accepted the deferral and points here.\n\n## Idea\n\nMove `judgeMember`'s ordered checks into a pure function over a snapshot of their reads in `internal/landingshed`:\nfixer change, reconcile entry states and fast-forward branch, parent owner, land blockers, owned elsewhere,\nGitHub on disk and the pull-request decision.\nTest it at tier0 with table rows per cause, the leave-out causes included, and do the same for the take and bisect rules.\nKeep loomcli's batch as the one flow test.\n",
       "created": "2026-12-03T14:12:50Z",
-      "revised": "2026-12-03T14:12:50Z"
+      "revised": "2026-12-03T14:26:25Z"
     }
   ],
   "prime_owner": "neve",
