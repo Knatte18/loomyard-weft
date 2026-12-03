@@ -1,6 +1,6 @@
 # Study: where a jacquard run spends its implementer phase
 
-`implementer-time-breakdown` · Task · research, weaver, webster
+`implementer-time-breakdown` · Task · research, weaver, webster · starting · Worktree-Create
 
 Depends on: [`weaver-parallel-study`](design-weaver-parallel-study.md)
 
