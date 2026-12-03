@@ -3,7 +3,7 @@
 Rendered 2026-12-03 09:00 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-`kde-windows` · Age 49m · Lane `fast` · Owner `neve`
+`kde-windows` · Age 50m · Lane `fast` · Owner `neve`
 
 Window placement on KDE Plasma: open straight on the target desktop, and a clear tiling rule
 
