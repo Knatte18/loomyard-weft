@@ -247,3 +247,4 @@
 {"time":"2026-12-03T17:52:23.910829144Z","id":"d41ff138ec51563c","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #388, #387, #386, #385, #384, #383","why":""}
 {"time":"2026-12-03T17:52:24.902178222Z","id":"b1d4246d47183bef","machine":"neve","actor":"ly:DOBBY","slug":"seedchild-named-module-overrides","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-03T17:52:25.128091377Z","id":"1544f778e49a6ad5","machine":"neve","actor":"ly:DOBBY","slug":"launch-waits-account-room","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-03T17:52:26.107890506Z","id":"f0576f84ad7e6f6b","machine":"neve","actor":"ly:orch","handle":"T14","slug":"area-seccomp-core","kind":"board-write","what":"changed T14 area-seccomp-core: depends_on","why":""}
