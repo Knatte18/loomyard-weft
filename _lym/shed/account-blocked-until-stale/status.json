@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -184,6 +184,52 @@
       "output": "",
       "at": "2026-12-03T12:10:47Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/account-blocked-until-stale/_lym/landing/summary.md",
+      "at": "2026-12-03T12:12:00Z",
+      "started_at": "2026-12-03T12:10:47Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-03T12:11:16.369871297Z",
+          "end": "2026-12-03T12:11:16.369928264Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-03T12:11:57.889098868Z",
+          "end": "2026-12-03T12:11:57.889155654Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-03T12:11:16.503885093Z",
+          "end": "2026-12-03T12:11:16.504035905Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-03T12:11:16.581354656Z",
+          "end": "2026-12-03T12:11:44.77088464Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-03T12:11:45.433977946Z",
+          "end": "2026-12-03T12:11:57.526247482Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-03T12:11:57.99225919Z",
+          "end": "2026-12-03T12:11:57.992284377Z"
+        }
+      ]
     }
   ],
   "product": {
