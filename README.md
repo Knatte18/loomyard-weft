@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 38% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 69% |
+| `A [1]` | 5h absent · 7d 38% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 68% |
 | `B [2]` | 5h 15% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 83% · 7d 26% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 33% |
 | Fresh session's account | `A [1]`: admits the session; total 0.43: weekly_spend 0.43 × 1, window_room 0 × 1 |
 
@@ -90,7 +90,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | darn | PR-Review | neve | `A [1]` | 1d<br>4h | farm, dotnet |
+| T13 | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | darn | landing · Finalize | neve | `A [1]` | 1d<br>4h | farm, dotnet |
 
 ## [P0 Root: entries under no project](project-root.md) (18)
 
