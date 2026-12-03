@@ -811,6 +811,24 @@
       "revised": "2026-12-03T10:01:00Z",
       "released": "2026-12-03T10:00:52Z",
       "profile": "docs"
+    },
+    {
+      "id": 2207,
+      "handle": "R2",
+      "slug": "septim-farm-trial",
+      "title": "Trial: farm run time over the guest network against the home LAN",
+      "kind": "note",
+      "labels": [
+        "research",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Two tier runs on the Septim farm, home LAN and away, comparing transfer and wall time",
+      "body": "## Seen (2026-12-03)\n\n`farm-over-private-net` built the private-network listener (`lym gate farm pair --listen`) and the per-hub tree store,\nso a farm run sends a pack of missing tree objects plus the changed files.\nIts measurement was dropped from the run, since it needs Neve away from the home LAN.\n\n## Idea\n\nThe operator runs one tier of one package, such as tier1 of `./internal/reedengine`, on the farm twice:\nonce with Neve on the home LAN, once on the work guest network or mobile data over the tailnet.\nRead `TransferSec` and `WallSec` from each run record and compare.\n",
+      "created": "2026-12-03T10:02:39Z",
+      "revised": "2026-12-03T10:02:39Z"
     }
   ],
   "prime_owner": "neve",
