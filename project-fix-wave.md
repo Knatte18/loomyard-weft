@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) | darn | Darn-Write | neve | `B [2]` | 2h<br>54m | dobby, fabric |
-| T8 | **Instructions: under full autonomy the orch releases bug fixes itself; timed gate calls pin a host** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) | darn | Code-Burler-Review | neve | `B [2]` | 2h<br>53m | orch, dobby, board, stencil |
+| T8 | **Instructions: under full autonomy the orch releases bug fixes itself; timed gate calls pin a host** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) | darn | Code-Burler-Review | neve | `B [2]` | 2h<br>54m | orch, dobby, board, stencil |
 | T12 | **Shuttle: stop typing /color, and the rm guard judges only the rm arguments** | [`drop-session-color`](design-drop-session-color.md) | darn | Code-Burler-Fix | neve | `A [1]` | 1h<br>53m | shuttle, orch |
 
 ## Layer A (3)

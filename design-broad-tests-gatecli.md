@@ -1,6 +1,6 @@
 # gatecli: broad flow tests in place of narrow ones
 
-`broad-tests-gatecli` · Task · enhancement, gate, testkit · landing · Finalize
+`broad-tests-gatecli` · Task · enhancement, gate, testkit · running · Friction-Reflect
 
 ## Why
 
