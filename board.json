@@ -851,7 +851,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-02)\n\nOn the farm, 13 `internal/battencli` tier1 tests that create a worktree on `auto` fail in `CreateWorktree` with `no account number is registered on this machine`.\nThey read the real `HOME` and `XDG_STATE_HOME` account registry, and the farm user registers no Claude account.\nThey pass on Neve, where the operator's registry exists.\n\n## Idea\n\nThose tests seed their own account registry and login under the test's own `HOME` and `XDG_STATE_HOME`, so they pass on any machine.\n",
-      "status": "running · PR-Review",
+      "status": "landing · Finalize",
       "created": "2026-12-02T20:16:24Z",
       "revised": "2026-12-02T20:54:59Z",
       "released": "2026-12-02T20:55:00Z",

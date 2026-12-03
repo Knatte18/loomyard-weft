@@ -128,7 +128,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **battencli tests seed their own account registry** | [`battencli-account-hermetic`](design-battencli-account-hermetic.md) | darn · light | PR-Review | neve | `A` | 10h<br>9h | batten |
+| T6 | **battencli tests seed their own account registry** | [`battencli-account-hermetic`](design-battencli-account-hermetic.md) | darn · light | landing · Finalize | neve | `A` | 10h<br>9h | batten |
 
 ### Enhancements (2)
 
