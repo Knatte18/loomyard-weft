@@ -63,6 +63,12 @@ If git handle setup still shows, open one repository handle per listing in `NewR
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): Run listing measured before and after
+
+Decision: The writer may run 'lym beam status -vv' on this hub three times with the installed lym and three times with a lym built from the task branch, each under /usr/bin/time -v, one at a time in the foreground; six calls in all, plus one rerun of a call that fails for a reason outside the figure. The branch binary is built with 'go build -o $HOME/.cache/lym-measure/lym ./cmd/lym' and removed, with its directory, once the figures are taken. The report states the machine load per call.
+
+Rationale: The entry asks for a before and after figure of one run listing, as docs/research/hub-services-cpu-profile.md took; both sides only read the hub.
+
 ## Constraints
 
 ## Auto-mode assumptions
