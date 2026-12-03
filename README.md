@@ -45,15 +45,14 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | T4 |  | 4h<br>1h | farm, dotnet |
 
-## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (7)
+## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (6)
 
 [`fix-wave`](design-fix-wave.md) · Age 2d · Owner `neve`
 
-### Running (4)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) | darn | Friction-Reflect | neve | `B [2]` | 3h<br>1h | dobby, fabric |
 | T7 | **Fabric: colleague-branch slug fix, and broad flow tests in fabriccli and pairteardown** | [`fabric-slug-and-broad-tests`](design-fabric-slug-and-broad-tests.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2h<br>1h | fabric, testkit |
 | T9 | **Reed: autonomy button, and broad flow tests in reedengine and reedcli** | [`reed-button-and-broad-tests`](design-reed-button-and-broad-tests.md) | darn | Code-Burler-Review | neve | `A [1]` | 3h<br>1h | reed, config, testkit |
 | T18 | **Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides** | [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md) | darn | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | gate, report, drift, config |
@@ -70,6 +69,12 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Digest: merged notes join their task, gone entries show no reused handle**<br>• The hub-event digest groups a merged note under its task and heads a gone entry by slug | [`digest-merge-and-gone-handles`](design-digest-merge-and-gone-handles.md) | darn | T3<br>T18 |  |  | 19m<br>1m | report |
 | T8 | **Farm tests: event waits for the flaky farmserve test, settable waits for gatecli farm flows**<br>• farmserve and gatecli farm tests wait on events or short settable waits, not fixed durations | [`farm-test-waits`](design-farm-test-waits.md) | darn | T17 |  |  | 1h<br>1m | farm, gate, testkit |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T5 | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) |  | 3h<br>1h | dobby, fabric |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
@@ -97,14 +102,14 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>50m | reed, termwindow |
-| T2 | **Board README publishes the farm address and account usage**<br>• The rendered board README in a public Bolt repo shows the farm listen address and per-machine details | [`readme-public-machine-details`](design-readme-public-machine-details.md) | darn | Code-Burler-Fix | neve | `A [1]` | 34m<br>19m | board, farm |
+| T2 | **Board README publishes the farm address and account usage**<br>• The rendered board README in a public Bolt repo shows the farm listen address and per-machine details | [`readme-public-machine-details`](design-readme-public-machine-details.md) | darn | Code-Burler-Fix | neve | `A [1]` | 34m<br>20m | board, farm |
 | T17 | **hubreconcile and farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md) | darn | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | testkit, reconcile, farm |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Hub event record pushes local config values to Bolt**<br>• Config events copy machine and local layer values into the pushed Bolt record | [`event-record-local-config-values`](design-event-record-local-config-values.md) | darn |  | 2 |  | 34m<br>19m | config, report |
+| T3 | **Hub event record pushes local config values to Bolt**<br>• Config events copy machine and local layer values into the pushed Bolt record | [`event-record-local-config-values`](design-event-record-local-config-values.md) | darn |  | 2 |  | 34m<br>20m | config, report |
 
 ### Research (2)
 

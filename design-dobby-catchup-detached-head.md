@@ -1,6 +1,6 @@
 # One run's detached HEAD stops the dobby's catch-up for the hub
 
-`dobby-catchup-detached-head` · Task · bug, dobby, fabric · running · Friction-Reflect
+`dobby-catchup-detached-head` · Task · bug, dobby, fabric · done
 
 ## Seen (2026-12-03)
 
