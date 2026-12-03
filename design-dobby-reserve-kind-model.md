@@ -1,6 +1,6 @@
 # Dobby reservations carry the first row kind and model, and D10 matches the code
 
-`dobby-reserve-kind-model` · Task · bug, dobby, claude
+`dobby-reserve-kind-model` · Task · bug, dobby, claude · starting · Worktree-Create
 
 Depends on: [`pacing-five-hour-only`](design-pacing-five-hour-only.md)
 
