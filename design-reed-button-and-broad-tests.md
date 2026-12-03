@@ -1,10 +1,22 @@
-# pairteardown: broad flow tests in place of narrow ones
+# Reed: autonomy button, and broad flow tests in reedengine and reedcli
 
-`broad-tests-pairteardown` · Task · enhancement, testkit, fabric
+`reed-button-and-broad-tests` · Task · enhancement, reed, config, testkit · draft
 
-Depends on: [`broad-tests-gatecli`](design-broad-tests-gatecli.md), [`broad-tests-loomcli`](design-broad-tests-loomcli.md), [`fabric-colleague-branch-slug`](design-fabric-colleague-branch-slug.md)
+Darn bundle of reed work (operator, 2026-12-03: mix everything together for fewer runs).
+Add the button first, then cut the tests of both packages.
 
-## Seen (2026-12-03)
+# Part: reed-autonomy-button
+
+### Idea (operator, 2026-12-03)
+
+Reed's status line gets an autonomy button beside its `slack` and `away` buttons.
+It shows the hub's `beam.autonomy` level and steps it on click, off, on and full,
+so the operator can turn on full autonomy in the evening with one click and walk away.
+A click writes the setting through `lym config beam`, as a hand edit would, so the change is committed and the orch sees it.
+
+# Part: broad-tests-reedengine
+
+### Seen (2026-12-03)
 
 `internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),
 with its rules moved to table rows in `internal/fabriccore` at tier 0.
@@ -12,7 +24,7 @@ Its `tier1` package time fell from 155.3 s to a median of about 6 s on neve,
 measured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.
 The package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.
 
-## Wanted
+### Wanted
 
 The package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,
 following scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:
@@ -21,3 +33,5 @@ following scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy a
 - a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;
 - the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;
 - the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.
+
+The same cut applies to `internal/reedcli`.
