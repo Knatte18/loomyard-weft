@@ -55,6 +55,7 @@ tiers:
         timeout_min: 15
         manual: true
         farm: false
+        diff_only: true
 gates:
     batch: {tiers: [0, 1], scope: card, reports: []}
     webster-fix: {tiers: [0, 1], scope: diff, reports: []}
