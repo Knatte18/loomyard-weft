@@ -3,7 +3,7 @@
 Rendered 2026-12-03 13:37 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 15m · Owner `neve`
+[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 16m · Owner `neve`
 
 A .NET hub with NuGet packages runs its gate tiers on the farm with the same results as locally
 
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | `draft` **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | darn | T13 |  |  | 15m<br>0m | farm, dotnet, testkit |
+| T15 | `draft` **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | darn | T13 |  |  | 16m<br>0m | farm, dotnet, testkit |
 
 ## Research (1)
 

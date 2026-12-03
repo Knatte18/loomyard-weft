@@ -24,11 +24,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **loomcli: broad flow tests in place of narrow ones**<br>• Cut internal/loomcli tier1 time with fabricengine-style broad tests, measured before and after | [`broad-tests-loomcli`](design-broad-tests-loomcli.md) | darn |  | 1 |  | 21m<br>21m | loom, testkit |
 
-## Draft (1)
+## Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T17 | `draft` **reedengine: broad flow tests in place of narrow ones** | [`broad-tests-reedengine`](design-broad-tests-reedengine.md) | darn | T2<br>T4<br>T9 |  |  | 0m<br>0m | testkit, reed |
+| T18 | `draft` **reedcli: broad flow tests in place of narrow ones** | [`broad-tests-reedcli`](design-broad-tests-reedcli.md) | darn | T2<br>T4<br>T9 |  |  | 0m<br>0m | testkit, reed |
 
 ## Research (2)
 
