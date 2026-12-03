@@ -1,6 +1,6 @@
 # P1 Farm proven on C# code with NuGet packages
 
-Rendered 2026-12-03 18:17 UTC; every age below is as of then.
+Rendered 2026-12-03 18:18 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 4h · Owner `neve`
@@ -30,18 +30,18 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **dotnet does not start on the farm: Permission denied**<br>• A .NET tier on the farm exits 127 with sh: dotnet: Permission denied | [`farm-dotnet-exec-denied`](design-farm-dotnet-exec-denied.md) | darn | Code-Bouncer | neve | `B [2]` | 1h<br>22m | farm, dotnet |
+| T5 | **dotnet does not start on the farm: Permission denied**<br>• A .NET tier on the farm exits 127 with sh: dotnet: Permission denied | [`farm-dotnet-exec-denied`](design-farm-dotnet-exec-denied.md) | darn | Describe | neve | `A [1]` | 1h<br>22m | farm, dotnet |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Time a .NET tier on the farm against a local run** | [`farm-dotnet-timing`](design-farm-dotnet-timing.md) | T5 |  | 16m<br>16m | farm, dotnet |
+| R1 |  | **Time a .NET tier on the farm against a local run** | [`farm-dotnet-timing`](design-farm-dotnet-timing.md) | T5 |  | 17m<br>17m | farm, dotnet |
 
 ## Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | R1 |  | 7h<br>3m | farm, dotnet |
+| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | R1 |  | 7h<br>4m | farm, dotnet |
 | E5 |  | **A test runs a .NET tier through a root-mode farm server** | [`farm-rootmode-dotnet-test`](design-farm-rootmode-dotnet-test.md) |  |  | 6m<br>6m | farm, dotnet, testkit |
-| E6 |  | **A shared_build tier runs on the farm** | [`farm-shared-build-tier`](design-farm-shared-build-tier.md) | R1 |  | 2m<br>2m | gate, farm |
+| E6 |  | **A shared_build tier runs on the farm** | [`farm-shared-build-tier`](design-farm-shared-build-tier.md) | R1 |  | 3m<br>3m | gate, farm |
