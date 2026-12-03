@@ -1,6 +1,6 @@
 # dotnet does not start on the farm: Permission denied
 
-`farm-dotnet-exec-denied` · Task · bug, farm, dotnet · halted · Code-Bouncer
+`farm-dotnet-exec-denied` · Task · bug, farm, dotnet · running · Code-Bouncer
 
 ## Seen (2026-12-03, farm-dotnet-live-trial, a534af435)
 
