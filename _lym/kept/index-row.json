@@ -1,0 +1,16 @@
+{
+  "slug": "weaver-parallel-study",
+  "handle": "T6",
+  "title": "Study: wall time Weaver would save by running batches in parallel",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "892501f4e65b610758516d82e0008c6208471f4e",
+  "landing_time": "2026-12-03T08:38:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
