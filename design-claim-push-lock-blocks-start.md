@@ -1,6 +1,6 @@
 # A run claim blocks when another run start holds the board lock
 
-`claim-push-lock-blocks-start` · Task · bug, batten, board · running · Drift-Verify
+`claim-push-lock-blocks-start` · Task · bug, batten, board · running · Code-Bouncer
 
 ## Seen (2026-12-03)
 
