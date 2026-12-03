@@ -1,6 +1,6 @@
 # hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries
 
-`account-walk-letters` · Task · enhancement, reconcile, dobby, board · starting · Worktree-Create
+`account-walk-letters` · Task · enhancement, reconcile, dobby, board · starting · Seed-Child
 
 Decision record: [Sketch](decision-account-walk-letters.md)
 
