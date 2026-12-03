@@ -327,7 +327,7 @@
       "isolated": false,
       "brief": "A local override set while a run starts is lost for loom and any module its run settings name",
       "body": "## Seen (2026-12-03, gate-report-drift-config-fixes Code-Bouncer round 2, finding F1, accepted at the hard cap)\n\nIssue #378 asks that worktree creation never remove a local override written after the worktree appears.\ngate-report-drift-config-fixes made Seed-Child's `writeRunSettings` remove only local files an earlier call recorded writing.\nIt still replaces the whole `\u003cmodule\u003e.local.yaml` of every module the prepared run settings name, through `WriteLocalOverride`.\nEvery profile in `internal/runprofile/template.yaml` names loom for every recipe,\nso a `lym config loom --layer local` override set while the run starts is always lost,\nand a beam or drift override is lost whenever the task's run settings name that module.\n`internal/battenshed/doc.go` and `deps.go` still say such a hand edit is lost.\n\n## Fix\n\nMake `lym config \u003cmodule\u003e --layer local --set` refuse in a task worktree whose run has not passed Seed-Child,\nwith a refusal that names the row and says to retry once it is Done.\nUpdate the Seed-Child paragraph in `internal/battenshed/doc.go` and the `RemoveLocalOverrides` comment in `deps.go` to match.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-03T15:41:41Z",
       "revised": "2026-12-03T17:52:20Z",
       "released": "2026-12-03T17:52:20Z"
