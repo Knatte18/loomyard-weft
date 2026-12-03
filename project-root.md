@@ -14,8 +14,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | starting · Worktree-Create | neve |  | 54m<br>12m | reed, termwindow |
-| T17 | **hubreconcile and farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md) | darn | starting · Seed-Child | neve |  | 1h<br>1h | testkit, reconcile, farm |
+| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | starting · Open-IDE | neve |  | 54m<br>13m | reed, termwindow |
+| T17 | **hubreconcile and farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>1h | testkit, reconcile, farm |
 
 ## Research (2)
 
@@ -28,7 +28,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **farmserve refusal-lift test fails once under load and passes on rerun** | [`farmserve-refusal-lift-flaky`](design-farmserve-refusal-lift-flaky.md) |  | 46m<br>46m | farm, testkit |
+| B2 |  | **farmserve refusal-lift test fails once under load and passes on rerun** | [`farmserve-refusal-lift-flaky`](design-farmserve-refusal-lift-flaky.md) |  | 47m<br>47m | farm, testkit |
 
 ## Enhancements (4)
 
@@ -37,16 +37,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 7h<br>6h | board, testkit |
 | E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 6h<br>6h | claude |
-| E5 |  | **Tier0 table tests for the landing batch rules**<br>• The landing batch take, judge and bisect rules are reached only by loomcli tier1 flows | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) |  |  | 42m<br>28m | landing |
+| E5 |  | **Tier0 table tests for the landing batch rules**<br>• The landing batch take, judge and bisect rules are reached only by loomcli tier1 flows | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) |  |  | 42m<br>29m | landing |
 
 ## Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) |  | 7h<br>7h | claude, shuttle |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T3 | **README account rows: one line per window, short** | [`readme-account-two-lines`](design-readme-account-two-lines.md) |  | 2h<br>2h | board, claude |

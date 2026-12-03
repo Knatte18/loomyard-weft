@@ -351,33 +351,6 @@
       "project": "farm-dotnet-proof"
     },
     {
-      "id": 2217,
-      "handle": "T8",
-      "slug": "full-auto-orch-releases",
-      "title": "Instructions: under full autonomy the orch releases bug fixes itself; timed gate calls pin a host",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "orch",
-        "dobby",
-        "board",
-        "stencil"
-      ],
-      "issues": [
-        375
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Darn bundle of instruction changes (operator, 2026-12-03: mix everything together for fewer runs).\n\n# Part: full-auto-orch-releases\n\n### Seen (2026-12-03)\n\nUnder `beam.autonomy: full` the orch still put the dobby's bug triage (B1, B2, B3) to the operator and waited for a release.\nThe operator: \"If you are in full auto, everything should happen in full auto. If you stop and ask for approval, it is not full auto.\"\nThe board policy holds that only the operator promotes and releases a task, and the role's full-autonomy rules do not lift that.\n\n### Idea\n\nUnder `full`, the orch triages the dobby's bug notes and promotes and releases them as darn tasks itself,\nbundling by package as the board policy says, and reports what it released afterwards.\nThe board policy and the orch's full-autonomy role say so, and the dobby's triage notice under `full` asks the orch to release, not to propose.\nLarger calls stay with the operator: motif or project work, design choices, and anything a severe halt covers.\n\n\n## From issue #375\n\nImported from [issue #375](https://github.com/Knatte18/loomyard/issues/375).\n\n## What happened\n\nA task measured test times before and after a change.\nThe planned timed runs did not pin a host, so `beam.gate_host: auto` sent two of the three runs to the farm host.\nThey had to be redone on the local machine.\n\n## Why it is abnormal\n\nTimings taken on different hosts cannot be compared, and nothing in the writer's instructions for measurement calls asks for a host pin.\nThe mistake costs a repeat of the timed runs.\n\n## What to do\n\nState in the writer's instructions for measurement calls that every timed gate call passes `--host local`,\nor names one host for all the runs being compared.\n\nProvenance: task `fabric-redesign-measure`, note `Darn-Write.md`.\n",
-      "status": "done",
-      "created": "2026-12-03T11:48:30Z",
-      "revised": "2026-12-03T13:39:13Z",
-      "released": "2026-12-03T13:37:35Z",
-      "project": "fix-wave"
-    },
-    {
       "id": 2219,
       "handle": "T5",
       "slug": "dobby-catchup-detached-head",
@@ -396,58 +369,10 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`fabric-redesign-measure` checked out an older commit detached in its own code worktree for a before measurement, as its parent allowed.\nThe dobby's catch-up from origin then failed on that run's push (`gitrepo: HEAD is detached ... not on a branch`),\nand the dobby scheduled nothing for the whole hub until the run checked its branch out again.\n\n## Idea\n\nOne run's detached HEAD should not stop the dobby's catch-up for every other run.\nThe catch-up skips a run whose code worktree is detached, as it would a run with nothing to push,\nreports it once, and goes on scheduling; the push of that run waits until its branch is checked out again.\n\n\n## From issue #376\n\nImported from [issue #376](https://github.com/Knatte18/loomyard/issues/376).\n\n## What happened\n\nA task measuring the \"before\" side of a change detached HEAD in its own task worktree.\nThat stopped the dobby's catch-up push, and with it scheduling in the whole hub, until the orch reported it.\nNothing warned of this when the measurement calls were planned and granted.\n\n## Why it is abnormal\n\nOne task worktree in a detached HEAD state should not stop scheduling for every other task in the hub.\nThe effect was also silent at the points where it could have been avoided: when the calls were planned and when they were granted.\n\n## What to do\n\n- Make the catch-up push skip or report a worktree with a detached HEAD, and keep scheduling the rest of the hub.\n- Give measurement of a \"before\" side a supported way that leaves the task worktree on its branch,\n  or have the instructions for planning and granting such calls forbid detaching HEAD there.\n\nProvenance: task `fabric-redesign-measure`, note `Darn-Write.md`.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-03T12:03:03Z",
       "revised": "2026-12-03T13:39:04Z",
       "released": "2026-12-03T13:37:31Z",
-      "project": "fix-wave"
-    },
-    {
-      "id": 2221,
-      "handle": "T3",
-      "slug": "readme-account-two-lines",
-      "title": "README account rows: one line per window, short",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board",
-        "claude"
-      ],
-      "issues": [],
-      "recipe": "sampler",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-12-03)\n\nThe board README's account rows put both windows of an account on one line, which is hard to read:\n\n```\nA [1]    5h absent · 7d 35% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 52%\nB [2]    5h 90% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 94% · 7d 24% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 43%\n```\n\n## Wanted\n\nEach account gets two lines, one for its five-hour window and one for its seven-day window.\nEach line is short and holds the use, how long ago it was read, the forecast,\nand how long until the window resets together with the reset's date and time.\nThe forecast stays as it is; the operator finds it strong.\n\nThe README's renderer is in `internal/boardengine/beammodes.go`;\n`internal/battencli/overviewaccounts.go` prints the same line for `lym beam status`.\nThe sampler session settles the exact wording with the operator, and whether `lym beam status` follows the same layout.\n",
-      "status": "done",
-      "created": "2026-12-03T12:20:06Z",
-      "revised": "2026-12-03T12:20:06Z",
-      "released": "2026-12-03T12:22:53Z"
-    },
-    {
-      "id": 2222,
-      "handle": "T12",
-      "slug": "drop-session-color",
-      "title": "Shuttle: stop typing /color, and the rm guard judges only the rm arguments",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "bug",
-        "shuttle",
-        "orch"
-      ],
-      "issues": [
-        381
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Darn bundle of shuttle work (operator, 2026-12-03: mix everything together for fewer runs).\n\n# Part: drop-session-color\n\n### Seen (operator, 2026-12-03)\n\nlym types `/color \u003cname\u003e` into every claude session it starts, and the orch watcher types it again after each context cycle,\nso a `/color` command shows in every session's transcript.\nThe operator finds it not needed: Reed's status line at the bottom already colour-codes each strand.\n\n### Wanted\n\nlym stops typing the session colour.\nThe start colour in `internal/shuttleengine` (`typeStartupColor`, `typeColor`, the engines' `ColorSequence`)\nand the orch watcher's colour step and reload colour step in `internal/orchengine` go,\nwith their tests and any config key that only feeds them.\nReed's segment colours in its status line stay.\n\n\n## From issue #381\n\nImported from [issue #381](https://github.com/Knatte18/loomyard/issues/381).\n\n## What happened\n\nThe shell guard refused whole commands that joined an `rm` of literal paths with a `$` elsewhere on the line.\nIt took two retries to untangle.\n\n## Why it is abnormal\n\nThe guard's rule refuses `rm` on a computed path, one built from a variable or a command substitution.\nHere the `rm` targets were literal, and the `$` belonged to another part of the command.\n\n## What to do\n\nJudge only the arguments of the `rm` command itself for variables and substitutions.\nIf the whole line must be refused, make the refusal say that the `$` elsewhere on the line is the trigger and that the `rm` should run as its own command.\n\nProvenance: task `one-shot-comparison`, notes `Darn-Write.md`.\n",
-      "status": "done",
-      "created": "2026-12-03T12:40:46Z",
-      "revised": "2026-12-03T13:39:17Z",
-      "released": "2026-12-03T13:37:38Z",
       "project": "fix-wave"
     },
     {
@@ -579,7 +504,7 @@
       "isolated": false,
       "brief": "",
       "body": "Darn bundle (operator, 2026-12-03: mix everything together for fewer runs).\nThe cut below applies to `internal/hubreconcile` and `internal/farmlisten`, one after the other.\n\n# Part: broad-tests-hubreconcile\n\n### Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n### Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n",
-      "status": "starting · Seed-Child",
+      "status": "running · Darn-Write",
       "created": "2026-12-03T13:37:16Z",
       "revised": "2026-12-03T13:39:42Z",
       "released": "2026-12-03T13:39:47Z"
@@ -608,7 +533,7 @@
       "isolated": false,
       "brief": "",
       "body": "Darn bundle of small bugs taken in from GitHub (operator, 2026-12-03: mix everything together for fewer runs).\nEach part below is one issue; fix them one after the other.\n\n\n## From issue #379\n\nImported from [issue #379](https://github.com/Knatte18/loomyard/issues/379).\n\n## What happened\n\n`lym gate test -C \u003cdir\u003e` refused to run when `\u003cdir\u003e` was a plain git worktree with no `_lym`.\nA subagent working in such a worktree ran no tests, and the attempt had to be repeated.\n\n## Why it is abnormal\n\nLym sessions are refused a raw `go test` run and are told to go through `lym gate test`.\nIn a plain git worktree that leaves no sanctioned way to run tests.\n\n## What to do\n\nLet `lym gate test` run in a plain git worktree of a repository lym knows.\nIf that is out of scope, make the refusal name the way to run the tests there.\n\nProvenance: task `one-shot-comparison`, notes `Darn-Write.md`.\n\n\n## From issue #380\n\nImported from [issue #380](https://github.com/Knatte18/loomyard/issues/380).\n\n## What happened\n\n`lym report landed` took minutes per call.\nThe agent gave up on the verb and read the run records straight from the archive tags with `git show`.\n\n## Why it is abnormal\n\nA read-only report that takes minutes pushes agents to bypass it and read lym's records by hand.\n\n## What to do\n\nProfile `lym report landed` and cut its time per call, for example by reading the archive tags in one batch or caching what landed runs cannot change.\nThe cause was not measured in the run.\n\nProvenance: task `one-shot-comparison`, notes `Darn-Write.md`.\n\n\n## From issue #382\n\nImported from [issue #382](https://github.com/Knatte18/loomyard/issues/382).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/drift/current/`.\n\nDrift-Verify halted twice, blocked with anomaly `escalation-to-human`, because the judge-session guard flagged two records as changes the judge may not make:\n`_lym/kept/asks/ask-1.report.yaml` and `_lym/kept/asks/asks.json`, both reported as added.\n\nThe halt text says each file was modified inside the judge session's window, \"so by the judge session or a process working beside it\".\nThe first halt: files modified 12:41:07Z, window 12:40:18Z to 12:41:13Z.\nThe second halt, after a re-step: files modified 12:42:41Z, window 12:40:18Z to 12:42:46Z.\nThe window start is identical in both, so the second step reused the first judge window.\nBoth halts name the same capture directory under `.lym/drift/current/`, and the run history shows `Drift-Verify / stuck` at 12:41:13Z.\n\nWhy this is abnormal:\n\n- The added paths are lym's own `_lym/kept/asks` records, the ask store, not task files.\n  A guard that attributes any record written during the window to the judge produces a halt whenever an ask is filed beside the judge.\n  Nothing in the note shows the judge wrote them.\n- The way forward asks the operator to delete the added paths and resume, which is manual work for a lym-internal write.\n- The re-step hit the same halt at the same row, so a retry does not clear it.\n\nWhat to do:\n\n- Establish which process wrote `_lym/kept/asks/ask-1.report.yaml` and `asks.json` during the window.\n- If lym's own ask machinery (a parent or sibling session filing an ask) wrote them, exclude `_lym/kept/asks` from the judge-change check, or attribute writes by writer instead of by time window.\n- If the judge session wrote them, stop it from doing so.\n- Make a re-step open a new judge window, so a stale window start does not span two attempts.\n\nProvenance: task `frosk-open-rows-and-pumps-off`; notes `loom-halt.md`, `loom-halt-2.md`.\n\n\n## From issue #378\n\nImported from [issue #378](https://github.com/Knatte18/loomyard/issues/378).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/config/beam.local.yaml`.\n\n## Seen\n\nA task's code worktree appeared while its run was at `starting · Worktree-Create`.\n`lym config beam --layer local --set autonomy=false` and `lym config drift --layer local --set judge_interactive=false`, run in that worktree, both reported \"edited local override\".\nAbout an hour later `.lym/config/beam.local.yaml` was gone and `judge_interactive` resolved to its default.\nA `judge_ask_parent` local override, set later in the run, survived.\nThe run therefore kept autonomy on, so Drift-Verify's judge asked the parent and hit the guard in Knatte18/loomyard#373 twice.\n\n## Workaround\n\nSet a running task's local overrides only after its run has left Worktree-Create, and check them with `lym config --resolved \u003cmodule\u003e`.\n\n## Expected\n\nWorktree creation never removes a local override written in the worktree after it appears.\nFailing that, `lym config --layer local` refuses while the worktree is still being created and says when to retry.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-03T13:38:53Z",
       "revised": "2026-12-03T13:39:44Z",
       "released": "2026-12-03T13:39:48Z",
@@ -632,7 +557,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, hand check 1 of the KDE placement)\n\nWith `desktop.window_placement: next` on the machine layer and `beam.window_placement` unset on the prime,\nthe orch ran `lym reed window /home/knatte/Code/loomyard-LYMHUB/broad-tests-gatecli` at 14:59 while the operator stood on desktop B2.\nThe worktree's home in `_bolt/.lym/window-places/places.json` is B3, where its first window already sat.\nThe new window opened on B2, the active desktop, and stayed there; places.json then recorded `lastDesktop` B2 with home B3.\n\nThe KWin journal (`journalctl --user -u plasma-kwin_wayland.service`) shows three `lym-kwinplace` query runs at 14:59:15 to 14:59:17,\neach ending with `end {}`, and no arm script and no move.\nThe machine's `desktop.window_command` (`arrange-to-tiles.sh`) ran right after, as it does only for a window the placement did not move.\nIn the last query, B3's tile report lists its four lower tiles with no windows,\nthough T4, T6 and T12 have frame geometry inside them; so B3 read as having free tiles.\n\n## Idea\n\nFind why the placement neither armed the window for B3 before launch nor moved it after it showed,\nand log the plan with its anchor and reason where the operator can read it, as the package doc says each plan is logged.\nA second window of a worktree that already has one open is a case the fix covers: it should go to the home desktop too.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-IDE",
       "created": "2026-12-03T14:00:59Z",
       "revised": "2026-12-03T14:42:35Z",
       "released": "2026-12-03T14:42:36Z"

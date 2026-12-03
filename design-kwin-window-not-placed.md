@@ -1,6 +1,6 @@
 # A window opened with placement next stays on the active desktop
 
-`kwin-window-not-placed` · Task · bug, reed, termwindow · starting · Worktree-Create
+`kwin-window-not-placed` · Task · bug, reed, termwindow · starting · Open-IDE
 
 ## Seen (2026-12-03, hand check 1 of the KDE placement)
 

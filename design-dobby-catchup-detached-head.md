@@ -1,6 +1,6 @@
 # One run's detached HEAD stops the dobby's catch-up for the hub
 
-`dobby-catchup-detached-head` · Task · bug, dobby, fabric · running · Code-Burler-Review
+`dobby-catchup-detached-head` · Task · bug, dobby, fabric · running · Code-Burler-Fix
 
 ## Seen (2026-12-03)
 
