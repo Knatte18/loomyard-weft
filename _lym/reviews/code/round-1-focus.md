@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "Armed script lifetime (internal/kwinplace/arm.js, arm.go, runner.go, prelaunch.go, flow.go, internal/reedcli/armwindowchild.go, window.go, internal/machinecli): trace every path from load to unload, including a failed or timed-out arm-window call, a failed launch, a placement that never starts or exits early, a window that never appears, and a later script run. Can a script stay loaded in KWin with nothing left to unload it, and do the script-lock waits fit inside the opener's bound on the arm verb?"
+  - "Window matching in arm.js: which windows can the title match claim (substring match, other Konsole windows with the same or a containing title, several arms loaded at once), what happens to the added and captionChanged connections after a claim or an unload, and does setting desktops and output at that point agree with what the placement after the launch expects?"
+  - "Free-tile planning (planner.go, snapshot.go, query.js, apply.js): check the answer key's rule case by case, including the unsplit root tile as one tile, reading order, minimized and foreign windows, the window's own current tile, spill from the start desktop, every desktop full, and no tile being built, split, removed or resized. Check that the pre-launch plan and the plan under the placement lock agree on inputs."
+  - "Retile, watch and seating (retile.go, watch.go, seat.go, report.go, places.go): can a window be moved that should stay, two windows be told into one tile, or a home, order key or last-seen desktop be recorded wrongly so that a later report rehomes a window? Does seating after a close match 'a window that closes leaves its tile free ... and no window moves to fill it' as the amended entry reads it? What happens on a busy script lock or a cancelled context?"
+  - "Compatibility and merge danger: the retired desktop.tiling keys (internal/desktophook), the retile envelope key change, the new hidden verb and the --armed flag between binaries of different versions, and any record or state format change. Does the two-way door and the one-word blast radius in _lym/landing/summary.md cover what the diff can break, and does each claim there hold against the diff?"
+  - "Removed and rewritten tests in internal/kwinplace, internal/reedcli and internal/machinecli: was an assertion in a surviving behaviour dropped or widened, and does any critical new behaviour (arm unload, keeping one script loaded past its run, seating records) lack a test that would catch its break?"
+  - "Docs and repository rules: do docs/overview.md, the package doc.go files, template.yaml and command help describe the new rule with nothing left about grids, minimum tile size, spill or desktop creation, and does the diff follow the repository's constraints document for a new CLI verb and a retired config key?"
+---
+
+The review key is the decision record alone: its `## Goal` board body, with no added entries.
+Its open point, whether `windowAdded` fires before the first frame, needs a live session,
+so the code review settles only what the script does when KWin adds the window.
