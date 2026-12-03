@@ -451,28 +451,6 @@
       "project": "fix-wave"
     },
     {
-      "id": 2227,
-      "handle": "T4",
-      "slug": "broad-tests-loomcli",
-      "title": "loomcli: broad flow tests in place of narrow ones",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "loom",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Cut internal/loomcli tier1 time with fabricengine-style broad tests, measured before and after",
-      "body": "## Why\n\n`internal/fabricengine` replaced its narrow tests with a few broad flow tests and moved its rules into table rows of a pure core,\nand its `tier1` package time fell from 155 s to about 6 s (`docs/research/speed/fabric-engine-redesign-2026-12.md`).\n`internal/loomcli` is among the slowest packages the gate exempts from its time budget (`package_budget_exempt` in the hub's `gate.yaml`, 235 s).\nThis task gives it the same cut, under `PATTERN-test-speed`'s Test economy.\n\n## What to do\n\n- Measure the package's `tier1` time before the change: three runs of\n  `lym gate test --host local --tier 1 --no-carry ./internal/loomcli -- -count=1`, median of the package time.\n- Replace the package's narrow tests that start real processes, repositories or runs with a few broad flow tests\n  through its exported verbs, one per family of behaviour.\n- A rule whose corners need tests moves into a pure function or table, tested by rows at tier 0,\n  where it does not already live in such a part.\n- Keep any test that guards against data loss or corrupted state, or that pins a bug that broke before.\n- Measure again the same way, after.\n- Lower the package's `package_budget_exempt` row to the measured time with headroom, or remove it when the package fits the default budget,\n  with `lym config gate` from the prime: say so to the parent, which makes that change.\n\n## Report\n\nThe change description gives the before and after medians, the top-level test count before and after,\nand a list of the behaviours the deleted tests pinned that neither a broad test nor a table row still reaches.\n\n## Run cap\n\nSix timing runs of the package: three before, three after, each `--host local`; one rerun of a run that fails for a reason outside the change.\n",
-      "status": "done",
-      "created": "2026-12-03T13:15:40Z",
-      "revised": "2026-12-03T13:15:40Z",
-      "released": "2026-12-03T13:15:47Z"
-    },
-    {
       "id": 2228,
       "handle": "P1",
       "slug": "farm-dotnet-proof",
@@ -549,13 +527,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "broad-tests-loomcli"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Darn bundle of fabric work (operator, 2026-12-03: mix everything together for fewer runs).\nFix the slug bug first, then cut the tests of both packages.\n\n# Part: fabric-colleague-branch-slug\n\n### Seen (F11 of `fabric-branch-and-handle`'s code review, 2026-12-03)\n\n`SlugOfBranch` reads any branch through its last slash as the slug, to recognise pairs made under another machine's prefix.\nSo a checked-out colleague branch whose last segment equals the slug, such as `knut/\u003cslug\u003e`, reads as the pair's own:\nthe pair's removal hands that branch's origin delete over, kept only while unlanded,\nand leaves the slug's real own branches behind.\n\n### Idea\n\n`inspectPair` in `internal/fabricengine/remove.go` treats the warp branch as the pair's own\nonly when `pairBranchNames(t.cfg, slug)` holds it or its records branch exists locally or on origin,\nand otherwise takes the own-branch path.\n\n# Part: broad-tests-fabriccli\n\n### Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n### Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n\nThe same cut applies to `internal/pairteardown`.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-03T13:06:05Z",
       "revised": "2026-12-03T13:39:40Z",
       "released": "2026-12-03T13:39:45Z",
@@ -575,13 +551,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "broad-tests-loomcli"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Darn bundle of reed work (operator, 2026-12-03: mix everything together for fewer runs).\nAdd the button first, then cut the tests of both packages.\n\n# Part: reed-autonomy-button\n\n### Idea (operator, 2026-12-03)\n\nReed's status line gets an autonomy button beside its `slack` and `away` buttons.\nIt shows the hub's `beam.autonomy` level and steps it on click, off, on and full,\nso the operator can turn on full autonomy in the evening with one click and walk away.\nA click writes the setting through `lym config beam`, as a hand edit would, so the change is committed and the orch sees it.\n\n# Part: broad-tests-reedengine\n\n### Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n### Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n\nThe same cut applies to `internal/reedcli`.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-IDE",
       "created": "2026-12-03T11:48:32Z",
       "revised": "2026-12-03T13:39:41Z",
       "released": "2026-12-03T13:39:46Z",
@@ -601,9 +575,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "broad-tests-loomcli"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Darn bundle (operator, 2026-12-03: mix everything together for fewer runs).\nThe cut below applies to `internal/hubreconcile` and `internal/farmlisten`, one after the other.\n\n# Part: broad-tests-hubreconcile\n\n### Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n### Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n",

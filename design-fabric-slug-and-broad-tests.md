@@ -1,8 +1,6 @@
 # Fabric: colleague-branch slug fix, and broad flow tests in fabriccli and pairteardown
 
-`fabric-slug-and-broad-tests` · Task · bug, enhancement, fabric, testkit · starting · Worktree-Create
-
-Depends on: [`broad-tests-loomcli`](design-broad-tests-loomcli.md)
+`fabric-slug-and-broad-tests` · Task · bug, enhancement, fabric, testkit · running · Darn-Write
 
 Darn bundle of fabric work (operator, 2026-12-03: mix everything together for fewer runs).
 Fix the slug bug first, then cut the tests of both packages.
