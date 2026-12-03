@@ -1,45 +1,46 @@
-# landingshed: landing batch take and bisect rules as pure functions
+# landingshed: pure take, stand, gate-verdict and bisect batch rules
 
 The landing batch's take and bisect steps in `internal/landingshed/finalize_batch.go` mixed their decisions with queue, seam and gate reads.
 They had no fast table tests.
 This change moves each decision into a function that does no reads, and leaves the reads in the existing methods.
-It covers each new function with a table test.
-Landing behaviour does not change.
+Each new function has a table test.
+The take, stand, gate and bisect decisions do not change; the cancel checks in `takeBatch` move, as described below.
 
 ## What moved
 
 - `takeBatchEntries` is the take rule.
   It puts the caller's own entry first, then other runs' entries with no outcome that stand, in join order, up to the batch size.
-  It stops asking whether a run stands once the batch is full.
-  `takeBatch` now passes it a callback that does the reads: cancellation, owner liveness, building the member's seams and `stands`.
-- `memberStands` decides from `standFacts` whether a queued run still stands.
-  A run does not stand when its owner is gone, a pause covers it or its task branch is off its entry's head.
-  `batchMember.stands` and `atEntryHead` read the facts in the same order as before, stop at the first one that leaves the run out, and ask `memberStands`.
-- `judgeBatchGate` maps a batch gate's result and reason to a verdict: passed, unjudged, budget-only or blames a run.
-  Both `leadBatch` and `bisectBatch` switch on it, so the two share one order of checks.
-- `chainBisection` holds the bisection's state: the longest passing prefix and the shortest failing one.
-  `next` names the prefix to gate, `record` takes the verdict, and `culprit` and `landable` give the result.
-  `bisectBatch` keeps the gate runs, the outcome writes and the landing.
+  It asks the `stands` callback of each candidate in turn, stops asking once the batch is full, and returns the callback's error.
+  `takeBatch` supplies a callback that does the cancel check, the owner check, building the run's seams and `batchMember.stands`.
+- `memberStands` with `standFacts` is the stand rule: a run does not stand when its owner is gone, a pause covers it,
+  or its task branch is off the head its entry names.
+  A fact not yet read holds its zero value and is never a reason to leave the run out,
+  so `batchMember.stands` and `atEntryHead` still stop reading at the first fact that leaves the run out.
+- `judgeBatchGate` maps a batch gate's result to `batchGatePassed`, `batchGateUnjudged`, `batchGateBudgetOnly` or `batchGateBlames`.
+  `leadBatch` and `bisectBatch` both switch on it instead of repeating the `Unjudged` and `BudgetOnly` checks.
+- `chainBisection` holds the longest passing and shortest failing prefix of the chain.
+  It offers `next`, `record`, `culprit` and `landable`, and `bisectBatch` drives the loop with them.
 
 ## Tests
 
-`finalize_batch_test.go` gains one tier0 table test per rule, beside the existing `memberMayLand` test:
-
-- `TestMemberStands_LeavesOutEveryCause`: each cause, and a run with nothing read yet.
-- `TestTakeBatchEntries_TakesStandingRunsInJoinOrder`: join order with the own entry first, entries with an outcome skipped, the size cap, no `stands` call once the batch is full, and a returned error.
-  It also covers a batch in which one run does not stand and the runs after it are still taken.
-  No existing test covered that case.
-- `TestJudgeBatchGate_VerdictPerResult`: each verdict.
-  An unjudged result wins over budget findings, and budget findings beside other failures blame a run.
-- `TestChainBisection_FindsFirstFailingCommit`: the prefixes gated, the culprit and the landable prefix for chains of two to eight commits.
+- `finalize_batch_test.go` gains tier0 table tests for `memberStands`, `takeBatchEntries`, `judgeBatchGate` and `chainBisection`.
+  The take rows include one run left out while the others are taken, and a full batch that stops asking.
+  The bisection rows pin the prefixes gated for chains of two, four, five and eight commits.
+- `finalize_queue_integration_test.go` gains a flow case in `TestFinalizeQueue_LeavesOutAMember`:
+  a run whose fixer changes its work at landing is left out while the other two members land.
+  That batch remains the one flow test.
 
 ## Design decisions
 
-- The take rule gets its "stands" answer from a callback instead of a precomputed list of facts.
-  The rule must stop asking once the batch is full, so no reads are made for runs it will not take.
-- `standFacts` marks the head as read with its own flag instead of treating an empty head as unread.
-  This keeps the old comparison exact: an empty head read from a branch still leaves the run out.
-- The loomcli landing-queue integration test stays the one flow test of a batch.
+- `takeBatch` checks the cancel error inside the `stands` callback, so only for candidates the take rule asks about,
+  and once more after `takeBatchEntries` returns.
+  The old loop checked it for every entry, including those skipped by slug, outcome or batch size, and had no check after the loop.
+  A cancelled context still returns the cancel error, but the points at which it is noticed differ.
+- Seams are built only for a candidate whose owner lives, as before, and kept per slug for the runs taken.
+
+## To check by hand
+
+Nothing outstanding beyond running the new tier0 tests and the loomcli finalize queue flow test.
 
 ## Merge danger
 
