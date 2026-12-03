@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 10:40 UTC; every age below is as of then.
+Rendered 2026-12-03 10:42 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -19,7 +19,7 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 29% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 64% |
-| `B [2]` | 5h 58% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 92% · 7d 19% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 33% |
+| `B [2]` | 5h 58% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 88% · 7d 19% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 32% |
 | Fresh session's account | `A [1]`: admits the session; total 0.49: weekly_spend 0.49 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -35,7 +35,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn | Darn-Write | neve | `A [1]` | 2h<br>6m | desktop, termwindow |
+| T3 | **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn | Darn-Write | neve | `A [1]` | 2h<br>9m | desktop, termwindow |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (3)
 
@@ -101,7 +101,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 1d<br>22h | tools |
+| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 1d<br>23h | tools |
 
 ## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (3)
 
@@ -111,7 +111,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Farm: loom resume misses the driver that start spawned** | [`farm-resume-driver-live`](design-farm-resume-driver-live.md) | darn | Code-Burler-Fix | neve | `A [1]` | 14m<br>7m | farm, loom |
+| T1 | **Farm: loom resume misses the driver that start spawned** | [`farm-resume-driver-live`](design-farm-resume-driver-live.md) | darn | Code-Bouncer | neve | `A [1]` | 16m<br>10m | farm, loom |
 | T9 | **Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | darn | Code-Burler-Fix | neve | `B [2]` | 1d<br>2h | farm, gate, docs |
 
 ### Layer A (1)
@@ -128,13 +128,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Study: halts per landed run on the current build**<br>• Repeat the 2026-11-27 stop-class count on runs landed since the fixes | [`stop-classes-remeasure`](design-stop-classes-remeasure.md) | darn · docs | Darn-Write | neve | `A [1]` | 1h<br>6m | batten, arbiter |
+| T2 | **Study: halts per landed run on the current build**<br>• Repeat the 2026-11-27 stop-class count on runs landed since the fixes | [`stop-classes-remeasure`](design-stop-classes-remeasure.md) | darn · docs | Darn-Write | neve | `A [1]` | 1h<br>8m | batten, arbiter |
 
 ### Research (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm, home LAN and away, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) | T9 |  | 38m<br>5m | farm |
+| R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm, home LAN and away, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) | T9 |  | 40m<br>8m | farm |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  |  | 2w<br>2w | shuttle |
 
 ### Bugs (4)
@@ -142,9 +142,9 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) |  | 2h<br>2h | orch, shuttle |
-| B2 |  | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) |  | 1h<br>56m | dobby, fabric |
-| B3 |  | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) |  | 56m<br>56m | config, workspaces |
-| B4 |  | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) |  | 5m<br>5m | drift, arbiter |
+| B2 |  | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) |  | 1h<br>58m | dobby, fabric |
+| B3 |  | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) |  | 58m<br>58m | config, workspaces |
+| B4 |  | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) |  | 7m<br>7m | drift, arbiter |
 
 ### Enhancements (6)
 
