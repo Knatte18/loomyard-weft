@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-03 15:22 UTC; every age below is as of then.
+Rendered 2026-12-03 15:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,19 +10,19 @@ Autonomy **on** · PR setting **off** · Window _next_ (machine) · Max runs **7
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>40m | reed, termwindow |
+| T2 | **Board README publishes the farm address and account usage**<br>• The rendered board README in a public Bolt repo shows the farm listen address and per-machine details | [`readme-public-machine-details`](design-readme-public-machine-details.md) | darn | starting · Worktree-Create | neve |  | 24m<br>9m | board, farm |
 | T17 | **hubreconcile and farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md) | darn | Code-Burler-Review | neve | `A [1]` | 1h<br>1h | testkit, reconcile, farm |
 
-## Ready (2)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Board README publishes the farm address and account usage**<br>• The rendered board README in a public Bolt repo shows the farm listen address and per-machine details | [`readme-public-machine-details`](design-readme-public-machine-details.md) | darn |  | 1 |  | 23m<br>9m | board, farm |
-| T3 | **Hub event record pushes local config values to Bolt**<br>• Config events copy machine and local layer values into the pushed Bolt record | [`event-record-local-config-values`](design-event-record-local-config-values.md) | darn |  | 2 |  | 23m<br>9m | config, report |
+| T3 | **Hub event record pushes local config values to Bolt**<br>• Config events copy machine and local layer values into the pushed Bolt record | [`event-record-local-config-values`](design-event-record-local-config-values.md) | darn |  | 1 |  | 24m<br>9m | config, report |
 
 ## Research (2)
 
@@ -46,7 +46,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 8h<br>7h | board, testkit |
 | E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 6h<br>6h | claude |
-| E5 |  | **Tier0 table tests for the landing batch take and bisect rules**<br>• The landing batch take and bisect rules have no tier0 table tests; the judge rule is built | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) |  |  | 1h<br>24m | landing |
+| E5 |  | **Tier0 table tests for the landing batch take and bisect rules**<br>• The landing batch take and bisect rules have no tier0 table tests; the judge rule is built | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) |  |  | 1h<br>25m | landing |
 | E6 |  | **Settable waits in the farm subprocesses for gatecli tests**<br>• gatecli farm flow tests sit out real waits in the farm subprocesses that no test seam reaches | [`gatecli-farm-flow-waits`](design-gatecli-farm-flow-waits.md) |  |  | 9m<br>9m | gate, farm |
 
 ## Features (1)
