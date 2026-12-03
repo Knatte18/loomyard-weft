@@ -65,12 +65,17 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 Owner `neve`
 
-### Ready (2)
+### Running (1)
+
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **dobbyengine.LookupWindowPlacement is reached by no main**<br>• Upkeep test names the function: only tests call it | [`lookupwindowplacement-dead`](design-lookupwindowplacement-dead.md) | darn | starting · Worktree-Create | neve |  | 13m<br>0m | dobby |
+
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **dobbyengine.LookupWindowPlacement is reached by no main**<br>• Upkeep test names the function: only tests call it | [`lookupwindowplacement-dead`](design-lookupwindowplacement-dead.md) | darn |  | 1 |  | 13m<br>0m | dobby |
-| T2 | **gate test --host farm stays local for a shared_build tier with no notice**<br>• A --host farm call on a shared_build tier runs locally and says nothing | [`farm-host-silent-local`](design-farm-host-silent-local.md) | darn |  | 2 |  | 1h<br>0m | gate, farm |
+| T2 | **gate test --host farm stays local for a shared_build tier with no notice**<br>• A --host farm call on a shared_build tier runs locally and says nothing | [`farm-host-silent-local`](design-farm-host-silent-local.md) | darn |  | 1 |  | 1h<br>0m | gate, farm |
 
 ### Research (2)
 
