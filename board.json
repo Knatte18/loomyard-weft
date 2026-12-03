@@ -638,6 +638,30 @@
       "body": "## Seen (F11 of `fabric-branch-and-handle`'s code review, 2026-12-03)\n\n`SlugOfBranch` reads any branch through its last slash as the slug, to recognise pairs made under another machine's prefix.\nSo a checked-out colleague branch whose last segment equals the slug, such as `knut/\u003cslug\u003e`, reads as the pair's own:\nthe pair's removal hands that branch's origin delete over, kept only while unlanded,\nand leaves the slug's real own branches behind.\n\n## Idea\n\n`inspectPair` in `internal/fabricengine/remove.go` treats the warp branch as the pair's own\nonly when `pairBranchNames(t.cfg, slug)` holds it or its records branch exists locally or on origin,\nand otherwise takes the own-branch path.\n",
       "created": "2026-12-03T13:06:05Z",
       "revised": "2026-12-03T13:06:05Z"
+    },
+    {
+      "id": 2225,
+      "handle": "E8",
+      "slug": "broad-tests-slow-packages",
+      "title": "Broad flow tests for the packages exempt from the test time budget",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "testkit",
+        "gate",
+        "loom",
+        "reed",
+        "fabric",
+        "reconcile",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Give the slow packages fabricengine’s cut: narrow tests become a few broad flow tests, rules become tier-0 table rows",
+      "body": "## Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThis applies `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split,\nand scribe's testing skill already asks for it (expensive tests drive broad flows; a rule's corners move into cheap code).\n\nThe packages the gate exempts from its time budget, in the hub's `gate.yaml` `package_budget_exempt`,\nhave not had the same cut: `internal/gatecli`, `internal/loomcli`, `internal/reedengine`, `internal/reedcli`,\n`internal/fabriccli`, `internal/pairteardown`, `internal/hubreconcile` and `internal/farmlisten`.\n\n## Idea\n\nEach of those packages gets the same cut, one package per task, so each run is measured alone:\nits narrow tests over real processes or repositories are replaced by a few broad flow tests through its exported API,\nand a rule that needs corners tested moves into a pure part tested by table rows at tier 0.\nThe run measures the package's `tier1` time before and after, with `--host local`,\nand lowers or removes the package's `package_budget_exempt` row.\nThe deleted tests' file list is skimmed for a behavior that has neither a broad test nor a table row and that is wanted kept.\n",
+      "created": "2026-12-03T13:13:42Z",
+      "revised": "2026-12-03T13:13:42Z"
     }
   ],
   "prime_owner": "neve",
