@@ -30,6 +30,12 @@ The change description states the cause found.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): No test seam: the defect depends on the host's Claude account registry
+
+Decision: The fix changes the test only: its lym verbs run with loggedInAccountEnv, as smoke_driverstrand_test does. Red-first on Neve sees the changed test pass on the merge base, and that is accepted.
+
+Rationale: On the farm the runner's HOME holds no Claude account, so Discussion-Write's launch failed at once, the driver exited and resume spawned a new one. Neve has logged-in accounts, so no test reaches the defect there; the fixed test passes 3/3 on the farm.
+
 ## Constraints
 
 ## Auto-mode assumptions
