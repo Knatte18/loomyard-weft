@@ -1,0 +1,17 @@
+{
+  "slug": "flake-loomcli-recordseed-stuck",
+  "handle": "T11",
+  "title": "Flaky: loomcli RecordSeedStuck resume runs Discussion (Tapestry)",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b418ef0ce3380f9c3205b2078807a630a55fc151",
+  "landing_time": "2026-12-03T19:38:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
