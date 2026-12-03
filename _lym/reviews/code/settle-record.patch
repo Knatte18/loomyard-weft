@@ -1,0 +1,918 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 2c013a8b7..ab950f190 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -340,6 +340,8 @@ An agent that asked in its pane instead reaches you as a hold notice; answer it
+ A session the operator chose to sit in, an interactive Discussion, PR-Review, sampler or `drift.judge_interactive` judge, asks the operator in its pane.
+ A checkout you make for a run's agent, such as one of an older commit for a before measurement, stays until the run's Code-Review loop ends, whatever the agent reports:
+ a review fix that changes the measured code makes the measurement stale, and its redo needs the checkout.
++Make that checkout a worktree of its own, and never plan or grant a call that detaches HEAD in the run's code worktree:
++a code worktree off its branch cannot be pushed, so the run's push waits until the branch is checked out again.
+ 
+ ## Briefing a row's agent
+ 
+diff --git a/contracts/stencils/darn/darn-fragment-make-change-gated.md b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+index 0b6402a16..1ad63fef3 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change-gated.md
++++ b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+@@ -53,6 +53,7 @@
+    fall outside these rules.
+    Before any of them, ask your parent with `lym creel post --parent --expect-reply "<text>"`,
+    naming every call you plan and their count, then end your turn to wait.
++   A measurement of an older commit never detaches HEAD in your worktree: ask your parent for a checkout of that commit outside it.
+    Run only the calls your parent's answer allows, within the limits it sets, one at a time in the foreground.
+    Run them in this session: no subagent runs them.
+    The verify gate's test of your committed tree is none of these calls and still runs.
+diff --git a/contracts/stencils/darn/darn-fragment-make-change.md b/contracts/stencils/darn/darn-fragment-make-change.md
+index ad223d2f8..bc90ac7e9 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change.md
++++ b/contracts/stencils/darn/darn-fragment-make-change.md
+@@ -26,6 +26,7 @@
+    fall outside these rules.
+    Before any of them, ask your parent with `lym creel post --parent --expect-reply "<text>"`,
+    naming every call you plan and their count, then end your turn to wait.
++   A measurement of an older commit never detaches HEAD in your worktree: ask your parent for a checkout of that commit outside it.
+    Run only the calls your parent's answer allows, within the limits it sets, one at a time in the foreground.
+    Run them in this session: no subagent runs them.
+    The gate run after the last edit of each commit still follows for the entry's code or committed results.
+diff --git a/internal/adoptcli/deps.go b/internal/adoptcli/deps.go
+index d54b91a22..424fd6c9c 100644
+--- a/internal/adoptcli/deps.go
++++ b/internal/adoptcli/deps.go
+@@ -100,7 +100,8 @@ func hubDepsAs(prime *lymcwd.Location, machine func() (string, error)) (adoptDep
+ 			return takeOverRun(prime, machine, slug, subject)
+ 		},
+ 		CatchUp: func() error {
+-			_, err := dobbyengine.CatchUp(battencli.HubCatchUp(prime, func() ([]string, error) { return battencli.HubRunSlugs(prime) }))
++			report, err := dobbyengine.CatchUp(battencli.HubCatchUp(prime, func() ([]string, error) { return battencli.HubRunSlugs(prime) }))
++			battencli.TellDetachedRuns(prime, report.Detached)
+ 			return err
+ 		},
+ 		MoveInProgress: func(worktree string) (string, bool, error) {
+diff --git a/internal/adoptcli/testmain_test.go b/internal/adoptcli/testmain_test.go
+index 5623463e7..64f9650f5 100644
+--- a/internal/adoptcli/testmain_test.go
++++ b/internal/adoptcli/testmain_test.go
+@@ -1,18 +1,31 @@
+ // testmain_test.go runs the package's tests under the hermetic git environment and tmuxkit.Main,
+ // so the hub-backed integration test never reaches the operator's gitconfig,
+ // and every temp file lives in the process run directory.
++// HOME points at a home of its own that holds one Claude login.
+ 
+ package adoptcli
+ 
+ import (
++	"fmt"
+ 	"os"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
++	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+ 
++// TestMain seeds the test home before any test reads an account,
++// so an adopted worktree on auto resolves to account 1 whatever accounts the machine running the tests registers.
+ func TestMain(m *testing.M) {
+ 	gitkit.HermeticGitEnv()
++	if err := accountkit.SeedHome(); err != nil {
++		fmt.Fprintf(os.Stderr, "adoptcli: %v\n", err)
++		if err := lymtemp.Remove(); err != nil {
++			fmt.Fprintf(os.Stderr, "adoptcli: %v\n", err)
++		}
++		os.Exit(1)
++	}
+ 	os.Exit(tmuxkit.Main(m))
+ }
+diff --git a/internal/battencli/arm.go b/internal/battencli/arm.go
+index e83285837..02788ff97 100644
+--- a/internal/battencli/arm.go
++++ b/internal/battencli/arm.go
+@@ -789,6 +789,7 @@ func (c *battenCLI) pausedExtras() map[string]any {
+ // Under --continue-pass, refuseContinuePass runs first,
+ // and a run it lets through skips the catch-up, the act rule, the owner pre-flight and the reopening:
+ // the run is one dobby already drives, and the pass is not a resume.
++// Such a pass still reads whether the run's code worktree is detached, and tells the run's parent of a detach.
+ // Any other pass runs the catch-up of its own run before the act rule answers.
+ // Under --resume-parked, refuseResumeParked runs before the catch-up, and the act rule sets the park aside.
+ //
+@@ -799,6 +800,7 @@ func (c *battenCLI) battenPreRun(ctx context.Context) error {
+ 		if err := c.refuseContinuePass(); err != nil {
+ 			return err
+ 		}
++		c.noticeContinuePassDetach()
+ 	} else {
+ 		if c.resumeParked {
+ 			if err := c.refuseResumeParked(); err != nil {
+diff --git a/internal/battencli/catchup.go b/internal/battencli/catchup.go
+index e9f5d247b..5ad14e09a 100644
+--- a/internal/battencli/catchup.go
++++ b/internal/battencli/catchup.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/tendercli"
+ )
+ 
+@@ -47,6 +48,7 @@ func (r *catchUpRefusal) Unwrap() error { return r.err }
+ // A catch-up that failed refuses the pass with nothing acted on, naming the way forward:
+ // an unreachable origin and a registration refusal each name their own, and any other failure names its error.
+ // A run the catch-up handed over to the machine that owns it is refused as owned elsewhere.
++// A run the catch-up left waiting on its detached code worktree is told to the run's parent and refuses nothing here.
+ func (c *battenCLI) catchUpRun() error {
+ 	if c.catchUp == nil {
+ 		return nil
+@@ -55,12 +57,96 @@ func (c *battenCLI) catchUpRun() error {
+ 	if err != nil {
+ 		return c.catchUpFailure(err)
+ 	}
++	c.noticeDetached(slices.Contains(report.Detached, c.slug))
+ 	if slices.Contains(report.HandedOver, c.slug) {
+ 		return c.handedOverRefusal()
+ 	}
+ 	return nil
+ }
+ 
++// noticeContinuePassDetach tells the run's parent once of a detached HEAD in the run's code worktree.
++// It reads the worktree itself, for a pass that runs no catch-up.
++// A read that fails is logged and neither tells nor forgets anything.
++// A nil codeDetached seam, which only a hand-populated receiver has, reads nothing.
++func (c *battenCLI) noticeContinuePassDetach() {
++	if c.codeDetached == nil {
++		return
++	}
++	detached, err := c.codeDetached()
++	if err != nil {
++		logger.Warn("battencli: whether the code worktree is detached does not read", "slug", c.slug, "cause", err)
++		return
++	}
++	c.noticeDetached(detached)
++}
++
++// noticeDetached tells the run's parent, once per detach, that the run's code worktree has a detached HEAD.
++// detached reports whether the latest read found it so; false forgets an earlier notice, so a later detach is told again.
++// A nil detachNotice seam, which only a hand-populated receiver has, tells nothing.
++func (c *battenCLI) noticeDetached(detached bool) {
++	if c.detachNotice == nil {
++		return
++	}
++	noticeOncePerDetach(c.location, c.slug, detached, func() (bool, error) {
++		return c.detachNotice(detachedRunLine(c.slug))
++	})
++}
++
++// TellDetachedRuns tells the parent of each run of slugs, once per detach, that the run's code worktree is detached.
++// A notice that does not go out is logged and fails nothing.
++func TellDetachedRuns(prime *lymcwd.Location, slugs []string) {
++	for _, slug := range slugs {
++		noticeOncePerDetach(prime, slug, true, func() (bool, error) {
++			return notifyRunParent(prime, slug, detachedRunLine(slug))
++		})
++	}
++}
++
++// detachedRunLine words the notice of the run slug whose code worktree is detached.
++func detachedRunLine(slug string) string {
++	return fmt.Sprintf("batten: the code worktree of %[1]s has a detached HEAD, so its push or hand-over waits; way forward: check the task branch out again in that worktree; a later push of the run then sends what it owes, and `lym batten run %[1]s` hands over a run another machine owns", slug)
++}
++
++// detachedNoticeFile is the file in a run's scratch directory that stands once the notice of its detach went out.
++const detachedNoticeFile = "detach-notice-posted"
++
++// noticeOncePerDetach calls post for a detached run of slug unless a notice of this detach already went out.
++// It records a notice that post reports posted.
++// detached false forgets the record, so a later detach is posted again; post is then not called and may be nil.
++// Every failure is logged and none is returned, and a notice that did not go out is tried again at the next call.
++func noticeOncePerDetach(prime *lymcwd.Location, slug string, detached bool, post func() (posted bool, err error)) {
++	marker := filepath.Join(shedrun.ScratchDir(prime, slug), detachedNoticeFile)
++	if !detached {
++		if err := os.Remove(marker); err != nil && !errors.Is(err, fs.ErrNotExist) {
++			logger.Warn("battencli: the record of the detach notice was not removed", "slug", slug, "cause", err)
++		}
++		return
++	}
++	told, err := markerExists(marker)
++	if err != nil {
++		logger.Warn("battencli: the record of the detach notice is unreadable, so no notice is posted", "slug", slug, "cause", err)
++		return
++	}
++	if told {
++		return
++	}
++	posted, err := post()
++	if err != nil {
++		logger.Warn("battencli: the detach notice was not posted", "slug", slug, "cause", err)
++		return
++	}
++	if !posted {
++		return
++	}
++	err = os.MkdirAll(filepath.Dir(marker), 0o755)
++	if err == nil {
++		err = os.WriteFile(marker, nil, 0o644)
++	}
++	if err != nil {
++		logger.Warn("battencli: the posted detach notice was not recorded, so it is posted again", "slug", slug, "cause", err)
++	}
++}
++
+ // catchUpFailure words the refusal of a pass whose catch-up returned err.
+ func (c *battenCLI) catchUpFailure(err error) error {
+ 	rerun := "lym batten run " + c.slug
+@@ -123,11 +209,13 @@ func (c *battenCLI) ownerAndSubject() (owner, subject string, ok bool) {
+ // FetchRun fetches a run's pair, or the prime's records branch for a run with no pair here.
+ // A pair directory that is no registered linked worktree is a run with no pair here, and no git command runs in it.
+ // ReadRun reads the run's owner and whether this machine holds commits of it origin lacks.
++// It also reads whether the pair's code worktree has a detached HEAD with no detach marker.
+ // PushOwed pushes the prime's records and then the pair, and a push that hands the run over reads as done.
+ // An owed push, and a records commit a landing holds back, are left to the pusher it starts.
+ // Launcher names the hub's board directory and recorded shortname.
+ // The catch-up removes the hub's desktop launcher once this machine owns nothing there.
+ // A hub with no shortname keeps none.
++// NoticeDetachOnce keeps one record per detach of a run, which every notice of that detach in the hub shares.
+ func HubCatchUp(prime *lymcwd.Location, runs func() ([]string, error)) dobbyengine.CatchUpDeps {
+ 	shortname, _ := fabricengine.ReadShortname(fabriclayout.BoltDir(prime.HubPath))
+ 	pushSeams := catchUpPushSeams{
+@@ -149,6 +237,9 @@ func HubCatchUp(prime *lymcwd.Location, runs func() ([]string, error)) dobbyengi
+ 			return pairteardown.HandOverOwnedElsewhere(prime, slug, owner, pairteardown.RunPush{})
+ 		},
+ 		ApplyPauseIntents: func(slugs []string) error { return tendercli.PauseIntentEntries(prime, slugs) },
++		NoticeDetachOnce: func(slug string, detached bool, post func() (bool, error)) {
++			noticeOncePerDetach(prime, slug, detached, post)
++		},
+ 	}
+ }
+ 
+@@ -252,11 +343,14 @@ func fetchRunForCatchUp(prime *lymcwd.Location, slug string) error {
+ }
+ 
+ // readRunForCatchUp reads the owner of the run of slug and whether this machine holds commits of it origin lacks.
++// A pair here whose code worktree has a detached HEAD and no detach marker reads Detached:
++// a detach marker means lym's own detach, whose push already leaves the code side owed.
+ func readRunForCatchUp(prime *lymcwd.Location, slug string) (dobbyengine.CatchUpRun, error) {
+ 	_, inputs, err := pairteardown.ReadRun(prime, slug)
+ 	if err != nil {
+ 		return dobbyengine.CatchUpRun{}, err
+ 	}
++	run := dobbyengine.CatchUpRun{Owner: inputs.Owner, OwnedElsewhere: inputs.OwnedElsewhere}
+ 	pair, stands, err := catchUpPair(prime, slug)
+ 	if err != nil {
+ 		return dobbyengine.CatchUpRun{}, err
+@@ -264,6 +358,9 @@ func readRunForCatchUp(prime *lymcwd.Location, slug string) (dobbyengine.CatchUp
+ 	sides := []string{fabricengine.RecordsWorktree(prime)}
+ 	if stands {
+ 		sides = append(sides, fabricengine.RecordsWorktree(pair), pair.WorktreePath())
++		if run.Detached, err = detachedByHand(pair); err != nil {
++			return dobbyengine.CatchUpRun{}, err
++		}
+ 	}
+ 	for _, side := range sides {
+ 		ahead, err := gitrepo.New(side).HasUnpushed()
+@@ -271,10 +368,29 @@ func readRunForCatchUp(prime *lymcwd.Location, slug string) (dobbyengine.CatchUp
+ 			return dobbyengine.CatchUpRun{}, fmt.Errorf("read whether %s holds commits origin lacks: %w", side, err)
+ 		}
+ 		if ahead {
+-			return dobbyengine.CatchUpRun{Owner: inputs.Owner, OwnedElsewhere: inputs.OwnedElsewhere, Ahead: true}, nil
++			run.Ahead = true
++			return run, nil
+ 		}
+ 	}
+-	return dobbyengine.CatchUpRun{Owner: inputs.Owner, OwnedElsewhere: inputs.OwnedElsewhere}, nil
++	return run, nil
++}
++
++// detachedByHand reports whether the code worktree of pair has a detached HEAD with no detach marker.
++func detachedByHand(pair *lymcwd.Location) (bool, error) {
++	detached, marker, err := fabricengine.ReadHeadDetached(pair)
++	if err != nil {
++		return false, err
++	}
++	return detached && !marker, nil
++}
++
++// runDetachedByHand reports whether the pair of slug stands here with a code worktree detached by hand.
++func runDetachedByHand(prime *lymcwd.Location, slug string) (bool, error) {
++	pair, stands, err := catchUpPair(prime, slug)
++	if err != nil || !stands {
++		return false, err
++	}
++	return detachedByHand(pair)
+ }
+ 
+ // catchUpPushSeams carries the reads, the push and the pusher start the catch-up's push step goes through.
+diff --git a/internal/battencli/catchup_integration_test.go b/internal/battencli/catchup_integration_test.go
+index 066d578f2..42808b30f 100644
+--- a/internal/battencli/catchup_integration_test.go
++++ b/internal/battencli/catchup_integration_test.go
+@@ -66,6 +66,32 @@ func TestHubCatchUp(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("A_pair_whose_code_worktree_is_detached_by_hand_is_left_unpushed_and_fails_nothing", func(t *testing.T) {
++		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		alpha := hubforge.AddPair(t, h, "alpha")
++		beta := hubforge.AddPair(t, h, "beta")
++		alphaBranch, betaBranch := fabriclayout.RecordsBranchName(alpha.Branch), fabriclayout.RecordsBranchName(beta.Branch)
++		gitkit.CommitFile(t, h.PairRecordsSibling("alpha"), "alpha.txt", "alpha\n", "alpha transition")
++		betaHead := gitkit.CommitFile(t, h.PairRecordsSibling("beta"), "beta.txt", "beta\n", "beta transition")
++		alphaTipBefore := recordsTip(t, h, alphaBranch)
++		gitkit.Git(t, h.PairCodeWorktree("alpha"), "checkout", "--detach", "HEAD")
++
++		report, err := catchUpOver(h, "alpha", "beta")
++
++		if err != nil {
++			t.Fatalf("CatchUp() error = %v; want nil", err)
++		}
++		if !slices.Equal(report.Pushed, []string{"beta"}) || !slices.Equal(report.OwnedHere, []string{"alpha", "beta"}) {
++			t.Errorf("CatchUp() pushed, owned here = %q, %q; want beta pushed and both owned here", report.Pushed, report.OwnedHere)
++		}
++		if got := recordsTip(t, h, alphaBranch); got != alphaTipBefore {
++			t.Errorf("origin's records tip of alpha = %s; want %s, since its push waits for its branch", got, alphaTipBefore)
++		}
++		if got := recordsTip(t, h, betaBranch); got != betaHead {
++			t.Errorf("origin's records tip of beta = %s; want the local commit %s", got, betaHead)
++		}
++	})
++
+ 	t.Run("A_pair_directory_with_no_worktree_registration_reads_as_no_pair_here", func(t *testing.T) {
+ 		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 		stray := fabricengine.WorktreePath(h.Location, "ghost")
+diff --git a/internal/battencli/catchup_test.go b/internal/battencli/catchup_test.go
+new file mode 100644
+index 000000000..30785c742
+--- /dev/null
++++ b/internal/battencli/catchup_test.go
+@@ -0,0 +1,81 @@
++// catchup_test.go pins the once-per-detach notice about a run whose code worktree is detached.
++
++package battencli
++
++import (
++	"errors"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestDetachNotice_IsPostedOncePerDetach drives successive reads of one run over one receiver:
++// a pass's catch-up, a pass without one, and the hub's catch-up record, with seams that answer as each step says.
++func TestDetachNotice_IsPostedOncePerDetach(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const (
++		catchUpPass = iota
++		continuePass
++		hubRecord
++	)
++	c := newFakeReceiver(t, nil)
++	record := HubCatchUp(c.location, nil).NoticeDetachOnce
++	steps := []struct {
++		name      string
++		reader    int
++		detached  bool
++		posted    bool
++		postErr   error
++		wantPosts int
++	}{
++		{name: "a failed post refuses nothing", reader: catchUpPass, detached: true, postErr: errors.New("creel refused"), wantPosts: 1},
++		{name: "a notice nobody received is tried again", reader: catchUpPass, detached: true, wantPosts: 2},
++		{name: "the notice goes out", reader: catchUpPass, detached: true, posted: true, wantPosts: 3},
++		{name: "a run still detached is not told again", reader: catchUpPass, detached: true, posted: true, wantPosts: 3},
++		{name: "a pass without a catch-up shares the record", reader: continuePass, detached: true, posted: true, wantPosts: 3},
++		{name: "the hub's catch-up record is the same one", reader: hubRecord, detached: true, posted: true, wantPosts: 3},
++		{name: "a run no longer detached posts nothing", reader: continuePass, posted: true, wantPosts: 3},
++		{name: "a later detach is told again", reader: continuePass, detached: true, posted: true, wantPosts: 4},
++		{name: "a catch-up that lists it no more forgets it", reader: catchUpPass, posted: true, wantPosts: 4},
++		{name: "the detach after that is told", reader: hubRecord, detached: true, posted: true, wantPosts: 5},
++	}
++
++	posts := 0
++	for _, step := range steps {
++		post := func() (bool, error) {
++			posts++
++			return step.posted, step.postErr
++		}
++		c.catchUp = func() (dobbyengine.CatchUpReport, error) {
++			if !step.detached {
++				return dobbyengine.CatchUpReport{}, nil
++			}
++			return dobbyengine.CatchUpReport{Detached: []string{c.slug}}, nil
++		}
++		c.codeDetached = func() (bool, error) { return step.detached, nil }
++		c.detachNotice = func(line string) (bool, error) {
++			if !strings.Contains(line, "the code worktree of some-slug has a detached HEAD") {
++				t.Errorf("%s: notice = %q; want it to name the detached run", step.name, line)
++			}
++			return post()
++		}
++
++		switch step.reader {
++		case catchUpPass:
++			if err := c.catchUpRun(); err != nil {
++				t.Errorf("%s: catchUpRun() = %v; want nil", step.name, err)
++			}
++		case continuePass:
++			c.noticeContinuePassDetach()
++		case hubRecord:
++			record(c.slug, step.detached, post)
++		}
++		if posts != step.wantPosts {
++			t.Errorf("%s: notices posted = %d; want %d", step.name, posts, step.wantPosts)
++		}
++	}
++}
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 7f032b77f..9f64cf1a3 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -280,6 +280,13 @@ type battenCLI struct {
+ 	// catchUp runs the catch-up from origin over this pass's own run, before a pass that is not a continue pass resumes.
+ 	// Nil reads as no catch-up, which only a hand-populated receiver has.
+ 	catchUp func() (dobbyengine.CatchUpReport, error)
++	// detachNotice posts line, the notice of the run's detached code worktree, to the run's parent.
++	// It reports whether the line was posted.
++	// Nil posts nothing, which only a hand-populated receiver has.
++	detachNotice func(line string) (posted bool, err error)
++	// codeDetached reports whether the run's code worktree is detached by hand, for a pass that runs no catch-up.
++	// Nil reads nothing, which only a hand-populated receiver has.
++	codeDetached func() (bool, error)
+ 	// readopt carries the seams that re-make a live pair whose task worktree is gone.
+ 	// A receiver that skips the arm leaves it zero, which reads as no re-adoption.
+ 	readopt readoptSeams
+diff --git a/internal/battencli/continue_pass_test.go b/internal/battencli/continue_pass_test.go
+index 2bc5c5d6b..fc696c966 100644
+--- a/internal/battencli/continue_pass_test.go
++++ b/internal/battencli/continue_pass_test.go
+@@ -133,6 +133,12 @@ func TestBattenPreRun_ContinuePass(t *testing.T) {
+ 				GOOS: "linux",
+ 			}
+ 			c.clientAttached = func() (bool, error) { return false, nil }
++			c.codeDetached = func() (bool, error) { return true, nil }
++			detachNotices := 0
++			c.detachNotice = func(string) (bool, error) {
++				detachNotices++
++				return true, nil
++			}
+ 
+ 			err = c.battenPreRun(context.Background())
+ 
+@@ -140,6 +146,9 @@ func TestBattenPreRun_ContinuePass(t *testing.T) {
+ 				if err != nil {
+ 					t.Fatalf("battenPreRun() = %v; want nil", err)
+ 				}
++				if detachNotices != 1 {
++					t.Errorf("battenPreRun() over a detached code worktree posted %d notices; want 1", detachNotices)
++				}
+ 				if reconciles != 0 || len(commands) != 0 || catchUps != 0 || pusherStarts != 0 {
+ 					t.Errorf("battenPreRun() ran the reconcile %d times, the catch-up %d times, commands %q and the pusher start %d times; want none", reconciles, catchUps, commands, pusherStarts)
+ 				}
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index d2c7dcc24..42b15bb96 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -951,6 +951,12 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 			return dobbyengine.CatchUp(HubCatchUp(location, func() ([]string, error) { return []string{slug}, nil }))
+ 		}
+ 	}
++	if c.detachNotice == nil {
++		c.detachNotice = func(line string) (bool, error) { return notifyRunParent(location, slug, line) }
++	}
++	if c.codeDetached == nil {
++		c.codeDetached = func() (bool, error) { return runDetachedByHand(location, slug) }
++	}
+ 	primeRunLockPath := PrimeRunLock(location)
+ 	primeLock := battenshed.PrimeLock{
+ 		Path: primeRunLockPath,
+diff --git a/internal/dobbyengine/catchup.go b/internal/dobbyengine/catchup.go
+index 81559a1b9..4fa07073d 100644
+--- a/internal/dobbyengine/catchup.go
++++ b/internal/dobbyengine/catchup.go
+@@ -38,6 +38,12 @@ type CatchUpDeps struct {
+ 	// Launcher names the hub's desktop launcher, which the catch-up removes once this machine owns nothing in the hub.
+ 	// Its zero value keeps no launcher.
+ 	Launcher Launcher
++	// NoticeDetachOnce calls post for a detached run unless a notice of this detach already went out.
++	// It records a notice that post reports posted.
++	// detached false forgets the record, and post is then nil.
++	// CatchUp itself never calls it.
++	// A nil NoticeDetachOnce keeps no record, so every post is made.
++	NoticeDetachOnce func(slug string, detached bool, post func() (posted bool, err error))
+ }
+ 
+ // CatchUpRun is what the catch-up reads of one run after the fetch.
+@@ -48,6 +54,9 @@ type CatchUpRun struct {
+ 	OwnedElsewhere bool
+ 	// Ahead reports whether this machine holds commits of the run, on either side, that origin lacks.
+ 	Ahead bool
++	// Detached reports whether the run's code worktree here has a detached HEAD that lym did not make.
++	// The run's push, or its hand-over to the machine owning it, then waits until the branch is checked out again.
++	Detached bool
+ }
+ 
+ // CatchUpReport lists the runs a catch-up touched.
+@@ -57,14 +66,19 @@ type CatchUpReport struct {
+ 	Pushed []string
+ 	// HandedOver are the runs another machine owns, which were handed over.
+ 	HandedOver []string
+-	// OwnedHere are the runs this machine owns, the pushed ones included.
++	// OwnedHere are the runs this machine owns, the pushed ones and the detached ones owned here included.
+ 	OwnedHere []string
++	// Detached are the runs left waiting because their code worktree is detached:
++	// those owned here and ahead of origin, whose push waits, and those owned elsewhere, whose hand-over waits.
++	Detached []string
+ }
+ 
+ // CatchUp brings this machine's view of its runs up to origin's after an absence.
+ // It pulls Bolt and registers this machine, fetches and reads every run, then acts:
+ // a run owned here with commits origin lacks is pushed, a run owned elsewhere is handed over,
+ // and the runs owned here get their pause entries written from their pause intents.
++// A run whose code worktree is detached is neither pushed nor handed over but reported as detached.
++// One run off its branch never fails the catch-up for the others.
+ // Last, it removes the hub's desktop launcher when the pulled board reads that this machine owns nothing in the hub;
+ // a launcher it could not remove is logged and fails nothing.
+ // An unreachable origin at the Bolt pull or a fetch, and a registration refusal, return before any run is acted on.
+@@ -102,12 +116,17 @@ func CatchUp(deps CatchUpDeps) (CatchUpReport, error) {
+ 	for i, slug := range slugs {
+ 		run := runs[i]
+ 		switch {
++		case run.OwnedElsewhere && run.Detached:
++			report.Detached = append(report.Detached, slug)
+ 		case run.OwnedElsewhere:
+ 			if err := deps.HandOver(slug, run.Owner); err != nil {
+ 				failures = append(failures, fmt.Errorf("dobbyengine: the catch-up could not hand over run %s: %w", slug, err))
+ 				continue
+ 			}
+ 			report.HandedOver = append(report.HandedOver, slug)
++		case run.Ahead && run.Detached:
++			report.OwnedHere = append(report.OwnedHere, slug)
++			report.Detached = append(report.Detached, slug)
+ 		case run.Ahead:
+ 			report.OwnedHere = append(report.OwnedHere, slug)
+ 			if err := deps.PushOwed(slug); err != nil {
+diff --git a/internal/dobbyengine/catchup_test.go b/internal/dobbyengine/catchup_test.go
+index 5543b94a1..287cea0d2 100644
+--- a/internal/dobbyengine/catchup_test.go
++++ b/internal/dobbyengine/catchup_test.go
+@@ -65,9 +65,11 @@ func TestCatchUp(t *testing.T) {
+ 	errHandOver := errors.New("teardown lock busy")
+ 	errRefused := errors.New("registration refused")
+ 	mixedRuns := map[string]CatchUpRun{
+-		"here-ahead": {Owner: "m1", Ahead: true},
+-		"here-level": {Owner: "m1"},
+-		"away":       {Owner: "m2", OwnedElsewhere: true, Ahead: true},
++		"here-ahead":    {Owner: "m1", Ahead: true},
++		"here-level":    {Owner: "m1"},
++		"here-detached": {Owner: "m1", Ahead: true, Detached: true},
++		"away":          {Owner: "m2", OwnedElsewhere: true, Ahead: true},
++		"away-detached": {Owner: "m2", OwnedElsewhere: true, Ahead: true, Detached: true},
+ 	}
+ 
+ 	tests := []struct {
+@@ -142,6 +144,26 @@ func TestCatchUp(t *testing.T) {
+ 			wantErrIs:   errPush,
+ 			wantErrText: "run here-ahead",
+ 		},
++		{
++			name: "ARunAheadWithADetachedCodeWorktreeIsReportedUnpushedAndTheOthersArePushed",
++			fake: catchUpFake{slugs: []string{"here-detached", "here-ahead"}, runs: mixedRuns},
++			wantCalls: []string{
++				"pull", "register", "fetch here-detached", "fetch here-ahead", "push here-ahead", "pauses here-detached,here-ahead",
++			},
++			wantReport: CatchUpReport{
++				Pushed:    []string{"here-ahead"},
++				OwnedHere: []string{"here-detached", "here-ahead"},
++				Detached:  []string{"here-detached"},
++			},
++		},
++		{
++			name: "ARunOwnedElsewhereWithADetachedCodeWorktreeIsReportedAndNotHandedOver",
++			fake: catchUpFake{slugs: []string{"away-detached", "here-level"}, runs: mixedRuns},
++			wantCalls: []string{
++				"pull", "register", "fetch away-detached", "fetch here-level", "pauses here-level",
++			},
++			wantReport: CatchUpReport{OwnedHere: []string{"here-level"}, Detached: []string{"away-detached"}},
++		},
+ 		{
+ 			name:      "AScopeOfOneSlugFetchesOnlyThatSlug",
+ 			fake:      catchUpFake{slugs: []string{"here-level"}, runs: mixedRuns},
+@@ -169,7 +191,8 @@ func TestCatchUp(t *testing.T) {
+ 			}
+ 			if !slices.Equal(report.Pushed, tt.wantReport.Pushed) ||
+ 				!slices.Equal(report.HandedOver, tt.wantReport.HandedOver) ||
+-				!slices.Equal(report.OwnedHere, tt.wantReport.OwnedHere) {
++				!slices.Equal(report.OwnedHere, tt.wantReport.OwnedHere) ||
++				!slices.Equal(report.Detached, tt.wantReport.Detached) {
+ 				t.Errorf("CatchUp() report = %+v; want %+v", report, tt.wantReport)
+ 			}
+ 		})
+diff --git a/internal/dobbyengine/catchupwait.go b/internal/dobbyengine/catchupwait.go
+index 8ddb1bbd2..a3be60745 100644
+--- a/internal/dobbyengine/catchupwait.go
++++ b/internal/dobbyengine/catchupwait.go
+@@ -72,9 +72,44 @@ func (d *daemon) catchUp(ctx context.Context, now time.Time) bool {
+ 		return true
+ 	}
+ 	d.catchUpSucceeded(now, report)
++	d.reportDetached(ctx, now, report.Detached)
+ 	return false
+ }
+ 
++// reportDetached logs and posts one notice for each run the catch-up left waiting because its code worktree is detached.
++// A run stays reported while later catch-ups still list it, and is forgotten once one does not,
++// so a later detach of the same run is reported again.
++// No notice is posted for a detach already told outside this dobby.
++func (d *daemon) reportDetached(ctx context.Context, now time.Time, slugs []string) {
++	listed := make(map[string]bool, len(slugs))
++	for _, slug := range slugs {
++		listed[slug] = true
++		if d.catchUpDetached[slug] {
++			continue
++		}
++		d.logLine(now, "catch-up left "+slug+" waiting: its code worktree has a detached HEAD")
++		line := fmt.Sprintf("%[1]s: the code worktree of %[2]s has a detached HEAD, so the catch-up from origin left its push or hand-over waiting and goes on with the rest; way forward: check the task branch out again in that worktree; a later push of the run then sends what it owes, and `lym batten run %[2]s` hands over a run another machine owns", d.geom.WorktreeName, slug)
++		d.noticeDetachOnce(slug, true, func() (bool, error) { return d.post(ctx, line), nil })
++	}
++	for slug := range d.catchUpDetached {
++		if !listed[slug] {
++			d.noticeDetachOnce(slug, false, nil)
++		}
++	}
++	d.catchUpDetached = listed
++}
++
++// noticeDetachOnce hands a detach, or its end, to the record of told detaches; with none kept, a detach is posted.
++func (d *daemon) noticeDetachOnce(slug string, detached bool, post func() (bool, error)) {
++	if once := d.deps.CatchUp.NoticeDetachOnce; once != nil {
++		once(slug, detached, post)
++		return
++	}
++	if detached {
++		post()
++	}
++}
++
+ // catchUpFailed records the failed catch-up as the wait of its class and schedules the next try.
+ func (d *daemon) catchUpFailed(ctx context.Context, now time.Time, err error) {
+ 	reason := catchUpWaitReason(err)
+@@ -125,7 +160,7 @@ func (d *daemon) catchUpSucceeded(now time.Time, report CatchUpReport) {
+ 		logger.Warn("dobbyengine: the catch-up wait could not be cleared", "worktree", d.geom.WorktreeName, "error", err)
+ 	}
+ 	d.owesAll = true
+-	for _, slugs := range [][]string{report.Pushed, report.HandedOver, report.OwnedHere} {
++	for _, slugs := range [][]string{report.Pushed, report.HandedOver, report.OwnedHere, report.Detached} {
+ 		for _, slug := range slugs {
+ 			delete(d.childSeen, slug)
+ 			delete(d.liftPending, slug)
+@@ -159,6 +194,7 @@ func nextCatchUpDelay(previous time.Duration) time.Duration {
+ // A run another machine took while its pass was in flight here is handed over that way, and its processes end.
+ // A run that owed the catch-up through this trigger owes none from it again while it still lists as handed over,
+ // so a pair directory the hand-over left standing owes the catch-up once.
++// A hand-over left waiting on a detached code worktree is therefore not owed again from here.
+ // The memory forgets a run once it stops answering hand over or is no longer listed.
+ func (d *daemon) oweHandOverCatchUp(runs []RunView) {
+ 	if d.handedOver == nil {
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 1525ead68..7c7b3cdbb 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -37,6 +37,7 @@
+ //   - A beam dobby whose owner reads as another machine hands its runs over through the catch-up, archives
+ //     the beam's local tips and exits, unless a hold this machine wrote covers the beam's subject.
+ //     A failed step logs once per episode and keeps the dobby up to retry.
++//     So does a hand-over waiting on a run's detached code worktree.
+ //   - A tick's failure is logged once per episode and the loop goes on.
+ //   - Between ticks the binary check re-execs onto a changed lym binary.
+ //   - Any existing path of Geometry.MoveRecords means an anchor change stands.
+@@ -499,7 +500,20 @@
+ //     It acts through the seams of CatchUpDeps, so the package imports no fabric or teardown package.
+ //   - A run owned here that is Ahead of origin gets PushOwed.
+ //     A run owned elsewhere gets HandOver, naming its owner.
+-//   - CatchUpReport lists the runs pushed, handed over and owned here, and a caller reads every listed run as touched.
++//     A run whose code worktree has a detached HEAD lym did not make gets neither:
++//     owned here and Ahead, or owned elsewhere, it is listed as Detached, so it fails nothing,
++//     and its push or hand-over waits for a later push or catch-up once its branch is checked out again.
++//     Outside a beam's own hand-over, the checkout owes no catch-up by itself;
++//     a `lym batten run` pass of the run hands it over through its own catch-up.
++//   - CatchUpReport lists the runs pushed, handed over, detached and owned here.
++//     A caller reads every listed run as touched.
++//   - The dobby posts one notice for each run a successful catch-up lists as Detached.
++//     It posts again for that run only after a catch-up stops listing it.
++//   - A detach is also told to the run's parent by a `lym batten run` pass whose catch-up lists its run.
++//     So does a pass the dobby schedules without a catch-up, which reads the code worktree itself.
++//     So does the catch-up of `lym adopt`.
++//     Through CatchUpDeps.NoticeDetachOnce they and the dobby post one notice per detach between them.
++//     A pass that finds the run no longer detached, or a dobby catch-up that stops listing it, forgets the notice.
+ //   - An unreachable origin returns an error wrapping ErrOriginUnreachable before any run is acted on.
+ //     A failed push or hand-over is joined into the returned error and the other runs go on.
+ //     A nil seam is a wiring error returned at once.
+diff --git a/internal/dobbyengine/handover.go b/internal/dobbyengine/handover.go
+index 19583ae00..2df7bd54f 100644
+--- a/internal/dobbyengine/handover.go
++++ b/internal/dobbyengine/handover.go
+@@ -10,6 +10,8 @@ package dobbyengine
+ import (
+ 	"context"
+ 	"fmt"
++	"slices"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -67,16 +69,28 @@ func (d *daemon) endArchiveEpisode(msg string) {
+ // handOver hands the beam to owner, the machine that owns it now, and reports whether the dobby exits.
+ // It first runs the catch-up from origin, which hands over each run another machine owns:
+ // its processes end, its local tips go under owner archive tags and its local pair is removed.
+-// Once the catch-up succeeds it ends the subject's processes through Deps.EndSubject.
++// A run whose code worktree is detached is reported instead, and its hand-over waits.
++// Once the catch-up succeeds with no hand-over waiting, it ends the subject's processes through Deps.EndSubject.
+ // It then archives the local tips under the beam that origin lacks, and exits once the archive succeeds.
+-// A failed catch-up, subject end or archive is logged once per episode and keeps the dobby up.
++// A failed catch-up, subject end or archive, and a waiting hand-over, is logged once per episode and keeps the dobby up.
+ // The next probe tick retries it.
+ func (d *daemon) handOver(ctx context.Context, now time.Time, owner string) bool {
+ 	if d.deps.CatchUp.PullBolt != nil {
+-		if _, err := CatchUp(d.deps.CatchUp); err != nil {
++		report, err := CatchUp(d.deps.CatchUp)
++		if err != nil {
+ 			d.handOverFailed(now, owner, "catch-up failing: ", "the catch-up handing the beam's runs over failed; the dobby stays up and retries at the next probe tick", err)
+ 			return false
+ 		}
++		d.reportDetached(ctx, now, report.Detached)
++		// A detached run owned here waits only for a push, which does not keep the beam's dobby up.
++		waiting := slices.DeleteFunc(slices.Clone(report.Detached), func(slug string) bool {
++			return slices.Contains(report.OwnedHere, slug)
++		})
++		if len(waiting) > 0 {
++			d.handOverFailed(now, owner, "hand-over waiting: ", "a run's hand-over waits on its detached code worktree; the dobby stays up and retries at the next probe tick",
++				fmt.Errorf("detached code worktree of %s", strings.Join(waiting, ", ")))
++			return false
++		}
+ 	}
+ 	if d.deps.EndSubject != nil {
+ 		if err := d.deps.EndSubject(); err != nil {
+diff --git a/internal/dobbyengine/handover_test.go b/internal/dobbyengine/handover_test.go
+index d9fc9cfd0..b5b13f9d3 100644
+--- a/internal/dobbyengine/handover_test.go
++++ b/internal/dobbyengine/handover_test.go
+@@ -39,6 +39,8 @@ func TestRun_ForeignOwner(t *testing.T) {
+ 		// A fresh start also owes the tick its own catch-up, so a probe that did not hand over adds one catch-up call.
+ 		archiveErrs []error
+ 		catchUpErrs []error
++		// detachedCatchUps is how many catch-ups, from the first, read the run's code worktree as detached.
++		detachedCatchUps int
+ 		// wantCatchUps, wantEndSubjects and wantArchives count the calls of each step of the hand-over.
+ 		wantCatchUps    int
+ 		wantEndSubjects int
+@@ -55,6 +57,10 @@ func TestRun_ForeignOwner(t *testing.T) {
+ 			name: "AFailedCatchUpKeepsTheDobbyUpAndRetriesAtTheNextProbe", catchUpErrs: []error{errors.New("origin unreachable")},
+ 			wantCatchUps: 3, wantEndSubjects: 1, wantArchives: 1, wantExit: true, wantLine: "catch-up failing: dobbyengine: the catch-up could not pull Bolt: origin unreachable",
+ 		},
++		{
++			name: "ADetachedRunKeepsTheDobbyUpUntilItsHandOverGoes", detachedCatchUps: 1,
++			wantCatchUps: 3, wantEndSubjects: 1, wantArchives: 1, wantExit: true, wantLine: "hand-over waiting: detached code worktree of r1",
++		},
+ 		{
+ 			name: "AFailedArchiveKeepsTheDobbyUpAndRetriesAtTheNextProbe", archiveErrs: []error{errors.New("origin unreachable")},
+ 			wantCatchUps: 3, wantEndSubjects: 2, wantArchives: 2, wantExit: true, wantLine: "archive failing: origin unreachable",
+@@ -80,6 +86,10 @@ func TestRun_ForeignOwner(t *testing.T) {
+ 				}
+ 				return nil
+ 			})
++			h.deps.CatchUp.Runs = func() ([]string, error) { return []string{"r1"}, nil }
++			h.deps.CatchUp.ReadRun = func(string) (CatchUpRun, error) {
++				return CatchUpRun{Owner: "m2", OwnedElsewhere: true, Detached: catchUps <= tt.detachedCatchUps}, nil
++			}
+ 			h.deps.EndSubject = func() error {
+ 				endSubjects++
+ 				return nil
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index e3d3bba0a..18ffa349c 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -415,6 +415,8 @@ type daemon struct {
+ 	catchUpReason string
+ 	// catchUpNoticed holds the failure classes whose notice went out this episode.
+ 	catchUpNoticed map[string]bool
++	// catchUpDetached holds the slugs whose detached code worktree the last successful catch-up reported.
++	catchUpDetached map[string]bool
+ 	// catchUpSuccesses counts the catch-ups from origin that succeeded in this process.
+ 	catchUpSuccesses int
+ 	// originStops holds, by slug, the last first pass the catch-up was owed for, in memory only.
+@@ -556,14 +558,16 @@ func (d *daemon) logOwn(at time.Time, text string) {
+ 	}
+ }
+ 
+-// post sends one line through the Notice seam; a failed post is logged at Warn.
+-func (d *daemon) post(ctx context.Context, line string) {
++// post sends one line through the Notice seam and reports whether it went out; a failed post is logged at Warn.
++func (d *daemon) post(ctx context.Context, line string) bool {
+ 	if d.deps.Notice == nil {
+-		return
++		return false
+ 	}
+ 	if err := d.deps.Notice(ctx, line); err != nil {
+ 		logger.Warn("dobbyengine: a dobby notice was not posted", "worktree", d.geom.WorktreeName, "error", err)
++		return false
+ 	}
++	return true
+ }
+ 
+ // postRefusedReexec posts the notice for a re-exec that could not take its lock.
+diff --git a/internal/dobbyengine/loop_catchup_test.go b/internal/dobbyengine/loop_catchup_test.go
+index 61e5be5c8..1158cf757 100644
+--- a/internal/dobbyengine/loop_catchup_test.go
++++ b/internal/dobbyengine/loop_catchup_test.go
+@@ -349,6 +349,64 @@ func TestRun_CatchUp(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a run left unpushed for a detached code worktree is noticed once and scheduling goes on", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, runningRun("r1"))
++		var pushes []string
++		deps := fakeCatchUpDeps(func() error { return nil })
++		deps.Runs = func() ([]string, error) { return []string{"r1"}, nil }
++		deps.ReadRun = func(string) (CatchUpRun, error) { return CatchUpRun{Owner: "m1", Ahead: true, Detached: true}, nil }
++		deps.PushOwed = func(slug string) error { pushes = append(pushes, slug); return nil }
++		h.d.deps.CatchUp = deps
++		h.d.catchUpOwed = true
++
++		h.tick(false)
++
++		if len(pushes) != 0 || h.stateRecord().CatchUp != nil {
++			t.Errorf("pushes, wait = %q, %+v; want no push and no wait", pushes, h.stateRecord().CatchUp)
++		}
++		if len(h.fake.notices) != 1 || !strings.Contains(h.fake.notices[0], "r1 has a detached HEAD") {
++			t.Errorf("notices = %q; want one naming r1's detached HEAD", h.fake.notices)
++		}
++		if got := h.fake.spawnsOf("r1"); len(got) != 1 {
++			t.Errorf("passes of r1 = %+v; want one, since the catch-up succeeded", got)
++		}
++
++		h.d.catchUpOwed = true
++		h.tickAfter(time.Second)
++		if len(h.fake.notices) != 1 {
++			t.Errorf("notices after a second catch-up listing r1 = %q; want still one", h.fake.notices)
++		}
++	})
++
++	t.Run("a detach told elsewhere is not posted, and its end is handed to the record", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, runningRun("r1"))
++		detached := true
++		var handed []string
++		deps := fakeCatchUpDeps(func() error { return nil })
++		deps.Runs = func() ([]string, error) { return []string{"r1"}, nil }
++		deps.ReadRun = func(string) (CatchUpRun, error) { return CatchUpRun{Owner: "m1", Ahead: true, Detached: detached}, nil }
++		// The record holds the detach already, so it never calls post.
++		deps.NoticeDetachOnce = func(slug string, detached bool, _ func() (bool, error)) {
++			handed = append(handed, fmt.Sprintf("%s %t", slug, detached))
++		}
++		h.d.deps.CatchUp = deps
++		h.d.catchUpOwed = true
++		h.tick(false)
++
++		detached = false
++		h.d.catchUpOwed = true
++		h.tickAfter(time.Second)
++
++		if len(h.fake.notices) != 0 {
++			t.Errorf("notices = %q; want none for a detach already told", h.fake.notices)
++		}
++		if got, want := strings.Join(handed, ", "), "r1 true, r1 false"; got != want {
++			t.Errorf("record calls = %q; want %q", got, want)
++		}
++	})
++
+ 	t.Run("a zero CatchUp runs passes as before", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newPassHarness(t, handOverRun("away", true), runningRun("r1"))
+diff --git a/internal/fabricengine/detach.go b/internal/fabricengine/detach.go
+index eaf07fed0..a80445b6e 100644
+--- a/internal/fabricengine/detach.go
++++ b/internal/fabricengine/detach.go
+@@ -110,6 +110,18 @@ func allDirtyPaths(repo *gitrepo.Repo, dir string) ([]string, error) {
+ 	return paths, nil
+ }
+ 
++// ReadHeadDetached reports whether the HEAD of the code worktree l is detached, and whether a detach marker stands.
++// It reads no file status, so it suits a caller that has no use for the worktree's uncommitted paths.
++func ReadHeadDetached(l *lymcwd.Location) (detached, marker bool, err error) {
++	if _, detached, err = newSnapshotReader(l.HubPath, nil).headRef(l.WorktreePath()); err != nil {
++		return false, false, fmt.Errorf("fabricengine: read the head of %s: %w", l.WorktreePath(), err)
++	}
++	if _, marker, err = ReadDetachMarker(l); err != nil {
++		return false, false, err
++	}
++	return detached, marker, nil
++}
++
+ // DetachState is how a code worktree stands towards its task branch.
+ type DetachState struct {
+ 	// Detached reports a detached HEAD, and Commit is then the commit it holds.
