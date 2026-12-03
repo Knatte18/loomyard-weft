@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "233a52a0d021035dd2499538350ee33be89bd601",
+  "added_decisions": [
+    {
+      "title": "Real reads use lym-test's pull requests, with no pinned issue",
+      "digest": "5e0b62c2101712cfc2a16b39a16375445d734aca6744622536077312ef525c9b"
+    },
+    {
+      "title": "dobbyengine's intake cases stay on intakeHarness",
+      "digest": "d1e37fb278a62eec68e3806b6d2ae0fb999f0324ab11a2824728cd6036c14831"
+    }
+  ]
+}
