@@ -1,0 +1,683 @@
+diff --git a/internal/gateslot/failedtests_test.go b/internal/gateslot/failedtests_test.go
+index 458baa9cb..824610303 100644
+--- a/internal/gateslot/failedtests_test.go
++++ b/internal/gateslot/failedtests_test.go
+@@ -60,7 +60,14 @@ func TestPackagesFailedOutsideTests(t *testing.T) {
+ 	}
+ }
+ 
++// rerunWant is what RerunTargets reads from a report when that differs from what FailedTests reads.
++type rerunWant struct {
++	targets []FailedTest
++	ok      bool
++}
++
+ // TestFailedTests pins which failure reports name their failed tests: only one whose every failure is a named test.
++// It pins too what a rerun of the report runs: those tests, and whole each package failed only by a process left running.
+ func TestFailedTests(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -74,6 +81,8 @@ func TestFailedTests(t *testing.T) {
+ 		log    string
+ 		want   []FailedTest
+ 		wantOK bool
++		// rerun is what RerunTargets reads; nil when it reads what FailedTests does.
++		rerun *rerunWant
+ 	}{
+ 		{
+ 			name: "tests of a tier and a guard run each keep their run's tier, a subtest folded into its test once",
+@@ -118,6 +127,44 @@ func TestFailedTests(t *testing.T) {
+ 			name: "a cut report names none",
+ 			log:  report("tier0 (exit 1), log /runs/a.log:", "  example.com/m/a TestA:", "... 12 more lines cut (tier0: 12); the logs named above hold the cut lines of a run with a log"),
+ 		},
++		{
++			name: "a failed test and a package that left a process running, each with its run's tier, are rerun",
++			log: report(
++				"tier0 (exit 1), log /runs/a.log:",
++				"  example.com/m/a TestA:",
++				"tier1 (exit 1), log /runs/b.log:",
++				"  example.com/m/b, failed outside any test:",
++				"    "+leakedLine,
++			),
++			rerun: &rerunWant{targets: []FailedTest{{Tier: 0, Package: "example.com/m/a", Test: "TestA"}, {Tier: 1, Package: "example.com/m/b"}}, ok: true},
++		},
++		{
++			name: "a package that left a process running beside lines that fail nothing is rerun whole",
++			log: report(
++				"tier0 (exit 1), log /runs/a.log:",
++				"  example.com/m/b, failed outside any test:",
++				"    "+leakedLine,
++				"    exit status 1",
++			),
++			rerun: &rerunWant{targets: []FailedTest{{Tier: 0, Package: "example.com/m/b"}}, ok: true},
++		},
++		{
++			name: "a leaked process following a race report in the same package names none",
++			log: report(
++				"tier0 (exit 1), log /runs/a.log:",
++				"  example.com/m/b, failed outside any test:",
++				"    WARNING: DATA RACE",
++				"    "+leakedLine,
++			),
++		},
++		{
++			name: "a leaked process past the report's cut names none",
++			log:  report("tier0 (exit 1), log /runs/a.log:", "  example.com/m/b, failed outside any test:", ReportCutPrefix+"3 more lines cut (tier0: 3); the logs named above hold the cut lines of a run with a log", "    "+leakedLine),
++		},
++		{
++			name: "a package that left a process running under a vet run names none",
++			log:  report("vet tier1 (exit 1), log /runs/v.log:", "  example.com/m/b, failed outside any test:", "    "+leakedLine),
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -126,10 +173,21 @@ func TestFailedTests(t *testing.T) {
+ 			if ok != tt.wantOK || !reflect.DeepEqual(got, tt.want) {
+ 				t.Errorf("FailedTests() = %+v, %v; want %+v, %v", got, ok, tt.want, tt.wantOK)
+ 			}
++			wantRerun, wantRerunOK := tt.want, tt.wantOK
++			if tt.rerun != nil {
++				wantRerun, wantRerunOK = tt.rerun.targets, tt.rerun.ok
++			}
++			gotRerun, rerunOK := RerunTargets(tt.log)
++			if rerunOK != wantRerunOK || !reflect.DeepEqual(gotRerun, wantRerun) {
++				t.Errorf("RerunTargets() = %+v, %v; want %+v, %v", gotRerun, rerunOK, wantRerun, wantRerunOK)
++			}
+ 		})
+ 	}
+ }
+ 
++// leakedLine is the line a package's test main prints for a process its tests left running.
++const leakedLine = `tmuxkit: process 4242 left running by the package in /tmp/lym-kit-1: ["sleep" "60"]`
++
+ // TestNamedFailedTests pins that every named failed test of a report is read, whatever else the report holds.
+ // A test below the report's cut line is not read.
+ func TestNamedFailedTests(t *testing.T) {
+@@ -321,6 +379,26 @@ func TestTierRunFailures(t *testing.T) {
+ 			name: "a package that failed outside any test is no test run",
+ 			log:  report("tier0 (exit 1), log /runs/a.log:", "  example.com/m/a TestA:", "  example.com/m/b, failed outside any test:", "    b.go:3: undefined: x"),
+ 		},
++		{
++			name: "a package that failed outside any test by leaving a process running is listed",
++			log: report(
++				"tier0 (exit 1), log /runs/a.log:",
++				"  example.com/m/a TestA:",
++				"  example.com/m/b, failed outside any test:",
++				"    exit status 1",
++				"    "+leakedLine,
++			),
++			want:   []string{"tier0 example.com/m/a TestA", "tier0 example.com/m/b, failed outside any test"},
++			wantOK: true,
++		},
++		{
++			name: "a leaked process following a race report in the same package is no rerunnable failure",
++			log:  report("tier0 (exit 1), log /runs/a.log:", "  example.com/m/b, failed outside any test:", "    WARNING: DATA RACE", "    "+leakedLine),
++		},
++		{
++			name: "a leaked process named under another failure does not make a failure outside any test rerunnable",
++			log:  report("tier0 (exit 1), log /runs/a.log:", "  example.com/m/b, failed outside any test:", "    b.go:3: undefined: x", "  example.com/m/a TestA:", "    "+leakedLine),
++		},
+ 		{
+ 			name: "a report that lists no run names none",
+ 			log:  report(),
+@@ -377,6 +455,18 @@ func TestFailedTestsCall(t *testing.T) {
+ 			want: "lym gate test --wait --stop-on-fail --tier 0 'example.com/m/a' 'example.com/m/c' -- -run '^(TestA|TestC)$'" +
+ 				" && lym gate test --wait --stop-on-fail --tier 1 'example.com/m/b' -- -run '^(TestB)$'",
+ 		},
++		{
++			name: "a package to run whole follows its tier's named tests in a call of its own",
++			goos: "linux",
++			failed: []FailedTest{
++				{Tier: 1, Package: "example.com/m/c"},
++				{Tier: 0, Package: "example.com/m/b"},
++				{Tier: 0, Package: "example.com/m/a", Test: "TestA"},
++			},
++			want: "lym gate test --wait --stop-on-fail --tier 0 'example.com/m/a' -- -run '^(TestA)$'" +
++				" && lym gate test --wait --stop-on-fail --tier 0 'example.com/m/b'" +
++				" && lym gate test --wait --stop-on-fail --tier 1 'example.com/m/c'",
++		},
+ 		{
+ 			name:   "cmd quoting on windows",
+ 			goos:   "windows",
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index f1e640243..b37f3e497 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -624,6 +624,63 @@ const ReportOutputLine = "its output:"
+ // ReportOutsideAnyTestSuffix ends the package a failure report names as failed outside any test, before its colon.
+ const ReportOutsideAnyTestSuffix = ", failed outside any test"
+ 
++// leakedProcessOpen opens the line a Go package's test main prints for a process its tests left running.
++// leakedProcessMid follows that process's id in it.
++// Such a line fails a package whose tests all passed, so a rerun of the package need not repeat the failure.
++const (
++	leakedProcessOpen = "tmuxkit: process "
++	leakedProcessMid  = " left running by the package in "
++)
++
++// The openings of the package-level output lines that fail a package for nothing of their own:
++// go test's exit status line, and the notes a package's test main prints about the machine and its run directory.
++const (
++	exitStatusOpen         = "exit status "
++	machineFindingOpen     = "tmuxkit: machine finding, this package is not failed for it:"
++	removeRunDirectoryOpen = "tmuxkit: remove run directory "
++)
++
++// IsLeakedProcessLine reports whether line, trimmed of its indent, names a process a package's tests left running.
++func IsLeakedProcessLine(line string) bool {
++	rest, found := strings.CutPrefix(strings.TrimSpace(line), leakedProcessOpen)
++	return found && strings.Contains(rest, leakedProcessMid)
++}
++
++// isNonFailingPackageLine reports whether line, trimmed of its indent, is a package-level output line that fails nothing.
++// Such a line is go test's exit status, a note on the machine or the run directory, or the count of hidden lines.
++func isNonFailingPackageLine(line string) bool {
++	text := strings.TrimSpace(line)
++	switch {
++	case strings.HasPrefix(text, exitStatusOpen), strings.HasPrefix(text, machineFindingOpen), strings.HasPrefix(text, removeRunDirectoryOpen):
++		return true
++	}
++	return strings.HasPrefix(text, ReportCutPrefix) && strings.Contains(text, HiddenLinesMid)
++}
++
++// leakedOutsideAnyTest reports whether report[i] names a package failed outside any test by a process left running.
++// The package's own output lines must name such a process, and every other line of them must fail nothing.
++// A race report, a socket finding or a compile error beside the leak line makes it false.
++// report holds a failure report's lines after its header, and report[i] is a line indented two spaces.
++func leakedOutsideAnyTest(report []string, i int) bool {
++	failure, isFailure := reportFailureLine(report[i])
++	if !isFailure || !strings.HasSuffix(failure, ReportOutsideAnyTestSuffix) {
++		return false
++	}
++	leaked := false
++	for _, line := range report[i+1:] {
++		if !strings.HasPrefix(line, "    ") {
++			break
++		}
++		switch {
++		case IsLeakedProcessLine(line):
++			leaked = true
++		case !isNonFailingPackageLine(line):
++			return false
++		}
++	}
++	return leaked
++}
++
+ // FailedTest is one failed test a failure report names.
+ type FailedTest struct {
+ 	// Tier is the number of the tier or guard run that failed the test.
+@@ -640,13 +697,29 @@ type FailedTest struct {
+ // So do a cause line such as a timeout, output no test event carried, a cut report and a log with no report.
+ // A budget finding line names no failure and is passed over, so a run that also failed a test still gives that test.
+ func FailedTests(log string) (failed []FailedTest, ok bool) {
++	return failedTargets(log, false)
++}
++
++// RerunTargets returns what a rerun of the first failure report in log runs, each once, in report order.
++// Those are the report's failed tests, and each package whose only failure outside any test is a process left running.
++// Such a package comes as a FailedTest with no Test, to be run whole.
++// ok is false unless every failure of the report is one of those under a tier or guard run.
++// Every other report reads as it does for FailedTests.
++func RerunTargets(log string) (targets []FailedTest, ok bool) {
++	return failedTargets(log, true)
++}
++
++// failedTargets reads the first failure report in log for FailedTests and RerunTargets.
++// With leakedPackages set, a package failed outside any test by a process left running counts as a target of its own.
++func failedTargets(log string, leakedPackages bool) (failed []FailedTest, ok bool) {
+ 	lines := strings.Split(strings.ReplaceAll(log, "\r\n", "\n"), "\n")
+ 	start := slices.Index(lines, FailureReportHeader)
+ 	if start < 0 {
+ 		return nil, false
+ 	}
++	report := lines[start+1:]
+ 	tier, named, budgetLines, namedTotal := -1, 0, 0, 0
+-	for _, line := range lines[start+1:] {
++	for i, line := range report {
+ 		if line == "" || strings.HasPrefix(line, failureReportEnd) {
+ 			break
+ 		}
+@@ -658,6 +731,10 @@ func FailedTests(log string) (failed []FailedTest, ok bool) {
+ 			// A failure's own output.
+ 		case strings.HasPrefix(line, "  "):
+ 			test, isTest := reportTestLine(line)
++			if !isTest && leakedPackages && leakedOutsideAnyTest(report, i) {
++				failure, _ := reportFailureLine(line)
++				test, isTest = FailedTest{Package: strings.TrimSuffix(failure, ReportOutsideAnyTestSuffix)}, true
++			}
+ 			if !isTest || tier < 0 {
+ 				return nil, false
+ 			}
+@@ -835,6 +912,8 @@ func reportTestLine(line string) (FailedTest, bool) {
+ // ok is false unless the report lists at least one run and every run it lists is a tier or guard run.
+ // A build, vet or lint step and a log with no report therefore give false.
+ // So does a package that failed outside any test, such as by a compile error, which a rerun repeats.
++// A package whose only failure there is a process its tests left running is listed instead.
++// It reads `tier0 example.com/m/b, failed outside any test`, since a rerun need not repeat a leak.
+ // A cut report lists the failures above its cut line.
+ func TierRunFailures(log string) (failures []string, ok bool) {
+ 	lines := strings.Split(strings.ReplaceAll(log, "\r\n", "\n"), "\n")
+@@ -842,6 +921,7 @@ func TierRunFailures(log string) (failures []string, ok bool) {
+ 	if start < 0 {
+ 		return nil, false
+ 	}
++	report := lines[start+1:]
+ 	var label, header string
+ 	named := false
+ 	closeRun := func() {
+@@ -849,7 +929,7 @@ func TierRunFailures(log string) (failures []string, ok bool) {
+ 			failures = append(failures, header)
+ 		}
+ 	}
+-	for _, line := range lines[start+1:] {
++	for i, line := range report {
+ 		if line == "" || strings.HasPrefix(line, failureReportEnd) || strings.HasPrefix(line, ReportCutPrefix) {
+ 			break
+ 		}
+@@ -858,7 +938,7 @@ func TierRunFailures(log string) (failures []string, ok bool) {
+ 			// A failure's own output.
+ 		case strings.HasPrefix(line, "  "):
+ 			if failure, isFailure := reportFailureLine(line); isFailure {
+-				if strings.HasSuffix(failure, ReportOutsideAnyTestSuffix) {
++				if strings.HasSuffix(failure, ReportOutsideAnyTestSuffix) && !leakedOutsideAnyTest(report, i) {
+ 					return nil, false
+ 				}
+ 				failures = append(failures, label+" "+failure)
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index bef29415f..1895ed5b5 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -3,6 +3,7 @@
+ package gateslot
+ 
+ import (
++	"cmp"
+ 	"fmt"
+ 	"regexp"
+ 	"slices"
+@@ -587,42 +588,66 @@ func StopOnFailCall(call string) string {
+ // Each call carries StopOnFailFlag, `--tier` and the tier's packages as explicit targets.
+ // After `--` it carries a `-run` pattern that matches exactly the tier's test names.
+ // A name failed in one package of a tier also runs in the tier's other listed packages.
++// A FailedTest with no Test runs its whole package: the tier's such packages follow in a call of their own with no `--`.
+ // It refuses an empty failed, and a package or pattern the shell of goos cannot quote.
+ func FailedTestsCall(goos string, failed []FailedTest) (string, error) {
+ 	if len(failed) == 0 {
+ 		return "", fmt.Errorf("gateslot: no failed test to run")
+ 	}
+-	packages, tests := map[int][]string{}, map[int][]string{}
++	packages, tests, wholePackages := map[int][]string{}, map[int][]string{}, map[int][]string{}
+ 	for _, test := range failed {
++		if test.Test == "" {
++			wholePackages[test.Tier] = append(wholePackages[test.Tier], test.Package)
++			continue
++		}
+ 		packages[test.Tier] = append(packages[test.Tier], test.Package)
+ 		tests[test.Tier] = append(tests[test.Tier], test.Test)
+ 	}
+-	tiers := make([]int, 0, len(packages))
+-	for tier := range packages {
+-		tiers = append(tiers, tier)
++	var tiers []int
++	for _, test := range failed {
++		tiers = append(tiers, test.Tier)
+ 	}
+-	slices.Sort(tiers)
+-	calls := make([]string, 0, len(tiers))
++	tiers = uniqueSorted(tiers)
++	var calls []string
+ 	for _, tier := range tiers {
+-		words := []string{"lym", "gate", "test", "--wait", "--" + StopOnFailFlag, "--tier", strconv.Itoa(tier)}
+-		for _, pkg := range uniqueSorted(packages[tier]) {
+-			quoted, err := verifyrun.QuoteArg(goos, pkg)
++		if len(packages[tier]) > 0 {
++			words, err := tierCallWords(goos, tier, packages[tier])
+ 			if err != nil {
+-				return "", fmt.Errorf("gateslot: quote the package %q: %w", pkg, err)
++				return "", err
+ 			}
+-			words = append(words, quoted)
++			pattern, err := verifyrun.QuoteArg(goos, "^("+strings.Join(uniqueSorted(tests[tier]), "|")+")$")
++			if err != nil {
++				return "", fmt.Errorf("gateslot: quote the -run pattern of %s: %w", tierKey(tier), err)
++			}
++			calls = append(calls, strings.Join(append(words, "--", "-run", pattern), " "))
+ 		}
+-		pattern, err := verifyrun.QuoteArg(goos, "^("+strings.Join(uniqueSorted(tests[tier]), "|")+")$")
+-		if err != nil {
+-			return "", fmt.Errorf("gateslot: quote the -run pattern of %s: %w", tierKey(tier), err)
++		if len(wholePackages[tier]) > 0 {
++			words, err := tierCallWords(goos, tier, wholePackages[tier])
++			if err != nil {
++				return "", err
++			}
++			calls = append(calls, strings.Join(words, " "))
+ 		}
+-		calls = append(calls, strings.Join(append(words, "--", "-run", pattern), " "))
+ 	}
+ 	return strings.Join(calls, " && "), nil
+ }
+ 
++// tierCallWords returns the words of a `lym gate test --wait` call that stops on its first failed run.
++// The call runs tier over packages, each once, sorted and quoted for the shell of goos.
++func tierCallWords(goos string, tier int, packages []string) ([]string, error) {
++	words := []string{"lym", "gate", "test", "--wait", "--" + StopOnFailFlag, "--tier", strconv.Itoa(tier)}
++	for _, pkg := range uniqueSorted(packages) {
++		quoted, err := verifyrun.QuoteArg(goos, pkg)
++		if err != nil {
++			return nil, fmt.Errorf("gateslot: quote the package %q: %w", pkg, err)
++		}
++		words = append(words, quoted)
++	}
++	return words, nil
++}
++
+ // uniqueSorted returns values sorted, with each value once.
+-func uniqueSorted(values []string) []string {
++func uniqueSorted[T cmp.Ordered](values []T) []T {
+ 	sorted := slices.Clone(values)
+ 	slices.Sort(sorted)
+ 	return slices.Compact(sorted)
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 151cbe2d4..6a1c29dc9 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -127,6 +127,9 @@
+ // A rerun that refuses again halts the same way.
+ // A gate whose only failures are test packages over their time budget halts the same way, with no rerun:
+ // cutting tests to a time is the writer's design call, which the run's parent settles by sending the run back.
++// A failure of test runs takes one flaky rerun on the same head before any fixer.
++// A package failed outside any test takes it only when its one failure there is a process its tests left running;
++// the rerun then runs that package whole.
+ // A failure beside budget findings takes the flaky rerun, and a rerun that passes halts on the findings alone.
+ // When that rerun was the whole call, the call's verified-tree entry is dropped first, so a resume gates again.
+ // The queue batch gives up its batch on budget findings alone, in its chain gate or its bisection,
+@@ -144,6 +147,11 @@
+ // A spent fixer's halt names the log of the verify the row judged last, never the landing failure record on disk.
+ // When that log shows the gate call ran no tier, the halt says so,
+ // and its way forward is to mend the cause the log names, which no commit on the task branch mends.
++// It names the fixer's commits only when the fixer made some since the entry's baseline.
++// A parent merge onto a fixer change the landing let through refills no attempt, so every fixer turn stays under one cap.
++// A failure after such a merge with every attempt spent halts all the same.
++// Its halt says the attempts went to an earlier failure that has since passed.
++// It says so only when no fixer turn ran after that change.
+ // A failed verify that writes no landing failure record removes the one an earlier verify left.
+ // Bound: the fix review lets an over-cap change land behind one reviewer's approval of the fixer's own commits.
+ // A fix within the caps lands with no perch, so only the gate it passed stands behind it.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index bc7f85230..485296086 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -1321,6 +1321,9 @@ func (fz *Finalize) mergeAndGate(ctx context.Context, parentHandle parentMerger)
+ // A failing gate then ends it as a spent cap, and a passing one judges its change since Baseline.
+ // A passing gate with a fix review's findings pending, and a turn left, spawns the fixer on those findings.
+ // A spent cap keeps the fixer's commits and halts with LandingStopPrefix, noting `spent` in the attempt record's Halt.
++// A later merge of the parent onto a let-through fixer change refills no attempt.
++// Its halt says the attempts went to an earlier failure that has since passed.
++// It says so only when no turn was charged after that change.
+ // A resume after a halt at the fix review round cap lands the change when the operator accepted it.
+ // The acceptance counts only at the task HEAD the resume finds;
+ // otherwise the resume runs the fix reviews afresh over the change as it then stands.
+@@ -1383,7 +1386,9 @@ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ 	case passed && (rec.FixReview == "" || spent):
+ 		return fz.judgeFixerChange(ctx, rec)
+ 	case spent:
+-		return fz.endSpent(ctx, rec, spentGateOf(gateResult, gateReason))
++		gate := spentGateOf(gateResult, gateReason)
++		gate.repairedEarlier = rec.Judged != "" && rec.Spent == rec.JudgedSpent
++		return fz.endSpent(ctx, rec, gate)
+ 	}
+ 	return fz.runFixer(ctx, rec)
+ }
+@@ -1526,7 +1531,7 @@ func (fz *Finalize) judgeFixerChange(ctx context.Context, rec FixerAttempts) *en
+ 	}
+ 	attemptsPath := FixerAttemptsPath(fz.deps.RecordsDir, finalizeName)
+ 	letThrough := func(rec FixerAttempts) *ending {
+-		rec.Judged = head
++		rec.Judged, rec.JudgedSpent = head, rec.Spent
+ 		if err := WriteFixerAttempts(attemptsPath, rec); err != nil {
+ 			return fail(ctx, finalizeName, err)
+ 		}
+@@ -1573,7 +1578,7 @@ func (fz *Finalize) judgeFixerChange(ctx context.Context, rec FixerAttempts) *en
+ 			return fz.haltReviewCapped(ctx, rec, head, capReason, review)
+ 		}
+ 		if review.end == fixReviewEndRejected {
+-			rec.FixReview, rec.Spent = review.reportPath, 0
++			rec.FixReview, rec.Spent, rec.JudgedSpent = review.reportPath, 0, 0
+ 			if err := WriteFixerAttempts(attemptsPath, rec); err != nil {
+ 				return fail(ctx, finalizeName, err)
+ 			}
+@@ -1600,21 +1605,23 @@ func (fz *Finalize) haltReviewCapped(ctx context.Context, rec FixerAttempts, hea
+ 
+ // endSpent ends an entry whose attempts are spent over a gate that still fails, naming the failed gate's log.
+ // It keeps the fixer's commits, notes `spent` in the attempt record's Halt and halts with LandingStopPrefix.
++// The halt names the fixer's commits from the record's Baseline to HEAD.
++// It leaves that clause out when the range is empty.
+ func (fz *Finalize) endSpent(ctx context.Context, rec FixerAttempts, gate spentGate) *ending {
+ 	head, err := fz.deps.TaskHead()
+ 	if err != nil {
+ 		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: read the task head: %w", finalizeName, err))
+ 	}
+-	commits := "none"
+-	if rec.Baseline != "" {
+-		commits = rec.Baseline + ".." + head
++	var commits string
++	if rec.Baseline != "" && rec.Baseline != head {
++		commits = "; fixer commits: " + rec.Baseline + ".." + head
+ 	}
+ 	rec.Halt = fixerHaltSpent
+ 	if err := WriteFixerAttempts(FixerAttemptsPath(fz.deps.RecordsDir, finalizeName), rec); err != nil {
+ 		return fail(ctx, finalizeName, err)
+ 	}
+ 	cause, wayForward := gate.causeAndWayForward(finalizeName)
+-	return halt(ctx, finalizeName, fmt.Sprintf("%s%s; fixer commits: %s; way forward: %s", LandingStopPrefix, cause, commits, wayForward))
++	return halt(ctx, finalizeName, fmt.Sprintf("%s%s%s; way forward: %s", LandingStopPrefix, cause, commits, wayForward))
+ }
+ 
+ // mergeParent merges the parent branch into the task worktree, and judges the merge.
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index 4d9f8823c..4adfe6007 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -260,7 +260,9 @@ func (fz *Finalize) failAsCulprit(ctx context.Context, base string, result verif
+ 		return fail(ctx, finalizeName, err)
+ 	}
+ 	if rec.Spent >= fz.deps.Config.FinalizeFixAttempts {
+-		return fz.endSpent(ctx, rec, spentGateOf(result, ""))
++		gate := spentGateOf(result, "")
++		gate.repairedEarlier = rec.Judged != "" && rec.Spent == rec.JudgedSpent
++		return fz.endSpent(ctx, rec, gate)
+ 	}
+ 	return fz.runFixer(ctx, rec)
+ }
+diff --git a/internal/landingshed/finalize_gate_test.go b/internal/landingshed/finalize_gate_test.go
+index 52d5e2962..8215bcc2f 100644
+--- a/internal/landingshed/finalize_gate_test.go
++++ b/internal/landingshed/finalize_gate_test.go
+@@ -813,6 +813,49 @@ func TestFinalize_GateAndFixer(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a spent entry failing after a parent merge onto its let-through change halts naming the repaired failure and no empty commit range", func(t *testing.T) {
++		fx := newFinalizeGateFixture(t)
++		fx.fz.resolver = &countingResolver{onMerge: func(call int) bool {
++			if call == 1 {
++				fx.head = "m1"
++			}
++			return false
++		}}
++		fx.head = "f2"
++		fx.seed(t, FixerAttempts{Entry: 1, Spent: 2, Baseline: "t2", Reviewed: "f2", Judged: "f2", JudgedSpent: 2})
++		fx.scriptGate(failing)
++
++		outcome, ptr := fx.call(t)
++
++		fx.requireHaltNoLanding(t, outcome, ptr, "spent every attempt of Finalize on an earlier failure, which has since passed", "the landing gate fails again", "way forward: fix the failure on the task branch")
++		if strings.Contains(ptr.Reason, "fixer commits") {
++			t.Errorf("reason = %q; want no fixer commits clause over the empty range m1..m1", ptr.Reason)
++		}
++		if len(fx.seats.tables) != 0 {
++			t.Errorf("sessions = %q; want no fixer on spent attempts", fx.sessionRoles())
++		}
++	})
++
++	t.Run("a spent entry whose fixer spent turns after its let-through change halts naming the failure as still failing", func(t *testing.T) {
++		fx := newFinalizeGateFixture(t)
++		fx.fz.resolver = &countingResolver{onMerge: func(call int) bool {
++			if call == 1 {
++				fx.head = "m1"
++			}
++			return false
++		}}
++		fx.head = "f2"
++		fx.seed(t, FixerAttempts{Entry: 1, Spent: 2, Baseline: "t2", Reviewed: "f2", Judged: "f2", JudgedSpent: 1})
++		fx.scriptGate(failing)
++
++		outcome, ptr := fx.call(t)
++
++		fx.requireHaltNoLanding(t, outcome, ptr, "spent every attempt of Finalize and the landing gate still fails")
++		if strings.Contains(ptr.Reason, "on an earlier failure") {
++			t.Errorf("reason = %q; want no earlier failure named, since a turn ran on the current one", ptr.Reason)
++		}
++	})
++
+ 	t.Run("a fix over the caps goes to the fix review over the fixer's commits, whatever makes it over, and each rejection goes back to the fixer until the rounds run out", func(t *testing.T) {
+ 		tests := []struct {
+ 			name       string
+diff --git a/internal/landingshed/fixerattempts.go b/internal/landingshed/fixerattempts.go
+index fe23f25e0..ccd678ae7 100644
+--- a/internal/landingshed/fixerattempts.go
++++ b/internal/landingshed/fixerattempts.go
+@@ -43,6 +43,9 @@ type FixerAttempts struct {
+ 	// It is empty when none was.
+ 	// A later merge of the parent onto it moves Baseline past the parent's commits.
+ 	Judged string `json:"judged,omitempty"`
++	// JudgedSpent is the Spent count when Judged was last set.
++	// A Spent above it means a fixer turn was charged after that change was let through.
++	JudgedSpent int `json:"judged_spent,omitempty"`
+ }
+ 
+ // FixerAttemptsPath is the attempt record's path for row under recordsDir: one file per row.
+diff --git a/internal/landingshed/fixerrun.go b/internal/landingshed/fixerrun.go
+index e54b8a67d..719c8aa69 100644
+--- a/internal/landingshed/fixerrun.go
++++ b/internal/landingshed/fixerrun.go
+@@ -98,6 +98,9 @@ type spentGate struct {
+ 	log string
+ 	// ranNoTest is set when that log shows the gate call ran no tier, with no failed build and no failure report.
+ 	ranNoTest bool
++	// repairedEarlier is set when the attempts went to an earlier failure that has since passed,
++	// and no fixer turn ran on the failure the gate shows now.
++	repairedEarlier bool
+ }
+ 
+ // spentGateOf returns the spent halt's view of result, the verify the row judged last, failed for reason.
+@@ -120,12 +123,18 @@ func spentGateOf(result verifytree.Result, reason string) spentGate {
+ // causeAndWayForward returns the clause of a spent halt of row that names the failed gate and its log,
+ // and the way forward that fits the failure.
+ // A gate call that ran no test, such as one that could not load its config, needs no fix on the task branch.
++// Attempts spent on an earlier failure that has since passed are named as such.
+ func (s spentGate) causeAndWayForward(row string) (cause, wayForward string) {
++	spent, fails := "the fixer spent every attempt of "+row, "still fails"
++	if s.repairedEarlier {
++		spent += " on an earlier failure, which has since passed,"
++		fails = "fails again"
++	}
+ 	if s.ranNoTest {
+-		return fmt.Sprintf("the fixer spent every attempt of %s and the landing gate's last call failed before it ran any test; log: %s", row, s.log),
++		return fmt.Sprintf("%s and the landing gate's last call failed before it ran any test; log: %s", spent, s.log),
+ 			"read the log for why the gate call ran no test, such as a gate config it could not load, mend that cause, then `lym loom resume`, which runs the gate again"
+ 	}
+-	return fmt.Sprintf("the fixer spent every attempt of %s and the landing gate still fails; log: %s", row, s.log),
++	return fmt.Sprintf("%s and the landing gate %s; log: %s", spent, fails, s.log),
+ 		"fix the failure on the task branch, then `lym loom resume`"
+ }
+ 
+diff --git a/internal/landingshed/verifygate.go b/internal/landingshed/verifygate.go
+index 5ee2b7325..eea348f31 100644
+--- a/internal/landingshed/verifygate.go
++++ b/internal/landingshed/verifygate.go
+@@ -405,8 +405,10 @@ func (g verifyGate) checkResult(ctx context.Context, producer, parentBranch stri
+ // rerunTestFailure runs the failed verify first once more on the same head and returns the result the gate judges.
+ // A test can fail on a race with another test, so only a failure whose report lists tier and guard runs alone is rerun.
+ // A timeout, an unjudged run, a budget-only run and a shell that could not start come back as they are.
+-// So do a build, vet or lint failure, a package that failed outside any test and a log with no report.
+-// The rerun runs the report's failed tests alone when it names Go tests only, and command otherwise.
++// So do a build, vet or lint failure and a log with no report.
++// So does a package that failed outside any test, unless its only failure there is a process its tests left running.
++// The rerun runs the report's failed tests alone, and each such package whole, when it names nothing else;
++// it runs command otherwise.
+ // A rerun that passes hands first's failures to onFlakyPass and returns the pass.
+ // When first also carries budget findings, it returns first's budget findings alone on first's log instead, which halts.
+ // A rerun of command itself recorded the tree as passed, so its verified-tree entry is dropped first,
+@@ -426,7 +428,7 @@ func (g verifyGate) rerunTestFailure(ctx context.Context, producer string, site
+ 		return first, nil
+ 	}
+ 	rerun := command
+-	if tests, named := gateslot.FailedTests(string(content)); named {
++	if tests, named := gateslot.RerunTargets(string(content)); named {
+ 		call, err := gateslot.FailedTestsCall(runtime.GOOS, tests)
+ 		if err != nil {
+ 			logger.Warn("landingshed: cannot render the run of the failed tests alone; the whole verify runs again", "producer", producer, "cause", err)
+diff --git a/internal/landingshed/verifygate_test.go b/internal/landingshed/verifygate_test.go
+index 0322ae80c..f8e3859a7 100644
+--- a/internal/landingshed/verifygate_test.go
++++ b/internal/landingshed/verifygate_test.go
+@@ -402,10 +402,16 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 	dotnetFailure := report("tier0 (exit 1), log /runs/a.log:", "  Ns.Tests.EnumeratesTree:", "    System.UnauthorizedAccessException : denied")
+ 	buildFailure := report("build (exit 2), log /runs/b.log:", "  its output:", "    main.go:1: syntax error")
+ 	outsideAnyTest := report("tier0 (exit 1), log /runs/a.log:", "  example.com/m/b"+gateslot.ReportOutsideAnyTestSuffix+":", "    b.go:3: undefined: x")
++	leakedProcess := report("tier0 (exit 1), log /runs/a.log:", "  example.com/m/b"+gateslot.ReportOutsideAnyTestSuffix+":",
++		`    tmuxkit: process 4242 left running by the package in /tmp/lym-kit-1: ["sleep" "60"]`)
+ 	goRerun, err := gateslot.FailedTestsCall(runtime.GOOS, []gateslot.FailedTest{{Tier: 0, Package: "example.com/m/a", Test: "TestA"}})
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
++	packageRerun, err := gateslot.FailedTestsCall(runtime.GOOS, []gateslot.FailedTest{{Tier: 0, Package: "example.com/m/b"}})
++	if err != nil {
++		t.Fatal(err)
++	}
+ 	failed := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1}
+ 	passed := verifytree.Result{Status: verifytree.StatusPassed}
+ 	timedOut := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, TimedOut: true, Detail: "gate tier0 exceeded timeout_min 30m0s and was killed"}
+@@ -488,6 +494,11 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 			name: "a package that failed outside any test is not rerun", log: outsideAnyTest,
+ 			results: []verifytree.Result{failed}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1,
+ 		},
++		{
++			name: "a package failed only by a process its tests left running reruns whole, and a pass there is flaky", log: leakedProcess,
++			results: []verifytree.Result{failed, passed}, wantCommands: []string{gateLandingCall, packageRerun},
++			wantFlaky: []string{"tier0 example.com/m/b" + gateslot.ReportOutsideAnyTestSuffix},
++		},
+ 		{
+ 			name: "a rerun that times out fails the gate on the rerun's log", log: dotnetFailure,
+ 			results: []verifytree.Result{failed, timedOut}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantReasonLog: 2,
+diff --git a/internal/testkit/tmuxkit/tmuxkit_integration_linux_test.go b/internal/testkit/tmuxkit/tmuxkit_integration_linux_test.go
+index ebc6da628..8a740af46 100644
+--- a/internal/testkit/tmuxkit/tmuxkit_integration_linux_test.go
++++ b/internal/testkit/tmuxkit/tmuxkit_integration_linux_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -125,9 +126,14 @@ func TestAfterRun_LeftoverProcesses(t *testing.T) {
+ 	if code != 1 {
+ 		t.Errorf("afterRun code = %d; want 1 for a stray process", code)
+ 	}
+-	if want := fmt.Sprintf("tmuxkit: process %d left running by the package in %s: %q\n", stray.Process.Pid, dir, []string{"sleep", "60"}); !strings.Contains(out.String(), want) {
++	want := fmt.Sprintf("tmuxkit: process %d left running by the package in %s: %q\n", stray.Process.Pid, dir, []string{"sleep", "60"})
++	if !strings.Contains(out.String(), want) {
+ 		t.Errorf("output %q does not name the stray process by pid, cwd and argv (want %q)", out.String(), want)
+ 	}
++	// The landing gate reruns a package failed by this line alone, so the gate's reader must know it.
++	if !gateslot.IsLeakedProcessLine(want) {
++		t.Errorf("gateslot.IsLeakedProcessLine(%q) = false; want the stray process's line read as a leaked process", want)
++	}
+ 	if strings.Contains(out.String(), fmt.Sprintf("process %d left running", watchdog.Process.Pid)) {
+ 		t.Errorf("output %q names the watchdog process, which must not fail the package", out.String())
+ 	}
