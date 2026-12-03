@@ -1,0 +1,16 @@
+{
+  "slug": "farm-dotnet-live-trial",
+  "handle": "T4",
+  "title": "Trial: lym-csharp gate tier on the farm against a local run",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a534af4355edce0025fafc6e1e42f0548fec298f",
+  "landing_time": "2026-12-03T16:18:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
