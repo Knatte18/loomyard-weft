@@ -1,85 +1,77 @@
 # hubreconcile: broad flow tests in place of narrow ones
 
-`internal/hubreconcile` and `internal/farmlisten` are both exempt from the per-package test time budget.
-In `internal/hubreconcile`, nearly every tier-1 test copied a hub of its own and walked it, often for one assertion.
-Five of those tests ran alone, one after another, because they swapped process-wide state.
-This change makes compatible fixtures share one walk, moves process-wide test state into `TestMain`, and moves message rules into tier-0 rows.
-Production code is unchanged.
+Most tier-1 tests in `internal/hubreconcile` copied a hub of their own and walked it,
+and some ran alone because they swapped process-wide state.
+This change cuts test time: compatible fixtures share one walk, shared test state is installed once in `TestMain`,
+and the failure message's cases become tier-0 rows.
+Production code is unchanged, and so is `internal/farmlisten`.
 
 ## What changed
 
-- **Shared walks.**
-  `TestEnsure_StaleWalk` arranges one stale hub that holds every kind of change a walk carries:
-  keys a newer binary wrote, a deleted repo default, old keys in the board's, the prime's and the pair's files,
-  renamed beam values in tracked and local files, a value the test-only reinterpretation rewrites, and a seed-only file behind its template.
-  One walk carries all of them.
+- **One stale-hub walk.**
+  `TestEnsure_StaleWalk` arranges a stale hub holding many kinds of change and carries them in one walk.
   On the same hub, a second walk changes nothing, a current stamp skips the walk and a pair call reconciles only its pair.
-  A walk that fails in the pair then names the file and leaves the tree as it was, and a repair lets the next walk stamp the build.
-  This replaces nine tests and three of the reinterpretation cases.
-- **Flows of their own.**
-  - `TestEnsure_SkipsAMidMergeWorktreeAndRetries` runs the concurrent-call check, the rendering of heddle's file targets,
-    and both mid-merge markers in one walk, one on each worktree.
-  - `TestEnsure_WalksPairsThatComeAndGo` covers a pair registered during the walk, an unwired pair and a removed pair.
-  - `TestEnsure_AFailedBoardWriteIsRestoredAndCommittedLater` covers the restore after a failed board write:
-    the reinterpretation's marker, a template base, the heddle overview and a moved beam setting.
-    It then covers a failed run_settings carry, the carry that follows,
-    and an overview that is current or whose heddle store does not load.
-  - `TestEnsure_MovesTheHubsBeamSettingsIntoThePrime` covers a moved setting, a dropped setting,
+  A walk that then fails in the pair names the file and leaves the pair's tree as it was,
+  and after a repair the next walk stamps the build.
+- **Other flows.**
+  - `TestEnsure_SkipsAMidMergeWorktreeAndRetries`: concurrent calls, heddle's rendered files,
+    and a fabric merge record on the pair beside a foreign `MERGE_HEAD` on the prime.
+  - `TestEnsure_WalksPairsThatComeAndGo`: a pair registered during the walk, an unwired pair and a removed pair.
+  - `TestEnsure_AFailedBoardWriteIsRestoredAndCommittedLater`: the restore after a failed board write,
+    a failed and then a successful run_settings carry, and an overview that is current or whose heddle store does not load.
+  - `TestEnsure_MovesTheHubsBeamSettingsIntoThePrime`: a moved setting, a dropped one,
     the wait for the prime's upstream and a later walk with nothing to move.
-  - The two unpushed hub-wide commit cases are subtests of `TestEnsure_UnpushedHubWideCommit`.
-  - The reinterpretation's remaining cases became fixtures of existing flows:
-    a value it leaves alone in the cross-module flow, a flagged value with a notifier error in the account-letter flow,
-    and a flagged value whose mail is not posted in the beam flow.
-- **Process-wide state set once.**
+  - `TestEnsure_UnpushedHubWideCommit` holds both unpushed-commit cases as subtests.
+- **Reinterpretation cases** are now fixtures of these flows and of the cross-module and account-letter flows,
+  and `reinterpret_integration_test.go` is deleted.
+- **Process-wide state.**
   `TestMain` installs heddle's worktree seam and the test-only slack reinterpretation for the whole binary.
-  The walk that wires each hub template runs in the test process, so every copied board already tracks the reinterpretation's marker.
-  A test that wants the reinterpretation applied drops the marker from its board first, through `unmarkReinterpretation`.
-  `TestEnsure_WithoutANotifierOrAWorkingSeam` is the one tier-1 test left that runs alone.
-  It swaps out the notifier and the seam for a walk over an unreachable board remote, then for a walk that ends done.
-- **Rules at tier 0.**
-  `TestWorktreeError_NamesTheFileAndTheWayForward` holds rows for each form of the failure message:
-  no file, a worktree file, a board file naming the default-layer command, and a template base naming no command.
-  `TestEnsureOrWarn_WarnsWithTheWayForward` checks the warning over a held lock.
+  Every copied hub's board already tracks that reinterpretation's marker,
+  so a test that wants it applied calls `unmarkReinterpretation` first.
+  `TestEnsure_WithoutANotifierOrAWorkingSeam` is the tier-1 test that still runs alone,
+  since it swaps out the worktree seam and the orch notifier.
+- **Tier 0.**
+  `TestWorktreeError_NamesTheFileAndTheWayForward` holds a row for each form of the failure message.
+  `TestEnsure_HeldLockTimesOutWithoutStamping` also checks EnsureOrWarn's warning, and no longer runs in parallel.
 
-Top-level tests at tier 1 fell from 26 to 11, and those at tier 0 rose from 9 to 11.
-The test results a tier-1 run reports fell from 71 to 41, and hub copies from 46 to 15.
+## Timing
 
-## Measurements
+The median `internal/hubreconcile` tier-1 package time, over three runs on the local machine on each side,
+fell from 32.9 s at the merge base to 18.9 s at `aaa70aa3d`.
+Later commits on this branch add checks to the flows and were not timed.
+`internal/farmlisten` measured a median of 3.0 s at the merge base.
+Its tests are already a few broad flows and tier-0 tests.
 
-Each run was `lym gate test --host local --tier 1 --no-carry <package> -- -count=1` on one machine;
-the figure is the package time on go's `ok` line.
+## Checks removed or narrowed
 
-| Package | Side | Runs | Median | Load average at the runs |
-|---|---|---|---|---|
-| `internal/hubreconcile` | Before, `39bd3bee8` | 40.5 s, 32.9 s, 29.9 s | 32.9 s | 19 to 27 |
-| `internal/hubreconcile` | After, `aaa70aa3d` | 18.9 s, 10.5 s, 20.5 s | 18.9 s | 22 to 30 |
-| `internal/farmlisten` | Before, `39bd3bee8` | 3.0 s, 2.9 s, 4.4 s | 3.0 s | 18 to 25 |
-
-Both packages run well within the default budget of 60 s.
-
-## Behaviours the deleted tests pinned that nothing still reaches
-
-- A stale heddle overview restored after a failed board write and committed after; the missing overview takes that path now.
-- As real walks: an unreadable pair config, a broken board config, and a template base that is not a YAML mapping.
-  Their messages are now tier-0 rows, and the board's restore after a failed write is reached through the hooked failure.
-- EnsureOrWarn's warning over a broken config, and the warning-free call after its repair.
-- The log lines of an unreachable board remote (`fetch_failed`) and of an unpushed commit that diverged from its upstream.
-  Their outcomes, no commit and no stamp, are still checked.
-- A pair's foreign `MERGE_HEAD` and a prime's fabric merge record.
-  The flow marks the pair with a merge record and the prime with a `MERGE_HEAD`.
+- A pair marked by a foreign `MERGE_HEAD` is no longer walked.
+- A stale heddle overview is no longer checked, neither its restore after a failed board write
+  nor its re-render and commit by a successful walk.
+- Real failing walks over an unreadable pair config, a broken board config
+  and a template base that is not a YAML mapping are removed.
+  Tier-0 rows check forms of the failure message instead.
+- EnsureOrWarn's warning over a broken pair config, and the warning-free, stamping call after its repair,
+  are no longer checked.
+- The divergence warning for an unpushed hub-wide commit, naming the file and the sync command, is no longer checked.
+  That the walk commits nothing and writes no stamp is still checked.
+- After the heddle overview walks and some reinterpretation walks,
+  the whole-board clean check is narrowed to the board's config dir.
+- Reinterpretation mail counts cover only the lines holding that reinterpretation's text, not every mailed line.
 
 ## Design decisions
 
-- `internal/farmlisten` is unchanged.
-  Its tests are already a few broad flows, over a socket, a farm server and a moved listener, plus in-process tier-0 rows,
-  and its tier-1 time is about 3 s, all of it the one test that builds and runs the farm server.
-- The beam cases a prime cannot take stay a table of four rows over hubs of their own.
-  Each needs its own walk, and a hub copy costs a fraction of a second, so a serial flow would only lengthen the package's wall time.
-  The refused beam value stays a test of its own:
-  a refused value is reported only on a walk where no setting waits, for a key the prime leaves unset.
-- The `package_budget_exempt` rows of both packages are not changed here; the measurements above recommend removing both.
-- A concurrent change adds `TestEnsure_FailedPairCommitKeepsAConfigFileWrittenBesideTheWalk` to `ensure_integration_test.go`.
-  It uses only helpers this file keeps, so a merge keeps it as a test of its own.
+- The cases where the prime cannot take a beam move stay table rows over hubs of their own, since each needs its own walk.
+  The refused beam value likewise stays a separate test.
+
+## To check by hand
+
+- Confirm that "Checks removed or narrowed" covers every assertion removed or loosened against the merge base,
+  including around `TestEnsure_WithoutANotifierOrAWorkingSeam` in `internal/hubreconcile/ensure_integration_test.go`,
+  and that each loss is acceptable.
+- Time `internal/hubreconcile` at the branch head, which the figures above do not cover.
+- The per-package test time budget exemptions for `internal/hubreconcile` and `internal/farmlisten`
+  are not changed by this diff.
+  Both medians above are under the 60 s default, so both exemptions are candidates for removal.
 
 ## Merge danger
 
