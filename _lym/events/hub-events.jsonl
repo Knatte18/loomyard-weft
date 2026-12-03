@@ -111,3 +111,4 @@
 {"time":"2026-12-03T14:52:30.372074632Z","id":"e6ba16051761bb1f","machine":"neve","actor":"arbiter","slug":"dobby-catchup-detached-head","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-03T14:52:30.405030257Z","id":"91d03009853913dc","machine":"neve","actor":"arbiter","slug":"dobby-catchup-detached-head","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":""}
 {"time":"2026-12-03T14:54:30.98072407Z","id":"af9c1197c8d9584d","machine":"neve","actor":"ly:DOBBY","slug":"broad-tests-reconcile-farm","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-03T14:54:37.169602927Z","id":"bbf98f6ad24ba944","machine":"neve","actor":"ly:DOBBY","slug":"kwin-window-not-placed","kind":"run-start","what":"started the run's first pass","why":""}
