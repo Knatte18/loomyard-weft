@@ -649,7 +649,7 @@
       "isolated": false,
       "brief": "lym report timing counts review, description and waiting batches as implementer time",
       "body": "## Seen (2026-12-03)\n\n`implementer-time-breakdown` (`docs/research/implementer-time-breakdown.md`) found that `lym report timing` misreads the implementer phase:\n\n- Its `webster` phase also counts code review and the change description.\n  Over seven jacquard runs the reported median was 150.7 min, while the median implementer row was 82.9 min.\n- A batch recorded `waiting`, such as `kde-window-placement-build`'s 506 min of waiting on operator probes, counts as active implementer time.\n\n## Idea\n\n`lym report timing` reports code review and the change description apart from the implementer row,\nand counts a batch recorded `waiting` as a wait.\n",
-      "status": "running · Record-Write",
+      "status": "running · Drift-Expect",
       "created": "2026-12-03T09:00:33Z",
       "revised": "2026-12-03T10:45:14Z",
       "released": "2026-12-03T10:45:15Z"
@@ -691,7 +691,7 @@
       "isolated": false,
       "brief": "lym beam create may copy task_account, so the beam stops following account set in the prime",
       "body": "## Seen (2026-12-03)\n\nThe board tidy after `account-orch` landed found one point that run left unverified:\nin a test hub, a new pair started with a copy of the prime's `beam.yaml`, `task_account` included.\nIf `lym beam create` copies it the same way, a beam with no account of its own keeps the prime's value from its creation\nand does not follow a later `lym claude account set` in the prime.\n`docs/reference/claude-accounts.md` says such a beam follows the prime.\n\n## Idea\n\nCheck whether `lym beam create` copies `task_account` into the beam's `beam.yaml`.\nIf it does, the beam leaves the key out unless the operator set one for it, so it reads the prime's.\n",
-      "status": "running · Drift-Verify",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-03T09:44:13Z",
       "revised": "2026-12-03T10:45:10Z",
       "released": "2026-12-03T10:45:11Z",

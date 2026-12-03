@@ -1,6 +1,6 @@
 # A new beam may freeze the prime task account
 
-`beam-create-task-account` · Task · bug, config, workspaces · running · Drift-Verify
+`beam-create-task-account` · Task · bug, config, workspaces · running · Code-Bouncer
 
 ## Seen (2026-12-03)
 
