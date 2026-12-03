@@ -1,21 +1,27 @@
-# Keep a plain worktree's tier runs off the farm
+# gatecli: keep a plain worktree's tier runs off the farm
 
-A `gate test` call in a plain git worktree of a hub's repository is meant to run its tiers on this machine:
-`run.go` skips starting the farm listener there, because a farm run ships the tree of a worktree of the hub.
-`farmBar` had no case for such a call, though.
-With a listener another call had started and the farm on, a tier run in a plain worktree passed every bar and could lease the farm.
+A tier run called from a plain git worktree of a hub's repository could be placed on the farm.
+`runTest` already starts no farm listener there, but `farmBar` had no case for a plain worktree.
+With a listener another call had started, the call could lease the farm and ship the plain worktree's tree.
+A plain worktree's tier runs are meant to stay on this machine.
 
-`execution` now carries `plain`, set when the call runs in a plain worktree,
-and `farmBar` returns a reason for it, so placement keeps the tier run on local slots.
-`TestFarmBar` gains a row for the plain-worktree call, and its other rows run with `plain` false.
-The package doc's farm section names the plain worktree beside the temp checkout as a call that stays local.
+`farmBar` in `internal/gatecli/farmroute.go` now returns a reason for a plain worktree, and the tier runs on this machine.
+The reason is reported as the farm bar's reason is for the other cases, and it holds even when the call's `--host` names the farm.
 
 ## Design decisions
 
-- The bar sits beside the temp-checkout bar, ahead of the hub and slot checks,
-  since a plain worktree is inside a hub and holds slots of its own, so those later cases never catch it.
-- The flag lives on `execution` rather than `testRequest`: the plain root is resolved when the gate loads,
-  and `execution` already carries the other call-wide facts placement reads, such as `inHub` and `placeOn`.
+- `execution` gains a `plain` field, set in `runTest` from `plainRoot != ""`, so `farmBar` reads it like the other call properties.
+- The new case sits after the checks on a local host, an `-overlay` flag and a temp checkout, and before the pool check and those after it,
+  among them the `--host` override of a tier's `farm: false`.
+- The listener condition in `runTest` is unchanged; its comment now states the rule it enforces instead of the farm's shipping behaviour.
+- `doc.go` lists a plain git worktree beside the temp checkout among the calls that stay local.
+
+## Tests
+
+- `TestFarmBar` gains a row for a call in a plain worktree.
+  The table gains a `plain` column, so every other row carries `false`.
+- `TestGateTest_UnsetDirFollowsTheAnchor` now runs its plain-worktree call with the farm enabled and `--host farm`.
+  It checks that the tiers still run in the plain worktree and that the output says tier6 runs on this machine, not the farm.
 
 ## Merge danger
 
