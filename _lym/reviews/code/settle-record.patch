@@ -1,0 +1,383 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 2b3c753ad..d5ba7460e 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -240,7 +240,8 @@ and leaves the rest of the report as it was.
+ - [farm-dotnet-live-trial](farm-dotnet-live-trial.md) — a .NET hub's fast tier on Septim's farm against the same tier locally: a `shared_build` tier never reaches the farm, and on the farm `dotnet` does not start.
+   Outcome: open; the gate now prints why a tier run that --host farm or beam.gate_host asks the farm for stays on this machine,
+   naming the rule, such as a set shared_build (farm-host-silent-local);
+-  a shared build on the farm and dotnet not starting on the farm are still open.
++  dotnet not starting on the farm was traced to the farm server's umask 077, which left the kept toolchain closed to the run user, and the server now opens every kept toolchain to every user;
++  a shared build on the farm and the timed farm runs are still open.
+ 
+ ## glyph — what Webster forks read
+ 
+diff --git a/docs/research/farm-dotnet-live-trial.md b/docs/research/farm-dotnet-live-trial.md
+index f737730e9..a91db786b 100644
+--- a/docs/research/farm-dotnet-live-trial.md
++++ b/docs/research/farm-dotnet-live-trial.md
+@@ -8,7 +8,8 @@ status: open
+ outcome: >-
+   open; the gate now prints why a tier run that --host farm or beam.gate_host asks the farm for stays on this machine,
+   naming the rule, such as a set shared_build (farm-host-silent-local);
+-  a shared build on the farm and dotnet not starting on the farm are still open.
++  dotnet not starting on the farm was traced to the farm server's umask 077, which left the kept toolchain closed to the run user, and the server now opens every kept toolchain to every user;
++  a shared build on the farm and the timed farm runs are still open.
+ ```
+ 
+ The first gate tier of a real .NET hub sent to the farm.
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index bb75f13ff..3972eae6e 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -159,6 +159,9 @@
+ // One that holds no toolchain program where its language has it is refused.
+ // A version directory that holds no toolchain program is replaced by a distribution sent for that version.
+ // Its stream may carry regular files and directories alone.
++// Whatever the server's umask, its directories and the files their owner may execute become mode 0755,
++// and its other files 0644, since a run's commands run as another user.
++// A root-mode start, and a send of a version already kept, open a distribution kept with closed modes the same way.
+ // A language the farm does not run is refused, as is a version that is no release of the language.
+ // A start removes the staging directories an earlier server left.
+ // Each package the caller names that the machine lacks is installed.
+diff --git a/internal/farmserve/provision.go b/internal/farmserve/provision.go
+index afd60d792..66e8d57eb 100644
+--- a/internal/farmserve/provision.go
++++ b/internal/farmserve/provision.go
+@@ -523,8 +523,9 @@ func (m *machine) openToolchainStream(toolchain farmwire.Toolchain) (string, *sp
+ // storeToolchain unpacks stream, which is the tar stream of a toolchain distribution.
+ // It keeps the distribution as its version's directory in its language's toolchain directory.
+ // It refuses a distribution that holds no toolchain program where its language has it.
+-// A version the directory already holds with its program keeps the distribution it holds;
+-// a version directory without one is replaced.
++// Every user may read the kept distribution and run its programs, whatever the server's umask.
++// A version the directory already holds with its program keeps the distribution it holds, opened the same way;
++// a kept copy that cannot be opened is replaced by the sent one, as is a version directory without a program.
+ // It removes staging, which holds the stream's spool, before it returns.
+ func (m *machine) storeToolchain(toolchain farmwire.Toolchain, stream io.ReadCloser, staging string) error {
+ 	defer func() {
+@@ -546,15 +547,19 @@ func (m *machine) storeToolchain(toolchain farmwire.Toolchain, stream io.ReadClo
+ 	if !isRegularFile(lang.binaryIn(dist)) {
+ 		return fmt.Errorf("the distribution holds no %s program at %s", toolchain.Language, filepath.ToSlash(lang.binaryIn("")))
+ 	}
+-	// The mode is set again, since Mkdir applies the umask; every user reads the distribution.
+-	if err := os.Chmod(dist, 0o755); err != nil {
++	if err := openToEveryUser(dist); err != nil {
+ 		return err
+ 	}
+ 	m.toolchainStoring.Lock()
+ 	defer m.toolchainStoring.Unlock()
+ 	target := filepath.Join(toolchainDir(m.toolchains, toolchain.Language), toolchain.Version)
+ 	if isRegularFile(lang.binaryIn(target)) {
+-		return nil
++		err := openToEveryUser(target)
++		if err == nil {
++			return nil
++		}
++		logger.Warn("farmserve: a kept toolchain distribution cannot be opened, the sent one replaces it",
++			"dir", target, "err", err)
+ 	}
+ 	if err := os.RemoveAll(target); err != nil {
+ 		return err
+@@ -566,6 +571,31 @@ func (m *machine) storeToolchain(toolchain farmwire.Toolchain, stream io.ReadClo
+ 	return nil
+ }
+ 
++// openToEveryUser gives every directory at or below dir mode 0755.
++// A file there gets mode 0755 when its owner may execute it, and mode 0644 otherwise.
++// A run's commands run as another user than the server,
++// and the modes an unpack creates lose what the server's umask masks, which may be every other user's access.
++// A symlink is left alone, so no file outside dir changes.
++func openToEveryUser(dir string) error {
++	return filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
++		if err != nil {
++			return err
++		}
++		if entry.Type()&fs.ModeSymlink != 0 {
++			return nil
++		}
++		info, err := entry.Info()
++		if err != nil {
++			return err
++		}
++		mode := fs.FileMode(0o644)
++		if entry.IsDir() || info.Mode()&0o100 != 0 {
++			mode = 0o755
++		}
++		return os.Chmod(path, mode)
++	})
++}
++
+ // toolchainVersions returns the versions of the language name held in its toolchain directory under parent.
+ // A version counts when its distribution holds its toolchain program.
+ func toolchainVersions(parent string, name farmwire.Language) []string {
+diff --git a/internal/farmserve/rootprep_linux_test.go b/internal/farmserve/rootprep_linux_test.go
+index 9c004969c..e6c91a165 100644
+--- a/internal/farmserve/rootprep_linux_test.go
++++ b/internal/farmserve/rootprep_linux_test.go
+@@ -81,10 +81,20 @@ func TestPrepareInstallDirsKeepsTheInstallDirectoryToRootAndOpensTheBinary(t *te
+ 	}
+ 
+ 	toolchains := filepath.Join(t.TempDir(), "toolchains")
++	// A distribution an earlier server kept under the umask 077.
++	kept := filepath.Join(toolchainDir(toolchains, farmwire.LanguageDotnet), "8.0.100")
++	if err := os.MkdirAll(filepath.Join(kept, "sdk"), 0o700); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(filepath.Join(kept, "dotnet"), nil, 0o700); err != nil {
++		t.Fatal(err)
++	}
+ 
+ 	prepareInstallDirs(installDir, toolchains, binary)
+ 
+-	wanted := map[string]os.FileMode{installDir: 0o700, binary: 0o755}
++	wanted := map[string]os.FileMode{
++		installDir: 0o700, binary: 0o755, kept: 0o755, filepath.Join(kept, "sdk"): 0o755, filepath.Join(kept, "dotnet"): 0o755,
++	}
+ 	for _, name := range farmwire.Languages() {
+ 		wanted[toolchainDir(toolchains, name)] = 0o755
+ 	}
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index 6c4276cc2..edad6ba27 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -427,6 +427,8 @@ func withLog(root *ramRoot) *ramRoot {
+ 
+ // prepareInstallDirs keeps installDir to root alone.
+ // It creates the toolchain directory of each language under toolchains, which every user may read.
++// Every user may read each distribution kept there and run its programs.
++// That includes one an earlier server kept with modes its umask masked, so the run user reaches it too.
+ // It also makes runnerBinary executable for every user, since each run's commands process starts it as the run user.
+ // A change that fails is warned about.
+ func prepareInstallDirs(installDir, toolchains, runnerBinary string) {
+@@ -442,6 +444,12 @@ func prepareInstallDirs(installDir, toolchains, runnerBinary string) {
+ 		if err := errors.Join(os.MkdirAll(dir, 0o755), os.Chmod(dir, 0o755)); err != nil {
+ 			logger.Warn("farmserve: a toolchain directory is not ready", "dir", dir, "err", err)
+ 		}
++		for _, version := range toolchainVersions(toolchains, name) {
++			if err := openToEveryUser(filepath.Join(dir, version)); err != nil {
++				logger.Warn("farmserve: a kept toolchain distribution may stay closed to the run user",
++					"dir", filepath.Join(dir, version), "err", err)
++			}
++		}
+ 	}
+ }
+ 
+diff --git a/internal/farmserve/toolchainmode_linux_test.go b/internal/farmserve/toolchainmode_linux_test.go
+new file mode 100644
+index 000000000..303b87003
+--- /dev/null
++++ b/internal/farmserve/toolchainmode_linux_test.go
+@@ -0,0 +1,87 @@
++// toolchainmode_linux_test.go covers the modes of a kept toolchain distribution under a server's restrictive umask.
++
++package farmserve
++
++import (
++	"archive/tar"
++	"bytes"
++	"io"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"syscall"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestStoreToolchainOpensTheDistributionToEveryUserUnderAnyUmask keeps a .NET distribution under the umask 077.
++// A farm server started over SSH inherits that umask from its start program.
++// It then sends the distribution again over a kept copy whose modes are closed, as an earlier server left it.
++// It does not run in parallel: the umask belongs to the process, and every file the package's tests create takes it.
++func TestStoreToolchainOpensTheDistributionToEveryUserUnderAnyUmask(t *testing.T) {
++	tiergate.Require(t, 0)
++	previous := syscall.Umask(0o077)
++	t.Cleanup(func() { syscall.Umask(previous) })
++	toolchain := farmwire.Toolchain{Language: farmwire.LanguageDotnet, Version: "8.0.100"}
++	m := &machine{toolchains: t.TempDir()}
++	directory := toolchainDir(m.toolchains, toolchain.Language)
++	mustDo(t, os.MkdirAll(directory, 0o755))
++	target := filepath.Join(directory, toolchain.Version)
++	wanted := map[string]fs.FileMode{
++		"dotnet":                 0o755,
++		"sdk":                    fs.ModeDir | 0o755,
++		"sdk/8.0.100":            fs.ModeDir | 0o755,
++		"sdk/8.0.100/dotnet.dll": 0o644,
++	}
++
++	for _, send := range []struct {
++		name string
++		// before changes the kept distribution ahead of the send.
++		before func(t *testing.T)
++	}{
++		{"ANewVersion", func(*testing.T) {}},
++		{"AVersionKeptWithClosedModes", func(t *testing.T) {
++			for name, mode := range wanted {
++				mustDo(t, os.Chmod(filepath.Join(target, filepath.FromSlash(name)), mode.Perm()&^0o077))
++			}
++		}},
++	} {
++		send.before(t)
++		staging := filepath.Join(directory, ".incoming-"+send.name)
++		mustDo(t, os.Mkdir(staging, 0o755))
++
++		if err := m.storeToolchain(toolchain, io.NopCloser(dotnetDistribution(t)), staging); err != nil {
++			t.Fatalf("%s: storeToolchain() error = %v", send.name, err)
++		}
++
++		for name, want := range wanted {
++			info, err := os.Lstat(filepath.Join(target, filepath.FromSlash(name)))
++			if err != nil {
++				t.Errorf("%s: Lstat(%s) error = %v", send.name, name, err)
++				continue
++			}
++			if got := info.Mode(); got != want {
++				t.Errorf("%s: mode of %s = %v; want %v", send.name, name, got, want)
++			}
++		}
++	}
++}
++
++// dotnetDistribution returns the tar stream of a .NET distribution: its host program and one SDK file.
++func dotnetDistribution(t *testing.T) io.Reader {
++	t.Helper()
++	var stream bytes.Buffer
++	archive := tar.NewWriter(&stream)
++	for _, file := range []struct {
++		name string
++		mode int64
++	}{{"dotnet", 0o755}, {"sdk/8.0.100/dotnet.dll", 0o644}} {
++		mustDo(t, archive.WriteHeader(&tar.Header{Name: file.name, Typeflag: tar.TypeReg, Mode: file.mode, Size: 1}))
++		_, err := archive.Write([]byte("x"))
++		mustDo(t, err)
++	}
++	mustDo(t, archive.Close())
++	return &stream
++}
+diff --git a/internal/gatecli/farmdotnet_integration_linux_test.go b/internal/gatecli/farmdotnet_integration_linux_test.go
+index 331b2544e..0dc575071 100644
+--- a/internal/gatecli/farmdotnet_integration_linux_test.go
++++ b/internal/gatecli/farmdotnet_integration_linux_test.go
+@@ -1,4 +1,5 @@
+ // farmdotnet_integration_linux_test.go runs a vstest tier of a C# fixture on a farm, and on this machine to compare.
++// It also runs the tier on a farm started under umask 077.
+ // The fixture's own NuGet packages come from the folder feed under testdata/nugetfeed,
+ // and its test packages from this machine's global packages folder.
+ 
+@@ -11,6 +12,7 @@ import (
+ 	"slices"
+ 	"strconv"
+ 	"strings"
++	"syscall"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+@@ -150,10 +152,21 @@ func lowerSorted(names []string) []string {
+ 	return lowered
+ }
+ 
+-//lym:only upkeep
+-func TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
++// dotnetFarmRig is a farm rig whose prime holds the C# fixture, with the calls that restore and gate it.
++type dotnetFarmRig struct {
++	*farmRig
++	// hubCache is this machine's global packages folder for every dotnet the rig runs, so the operator's stays untouched.
++	hubCache string
++	// restore restores the fixture from the feed and the test packages into hubCache, which writes its lock files.
++	restore func(t *testing.T)
++	// gate runs tier0 with args, wants it to exit with want, and returns its output and the hub's latest run record.
++	gate func(t *testing.T, want int, args ...string) (string, gateslot.RunRecord)
++}
++
++// newDotnetFarmRig builds a farm rig holding the C# fixture and a tier0 over its test project, with no farm started.
++// It skips the test when dotnet is not on PATH.
++func newDotnetFarmRig(t *testing.T) *dotnetFarmRig {
++	t.Helper()
+ 	dotnet, err := exec.LookPath("dotnet")
+ 	if err != nil {
+ 		t.Skip("dotnet is not on PATH")
+@@ -170,31 +183,62 @@ func TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks(t *testing.T) {
+ 	setGateKey(t, rig.hub, configengine.LayerDefault, "scoper", gateslot.ScoperDotnet)
+ 	setGateKey(t, rig.hub, configengine.LayerDefault, "tiers.tier0",
+ 		`{command: "dotnet test {targets}", all_targets: `+farmDotnetTestProject+`, dir: `+farmDotnetDir+`, counter: vstest, timeout_min: 5}`)
+-	// hubCache is this machine's global packages folder for every dotnet the test runs, so the operator's stays untouched.
+ 	hubCache := t.TempDir()
+ 	dotnetCallEnv := append(dotnetEnv(), "NUGET_PACKAGES="+hubCache)
+ 	for _, off := range proc.BuildServerOffEnv {
+ 		dotnetCallEnv = append(dotnetCallEnv, off.Name+"="+off.Value)
+ 	}
+-	// restore restores the fixture from the feed and the test packages into hubCache, which writes its lock files.
+-	restore := func(t *testing.T) {
+-		t.Helper()
+-		cmd := exec.Command(dotnet, "restore", farmDotnetTestProject, "--source", feed, "--source", machinePackages)
+-		cmd.Dir, cmd.Env = filepath.Join(rig.prime, farmDotnetDir), append(os.Environ(), dotnetCallEnv...)
+-		if out, err := cmd.CombinedOutput(); err != nil {
+-			t.Fatalf("dotnet restore of the fixture: %v\n%s", err, out)
+-		}
++	return &dotnetFarmRig{
++		farmRig:  rig,
++		hubCache: hubCache,
++		restore: func(t *testing.T) {
++			t.Helper()
++			cmd := exec.Command(dotnet, "restore", farmDotnetTestProject, "--source", feed, "--source", machinePackages)
++			cmd.Dir, cmd.Env = filepath.Join(rig.prime, farmDotnetDir), append(os.Environ(), dotnetCallEnv...)
++			if out, err := cmd.CombinedOutput(); err != nil {
++				t.Fatalf("dotnet restore of the fixture: %v\n%s", err, out)
++			}
++		},
++		gate: func(t *testing.T, want int, args ...string) (string, gateslot.RunRecord) {
++			t.Helper()
++			out, code, err := rig.gate(callEnv(dotnetCallEnv...), append([]string{"--tier", "0"}, args...)...)
++			if err != nil || code != want {
++				t.Fatalf("gate test %q = exit %d, %v, %s; want exit %d", args, code, err, out, want)
++			}
++			records := rig.records(t)
++			return out, records[len(records)-1]
++		},
+ 	}
+-	// gate runs tier0 with args, wants it to exit with want, and returns its output and the hub's latest run record.
+-	gate := func(t *testing.T, want int, args ...string) (string, gateslot.RunRecord) {
+-		t.Helper()
+-		out, code, err := rig.gate(callEnv(dotnetCallEnv...), append([]string{"--tier", "0"}, args...)...)
+-		if err != nil || code != want {
+-			t.Fatalf("gate test %q = exit %d, %v, %s; want exit %d", args, code, err, out, want)
+-		}
+-		records := rig.records(t)
+-		return out, records[len(records)-1]
++}
++
++// TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests runs the fixture's tier on a farm started under umask 077.
++// The farm process keeps the umask of the test process that starts it, so the umask belongs to the process:
++// this test does not run in parallel, and a parallel test of the package waits until it ends.
++// A test farm runs commands as the test's own uid, so the test pins that the run passes under the umask,
++// and the closed-mode fault itself shows only on a farm with a separate run user.
++//
++//lym:only upkeep
++func TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests(t *testing.T) {
++	tiergate.Require(t, 2)
++	rig := newDotnetFarmRig(t)
++	rig.restore(t)
++	previous := syscall.Umask(0o077)
++	t.Cleanup(func() { syscall.Umask(previous) })
++	rig.startFarm(t)
++
++	_, record := rig.gate(t, 0, "--host", beamsetting.GateHostFarm)
++
++	if record.Host != rig.machine || record.Passed != 2 || record.Failed != 0 {
++		t.Errorf("record = %+v; want both tests passed on the farm %s", record, rig.machine)
+ 	}
++}
++
++//lym:only upkeep
++func TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	rig := newDotnetFarmRig(t)
++	hubCache, restore, gate := rig.hubCache, rig.restore, rig.gate
+ 	restore(t)
+ 	_, local := gate(t, 0)
+ 	if local.Host != "" || local.Passed != 2 || local.Failed != 0 {
