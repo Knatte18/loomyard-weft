@@ -1,0 +1,18 @@
+{
+  "slug": "stays-local-claim-and-test",
+  "handle": "T8",
+  "title": "The --host farm stays-local notice: claim matches code, line tested",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c2790ac9d6216515cae0e13d3d1f789a5a0fbb82",
+  "landing_time": "2026-12-03T20:00:23Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
