@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 37% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 52% |
-| `B [2]` | 5h 9% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 51% · 7d 25% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 34% |
-| Fresh session's account | `B [2]`: admits the session; total 4.85: weekly_spend 0.51 × 1, window_room 4.34 × 1 |
+| `A [1]` | 5h absent · 7d 37% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 53% |
+| `B [2]` | 5h 9% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 83% · 7d 25% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 38% |
+| Fresh session's account | `A [1]`: admits the session; total 0.44: weekly_spend 0.44 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -29,12 +29,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`self-healing-autonomy`](design-self-healing-autonomy.md) · Age 5d · Owner `neve`
 
-### Ready (2)
+### Running (1)
+
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T10 | **Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy** | [`hub-event-writers`](design-hub-event-writers.md)<br>[Sketch](decision-hub-event-writers.md) | darn · light | starting · Worktree-Create | neve |  | 20h<br>20h | config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle |
+
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy** | [`hub-event-writers`](design-hub-event-writers.md)<br>[Sketch](decision-hub-event-writers.md) | darn · light |  | 1 |  | 20h<br>20h | config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle |
-| T11 | **lym report digest renders a span of the hub event record as a short summary grouped by entry** | [`hub-event-digest`](design-hub-event-digest.md)<br>[Sketch](decision-hub-event-digest.md) | darn · light |  | 2 |  | 20h<br>20h | report |
+| T11 | **lym report digest renders a span of the hub event record as a short summary grouped by entry** | [`hub-event-digest`](design-hub-event-digest.md)<br>[Sketch](decision-hub-event-digest.md) | darn · light |  | 1 |  | 20h<br>20h | report |
 
 ### Done (1)
 
@@ -108,7 +113,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) |  | 1h<br>1h | dobby, fabric |
-| B2 |  | **Batten notice hold misses an arbiter still starting** | [`batten-notice-strandless-arbiter`](design-batten-notice-strandless-arbiter.md) |  | 57m<br>57m | batten, arbiter |
+| B2 |  | **Batten notice hold misses an arbiter still starting** | [`batten-notice-strandless-arbiter`](design-batten-notice-strandless-arbiter.md) |  | 58m<br>58m | batten, arbiter |
 | B3 |  | **Gate tier 3 runs on this machine, never on the farm**<br>• Hand-run tier 3 tests need the local desktop session; the farm lacks it | [`gate-tier3-runs-local`](design-gate-tier3-runs-local.md) |  | 5m<br>5m | gate, farm |
 | B4 |  | **Pair removal mistakes a colleague branch ending in the slug for the pair own**<br>• inspectPair should tell a colleague branch knut/<slug> from the pair warp branch | [`fabric-colleague-branch-slug`](design-fabric-colleague-branch-slug.md) |  | 3m<br>3m | fabric |
 
@@ -121,7 +126,7 @@ Owner `neve`
 | E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 4h<br>4h | claude |
 | E5 |  | **Under full autonomy the orch triages and releases bug fixes itself** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) |  |  | 1h<br>1h | orch, dobby, board |
 | E6 |  | **Reed status line button that sets the autonomy level** | [`reed-autonomy-button`](design-reed-autonomy-button.md) |  |  | 1h<br>1h | reed, config |
-| E7 |  | **lym stops typing /color into the sessions it starts** | [`drop-session-color`](design-drop-session-color.md) |  |  | 28m<br>28m | shuttle, orch |
+| E7 |  | **lym stops typing /color into the sessions it starts** | [`drop-session-color`](design-drop-session-color.md) |  |  | 29m<br>29m | shuttle, orch |
 
 ### Features (1)
 
