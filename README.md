@@ -62,7 +62,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **The engine's comments keep only contract and reason, doc.go documents the package, and PATTERN-fabric-core and PATTERN-gitrepo-client-boundary follow the design** | [`fabric-engine-comment-cut`](design-fabric-engine-comment-cut.md)<br>[Sketch](decision-fabric-engine-comment-cut.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 1d<br>40m | fabric, pattern |
+| T28 | **The engine's comments keep only contract and reason, doc.go documents the package, and PATTERN-fabric-core and PATTERN-gitrepo-client-boundary follow the design** | [`fabric-engine-comment-cut`](design-fabric-engine-comment-cut.md)<br>[Sketch](decision-fabric-engine-comment-cut.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 1d<br>40m | fabric, pattern |
 
 ### Layer A (1)
 
@@ -78,7 +78,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) | darn | Code-Burler-Fix | neve | `B [2]` | 1h<br>39m | config, workspaces |
+| T7 | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) | darn | Code-Burler-Fix | neve | `B [2]` | 1h<br>40m | config, workspaces |
 
 ### Layer B (1)
 
@@ -141,7 +141,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | T17<br>T18<br>T12 |  |  | 3m<br>0m | docs, darn, stencil, pattern, board |
+| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | T17<br>T18<br>T12 |  |  | 4m<br>0m | docs, darn, stencil, pattern, board |
 
 ### Research (2)
 
