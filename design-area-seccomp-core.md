@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-area-seccomp-core.md)
 
-Depends on: [`launch-waits-account-room`](design-launch-waits-account-room.md), [`flake-shuttle-concurrent-sends`](design-flake-shuttle-concurrent-sends.md), [`beam-status-vv-saved-listing`](design-beam-status-vv-saved-listing.md), [`claim-push-lock-blocks-start`](design-claim-push-lock-blocks-start.md)
-
 Builds Stage 1 of P7's decision record: D1 to D7, D9 to D12, D16 and D17's remaining backgrounds (D14 step 2).
 
 ## Builds
