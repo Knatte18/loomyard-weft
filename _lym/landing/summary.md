@@ -1,78 +1,62 @@
-# Start the gate farm over SSH, with one setup script on the farm machine
+# Set up a gate farm with one script and start it over SSH
 
-Setting up a Windows/WSL2 farm machine took many manual steps in an elevated PowerShell and a root WSL shell.
-Under NAT networking, WSL's address changes at every restart, so a hand-made port proxy stops working after a reboot.
-WSL also shuts its VM down soon after its last process ends.
-With this change the operator runs one script on the farm machine once.
-lym on the hub's machine does everything else over SSH, including starting the farm server.
+Setting up SSH access to a farm machine running WSL2 took many manual steps in WSL and an administrator PowerShell.
+Under NAT the port proxy also went stale after each reboot, and WSL shut its VM down when idle.
+Now the operator runs one generated script on the farm machine, and lym starts `lymfarm` there over SSH.
 
 ## What changes
 
-- **`gate.farm.ssh`** (new machine key): the SSH destination of the farm machine's distribution as root, such as `ssh://root@farm.lan:2222`.
-  Loading the config refuses a value that ssh would read as an option, or one that holds a space or control character.
-  The way forward unsets the key.
-- **`lym gate farm pair [--ssh <destination>]`** no longer prints a PowerShell command to paste or creates a desktop shortcut.
-  `--ssh` writes `gate.farm.ssh`.
-  The verb resolves the destination with `ssh -G` and refuses a user other than root.
-  It takes the public key of the first identity file ssh offers that has a `.pub` beside it.
-  It then writes `.lym/farm/lymfarm-setup.cmd` in the hub, prints the file's path, and starts the farm over SSH.
-  If the farm machine does not answer yet, the verb says so and still succeeds.
-- **The setup script** asks for elevation and registers itself as the logon task `lymfarm SSH`, so a reboot needs no click.
-  It does the rest of the setup in WSL and Windows:
-  - adds missing `.wslconfig` keys (`networkingMode=nat`, `vmIdleTimeout=-1`, `swap=0`) and missing `wsl.conf` settings (systemd, `[automount]`, `[interop]`), restarting WSL when either file changed;
-  - runs sshd on the destination's port, with root login by key only, and authorizes the hub machine's key;
-  - keeps the distribution alive in a minimized `lymfarm SSH` window;
-  - points the port at WSL's current NAT address and opens it in the firewall;
-  - turns hibernation off.
-
-  It holds only the public key, never the farm token.
-- **`lym gate farm start`** (new) runs one SSH session that writes the hub's start script under `/var/lib/lymfarm` and starts it with `setsid`.
-  The script's output goes to `start-<hub>.log` beside it.
-  The pairing travels only on that session's stdin.
-  The existing start script installs or updates `lymfarm`: it runs the installed server once its probe passes, and otherwise fetches the server from the listener by SHA-256.
-  If a farm server is already running, it hands that server the pairing.
-  `start` does nothing while a farm is connected.
-  It holds a start lock, so concurrent starts run once, and registers itself under the new hub role `runproc.RoleFarmStarter`, which a subject's process end leaves alone.
-- **Gate calls** that may send tier runs to the farm start `lym gate farm start` detached.
-  They do this when the listener is live, holds no farm, is not draining, is not waiting for a lost farm to redial, and no start has run in the last minute.
-  The start time is recorded in `.lym/farm/start.at`, and the start's output goes to `.lym/farm/start.log`.
-  A farm machine that is off never slows a gate call.
-- Farm messages that told the operator to open the shortcut or paste a fresh pair command now name `lym gate farm start` or `lym gate farm pair`.
-  `farmwire.WSLAsRoot` is removed.
-- `docs/gate-farm.md` is rewritten around the setup script and the SSH start.
-  The package docs of `gatecli` and `gateslot`, and `docs/overview.md`, describe the new key and verbs.
+- `lym gate farm pair --ssh ssh://root@<farm machine>:<port>` writes the new `gate.farm.ssh` machine-layer key,
+  writes `.lym/farm/lymfarm-setup.cmd` in the hub, starts the listener and starts the farm over SSH.
+  It no longer prints a PowerShell command to paste, and no desktop shortcut is created.
+- The setup script is run once on the farm machine.
+  It configures WSL and sshd, authorizes the hub machine's public key for root, keeps the distribution running,
+  maintains the port proxy and firewall rule, turns hibernation off and registers itself as an elevated logon task.
+  [docs/gate-farm.md](docs/gate-farm.md) lists its steps.
+- `lym gate farm start` is new.
+  It writes the hub's start script on the farm machine and starts it, unless a farm is already connected.
+- A `lym gate test` call that may send tier runs to the farm runs that start detached while no farm is connected,
+  at most once a minute.
+  It starts nothing while `gate.farm.ssh` is empty, or while the listener drains or waits for a lost farm to dial again.
+- `lymfarm` and the start script no longer wait for a key before exiting on a failure.
+  A start over SSH logs to `/var/lib/lymfarm/start-<hub>.log` in the distribution.
+- Messages that told the operator to paste a command or open the shortcut now name the SSH-based way forward.
 
 ## Design decisions
 
-- The SSH route replaces the PowerShell paste and the desktop shortcut entirely, so pair needs `gate.farm.ssh`.
-- lym does not copy `lymfarm` over SSH.
-  Installs and updates go through the start script's bootstrap fetch and the listener's update on connect, which the farm already uses.
-- A gate call never waits for the farm it starts.
-  The farm machine may be off, and an SSH connect to it can take up to its connect bound.
-  Tier runs placed before the farm connects run on the hub's machine, and later runs see the connected farm as before.
-- ssh runs in batch mode, with a 10-second connect bound and `StrictHostKeyChecking=accept-new`.
-  So the first connection trusts the farm's host key.
-- The setup script adds a missing setting and never changes one that is present.
-  The farm's start probe already names a wrong value.
-  `memory` and `guiApplications` in `.wslconfig` are left to the operator.
-- On a farm machine set up by an earlier hand-written script, that script's logon task, keeper window and port proxy stay alongside the new ones.
-  They do no harm, and the operator can delete them.
+- The setup script holds the public key and never the farm token, so it can be copied over any channel.
+  The token travels only on the SSH connection's stdin, into the start script.
+- The SSH destination must log in as root, and an identity file `ssh` offers there needs a `.pub` file beside it.
+  `--ssh` is written only after both checks pass.
+- SSH runs in batch mode and accepts a host key it has not seen before; a changed key is refused.
+- An unreachable farm machine does not fail `pair`: later gate calls start the farm.
+  A changed host key, a refused key or a failed remote start does fail it.
+- The setup script adds missing `.wslconfig` and `/etc/wsl.conf` settings and leaves present ones alone.
+  The server's start probe catches some wrong values, such as swap, mirrored networking, a mounted Windows drive
+  or interop left on, but not a wrong `vmIdleTimeout`.
+  It keeps NAT networking and repoints the port proxy at WSL's current address on each run.
+- Other users' password login stays as the distribution's sshd sets it, and the opened port reaches it.
+- The detached starter registers as the new hub-wide `farm-starter` process role,
+  so ending a subject's processes leaves it running.
 
-## Tests
+## To check by hand
 
-- `gateslot`: config rows for `gate.farm.ssh`: decoded as written, and refused as an option or with a space.
-- `gatecli` (tier0): `TestParseSSHConfig`, `TestSSHPublicKey` (first identity with a key wins, malformed and missing keys skipped, none refused naming `ssh-keygen`), `TestRenderFarmSetupScript` (key, port, task name, CRLF endings, no placeholder left) and `TestFarmStartDue` (one row per condition).
-  `TestRenderPairCommand` is removed along with the command it covered.
-- `gatecli` (tier1): `TestFarmPair` runs pair with `--ssh` against a loopback port where nothing listens, under a home directory that holds a public key.
-  It checks the written key, the setup script's key and port, that the script holds no token, and that the farm machine is reported unreachable.
-  A new `TestStartScript` subtest pipes the SSH start program into local bash, as SSH does.
-  It checks that the started script runs detached and writes its stop to the log.
-- `runproc`: the farm starter is spared by a subject's process end.
-- `farmserve` and `farmlisten`: the reworded way-forward rows.
-
-No test connects to a real farm machine, and the Windows side of the setup script runs only on Windows.
+- Run the generated setup script on a Windows farm machine.
+  The tests check its text, such as the public key, the SSH port, the absence of the farm token and the line endings;
+  none executes it.
+  Check that it ends with `Ready`, that `ssh <destination>` answers, and that it still answers after a reboot and logon.
+- On a machine already set up by hand, look for an older logon task, keeper window or firewall rule.
+  For an earlier port, the script removes only firewall rules named `lymfarm SSH <port>` and their port proxies.
+- Start a farm over real SSH with `lym gate farm pair` or `lym gate farm start`, and confirm it connects to the listener.
+  The tests run the start program in a local `bash` and point `pair` at a port where nothing listens.
+- A hub paired earlier has no `gate.farm.ssh`; run `lym gate farm pair --ssh ...` once for it.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** farm
+**Door:** one-way
+**Blast radius:** gatecli
+
+A revert leaves the `farm.ssh` key that `pair --ssh` wrote to the machine override,
+and a build without the key refuses to load that gate config.
+Run `lym config gate --layer machine --unset farm.ssh` on each paired hub before the older build runs.
+The setup script's changes on the farm machine also stay after a revert.
