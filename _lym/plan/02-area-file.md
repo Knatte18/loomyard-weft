@@ -1,16 +1,16 @@
 # Card 2 — area-file
 
 **Create:**
-- `plan:internal/lymdirs#AreaDirName` -> `const AreaDirName = "area"`
-- `plan:internal/areaengine#File` -> `type File struct`
-- `plan:internal/areaengine#LoadFile` -> `func LoadFile(path string) (File, error)`
-- `plan:internal/areaengine#WriteFile` -> `func WriteFile(path string, file File) error`
-- `plan:internal/areaengine#StateDir` -> `func StateDir(userStateDir, hubKey string) string`
-- `plan:internal/areaengine#SupervisorSocket` -> `func SupervisorSocket(stateDir string) string`
-- `plan:internal/areaengine#TokenFile` -> `func TokenFile(lymConfigDir, hubKey string) string`
-- `plan:internal/areaengine#HubAreaDir` -> `func HubAreaDir(hubPath string) string`
-- `plan:internal/areaengine#Proc.IsAreaHub` -> `func (p Proc) IsAreaHub(lymConfigDir, hubKey string) (bool, error)`
-- `plan:internal/areaengine_test#TestFile` -> `func TestFile(t *testing.T)`
+- `internal/lymdirs#AreaDirName`
+- `internal/areaengine#File`
+- `internal/areaengine#LoadFile`
+- `internal/areaengine#WriteFile`
+- `internal/areaengine#StateDir`
+- `internal/areaengine#SupervisorSocket`
+- `internal/areaengine#TokenFile`
+- `internal/areaengine#HubAreaDir`
+- `internal/areaengine#Proc.IsAreaHub`
+- `internal/areaengine_test#TestFile`
 
 **Edit:**
 - `internal/areaengine/doc.go`

@@ -1,12 +1,12 @@
 {
   "runGuid": "e030995b3772f9b8dc1d9bbd600ff300",
   "planRecordsCommit": "c234d8c6422ef1273c768d48c23892bbe958bb18",
-  "planFingerprint": "54e889c62b261b3b8b141e4dbfc3976dee5d38b61367f8f568bb9ab97e7ee60a",
+  "planFingerprint": "374e8fc201dec9b12ee154fc4bcbf13afd4226d8b71cae68b035c99b000c42c0",
   "planFileHashes": {
     "00-overview.md": "35f0275c3139527e6c8793af88976d87afcbc5a42b3944ef9c91801baed3bf8d",
     "01-lymtemp-area-root.md": "087fa2239fd707e4fc2739df6cdda5e2a63ecd9f33d14962579c1add13fbe2eb",
-    "02-area-file.md": "eec41f0fdfeaf90aa1a8c93b61fd16da547c1c58d9c943f004d4aa7dd118431b",
-    "03-area-ruleset.md": "8b949df3770603c4defe4822476e91517926cafc4fbf9eb93c1cbe6e64d3b75e",
+    "02-area-file.md": "8c29a0b455cf0c7379e96722dcae830bed9c7e296c304964ba302a6a223ca9f3",
+    "03-area-ruleset.md": "a1ca4224eecf1ee238652019f01f7adad916925ed7041ef37116523317a04505",
     "04-area-restrict.md": "1b491252f568d5c088487914ce8f782f7f4b52fc6b2ed7afcc30064e37ce7e56",
     "05-open-beneath.md": "21d262ee49324724f5b9cecb18b2eb935e9efea5d9e55a0b770b10b7ab1fac3b",
     "06-area-env.md": "cf9518542d36e899a0b77b2664d990ce051b19785f2a9f8e1cf05735f5abbb09",
@@ -898,6 +898,37 @@
       "cardShas": [
         "f371552840c98e8bded0bb2cd97578bae06a1872"
       ]
+    },
+    "2": {
+      "slug": "area-file",
+      "cards": [
+        "02-area-file",
+        "03-area-ruleset"
+      ],
+      "cardHashes": {
+        "02-area-file": "8c29a0b455cf0c7379e96722dcae830bed9c7e296c304964ba302a6a223ca9f3",
+        "03-area-ruleset": "a1ca4224eecf1ee238652019f01f7adad916925ed7041ef37116523317a04505"
+      },
+      "startSha": "f371552840c98e8bded0bb2cd97578bae06a1872",
+      "kind": "strand",
+      "spawnedAt": "2026-12-03T19:52:08Z",
+      "begunAt": "2026-12-03T19:52:08Z",
+      "endedAt": "2026-12-03T19:59:46Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-area-file",
+        "status": "done",
+        "head_sha": "434cd93e96e7cfdb94885630bfb0bdefb47a2001",
+        "deviations": [
+          "internal/areaengine/file.go",
+          "internal/areaengine/ruleset.go",
+          "internal/areaengine/ruleset_test.go"
+        ]
+      },
+      "cardShas": [
+        "434cd93e96e7cfdb94885630bfb0bdefb47a2001"
+      ]
     }
   },
   "attempts": [
@@ -910,10 +941,21 @@
       "strandName": "ly:area-seccomp-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-03T19:45:16Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/02-area-file-a1.yaml",
+      "strandGuid": "038d570259a1e0f7e96e39c6836068af",
+      "strandName": "ly:area-seccomp-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-03T19:52:08Z"
     }
   ],
   "batchEnds": {
-    "1": "f371552840c98e8bded0bb2cd97578bae06a1872"
+    "1": "f371552840c98e8bded0bb2cd97578bae06a1872",
+    "2": "434cd93e96e7cfdb94885630bfb0bdefb47a2001"
   },
-  "lastEnd": "f371552840c98e8bded0bb2cd97578bae06a1872"
+  "lastEnd": "434cd93e96e7cfdb94885630bfb0bdefb47a2001"
 }

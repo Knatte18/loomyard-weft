@@ -1,16 +1,16 @@
 # Card 3 — area-ruleset
 
 **Create:**
-- `plan:internal/areaengine#AccessResolveUnix` -> `const AccessResolveUnix uint64 = 1 << 16`
-- `plan:internal/areaengine#HandledAccess` -> `const HandledAccess uint64 = 1<<17 - 1`
-- `plan:internal/areaengine#Rule` -> `type Rule struct`
-- `plan:internal/areaengine#Geometry` -> `type Geometry struct`
-- `plan:internal/areaengine#Ruleset` -> `func Ruleset(geom Geometry, file File) []Rule`
-- `plan:internal/areaengine#CheckWrites` -> `func CheckWrites(geom Geometry, file File) error`
-- `plan:internal/areaengine#MarketplaceDirs` -> `func MarketplaceDirs(knownMarketplaces []byte) ([]string, error)`
-- `plan:internal/areaengine#CheckMarketplaces` -> `func CheckMarketplaces(hubRoot string, dirs []string) error`
-- `plan:internal/areaengine_test#TestRuleset` -> `func TestRuleset(t *testing.T)`
-- `plan:internal/areaengine_test#TestCheckWrites` -> `func TestCheckWrites(t *testing.T)`
+- `internal/areaengine#AccessResolveUnix`
+- `internal/areaengine#HandledAccess`
+- `internal/areaengine#Rule`
+- `internal/areaengine#Geometry`
+- `internal/areaengine#Ruleset`
+- `internal/areaengine#CheckWrites`
+- `internal/areaengine#MarketplaceDirs`
+- `internal/areaengine#CheckMarketplaces`
+- `internal/areaengine_test#TestRuleset`
+- `internal/areaengine_test#TestCheckWrites`
 
 **Extends:**
 - `internal/areaengine/doc.go`
