@@ -1,6 +1,6 @@
 # P1 KDE windows: lym windows open on their desktop and tile predictably
 
-Rendered 2026-12-03 10:48 UTC; every age below is as of then.
+Rendered 2026-12-03 10:49 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `kde-windows` · Age 2h · Lane `fast` · Owner `neve`
@@ -14,4 +14,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn | Darn-Write | neve | `A [1]` | 2h<br>14m | desktop, termwindow |
+| T3 | **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn | Darn-Write | neve | `A [1]` | 2h<br>15m | desktop, termwindow |
