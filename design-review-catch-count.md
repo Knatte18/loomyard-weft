@@ -1,6 +1,6 @@
 # Study: what review rounds and gates caught before landing, and the bugs that escaped
 
-`review-catch-count` · Task · research, burler, gate, docs · running · Darn-Write
+`review-catch-count` · Task · research, burler, gate, docs · running · Drift-Recheck
 
 ## Why
 
