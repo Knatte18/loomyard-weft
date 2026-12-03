@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 23% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 61% |
+| `A [1]` | 5h absent · 7d 23% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 58% |
 | `B [2]` | 5h 11% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 86% · 7d 13% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 38% |
 | Fresh session's account | `A [1]`: admits the session; total 0.52: weekly_spend 0.52 × 1, window_room 0 × 1 |
 
@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 KDE windows: lym windows open on their desktop and tile predictably](project-kde-windows.md) (1)
 
-`kde-windows` · Age 7m · Lane `fast` · Owner `neve`
+`kde-windows` · Age 8m · Lane `fast` · Owner `neve`
 
 Window placement on KDE Plasma: open straight on the target desktop, and a clear tiling rule
 
