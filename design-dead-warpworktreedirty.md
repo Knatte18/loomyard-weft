@@ -1,6 +1,6 @@
 # Remove dead Fabric.warpWorktreeDirty
 
-`dead-warpworktreedirty` · Task · enhancement, fabric · starting · Open-IDE
+`dead-warpworktreedirty` · Task · enhancement, fabric · running · Record-Write
 
 ## Seen (2026-12-02)
 
