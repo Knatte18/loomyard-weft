@@ -1,6 +1,6 @@
 # Gate names the farm host and keeps missing-tool skips off green
 
-`gate-findings-name-farm-host` · Task · bug, gate, farm, dotnet, loom · running · Code-Bouncer
+`gate-findings-name-farm-host` · Task · bug, gate, farm, dotnet, loom · running · Describe
 
 Bundles two farm-placement findings in the gate: the output does not name the host that ran a tier, and a farm host that lacks a tool a test needs passes the tier green.
 
