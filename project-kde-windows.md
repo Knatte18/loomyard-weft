@@ -1,9 +1,9 @@
 # P1 KDE windows: lym windows open on their desktop and tile predictably
 
-Rendered 2026-12-03 08:31 UTC; every age below is as of then.
+Rendered 2026-12-03 08:32 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-`kde-windows` · Age 21m · Lane `fast` · Owner `neve`
+`kde-windows` · Age 22m · Lane `fast` · Owner `neve`
 
 Window placement on KDE Plasma: open straight on the target desktop, and a clear tiling rule
 
