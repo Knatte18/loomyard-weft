@@ -64,8 +64,8 @@ gates:
     parent-align: {tiers: [0], scope: diff, reports: []}
     finalize: {tiers: [0, 1, 2, 4], scope: all}
     adopt: {tiers: [0, 1, 2], scope: all}
-    darn-write: {tiers: [0, 1], scope: own, reports: []}
-    code-burler-fix: {tiers: [0, 1], scope: own, reports: []}
+    darn-write: {tiers: [0, 1], scope: own, reports: [], lints: [tiers]}
+    code-burler-fix: {tiers: [0, 1], scope: own, reports: [], lints: [tiers]}
     harden-live:
         tiers: [1]
         scope: diff
