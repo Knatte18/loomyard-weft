@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 16:18 UTC; every age below is as of then.
+Rendered 2026-12-03 16:19 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -34,12 +34,6 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | --- | --- | --- | --- | --- | --- | --- |
 | E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) |  | 5h<br>2h | farm, dotnet |
 
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T4 | **Trial: lym-csharp gate tier on the farm against a local run**<br>• A real .NET hub runs a gate tier on Septim farm, measured against local | [`farm-dotnet-live-trial`](design-farm-dotnet-live-trial.md) |  | 2h<br>47m | farm, dotnet |
-
 ## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (4)
 
 [`fix-wave`](design-fix-wave.md) · Age 2d · Owner `neve`
@@ -48,16 +42,10 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Digest: merged notes join their task, gone entries show no reused handle**<br>• The hub-event digest groups a merged note under its task and heads a gone entry by slug | [`digest-merge-and-gone-handles`](design-digest-merge-and-gone-handles.md) | darn | starting · Seed-Child | neve |  | 1h<br>46m | report |
-| T8 | **Farm tests: event waits for the flaky farmserve test, settable waits for gatecli farm flows**<br>• farmserve and gatecli farm tests wait on events or short settable waits, not fixed durations | [`farm-test-waits`](design-farm-test-waits.md) | darn | Darn-Write | neve | `B [2]` | 2h<br>46m | farm, gate, testkit |
+| T6 | **Digest: merged notes join their task, gone entries show no reused handle**<br>• The hub-event digest groups a merged note under its task and heads a gone entry by slug | [`digest-merge-and-gone-handles`](design-digest-merge-and-gone-handles.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>47m | report |
+| T8 | **Farm tests: event waits for the flaky farmserve test, settable waits for gatecli farm flows**<br>• farmserve and gatecli farm tests wait on events or short settable waits, not fixed durations | [`farm-test-waits`](design-farm-test-waits.md) | darn | Darn-Write | neve | `B [2]` | 2h<br>47m | farm, gate, testkit |
 | T9 | **Reed: autonomy button, and broad flow tests in reedengine and reedcli** | [`reed-button-and-broad-tests`](design-reed-button-and-broad-tests.md) | darn | Code-Burler-Fix | neve | `A [1]` | 4h<br>2h | reed, config, testkit |
-| T10 | **Tier0 table tests for the landing batch take and bisect rules**<br>• The landing batch take and bisect rules have no tier0 table tests; the judge rule is built | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) | darn | Code-Burler-Fix | neve | `B [2]` | 2h<br>46m | landing |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T18 | **Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides** | [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md) |  | 2h<br>2h | gate, report, drift, config |
+| T10 | **Tier0 table tests for the landing batch take and bisect rules**<br>• The landing batch take and bisect rules have no tier0 table tests; the judge rule is built | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) | darn | Describe | neve | `B [2]` | 2h<br>47m | landing |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
@@ -97,8 +85,8 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Seed-Child still replaces local overrides of modules the run settings name**<br>• A local override set while a run starts is lost for loom and any module its run settings name | [`seedchild-named-module-overrides`](design-seedchild-named-module-overrides.md) |  | 36m<br>36m | batten, config |
-| B2 |  | **gate test --host farm stays local for a shared_build tier with no notice**<br>• A --host farm call on a shared_build tier runs locally and says nothing | [`farm-host-silent-local`](design-farm-host-silent-local.md) |  | 21m<br>21m | gate, farm |
+| B1 |  | **Seed-Child still replaces local overrides of modules the run settings name**<br>• A local override set while a run starts is lost for loom and any module its run settings name | [`seedchild-named-module-overrides`](design-seedchild-named-module-overrides.md) |  | 37m<br>37m | batten, config |
+| B2 |  | **gate test --host farm stays local for a shared_build tier with no notice**<br>• A --host farm call on a shared_build tier runs locally and says nothing | [`farm-host-silent-local`](design-farm-host-silent-local.md) |  | 22m<br>22m | gate, farm |
 
 ### Enhancements (3)
 

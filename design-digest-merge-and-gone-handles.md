@@ -1,8 +1,6 @@
 # Digest: merged notes join their task, gone entries show no reused handle
 
-`digest-merge-and-gone-handles` · Task · bug, report · starting · Seed-Child
-
-Depends on: [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md)
+`digest-merge-and-gone-handles` · Task · bug, report · running · Darn-Write
 
 ## Seen (2026-12-03, a hand check of `lym report digest` after hub-event-writers landed)
 

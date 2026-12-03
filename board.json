@@ -275,9 +275,7 @@
         "dotnet"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-dotnet-live-trial"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Idea\n\nThe farm keeps one working tree per hub, with its `obj/` and `bin/` directories, so a .NET tier run builds incrementally instead of from scratch.\n\n## Why it is apart\n\n`farm-language-seam` split it off: it is a performance step independent of correctness,\nand it touches the run-directory lifecycle and the tree store, the riskiest farm code.\nThe seam has landed (`17b00ba3a`).\nMeasure a cold .NET tier run on the farm first, and build this only if the build time dominates.\n",
@@ -305,30 +303,6 @@
       "revised": "2026-12-03T13:21:08Z"
     },
     {
-      "id": 2230,
-      "handle": "T4",
-      "slug": "farm-dotnet-live-trial",
-      "title": "Trial: lym-csharp gate tier on the farm against a local run",
-      "kind": "task",
-      "labels": [
-        "research",
-        "farm",
-        "dotnet"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A real .NET hub runs a gate tier on Septim farm, measured against local",
-      "body": "## Seen (2026-12-03)\n\nThe OSL46 hubs are .NET repositories with NuGet packages, and `farm-language-seam` was built so they can use a farm.\nNo real .NET hub has yet run a gate tier on the farm.\n\n## Idea\n\nA trial, run as darn with profile `research`:\nthe `lym-csharp` hub on neve runs one of its gate tiers on Septim's farm and the same tier locally.\nThe report gives, per side, the wall time, the time spent sending packages, the restore and build times and the test results,\nand says whether the farm's results match the local ones.\nIts outcome decides whether `farm-dotnet-warm-tree` is built.\n\nRun cap: two farm runs (cold cache, then warm) and two local runs of one tier, plus one rerun of a run that fails for a reason outside the trial.\n",
-      "status": "done",
-      "created": "2026-12-03T13:21:10Z",
-      "revised": "2026-12-03T15:31:04Z",
-      "released": "2026-12-03T15:13:31Z",
-      "profile": "research",
-      "project": "farm-dotnet-proof"
-    },
-    {
       "id": 2238,
       "handle": "T9",
       "slug": "reed-button-and-broad-tests",
@@ -351,37 +325,6 @@
       "revised": "2026-12-03T13:39:41Z",
       "released": "2026-12-03T13:39:46Z",
       "project": "fix-wave"
-    },
-    {
-      "id": 2240,
-      "handle": "T18",
-      "slug": "gate-report-drift-config-fixes",
-      "title": "Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "report",
-        "drift",
-        "config"
-      ],
-      "issues": [
-        379,
-        380,
-        382,
-        378
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Darn bundle of small bugs taken in from GitHub (operator, 2026-12-03: mix everything together for fewer runs).\nEach part below is one issue; fix them one after the other.\n\n\n## From issue #379\n\nImported from [issue #379](https://github.com/Knatte18/loomyard/issues/379).\n\n## What happened\n\n`lym gate test -C \u003cdir\u003e` refused to run when `\u003cdir\u003e` was a plain git worktree with no `_lym`.\nA subagent working in such a worktree ran no tests, and the attempt had to be repeated.\n\n## Why it is abnormal\n\nLym sessions are refused a raw `go test` run and are told to go through `lym gate test`.\nIn a plain git worktree that leaves no sanctioned way to run tests.\n\n## What to do\n\nLet `lym gate test` run in a plain git worktree of a repository lym knows.\nIf that is out of scope, make the refusal name the way to run the tests there.\n\nProvenance: task `one-shot-comparison`, notes `Darn-Write.md`.\n\n\n## From issue #380\n\nImported from [issue #380](https://github.com/Knatte18/loomyard/issues/380).\n\n## What happened\n\n`lym report landed` took minutes per call.\nThe agent gave up on the verb and read the run records straight from the archive tags with `git show`.\n\n## Why it is abnormal\n\nA read-only report that takes minutes pushes agents to bypass it and read lym's records by hand.\n\n## What to do\n\nProfile `lym report landed` and cut its time per call, for example by reading the archive tags in one batch or caching what landed runs cannot change.\nThe cause was not measured in the run.\n\nProvenance: task `one-shot-comparison`, notes `Darn-Write.md`.\n\n\n## From issue #382\n\nImported from [issue #382](https://github.com/Knatte18/loomyard/issues/382).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/drift/current/`.\n\nDrift-Verify halted twice, blocked with anomaly `escalation-to-human`, because the judge-session guard flagged two records as changes the judge may not make:\n`_lym/kept/asks/ask-1.report.yaml` and `_lym/kept/asks/asks.json`, both reported as added.\n\nThe halt text says each file was modified inside the judge session's window, \"so by the judge session or a process working beside it\".\nThe first halt: files modified 12:41:07Z, window 12:40:18Z to 12:41:13Z.\nThe second halt, after a re-step: files modified 12:42:41Z, window 12:40:18Z to 12:42:46Z.\nThe window start is identical in both, so the second step reused the first judge window.\nBoth halts name the same capture directory under `.lym/drift/current/`, and the run history shows `Drift-Verify / stuck` at 12:41:13Z.\n\nWhy this is abnormal:\n\n- The added paths are lym's own `_lym/kept/asks` records, the ask store, not task files.\n  A guard that attributes any record written during the window to the judge produces a halt whenever an ask is filed beside the judge.\n  Nothing in the note shows the judge wrote them.\n- The way forward asks the operator to delete the added paths and resume, which is manual work for a lym-internal write.\n- The re-step hit the same halt at the same row, so a retry does not clear it.\n\nWhat to do:\n\n- Establish which process wrote `_lym/kept/asks/ask-1.report.yaml` and `asks.json` during the window.\n- If lym's own ask machinery (a parent or sibling session filing an ask) wrote them, exclude `_lym/kept/asks` from the judge-change check, or attribute writes by writer instead of by time window.\n- If the judge session wrote them, stop it from doing so.\n- Make a re-step open a new judge window, so a stale window start does not span two attempts.\n\nProvenance: task `frosk-open-rows-and-pumps-off`; notes `loom-halt.md`, `loom-halt-2.md`.\n\n\n## From issue #378\n\nImported from [issue #378](https://github.com/Knatte18/loomyard/issues/378).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/config/beam.local.yaml`.\n\n## Seen\n\nA task's code worktree appeared while its run was at `starting · Worktree-Create`.\n`lym config beam --layer local --set autonomy=false` and `lym config drift --layer local --set judge_interactive=false`, run in that worktree, both reported \"edited local override\".\nAbout an hour later `.lym/config/beam.local.yaml` was gone and `judge_interactive` resolved to its default.\nA `judge_ask_parent` local override, set later in the run, survived.\nThe run therefore kept autonomy on, so Drift-Verify's judge asked the parent and hit the guard in Knatte18/loomyard#373 twice.\n\n## Workaround\n\nSet a running task's local overrides only after its run has left Worktree-Create, and check them with `lym config --resolved \u003cmodule\u003e`.\n\n## Expected\n\nWorktree creation never removes a local override written in the worktree after it appears.\nFailing that, `lym config --layer local` refuses while the worktree is still being created and says when to retry.\n",
-      "status": "done",
-      "created": "2026-12-03T13:38:53Z",
-      "revised": "2026-12-03T13:39:44Z",
-      "released": "2026-12-03T13:39:48Z",
-      "project": "fix-wave",
-      "outsider_text": true
     },
     {
       "id": 2241,
@@ -421,7 +364,7 @@
       "isolated": false,
       "brief": "The landing batch take and bisect rules have no tier0 table tests; the judge rule is built",
       "body": "## Seen (2026-12-03, broad-tests-loomcli's timing and its Code-Bouncer round 1, finding F3)\n\nThe landing batch's take and bisect rules in `internal/landingshed` (`takeBatch`, `batchMember.stands`, `bisectBatch`)\nhave no tier0 table tests and still mix reads with decisions.\nbroad-tests-loomcli deferred moving them out; the orch accepted the deferral and points here.\n\nThe judge rule is built: broad-tests-loomcli (`fdc4b4775`) split `memberMayLand` out of `judgeMember`,\nwith a tier0 table test of its causes in `finalize_batch_test.go`.\nIt also left no test that runs a batch in which only one member is left out,\nto show that its cause alone does not stop the others landing.\n\n## Idea\n\nMove the take and bisect rules into pure functions in `internal/landingshed` and test them at tier0 with table rows.\nKeep loomcli's batch as the one flow test.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Describe",
       "created": "2026-12-03T14:12:50Z",
       "revised": "2026-12-03T15:32:00Z",
       "released": "2026-12-03T15:32:01Z",
@@ -439,13 +382,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "gate-report-drift-config-fixes"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "The hub-event digest groups a merged note under its task and heads a gone entry by slug",
       "body": "## Seen (2026-12-03, a hand check of `lym report digest` after hub-event-writers landed)\n\n### A merged note shows as its own group\n\nThe orch folded notes into darn tasks with `lym board merge`, removing the notes and upserting a task under a new slug.\nThe digest shows each removed note as its own group beside the task that took it in,\nsuch as `fabric-colleague-branch-slug` beside `fabric-slug-and-broad-tests`.\nA rename joins its events into one group; a merge does not.\n\n### Reused handles head gone entries' groups\n\nThe digest heads a group for a removed or landed entry with the handle the entry held when its events were written.\nHandles are reused once an entry leaves the board, so one digest shows `T17` for both `broad-tests-reedengine` and `broad-tests-reconcile-farm`,\nand `T9` for both `reed-autonomy-button` and `reed-button-and-broad-tests`.\n\n## Fix\n\n- Have a merge's board-write event name the entry each removed slug was folded into,\n  and have the digest put a removed slug's events under that entry's group.\n- Show a handle only for an entry still open on the board, and head a gone entry's group by its slug alone.\n",
-      "status": "starting · Seed-Child",
+      "status": "running · Darn-Write",
       "created": "2026-12-03T15:14:03Z",
       "revised": "2026-12-03T15:31:53Z",
       "released": "2026-12-03T15:31:54Z",
@@ -488,9 +429,7 @@
         "config"
       ],
       "issues": [],
-      "depends_on": [
-        "gate-report-drift-config-fixes"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "A local override set while a run starts is lost for loom and any module its run settings name",
       "body": "## Seen (2026-12-03, gate-report-drift-config-fixes Code-Bouncer round 2, finding F1, accepted at the hard cap)\n\nIssue #378 asks that worktree creation never remove a local override written after the worktree appears.\ngate-report-drift-config-fixes made Seed-Child's `writeRunSettings` remove only local files an earlier call recorded writing.\nIt still replaces the whole `\u003cmodule\u003e.local.yaml` of every module the prepared run settings name, through `WriteLocalOverride`.\nEvery profile in `internal/runprofile/template.yaml` names loom for every recipe,\nso a `lym config loom --layer local` override set while the run starts is always lost,\nand a beam or drift override is lost whenever the task's run settings name that module.\n`internal/battenshed/doc.go` and `deps.go` still say such a hand edit is lost.\n\n## Fix\n\nMake `lym config \u003cmodule\u003e --layer local --set` refuse in a task worktree whose run has not passed Seed-Child,\nwith a refusal that names the row and says to retry once it is Done.\nUpdate the Seed-Child paragraph in `internal/battenshed/doc.go` and the `RemoveLocalOverrides` comment in `deps.go` to match.\n",

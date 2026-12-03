@@ -2,8 +2,6 @@
 
 `seedchild-named-module-overrides` · Note · bug, batten, config
 
-Depends on: [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md)
-
 ## Seen (2026-12-03, gate-report-drift-config-fixes Code-Bouncer round 2, finding F1, accepted at the hard cap)
 
 Issue #378 asks that worktree creation never remove a local override written after the worktree appears.

@@ -2,8 +2,6 @@
 
 `farm-dotnet-warm-tree` · Note · enhancement, farm, dotnet
 
-Depends on: [`farm-dotnet-live-trial`](design-farm-dotnet-live-trial.md)
-
 ## Idea
 
 The farm keeps one working tree per hub, with its `obj/` and `bin/` directories, so a .NET tier run builds incrementally instead of from scratch.
