@@ -7,3 +7,4 @@
 {"time":"2026-12-03T13:15:47.403525725Z","id":"777d32a626078ccc","machine":"neve","actor":"ly:orch","handle":"T4","slug":"broad-tests-loomcli","kind":"board-write","what":"changed T4 broad-tests-loomcli: released, status draft → none","why":""}
 {"time":"2026-12-03T13:15:53.446611508Z","id":"33de41a5a9a14f03","machine":"neve","actor":"ly:orch","handle":"E8","slug":"broad-tests-slow-packages","kind":"board-write","what":"changed E8 broad-tests-slow-packages: body","why":""}
 {"time":"2026-12-03T13:21:08.321606193Z","id":"a6a85205197b9dbf","machine":"neve","actor":"ly:orch","handle":"P1","slug":"farm-dotnet-proof","kind":"board-write","what":"created P1 farm-dotnet-proof (project)","why":""}
+{"time":"2026-12-03T13:21:09.294796893Z","id":"f1ab4db174b08324","machine":"neve","actor":"ly:orch","handle":"E9","slug":"farm-dotnet-nuget-fixture","kind":"board-write","what":"created E9 farm-dotnet-nuget-fixture (note)","why":""}
