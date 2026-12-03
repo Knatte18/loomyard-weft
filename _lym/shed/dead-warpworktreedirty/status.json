@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-03T08:01:22Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dead-warpworktreedirty/_lym/landing/summary.md",
+      "at": "2026-12-03T08:03:46Z",
+      "started_at": "2026-12-03T08:01:22Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-03T08:02:15.937764381Z",
+          "end": "2026-12-03T08:02:15.969279199Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-03T08:02:16.500116246Z",
+          "end": "2026-12-03T08:03:43.564046667Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-03T08:03:44.421471899Z",
+          "end": "2026-12-03T08:03:44.434138401Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-03T08:03:44.5686645Z",
+          "end": "2026-12-03T08:03:44.717246674Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-03T08:03:44.843944077Z",
+          "end": "2026-12-03T08:03:44.844147767Z"
+        }
+      ]
     }
   ],
   "product": {
