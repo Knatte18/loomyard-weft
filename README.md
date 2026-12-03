@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 10:53 UTC; every age below is as of then.
+Rendered 2026-12-03 10:54 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 30% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 78% |
-| `B [2]` | 5h 60% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 87% · 7d 20% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 36% |
-| Fresh session's account | `B [2]`: admits the session; total 2: weekly_spend 0.54 × 1, window_room 1.46 × 1 |
+| `A [1]` | 5h absent · 7d 30% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 76% |
+| `B [2]` | 5h 60% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 91% · 7d 20% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 41% |
+| Fresh session's account | `A [1]`: admits the session; total 0.48: weekly_spend 0.48 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -35,7 +35,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn | Darn-Write | neve | `A [1]` | 2h<br>19m | desktop, termwindow |
+| T3 | **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn | Darn-Write | neve | `A [1]` | 2h<br>20m | desktop, termwindow |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (3)
 
@@ -62,7 +62,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **The engine's comments keep only contract and reason, doc.go documents the package, and PATTERN-fabric-core and PATTERN-gitrepo-client-boundary follow the design** | [`fabric-engine-comment-cut`](design-fabric-engine-comment-cut.md)<br>[Sketch](decision-fabric-engine-comment-cut.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>8m | fabric, pattern |
+| T28 | **The engine's comments keep only contract and reason, doc.go documents the package, and PATTERN-fabric-core and PATTERN-gitrepo-client-boundary follow the design** | [`fabric-engine-comment-cut`](design-fabric-engine-comment-cut.md)<br>[Sketch](decision-fabric-engine-comment-cut.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>9m | fabric, pattern |
 
 ### Layer A (1)
 
@@ -78,8 +78,8 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | Code-Burler-Review | neve | `A [1]` | 18m<br>8m | drift, arbiter |
-| T5 | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) | darn | Code-Bouncer | neve | `A [1]` | 1h<br>8m | dobby, claude |
+| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | Code-Burler-Review | neve | `A [1]` | 18m<br>9m | drift, arbiter |
+| T5 | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) | darn | Code-Burler-Review | neve | `B [2]` | 1h<br>8m | dobby, claude |
 | T6 | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) | darn | Darn-Write | neve | `B [2]` | 3h<br>8m | orch, shuttle |
 
 ### Ready (1)
@@ -119,7 +119,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Farm: loom resume misses the driver that start spawned** | [`farm-resume-driver-live`](design-farm-resume-driver-live.md) | darn | landing · Finalize | neve | `A [1]` | 27m<br>20m | farm, loom |
+| T1 | **Farm: loom resume misses the driver that start spawned** | [`farm-resume-driver-live`](design-farm-resume-driver-live.md) | darn | landing · Finalize | neve | `A [1]` | 27m<br>21m | farm, loom |
 | T9 | **Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | darn | landing · Finalize | neve | `A [1]` | 1d<br>2h | farm, gate, docs |
 
 ### Layer A (1)
@@ -151,14 +151,14 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm, home LAN and away, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) | T9 |  | 51m<br>18m | farm |
+| R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm, home LAN and away, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) | T9 |  | 51m<br>19m | farm |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  |  | 2w<br>2w | shuttle |
 
 ### Bugs (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Arbiter circling verbs are refused: no attempt holds the stop**<br>• 4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on | [`arbiter-verbs-refused-no-hold`](design-arbiter-verbs-refused-no-hold.md) |  | 6m<br>6m |  |
+| B1 |  | **Arbiter circling verbs are refused: no attempt holds the stop**<br>• 4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on | [`arbiter-verbs-refused-no-hold`](design-arbiter-verbs-refused-no-hold.md) |  | 7m<br>7m |  |
 
 ### Enhancements (3)
 
