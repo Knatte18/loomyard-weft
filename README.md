@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 26% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 37% |
+| `A [1]` | 5h absent · 7d 26% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 39% |
 | `B [2]` | 5h 47% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 85% · 7d 18% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 27% |
 | Fresh session's account | `A [1]`: admits the session; total 0.5: weekly_spend 0.5 × 1, window_room 0 × 1 |
 
@@ -143,7 +143,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | Describe | neve | `A [1]` | 2h<br>1h | dobby, claude |
+| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | PR-Review | neve | `A [1]` | 2h<br>1h | dobby, claude |
 
 ### Research (2)
 
