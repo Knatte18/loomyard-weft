@@ -196,3 +196,4 @@
 {"time":"2026-12-03T16:19:01.710636904Z","id":"a5981491405c065c","machine":"neve","actor":"ly:DOBBY","slug":"gate-report-drift-config-fixes","kind":"landing","what":"gate-report-drift-config-fixes: landed as c0f02f710854","why":""}
 {"time":"2026-12-03T16:19:21.925906963Z","id":"d505deacba17a2f2","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-live-trial","kind":"landing","what":"farm-dotnet-live-trial: landed as a534af4355ed","why":""}
 {"time":"2026-12-03T16:19:34.424183106Z","id":"ef2afe21be4b6155","machine":"neve","actor":"ly:orch","handle":"B3","slug":"farm-dotnet-exec-denied","kind":"board-write","what":"created B3 farm-dotnet-exec-denied (note)","why":""}
+{"time":"2026-12-03T16:19:35.603275648Z","id":"8b6b3760a170a859","machine":"neve","actor":"ly:orch","handle":"E4","slug":"farm-dotnet-warm-tree","kind":"board-write","what":"changed E4 farm-dotnet-warm-tree: depends_on","why":""}
