@@ -375,29 +375,6 @@
       "record_body_sha256": "bff8e9d6a28c1ddd3498dcdf8a595cad067e5b6a08636e10d3b11f0edbca4a3b"
     },
     {
-      "id": 2136,
-      "handle": "T9",
-      "slug": "farm-over-private-net",
-      "title": "Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "farm",
-        "gate",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Neve uses the farm when away from home, over Tailscale rather than an open port",
-      "body": "Both parts change the farm protocol in `internal/farmwire`, `internal/farmserve` and `internal/farmlisten`, so they run as one task.\n\n## A lease hosts a follow-up run\n\n### Seen (2026-12-02)\n\n`budget-package-check`'s D3 asked the farm route's budget re-run to hold its farm attempt's lease until the re-run ends and add no other slot holder.\nThe farm protocol carries one run per lease: `internal/gateslot/farmlease.go` ends a lease once its `Run` returns.\nThe run therefore landed option (a) of its Code-Review finding F1 on the parent's ruling:\nafter a farm attempt whose verdict stands, the budget re-run releases the lease and takes this machine's tier slots through `acquireSlot`.\n\n### Idea\n\nA farm lease hosts a follow-up run, so a farm attempt's budget re-run runs on the farm under the same lease, as D3 first asked.\n`runFarm` then calls `checkBudget` before `release()` with a rerunner that runs the narrowed run through that lease.\n\n## Reach the farm away from home, and send a delta\n\n### Seen (2026-12-02)\n\nThe farm on Septim serves Neve only on the home network.\nThe operator is away from home much of the day, and that is when Septim stands idle and suits the farm best.\nNeve then sits on a guest network at work, which is much slower than the home LAN, or on mobile data.\nEach tier run sends the whole worktree as a tar stream (`internal/farmwire`), about 19 MB of tracked files before compression;\nonly the module versions the farm lacks are sent beside it.\n\n### Idea\n\n- Neve reaches the farm over a private network, Tailscale as the first choice:\n  no open port on the home router, no dynamic DNS, no port forward from Windows into WSL2.\n- The farm listens only on the private network address, and the caller names the farm by that address.\n- Plain SSH with a port forward was weighed and is more work: router port, dynamic DNS, WSL2 portproxy and an SSH server open to the internet.\n- Send the farm a delta instead of the whole tree: the farm keeps a clone per hub, and a run sends its base commit and the diff on top.\n  That cuts a run from megabytes to kilobytes, which matters on a slow guest network and on mobile data.\n- `septim-farm-trial` measures a tier run over the guest network beside the home LAN: send time and total time.\n",
-      "status": "done",
-      "created": "2026-12-02T10:12:27Z",
-      "revised": "2026-12-03T08:24:11Z",
-      "released": "2026-12-03T08:25:04Z",
-      "project": "gate-farm"
-    },
-    {
       "id": 2137,
       "handle": "T13",
       "slug": "farm-language-seam",
@@ -409,9 +386,7 @@
         "dotnet"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-over-private-net"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go",
       "body": "## Seen (2026-12-02)\n\nThe farm runs Go tiers only.\nThe transport is language-neutral: the connection, slot leases, the sandbox with its namespaces and seccomp, the binary update, the tree stream and the result relay.\nFour parts are Go-only:\n\n- `internal/farmserve/provision.go` fetches the Go version a hub names;\n- the caches `GOCACHE` and `GOMODCACHE`, and the trim that clears them;\n- the module source, read from `go.sum` (`internal/farmlisten`, `internal/farmwire`);\n- `internal/farmserve/runner.go`, which finds the `go` binary and builds the run environment.\n\nThe OSL46 hubs are .NET repositories with NuGet packages, so they cannot use a farm today.\n\n## Idea\n\n- One language seam in the farm, with Go and .NET as its first implementations, each owning those four parts.\n- .NET: provision the .NET SDK version a hub names, keep a NuGet cache on the farm,\n  and send the packages `packages.lock.json` or `obj/project.assets.json` names that the farm lacks.\n- The hub sends packages from its own machine's cache, never the farm fetching from a feed:\n  a private feed then needs no credentials on the farm.\n- A test that only runs on Windows cannot run in WSL2; the tier config marks it to run locally.\n- Shape the seam so Python fits later without a redesign:\n  an interpreter version to provision, a package cache, a lock file naming the packages, and a test command.\n- One darn with profile `solid` should hold it, unless Discussion finds the seam larger.\n- A .NET build takes much longer than a Go build, and it has no shared build cache like `GOCACHE`:\n  its incremental build lives in each project's `obj/` and `bin/`, which a fresh tree per run throws away.\n  So the farm keeps one working tree per hub with its `obj/` and `bin/`, and each run brings it up to the run's tree,\n  through the delta send in `farm-over-private-net`, so `dotnet build` only rebuilds what changed.\n",
@@ -674,7 +649,7 @@
       "isolated": false,
       "brief": "lym report timing counts review, description and waiting batches as implementer time",
       "body": "## Seen (2026-12-03)\n\n`implementer-time-breakdown` (`docs/research/implementer-time-breakdown.md`) found that `lym report timing` misreads the implementer phase:\n\n- Its `webster` phase also counts code review and the change description.\n  Over seven jacquard runs the reported median was 150.7 min, while the median implementer row was 82.9 min.\n- A batch recorded `waiting`, such as `kde-window-placement-build`'s 506 min of waiting on operator probes, counts as active implementer time.\n\n## Idea\n\n`lym report timing` reports code review and the change description apart from the implementer row,\nand counts a batch recorded `waiting` as a wait.\n",
-      "status": "starting · Seed-IDE",
+      "status": "running · Preflight",
       "created": "2026-12-03T09:00:33Z",
       "revised": "2026-12-03T10:45:14Z",
       "released": "2026-12-03T10:45:15Z"
@@ -733,9 +708,7 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-over-private-net"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Two tier runs on the Septim farm, home LAN and away, comparing transfer and wall time",
       "body": "## Seen (2026-12-03)\n\n`farm-over-private-net` built the private-network listener (`lym gate farm pair --listen`) and the per-hub tree store,\nso a farm run sends a pack of missing tree objects plus the changed files.\nIts measurement was dropped from the run, since it needs a caller away from the home LAN.\n\n## Idea\n\nThe operator runs one tier of one package, such as tier1 of `./internal/reedengine`, on the farm twice:\nonce from Neve on the home LAN, once from OSL46 at home on mobile data over the tailnet.\nThe mobile run needs no trip to work.\nRead `TransferSec` and `WallSec` from each run record and compare.\n",

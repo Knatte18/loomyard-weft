@@ -2,8 +2,6 @@
 
 `septim-farm-trial` · Note · research, farm
 
-Depends on: [`farm-over-private-net`](design-farm-over-private-net.md)
-
 ## Seen (2026-12-03)
 
 `farm-over-private-net` built the private-network listener (`lym gate farm pair --listen`) and the per-hub tree store,

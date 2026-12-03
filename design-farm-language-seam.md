@@ -2,8 +2,6 @@
 
 `farm-language-seam` · Task · feature, farm, dotnet
 
-Depends on: [`farm-over-private-net`](design-farm-over-private-net.md)
-
 ## Seen (2026-12-02)
 
 The farm runs Go tiers only.
