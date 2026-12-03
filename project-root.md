@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-03 17:05 UTC; every age below is as of then.
+Rendered 2026-12-03 17:08 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,15 +14,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **dobbyengine.LookupWindowPlacement is reached by no main**<br>• Upkeep test names the function: only tests call it | [`lookupwindowplacement-dead`](design-lookupwindowplacement-dead.md) | darn | landing · Finalize | neve | `B [2]` | 19m<br>5m | dobby |
-| T2 | **gate test --host farm stays local for a shared_build tier with no notice**<br>• A --host farm call on a shared_build tier runs locally and says nothing | [`farm-host-silent-local`](design-farm-host-silent-local.md) | darn | Code-Burler-Review | neve | `B [2]` | 1h<br>5m | gate, farm |
+| T1 | **dobbyengine.LookupWindowPlacement is reached by no main**<br>• Upkeep test names the function: only tests call it | [`lookupwindowplacement-dead`](design-lookupwindowplacement-dead.md) | darn | Friction-Reflect | neve | `B [2]` | 22m<br>8m | dobby |
+| T2 | **gate test --host farm stays local for a shared_build tier with no notice**<br>• A --host farm call on a shared_build tier runs locally and says nothing | [`farm-host-silent-local`](design-farm-host-silent-local.md) | darn | Code-Burler-Review | neve | `B [2]` | 1h<br>8m | gate, farm |
 
 ## Research (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm, home LAN and away, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 7h<br>6h | farm |
-| R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 2w<br>2h | shuttle |
+| R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 2w<br>3h | shuttle |
 
 ## Bugs (1)
 
