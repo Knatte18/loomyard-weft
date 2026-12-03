@@ -68,6 +68,18 @@ Decision: One-shot subagents run opus at effort medium; the blind review runs op
 
 Rationale: The record's review effort stands over the hub default for this study; house skills would steer the one-shot and the review away from a plain baseline.
 
+### Added after Discussion (parent, 2026-12-03): Gate config in the study worktrees
+
+Decision: The writer writes _lym/config/gate.yaml into each of the six study worktrees only, as a verbatim copy of the hub's gate.yaml, kept out of git through that worktree's info/exclude and gone with the worktree. No hub config changes.
+
+Rationale: A plain git worktree has no _lym, so lym gate test refuses there; a copy gives every study call the hub's own gate settings.
+
+### Added after Discussion (parent, 2026-12-03): Task 1 one-shot runs again with tests
+
+Decision: Run a fresh one-shot attempt for status-line-row-kind with the working test route, under the same brief, model and effort; that attempt is the one measured. The first attempt, which could run only go vet, is kept and reported beside it as an attempt without tests. The cap on one-shot subagents is four.
+
+Rationale: All three measured attempts must have the same means to test, or the comparison across tasks is not like for like; one more six-minute attempt costs little.
+
 ## Constraints
 
 ## Auto-mode assumptions
