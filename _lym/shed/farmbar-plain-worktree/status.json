@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-03T18:53:37Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farmbar-plain-worktree/_lym/landing/summary.md",
+      "at": "2026-12-03T19:02:46Z",
+      "started_at": "2026-12-03T18:53:37Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-03T18:55:31.591681829Z",
+          "end": "2026-12-03T18:55:31.621896638Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-03T18:55:33.52960758Z",
+          "end": "2026-12-03T19:02:10.859898206Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-03T19:02:12.888593899Z",
+          "end": "2026-12-03T19:02:42.406587982Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-03T19:02:42.768881707Z",
+          "end": "2026-12-03T19:02:42.908980719Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-03T19:02:44.423411144Z",
+          "end": "2026-12-03T19:02:44.423592483Z"
+        }
+      ]
     }
   ],
   "product": {
