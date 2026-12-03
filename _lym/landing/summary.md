@@ -1,84 +1,89 @@
-# Fix gate test worktrees, report landed, drift guard, config restore
+# Fix gate test, report landed, drift judge guard and lost overrides
 
-Four independent bug fixes, one commit each.
+Four independent bug fixes.
 
-## `lym gate test` runs in a plain git worktree of a hub's repository (#379)
+Closes #379
+Closes #380
+Closes #382
+Closes #378
 
-A git worktree made outside the hub, such as one a session creates for a subagent, has no `gate.yaml` of its own, so `lym gate test -C <dir>` refused there.
-That left no sanctioned way to run tests in such a worktree.
+## `lym gate test` runs in a plain git worktree (#379)
 
-`loadGate` now looks up the repository's main worktree, through the new `lymcwd.MainWorktreeRoot`, when the directory is in no hub.
-When that main worktree belongs to a hub, the call takes the hub's gate config, slots, env and run records.
-Its tiers run in the plain worktree, each in its dir under that worktree's root.
-Such a call:
+A git worktree made outside the hub, such as one a session creates for a subagent, holds no `gate.yaml`,
+so `lym gate test` refused to run there.
+When the repository's main worktree belongs to a hub, the call now takes that hub's gate config, slots and run records.
+`lym gate report` run in the plain worktree reads the same records.
 
-- runs explicit targets only, and any other scope form is refused naming explicit targets as the way forward, since the diff, card and green-record logic all read the hub worktree's own state;
-- neither reads nor writes the green record, which lives in the hub worktree's wait dir;
-- runs on this machine, since a farm run ships the hub worktree's tree.
+Such a call is narrower than one in a hub worktree:
 
-A worktree whose repository belongs to no hub keeps the old behaviour and reads its own `gate.yaml`.
-The gate-config loading moves from `run.go` to the new `gateload.go`, which takes `run.go` under the file-length cap and off the ratchet list.
+- It takes explicit targets only; any other scope form is refused, naming explicit targets.
+- It runs on this machine, never on the farm, since a farm run ships the tree of the hub's worktree.
+- It neither reads nor writes the green record.
+- Its detached runner registers with no pair, so no pair teardown ends it.
 
-`TestGateTest_UnsetDirFollowsTheAnchor` gains a plain-worktree step: the tiers run under the plain worktree's root, and a call with no targets is refused.
+The config loading moves from `gatecli/run.go` to `gateload.go`, and the long-wait choice from `detachfront.go` to
+`detachwait.go`.
 
-## `lym report landed` no longer blames every landing (#380)
+## `lym report landed` blames no file (#380)
 
-For a tag with no index row, `ListLanded` ran the full `Compute` to join the tag to its landing commit.
-With no `Since`, `Compute` judged the freshness of every fix and unmapped landing in the parent branch's whole history, blaming every file each one touched.
-The listing reads only the landing's commit and time.
+For runs with no index row, the listing computed the full report with no window,
+which blamed every fix and unmapped landing in the parent branch's history to judge its freshness.
+The listing reads only which commit landed each run, so it now leaves freshness unjudged.
+It also lists each tag's kept records in one walk of the tag's tree.
 
-`Options` gains an unexported `joinOnly`, under which `judgeFreshness` rates no landing, and `ListLanded` sets it.
-The kept-records listing now reads each tag's kept directory in one walk through `FilesUnderDirAtRevision`, added to `Reader`, instead of two reads per subdirectory.
-`TestListLanded`'s derived-run row adds an unmapped landing with a pre-image and asserts that the listing makes no blame call.
-Before the fix, that row blamed the landing's file.
+The time per call was measured neither before nor after, and no profile shows that the blame was the main cost.
 
-## Drift judge guard: kept ask copies are not the judge's change; a resume opens a new window (#382)
+## The drift judge guard ignores the kept ask copies (#382)
 
-Drift-Verify halted with `escalation-to-human` because the judge guard named `_lym/kept/asks/asks.json` and `ask-1.report.yaml` as the judge's edits.
-Only the parent-review ask machinery writes that directory: it mirrors the live ask record and its reports on every write, whatever session the ask belongs to.
-`judgeAskCopies` exempted the copies only while every added or changed ask carried the session spawn's seed and kept its place and number.
-Any other ask write made both files read as the judge's change: one for another session, or a re-ask that clears an ended ask.
+The guard named `_lym/kept/asks/asks.json` and a report copy beside it as changes made by the judge session.
+Lym's parent-review ask machinery writes that directory on every ask write, whichever session's ask it is,
+but the guard exempted the copies only while every added or changed ask was the judge spawn's own.
+It now exempts the whole directory, and the judge snapshot no longer copies the ask record.
 
-- The guard now exempts every file under the kept ask directory.
-  `judgeAskCopies` and its helpers are gone, and the snapshot no longer copies the ask record.
-  Another file under `_lym/kept` is still named.
-- `resumeJudgeSession` now always restarts the session's window.
-  It stamps `CheckedAt` and clears the earlier guard halt and end, where it used to do that only for a lost snapshot.
-  It runs before a re-ask, so a re-ask is guarded in the new window as a respawned judge is.
-  A second halt then no longer dates its changes against a window that spans both attempts, as the reported halts did, which both started at 12:40:18Z.
+The cost: an edit of those copies by any process goes unseen,
+and the ask machinery rebuilds the live ask record and reports from them when the live record is missing.
+The tests that expected such edits to be named are removed.
 
-The `TestJudgeSnapshot` rows that named ask writes as changes are replaced:
-- one row covers asks of other sessions, ended and added;
-- one covers an uncommitted ask store;
-- one pins that a kept record outside the ask directory is still named.
+A resume whose guard check still names changes now ends the judge's window at that check,
+when no judge chair is live and no end of the judge is recorded.
+A file written later is then reported as another process's.
+The window keeps its original start; a check that finds nothing starts a new window, as before.
 
-The commit lists each removed assertion as a `Loosened-Check` trailer.
-A new `verify_test.go` case pins the restarted window on a resume over a kept snapshot.
+## Local config overrides survive run start (#378)
 
-## Hub reconcile keeps config written beside a failed pair commit (#378)
+Two paths removed or overwrote an override written with `lym config --layer local` while a task worktree was being set up.
 
-A local override set in a new task worktree while it was being created was gone an hour later.
-`reconcileWorktree` snapshots the worktree's config files, including every absent `<module>.local.yaml`, before it writes.
-When the commit then failed, it restored the whole snapshot, removing an override another process had written since, because the snapshot recorded it absent.
+**Hub reconcile.** A failed pair commit restored the whole config snapshot taken before the walk,
+which removed every override file that was absent then.
+A failure after the reconcile returns now restores only files the walk wrote,
+and only while their bytes still equal what the walk left.
+A failure inside the reconcile itself still restores the whole snapshot, since it names no file it wrote.
 
-The walk now takes a second snapshot right after its own writes.
-`ownWrites` keeps only the files the walk changed whose bytes on disk still match that snapshot, and a failed commit restores only those.
-A file written beside the walk keeps its bytes, and the walk's own writes are still undone.
-`TestEnsure_FailedPairCommitKeepsAConfigFileWrittenBesideTheWalk` writes a beam local override in the commit hook and fails the commit with a held index lock.
-It asserts that the override survives and the walk's key move is undone.
+**Seed-Child.** It removed the local file of every module the run settings did not name,
+and replaced the file of every module they did name.
+It now removes only files it made itself.
+In a file another writer made for a named module, that writer's keys win and the settings add only the missing ones;
+an open map or whole entry the file holds stays whole.
+The row records which files it made and which keys it added, so a later call can replace or drop its own.
+If the combined file does not validate, the row stands Stuck.
 
-## Design decisions
+This means a task's run settings no longer override a key someone else already set in the local file.
+A key another writer later sets to exactly the value Seed-Child added is treated as Seed-Child's own.
 
-- For #379 the plain worktree takes the hub's config, slots and run records rather than reading its own `gate.yaml`, so the hub's memory and slot caps still bound its tiers.
-  The narrower scope (explicit targets, local, no green record) avoids reading the hub worktree's diff, plan and green state as the plain worktree's own.
-- For #382 the exemption covers the whole kept ask directory rather than attributing each write to its session.
-  The code shows no writer of that directory other than the ask machinery.
-  The parent-agreement entry reads the live ask record, so no edit there by hand is guarded by the snapshot either way.
-  The exact failing condition of the reported halts could not be read back, since their run records were not kept.
-  The fix removes every route by which lym's own ask writes are named.
-- For #378 the fix keeps the restore rather than refusing `lym config --layer local` during worktree creation, since the restore was what removed the override.
+## To check by hand
+
+- **`lym report landed` timing** (`internal/reportengine/landed.go`, `ListLanded`): the speed-up is unmeasured.
+  Time the verb on a hub with archive tags, with binaries built before and after this change.
+- **Overrides of a named module** (`internal/battenshed/seamchild.go`, `writeRunSettings`):
+  Seed-Child used to replace the whole local file of every module the run settings name,
+  losing an override set while the run started.
+  Check that the key-by-key laying described above covers it,
+  for example with a `lym config loom --layer local` override set before Seed-Child runs.
+- **Drift window on a re-step** (`internal/driftengine/verify.go`, `changedSince`, and `verifywindow.go`):
+  a re-step over an open judge session used to date later changes as inside the first window.
+  Check that ending the window at the guard check, while keeping its start, is enough for the halts #382 reports.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** drift
+**Blast radius:** hub
