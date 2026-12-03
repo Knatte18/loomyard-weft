@@ -1,0 +1,134 @@
+diff --git a/internal/configcli/doc.go b/internal/configcli/doc.go
+index e2199d3e9..d92274849 100644
+--- a/internal/configcli/doc.go
++++ b/internal/configcli/doc.go
+@@ -90,7 +90,10 @@
+ //
+ // A `--set`, `--unset` or editor save that succeeds on any layer records one hub event per changed key.
+ // The events go through `boardengine.RecordEvents`.
+-// Each names the key, its old and new value, the layer and the session's actor.
++// Each names the key, the layer and the session's actor,
++// and an event of the default or worktree layer also its old and new value.
++// An event of the machine or local layer carries no value.
++// Those layers stay off git, and the event record is pushed.
+ // `--why` adds the reason to each event; a rolled-back or aborted write, and a worktree with no board, record none.
+ //
+ // `lym config reconcile` drops or fills keys across every module against its template.
+diff --git a/internal/hubevents/configchange.go b/internal/hubevents/configchange.go
+index 712b87fac..1605f79e0 100644
+--- a/internal/hubevents/configchange.go
++++ b/internal/hubevents/configchange.go
+@@ -10,23 +10,31 @@ import (
+ 
+ // ConfigChangeDrafts returns one config-change event per key a program changed in one module's layer file.
+ // before and after are the file's bytes on either side of the rewrite, and a key has an event when its value differs.
+-// Each event names the key in full, its old and new value, and the layer; a key one side lacks reads as absent.
+-// A side that does not parse as YAML yields one event naming the module and layer with no key.
++// Each event names the key in full and the layer.
++// In a tracked layer it also gives the old and new value, and a key one side lacks reads as absent.
++// The machine and local layers are never committed, but the record the events go to is committed and pushed.
++// Events of those two layers therefore carry no value.
++// A side that does not parse as YAML yields one event naming the module and layer with no key;
++// it quotes the parse error only for a tracked layer, since the error may quote a value.
+ // actor and why are carried on every event.
+ func ConfigChangeDrafts(actor, module, layer string, before, after []byte, why string) []Draft {
++	untracked := layer == string(configengine.LayerMachine) || layer == string(configengine.LayerLocal)
+ 	changes, err := configengine.ChangedKeys(before, after, before)
+ 	if err != nil {
+-		return []Draft{{
+-			Actor: actor, Kind: KindConfigChange, Why: why,
+-			What: fmt.Sprintf("rewrote the %s config in the %s layer (keys unreadable: %v)", module, layer, err),
+-		}}
++		what := fmt.Sprintf("rewrote the %s config in the %s layer (keys unreadable: %v)", module, layer, err)
++		if untracked {
++			what = fmt.Sprintf("rewrote the %s config in the %s layer (keys unreadable)", module, layer)
++		}
++		return []Draft{{Actor: actor, Kind: KindConfigChange, Why: why, What: what}}
+ 	}
+ 	drafts := make([]Draft, 0, len(changes))
+ 	for _, change := range changes {
+-		drafts = append(drafts, Draft{
+-			Actor: actor, Kind: KindConfigChange, Why: why,
+-			What: fmt.Sprintf("%s %s → %s in the %s layer", configengine.KeyName(module, change.Key), change.Base, change.Tip, layer),
+-		})
++		key := configengine.KeyName(module, change.Key)
++		what := fmt.Sprintf("%s %s → %s in the %s layer", key, change.Base, change.Tip, layer)
++		if untracked {
++			what = fmt.Sprintf("%s changed in the %s layer; its value is not recorded", key, layer)
++		}
++		drafts = append(drafts, Draft{Actor: actor, Kind: KindConfigChange, Why: why, What: what})
+ 	}
+ 	return drafts
+ }
+diff --git a/internal/hubevents/configchange_test.go b/internal/hubevents/configchange_test.go
+new file mode 100644
+index 000000000..0e183b18b
+--- /dev/null
++++ b/internal/hubevents/configchange_test.go
+@@ -0,0 +1,40 @@
++// configchange_test.go covers the wording of config-change events, and that an untracked layer's values stay out of it.
++
++package hubevents_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestConfigChangeDraftsWithholdUntrackedLayerValues(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name   string
++		layer  string
++		before string
++		after  string
++		want   string
++	}{
++		{"WorktreeLayerShowsValues", "worktree", "token: old-secret\n", "token: new-secret\n", "slack.token old-secret → new-secret in the worktree layer"},
++		{"LocalLayerWithholdsValues", "local", "token: old-secret\n", "token: new-secret\n", "slack.token changed in the local layer; its value is not recorded"},
++		{"MachineLayerWithholdsValues", "machine", "", "token: new-secret\n", "slack.token changed in the machine layer; its value is not recorded"},
++		{"LocalLayerUnreadableWithholdsParseError", "local", "token: old-secret\n", "token: [new-secret\n", "rewrote the slack config in the local layer (keys unreadable)"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			drafts := hubevents.ConfigChangeDrafts("operator", "slack", tt.layer, []byte(tt.before), []byte(tt.after), "rotate")
++			if len(drafts) != 1 {
++				t.Fatalf("ConfigChangeDrafts(%q) = %d drafts; want 1", tt.layer, len(drafts))
++			}
++			want := hubevents.Draft{Actor: "operator", Kind: hubevents.KindConfigChange, What: tt.want, Why: "rotate"}
++			if drafts[0] != want {
++				t.Errorf("ConfigChangeDrafts(%q) = %+v; want %+v", tt.layer, drafts[0], want)
++			}
++		})
++	}
++}
+diff --git a/internal/hubevents/doc.go b/internal/hubevents/doc.go
+index eea33e1a9..8abc67fa8 100644
+--- a/internal/hubevents/doc.go
++++ b/internal/hubevents/doc.go
+@@ -30,6 +30,8 @@
+ // A why is stored as one line: every run of whitespace in it, line breaks included, becomes one space.
+ // ConfigChangeDrafts words a program's rewrite of one config layer file as one event per key it changed,
+ // so each program that records a config rewrite words it the same way.
++// An event of the machine or local layer names the key and layer but no value.
++// Those layers stay off git, and the record is pushed.
+ //
+ // # Replay
+ //
+diff --git a/pattern/PATTERN-hub-events.md b/pattern/PATTERN-hub-events.md
+index bf7e81131..9f85a9d5d 100644
+--- a/pattern/PATTERN-hub-events.md
++++ b/pattern/PATTERN-hub-events.md
+@@ -19,6 +19,8 @@ A line holds the time in UTC, a unique id, the machine, the actor, the entry's h
+ - A run's own status writes make no event: `Board.SetRunStatus` and the pulled writes outside the write section.
+ - A write made outside lym, such as a hand edit of `board.json`, makes no line.
+ - A config change is one event per changed key, written by the program that rewrote the file, never by `configengine`.
++  An event of the machine or local layer names the module, key and layer and never a value,
++  since those layers stay off git and the record is pushed.
+ - A program with no strand of its own, such as a dobby or hubreconcile, names itself as the actor.
+ 
+ ## A why on every call
