@@ -1,6 +1,6 @@
 # Dobby reservations carry the first row kind and model, and D10 matches the code
 
-`dobby-reserve-kind-model` · Task · bug, dobby, claude · running · Code-Bouncer
+`dobby-reserve-kind-model` · Task · bug, dobby, claude · running · Code-Burler-Review
 
 ## Seen (2026-12-03)
 

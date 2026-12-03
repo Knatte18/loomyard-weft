@@ -629,7 +629,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission` landed with two departures from its decision D10, both accepted unconverged at its Code-Review:\n\n- Dobby records an account reservation with an empty kind and model (review F2/F3).\n  D10 asks for the run's first row's kind and model, but no code reads them before the run starts.\n- `recordLaunch` (`internal/shuttleengine/claudeengine/sessionledger.go`) removes the reservation at the launch's first status line call that carries activity,\n  where D10 and its tier1 criterion say the first status line call.\n  The orch ruled the code right: `activeLaunches` counts only launches with a non-zero `LastActivity`,\n  so removing the reservation earlier would drop the session from the burn until its first activity.\n\n## Idea\n\n- Amend D10's sentence \"so that launch's first status line call finds and removes the reservation\", and the matching tier1 criterion,\n  to say the first status line call that carries the launch's activity.\n- For the kind and model: add a reader that resolves a recipe's first row's kind and model before launch, and have dobby's reservation carry them;\n  or amend D10 so a reservation without them is the design and the admission rates by the account's own measurements.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-03T07:09:32Z",
       "revised": "2026-12-03T07:52:56Z",
       "released": "2026-12-03T07:12:19Z",
