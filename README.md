@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 24% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 87% |
+| `A [1]` | 5h absent · 7d 24% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 85% |
 | `B [2]` | 5h 13% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 71% · 7d 13% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 43% |
-| Fresh session's account | `B [2]`: admits the session; total 2.89: weekly_spend 0.57 × 1, window_room 2.32 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 2.9: weekly_spend 0.57 × 1, window_room 2.33 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -124,11 +124,11 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 [`gate-farm`](design-gate-farm.md) · Age 3d · Lane `fast` · Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **One script on Septim, and lym on Neve starts the farm over SSH** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) | darn |  | 1 |  | 1d<br>15h | farm, gate |
+| T1 | **One script on Septim, and lym on Neve starts the farm over SSH** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) | darn | starting · Worktree-Create | neve |  | 1d<br>15h | farm, gate |
 
 ### Layer A (1)
 

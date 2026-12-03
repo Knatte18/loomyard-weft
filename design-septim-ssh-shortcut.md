@@ -1,6 +1,6 @@
 # One script on Septim, and lym on Neve starts the farm over SSH
 
-`septim-ssh-shortcut` · Task · enhancement, farm, gate
+`septim-ssh-shortcut` · Task · enhancement, farm, gate · starting · Worktree-Create
 
 ## Seen (2026-12-01)
 
