@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 11:57 UTC; every age below is as of then.
+Rendered 2026-12-03 11:58 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 33% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 38% |
+| `A [1]` | 5h absent · 7d 33% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 39% |
 | `B [2]` | 5h 82% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 94% · 7d 22% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 32% |
 | Fresh session's account | `A [1]`: admits the session; total 0.46: weekly_spend 0.46 × 1, window_room 0 × 1 |
 
@@ -39,7 +39,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **One rolling event record per hub in Bolt, written by every board write and every replay loss** | [`hub-event-record`](design-hub-event-record.md)<br>[Sketch](decision-hub-event-record.md) | darn · solid | starting · Open-IDE | neve |  | 18h<br>18h | fabric, board, batten, dobby, report, cwd, testkit, pattern |
+| T8 | **One rolling event record per hub in Bolt, written by every board write and every replay loss** | [`hub-event-record`](design-hub-event-record.md)<br>[Sketch](decision-hub-event-record.md) | darn · solid | Drift-Baseline | neve |  | 18h<br>18h | fabric, board, batten, dobby, report, cwd, testkit, pattern |
 
 ### Layer A (2)
 
@@ -67,13 +67,13 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Arbiter circling verbs are refused: no attempt holds the stop**<br>• 4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on | [`arbiter-verbs-refused-no-hold`](design-arbiter-verbs-refused-no-hold.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>9m | arbiter, loom |
-| T4 | **Batten Run-Shed fails while its inner run lives on** | [`batten-shed-spawn-false-fail`](design-batten-shed-spawn-false-fail.md) | darn | starting · Worktree-Create | neve |  | 30m<br>9m | batten, loom |
+| T4 | **Batten Run-Shed fails while its inner run lives on** | [`batten-shed-spawn-false-fail`](design-batten-shed-spawn-false-fail.md) | darn | starting · Seed-IDE | neve |  | 30m<br>9m | batten, loom |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Account show prints a stale blocked-until time** | [`account-blocked-until-stale`](design-account-blocked-until-stale.md) | darn |  | 1 |  | 38m<br>9m | claude |
+| T5 | **Account show prints a stale blocked-until time** | [`account-blocked-until-stale`](design-account-blocked-until-stale.md) | darn |  | 1 |  | 39m<br>9m | claude |
 
 ### Layer A (1)
 
