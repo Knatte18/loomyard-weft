@@ -1,6 +1,6 @@
 # claude-accounts reference matches per-session picks
 
-`claude-accounts-doc-update` · Task · enhancement, docs, claude · landing · Finalize
+`claude-accounts-doc-update` · Task · enhancement, docs, claude · done
 
 ## Seen (2026-12-03)
 
