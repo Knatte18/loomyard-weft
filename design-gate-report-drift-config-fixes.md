@@ -2,7 +2,7 @@
 
 `gate-report-drift-config-fixes` · Task · bug, gate, report, drift, config
 
-Depends on: [`broad-tests-gatecli`](design-broad-tests-gatecli.md), [`hub-event-writers`](design-hub-event-writers.md)
+Depends on: [`broad-tests-gatecli`](design-broad-tests-gatecli.md)
 
 Darn bundle of small bugs taken in from GitHub (operator, 2026-12-03: mix everything together for fewer runs).
 Each part below is one issue; fix them one after the other.

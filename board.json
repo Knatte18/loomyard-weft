@@ -255,40 +255,6 @@
       "revised": "2026-12-01T16:41:40Z"
     },
     {
-      "id": 2159,
-      "handle": "T10",
-      "slug": "hub-event-writers",
-      "title": "Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "config",
-        "reconcile",
-        "dobby",
-        "loom",
-        "tender",
-        "shed",
-        "creel",
-        "batten",
-        "orch",
-        "heddle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: hub-event-record's hubevents.Append and the board's why payload key; dobby-intake-triage's intake start, conclusion and triage-line sites; board-policy's text where heddle-renders-board-policy leaves it, which may be heddle's shipped layer (internal/heddleengine/board-policy.md) rather than plugins/ly/skills/board-policy/SKILL.md: D12's Tasks exception and its Review criterion then read at that place.\nDelivers: D9's bullets hub-event-record leaves: one event per changed key with key, old and new value, layer and actor from configcli's set, unset and editor save, and from hubreconcile's walk and the dobby's reinterpretations at their call sites, configengine importing no hubevents; events with an optional --why flag from lym loom circling continue and accept, decision add (its --rationale as the why) and replace, lym loom resume, a goto, lym tender's hold and its lift, and lym batten cancel; the dobby's events for a run start, a landing it notices, a halt once per halt with its settle stamp, a chase, a severe post, an intake start and conclusion, and a triage line, wired through beamcli's dobby deps; the settlements recorded through internal/sheddriver/settle.go; a creel post to \u003cshortname\u003e:SLACK with the entry read from its opening words. D7 whole in contracts/orchrole/role-autonomy.md: the triage rule for a [dobby triage] line from \u003cshortname\u003e:DOBBY, the class 2 sentence naming the exception, and a why on every settling, board and config call under autonomy. D12 whole: the glossary's intake agent, event record and task lines, and board-policy's Tasks exception pointing to the Full autonomy rules.\nExports: nothing new.\n\nThe part changes these packages:\n\n- internal/configcli (about 160 changed lines)\n- internal/hubreconcile (about 60 changed lines)\n- internal/dobbyengine (about 280 changed lines)\n- internal/beamcli (about 60 changed lines)\n- internal/loomcli (about 180 changed lines)\n- internal/tendercli (about 60 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/creelengine (about 60 changed lines)\n- internal/battencli (about 80 changed lines)\n- contracts/orchrole (about 60 changed lines)\n- internal/heddleengine (about 5 changed lines)\n- plugins/ly/skills/board-policy (about 8 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-02T17:00:57Z",
-      "revised": "2026-12-02T17:00:57Z",
-      "released": "2026-12-02T18:39:14Z",
-      "profile": "light",
-      "project": "self-healing-autonomy",
-      "discussed": true,
-      "record_body_sha256": "bcebc483d3ee05e519eafe11001797861f76cca0ba5986cf3af757b85c617d09"
-    },
-    {
       "id": 2185,
       "handle": "E2",
       "slug": "intake-github-real-reads",
@@ -401,9 +367,7 @@
         375
       ],
       "recipe": "darn",
-      "depends_on": [
-        "hub-event-writers"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Darn bundle of instruction changes (operator, 2026-12-03: mix everything together for fewer runs).\n\n# Part: full-auto-orch-releases\n\n### Seen (2026-12-03)\n\nUnder `beam.autonomy: full` the orch still put the dobby's bug triage (B1, B2, B3) to the operator and waited for a release.\nThe operator: \"If you are in full auto, everything should happen in full auto. If you stop and ask for approval, it is not full auto.\"\nThe board policy holds that only the operator promotes and releases a task, and the role's full-autonomy rules do not lift that.\n\n### Idea\n\nUnder `full`, the orch triages the dobby's bug notes and promotes and releases them as darn tasks itself,\nbundling by package as the board policy says, and reports what it released afterwards.\nThe board policy and the orch's full-autonomy role say so, and the dobby's triage notice under `full` asks the orch to release, not to propose.\nLarger calls stay with the operator: motif or project work, design choices, and anything a severe halt covers.\n\n\n## From issue #375\n\nImported from [issue #375](https://github.com/Knatte18/loomyard/issues/375).\n\n## What happened\n\nA task measured test times before and after a change.\nThe planned timed runs did not pin a host, so `beam.gate_host: auto` sent two of the three runs to the farm host.\nThey had to be redone on the local machine.\n\n## Why it is abnormal\n\nTimings taken on different hosts cannot be compared, and nothing in the writer's instructions for measurement calls asks for a host pin.\nThe mistake costs a repeat of the timed runs.\n\n## What to do\n\nState in the writer's instructions for measurement calls that every timed gate call passes `--host local`,\nor names one host for all the runs being compared.\n\nProvenance: task `fabric-redesign-measure`, note `Darn-Write.md`.\n",
@@ -427,13 +391,11 @@
         376
       ],
       "recipe": "darn",
-      "depends_on": [
-        "hub-event-writers"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`fabric-redesign-measure` checked out an older commit detached in its own code worktree for a before measurement, as its parent allowed.\nThe dobby's catch-up from origin then failed on that run's push (`gitrepo: HEAD is detached ... not on a branch`),\nand the dobby scheduled nothing for the whole hub until the run checked its branch out again.\n\n## Idea\n\nOne run's detached HEAD should not stop the dobby's catch-up for every other run.\nThe catch-up skips a run whose code worktree is detached, as it would a run with nothing to push,\nreports it once, and goes on scheduling; the push of that run waits until its branch is checked out again.\n\n\n## From issue #376\n\nImported from [issue #376](https://github.com/Knatte18/loomyard/issues/376).\n\n## What happened\n\nA task measuring the \"before\" side of a change detached HEAD in its own task worktree.\nThat stopped the dobby's catch-up push, and with it scheduling in the whole hub, until the orch reported it.\nNothing warned of this when the measurement calls were planned and granted.\n\n## Why it is abnormal\n\nOne task worktree in a detached HEAD state should not stop scheduling for every other task in the hub.\nThe effect was also silent at the points where it could have been avoided: when the calls were planned and when they were granted.\n\n## What to do\n\n- Make the catch-up push skip or report a worktree with a detached HEAD, and keep scheduling the rest of the hub.\n- Give measurement of a \"before\" side a supported way that leaves the task worktree on its branch,\n  or have the instructions for planning and granting such calls forbid detaching HEAD there.\n\nProvenance: task `fabric-redesign-measure`, note `Darn-Write.md`.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-03T12:03:03Z",
       "revised": "2026-12-03T13:39:04Z",
       "released": "2026-12-03T13:37:31Z",
@@ -692,8 +654,7 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "broad-tests-gatecli",
-        "hub-event-writers"
+        "broad-tests-gatecli"
       ],
       "isolated": false,
       "brief": "",

@@ -2,8 +2,6 @@
 
 `full-auto-orch-releases` · Task · enhancement, orch, dobby, board, stencil
 
-Depends on: [`hub-event-writers`](design-hub-event-writers.md)
-
 Darn bundle of instruction changes (operator, 2026-12-03: mix everything together for fewer runs).
 
 # Part: full-auto-orch-releases
