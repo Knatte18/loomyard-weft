@@ -191,3 +191,4 @@
 {"time":"2026-12-03T16:03:26.660154368Z","id":"43961c76e9ebbd4c","machine":"neve","actor":"arbiter","slug":"reed-button-and-broad-tests","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":""}
 {"time":"2026-12-03T16:03:32.55716093Z","id":"3a21bb55c7365283","machine":"neve","actor":"operator","kind":"board-write","what":"changed T6 digest-merge-and-gone-handles: depends_on; removed T3 event-record-local-config-values","why":""}
 {"time":"2026-12-03T16:03:37.02508233Z","id":"5abc1dc09b47cad3","machine":"neve","actor":"ly:DOBBY","slug":"event-record-local-config-values","kind":"landing","what":"event-record-local-config-values: landed as 9b2622f77cd5","why":""}
+{"time":"2026-12-03T16:18:06.780226655Z","id":"e10cad09a5a3d88c","machine":"neve","actor":"ly:DOBBY","slug":"digest-merge-and-gone-handles","kind":"run-start","what":"started the run's first pass","why":""}
