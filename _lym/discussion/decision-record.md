@@ -38,6 +38,12 @@ Decision: In D9's replay-loss bullet: (1) fabric returns the replay's lost and r
 
 Rationale: Round 3's F22 named the two replays with no appender; its fix adds one carrier and one appender inside D9's design and widens no scope. Recorded by the parent under full autonomy so the round can be accepted at the hard cap with the finding settled in the record.
 
+### Added after Discussion (parent, 2026-12-03): Shared hub event kind names
+
+Decision: hub-event-writers and hub-event-digest both add one identical const block of new kinds to internal/hubevents/event.go, directly after the block ending with KindReplayRefused: KindRunStart run-start, KindLanding landing, KindHalt halt, KindChase chase, KindSeverePost severe-post, KindIntakeStart intake-start, KindIntakeConclusion intake-conclusion, KindTriage triage, KindSettle settle (stop-settling verbs and shed driver settlements), KindConfigChange config-change, KindSlackPost slack-post. The exact block, byte for byte, is in /home/knatte/Code/loomyard-LYMHUB/loomyard/.scratch/hub-event-kinds.md. The writers write their events under these names; the digest keys on them as hub-event-digest proposed.
+
+Rationale: The two tasks run in parallel off hub-event-record and both need the names now; an identical block in both lets either land first and the second merge cleanly, with no wait between them.
+
 ## Constraints
 
 - A Bolt commit replays by entry only when a registered replayer claims every path in it (`internal/fabricengine/replay.go`), and every append commits the event file.
