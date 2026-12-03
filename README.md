@@ -57,7 +57,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Verify gate comment lint: dirty-tree check first, fixer told the lint verb** | [`cold-fixer-comment-lint-blind`](design-cold-fixer-comment-lint-blind.md) | darn · solid | landing · Finalize | neve | `B [2]` | 2h<br>1h | loom, lint, gate |
-| T8 | **The --host farm stays-local notice: claim matches code, line tested** | [`stays-local-claim-and-test`](design-stays-local-claim-and-test.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>1h | gate, farm |
+| T8 | **The --host farm stays-local notice: claim matches code, line tested** | [`stays-local-claim-and-test`](design-stays-local-claim-and-test.md) | darn · light | Friction-Reflect | neve | `B [2]` | 1h<br>1h | gate, farm |
 | T12 | **beam status -vv reads the dobby's saved listing, so it measures nothing about run listing** | [`beam-status-vv-saved-listing`](design-beam-status-vv-saved-listing.md) | darn · light | landing · Finalize | neve | `A [1]` | 2h<br>1h | dobby, cli |
 | T20 | **Admission spends a five-hour window from its start** | [`pacing-front-load-window`](design-pacing-front-load-window.md) | darn · solid | landing · Finalize | neve | `A [1]` | 1h<br>1h | claude |
 
