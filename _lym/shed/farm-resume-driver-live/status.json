@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -166,6 +166,34 @@
       "output": "",
       "at": "2026-12-03T10:43:18Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-resume-driver-live/_lym/landing/summary.md",
+      "at": "2026-12-03T10:44:20Z",
+      "started_at": "2026-12-03T10:43:18Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-03T10:43:47.072856411Z",
+          "end": "2026-12-03T10:43:47.07290416Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-03T10:43:47.188216337Z",
+          "end": "2026-12-03T10:43:47.188357531Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-03T10:43:47.241902627Z",
+          "end": "2026-12-03T10:44:19.356800639Z"
+        }
+      ]
     }
   ],
   "product": {
