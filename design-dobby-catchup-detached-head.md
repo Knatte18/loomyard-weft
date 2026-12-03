@@ -1,6 +1,6 @@
 # One run's detached HEAD stops the dobby's catch-up for the hub
 
-`dobby-catchup-detached-head` · Task · bug, dobby, fabric · draft
+`dobby-catchup-detached-head` · Task · bug, dobby, fabric
 
 Depends on: [`hub-event-writers`](design-hub-event-writers.md)
 

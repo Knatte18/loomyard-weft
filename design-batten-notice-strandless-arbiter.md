@@ -1,6 +1,6 @@
 # Batten notice hold misses an arbiter still starting
 
-`batten-notice-strandless-arbiter` · Task · bug, batten, arbiter · draft
+`batten-notice-strandless-arbiter` · Task · bug, batten, arbiter
 
 ## Seen (2026-12-03)
 
