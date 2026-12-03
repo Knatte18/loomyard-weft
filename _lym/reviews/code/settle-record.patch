@@ -1,0 +1,2791 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 8e3018237..1a78d8e94 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -26,7 +26,7 @@ var fileLengthRoots = []string{"internal", "cmd"}
+ // and the entry goes once the file is at or under the cap, or the file is gone.
+ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1223,
+-	"internal/battencli/wire.go":              1790,
++	"internal/battencli/wire.go":              1783,
+ 	"internal/battenshed/innerrun.go":         1275,
+ 	"internal/beamcli/cli.go":                 1060,
+ 	"internal/beamcli/dobbydeps.go":           1596,
+@@ -36,13 +36,11 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/burlerengine/cluster.go":        1005,
+ 	"internal/creelengine/fold.go":            1004,
+ 	"internal/creelengine/verbs.go":           1599,
+-	"internal/driftengine/verify.go":          1445,
++	"internal/driftengine/verify.go":          1377,
+ 	"internal/fabriccli/fabric.go":            1128,
+ 	"internal/fabricengine/destroy.go":        2971,
+ 	"internal/fabricengine/pushclassified.go": 1098,
+-	"internal/gatecli/detachfront.go":         1054,
+ 	"internal/gatecli/doc.go":                 1035,
+-	"internal/gatecli/run.go":                 1042,
+ 	"internal/gatecli/scope.go":               1029,
+ 	"internal/gatecli/tierrun.go":             1144,
+ 	"internal/gateslot/runlog.go":             1090,
+diff --git a/internal/battencli/run_test.go b/internal/battencli/run_test.go
+index d853b60e4..c3033c387 100644
+--- a/internal/battencli/run_test.go
++++ b/internal/battencli/run_test.go
+@@ -131,12 +131,15 @@ func newFakeReceiver(t *testing.T, shutdown func(ctx context.Context) (string, e
+ 		// Every case resumes from a status file already past Worktree-Create.
+ 		// The fakes keep the recipe registry's non-nil-field validation from refusing before the verb body runs.
+ 		SeedChild: battenshed.SeedChildDeps{
+-			ReadBoardType:        func(ctx context.Context) (string, error) { return "", nil },
+-			ChildDriver:          func(string) (string, error) { return "", nil },
+-			ReadRunSettings:      func(ctx context.Context) (battenshed.RunSettings, error) { return battenshed.RunSettings{}, nil },
+-			PrepareRunSettings:   func(settings battenshed.RunSettings) (map[string][]byte, error) { return nil, nil },
++			ReadBoardType:      func(ctx context.Context) (string, error) { return "", nil },
++			ChildDriver:        func(string) (string, error) { return "", nil },
++			ReadRunSettings:    func(ctx context.Context) (battenshed.RunSettings, error) { return battenshed.RunSettings{}, nil },
++			PrepareRunSettings: func(settings battenshed.RunSettings) (map[string][]byte, error) { return nil, nil },
++			LayLocalOverride: func(context.Context, string, []byte, [][]byte) ([]byte, []byte, bool, error) {
++				return nil, nil, false, nil
++			},
+ 			WriteLocalOverride:   func(ctx context.Context, module string, document []byte) error { return nil },
+-			RemoveLocalOverrides: func(ctx context.Context, keep []string) ([]string, error) { return nil, nil },
++			RemoveLocalOverrides: func(ctx context.Context, modules []string) ([]string, error) { return nil, nil },
+ 			WriteSeed:            func(ctx context.Context, recipe, driver string) error { return nil },
+ 			CommitSeed:           func(ctx context.Context) error { return nil },
+ 			PushSeed:             func(ctx context.Context) error { return nil },
+diff --git a/internal/battencli/runsettings.go b/internal/battencli/runsettings.go
+index 0fcd23536..b693f7ee6 100644
+--- a/internal/battencli/runsettings.go
++++ b/internal/battencli/runsettings.go
+@@ -1,19 +1,79 @@
+ // runsettings.go prepares the local-layer documents of a board task's run.
+ // It lays the task's run settings over its run profile's block for the task's recipe,
+ // and it marks each refusal as invalid run settings.
++// It also lays a local override file that already exists over such a document, and removes local override files.
+ 
+ package battencli
+ 
+ import (
+ 	"errors"
+ 	"fmt"
++	"os"
+ 
+ 	"github.com/Knatte18/loomyard/internal/battenshed"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+ 	"github.com/Knatte18/loomyard/internal/runprofile"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
++// removeLocalOverrides removes the local override file under anchor of each of modules.
++// It returns the paths of the files that existed.
++// On an error it returns the paths removed before it.
++func removeLocalOverrides(anchor string, modules []string) ([]string, error) {
++	var removed []string
++	for _, module := range modules {
++		path := configengine.LocalFile(anchor, module)
++		if err := os.Remove(path); err != nil {
++			if errors.Is(err, os.ErrNotExist) {
++				continue
++			}
++			return removed, err
++		}
++		removed = append(removed, path)
++	}
++	return removed, nil
++}
++
++// layLocalOverride returns document with the keys of module's local override file under anchor laid over it key by key.
++// added holds keys that were added to the file earlier.
++// Each is first taken out wherever the file still holds the same value.
++// A key the file then holds wins over document's, and an open map or whole entry it holds replaces document's whole.
++// nowAdded is the part of document those keys do not already hold with the same value.
++// found is false, with nothing else, when module has no local file.
++// A laid document the module's local rule or value checks refuse wraps battenshed.ErrInvalidRunSettings.
++func layLocalOverride(anchor, module string, document []byte, added [][]byte) (laid, nowAdded []byte, found bool, err error) {
++	path := configengine.LocalFile(anchor, module)
++	own, err := os.ReadFile(path)
++	if errors.Is(err, os.ErrNotExist) {
++		return nil, nil, false, nil
++	}
++	if err != nil {
++		return nil, nil, false, err
++	}
++	registered, _ := configreg.Lookup(module)
++	spec := registered.Spec()
++	for _, earlier := range added {
++		if own, _, err = yamlengine.Strip(earlier, own, spec.OpenMaps, spec.WholeEntries); err != nil {
++			return nil, nil, false, fmt.Errorf("take the earlier run settings out of %s: %w", path, err)
++		}
++	}
++	if nowAdded, _, err = yamlengine.Strip(own, document, spec.OpenMaps, spec.WholeEntries); err != nil {
++		return nil, nil, false, fmt.Errorf("compare the run settings with %s: %w", path, err)
++	}
++	if laid, err = yamlengine.Merge(document, own, spec.OpenMaps, spec.WholeEntries); err != nil {
++		return nil, nil, false, fmt.Errorf("lay %s over the run settings: %w", path, err)
++	}
++	err = configengine.ValidateLocal(spec, laid)
++	if err == nil && registered.CheckValues != nil {
++		err = registered.CheckValues(laid)
++	}
++	if err != nil {
++		return nil, nil, false, fmt.Errorf("%w: %s laid over the run settings: %s", battenshed.ErrInvalidRunSettings, path, err.Error())
++	}
++	return laid, nowAdded, true, nil
++}
++
+ // prepareRunSettings returns the local-layer document of each module for a board task's run settings.
+ // Each document lays the task's keys over the block its run profile holds for the task's recipe.
+ // An old key name in either is moved in memory before any check, and nothing is written back.
+diff --git a/internal/battencli/runsettings_test.go b/internal/battencli/runsettings_test.go
+index 4a28ba58d..e2ef2cc06 100644
+--- a/internal/battencli/runsettings_test.go
++++ b/internal/battencli/runsettings_test.go
+@@ -1,10 +1,12 @@
+ // runsettings_test.go table-drives Seed-Child's prepare step against a profiles.yaml under t.TempDir.
++// It also table-drives the laying of an existing local override file over a prepared document.
+ 
+ package battencli
+ 
+ import (
+ 	"errors"
+ 	"os"
++	"path/filepath"
+ 	"strings"
+ 	"testing"
+ 
+@@ -191,3 +193,53 @@ func TestPrepareRunSettings(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestLayLocalOverride pins how a local override file that already exists is laid over a prepared document.
++// A key the file holds wins, a key only the document holds is added and reported, and a module with no file reports none.
++// A key added earlier gives way to the document's, and a file the module refuses is invalid run settings.
++func TestLayLocalOverride(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const document = "code:\n    review_ask_parent: false\n    max_bounces: 2\n"
++	tests := []struct {
++		name        string
++		file        string
++		added       string
++		wantLaid    string
++		wantAdded   string
++		wantFound   bool
++		wantInvalid bool
++	}{
++		{name: "no file"},
++		{name: "the file's key wins and the document's other key is added", file: "code:\n    max_bounces: 5\n", wantLaid: "code:\n    review_ask_parent: false\n    max_bounces: 5\n", wantAdded: document, wantFound: true},
++		{name: "a key the file already holds alike is not reported as added", file: "code:\n    max_bounces: 2\n", wantLaid: document, wantAdded: "code:\n    review_ask_parent: false\n", wantFound: true},
++		{name: "a key added earlier gives way and another writer's stays", file: "code:\n    review_ask_parent: true\n    max_bounces: 5\n", added: "code:\n    review_ask_parent: true\n", wantLaid: "code:\n    review_ask_parent: false\n    max_bounces: 5\n", wantAdded: document, wantFound: true},
++		{name: "a file the module refuses", file: "no_such_key: 1\n", wantInvalid: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			anchor := t.TempDir()
++			if tt.file != "" {
++				path := configengine.LocalFile(anchor, "loom")
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(path, []byte(tt.file), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			var added [][]byte
++			if tt.added != "" {
++				added = [][]byte{[]byte(tt.added)}
++			}
++			laid, nowAdded, found, err := layLocalOverride(anchor, "loom", []byte(document), added)
++			if errors.Is(err, battenshed.ErrInvalidRunSettings) != tt.wantInvalid || (err != nil) != tt.wantInvalid {
++				t.Fatalf("layLocalOverride() error = %v; want invalid run settings %v", err, tt.wantInvalid)
++			}
++			if found != tt.wantFound || string(laid) != tt.wantLaid || string(nowAdded) != tt.wantAdded {
++				t.Errorf("layLocalOverride() = %q, added %q, %v; want %q, added %q, %v", laid, nowAdded, found, tt.wantLaid, tt.wantAdded, tt.wantFound)
++			}
++		})
++	}
++}
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index d2c7dcc24..aed7133b3 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -17,7 +17,6 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+-	"slices"
+ 	"strings"
+ 	"time"
+ 
+@@ -1544,6 +1543,14 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 			PrepareRunSettings: func(settings battenshed.RunSettings) (map[string][]byte, error) {
+ 				return prepareRunSettings(configengine.Dirs{Board: fabriclayout.BoltDir(location.HubPath)}, settings)
+ 			},
++			// LayLocalOverride lays the keys of one module's local file in the task worktree over document.
++			LayLocalOverride: func(ctx context.Context, module string, document []byte, added [][]byte) ([]byte, []byte, bool, error) {
++				taskLocation, err := locateTask()
++				if err != nil {
++					return nil, nil, false, err
++				}
++				return layLocalOverride(taskLocation.AnchorPath(), module, document, added)
++			},
+ 			// WriteLocalOverride writes one module's local file in the task worktree, creating its directory.
+ 			WriteLocalOverride: func(ctx context.Context, module string, document []byte) error {
+ 				taskLocation, err := locateTask()
+@@ -1552,27 +1559,13 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 				}
+ 				return fsx.AtomicWriteBytes(configengine.LocalFile(taskLocation.AnchorPath(), module), document)
+ 			},
+-			// RemoveLocalOverrides removes the local file of every registered module outside keep and returns the paths that existed.
+-			RemoveLocalOverrides: func(ctx context.Context, keep []string) ([]string, error) {
++			// RemoveLocalOverrides removes the local file of each named module and returns the paths that existed.
++			RemoveLocalOverrides: func(ctx context.Context, modules []string) ([]string, error) {
+ 				taskLocation, err := locateTask()
+ 				if err != nil {
+ 					return nil, err
+ 				}
+-				var removed []string
+-				for _, module := range configreg.Names() {
+-					if slices.Contains(keep, module) {
+-						continue
+-					}
+-					path := configengine.LocalFile(taskLocation.AnchorPath(), module)
+-					if err := os.Remove(path); err != nil {
+-						if errors.Is(err, os.ErrNotExist) {
+-							continue
+-						}
+-						return removed, err
+-					}
+-					removed = append(removed, path)
+-				}
+-				return removed, nil
++				return removeLocalOverrides(taskLocation.AnchorPath(), modules)
+ 			},
+ 			// WriteSeed is the only place in the batten path that encodes a seed.
+ 			// It validates recipe itself: an unknown name is wrapped in battenshed.ErrUnknownRecipe,
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index c62a7a016..135c3e2c8 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -362,10 +362,23 @@ type SeedChildDeps struct {
+ 	// An empty profile takes the recipe's default profile, and a recipe with none takes the task's settings alone.
+ 	// An error wrapping ErrInvalidRunSettings (unknown profile, no block, bad key) goes to Stuck; other errors are hard.
+ 	PrepareRunSettings func(settings RunSettings) (map[string][]byte, error)
++	// LayLocalOverride returns document with the keys of the module's local-layer file in the task worktree laid over it.
++	// added holds keys that earlier calls added to the file.
++	// Each is first taken out wherever the file still holds the same value, so only another writer's keys win.
++	// An empty document yields those keys alone.
++	// nowAdded is the part of document those keys do not already hold with the same value.
++	// found is false when the module has no local file.
++	// An error wrapping ErrInvalidRunSettings means the laid document does not validate.
++	// SeedChild asks it for each module whose file no earlier Call made, so another writer's keys are kept.
++	LayLocalOverride func(ctx context.Context, module string, document []byte, added [][]byte) (laid, nowAdded []byte, found bool, err error)
+ 	// WriteLocalOverride writes one module's local-layer file in the task worktree atomically.
+ 	WriteLocalOverride func(ctx context.Context, module string, document []byte) error
+-	// RemoveLocalOverrides removes each registered module's local-layer file not in keep, and returns the paths removed.
+-	RemoveLocalOverrides func(ctx context.Context, keep []string) (removed []string, err error)
++	// RemoveLocalOverrides removes the local-layer file of each module named in modules, and returns the paths removed.
++	// SeedChild names only modules whose file an earlier Call made.
++	// A file another writer made is never named.
++	// While the settings name its module, it keeps that writer's keys and gains the settings' other keys.
++	// An open map or whole entry it holds stays whole.
++	RemoveLocalOverrides func(ctx context.Context, modules []string) (removed []string, err error)
+ 	// WriteSeed resolves the child's seed path and encodes recipe and driver into it.
+ 	// An error wrapping ErrUnknownRecipe means recipe names no recipe the encoder knows;
+ 	// one wrapping ErrUnsupportedChildRecipe means the task worktree cannot bootstrap it;
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index 2ff47aea1..6602207f6 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -79,9 +79,15 @@
+ //
+ // Seed-Child writes the task worktree's local config layer from the board task's run settings.
+ // The settings are laid key by key over the profile block of the recipe the row resolved (see `internal/runprofile`).
+-// It rewrites the whole layer from the current board entry on every Call,
+-// so a hand edit to the pair's local layer before a resume is lost.
++// It rewrites, on every Call, the local file it made for each module the entry's settings name,
++// so a hand edit to such a file before a resume is lost.
++// A named module's file that another writer made keeps that writer's keys, on every Call:
++// the settings add only the keys it lacks, and an open map or whole entry it holds stays whole.
++// The row records the keys it added there, so a later Call replaces them, or drops them with the module's settings.
++// It removes the file of a module an earlier Call made that the settings no longer name.
++// A local file it did not make is never removed, so an override set while the run starts survives.
+ // An unknown profile, a profile with no block for the recipe, or a key that fails validation stands the row Stuck.
++// So does another writer's file that does not validate with the settings laid under it.
+ // The reason names the way forward: correct the task's `profile` or `run_settings`, then "lym batten run <slug>".
+ //
+ // Seed-Child and the InnerRun row also keep the batten-watched marker of the task worktree's run (MarkWatched).
+diff --git a/internal/battenshed/seamchild.go b/internal/battenshed/seamchild.go
+index 179be41c7..37e967d03 100644
+--- a/internal/battenshed/seamchild.go
++++ b/internal/battenshed/seamchild.go
+@@ -6,8 +6,13 @@ package battenshed
+ 
+ import (
+ 	"context"
++	"encoding/json"
+ 	"errors"
+ 	"fmt"
++	"maps"
++	"os"
++	"path/filepath"
++	"slices"
+ 	"sort"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -134,15 +139,26 @@ func (p *seedChildProducer) Call(ctx context.Context) (shedengine.Outcome, shede
+ 	return shedengine.Done, shedengine.OutputPointer{}, nil
+ }
+ 
+-// writeRunSettings makes the task worktree's local config layer equal the Board task's run settings.
++// writeRunSettings writes the Board task's run settings into the task worktree's local config layer.
+ // The settings are laid over the run profile's block for recipe.
+ // It writes the local file of each module the settings name.
+-// It then removes every other module's local file, logging one warning per removed file.
+-// A non-empty reason means the row stands Stuck:
+-// the board is unreadable, the profile is unknown or holds no block for recipe, or a key no longer validates.
++// A file of a named module that another writer made keeps that writer's keys, and gains the settings' other keys.
++// A map or entry the module carries whole stays as that writer holds it.
++// The keys an earlier Call added to such a file are replaced by the current ones, or dropped with the module's settings.
++// It logs one warning per such file the settings name.
++// It then removes the local file of each module whose file an earlier Call made and the settings no longer name.
++// It logs one warning per removed file.
++// A local file another writer made is never removed, so an override set while the run starts survives.
++// The scratch directory records the modules whose file it made.
++// It also records the keys it added to other writers' files.
++// A non-empty reason means the row stands Stuck.
++// An unreadable board, an unknown profile or a profile with no block for recipe causes that.
++// So does a key that no longer validates.
++// So does another writer's file that does not validate with the settings laid under it.
+ // Any other failure is returned as an error.
+ // Every Call redoes the whole write.
+ // A Call interrupted between its writes and its removals leaves nothing the next Call does not settle.
++// Both records name everything such a Call may have written.
+ func (p *seedChildProducer) writeRunSettings(ctx context.Context, recipe string) (reason string, err error) {
+ 	settings, err := p.deps.ReadRunSettings(ctx)
+ 	if err != nil {
+@@ -161,21 +177,132 @@ func (p *seedChildProducer) writeRunSettings(ctx context.Context, recipe string)
+ 		modules = append(modules, module)
+ 	}
+ 	sort.Strings(modules)
+-	for _, module := range modules {
++	var earlier []string
++	if err := p.readRecord(writtenOverridesRecord, &earlier); err != nil {
++		return "", fmt.Errorf("battenshed: %s: read the record of written local overrides: %w", p.name, err)
++	}
++	// added maps each module whose file another writer made to the keys each Call that may have written it added.
++	added := map[string][][]byte{}
++	if err := p.readRecord(addedKeysRecord, &added); err != nil {
++		return "", fmt.Errorf("battenshed: %s: read the record of keys added to local overrides: %w", p.name, err)
++	}
++	laying := slices.Concat(modules, slices.Collect(maps.Keys(added)))
++	slices.Sort(laying)
++
++	// A file another writer made is never recorded as written, so no later Call removes it or takes its keys for its own.
++	var owned []string
++	writes := slices.Clone(modules)
++	addedAfter := map[string][][]byte{}
++	for _, module := range slices.Compact(laying) {
++		named := slices.Contains(modules, module)
++		if !slices.Contains(earlier, module) {
++			laid, nowAdded, found, err := p.deps.LayLocalOverride(ctx, module, documents[module], added[module])
++			if errors.Is(err, ErrInvalidRunSettings) {
++				return fmt.Sprintf("%s; way forward: correct that local override file or the task's run_settings, then `lym batten run %s`", err.Error(), p.slug), nil
++			}
++			if err != nil {
++				return "", fmt.Errorf("battenshed: %s: lay the %s local override: %w", p.name, module, err)
++			}
++			if found {
++				documents[module] = laid
++				if named {
++					added[module] = append(added[module], nowAdded)
++					addedAfter[module] = [][]byte{nowAdded}
++					logger.Warn("battenshed: kept the keys of a local config override this run did not make; they win over the task's run settings", "producer", p.name, "slug", p.slug, "module", module)
++				} else {
++					writes = append(writes, module)
++				}
++				continue
++			}
++		}
++		delete(added, module)
++		if named {
++			owned = append(owned, module)
++		}
++	}
++	slices.Sort(writes)
++	possiblyWritten := slices.Clone(earlier)
++	for _, module := range owned {
++		if !slices.Contains(possiblyWritten, module) {
++			possiblyWritten = append(possiblyWritten, module)
++		}
++	}
++	if err := p.writeRecord(writtenOverridesRecord, possiblyWritten); err != nil {
++		return "", fmt.Errorf("battenshed: %s: record the local overrides about to be written: %w", p.name, err)
++	}
++	if err := p.writeRecord(addedKeysRecord, added); err != nil {
++		return "", fmt.Errorf("battenshed: %s: record the keys about to be added to local overrides: %w", p.name, err)
++	}
++	made := slices.Clone(earlier)
++	for _, module := range writes {
+ 		if err := p.deps.WriteLocalOverride(ctx, module, documents[module]); err != nil {
+-			return "", fmt.Errorf("battenshed: %s: write the %s local override: %w", p.name, module, err)
++			// A module this Call did not get to has no file of this producer's, so a file made there later is another writer's.
++			return "", errors.Join(fmt.Errorf("battenshed: %s: write the %s local override: %w", p.name, module, err), p.writeRecord(writtenOverridesRecord, made))
++		}
++		if slices.Contains(owned, module) && !slices.Contains(made, module) {
++			made = append(made, module)
+ 		}
+ 	}
+-	removed, err := p.deps.RemoveLocalOverrides(ctx, modules)
++	stale := slices.DeleteFunc(slices.Clone(earlier), func(module string) bool { return slices.Contains(modules, module) })
++	removed, err := p.deps.RemoveLocalOverrides(ctx, stale)
+ 	if err != nil {
+ 		return "", fmt.Errorf("battenshed: %s: remove stale local overrides: %w", p.name, err)
+ 	}
+ 	for _, path := range removed {
+-		logger.Warn("battenshed: removed a local config override the task's run settings do not name", "producer", p.name, "slug", p.slug, "path", path)
++		logger.Warn("battenshed: removed a local config override the task's run settings no longer name", "producer", p.name, "slug", p.slug, "path", path)
++	}
++	if err := p.writeRecord(writtenOverridesRecord, owned); err != nil {
++		return "", fmt.Errorf("battenshed: %s: record the written local overrides: %w", p.name, err)
++	}
++	if err := p.writeRecord(addedKeysRecord, addedAfter); err != nil {
++		return "", fmt.Errorf("battenshed: %s: record the keys added to local overrides: %w", p.name, err)
+ 	}
+ 	return "", nil
+ }
+ 
++// The records of a producer's local override writes, each a file name suffix under the scratch directory.
++const (
++	// writtenOverridesRecord lists the modules whose local override file the producer may have made.
++	writtenOverridesRecord = "-local-overrides.json"
++	// addedKeysRecord maps a module whose file another writer made to the keys the producer may have added to it.
++	addedKeysRecord = "-added-override-keys.json"
++)
++
++// recordPath returns the path of the producer's record with the file name suffix.
++func (p *seedChildProducer) recordPath(suffix string) string {
++	return filepath.Join(p.scratchDir, p.name+suffix)
++}
++
++// readRecord decodes the producer's record with suffix into value.
++// A missing record leaves value as it is.
++// One that is not valid JSON is warned about and leaves it too, so no file is removed and no key dropped on its word.
++func (p *seedChildProducer) readRecord(suffix string, value any) error {
++	data, err := os.ReadFile(p.recordPath(suffix))
++	if errors.Is(err, os.ErrNotExist) {
++		return nil
++	}
++	if err != nil {
++		return err
++	}
++	if !json.Valid(data) {
++		logger.Warn("battenshed: a record of local override writes does not decode, so it names nothing", "producer", p.name, "slug", p.slug, "path", p.recordPath(suffix))
++		return nil
++	}
++	return json.Unmarshal(data, value)
++}
++
++// writeRecord replaces the producer's record with suffix by value.
++func (p *seedChildProducer) writeRecord(suffix string, value any) error {
++	data, err := json.Marshal(value)
++	if err != nil {
++		return err
++	}
++	if err := os.MkdirAll(p.scratchDir, 0o755); err != nil {
++		return err
++	}
++	return os.WriteFile(p.recordPath(suffix), data, 0o644)
++}
++
+ // childRecipeRefusal reports whether err is one of the three refusals a WriteSeed seam may raise.
+ // It also returns the stuck reason to record for the refusal.
+ // The refusals are: an unknown recipe name;
+diff --git a/internal/battenshed/seamchild_test.go b/internal/battenshed/seamchild_test.go
+index c819c27cc..293705869 100644
+--- a/internal/battenshed/seamchild_test.go
++++ b/internal/battenshed/seamchild_test.go
+@@ -6,6 +6,7 @@
+ package battenshed
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"errors"
+ 	"fmt"
+@@ -36,6 +37,9 @@ type seedChildCalls struct {
+ func withNoRunSettings(deps SeedChildDeps) SeedChildDeps {
+ 	deps.ReadRunSettings = func(context.Context) (RunSettings, error) { return RunSettings{}, nil }
+ 	deps.PrepareRunSettings = func(RunSettings) (map[string][]byte, error) { return nil, nil }
++	deps.LayLocalOverride = func(context.Context, string, []byte, [][]byte) ([]byte, []byte, bool, error) {
++		return nil, nil, false, nil
++	}
+ 	deps.WriteLocalOverride = func(context.Context, string, []byte) error { return nil }
+ 	deps.RemoveLocalOverrides = func(context.Context, []string) ([]string, error) { return nil, nil }
+ 	return deps
+@@ -346,9 +350,12 @@ func TestSeedChild_CancelledContext(t *testing.T) {
+ // TestSeedChild_RunSettings pins how Seed-Child settles the task worktree's local config layer.
+ // The layer is settled from the board task's run settings, under these rules.
+ // The settings are prepared for the recipe the board type resolves.
+-// The named modules are written and the others removed before the seed.
+-// An invalid key or an unreadable board is Stuck with no seed written; a write failure is a hard error.
+-// A Call run again after an interruption leaves the layer equal to the board's current settings.
++// The named modules are written before the seed.
++// A module an earlier Call wrote that the settings no longer name is removed then too.
++// An invalid key, an unreadable board or another writer's file that does not validate is Stuck with no seed written.
++// A write failure is a hard error.
++// A Call run again after an interruption settles what the interrupted Call wrote.
++// It keeps every file another writer made, that writer's keys included.
+ func TestSeedChild_RunSettings(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -361,29 +368,30 @@ func TestSeedChild_RunSettings(t *testing.T) {
+ 		settings     map[string]any
+ 		readErr      error
+ 		prepareErr   error
++		layErr       error
+ 		writeErr     error
+ 		wantOutcome  shedengine.Outcome
+ 		wantHardErr  bool
+ 		wantEvents   []string
+-		wantKeep     []string
++		wantStale    []string
+ 		wantReasonIn []string
+ 	}{
+ 		{
+-			name:        "NamedModulesWrittenAndOthersRemovedThenTheDriverIsReadBeforeTheSeed",
++			name:        "NamedModulesWrittenThenTheDriverIsReadBeforeTheSeedAndAFirstCallRemovesNoFile",
+ 			boardType:   "darn",
+ 			wantRecipe:  "darn",
+ 			settings:    map[string]any{"loom": map[string]any{"a": 1}, "darn": map[string]any{"b": 2}},
+ 			wantOutcome: shedengine.Done,
+ 			wantEvents:  []string{"write darn", "write loom", "remove", "driver", "seed"},
+-			wantKeep:    []string{"darn", "loom"},
++			wantStale:   []string{},
+ 		},
+ 		{
+-			name:        "AbsentSettingsRemoveEveryLocalFile",
++			name:        "AbsentSettingsOnAFirstCallRemoveNoFile",
+ 			boardType:   "tapestry",
+ 			wantRecipe:  "tapestry",
+ 			wantOutcome: shedengine.Done,
+ 			wantEvents:  []string{"remove", "driver", "seed"},
+-			wantKeep:    []string{},
++			wantStale:   []string{},
+ 		},
+ 		{
+ 			name:         "AnInvalidKeyIsStuckNamingModuleKeyAndWayForward",
+@@ -405,6 +413,13 @@ func TestSeedChild_RunSettings(t *testing.T) {
+ 			wantOutcome:  shedengine.Stuck,
+ 			wantReasonIn: []string{"run settings", "board decode failed"},
+ 		},
++		{
++			name:         "AnotherWritersFileThatDoesNotValidateIsStuck",
++			settings:     map[string]any{"loom": map[string]any{"a": 1}},
++			layErr:       fmt.Errorf("%w: loom.local.yaml: key \"x\" is not in the loom template", ErrInvalidRunSettings),
++			wantOutcome:  shedengine.Stuck,
++			wantReasonIn: []string{"loom.local.yaml", "way forward:", "lym batten run myslug"},
++		},
+ 		{
+ 			name:        "AWriteFailureIsAHardError",
+ 			settings:    map[string]any{"loom": map[string]any{"a": 1}},
+@@ -425,7 +440,7 @@ func TestSeedChild_RunSettings(t *testing.T) {
+ 
+ 			scratchDir := t.TempDir()
+ 			calls, deps := newSeedChildDeps(tt.boardType, nil, "claude", nil, nil, nil, nil)
+-			var keep []string
++			var stale []string
+ 			var preparedRecipe string
+ 			deps.ReadRunSettings = func(context.Context) (RunSettings, error) { return RunSettings{Settings: tt.settings}, tt.readErr }
+ 			deps.PrepareRunSettings = func(settings RunSettings) (map[string][]byte, error) {
+@@ -439,13 +454,16 @@ func TestSeedChild_RunSettings(t *testing.T) {
+ 				}
+ 				return documents, nil
+ 			}
++			deps.LayLocalOverride = func(context.Context, string, []byte, [][]byte) ([]byte, []byte, bool, error) {
++				return nil, nil, false, tt.layErr
++			}
+ 			deps.WriteLocalOverride = func(_ context.Context, module string, document []byte) error {
+ 				calls.events = append(calls.events, "write "+module)
+ 				return tt.writeErr
+ 			}
+-			deps.RemoveLocalOverrides = func(_ context.Context, kept []string) ([]string, error) {
++			deps.RemoveLocalOverrides = func(_ context.Context, modules []string) ([]string, error) {
+ 				calls.events = append(calls.events, "remove")
+-				keep = kept
++				stale = modules
+ 				return []string{"stale.local.yaml"}, nil
+ 			}
+ 
+@@ -460,8 +478,8 @@ func TestSeedChild_RunSettings(t *testing.T) {
+ 			if !slices.Equal(calls.events, tt.wantEvents) {
+ 				t.Errorf("events = %v; want %v", calls.events, tt.wantEvents)
+ 			}
+-			if tt.wantKeep != nil && !slices.Equal(keep, tt.wantKeep) {
+-				t.Errorf("RemoveLocalOverrides keep = %v; want %v", keep, tt.wantKeep)
++			if tt.wantStale != nil && !slices.Equal(stale, tt.wantStale) {
++				t.Errorf("RemoveLocalOverrides modules = %v; want %v", stale, tt.wantStale)
+ 			}
+ 			if tt.wantRecipe != "" && preparedRecipe != tt.wantRecipe {
+ 				t.Errorf("PrepareRunSettings recipe = %q; want %q", preparedRecipe, tt.wantRecipe)
+@@ -483,11 +501,12 @@ func TestSeedChild_RunSettings(t *testing.T) {
+ 		})
+ 	}
+ 
+-	t.Run("ACallRunAgainAfterAnInterruptionSettlesTheLayerToTheBoard", func(t *testing.T) {
++	t.Run("ACallRunAgainAfterAnInterruptionRemovesWhatTheInterruptedCallWroteAndKeepsEveryOtherFile", func(t *testing.T) {
+ 		t.Parallel()
+ 
+-		layer := map[string][]byte{"stale": []byte("stale: x\n")}
+-		current := map[string]any{"loom": map[string]any{"a": 1}}
++		// The operator made a file of a module the settings name (beam) and one of a module they do not.
++		layer := map[string][]byte{"operator": []byte("operator: x\n"), "beam": []byte("kept: y\n")}
++		current := map[string]any{"loom": map[string]any{"a": 1}, "beam": map[string]any{"c": 3}}
+ 		failRemoval := true
+ 		_, deps := newSeedChildDeps("tapestry", nil, "claude", nil, nil, nil, nil)
+ 		deps.ReadRunSettings = func(context.Context) (RunSettings, error) { return RunSettings{Settings: current}, nil }
+@@ -498,22 +517,19 @@ func TestSeedChild_RunSettings(t *testing.T) {
+ 			}
+ 			return documents, nil
+ 		}
++		deps.LayLocalOverride = fakeLay(layer)
+ 		deps.WriteLocalOverride = func(_ context.Context, module string, document []byte) error {
+ 			layer[module] = document
+ 			return nil
+ 		}
+-		deps.RemoveLocalOverrides = func(_ context.Context, kept []string) ([]string, error) {
++		deps.RemoveLocalOverrides = func(_ context.Context, modules []string) ([]string, error) {
+ 			if failRemoval {
+ 				return nil, errors.New("interrupted")
+ 			}
+-			var removed []string
+-			for module := range layer {
+-				if !slices.Contains(kept, module) {
+-					delete(layer, module)
+-					removed = append(removed, module)
+-				}
++			for _, module := range modules {
++				delete(layer, module)
+ 			}
+-			return removed, nil
++			return modules, nil
+ 		}
+ 		producer := NewSeedChild("seedchild", "myslug", deps, t.TempDir())
+ 
+@@ -524,12 +540,56 @@ func TestSeedChild_RunSettings(t *testing.T) {
+ 		failRemoval = false
+ 		shedfake.RequireOutcome(t, producer, shedengine.Done)
+ 
+-		if len(layer) != 1 || string(layer["darn"]) != "darn: doc\n" {
+-			t.Errorf("local layer = %v; want exactly the board's current darn settings", layer)
++		if len(layer) != 3 || string(layer["darn"]) != "darn: doc\n" || string(layer["operator"]) != "operator: x\n" || string(layer["beam"]) != "kept: y\n" {
++			t.Errorf("local layer = %q; want the current darn settings and both operator files, beam without the keys the interrupted call added, and no loom file", layer)
++		}
++	})
++
++	t.Run("AFileTheFailedCallNeverWroteStaysAnotherWriters", func(t *testing.T) {
++		t.Parallel()
++
++		layer := map[string][]byte{}
++		failWrite := true
++		_, deps := newSeedChildDeps("tapestry", nil, "claude", nil, nil, nil, nil)
++		deps.ReadRunSettings = func(context.Context) (RunSettings, error) { return RunSettings{}, nil }
++		deps.PrepareRunSettings = func(RunSettings) (map[string][]byte, error) {
++			return map[string][]byte{"darn": []byte("darn: doc\n"), "loom": []byte("loom: doc\n")}, nil
++		}
++		deps.LayLocalOverride = fakeLay(layer)
++		deps.WriteLocalOverride = func(_ context.Context, module string, document []byte) error {
++			if failWrite {
++				return errors.New("disk full")
++			}
++			layer[module] = document
++			return nil
++		}
++		producer := NewSeedChild("seedchild", "myslug", deps, t.TempDir())
++
++		if _, _, err := producer.Call(context.Background()); err == nil {
++			t.Fatal("first Call() error = nil; want the write failure")
++		}
++		layer["loom"] = []byte("kept: z\n")
++		failWrite = false
++		shedfake.RequireOutcome(t, producer, shedengine.Done)
++
++		if string(layer["loom"]) != "loom: doc\nkept: z\n" {
++			t.Errorf("loom local file = %q; want the other writer's key kept", layer["loom"])
+ 		}
+ 	})
+ }
+ 
++// fakeLay returns a LayLocalOverride over layer.
++// It takes each earlier addition out of the file's bytes and joins the document with the rest.
++func fakeLay(layer map[string][]byte) func(context.Context, string, []byte, [][]byte) ([]byte, []byte, bool, error) {
++	return func(_ context.Context, module string, document []byte, added [][]byte) ([]byte, []byte, bool, error) {
++		own, found := layer[module]
++		for _, earlier := range added {
++			own = bytes.Replace(own, earlier, nil, 1)
++		}
++		return slices.Concat(document, own), document, found, nil
++	}
++}
++
+ // TestSeedChild_MarksWatchedOnceTheSeedIsCommitted asserts the batten-watched marker is asked for after the commit.
+ // A failing marker never changes the verdict, and a failed commit never reaches the marker.
+ func TestSeedChild_MarksWatchedOnceTheSeedIsCommitted(t *testing.T) {
+diff --git a/internal/driftengine/doc.go b/internal/driftengine/doc.go
+index 636c3fff6..5b572ddc2 100644
+--- a/internal/driftengine/doc.go
++++ b/internal/driftengine/doc.go
+@@ -104,21 +104,18 @@
+ // it clears the ended ask, and the entry sends a new one over the unchanged digest.
+ //
+ // TakeJudgeSnapshot records the state of both checkouts and the capture's scratch directory.
+-// It also records the decision record and the kept parent-review ask record.
++// It also records the decision record.
+ // JudgeSnapshot.Changes names what the judge session changed since the snapshot, judged by content.
+ // The snapshot and every comparison with it hold the run's decision lock, Deps.LockDecisionRecord.
+ // Exempt are judgement.yaml and its timestamped siblings, what lym writes itself around a session;
+ // entries a `lym loom decision add` or `replace` added to the decision record during the session are exempt too.
+-// So is the kept copy of the parent-review ask record.
+-// So is the report copy of each of the session's own spawn's asks it holds.
+-// That holds while the record keeps every ask the snapshot's copy held, in its place.
+-// It also holds only while every ask the record adds or changes is that spawn's:
+-// the judge's ask and the parent's answer to it are lym's own writes.
++// So is every file under the kept parent-review ask directory:
++// only lym's ask machinery writes there, on each ask write, whichever session's ask it is.
+ // Any other change to the decision record, and any change to a file outside it, is named as a change.
+ // Bound: an edit under the exempt loom paths or the drift logs goes unseen;
+ // they are lym's own run bookkeeping and hold no code, no expectation and neither record.
+-// So does an edit of the kept ask copies that changes only the session's own spawn's asks.
+-// So does an edit that changes only the directory of an earlier ask's report path.
++// So does an edit of the kept ask copies by any process.
++// When the live ask record is missing, lym's ask machinery rebuilds it and the live reports from those copies.
+ //
+ // # Records
+ //
+@@ -272,8 +269,9 @@
+ // Each change the Stuck names carries its file's modification time, so a change by another process can be told.
+ // A resume's guard check that finds nothing starts a new window,
+ // so a file written while the run sat halted is not told as the resumed judge run's.
+-// A judge that ends with no rulings and no live chair ends its window the same way,
+-// so a later change reads as another process's.
++// A judge that ends with no rulings and no live chair ends its window.
++// So does the first guard check that names changes with no judge chair live and no such end recorded.
++// A later change then reads as another process's.
+ // A resume re-checks the guard against the snapshot before anything else.
+ // The rulings are stored in judged.json as exact tuples, and judgement.yaml is removed after.
+ // A ruling of `does not match` is a Stuck over its cells, and all `matches` records the pass and is Done.
+diff --git a/internal/driftengine/judgesnapshot.go b/internal/driftengine/judgesnapshot.go
+index 291ab21ce..c281aa448 100644
+--- a/internal/driftengine/judgesnapshot.go
++++ b/internal/driftengine/judgesnapshot.go
+@@ -7,22 +7,18 @@ import (
+ 	"bytes"
+ 	"crypto/sha256"
+ 	"encoding/hex"
+-	"encoding/json"
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
+ 	"os"
+ 	"path"
+ 	"path/filepath"
+-	"reflect"
+ 	"slices"
+ 	"sort"
+ 	"strings"
+ 
+-	"github.com/Knatte18/loomyard/internal/burlerengine"
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ )
+@@ -34,8 +30,6 @@ const (
+ 	judgeSnapshotUntrackedDir = "untracked"
+ 	// judgeSnapshotRecordCopy is the copy of the decision record as the records checkout held it, beside the record.
+ 	judgeSnapshotRecordCopy = "decision-record.md"
+-	// judgeSnapshotAsksCopy is the copy of the kept parent-review ask record as the records checkout held it.
+-	judgeSnapshotAsksCopy = "asks.json"
+ 	// absentHash is the content hash recorded for a path that is not on disk.
+ 	absentHash = "absent"
+ )
+@@ -164,8 +158,7 @@ func judgeSnapshotLock(d Deps) string {
+ // The record holds each checkout's HEAD and a content hash of every changed tracked path and every untracked path.
+ // It also holds the path and hash of every file under scratchDir.
+ // A copy of each untracked file lies beside the record.
+-// So does a copy of the decision record Deps.DecisionRecord names when the records checkout holds it,
+-// and a copy of the kept parent-review ask record of Deps.JudgeParent when the records checkout holds one.
++// So does a copy of the decision record Deps.DecisionRecord names when the records checkout holds it.
+ // It holds the run's decision lock throughout, so the copy is never a decision verb's uncommitted write.
+ // Only the copies are cleared first.
+ // The earlier record stays until one atomic write replaces it,
+@@ -195,10 +188,6 @@ func TakeJudgeSnapshot(d Deps, scratchDir string) (JudgeSnapshot, error) {
+ 	if err := os.Remove(recordCopy); err != nil && !errors.Is(err, fs.ErrNotExist) {
+ 		return JudgeSnapshot{}, fmt.Errorf("drift: clear the judge snapshot's copy of the decision record %s: %w", recordCopy, err)
+ 	}
+-	asksCopy := filepath.Join(d.JudgeSnapshotDir, judgeSnapshotAsksCopy)
+-	if err := os.Remove(asksCopy); err != nil && !errors.Is(err, fs.ErrNotExist) {
+-		return JudgeSnapshot{}, fmt.Errorf("drift: clear the judge snapshot's copy of the ask record %s: %w", asksCopy, err)
+-	}
+ 
+ 	snapshot := JudgeSnapshot{ScratchDir: scratchDir}
+ 	if snapshot.Code, err = snapshotCheckout(code, filepath.Join(copies, "code")); err != nil {
+@@ -218,17 +207,6 @@ func TakeJudgeSnapshot(d Deps, scratchDir string) (JudgeSnapshot, error) {
+ 			}
+ 		}
+ 	}
+-	if files, keeps := keptAskFiles(d); keeps {
+-		source, err := recordsCheckoutPath(d, records.Root, files.KeptRecordPath())
+-		if err != nil {
+-			return JudgeSnapshot{}, err
+-		}
+-		if _, statErr := os.Stat(source); statErr == nil {
+-			if err := copyFile(source, asksCopy); err != nil {
+-				return JudgeSnapshot{}, err
+-			}
+-		}
+-	}
+ 	if scratchDir != "" {
+ 		if _, statErr := os.Stat(scratchDir); statErr == nil {
+ 			if snapshot.Scratch, err = hashDirectory(scratchDir); err != nil {
+@@ -312,7 +290,7 @@ func (s JudgeSnapshot) Changes(d Deps) ([]GuardChange, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	askCopies, err := judgeAskCopies(d, records, s.Records.Head)
++	keptAsks, err := keptAsksDir(d)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -334,7 +312,7 @@ func (s JudgeSnapshot) Changes(d Deps) ([]GuardChange, error) {
+ 		}
+ 	}
+ 	recordsExempt := func(rel string) bool {
+-		return isJudgementPath(judgementRel, rel) || isLoomRecordsPath(lymWritten, rel) || rel == appendedRecord || slices.Contains(askCopies, rel)
++		return isJudgementPath(judgementRel, rel) || isLoomRecordsPath(lymWritten, rel) || rel == appendedRecord || (keptAsks != "" && strings.HasPrefix(rel, keptAsks+"/"))
+ 	}
+ 	recordsChanges, err := checkoutChanges("records", s.Records, records, committed, recordsExempt)
+ 	if err != nil {
+@@ -423,118 +401,20 @@ func appendedDecisionRecord(d Deps, records fabriclayout.CheckoutState, snapshot
+ 	return "", nil
+ }
+ 
+-// keptAskFiles returns the parent-review files of Deps.JudgeParent, and whether they keep tracked copies.
+-func keptAskFiles(d Deps) (burlerengine.ParentReviewFiles, bool) {
++// keptAsksDir returns the directory of the parent-review ask copies Deps.JudgeParent keeps.
++// The path is relative to the worktree root.
++// Only lym's ask machinery writes there, whichever session's ask it is.
++// It writes the copies on every ask write.
++// When the live ask record is missing, it rebuilds that record from the copies,
++// and it rewrites the live reports from the kept report copies.
++// A write by that machinery during a judge session is therefore no change of the judge's.
++// An edit there by any other process goes unseen by the guard.
++// It returns empty when Deps.JudgeParent keeps no copies.
++func keptAsksDir(d Deps) (string, error) {
+ 	if d.JudgeParent == nil || d.JudgeParent.Files.Kept == "" {
+-		return burlerengine.ParentReviewFiles{}, false
+-	}
+-	return d.JudgeParent.Files, true
+-}
+-
+-// judgeAskCopies returns the kept copies of the parent-review asks that lym wrote for the session's own judge spawn.
+-// The spawn is the one the open judge session mark names.
+-// They are the ask record's copy and the report copy of each of that spawn's asks in it.
+-// Each path is relative to the worktree root.
+-// It returns them only when all of these hold for the records checkout's copy of the record.
+-// That copy keeps, in its place and under its number, every ask that the snapshot's copy held.
+-// No two asks share a number.
+-// Every ask it adds or changes has the spawn's seed.
+-// An earlier ask whose report only moved to another live directory is unchanged.
+-// A snapshot with no copy falls back to the record as the snapshot's records head held it.
+-// A record absent there held no ask.
+-// A copy that does not decode exempts nothing.
+-// It returns none when Deps.JudgeParent keeps no copies or the session mark names no spawn.
+-// It also returns none when the records checkout holds no copy of the record.
+-func judgeAskCopies(d Deps, records fabriclayout.CheckoutState, snapshotHead string) ([]string, error) {
+-	files, keeps := keptAskFiles(d)
+-	if !keeps {
+-		return nil, nil
+-	}
+-	current, err := ReadRecords(d)
+-	if err != nil {
+-		return nil, err
+-	}
+-	spawnID := current.Scope.JudgeSession.SpawnID
+-	if spawnID == "" {
+-		return nil, nil
+-	}
+-	recordRel, err := worktreeRel(d, files.KeptRecordPath())
+-	if err != nil {
+-		return nil, err
+-	}
+-	now, found, err := burlerengine.ReadParentAskCopy(filepath.Join(records.Root, filepath.FromSlash(recordRel)))
+-	if err != nil || !found {
+-		return nil, nil
+-	}
+-	before, decoded, err := snapshotAskRecord(d, files, snapshotHead)
+-	if err != nil {
+-		return nil, err
+-	}
+-	if !decoded || len(now.Asks) < len(before.Asks) {
+-		return nil, nil
+-	}
+-
+-	numbers := map[int]bool{}
+-	for i, ask := range now.Asks {
+-		if numbers[ask.Number] || (i < len(before.Asks) && ask.Number != before.Asks[i].Number) {
+-			return nil, nil
+-		}
+-		numbers[ask.Number] = true
+-	}
+-
+-	seed := judgeAskSeed(spawnID)
+-	copies := []string{recordRel}
+-	for i, ask := range now.Asks {
+-		own := ask.Seed == seed
+-		if i < len(before.Asks) && !sameAskBesidesReportDirectory(ask, before.Asks[i]) && (!own || ask.Seed != before.Asks[i].Seed) {
+-			return nil, nil
+-		}
+-		if i >= len(before.Asks) && !own {
+-			return nil, nil
+-		}
+-		if own {
+-			reportRel, err := worktreeRel(d, files.KeptReportPath(ask.Number))
+-			if err != nil {
+-				return nil, err
+-			}
+-			copies = append(copies, reportRel)
+-		}
+-	}
+-	return copies, nil
+-}
+-
+-// snapshotAskRecord returns the kept ask record as the judge snapshot held it.
+-// It reports false when that record does not decode.
+-// A snapshot with no copy falls back to the record as the snapshot's records head held it.
+-// That is the empty record when the head held none.
+-func snapshotAskRecord(d Deps, files burlerengine.ParentReviewFiles, snapshotHead string) (burlerengine.ParentAskRecord, bool, error) {
+-	copied, found, err := burlerengine.ReadParentAskCopy(filepath.Join(d.JudgeSnapshotDir, judgeSnapshotAsksCopy))
+-	if err != nil {
+-		return burlerengine.ParentAskRecord{}, false, nil
+-	}
+-	if found || snapshotHead == "" {
+-		return copied, true, nil
+-	}
+-	anchorRel := path.Join(lymdirs.LymDirName, lymdirs.KeptDirName, lymdirs.KeptAsksDirName, filepath.Base(files.KeptRecordPath()))
+-	data, held, err := d.FileAt(snapshotHead, anchorRel)
+-	if err != nil {
+-		return burlerengine.ParentAskRecord{}, false, fmt.Errorf("drift: read the kept ask record at the snapshot's records head: %w", err)
+-	}
+-	if !held {
+-		return burlerengine.ParentAskRecord{}, true, nil
+-	}
+-	var record burlerengine.ParentAskRecord
+-	if err := json.Unmarshal(data, &record); err != nil {
+-		return burlerengine.ParentAskRecord{}, false, nil
++		return "", nil
+ 	}
+-	return record, true, nil
+-}
+-
+-// sameAskBesidesReportDirectory reports whether two asks are equal.
+-// It ignores the directory of their report paths.
+-func sameAskBesidesReportDirectory(a, b burlerengine.ParentAsk) bool {
+-	a.Report, b.Report = filepath.Base(a.Report), filepath.Base(b.Report)
+-	return reflect.DeepEqual(a, b)
++	return worktreeRel(d, d.JudgeParent.Files.Kept)
+ }
+ 
+ // lymWrittenRecords returns the records paths lym writes itself around a judge session.
+diff --git a/internal/driftengine/judgesnapshot_test.go b/internal/driftengine/judgesnapshot_test.go
+index 5d8a1aad9..165da92fe 100644
+--- a/internal/driftengine/judgesnapshot_test.go
++++ b/internal/driftengine/judgesnapshot_test.go
+@@ -3,7 +3,6 @@
+ package driftengine
+ 
+ import (
+-	"encoding/json"
+ 	"maps"
+ 	"os"
+ 	"path/filepath"
+@@ -131,21 +130,6 @@ func recordTestAsk(t *testing.T, f *judgeFixture, seed string) burlerengine.Pare
+ 	return ask
+ }
+ 
+-// rewriteTestAsks rewrites the records checkout's kept ask record through change, as an edit of the file would.
+-func rewriteTestAsks(t *testing.T, f *judgeFixture, change func(*burlerengine.ParentAskRecord)) {
+-	t.Helper()
+-	record, found, err := burlerengine.ReadParentAskCopy(filepath.Join(f.records.Root, filepath.FromSlash(testKeptAsksRel)))
+-	if err != nil || !found {
+-		t.Fatalf("ReadParentAskCopy() = _, %v, %v; want the record", found, err)
+-	}
+-	change(&record)
+-	data, err := json.Marshal(record)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	writeTestFile(t, f.records.Root, testKeptAsksRel, string(data))
+-}
+-
+ // removeTestFile removes rel under root.
+ func removeTestFile(t *testing.T, root, rel string) {
+ 	t.Helper()
+@@ -540,111 +524,35 @@ func TestJudgeSnapshot(t *testing.T) {
+ 			nil,
+ 		},
+ 		{
+-			"ReviewAskEndedBesideAJudgeAskIsNamed",
+-			func(t *testing.T, f *judgeFixture) { recordTestAsk(t, f, "2026-12-03T07:00:00.000000000Z") },
++			"AskStoreWrittenForOtherSessionsIsNoChange",
++			func(t *testing.T, f *judgeFixture) { recordTestAsk(t, f, judgeAskSeed("spawn-1")) },
+ 			func(t *testing.T, f *judgeFixture) {
+-				recordTestAsk(t, f, judgeAskSeed("spawn-1"))
++				recordTestAsk(t, f, "2026-12-03T07:00:00.000000000Z")
++				recordTestAsk(t, f, judgeAskSeed("spawn-2"))
+ 				if _, _, err := burlerengine.EndParentAsk(burlerengine.ParentReviewFilesOf(f.records.Root), 1, burlerengine.ParentAskTimeout, "closed"); err != nil {
+ 					t.Fatalf("EndParentAsk() = _, _, %v; want nil error", err)
+ 				}
+ 				f.records.Head, f.recordsChanged = "records-2", []string{testKeptAsksRel}
+ 			},
+-			[]string{"records: " + testKeptAsksRel + " was changed"},
+-		},
+-		{
+-			"JudgeAskAnsweredBesideAnEarlierReviewAskIsNoChange",
+-			func(t *testing.T, f *judgeFixture) { recordTestAsk(t, f, "2026-12-03T07:00:00.000000000Z") },
+-			func(t *testing.T, f *judgeFixture) {
+-				ask := recordTestAsk(t, f, judgeAskSeed("spawn-1"))
+-				if _, err := burlerengine.AnswerParentAsk(burlerengine.ParentReviewFilesOf(f.records.Root), ask.Number, testAskedAt.Add(time.Minute), nil); err != nil {
+-					t.Fatalf("AnswerParentAsk() = _, %v; want nil error", err)
+-				}
+-				f.records.Head, f.recordsChanged = "records-2", []string{"_lym/kept/asks/ask-2.report.yaml", testKeptAsksRel}
+-			},
+ 			nil,
+ 		},
+ 		{
+-			"JudgeAskOfAnotherSpawnIsNamed",
+-			func(*testing.T, *judgeFixture) {},
+-			func(t *testing.T, f *judgeFixture) {
+-				recordTestAsk(t, f, judgeAskSeed("spawn-2"))
+-				f.records.Head, f.recordsChanged = "records-2", []string{testKeptAsksRel}
+-			},
+-			[]string{"records: " + testKeptAsksRel + " was changed"},
+-		},
+-		{
+-			"JudgeAskRenumberedIsNamed",
+-			func(t *testing.T, f *judgeFixture) { recordTestAsk(t, f, judgeAskSeed("spawn-1")) },
+-			func(t *testing.T, f *judgeFixture) {
+-				rewriteTestAsks(t, f, func(record *burlerengine.ParentAskRecord) { record.Asks[0].Number = 2 })
+-				f.records.Head, f.recordsChanged = "records-2", []string{testKeptAsksRel}
+-			},
+-			[]string{"records: " + testKeptAsksRel + " was changed"},
+-		},
+-		{
+-			"JudgeAskSharingAReviewAsksNumberIsNamed",
+-			func(t *testing.T, f *judgeFixture) { recordTestAsk(t, f, "2026-12-03T07:00:00.000000000Z") },
+-			func(t *testing.T, f *judgeFixture) {
+-				recordTestAsk(t, f, judgeAskSeed("spawn-1"))
+-				rewriteTestAsks(t, f, func(record *burlerengine.ParentAskRecord) { record.Asks[1].Number = 1 })
+-				writeTestFile(t, f.records.Root, testKeptReportRel, "report")
+-				f.records.Head, f.recordsChanged = "records-2", []string{testKeptReportRel, testKeptAsksRel}
+-			},
+-			[]string{"records: " + testKeptReportRel + " was changed", "records: " + testKeptAsksRel + " was changed"},
+-		},
+-		{
+-			"UndecodableAskRecordIsNamed",
++			"AskStoreAddedUncommittedIsNoChange",
+ 			func(*testing.T, *judgeFixture) {},
+ 			func(t *testing.T, f *judgeFixture) {
+-				writeTestFile(t, f.records.Root, testKeptAsksRel, "{")
+-				f.records.Changed = []string{testKeptAsksRel}
+-			},
+-			[]string{"records: " + testKeptAsksRel + " was changed"},
+-		},
+-		{
+-			"SnapshotWithoutAnAskCopyReadsTheRecordAtItsHead",
+-			func(t *testing.T, f *judgeFixture) { recordTestAsk(t, f, "2026-12-03T07:00:00.000000000Z") },
+-			func(t *testing.T, f *judgeFixture) {
+-				base, err := os.ReadFile(filepath.Join(f.records.Root, filepath.FromSlash(testKeptAsksRel)))
+-				if err != nil {
+-					t.Fatal(err)
+-				}
+-				if err := os.Remove(filepath.Join(f.deps.JudgeSnapshotDir, judgeSnapshotAsksCopy)); err != nil {
+-					t.Fatal(err)
+-				}
+-				f.deps.FileAt = func(rev, relPath string) ([]byte, bool, error) {
+-					return base, rev == "records-1" && relPath == testKeptAsksRel, nil
+-				}
+-				recordTestAsk(t, f, judgeAskSeed("spawn-1"))
+-				f.records.Head, f.recordsChanged = "records-2", []string{testKeptAsksRel}
+-			},
+-			nil,
+-		},
+-		{
+-			"ReviewAskReportMovedBesideAJudgeAskIsNoChange",
+-			func(t *testing.T, f *judgeFixture) {
+-				ask := recordTestAsk(t, f, "2026-12-03T07:00:00.000000000Z")
+-				if _, err := burlerengine.AnswerParentAsk(burlerengine.ParentReviewFilesOf(f.records.Root), ask.Number, testAskedAt.Add(time.Minute), nil); err != nil {
+-					t.Fatalf("AnswerParentAsk() = _, %v; want nil error", err)
+-				}
+-			},
+-			func(t *testing.T, f *judgeFixture) {
+-				recordTestAsk(t, f, judgeAskSeed("spawn-1"))
+-				rewriteTestAsks(t, f, func(record *burlerengine.ParentAskRecord) {
+-					record.Asks[0].Report = filepath.Join(f.code.Root, "moved", filepath.Base(record.Asks[0].Report))
+-				})
+-				f.records.Head, f.recordsChanged = "records-2", []string{testKeptAsksRel}
++				recordTestAsk(t, f, "2026-12-03T07:00:00.000000000Z")
++				f.records.Untracked = []string{testKeptAsksRel}
+ 			},
+ 			nil,
+ 		},
+ 		{
+-			"ReviewAskAddedIsNamed",
++			"KeptRecordBesideTheAskStoreIsNamed",
+ 			func(*testing.T, *judgeFixture) {},
+ 			func(t *testing.T, f *judgeFixture) {
+-				recordTestAsk(t, f, "2026-12-03T07:00:00.000000000Z")
+-				f.records.Head, f.recordsChanged = "records-2", []string{testKeptAsksRel}
++				writeTestFile(t, f.records.Root, "_lym/kept/index-row.json", "{}")
++				f.records.Untracked = []string{"_lym/kept/index-row.json"}
+ 			},
+-			[]string{"records: " + testKeptAsksRel + " was changed"},
++			[]string{"records: _lym/kept/index-row.json was added"},
+ 		},
+ 		{
+ 			"DeletedScratchDirectoryIsLeftOut",
+diff --git a/internal/driftengine/records.go b/internal/driftengine/records.go
+index 5b26bf5ab..63c8c94d2 100644
+--- a/internal/driftengine/records.go
++++ b/internal/driftengine/records.go
+@@ -100,8 +100,9 @@ type SessionMark struct {
+ 
+ // GuardHalt records a Stuck of the judge guard over a judge session.
+ type GuardHalt struct {
+-	// At is the RFC 3339 time of the first guard halt after the judge session had returned.
+-	// It ends the window the session could edit in, and is empty while the session has not returned.
++	// At is the RFC 3339 time of the first guard halt that found the judge session no longer running.
++	// It ends the window the session could edit in.
++	// It is empty while the judge's chair is live, and when the judge's recorded end already bounds the window.
+ 	At string `json:"at"`
+ 	// Changes names what the last guard check found changed since the snapshot.
+ 	Changes []string `json:"changes,omitempty"`
+diff --git a/internal/driftengine/verify.go b/internal/driftengine/verify.go
+index 346efb786..df5f493e3 100644
+--- a/internal/driftengine/verify.go
++++ b/internal/driftengine/verify.go
+@@ -639,23 +639,32 @@ func (p *DriftVerify) settleOpenSession(mark SessionMark) (string, error) {
+ 	if found {
+ 		return p.changedSince(snapshot, mark, false)
+ 	}
+-	table, err := p.tableFor()
++	live, err := p.judgeChairLive()
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	live, err := d.Seats.Probe(table)
+-	if err != nil {
+-		return "", fmt.Errorf("drift: %s: probe the judge's chair: %w", p.name, err)
+-	}
+ 	if err := p.recordSnapshotLost(); err != nil {
+ 		return "", err
+ 	}
+-	if live.Chair != nil {
++	if live {
+ 		return snapshotGoneReason, nil
+ 	}
+ 	return "", nil
+ }
+ 
++// judgeChairLive reports whether a probe finds the judge's chair.
++func (p *DriftVerify) judgeChairLive() (bool, error) {
++	table, err := p.tableFor()
++	if err != nil {
++		return false, err
++	}
++	live, err := p.deps.Seats.Probe(table)
++	if err != nil {
++		return false, fmt.Errorf("drift: %s: probe the judge's chair: %w", p.name, err)
++	}
++	return live.Chair != nil, nil
++}
++
+ // judgeSessionChanged returns why the checkouts no longer match the snapshot the returned judge was spawned under;
+ // it returns empty when they match.
+ // A snapshot that went while that judge ran is recorded as lost, so the parent's resume takes a new one.
+@@ -685,10 +694,12 @@ func (p *DriftVerify) recordSnapshotLost() error {
+ // changedSince returns why the checkouts no longer match snapshot, and empty when they match.
+ // mark is the open judge-session mark, and returned says the judge session has just returned.
+ // The reason names each change with its file's modification time against the judge session's window,
+-// so a change made after the guard halted a returned session reads as another process's.
++// so a change made after the guard halted a stopped session reads as another process's.
+ // It names the directory that holds the snapshot's copies and the way to restore.
+ // It tells the parent or the operator to keep that directory, since the resume compares against it.
+ // A check after a recorded guard check names what still differs and what was restored since the last check.
++// A check that names changes ends the session's window when the session has returned.
++// It also ends it when no judge chair is live and no end of the judge is recorded.
+ // The check is recorded on the mark through recordGuardHalt.
+ func (p *DriftVerify) changedSince(snapshot JudgeSnapshot, mark SessionMark, returned bool) (string, error) {
+ 	d := p.deps
+@@ -703,7 +714,16 @@ func (p *DriftVerify) changedSince(snapshot JudgeSnapshot, mark SessionMark, ret
+ 		texts[i] = change.Text
+ 		described[i] = change.Text + changeTime(change.Path, mark, now)
+ 	}
+-	if err := p.recordGuardHalt(mark, texts, returned, now); err != nil {
++	endsWindow := returned
++	// A recorded end already bounds the window, and it is earlier than this check.
++	if !returned && len(changes) > 0 && mark.EndedAt == "" {
++		live, err := p.judgeChairLive()
++		if err != nil {
++			return "", err
++		}
++		endsWindow = !live
++	}
++	if err := p.recordGuardHalt(mark, texts, returned, endsWindow, now); err != nil {
+ 		return "", err
+ 	}
+ 	if len(changes) == 0 {
+@@ -731,90 +751,6 @@ func (p *DriftVerify) changedSince(snapshot JudgeSnapshot, mark SessionMark, ret
+ 	return fmt.Sprintf("%s; the snapshot taken before it ran, with a copy of each untracked file, is in %s; way forward: the parent or the operator resets a moved branch to its snapshot HEAD, restores a changed tracked file from its HEAD and an untracked path from the snapshot's copy, deletes %s, keeps the snapshot directory, which the resume compares against, then runs lym loom resume", lead, d.JudgeSnapshotDir, deletes), nil
+ }
+ 
+-// changeTime words when the file at path was last modified, against the judge session's window, the mark records.
+-// The window starts at the mark's opening, or at its latest guard check that found the session unchanged.
+-// It ends at the guard's first halt of the returned session.
+-// It ends at the end of a judge that returned no rulings, or at now before either.
+-// A file modified after that halt or end was changed by another process, since the judge session had returned.
+-// It returns empty for a change with no file, such as a moved HEAD or a deleted path.
+-func changeTime(path string, mark SessionMark, now time.Time) string {
+-	if path == "" {
+-		return ""
+-	}
+-	info, err := os.Stat(path)
+-	if err != nil {
+-		return ""
+-	}
+-	modified := info.ModTime()
+-	windowEnd := stamp(now)
+-	if mark.GuardHalt != nil && mark.GuardHalt.At != "" {
+-		windowEnd = mark.GuardHalt.At
+-		// The halt's stamp drops its fraction of a second, so a second's grace keeps a judge edit inside the window.
+-		if halted, err := time.Parse(time.RFC3339, mark.GuardHalt.At); err == nil && modified.After(halted.Add(time.Second)) {
+-			return fmt.Sprintf(" (modified at %s, after the guard halted the returned judge session at %s, so by another process)", stamp(modified), mark.GuardHalt.At)
+-		}
+-	} else if mark.EndedAt != "" {
+-		windowEnd = mark.EndedAt
+-		if ended, err := time.Parse(time.RFC3339, mark.EndedAt); err == nil && modified.After(ended.Add(time.Second)) {
+-			return fmt.Sprintf(" (modified at %s, after the judge session ended at %s, so by another process)", stamp(modified), mark.EndedAt)
+-		}
+-	}
+-	if opened, err := time.Parse(time.RFC3339, mark.OpenedAt); err == nil && modified.Before(opened) {
+-		return fmt.Sprintf(" (modified at %s, before the judge session opened at %s)", stamp(modified), mark.OpenedAt)
+-	}
+-	windowStart := mark.OpenedAt
+-	if checked, err := time.Parse(time.RFC3339, mark.CheckedAt); err == nil {
+-		if modified.Before(checked) {
+-			return fmt.Sprintf(" (modified at %s, before the guard check at %s found the judge session unchanged)", stamp(modified), mark.CheckedAt)
+-		}
+-		windowStart = mark.CheckedAt
+-	}
+-	return fmt.Sprintf(" (modified at %s, inside the judge session's window from %s to %s, so by the judge session or a process working beside it)", stamp(modified), windowStart, windowEnd)
+-}
+-
+-// recordGuardHalt records a guard check on the open judge-session mark, given the changes it named.
+-// A check of a returned session that names changes records its time as the halt's, the first time, and the changes.
+-// A check of a session that has not returned records the changes with no time,
+-// so the next check words what was restored; the first check after the session returns sets the time.
+-// A later check updates the changes of a recorded halt, and one that names none clears the halt.
+-// A check of a session that has not returned that names none also records its time as the mark's CheckedAt.
+-// It clears the mark's EndedAt too, since the resumed run reopens the session.
+-// Over records that differ from their commit it writes nothing, since the guard names that edit itself.
+-func (p *DriftVerify) recordGuardHalt(mark SessionMark, changes []string, returned bool, now time.Time) error {
+-	var halt *GuardHalt
+-	checkedAt, endedAt := mark.CheckedAt, mark.EndedAt
+-	switch {
+-	case len(changes) == 0 && !returned:
+-		checkedAt, endedAt = stamp(now), ""
+-	case len(changes) == 0 && mark.GuardHalt == nil:
+-		return nil
+-	case len(changes) == 0:
+-	case mark.GuardHalt != nil:
+-		at := mark.GuardHalt.At
+-		if at == "" && returned {
+-			at = stamp(now)
+-		}
+-		halt = &GuardHalt{At: at, Changes: changes}
+-	case returned:
+-		halt = &GuardHalt{At: stamp(now), Changes: changes}
+-	default:
+-		halt = &GuardHalt{Changes: changes}
+-	}
+-	records, err := ReadRecords(p.deps)
+-	if err != nil {
+-		return err
+-	}
+-	if records.Mismatch {
+-		return nil
+-	}
+-	return WriteRecords(p.deps, func(scope *ScopeRecord, _ *JudgedRecord) error {
+-		scope.JudgeSession.GuardHalt = halt
+-		scope.JudgeSession.CheckedAt = checkedAt
+-		scope.JudgeSession.EndedAt = endedAt
+-		return nil
+-	})
+-}
+-
+ // tableFor builds the judge's table over the request file, gated by the row's judgement entry.
+ func (p *DriftVerify) tableFor() (seatengine.Table, error) {
+ 	table, err := p.deps.JudgeTable(p.deps.Paths.JudgeRequest)
+@@ -1169,15 +1105,11 @@ func (p *DriftVerify) runAgent(ctx context.Context, request JudgeRequest) (shede
+ // A chair that is still live has not ended, so nothing is recorded then.
+ // Over records that differ from their commit it writes nothing, since the guard names that edit itself.
+ func (p *DriftVerify) recordJudgeEnded() error {
+-	table, err := p.tableFor()
++	live, err := p.judgeChairLive()
+ 	if err != nil {
+ 		return err
+ 	}
+-	live, err := p.deps.Seats.Probe(table)
+-	if err != nil {
+-		return fmt.Errorf("drift: %s: probe the judge's chair: %w", p.name, err)
+-	}
+-	if live.Chair != nil {
++	if live {
+ 		return nil
+ 	}
+ 	records, err := ReadRecords(p.deps)
+diff --git a/internal/driftengine/verify_test.go b/internal/driftengine/verify_test.go
+index 5dee73302..be74f98a2 100644
+--- a/internal/driftengine/verify_test.go
++++ b/internal/driftengine/verify_test.go
+@@ -1702,6 +1702,44 @@ func TestDriftVerify(t *testing.T) {
+ 				t.Errorf("mark at the resumed arrival %+v; want a new window from %s and no guard halt", mark, stamp(f.deps.Now()))
+ 			}
+ 		})
++
++		t.Run("a resume whose check names a change ends the window there unless the judge's chair is live", func(t *testing.T) {
++			t.Parallel()
++			tests := []struct {
++				name      string
++				liveChair bool
++				wantLater string
++			}{
++				{"NoLiveChairTellsALaterWriteAsAnotherProcesss", false, "so by another process"},
++				{"ALiveChairKeepsTheWindowOpen", true, "so by the judge session or a process working beside it"},
++			}
++			for _, tt := range tests {
++				t.Run(tt.name, func(t *testing.T) {
++					t.Parallel()
++					f := newVerifyFixture(t)
++					f.seedChanged(expectsY)
++					f.seedMark("judge-recorded", true)
++					f.liveChair = tt.liveChair
++					edit := func(at time.Time) {
++						writeTestFile(t, f.codeCheckout.Root, "a.go", "edited at "+at.String())
++						if err := os.Chtimes(filepath.Join(f.codeCheckout.Root, "a.go"), at, at); err != nil {
++							t.Fatal(err)
++						}
++					}
++					edit(f.deps.Now())
++					f.codeCheckout.Changed = []string{"a.go"}
++
++					outcome, pointer, err := f.call()
++
++					requireStuck(t, outcome, pointer, err, true, "code: a.go was changed")
++
++					edit(f.deps.Now().Add(6 * time.Minute))
++					outcome, pointer, err = f.call()
++
++					requireStuck(t, outcome, pointer, err, true, tt.wantLater)
++				})
++			}
++		})
+ 	})
+ 
+ 	t.Run("a change the judge session makes stops the pass, and a resume stops again until it is undone", func(t *testing.T) {
+@@ -1853,7 +1891,7 @@ func TestDriftVerify(t *testing.T) {
+ 			outcome, pointer, err = f.call()
+ 
+ 			requireStuck(t, outcome, pointer, err, true, "the resume re-checked the judge guard",
+-				fmt.Sprintf("code: b.go was changed (modified at %s, after the guard halted the returned judge session at %s, so by another process)", stamp(later), opened),
++				fmt.Sprintf("code: b.go was changed (modified at %s, after the guard halted the stopped judge session at %s, so by another process)", stamp(later), opened),
+ 				"restored since the last check: code: a.go was changed")
+ 			if f.seats.Calls != 1 {
+ 				t.Fatalf("%d judge runs after a resume with b.go still changed; want the guard to stop it with no spawn", f.seats.Calls)
+@@ -1955,7 +1993,7 @@ func TestDriftVerify(t *testing.T) {
+ 
+ 			requireStuck(t, outcome, pointer, err, true, "the judge session changed what it may not")
+ 			if halt := f.scope().JudgeSession.GuardHalt; halt == nil || halt.At != "" || !slices.Equal(halt.Changes, both) {
+-				t.Fatalf("guard halt %+v; want the changes of both files and no time, since the judge never returned", halt)
++				t.Fatalf("guard halt %+v; want the changes of both files and no time, since the judge's recorded end bounds the window", halt)
+ 			}
+ 
+ 			removeTestFile(t, f.codeCheckout.Root, "a.go")
+diff --git a/internal/driftengine/verifywindow.go b/internal/driftengine/verifywindow.go
+new file mode 100644
+index 000000000..79a5e5df9
+--- /dev/null
++++ b/internal/driftengine/verifywindow.go
+@@ -0,0 +1,91 @@
++// verifywindow.go keeps the window a judge session could edit in on its session mark.
++// It records each guard check there and words when a changed file was modified against that window.
++
++package driftengine
++
++import (
++	"fmt"
++	"os"
++	"time"
++)
++
++// changeTime words when the file at path was last modified, against the judge session's window, the mark records.
++// The window starts at the mark's opening, or at its latest guard check that found the session unchanged.
++// It ends at the guard's first halt that found the session no longer running.
++// It ends at the end of a judge that returned no rulings, or at now before either.
++// A file modified after that halt or end was changed by another process, since the judge session had stopped.
++// It returns empty for a change with no file, such as a moved HEAD or a deleted path.
++func changeTime(path string, mark SessionMark, now time.Time) string {
++	if path == "" {
++		return ""
++	}
++	info, err := os.Stat(path)
++	if err != nil {
++		return ""
++	}
++	modified := info.ModTime()
++	windowEnd := stamp(now)
++	if mark.GuardHalt != nil && mark.GuardHalt.At != "" {
++		windowEnd = mark.GuardHalt.At
++		// The halt's stamp drops its fraction of a second, so a second's grace keeps a judge edit inside the window.
++		if halted, err := time.Parse(time.RFC3339, mark.GuardHalt.At); err == nil && modified.After(halted.Add(time.Second)) {
++			return fmt.Sprintf(" (modified at %s, after the guard halted the stopped judge session at %s, so by another process)", stamp(modified), mark.GuardHalt.At)
++		}
++	} else if mark.EndedAt != "" {
++		windowEnd = mark.EndedAt
++		if ended, err := time.Parse(time.RFC3339, mark.EndedAt); err == nil && modified.After(ended.Add(time.Second)) {
++			return fmt.Sprintf(" (modified at %s, after the judge session ended at %s, so by another process)", stamp(modified), mark.EndedAt)
++		}
++	}
++	if opened, err := time.Parse(time.RFC3339, mark.OpenedAt); err == nil && modified.Before(opened) {
++		return fmt.Sprintf(" (modified at %s, before the judge session opened at %s)", stamp(modified), mark.OpenedAt)
++	}
++	windowStart := mark.OpenedAt
++	if checked, err := time.Parse(time.RFC3339, mark.CheckedAt); err == nil {
++		if modified.Before(checked) {
++			return fmt.Sprintf(" (modified at %s, before the guard check at %s found the judge session unchanged)", stamp(modified), mark.CheckedAt)
++		}
++		windowStart = mark.CheckedAt
++	}
++	return fmt.Sprintf(" (modified at %s, inside the judge session's window from %s to %s, so by the judge session or a process working beside it)", stamp(modified), windowStart, windowEnd)
++}
++
++// recordGuardHalt records a guard check on the open judge-session mark, given the changes it named.
++// A check that names changes records them, so the next check words what was restored.
++// The first such check with endsWindow set records its time as the halt's, and a later one keeps that time.
++// One that names none clears a recorded halt.
++// A check of a session that has not returned that names none also records its time as the mark's CheckedAt.
++// It clears the mark's EndedAt too, since the resumed run reopens the session.
++// Over records that differ from their commit it writes nothing, since the guard names that edit itself.
++func (p *DriftVerify) recordGuardHalt(mark SessionMark, changes []string, returned, endsWindow bool, now time.Time) error {
++	var halt *GuardHalt
++	checkedAt, endedAt := mark.CheckedAt, mark.EndedAt
++	switch {
++	case len(changes) == 0 && !returned:
++		checkedAt, endedAt = stamp(now), ""
++	case len(changes) == 0 && mark.GuardHalt == nil:
++		return nil
++	case len(changes) == 0:
++	default:
++		halt = &GuardHalt{Changes: changes}
++		if mark.GuardHalt != nil {
++			halt.At = mark.GuardHalt.At
++		}
++		if halt.At == "" && endsWindow {
++			halt.At = stamp(now)
++		}
++	}
++	records, err := ReadRecords(p.deps)
++	if err != nil {
++		return err
++	}
++	if records.Mismatch {
++		return nil
++	}
++	return WriteRecords(p.deps, func(scope *ScopeRecord, _ *JudgedRecord) error {
++		scope.JudgeSession.GuardHalt = halt
++		scope.JudgeSession.CheckedAt = checkedAt
++		scope.JudgeSession.EndedAt = endedAt
++		return nil
++	})
++}
+diff --git a/internal/gatecli/cardfixer.go b/internal/gatecli/cardfixer.go
+index 9ec756916..4a1bd5a2e 100644
+--- a/internal/gatecli/cardfixer.go
++++ b/internal/gatecli/cardfixer.go
+@@ -165,7 +165,7 @@ func newCardFixer(request detachRequest) (cardFixerKit, bool, error) {
+ 	if !inHub {
+ 		return cardFixerKit{}, false, nil
+ 	}
+-	_, _, cfg, refusal, _ := loadGate(request.Cwd)
++	_, _, _, cfg, refusal, _ := loadGate(request.Cwd)
+ 	if refusal != "" {
+ 		return cardFixerKit{}, false, errors.New(refusal)
+ 	}
+diff --git a/internal/gatecli/detachfront.go b/internal/gatecli/detachfront.go
+index 0c5ae1eed..035e63afa 100644
+--- a/internal/gatecli/detachfront.go
++++ b/internal/gatecli/detachfront.go
+@@ -188,6 +188,9 @@ type frontCall struct {
+ 	location *lymcwd.Location
+ 	// inHub is whether location is in a hub.
+ 	inHub bool
++	// plainRoot is the root of the plain git worktree of a hub's repository that dir is in, empty for any other dir.
++	// location is then the hub's worktree that holds the repository's main worktree, and inHub is true.
++	plainRoot string
+ 	// pool is the hub's slot pool; nil outside a hub.
+ 	pool *gateslot.Pool
+ 	// cap is how long the call waits for its run before it answers that the run goes on.
+@@ -287,10 +290,15 @@ func frontDecision(dir string, wait bool, seams detachSeams) (call frontCall, ca
+ 	if err != nil {
+ 		return frontCall{}, false
+ 	}
++	var plainRoot string
+ 	if !inHub {
+ 		if location, err = lymcwd.ResolveWorktree(dir); err != nil {
+ 			return frontCall{}, false
+ 		}
++		// A plain worktree of a hub's repository runs under the hub's slots, config and run records, as loadGate resolves it.
++		if hubLocation, found := hubOfRepository(dir); found {
++			plainRoot, location, inHub = location.WorktreePath(), hubLocation, true
++		}
+ 	}
+ 	var pool *gateslot.Pool
+ 	if inHub {
+@@ -307,7 +315,7 @@ func frontDecision(dir string, wait bool, seams detachSeams) (call frontCall, ca
+ 		return frontCall{}, false
+ 	}
+ 	return frontCall{
+-		dir: dir, location: location, inHub: inHub, pool: pool,
++		dir: dir, location: location, inHub: inHub, plainRoot: plainRoot, pool: pool,
+ 		cap: answer.Cap, longCap: answer.LongCap, maxReruns: answer.MaxReruns, recordsDir: runLogDirOf(location, inHub),
+ 		strand: strand, role: strandRole(strand),
+ 	}, true
+@@ -468,144 +476,6 @@ func runFront(ctx context.Context, out, stderr io.Writer, call frontCall, seams
+ 	return exitAfterSignal(caught, f.run(runCtx))
+ }
+ 
+-// chooseCap returns how long the call waits for its run.
+-// It is the call's long cap when the call names a gate key and the resolver gave a break-even,
+-// and this machine's earlier runs of the key outlast that break-even.
+-// Otherwise it is the call's cap.
+-// A call with no gate key or no break-even gets its cap without a read.
+-// A read error keeps the cap.
+-// Bound: an estimate from a few earlier calls can mis-pick, which costs cache money only, never a verdict.
+-func chooseCap(call frontCall, readRecords func(dir string) ([]gateslot.RunRecord, error)) time.Duration {
+-	if call.gateKey == "" || call.maxReruns <= 0 {
+-		return call.cap
+-	}
+-	records, err := readRecords(call.recordsDir)
+-	if err != nil {
+-		logger.Warn("gate test: could not read the run records, so the call waits its short cap", "dir", call.recordsDir, "cause", err)
+-		return call.cap
+-	}
+-	if longWait(records, call.gateKey, call.cap, call.maxReruns) {
+-		return call.longCap
+-	}
+-	return call.cap
+-}
+-
+-// longWaitCalls is how many of a key's latest full calls longWait weighs.
+-const longWaitCalls = 5
+-
+-// longWaitMinCalls is how many full calls longWait needs to answer true.
+-const longWaitMinCalls = 3
+-
+-// longWait reports whether the runs of the gate key outlast the break-even of capWait times maxReruns.
+-// The break-even means one long wait costs less than as many short ones.
+-// It weighs the records of the key by call and leaves out records without a call id and attempts with no verdict.
+-// It weighs a call only when it ran every tier it listed to an outcome:
+-// each listed tier has a non-build record, and no record of the call is carried or abandoned.
+-// No record may be of an empty scope: a non-build, non-carried record with neither a command nor a blocking build.
+-// A tier a failed build blocked carries the build as its blocker, so a call whose build failed counts.
+-// A call counts toward a host's figure only when every tier record of it names that host.
+-// A record that names none reads as this machine's.
+-// A call's wall time runs from its earliest start to its latest end.
+-// A record's start is its wait start, or its start where there is no wait start.
+-// Per host it takes the latest longWaitCalls full calls by start, and needs at least longWaitMinCalls of them.
+-// It answers true when the longer of the hosts' median wall times exceeds capWait times maxReruns.
+-func longWait(records []gateslot.RunRecord, key string, capWait time.Duration, maxReruns int) bool {
+-	byCall := map[string][]gateslot.RunRecord{}
+-	for _, record := range records {
+-		if record.GateKey == key && record.CallID != "" && record.Outcome != gateslot.OutcomeNoVerdict {
+-			byCall[record.CallID] = append(byCall[record.CallID], record)
+-		}
+-	}
+-	type fullCall struct {
+-		start time.Time
+-		wall  time.Duration
+-	}
+-	byHost := map[string][]fullCall{}
+-	for _, call := range byCall {
+-		if !ranEveryListedTier(call) {
+-			continue
+-		}
+-		host, oneHost := callHost(call)
+-		if !oneHost {
+-			continue
+-		}
+-		start, end := callSpan(call)
+-		byHost[host] = append(byHost[host], fullCall{start: start, wall: end.Sub(start)})
+-	}
+-	longest, found := time.Duration(0), false
+-	for _, calls := range byHost {
+-		if len(calls) < longWaitMinCalls {
+-			continue
+-		}
+-		slices.SortFunc(calls, func(a, b fullCall) int { return a.start.Compare(b.start) })
+-		calls = calls[max(0, len(calls)-longWaitCalls):]
+-		walls := make([]time.Duration, len(calls))
+-		for i, call := range calls {
+-			walls[i] = call.wall
+-		}
+-		slices.Sort(walls)
+-		median := walls[len(walls)/2]
+-		if len(walls)%2 == 0 {
+-			median = (walls[len(walls)/2-1] + walls[len(walls)/2]) / 2
+-		}
+-		if !found || median > longest {
+-			longest, found = median, true
+-		}
+-	}
+-	return found && longest > capWait*time.Duration(maxReruns)
+-}
+-
+-// callHost returns the host every tier record of one call names, "" standing for this machine.
+-// It returns false when the call's tiers ran on more than one host.
+-// The build step's record names no host and is left out, since only the tiers move between machines.
+-func callHost(call []gateslot.RunRecord) (string, bool) {
+-	host, seen := "", false
+-	for _, record := range call {
+-		if record.Build {
+-			continue
+-		}
+-		if seen && record.Host != host {
+-			return "", false
+-		}
+-		host, seen = record.Host, true
+-	}
+-	return host, true
+-}
+-
+-// ranEveryListedTier reports whether the records of one call show every tier its tier list names ran to an outcome.
+-// longWait counts a full call only when this holds.
+-func ranEveryListedTier(call []gateslot.RunRecord) bool {
+-	ran := map[int]bool{}
+-	for _, record := range call {
+-		emptyScope := !record.Build && !record.Carried && record.Command == "" && record.BlockedBy == ""
+-		if record.Carried || record.Abandoned || emptyScope {
+-			return false
+-		}
+-		if !record.Build {
+-			ran[record.Tier] = true
+-		}
+-	}
+-	// Every record of one call carries the call's tier list.
+-	return !slices.ContainsFunc(call[0].TierList, func(tier int) bool { return !ran[tier] })
+-}
+-
+-// callSpan returns the earliest start and the latest end of the records of one call.
+-func callSpan(call []gateslot.RunRecord) (start, end time.Time) {
+-	for i, record := range call {
+-		recordStart := record.WaitStart
+-		if recordStart.IsZero() {
+-			recordStart = record.Start
+-		}
+-		if i == 0 || recordStart.Before(start) {
+-			start = recordStart
+-		}
+-		if record.End.After(end) {
+-			end = record.End
+-		}
+-	}
+-	return start, end
+-}
+-
+ // run starts or joins the key's run and waits for the run's result.
+ func (f *front) run(ctx context.Context) int {
+ 	if err := os.MkdirAll(f.keyDir, 0o755); err != nil {
+@@ -797,6 +667,9 @@ func (f *front) lockKey(ctx context.Context) (file *lock.FileLock, code int, don
+ // treeIdentity reads the identity of the tree the call runs over.
+ // A tree that cannot be read answers the zero identity, which no run is joined over.
+ func (f *front) treeIdentity() treeRecord {
++	if f.call.plainRoot != "" {
++		return treeIdentityAt(f.call.plainRoot)
++	}
+ 	return treeIdentityAt(f.call.location.WorktreePath())
+ }
+ 
+@@ -959,9 +832,9 @@ func (f *front) writeNewRun(identity treeRecord) (detachRun, error) {
+ }
+ 
+ // registerRunner records the runner in the run-process owner record of the call's pair, so the pair's teardown ends it.
+-// The prime and a worktree outside every hub have no pair, and register nothing.
++// The prime, a worktree outside every hub and a plain worktree of a hub's repository have no pair, and register nothing.
+ func (f *front) registerRunner(pid int, run detachRun) {
+-	if !f.call.inHub {
++	if !f.call.inHub || f.call.plainRoot != "" {
+ 		return
+ 	}
+ 	slug := originSlug(f.call.location)
+diff --git a/internal/gatecli/detachwait.go b/internal/gatecli/detachwait.go
+new file mode 100644
+index 000000000..4b0e382fc
+--- /dev/null
++++ b/internal/gatecli/detachwait.go
+@@ -0,0 +1,150 @@
++// detachwait.go chooses how long a capped call waits for its run.
++// It reads this machine's earlier runs of the call's gate key to decide whether the long cap pays off.
++
++package gatecli
++
++import (
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// chooseCap returns how long the call waits for its run.
++// It is the call's long cap when the call names a gate key and the resolver gave a break-even,
++// and this machine's earlier runs of the key outlast that break-even.
++// Otherwise it is the call's cap.
++// A call with no gate key or no break-even gets its cap without a read.
++// A read error keeps the cap.
++// Bound: an estimate from a few earlier calls can mis-pick, which costs cache money only, never a verdict.
++func chooseCap(call frontCall, readRecords func(dir string) ([]gateslot.RunRecord, error)) time.Duration {
++	if call.gateKey == "" || call.maxReruns <= 0 {
++		return call.cap
++	}
++	records, err := readRecords(call.recordsDir)
++	if err != nil {
++		logger.Warn("gate test: could not read the run records, so the call waits its short cap", "dir", call.recordsDir, "cause", err)
++		return call.cap
++	}
++	if longWait(records, call.gateKey, call.cap, call.maxReruns) {
++		return call.longCap
++	}
++	return call.cap
++}
++
++// longWaitCalls is how many of a key's latest full calls longWait weighs.
++const longWaitCalls = 5
++
++// longWaitMinCalls is how many full calls longWait needs to answer true.
++const longWaitMinCalls = 3
++
++// longWait reports whether the runs of the gate key outlast the break-even of capWait times maxReruns.
++// The break-even means one long wait costs less than as many short ones.
++// It weighs the records of the key by call and leaves out records without a call id and attempts with no verdict.
++// It weighs a call only when it ran every tier it listed to an outcome:
++// each listed tier has a non-build record, and no record of the call is carried or abandoned.
++// No record may be of an empty scope: a non-build, non-carried record with neither a command nor a blocking build.
++// A tier a failed build blocked carries the build as its blocker, so a call whose build failed counts.
++// A call counts toward a host's figure only when every tier record of it names that host.
++// A record that names none reads as this machine's.
++// A call's wall time runs from its earliest start to its latest end.
++// A record's start is its wait start, or its start where there is no wait start.
++// Per host it takes the latest longWaitCalls full calls by start, and needs at least longWaitMinCalls of them.
++// It answers true when the longer of the hosts' median wall times exceeds capWait times maxReruns.
++func longWait(records []gateslot.RunRecord, key string, capWait time.Duration, maxReruns int) bool {
++	byCall := map[string][]gateslot.RunRecord{}
++	for _, record := range records {
++		if record.GateKey == key && record.CallID != "" && record.Outcome != gateslot.OutcomeNoVerdict {
++			byCall[record.CallID] = append(byCall[record.CallID], record)
++		}
++	}
++	type fullCall struct {
++		start time.Time
++		wall  time.Duration
++	}
++	byHost := map[string][]fullCall{}
++	for _, call := range byCall {
++		if !ranEveryListedTier(call) {
++			continue
++		}
++		host, oneHost := callHost(call)
++		if !oneHost {
++			continue
++		}
++		start, end := callSpan(call)
++		byHost[host] = append(byHost[host], fullCall{start: start, wall: end.Sub(start)})
++	}
++	longest, found := time.Duration(0), false
++	for _, calls := range byHost {
++		if len(calls) < longWaitMinCalls {
++			continue
++		}
++		slices.SortFunc(calls, func(a, b fullCall) int { return a.start.Compare(b.start) })
++		calls = calls[max(0, len(calls)-longWaitCalls):]
++		walls := make([]time.Duration, len(calls))
++		for i, call := range calls {
++			walls[i] = call.wall
++		}
++		slices.Sort(walls)
++		median := walls[len(walls)/2]
++		if len(walls)%2 == 0 {
++			median = (walls[len(walls)/2-1] + walls[len(walls)/2]) / 2
++		}
++		if !found || median > longest {
++			longest, found = median, true
++		}
++	}
++	return found && longest > capWait*time.Duration(maxReruns)
++}
++
++// callHost returns the host every tier record of one call names, "" standing for this machine.
++// It returns false when the call's tiers ran on more than one host.
++// The build step's record names no host and is left out, since only the tiers move between machines.
++func callHost(call []gateslot.RunRecord) (string, bool) {
++	host, seen := "", false
++	for _, record := range call {
++		if record.Build {
++			continue
++		}
++		if seen && record.Host != host {
++			return "", false
++		}
++		host, seen = record.Host, true
++	}
++	return host, true
++}
++
++// ranEveryListedTier reports whether the records of one call show every tier its tier list names ran to an outcome.
++// longWait counts a full call only when this holds.
++func ranEveryListedTier(call []gateslot.RunRecord) bool {
++	ran := map[int]bool{}
++	for _, record := range call {
++		emptyScope := !record.Build && !record.Carried && record.Command == "" && record.BlockedBy == ""
++		if record.Carried || record.Abandoned || emptyScope {
++			return false
++		}
++		if !record.Build {
++			ran[record.Tier] = true
++		}
++	}
++	// Every record of one call carries the call's tier list.
++	return !slices.ContainsFunc(call[0].TierList, func(tier int) bool { return !ran[tier] })
++}
++
++// callSpan returns the earliest start and the latest end of the records of one call.
++func callSpan(call []gateslot.RunRecord) (start, end time.Time) {
++	for i, record := range call {
++		recordStart := record.WaitStart
++		if recordStart.IsZero() {
++			recordStart = record.Start
++		}
++		if i == 0 || recordStart.Before(start) {
++			start = recordStart
++		}
++		if record.End.After(end) {
++			end = record.End
++		}
++	}
++	return start, end
++}
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 893591e60..1422a16b8 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -362,9 +362,9 @@
+ // A present config that does not load also closes the call's stderr with `gateslot.ConfigRefusalLine`,
+ // so a site reads the call as one that ran no test.
+ // The call loads the config once, at its start: its slot waits keep the limits of that load when a later read fails.
+-// A gate.yaml another lym build rewrites during the call therefore never fails it.
+-// Outside every hub, in a git worktree whose hub carries no board, the run is unslotted.
+-// It reads the worktree's own gate.yaml.
++// A plain git worktree of a hub's repository, made outside the hub, takes that hub's config, slots and run records.
++// Its tiers run there over explicit targets only, on this machine, with no green record; another scope form is refused.
++// Elsewhere outside every hub, in a git worktree whose hub carries no board, the run is unslotted on its own gate.yaml.
+ // With none, or in no git worktree, the call is refused naming `lym config gate`.
+ //
+ // # Executor
+diff --git a/internal/gatecli/gateload.go b/internal/gatecli/gateload.go
+new file mode 100644
+index 000000000..8d416cd4e
+--- /dev/null
++++ b/internal/gatecli/gateload.go
+@@ -0,0 +1,134 @@
++// gateload.go resolves the hub or worktree a gate call runs for and loads its gate config.
++// It holds the refusals for a directory in no worktree and for a config that is absent or does not load.
++
++package gatecli
++
++import (
++	"errors"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/preflight"
++)
++
++// configDirs returns the directories a hub-wide module loads its config from for location.
++// Inside a hub these are the hub's, with this machine's override; outside every hub they are the worktree's own.
++func configDirs(location *lymcwd.Location, inHub bool) configengine.Dirs {
++	if inHub {
++		return fabricengine.ConfigDirs(location)
++	}
++	return configengine.Dirs{Anchor: location.AnchorPath()}
++}
++
++// loadGate resolves the worktree that contains dir and loads its gate config.
++// Inside a hub the config is the hub's, with this machine's override; outside every hub it is the worktree's own.
++// A plain git worktree of a hub's repository, made outside the hub, takes the hub's config.
++// In that case location is the hub's worktree that holds the repository's main worktree.
++// plainRoot is then the plain worktree's root, and it is empty for every other dir.
++// A refusal is returned as its message, with the other results unset.
++// loadErr is the load's error when a gate config is present and does not load, and nil otherwise.
++func loadGate(dir string) (location *lymcwd.Location, inHub bool, plainRoot string, cfg gateslot.Config, refusal string, loadErr error) {
++	location, inHub, err := resolveHub(dir)
++	if err != nil {
++		refusal, loadErr = gateLoadRefusal(loadStepResolveHub, dir, err)
++		return nil, false, "", gateslot.Config{}, refusal, loadErr
++	}
++	if !inHub {
++		location, err = lymcwd.ResolveWorktree(dir)
++		if err != nil {
++			refusal, loadErr = gateLoadRefusal(loadStepResolveWorktree, dir, err)
++			return nil, false, "", gateslot.Config{}, refusal, loadErr
++		}
++		hubLocation, found := hubOfRepository(dir)
++		if !found {
++			cfg, err = gateslot.LoadConfig(configDirs(location, false))
++			if err != nil {
++				refusal, loadErr = gateLoadRefusal(loadStepWorktreeConfig, dir, err)
++				return nil, false, "", gateslot.Config{}, refusal, loadErr
++			}
++			return location, false, "", cfg, "", nil
++		}
++		location, plainRoot = hubLocation, location.WorktreePath()
++	}
++	cfg, err = gateslot.LoadConfig(configDirs(location, true))
++	if err != nil {
++		refusal, loadErr = gateLoadRefusal(loadStepHubConfig, dir, err)
++		return nil, false, "", gateslot.Config{}, refusal, loadErr
++	}
++	return location, true, plainRoot, cfg, "", nil
++}
++
++// resolveHub returns the location of the hub worktree that contains dir, and whether dir is inside a hub at all.
++// A dir in a records worktree resolves to the code worktree it pairs with, since every gate verb acts on code.
++// A dir outside every git worktree, or in a worktree whose hub carries no board, is outside every hub.
++func resolveHub(dir string) (*lymcwd.Location, bool, error) {
++	location, err := lymcwd.ResolveWorktree(dir)
++	if errors.Is(err, lymcwd.ErrNotAGitRepo) {
++		return nil, false, nil
++	}
++	if err != nil {
++		return nil, false, fmt.Errorf("resolve the worktree of %s: %w", dir, err)
++	}
++	if location, err = fabricengine.CodeLocation(location); err != nil {
++		return nil, false, fmt.Errorf("resolve the code worktree of %s: %w", dir, err)
++	}
++	if !preflight.BoardLymPresent(location) {
++		return nil, false, nil
++	}
++	return location, true, nil
++}
++
++// hubOfRepository returns the hub location of the repository that holds dir, a directory in no hub.
++// It also reports whether that repository's main worktree is a worktree of a hub.
++func hubOfRepository(dir string) (*lymcwd.Location, bool) {
++	mainRoot, err := lymcwd.MainWorktreeRoot(dir)
++	if err != nil {
++		return nil, false
++	}
++	location, inHub, err := resolveHub(mainRoot)
++	if err != nil || !inHub {
++		return nil, false
++	}
++	return location, true
++}
++
++// gateLoadStep names the step of loading a gate config that failed.
++type gateLoadStep int
++
++const (
++	// loadStepResolveHub is the lookup of the hub that holds the directory.
++	loadStepResolveHub gateLoadStep = iota
++	// loadStepResolveWorktree is the lookup of the git worktree of a directory outside every hub.
++	loadStepResolveWorktree
++	// loadStepWorktreeConfig is the load of the gate config of a worktree outside every hub.
++	loadStepWorktreeConfig
++	// loadStepHubConfig is the load of the gate config of a hub.
++	loadStepHubConfig
++)
++
++// gateLoadRefusal returns the refusal for err, which failed step while loading the gate config for dir.
++// loadErr is err when a gate config is present and does not load, and nil for any other failure.
++func gateLoadRefusal(step gateLoadStep, dir string, err error) (refusal string, loadErr error) {
++	switch step {
++	case loadStepResolveHub:
++		return fmt.Sprintf("gate test: %v; way forward: re-run the same command", err), nil
++	case loadStepResolveWorktree:
++		if errors.Is(err, lymcwd.ErrNotAGitRepo) {
++			return fmt.Sprintf("gate test: %s is in no git worktree, so no gate.yaml applies; way forward: run \"lym config gate\" in a git worktree to write its own gate.yaml, then run the same command from there%s", dir, roleClause), nil
++		}
++		return fmt.Sprintf("gate test: resolve the worktree of %s: %v; way forward: re-run the same command", dir, err), nil
++	case loadStepWorktreeConfig:
++		refusal = fmt.Sprintf("gate test: cannot read the worktree's gate config: %v; way forward: take the step it names, then re-run the same command", err)
++		if errors.Is(err, gateslot.ErrConfigAbsent) {
++			return refusal, nil
++		}
++		return refusal, err
++	}
++	if errors.Is(err, gateslot.ErrConfigAbsent) {
++		return fmt.Sprintf("gate test: the hub has no gate config: %v; way forward: run \"lym fabric reconcile\", then re-run the same command; a session lym refuses the verb from reports status: FAILED and the orch runs it", err), nil
++	}
++	return fmt.Sprintf("gate test: cannot read the hub's gate config: %v; way forward: take the step it names, then re-run the same command", err), err
++}
+diff --git a/internal/gatecli/report.go b/internal/gatecli/report.go
+index a3188cbf5..65fba7f8d 100644
+--- a/internal/gatecli/report.go
++++ b/internal/gatecli/report.go
+@@ -75,6 +75,7 @@ It takes no slot and changes nothing.`,
+ }
+ 
+ // runReportVerb reads the tier run records of the location that holds the working directory from ctx and reports them.
++// A plain git worktree of a hub's repository reads the hub's records, where a gate test call in it writes them.
+ func runReportVerb(ctx context.Context, out io.Writer, slug string, since time.Time) int {
+ 	cwd, err := lymcwd.CwdFrom(ctx)
+ 	if err != nil {
+@@ -88,6 +89,9 @@ func runReportVerb(ctx context.Context, out io.Writer, slug string, since time.T
+ 		if location, err = lymcwd.ResolveWorktree(cwd); err != nil {
+ 			return output.Err(out, fmt.Sprintf("gate report: resolve the worktree of %s: %v; way forward: run the same command from a git worktree", cwd, err))
+ 		}
++		if hubLocation, found := hubOfRepository(cwd); found {
++			location, inHub = hubLocation, true
++		}
+ 	}
+ 	records, err := gateslot.ReadRunRecords(runLogDirOf(location, inHub))
+ 	if err != nil {
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 296e32a2b..210023ec4 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -1,5 +1,5 @@
+ // run.go runs one `lym gate test` call.
+-// It refuses a malformed call, resolves hub membership and the gate config, and plans the tiers.
++// It refuses a malformed call, loads the gate config, and plans the tiers.
+ // It takes each tier's gate slots in turn, runs the tier inside them, and turns a terminating signal into a clean exit.
+ 
+ package gatecli
+@@ -21,7 +21,6 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+-	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/envconfig"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -32,7 +31,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/parentlock"
+-	"github.com/Knatte18/loomyard/internal/preflight"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+@@ -64,13 +62,20 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	preCtx, cancelPre := context.WithTimeout(runCtx, request.preTierCeiling)
+ 	defer cancelPre()
+ 
+-	location, inHub, cfg, refusal, loadErr := loadGate(dir)
++	location, inHub, plainRoot, cfg, refusal, loadErr := loadGate(dir)
+ 	if loadErr != nil {
+ 		printLine(request.stderr, gateslot.ConfigRefusalLine(loadErr.Error()))
+ 	}
+ 	if refusal != "" {
+ 		return output.Err(out, refusal)
+ 	}
++	if plainRoot != "" && len(request.targets) == 0 {
++		return output.Err(out, fmt.Sprintf("gate test: %s is a plain git worktree of the hub's repository, where a call runs explicit targets only; way forward: name the packages to run, for example lym gate test -C %s ./internal/x, then re-run the command", plainRoot, plainRoot))
++	}
++	root := buildRoot(location, dir)
++	if plainRoot != "" {
++		root = plainRoot
++	}
+ 	hubEnv, err := envconfig.LoadConfig(configDirs(location, inHub))
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("gate test: cannot read the env config: %v; way forward: take the step it names, then re-run the same command", err))
+@@ -86,7 +91,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	}
+ 	if request.gate != "" && len(cfg.Tiers) == 0 {
+ 		printLine(request.stderr, fmt.Sprintf("gate test: the hub declares no tier, so --gate %q runs no tier, only its lints; once the repository has tests, declare tier0 with \"lym config gate\" from the prime", request.gate))
+-		request.root = buildRoot(location, dir)
++		request.root = root
+ 		lints := runLints(request.root, cfg.Gates[request.gate].Lints)
+ 		if len(lints) == 0 {
+ 			return 0
+@@ -101,13 +106,18 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 		return exitAfterSignal(caught, 1)
+ 	}
+ 	cfg = cfg.WithDefaultDir(location.AnchorRel)
+-	request.root = buildRoot(location, dir)
++	request.root = root
+ 	request.busyQuit = cfg.Limits().BusyQuit
+ 	request.memoryQuit = cfg.MemoryQuit()
+ 	request.hubEnv = hubEnv
+ 	request.sessionEnv = os.Environ()
+ 
+-	green := openGreen(gateslot.WaitDir(location.AnchorPath()), request.root, request.goBinary, cfg, request.gate)
++	// The green record lives in the wait dir of location, the hub's worktree.
++	// A plain worktree's call therefore neither reads nor writes it.
++	var green *greenRun
++	if plainRoot == "" {
++		green = openGreen(gateslot.WaitDir(location.AnchorPath()), request.root, request.goBinary, cfg, request.gate)
++	}
+ 	if request.checkoutRoot != "" {
+ 		request.root = request.checkoutRoot
+ 	}
+@@ -184,7 +194,8 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	exe.green = greenForCall(green, request)
+ 	exe.request.runsLive = request.noCarry || request.copies > 0 || (request.gate != "" && !cfg.Gates[request.gate].Reuses())
+ 
+-	if inHub && cfg.Farm.Enabled && cfg.Farm.Listen != "" {
++	// A farm run ships the tree of the hub's worktree, so a plain worktree's tiers run on this machine.
++	if inHub && plainRoot == "" && cfg.Farm.Enabled && cfg.Farm.Listen != "" {
+ 		exe.placeOn = gateHost(location, request)
+ 		if exe.placeOn != beamsetting.GateHostLocal {
+ 			if err := ensureFarmListener(location); err != nil {
+@@ -417,84 +428,6 @@ func gateKeyRefusal(cfg gateslot.Config, request testRequest) string {
+ 	return ""
+ }
+ 
+-// configDirs returns the directories a hub-wide module loads its config from for location.
+-// Inside a hub these are the hub's, with this machine's override; outside every hub they are the worktree's own.
+-func configDirs(location *lymcwd.Location, inHub bool) configengine.Dirs {
+-	if inHub {
+-		return fabricengine.ConfigDirs(location)
+-	}
+-	return configengine.Dirs{Anchor: location.AnchorPath()}
+-}
+-
+-// loadGate resolves the worktree that contains dir and loads its gate config.
+-// Inside a hub the config is the hub's, with this machine's override; outside every hub it is the worktree's own.
+-// A refusal is returned as its message, with the other results unset.
+-// loadErr is the load's error when a gate config is present and does not load, and nil otherwise.
+-func loadGate(dir string) (location *lymcwd.Location, inHub bool, cfg gateslot.Config, refusal string, loadErr error) {
+-	location, inHub, err := resolveHub(dir)
+-	if err != nil {
+-		refusal, loadErr = gateLoadRefusal(loadStepResolveHub, dir, err)
+-		return nil, false, gateslot.Config{}, refusal, loadErr
+-	}
+-	if !inHub {
+-		location, err = lymcwd.ResolveWorktree(dir)
+-		if err != nil {
+-			refusal, loadErr = gateLoadRefusal(loadStepResolveWorktree, dir, err)
+-			return nil, false, gateslot.Config{}, refusal, loadErr
+-		}
+-		cfg, err = gateslot.LoadConfig(configDirs(location, false))
+-		if err != nil {
+-			refusal, loadErr = gateLoadRefusal(loadStepWorktreeConfig, dir, err)
+-			return nil, false, gateslot.Config{}, refusal, loadErr
+-		}
+-		return location, false, cfg, "", nil
+-	}
+-	cfg, err = gateslot.LoadConfig(configDirs(location, true))
+-	if err != nil {
+-		refusal, loadErr = gateLoadRefusal(loadStepHubConfig, dir, err)
+-		return nil, false, gateslot.Config{}, refusal, loadErr
+-	}
+-	return location, true, cfg, "", nil
+-}
+-
+-// gateLoadStep names the step of loading a gate config that failed.
+-type gateLoadStep int
+-
+-const (
+-	// loadStepResolveHub is the lookup of the hub that holds the directory.
+-	loadStepResolveHub gateLoadStep = iota
+-	// loadStepResolveWorktree is the lookup of the git worktree of a directory outside every hub.
+-	loadStepResolveWorktree
+-	// loadStepWorktreeConfig is the load of the gate config of a worktree outside every hub.
+-	loadStepWorktreeConfig
+-	// loadStepHubConfig is the load of the gate config of a hub.
+-	loadStepHubConfig
+-)
+-
+-// gateLoadRefusal returns the refusal for err, which failed step while loading the gate config for dir.
+-// loadErr is err when a gate config is present and does not load, and nil for any other failure.
+-func gateLoadRefusal(step gateLoadStep, dir string, err error) (refusal string, loadErr error) {
+-	switch step {
+-	case loadStepResolveHub:
+-		return fmt.Sprintf("gate test: %v; way forward: re-run the same command", err), nil
+-	case loadStepResolveWorktree:
+-		if errors.Is(err, lymcwd.ErrNotAGitRepo) {
+-			return fmt.Sprintf("gate test: %s is in no git worktree, so no gate.yaml applies; way forward: run \"lym config gate\" in a git worktree to write its own gate.yaml, then run the same command from there%s", dir, roleClause), nil
+-		}
+-		return fmt.Sprintf("gate test: resolve the worktree of %s: %v; way forward: re-run the same command", dir, err), nil
+-	case loadStepWorktreeConfig:
+-		refusal = fmt.Sprintf("gate test: cannot read the worktree's gate config: %v; way forward: take the step it names, then re-run the same command", err)
+-		if errors.Is(err, gateslot.ErrConfigAbsent) {
+-			return refusal, nil
+-		}
+-		return refusal, err
+-	}
+-	if errors.Is(err, gateslot.ErrConfigAbsent) {
+-		return fmt.Sprintf("gate test: the hub has no gate config: %v; way forward: run \"lym fabric reconcile\", then re-run the same command; a session lym refuses the verb from reports status: FAILED and the orch runs it", err), nil
+-	}
+-	return fmt.Sprintf("gate test: cannot read the hub's gate config: %v; way forward: take the step it names, then re-run the same command", err), err
+-}
+-
+ // preTierExpiry returns the refusal for the work before the first tier outliving request.preTierCeiling at step.
+ // It returns "" when the ceiling has not passed.
+ // A call a terminating signal ended is no expiry.
+@@ -891,26 +824,6 @@ func (e *execution) writeRecord(record gateslot.RunRecord, log []byte, run strin
+ 	return strings.TrimSuffix(path, ".json") + ".log"
+ }
+ 
+-// resolveHub returns the location of the hub worktree that contains dir, and whether dir is inside a hub at all.
+-// A dir in a records worktree resolves to the code worktree it pairs with, since every gate verb acts on code.
+-// A dir outside every git worktree, or in a worktree whose hub carries no board, is outside every hub.
+-func resolveHub(dir string) (*lymcwd.Location, bool, error) {
+-	location, err := lymcwd.ResolveWorktree(dir)
+-	if errors.Is(err, lymcwd.ErrNotAGitRepo) {
+-		return nil, false, nil
+-	}
+-	if err != nil {
+-		return nil, false, fmt.Errorf("resolve the worktree of %s: %w", dir, err)
+-	}
+-	if location, err = fabricengine.CodeLocation(location); err != nil {
+-		return nil, false, fmt.Errorf("resolve the code worktree of %s: %w", dir, err)
+-	}
+-	if !preflight.BoardLymPresent(location) {
+-		return nil, false, nil
+-	}
+-	return location, true, nil
+-}
+-
+ // runMarkerEntry returns the environment entry that every process the tier run of pid starts carries,
+ // so a process can be traced to the run after it has left the run's process tree.
+ // A nested `lym gate test` replaces the entry for the processes it starts.
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index 35fb78358..eae1d01dc 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -2543,6 +2543,43 @@ func TestGateTest_UnsetDirFollowsTheAnchor(t *testing.T) {
+ 	if want := []string{anchor, anchor, filepath.Join(prime, "sub"), prime}; !slices.Equal(cwds, want) {
+ 		t.Errorf("build, tier0, tier2 and tier6 ran in %q; want the build and tier0, which set no dir, in the anchor, tier2, whose dir is sub, in sub under the worktree root, and tier6, whose dir is ., in the worktree root: %q", cwds, want)
+ 	}
++
++	// A plain git worktree of the hub's repository, outside the hub, runs the same tiers under the hub's config.
++	// Each tier runs in its dir under the plain worktree's root.
++	plain := filepath.Join(t.TempDir(), "plain")
++	gitkit.Git(t, prime, "worktree", "add", "-q", "--detach", plain)
++	plain, err := filepath.EvalSymlinks(plain)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, dir := range []string{"backend", "sub"} {
++		if err := os.MkdirAll(filepath.Join(plain, dir), 0o755); err != nil {
++			t.Fatal(err)
++		}
++	}
++	g = passGate(t, gateRun{cwd: plain, args: []string{"test", "--tier", "0", "--tier", "2", "--tier", "6", "./pkg"}})
++	cwds = nil
++	for _, record := range g.records(t) {
++		cwds = append(cwds, record.Cwd)
++	}
++	plainAnchor := filepath.Join(plain, "backend")
++	if want := []string{plainAnchor, plainAnchor, filepath.Join(plain, "sub"), plain}; !slices.Equal(cwds, want) {
++		t.Errorf("in a plain worktree, build, tier0, tier2 and tier6 ran in %q; want the same dirs under the plain worktree's root: %q", cwds, want)
++	}
++	// A -C directory takes every tier's run, while the build keeps its own dir.
++	g = passGate(t, gateRun{cwd: anchor, args: []string{"test", "-C", plain, "--tier", "0", "--tier", "2", "--tier", "6", "./pkg"}})
++	cwds = nil
++	for _, record := range g.records(t) {
++		cwds = append(cwds, record.Cwd)
++	}
++	if want := []string{plainAnchor, plain, plain, plain}; !slices.Equal(cwds, want) {
++		t.Errorf("with -C naming a plain worktree, build, tier0, tier2 and tier6 ran in %q; want the build in its dir and each tier in the -C directory: %q", cwds, want)
++	}
++	g, code := callGate(t, gateRun{cwd: plain, args: []string{"test", "--tier", "0"}})
++	if ok, message := lastEnvelope(t, g.stdout.String()); code != 1 || ok || !strings.Contains(message, "explicit targets only") {
++		t.Errorf("a plain worktree's call with no targets = exit %d, error %q; want exit 1 and a refusal naming explicit targets", code, message)
++	}
++	requireNoRecord(t, g, "the call named no targets")
+ }
+ 
+ // TestGateTest_CheckoutRootMovesTheBuildAndTierDirs pins that a request's checkout root moves the shared build's dir.
+diff --git a/internal/hubreconcile/doc.go b/internal/hubreconcile/doc.go
+index 16cd6abf1..4d4074142 100644
+--- a/internal/hubreconcile/doc.go
++++ b/internal/hubreconcile/doc.go
+@@ -27,6 +27,10 @@
+ // A seed-only file follows its template changes and keeps every value the operator set.
+ //
+ // A failed step restores that step's config files to their prior bytes, so a retry rewrites them.
++// A worktree's step that fails after its reconcile returned restores only the files its own walk wrote.
++// It restores a file only while no one has written it since.
++// A config file another process writes meanwhile, such as an operator's local override, keeps its bytes.
++// A failure inside the reconcile names no file it wrote, so it restores every file of the snapshot.
+ // Steps that already committed keep their commits.
+ //
+ // # Skips
+diff --git a/internal/hubreconcile/ensure_integration_test.go b/internal/hubreconcile/ensure_integration_test.go
+index 5add2e0d6..09dc0592e 100644
+--- a/internal/hubreconcile/ensure_integration_test.go
++++ b/internal/hubreconcile/ensure_integration_test.go
+@@ -505,6 +505,53 @@ func TestEnsure_HubWideWalkRendersAndCommitsTheHeddleOverview(t *testing.T) {
+ 	}
+ }
+ 
++// TestEnsure_FailedPairCommitKeepsAConfigFileWrittenBesideTheWalk pins the undo of a pair's failed commit.
++// The undo covers only the walk's own writes.
++// A local override that another process writes after the walk's writes, as an operator may, keeps its bytes.
++func TestEnsure_FailedPairCommitKeepsAConfigFileWrittenBesideTheWalk(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := newStaleHub(t)
++	geom := geometryOf(h)
++	pair := h.PairCodeWorktree("pair-a")
++	const oldKey = "code_max_bounces: 2\n"
++	gitkit.CommitFile(t, h.PairRecordsSibling("pair-a"), configengine.ConfigFileRel("loom"), oldKey, "fixture: an old loom key the walk moves")
++	override := configengine.LocalFile(pair, "beam")
++	const overrideContent = "autonomy: false\n"
++	beforeCommit := func(worktreePath string) {
++		if worktreePath != pair {
++			return
++		}
++		if err := os.MkdirAll(filepath.Dir(override), 0o755); err != nil {
++			t.Error(err)
++		}
++		if err := os.WriteFile(override, []byte(overrideContent), 0o644); err != nil {
++			t.Error(err)
++		}
++		// A held index lock fails the commit without a merge.
++		for _, repo := range []string{pair, h.PairRecordsSibling("pair-a")} {
++			gitDir := strings.TrimSpace(gitkit.Git(t, repo, "rev-parse", "--absolute-git-dir"))
++			if err := os.WriteFile(filepath.Join(gitDir, "index.lock"), nil, 0o644); err != nil {
++				t.Error(err)
++			}
++		}
++	}
++
++	err := hubreconcile.EnsureWithHooks(geom, hubreconcile.Options{Pair: filepath.Join(h.Path, "pair-a")}, nil, beforeCommit)
++
++	var worktreeErr *hubreconcile.WorktreeError
++	if !errors.As(err, &worktreeErr) {
++		t.Fatalf("Ensure error = %v; want *WorktreeError from the failed commit", err)
++	}
++	if got, readErr := os.ReadFile(override); readErr != nil || string(got) != overrideContent {
++		t.Errorf("%s = %q, %v after the failed walk; want the override written beside it kept: %q", override, got, readErr, overrideContent)
++	}
++	if got := readOrEmpty(t, configengine.ConfigFile(pair, "loom")); got != oldKey {
++		t.Errorf("loom.yaml = %q after the failed walk; want the walk's own move undone: %q", got, oldKey)
++	}
++}
++
+ // commitTemplate commits module's template as its config file in the records worktree at recordsRoot.
+ func commitTemplate(t *testing.T, recordsRoot, module string) {
+ 	t.Helper()
+diff --git a/internal/hubreconcile/walk.go b/internal/hubreconcile/walk.go
+index 086f4dfe4..1fbf69a97 100644
+--- a/internal/hubreconcile/walk.go
++++ b/internal/hubreconcile/walk.go
+@@ -4,6 +4,7 @@
+ package hubreconcile
+ 
+ import (
++	"bytes"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -371,8 +372,11 @@ func renderHeddleOverview(boardDir string) bool {
+ // It reports skipped when a merge in progress keeps the worktree from being written or committed.
+ // A skipped worktree leaves the build stamp stale.
+ // A pair that is incomplete or has been removed is passed over without being reported skipped.
+-// A failure after the write restores the config files to their prior bytes, so nothing written is left uncommitted;
+-// a commit that landed before a later step of it failed keeps them.
++// A failure after the reconcile returned restores the files the walk wrote to their prior bytes.
++// Nothing written is then left uncommitted.
++// A file another process wrote meanwhile, such as an operator's local override, keeps its bytes.
++// A failure inside the reconcile names no file it wrote, so it restores every file of the snapshot.
++// A commit that landed before a later step of it failed keeps them.
+ // A renamed per-task value in the worktree's own beam.yaml is rewritten to the value that now means the same,
+ // and the same commit carries the file.
+ // So is an older build's account value there, except a number whose letter the hub's account letter list lacks,
+@@ -423,9 +427,21 @@ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision st
+ 		return false, nil, failRestoringConfig(prior, worktreeErrorFor(w.Path, err))
+ 	}
+ 
++	// From here a failure restores only the files this walk wrote that still hold the bytes it left,
++	// so a file another process writes meanwhile, such as an operator's local override, keeps its bytes.
++	written := map[string][]byte{}
++	for _, result := range results {
++		if !result.Applied {
++			continue
++		}
++		if err := snapshotFile(written, appliedResultFile(w.Anchor, result)); err != nil {
++			return false, nil, failRestoringConfig(prior, &WorktreeError{Worktree: w.Path, Err: err})
++		}
++	}
++
+ 	anchorRel, err := filepath.Rel(w.Path, w.Anchor)
+ 	if err != nil {
+-		return false, nil, failRestoringConfig(prior, &WorktreeError{Worktree: w.Path, Err: err})
++		return false, nil, failRestoringConfig(ownWrites(prior, written), &WorktreeError{Worktree: w.Path, Err: err})
+ 	}
+ 	var files []string
+ 	for _, result := range results {
+@@ -441,12 +457,18 @@ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision st
+ 	}
+ 	letters, holdNumbers, err := accountLettersForRename(boardDir)
+ 	if err != nil {
+-		return false, nil, failRestoringConfig(prior, &WorktreeError{Worktree: w.Path, Err: err})
++		return false, nil, failRestoringConfig(ownWrites(prior, written), &WorktreeError{Worktree: w.Path, Err: err})
+ 	}
+ 	beamModule := dobbyengine.ConfigSpec().Name
++	beamFile := configengine.ConfigFile(w.Anchor, beamModule)
+ 	renamed, held, err := dobbyengine.RenameWorktreeValues(boardDir, w.Anchor, letters, holdNumbers)
++	if err != nil || len(renamed) > 0 {
++		if snapshotErr := snapshotFile(written, beamFile); snapshotErr != nil {
++			return false, nil, failRestoringConfig(prior, &WorktreeError{Worktree: w.Path, File: beamFile, Module: beamModule, Err: errors.Join(err, snapshotErr)})
++		}
++	}
+ 	if err != nil {
+-		return false, nil, failRestoringConfig(prior, &WorktreeError{Worktree: w.Path, File: configengine.ConfigFile(w.Anchor, beamModule), Module: beamModule, Err: err})
++		return false, nil, failRestoringConfig(ownWrites(prior, written), &WorktreeError{Worktree: w.Path, File: beamFile, Module: beamModule, Err: err})
+ 	}
+ 	if held {
+ 		logger.Info("hubreconcile: an account number in the worktree's beam.yaml keeps its value until the hub's committed account letter list holds its letter",
+@@ -460,6 +482,9 @@ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision st
+ 		}
+ 	}
+ 
++	// The commit can take long, and another process may write a config file of the worktree meanwhile.
++	// Such a file may be an operator's local override.
++	// A failed commit restores only the files the walk wrote, so that write stands.
+ 	if hooks.beforeCommit != nil {
+ 		hooks.beforeCommit(w.Path)
+ 	}
+@@ -478,13 +503,13 @@ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision st
+ 		var mergeInProgress *fabricengine.ErrMergeInProgress
+ 		var foreignMergeState *fabricengine.ErrForeignMergeState
+ 		if errors.As(err, &mergeInProgress) || errors.As(err, &foreignMergeState) {
+-			if restoreErr := restoreConfig(prior); restoreErr != nil {
++			if restoreErr := restoreConfig(ownWrites(prior, written)); restoreErr != nil {
+ 				return false, nil, &WorktreeError{Worktree: w.Path, Err: restoreErr}
+ 			}
+ 			logger.Info("hubreconcile: a merge began before the commit, so the config was restored", "worktree", w.Path)
+ 			return true, nil, nil
+ 		}
+-		return false, nil, failRestoringConfig(prior, &WorktreeError{Worktree: w.Path, Err: err})
++		return false, nil, failRestoringConfig(ownWrites(prior, written), &WorktreeError{Worktree: w.Path, Err: err})
+ 	}
+ 	recordConfigChanges(boardDir, w.Anchor, configengine.LayerWorktree, prior)
+ 	return held, moved, nil
+@@ -725,6 +750,43 @@ func snapshotFile(prior map[string][]byte, path string) error {
+ 	return nil
+ }
+ 
++// appliedResultFile returns the path of the file under anchor that the applied reconcile result wrote.
++func appliedResultFile(anchor string, result configsync.Result) string {
++	if result.Layer == configengine.LayerLocal {
++		return configengine.LocalFile(anchor, result.Module)
++	}
++	return configengine.ConfigFile(anchor, result.Module)
++}
++
++// ownWrites returns the part of the snapshot prior that a walk's own writes changed and no one has written since.
++// written holds each file the walk wrote, with the bytes it left there, or nil for a file it removed.
++// A file whose bytes on disk still equal those bytes is the walk's own write.
++// A file another process wrote after the walk is left out, so a restore keeps that process's bytes.
++// A file the walk did not write is never in the result.
++func ownWrites(prior, written map[string][]byte) map[string][]byte {
++	own := map[string][]byte{}
++	for path, left := range written {
++		before, snapshotted := prior[path]
++		if !snapshotted {
++			continue
++		}
++		current, err := os.ReadFile(path)
++		if errors.Is(err, fs.ErrNotExist) {
++			current, err = nil, nil
++		}
++		if err == nil && sameSnapshotBytes(current, left) {
++			own[path] = before
++		}
++	}
++	return own
++}
++
++// sameSnapshotBytes reports whether two snapshot entries hold the same file.
++// They do when both are absent, or both are present with equal bytes.
++func sameSnapshotBytes(a, b []byte) bool {
++	return (a == nil) == (b == nil) && bytes.Equal(a, b)
++}
++
+ // restoreConfig writes every file of a snapshot back to its prior bytes, removing the files it recorded as absent.
+ // It attempts every file and returns the failures joined, so one failed write does not skip the rest.
+ func restoreConfig(prior map[string][]byte) error {
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index dc0107c75..3640f190a 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -109,6 +109,7 @@ var intentionallyNil = map[string]string{
+ 	"SeedChild.MarkWatched":               "batten-only seam, filled by battencli",
+ 	"SeedChild.ReadRunSettings":           "batten-only seam, filled by battencli",
+ 	"SeedChild.PrepareRunSettings":        "batten-only seam, filled by battencli",
++	"SeedChild.LayLocalOverride":          "batten-only seam, filled by battencli",
+ 	"SeedChild.WriteLocalOverride":        "batten-only seam, filled by battencli",
+ 	"SeedChild.RemoveLocalOverrides":      "batten-only seam, filled by battencli",
+ 	"InnerRun.ParentLock":                 "batten-only seam, filled by battencli",
+diff --git a/internal/lymcwd/lymcwd.go b/internal/lymcwd/lymcwd.go
+index 4f98cd6bf..4c8c2318e 100644
+--- a/internal/lymcwd/lymcwd.go
++++ b/internal/lymcwd/lymcwd.go
+@@ -193,6 +193,23 @@ func anchorRelOrRoot(hubPath, name string) (string, error) {
+ 	return anchor, nil
+ }
+ 
++// MainWorktreeRoot returns the root of the main worktree of the git repository that holds dir.
++// For a linked worktree it is the worktree whose `.git` directory holds the repository's objects and refs;
++// for a main worktree it is that worktree's own root.
++// It serves a caller in a linked worktree made outside every hub, which finds the hub of its repository this way.
++// It returns ErrNotAGitRepo when dir is in no git repository, or the repository has no main worktree, as a bare one.
++func MainWorktreeRoot(dir string) (string, error) {
++	resolved, err := filepath.EvalSymlinks(dir)
++	if err != nil {
++		return "", ErrNotAGitRepo
++	}
++	_, geometry, err := dotgit.FindRoot(resolved)
++	if err != nil || filepath.Base(geometry.CommonDir) != ".git" {
++		return "", ErrNotAGitRepo
++	}
++	return filepath.Dir(geometry.CommonDir), nil
++}
++
+ // gitWorktreeRoot finds the worktree root at or above cwd in-process, as `git rev-parse --show-toplevel` does.
+ // It resolves the symlinks in cwd first, so the walk climbs the real parent directories.
+ // A cwd reached through a symlinked path then gets the same hub path and reed socket key as through its real path.
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index 377ceb2eb..73e44dbef 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -201,6 +201,8 @@
+ //
+ // ListLanded lists every archive tag that names a run, a run with an index row first, then newest tag first.
+ // A tag with no index row whose Finalize ended Done is derived from the landings join; any other is not landed.
++// That join judges no landing's freshness, so the listing blames no file.
++// The listing reads each tag's kept records in one walk.
+ // ExtractLanded writes one run's records into a new or empty directory.
+ // They are its decision record, plan, reviews, landing, drift and kept records.
+ // It writes through a sibling directory renamed onto the target, creates no symlink or submodule, and writes no ref.
+diff --git a/internal/reportengine/fake_test.go b/internal/reportengine/fake_test.go
+index d61453783..a615313f3 100644
+--- a/internal/reportengine/fake_test.go
++++ b/internal/reportengine/fake_test.go
+@@ -168,6 +168,21 @@ func (f *fakeRepo) SubdirsAtRevision(rev, dir string) ([]string, error) {
+ 	return f.directChildren(rev, dir, true)
+ }
+ 
++func (f *fakeRepo) FilesUnderDirAtRevision(rev, dir string) ([]string, error) {
++	commit, err := f.tree(rev)
++	if err != nil {
++		return nil, err
++	}
++	var names []string
++	for name := range commit.files {
++		if rest, under := strings.CutPrefix(name, dir+"/"); under {
++			names = append(names, rest)
++		}
++	}
++	sort.Strings(names)
++	return names, nil
++}
++
+ // changedPaths returns the sorted paths whose content differs between sha and its first parent;
+ // every path counts for a root commit.
+ func (f *fakeRepo) changedPaths(sha string) []string {
+diff --git a/internal/reportengine/landed.go b/internal/reportengine/landed.go
+index 19f148273..812404127 100644
+--- a/internal/reportengine/landed.go
++++ b/internal/reportengine/landed.go
+@@ -99,7 +99,8 @@ func ListLanded(src Sources) ([]LandedRun, error) {
+ 	}
+ 
+ 	if len(deriving) > 0 {
+-		report, err := Compute(src, Options{FreshDays: 1})
++		// The listing reads only which commit landed each run, so no landing is blamed for its freshness.
++		report, err := Compute(src, Options{FreshDays: 1, joinOnly: true})
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -152,37 +153,18 @@ func classifyUnindexedTag(src Sources, tag gitrepo.TagRef, slug string) (derived
+ }
+ 
+ // keptRecordsAtTag returns the sorted slash path of each file the tag's tree holds in the kept directory.
+-// Files in its subdirectories are included, at any depth.
++// Files in its subdirectories are included, at any depth, read in one walk of the tag's tree.
+ func keptRecordsAtTag(records Reader, tag gitrepo.TagRef) ([]string, error) {
+-	held, err := filesUnderDirAtTag(records, tag, filepath.ToSlash(shedrun.KeptDirRel()))
++	kept := filepath.ToSlash(shedrun.KeptDirRel())
++	files, err := records.FilesUnderDirAtRevision(tag.Commit, kept)
+ 	if err != nil {
+-		return nil, err
+-	}
+-	sort.Strings(held)
+-	return held, nil
+-}
+-
+-// filesUnderDirAtTag returns the slash path of each file the tag's tree holds under dir, at any depth, in no set order.
+-func filesUnderDirAtTag(records Reader, tag gitrepo.TagRef, dir string) ([]string, error) {
+-	files, err := records.FilesInDirAtRevision(tag.Commit, dir)
+-	if err != nil {
+-		return nil, fmt.Errorf("reportengine: list %s at %s: %w", dir, tag.Name, err)
++		return nil, fmt.Errorf("reportengine: list %s at %s: %w", kept, tag.Name, err)
+ 	}
+ 	var held []string
+ 	for _, name := range files {
+-		held = append(held, path.Join(dir, name))
+-	}
+-	subdirs, err := records.SubdirsAtRevision(tag.Commit, dir)
+-	if err != nil {
+-		return nil, fmt.Errorf("reportengine: list %s at %s: %w", dir, tag.Name, err)
+-	}
+-	for _, subdir := range subdirs {
+-		inner, err := filesUnderDirAtTag(records, tag, path.Join(dir, subdir))
+-		if err != nil {
+-			return nil, err
+-		}
+-		held = append(held, inner...)
++		held = append(held, path.Join(kept, name))
+ 	}
++	sort.Strings(held)
+ 	return held, nil
+ }
+ 
+diff --git a/internal/reportengine/landed_test.go b/internal/reportengine/landed_test.go
+index de072f686..93979cb12 100644
+--- a/internal/reportengine/landed_test.go
++++ b/internal/reportengine/landed_test.go
+@@ -49,9 +49,11 @@ func TestListLanded(t *testing.T) {
+ 		want  []wantListed
+ 	}{
+ 		{
+-			name: "a run with an index row and a derived landed run are both listed, the row first",
++			name: "a run with an index row and a derived landed run are both listed, the row first, and no landing is blamed",
+ 			setup: func(w *world) {
+ 				w.parentCommit("L1", 10, "land")
++				w.parentCommit("U1", 11, "landed by hand")
++				w.code.preImages["U1"] = map[string][]int{"a.go": {1}}
+ 				w.boardCommit("bd", 1, boardTask("derived", "", "feature"))
+ 				w.exactRun("derived", "td", 120, "L1", finalizeDone)
+ 				w.tagWith("indexed", "ti", at(100), seedText("tapestry"), statusText(w.t, "Finalize"), mergeFiles(indexRow, keptFiles()))
+@@ -109,6 +111,9 @@ func TestListLanded(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("ListLanded error = %v", err)
+ 			}
++			if len(w.code.blameCalls) != 0 {
++				t.Errorf("ListLanded blamed %+v; want no blame, since the listing judges no landing's freshness", w.code.blameCalls)
++			}
+ 			if len(runs) != len(tt.want) {
+ 				t.Fatalf("ListLanded() = %+v; want %d runs", runs, len(tt.want))
+ 			}
+diff --git a/internal/reportengine/landings.go b/internal/reportengine/landings.go
+index f4cdfc792..01a1da052 100644
+--- a/internal/reportengine/landings.go
++++ b/internal/reportengine/landings.go
+@@ -506,11 +506,12 @@ func (j *landingJoiner) applyRun(landing *Landing, claim landingClaim) {
+ }
+ 
+ // judgeFreshness rates each fix and unmapped landing by whether its modified lines mostly came from freshly landed code.
++// Under Options.joinOnly it rates none.
+ // Runs after assemble, so it also points each full run at its finished landing.
+ func (j *landingJoiner) judgeFreshness() error {
+ 	for i := range j.report.Landings {
+ 		landing := &j.report.Landings[i]
+-		if landing.Kind == LandingKindFix || landing.Kind == LandingKindUnmapped {
++		if !j.opts.joinOnly && (landing.Kind == LandingKindFix || landing.Kind == LandingKindUnmapped) {
+ 			fresh, err := j.freshnessOf(*landing)
+ 			if err != nil {
+ 				return err
+diff --git a/internal/reportengine/report.go b/internal/reportengine/report.go
+index f96469e02..955233bab 100644
+--- a/internal/reportengine/report.go
++++ b/internal/reportengine/report.go
+@@ -11,6 +11,10 @@ type Options struct {
+ 
+ 	// FreshDays is how many days a fix may trail the landing it repairs and still count as repairing fresh code.
+ 	FreshDays int
++
++	// joinOnly leaves every landing's freshness unjudged, so no landing is blamed.
++	// It serves a caller that reads only which commit landed each run.
++	joinOnly bool
+ }
+ 
+ // Selection records which branches, tips and window a report was computed over.
+diff --git a/internal/reportengine/source.go b/internal/reportengine/source.go
+index e31a44fe1..6eeb646ee 100644
+--- a/internal/reportengine/source.go
++++ b/internal/reportengine/source.go
+@@ -24,6 +24,7 @@ type Geometry struct {
+ type Reader interface {
+ 	FileAtRevision(rev, relPath string) ([]byte, error)
+ 	FilesInDirAtRevision(rev, dir string) ([]string, error)
++	FilesUnderDirAtRevision(rev, dir string) ([]string, error)
+ 	SubdirsAtRevision(rev, dir string) ([]string, error)
+ 	Log(tip string, q gitrepo.LogQuery) ([]gitrepo.LogCommit, error)
+ 	PreImageLines(sha string) (map[string][]int, error)
+diff --git a/internal/shedrecipe/entries_batten_test.go b/internal/shedrecipe/entries_batten_test.go
+index 03d8c012e..b9c46f090 100644
+--- a/internal/shedrecipe/entries_batten_test.go
++++ b/internal/shedrecipe/entries_batten_test.go
+@@ -24,10 +24,13 @@ func newTestEnvWithSeedChild(t *testing.T) Env {
+ 	t.Helper()
+ 	env := newTestEnv(t)
+ 	env.SeedChild = battenshed.SeedChildDeps{
+-		ReadBoardType:        func(context.Context) (string, error) { return "loom", nil },
+-		ChildDriver:          func(string) (string, error) { return "claude", nil },
+-		ReadRunSettings:      func(context.Context) (battenshed.RunSettings, error) { return battenshed.RunSettings{}, nil },
+-		PrepareRunSettings:   func(battenshed.RunSettings) (map[string][]byte, error) { return nil, nil },
++		ReadBoardType:      func(context.Context) (string, error) { return "loom", nil },
++		ChildDriver:        func(string) (string, error) { return "claude", nil },
++		ReadRunSettings:    func(context.Context) (battenshed.RunSettings, error) { return battenshed.RunSettings{}, nil },
++		PrepareRunSettings: func(battenshed.RunSettings) (map[string][]byte, error) { return nil, nil },
++		LayLocalOverride: func(context.Context, string, []byte, [][]byte) ([]byte, []byte, bool, error) {
++			return nil, nil, false, nil
++		},
+ 		WriteLocalOverride:   func(context.Context, string, []byte) error { return nil },
+ 		RemoveLocalOverrides: func(context.Context, []string) ([]string, error) { return nil, nil },
+ 		WriteSeed:            func(context.Context, string, string) error { return nil },
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 05769a4b5..fca588759 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -788,10 +788,13 @@ func FullEnv(t testing.TB) shedrecipe.Env {
+ 			},
+ 		},
+ 		SeedChild: battenshed.SeedChildDeps{
+-			ReadBoardType:        func(context.Context) (string, error) { return "loom", nil },
+-			ChildDriver:          func(string) (string, error) { return "claude", nil },
+-			ReadRunSettings:      func(context.Context) (battenshed.RunSettings, error) { return battenshed.RunSettings{}, nil },
+-			PrepareRunSettings:   func(battenshed.RunSettings) (map[string][]byte, error) { return nil, nil },
++			ReadBoardType:      func(context.Context) (string, error) { return "loom", nil },
++			ChildDriver:        func(string) (string, error) { return "claude", nil },
++			ReadRunSettings:    func(context.Context) (battenshed.RunSettings, error) { return battenshed.RunSettings{}, nil },
++			PrepareRunSettings: func(battenshed.RunSettings) (map[string][]byte, error) { return nil, nil },
++			LayLocalOverride: func(context.Context, string, []byte, [][]byte) ([]byte, []byte, bool, error) {
++				return nil, nil, false, nil
++			},
+ 			WriteLocalOverride:   func(context.Context, string, []byte) error { return nil },
+ 			RemoveLocalOverrides: func(context.Context, []string) ([]string, error) { return nil, nil },
+ 			WriteSeed:            func(context.Context, string, string) error { return nil },
