@@ -94,3 +94,4 @@
 {"time":"2026-12-03T14:33:43.115673849Z","id":"7d8a9e0fbae29caa","machine":"neve","actor":"operator","kind":"board-write","what":"changed T7 fabric-slug-and-broad-tests: depends_on; changed T9 reed-button-and-broad-tests: depends_on; changed T17 broad-tests-reconcile-farm: depends_on; changed T18 gate-report-drift-config-fixes: depends_on; removed T2 broad-tests-gatecli","why":""}
 {"time":"2026-12-03T14:33:44.360952527Z","id":"967f34dfb8d63f9a","machine":"neve","actor":"ly:DOBBY","slug":"broad-tests-gatecli","kind":"landing","what":"broad-tests-gatecli: landed as 65dc89da113a","why":""}
 {"time":"2026-12-03T14:35:55.700697966Z","id":"c15a7088d7484add","machine":"neve","actor":"ly:orch","slug":"drop-session-color","kind":"settle","what":"circling continue: Code-Bouncer round 1","why":""}
+{"time":"2026-12-03T14:35:57.947117798Z","id":"913eb8eb63a9ba16","machine":"neve","actor":"ly:orch","slug":"drop-session-color","kind":"settle","what":"resume","why":""}
