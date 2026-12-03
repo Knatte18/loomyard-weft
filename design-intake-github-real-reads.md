@@ -2,8 +2,6 @@
 
 `intake-github-real-reads` · Note · enhancement, board, testkit
 
-Depends on: [`prreview-real-github-test`](design-prreview-real-github-test.md)
-
 ## Seen (2026-12-03)
 
 `intake-github-stand-ins` built only the board half of its record, and its Code-Review accepted a gap unconverged: dobbyengine's intake seam tests did not move onto beamcli's real wiring.

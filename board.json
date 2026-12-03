@@ -695,30 +695,6 @@
       "record_body_sha256": "7d8007970f48be8cdc1c3fc64187179051e3cfae509a1e9cad7d61e4d3e8eb56"
     },
     {
-      "id": 2162,
-      "handle": "T3",
-      "slug": "prreview-real-github-test",
-      "title": "A network-tier test runs the PR-review verb against real GitHub when its code changes",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric",
-        "shuttle",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages",
-      "body": "## Seen (2026-12-02)\n\n`pr-review-pair-verb`'s tests hand-write GitHub's answers, so a change in how GitHub answers goes unnoticed.\nCode-Bouncer flagged it as a BLOCKING design finding (`prreview-tests-hand-write-github`); the operator accepted the gap to land the verb.\n\n## Operator decision (2026-12-02)\n\nNo recordings: a replayed answer goes stale as silently as a hand-written one.\nInstead, a test runs the verb against real GitHub, on a dedicated test repository, so it always meets GitHub's answers as they are.\nIt sits in a network tier of its own, which `Finalize` runs only when a landing touches the verb's packages:\nit catches our own faults before the merge and costs nothing otherwise.\nA change on GitHub's side shows at the next landing that touches the verb.\nTier3 is not used: it holds the LLM tests and runs only by hand.\n\n## Idea\n\n- A dedicated test repository on GitHub holding a pull request the test checks out and opens a review on.\n- One test in the network tier that runs the PR-review verb's checkout and review path against it end to end.\n- `Finalize` runs the network tier with the scope of the landing's touched packages, so the test runs only when the verb's code changed.\n- The hand-written answers stay for the fast tiers.\n",
-      "status": "done",
-      "created": "2026-12-02T17:38:21Z",
-      "revised": "2026-12-03T07:12:14Z",
-      "released": "2026-12-03T07:12:15Z",
-      "profile": "light"
-    },
-    {
       "id": 2181,
       "handle": "T1",
       "slug": "dead-warpworktreedirty",
@@ -777,9 +753,7 @@
         "testkit"
       ],
       "issues": [],
-      "depends_on": [
-        "prreview-real-github-test"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`intake-github-stand-ins` built only the board half of its record, and its Code-Review accepted a gap unconverged: dobbyengine's intake seam tests did not move onto beamcli's real wiring.\n\n- `trustServer` in `internal/hubissues/hubissues_test.go` and `GET /user` plus author logins in boardcli's `fakeInbox` are hand-written GitHub answers,\n  and no test reads issues from real GitHub.\n- `TestHubIntakeDeps_ReadsTheBoard` (`internal/beamcli/dobbyintake_integration_test.go`) drives the real `Level`, `Notes` and `EntriesCreated` seams over a board written through boardengine.\n  No beamcli test reaches `unrecordedOpenIssues`, neither its recorded-issue filter nor its trust verdicts:\n  a test feeding it hand-written `hubissues.IssueRead` values was removed in the run as a forbidden stand-in.\n- dobbyengine's `intakeHarness` keeps its List, Level, Notes, EntriesCreated and Post closures.\n  Their rows in `docs/research/no-fake-other-modules/mail-board.md` name the route: the cases move to beamcli through the exported `dobbyengine.Run`.\n  A case whose tick starts an agent also needs the real listing, one that runs an agent a recorded LLM session, and one that reads a posted line a live orch.\n\nThe trust verdict needs at least one open issue by the token's own login and one issue or comment by another account.\n\n## Idea\n\n- Once `prreview-real-github-test` has added the network tier, test the issue reads against real GitHub there,\n  `unrecordedOpenIssues`' filter and verdicts included.\n- Drive dobbyengine's intake cases through `dobbyengine.Run` over beamcli's `hubIntakeDeps` on a hubforge hub at tier1, and delete the matching `intakeHarness` closures.\n\nOpen questions for the operator before it runs:\n\n- which repository the reads run against, a dedicated test repository holding such issues or a public one asserting only fields and the verdict's shape;\n- how the test finds its token;\n- whether the hand-written servers go, or stay for the fast tiers as `prreview-real-github-test` keeps its own.\n",
@@ -872,9 +846,7 @@
         371
       ],
       "recipe": "darn",
-      "depends_on": [
-        "prreview-real-github-test"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #370](https://github.com/Knatte18/loomyard/issues/370) and [issue #371](https://github.com/Knatte18/loomyard/issues/371).\nBoth came from one Finalize halt of task `status-line-row-kind`.\n\n## Leaked-process failures get the same-head rerun\n\nA Finalize landing gate ran 39918 tests with none failed and exited 1 on one package-level failure:\na `tmuxkit: process \u003cpid\u003e left running by the package` line for `internal/beamcli`, reported as `failed outside any test`.\nThe same-head rerun excludes every package that failed outside any test, on the ground that a rerun repeats it,\nwhich holds for a build error and not for a leaked process.\nA flaky leak therefore costs a fixer attempt, or halts the run when none is left.\n\nLet the landing gate rerun a failure whose only package-level cause is a leaked process, running that package once more,\nand record it as flaky when the rerun passes.\nBuild, vet and lint failures keep their present handling.\n\n## The spent-attempts halt names what happened\n\nIn one Finalize step the fixer repaired a failing landing gate in two attempts (`end=fixed spent=2 cap=2`), and the fix review approved the range.\nThe parent branch then moved, Finalize merged it again, and the gate failed on a new, unrelated failure.\nThe run halted with `landing stop: the fixer spent every attempt of Finalize and the landing gate still fails; ... fixer commits: \u003cX\u003e..\u003cX\u003e`,\nboth ends the head after the second parent merge.\n\n- Leave the `fixer commits` clause out, or name the commits the fixer did make in this entry, when the range is empty.\n- Say in the reason that the attempts were spent on an earlier, since repaired failure when that is the case.\n- Decide whether an approved fixer range followed by a new parent merge should refill the attempts.\n",
