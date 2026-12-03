@@ -86,6 +86,17 @@ Rationale: config-version-skew is a draft task the operator has not released, an
   it counts as burning nothing until it ends or relaunches, its burn is charged to the launches active beside it, overstating their keys' rates over the rate span,
   and a task run's next fresh launch, or an orch's D12 or D13 relaunch, rebuilds the line.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - account-set-in-beam-untested (class design, severity MEDIUM, open in rounds 1)
+  - dead-orch-resumes-on-unchecked-recorded-account (class design, severity MEDIUM, open in rounds 1)
+  - detached-move-and-renew-wiring-untested (class design, severity MEDIUM, open in rounds 1)
+  - local-layer-beam-account-wins-over-account-set (class design, severity MEDIUM, open in rounds 1)
+  - merge-danger-understates-door-and-radius (class consistency, severity MEDIUM, open in rounds 1)
+  - move-relaunch-races-watcher-restart (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - tier1: beam-up relaunches an alive orch launched on `default` or on a number its letter no longer maps to, with a resume, and leaves an `auto` orch on a usable account alone (D12).
