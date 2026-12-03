@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "34a61c974f1c6d96a4a4fe6b869adb7d",
+    "sessionId": "ea3b92de-6222-4848-85c5-3986dd0d8936",
+    "engine": "claude",
+    "spawnedAt": "2026-12-03T11:01:58Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/beam-create-task-account/.lym/shuttle/58a69f4c49ac1ecae9e2b9ba45d23dd2",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/beam-create-task-account/.lym/shuttle/58a69f4c49ac1ecae9e2b9ba45d23dd2/events.jsonl",
+    "eventsOffset": 2143,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/beam-create-task-account/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/beam-create-task-account/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-03T11:03:37Z",
+    "verdict": "handed-back"
+  }
+]
