@@ -282,13 +282,13 @@
       ],
       "issues": [],
       "depends_on": [
-        "farm-dotnet-exec-denied"
+        "farm-dotnet-timing"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Idea\n\nThe farm keeps one working tree per hub, with its `obj/` and `bin/` directories, so a .NET tier run builds incrementally instead of from scratch.\n\n## Why it is apart\n\n`farm-language-seam` split it off: it is a performance step independent of correctness,\nand it touches the run-directory lifecycle and the tree store, the riskiest farm code.\nThe seam has landed (`17b00ba3a`).\nMeasure a cold .NET tier run on the farm first, and build this only if the build time dominates.\n\n## Trial result (2026-12-03, farm-dotnet-live-trial)\n\nThe live trial (`docs/research/farm-dotnet-live-trial.md`) has landed, but no farm run ran a test, so no farm build time was measured.\nBoth faults it found stand in front of this entry, which is why it waits on them:\n`farm-dotnet-exec-denied` (`dotnet` does not start on the farm) and `farm-host-silent-local` (a `shared_build` tier never reaches the farm).\nThe trial's second warm run sent no packages and almost no tree, so the farm already kept both between runs;\nre-measure the build time once a .NET tier runs on the farm before building this.\n",
       "created": "2026-12-03T11:08:43Z",
-      "revised": "2026-12-03T16:45:54Z",
+      "revised": "2026-12-03T18:01:05Z",
       "project": "farm-dotnet-proof"
     },
     {
@@ -474,6 +474,28 @@
       "body": "## Seen (2026-12-03)\n\nTwo runs released together blocked at Worktree-Create twice today, each time on the second run's claim:\n`battencli: claim the board entry of \"\u003cslug\u003e\": board: the claim was committed and its push was refused: board: a held board lock deferred the push of the commit`.\nThe other run's start held the board lock at that moment.\nThe claim commit was already made, so a hand `lym batten run \u003cslug\u003e` went on at once both times.\n\n## Idea\n\nTreat a claim whose push a held board lock deferred as committed and go on, letting the board's own push carry it,\nor wait for the lock and retry the push inside the row, so a run that starts beside another does not block.\n",
       "created": "2026-12-03T17:53:00Z",
       "revised": "2026-12-03T17:53:00Z"
+    },
+    {
+      "id": 2259,
+      "handle": "R1",
+      "slug": "farm-dotnet-timing",
+      "title": "Time a .NET tier on the farm against a local run",
+      "kind": "note",
+      "labels": [
+        "research",
+        "farm",
+        "dotnet"
+      ],
+      "issues": [],
+      "depends_on": [
+        "farm-dotnet-exec-denied"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Idea\n\nOnce `farm-dotnet-exec-denied` has landed and Septim's farm server runs the fixed build, time the lym-csharp hub's manual `tier2` from its `dotnet` dir:\n`lym gate test --wait --all --no-carry --tier 2 --host farm` twice (cold, then warm), and once with `--host local`.\nAdd the three figures to `docs/research/farm-dotnet-live-trial.md`.\n\n## Why\n\n`farm-dotnet-warm-tree` is built only if the build time dominates a farm run, and no farm run of a .NET tier has run a test yet.\nThe timing was dropped from `farm-dotnet-exec-denied`, whose branch cannot time code the installed lym and the farm do not yet run.\n",
+      "created": "2026-12-03T18:01:04Z",
+      "revised": "2026-12-03T18:01:04Z",
+      "project": "farm-dotnet-proof"
     }
   ],
   "prime_owner": "neve",
