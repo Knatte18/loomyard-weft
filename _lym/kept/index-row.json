@@ -1,0 +1,16 @@
+{
+  "slug": "lookupwindowplacement-dead",
+  "handle": "T1",
+  "title": "dobbyengine.LookupWindowPlacement is reached by no main",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "846822075d19f7189ebbfa78da6a9c4c167c81e3",
+  "landing_time": "2026-12-03T17:08:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
