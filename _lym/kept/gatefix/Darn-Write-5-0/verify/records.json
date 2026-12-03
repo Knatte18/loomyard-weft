@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "6ed28dd5dfe57d18cd118c2da63fb8fb",
+    "sessionId": "776f0227-5256-4c32-9542-2d7b847b0bd0",
+    "engine": "claude",
+    "spawnedAt": "2026-12-03T14:19:38Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/farm-dotnet-nuget-fixture/.lym/shuttle/88a3db64006aff2f83949adde6c818f1",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/farm-dotnet-nuget-fixture/.lym/shuttle/88a3db64006aff2f83949adde6c818f1/events.jsonl",
+    "eventsOffset": 2151,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-dotnet-nuget-fixture/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-dotnet-nuget-fixture/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-03T14:21:11Z",
+    "verdict": "passed"
+  }
+]
