@@ -1,0 +1,12 @@
+{
+  "verdict": "hand-on",
+  "reason": "Round 1 of Code-Review escalated with cause `decision`. It has no BLOCKING finding, the live gate is not red, and every input reads.\nF1 (consistency, LOW) is fixed: the change description's blast radius now reads `shuttle`.\nF2 (decision, LOW) asks for a choice between (a) accepting the gap, where another start's sweep can remove the orch's recorded run directory before the resume (for example after `lym orch stop`) and the resume then picks an account afresh as it did before the diff, and (b) building a keep that lasts until the resume, for example by having `stopOrch` mark the orch run as stopped and resumable.\nThe board entry asks only that the orch's resume name its run directory and that the resuming start's orphan sweep keep it, as F1 of `account-pick-admission` does. The diff does that. The record does not ask for option (b), so I cannot rule F2 in scope. Building (b) would widen the task's scope.\nThe task's scope closed at the first Code-Review round, so `lym loom decision add` takes no ruling here. Filing a board note is not one of my repair verbs. Under my rules a call that the record does not ask for goes to the parent, so I ran no verb.",
+  "question": "F2 of Code-Review round 1 (`other-starts-sweep-resume-run-dir`) is the only open call. Nothing BLOCKING is open, and F1 is fixed.\nThe board entry asks only for the resuming start's sweep keep, and the diff delivers it. When another start's sweep removes the directory first, the resume falls back to the behaviour from before the diff: it picks an account afresh.\nMy recommendation is to accept option (a) for this task. File option (b) as a board note for a new task with `lym board upsert`, kind note. Option (b) is a keep that lasts until the resume, for example `stopOrch` in `internal/orchcli/stop.go` marking the orch run stopped and resumable so that the `runOutcomeStopped` keep in `sweepOrphans` spares it. Then run `lym loom circling accept orch-resume-no-run-dir` and resume.\nDo you agree, or do you want option (b) built in this task? Building it here would widen the scope.",
+  "goto": "",
+  "verbs": [],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/orch-resume-no-run-dir/_lym/shed/orch-resume-no-run-dir/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/orch-resume-no-run-dir/_lym/shed/orch-resume-no-run-dir/arbiter/attempt-1/verdict.yaml",
+  "relaunch": ""
+}

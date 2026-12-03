@@ -159,7 +159,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/orch-resume-no-run-dir/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-03T07:45:48Z",
-      "started_at": "2026-12-03T07:45:28Z"
+      "started_at": "2026-12-03T07:45:28Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261203T074548.772493050Z-1"
     }
   ],
   "product": {
