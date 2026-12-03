@@ -1,0 +1,17 @@
+{
+  "slug": "farm-over-private-net",
+  "handle": "T9",
+  "title": "Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9a14cf816b78df06f7664910e445458352197cec",
+  "landing_time": "2026-12-03T11:04:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
