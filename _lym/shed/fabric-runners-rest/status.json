@@ -1,12 +1,12 @@
 {
   "current_producer": "Darn-Write",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "shedadapters: Darn-Write (seats): seat run: seatengine: chair wait: shuttle: gate: loomshed: verify gate: read the verify command: machine config file /home/knatte/Code/loomyard-LYMHUB/_bolt/.lym/config/gate.machine.yaml: key \"gate.farm.ssh\" is not in the gate template; way forward: remove it from the machine override; this refusal is a build skew: lym build b7ca66ce88c9, newer than the running build ab4f5385a90d, last reconciled the hub's config and may have written a value only it reads, so the config needs no fix; way forward: run the step again on the current lym binary, updating that binary first when it is older than build b7ca66ce88c9",
   "pause_requested": false,
   "activity": {
     "now": "Darn-Write",
     "last": "Drift-Expect → skipped",
-    "wait": ""
+    "wait": "shedadapters: Darn-Write (seats): seat run: seatengine: chair wait: shuttle: gate: loomshed: verify gate: read the verify command: machine config file /home/knatte/Code/loomyard-LYMHUB/_bolt/.lym/config/gate.machine.yaml: key \"gate.farm.ssh\" is not in the gate template; way forward: remove it from the machine override; this refusal is a build skew: lym build b7ca66ce88c9, newer than the running build ab4f5385a90d, last reconciled the hub's config and may have written a value only it reads, so the config needs no fix; way forward: run the step again on the current lym binary, updating that binary first when it is older than build b7ca66ce88c9"
   },
   "history": [
     {
