@@ -1,59 +1,56 @@
-# Rerun leaked-process gate failures; clearer spent Finalize fixer halt
+# Rerun leaked-process gate failures; make the spent-fixer halt accurate
 
-Two fixes to how the landing gate and its Finalize fixer handle a failure.
+## Leaked-process failures get the same-head rerun
 
-## A leaked process gets the same-head rerun
+A test package can fail with every test passing because its test main found a process the tests left running
+(`tmuxkit: process <pid> left running by the package in ...`).
+The landing gate treated that like a compile error:
+no same-head rerun, so a flaky leak cost a fixer attempt, or halted the run when none was left.
 
-A landing gate can fail with every test passed when a package's test main finds a process its tests left running.
-`tmuxkit` prints `tmuxkit: process <pid> left running by the package in <dir>: <argv>` and exits 1,
-and the gate's failure report names the package as `failed outside any test`.
-The same-head rerun skipped every such package, on the ground that a rerun repeats the failure.
-That holds for a compile error, but a leak can be flaky, so one cost a fixer attempt or halted the run.
+The gate now reruns such a package whole, once, on the same head, along with any named failed tests of the same report.
+A passing rerun lands in the flaky test failures as `tierN <package>, failed outside any test`.
 
-- `gateslot.IsLeakedProcessLine` recognises the leak line.
-  `TierRunFailures` now lists a package failed outside any test when its own output lines hold one,
-  as `tier0 <pkg>, failed outside any test`, and still refuses any other failure outside a test.
-- `gateslot.RerunTargets` reads a report like `FailedTests`, and also returns each such package as a `FailedTest` with no `Test`.
-  `FailedTests` is unchanged, so the darn verify gate's run of failed tests alone works as before.
-- `FailedTestsCall` runs a `FailedTest` with no `Test` as its whole package, in a call of its own after its tier's call of named tests.
-  `uniqueSorted` is now generic so it sorts the tiers as well.
-- `landingshed`'s `rerunTestFailure` reads its targets through `RerunTargets`.
-  A rerun that passes records the leaked package among the flaky failures, as it already does for a flaky test.
+- `gateslot.RerunTargets` is the reader the rerun uses.
+  `FailedTests` still rejects every package that failed outside any test.
+  `TierRunFailures` now lists a leaked-process package instead of refusing the report.
+- In `FailedTestsCall`, a `FailedTest` with an empty `Test` means the whole package.
+  A tier's whole packages get their own call with no `-run`.
+- A package qualifies only when its output holds a leak line and every other line is one that fails nothing:
+  go's `exit status N`, the hidden-lines count, or tmuxkit's machine-finding and remove-run-directory notes.
+  A race report, compile error or any other line beside the leak keeps the old handling,
+  as does a leak line that the report cut or hid.
+- Build, vet and lint failures are handled as before.
+- `TestAfterRun_LeftoverProcesses` asserts that `gateslot.IsLeakedProcessLine` recognises the line tmuxkit prints.
 
-Build, vet and lint failures, and a package failed outside any test for any other cause, keep their present handling.
-A `tmuxkit` integration test now asserts that `IsLeakedProcessLine` recognises the line `afterRun` prints,
-so the two copies of the format cannot drift apart.
+## The spent-attempts halt says what happened
 
-## The spent-attempts halt names what happened
+- The `fixer commits:` clause is left out when the range from the entry's baseline to HEAD is empty,
+  as it is right after a parent merge onto a fixer change that was let through.
+  It previously printed `X..X`, or `fixer commits: none` with no baseline.
+- When the attempts were all spent before the fixer's change was last let through,
+  the halt says they went to an earlier failure that has since passed, and that the gate fails again.
+  If any fixer turn was charged after that point, it says the gate still fails.
+  The new `judged_spent` field of the fixer attempt record carries the distinction.
+  A fix review rejection that resets `spent` resets it too.
+- A parent merge after an approved fixer range does **not** refill the attempts.
+  A fix review rejection still grants a fresh cap, as before.
 
-A fixer fixed a Finalize failure in its last attempt, and the fix review approved it.
-The parent then moved, and after the next merge the gate failed on a new failure.
-`rebaseAfterParentMerge` had moved the attempt record's baseline to the merged head,
-so the halt read `the fixer spent every attempt of Finalize and the landing gate still fails; ... fixer commits: <X>..<X>`.
+Closes #370
+Closes #371
 
-- `endSpent` leaves out the `fixer commits` clause when the range from the baseline to the head is empty.
-- `spentGate` carries `repairedEarlier`.
-  It is set when the attempt record's `Judged` head shows that the fixer's change was let through,
-  on the two paths that end a spent entry without running the fixer: `gateAndFix` and `failAsCulprit`.
-  The halt then reads `the fixer spent every attempt of Finalize on an earlier failure, since repaired by its change the landing let through, and the landing gate fails again`.
+## To check by hand
 
-### Design decisions
-
-- A parent merge onto a let-through fixer change does not refill the attempts.
-  `gateAndFix` already documents that a pass after the lock is taken again spends from the same attempts,
-  and a test pins it (`a second failed verify spawns the fixer on the attempts left`).
-  The cap is what bounds a row's fixer spend while the parent keeps moving.
-  So the halt now says why it fired instead.
-- An empty range leaves the clause out rather than naming earlier fixer commits.
-  The rebase overwrote the baseline that bounded them, so no range in the record names those commits any more.
-  The `Judged` clause says that they exist.
-
-## Tests
-
-- `gateslot`: new rows in `TestTierRunFailures` and `TestFailedTestsCall`, and a new `TestRerunTargets`.
-- `landingshed`: a `TestVerifyGate_RerunsATestFailureOnce` row covers a leaked package rerun whole and recorded as flaky.
-  A `TestFinalize_GateAndFixer` subtest covers a spent entry failing after a parent merge onto its let-through change.
-- `tmuxkit`: `TestAfterRun_LeftoverProcesses` checks that the leak line it prints satisfies `gateslot.IsLeakedProcessLine`.
+- Leak recognition beside other package-level causes, in `leakedOutsideAnyTest` (`internal/gateslot/runlog.go`):
+  a leak line next to another cause, such as a race report, must not earn a rerun that records the package as flaky.
+  The code requires every other line to be on the non-failing list above; confirm that list is neither too wide nor too narrow.
+  The hidden-lines count is accepted on this argument: the report keeps a package's first lines and only counts the later ones,
+  and tmuxkit prints its socket and git-entry findings before any leak line.
+  With a leak line visible, those findings and any earlier output, such as a race report, are therefore visible too.
+  After the first leak line, `afterRun` prints only further leftover-process lines and the remove-run-directory note.
+- The spent halt claiming an earlier failure after fixer turns on the current one,
+  in `gateAndFix` (`internal/landingshed/finalize.go`) and `failAsCulprit` (`internal/landingshed/finalize_batch.go`):
+  confirm that `Spent == JudgedSpent` rules this out, including on a resume after a spent halt.
+  The reset of `JudgedSpent` on a fix review rejection has no test of its own.
 
 ## Merge danger
 
