@@ -2,8 +2,6 @@
 
 `launch-waits-account-room` · Note · feature, claude, shuttle
 
-Depends on: [`account-pick-admission`](design-account-pick-admission.md)
-
 ## Seen (2026-12-03)
 
 `account-pick-admission`'s board body carried an operator decision (2026-12-02):

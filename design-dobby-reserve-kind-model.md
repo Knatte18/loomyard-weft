@@ -2,7 +2,7 @@
 
 `dobby-reserve-kind-model` · Task · bug, dobby, claude
 
-Depends on: [`account-pick-admission`](design-account-pick-admission.md), [`usage-limit-recording`](design-usage-limit-recording.md)
+Depends on: [`usage-limit-recording`](design-usage-limit-recording.md)
 
 ## Seen (2026-12-03)
 

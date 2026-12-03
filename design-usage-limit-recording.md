@@ -2,8 +2,6 @@
 
 `usage-limit-recording` · Task · enhancement, claude, gate, testkit · running · Darn-Write
 
-Depends on: [`account-pick-admission`](design-account-pick-admission.md)
-
 ## Seen (2026-12-01)
 
 `usage-limit-wait` added two stand-ins in `internal/testkit/shuttlefake/usagelimit.go`, `UsageLimitEngine` and `UsageLimitSignalEngine`.

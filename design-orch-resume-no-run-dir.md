@@ -2,8 +2,6 @@
 
 `orch-resume-no-run-dir` · Task · bug, orch · halted · Worktree-Create
 
-Depends on: [`account-pick-admission`](design-account-pick-admission.md)
-
 ## Seen (2026-12-03)
 
 `account-pick-admission`'s fixer, fixing finding F1 (a session resumed under auto names no run directory, and `Runner.start`'s orphan sweep can remove the recorded run directory before Prepare runs),

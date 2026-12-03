@@ -268,9 +268,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "account-pick-admission"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\n`usage-limit-wait` added two stand-ins in `internal/testkit/shuttlefake/usagelimit.go`, `UsageLimitEngine` and `UsageLimitSignalEngine`.\nThey answer for claudeengine's usage-limit reading, activity reading, session signals and account switch with hand-written answers,\nand gatefixer's usage-limit `TestAwait` rows run on them.\nclaudeengine's corpus holds no recording of a usage-limited turn end, so those rows cannot drive the real engine,\nand Code-Review round 2 (finding F14) offered to keep the stand-ins under a Pattern-Departure from `PATTERN-test-stand-ins`.\n\n## Real recordings exist (2026-12-02)\n\nAccount 2 hit its five-hour limit at about 13:15 UTC on 2026-12-02, and the agents then running wrote usage-limited turn ends into their transcripts,\nsuch as the session `26af5882-2ed5-45f1-a7c5-1d496f024bb2` of `loom-stop-races` under `~/.claude-account2/projects/`.\nThe turn end is an assistant line with `\"isApiErrorMessage\":true` and the text `You've hit your 5-hour limit · resets 6pm (Europe/Oslo)`.\nNo `tier3` contract test is needed to record one: no test can make an account hit its limit on demand.\n\n## Plan\n\n1. Cut the usage-limited turn end, with the few lines before it the readers need, from one of those transcripts into a claudeengine corpus case,\n   scrubbed through claudeengine's scrub so no prompt text, path under the home directory or account detail stays.\n   A corpus test reads it through `TurnEndUsageLimited`, `TurnEndActivity` and `usageLimitResetsAt` and checks the limited answer and the 18:00 Oslo reset.\n2. Check that gatefixer's tests can build a real `claudeengine.Claude` over that recording,\n   with an account file whose fixed row makes `SwitchAccount` answer false.\n   If they cannot, the run stops and names what blocks it, rather than keeping the stand-ins under a Pattern-Departure.\n3. Drive gatefixer's usage-limit `TestAwait` rows, and the session-signal rows `UsageLimitSignalEngine` serves, through the real engine,\n   and delete `internal/testkit/shuttlefake/usagelimit.go`.\n\n## Order\n\nThe claude-accounts tasks rework account files, the account switch and the pick in claudeengine,\nso this task waits on `account-pick-admission`, the last of them to change `SwitchAccount`.\nThe orch kept copies of two such transcripts in the prime's `.scratch/usage-limit-recording/`, since the account directories may be cleaned before the run starts.\n",
@@ -555,35 +553,6 @@
       "project": "gate-farm"
     },
     {
-      "id": 2151,
-      "handle": "T30",
-      "slug": "account-pick-admission",
-      "title": "Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "claude",
-        "shuttle",
-        "dobby",
-        "batten",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `claude-accounts-design`.\n\nTakes: account-forecast's admit check, candidate order, reservation record and account overview, account-task-account's pin and lookup, and account-letters' pick record\nDelivers: D10 whole: the capability's admit-and-reserve in one hold of the ledger's lock; dobby's start pass asks it before a task's run and leaves a refused task waiting; the overview names it as waiting for account room with the account and forecast; the reservation id reaches the run's first launch as its --launch id, which renews it, and the first status line call removes it; an engine without the capability is always admitted. D9's remaining steps: every fresh launch of an auto worktree picks anew over the hub's letters, or every registered number for an engine told no worktree; a run's first launch takes the reserved account while the reservation is open and the account is still a candidate; a resume stays on the account its run directory records, which the transcript lookup and transcript copy read; a resume recorded on default or an unregistered number relaunches on a freshly resolved account carrying the transcript; the usage-limit relaunch decides auto from the resolved setting; a launch writes only the row's pick record; a worktree's creation checks its setting resolves and picks nothing. The closing sweep of the account docs: claudeengine's doc.go, the beam and claude templates' comments and docs/overview.md's account passage\nExports: the relaunch on a freshly resolved account, which account-orch uses for the orch\n\nThe part changes these packages:\n\n- internal/shuttleengine/claudeengine (about 850 changed lines)\n- internal/shuttleengine (about 480 changed lines)\n- internal/dobbyengine (about 310 changed lines)\n- internal/battencli (about 140 changed lines)\n- internal/battenshed (about 60 changed lines)\n- docs/overview.md (about 40 changed lines)\n\n## Operator decision (2026-12-02)\n\nHitting an account's limit costs a cold cache on the switch: a resumed Plan-Writer with 400k tokens of context writes them all again.\nSo the pick avoids the limit while another account has room:\n\n- Every fresh launch of an auto worktree, not only a run's first, is weighed with the admit check for its kind and model:\n  an account whose forecast with this launch would reach its limit before its reset is not picked while another account admits it.\n- When no account admits a launch, it is not started:\n  a run's first launch leaves the task waiting, as D10 says, and a later launch in a run waits for account room\n  the same way, named as waiting for account room in the overview, rather than starting onto a limit.\n- A resume stays on its recorded account, as D9 says; the limit switch remains the fallback when a forecast misses.\n",
-      "status": "done",
-      "created": "2026-12-02T12:21:32Z",
-      "revised": "2026-12-02T18:48:16Z",
-      "released": "2026-12-02T12:29:16Z",
-      "profile": "light",
-      "project": "claude-accounts",
-      "discussed": true,
-      "record_body_sha256": "c455258f47c1400331c74cf7de4233de85b41f4a3fb802f0b7c00e415813408b"
-    },
-    {
       "id": 2152,
       "handle": "T31",
       "slug": "account-orch",
@@ -598,7 +567,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "account-pick-admission",
         "orch-resume-no-run-dir"
       ],
       "isolated": false,
@@ -835,9 +803,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "account-pick-admission"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission`'s fixer, fixing finding F1 (a session resumed under auto names no run directory, and `Runner.start`'s orphan sweep can remove the recorded run directory before Prepare runs),\nfound the same resume-without-run-dir defect in `internal/orchcli/start.go` `resumeOrch`, outside that review's findings.\n\n## Idea\n\nGive the orch's resume the same fix F1 gets: resume names the run directory it reattaches to, and the orphan sweep keeps it.\n",
@@ -861,7 +827,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "account-pick-admission",
         "usage-limit-recording"
       ],
       "isolated": false,
@@ -906,9 +871,7 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "account-pick-admission"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission`'s board body carried an operator decision (2026-12-02):\na later launch in a run that no account admits is not started, but waits for account room, shown in the overview.\nThe run's decision record did not carry it (D9 and D10's Bound say the opposite), and the change does not build it:\nonly dobby's run start is held, and a later fresh auto launch inside a run goes ahead on the order's fallback account.\n\n## Idea\n\nHold a fresh auto launch inside a run while no account admits it, as dobby holds a run start,\nand show that wait in the account overview beside dobby's \"waits on account room\".\n",
