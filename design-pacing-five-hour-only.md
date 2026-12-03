@@ -1,6 +1,6 @@
 # Account admission guards the five-hour window only, close to its limit
 
-`pacing-five-hour-only` · Task · bug, claude, dobby, docs · starting · Open-IDE
+`pacing-five-hour-only` · Task · bug, claude, dobby, docs · running · Record-Write
 
 ## Seen (2026-12-03)
 
