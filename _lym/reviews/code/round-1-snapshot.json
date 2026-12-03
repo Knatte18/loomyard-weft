@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "3a2c8a9dc60c72dc94a659d417890884e7010159",
+  "added_decisions": [
+    {
+      "title": "No bug fixed: the flake is the test's own race",
+      "digest": "9e98d515677f316cfdd68fcfc4f8ae3edbf9f279499785eb4b739d1bed828fa9"
+    }
+  ]
+}
