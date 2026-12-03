@@ -7,5 +7,6 @@
       "title": "This task builds the board half only; the GitHub half waits for the network tier",
       "digest": "7cd77d803c1083b241312f4a1e55b3559ca973122fc24a9f222bbb09baa38408"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
