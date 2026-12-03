@@ -1,0 +1,17 @@
+{
+  "slug": "claim-push-lock-blocks-start",
+  "handle": "T13",
+  "title": "A run claim blocks when another run start holds the board lock",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "923c116fd04489f0f0b472b7eb982175370d6efa",
+  "landing_time": "2026-12-03T19:38:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
