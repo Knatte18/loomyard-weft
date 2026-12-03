@@ -1,0 +1,4 @@
+internal/gatecli/dotnetfixture_integration_test.go
+internal/gatecli/farmattempt.go
+internal/gatecli/farmdotnet_integration_linux_test.go
+internal/gatecli/testdata/nugetfeed/README.md
