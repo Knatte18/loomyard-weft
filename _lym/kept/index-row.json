@@ -1,0 +1,17 @@
+{
+  "slug": "kwin-open-on-home-desktop",
+  "handle": "T3",
+  "title": "KDE windows open on their target desktop and fill its existing tiling",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "dd91b43a065200b94e7d68ddaaa992a096e5e0d3",
+  "landing_time": "2026-12-03T11:46:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
