@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "Land's deploy (./update-plugins.sh, which runs tools/deploy) refused with exit 1 because the main checkout /home/knatte/Code/loomyard-LYMHUB/loomyard has an untracked directory '.claude/' (git status '?? .claude/'). Evidence: Land-deploy.log line 1-2 ('working tree is dirty; commit or stash before deploying to production: ?? .claude/'); tools/deploy/main.go:192-198 dirtyError refuses any porcelain output, untracked files included. The stop is named, but a plain re-launch cannot settle it: the untracked '.claude/' stays until someone decides its fate. .claude/ holds settings.local.json, skills/ and worktrees/ (worktrees modified 09:51, after the deploy attempt started at 09:53 it was live), so removing it, committing it or gitignoring it is a scope/design choice for the run's parent or operator, not a rerun. Not a resume: no goto settles it. Not an escalate: the cause is named from what was read.",
+  "question": "Land refused production deploy because the main checkout has the untracked directory .claude/ (tools/deploy refuses any dirty tree, untracked included). Should .claude/ be gitignored, committed, or moved out of the checkout so the deploy can pass? Once the tree is clean, re-run 'lym batten run pacing-five-hour-only' from the prime. Note the deploy must also be on HEAD pushed to origin/main.",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/pacing-five-hour-only/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/pacing-five-hour-only/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}

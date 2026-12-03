@@ -94,7 +94,11 @@
       "at": "2026-12-03T08:53:31Z",
       "started_at": "2026-12-03T08:53:27Z",
       "budget_exempt": true,
-      "machine": "neve"
+      "machine": "neve",
+      "class": "unnamed",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Land/20261203T085332.210664666Z-1"
     }
   ]
 }
