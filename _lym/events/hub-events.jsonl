@@ -1,2 +1,3 @@
 {"time":"2026-12-03T13:12:47.290217712Z","id":"71cb8bb8e94c1048","machine":"neve","actor":"operator","handle":"T11","slug":"hub-event-digest","kind":"board-write","what":"replaced the decision record of T11 hub-event-digest","why":""}
 {"time":"2026-12-03T13:12:48.380349537Z","id":"9d190bfe71173ab7","machine":"neve","actor":"operator","handle":"T10","slug":"hub-event-writers","kind":"board-write","what":"replaced the decision record of T10 hub-event-writers","why":""}
+{"time":"2026-12-03T13:13:42.867166872Z","id":"1dfc1e8d6fa5c42e","machine":"neve","actor":"ly:orch","handle":"E8","slug":"broad-tests-slow-packages","kind":"board-write","what":"created E8 broad-tests-slow-packages (note)","why":""}
