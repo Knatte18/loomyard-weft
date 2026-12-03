@@ -1,6 +1,6 @@
 # Remove dead Fabric.warpWorktreeDirty
 
-`dead-warpworktreedirty` · Task · enhancement, fabric · running · Friction-Reflect
+`dead-warpworktreedirty` · Task · enhancement, fabric · done
 
 ## Seen (2026-12-02)
 
