@@ -2,7 +2,7 @@
 
 `digest-merge-and-gone-handles` · Task · bug, report
 
-Depends on: [`event-record-local-config-values`](design-event-record-local-config-values.md), [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md)
+Depends on: [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md)
 
 ## Seen (2026-12-03, a hand check of `lym report digest` after hub-event-writers landed)
 
