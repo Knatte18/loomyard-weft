@@ -729,7 +729,7 @@
       "isolated": false,
       "brief": "Repeat the 2026-11-27 stop-class count on runs landed since the fixes",
       "body": "## Seen (2026-12-03)\n\n`docs/research/autonomy/stop-classes-2026-11-27.md` counted 131 unwanted halts on one hub from 2026-11-13 to 11-27,\n62 of them review escalations.\nSeveral stop classes have had fixes since.\nAn outside review of the repository read the old count as the current state.\n\n## Idea\n\nA darn docs study repeats the count on the current build:\nthe halts of every run landed since the fixes, by the same classes, with halts per landed run as the headline figure.\nThe report names each class fixed since 11-27 and whether its count fell.\n\n## Cap\n\nThe runs landed on this hub from 2026-12-01 onward, at most 40; the report names the window it read.\n",
-      "status": "running · Drift-Baseline",
+      "status": "running · Darn-Write",
       "created": "2026-12-03T09:31:59Z",
       "revised": "2026-12-03T10:34:39Z",
       "released": "2026-12-03T10:34:39Z",
