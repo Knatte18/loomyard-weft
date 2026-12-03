@@ -916,7 +916,7 @@
       "isolated": false,
       "brief": "Set the desktop at windowAdded instead of moving the window after it shows on the active desktop",
       "body": "## Seen (2026-12-03)\n\nA Konsole window lym opens appears on the active virtual desktop first and is then moved to its target desktop.\n`internal/kwinplace` places a window only after it shows:\n`Flow.awaitWindow` (`flow.go`) polls KWin until the window appears, then waits for the parent's place, plans the desktop and runs `apply.js`.\nThe operator sees every new window pop up on the desktop they work on and then vanish to another one.\n\n## Idea\n\nOpen the window straight on its target desktop:\n\n- Plan the target desktop before the launch, from the places file and the parent's place, as far as they are known then.\n- Load a short KWin script before the launch that listens on `workspace.windowAdded`,\n  matches the new window by its pid or its unique title,\n  sets its `desktops` (and output) at once, and unloads itself.\n  KWin emits `windowAdded` when it manages the window, before its first frame shows, so the window is never seen on the active desktop.\n- The grid and the zone snap stay in the present flow after the window shows; only the desktop choice moves before the launch.\n- When the target cannot be planned before the launch, such as a parent with no place yet, the present flow stands.\n\nOpen point: whether `windowAdded` comes early enough on Plasma 6 Wayland for no frame to show on the active desktop; a short hands-on check answers it.\n",
-      "status": "running · Darn-Write",
+      "status": "draft",
       "created": "2026-12-03T08:07:31Z",
       "revised": "2026-12-03T08:10:11Z",
       "released": "2026-12-03T08:10:12Z",
