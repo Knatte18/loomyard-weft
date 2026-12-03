@@ -1,6 +1,6 @@
 # P5 Fixes: bug and enhancement notes bundled into darn tasks by package
 
-Rendered 2026-12-03 13:37 UTC; every age below is as of then.
+Rendered 2026-12-03 13:38 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`fix-wave`](design-fix-wave.md) · Age 1d · Owner `neve`
@@ -30,5 +30,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) | darn | T10 |  |  | 1h<br>1m | dobby, fabric |
-| T7 | **Pair removal mistakes a colleague branch ending in the slug for the pair own**<br>• inspectPair should tell a colleague branch knut/<slug> from the pair warp branch | [`fabric-colleague-branch-slug`](design-fabric-colleague-branch-slug.md) | darn | T25 |  |  | 31m<br>1m | fabric |
+| T7 | **Pair removal mistakes a colleague branch ending in the slug for the pair own**<br>• inspectPair should tell a colleague branch knut/<slug> from the pair warp branch | [`fabric-colleague-branch-slug`](design-fabric-colleague-branch-slug.md) | darn | T25 |  |  | 32m<br>1m | fabric |
 | T8 | **Under full autonomy the orch triages and releases bug fixes itself** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) | darn | T10 |  |  | 1h<br>1m | orch, dobby, board |

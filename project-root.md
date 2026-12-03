@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-03 13:37 UTC; every age below is as of then.
+Rendered 2026-12-03 13:38 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -28,17 +28,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **reedengine: broad flow tests in place of narrow ones** | [`broad-tests-reedengine`](design-broad-tests-reedengine.md) | darn | T2<br>T4<br>T9 |  |  | 0m<br>0m | testkit, reed |
-| T18 | **reedcli: broad flow tests in place of narrow ones** | [`broad-tests-reedcli`](design-broad-tests-reedcli.md) | darn | T2<br>T4<br>T9 |  |  | 0m<br>0m | testkit, reed |
-| T19 | **fabriccli: broad flow tests in place of narrow ones** | [`broad-tests-fabriccli`](design-broad-tests-fabriccli.md) | darn | T2<br>T4<br>T25 |  |  | 0m<br>0m | testkit, fabric |
-| T21 | **hubreconcile: broad flow tests in place of narrow ones** | [`broad-tests-hubreconcile`](design-broad-tests-hubreconcile.md) | darn | T2<br>T4 |  |  | 0m<br>0m | testkit, reconcile |
-| T22 | **farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-farmlisten`](design-broad-tests-farmlisten.md) | darn | T2<br>T4<br>T13 |  |  | 0m<br>0m | testkit, farm |
+| T17 | **reedengine: broad flow tests in place of narrow ones** | [`broad-tests-reedengine`](design-broad-tests-reedengine.md) | darn | T2<br>T4<br>T9 |  |  | 1m<br>1m | testkit, reed |
+| T18 | **reedcli: broad flow tests in place of narrow ones** | [`broad-tests-reedcli`](design-broad-tests-reedcli.md) | darn | T2<br>T4<br>T9 |  |  | 1m<br>1m | testkit, reed |
+| T19 | **fabriccli: broad flow tests in place of narrow ones** | [`broad-tests-fabriccli`](design-broad-tests-fabriccli.md) | darn | T2<br>T4<br>T25 |  |  | 1m<br>1m | testkit, fabric |
+| T21 | **hubreconcile: broad flow tests in place of narrow ones** | [`broad-tests-hubreconcile`](design-broad-tests-hubreconcile.md) | darn | T2<br>T4 |  |  | 1m<br>1m | testkit, reconcile |
+| T22 | **farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-farmlisten`](design-broad-tests-farmlisten.md) | darn | T2<br>T4<br>T13 |  |  | 1m<br>1m | testkit, farm |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **pairteardown: broad flow tests in place of narrow ones** | [`broad-tests-pairteardown`](design-broad-tests-pairteardown.md) | darn | T2<br>T4<br>T7 |  |  | 0m<br>0m | testkit, fabric |
+| T20 | **pairteardown: broad flow tests in place of narrow ones** | [`broad-tests-pairteardown`](design-broad-tests-pairteardown.md) | darn | T2<br>T4<br>T7 |  |  | 1m<br>1m | testkit, fabric |
 
 ## Research (2)
 
