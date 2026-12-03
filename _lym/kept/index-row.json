@@ -1,0 +1,17 @@
+{
+  "slug": "fabric-runners-first",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "628d65b23975cf4b36058be092cdcb4cdb6a96e2",
+  "landing_time": "2026-12-03T07:52:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
