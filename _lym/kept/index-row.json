@@ -1,0 +1,17 @@
+{
+  "slug": "account-blocked-until-stale",
+  "handle": "T5",
+  "title": "Account show prints a stale blocked-until time",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8d09da79d5e563a16a95e85df5306ccc9429b37b",
+  "landing_time": "2026-12-03T12:17:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
