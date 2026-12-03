@@ -471,18 +471,18 @@
       "isolated": false,
       "brief": "",
       "body": "## Idea\n\nOnce `farm-dotnet-exec-denied` has landed and Septim's farm server runs the fixed build, time the lym-csharp hub's manual `tier2` from its `dotnet` dir:\n`lym gate test --wait --all --no-carry --tier 2 --host farm` twice (cold, then warm), and once with `--host local`.\nAdd the three figures to `docs/research/farm-dotnet-live-trial.md`.\n\n## Why\n\n`farm-dotnet-warm-tree` is built only if the build time dominates a farm run, and no farm run of a .NET tier has run a test yet.\nThe timing was dropped from `farm-dotnet-exec-denied`, whose branch cannot time code the installed lym and the farm do not yet run.\n",
-      "status": "draft",
       "created": "2026-12-03T18:01:04Z",
       "revised": "2026-12-03T18:23:10Z",
+      "released": "2026-12-03T18:23:13Z",
       "profile": "docs",
       "project": "farm-dotnet-proof"
     },
     {
       "id": 2260,
-      "handle": "E5",
+      "handle": "T6",
       "slug": "farm-rootmode-dotnet-test",
       "title": "A test runs a .NET tier through a root-mode farm server",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "farm",
@@ -494,6 +494,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, farm-dotnet-exec-denied)\n\n`farm-dotnet-exec-denied` fixed `dotnet` not starting on the farm: the root-mode server's umask 077 left the kept toolchain closed to the separate run user.\nIts board entry asked for a tier2 test that runs a .NET tier through a farm server, and the run built none:\nevery farm test in the gate runs a non-root server whose commands run as the server's own uid, where owner bits suffice, so no such test can show this fault.\nThe fix is covered by tier0 `TestStoreToolchainOpensTheDistributionToEveryUserUnderAnyUmask` and tier1 `TestPrepareInstallDirsKeepsTheInstallDirectoryToRootAndOpensTheBinary`.\n\n## Idea\n\nAdd a test that starts a root-mode farm server with a separate run user and runs a .NET tier through it,\nafter checking which tier, if any, may run a root-mode farm on the gate host.\n",
+      "status": "draft",
       "created": "2026-12-03T18:11:29Z",
       "revised": "2026-12-03T18:11:29Z",
       "project": "farm-dotnet-proof"
