@@ -1,0 +1,3138 @@
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index 657fa1225..00c3977d0 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -111,6 +111,11 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"Files",
+ 	"IgnoredPaths",
+ 	"WorktreeTree",
++	"TreePack",
++	"treeFiles",
++	"WorktreeChanges",
++	"TakePack",
++	"CheckOutTree",
+ }
+ 
+ // gitrepoBoundaryMinScannedFiles is the vacuous-scan floor for this guard's single-directory walk of internal/gitrepo.
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 2f8f47c7a..1cccac667 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -82,13 +82,49 @@ A farm machine that is shut down when not in use needs no other handling: gate r
+ 
+ The farm dials out to the hub's listener, so the caller's machine, not the farm, takes the inbound connection.
+ `lym gate farm pair` picks the port.
+-It keeps the port `gate.farm.listen` holds when that port is free or the hub's listener holds it,
+-and otherwise writes `0.0.0.0:<port>` with a free port the kernel chose.
+-The farm is told the caller's host name and each non-loopback interface address with that port as candidates,
+-and tries them in order.
++It keeps the host `gate.farm.listen` holds, or the one `--listen` names, and `0.0.0.0` when neither names one.
++It keeps the port `gate.farm.listen` holds when that port is free on that host or the hub's listener holds it,
++and otherwise writes a free port the kernel chose.
++A listener on `0.0.0.0` answers on every interface,
++and the farm is told the caller's host name and each non-loopback interface address with that port as candidates.
++It tries them in order.
++A listener on one address answers there alone, and that address is the farm's one candidate.
+ Allow inbound TCP on that port from the farm machine in the caller's firewall.
+ Allow only that port.
+ 
++## Reaching the farm away from home
++
++The farm dials the caller, and the caller reaches the farm machine's SSH port,
++so away from the farm's network both need a route that a guest network or mobile data does not give.
++A private network such as Tailscale gives both, with no port open on any router and no dynamic DNS:
++join the farm's Windows host and the caller's machine to one tailnet.
++
++On the caller's machine, from a worktree of the hub:
++
++```
++lym gate farm pair --listen <caller's tailnet address> --ssh ssh://root@<farm's tailnet address>:2222
++```
++
++`--listen` binds the hub's listener to the caller's tailnet address alone, so the network the caller sits on cannot reach it,
++and the farm is told to dial that address alone.
++The setup script points the SSH port on every Windows address at the distribution, the tailnet address included.
++A pairing whose listen address this machine does not hold, as while the private network is down, is refused and names the address.
++While the listener cannot bind its address, every tier run stays on the caller's machine.
++Run `lym gate status` once the farm machine answers over SSH to see that the farm connected.
++
++## What a run sends
++
++The farm keeps a store of tree objects for each hub in its RAM root, and a grant names the trees the store holds.
++A run sends the tree of the worktree's commit as a pack of the objects the store lacks,
++and then the files that differ from that commit as a tar stream.
++A hub's first run sends its whole tree once, packed, and a later run sends what changed since a tree the store holds.
++No commit or history travels.
++The stores count toward the farm's cache bound, and a trim removes a hub's store whole.
++A worktree whose commit or changes git cannot read, such as one with no commit yet, is sent whole as a tar stream.
++
++A farm run whose packages ran over the package budget is run once more alone under the same lease, on the farm,
++before the lease is released.
++
+ ## What the farm installs itself
+ 
+ Setup installs nothing by hand on the farm.
+@@ -110,7 +146,8 @@ A layer's entry for a farm replaces that farm's whole tier mapping from the laye
+ lym config gate --layer machine --set farm.tier_parallel.<farm machine>.tier1=8
+ ```
+ 
+-A run that falls back to the caller's machine, or is rerun there, keeps the caller's own settings.
++A run that falls back to the caller's machine, or is rerun there after the farm gave no verdict,
++keeps the caller's own settings.
+ 
+ ## When the server refuses to start
+ 
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index f1b92c2ef..9d5d0124e 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -55,11 +55,13 @@
+ // A run whose buffer passes its bound is cancelled, so one stalled client never stalls the connection.
+ // A lost connection ends every run on it with no result.
+ // A run whose tree was still being sent is refused instead, since the farm had started nothing of it.
++// A lease outlives a run that ended with a result.
++// The gate call may send a follow-up run under it, which the farm runs on the same slots.
+ //
+ // # Gate calls
+ //
+ // Gate calls reach the farm only through the listener's unix socket, in the farm directory.
+-// The socket carries farmwire.SocketMessage values as JSON, one lease and its run per connection.
++// The socket carries farmwire.SocketMessage values as JSON, one lease per connection and its runs one after another.
+ // A call whose protocol version differs is refused, as is one with no farm that can take it.
+ // A call that closes its connection cancels its lease or run.
+ // A socket path past the system's limit leaves the listener holding its farm with no socket.
+@@ -67,7 +69,8 @@
+ // # Drain
+ //
+ // A listener told to drain refuses new leases and ends once no run is active.
+-// A lease not yet granted, a grant with no run request and a run whose tree has not ended are refused at once.
++// A lease not yet granted, a grant with no run under way and a run whose tree has not ended are refused at once.
++// So is a follow-up run asked for once the drain began.
+ // None of them loses a started run, since the farm starts nothing before the tree ends.
+ // A run whose tree has ended goes on until the farm or its call ends it.
+ //
+diff --git a/internal/farmlisten/drain.go b/internal/farmlisten/drain.go
+index 573162b07..c49d4a91c 100644
+--- a/internal/farmlisten/drain.go
++++ b/internal/farmlisten/drain.go
+@@ -23,7 +23,7 @@ const (
+ type clientPhase int
+ 
+ const (
+-	// clientLeasing waits for its grant, or holds one and has sent no run request.
++	// clientLeasing waits for its grant, or holds one with no run under way.
+ 	clientLeasing clientPhase = iota
+ 	// clientUploading has sent its run request and not yet the whole tree.
+ 	clientUploading
+@@ -176,6 +176,19 @@ func (h *hub) uploaded(client *socketClient) bool {
+ 	return true
+ }
+ 
++// runEnded marks client's run as over, so client holds its grant with no run until it sends another.
++// A client a drain has turned down stays uncounted.
++func (h *hub) runEnded(client *socketClient) {
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	if _, counted := h.clients[client]; !counted {
++		return
++	}
++	h.clients[client] = clientLeasing
++	h.record.ActiveRuns = h.activeRuns()
++	h.writeRecord()
++}
++
+ // leave stops counting client; later calls do nothing.
+ func (h *hub) leave(client *socketClient) {
+ 	h.mu.Lock()
+diff --git a/internal/farmlisten/relay.go b/internal/farmlisten/relay.go
+index 36b864b01..6077e2999 100644
+--- a/internal/farmlisten/relay.go
++++ b/internal/farmlisten/relay.go
+@@ -1,4 +1,4 @@
+-// relay.go holds one run's relay between a gate client and the held farm, from the lease to the run's end.
++// relay.go holds one lease's relay between a gate client and the held farm, from the lease to the end of its last run.
+ 
+ package farmlisten
+ 
+@@ -29,8 +29,8 @@ func (w farmSendWriter) Write(p []byte) (int, error) {
+ 	return n, err
+ }
+ 
+-// runRelay is one run on the held farm.
+-// It sends the run to the farm and hands the run's output to the gate client.
++// runRelay is one lease on the held farm, and the runs under it one after another.
++// It sends each run to the farm and hands the run's output to the gate client.
+ // It buffers what the client has not yet taken, so a client that stalls never stalls the farm's connection.
+ type runRelay struct {
+ 	hub    *hub
+@@ -41,7 +41,7 @@ type runRelay struct {
+ 	answer chan farmwire.LeaseAnswer
+ 	// more is signalled when the buffer or the farm's end has something for the client.
+ 	more chan struct{}
+-	// over is closed once nothing further reaches the client.
++	// over is closed once nothing further of the current run reaches the client; rerun makes it anew.
+ 	over chan struct{}
+ 
+ 	// mu guards the fields below.
+@@ -225,9 +225,18 @@ func (r *runRelay) receive(frame farmwire.Frame) {
+ 	r.close()
+ }
+ 
++// rerun readies the relay for a follow-up run, once the client has the whole output of the run before.
++func (r *runRelay) rerun() {
++	r.mu.Lock()
++	r.over = make(chan struct{})
++	r.closed, r.ended, r.result = false, false, nil
++	r.mu.Unlock()
++	go r.drain()
++}
++
+ // end takes the farm's end of the run, whose body is the run's result, or empty for a run that has none.
++// The relay stays on its farm, since the lease outlives the run.
+ func (r *runRelay) end(body []byte) {
+-	r.hub.forget(r)
+ 	var result *farmwire.RunResult
+ 	// The output still buffered reaches the client with or without a result.
+ 	if len(body) > 0 {
+diff --git a/internal/farmlisten/relay_test.go b/internal/farmlisten/relay_test.go
+index e45791a41..e40f5ef20 100644
+--- a/internal/farmlisten/relay_test.go
++++ b/internal/farmlisten/relay_test.go
+@@ -40,7 +40,7 @@ func TestLeaseOfAFarmOfAnotherProtocolIsRefused(t *testing.T) {
+ 	if relay != nil || err == nil {
+ 		t.Fatalf("lease() = %+v, %v; want a refusal", relay, err)
+ 	}
+-	for _, want := range []string{"speaks protocol 1", "this listener protocol 5", "`lym gate farm pair`"} {
++	for _, want := range []string{"speaks protocol 1", "this listener protocol 6", "`lym gate farm pair`"} {
+ 		if !strings.Contains(err.Error(), want) {
+ 			t.Errorf("lease() error = %q; want it to name %q", err, want)
+ 		}
+diff --git a/internal/farmlisten/socket.go b/internal/farmlisten/socket.go
+index e56a0f441..199b5f8e4 100644
+--- a/internal/farmlisten/socket.go
++++ b/internal/farmlisten/socket.go
+@@ -1,5 +1,5 @@
+ // socket.go serves the unix socket that gate calls reach the farm through:
+-// each connection carries one lease and its run.
++// each connection carries one lease and the runs under it, one after another.
+ 
+ package farmlisten
+ 
+@@ -110,7 +110,7 @@ func (c *socketClient) finish(result *farmwire.RunResult) {
+ 	}
+ }
+ 
+-// serveClient leases a run for the gate call on conn, relays the run, and closes conn.
++// serveClient leases slots for the gate call on conn, relays each run the call sends under the lease, and closes conn.
+ // A call that closes its end cancels its lease or run.
+ func (h *hub) serveClient(ctx context.Context, conn net.Conn) {
+ 	var reading sync.WaitGroup
+@@ -186,55 +186,62 @@ func (h *hub) serveClient(ctx context.Context, conn net.Conn) {
+ 		return
+ 	}
+ 
+-	var start farmwire.SocketMessage
+-	select {
+-	case start = <-messages:
+-	case <-h.draining.Done():
+-		client.refuse(h.drainRefusal())
+-		return
+-	case <-relay.done():
+-		// Nothing has run yet, so a farm lost here refuses the lease.
+-		if relay.farmLost() {
++	// A run that ends with a result leaves the lease held, and the call may send a follow-up run under it.
++	for followUp := false; ; followUp = true {
++		var start farmwire.SocketMessage
++		select {
++		case start = <-messages:
++		case <-h.draining.Done():
++			client.refuse(h.drainRefusal())
++			return
++		case <-relay.farm.lost:
++			// Nothing of the next run has run, so a farm lost here refuses the lease.
+ 			client.refuse(fmt.Sprintf("the connection to the farm on %s was lost before the run started", relay.farm.farm.Machine))
+ 			return
++		case <-ctx.Done():
++			return
+ 		}
+-		client.finish(nil)
+-		return
+-	case <-ctx.Done():
+-		return
+-	}
+-	if start.Kind != farmwire.FrameRunStart || start.RunRequest == nil {
+-		logger.Warn("farmlisten: a gate call's message after its grant is no run request", "kind", start.Kind)
+-		return
+-	}
+-	if !h.startRelaying(client) {
+-		client.refuse(h.drainRefusal())
+-		return
+-	}
+-	// The run uses the Go version the farm was provisioned with.
+-	start.RunRequest.GoVersion = h.opts.Provision.GoVersion
+-	err = relay.start(*start.RunRequest, func(tree io.Writer) error {
+-		return h.relayTree(ctx, client, messages, tree)
+-	})
+-	if err != nil {
+-		logger.Debug("farmlisten: a run did not start", "run", relay.id, "err", err)
+-		if h.draining.Err() != nil {
++		if start.Kind != farmwire.FrameRunStart || start.RunRequest == nil {
++			logger.Warn("farmlisten: a gate call's message after its grant is no run request", "kind", start.Kind)
++			return
++		}
++		if h.draining.Err() != nil || !h.startRelaying(client) {
+ 			client.refuse(h.drainRefusal())
+ 			return
+ 		}
+-		// The farm starts nothing before the tree ends, so a farm lost until then refuses the lease.
+-		if errors.Is(err, errFarmSend) || relay.farmLost() {
+-			client.refuse(fmt.Sprintf("the connection to the farm on %s was lost before the run started: %v",
+-				relay.farm.farm.Machine, err))
++		if followUp {
++			relay.rerun()
++		}
++		// The run uses the Go version the farm was provisioned with.
++		start.RunRequest.GoVersion = h.opts.Provision.GoVersion
++		err = relay.start(*start.RunRequest, func(tree io.Writer) error {
++			return h.relayTree(ctx, client, messages, tree)
++		})
++		if err != nil {
++			logger.Debug("farmlisten: a run did not start", "run", relay.id, "err", err)
++			if h.draining.Err() != nil {
++				client.refuse(h.drainRefusal())
++				return
++			}
++			// The farm starts nothing before the tree ends, so a farm lost until then refuses the lease.
++			if errors.Is(err, errFarmSend) || relay.farmLost() {
++				client.refuse(fmt.Sprintf("the connection to the farm on %s was lost before the run started: %v",
++					relay.farm.farm.Machine, err))
++				return
++			}
++			client.finish(nil)
++			return
++		}
++		select {
++		case <-relay.done():
++		case <-ctx.Done():
+ 			return
+ 		}
+-		client.finish(nil)
+-		return
+-	}
+-	select {
+-	case <-relay.done():
+ 		client.finish(relay.result)
+-	case <-ctx.Done():
++		if relay.result == nil {
++			return
++		}
++		h.runEnded(client)
+ 	}
+ }
+ 
+diff --git a/internal/farmlisten/socket_integration_linux_test.go b/internal/farmlisten/socket_integration_linux_test.go
+index 9283b3e51..61f393f3f 100644
+--- a/internal/farmlisten/socket_integration_linux_test.go
++++ b/internal/farmlisten/socket_integration_linux_test.go
+@@ -163,6 +163,32 @@ func TestSocketWithAFarm(t *testing.T) {
+ 		waitState(t, farm.Paths, func(s farmlisten.State) bool { return s.ActiveRuns == 0 })
+ 	})
+ 
++	t.Run("AFollowUpRunRunsOnTheSlotsOfItsLease", func(t *testing.T) {
++		t.Parallel()
++		farm := startFarm(t, 1)
++		lease := grantedLease(t, farm)
++		var first, second bytes.Buffer
++		if got := outcomeOf(t, runLease(lease, "echo one", emptyTree, &first)); got.err != nil || !got.ok || strings.TrimSpace(first.String()) != "one" {
++			t.Fatalf("first Run() = %+v with output %q; want its result after one", got, first.String())
++		}
++		queued := askLease(context.Background(), farm.Paths.Socket)
++		waitState(t, farm.Paths, holds(1, 1))
++
++		got := outcomeOf(t, runLease(lease, "echo two; exit 4", emptyTree, &second))
++
++		if got.err != nil || !got.ok || got.result.ExitCode != 4 || strings.TrimSpace(second.String()) != "two" {
++			t.Errorf("follow-up Run() = %+v with output %q; want exit 4 after two", got, second.String())
++		}
++		if err := lease.Release(); err != nil {
++			t.Errorf("Release() error = %v", err)
++		}
++		next := outcomeOf(t, queued)
++		if next.err != nil {
++			t.Fatalf("queued RequestFarmLease() error = %v; want the grant once the lease is released", next.err)
++		}
++		next.lease.Release()
++	})
++
+ 	t.Run("AFailingTreeEndsTheRunWithItsError", func(t *testing.T) {
+ 		t.Parallel()
+ 		farm := startFarm(t, 1)
+diff --git a/internal/farmlisten/socket_test.go b/internal/farmlisten/socket_test.go
+index 27e805247..74cb2762d 100644
+--- a/internal/farmlisten/socket_test.go
++++ b/internal/farmlisten/socket_test.go
+@@ -92,8 +92,8 @@ func TestSocket(t *testing.T) {
+ 
+ 		answer := message.LeaseAnswer
+ 		if answer == nil || answer.Granted || !strings.Contains(answer.Refusal, "protocol 1") ||
+-			!strings.Contains(answer.Refusal, "protocol 5") {
+-			t.Errorf("answer = %+v; want a refusal naming protocols 1 and 5", answer)
++			!strings.Contains(answer.Refusal, "protocol 6") {
++			t.Errorf("answer = %+v; want a refusal naming protocols 1 and 6", answer)
+ 		}
+ 	})
+ 
+diff --git a/internal/farmlisten/state_test.go b/internal/farmlisten/state_test.go
+index 19e4f84e1..210d82337 100644
+--- a/internal/farmlisten/state_test.go
++++ b/internal/farmlisten/state_test.go
+@@ -31,7 +31,7 @@ func TestDownReason(t *testing.T) {
+ 		{"Draining", farmlisten.State{Farms: connected, Draining: true, DrainCause: "a new binary"}, true,
+ 			"draining: a new binary; way forward: once it has ended, a later `lym gate test` call starts a new listener"},
+ 		{"SocketCause", farmlisten.State{Farms: connected, SocketCause: "no socket"}, true, "no socket"},
+-		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol 5"},
++		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol 6"},
+ 		{"AFailedInstall", farmlisten.State{Farms: down}, true, "the farm on septim takes no run of this hub: the farm could not install jq"},
+ 		{"AnUpdateOfAFarmOfAnotherProtocol", farmlisten.State{Farms: updating}, true, "takes no run of this hub: the farm runs lymfarm build aaaa"},
+ 		{"Up", farmlisten.State{Farms: connected}, true, ""},
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index c01b9d6e1..549b53639 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -58,12 +58,14 @@ type waitingLease struct {
+ 	run     *callerRun
+ }
+ 
+-// callerRun is one run of a connection, from its lease request until what it holds is released.
++// callerRun is one lease of a connection and the runs under it, from its lease request until what it holds is released.
+ type callerRun struct {
+-	// dir is the run's directory, zero until the lease is granted.
++	// dir is the lease's run directory, zero until the lease is granted.
+ 	dir runDir
+-	// cancel ends the run's session, nil until the run started.
++	// cancel ends the session of the run under way, nil while no run is under way.
+ 	cancel context.CancelFunc
++	// over is set once the caller cancelled the lease during a run, whose end then releases what the lease holds.
++	over bool
+ }
+ 
+ // serveRuns answers the caller's leases and runs its runs until the connection ends, and returns why it did.
+@@ -321,7 +323,8 @@ func (c *connection) queueLease(request farmwire.LeaseRequest, run *callerRun) {
+ }
+ 
+ // answerLease sends the scheduler's answer to run's request.
+-// A grant comes with a new run directory and the modules of the request the root's module cache lacks.
++// A grant comes with a new run directory, the modules of the request the root's module cache lacks,
++// and the trees the hub's tree store holds.
+ func (c *connection) answerLease(run *callerRun, request farmwire.LeaseRequest, answer farmwire.LeaseAnswer) {
+ 	answer.Machine = c.dialer.opts.Machine
+ 	var dir runDir
+@@ -333,6 +336,7 @@ func (c *connection) answerLease(run *callerRun, request farmwire.LeaseRequest,
+ 			answer.Granted, answer.Slots, answer.Refusal = false, 0, err.Error()
+ 		} else {
+ 			answer.MissingModules = missingModules(moduleDownloads(c.dialer.root.dir), request.Modules)
++			answer.Trees = c.dialer.trees.held()
+ 		}
+ 		dir = created
+ 	}
+@@ -355,8 +359,10 @@ func (c *connection) answerLease(run *callerRun, request farmwire.LeaseRequest,
+ 	c.send(farmwire.FrameLeaseAnswer, answer.RunID, answer)
+ }
+ 
+-// startRun starts the session of the granted run runID, whose tree the run's data frames then carry.
+-// A start of a run that holds no grant, or of one already started, is ignored.
++// startRun starts a session of the granted lease runID, whose tree the run's data frames then carry.
++// A lease whose earlier run ended starts a follow-up run in the same directory.
++// A start of a lease the farm no longer holds ends that run with no result, so the caller never waits on it.
++// A start of a lease that holds no grant, or of one whose run is under way, is ignored.
+ func (c *connection) startRun(runID uint32, body []byte) {
+ 	var request farmwire.RunRequest
+ 	if err := json.Unmarshal(body, &request); err != nil {
+@@ -369,7 +375,12 @@ func (c *connection) startRun(runID uint32, body []byte) {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	run := c.runs[runID]
+-	if run == nil || run.dir.path == "" || run.cancel != nil {
++	if run == nil {
++		// Sent aside, since a send can block on the peer.
++		c.dialer.running.Go(func() { c.sendRunEnd(runID, farmwire.RunResult{}, false) })
++		return
++	}
++	if run.dir.path == "" || run.cancel != nil {
+ 		return
+ 	}
+ 	ctx, cancel := context.WithCancel(c.ctx)
+@@ -387,13 +398,8 @@ func (c *connection) startRun(runID uint32, body []byte) {
+ 		modules: moduleCacheDir(c.dialer.root.dir),
+ 		freeMB:  c.dialer.sched.freeMB,
+ 		after:   c.dialer.opts.After,
+-		release: func() {
+-			c.mux.Unregister(runID)
+-			c.mu.Lock()
+-			delete(c.runs, runID)
+-			c.mu.Unlock()
+-			c.dialer.sched.release(c.caller, runID)
+-		},
++		trees:   c.dialer.trees,
++		release: func(emptied bool) { c.endRun(runID, run, emptied) },
+ 	}
+ 	c.dialer.running.Go(func() {
+ 		defer cancel()
+@@ -403,8 +409,30 @@ func (c *connection) startRun(runID uint32, body []byte) {
+ 	})
+ }
+ 
+-// cancelRun ends the run runID.
+-// A started run's session releases what it holds; any other run's directory and slots are released here.
++// endRun takes back the lease runID once the session of its run has ended.
++// emptied says whether the session emptied the run directory.
++// A lease the caller cancelled meanwhile has its directory and slots released.
++// So does one whose connection ended, or whose directory was not emptied.
++// Any other keeps them for a follow-up run.
++func (c *connection) endRun(runID uint32, run *callerRun, emptied bool) {
++	c.mux.Unregister(runID)
++	c.mu.Lock()
++	over := run.over || c.ctx.Err() != nil || !emptied
++	if over {
++		delete(c.runs, runID)
++	} else {
++		run.cancel = nil
++	}
++	c.mu.Unlock()
++	if over {
++		c.removeRunDir(run.dir)
++		c.dialer.sched.release(c.caller, runID)
++	}
++}
++
++// cancelRun ends the lease runID.
++// A run under way is ended, and its end releases what the lease holds;
++// otherwise the lease's directory and slots are released here.
+ func (c *connection) cancelRun(runID uint32) {
+ 	c.mu.Lock()
+ 	run := c.runs[runID]
+@@ -412,9 +440,10 @@ func (c *connection) cancelRun(runID uint32) {
+ 		c.mu.Unlock()
+ 		return
+ 	}
+-	if run.cancel != nil {
++	if cancel := run.cancel; cancel != nil {
++		run.over = true
+ 		c.mu.Unlock()
+-		run.cancel()
++		cancel()
+ 		return
+ 	}
+ 	delete(c.runs, runID)
+@@ -423,7 +452,7 @@ func (c *connection) cancelRun(runID uint32) {
+ 	c.dialer.sched.cancel(c.caller, runID)
+ }
+ 
+-// removeRunDir removes the directory of a run that never started; a zero dir is no directory.
++// removeRunDir removes the run directory of a lease that ended; a zero dir is no directory.
+ func (c *connection) removeRunDir(dir runDir) {
+ 	if err := dir.remove(); err != nil {
+ 		logger.Warn("farmserve: a run directory is left behind", "dir", dir.path, "err", err)
+diff --git a/internal/farmserve/connection_test.go b/internal/farmserve/connection_test.go
+index e0876e106..97f25bceb 100644
+--- a/internal/farmserve/connection_test.go
++++ b/internal/farmserve/connection_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"net"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -87,6 +88,58 @@ func receiveEach(t *testing.T, conn *farmwire.Conn, types ...farmwire.FrameType)
+ 	return got
+ }
+ 
++func TestEndRunKeepsTheLeaseOnlyWhenTheDirectoryWasEmptied(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name        string
++		emptied     bool
++		wantHolders int
++		wantKnown   bool
++	}{
++		{"ADirectoryThatWasEmptied", true, 1, true},
++		{"ADirectoryThatWasNotEmptied", false, 0, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			farmEnd, _ := callerPair(t)
++			c := connectionOn(farmEnd, &machine{})
++			c.mux = farmwire.NewMux(farmEnd)
++			c.dialer.sched = newScheduler(1, &fakeRoot{free: 1 << 20}, time.Now)
++			c.dialer.sched.request(c.caller, farmwire.LeaseRequest{RunID: 1}, func(farmwire.LeaseAnswer) {})
++			run := &callerRun{cancel: func() {}}
++			c.runs[1] = run
++
++			c.endRun(1, run, tt.emptied)
++
++			if _, known := c.runs[1]; known != tt.wantKnown {
++				t.Errorf("lease known after endRun(emptied %v) = %v; want %v", tt.emptied, known, tt.wantKnown)
++			}
++			if held := c.dialer.sched.report().Holders; len(held) != tt.wantHolders {
++				t.Errorf("holders after endRun(emptied %v) = %+v; want %d", tt.emptied, held, tt.wantHolders)
++			}
++		})
++	}
++}
++
++func TestStartRunOfALeaseTheFarmNoLongerHoldsEndsWithNoResult(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	farmEnd, callerEnd := callerPair(t)
++	c := connectionOn(farmEnd, &machine{})
++	// A start that gets no answer fails the test at this bound instead of hanging it.
++	stop := time.AfterFunc(10*time.Second, func() { callerEnd.Close() })
++	defer stop.Stop()
++
++	c.startRun(7, []byte("{}"))
++
++	frame := receiveEach(t, callerEnd, farmwire.FrameRunEnd)[farmwire.FrameRunEnd]
++	if frame.RunID != 7 || len(frame.Body) != 0 {
++		t.Errorf("run end = run %d with body %q; want run 7 with an empty body", frame.RunID, frame.Body)
++	}
++}
++
+ func TestBeginProvisionRefusesWhatItCannotMeet(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/farmserve/dial.go b/internal/farmserve/dial.go
+index c218cc31c..67a64351c 100644
+--- a/internal/farmserve/dial.go
++++ b/internal/farmserve/dial.go
+@@ -42,6 +42,8 @@ type dialer struct {
+ 	updates *updater
+ 	// root holds the run directories; nil when the server has none, and then sched grants nothing.
+ 	root *ramRoot
++	// trees is the hub's store of tree objects in root; nil when root is.
++	trees *treeStore
+ 	// connections counts the connections served.
+ 	connections int
+ 	// running counts the goroutines of the connections' runs, which may outlast their connection.
+@@ -51,10 +53,14 @@ type dialer struct {
+ // newDialer returns the dial loop state of pairing, whose runs take sched's slots and root's directories.
+ // Its caller's Provisions are met on machine, and its updates taken by updates.
+ func newDialer(opts Options, sched *scheduler, root *ramRoot, machine *machine, updates *updater, pairing farmwire.Pairing) *dialer {
+-	return &dialer{
++	d := &dialer{
+ 		opts: opts, hub: pairing.Hub, pairing: pairing, token: pairingToken(pairing),
+ 		sched: sched, root: root, machine: machine, updates: updates,
+ 	}
++	if root != nil {
++		d.trees = newTreeStore(root.dir, pairing.Hub)
++	}
++	return d
+ }
+ 
+ // rememberPackages keeps named as the packages the next Hello reports on.
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 69ad46056..e268f5dd2 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -66,7 +66,7 @@
+ // A tmpfs a killed server left mounted there is resized and reused.
+ // Everything in it but the prebuilt binaries and the Go caches is removed.
+ // A resize below what it holds is refused by the kernel and leaves the old size.
+-// Each run has a directory of its own in the root, deleted whole when the run is over.
++// Each lease has a directory of its own in the root, emptied when a run under it ends and deleted when the lease ends.
+ // A server that cannot mount the root, such as one not run as root, serves without it.
+ // A hard core file size limit below 1 stops it first, except in the test-only non-root mode.
+ // Once the root is ready, the server's log lines and its runners' standard error go to a file in it.
+@@ -107,7 +107,8 @@
+ // A request waits behind those of a higher priority and those of its own that arrived before it.
+ // It is granted once it is first and its slots are free, and a grant comes with a new run directory.
+ // A farm with no RAM root refuses instead of granting.
+-// The Go build and module caches, the prebuilt binaries and the log share one bound, DefaultCacheBoundMB by default.
++// The Go build and module caches, the prebuilt binaries, the hubs' tree stores and the log share one bound.
++// The bound is DefaultCacheBoundMB by default.
+ // A grant that finds them over it holds every new grant until no run holds slots.
+ // So does a grant that finds the root's free space under its floor.
+ // The queue report names the hold meanwhile.
+@@ -115,9 +116,11 @@
+ // It never removes a binary a live process runs.
+ // A file's last use is its modification time, which Go's build cache and the prebuilt binaries set on a use.
+ // A module the module cache holds extracted is one item, removed whole, and the log is emptied in place.
++// A hub's tree store is one item too, removed whole, and its last use is when it last took a tree.
+ // Bound: an extracted module counts as used when it was extracted, since Go marks no later use of it.
+ // After the trim a root whose free space is still under its floor answers busy; any other is granted.
+ // A grant names the modules of the request that the module cache's download directory lacks.
++// It also names the trees the hub's tree store holds whole, the newest of them first.
+ // A module needed whole lacks its go.mod or its zip there; any other lacks its go.mod.
+ // Each caller is sent the queue's state when it connects and whenever it changes.
+ //
+@@ -146,11 +149,17 @@
+ //
+ // # Runs
+ //
+-// A started run's data frames are the tar stream of its tree, ended by an empty run end frame.
++// A started run's data frames carry its tree, ended by an empty run end frame.
+ // They are spooled to disk, so an unpack that lags never holds back the other runs' frames.
+ // When the request names a module stream, that stream comes first, of the length it names.
+ // Its files are kept in the module cache's download directory, and a file the cache holds already stays.
+ // A module stream that holds anything but a module version's files, or ends short, refuses the tree.
++// A request that names no base tree sends the tar stream of the whole tree next.
++// One that names a base tree sends a pack of tree objects next, which the hub's tree store keeps.
++// The base tree is then checked out of the store, which lists it as held from then on.
++// The paths the request names as removed are removed,
++// and a tar stream of the files that differ is unpacked over the tree.
++// Each hub's tree store is a repository under the RAM root's tree store directory, and it holds no commit.
+ // The unpack writes only below the run's tree, whatever the stream holds, and the tree becomes an empty repository.
+ // A runner then runs the request, and its result is the body of the run end frame the farm sends.
+ // A run that has no result gets an empty one: its tree was refused, its runner did not start or gave none,
+@@ -158,7 +167,9 @@
+ // A cancel, a lost connection or an overdue runner kills the runner, which is the init of its PID namespace.
+ // That ends every process in the namespace, whatever group or environment it has.
+ // The runner's end is waited for, and the kernel ends it only once its namespace is empty;
+-// only then are the run directory removed and the slots released.
++// only then is the run directory emptied.
++// The lease then keeps its slots and directory, and a further run request of it runs there as a follow-up run.
++// The caller's cancel of the lease, or the end of its connection, removes the directory and releases the slots.
+ //
+ // # Runner
+ //
+diff --git a/internal/farmserve/ramroot.go b/internal/farmserve/ramroot.go
+index 6e7aa4a82..204a6025a 100644
+--- a/internal/farmserve/ramroot.go
++++ b/internal/farmserve/ramroot.go
+@@ -27,7 +27,7 @@ const (
+ // ramRoot is a directory with a tmpfs mounted at it, which holds the files of the server's runs.
+ type ramRoot struct {
+ 	dir string
+-	// boundMB bounds what the Go caches, the prebuilt binaries and the log hold together, in MB.
++	// boundMB bounds what the Go caches, the prebuilt binaries, the hubs' tree stores and the log hold together, in MB.
+ 	boundMB int64
+ 	// owner is the run user, who owns the directories every run shares; nil leaves them the server's.
+ 	owner *RunUser
+@@ -83,7 +83,7 @@ func (n noRoot) freeMB() (int64, error) { return 0, n.err() }
+ func (n noRoot) err() error { return fmt.Errorf("farmserve: no RAM root at %q", n.dir) }
+ 
+ // sweep removes what an earlier server's runs left in the root.
+-// The prebuilt binaries and the Go caches stay.
++// The prebuilt binaries, the Go caches and the hubs' tree stores stay.
+ func (r *ramRoot) sweep() error {
+ 	entries, err := os.ReadDir(r.dir)
+ 	if err != nil {
+@@ -91,7 +91,7 @@ func (r *ramRoot) sweep() error {
+ 	}
+ 	var failures []error
+ 	for _, entry := range entries {
+-		if slices.Contains(sharedDirNames(), entry.Name()) {
++		if slices.Contains(sharedDirNames(), entry.Name()) || entry.Name() == lymdirs.FarmTreeStoreDirName {
+ 			continue
+ 		}
+ 		failures = append(failures, os.RemoveAll(filepath.Join(r.dir, entry.Name())))
+@@ -135,18 +135,43 @@ func (r *ramRoot) newRun() (runDir, error) {
+ 		if err != nil {
+ 			return runDir{}, fmt.Errorf("farmserve: create a run directory: %w", err)
+ 		}
+-		for _, child := range []string{
+-			lymdirs.FarmRunTreeName, lymdirs.FarmRunPoolName, lymdirs.FarmRunHomeName, lymdirs.FarmRunTmpName,
+-		} {
+-			if err := os.Mkdir(filepath.Join(run.path, child), 0o700); err != nil {
+-				return runDir{}, errors.Join(fmt.Errorf("farmserve: create a run directory: %w", err), run.remove())
+-			}
++		if err := run.makeWorkDirs(); err != nil {
++			return runDir{}, errors.Join(fmt.Errorf("farmserve: create a run directory: %w", err), run.remove())
+ 		}
+ 		return run, nil
+ 	}
+ 	return runDir{}, fmt.Errorf("farmserve: create a run directory under %s: %d names taken", r.dir, runNameAttempts)
+ }
+ 
++// makeWorkDirs creates the directories a run works in inside the run directory.
++func (d runDir) makeWorkDirs() error {
++	for _, child := range []string{
++		lymdirs.FarmRunTreeName, lymdirs.FarmRunPoolName, lymdirs.FarmRunHomeName, lymdirs.FarmRunTmpName,
++	} {
++		if err := os.Mkdir(filepath.Join(d.path, child), 0o700); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// empty removes everything in the run directory and creates the directories a run works in anew,
++// so a follow-up run of the lease starts as a run in a new directory does.
++func (d runDir) empty() error {
++	entries, err := os.ReadDir(d.path)
++	if err != nil {
++		return err
++	}
++	var failures []error
++	for _, entry := range entries {
++		failures = append(failures, os.RemoveAll(filepath.Join(d.path, entry.Name())))
++	}
++	if err := errors.Join(failures...); err != nil {
++		return err
++	}
++	return d.makeWorkDirs()
++}
++
+ // remove deletes the run directory and everything in it.
+ func (d runDir) remove() error {
+ 	return os.RemoveAll(d.path)
+diff --git a/internal/farmserve/ramroot_integration_linux_test.go b/internal/farmserve/ramroot_integration_linux_test.go
+index d11d72686..e596ed123 100644
+--- a/internal/farmserve/ramroot_integration_linux_test.go
++++ b/internal/farmserve/ramroot_integration_linux_test.go
+@@ -278,8 +278,12 @@ func TestServerTrimsItsCachesBeforeAGrantOverTheirBound(t *testing.T) {
+ 	if err := <-ran; err != nil {
+ 		t.Fatalf("first run: %v", err)
+ 	}
++	// A run with a result leaves its lease holding the slot until the caller releases it.
++	if err := first.Release(); err != nil {
++		t.Fatalf("release the first lease: %v", err)
++	}
+ 	if err := <-granted; err != nil {
+-		t.Fatalf("second lease: %v; want a grant once the first run ended", err)
++		t.Fatalf("second lease: %v; want a grant once the first lease was released", err)
+ 	}
+ 	if !strings.HasPrefix(held.Queue.Hold, "trim: the caches hold 2 MB, over their bound of 1 MB") {
+ 		t.Errorf("queue report hold = %q; want the trim and its cause", held.Queue.Hold)
+diff --git a/internal/farmserve/runsession.go b/internal/farmserve/runsession.go
+index eb6d28d88..5c62ec2aa 100644
+--- a/internal/farmserve/runsession.go
++++ b/internal/farmserve/runsession.go
+@@ -42,22 +42,25 @@ type runSession struct {
+ 	after func(time.Duration) <-chan time.Time
+ 	// overdueAfter waits for the runner to be overdue; nil means time.After.
+ 	overdueAfter func(time.Duration) <-chan time.Time
+-	// unpack writes the tree's stream into dir; nil means the tar unpack.
++	// unpack writes the stream of a whole tree into dir; nil means the tar unpack.
+ 	unpack func(tree io.Reader, dir string) error
+-	// release gives up what the run holds once its directory is gone.
+-	release func()
++	// trees is the store of the caller's hub, which a request's base tree is checked out of.
++	trees *treeStore
++	// release gives up what the run holds once its directory is emptied, or once emptying it failed, as emptied says.
++	release func(emptied bool)
+ }
+ 
+ // run unpacks tree into the run directory, runs request there and returns the runner's result.
+ // It reports false when the run ended without one: the tree was refused, the runner gave none, or ctx ended.
+ // A tree that is an io.Closer is closed when ctx ends, which must end a blocked read of it.
+-// The run's processes are ended, its directory removed and release called before it returns.
++// The run's processes are ended, its directory emptied and release called, with whether it emptied, before it returns.
+ func (s *runSession) run(ctx context.Context, request farmwire.RunRequest, tree io.Reader) (farmwire.RunResult, bool) {
+ 	defer func() {
+-		if err := s.dir.remove(); err != nil {
+-			logger.Warn("farmserve: a run directory is left behind", "dir", s.dir.path, "err", err)
++		err := s.dir.empty()
++		if err != nil {
++			logger.Warn("farmserve: a run directory keeps files of an ended run", "dir", s.dir.path, "err", err)
+ 		}
+-		s.release()
++		s.release(err == nil)
+ 	}()
+ 
+ 	started := time.Now()
+@@ -81,7 +84,9 @@ func (s *runSession) run(ctx context.Context, request farmwire.RunRequest, tree
+ }
+ 
+ // layOutTree keeps the modules that open tree in the module cache, when the request names a module stream.
+-// It then unpacks the rest of tree and makes the unpacked directory a repository with the request's exclude patterns.
++// It then lays the tree out of the rest of tree.
++// A request that names a base tree is laid out from the hub's tree store, and any other as a whole tree.
++// It makes the laid-out directory a repository with the request's exclude patterns.
+ func (s *runSession) layOutTree(ctx context.Context, request farmwire.RunRequest, tree io.Reader) error {
+ 	if closer, ok := tree.(io.Closer); ok {
+ 		stop := context.AfterFunc(ctx, func() { _ = closer.Close() })
+@@ -93,13 +98,19 @@ func (s *runSession) layOutTree(ctx context.Context, request farmwire.RunRequest
+ 			return fmt.Errorf("keep the modules: %w", err)
+ 		}
+ 	}
+-	unpack := s.unpack
+-	if unpack == nil {
+-		unpack = unpackTar
+-	}
+ 	dir := filepath.Join(s.dir.path, lymdirs.FarmRunTreeName)
+-	if err := unpack(tree, dir); err != nil {
+-		return fmt.Errorf("unpack the tree: %w", err)
++	if request.BaseTree != "" {
++		if err := s.layOutFromStore(request, tree, dir); err != nil {
++			return err
++		}
++	} else {
++		unpack := s.unpack
++		if unpack == nil {
++			unpack = unpackTar
++		}
++		if err := unpack(tree, dir); err != nil {
++			return fmt.Errorf("unpack the tree: %w", err)
++		}
+ 	}
+ 	if ctx.Err() != nil {
+ 		return ctx.Err()
+@@ -108,6 +119,22 @@ func (s *runSession) layOutTree(ctx context.Context, request farmwire.RunRequest
+ 	return gitrepo.New(dir).InitEmpty(slices.Concat(request.ExcludesFile, request.InfoExclude))
+ }
+ 
++// layOutFromStore checks the request's base tree out of the hub's tree store into dir, with the pack that opens tree.
++// It then removes the paths the request names and unpacks the rest of tree, the files that differ, over what is there.
++func (s *runSession) layOutFromStore(request farmwire.RunRequest, tree io.Reader, dir string) error {
++	index := filepath.Join(s.dir.path, lymdirs.FarmRunTmpName, checkoutIndexName)
++	if err := s.trees.checkOut(tree, request.PackBytes, request.BaseTree, dir, index); err != nil {
++		return fmt.Errorf("check out the base tree: %w", err)
++	}
++	if err := removeTreePaths(dir, request.Removed); err != nil {
++		return fmt.Errorf("remove the paths the caller's worktree lacks: %w", err)
++	}
++	if err := unpackOver(tree, dir); err != nil {
++		return fmt.Errorf("unpack the files that differ from the base tree: %w", err)
++	}
++	return nil
++}
++
+ // runCommands starts the runner, waits for it and ends every process of the run.
+ // It reports false when ctx ended or the runner gave no result.
+ func (s *runSession) runCommands(ctx context.Context, request farmwire.RunRequest) (farmwire.RunResult, bool) {
+diff --git a/internal/farmserve/runsession_integration_linux_test.go b/internal/farmserve/runsession_integration_linux_test.go
+index 10262ad05..09bf99901 100644
+--- a/internal/farmserve/runsession_integration_linux_test.go
++++ b/internal/farmserve/runsession_integration_linux_test.go
+@@ -9,7 +9,6 @@ import (
+ 	"context"
+ 	"errors"
+ 	"io"
+-	"io/fs"
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+@@ -60,7 +59,7 @@ func newLeasedSession(t *testing.T, runner string) leasedSession {
+ 	return leasedSession{
+ 		runSession: &runSession{
+ 			dir: dir, launch: launch{binary: runner, nonRoot: true}, output: io.Discard, freeMB: plentiful, after: atOnce,
+-			release: func() { sched.release("hub", 1) },
++			release: func(bool) { sched.release("hub", 1) },
+ 		},
+ 		sched: sched,
+ 	}
+@@ -105,11 +104,22 @@ func (s leasedSession) runWithin(t *testing.T, ctx context.Context, deadline tim
+ 	return ended{}
+ }
+ 
+-// checkCleanedUp checks that the run directory is gone and the run's slot free.
++// checkCleanedUp checks that the run directory holds only the empty directories a run works in,
++// and that the run's slot is free.
+ func (s leasedSession) checkCleanedUp(t *testing.T) {
+ 	t.Helper()
+-	if _, err := os.Stat(s.dir.path); !errors.Is(err, fs.ErrNotExist) {
+-		t.Errorf("stat of the run directory = %v; want it removed", err)
++	want := []string{lymdirs.FarmRunHomeName, lymdirs.FarmRunPoolName, lymdirs.FarmRunTmpName, lymdirs.FarmRunTreeName}
++	slices.Sort(want)
++	entries, err := os.ReadDir(s.dir.path)
++	var got []string
++	for _, entry := range entries {
++		got = append(got, entry.Name())
++		if children, err := os.ReadDir(filepath.Join(s.dir.path, entry.Name())); err != nil || len(children) != 0 {
++			t.Errorf("the run directory's %s = %v, %v; want it empty", entry.Name(), children, err)
++		}
++	}
++	if err != nil || !slices.Equal(got, want) {
++		t.Errorf("run directory entries = %q, %v; want %q", got, err, want)
+ 	}
+ 	if held := s.sched.report().Holders; len(held) != 0 {
+ 		t.Errorf("holders = %+v; want the slot released", held)
+@@ -268,7 +278,7 @@ func TestRunSession(t *testing.T) {
+ 			started := filepath.Join(t.TempDir(), "started")
+ 			session := newLeasedSession(t, scriptRunner(t, "touch "+started))
+ 			var beside []string
+-			// The run directory is removed afterwards, so what lies beside the tree is listed as the unpack ends.
++			// The run directory is emptied afterwards, so what lies beside the tree is listed as the unpack ends.
+ 			session.unpack = func(stream io.Reader, dir string) error {
+ 				err := unpackTar(stream, dir)
+ 				entries, listErr := os.ReadDir(filepath.Dir(dir))
+diff --git a/internal/farmserve/treestore.go b/internal/farmserve/treestore.go
+new file mode 100644
+index 000000000..80cb769cb
+--- /dev/null
++++ b/internal/farmserve/treestore.go
+@@ -0,0 +1,197 @@
++// treestore.go keeps each hub's store of tree objects in the RAM root.
++// A run checks out the tree of its caller's commit from that store instead of receiving every file.
++
++package farmserve
++
++import (
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strings"
++	"sync"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++)
++
++// maxHeldTrees bounds the trees a store lists as held, which a grant names to its caller.
++const maxHeldTrees = 16
++
++// checkoutIndexName is the file in a run's temporary directory that holds the index of its tree's checkout.
++const checkoutIndexName = "checkout-index"
++
++// objectName matches a git object name in its SHA-1 or SHA-256 form.
++var objectName = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
++
++// treeStore is one hub's repository of tree objects in the RAM root, which holds the trees of the hub's earlier runs.
++// It holds no commit, and a file beside the repository lists the trees it holds whole, newest first.
++// It is safe for concurrent use.
++type treeStore struct {
++	dir string
++	// mu guards the making of the repository, the list of held trees and active.
++	mu sync.Mutex
++	// active counts the checkouts in progress.
++	active int
++}
++
++// newTreeStore returns the store of hub in the RAM root at root, which its first checkout makes.
++func newTreeStore(root, hub string) *treeStore {
++	return &treeStore{dir: filepath.Join(root, lymdirs.FarmTreeStoreDirName, hub)}
++}
++
++// held returns the trees the store holds whole, newest first; none when it holds none or its list cannot be read.
++func (s *treeStore) held() []string {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	return s.readHeld()
++}
++
++// readHeld reads the list of held trees; the caller holds mu.
++func (s *treeStore) readHeld() []string {
++	content, err := os.ReadFile(filepath.Join(s.dir, lymdirs.FarmTreeListName))
++	if err != nil {
++		if !errors.Is(err, fs.ErrNotExist) {
++			logger.Warn("farmserve: a tree store's list was not read, so it names no tree", "dir", s.dir, "err", err)
++		}
++		return nil
++	}
++	return strings.Fields(string(content))
++}
++
++// checkOut keeps the pack of packBytes that opens stream in the store.
++// It then writes the files of tree into dir, an empty directory.
++// indexFile is where the checkout keeps its index until it ends.
++// tree is listed as held once its files are written, since that proves the store holds every object of it.
++// It returns an error before it reads the stream for a tree that is no object name, or a pack over farmwire.MaxPackBytes.
++// A pack the store cannot keep, or a tree it cannot check out, leaves the store discarded or its list emptied,
++// so a broken store never fails the runs after it.
++func (s *treeStore) checkOut(stream io.Reader, packBytes int64, tree, dir, indexFile string) error {
++	if !objectName.MatchString(tree) {
++		return fmt.Errorf("farmserve: base tree %q is no object name", tree)
++	}
++	if packBytes < 0 || packBytes > farmwire.MaxPackBytes {
++		return fmt.Errorf("farmserve: a pack of %d bytes lies outside 0 to %d bytes", packBytes, farmwire.MaxPackBytes)
++	}
++	s.mu.Lock()
++	s.active++
++	s.mu.Unlock()
++	defer func() {
++		s.mu.Lock()
++		s.active--
++		s.mu.Unlock()
++	}()
++	repo, err := s.open()
++	if err != nil {
++		return err
++	}
++	if packBytes > 0 {
++		pack := make([]byte, packBytes)
++		if _, err := io.ReadFull(stream, pack); err != nil {
++			return fmt.Errorf("farmserve: read the pack: %w", err)
++		}
++		if err := repo.TakePack(pack); err != nil {
++			s.discardBroken()
++			return fmt.Errorf("farmserve: keep the pack: %w", err)
++		}
++	}
++	if err := repo.CheckOutTree(tree, dir, indexFile); err != nil {
++		s.discardBroken()
++		return fmt.Errorf("farmserve: check out tree %s: %w", tree, err)
++	}
++	s.markHeld(tree)
++	return nil
++}
++
++// discardBroken removes the store's repository after a checkout failed in it, so the next run makes it anew.
++// While another checkout is in progress it removes only the list of held trees.
++// The list then names none until a later run lists one.
++// The caller's checkout is counted in active.
++func (s *treeStore) discardBroken() {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if s.active <= 1 {
++		if err := os.RemoveAll(s.dir); err != nil {
++			logger.Warn("farmserve: a broken tree store was not removed", "dir", s.dir, "err", err)
++		}
++		return
++	}
++	if err := os.Remove(filepath.Join(s.dir, lymdirs.FarmTreeListName)); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		logger.Warn("farmserve: a broken tree store's list was not removed", "dir", s.dir, "err", err)
++	}
++}
++
++// open returns the store's repository, which it makes with no object when the store has none yet.
++func (s *treeStore) open() (*gitrepo.Repo, error) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	repo := gitrepo.New(s.dir)
++	_, err := os.Stat(filepath.Join(s.dir, ".git"))
++	if err == nil {
++		return repo, nil
++	}
++	if !errors.Is(err, fs.ErrNotExist) {
++		return nil, fmt.Errorf("farmserve: read the tree store: %w", err)
++	}
++	if err := os.MkdirAll(s.dir, 0o700); err != nil {
++		return nil, fmt.Errorf("farmserve: create the tree store: %w", err)
++	}
++	if err := repo.InitEmpty(nil); err != nil {
++		return nil, fmt.Errorf("farmserve: create the tree store: %w", err)
++	}
++	return repo, nil
++}
++
++// markHeld lists tree first among the held trees and keeps at most maxHeldTrees of them.
++// Writing the list marks the store's last use.
++// A list that cannot be written is logged, and the store then names fewer trees than it holds.
++func (s *treeStore) markHeld(tree string) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	trees := slices.DeleteFunc(s.readHeld(), func(held string) bool { return held == tree })
++	trees = slices.Insert(trees, 0, tree)
++	trees = trees[:min(len(trees), maxHeldTrees)]
++	content := strings.Join(trees, "\n") + "\n"
++	if err := os.WriteFile(filepath.Join(s.dir, lymdirs.FarmTreeListName), []byte(content), 0o600); err != nil {
++		logger.Warn("farmserve: a tree store's list was not written", "dir", s.dir, "err", err)
++	}
++}
++
++// treeStoreItems returns an item of each hub's tree store below dir, which a trim removes whole;
++// none when dir does not exist.
++// A store's last use is when it last listed a tree as held.
++func treeStoreItems(dir string) ([]cacheItem, error) {
++	entries, err := os.ReadDir(dir)
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil, nil
++	}
++	if err != nil {
++		return nil, err
++	}
++	var items []cacheItem
++	for _, entry := range entries {
++		path := filepath.Join(dir, entry.Name())
++		files, err := fileItems(path)
++		if err != nil {
++			return nil, err
++		}
++		info, err := os.Stat(filepath.Join(path, lymdirs.FarmTreeListName))
++		if errors.Is(err, fs.ErrNotExist) {
++			info, err = os.Lstat(path)
++		}
++		if errors.Is(err, fs.ErrNotExist) {
++			continue
++		}
++		if err != nil {
++			return nil, err
++		}
++		items = append(items, cacheItem{path: path, kind: itemTreeStore, bytes: totalBytes(files), lastUse: info.ModTime()})
++	}
++	return items, nil
++}
+diff --git a/internal/farmserve/treestore_integration_test.go b/internal/farmserve/treestore_integration_test.go
+new file mode 100644
+index 000000000..cfde07204
+--- /dev/null
++++ b/internal/farmserve/treestore_integration_test.go
+@@ -0,0 +1,117 @@
++// treestore_integration_test.go covers a hub's tree store against real git repositories:
++// what it takes from a run's stream, what it checks out and lists as held, and its removal by a trim.
++
++package farmserve
++
++import (
++	"bytes"
++	"errors"
++	"io"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// commitTree writes name with content into the repository at dir, commits it and returns the commit's tree.
++func commitTree(t *testing.T, dir, name, content string) string {
++	t.Helper()
++	mustDo(t, os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644))
++	gitkit.Git(t, dir, "add", ".")
++	gitkit.Git(t, dir, "commit", "-m", name)
++	return strings.TrimSpace(gitkit.Git(t, dir, "rev-parse", "HEAD^{tree}"))
++}
++
++func TestTreeStoreIsMadeAnewAfterAFailedCheckout(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	source := t.TempDir()
++	gitkit.MustRun(t, source, "git", "init", "-b", "main")
++	repo := gitrepo.New(source)
++	first := commitTree(t, source, "a.txt", "first\n")
++	store := newTreeStore(t.TempDir(), "ab")
++	index := filepath.Join(t.TempDir(), "index")
++	pack, err := repo.TreePack(first, nil)
++	mustDo(t, err)
++	mustDo(t, store.checkOut(bytes.NewReader(pack), int64(len(pack)), first, t.TempDir(), index))
++
++	garbage := []byte("not a pack")
++	if err := store.checkOut(bytes.NewReader(garbage), int64(len(garbage)), first, t.TempDir(), index); err == nil {
++		t.Fatal("checkOut(garbage pack) error = nil; want the pack refused")
++	}
++
++	if _, err := os.Stat(store.dir); !errors.Is(err, os.ErrNotExist) {
++		t.Errorf("Stat(store) error = %v; want the broken store removed", err)
++	}
++	dir := t.TempDir()
++	mustDo(t, store.checkOut(bytes.NewReader(pack), int64(len(pack)), first, dir, index))
++	if content, err := os.ReadFile(filepath.Join(dir, "a.txt")); err != nil || string(content) != "first\n" {
++		t.Errorf("ReadFile(a.txt) after the store was made anew = %q, %v; want %q", content, err, "first\n")
++	}
++}
++
++func TestTreeStoreChecksOutAndListsHeldTrees(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	source := t.TempDir()
++	gitkit.MustRun(t, source, "git", "init", "-b", "main")
++	repo := gitrepo.New(source)
++	first := commitTree(t, source, "a.txt", "first\n")
++	root := t.TempDir()
++	store := newTreeStore(root, "ab")
++	index := filepath.Join(t.TempDir(), "index")
++
++	if held := store.held(); held != nil {
++		t.Errorf("held() of a new store = %q; want none", held)
++	}
++	pack, err := repo.TreePack(first, nil)
++	mustDo(t, err)
++	stream := bytes.NewReader(append(slices.Clone(pack), "rest"...))
++	dir := t.TempDir()
++	mustDo(t, store.checkOut(stream, int64(len(pack)), first, dir, index))
++	rest, err := io.ReadAll(stream)
++	if err != nil || string(rest) != "rest" {
++		t.Errorf("stream after the pack = %q, %v; want the bytes past the pack left unread", rest, err)
++	}
++	if content, err := os.ReadFile(filepath.Join(dir, "a.txt")); err != nil || string(content) != "first\n" {
++		t.Errorf("ReadFile(a.txt) = %q, %v; want %q", content, err, "first\n")
++	}
++
++	second := commitTree(t, source, "a.txt", "second\n")
++	present, err := repo.PresentTrees(store.held())
++	mustDo(t, err)
++	pack, err = repo.TreePack(second, present)
++	mustDo(t, err)
++	mustDo(t, store.checkOut(bytes.NewReader(pack), int64(len(pack)), second, t.TempDir(), index))
++	if held := store.held(); !slices.Equal(held, []string{second, first}) {
++		t.Errorf("held() = %q; want %q", held, []string{second, first})
++	}
++	// A tree the store holds checks out with no pack.
++	mustDo(t, store.checkOut(bytes.NewReader(nil), 0, first, t.TempDir(), index))
++	if held := store.held(); !slices.Equal(held, []string{first, second}) {
++		t.Errorf("held() after the first tree's second checkout = %q; want %q", held, []string{first, second})
++	}
++	for _, tree := range []string{"--help", "HEAD"} {
++		if err := store.checkOut(bytes.NewReader(nil), 0, tree, t.TempDir(), index); err == nil {
++			t.Errorf("checkOut(%q) error = nil; want a refusal of a name that is no object name", tree)
++		}
++	}
++
++	items, err := treeStoreItems(filepath.Join(root, lymdirs.FarmTreeStoreDirName))
++	if err != nil || len(items) != 1 || items[0].path != store.dir || items[0].kind != itemTreeStore || items[0].bytes == 0 {
++		t.Fatalf("treeStoreItems() = %+v, %v; want the one store as an item", items, err)
++	}
++	mustDo(t, removeItem(items[0]))
++	if _, err := os.Stat(store.dir); !errors.Is(err, os.ErrNotExist) {
++		t.Errorf("Stat(store) error = %v; want the store removed whole", err)
++	}
++	if held := store.held(); held != nil {
++		t.Errorf("held() of a removed store = %q; want none", held)
++	}
++}
+diff --git a/internal/farmserve/trim.go b/internal/farmserve/trim.go
+index ce4efc236..bf361ee5f 100644
+--- a/internal/farmserve/trim.go
++++ b/internal/farmserve/trim.go
+@@ -17,7 +17,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
+-// DefaultCacheBoundMB is the bound, in MB, on what the Go caches, the prebuilt binaries and the log hold together.
++// DefaultCacheBoundMB is the bound, in MB, on the combined size of these items.
++// They are the Go caches, the prebuilt binaries, the hubs' tree stores and the log.
+ const DefaultCacheBoundMB = 8192
+ 
+ // trimTargetQuarters is how many quarters of the bound a trim brings the caches down to.
+@@ -31,6 +32,8 @@ const (
+ 	itemModuleDir
+ 	// itemLog is the server's log, which stays open and is emptied in place.
+ 	itemLog
++	// itemTreeStore is a hub's tree store, removed whole.
++	itemTreeStore
+ )
+ 
+ // cacheItem is one thing a trim may remove.
+@@ -116,7 +119,7 @@ func (r *ramRoot) trim() {
+ 
+ // cacheItems returns what the caches hold.
+ // Its items are each file of the Go build cache, of the prebuilt binaries and of the module cache's downloads.
+-// They also include each module the module cache holds extracted, and the log.
++// They also include each module the module cache holds extracted, each hub's tree store, and the log.
+ // running names the binaries live processes run, which are marked in use.
+ func (r *ramRoot) cacheItems(running map[string]bool) ([]cacheItem, error) {
+ 	var items []cacheItem
+@@ -132,6 +135,11 @@ func (r *ramRoot) cacheItems(running map[string]bool) ([]cacheItem, error) {
+ 		return nil, err
+ 	}
+ 	items = append(items, modules...)
++	stores, err := treeStoreItems(filepath.Join(r.dir, lymdirs.FarmTreeStoreDirName))
++	if err != nil {
++		return nil, err
++	}
++	items = append(items, stores...)
+ 	if info, err := os.Stat(filepath.Join(r.dir, lymdirs.FarmLogName)); err == nil {
+ 		items = append(items, cacheItem{
+ 			path: filepath.Join(r.dir, lymdirs.FarmLogName), kind: itemLog, bytes: info.Size(), lastUse: info.ModTime(),
+@@ -228,6 +236,8 @@ func removeItem(item cacheItem) error {
+ 	switch item.kind {
+ 	case itemLog:
+ 		return os.Truncate(item.path, 0)
++	case itemTreeStore:
++		return os.RemoveAll(item.path)
+ 	case itemModuleDir:
+ 		// Go extracts a module read-only, and a directory must be writable for its entries to be removed.
+ 		_ = filepath.WalkDir(item.path, func(path string, entry fs.DirEntry, err error) error {
+diff --git a/internal/farmserve/unpack.go b/internal/farmserve/unpack.go
+index 26420605e..596ba311c 100644
+--- a/internal/farmserve/unpack.go
++++ b/internal/farmserve/unpack.go
+@@ -1,4 +1,5 @@
+ // unpack.go writes a run's tar stream into its tree directory, and nowhere else.
++// It also removes the paths a run's worktree lacks from a tree checked out there.
+ 
+ package farmserve
+ 
+@@ -23,16 +24,24 @@ import (
+ // A refused path leaves dir, has a `.git` component, lies below a symlink or names a path already made.
+ // A stream from any sender therefore writes only below dir.
+ func unpackTar(stream io.Reader, dir string) error {
+-	return unpackStream(stream, dir, true)
++	return unpackStream(stream, dir, true, false)
+ }
+ 
+ // unpackFiles is unpackTar for a stream of regular files and directories alone: it refuses a symlink too.
+ func unpackFiles(stream io.Reader, dir string) error {
+-	return unpackStream(stream, dir, false)
++	return unpackStream(stream, dir, false, false)
+ }
+ 
+-// unpackStream is unpackTar, which takes a symlink only when links is set.
+-func unpackStream(stream io.Reader, dir string, links bool) error {
++// unpackOver is unpackTar for a dir that holds files already:
++// a file or symlink of the stream replaces the file, symlink or empty directory its path names.
++func unpackOver(stream io.Reader, dir string) error {
++	return unpackStream(stream, dir, true, true)
++}
++
++// unpackStream is unpackTar with two switches.
++// It takes a symlink only when links is set.
++// It replaces what a path names only when replace is set.
++func unpackStream(stream io.Reader, dir string, links, replace bool) error {
+ 	reader := tar.NewReader(stream)
+ 	for {
+ 		header, err := reader.Next()
+@@ -45,7 +54,7 @@ func unpackStream(stream io.Reader, dir string, links bool) error {
+ 		if !links && header.Typeflag == tar.TypeSymlink {
+ 			return fmt.Errorf("farmserve: tar entry %q: a symlink, which this stream may not carry", header.Name)
+ 		}
+-		if err := writeEntry(dir, header, reader); err != nil {
++		if err := writeEntry(dir, header, reader, replace); err != nil {
+ 			return fmt.Errorf("farmserve: tar entry %q: %w", header.Name, err)
+ 		}
+ 	}
+@@ -57,40 +66,26 @@ func unpackStream(stream io.Reader, dir string, links bool) error {
+ }
+ 
+ // writeEntry creates the file, directory or symlink of header below dir, with content as a file's bytes.
+-func writeEntry(dir string, header *tar.Header, content io.Reader) error {
++// With replace set, a file or symlink replaces the file, symlink or empty directory its path names.
++func writeEntry(dir string, header *tar.Header, content io.Reader, replace bool) error {
+ 	switch header.Typeflag {
+ 	case tar.TypeReg, tar.TypeDir, tar.TypeSymlink:
+ 	default:
+ 		return fmt.Errorf("type %q is no regular file, directory or symlink", string(header.Typeflag))
+ 	}
+-	name := filepath.FromSlash(header.Name)
+-	if !filepath.IsLocal(name) {
+-		return errors.New("the path leaves the tree")
++	path, err := treePath(dir, header.Name)
++	if err != nil {
++		return err
+ 	}
+-	if slices.Contains(strings.Split(header.Name, "/"), ".git") {
+-		return errors.New("the path has a .git component")
++	if header.Typeflag == tar.TypeDir {
++		return os.MkdirAll(path, 0o755)
+ 	}
+-	name = filepath.Clean(name)
+-	parent := dir
+-	components := strings.Split(name, string(filepath.Separator))
+-	for _, component := range components[:len(components)-1] {
+-		parent = filepath.Join(parent, component)
+-		info, err := os.Lstat(parent)
+-		if errors.Is(err, fs.ErrNotExist) {
+-			break
+-		}
+-		if err != nil {
++	if replace {
++		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+ 			return err
+ 		}
+-		if info.Mode()&fs.ModeSymlink != 0 {
+-			return errors.New("the path runs through a symlink")
+-		}
+ 	}
+-	path := filepath.Join(dir, name)
+-	switch header.Typeflag {
+-	case tar.TypeDir:
+-		return os.MkdirAll(path, 0o755)
+-	case tar.TypeSymlink:
++	if header.Typeflag == tar.TypeSymlink {
+ 		// It keeps the target verbatim, whatever that names, and refuses an existing path.
+ 		return fslink.CreateFileLink(path, header.Linkname)
+ 	}
+@@ -104,3 +99,61 @@ func writeEntry(dir string, header *tar.Header, content io.Reader) error {
+ 	_, err = io.Copy(file, content)
+ 	return errors.Join(err, file.Close())
+ }
++
++// treePath returns the path below dir of the slash path name.
++// It returns an error for a name that leaves dir, has a `.git` component or runs through a symlink below dir.
++func treePath(dir, name string) (string, error) {
++	local := filepath.FromSlash(name)
++	if !filepath.IsLocal(local) {
++		return "", errors.New("the path leaves the tree")
++	}
++	if slices.Contains(strings.Split(name, "/"), ".git") {
++		return "", errors.New("the path has a .git component")
++	}
++	local = filepath.Clean(local)
++	parent := dir
++	components := strings.Split(local, string(filepath.Separator))
++	for _, component := range components[:len(components)-1] {
++		parent = filepath.Join(parent, component)
++		info, err := os.Lstat(parent)
++		if errors.Is(err, fs.ErrNotExist) {
++			break
++		}
++		if err != nil {
++			return "", err
++		}
++		if info.Mode()&fs.ModeSymlink != 0 {
++			return "", errors.New("the path runs through a symlink")
++		}
++	}
++	return filepath.Join(dir, local), nil
++}
++
++// removeTreePaths removes the file or symlink at each slash path of names below dir.
++// It then removes each directory below dir that this left empty, so a symlink may take a removed directory's name.
++// A path dir does not hold is passed over.
++// It returns an error at the first name that leaves dir, has a `.git` component or runs through a symlink.
++// Nothing of that name is removed.
++func removeTreePaths(dir string, names []string) error {
++	// Clean, so the walk up from a removed path stops at dir itself.
++	dir = filepath.Clean(dir)
++	for _, name := range names {
++		path, err := treePath(dir, name)
++		if err != nil {
++			return fmt.Errorf("farmserve: remove %q: %w", name, err)
++		}
++		err = os.Remove(path)
++		if errors.Is(err, fs.ErrNotExist) {
++			continue
++		}
++		if err != nil {
++			return fmt.Errorf("farmserve: remove %q: %w", name, err)
++		}
++		for parent := filepath.Dir(path); parent != dir; parent = filepath.Dir(parent) {
++			if os.Remove(parent) != nil {
++				break
++			}
++		}
++	}
++	return nil
++}
+diff --git a/internal/farmserve/unpack_test.go b/internal/farmserve/unpack_test.go
+index 5318c2e11..dd9746230 100644
+--- a/internal/farmserve/unpack_test.go
++++ b/internal/farmserve/unpack_test.go
+@@ -1,10 +1,12 @@
+-// unpack_test.go covers the bounds of a tar stream that carries a Go distribution.
++// unpack_test.go covers the bounds of a tar stream that carries a Go distribution,
++// and the removal and unpack that turn a checked-out tree into the caller's worktree.
+ 
+ package farmserve
+ 
+ import (
+ 	"archive/tar"
+ 	"bytes"
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -32,3 +34,80 @@ func TestUnpackFilesRefusesASymlink(t *testing.T) {
+ 		t.Errorf("Lstat(src) error = %v; want no link made", err)
+ 	}
+ }
++
++// writeTreeFile writes content to the slash path name below dir, making its directories.
++func writeTreeFile(t *testing.T, dir, name, content string) {
++	t.Helper()
++	path := filepath.Join(dir, filepath.FromSlash(name))
++	mustDo(t, os.MkdirAll(filepath.Dir(path), 0o755))
++	mustDo(t, os.WriteFile(path, []byte(content), 0o644))
++}
++
++func TestRemoveTreePathsThenUnpackOverGivesTheWorktree(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	dir := t.TempDir()
++	for _, name := range []string{"kept.txt", "edited.txt", "gone/deep/a.txt", "replaced/b.txt"} {
++		writeTreeFile(t, dir, name, "checked out\n")
++	}
++	var stream bytes.Buffer
++	archive := tar.NewWriter(&stream)
++	mustDo(t, archive.WriteHeader(&tar.Header{Name: "edited.txt", Typeflag: tar.TypeReg, Size: 5, Mode: 0o755}))
++	_, err := archive.Write([]byte("edit\n"))
++	mustDo(t, err)
++	mustDo(t, archive.WriteHeader(&tar.Header{Name: "replaced", Typeflag: tar.TypeSymlink, Linkname: "kept.txt", Mode: 0o777}))
++	mustDo(t, archive.Close())
++
++	mustDo(t, removeTreePaths(dir, []string{"gone/deep/a.txt", "replaced/b.txt", "never-there.txt"}))
++	mustDo(t, unpackOver(&stream, dir))
++
++	if _, err := os.Lstat(filepath.Join(dir, "gone")); !os.IsNotExist(err) {
++		t.Errorf("Lstat(gone) error = %v; want the emptied directories removed", err)
++	}
++	if target, err := os.Readlink(filepath.Join(dir, "replaced")); err != nil || target != "kept.txt" {
++		t.Errorf("Readlink(replaced) = %q, %v; want a symlink to kept.txt in the removed directory's place", target, err)
++	}
++	info, err := os.Stat(filepath.Join(dir, "edited.txt"))
++	if content, readErr := os.ReadFile(filepath.Join(dir, "edited.txt")); err != nil || readErr != nil || string(content) != "edit\n" || info.Mode()&0o111 == 0 {
++		t.Errorf("edited.txt = %q, %v, %v; want the stream's executable file", content, info, errors.Join(err, readErr))
++	}
++	if content, err := os.ReadFile(filepath.Join(dir, "kept.txt")); err != nil || string(content) != "checked out\n" {
++		t.Errorf("kept.txt = %q, %v; want it untouched", content, err)
++	}
++}
++
++func TestRemoveTreePathsRefusesAPathOutsideTheTree(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		path string
++		want string
++	}{
++		{"LeavesTheTree", "../outside.txt", "leaves the tree"},
++		{"GitComponent", "sub/.git/config", ".git component"},
++		{"ThroughASymlink", "link/a.txt", "runs through a symlink"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			parent := t.TempDir()
++			dir := filepath.Join(parent, "tree")
++			writeTreeFile(t, parent, "outside.txt", "outside\n")
++			writeTreeFile(t, parent, "elsewhere/a.txt", "elsewhere\n")
++			writeTreeFile(t, dir, "sub/.git/config", "config\n")
++			mustDo(t, os.Symlink(filepath.Join(parent, "elsewhere"), filepath.Join(dir, "link")))
++
++			err := removeTreePaths(dir, []string{tt.path})
++
++			if err == nil || !strings.Contains(err.Error(), tt.want) {
++				t.Errorf("removeTreePaths(%q) error = %v; want one naming %q", tt.path, err, tt.want)
++			}
++			for _, name := range []string{"outside.txt", "elsewhere/a.txt", "tree/sub/.git/config"} {
++				if _, err := os.Stat(filepath.Join(parent, filepath.FromSlash(name))); err != nil {
++					t.Errorf("Stat(%s) error = %v; want it kept", name, err)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/farmwire/conn.go b/internal/farmwire/conn.go
+index 343ebbd79..f0e7342b9 100644
+--- a/internal/farmwire/conn.go
++++ b/internal/farmwire/conn.go
+@@ -19,6 +19,9 @@ import (
+ // MaxFrameBytes caps the body of a frame.
+ const MaxFrameBytes = 64 << 10
+ 
++// MaxPackBytes bounds the pack one run may send ahead of its files, which the farm reads whole into memory.
++const MaxPackBytes = 1 << 30
++
+ // headerBytes is the length of a frame header: type, run id, sequence number and body length.
+ const headerBytes = 1 + 4 + 8 + 4
+ 
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index f0d04644f..1d488cb01 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -49,14 +49,21 @@
+ //
+ // The caller picks a run id and asks for slots with a LeaseRequest, which the farm answers with a LeaseAnswer.
+ // A RunRequest then starts the run, and the caller may cancel it at any point.
++// The lease outlives its run, so the farm holds its slots until the caller cancels it or the connection ends.
++// After a run's end frame, a further RunRequest of the same run id starts a follow-up run in the same directory.
+ // A QueueReport tells the caller who holds and who waits for the farm's slots.
+ // Every frame of a run carries its run id.
+ //
+ // A LeaseRequest names the module versions of the caller's go.sum, and a grant names those the farm's module cache lacks.
+ // The run's data then opens with a tar stream of those versions' files.
+ // Its layout is that of a module cache's download directory, and the RunRequest names its length.
+-// The tree's tar stream follows it.
+ // Module.CacheFile names a version's file in that layout.
++// A grant also names the trees the farm's store of the caller's hub holds.
++// A RunRequest that names a base tree, the tree of the caller's commit, sends a pack next, of the length it names.
++// The pack holds the objects of that tree the store's trees do not reach, and the store keeps them.
++// A tar stream of the files that differ from the base tree follows.
++// The farm checks the base tree out, removes the paths the request names and unpacks those files over it.
++// A RunRequest that names no base tree sends the tar stream of the whole tree after the module stream instead.
+ // The messages travel as JSON, and a listener's unix socket wraps them in a SocketMessage.
+ // A change to their shape bumps ProtocolVersion.
+ //
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index c387a4bd8..712760975 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -3,7 +3,7 @@
+ package farmwire
+ 
+ // ProtocolVersion is the version of the protocol past its frozen part.
+-const ProtocolVersion = 5
++const ProtocolVersion = 6
+ 
+ // HandshakeVersion is the version of the frozen part: the handshake, a stored pairing and a handoff.
+ const HandshakeVersion = 1
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index 505df4931..914b9d568 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -182,13 +182,14 @@ func TestDecodePairing(t *testing.T) {
+ 				"run_id", "slots", "priority", "expected_seconds", "worktree", "tier", "modules",
+ 			}},
+ 			{farmwire.LeaseAnswer{}, []string{
+-				"run_id", "granted", "slots", "machine", "tree", "refusal", "missing_modules",
++				"run_id", "granted", "slots", "machine", "tree", "refusal", "missing_modules", "trees",
+ 			}},
+ 			{farmwire.TierCommand{}, []string{"line", "dir"}},
+ 			{farmwire.RunRequest{}, []string{
+ 				"tier", "commands", "env", "busy_quit_seconds", "memory_quit_bytes", "sample_period_ns", "watching",
+ 				"memory_guarding", "pipe_wait_delay_ns", "timeout_seconds", "grace_seconds", "prebuild",
+ 				"prebuild_parallel", "revision", "modified", "info_exclude", "excludes_file", "go_version", "module_bytes",
++				"base_tree", "pack_bytes", "removed",
+ 			}},
+ 			{farmwire.GuardKill{}, []string{"line", "slice_pressure", "binary", "pid", "dir", "filter", "held_mb"}},
+ 			{farmwire.RunResult{}, []string{
+diff --git a/internal/farmwire/runmessages.go b/internal/farmwire/runmessages.go
+index 18d8ef719..551fe014d 100644
+--- a/internal/farmwire/runmessages.go
++++ b/internal/farmwire/runmessages.go
+@@ -37,6 +37,9 @@ type LeaseAnswer struct {
+ 	// MissingModules are the modules of the request that the farm's module cache lacks.
+ 	// The caller sends them at the start of the run's data.
+ 	MissingModules []Module `json:"missing_modules"`
++	// Trees are the trees the farm's store of the caller's hub holds whole, newest first.
++	// A run sends a pack of the objects of its base tree that these trees do not reach.
++	Trees []string `json:"trees"`
+ }
+ 
+ // TierCommand is one rendered shell command of a run.
+@@ -89,6 +92,14 @@ type RunRequest struct {
+ 	// ModuleBytes is the length of the tar stream of module cache files that opens the run's data, before its tree;
+ 	// 0 when no module travels.
+ 	ModuleBytes int64 `json:"module_bytes"`
++	// BaseTree is the tree of the caller's commit, which the farm checks out of its store of the hub's trees;
++	// empty when the run's data carries every file of the tree as a tar stream.
++	BaseTree string `json:"base_tree"`
++	// PackBytes is the length of the pack of objects of BaseTree that the store lacks, which follows the module stream;
++	// 0 when no pack travels.
++	PackBytes int64 `json:"pack_bytes"`
++	// Removed holds the slash paths of BaseTree's files that the caller's worktree lacks, which the farm removes.
++	Removed []string `json:"removed"`
+ }
+ 
+ // GuardKill is one kill by the farm's memory guard.
+diff --git a/internal/gatecli/budget.go b/internal/gatecli/budget.go
+index 6d9e8a845..b0936b738 100644
+--- a/internal/gatecli/budget.go
++++ b/internal/gatecli/budget.go
+@@ -351,23 +351,6 @@ func (e *execution) rerunInSlots(env []string) budgetRerunner {
+ 	}
+ }
+ 
+-// rerunOnOwnSlots is the budget rerunner of a run whose slots are gone, such as a farm run's:
+-// it takes the tier's slots on this machine for the re-run alone, with a wait record and the slots phase while it waits.
+-func (e *execution) rerunOnOwnSlots(run tierRun) (tierResult, string) {
+-	lease, _ := acquireSlot(e.ctx, io.Discard, e.pool, e.location, e.request, tierName(run.number), run.tier.Slots, e.priority)
+-	if lease == nil {
+-		if e.ctx.Err() != nil {
+-			return tierResult{}, "the call was cancelled"
+-		}
+-		return tierResult{}, "its slots on this machine could not be taken"
+-	}
+-	defer releaseSlot(lease, e.request.root)
+-	if e.request.phase != nil {
+-		e.request.phase(runPhase{State: phaseRunning, Tier: tierName(run.number)})
+-	}
+-	return e.rerunInSlots(lease.InheritEnv(e.env))(run)
+-}
+-
+ // hostOf returns the machine the run of record ran on: the record's own host, else this machine's name.
+ func (e *execution) hostOf(record gateslot.RunRecord) string {
+ 	if record.Host != "" {
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 4e5f725e2..531267ad8 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -411,8 +411,10 @@
+ // It refuses while `gate.farm.ssh` is empty or when `ssh -G` resolves it to a user other than root.
+ // It also refuses when no identity file ssh offers there has a public key file beside it.
+ // It creates the hub's token once, and keeps that `lymfarm` in the hub's farm directory under its SHA-256.
+-// It keeps a written `gate.farm.listen` its own listener holds or whose port is free.
+-// Otherwise it writes the wildcard host with a free port to the machine layer.
++// It keeps the host `--listen` names, or else the host of a written `gate.farm.listen`.
++// It uses the wildcard host only when neither names one.
++// It keeps a written address on that host when its own listener holds it or its port is free.
++// On a taken port it writes that host with a free port to the machine layer.
+ // It starts the listener detached, replacing a listener on another address or one serving another token.
+ // It ends that one at once when it records no active run, and otherwise first waits until it has drained.
+ // Concurrent starts leave one listener.
+@@ -463,7 +465,9 @@
+ // It registers itself as the hub's farm listener process and runs until SIGINT or SIGTERM.
+ // It reads `go env GOVERSION GOROOT` once at start.
+ // It sends each held farm that lacks that Go version its Go distribution, and the packages of `gate.farm.packages`.
+-// The farm is told to dial this machine's host name and every non-loopback address of its up interfaces.
++// A listener on the wildcard host has the farm dial this machine's host name.
++// It also has the farm dial every non-loopback address of its up interfaces.
++// A listener on one address gives the farm that address as its one candidate.
+ // Each address carries the port.
+ // The hidden `--candidate` flag replaces that list.
+ // Bound: the flag only changes where a farm dials next, and each address still has to pass the token proof.
+@@ -660,7 +664,8 @@
+ // a call with no parent branch touches none.
+ // The touched packages over their budget run once more together, alone, with the test cache off:
+ // the budget re-run keeps the run's args, filter and skips, and has its own tier timeout inside the run's slots.
+-// A farm run's budget re-run takes the tier's slots on this machine, since the farm lease ends with the run.
++// A farm run's budget re-run runs on the farm under the attempt's own lease, as a follow-up run,
++// so it adds no slot holder on either machine.
+ // A package's time is the lower of its two;
+ // a re-run that was stopped or killed judged no time, so the first time stands.
+ // A re-run that fails, or any re-run that leaves a stray file, fails the call as a failure of its own.
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index 3ef704cb1..8ec86e745 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -13,7 +13,6 @@ import (
+ 	"os"
+ 	"os/signal"
+ 	"path/filepath"
+-	"strconv"
+ 	"strings"
+ 	"syscall"
+ 	"time"
+@@ -61,7 +60,8 @@ func farmListenCmd() *cobra.Command {
+ 		Long: `listen answers on the address ` + keyName(gateslot.FarmListenKey) + ` holds and holds one farm that proves it holds the hub's token.
+ It refuses a second farm while that one is connected.
+ A connection that fails the proof is closed and told nothing.
+-A wildcard address answers on every interface.
++A wildcard address answers on every interface, and the farm is told to dial each address of this machine.
++Any other address answers there alone, and it is the one address the farm is told to dial.
+ It relays gate calls' runs over a unix socket in the hub.
+ It runs until SIGINT or SIGTERM, or until it drains: a replaced lym, a changed farm config or a changed token.
+ ` + "`lym gate status`" + ` shows the listener and that farm.`,
+@@ -120,16 +120,6 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 	case err != nil:
+ 		return output.Err(out, fmt.Sprintf("gate farm listen: %v", err))
+ 	}
+-	// The config load has checked the address's form.
+-	_, portText, err := net.SplitHostPort(cfg.Farm.Listen)
+-	if err != nil {
+-		panic(err)
+-	}
+-	port, err := strconv.Atoi(portText)
+-	if err != nil {
+-		panic(err)
+-	}
+-
+ 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+ 	defer stop()
+ 	binary := selfexec.New()
+@@ -162,7 +152,7 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 			if len(candidates) > 0 {
+ 				return candidates
+ 			}
+-			own, err := farmCandidates(port, machinename.Hostname, upInterfaceAddrs)
++			own, err := farmCandidates(cfg.Farm.Listen, machinename.Hostname, upInterfaceAddrs)
+ 			if err != nil {
+ 				logger.Warn("gate farm listen: cannot list this machine's addresses, so the farm keeps its own list", "err", err)
+ 			}
+@@ -242,9 +232,17 @@ func listenerDrainCause(replaced bool, cfg gateslot.Config, bound string, boundT
+ 	return false, ""
+ }
+ 
+-// farmCandidates returns the addresses a farm may dial this machine at on port:
+-// the host name and every address addrs lists that is not a loopback address.
+-func farmCandidates(port int, hostname func() (string, error), addrs func() ([]net.Addr, error)) ([]string, error) {
++// farmCandidates returns the addresses a farm may dial this machine's listener at, which serves listen.
++// A listener bound to one host answers only there, so listen is the one candidate.
++// A listener on the wildcard host is reached at the host name and at every non-loopback address addrs lists.
++func farmCandidates(listen string, hostname func() (string, error), addrs func() ([]net.Addr, error)) ([]string, error) {
++	host, port, err := net.SplitHostPort(listen)
++	if err != nil {
++		return nil, fmt.Errorf("read the port of %s: %w", listen, err)
++	}
++	if !bindsEveryInterface(host) {
++		return []string{listen}, nil
++	}
+ 	name, err := hostname()
+ 	if err != nil {
+ 		return nil, fmt.Errorf("read the host name: %w", err)
+@@ -253,15 +251,20 @@ func farmCandidates(port int, hostname func() (string, error), addrs func() ([]n
+ 	if err != nil {
+ 		return nil, fmt.Errorf("list the interface addresses: %w", err)
+ 	}
+-	candidates := []string{net.JoinHostPort(name, strconv.Itoa(port))}
++	candidates := []string{net.JoinHostPort(name, port)}
+ 	for _, address := range all {
+ 		if network, ok := address.(*net.IPNet); ok && !network.IP.IsLoopback() {
+-			candidates = append(candidates, net.JoinHostPort(network.IP.String(), strconv.Itoa(port)))
++			candidates = append(candidates, net.JoinHostPort(network.IP.String(), port))
+ 		}
+ 	}
+ 	return candidates, nil
+ }
+ 
++// bindsEveryInterface reports whether a listener bound to host answers on every interface.
++func bindsEveryInterface(host string) bool {
++	return host == "" || net.ParseIP(host).IsUnspecified()
++}
++
+ // upInterfaceAddrs returns the addresses of this machine's interfaces that are up.
+ func upInterfaceAddrs() ([]net.Addr, error) {
+ 	interfaces, err := net.Interfaces()
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index ed575735c..74a9ecf92 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -279,34 +279,43 @@ func TestPickListenAddress(t *testing.T) {
+ 	freeListener, free := listenPort(t)
+ 	freeListener.Close()
+ 	_, taken := listenPort(t)
++	_, takenPort, err := net.SplitHostPort(taken)
++	if err != nil {
++		t.Fatal(err)
++	}
+ 	tests := []struct {
+ 		name        string
+ 		written     string
++		asked       string
+ 		held        bool
+ 		bind        func(string) (net.Listener, error)
+ 		wantChanged bool
++		// wantHost is the host of a changed address.
++		wantHost string
+ 	}{
+-		{"Empty", "", false, bind, true},
+-		{"FreePortKept", free, false, bind, false},
+-		{"HeldByTheListenerKept", taken, true, noBind, false},
+-		{"PortTakenByAnother", taken, false, bind, true},
++		{"Empty", "", "", false, bind, true, "0.0.0.0"},
++		{"FreePortKept", free, "", false, bind, false, ""},
++		{"HeldByTheListenerKept", taken, "", true, noBind, false, ""},
++		{"PortTakenByAnother", taken, "", false, bind, true, "0.0.0.0"},
++		{"PortTakenOnOneHostKeepsTheHost", net.JoinHostPort("127.0.0.1", takenPort), "", false, bind, true, "127.0.0.1"},
++		{"AskedHostReplacesTheWrittenOne", free, "127.0.0.1", true, bind, true, "127.0.0.1"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			address, changed, err := pickListenAddress(tt.written, tt.held, tt.bind)
++			address, changed, err := pickListenAddress(tt.written, tt.asked, tt.held, tt.bind)
+ 			if err != nil || changed != tt.wantChanged {
+-				t.Fatalf("pickListenAddress(%q) = %q, %v, %v; want changed %v", tt.written, address, changed, err, tt.wantChanged)
++				t.Fatalf("pickListenAddress(%q, %q) = %q, %v, %v; want changed %v", tt.written, tt.asked, address, changed, err, tt.wantChanged)
+ 			}
+ 			if !tt.wantChanged {
+ 				if address != tt.written {
+-					t.Errorf("pickListenAddress(%q) = %q; want it kept", tt.written, address)
++					t.Errorf("pickListenAddress(%q, %q) = %q; want it kept", tt.written, tt.asked, address)
+ 				}
+ 				return
+ 			}
+ 			host, port, err := net.SplitHostPort(address)
+-			if err != nil || host != "0.0.0.0" || port == "0" || address == tt.written {
+-				t.Errorf("pickListenAddress(%q) = %q; want 0.0.0.0 with a new port", tt.written, address)
++			if err != nil || host != tt.wantHost || port == "0" || address == tt.written {
++				t.Errorf("pickListenAddress(%q, %q) = %q; want %s with a new port", tt.written, tt.asked, address, tt.wantHost)
+ 			}
+ 		})
+ 	}
+@@ -462,21 +471,23 @@ func TestFarmCandidates(t *testing.T) {
+ 	listFailure := errors.New("no interfaces")
+ 	tests := []struct {
+ 		name    string
++		listen  string
+ 		addrs   []net.Addr
+ 		listErr error
+ 		want    []string
+ 	}{
+ 		{
+-			"LANAndLoopback", interfaceAddrs("127.0.0.1", "192.168.1.5", "::1", "fd00::2"), nil,
++			"LANAndLoopback", "0.0.0.0:41000", interfaceAddrs("127.0.0.1", "192.168.1.5", "::1", "fd00::2"), nil,
+ 			[]string{"neve:41000", "192.168.1.5:41000", "[fd00::2]:41000"},
+ 		},
+-		{"LoopbackOnly", interfaceAddrs("127.0.0.1", "127.0.1.1", "::1"), nil, []string{"neve:41000"}},
+-		{"ListingFails", nil, listFailure, nil},
++		{"LoopbackOnly", "0.0.0.0:41000", interfaceAddrs("127.0.0.1", "127.0.1.1", "::1"), nil, []string{"neve:41000"}},
++		{"ListingFails", "0.0.0.0:41000", nil, listFailure, nil},
++		{"OneHostBoundIsTheOneCandidate", "100.64.0.7:41000", interfaceAddrs("192.168.1.5", "100.64.0.7"), nil, []string{"100.64.0.7:41000"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			got, err := farmCandidates(41000,
++			got, err := farmCandidates(tt.listen,
+ 				func() (string, error) { return "neve", nil },
+ 				func() ([]net.Addr, error) { return tt.addrs, tt.listErr })
+ 			if !errors.Is(err, tt.listErr) {
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 51b97a52d..6fa67e204 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -33,10 +33,11 @@ import (
+ // a command that sees one starts in a scope of that bus, which rewrites `$$` in its line.
+ var farmDroppedEnv = []string{"XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"}
+ 
+-// farmLease is a grant of slots on the farm that runs one tree and its commands.
++// farmLease is a grant of slots on the farm that runs a tree and its commands, and then any follow-up run.
+ type farmLease interface {
+ 	// Run starts request under the lease with the tree that tree writes, and copies the run's output to output.
+ 	// It reports false with no error for a run that ended with no result.
++	// A run that ended with a result leaves the lease held for a follow-up Run.
+ 	Run(ctx context.Context, request farmwire.RunRequest, tree func(io.Writer) error, output io.Writer) (farmwire.RunResult, bool, error)
+ 	// Answer returns the grant: the slots, the farm's machine name and the directory on it the tree is unpacked into.
+ 	Answer() farmwire.LeaseAnswer
+@@ -50,14 +51,31 @@ type farmTree interface {
+ 	Identity() (buildvcs.Identity, error)
+ 	// Excludes returns the patterns of the worktree's `info/exclude` and of its `core.excludesFile`.
+ 	Excludes() (info, global []string, err error)
+-	// Write writes the worktree's files to w as a tar stream.
+-	Write(w io.Writer) error
++	// Delta returns the worktree as the tree of its commit and the files that differ from it.
++	// The result is for a farm whose store holds the trees held.
++	// An error leaves the worktree to travel whole.
++	Delta(held []string) (treeDelta, error)
++	// Write writes delta to w: its pack and then a tar stream of its changed files,
++	// or the worktree's every file as a tar stream for a delta that names no base tree.
++	Write(w io.Writer, delta treeDelta) error
+ 	// Modules returns the stream of the module cache files of missing.
+ 	// This machine's module cache holds them, or `go mod download` fetches them into it.
+ 	// It returns an error when one of them can be neither.
+ 	Modules(ctx context.Context, missing []farmwire.Module) (*farmlisten.ModuleArchive, error)
+ }
+ 
++// treeDelta is the worktree as the tree of its commit, which the farm checks out of its store, and the files that differ.
++// The zero treeDelta sends every file of the worktree instead.
++type treeDelta struct {
++	// base is the tree of the worktree's commit.
++	base string
++	// pack holds the objects of base that none of the farm's held trees reaches; nil when they reach every one.
++	pack []byte
++	// changed holds the slash paths of the files that differ from base or that base lacks.
++	// removed holds the slash paths of base's files that the worktree lacks.
++	changed, removed []string
++}
++
+ // worktreeTree is the farmTree of the git worktree at root.
+ type worktreeTree struct {
+ 	root string
+@@ -86,9 +104,38 @@ func (t worktreeTree) Excludes() (info, global []string, err error) {
+ 	return gitrepo.New(t.root).ExcludePatterns()
+ }
+ 
++// Delta implements farmTree.
++func (t worktreeTree) Delta(held []string) (treeDelta, error) {
++	repo := gitrepo.New(t.root)
++	base, err := repo.HeadTree()
++	if err != nil {
++		return treeDelta{}, err
++	}
++	present, err := repo.PresentTrees(held)
++	if err != nil {
++		return treeDelta{}, err
++	}
++	pack, err := repo.TreePack(base, present)
++	if err != nil {
++		return treeDelta{}, err
++	}
++	changed, removed, err := repo.WorktreeChanges(base)
++	if err != nil {
++		return treeDelta{}, err
++	}
++	return treeDelta{base: base, pack: pack, changed: changed, removed: removed}, nil
++}
++
+ // Write implements farmTree.
+-func (t worktreeTree) Write(w io.Writer) error {
+-	return gitrepo.New(t.root).WriteWorktreeTar(w)
++func (t worktreeTree) Write(w io.Writer, delta treeDelta) error {
++	repo := gitrepo.New(t.root)
++	if delta.base == "" {
++		return repo.WriteWorktreeTar(w)
++	}
++	if _, err := w.Write(delta.pack); err != nil {
++		return err
++	}
++	return repo.WriteFilesTar(w, delta.changed)
+ }
+ 
+ // Modules implements farmTree.
+@@ -281,13 +328,28 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 		return tierResult{fallback: fmt.Sprintf("the farm lacks modules this machine cannot send it: %v", err)}
+ 	}
+ 	farmRequest.ModuleBytes = modules.Size()
+-	// The request travels as one frame, so one over the cap could never reach the farm.
+-	encoded, err := json.Marshal(farmRequest)
++	delta, err := tree.Delta(answer.Trees)
+ 	if err != nil {
+-		panic(err)
++		logger.Warn("gate test: the worktree is sent to the farm whole", "tier", tierName(run.number), "cause", err)
++		delta = treeDelta{}
++	}
++	if len(delta.pack) > farmwire.MaxPackBytes {
++		// The farm refuses a pack over its bound, and a request that sends the whole tree carries none.
++		logger.Warn("gate test: the worktree is sent to the farm whole, since its pack is over the farm's bound",
++			"tier", tierName(run.number), "bytes", len(delta.pack))
++		delta = treeDelta{}
++	}
++	farmRequest.BaseTree, farmRequest.PackBytes, farmRequest.Removed = delta.base, int64(len(delta.pack)), delta.removed
++	// The request travels as one frame, so one over the cap could never reach the farm.
++	size := encodedBytes(farmRequest)
++	if size > farmwire.MaxFrameBytes && delta.base != "" {
++		// The removed paths grow with the delta, and a request that sends the whole tree names none.
++		delta = treeDelta{}
++		farmRequest.BaseTree, farmRequest.PackBytes, farmRequest.Removed = "", 0, nil
++		size = encodedBytes(farmRequest)
+ 	}
+-	if len(encoded) > farmwire.MaxFrameBytes {
+-		return tierResult{fallback: fmt.Sprintf("the run request of %d bytes is over the farm's cap of %d bytes", len(encoded), farmwire.MaxFrameBytes)}
++	if size > farmwire.MaxFrameBytes {
++		return tierResult{fallback: fmt.Sprintf("the run request of %d bytes is over the farm's cap of %d bytes", size, farmwire.MaxFrameBytes)}
+ 	}
+ 
+ 	var logBuffer bytes.Buffer
+@@ -319,7 +381,7 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 		if err := modules.Write(w); err != nil {
+ 			return fmt.Errorf("send the modules the farm lacks: %w", err)
+ 		}
+-		if err := tree.Write(w); err != nil {
++		if err := tree.Write(w, delta); err != nil {
+ 			return fmt.Errorf("send the worktree to the farm: %w", err)
+ 		}
+ 		transfer = time.Since(sending)
+@@ -390,9 +452,40 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	}
+ 	farm.record.Host = answer.Machine
+ 	farm.record.TransferSec = transfer.Seconds()
++	if finished {
++		farm.sentBase = delta.base
++	}
+ 	return farm
+ }
+ 
++// followUpLease is a farmLease whose answer says what its earlier run left on the farm.
++// The farm kept the modules that run sent, and it lists the tree of that run as held.
++type followUpLease struct {
++	farmLease
++	// sentBase is the base tree the earlier run sent; empty when it sent the whole tree.
++	sentBase string
++}
++
++// Answer implements farmLease with the lease's first answer, less the modules it named missing and with sentBase held.
++func (l followUpLease) Answer() farmwire.LeaseAnswer {
++	answer := l.farmLease.Answer()
++	answer.MissingModules = nil
++	if l.sentBase != "" {
++		trees := slices.DeleteFunc(slices.Clone(answer.Trees), func(tree string) bool { return tree == l.sentBase })
++		answer.Trees = slices.Insert(trees, 0, l.sentBase)
++	}
++	return answer
++}
++
++// encodedBytes returns the length of request as the JSON it travels as.
++func encodedBytes(request farmwire.RunRequest) int {
++	encoded, err := json.Marshal(request)
++	if err != nil {
++		panic(err)
++	}
++	return len(encoded)
++}
++
+ // noVerdictResult is the result of a farm attempt of run that judged no code, for the cause given.
+ // Its record holds no test count and no failed test, and its exit code is 1, so it never reads as a pass.
+ // granted is when the attempt's lease was granted, and logBuffer holds the output so far.
+diff --git a/internal/gatecli/farmattempt_integration_linux_test.go b/internal/gatecli/farmattempt_integration_linux_test.go
+index 1d07e18d5..d69c5a434 100644
+--- a/internal/gatecli/farmattempt_integration_linux_test.go
++++ b/internal/gatecli/farmattempt_integration_linux_test.go
+@@ -126,8 +126,8 @@ type hookedTree struct {
+ }
+ 
+ // Write implements farmTree.
+-func (h hookedTree) Write(w io.Writer) error {
+-	if err := h.worktreeTree.Write(w); err != nil {
++func (h hookedTree) Write(w io.Writer, delta treeDelta) error {
++	if err := h.worktreeTree.Write(w, delta); err != nil {
+ 		return err
+ 	}
+ 	if h.after != nil {
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 38005804f..fb889f318 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -174,8 +174,8 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ // A runEnd with fallback set says nothing ran, and the lease is already released.
+ // An attempt with no verdict keeps its own record and is rerun once on this machine.
+ // So is one that ends in a shortage, a runner crash or a slice-pressure stop.
+-// The budget re-run of an attempt whose verdict stands runs on this machine's slots too.
+-// It does so because the farm lease ends with the attempt's run.
++// The budget re-run of an attempt whose verdict stands runs on the farm under the same lease, as a follow-up run,
++// so it adds no slot holder on either machine.
+ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine string, threads int) runEnd {
+ 	release := sync.OnceFunc(func() {
+ 		if err := lease.Release(); err != nil {
+@@ -205,8 +205,9 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	}
+ 	cause, signal, pressured := farmRerunCause(result)
+ 	if cause == "" {
++		checked := e.checkBudget(run, result, e.rerunOnFarm(followUpLease{farmLease: lease, sentBase: result.sentBase}, tree, machine, threads))
+ 		release()
+-		return e.report(run, e.checkBudget(run, result, e.rerunOnOwnSlots), wait)
++		return e.report(run, checked, wait)
+ 	}
+ 	if e.ctx.Err() != nil {
+ 		return e.report(run, result, wait)
+@@ -220,6 +221,21 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	return e.rerunAfterFarm(run, wait, fmt.Sprintf("gate test: %s %s; running it once more on this machine", tierName(run.number), cause), signal, pressured)
+ }
+ 
++// rerunOnFarm returns the budget rerunner of a farm attempt.
++// The rerunner runs the narrowed run on the farm under lease, the attempt's own lease, with the worktree that tree sends.
++// lease answers as the attempt left the farm, so the re-run neither resends modules nor packs against a stale held list.
++// machine and threads size the re-run as they sized the attempt.
++// A re-run the farm could not start says why.
++func (e *execution) rerunOnFarm(lease farmLease, tree farmTree, machine string, threads int) budgetRerunner {
++	return func(run tierRun) (tierResult, string) {
++		again := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, machine, threads), e.env, e.request, lease, tree)
++		if again.fallback != "" {
++			return tierResult{}, "it could not run on the farm: " + again.fallback
++		}
++		return again, ""
++	}
++}
++
+ // farmRerunCause returns why a farm attempt that ended as result is run once more on this machine.
+ // The cause is empty when the result stands.
+ // signal is the crash signal of a runner crash, and pressured says the attempt was a slice-pressure stop.
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 4342f03d0..25228004d 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -28,6 +28,9 @@ type recordingLeaser struct {
+ 	waiting       func()
+ 	requested     farmwire.LeaseRequest
+ 	ran, released bool
++	// runs counts the runs under the lease, and ranAfterRelease says one started once the lease was released.
++	runs            int
++	ranAfterRelease bool
+ }
+ 
+ // Request implements farmLeaser.
+@@ -50,6 +53,8 @@ type recordingLease struct {
+ // Run implements farmLease.
+ func (l recordingLease) Run(ctx context.Context, request farmwire.RunRequest, tree func(io.Writer) error, output io.Writer) (farmwire.RunResult, bool, error) {
+ 	l.leaser.ran = true
++	l.leaser.runs++
++	l.leaser.ranAfterRelease = l.leaser.ranAfterRelease || l.leaser.released
+ 	return l.farmLease.Run(ctx, request, tree, output)
+ }
+ 
+@@ -112,12 +117,12 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 		},
+ 		{name: "a passing farm run", slots: 3, wantRecords: []string{"passed"}},
+ 		{
+-			name: "a passing farm run over the package budget, re-run on local slots", overBudget: true,
++			name: "a passing farm run over the package budget, re-run on the farm under its lease", overBudget: true,
+ 			piece: func(*testing.T, *farmRig) string {
+ 				return `echo '{"Action":"start","Package":"` + farmFixturePackage + `"}'; ` +
+ 					`echo '{"Action":"pass","Package":"` + farmFixturePackage + `","Elapsed":5}'`
+ 			},
+-			wantLine: "running it once more alone with the test cache off", wantLocal: 1, wantRecords: []string{"failed"},
++			wantLine: "running it once more alone with the test cache off", wantRecords: []string{"failed"},
+ 		},
+ 	}
+ 	for _, tt := range tests {
+@@ -250,14 +255,14 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 				t.Fatalf("ReadRunRecords() = %+v, %v; want %d records, stderr %s", records, err, len(tt.wantRecords), stderr.String())
+ 			}
+ 			if tt.overBudget {
+-				// The farm run's phases, then the re-run's own wait for local slots and its run.
+-				wantPhases := []string{"slots tier6 " + rig.machine, "running tier6", "slots tier6", "running tier6"}
+-				if !slices.Equal(phases, wantPhases) {
+-					t.Errorf("phases = %q; want %q; stderr %s", phases, wantPhases, stderr.String())
++				if leaser.runs != 2 || leaser.ranAfterRelease {
++					t.Errorf("farm runs = %d, one after the release %v; want the attempt and its budget re-run under the held lease",
++						leaser.runs, leaser.ranAfterRelease)
+ 				}
+ 				findings := records[0].BudgetFindings
+ 				if len(findings) != 1 || findings[0].Package != farmFixturePackage || findings[0].FirstHost != rig.machine ||
+-					findings[0].FirstSeconds != 5 || findings[0].RerunSeconds != 5 || findings[0].RerunVoid != "" {
++					findings[0].FirstSeconds != 5 || findings[0].RerunSeconds != 5 || findings[0].RerunHost != rig.machine ||
++					findings[0].RerunVoid != "" {
+ 					t.Errorf("BudgetFindings = %+v; want one for %s, 5 s on %s first and in the re-run", findings, farmFixturePackage, rig.machine)
+ 				}
+ 			}
+diff --git a/internal/gatecli/farmroute_test.go b/internal/gatecli/farmroute_test.go
+index 054f14453..6742bed54 100644
+--- a/internal/gatecli/farmroute_test.go
++++ b/internal/gatecli/farmroute_test.go
+@@ -4,10 +4,12 @@
+ package gatecli
+ 
+ import (
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -53,6 +55,44 @@ func TestFarmRoute(t *testing.T) {
+ 	}
+ }
+ 
++// answeringLease is a farmLease that gives answer as its grant.
++type answeringLease struct {
++	farmLease
++	answer farmwire.LeaseAnswer
++}
++
++// Answer implements farmLease.
++func (l answeringLease) Answer() farmwire.LeaseAnswer { return l.answer }
++
++func TestFollowUpLeaseAnswersWhatTheEarlierRunLeftOnTheFarm(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name     string
++		trees    []string
++		sentBase string
++		want     []string
++	}{
++		{"a sent tree is listed first", []string{"b", "c"}, "a", []string{"a", "b", "c"}},
++		{"a sent tree already held moves first", []string{"b", "a"}, "a", []string{"a", "b"}},
++		{"a whole-tree run leaves the list as it was", []string{"b"}, "", []string{"b"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			first := farmwire.LeaseAnswer{Machine: "farm", Trees: tt.trees, MissingModules: []farmwire.Module{{Path: "m"}}}
++
++			got := followUpLease{farmLease: answeringLease{answer: first}, sentBase: tt.sentBase}.Answer()
++
++			if !slices.Equal(got.Trees, tt.want) || got.MissingModules != nil || got.Machine != "farm" {
++				t.Errorf("Answer() = trees %q, missing modules %v, machine %q; want trees %q, no missing modules, machine farm",
++					got.Trees, got.MissingModules, got.Machine, tt.want)
++			}
++		})
++	}
++}
++
+ func TestFarmRerunCauseOfASlicePressureStop(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 0f46a7fd4..a3348c576 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -33,6 +33,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+@@ -302,7 +303,9 @@ func (r *farmRig) startLeaseRun(t *testing.T, line string, output io.Writer) <-c
+ 		TimeoutSeconds: 600, GraceSeconds: 5, PipeWaitDelay: 5 * time.Second,
+ 	}
+ 	go func() {
+-		result, finished, err := lease.Run(ctx, request, worktreeTree{root: r.prime}.Write, output)
++		// The request names no base tree, so the whole worktree is sent.
++		sendWhole := func(w io.Writer) error { return worktreeTree{root: r.prime}.Write(w, treeDelta{}) }
++		result, finished, err := lease.Run(ctx, request, sendWhole, output)
+ 		ended <- leaseRun{result, finished, err}
+ 	}()
+ 	return ended
+@@ -668,9 +671,13 @@ func TestFarmRunSeesTheWorktree(t *testing.T) {
+ 	t.Parallel()
+ 	rig := newFarmRig(t)
+ 	rig.write(t, "data.txt", "committed\n")
+-	gitkit.Git(t, rig.prime, "add", "data.txt")
++	rig.write(t, "gone.txt", "committed\n")
++	gitkit.Git(t, rig.prime, "add", "data.txt", "gone.txt")
+ 	gitkit.Git(t, rig.prime, "commit", "-m", "fixture data")
+ 	rig.write(t, "data.txt", "edited\n")
++	if err := os.Remove(filepath.Join(rig.prime, "gone.txt")); err != nil {
++		t.Fatal(err)
++	}
+ 	rig.write(t, "extra.txt", "untracked\n")
+ 	if err := os.Symlink("data.txt", filepath.Join(rig.prime, "data-link")); err != nil {
+ 		t.Fatal(err)
+@@ -718,6 +725,9 @@ func TestSeesTheWorktree(t *testing.T) {
+ 		if info, err := os.Stat("../run.sh"); err != nil || info.Mode()&0o111 == 0 {
+ 			t.Errorf("run.sh = %%v, %%v; want an executable file", info, err)
+ 		}
++		if _, err := os.Stat("../gone.txt"); err == nil {
++			t.Errorf("gone.txt exists; want the committed file the worktree lacks removed")
++		}
+ 		os.WriteFile(%q, []byte(dir), 0o644)
+ 		os.WriteFile("left.txt", nil, 0o644)
+ 		os.WriteFile("left.by-info", nil, 0o644)
+@@ -744,6 +754,11 @@ func TestSeesTheWorktree(t *testing.T) {
+ 	if _, err := os.Stat(filepath.Join(serverRoot, rig.ramRoot)); err != nil {
+ 		t.Fatalf("stat of the farm's RAM root: %v", err)
+ 	}
++	// A tree listed as held shows the run took the base-tree path, which a whole-tree fallback never lists.
++	held, err := filepath.Glob(filepath.Join(serverRoot, rig.ramRoot, lymdirs.FarmTreeStoreDirName, "*", lymdirs.FarmTreeListName))
++	if err != nil || len(held) != 1 {
++		t.Errorf("the farm's tree store lists = %q, %v; want one hub's list of held trees", held, err)
++	}
+ 	// The test ran in the tree's pkg directory, two levels below the run's directory.
+ 	runDir := filepath.Dir(filepath.Dir(string(awaitFile(t, marker))))
+ 	eventually(t, "the run directory is gone", func() bool {
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index f1f4dea3c..455b2f29e 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -216,15 +216,7 @@ func renderFarmStartProgram(pairing farmwire.Pairing) string {
+ // and the candidate addresses the farm dials, each with the port of listen.
+ // hostname and addrs read this machine's name and interface addresses.
+ func newFarmPairing(hubName string, token []byte, digest, listen string, hostname func() (string, error), addrs func() ([]net.Addr, error)) (farmwire.Pairing, error) {
+-	_, portText, err := net.SplitHostPort(listen)
+-	if err != nil {
+-		return farmwire.Pairing{}, fmt.Errorf("read the port of %s: %w", listen, err)
+-	}
+-	port, err := strconv.Atoi(portText)
+-	if err != nil {
+-		return farmwire.Pairing{}, fmt.Errorf("read the port of %s: %w", listen, err)
+-	}
+-	candidates, err := farmCandidates(port, hostname, addrs)
++	candidates, err := farmCandidates(listen, hostname, addrs)
+ 	if err != nil {
+ 		return farmwire.Pairing{}, err
+ 	}
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index 922651ba9..31c0adfb2 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -6,6 +6,7 @@
+ package gatecli
+ 
+ import (
++	"cmp"
+ 	"context"
+ 	"crypto/rand"
+ 	"encoding/hex"
+@@ -65,15 +66,21 @@ const (
+ // sshFlag is the `lym gate farm pair` flag, without its dashes, that writes the farm's SSH destination.
+ const sshFlag = "ssh"
+ 
++// listenFlag is the `lym gate farm pair` flag, without its dashes, that names the host the hub's listener serves.
++const listenFlag = "listen"
++
+ // farmPairCmd builds `lym gate farm pair`.
+ func farmPairCmd() *cobra.Command {
+-	var destination string
++	var destination, listenHost string
+ 	cmd := &cobra.Command{
+ 		Use:         "pair",
+ 		Short:       "pair a farm machine with this hub over SSH and write its setup script",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `pair readies this hub's side of the farm and starts the farm's server over SSH.
+ --ssh writes ` + keyName(gateslot.FarmSSHKey) + `, the farm machine's SSH destination as root, such as ssh://root@farm.lan:2222.
++--listen names the address of this machine the hub's listener serves, such as its address on a private network.
++A listener on one address is reached there alone, and the farm is told to dial that address alone.
++Without --listen the host ` + keyName(gateslot.FarmListenKey) + ` holds is kept, and a first pairing serves every address of this machine.
+ It creates the hub's farm token when there is none, keeps the lymfarm installed beside lym, writes ` + keyName(gateslot.FarmListenKey) + ` and starts the hub's listener.
+ It writes the farm machine's setup script into the hub's farm directory and names it.
+ Run that script once on the farm machine: it gives this machine SSH access as root to its WSL distribution, keeps WSL running and runs again at every logon.
+@@ -86,11 +93,12 @@ A start that fails for another cause is a refusal naming it.`,
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+ 			}
+-			clihelp.SetExit(cmd.Context(), runFarmPair(cmd.Context(), cmd.OutOrStdout(), destination, pairSeams{}))
++			clihelp.SetExit(cmd.Context(), runFarmPair(cmd.Context(), cmd.OutOrStdout(), destination, listenHost, pairSeams{}))
+ 			return nil
+ 		},
+ 	}
+ 	cmd.Flags().StringVar(&destination, sshFlag, "", "the farm machine's SSH destination as root, such as ssh://root@farm.lan:2222, written to "+keyName(gateslot.FarmSSHKey))
++	cmd.Flags().StringVar(&listenHost, listenFlag, "", "the address of this machine the hub's listener serves, with no port; written to "+keyName(gateslot.FarmListenKey)+" with a free port")
+ 	return cmd
+ }
+ 
+@@ -113,7 +121,8 @@ type pairSeams struct {
+ // runFarmPair pairs the hub that contains the seam directory and writes the setup script.
+ // It starts the farm and returns the verb's exit code.
+ // A non-empty destination is written as the farm's SSH destination once ssh resolves it and a public key is found.
+-func runFarmPair(ctx context.Context, out io.Writer, destination string, seams pairSeams) int {
++// A non-empty listenHost is the host the hub's listener is to serve.
++func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost string, seams pairSeams) int {
+ 	if seams.random == nil {
+ 		seams.random = rand.Reader
+ 	}
+@@ -176,6 +185,16 @@ func runFarmPair(ctx context.Context, out io.Writer, destination string, seams p
+ 		}
+ 		cfg.Farm.SSH = destination
+ 	}
++	// A bracketed IPv6 host is taken as its address, since the listener's address is bracketed when it is joined with a port.
++	if strings.HasPrefix(listenHost, "[") && strings.HasSuffix(listenHost, "]") {
++		listenHost = listenHost[1 : len(listenHost)-1]
++	}
++	if listenHost != "" {
++		if _, _, err := net.SplitHostPort(listenHost); err == nil {
++			return refuse("--%s %q names a port; way forward: pass the host alone, such as this machine's private network address, and pair picks the port",
++				listenFlag, listenHost)
++		}
++	}
+ 	if cfg.Farm.SSH == "" {
+ 		return refuse("%s is empty; way forward: run `lym gate farm pair --%s ssh://root@<farm machine>:2222` from the prime, naming the farm machine and the port its sshd is to take",
+ 			keyName(gateslot.FarmSSHKey), sshFlag)
+@@ -218,9 +237,10 @@ func runFarmPair(ctx context.Context, out io.Writer, destination string, seams p
+ 			return refuse("read the farm listener's state: %v; way forward: re-run the same command", err)
+ 		}
+ 	}
+-	address, changed, err := pickListenAddress(cfg.Farm.Listen, held, seams.bind)
++	address, changed, err := pickListenAddress(cfg.Farm.Listen, listenHost, held, seams.bind)
+ 	if err != nil {
+-		return refuse("pick a listen address: %v; way forward: re-run the same command", err)
++		return refuse("pick a listen address: %v; way forward: bring up the network that holds the address, "+
++			"or pass --%s naming another address of this machine, then re-run the same command", err, listenFlag)
+ 	}
+ 	if changed {
+ 		if err := writeMachineKey(dirs, gateslot.FarmListenKey, address); err != nil {
+@@ -330,10 +350,13 @@ func keepFarmServer(farmBinary, binDir string) (string, error) {
+ }
+ 
+ // pickListenAddress returns the address the listener is to serve, and whether it differs from written.
+-// A written address is kept when the hub's own listener holds it, or when bind can open it.
+-// Otherwise the address is the wildcard host with a port the kernel gave, so it names no one network.
+-func pickListenAddress(written string, held bool, bind func(address string) (net.Listener, error)) (address string, changed bool, err error) {
+-	if written != "" {
++// Its host is asked, or else written's host, or else the wildcard host, which names no one network.
++// A written address on that host is kept when the hub's own listener holds it, or when bind can open it.
++// Otherwise the address is that host with a port the kernel gave.
++func pickListenAddress(written, asked string, held bool, bind func(address string) (net.Listener, error)) (address string, changed bool, err error) {
++	writtenHost, _, splitErr := net.SplitHostPort(written)
++	host := cmp.Or(asked, writtenHost, "0.0.0.0")
++	if splitErr == nil && writtenHost == host {
+ 		if held {
+ 			return written, false, nil
+ 		}
+@@ -341,7 +364,7 @@ func pickListenAddress(written string, held bool, bind func(address string) (net
+ 			return written, false, listener.Close()
+ 		}
+ 	}
+-	listener, err := bind("0.0.0.0:0")
++	listener, err := bind(net.JoinHostPort(host, "0"))
+ 	if err != nil {
+ 		return "", false, err
+ 	}
+@@ -349,7 +372,7 @@ func pickListenAddress(written string, held bool, bind func(address string) (net
+ 	if err := errors.Join(err, listener.Close()); err != nil {
+ 		return "", false, err
+ 	}
+-	return net.JoinHostPort("0.0.0.0", port), true, nil
++	return net.JoinHostPort(host, port), true, nil
+ }
+ 
+ // writeMachineKey writes value to the gate key key in the machine layer of the gate config.
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index dc82fe205..cc3f273ff 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -78,6 +78,8 @@ type tierResult struct {
+ 	// rerunWait is the slot wait of a rerun that took local slots of its own after a farm attempt.
+ 	// It is zero for any other result.
+ 	rerunWait slotWait
++	// sentBase is the base tree a farm attempt that finished sent to the farm; empty when it sent the whole tree.
++	sentBase string
+ 	// packageTimes holds the measured time of each package the run's counter read; nil for a counter that reads none.
+ 	packageTimes map[string]packageTime
+ 	// budgetOnly is set when the run's only failure is a budget finding.
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 61103c3b9..b84f6b114 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -67,8 +67,9 @@
+ // Beside the pool's lease on this machine, RequestFarmLease asks a farm listener's unix socket for slots on the farm.
+ // The farm queues the request by its priority and then by arrival.
+ // FarmLease.Run sends the run and its tree over the same connection and copies the output back.
++// A run that ends with a result leaves the lease held, so a further Run runs a follow-up on the same slots.
+ // A *FarmRefusal says the farm took no part, before or after the grant but before the run started.
+-// Closing the connection, by Release or an ended context, cancels the request or the run.
++// Closing the connection, by Release or an ended context, cancels the request, the run or the lease.
+ // A farm lease holds no slot of the pool and no priority ticket.
+ //
+ // # Machine choice
+diff --git a/internal/gateslot/farmlease.go b/internal/gateslot/farmlease.go
+index 65a381a5a..23aa0df79 100644
+--- a/internal/gateslot/farmlease.go
++++ b/internal/gateslot/farmlease.go
+@@ -1,4 +1,4 @@
+-// farmlease.go is the client of a farm listener's unix socket: a lease of slots on the farm and the run under it.
++// farmlease.go is the client of a farm listener's unix socket: a lease of slots on the farm and the runs under it.
+ 
+ package gateslot
+ 
+@@ -24,8 +24,8 @@ func (r *FarmRefusal) Error() string {
+ 	return "gateslot: the farm lease was refused: " + r.Reason
+ }
+ 
+-// FarmLease is a grant of slots on the farm, which runs one tree and its commands.
+-// The farm holds the slots until the run ends or Release is called.
++// FarmLease is a grant of slots on the farm, which runs a tree and its commands, and then any follow-up run.
++// The farm holds the slots until Release is called, a run ends with no result or the context of a run ends.
+ // It is not safe for concurrent use, except that Release may be called while Run runs.
+ type FarmLease struct {
+ 	conn net.Conn
+@@ -109,7 +109,8 @@ type farmRunEnd struct {
+ // A *FarmRefusal says the lease was withdrawn before the run started.
+ // An error of tree's own is returned as it is, with no result.
+ // A ctx that ends gives the run up and returns ctx's error.
+-// The lease is over once Run returns.
++// A run that ended with a result leaves the lease held, so a further Run runs a follow-up on its slots;
++// any other end of a run ends the lease too.
+ func (l *FarmLease) Run(
+ 	ctx context.Context, request farmwire.RunRequest, tree func(io.Writer) error, output io.Writer,
+ ) (farmwire.RunResult, bool, error) {
+@@ -154,9 +155,18 @@ func (l *FarmLease) upload(request farmwire.RunRequest, tree func(io.Writer) err
+ 	return nil
+ }
+ 
+-// receive copies the run's output to output until the run ends, and then closes the connection.
++// receive copies the run's output to output until the run ends.
++// It closes the connection unless the run ended with a result, which leaves the lease held.
+ func (l *FarmLease) receive(output io.Writer) farmRunEnd {
+-	defer l.close()
++	end := l.readRun(output)
++	if end.result == nil {
++		l.close()
++	}
++	return end
++}
++
++// readRun copies the run's output to output until the run ends, and returns how it ended.
++func (l *FarmLease) readRun(output io.Writer) farmRunEnd {
+ 	for {
+ 		var message farmwire.SocketMessage
+ 		if err := l.decoder.Decode(&message); err != nil {
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index fe9c34321..a5e3373ce 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -122,8 +122,16 @@
+ //
+ // A copy of a checkout is made elsewhere without its history.
+ // WriteWorktreeTar writes the worktree's tracked and untracked, non-ignored files as one tar stream.
++// WriteFilesTar writes the files at the paths it is given the same way.
+ // ExcludePatterns returns the ignore patterns that live outside those files.
+ // HasUncommittedChanges reports whether the checkout differs from its commit, as git itself judges it.
+ // InitEmpty makes the unpacked copy a repository with no commit that ignores by those patterns.
+ // Git there therefore sees every file of the copy as untracked, and ignores what the origin checkout ignored.
++//
++// The copy can also start from the tree of the checkout's commit, kept in a store of tree objects that holds no commit.
++// HeadTree names that tree.
++// PresentTrees finds which of a store's trees the checkout holds too.
++// TreePack packs the objects of the tree that those trees do not reach.
++// WorktreeChanges lists the worktree's files that differ from the tree, which travel as a tar stream beside the pack.
++// TakePack keeps a pack in the store, and CheckOutTree writes a tree of the store into a directory.
+ package gitrepo
+diff --git a/internal/gitrepo/treepack.go b/internal/gitrepo/treepack.go
+new file mode 100644
+index 000000000..c415f3261
+--- /dev/null
++++ b/internal/gitrepo/treepack.go
+@@ -0,0 +1,258 @@
++// treepack.go carries the tree of a checkout's commit to a store of tree objects elsewhere, with no commit or history.
++// The checkout packs the objects of the tree that the store lacks, and lists the worktree's files that differ from it.
++// The store takes such a pack and checks a tree it holds out into a directory.
++
++package gitrepo
++
++import (
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"syscall"
++
++	"github.com/go-git/go-git/v5"
++	"github.com/go-git/go-git/v5/plumbing"
++	"github.com/go-git/go-git/v5/plumbing/object"
++)
++
++// HeadTree returns the name of the tree of the checkout's HEAD commit.
++func (r *Repo) HeadTree() (string, error) {
++	return r.RefTree("HEAD")
++}
++
++// PresentTrees returns, in their order, the names of those of trees that the repository holds as tree objects.
++// A name that is no full object name, or names another kind of object, is left out.
++func (r *Repo) PresentTrees(trees []string) ([]string, error) {
++	var present []string
++	for _, name := range trees {
++		if len(name) != hex.EncodedLen(len(plumbing.ZeroHash)) || !validSHA(name) || slices.Contains(present, name) {
++			continue
++		}
++		_, err := readGoGit(r, func(repo *git.Repository) (*object.Tree, error) {
++			return repo.TreeObject(plumbing.NewHash(name))
++		})
++		if errors.Is(err, plumbing.ErrObjectNotFound) {
++			continue
++		}
++		if err != nil {
++			return nil, fmt.Errorf("gitrepo: read tree %s in %s: %w", name, r.path, err)
++		}
++		present = append(present, name)
++	}
++	return present, nil
++}
++
++// TreePack returns a pack of the objects of tree that none of held reaches.
++// A store holding every object of held lacks only those objects to hold tree.
++// Every name in held must name a tree the repository holds.
++// It returns nil when held reaches every object of tree.
++func (r *Repo) TreePack(tree string, held []string) ([]byte, error) {
++	args := []string{"rev-list", "--objects", tree}
++	if len(held) > 0 {
++		args = append(append(args, "--not"), held...)
++	}
++	objects, err := r.runChecked(args...)
++	if err != nil {
++		return nil, fmt.Errorf("gitrepo: git rev-list --objects %s: %w", tree, err)
++	}
++	if strings.TrimSpace(objects) == "" {
++		return nil, nil
++	}
++	pack, err := r.runCheckedStdin(objects, "pack-objects", "--stdout")
++	if err != nil {
++		return nil, fmt.Errorf("gitrepo: git pack-objects: %w", err)
++	}
++	return []byte(pack), nil
++}
++
++// Modes a tree gives its entries.
++const (
++	gitlinkMode    = "160000"
++	symlinkMode    = "120000"
++	executableMode = "100755"
++)
++
++// treeEntry is a file of a tree: its mode and the name of its blob.
++type treeEntry struct {
++	mode, blob string
++}
++
++// WorktreeChanges returns the slash paths whose worktree files differ from tree,
++// and those tree holds that the worktree lacks.
++// A file differs when its raw bytes, its kind (file or symlink) or its executable bit differ from the tree's entry.
++// The index flags and the repository's conversions do not matter.
++// The executable bit counts only while core.fileMode is on.
++// changed holds every such path, and every file the index or git's untracked listing names that tree lacks.
++// removed holds every path tree holds that the worktree lacks as a file or symlink.
++// A submodule's changes are left out of both.
++func (r *Repo) WorktreeChanges(tree string) (changed, removed []string, err error) {
++	entries, paths, err := r.treeFiles(tree)
++	if err != nil {
++		return nil, nil, err
++	}
++	trustExecutableBit, err := r.trustsExecutableBit()
++	if err != nil {
++		return nil, nil, err
++	}
++	var hashed []string
++	for _, path := range paths {
++		entry := entries[path]
++		info, present, err := r.worktreeFile(path)
++		if err != nil {
++			return nil, nil, fmt.Errorf("gitrepo: read %s in %s: %w", path, r.path, err)
++		}
++		isLink := info != nil && info.Mode()&fs.ModeSymlink != 0
++		switch {
++		case !present:
++			removed = append(removed, path)
++		case isLink != (entry.mode == symlinkMode):
++			changed = append(changed, path)
++		case isLink:
++			target, err := os.Readlink(filepath.Join(r.path, filepath.FromSlash(path)))
++			if err != nil {
++				return nil, nil, fmt.Errorf("gitrepo: read link %s in %s: %w", path, r.path, err)
++			}
++			blob, err := r.runCheckedStdin(target, "hash-object", "--no-filters", "--stdin")
++			if err != nil {
++				return nil, nil, fmt.Errorf("gitrepo: git hash-object of link %s: %w", path, err)
++			}
++			if strings.TrimSpace(blob) != entry.blob {
++				changed = append(changed, path)
++			}
++		case trustExecutableBit && (entry.mode == executableMode) != (info.Mode()&0o111 != 0) || !listableByLine(path):
++			changed = append(changed, path)
++		default:
++			hashed = append(hashed, path)
++		}
++	}
++	if len(hashed) > 0 {
++		output, err := r.runCheckedStdin(strings.Join(hashed, "\n")+"\n", "hash-object", "--no-filters", "--stdin-paths")
++		if err != nil {
++			return nil, nil, fmt.Errorf("gitrepo: git hash-object --stdin-paths: %w", err)
++		}
++		blobs := strings.Fields(output)
++		if len(blobs) != len(hashed) {
++			return nil, nil, fmt.Errorf("gitrepo: git hash-object --stdin-paths named %d blobs for %d files", len(blobs), len(hashed))
++		}
++		for i, path := range hashed {
++			if blobs[i] != entries[path].blob {
++				changed = append(changed, path)
++			}
++		}
++	}
++
++	listing, err := r.runChecked("ls-files", "-z", "--cached", "--others", "--exclude-standard")
++	if err != nil {
++		return nil, nil, fmt.Errorf("gitrepo: git ls-files: %w", err)
++	}
++	for _, path := range strings.Split(listing, "\x00") {
++		if _, inTree := entries[path]; inTree || path == "" {
++			continue
++		}
++		_, present, err := r.worktreeFile(path)
++		if err != nil {
++			return nil, nil, fmt.Errorf("gitrepo: read %s in %s: %w", path, r.path, err)
++		}
++		if present {
++			changed = append(changed, path)
++		}
++	}
++	slices.Sort(changed)
++	return slices.Compact(changed), removed, nil
++}
++
++// treeFiles returns the files of tree by slash path, and their paths in tree order.
++// A submodule's commit is left out.
++func (r *Repo) treeFiles(tree string) (map[string]treeEntry, []string, error) {
++	listing, err := r.runChecked("ls-tree", "-r", "-z", tree)
++	if err != nil {
++		return nil, nil, fmt.Errorf("gitrepo: git ls-tree %s: %w", tree, err)
++	}
++	entries := map[string]treeEntry{}
++	var paths []string
++	for _, record := range strings.Split(listing, "\x00") {
++		if record == "" {
++			continue
++		}
++		meta, path, found := strings.Cut(record, "\t")
++		fields := strings.Fields(meta)
++		if !found || len(fields) != 3 {
++			return nil, nil, fmt.Errorf("gitrepo: git ls-tree %s listed the unreadable entry %q", tree, record)
++		}
++		if fields[0] == gitlinkMode {
++			continue
++		}
++		entries[path] = treeEntry{mode: fields[0], blob: fields[2]}
++		paths = append(paths, path)
++	}
++	return entries, paths, nil
++}
++
++// worktreeFile returns the worktree's file or symlink at the slash path, and whether it holds one there.
++// A path behind a symlinked directory, a directory and any other kind of file count as absent.
++func (r *Repo) worktreeFile(path string) (fs.FileInfo, bool, error) {
++	linked, err := behindSymlink(r.path, path)
++	if err != nil || linked {
++		return nil, false, err
++	}
++	info, err := os.Lstat(filepath.Join(r.path, filepath.FromSlash(path)))
++	if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) {
++		return nil, false, nil
++	}
++	if err != nil {
++		return nil, false, err
++	}
++	if info.Mode()&fs.ModeSymlink == 0 && !info.Mode().IsRegular() {
++		return nil, false, nil
++	}
++	return info, true, nil
++}
++
++// trustsExecutableBit reports whether the worktree's executable bits mean something.
++// They do not on a filesystem that gives every file one, where core.fileMode is off.
++func (r *Repo) trustsExecutableBit() (bool, error) {
++	value, found, err := r.Config("core.fileMode")
++	if err != nil {
++		return false, err
++	}
++	return !found || !slices.Contains([]string{"false", "no", "off", "0"}, strings.ToLower(value)), nil
++}
++
++// listableByLine reports whether git reads path back unchanged from a line of `hash-object --stdin-paths`.
++// That mode reads one path per line and unquotes a line that opens with a double quote.
++func listableByLine(path string) bool {
++	return !strings.ContainsAny(path, "\n\r") && !strings.HasPrefix(path, `"`)
++}
++
++// TakePack keeps the objects of pack in the repository.
++func (r *Repo) TakePack(pack []byte) error {
++	if _, err := r.runCheckedStdin(string(pack), "index-pack", "--stdin"); err != nil {
++		return fmt.Errorf("gitrepo: git index-pack: %w", err)
++	}
++	return nil
++}
++
++// CheckOutTree writes the files of tree, which the repository holds, into dir, an empty directory.
++// Each file lands under its path in tree.
++// A regular file keeps its executable bit, and a symlink is made a symlink.
++// indexFile is where the checkout keeps its index, which is removed before it returns.
++func (r *Repo) CheckOutTree(tree, dir, indexFile string) (err error) {
++	env := []string{"GIT_WORK_TREE=" + dir, "GIT_INDEX_FILE=" + indexFile}
++	defer func() {
++		if removeErr := os.Remove(indexFile); removeErr != nil && !errors.Is(removeErr, fs.ErrNotExist) {
++			err = errors.Join(err, fmt.Errorf("gitrepo: remove the checkout's index: %w", removeErr))
++		}
++	}()
++	if _, err := r.runCheckedEnv(env, "read-tree", tree); err != nil {
++		return fmt.Errorf("gitrepo: git read-tree %s: %w", tree, err)
++	}
++	if _, err := r.runCheckedEnv(env, "checkout-index", "--all", "--force"); err != nil {
++		return fmt.Errorf("gitrepo: git checkout-index: %w", err)
++	}
++	return nil
++}
+diff --git a/internal/gitrepo/treepack_integration_test.go b/internal/gitrepo/treepack_integration_test.go
+new file mode 100644
+index 000000000..6fedae7f1
+--- /dev/null
++++ b/internal/gitrepo/treepack_integration_test.go
+@@ -0,0 +1,222 @@
++// treepack_integration_test.go covers carrying a commit's tree to a store of tree objects against real git repositories.
++// It also covers listing the worktree's files that differ from that tree, and writing them as a tar stream.
++// It reuses gitrepo_test.go's fixture helpers.
++
++package gitrepo_test
++
++import (
++	"archive/tar"
++	"bytes"
++	"errors"
++	"io"
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// checkOutInto checks tree out of store into a new directory and returns the directory.
++func checkOutInto(t *testing.T, store *gitrepo.Repo, tree string) string {
++	t.Helper()
++	dir := t.TempDir()
++	index := filepath.Join(t.TempDir(), "index")
++	if err := store.CheckOutTree(tree, dir, index); err != nil {
++		t.Fatalf("CheckOutTree(%s): %v", tree, err)
++	}
++	if _, err := os.Stat(index); !errors.Is(err, os.ErrNotExist) {
++		t.Errorf("Stat(index) error = %v; want the index removed", err)
++	}
++	return dir
++}
++
++// readFile returns the content of the file name below dir.
++func readFile(t *testing.T, dir, name string) string {
++	t.Helper()
++	content, err := os.ReadFile(filepath.Join(dir, name))
++	if err != nil {
++		t.Fatalf("ReadFile(%s): %v", name, err)
++	}
++	return string(content)
++}
++
++func TestTreePackCarriesACommitsTreeToAStore(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	source, repo := newRepo(t)
++	writeFile(t, source, "a.txt", "a\n")
++	if err := os.Mkdir(filepath.Join(source, "d"), 0o755); err != nil {
++		t.Fatalf("Mkdir(d): %v", err)
++	}
++	writeFile(t, source, "d/b.txt", "first\n")
++	writeFile(t, source, "run.sh", "#!/bin/sh\n")
++	if err := os.Chmod(filepath.Join(source, "run.sh"), 0o755); err != nil {
++		t.Fatalf("Chmod(run.sh): %v", err)
++	}
++	if err := os.Symlink("a.txt", filepath.Join(source, "link")); err != nil {
++		t.Fatalf("Symlink(link): %v", err)
++	}
++	commitAll(t, source, "first")
++	first, err := repo.HeadTree()
++	if err != nil {
++		t.Fatalf("HeadTree(): %v", err)
++	}
++	storeDir := t.TempDir()
++	store := gitrepo.New(storeDir)
++	if err := store.InitEmpty(nil); err != nil {
++		t.Fatalf("InitEmpty(): %v", err)
++	}
++
++	if present, err := store.PresentTrees([]string{first}); err != nil || len(present) != 0 {
++		t.Errorf("PresentTrees() of an empty store = %q, %v; want none", present, err)
++	}
++	pack, err := repo.TreePack(first, nil)
++	if err != nil || len(pack) == 0 {
++		t.Fatalf("TreePack(first, none) = %d bytes, %v; want a pack", len(pack), err)
++	}
++	if err := store.TakePack(pack); err != nil {
++		t.Fatalf("TakePack(first): %v", err)
++	}
++	present, err := store.PresentTrees([]string{"HEAD", first, "ffffffffffffffffffffffffffffffffffffffff"})
++	if err != nil || !slices.Equal(present, []string{first}) {
++		t.Errorf("PresentTrees() = %q, %v; want only %s", present, err, first)
++	}
++	dir := checkOutInto(t, store, first)
++	if got := readFile(t, dir, "d/b.txt"); got != "first\n" {
++		t.Errorf("d/b.txt = %q; want %q", got, "first\n")
++	}
++	if info, err := os.Stat(filepath.Join(dir, "run.sh")); err != nil || info.Mode()&0o111 == 0 {
++		t.Errorf("Stat(run.sh) = %v, %v; want an executable file", info, err)
++	}
++	if target, err := os.Readlink(filepath.Join(dir, "link")); err != nil || target != "a.txt" {
++		t.Errorf("Readlink(link) = %q, %v; want a.txt", target, err)
++	}
++
++	writeFile(t, source, "d/b.txt", "second\n")
++	gitkit.Git(t, source, "commit", "-am", "second")
++	second, err := repo.HeadTree()
++	if err != nil {
++		t.Fatalf("HeadTree(): %v", err)
++	}
++	delta, err := repo.TreePack(second, []string{first})
++	if err != nil || len(delta) == 0 || len(delta) >= len(pack) {
++		t.Fatalf("TreePack(second, first) = %d bytes, %v; want a pack smaller than the first one's %d bytes", len(delta), err, len(pack))
++	}
++	if err := store.TakePack(delta); err != nil {
++		t.Fatalf("TakePack(second): %v", err)
++	}
++	dir = checkOutInto(t, store, second)
++	if got := readFile(t, dir, "d/b.txt"); got != "second\n" {
++		t.Errorf("d/b.txt = %q; want %q", got, "second\n")
++	}
++	if none, err := repo.TreePack(second, []string{second}); err != nil || none != nil {
++		t.Errorf("TreePack(second, second) = %d bytes, %v; want no pack", len(none), err)
++	}
++}
++
++func TestWorktreeChangesCountsTheExecutableBitOnlyWhileFileModeIsOn(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	dir, repo := newRepo(t)
++	writeFile(t, dir, "run.sh", "#!/bin/sh\n")
++	commitAll(t, dir, "base")
++	tree, err := repo.HeadTree()
++	if err != nil {
++		t.Fatalf("HeadTree(): %v", err)
++	}
++	if err := os.Chmod(filepath.Join(dir, "run.sh"), 0o755); err != nil {
++		t.Fatalf("Chmod(run.sh): %v", err)
++	}
++	gitkit.Git(t, dir, "config", "core.fileMode", "true")
++
++	changed, _, err := repo.WorktreeChanges(tree)
++
++	if err != nil || !slices.Equal(changed, []string{"run.sh"}) {
++		t.Errorf("WorktreeChanges() with core.fileMode on = %q, %v; want run.sh changed", changed, err)
++	}
++	gitkit.Git(t, dir, "config", "core.fileMode", "false")
++	changed, _, err = repo.WorktreeChanges(tree)
++	if err != nil || len(changed) != 0 {
++		t.Errorf("WorktreeChanges() with core.fileMode off = %q, %v; want no change", changed, err)
++	}
++}
++
++func TestWorktreeChangesAndWriteFilesTar(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	dir, repo := newRepo(t)
++	writeFile(t, dir, ".gitignore", "ignored.txt\n")
++	writeFile(t, dir, "edited.txt", "committed\n")
++	writeFile(t, dir, "deleted.txt", "committed\n")
++	writeFile(t, dir, "kept.txt", "committed\n")
++	writeFile(t, dir, "assumed.txt", "committed\n")
++	writeFile(t, dir, "skipped.txt", "committed\n")
++	commitAll(t, dir, "base")
++	tree, err := repo.HeadTree()
++	if err != nil {
++		t.Fatalf("HeadTree(): %v", err)
++	}
++	gitkit.Git(t, dir, "update-index", "--assume-unchanged", "assumed.txt")
++	gitkit.Git(t, dir, "update-index", "--skip-worktree", "skipped.txt")
++	writeFile(t, dir, "edited.txt", "uncommitted edit\n")
++	writeFile(t, dir, "assumed.txt", "assumed edit\n")
++	if err := os.Remove(filepath.Join(dir, "deleted.txt")); err != nil {
++		t.Fatalf("Remove(deleted.txt): %v", err)
++	}
++	if err := os.Remove(filepath.Join(dir, "skipped.txt")); err != nil {
++		t.Fatalf("Remove(skipped.txt): %v", err)
++	}
++	writeFile(t, dir, "new.txt", "untracked\n")
++	writeFile(t, dir, "staged.txt", "staged\n")
++	gitkit.Git(t, dir, "add", "staged.txt")
++	writeFile(t, dir, "ignored.txt", "ignored\n")
++
++	changed, removed, err := repo.WorktreeChanges(tree)
++
++	if err != nil {
++		t.Fatalf("WorktreeChanges(): %v", err)
++	}
++	if want := []string{"assumed.txt", "edited.txt", "new.txt", "staged.txt"}; !slices.Equal(changed, want) {
++		t.Errorf("WorktreeChanges() changed = %q; want %q", changed, want)
++	}
++	if want := []string{"deleted.txt", "skipped.txt"}; !slices.Equal(removed, want) {
++		t.Errorf("WorktreeChanges() removed = %q; want %q", removed, want)
++	}
++	var stream bytes.Buffer
++	if err := repo.WriteFilesTar(&stream, append(changed, removed...)); err != nil {
++		t.Fatalf("WriteFilesTar(): %v", err)
++	}
++	contents := map[string]string{}
++	reader := tar.NewReader(&stream)
++	for {
++		header, err := reader.Next()
++		if errors.Is(err, io.EOF) {
++			break
++		}
++		if err != nil {
++			t.Fatalf("read the tar stream: %v", err)
++		}
++		content, err := io.ReadAll(reader)
++		if err != nil {
++			t.Fatalf("read %s: %v", header.Name, err)
++		}
++		contents[header.Name] = string(content)
++	}
++	want := map[string]string{
++		"assumed.txt": "assumed edit\n", "edited.txt": "uncommitted edit\n", "new.txt": "untracked\n", "staged.txt": "staged\n",
++	}
++	if len(contents) != len(want) {
++		t.Errorf("WriteFilesTar() entries = %q; want %q", contents, want)
++	}
++	for name, content := range want {
++		if contents[name] != content {
++			t.Errorf("WriteFilesTar() entry %s = %q; want %q", name, contents[name], content)
++		}
++	}
++}
+diff --git a/internal/gitrepo/treestream.go b/internal/gitrepo/treestream.go
+index 392e6c093..6b570a1cc 100644
+--- a/internal/gitrepo/treestream.go
++++ b/internal/gitrepo/treestream.go
+@@ -1,5 +1,5 @@
+ // treestream.go carries a checkout's files and ignore patterns to a copy without history.
+-// It writes the files as one tar stream and reads the exclude patterns.
++// It writes the files, all of them or those at given paths, as one tar stream and reads the exclude patterns.
+ // It also reports uncommitted changes and initializes an empty repository.
+ 
+ package gitrepo
+@@ -34,8 +34,15 @@ func (r *Repo) WriteWorktreeTar(w io.Writer) error {
+ 	paths := strings.Split(out, "\x00")
+ 	// A path with a merge conflict is listed once per index stage.
+ 	slices.Sort(paths)
+-	paths = slices.Compact(paths)
++	return r.WriteFilesTar(w, slices.Compact(paths))
++}
+ 
++// WriteFilesTar writes the checkout's files at the repo-relative slash paths given to w as a tar stream.
++// Each file is written under its path, with the bytes the worktree holds now.
++// A regular file keeps its executable bit, and a symlink is written as a symlink.
++// It leaves out an empty path, a directory and a path the worktree does not hold.
++// It also leaves out a path below a directory the worktree replaced with a symlink.
++func (r *Repo) WriteFilesTar(w io.Writer, paths []string) error {
+ 	tw := tar.NewWriter(w)
+ 	for _, path := range paths {
+ 		if path == "" {
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 7d0e78d99..0c082e687 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -335,3 +335,10 @@ const FarmGoModCacheDirName = "gomodcache"
+ 
+ // FarmLogName is the file under the farm's RAM root that holds the log of the farm server and its runners.
+ const FarmLogName = "lymfarm.log"
++
++// FarmTreeStoreDirName is the directory under the farm's RAM root that holds the hubs' tree stores.
++// Each hub's store of the tree objects of its runs lies under the hub's short name.
++const FarmTreeStoreDirName = "trees"
++
++// FarmTreeListName is the file in a hub's tree store that lists the trees the store holds whole, newest first.
++const FarmTreeListName = "held"
