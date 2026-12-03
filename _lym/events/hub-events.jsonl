@@ -157,3 +157,4 @@
 {"time":"2026-12-03T15:32:02.518489694Z","id":"563720239a6f4179","machine":"neve","actor":"ly:orch","handle":"T10","slug":"landingshed-batch-rule-tests","kind":"board-write","what":"changed T10 landingshed-batch-rule-tests: released, status draft → none","why":""}
 {"time":"2026-12-03T15:33:32.608057833Z","id":"56fcfb3cc354a5f4","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-live-trial","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-03T15:34:12.472094184Z","id":"fe492239ba0ab4a4","machine":"neve","actor":"operator","handle":"T5","slug":"dobby-catchup-detached-head","kind":"board-write","what":"removed T5 dobby-catchup-detached-head","why":""}
+{"time":"2026-12-03T15:34:14.148147118Z","id":"510d4e2602c23ea7","machine":"neve","actor":"ly:DOBBY","slug":"dobby-catchup-detached-head","kind":"landing","what":"dobby-catchup-detached-head: landed as 3e7c123d1d1c","why":""}
