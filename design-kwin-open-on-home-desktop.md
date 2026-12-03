@@ -1,6 +1,6 @@
 # KDE windows open on their target desktop and fill its existing tiling
 
-`kwin-open-on-home-desktop` · Task · enhancement, desktop, termwindow · running · Friction-Reflect
+`kwin-open-on-home-desktop` · Task · enhancement, desktop, termwindow · done
 
 ## Seen (2026-12-03)
 
