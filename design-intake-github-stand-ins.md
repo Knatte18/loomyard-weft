@@ -1,6 +1,6 @@
 # Issue-read tests drop their hand-written GitHub servers
 
-`intake-github-stand-ins` · Task · enhancement, board, testkit · running · Friction-Reflect
+`intake-github-stand-ins` · Task · enhancement, board, testkit · done
 
 ## Seen (2026-12-02)
 
