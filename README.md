@@ -19,7 +19,7 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 43% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 54% |
-| `B [2]` | 5h 38% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 92% · 7d 29% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 39% |
+| `B [2]` | 5h 39% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 96% · 7d 29% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 40% |
 | Fresh session's account | `A [1]`: admits the session; total 0.4: weekly_spend 0.4 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -98,12 +98,17 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 Owner `neve`
 
-### Ready (2)
+### Running (1)
+
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T17 | **hubreconcile and farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md) | darn | starting · Worktree-Create | neve |  | 1h<br>1h | testkit, reconcile, farm |
+
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn |  | 2 |  | 53m<br>12m | reed, termwindow |
-| T17 | **hubreconcile and farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md) | darn |  | 1 |  | 1h<br>1h | testkit, reconcile, farm |
+| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn |  | 1 |  | 53m<br>12m | reed, termwindow |
 
 ### Research (2)
 
@@ -116,7 +121,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **farmserve refusal-lift test fails once under load and passes on rerun** | [`farmserve-refusal-lift-flaky`](design-farmserve-refusal-lift-flaky.md) |  | 45m<br>45m | farm, testkit |
+| B2 |  | **farmserve refusal-lift test fails once under load and passes on rerun** | [`farmserve-refusal-lift-flaky`](design-farmserve-refusal-lift-flaky.md) |  | 46m<br>46m | farm, testkit |
 
 ### Enhancements (4)
 
