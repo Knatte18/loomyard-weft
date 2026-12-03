@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 07:12 UTC; every age below is as of then.
+Rendered 2026-12-03 07:13 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 19% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 68% |
+| `A [1]` | 5h absent · 7d 19% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 76% |
 | `B [2]` | 5h 0% used, resets Dec 2 22:00 UTC, read 10h ago, stale, forecast 0% · 7d 12% used, resets Dec 9 16:00 UTC, read 10h ago, forecast 12% |
 | New worktree's account | `B [2]`: admits the session; total 17.58: weekly_spend 0.58 × 1, window_room 17 × 1 |
 
@@ -72,7 +72,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T24 | **One runner registry per fabriccore action kind, with the ownership token store and the destructive runners in destroy.go, used by the first verbs** | [`fabric-runners-first`](design-fabric-runners-first.md)<br>[Sketch](decision-fabric-runners-first.md) | darn · solid | Darn-Write | neve | `A [1]` | 23h<br>23h | fabric |
+| T24 | **One runner registry per fabriccore action kind, with the ownership token store and the destructive runners in destroy.go, used by the first verbs** | [`fabric-runners-first`](design-fabric-runners-first.md)<br>[Sketch](decision-fabric-runners-first.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 23h<br>23h | fabric |
 
 ### Layer B (1)
 
@@ -134,32 +134,27 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F3 |  | **Reach the Septim farm from away over a private network such as Tailscale**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) |  | 21h<br>20h | farm, docs |
+| F3 |  | **Reach the Septim farm from away over a private network such as Tailscale**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) |  | 21h<br>21h | farm, docs |
 | F8 |  | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) |  | 20h<br>20h | farm, dotnet |
 
 ## [P0 Root: entries under no project](project-root.md) (10)
 
 Owner `neve`
 
-### Running (2)
+### Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | starting · Worktree-Create | neve |  | 13h<br>0m | fabric, shuttle, gate |
-| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | starting · Worktree-Create | neve |  | 3m<br>0m | orch |
-
-### Ready (2)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Issue-read tests drop their hand-written GitHub servers**<br>• intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them | [`intake-github-stand-ins`](design-intake-github-stand-ins.md) | darn · solid |  | 1 |  | 11h<br>0m | board, testkit |
-| T4 | **beamcli re-exec test leaks a pusher** | [`beamcli-reexec-pusher-leak`](design-beamcli-reexec-pusher-leak.md) | darn · light |  | 2 |  | 7m<br>0m | dobby, testkit |
+| T2 | **Issue-read tests drop their hand-written GitHub servers**<br>• intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them | [`intake-github-stand-ins`](design-intake-github-stand-ins.md) | darn · solid | starting · Worktree-Create | neve |  | 11h<br>1m | board, testkit |
+| T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | Darn-Write | neve | `A [1]` | 13h<br>1m | fabric, shuttle, gate |
+| T4 | **beamcli re-exec test leaks a pusher** | [`beamcli-reexec-pusher-leak`](design-beamcli-reexec-pusher-leak.md) | darn · light | starting · Worktree-Create | neve |  | 8m<br>1m | dobby, testkit |
+| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | Darn-Write | neve | `A [1]` | 3m<br>1m | orch |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) | darn · light | T24 |  |  | 10h<br>0m | fabric |
+| T1 | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) | darn · light | T24 |  |  | 10h<br>1m | fabric |
 | T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | T30 |  |  | 1d<br>17h | claude, gate, testkit |
 
 ### Layer B (1)

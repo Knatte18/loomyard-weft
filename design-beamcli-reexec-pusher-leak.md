@@ -1,6 +1,6 @@
 # beamcli re-exec test leaks a pusher
 
-`beamcli-reexec-pusher-leak` · Task · bug, dobby, testkit
+`beamcli-reexec-pusher-leak` · Task · bug, dobby, testkit · starting · Worktree-Create
 
 ## Seen (2026-12-03)
 
