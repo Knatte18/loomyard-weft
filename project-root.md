@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-03 07:14 UTC; every age below is as of then.
+Rendered 2026-12-03 07:15 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -30,12 +30,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Dobby reservations carry the first row kind and model** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T30<br>T17 |  |  | 5m<br>2m | dobby, claude |
-
-## Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **beamcli re-exec test leaks a pusher** | [`beamcli-reexec-pusher-leak`](design-beamcli-reexec-pusher-leak.md) | darn · light |  |  |  | 10m<br>2m | dobby, testkit |
 
 ## Research (1)
 
