@@ -24,7 +24,8 @@ so a .NET hub with NuGet packages can send tier runs to a farm.
   and telemetry, first-run, certificate, workload notices and build node reuse turned off.
   A NuGet package version is one trim item.
   A dependency stream installs the files that mark a NuGet package whole after all its other files,
-  so a concurrent run never takes half a package for a whole one, and keeps an executable file executable.
+  so a concurrent run never takes half a package for a whole one,
+  and it keeps an executable file executable for every user whatever the server's umask.
 - **Hub side (`internal/farmlisten`).** `CallerToolchain` reads the hub's Go or .NET toolchain.
   A .NET distribution travels with the one SDK the hub uses.
   `WorktreeDependencies` reads NuGet packages from every `packages.lock.json` and every `obj/project.assets.json`.
@@ -38,7 +39,14 @@ so a .NET hub with NuGet packages can send tier runs to a farm.
   A pid repeats across PID namespaces.
   A farm run's commands process could inherit a gate's marker of its own pid and number,
   and the leftover sweep after its first tier command then killed that process itself.
-  The farm's update tests failed that way now and then.
+- **Farm robustness (`internal/farmserve`).** The farm's own tests failed now and then on three races, fixed here:
+  - The runner's commands process starts without the run marker the runner inherited,
+    since that marker could name the commands process's own pid and the enclosing run's process cap would then kill it.
+  - An update's probe that fails to start because its binary is still open for writing is started again,
+    up to five times with doubling waits from 100 ms.
+    A child the server forks while it writes the binary holds the file open until that child execs.
+  - The runner's read-only view of the disks is checked on a directory the test may write on a disk,
+    falling back to `/var/tmp` when the package directory sits in a RAM root.
 
 ## Design decisions
 
@@ -53,6 +61,8 @@ so a .NET hub with NuGet packages can send tier runs to a farm.
 - Python fits the seam without a redesign: a third `language` implementation and a `Language` constant,
   with an interpreter version, a package cache, a lock file reader and the tier's own test command.
 - The test kit's listener now provisions the Go on the farm server's PATH by default, since a relayed run takes the listener's toolchain.
+- A probe start refused for a busy binary is retried rather than failed, because that refusal comes before the binary runs
+  and says nothing about whether the update is sound.
 
 ## Not verified here
 
