@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 11:58 UTC; every age below is as of then.
+Rendered 2026-12-03 11:59 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 33% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 39% |
+| `A [1]` | 5h absent · 7d 34% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 44% |
 | `B [2]` | 5h 82% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 93% · 7d 23% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 41% |
-| Fresh session's account | `A [1]`: admits the session; total 0.46: weekly_spend 0.46 × 1, window_room 0 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 0.63: weekly_spend 0.52 × 1, window_room 0.11 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -62,18 +62,13 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 [`fix-wave`](design-fix-wave.md) · Age 1d · Owner `neve`
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Arbiter circling verbs are refused: no attempt holds the stop**<br>• 4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on | [`arbiter-verbs-refused-no-hold`](design-arbiter-verbs-refused-no-hold.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>10m | arbiter, loom |
-| T4 | **Batten Run-Shed fails while its inner run lives on** | [`batten-shed-spawn-false-fail`](design-batten-shed-spawn-false-fail.md) | darn | Darn-Write | neve |  | 30m<br>10m | batten, loom |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Account show prints a stale blocked-until time** | [`account-blocked-until-stale`](design-account-blocked-until-stale.md) | darn |  | 1 |  | 39m<br>10m | claude |
+| T2 | **Arbiter circling verbs are refused: no attempt holds the stop**<br>• 4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on | [`arbiter-verbs-refused-no-hold`](design-arbiter-verbs-refused-no-hold.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>11m | arbiter, loom |
+| T4 | **Batten Run-Shed fails while its inner run lives on** | [`batten-shed-spawn-false-fail`](design-batten-shed-spawn-false-fail.md) | darn | Darn-Write | neve | `A [1]` | 32m<br>11m | batten, loom |
+| T5 | **Account show prints a stale blocked-until time** | [`account-blocked-until-stale`](design-account-blocked-until-stale.md) | darn | starting · Worktree-Create | neve |  | 40m<br>11m | claude |
 
 ### Layer A (1)
 
@@ -112,7 +107,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | T13 |  | 49m<br>49m | farm, dotnet |
+| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | T13 |  | 50m<br>50m | farm, dotnet |
 
 ## [P0 Root: entries under no project](project-root.md) (11)
 
@@ -129,7 +124,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | T18 |  |  | 37m<br>32m | docs, darn, stencil, pattern, board |
+| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | T18 |  |  | 38m<br>33m | docs, darn, stencil, pattern, board |
 
 ### Research (2)
 
@@ -145,8 +140,8 @@ Owner `neve`
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 4h<br>3h | board, testkit |
 | E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 3h<br>3h | claude |
-| E5 |  | **Under full autonomy the orch triages and releases bug fixes itself** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) |  |  | 9m<br>9m | orch, dobby, board |
-| E6 |  | **Reed status line button that sets the autonomy level** | [`reed-autonomy-button`](design-reed-autonomy-button.md) |  |  | 9m<br>9m | reed, config |
+| E5 |  | **Under full autonomy the orch triages and releases bug fixes itself** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) |  |  | 11m<br>11m | orch, dobby, board |
+| E6 |  | **Reed status line button that sets the autonomy level** | [`reed-autonomy-button`](design-reed-autonomy-button.md) |  |  | 11m<br>11m | reed, config |
 
 ### Features (1)
 
