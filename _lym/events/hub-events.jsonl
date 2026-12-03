@@ -106,3 +106,4 @@
 {"time":"2026-12-03T14:47:10.379619631Z","id":"820786933e005375","machine":"neve","actor":"ly:DOBBY","slug":"fabric-slug-and-broad-tests","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-03T14:47:10.596013412Z","id":"81207cd6307af009","machine":"neve","actor":"ly:DOBBY","slug":"reed-button-and-broad-tests","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-03T14:47:48.949460568Z","id":"5ad7c7adf84314d6","machine":"neve","actor":"operator","kind":"board-write","what":"changed T7 fabric-slug-and-broad-tests: depends_on; changed T9 reed-button-and-broad-tests: depends_on; changed T17 broad-tests-reconcile-farm: depends_on; removed T4 broad-tests-loomcli","why":""}
+{"time":"2026-12-03T14:47:55.370862713Z","id":"a4fb85feda39ba95","machine":"neve","actor":"ly:DOBBY","slug":"broad-tests-loomcli","kind":"landing","what":"broad-tests-loomcli: landed as fdc4b477508e","why":""}
