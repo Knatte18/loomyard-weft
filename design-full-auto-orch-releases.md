@@ -1,6 +1,6 @@
 # Under full autonomy the orch triages and releases bug fixes itself
 
-`full-auto-orch-releases` · Task · enhancement, orch, dobby, board · draft
+`full-auto-orch-releases` · Task · enhancement, orch, dobby, board
 
 Depends on: [`hub-event-writers`](design-hub-event-writers.md)
 

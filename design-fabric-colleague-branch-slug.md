@@ -1,6 +1,6 @@
 # Pair removal mistakes a colleague branch ending in the slug for the pair own
 
-`fabric-colleague-branch-slug` · Task · bug, fabric · draft
+`fabric-colleague-branch-slug` · Task · bug, fabric
 
 Depends on: [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md)
 
