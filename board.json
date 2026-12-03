@@ -215,28 +215,6 @@
       "project": "fix-wave"
     },
     {
-      "id": 2186,
-      "handle": "T2",
-      "slug": "launch-waits-account-room",
-      "title": "A later launch in a run waits for account room",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "claude",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03)\n\n`account-pick-admission`'s board body carried an operator decision (2026-12-02):\na later launch in a run that no account admits is not started, but waits for account room, shown in the overview.\nThe run's decision record did not carry it (D9 and D10's Bound say the opposite), and the change does not build it:\nonly dobby's run start is held, and a later fresh auto launch inside a run goes ahead on the order's fallback account.\n\n## Idea\n\nHold a fresh auto launch inside a run while no account admits it, as dobby holds a run start,\nand show that wait in the account overview beside dobby's \"waits on account room\".\n",
-      "status": "done",
-      "created": "2026-12-03T07:23:50Z",
-      "revised": "2026-12-03T17:52:22Z",
-      "released": "2026-12-03T17:52:22Z"
-    },
-    {
       "id": 2200,
       "handle": "E3",
       "slug": "usage-limit-corpus-real",
@@ -660,7 +638,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, stays-local-claim-and-test)\n\n`internal/gatecli/run.go` resolves `placeOn` and starts the farm listener only in the hub own worktree, with the comment that a farm run ships the tree of the hub worktree, so a plain worktree tiers run on this machine.\n`farmBar` in `internal/gatecli/farmroute.go` has no case for a plain worktree, though: a call there in a hub with the farm on reaches `placeTier`, and with a listener another call started it can lease the farm and ship the plain worktree tree.\nUnverified by a run.\n\n## Idea\n\nGive `farmBar` a reason for a plain worktree, so its tier runs stay local, and a `TestFarmBar` row for it.",
-      "status": "starting · Seed-IDE",
+      "status": "starting · Open-IDE",
       "created": "2026-12-03T18:31:41Z",
       "revised": "2026-12-03T18:36:41Z",
       "released": "2026-12-03T18:36:43Z",
