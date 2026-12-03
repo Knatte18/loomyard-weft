@@ -1,6 +1,6 @@
 # Farm: loom resume misses the driver that start spawned
 
-`farm-resume-driver-live` · Note · bug, farm, loom
+`farm-resume-driver-live` · Task · bug, farm, loom · draft
 
 ## Seen (2026-12-03)
 
@@ -19,4 +19,9 @@ or a liveness or lock read does not see it there.
 
 ## Idea
 
-Find which of the three reads differs in a farm runner, and fix the code or the test so the case passes on both machines.
+Find which of the three reads differs in a farm runner, and why, before changing anything.
+Reproduce it with `lym gate test --host farm --tier 2 ./internal/loomcli -- -run TestRecordSeedStuck_ResumeRunsDiscussion`;
+the farm on Septim is connected to this hub.
+Add what logging the diagnosis needs, then fix the cause in the code, or in the test when the test is what is wrong,
+so the case passes on both Neve and the farm.
+The change description states the cause found.
