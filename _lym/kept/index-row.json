@@ -1,0 +1,18 @@
+{
+  "slug": "farm-dotnet-nuget-fixture",
+  "handle": "T15",
+  "title": "Farm test over a C# fixture with NuGet packages",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2953aac4194a71e3aa43b790cd6b394324783f7d",
+  "landing_time": "2026-12-03T15:22:37Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
