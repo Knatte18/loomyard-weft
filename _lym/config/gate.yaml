@@ -45,6 +45,7 @@ tiers:
         timeout_min: 60
         prebuilt_lym: true
         manual: true
+        farm: false
     tier4:
         about: "network tests against real GitHub"
         command: "go test -json {test_targets} {args}"
