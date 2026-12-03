@@ -1,62 +1,56 @@
-# Stop typing `/color` into sessions; rm guard reads only rm's arguments
+# Stop typing /color, and judge only rm's arguments in the rm guard
+
+lym typed `/color <name>` into every Claude session it started, and the orch watcher typed it again after each context cycle,
+so the command showed in every session's transcript.
+Reed's status line already colour-codes each strand, so the typed command is removed.
+Reed's segment colours stay.
+
+The computed-path `rm` guard refused a command that removed literal paths when a `$` stood anywhere else in it.
+It now reads only the `rm` command's own arguments.
+
+Closes #381
 
 ## Session colour
 
-Every Claude session shuttle started received a typed `/color <name>` after startup.
-The orch watcher queued that colour again when it bound to a session, and as the first step of each reload after `/clear` or a compaction.
-Each typing landed in the session's transcript.
-The status line's segment colours already tell strands apart, so the typed colour is removed:
+- Shuttle types no colour at startup.
+  `Engine.ColorSequence` and both engines' implementations, `Runner.TypeColor` and `Spec.ColorByCaller` are removed.
+- The orch watcher queues no colour when it binds to a session, and the reload sequence starts at its plugins step.
+  `Session.StrandColor` and the `color_strand` and `color_launched_at` state fields are removed.
+- Creel's `color` command is removed from the closed command set.
 
-- `shuttleengine`: the start path types no colour.
-  `Runner.TypeColor`, `Engine.ColorSequence`, `Spec.ColorByCaller` and the Claude palette-to-`/color` mapping (`claudeengine/color.go`) are gone,
-  and so are the Codex and test-fake `ColorSequence` stubs.
-- `creelengine` / `creelcli`: the `color` command leaves creel's closed command set and its delivery.
-- `orchengine`: the watcher's start colour and the reload's colour step are gone.
-  A reload now starts at the plugins step.
-  `State.ColorStrand`, `State.ColorLaunchedAt` and the session seam's `StrandColor` are removed.
-- `orchcli`: the orch's spec no longer claims to colour its own session.
+Two cases cover what an older binary left on disk:
 
-`Spec.Segment` stays: reed still colours each strand's bar button and border from it.
-
-### Design decisions
-
-- A state file an older binary wrote mid-reload may hold `reload_step: -3`, the removed colour step.
-  The watcher reads that value as the plugins step, so such a reload still runs its plugins and skills steps instead of jumping to the pointer.
-- A `color` command inject already queued in a creel journal at upgrade is refused at delivery as an unknown command.
-  It is requeued and drops when its time to live runs out.
-  No code reads the old name any more.
-- Tests that existed only for the colour are deleted: the start-path colour table, `TypeColor`'s paste test and dispatch row, the Claude `ColorSequence` table, the creel delivery and validation rows, and the watcher's colour tests.
-  The journal fold test's carried command inject now carries `load-skills`.
+- An orch state resuming at the removed colour step (`-3`) loads at the plugins step,
+  with the pending inject and its first-queue time cleared.
+- A queued command inject outside the closed set is journaled expired at the first probe that reaches it, and nothing is typed.
+  Requeued, it would head the receiver's queue until its time to live ran out.
 
 ## rm guard
 
-The computed-rm shell guard denied any Bash command with `rm` in command position and an expansion anywhere in the payload.
-An `rm` of literal paths therefore failed beside a `$` in another command of the same line, as in `rm -f a b && echo $HOME`.
+The `computed-rm` row now matches one pattern, `computedRmPattern` in `internal/shellguard/computedrm.go`.
+Its scan starts at an `rm` in command position
+and stops at an unquoted separator, a newline no backslash continues, or the end of the enclosing `-c` script.
+A variable or substitution outside quotes, or inside a string the shell expands, is refused.
+One in an earlier or later command, or inside a single-quoted argument at the top level, passes.
 
-The row now has one pattern, built per shell scope like the other command rows.
-It matches `rm` followed by its own arguments up to an expansion.
-The scan stops at a separator, a JSON-escaped newline or the end of the command's script, and reads a single-quoted string as one unit.
-An expansion in a later command passes.
-So does a `$` inside single quotes, which the shell does not expand.
-An expansion among rm's own arguments, quoted or not, is still denied.
-
-New rows in `TestRows_PatternsDenyAndAllow` pin four cases that pass:
-literal paths beside an expansion in a later command, a substitution on the next line,
-an expansion in an earlier command, and a `$` inside a single-quoted path.
-Two more rows pin a double-quoted variable path and an expansion after a quoted literal argument, which are both still denied.
-
-A known miss remains: a separator inside a double-quoted argument ends the scan, so `rm "a;$x"` passes.
+`xargs rm` passes even when another part of the command uses `$`.
+`find -delete`, script files and the special parameters `$$`, `$?`, `$#` and `$!` pass too.
 
 ## Creel: a reaped peer
 
-`SO_PEERPIDFD` hands out no pidfd for a peer whose process was already reaped.
-Linux 6.5 to 6.8 answer `EINVAL` and later kernels `ESRCH`.
-The creel daemon took either answer as a read failure.
-So a request from a reaped peer got `read the peer pidfd of the connection: invalid argument`,
-where `TestDaemon_PeerGone/ARequestFromAPeerThatExitedAndWasReapedIsRefused` expects the exited-before refusal.
-Both errors now mark the peer as reaped, and `gone` reports it.
+This change is separate from the two above.
+When `SO_PEERPIDFD` answers `EINVAL` or `ESRCH`, `readPeer` now returns a peer marked as reaped, and `gone` reports it as exited.
+Before, `readPeer` returned an error for either answer.
+
+## To check by hand
+
+- The reaped-peer change in `internal/creelengine/peer_linux.go` belongs to neither the colour removal nor the `rm` guard fix.
+  Decide whether it should land with them.
+- The tests that need a live Claude session were not run against this change,
+  including the paste probe in `internal/shuttlecli/smoke_paste_test.go`, which now pastes `/reload-plugins`,
+  and `TestSmokeCreelClaudeStrand`, which no longer sends a colour command.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** orch
+**Blast radius:** shuttle
