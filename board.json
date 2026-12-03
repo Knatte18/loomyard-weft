@@ -487,10 +487,10 @@
     },
     {
       "id": 2217,
-      "handle": "E5",
+      "handle": "T8",
       "slug": "full-auto-orch-releases",
       "title": "Under full autonomy the orch triages and releases bug fixes itself",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "orch",
@@ -498,12 +498,16 @@
         "board"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "hub-event-writers"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\nUnder `beam.autonomy: full` the orch still put the dobby's bug triage (B1, B2, B3) to the operator and waited for a release.\nThe operator: \"If you are in full auto, everything should happen in full auto. If you stop and ask for approval, it is not full auto.\"\nThe board policy holds that only the operator promotes and releases a task, and the role's full-autonomy rules do not lift that.\n\n## Idea\n\nUnder `full`, the orch triages the dobby's bug notes and promotes and releases them as darn tasks itself,\nbundling by package as the board policy says, and reports what it released afterwards.\nThe board policy and the orch's full-autonomy role say so, and the dobby's triage notice under `full` asks the orch to release, not to propose.\nLarger calls stay with the operator: motif or project work, design choices, and anything a severe halt covers.\n",
+      "status": "draft",
       "created": "2026-12-03T11:48:30Z",
-      "revised": "2026-12-03T11:48:30Z"
+      "revised": "2026-12-03T13:36:23Z"
     },
     {
       "id": 2218,
@@ -547,22 +551,24 @@
     },
     {
       "id": 2220,
-      "handle": "B2",
+      "handle": "T6",
       "slug": "batten-notice-strandless-arbiter",
       "title": "Batten notice hold misses an arbiter still starting",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "batten",
         "arbiter"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`arbiter-verbs-refused-no-hold`'s Code-Review (finding F2) found that the batten notice hold, `arbiterHolds` in `internal/battenshed/notice.go`, still misses a running arbiter for as long as `Shuttle.Start` blocks.\n`arbiterInFlightFrom` reads `Alive` only when a live reed row carries `marker.StrandGUID`, so a marker with no strand yet never holds the notice.\nIt is the same cause that task fixed for the circling verbs.\n\n## Idea\n\n`arbiterInFlightFrom` treats a strandless arbiter marker as alive until its deadline,\nso the batten notice waits for an arbiter that is still starting, as the circling verbs now do.\n",
+      "status": "draft",
       "created": "2026-12-03T12:11:45Z",
-      "revised": "2026-12-03T12:11:45Z"
+      "revised": "2026-12-03T13:36:20Z"
     },
     {
       "id": 2221,
@@ -607,21 +613,25 @@
     },
     {
       "id": 2224,
-      "handle": "B4",
+      "handle": "T7",
       "slug": "fabric-colleague-branch-slug",
       "title": "Pair removal mistakes a colleague branch ending in the slug for the pair own",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "fabric"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "fabric-branch-and-handle"
+      ],
       "isolated": false,
       "brief": "inspectPair should tell a colleague branch knut/\u003cslug\u003e from the pair warp branch",
       "body": "## Seen (F11 of `fabric-branch-and-handle`'s code review, 2026-12-03)\n\n`SlugOfBranch` reads any branch through its last slash as the slug, to recognise pairs made under another machine's prefix.\nSo a checked-out colleague branch whose last segment equals the slug, such as `knut/\u003cslug\u003e`, reads as the pair's own:\nthe pair's removal hands that branch's origin delete over, kept only while unlanded,\nand leaves the slug's real own branches behind.\n\n## Idea\n\n`inspectPair` in `internal/fabricengine/remove.go` treats the warp branch as the pair's own\nonly when `pairBranchNames(t.cfg, slug)` holds it or its records branch exists locally or on origin,\nand otherwise takes the own-branch path.\n",
+      "status": "draft",
       "created": "2026-12-03T13:06:05Z",
-      "revised": "2026-12-03T13:06:05Z"
+      "revised": "2026-12-03T13:36:22Z"
     },
     {
       "id": 2225,
