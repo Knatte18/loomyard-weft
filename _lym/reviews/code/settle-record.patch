@@ -1,0 +1,1815 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index a04514a39..76ab9e0f4 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -621,6 +621,8 @@ User-facing modules each get one `lym <module>` namespace:
+   otherwise it keeps the branch and gives a reason in the result.
+   The envelope reports the outcome as `code_branch_deleted` and `code_branch_kept_reason`.
+   `--force` never overrides that check.
++  A pair a checkout left on another branch also loses the slug's own code and records branches,
++  which the envelope reports as `own_branch`, `own_branch_kept_reason` and `own_sibling_branch_kept_reason`.
+   ✅ Implemented.
+ - **ide** — one-shot VS Code launcher with interactive menu.
+   `lym ide spawn <prime>` opens the hub workspace `<hub>/<RepoName>.code-workspace` (the prime, `Bolt` and every pair, those under beams included).
+diff --git a/internal/battencli/cancelcmd.go b/internal/battencli/cancelcmd.go
+index 76cca553e..3239a43ad 100644
+--- a/internal/battencli/cancelcmd.go
++++ b/internal/battencli/cancelcmd.go
+@@ -498,9 +498,9 @@ func childParentHolds(location *lymcwd.Location, slug string) func() (bool, erro
+ 			return false, err
+ 		}
+ 		if fabricengine.EnvSyncOptions().SkipPush {
+-			return fabricengine.ParentHoldsTaskWork(location, task, slug)
++			return fabricengine.ParentHoldsTaskWork(fabricengine.NewRepoHandles(), location, task, slug)
+ 		}
+-		return fabricengine.OriginParentHoldsTaskWork(location, task, slug)
++		return fabricengine.OriginParentHoldsTaskWork(fabricengine.NewRepoHandles(), location, task, slug)
+ 	}
+ }
+ 
+diff --git a/internal/battencli/codetipsettle.go b/internal/battencli/codetipsettle.go
+index 416587f5f..14ce3ce34 100644
+--- a/internal/battencli/codetipsettle.go
++++ b/internal/battencli/codetipsettle.go
+@@ -45,7 +45,9 @@ func hubCodeTipDeps(prime *lymcwd.Location) codeTipDeps {
+ 	}
+ 	push := pairteardown.RunPush{LockWait: fabriclayout.StatusPushLockWait, TeardownWait: fabriclayout.StatusPushLockWait}
+ 	return codeTipDeps{
+-		Read: func(slug string) (fabriclayout.CodeTipReading, error) { return fabricengine.OriginCodeTip(prime, slug) },
++		Read: func(slug string) (fabriclayout.CodeTipReading, error) {
++			return fabricengine.OriginCodeTip(fabricengine.NewRepoHandles(), prime, slug)
++		},
+ 		Fetch: func(slug string) error {
+ 			pair, err := pairOf(slug)
+ 			if err != nil {
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 10b26e05a..b41f29a16 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -1364,7 +1364,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 				if err != nil {
+ 					return false, err
+ 				}
+-				return fabricengine.ParentHoldsTaskWork(location, taskLocation, slug)
++				return fabricengine.ParentHoldsTaskWork(fabricengine.NewRepoHandles(), location, taskLocation, slug)
+ 			},
+ 			// Restepped reads the child's settle records for a re-step of the status's stop.
+ 			Restepped: func(status shedengine.Status) (bool, error) {
+diff --git a/internal/fabriccli/doc.go b/internal/fabriccli/doc.go
+index 87e3447db..f6314f6a6 100644
+--- a/internal/fabriccli/doc.go
++++ b/internal/fabriccli/doc.go
+@@ -80,6 +80,14 @@
+ // the archive tags origin lacks are pushed, the record is dropped, and `steps` is `pending_teardown`.
+ // A slug naming hub geometry is refused, as `add` refuses it.
+ //
++// A pair a checkout left on another branch also loses the slug's own branches.
++// The slug's own records tip is archived.
++// The slug's own code and records branches are deleted locally, and with `--remote` on origin too.
++// The code branch the pair stood on is deleted locally alone.
++// That branch's records branch goes as any pair's does.
++// The envelope then names `own_branch`,
++// and a kept own branch its reason in `own_branch_kept_reason` or `own_sibling_branch_kept_reason`.
++//
+ // With `--remote`, a weft repo with no origin reports `remote_skipped_reason` and still exits 0.
+ // A failed remote deletion exits non-zero with `remote_branch_error`.
+ // A weft branch that moved on origin since the archive read it is kept with `remote_branch_kept_reason` and exits 0.
+diff --git a/internal/fabriccli/fabric.go b/internal/fabriccli/fabric.go
+index b1fe0b132..b620d551f 100644
+--- a/internal/fabriccli/fabric.go
++++ b/internal/fabriccli/fabric.go
+@@ -191,7 +191,11 @@ use "lym fabric pairs".`,
+ junctions (_lym, .lym), its reed session and its weft branch. The local task branch is deleted too once its
+ work is pushed or landed on the parent branch recorded at "lym fabric add";
+ otherwise it is kept, with the reason in code_branch_kept_reason, and the
+-command still exits 0.
++command still exits 0. A pair a checkout left on another branch also has
++the slug's own records tip archived and its own code and records branches
++deleted, locally and with --remote on origin, while the code branch it stood on
++is deleted locally alone; the envelope then names own_branch, and a kept own
++branch its reason in own_branch_kept_reason or own_sibling_branch_kept_reason.
+ 
+ Reach for it when a task is landed or abandoned. It waits up to two minutes for
+ the pair's loom driver to go quiet, and refuses while the driver stays busy.
+@@ -1092,6 +1096,15 @@ func removeFields(r fabriclayout.RemoveResult, session pairteardown.SessionResul
+ 	if r.CodeBranchKeptReason != "" {
+ 		fields["code_branch_kept_reason"] = r.CodeBranchKeptReason
+ 	}
++	if r.OwnBranch != "" {
++		fields["own_branch"] = r.OwnBranch
++	}
++	if r.OwnBranchKeptReason != "" {
++		fields["own_branch_kept_reason"] = r.OwnBranchKeptReason
++	}
++	if r.OwnSiblingBranchKeptReason != "" {
++		fields["own_sibling_branch_kept_reason"] = r.OwnSiblingBranchKeptReason
++	}
+ 	if r.RemoteBranchKeptReason != "" {
+ 		fields["remote_branch_kept_reason"] = r.RemoteBranchKeptReason
+ 	}
+diff --git a/internal/fabriccli/removefields_test.go b/internal/fabriccli/removefields_test.go
+index 6d0649142..542ea3695 100644
+--- a/internal/fabriccli/removefields_test.go
++++ b/internal/fabriccli/removefields_test.go
+@@ -87,6 +87,15 @@ func TestRemoveFields(t *testing.T) {
+ 				"abandoned_session":              "other",
+ 			},
+ 		},
++		{
++			name:   "OwnBranchKeys",
++			result: fabriclayout.RemoveResult{Slug: "s", OwnBranch: "s", OwnBranchKeptReason: "unlanded", OwnSiblingBranchKeptReason: "checked out"},
++			wantFields: map[string]any{
++				"own_branch":                     "s",
++				"own_branch_kept_reason":         "unlanded",
++				"own_sibling_branch_kept_reason": "checked out",
++			},
++		},
+ 		{
+ 			name:       "RemoteBranchKeptReason",
+ 			result:     fabriclayout.RemoveResult{Slug: "s", RemoteBranchKeptReason: "kept: moved"},
+@@ -125,7 +134,7 @@ func TestRemoveFields(t *testing.T) {
+ 			result: fabriclayout.RemoveResult{Slug: "s"},
+ 			wantAbsent: []string{
+ 				"stray_path", "stray_path_deleted", "abandoned_session", "remote_branch_kept_reason", "remote_code_branch_kept_reason", "code_branch_kept_reason",
+-				"origin_archive_tag", "remote_handed_off", "warning",
++				"origin_archive_tag", "remote_handed_off", "warning", "own_branch", "own_branch_kept_reason", "own_sibling_branch_kept_reason",
+ 			},
+ 			// The always-present key set: the existing keys plus steps, finished, remote_code_branch_deleted, session_ended and ended_processes.
+ 			wantKeyCount: 7 + 5,
+diff --git a/internal/fabriccli/requiredseams_integration_test.go b/internal/fabriccli/requiredseams_integration_test.go
+index 04c02b8d8..b33094c5f 100644
+--- a/internal/fabriccli/requiredseams_integration_test.go
++++ b/internal/fabriccli/requiredseams_integration_test.go
+@@ -61,7 +61,7 @@ func TestOriginCodeTip_ReadsTheMachineThroughTheInstalledCodec(t *testing.T) {
+ 		gitkit.CommitOnBare(t, h.RecordsBare, fabriclayout.RecordsBranchName(added.Branch), statusRel, string(record), message)
+ 		gitkit.Git(t, h.PairRecordsSibling(slug), "fetch")
+ 
+-		got, err := fabricengine.OriginCodeTip(h.Location, slug)
++		got, err := fabricengine.OriginCodeTip(fabricengine.NewRepoHandles(), h.Location, slug)
+ 
+ 		if err != nil {
+ 			t.Fatalf("OriginCodeTip(%q) error = %v; want none", slug, err)
+@@ -98,9 +98,9 @@ func TestInstallRequiredSeams(t *testing.T) {
+ 			t.Errorf("%s error = %v; want a refusal naming %s", call, err, seam)
+ 		}
+ 	}
+-	_, _, err = fabricengine.OriginRunStatus(h.Location, slug)
++	_, _, err = fabricengine.OriginRunStatus(fabricengine.NewRepoHandles(), h.Location, slug)
+ 	wantRefusal("OriginRunStatus() with no paths", err, fabriccore.SeamRunRecordPaths)
+-	_, err = fabricengine.OriginCodeTip(h.Location, slug)
++	_, err = fabricengine.OriginCodeTip(fabricengine.NewRepoHandles(), h.Location, slug)
+ 	wantRefusal("OriginCodeTip() with no paths", err, fabriccore.SeamRunRecordPaths)
+ 
+ 	gitkit.CommitFile(t, records, "unpushed.txt", "unpushed\n", "unpushed")
+@@ -116,7 +116,7 @@ func TestInstallRequiredSeams(t *testing.T) {
+ 		t.Errorf("origin's records branch = %q; want it unchanged at %q", got, before)
+ 	}
+ 	restorePaths()
+-	_, err = fabricengine.OriginCodeTip(h.Location, slug)
++	_, err = fabricengine.OriginCodeTip(fabricengine.NewRepoHandles(), h.Location, slug)
+ 	wantRefusal("OriginCodeTip() with no codec", err, fabriccore.SeamStatusCodec)
+ 
+ 	fabriccli.InstallRequiredSeams()
+@@ -181,7 +181,7 @@ func TestInstallRequiredSeams(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("ReadFile(%s): %v", statusPath, err)
+ 	}
+-	got, found, err := fabricengine.OriginRunStatus(h.Location, slug)
++	got, found, err := fabricengine.OriginRunStatus(fabricengine.NewRepoHandles(), h.Location, slug)
+ 	if err != nil || !found || string(got) != string(written) {
+ 		t.Errorf("OriginRunStatus(%q) = %q, found %v, %v; want %q, true, nil", slug, got, found, err, written)
+ 	}
+@@ -195,7 +195,7 @@ func TestInstallRequiredSeams(t *testing.T) {
+ 			{Producer: "second", Outcome: shedengine.Done, Machine: "bergen"},
+ 		},
+ 	})
+-	tip, err := fabricengine.OriginCodeTip(h.Location, slug)
++	tip, err := fabricengine.OriginCodeTip(fabricengine.NewRepoHandles(), h.Location, slug)
+ 	if err != nil || tip.Machine != "bergen" {
+ 		t.Errorf("OriginCodeTip(%q) machine = %q, %v; want %q, nil", slug, tip.Machine, err, "bergen")
+ 	}
+diff --git a/internal/fabriccore/action.go b/internal/fabriccore/action.go
+index 1a3057082..0bbee80c0 100644
+--- a/internal/fabriccore/action.go
++++ b/internal/fabriccore/action.go
+@@ -392,6 +392,8 @@ type Produced struct {
+ 	// Remote is what the remote steps that ran in process reported, and RemoteErr the failure that stopped them.
+ 	Remote    TeardownOutcome
+ 	RemoteErr error
++	// RemoteThen is what the remote steps of the handed job's follow-up reported, when they ran in process.
++	RemoteThen TeardownOutcome
+ 	// Pulled is what an ActionBoardPull or an ActionPairPull returned.
+ 	Pulled *HubSidePull
+ 	// Paths are the conflicting paths an ActionRecordsReplay or an ActionReplayPick stopped on,
+diff --git a/internal/fabriccore/handover.go b/internal/fabriccore/handover.go
+index b7e1fe99c..de6b7436c 100644
+--- a/internal/fabriccore/handover.go
++++ b/internal/fabriccore/handover.go
+@@ -60,6 +60,8 @@ type ParentAheadFacts struct {
+ 	// Ahead are the commits the branch holds beyond its upstream, and Own those the pair's tip holds beyond it.
+ 	Ahead []string
+ 	Own   []string
++	// OtherLandings are the commits beyond the upstream whose landing trailer names another run.
++	OtherLandings []string
+ 	// ParentsRead reports that Parents, the parent count of the one foreign commit, was read.
+ 	ParentsRead bool
+ 	Parents     int
+@@ -204,13 +206,15 @@ func handOverOwedTip(snapshot Snapshot) Answer {
+ // handOverParent returns the next step of the parent branch, or an empty answer when it is left alone.
+ // The run's own merge alone puts the branch ahead in two cases.
+ // Either no commit beyond the upstream is foreign to the pair, or the one foreign commit is the branch's tip and a merge.
++// A branch holding another run's landing beyond the upstream is left alone.
++// That holds even when the pair's tip contains the landing, as it does after the pair merged its parent in.
+ func handOverParent(facts HandOverFacts) Answer {
+ 	parent := facts.Parent
+ 	read := Answer{Phase: PhaseUnderLock, Read: []Field{FieldParentAhead}}
+ 	if !parent.Read {
+ 		return read
+ 	}
+-	if parent.Tip == "" || !parent.HasUpstream || parent.Upstream == parent.Tip || len(parent.Ahead) == 0 {
++	if parent.Tip == "" || !parent.HasUpstream || parent.Upstream == parent.Tip || len(parent.Ahead) == 0 || len(parent.OtherLandings) > 0 {
+ 		return Answer{}
+ 	}
+ 	switch foreign := parent.Foreign(); len(foreign) {
+diff --git a/internal/fabriccore/handover_test.go b/internal/fabriccore/handover_test.go
+index e25d1529d..f7f79d1b4 100644
+--- a/internal/fabriccore/handover_test.go
++++ b/internal/fabriccore/handover_test.go
+@@ -137,6 +137,9 @@ func TestHandOverFlows(t *testing.T) {
+ 		{"OneNonMergeTipIsLeftAlone", at(parent(func(p *fabriccore.ParentAheadFacts) { p.Parents = 1 }), archived), notice(handedOver)},
+ 		{"AForeignMergeThatIsNotTheTipIsLeftAlone", at(parent(func(p *fabriccore.ParentAheadFacts) { p.Tip = "later" }), archived), notice(handedOver)},
+ 		{"TwoForeignCommitsAreLeftAlone", at(parent(func(p *fabriccore.ParentAheadFacts) { p.Own = nil }), archived), notice(handedOver)},
++		{"AnotherRunsLandingThePairMergedInIsLeftAlone", at(parent(func(p *fabriccore.ParentAheadFacts) {
++			p.Own, p.OtherLandings = []string{mergeSHA, "own"}, []string{mergeSHA}
++		}), archived), notice(handedOver)},
+ 		{"AParentWithNoPairReadsNoParentFact", at(parentWithoutPair, nil), list(primeArchive)},
+ 		{"ThePrimesRecordsAreArchivedWithNoPair", at(primeOnly, nil), list(primeArchive)},
+ 		{"TheNoticeIsPostedBeforeTheMark", at(pairOnly, archived), notice(handedOver)},
+diff --git a/internal/fabriccore/landingreads.go b/internal/fabriccore/landingreads.go
+index 4ad660ddb..1fb121fcf 100644
+--- a/internal/fabriccore/landingreads.go
++++ b/internal/fabriccore/landingreads.go
+@@ -40,6 +40,18 @@ func NewestLandingOf(commits []LogCommit, slug string) (sha string, found bool)
+ 	return "", false
+ }
+ 
++// OtherRunLandings returns the SHAs of the commits whose landing trailer names a run other than slug.
++// The SHAs keep the order of commits.
++func OtherRunLandings(commits []LogCommit, slug string) []string {
++	var others []string
++	for _, commit := range commits {
++		if run, _ := TrailerValue(commit.Message, fabriclayout.LandingTrailerKey); run != "" && run != slug {
++			others = append(others, commit.SHA)
++		}
++	}
++	return others
++}
++
+ // OnlyTips reports whether every one of commits is among tips.
+ // No commits reads true.
+ func OnlyTips(commits []LogCommit, tips []string) bool {
+diff --git a/internal/fabriccore/landingreads_test.go b/internal/fabriccore/landingreads_test.go
+index e700656a7..8ee19244d 100644
+--- a/internal/fabriccore/landingreads_test.go
++++ b/internal/fabriccore/landingreads_test.go
+@@ -70,6 +70,30 @@ func TestNewestLandingOf(t *testing.T) {
+ 	}
+ }
+ 
++func TestOtherRunLandings(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name    string
++		commits []fabriccore.LogCommit
++		want    []string
++	}{
++		{"NoCommitsListNone", nil, nil},
++		{"TheRunsOwnLandingIsLeftOut", []fabriccore.LogCommit{landing("c2", "run-a"), plain("c1")}, nil},
++		{"OtherRunsLandingsKeepTheirOrder", []fabriccore.LogCommit{landing("c4", "run-b"), plain("c3"), landing("c2", "run-a"), landing("c1", "run-c")},
++			[]string{"c4", "c1"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := fabriccore.OtherRunLandings(tt.commits, "run-a"); !slices.Equal(got, tt.want) {
++				t.Errorf("OtherRunLandings(run-a) = %v; want %v", got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestOnlyTips(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/fabriccore/removal.go b/internal/fabriccore/removal.go
+index d3ce42230..faf28bf10 100644
+--- a/internal/fabriccore/removal.go
++++ b/internal/fabriccore/removal.go
+@@ -80,6 +80,9 @@ type RemoveFacts struct {
+ 	RecordsTip string
+ 	// HeldTip is the first parent of the held records commit, read once the pending records are committed.
+ 	HeldTip string
++	// OwnRecordsTip is the tip of the local records branch of Pair.OwnBranch, read once the pending records are committed.
++	// It is empty when there is no such branch, and outside local mode when the records store has no origin.
++	OwnRecordsTip string
+ 
+ 	// SiblingPathLeft and SiblingBranchLeft report what of the sibling is left after the removals.
+ 	SiblingPathLeft   bool
+@@ -97,6 +100,11 @@ type PairFacts struct {
+ 	SiblingBranch   bool
+ 	// WarpBranch is the pair's task branch as read from the pair.
+ 	WarpBranch string
++	// OwnBranch is the code branch made for the slug, set when a checkout left the pair on another branch, WarpBranch.
++	// OwnTaskBranch and OwnSiblingBranch report its local code branch and its local records branch.
++	OwnBranch        string
++	OwnTaskBranch    bool
++	OwnSiblingBranch bool
+ }
+ 
+ // Remains reports whether a worktree or local branch of the pair is left, the parts that name its task branch.
+@@ -194,13 +202,32 @@ func (f RemoveFacts) taggedTip() string {
+ 	return f.RecordsTip
+ }
+ 
++// ownRecordsBranch returns the records branch of Pair.OwnBranch, empty when the pair stands on its own branch.
++func (f RemoveFacts) ownRecordsBranch() string {
++	if f.Pair.OwnBranch == "" {
++		return ""
++	}
++	return fabriclayout.RecordsBranchName(f.Pair.OwnBranch)
++}
++
++// ownTaggedTip returns the tip of the slug's own records branch that the removal archives, empty when it takes none.
++func (f RemoveFacts) ownTaggedTip() string {
++	if f.LocalMode || !f.RecordsHasOrigin {
++		return ""
++	}
++	return f.OwnRecordsTip
++}
++
+ // Removal is the rule of a removal that passed its refusals and holds the pair's teardown lock.
+ // It commits the pending records, then tags the records tip and removes the worktrees and the local task branch.
++// A pair a checkout left on another branch has the slug's own records tip tagged before any removal too,
++// and the slug's own local records and code branches deleted after the task branch.
+ // Outside local mode it then hands the remote steps over.
+ // A failed action ends the removal, with the exceptions that follow.
+ // A failed sibling removal that left no sibling worktree behind does not end it.
+ // A failed prune of the records registrations does not either: the sibling removal is still run after it.
+-// Neither does a refilled directory at the task worktree's path, or a kept task branch.
++// Neither does a refilled directory at the task worktree's path, or a kept branch.
++// A kept branch of the slug's own does not keep the other one from being tried.
+ func Removal(snapshot Snapshot) Answer {
+ 	if len(snapshot.ReadFailures) > 0 {
+ 		return Answer{}
+@@ -234,7 +261,7 @@ func Removal(snapshot Snapshot) Answer {
+ 	case ActionLeftoverRemove:
+ 		return removalTaskBranch(snapshot)
+ 	case ActionRefDelete:
+-		return removalHandOver(snapshot)
++		return removalOwnBranches(snapshot)
+ 	}
+ 	return Answer{}
+ }
+@@ -246,7 +273,8 @@ func removalSibling(facts RemoveFacts) Action {
+ 	}
+ }
+ 
+-// removalWorktreeActions returns the tag of the records tip and the removals of the two worktrees.
++// removalWorktreeActions returns the tags of the records tips and the removals of the two worktrees.
++// Every tag comes first, so a failed one ends the removal with the pair whole.
+ // A worktree no longer registered gets a prune of its registration instead of its removal.
+ func removalWorktreeActions(facts RemoveFacts) []Action {
+ 	var actions []Action
+@@ -256,6 +284,13 @@ func removalWorktreeActions(facts RemoveFacts) []Action {
+ 	case tip != "":
+ 		actions = append(actions, Action{Kind: ActionTag, Store: StoreRecords, Ref: fabriclayout.ArchiveTagName(facts.Slug, tip), SHA: tip})
+ 	}
++	switch tip := facts.separateOwnTip(); {
++	case tip == "":
++	case facts.LocalMode:
++		actions = append(actions, Action{Kind: ActionTag, Store: StoreRecords, SHA: tip, Slug: facts.Slug, Local: true})
++	default:
++		actions = append(actions, Action{Kind: ActionTag, Store: StoreRecords, Ref: fabriclayout.ArchiveTagName(facts.Slug, tip), SHA: tip})
++	}
+ 	if facts.Pair.TaskWorktree {
+ 		actions = append(actions, Action{Kind: ActionWorktreeRemove, Store: StoreCode, Path: facts.TaskPath, Slug: facts.Slug, Force: facts.Force})
+ 	} else {
+@@ -286,7 +321,7 @@ func removalAfterWorktrees(snapshot Snapshot) Answer {
+ func removalTaskBranch(snapshot Snapshot) Answer {
+ 	facts := snapshot.Remove
+ 	if !facts.Pair.TaskBranch {
+-		return removalHandOver(snapshot)
++		return removalOwnBranches(snapshot)
+ 	}
+ 	return Answer{Actions: []Action{{
+ 		Kind: ActionRefDelete, Store: StoreCode, Ref: facts.warpBranch(),
+@@ -294,6 +329,81 @@ func removalTaskBranch(snapshot Snapshot) Answer {
+ 	}}}
+ }
+ 
++// removalOwnBranches answers the deletes of the slug's own branches not yet tried, when the pair stood on another's,
++// and the hand-over once none is left.
++func removalOwnBranches(snapshot Snapshot) Answer {
++	untried := slices.DeleteFunc(removalOwnBranchActions(snapshot.Remove), func(action Action) bool {
++		return slices.ContainsFunc(snapshot.Outcomes, func(outcome Outcome) bool {
++			tried := outcome.Action
++			return tried.Kind == action.Kind && tried.Store == action.Store && tried.Ref == action.Ref
++		})
++	})
++	if len(untried) > 0 {
++		return Answer{Actions: untried}
++	}
++	return removalHandOver(snapshot)
++}
++
++// removalOwnBranchActions returns the deletes of the slug's own local branches.
++// The code branch goes through the same gate as the task branch.
++func removalOwnBranchActions(facts RemoveFacts) []Action {
++	if facts.Pair.OwnBranch == "" {
++		return nil
++	}
++	var actions []Action
++	if facts.Pair.OwnSiblingBranch {
++		actions = append(actions, Action{
++			Kind: ActionRefDelete, Store: StoreRecords, Ref: facts.ownRecordsBranch(),
++			Owner: OwnedPairRecords, CodeBranch: facts.Pair.OwnBranch, Dirt: DirtyCheckedOut,
++		})
++	}
++	if facts.Pair.OwnTaskBranch {
++		actions = append(actions, Action{
++			Kind: ActionRefDelete, Store: StoreCode, Ref: facts.Pair.OwnBranch,
++			Owner: OwnedPairCode, Parent: facts.ParentBranch, Dirt: DirtyUnlandedWork, LandedOn: facts.ParentBranch,
++		})
++	}
++	return actions
++}
++
++// separateOwnTip returns the tip of the slug's own records branch that needs a tag of its own.
++// It is empty when there is no such tip, or when the tag of the pair's records tip already takes it.
++func (f RemoveFacts) separateOwnTip() string {
++	mainTip := f.taggedTip()
++	if f.LocalMode {
++		mainTip = f.RecordsTip
++	}
++	if f.OwnRecordsTip == mainTip {
++		return ""
++	}
++	return f.OwnRecordsTip
++}
++
++// isOwnBranchAction reports whether action tags or deletes a branch of the slug's own, in a pair standing on another's.
++func isOwnBranchAction(facts RemoveFacts, action Action) bool {
++	tip := facts.separateOwnTip()
++	switch {
++	case facts.Pair.OwnBranch == "":
++		return false
++	case action.Kind == ActionRefDelete:
++		return action.Ref == facts.Pair.OwnBranch || action.Ref == facts.ownRecordsBranch()
++	case action.Kind != ActionTag || tip == "":
++		return false
++	case facts.LocalMode:
++		return action.SHA == tip
++	}
++	return action.Ref == fabriclayout.ArchiveTagName(facts.Slug, tip)
++}
++
++// ownSiblingBranchLeft reports whether the slug's own local records branch stands after the removal's deletes.
++func ownSiblingBranchLeft(snapshot Snapshot) bool {
++	facts := snapshot.Remove
++	return facts.Pair.OwnSiblingBranch && !slices.ContainsFunc(snapshot.Outcomes, func(outcome Outcome) bool {
++		action := outcome.Action
++		return outcome.Class == OutcomeDone && action.Kind == ActionRefDelete && action.Store == StoreRecords && action.Ref == facts.ownRecordsBranch()
++	})
++}
++
+ // removalHandOver answers the hand-over of the remote job, which a local removal has none of.
+ func removalHandOver(snapshot Snapshot) Answer {
+ 	if snapshot.Remove.LocalMode {
+@@ -322,9 +432,12 @@ func RemovalFailure(snapshot Snapshot) (Outcome, bool) {
+ 
+ // RemovalJob returns the remote job of a removal.
+ // The records branch is deleted on origin only once no local one is left.
++// A pair a checkout left on another branch never has that code branch deleted on origin,
++// and its job is followed by one for the slug's own branches.
+ func RemovalJob(snapshot Snapshot) TeardownJob {
+ 	facts := snapshot.Remove
+-	return TeardownJob{
++	ownBranch := facts.Pair.OwnBranch
++	job := TeardownJob{
+ 		Kind:               TeardownKindRemove,
+ 		Slug:               facts.Slug,
+ 		Worktree:           facts.Worktree,
+@@ -334,9 +447,24 @@ func RemovalJob(snapshot Snapshot) TeardownJob {
+ 		DeleteWeftOnOrigin: facts.Remote && !facts.SiblingBranchLeft,
+ 		WarpBranch:         facts.warpBranch(),
+ 		ParentBranch:       facts.ParentBranch,
+-		DeleteTaskOnOrigin: facts.Remote,
++		DeleteTaskOnOrigin: facts.Remote && ownBranch == "",
+ 		Rerun:              facts.Rerun,
+ 	}
++	if ownBranch != "" {
++		job.Then = &TeardownJob{
++			Kind:               TeardownKindRemove,
++			Slug:               facts.Slug,
++			Worktree:           facts.Worktree,
++			WeftBranch:         facts.ownRecordsBranch(),
++			WeftTip:            facts.ownTaggedTip(),
++			DeleteWeftOnOrigin: facts.Remote && !ownSiblingBranchLeft(snapshot),
++			WarpBranch:         ownBranch,
++			ParentBranch:       facts.ParentBranch,
++			DeleteTaskOnOrigin: facts.Remote,
++			Rerun:              facts.Rerun,
++		}
++	}
++	return job
+ }
+ 
+ // RemovalResult returns what the local steps of a removal did, from the snapshot the removal ended on.
+@@ -349,10 +477,27 @@ func RemovalResult(snapshot Snapshot) fabriclayout.RemoveResult {
+ 		Steps:         []string{},
+ 		Finished:      !facts.Pair.TaskWorktree,
+ 		SiblingBranch: fabriclayout.RecordsBranchName(facts.warpBranch()),
++		OwnBranch:     facts.Pair.OwnBranch,
+ 	}
+ 	committed, taskPathLeft, refillKept := false, false, false
++	ownSiblingDeleted, ownTaskDeleted := false, false
+ 	for _, outcome := range snapshot.Outcomes {
+ 		action, done := outcome.Action, outcome.Class == OutcomeDone
++		if isOwnBranchAction(facts, action) {
++			switch {
++			case action.Kind != ActionRefDelete:
++			case action.Store == StoreRecords:
++				ownSiblingDeleted = done
++				if !done {
++					res.OwnSiblingBranchKeptReason = cmp.Or(outcome.Produced.Refusal, outcome.Detail)
++				}
++			case done:
++				ownTaskDeleted = true
++			default:
++				res.OwnBranchKeptReason = cmp.Or(outcome.Produced.Refusal, outcome.Detail)
++			}
++			continue
++		}
+ 		switch action.Kind {
+ 		case ActionCommit:
+ 			committed = outcome.Produced.Committed
+@@ -397,5 +542,7 @@ func RemovalResult(snapshot Snapshot) fabriclayout.RemoveResult {
+ 	step(facts.Pair.SiblingWorktree && !facts.SiblingPathLeft, fabriclayout.RemoveStepSiblingWorktree)
+ 	step(facts.Pair.SiblingBranch && !facts.SiblingBranchLeft, fabriclayout.RemoveStepSiblingBranch)
+ 	step(res.CodeBranchDeleted, fabriclayout.RemoveStepTaskBranch)
++	step(ownSiblingDeleted, fabriclayout.RemoveStepOwnSiblingBranch)
++	step(ownTaskDeleted, fabriclayout.RemoveStepOwnTaskBranch)
+ 	return res
+ }
+diff --git a/internal/fabriccore/removal_test.go b/internal/fabriccore/removal_test.go
+index ed5fccf97..2063934dc 100644
+--- a/internal/fabriccore/removal_test.go
++++ b/internal/fabriccore/removal_test.go
+@@ -149,10 +149,10 @@ func walkRemoval(t *testing.T, hub fabriccore.RemoveFacts, fails []string, produ
+ 			switch {
+ 			case field == fabriccore.FieldLocalRefs && len(snapshot.Outcomes) == 0:
+ 				*got = hub
+-				got.RecordsTip, got.HeldTip = "", ""
++				got.RecordsTip, got.HeldTip, got.OwnRecordsTip = "", "", ""
+ 				got.SiblingPathLeft, got.SiblingBranchLeft = false, false
+ 			case field == fabriccore.FieldLocalRefs:
+-				got.RecordsTip, got.HeldTip = hub.RecordsTip, hub.HeldTip
++				got.RecordsTip, got.HeldTip, got.OwnRecordsTip = hub.RecordsTip, hub.HeldTip, hub.OwnRecordsTip
+ 			case field == fabriccore.FieldRemovedPair:
+ 				got.SiblingPathLeft, got.SiblingBranchLeft = hub.SiblingPathLeft, hub.SiblingBranchLeft
+ 			}
+@@ -264,6 +264,52 @@ func TestRemoval(t *testing.T) {
+ 	}
+ 	noOrigin := `no archive tag pushed: the weft repo has no "origin" remote configured: no such remote`
+ 
++	// checkedOut is a pair a checkout left on a colleague's branch, with the slug's own branches still standing.
++	const (
++		colleague = "knut/other-work"
++		ownTip    = "444444444444"
++	)
++	colleagueWeft := fabriclayout.RecordsBranchName(colleague)
++	colleagueCommit := "commit records " + colleague + " _a,_b"
++	colleagueProduced := map[string]fabriccore.Produced{colleagueCommit: {Committed: true}}
++	checkedOut := func(ownRecordsTip string) fabriccore.RemoveFacts {
++		return hub(func(f *fabriccore.RemoveFacts) {
++			f.Pair.WarpBranch, f.Pair.OwnBranch, f.Pair.OwnTaskBranch, f.Pair.OwnSiblingBranch = colleague, "pair", true, true
++			f.OwnRecordsTip = ownRecordsTip
++		})
++	}
++	tagOwn := "tag records archive/pair/" + ownTip + " " + ownTip
++	deleteOwnRecords := "ref_delete records " + weftBranch
++	const deleteOwnCode = "ref_delete code pair"
++	checkedOutTrace := func(ownTag ...string) []string {
++		lines := []string{readFirst, colleagueCommit, readFirst, tagArchive}
++		lines = append(lines, ownTag...)
++		return append(lines, removeTask, "worktree_remove records "+colleagueWeft, readRemoved, leftover,
++			"ref_delete code "+colleague, deleteOwnRecords, deleteOwnCode, seam)
++	}
++	checkedOutJob := func(ownWeftTip string) fabriccore.TeardownJob {
++		return job(func(j *fabriccore.TeardownJob) {
++			j.WeftBranch, j.WarpBranch, j.DeleteTaskOnOrigin = colleagueWeft, colleague, false
++			j.Then = &fabriccore.TeardownJob{
++				Kind: fabriccore.TeardownKindRemove, Slug: "pair", Worktree: "/hub/prime", WeftBranch: weftBranch, WeftTip: ownWeftTip,
++				DeleteWeftOnOrigin: true, WarpBranch: "pair", ParentBranch: "base", DeleteTaskOnOrigin: true, Rerun: "again",
++			}
++		})
++	}
++	checkedOutResult := func(ownSteps ...string) fabriclayout.RemoveResult {
++		return result(func(r *fabriclayout.RemoveResult) {
++			r.SiblingBranch, r.OwnBranch = colleagueWeft, "pair"
++			r.Steps = append(slices.Clone(allSteps), ownSteps...)
++		})
++	}
++	bothOwnDeleted := checkedOutResult("own_sibling_branch", "own_task_branch")
++	ownRecordsKept := checkedOutResult("own_task_branch")
++	ownRecordsKept.OwnSiblingBranchKeptReason = "failed"
++	ownRecordsKeptJob := checkedOutJob(ownTip)
++	ownRecordsKeptJob.Then.DeleteWeftOnOrigin = false
++	ownCodeKept := checkedOutResult("own_sibling_branch")
++	ownCodeKept.OwnBranchKeptReason = kept
++
+ 	tests := []struct {
+ 		name     string
+ 		hub      fabriccore.RemoveFacts
+@@ -272,11 +318,27 @@ func TestRemoval(t *testing.T) {
+ 		want     []string
+ 		// wantEnded is the line of the failed action that ended the removal, empty when none did.
+ 		wantEnded string
++		// wantAction, when set, is an action the walk answers, whole with the gate fields its line leaves out.
++		wantAction *fabriccore.Action
+ 		// wantJob and wantResult are checked only when the result is set.
+ 		wantJob    fabriccore.TeardownJob
+ 		wantResult fabriclayout.RemoveResult
+ 	}{
+ 		{name: "TagsTheTipReadAfterTheCommit", hub: hub(nil), want: trace(tagArchive), wantJob: job(nil), wantResult: result(nil)},
++		{name: "APairOnAColleaguesBranchAlsoArchivesAndDeletesItsOwnBranches", hub: checkedOut(ownTip), produced: colleagueProduced,
++			want:    checkedOutTrace(tagOwn),
++			wantJob: checkedOutJob(ownTip), wantResult: bothOwnDeleted},
++		{name: "AnOwnRecordsTipTheArchiveTookIsNotTaggedTwice", hub: checkedOut(after), produced: colleagueProduced,
++			want: checkedOutTrace(), wantJob: checkedOutJob(after), wantResult: bothOwnDeleted},
++		{name: "AFailedOwnTagEndsBeforeAnyRemoval", hub: checkedOut(ownTip), produced: colleagueProduced, fails: []string{tagOwn},
++			want: []string{readFirst, colleagueCommit, readFirst, tagArchive, tagOwn, readRemoved}, wantEnded: tagOwn},
++		{name: "AKeptOwnRecordsBranchStillTriesTheOwnCodeBranch", hub: checkedOut(ownTip), produced: colleagueProduced, fails: []string{deleteOwnRecords},
++			want: checkedOutTrace(tagOwn), wantJob: ownRecordsKeptJob, wantResult: ownRecordsKept},
++		{name: "ARefusedOwnCodeBranchIsKeptWithItsReason", hub: checkedOut(ownTip), fails: []string{deleteOwnCode},
++			produced: map[string]fabriccore.Produced{colleagueCommit: {Committed: true}, deleteOwnCode: {Refusal: kept}},
++			want:     checkedOutTrace(tagOwn), wantJob: checkedOutJob(ownTip), wantResult: ownCodeKept,
++			wantAction: &fabriccore.Action{Kind: fabriccore.ActionRefDelete, Store: fabriccore.StoreCode, Ref: "pair",
++				Owner: fabriccore.OwnedPairCode, Parent: "base", Dirt: fabriccore.DirtyUnlandedWork, LandedOn: "base"}},
+ 		{name: "AHeldRecordsCommitIsTaggedAtItsCeiling", hub: hub(func(f *fabriccore.RemoveFacts) { f.RecordsHold, f.HeldTip = "hold", held }),
+ 			want:       trace("tag records archive/pair/" + held + " " + held),
+ 			wantJob:    job(func(j *fabriccore.TeardownJob) { j.WeftTip, j.RecordsHold = held, "hold" }),
+@@ -343,10 +405,15 @@ func TestRemoval(t *testing.T) {
+ 			if ended != tt.wantEnded {
+ 				t.Errorf("RemovalFailure() = %q; want %q", ended, tt.wantEnded)
+ 			}
++			if tt.wantAction != nil && !slices.ContainsFunc(snapshot.Outcomes, func(outcome fabriccore.Outcome) bool {
++				return reflect.DeepEqual(outcome.Action, *tt.wantAction)
++			}) {
++				t.Errorf("Removal() answered no action %+v; outcomes %+v", *tt.wantAction, snapshot.Outcomes)
++			}
+ 			if tt.wantResult.Slug == "" {
+ 				return
+ 			}
+-			if gotJob := fabriccore.RemovalJob(snapshot); gotJob != tt.wantJob {
++			if gotJob := fabriccore.RemovalJob(snapshot); !reflect.DeepEqual(gotJob, tt.wantJob) {
+ 				t.Errorf("RemovalJob() = %+v; want %+v", gotJob, tt.wantJob)
+ 			}
+ 			if gotResult := fabriccore.RemovalResult(snapshot); !reflect.DeepEqual(gotResult, tt.wantResult) {
+diff --git a/internal/fabriccore/teardownjob.go b/internal/fabriccore/teardownjob.go
+index 46b9d7fe9..272d2e929 100644
+--- a/internal/fabriccore/teardownjob.go
++++ b/internal/fabriccore/teardownjob.go
+@@ -51,6 +51,9 @@ type TeardownJob struct {
+ 	TaskTip string `json:"task_tip,omitempty"`
+ 	// Rerun is the command whose re-run retries a discard or a removal, empty when its caller named none.
+ 	Rerun string `json:"rerun,omitempty"`
++	// Then is the job run next under the same lock, nil for none.
++	// A removal of a pair a checkout left on another branch sets it to the job of the slug's own branches.
++	Then *TeardownJob `json:"then,omitempty"`
+ 	// ExemptPause is set when the command that wrote the job runs exempt from every pause;
+ 	// so the child's remote steps pass under a pause as the command's own did.
+ 	ExemptPause bool `json:"exempt_pause,omitempty"`
+@@ -183,12 +186,17 @@ func TeardownWayForwards(failures []TeardownStepFailure) string {
+ }
+ 
+ // PendingTeardownOf returns the pending record of job, handed over at handedAt.
+-// The record keeps the tips job tagged locally and its re-run.
++// The record keeps the tips job and its follow-up tagged locally, and job's re-run.
+ func PendingTeardownOf(job TeardownJob, handedAt time.Time) fabriclayout.PendingTeardown {
+-	return fabriclayout.PendingTeardown{
++	record := fabriclayout.PendingTeardown{
+ 		Slug: job.Slug, Kind: string(job.Kind), HandedAt: handedAt.UTC(), Worktree: job.Worktree,
+ 		WeftTip: job.WeftTip, TaskTip: job.TaskTip, Rerun: job.Rerun,
+ 	}
++	// One tag holds a tip both jobs name, so it is kept once.
++	if job.Then != nil && job.Then.WeftTip != job.WeftTip {
++		record.ThenWeftTip = job.Then.WeftTip
++	}
++	return record
+ }
+ 
+ // The fields the settle of a gone pair reads.
+@@ -257,16 +265,21 @@ func SettleResult(snapshot Snapshot) (fabriclayout.RemoveResult, bool) {
+ // PendingWayForward returns what finishes the remote teardown record names.
+ // It serves a record that holds no way forward of a failed step.
+ // A tip the record carries may be tagged on this machine alone.
+-// The hand push of that tip's archive tag, given as push, therefore comes before the re-run.
+-// A nil push names the re-run alone.
+-func PendingWayForward(record fabriclayout.PendingTeardown, push *ArchiveTagPush) string {
++// The hand pushes of those tips' archive tags, given as pushes, therefore come before the re-run, in order.
++// A nil push adds nothing, and with none the re-run is named alone.
++func PendingWayForward(record fabriclayout.PendingTeardown, pushes ...*ArchiveTagPush) string {
+ 	job := TeardownJob{Kind: TeardownKind(record.Kind), Slug: record.Slug, Rerun: record.Rerun}
++	var wayForward string
+ 	switch job.Kind {
+ 	case TeardownKindRemove, TeardownKindCleanup:
+-		return push.before(rerunWayForward(job))
++		wayForward = rerunWayForward(job)
+ 	case TeardownKindDiscard:
+-		return push.before(discardRerunWayForward(job))
++		wayForward = discardRerunWayForward(job)
+ 	default:
+ 		return UnknownKindWayForward(record.Slug)
+ 	}
++	for _, push := range slices.Backward(pushes) {
++		wayForward = push.before(wayForward)
++	}
++	return wayForward
+ }
+diff --git a/internal/fabricengine/broadflows_test.go b/internal/fabricengine/broadflows_test.go
+index 485fcf7be..909b62f89 100644
+--- a/internal/fabricengine/broadflows_test.go
++++ b/internal/fabricengine/broadflows_test.go
+@@ -169,6 +169,8 @@ func TestAdd_WiresAPairAndRollsBackAFailedOne(t *testing.T) {
+ // Remove then fails with ErrArchiveFailed.
+ // A discard of a removed pair's unlanded task branch archives its tip on origin and deletes the branch on both sides.
+ // The removal before it keeps that unlanded branch and reports why.
++// A pair a checkout left on a colleague's branch loses the slug's own branches on both sides,
++// and the colleague's branch stays on origin, also when that branch ends in "/" and the slug.
+ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -214,6 +216,55 @@ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 		)
+ 	})
+ 
++	const checkedOut = "remove-checked-out"
++	checkouts := []struct {
++		name, prefix, colleague string
++	}{
++		{"AfterACheckoutOfAColleaguesBranch", "", "knut/colleague-work"},
++		{"AfterACheckoutOfAColleaguesBranchNamedAfterTheSlug", "me/", "knut/" + checkedOut},
++	}
++	for _, tt := range checkouts {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newBroadHub(t)
++			h.Topology = fabricengine.NewTopology(fabricengine.Config{BranchPrefix: tt.prefix})
++			l := h.Location
++			pair, own := addBroadPair(t, h, checkedOut)
++			ownRecords := fabriclayout.RecordsBranchName(own)
++			commitFile(t, h.PairRecordsSibling(checkedOut), "_lym/record.txt", "run record\n")
++			mustGit(h.PairCodeWorktree(checkedOut), "branch", tt.colleague)
++			mustGit(h.PairCodeWorktree(checkedOut), "push", "--quiet", "origin", tt.colleague)
++			colleagueTip := refAt(t, h.CodeBare, "refs/heads/"+tt.colleague)
++			if _, err := h.Topology.Checkout(pair, tt.colleague); err != nil {
++				t.Fatalf("Checkout(%s) error = %v", tt.colleague, err)
++			}
++
++			res, err := traced(t, "Remove", func() (fabriclayout.RemoveResult, error) {
++				return h.Topology.Remove(l, checkedOut, false, true, "")
++			})
++			if err != nil {
++				t.Fatalf("Remove(%s) error = %v", checkedOut, err)
++			}
++
++			for _, gone := range []struct{ repo, ref string }{
++				{l.WorktreePath(), "refs/heads/" + own},
++				{mustRecordsRepoRoot(t, l), "refs/heads/" + ownRecords},
++				{h.RecordsBare, "refs/heads/" + ownRecords},
++				{h.CodeBare, "refs/heads/" + own},
++			} {
++				if got := refAt(t, gone.repo, gone.ref); got != "" {
++					t.Errorf("%s in %s = %s after Remove; want it deleted", gone.ref, gone.repo, got)
++				}
++			}
++			if got := refAt(t, h.CodeBare, "refs/heads/"+tt.colleague); got != colleagueTip {
++				t.Errorf("origin %s = %q after Remove; want the colleague's branch kept at %s", tt.colleague, got, colleagueTip)
++			}
++			if res.OwnBranch != own {
++				t.Errorf("Remove() OwnBranch = %q; want %q", res.OwnBranch, own)
++			}
++		})
++	}
++
+ 	t.Run("OriginUnreachable", func(t *testing.T) {
+ 		t.Parallel()
+ 		const slug = "remove-unreachable"
+diff --git a/internal/fabricengine/broadguards_test.go b/internal/fabricengine/broadguards_test.go
+index 40c56406f..62af1c77b 100644
+--- a/internal/fabricengine/broadguards_test.go
++++ b/internal/fabricengine/broadguards_test.go
+@@ -31,6 +31,7 @@ type guardOutcome struct {
+ // A pair reset aimed at the hub's prime checkout is refused at ownership.
+ // A pair reset over tracked changes outside its own paths is refused at dirtiness and moves nothing.
+ // A parent reset over a tracked change on a path it rewrites is refused at dirtiness and moves nothing.
++// A parent reset of a branch moved since it was judged is refused and moves nothing.
+ // A removal over an untracked file is refused unforced, and with force it takes the pair down:
+ // force answers dirtiness.
+ // A forced removal of a worktree the repository does not register as the pair's is still refused.
+@@ -139,7 +140,7 @@ func TestDestructionGate_RefusesOrActsPerCheck(t *testing.T) {
+ 				landed := filepath.Join(code, "landed.txt")
+ 				const dirt = "uncommitted work\n"
+ 				writeFile(t, landed, dirt)
+-				err := tracedErr(t, "ResetParentToOrigin", func() error { return fabricengine.ResetParentToOrigin(pair) })
++				err := tracedErr(t, "ResetParentToOrigin", func() error { return fabricengine.ResetParentToOrigin(pair, head) })
+ 				return guardOutcome{target: code, err: err, intact: func(t *testing.T) {
+ 					if got := refAt(t, code, "HEAD"); got != head {
+ 						t.Errorf("HEAD = %s after the refused reset; want %s", got, head)
+@@ -150,6 +151,25 @@ func TestDestructionGate_RefusesOrActsPerCheck(t *testing.T) {
+ 				}}
+ 			},
+ 		},
++		{
++			name:       "ParentResetOfABranchMovedSinceItWasJudgedIsRefused",
++			wantErr:    true,
++			wantStands: true,
++			act: func(t *testing.T, h *hubforge.Hub) guardOutcome {
++				const slug = "guard-parent-moved"
++				pair, branch := addBroadPair(t, h, slug)
++				code := pair.WorktreePath()
++				mustGit(code, "branch", "--set-upstream-to=origin/"+branch)
++				judged := commitFile(t, code, "judged.txt", "judged\n")
++				head := commitFile(t, code, "since.txt", "committed since\n")
++				err := tracedErr(t, "ResetParentToOrigin", func() error { return fabricengine.ResetParentToOrigin(pair, judged) })
++				return guardOutcome{target: code, err: err, intact: func(t *testing.T) {
++					if got := refAt(t, code, "HEAD"); got != head {
++						t.Errorf("HEAD = %s after the refused reset; want %s", got, head)
++					}
++				}}
++			},
++		},
+ 		{
+ 			name:       "RemoveOverAnUntrackedFileIsRefusedWithoutForce",
+ 			wantErr:    true,
+diff --git a/internal/fabricengine/broadmerge_test.go b/internal/fabricengine/broadmerge_test.go
+index 07ff3d48e..220ed0f29 100644
+--- a/internal/fabricengine/broadmerge_test.go
++++ b/internal/fabricengine/broadmerge_test.go
+@@ -313,6 +313,45 @@ func TestMerge_LandsAPairOnItsParentAndHandsTheTipsOver(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("LeavesTheParentHoldingAnotherRunsLandingThePairMergedIn", func(t *testing.T) {
++		t.Parallel()
++		const slug = "merged-in"
++		entry := fabriclayout.TakeoverEntry{Machine: "oslo", Subject: "beam", At: "2026-11-16T10:00:00Z"}
++		h := newBroadHub(t)
++		pairLoc, branch := addBroadPair(t, h, slug)
++		prime, pairDir := h.PrimeWorktree(), h.PairCodeWorktree(slug)
++		primeBranch := broadPushPrimeCode(t, h)
++		mustGit(prime, "commit", "-q", "--allow-empty", "-m", broadLandingMessage("another-run"))
++		commitFile(t, pairDir, "own.txt", "own\n")
++		pairFabric, err := fabricengine.Open(pairLoc)
++		if err != nil {
++			t.Fatalf("Open(%s) error = %v", pairDir, err)
++		}
++		if _, err := traced(t, "MergeIn", func() (fabriclayout.MergeResult, error) { return pairFabric.MergeIn(primeBranch) }); err != nil {
++			t.Fatalf("MergeIn(%s) error = %v", primeBranch, err)
++		}
++		primeFabric, err := fabricengine.Open(h.Location)
++		if err != nil {
++			t.Fatalf("Open(%s) error = %v", prime, err)
++		}
++		if _, err := traced(t, "Merge", func() (fabriclayout.MergeResult, error) {
++			return primeFabric.Merge(branch, fabriclayout.MergeOptions{NoFastForward: true, Message: broadLandingMessage(slug)})
++		}); err != nil {
++			t.Fatalf("Merge(%s) error = %v", branch, err)
++		}
++		landed := refAt(t, prime, "HEAD")
++
++		if _, err := traced(t, "HandOverTips", func() (fabricengine.HandOverResult, error) {
++			return fabricengine.HandOverTips(h.Location, fabricengine.HandOverRequest{Slug: slug, Pair: pairLoc, Parent: h.Location, Entry: entry})
++		}); err != nil {
++			t.Fatalf("HandOverTips() error = %v", err)
++		}
++
++		if got := refAt(t, prime, "refs/heads/"+primeBranch); got != landed {
++			t.Errorf("prime branch %s = %s after the hand-over; want it left at %s, which holds another run's landing", primeBranch, got, landed)
++		}
++	})
++
+ 	t.Run("PushesTheTipTheLastTransitionNamesToOrigin", func(t *testing.T) {
+ 		t.Parallel()
+ 		const slug = "owed-tip"
+diff --git a/internal/fabricengine/destroy.go b/internal/fabricengine/destroy.go
+index 88956e41c..b759c0145 100644
+--- a/internal/fabricengine/destroy.go
++++ b/internal/fabricengine/destroy.go
+@@ -2358,7 +2358,9 @@ func resetKeepUnderArchive(rec *Mutations, req pathRequest, reader *snapshotRead
+ // ResetParentToOrigin moves the code branch checked out at l back to its tracking ref with `git reset --keep`.
+ // The move drops the commits origin lacks.
+ // A tracked change on a path the move rewrites refuses it, and so does a branch with no tracking ref.
+-func ResetParentToOrigin(l *lymcwd.Location) error {
++// head is the tip the caller judged those commits at.
++// A branch found at another tip refuses the move, so a commit made since that judgement is kept.
++func ResetParentToOrigin(l *lymcwd.Location, head string) error {
+ 	worktree := l.WorktreePath()
+ 	repo := newSnapshotReader(l.HubPath, nil).repo(worktree)
+ 	upstream, err := repo.UpstreamSHA()
+@@ -2380,6 +2382,13 @@ func ResetParentToOrigin(l *lymcwd.Location) error {
+ 	if err := checkPathRequest(req); err != nil {
+ 		return err
+ 	}
++	tip, err := repo.CurrentSHA()
++	if err != nil {
++		return fmt.Errorf("read the tip of the branch at %s: %w", worktree, err)
++	}
++	if tip != head {
++		return fmt.Errorf("the branch at %s moved from %s to %s since it was judged, so it was left alone", worktree, head, tip)
++	}
+ 	return repo.ResetKeep(upstream)
+ }
+ 
+diff --git a/internal/fabricengine/handover.go b/internal/fabricengine/handover.go
+index 4f5ad3076..7c5fc80ce 100644
+--- a/internal/fabricengine/handover.go
++++ b/internal/fabricengine/handover.go
+@@ -266,6 +266,7 @@ func (h *handOverRead) readOwedTipNamed(reader *snapshotReader) error {
+ 
+ // readParentAhead reads what the parent branch holds beyond its upstream;
+ // a second call reads the parents of the one commit the pair's code tip does not hold.
++// Another run's landing beyond the upstream leaves the branch alone, so the pair's tip is then not read.
+ func (h *handOverRead) readParentAhead(reader *snapshotReader) error {
+ 	facts := &h.facts.Parent
+ 	parentDir := h.facts.ParentDir
+@@ -293,6 +294,14 @@ func (h *handOverRead) readParentAhead(reader *snapshotReader) error {
+ 	if err != nil || len(facts.Ahead) == 0 {
+ 		return err
+ 	}
++	firstParent, err := firstParentLog(parent, facts.Upstream+".."+facts.Tip)
++	if err != nil {
++		return fmt.Errorf("read the landings on %s beyond its upstream: %w", branch, err)
++	}
++	facts.OtherLandings = fabriccore.OtherRunLandings(firstParent, h.req.Slug)
++	if len(facts.OtherLandings) > 0 {
++		return nil
++	}
+ 	pairTip, err := reader.headCommit(h.facts.PairDir)
+ 	if err != nil {
+ 		return fmt.Errorf("read the tip of the pair at %s: %w", h.facts.PairDir, err)
+diff --git a/internal/fabricengine/pendingteardown.go b/internal/fabricengine/pendingteardown.go
+index 013b1c87c..142557411 100644
+--- a/internal/fabricengine/pendingteardown.go
++++ b/internal/fabricengine/pendingteardown.go
+@@ -163,16 +163,18 @@ func pendingTeardownRecords(reader *snapshotReader, hubPath string) ([]fabriclay
+ 		}
+ 		if record.WayForward == "" {
+ 			// A records tip is the only case that needs the records repository found from the record's worktree.
+-			var push *fabriccore.ArchiveTagPush
++			var pushes []*fabriccore.ArchiveTagPush
+ 			switch fabriccore.TeardownKind(record.Kind) {
+ 			case fabriccore.TeardownKindRemove, fabriccore.TeardownKindCleanup:
+-				if record.WeftTip != "" {
+-					push = archiveTagPushOf(reader, recordsRootOf(record.Worktree), record.Slug, record.WeftTip)
++				for _, tip := range []string{record.WeftTip, record.ThenWeftTip} {
++					if tip != "" {
++						pushes = append(pushes, archiveTagPushOf(reader, recordsRootOf(record.Worktree), record.Slug, tip))
++					}
+ 				}
+ 			case fabriccore.TeardownKindDiscard:
+-				push = archiveTagPushOf(reader, record.Worktree, record.Slug, record.TaskTip)
++				pushes = append(pushes, archiveTagPushOf(reader, record.Worktree, record.Slug, record.TaskTip))
+ 			}
+-			record.WayForward = fabriccore.PendingWayForward(record, push)
++			record.WayForward = fabriccore.PendingWayForward(record, pushes...)
+ 		}
+ 		records = append(records, record)
+ 	}
+diff --git a/internal/fabricengine/remoteteardown.go b/internal/fabricengine/remoteteardown.go
+index 1b7e8ad73..2d224da3a 100644
+--- a/internal/fabricengine/remoteteardown.go
++++ b/internal/fabricengine/remoteteardown.go
+@@ -47,18 +47,39 @@ type remoteOutcome struct {
+ 	discard         fabriclayout.DiscardResult
+ 	discardSnapshot fabriccore.Snapshot
+ 	err             error
++	// then is what the job's follow-up did, nil when the job has none or its own steps stopped first.
++	then *remoteOutcome
++}
++
++// failure returns the failure that stopped the job's steps, else the one that stopped its follow-up's.
++func (o remoteOutcome) failure() error {
++	if o.err == nil && o.then != nil {
++		return o.then.failure()
++	}
++	return o.err
+ }
+ 
+ // teardownChildReadHook, nil in production, runs inside runRemoteTeardown just before the job's snapshot is read.
+ var teardownChildReadHook func()
+ 
+ // runRemoteTeardown runs job's remote steps from the location l of job.Worktree, recording on rec.
++// The job's follow-up runs next, once the job's own steps ended with no failure that stopped them.
+ // The caller holds the teardown lock; sleep is called between archive-tag push attempts.
+ func runRemoteTeardown(rec *Mutations, l *lymcwd.Location, job fabriccore.TeardownJob, sleep func(time.Duration)) remoteOutcome {
+-	out := remoteOutcome{ran: true}
+ 	if teardownChildReadHook != nil {
+ 		teardownChildReadHook()
+ 	}
++	out := runRemoteTeardownSteps(rec, l, job, sleep)
++	if job.Then != nil && out.err == nil {
++		then := runRemoteTeardownSteps(rec, l, *job.Then, sleep)
++		out.then = &then
++	}
++	return out
++}
++
++// runRemoteTeardownSteps runs the remote steps of job alone.
++func runRemoteTeardownSteps(rec *Mutations, l *lymcwd.Location, job fabriccore.TeardownJob, sleep func(time.Duration)) remoteOutcome {
++	out := remoteOutcome{ran: true}
+ 	run := newTeardownRun(l, job)
+ 	snapshot, err := runRule(fabriccore.TeardownChild, fabriccore.TeardownChild(fabriccore.Snapshot{}), run.reads, nil, run.env(rec, sleep), nil)
+ 	if err != nil {
+@@ -334,11 +355,22 @@ func archiveTagPushOf(reader *snapshotReader, dir, slug, tip string) *fabriccore
+ 	return &fabriccore.ArchiveTagPush{Dir: dir, Tag: tag, Destination: ns.Tag(tag), Remote: originRemoteName}
+ }
+ 
+-// noticeRemoteTeardown logs every failed remote step of job and mails the hub's orch one line.
++// noticeRemoteTeardown logs every failed remote step of job and of its follow-up and mails the hub's orch one line.
+ // A kept branch is no failure and mails nothing.
+ // weftRoot is the records repository's root, empty when it could not be found.
+ // It returns the failed steps it named.
+ func noticeRemoteTeardown(reader *snapshotReader, hubPath string, job fabriccore.TeardownJob, out remoteOutcome, weftRoot string) []fabriccore.TeardownStepFailure {
++	failures := teardownFailures(reader, job, out, weftRoot)
++	if len(failures) == 0 {
++		logger.Info("fabricengine: remote teardown done", "slug", job.Slug, "kind", job.Kind, "weft_kept", out.teardown.WeftRemoteKeptReason, "task_kept", out.teardown.TaskKept)
++		return nil
++	}
++	postRemoteTeardownNotice(hubPath, job.Slug, fabriccore.TeardownNotice(job.Slug, failures))
++	return failures
++}
++
++// teardownFailures returns the failed remote steps of job and then those of its follow-up, in the order they ran.
++func teardownFailures(reader *snapshotReader, job fabriccore.TeardownJob, out remoteOutcome, weftRoot string) []fabriccore.TeardownStepFailure {
+ 	// Only a failure that stopped the steps names a hand push, so a clean outcome reads no store.
+ 	var push *fabriccore.ArchiveTagPush
+ 	if out.err != nil {
+@@ -353,11 +385,9 @@ func noticeRemoteTeardown(reader *snapshotReader, hubPath string, job fabriccore
+ 		outcome.ArchiveError = out.err.Error()
+ 	}
+ 	failures := fabriccore.FailedTeardownSteps(job, outcome, push)
+-	if len(failures) == 0 {
+-		logger.Info("fabricengine: remote teardown done", "slug", job.Slug, "kind", job.Kind, "weft_kept", out.teardown.WeftRemoteKeptReason, "task_kept", out.teardown.TaskKept)
+-		return nil
++	if job.Then != nil && out.then != nil {
++		failures = append(failures, teardownFailures(reader, *job.Then, *out.then, weftRoot)...)
+ 	}
+-	postRemoteTeardownNotice(hubPath, job.Slug, fabriccore.TeardownNotice(job.Slug, failures))
+ 	return failures
+ }
+ 
+@@ -574,7 +604,7 @@ func RunTeardownChild(hubPath, slug string, try bool, wait time.Duration, jobIn
+ 	}
+ 	out := runRemoteTeardown(NewMutations(hubPath), l, job, nil)
+ 	weftRoot := ""
+-	if out.err != nil {
++	if out.failure() != nil {
+ 		if root, rootErr := RecordsRepoRoot(l); rootErr == nil {
+ 			weftRoot = root
+ 		}
+diff --git a/internal/fabricengine/remove.go b/internal/fabricengine/remove.go
+index f9c34e702..6e1d24057 100644
+--- a/internal/fabricengine/remove.go
++++ b/internal/fabricengine/remove.go
+@@ -3,6 +3,7 @@
+ package fabricengine
+ 
+ import (
++	"cmp"
+ 	"errors"
+ 	"fmt"
+ 	"os"
+@@ -51,6 +52,9 @@ var ErrStrayPathKept = errors.New("a directory that is no worktree stays at the
+ // with no worktree or local branch left, origin names them.
+ // The local warp branch is deleted through the destructive gate.
+ // The gate's refusal fills CodeBranchKeptReason without failing Remove, and force never answers it.
++// A pair a checkout left on another branch also loses the slug's own branches:
++// its own records tip is archived, and its own local branches and, with remote, their copies on origin are deleted.
++// The branch it stood on is deleted locally alone, so a colleague's branch it checked out stays on origin.
+ // The remote steps run last, in a detached child that holds the pair's teardown lock, and Remove reports RemoteHandedOff.
+ // Each remote delete holds a lease on the origin tip it observed, so a branch that origin moved since is kept.
+ // A failed remote step is logged and mailed to the hub's orch with its way forward.
+@@ -184,6 +188,13 @@ func (t *Topology) removePair(l *lymcwd.Location, slug string, force, remote, lo
+ 	if teardown.TaskDeleted {
+ 		res.Steps = append(res.Steps, fabriclayout.RemoveStepTaskBranchOnOrigin)
+ 	}
++	own := handOver.RemoteThen
++	if own.WeftRemoteDeleted {
++		res.Steps = append(res.Steps, fabriclayout.RemoveStepOwnSiblingBranchOnOrigin)
++	}
++	if own.TaskDeleted {
++		res.Steps = append(res.Steps, fabriclayout.RemoveStepOwnTaskBranchOnOrigin)
++	}
+ 	if handOver.RemoteErr != nil {
+ 		return res, handOver.RemoteErr
+ 	}
+@@ -368,13 +379,19 @@ func (r *removeRun) readCommitted(reader *snapshotReader, facts *fabriccore.Remo
+ func (r *removeRun) readRecordsTip(reader *snapshotReader, facts *fabriccore.RemoveFacts) error {
+ 	weftBranch := r.job().WeftBranch
+ 	if facts.LocalMode {
+-		if !facts.Pair.SiblingBranch {
++		if !facts.Pair.SiblingBranch && !facts.Pair.OwnSiblingBranch {
+ 			return nil
+ 		}
+ 		root, err := RecordsRepoRoot(r.location)
+ 		if err != nil {
+ 			return fmt.Errorf("resolve weft repo root: %w", err)
+ 		}
++		if err := readOwnRecordsTip(reader, root, facts); err != nil {
++			return err
++		}
++		if !facts.Pair.SiblingBranch {
++			return nil
++		}
+ 		tip, err := reader.branchTip(root, weftBranch)
+ 		if err == nil && tip == "" {
+ 			err = fmt.Errorf("branch %q does not exist", weftBranch)
+@@ -398,13 +415,33 @@ func (r *removeRun) readRecordsTip(reader *snapshotReader, facts *fabriccore.Rem
+ 	if facts.RecordsTip, err = reader.branchTip(root, weftBranch); err != nil {
+ 		return fmt.Errorf("%w: %w", ErrArchiveFailed, err)
+ 	}
++	if err := readOwnRecordsTip(reader, root, facts); err != nil {
++		return fmt.Errorf("%w: %w", ErrArchiveFailed, err)
++	}
++	return nil
++}
++
++// readOwnRecordsTip reads into facts the tip of the slug's own local records branch.
++// It reads nothing unless the pair stood on another's branch.
++// root is the records repository's root.
++func readOwnRecordsTip(reader *snapshotReader, root string, facts *fabriccore.RemoveFacts) error {
++	if !facts.Pair.OwnSiblingBranch {
++		return nil
++	}
++	tip, err := reader.branchTip(root, fabriclayout.RecordsBranchName(facts.Pair.OwnBranch))
++	if err != nil {
++		return fmt.Errorf("read the tip of the slug's own records branch: %w", err)
++	}
++	facts.OwnRecordsTip = tip
+ 	return nil
+ }
+ 
+ func dropPairRecords(l *lymcwd.Location, job fabriccore.TeardownJob) {
+-	for _, side := range []struct{ repo, branch string }{{fabriclayout.RepoCode, job.WarpBranch}, {fabriclayout.RepoRecords, job.WeftBranch}} {
+-		if err := ClearPushFailure(l.HubPath, side.repo, side.branch); err != nil {
+-			logger.Warn("fabricengine: failed-push record of a removed pair not cleared", "slug", job.Slug, "side", side.repo, "error", err)
++	for part := &job; part != nil; part = part.Then {
++		for _, side := range []struct{ repo, branch string }{{fabriclayout.RepoCode, part.WarpBranch}, {fabriclayout.RepoRecords, part.WeftBranch}} {
++			if err := ClearPushFailure(l.HubPath, side.repo, side.branch); err != nil {
++				logger.Warn("fabricengine: failed-push record of a removed pair not cleared", "slug", job.Slug, "side", side.repo, "error", err)
++			}
+ 		}
+ 	}
+ 	dropHeldRecordsRef(l, job.Slug)
+@@ -426,6 +463,10 @@ func regenerateHubWorkspaceNow(rec *Mutations, l *lymcwd.Location) (skipped bool
+ }
+ 
+ // inspectPair reads what of slug's pair is on disk or in the local refs, without touching the network.
++// The branch the pair stands on is the slug's own when it is one of the slug's pair names.
++// With no pair name left locally, a branch naming the slug under another prefix is its own too.
++// A pair on any other branch has the slug's own branch read too:
++// the first of its names with a local code or records branch, else the name under the current prefix.
+ func (t *Topology) inspectPair(reader *snapshotReader, l *lymcwd.Location, slug string) (fabriccore.PairFacts, error) {
+ 	var s fabriccore.PairFacts
+ 	target := WorktreePath(l, slug)
+@@ -445,6 +486,23 @@ func (t *Topology) inspectPair(reader *snapshotReader, l *lymcwd.Location, slug
+ 	}
+ 	s.TaskBranch = taskBranch
+ 	s.SiblingBranch = weftBranchExists(reader, l, fabriclayout.RecordsBranchName(warpBranch))
++	names := pairBranchNames(t.cfg, slug)
++	if slices.Contains(names, warpBranch) {
++		return s, nil
++	}
++	own, err := firstLocalPairName(reader, l, names)
++	if err != nil {
++		return fabriccore.PairFacts{}, err
++	}
++	// A colleague's branch may end in "/" and the slug too, so the suffix counts only with no pair name left.
++	if own == "" && slugOfBranch(t.cfg, warpBranch) == slug {
++		return s, nil
++	}
++	s.OwnBranch = cmp.Or(own, names[0])
++	if s.OwnTaskBranch, err = localBranchExists(reader, l.WorktreePath(), s.OwnBranch); err != nil {
++		return fabriccore.PairFacts{}, err
++	}
++	s.OwnSiblingBranch = weftBranchExists(reader, l, fabriclayout.RecordsBranchName(s.OwnBranch))
+ 	return s, nil
+ }
+ 
+diff --git a/internal/fabricengine/replay.go b/internal/fabricengine/replay.go
+index 157c307c4..d872f5e84 100644
+--- a/internal/fabricengine/replay.go
++++ b/internal/fabricengine/replay.go
+@@ -245,8 +245,9 @@ func parentHoldsTaskWorkAt(reader *snapshotReader, l, pairLocation *lymcwd.Locat
+ 
+ // ParentHoldsTaskWork reports whether the pair's local parent branch already holds the work of the pair's task branch.
+ // It returns an error when the pair has no origin record naming its parent branch or a branch cannot be read.
+-func ParentHoldsTaskWork(l, pairLocation *lymcwd.Location, slug string) (bool, error) {
+-	return parentHoldsTaskWorkAt(newSnapshotReader(l.HubPath, nil), l, pairLocation, slug, localParentRefPrefix)
++// It opens its repositories through handles.
++func ParentHoldsTaskWork(handles *RepoHandles, l, pairLocation *lymcwd.Location, slug string) (bool, error) {
++	return parentHoldsTaskWorkAt(sharedSnapshotReader(l.HubPath, handles), l, pairLocation, slug, localParentRefPrefix)
+ }
+ 
+ // withoutFinalizeEntered returns the part of ended whose slugs this machine's own landing has not reached,
+diff --git a/internal/fabricengine/runners.go b/internal/fabricengine/runners.go
+index 4cec46ffa..b1a4a0f26 100644
+--- a/internal/fabricengine/runners.go
++++ b/internal/fabricengine/runners.go
+@@ -679,5 +679,9 @@ func runSeamCall(env *runEnv, action fabriccore.Action) (fabriccore.Produced, er
+ func finishTeardownHold(env *runEnv, job *fabriccore.TeardownJob) fabriccore.Produced {
+ 	out := env.hold.finish(job)
+ 	env.hold = nil
+-	return fabriccore.Produced{RemoteRan: out.ran, RemoteHandedOff: out.handedOff, Remote: out.teardown, RemoteErr: out.err}
++	produced := fabriccore.Produced{RemoteRan: out.ran, RemoteHandedOff: out.handedOff, Remote: out.teardown, RemoteErr: out.failure()}
++	if out.then != nil {
++		produced.RemoteThen = out.then.teardown
++	}
++	return produced
+ }
+diff --git a/internal/fabricengine/snapshotorigin.go b/internal/fabricengine/snapshotorigin.go
+index 2796ebab4..faa1efc8c 100644
+--- a/internal/fabricengine/snapshotorigin.go
++++ b/internal/fabricengine/snapshotorigin.go
+@@ -19,19 +19,21 @@ import (
+ // OriginParentHoldsTaskWork reports whether origin's parent branch holds the pair's task work.
+ // It reads the branch as this machine last fetched it; a parent branch with no remote-tracking ref reads false.
+ // It returns an error when the pair has no origin record naming its parent branch or a ref cannot be read.
+-func OriginParentHoldsTaskWork(l, pairLocation *lymcwd.Location, slug string) (bool, error) {
+-	return parentHoldsTaskWorkAt(newSnapshotReader(l.HubPath, nil), l, pairLocation, slug, originRefPrefix)
++// It opens its repositories through handles.
++func OriginParentHoldsTaskWork(handles *RepoHandles, l, pairLocation *lymcwd.Location, slug string) (bool, error) {
++	return parentHoldsTaskWorkAt(sharedSnapshotReader(l.HubPath, handles), l, pairLocation, slug, originRefPrefix)
+ }
+ 
+ // OriginRunStatus reads the child run record of slug from the tree of its records branch's remote-tracking ref.
+ // It serves a machine that holds no pair for the run.
+ // status is the record's bytes; found is false when the ref or the record is absent.
+ // It refuses a process with no run-records paths installed.
+-func OriginRunStatus(prime *lymcwd.Location, slug string) (status []byte, found bool, err error) {
++// It opens its repositories through handles.
++func OriginRunStatus(handles *RepoHandles, prime *lymcwd.Location, slug string) (status []byte, found bool, err error) {
+ 	if err := refuseUnsuppliedSeams(fabriccore.SeamRunRecordPaths); err != nil {
+ 		return nil, false, err
+ 	}
+-	reader := newSnapshotReader(prime.HubPath, nil)
++	reader := sharedSnapshotReader(prime.HubPath, handles)
+ 	recordsRoot, _, tip, held, err := reader.originRecordsTip(prime, slug)
+ 	if err != nil || !held {
+ 		return nil, false, err
+@@ -67,8 +69,9 @@ func (r *snapshotReader) originRecordsTip(prime *lymcwd.Location, slug string) (
+ // OriginRunRecordsFile reads the anchor-relative file rel from the tree of slug's records branch's remote-tracking ref.
+ // It serves a machine that holds no pair for the run.
+ // found is false when the ref or the file is absent.
+-func OriginRunRecordsFile(prime *lymcwd.Location, slug, rel string) (data []byte, found bool, err error) {
+-	reader := newSnapshotReader(prime.HubPath, nil)
++// It opens its repositories through handles.
++func OriginRunRecordsFile(handles *RepoHandles, prime *lymcwd.Location, slug, rel string) (data []byte, found bool, err error) {
++	reader := sharedSnapshotReader(prime.HubPath, handles)
+ 	recordsRoot, _, tip, held, err := reader.originRecordsTip(prime, slug)
+ 	if err != nil || !held {
+ 		return nil, false, err
+@@ -126,11 +129,12 @@ func originStatusBytesAtTip(records *gitrepo.Repo, prime *lymcwd.Location, recor
+ // A slug with no records branch on origin reads the zero CodeTipReading, not missing.
+ // The newest reading per slug is kept for the process and given again while both origin tips stay put.
+ // It refuses a process with no run-records paths or no status codec installed.
+-func OriginCodeTip(prime *lymcwd.Location, slug string) (fabriclayout.CodeTipReading, error) {
++// It opens its repositories through handles.
++func OriginCodeTip(handles *RepoHandles, prime *lymcwd.Location, slug string) (fabriclayout.CodeTipReading, error) {
+ 	if err := refuseUnsuppliedSeams(fabriccore.SeamRunRecordPaths, fabriccore.SeamStatusCodec); err != nil {
+ 		return fabriclayout.CodeTipReading{}, err
+ 	}
+-	reader := newSnapshotReader(prime.HubPath, nil)
++	reader := sharedSnapshotReader(prime.HubPath, handles)
+ 	recordsRoot, branch, recordsTip, held, err := reader.originRecordsTip(prime, slug)
+ 	if err != nil || !held {
+ 		return fabriclayout.CodeTipReading{}, err
+@@ -216,12 +220,13 @@ func readCodeTipFromHistory(reader *snapshotReader, prime *lymcwd.Location, reco
+ // FetchedTaskBranchOnOrigin reports whether slug's task branch has a remote-tracking ref under origin.
+ // It matches the branch under the current branch prefix, or the bare slug of a pair made before the prefix was set.
+ // It makes no network call, so a branch deleted on origin since the last fetch still reads present.
+-func FetchedTaskBranchOnOrigin(prime *lymcwd.Location, slug string) (bool, error) {
++// It opens its repositories through handles.
++func FetchedTaskBranchOnOrigin(handles *RepoHandles, prime *lymcwd.Location, slug string) (bool, error) {
+ 	cfg, err := LoadConfig(ConfigDirs(prime))
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	reader := newSnapshotReader(prime.HubPath, nil)
++	reader := sharedSnapshotReader(prime.HubPath, handles)
+ 	branches, err := reader.repo(prime.WorktreePath()).BranchNames(originRemoteName)
+ 	if err != nil {
+ 		return false, err
+diff --git a/internal/fabricengine/snapshotread.go b/internal/fabricengine/snapshotread.go
+index 5920d2318..351ce3647 100644
+--- a/internal/fabricengine/snapshotread.go
++++ b/internal/fabricengine/snapshotread.go
+@@ -11,6 +11,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
++	"sync"
+ 
+ 	"github.com/Knatte18/loomyard/internal/dotgit"
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+@@ -41,9 +42,11 @@ type snapshotReader struct {
+ 	fields map[fabriccore.Field]fieldEntry
+ 	// publish, when set, copies a verb's own facts into the snapshot after every read and reread, an empty one included,
+ 	// so what the verb's actions changed reaches the rule.
+-	publish  func(snapshot *fabriccore.Snapshot)
+-	done     map[fabriccore.Phase]map[fabriccore.Field]bool
+-	repos    map[string]*gitrepo.Repo
++	publish func(snapshot *fabriccore.Snapshot)
++	done    map[fabriccore.Phase]map[fabriccore.Field]bool
++	repos   map[string]*gitrepo.Repo
++	// shared, when set, holds the repository handles in place of repos, kept across readers.
++	shared   *RepoHandles
+ 	fileRefs map[string]bool
+ 	phase    fabriccore.Phase
+ 	// statuses holds the worktree statuses read in the current phase since the last action list.
+@@ -90,7 +93,43 @@ func (r *snapshotReader) publishing(publish func(snapshot *fabriccore.Snapshot))
+ 	r.publish = publish
+ }
+ 
++// RepoHandles holds one repository handle per directory for a caller that makes many reads at one moment.
++// A run listing is such a caller.
++// Each repository's objects are then opened and indexed once for all of the reads.
++// A handle reads refs afresh on every call, so a handle kept across reads never answers a stale ref.
++// It is safe for concurrent use.
++type RepoHandles struct {
++	mu    sync.Mutex
++	repos map[string]*gitrepo.Repo
++}
++
++// NewRepoHandles returns an empty set of handles.
++func NewRepoHandles() *RepoHandles {
++	return &RepoHandles{repos: map[string]*gitrepo.Repo{}}
++}
++
++func (h *RepoHandles) repo(dir string) *gitrepo.Repo {
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	repo, held := h.repos[dir]
++	if !held {
++		repo = gitrepo.New(dir)
++		h.repos[dir] = repo
++	}
++	return repo
++}
++
++// sharedSnapshotReader returns a reader of the hub at hub, with no stores, that opens its repositories through handles.
++func sharedSnapshotReader(hub string, handles *RepoHandles) *snapshotReader {
++	r := newSnapshotReader(hub, nil)
++	r.shared = handles
++	return r
++}
++
+ func (r *snapshotReader) repo(dir string) *gitrepo.Repo {
++	if r.shared != nil {
++		return r.shared.repo(dir)
++	}
+ 	repo, held := r.repos[dir]
+ 	if !held {
+ 		repo = gitrepo.New(dir)
+diff --git a/internal/fabriclayout/origintypes.go b/internal/fabriclayout/origintypes.go
+index de5b913b8..1a385b312 100644
+--- a/internal/fabriclayout/origintypes.go
++++ b/internal/fabriclayout/origintypes.go
+@@ -350,6 +350,9 @@ type PendingTeardown struct {
+ 	Worktree string `json:"worktree,omitempty"`
+ 	// WeftTip is the local records tip the teardown tagged before it deleted the branch, empty when it found none.
+ 	WeftTip string `json:"weft_tip,omitempty"`
++	// ThenWeftTip is the same kind of tip, read on the records branch of the slug's own code branch.
++	// It is set only when a checkout had left the removed pair on another branch and that tip differs from WeftTip.
++	ThenWeftTip string `json:"then_weft_tip,omitempty"`
+ 	// TaskTip is the local task tip a discard tagged before it deleted the branch, empty when it found none.
+ 	TaskTip string `json:"task_tip,omitempty"`
+ 	// Rerun is the command whose re-run retries a discard or a removal, empty when its caller named none.
+diff --git a/internal/fabriclayout/verbresults.go b/internal/fabriclayout/verbresults.go
+index c30eb2915..4571014a9 100644
+--- a/internal/fabriclayout/verbresults.go
++++ b/internal/fabriclayout/verbresults.go
+@@ -475,7 +475,7 @@ type PlainArchiveTag struct {
+ }
+ 
+ // The steps a Remove call reports in RemoveResult.Steps, a closed set; each is appended only after it changed state.
+-// The two origin steps are the teardown child's, so they are listed only when its steps ran in process.
++// The origin steps are the teardown child's, so they are listed only when its steps ran in process.
+ const (
+ 	// RemoveStepRecordCommit is the commit of the sibling's pending records.
+ 	RemoveStepRecordCommit = "record_commit"
+@@ -494,6 +494,15 @@ const (
+ 	RemoveStepSiblingBranchOnOrigin = "sibling_branch_on_origin"
+ 	// RemoveStepTaskBranchOnOrigin is the deletion of the task's branch on origin.
+ 	RemoveStepTaskBranchOnOrigin = "task_branch_on_origin"
++	// RemoveStepOwnSiblingBranch is the deletion of the local records branch of the slug's own code branch.
++	// A pair a checkout left on another branch leaves that records branch behind.
++	RemoveStepOwnSiblingBranch = "own_sibling_branch"
++	// RemoveStepOwnTaskBranch is the deletion of the slug's own local code branch, in the same case.
++	RemoveStepOwnTaskBranch = "own_task_branch"
++	// RemoveStepOwnSiblingBranchOnOrigin is the deletion on origin of the records branch of the slug's own code branch.
++	RemoveStepOwnSiblingBranchOnOrigin = "own_sibling_branch_on_origin"
++	// RemoveStepOwnTaskBranchOnOrigin is the deletion on origin of the slug's own code branch.
++	RemoveStepOwnTaskBranchOnOrigin = "own_task_branch_on_origin"
+ 	// RemoveStepPendingTeardown is the settling of an unfinished teardown's record once nothing of the pair remains:
+ 	// the push of the archive tags origin lacks, then the drop of the record.
+ 	RemoveStepPendingTeardown = "pending_teardown"
+@@ -540,6 +549,16 @@ type RemoveResult struct {
+ 	// the destructive gate's refusal, or a failure to delete it.
+ 	// A kept branch is not a failure of Remove.
+ 	CodeBranchKeptReason string `json:"code_branch_kept_reason,omitempty"`
++	// OwnBranch is the code branch made for the slug.
++	// It is set when a checkout left the pair on another branch.
++	// The removal then archives and deletes the slug's own branches too.
++	// The code branch the pair stood on is never deleted on origin.
++	OwnBranch string `json:"own_branch,omitempty"`
++	// OwnBranchKeptReason is non-empty when the local OwnBranch was left in place, naming why, as CodeBranchKeptReason does.
++	OwnBranchKeptReason string `json:"own_branch_kept_reason,omitempty"`
++	// OwnSiblingBranchKeptReason is non-empty when the local records branch of OwnBranch was left in place, naming why.
++	// A kept branch is not a failure of Remove.
++	OwnSiblingBranchKeptReason string `json:"own_sibling_branch_kept_reason,omitempty"`
+ 	// RemoteCodeBranchDeleted reports whether the pair's task branch was observably removed from the warp repo's origin.
+ 	// It is true only with remote, when the branch's work was landed.
+ 	RemoteCodeBranchDeleted bool `json:"remote_code_branch_deleted"`
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 24038fb67..4daf29505 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -174,7 +174,7 @@ func landingDeps(
+ 			if err != nil {
+ 				return false, err
+ 			}
+-			return fabricengine.ParentHoldsTaskWork(prime, l, seedSlug(l.WorktreeName))
++			return fabricengine.ParentHoldsTaskWork(fabricengine.NewRepoHandles(), prime, l, seedSlug(l.WorktreeName))
+ 		},
+ 		ParentOwner: parentOwner(l, seedSlug(l.WorktreeName)),
+ 		// OwnedElsewhere pulls the board first, so a takeover another machine recorded is seen before the landing acts.
+diff --git a/internal/loomcli/parentpush_integration_test.go b/internal/loomcli/parentpush_integration_test.go
+index 1bc8392df..f9c15f9ca 100644
+--- a/internal/loomcli/parentpush_integration_test.go
++++ b/internal/loomcli/parentpush_integration_test.go
+@@ -22,6 +22,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
++	"github.com/Knatte18/loomyard/internal/parentlock"
++	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -668,6 +670,26 @@ func TestParentPush(t *testing.T) {
+ 		f.requireRefusal(tip)
+ 
+ 		gitkit.Git(t, f.h.PrimeWorktree(), "checkout", "--", "shared.txt")
++		// A landing holds the parent lock while it moves the branch, so the reset leaves the branch alone.
++		locks := &parentlock.Store{Dir: parentlock.Dir(fabriclayout.BoltDir(f.h.Path))}
++		self := proc.SelfRecord()
++		landing := parentlock.Owner{Slug: "landing", PID: self.PID, StartTime: self.StartTime}
++		if attempt, err := locks.TryAcquire(f.branch, landing); err != nil || !attempt.Granted {
++			t.Fatalf("TryAcquire() = %+v, %v; want the lock granted", attempt, err)
++		}
++		held := gitkit.RevParse(t, f.h.PrimeWorktree(), "HEAD")
++		f.settleRefused(target)
++		f.requireRefusal(tip)
++		if got := gitkit.RevParse(t, f.h.PrimeWorktree(), "HEAD"); got != held {
++			t.Errorf("prime head under a held parent lock = %s; want it left at %s", got, held)
++		}
++		if entries, err := locks.List(); err != nil || len(entries) != 1 || len(entries[0].Waiters) != 0 {
++			t.Errorf("parent locks after the refused reset = %+v, %v; want the landing's alone with no waiter", entries, err)
++		}
++		if released, err := locks.Release(f.branch, landing); err != nil || !released {
++			t.Fatalf("Release() = %v, %v; want the lock released", released, err)
++		}
++
+ 		f.settleRefused(target)
+ 		f.requireRefusal()
+ 		if got, want := gitkit.RevParse(t, f.h.PrimeWorktree(), "HEAD"), f.originTip(f.branch); got != want {
+diff --git a/internal/loomcli/prepush.go b/internal/loomcli/prepush.go
+index 9e77d0581..25e67788e 100644
+--- a/internal/loomcli/prepush.go
++++ b/internal/loomcli/prepush.go
+@@ -75,7 +75,7 @@ func newPrePushCheck(location *lymcwd.Location, runID string) prePushCheck {
+ 			if err != nil {
+ 				return false, err
+ 			}
+-			return fabricengine.ParentHoldsTaskWork(prime, location, slug)
++			return fabricengine.ParentHoldsTaskWork(fabricengine.NewRepoHandles(), prime, location, slug)
+ 		},
+ 		pause: func() error { return tendercli.PausePair(location, slug) },
+ 		notify: func(line string) error {
+diff --git a/internal/pairteardown/doc.go b/internal/pairteardown/doc.go
+index bbf6751ce..8cb52a5dc 100644
+--- a/internal/pairteardown/doc.go
++++ b/internal/pairteardown/doc.go
+@@ -127,6 +127,7 @@
+ // Every other reader then sees that run unparked too.
+ // A RunListing reads many runs of one moment as ReadRun does.
+ // It reads them against one reading of the board's entries, the owners and this machine's name.
++// It opens each repository once for all of them.
+ // ReadRunPulled is ReadRun behind a pull of the hub's Bolt, so a hold another machine wrote is read.
+ // An unreachable origin reads the local Bolt; any other failed pull is an error and reads nothing.
+ //
+diff --git a/internal/pairteardown/originseams.go b/internal/pairteardown/originseams.go
+index 3af5ca7cc..e22042c96 100644
+--- a/internal/pairteardown/originseams.go
++++ b/internal/pairteardown/originseams.go
+@@ -189,8 +189,11 @@ func (t *Teardown) teardownEnded(opts SeamOptions, ended fabriclayout.EndedTeard
+ 	if result.Removal.SetAsideTag != "" {
+ 		report.Tags = append(report.Tags, result.Removal.SetAsideTag)
+ 	}
+-	if reason := result.Removal.CodeBranchKeptReason; reason != "" {
+-		report.Kept = append(report.Kept, reason)
++	removal := result.Removal
++	for _, reason := range []string{removal.CodeBranchKeptReason, removal.OwnBranchKeptReason, removal.OwnSiblingBranchKeptReason} {
++		if reason != "" {
++			report.Kept = append(report.Kept, reason)
++		}
+ 	}
+ 
+ 	switch {
+diff --git a/internal/pairteardown/parkmark.go b/internal/pairteardown/parkmark.go
+index ea451ae19..8c79d01df 100644
+--- a/internal/pairteardown/parkmark.go
++++ b/internal/pairteardown/parkmark.go
+@@ -71,8 +71,9 @@ func committedPlanAhead(task *lymcwd.Location) ([]byte, loomshed.PlanAheadRecord
+ 
+ // originParkMark reads the park mark of slug's plan-ahead record at the tip of its records branch's remote-tracking ref.
+ // It returns an empty mark when the ref or the record is absent.
+-func originParkMark(prime *lymcwd.Location, slug string) (string, error) {
+-	data, found, err := fabricengine.OriginRunRecordsFile(prime, slug, loomengine.PlanAheadRecordRel())
++// It opens its repositories through handles.
++func originParkMark(handles *fabricengine.RepoHandles, prime *lymcwd.Location, slug string) (string, error) {
++	data, found, err := fabricengine.OriginRunRecordsFile(handles, prime, slug, loomengine.PlanAheadRecordRel())
+ 	if err != nil || !found {
+ 		return "", err
+ 	}
+diff --git a/internal/pairteardown/runread.go b/internal/pairteardown/runread.go
+index 908f80418..b7f1eae2b 100644
+--- a/internal/pairteardown/runread.go
++++ b/internal/pairteardown/runread.go
+@@ -77,7 +77,7 @@ type runReader struct {
+ // so the run reads unparked to every caller.
+ // Every other read error is returned naming the read and the slug.
+ func ReadRun(prime *lymcwd.Location, slug string) (runfsm.Records, runfsm.Inputs, error) {
+-	return hubRunReader(prime).read(slug)
++	return hubRunReader(prime, fabricengine.NewRepoHandles()).read(slug)
+ }
+ 
+ // ReadRunPulled brings the hub's Bolt level with origin, then reads the run of slug as ReadRun does.
+@@ -98,6 +98,7 @@ func ReadRunPulled(prime *lymcwd.Location, slug string) (runfsm.Records, runfsm.
+ 
+ // RunListing reads runs of one hub as ReadRun does, all against one reading:
+ // the board's entries its caller read, one reading of the owners taken at its first read, and one of this machine's name.
++// It opens each repository once for all its runs.
+ // A caller that reads many runs at one moment, as a run listing does, reads the board once instead of once per run.
+ // It is safe for concurrent use.
+ type RunListing struct {
+@@ -110,7 +111,7 @@ type RunListing struct {
+ // parentOf names the slug each pair was forked from, "" for the prime, as hubgeom.ParentOf reads it.
+ // A caller passes its own cache of those answers, since a pair's parent never changes.
+ func NewRunListing(prime *lymcwd.Location, parentOf func(slug string) (string, error), entries map[string]boardengine.Task) *RunListing {
+-	reader := hubRunReader(prime)
++	reader := hubRunReader(prime, fabricengine.NewRepoHandles())
+ 	reader.board = func(slug string) (*string, bool, error) {
+ 		task, found := entries[slug]
+ 		return task.Status, found, nil
+@@ -126,8 +127,8 @@ func (l *RunListing) Read(slug string) (runfsm.Records, runfsm.Inputs, error) {
+ 	return l.reader.read(slug)
+ }
+ 
+-// hubRunReader wires a runReader over the hub of prime.
+-func hubRunReader(prime *lymcwd.Location) runReader {
++// hubRunReader wires a runReader over the hub of prime, whose git reads open their repositories through handles.
++func hubRunReader(prime *lymcwd.Location, handles *fabricengine.RepoHandles) runReader {
+ 	boardDir := fabriclayout.BoardDir(prime.HubPath)
+ 	taskLocation := func(slug string) (*lymcwd.Location, error) {
+ 		return lymcwd.ResolveWorktree(fabricengine.WorktreePath(prime, slug))
+@@ -146,7 +147,7 @@ func hubRunReader(prime *lymcwd.Location) runReader {
+ 		},
+ 		batten: func(slug string) (shedengine.Status, bool, error) { return ReadBattenRecord(prime, slug) },
+ 		taskBranchOnOrigin: func(slug string) (bool, error) {
+-			return fabricengine.FetchedTaskBranchOnOrigin(prime, slug)
++			return fabricengine.FetchedTaskBranchOnOrigin(handles, prime, slug)
+ 		},
+ 		pairHere: func(slug string) (bool, error) {
+ 			if _, err := os.Stat(fabricengine.WorktreePath(prime, slug)); err != nil {
+@@ -166,7 +167,7 @@ func hubRunReader(prime *lymcwd.Location) runReader {
+ 			return readStatus(shedrun.StatusFile(task, shedrun.SelfRunID), shedrun.StatusLock(task, shedrun.SelfRunID))
+ 		},
+ 		childOnOrigin: func(slug string) (shedengine.Status, bool, error) {
+-			data, found, err := fabricengine.OriginRunStatus(prime, slug)
++			data, found, err := fabricengine.OriginRunStatus(handles, prime, slug)
+ 			if err != nil || !found {
+ 				return shedengine.Status{}, false, err
+ 			}
+@@ -186,7 +187,7 @@ func hubRunReader(prime *lymcwd.Location) runReader {
+ 			}
+ 			return CommittedParkMark(task)
+ 		},
+-		parkedOnOrigin: func(slug string) (string, error) { return originParkMark(prime, slug) },
++		parkedOnOrigin: func(slug string) (string, error) { return originParkMark(handles, prime, slug) },
+ 		owners:         func() (boardengine.Owners, error) { return boardengine.ReadOwners(boardDir) },
+ 		identity: func() (machinename.Identity, error) {
+ 			identity, err := machinename.ReadIdentity()
+@@ -207,7 +208,9 @@ func hubRunReader(prime *lymcwd.Location) runReader {
+ 		owedPush: func(slug string) ([]fabriclayout.FailedPush, error) {
+ 			return fabricengine.FailedPushesOwedBy(prime.HubPath, slug)
+ 		},
+-		codeTip: func(slug string) (fabriclayout.CodeTipReading, error) { return fabricengine.OriginCodeTip(prime, slug) },
++		codeTip: func(slug string) (fabriclayout.CodeTipReading, error) {
++			return fabricengine.OriginCodeTip(handles, prime, slug)
++		},
+ 		localHoldsTip: func(slug, tip string) (bool, error) {
+ 			return fabricengine.HeadContains(fabricengine.WorktreePath(prime, slug), tip)
+ 		},
+@@ -217,14 +220,14 @@ func hubRunReader(prime *lymcwd.Location) runReader {
+ 			if err != nil {
+ 				return false, err
+ 			}
+-			return fabricengine.OriginParentHoldsTaskWork(prime, task, slug)
++			return fabricengine.OriginParentHoldsTaskWork(handles, prime, task, slug)
+ 		},
+ 		localParentHolds: func(slug string) (bool, error) {
+ 			task, err := taskLocation(slug)
+ 			if err != nil {
+ 				return false, err
+ 			}
+-			return fabricengine.ParentHoldsTaskWork(prime, task, slug)
++			return fabricengine.ParentHoldsTaskWork(handles, prime, task, slug)
+ 		},
+ 		restepped: func(slug string, status shedengine.Status) (bool, error) {
+ 			task, err := taskLocation(slug)
+diff --git a/internal/runpusher/doc.go b/internal/runpusher/doc.go
+index 4fc03f823..3b9a23fec 100644
+--- a/internal/runpusher/doc.go
++++ b/internal/runpusher/doc.go
+@@ -60,6 +60,8 @@
+ // A landing whose settle fails is left for a later pass and holds back no push of the others.
+ // It drops a landing whose work origin holds under another commit.
+ // The reset and the hand-over a landing leaves owing are made again on every pass until they succeed.
++// The reset is made under the parent lock of the branch, the lock a landing holds while it moves that branch.
++// It waits for no one: a lock that is not free at the first attempt leaves the reset owing.
+ // It pushes the newest tip nothing holds back, and never a commit the parent no longer holds.
+ // Nothing moves while another machine owns the parent or a carried run: the push is refused and recorded.
+ // A refused parent target starts no pusher; SettleRefused settles it once its way forward ran.
+diff --git a/internal/runpusher/parent.go b/internal/runpusher/parent.go
+index fa7a79a07..f0f4246c4 100644
+--- a/internal/runpusher/parent.go
++++ b/internal/runpusher/parent.go
+@@ -54,11 +54,13 @@ type ParentDeps struct {
+ 	// Carries reports whether the first commit holds the second; an empty first commit reads the parent's head.
+ 	Carries func(tip, commit string) (bool, error)
+ 	// AheadByOnly reports whether the parent is ahead of origin by none but tips.
+-	AheadByOnly func(tips []string) (bool, error)
++	// head is the parent's head as read before that judgement.
++	AheadByOnly func(tips []string) (head string, alone bool, err error)
+ 	// UnpushedRecords returns the run's oldest records commit origin lacks, "" when none or its pair is gone.
+ 	UnpushedRecords func(run string) (string, error)
+ 	// ResetToOrigin moves the parent branch back to origin's tip.
+-	ResetToOrigin func() error
++	// It refuses when the parent's head is no longer head, or when the parent lock of the branch is not free.
++	ResetToOrigin func(head string) error
+ 	// HoldPair keeps records, a records commit of the run, held back for as long as its pair stands.
+ 	HoldPair func(run, records string) error
+ 	// HandOver hands the run over to the machine that owns it.
+@@ -382,7 +384,7 @@ func payOwedSteps(t Target, deps Deps) (held refusal, err error) {
+ 		if !carried {
+ 			continue
+ 		}
+-		alone, err := p.AheadByOnly([]string{commit})
++		head, alone, err := p.AheadByOnly([]string{commit})
+ 		if err != nil {
+ 			return held, err
+ 		}
+@@ -390,10 +392,10 @@ func payOwedSteps(t Target, deps Deps) (held refusal, err error) {
+ 			held.add(droppedRefusal(p, run, commit))
+ 			continue
+ 		}
+-		if err := p.ResetToOrigin(); err != nil {
++		if err := p.ResetToOrigin(head); err != nil {
+ 			held.add(fmt.Sprintf("the parent was not reset past dropped landing commit %s of run %s: %v", commit, run, err),
+-				fmt.Sprintf("commit or discard the uncommitted changes in the parent's worktree that the reset past %s would overwrite; "+
+-					"the next pass or dobby tick resets again", commit))
++				fmt.Sprintf("commit or discard any uncommitted changes in the parent's worktree that the reset past %s would overwrite, "+
++					"and let a run holding or awaiting the parent lock finish; the next pass or dobby tick judges the reset again", commit))
+ 			continue
+ 		}
+ 		if err := clearUnlessDropped(deps); err != nil {
+diff --git a/internal/runpusher/parentseams.go b/internal/runpusher/parentseams.go
+index 813411568..db7702a5e 100644
+--- a/internal/runpusher/parentseams.go
++++ b/internal/runpusher/parentseams.go
+@@ -4,6 +4,7 @@
+ package runpusher
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"slices"
+@@ -17,6 +18,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
++	"github.com/Knatte18/loomyard/internal/parentlock"
++	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -80,6 +83,41 @@ func pairOf(hubPath, run string) (pair *lymcwd.Location, standing bool, err erro
+ 	return pair, err == nil && !gone, err
+ }
+ 
++// resetUnderParentLock resets branch, checked out at parent, to its tracking ref while holding that branch's parent lock,
++// so no landing moves the branch between the check that its head is still head and the reset.
++// It waits for no one: a lock it is not granted at the first attempt is an error, and the caller tries again later.
++func resetUnderParentLock(parent *lymcwd.Location, branch, head string) error {
++	locks := &parentlock.Store{Dir: parentlock.Dir(fabriclayout.BoltDir(parent.HubPath))}
++	process := proc.SelfRecord()
++	// The owner names no pair path, so a lookup of the lock a run in that pair holds never takes this record for it.
++	owner := parentlock.Owner{
++		Slug: parent.WorktreeName,
++		// The process id is part of the run id, so two processes resetting one parent exclude each other.
++		RunID:     fmt.Sprintf("parent-reset-%d", process.PID),
++		PID:       process.PID,
++		StartTime: process.StartTime,
++	}
++	var holder string
++	once := parentlock.Waiter{
++		OnWait: func(record parentlock.Record) { holder = record.Owner.Slug },
++		// A pause read before the first sleep ends the wait there and removes the ticket.
++		Paused: func() bool { return true },
++	}
++	_, err := locks.Acquire(context.Background(), branch, owner, once)
++	if errors.Is(err, parentlock.ErrPaused) {
++		return fmt.Errorf("the parent lock of %s is not free (holder %q)", branch, holder)
++	}
++	if err != nil {
++		return fmt.Errorf("take the parent lock of %s: %w", branch, err)
++	}
++	defer func() {
++		if _, err := locks.Release(branch, owner); err != nil {
++			logger.Warn("runpusher: the parent lock of a reset is not released", "branch", branch, "error", err)
++		}
++	}()
++	return fabricengine.ResetParentToOrigin(parent, head)
++}
++
+ // parentSeams fills every parent seam of t but PushTip and HandOver, which the caller adds.
+ // A beam parent also leaves Refresh to the caller. Every read happens at call time.
+ func parentSeams(t Target) ParentDeps {
+@@ -172,7 +210,7 @@ func parentSeams(t Target) ParentDeps {
+ 			if err != nil {
+ 				return false, err
+ 			}
+-			return fabricengine.OriginParentHoldsTaskWork(at, pair, run)
++			return fabricengine.OriginParentHoldsTaskWork(fabricengine.NewRepoHandles(), at, pair, run)
+ 		},
+ 		LandingCommits: func() (map[string]string, error) { return fabricengine.LandingCommits(t.Location) },
+ 		RunDone: func(run string) (bool, error) {
+@@ -201,7 +239,15 @@ func parentSeams(t Target) ParentDeps {
+ 			}
+ 			return repo().IsAncestor(commit, tip)
+ 		},
+-		AheadByOnly: func(tips []string) (bool, error) { return fabricengine.AheadByOnly(t.Location, tips) },
++		AheadByOnly: func(tips []string) (string, bool, error) {
++			// The head is read first, so a commit made during the judgement moves the parent off it.
++			head, err := repo().CurrentSHA()
++			if err != nil {
++				return "", false, err
++			}
++			alone, err := fabricengine.AheadByOnly(t.Location, tips)
++			return head, alone, err
++		},
+ 		UnpushedRecords: func(run string) (string, error) {
+ 			pair, standing, err := pairOf(hubPath, run)
+ 			if err != nil || !standing {
+@@ -209,7 +255,13 @@ func parentSeams(t Target) ParentDeps {
+ 			}
+ 			return fabricengine.OldestUnpushedRecords(pair)
+ 		},
+-		ResetToOrigin: func() error { return fabricengine.ResetParentToOrigin(t.Location) },
++		ResetToOrigin: func(head string) error {
++			name, err := branch()
++			if err != nil {
++				return err
++			}
++			return resetUnderParentLock(t.Location, name, head)
++		},
+ 		HoldPair: func(run, records string) error {
+ 			pair, standing, err := pairOf(hubPath, run)
+ 			if err != nil || !standing {
