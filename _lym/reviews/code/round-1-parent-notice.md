@@ -1,0 +1,1 @@
+Review segment of task `gate-report-drift-config-fixes` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/gate-report-drift-config-fixes/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept gate-report-drift-config-fixes" or "lym loom circling continue gate-report-drift-config-fixes".

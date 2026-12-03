@@ -1,0 +1,11 @@
+---
+round: 2
+focus:
+  - "Local overrides during run start (issue #378): in internal/battenshed/seamchild.go writeRunSettings and internal/battencli/wire.go RemoveLocalOverrides, can an override set with `lym config <module> --layer local` after the task worktree appears still be overwritten or removed, or is that command refused before seeding with a way forward? Does the change description's account of what removed the override match the evidence?"
+  - "Hub reconcile restore: in internal/hubreconcile/walk.go reconcileWorktree, on each failure path after the first config snapshot, can a file written by someone other than the walk be removed or overwritten, and is every file the walk itself wrote (configsync.ReconcileAll results, reinterpretation markers, template base files, the beam file renamed by RenameWorktreeValues) still restored?"
+  - "Drift judge window: in internal/driftengine/verify.go resumeJudgeSession, settleOpenSession, recordGuardHalt (including its records.Mismatch return) and runJudgeSession, which reachable path makes a re-step date changes against an earlier window start, and do the change description and the drift commit's Root-Cause trailer claim only what the diff changes there?"
+  - "Plain-worktree gate runs (issue #379): in internal/gatecli, do frontDecision in detachfront.go and loadGate agree on the hub for a strand-run `lym gate test` in a plain worktree (pool, inherited-slot check, keep-warm config dirs, records dir), and does registerRunner's doc comment match what such a runner registers and holds?"
+  - "Report landed timing (issue #380): do the commit messages of the range and _lym/landing/summary.md claim a speedup of `lym report landed` in internal/reportengine/landed.go ListLanded, and if so do they carry before and after figures from the current code, or has the parent ruled on that?"
+  - "Kept ask copies: do the doc comment of keptAsksDir in internal/driftengine/judgesnapshot.go and the guard section of internal/driftengine/doc.go agree with how burlerengine's seedParentAsks and restoreParentReports read the kept copies back?"
+  - "Change description: does the `**Blast radius:**` line under `## Merge danger` in _lym/landing/summary.md cover everything the diff can break, including `lym gate test` resolution, `lym report landed`, drift and hub reconcile's config restore?"
+---
