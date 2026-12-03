@@ -23,6 +23,18 @@ and add the figures to `docs/research/farm-dotnet-live-trial.md`.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): Farm .NET timing moves to a follow-up note
+
+Decision: Drop the entry's 'Measure once it runs' section from this task: no timed farm or local calls and no update of docs/research/farm-dotnet-live-trial.md here. The orch files them as a note to run after this lands and the farm is updated.
+
+Rationale: The timed calls run the hub's installed lym and Septim's farm server, which carry this fix only after it lands and the farm updates, so from this branch they would time the old code.
+
+### Added after Discussion (parent, 2026-12-03): A kept toolchain with closed modes is repaired
+
+Decision: When storeToolchain finds a version already kept, it also opens that distribution's modes as it does for a new one (dirs and owner-executable files 0755, others 0644), with a test, so a farm that already holds a 0700 copy, such as Septim's SDK 10.0.115, runs dotnet without a resend or hand removal.
+
+Rationale: The fix must make dotnet start on a farm that already kept a closed copy; leaving that copy closed keeps the entry's fault on every farm that hit it.
+
 ## Constraints
 
 ## Auto-mode assumptions
