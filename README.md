@@ -20,8 +20,8 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent |
 |  | 7d 45% · read 0m ago · forecast 61% · resets in 5d 21h (Dec 9 13:00 UTC) |
-| `B [2]` | 5h 52% · read 2m ago · forecast 88% · resets in 1h 58m (Dec 3 17:30 UTC) |
-|  | 7d 31% · read 2m ago · forecast 42% · resets in 6d (Dec 9 16:00 UTC) |
+| `B [2]` | 5h 52% · read 3m ago · forecast 88% · resets in 1h 58m (Dec 3 17:30 UTC) |
+|  | 7d 31% · read 3m ago · forecast 42% · resets in 6d (Dec 9 16:00 UTC) |
 | Fresh session's account | `A [1]`: admits the session; total 0.39: weekly_spend 0.39 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -33,11 +33,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 A .NET hub with NuGet packages runs its gate tiers on the farm with the same results as locally
 
-### Draft (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **Trial: lym-csharp gate tier on the farm against a local run**<br>• A real .NET hub runs a gate tier on Septim farm, measured against local | [`farm-dotnet-live-trial`](design-farm-dotnet-live-trial.md) | darn · research |  |  |  | 2h<br>0m | farm, dotnet |
+| T4 | **Trial: lym-csharp gate tier on the farm against a local run**<br>• A real .NET hub runs a gate tier on Septim farm, measured against local | [`farm-dotnet-live-trial`](design-farm-dotnet-live-trial.md) | darn · research |  | 2 |  | 2h<br>0m | farm, dotnet |
 
 ### Enhancements (1)
 
@@ -106,7 +106,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Digest keeps a merged note apart from the task it joined**<br>• lym report digest shows a note folded in by board merge as its own group | [`digest-merge-joins-groups`](design-digest-merge-joins-groups.md) |  | 17m<br>17m | report |
 | B2 |  | **farmserve refusal-lift test fails once under load and passes on rerun** | [`farmserve-refusal-lift-flaky`](design-farmserve-refusal-lift-flaky.md) |  | 1h<br>1h | farm, testkit |
-| B3 |  | **Digest shows reused handles for gone entries**<br>• lym report digest heads a removed entry by a handle another entry now holds | [`digest-stale-handles`](design-digest-stale-handles.md) |  | 16m<br>16m | report |
+| B3 |  | **Digest shows reused handles for gone entries**<br>• lym report digest heads a removed entry by a handle another entry now holds | [`digest-stale-handles`](design-digest-stale-handles.md) |  | 17m<br>17m | report |
 
 ### Enhancements (5)
 
