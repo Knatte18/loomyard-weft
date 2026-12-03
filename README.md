@@ -19,7 +19,7 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 42% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 56% |
-| `B [2]` | 5h 32% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 99% · 7d 29% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 45% |
+| `B [2]` | 5h 32% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 100% · 7d 29% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 46% |
 | Fresh session's account | `A [1]`: admits the session; total 0.41: weekly_spend 0.41 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -35,7 +35,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | darn | Code-Burler-Review | neve | `A [1]` | 1h<br>1h | farm, dotnet, testkit |
+| T15 | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | darn | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | farm, dotnet, testkit |
 
 ### Research (1)
 
