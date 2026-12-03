@@ -1,0 +1,2233 @@
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 4eb5e5381..0ce035de5 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -197,6 +197,37 @@ The setting stays `auto`, and the switch never reuses an account the row already
+ A run on a fixed letter waits out the limit's reset, as does an `auto` run with no other candidate.
+ Neither falls back to `~/.claude` or to an unregistered number.
+ 
++## The orch's account
++
++`lym beam start`, or any bring-up that finds the orch's session still running, checks the account the session launched under
++against the orch's `beam.account`.
++Under a letter the session must run on the letter's number;
++under `auto` on an account the hub's letters map to, registered, holding a login and blocked by no usage limit.
++A session recorded on no account, or on `default`, fails.
++A failed check relaunches the orch with a resume on the account the setting resolves to now, carrying the transcript there.
++An `auto` orch on a usable account is left alone, even when the pick's order would now take another account first.
++A bring-up that finds the orch's recorded strand listed but dead checks it the same way before it resumes the session.
++`lym orch refresh` and `lym orch distill` keep the session's process, so the account reaches the orch only at its next launch.
++
++`lym claude account set <letter|auto>` run in the prime or a beam moves its running orch:
++
++1. When that worktree's own `beam.yaml` sets no `task_account`, it writes there the account its tasks resolve to now,
++   so the tasks keep it.
++2. It writes `beam.account` through `lym config beam`, which commits it.
++3. It starts a detached relaunch of the orch and returns.
++   The relaunch waits for the verb to exit, so the orch can run the verb through its own shell,
++   then resumes the session on the account the new setting resolves to, and the conversation goes on there.
++
++The verb refuses a worktree whose local override file holds a key it would write, which would win over that write.
++
++A beam below that sets no `account` of its own now follows the new value.
++Its orch moves at its next `lym beam start` when its account fails the check:
++under a letter, an orch on any other number; under `auto`, only an orch on an unusable account.
++The written `task_account` no longer follows a later change of the account at a place above.
++
++`lym beam create` checks that the new beam's setting resolves to an account this machine can run on before it starts the beam's run,
++so a beam never launches its first orch on an account that refuses it.
++
+ ## What the views show
+ 
+ - `lym board list --text`, the board README's Account column and each entry's head in `board.html`
+@@ -231,11 +262,11 @@ Neither falls back to `~/.claude` or to an unregistered number.
+   The ledger also keeps reservations and a record of each pick, and entries, picks and samples older than a day are dropped.
+   Both live under `claude-accounts` in the per-user lym state directory.
+ 
+-`lym claude account set` pins or unpins at the worktree's next Claude launch,
++`lym claude account set` in a task worktree pins or unpins at the worktree's next Claude launch,
+ which carries the session's transcript into the new account's directory.
+-A running session keeps its account.
+-It refuses the prime and a beam, whose account follows their `beam.yaml`,
+-and a session of the task's own run: run it as the operator, for example with `env -C <worktree>`.
++A running task session keeps its account.
++It refuses a session of the task's own run: run it as the operator or an orch, for example with `env -C <worktree>`.
++In the prime or a beam it moves the orch instead, as the next section says.
+ 
+ No `CLAUDE_CONFIG_DIR` of the operator's own or of the `env` module reaches a Claude session lym starts:
+ every launch sets it to the account's directory.
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index b73233db1..ac4b13e64 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -497,10 +497,12 @@ operator. With no slug it acts on the worktree it runs in, the prime or a beam;
+ With --all it acts on the prime and on every local beam this machine owns.
+ 
+ The orch resumes the session it recorded, else starts from the last handoff note, else
+-from a fresh prompt. A dobby or orch that is live already is left alone, so the verb is
+-idempotent. Before anything starts it reconciles the hub's config once after a binary
+-change and the hub's branches against origin, claims a prime no owner is recorded for,
+-and pauses the runs another machine owns. A beam another machine owns, or one held by
++from a fresh prompt. A dobby that is live already is left alone, and so is a live orch
++whose account fits its setting, so the verb is idempotent. A live orch whose account no
++longer fits is relaunched with a resume on the account the setting resolves to now.
++Before anything starts it reconciles the hub's config once after a binary change and the
++hub's branches against origin, claims a prime no owner is recorded for, and pauses the
++runs another machine owns. A beam another machine owns, or one held by
+ a run other than its own landing, is refused with its way forward; "lym adopt <beam>"
+ takes a beam over, and "lym adopt root" the prime. A beam in its own landing gets its
+ orch back and its dobby stays down, so the operator can follow a halted Finalize with
+diff --git a/internal/beamcli/create.go b/internal/beamcli/create.go
+index 7e1df1c1b..6f447712c 100644
+--- a/internal/beamcli/create.go
++++ b/internal/beamcli/create.go
+@@ -24,6 +24,7 @@ import (
+ // ClearMotifRun removes the slug's batten run records when the run is done and ran the motif recipe;
+ // it reports whether it did.
+ // StartRun starts the slug's batten run as a detached first pass recording anchor, and returns that start's envelope.
++// ResolveAccount resolves afresh the Claude account the slug's orch runs under, refusing one that resolves to none.
+ type createDeps struct {
+ 	Acting         string
+ 	PrimeName      string
+@@ -38,6 +39,7 @@ type createDeps struct {
+ 	RunStatus      func(slug string) (state shedengine.State, found bool, err error)
+ 	ClearMotifRun  func(slug string) (cleared bool, err error)
+ 	StartRun       func(slug, anchor string) (map[string]any, error)
++	ResolveAccount func(slug string) error
+ 	WorktreePath   func(slug string) string
+ }
+ 
+@@ -167,6 +169,8 @@ func judgeParentOwner(deps createDeps, owners boardengine.Owners, here, slug str
+ // A done run whose pair is gone is first offered to the motif-run clearing step:
+ // a motif run that wrote the project's decision record leaves a done record under the same slug.
+ // Any other done run stays until the parent's dobby removes it, and the start refuses it meanwhile.
++// Before the run starts, the beam's Claude account is resolved afresh, since the run's Beam-Up launches the orch on it;
++// a setting that resolves to no account this machine can run on refuses the create with no run started.
+ func createSteps(deps createDeps, owners boardengine.Owners, here, slug, anchor string, result *createResult) error {
+ 	rerun := "run `lym beam create " + slug + "` again"
+ 
+@@ -217,6 +221,9 @@ func createSteps(deps createDeps, owners boardengine.Owners, here, slug, anchor
+ 	if found && state != shedengine.StateDone {
+ 		result.RunLive = true
+ 	} else {
++		if err := deps.ResolveAccount(slug); err != nil {
++			return fmt.Errorf("lym beam create: resolve the Claude account the orch of %s runs under: %w; way forward: fix the cause it names, then %s", slug, err, rerun)
++		}
+ 		envelope, err := deps.StartRun(slug, anchor)
+ 		if err != nil {
+ 			return fmt.Errorf("lym beam create: start the pawl run of %s: %w; way forward: fix the cause it names, then %s", slug, err, rerun)
+diff --git a/internal/beamcli/create_test.go b/internal/beamcli/create_test.go
+index 5c00986d3..1d7a28fc5 100644
+--- a/internal/beamcli/create_test.go
++++ b/internal/beamcli/create_test.go
+@@ -121,6 +121,10 @@ func (w *createWorld) deps() createDeps {
+ 			w.startAnchors = append(w.startAnchors, anchor)
+ 			return w.envelope, w.startErr
+ 		},
++		ResolveAccount: func(string) error {
++			w.calls = append(w.calls, "account")
++			return nil
++		},
+ 		WorktreePath: func(slug string) string { return "/hub/" + slug },
+ 	}
+ }
+@@ -202,7 +206,7 @@ func TestCreate(t *testing.T) {
+ 			slug:      "group",
+ 			anchor:    "y",
+ 			setup:     func(w *createWorld) { w.owners.Prime = "" },
+-			wantCalls: []string{"root", "owner", "start"},
++			wantCalls: []string{"root", "owner", "account", "start"},
+ 			// The owner step carries the beam flag and the pawl recipe in the one write.
+ 			wantAnchors: []string{"y"},
+ 			check: func(t *testing.T, got createResult) {
+@@ -214,7 +218,7 @@ func TestCreate(t *testing.T) {
+ 		{
+ 			name:        "RootAlreadyClaimedSkipsTheClaim",
+ 			slug:        "group",
+-			wantCalls:   []string{"owner", "start"},
++			wantCalls:   []string{"owner", "account", "start"},
+ 			wantAnchors: []string{""},
+ 			check: func(t *testing.T, got createResult) {
+ 				if got.RootClaimed {
+@@ -231,7 +235,7 @@ func TestCreate(t *testing.T) {
+ 				w.parents["group"] = "outer"
+ 				w.pairs["outer"] = true
+ 			},
+-			wantCalls:   []string{"owner", "start"},
++			wantCalls:   []string{"owner", "account", "start"},
+ 			wantAnchors: []string{""},
+ 		},
+ 		{
+@@ -259,7 +263,7 @@ func TestCreate(t *testing.T) {
+ 			setup: func(w *createWorld) {
+ 				w.owners.Entries["group"] = boardengine.OwnerEntry{IsProject: true, Beam: true, Owner: here, BeamColor: "#7d2d6b"}
+ 			},
+-			wantCalls:   []string{"start"},
++			wantCalls:   []string{"account", "start"},
+ 			wantAnchors: []string{""},
+ 		},
+ 		{
+@@ -268,7 +272,7 @@ func TestCreate(t *testing.T) {
+ 			setup: func(w *createWorld) {
+ 				w.owners.Entries["group"] = boardengine.OwnerEntry{IsProject: true, Beam: true, Owner: here}
+ 			},
+-			wantCalls:   []string{"owner", "start"},
++			wantCalls:   []string{"owner", "account", "start"},
+ 			wantAnchors: []string{""},
+ 		},
+ 		{
+@@ -291,7 +295,7 @@ func TestCreate(t *testing.T) {
+ 			setup: func(w *createWorld) {
+ 				w.owners.Entries["group"] = boardengine.OwnerEntry{IsProject: true, Beam: true, Owner: here, BeamColor: "#7d2d6b"}
+ 			},
+-			wantCalls:   []string{"start"},
++			wantCalls:   []string{"account", "start"},
+ 			wantAnchors: []string{"y"},
+ 			check: func(t *testing.T, got createResult) {
+ 				if got.OwnerRecorded || !got.RunStarted || !strings.Contains(got.WayForward, "lym batten status group") {
+@@ -306,7 +310,7 @@ func TestCreate(t *testing.T) {
+ 				w.runs["group"] = shedengine.StateDone
+ 				w.motifRuns["group"] = true
+ 			},
+-			wantCalls:   []string{"owner", "clear", "start"},
++			wantCalls:   []string{"owner", "clear", "account", "start"},
+ 			wantAnchors: []string{""},
+ 			check: func(t *testing.T, got createResult) {
+ 				if !got.MotifRunCleared || !got.RunStarted {
+@@ -320,7 +324,7 @@ func TestCreate(t *testing.T) {
+ 			setup: func(w *createWorld) {
+ 				w.runs["group"] = shedengine.StateDone
+ 			},
+-			wantCalls:   []string{"owner", "clear", "start"},
++			wantCalls:   []string{"owner", "clear", "account", "start"},
+ 			wantAnchors: []string{""},
+ 			check: func(t *testing.T, got createResult) {
+ 				if got.MotifRunCleared {
+@@ -336,7 +340,7 @@ func TestCreate(t *testing.T) {
+ 				w.motifRuns["group"] = true
+ 				w.pairs["group"] = true
+ 			},
+-			wantCalls:   []string{"owner", "start"},
++			wantCalls:   []string{"owner", "account", "start"},
+ 			wantAnchors: []string{""},
+ 			check: func(t *testing.T, got createResult) {
+ 				if got.MotifRunCleared {
+@@ -351,7 +355,7 @@ func TestCreate(t *testing.T) {
+ 				w.envelope = map[string]any{"ok": false, "error": "a hub pause covers the prime"}
+ 			},
+ 			wantErr:     []string{"a hub pause covers the prime", "lym beam create group"},
+-			wantCalls:   []string{"owner", "start"},
++			wantCalls:   []string{"owner", "account", "start"},
+ 			wantAnchors: []string{""},
+ 		},
+ 	}
+@@ -426,6 +430,14 @@ func TestCreate_StepFailureNamesTheRerun(t *testing.T) {
+ 			want:      "arm failed",
+ 			wantOwner: true,
+ 		},
++		{
++			name: "AccountResolveFailure",
++			fail: func(deps *createDeps) {
++				deps.ResolveAccount = func(string) error { return errors.New("no account the hub's letters map to holds a login") }
++			},
++			want:      "no account the hub's letters map to holds a login",
++			wantOwner: true,
++		},
+ 		{
+ 			name: "MotifRunClearFailure",
+ 			fail: func(deps *createDeps) {
+diff --git a/internal/beamcli/deps.go b/internal/beamcli/deps.go
+index abea68318..8ed725c61 100644
+--- a/internal/beamcli/deps.go
++++ b/internal/beamcli/deps.go
+@@ -32,6 +32,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/reviewbudget"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+ )
+@@ -85,10 +87,45 @@ func hubCreateDeps(prime *lymcwd.Location) (createDeps, error) {
+ 		StartRun: func(slug, anchor string) (map[string]any, error) {
+ 			return battencli.StartFirstPass(prime, slug, battencli.FirstPassOptions{Anchor: anchor})
+ 		},
+-		WorktreePath: func(slug string) string { return fabricengine.WorktreePath(prime, slug) },
++		ResolveAccount: func(slug string) error { return resolveBeamAccount(prime, slug) },
++		WorktreePath:   func(slug string) string { return fabricengine.WorktreePath(prime, slug) },
+ 	}, nil
+ }
+ 
++// resolveBeamAccount resolves afresh the Claude account the orch of the beam slug runs under.
++// It drops any row an earlier worktree of the slug left.
++// It then refuses a setting that resolves to no account this machine can run on.
++// A beam whose pair is not made yet has no files of its own, so its account is the nearest beam.account above it.
++// An engine without the account capability resolves nothing.
++func resolveBeamAccount(prime *lymcwd.Location, slug string) error {
++	worktree := shuttleengine.Worktree{
++		Name:       slug,
++		Kind:       shuttleengine.WorktreeBeam,
++		AccountDir: fabriclayout.ClaudeAccountsDir(prime.HubPath),
++		Account: func(string) (shuttleengine.WorktreeAccount, error) {
++			chain, err := hubgeom.TaskSettingChain(prime, slug)
++			if err != nil {
++				return shuttleengine.WorktreeAccount{}, err
++			}
++			// A head with no worktree here has no anchor, so the lookup reads no files of it.
++			chain.Places[0].Entry, chain.Places[0].Absent = false, false
++			value, place, err := dobbyengine.LookupOrchAccount(chain)
++			if err != nil {
++				return shuttleengine.WorktreeAccount{}, err
++			}
++			return shuttleengine.WorktreeAccount{Value: value, Place: place}, nil
++		},
++	}
++	keeper, ok := shuttleengines.AccountKeeper(fabricengine.ConfigDirs(prime), worktree)
++	if !ok {
++		return nil
++	}
++	if err := keeper.DropAccount(); err != nil {
++		return fmt.Errorf("drop the Claude account row %q still holds before resolving it afresh: %w", slug, err)
++	}
++	return keeper.CheckAccount()
++}
++
+ // hubLandDeps fills landDeps over the hub the prime belongs to.
+ func hubLandDeps(prime *lymcwd.Location) landDeps {
+ 	beamOf := func(slug string) (*lymcwd.Location, error) {
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 8646617bf..4981f3dc2 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -32,6 +32,8 @@
+ // The steps skip what is already there, so a re-run finishes a stopped create:
+ // the root claim, the beam's owner record, then the beam's batten run as a detached first pass that records the anchor.
+ // A run in flight is reported live and starts nothing.
++// Before it starts the run, it resolves the beam's Claude account afresh, dropping any row the slug's worktree left:
++// a setting that resolves to no account this machine can run on refuses the create before the orch's first launch.
+ // A done run whose pair is gone is cleared by `battencli.ClearMotifRun` when its child ran the motif or arras recipe;
+ // any other done run is refused, naming `lym batten cleanup --apply`.
+ // The verb makes, marks and pushes no pair itself: the run's Worktree-Create, Record-Write and Beam-Up do.
+diff --git a/internal/claudecli/cli.go b/internal/claudecli/cli.go
+index ea8fb31e5..92e8f9e77 100644
+--- a/internal/claudecli/cli.go
++++ b/internal/claudecli/cli.go
+@@ -55,9 +55,9 @@ statusline is what Claude Code's status line runs to record an account's usage.`
+ 	return claude
+ }
+ 
+-// accountKeeperHere resolves the current worktree and returns the account keeper over it.
++// locationHere resolves the worktree of the working directory.
+ // Outside a worktree of a hub it refuses, naming that accounts belong to a hub and the way forward.
+-func accountKeeperHere() (shuttleengine.AccountKeeper, error) {
++func locationHere() (*lymcwd.Location, error) {
+ 	cwd, err := lymcwd.Getwd()
+ 	if err != nil {
+ 		return nil, fmt.Errorf("read the working directory: %w", err)
+@@ -66,11 +66,20 @@ func accountKeeperHere() (shuttleengine.AccountKeeper, error) {
+ 	if err != nil {
+ 		return nil, fmt.Errorf("%s: %w", notInHubMessage, err)
+ 	}
+-	dirs := fabricengine.ConfigDirs(location)
+-	if dirs.Board == "" {
++	if fabricengine.ConfigDirs(location).Board == "" {
+ 		return nil, errors.New(notInHubMessage)
+ 	}
+-	keeper, ok := shuttleengines.AccountKeeper(dirs, hubgeom.EngineWorktree(location))
++	return location, nil
++}
++
++// accountKeeperHere resolves the current worktree and returns the account keeper over it.
++// Outside a worktree of a hub it refuses, naming that accounts belong to a hub and the way forward.
++func accountKeeperHere() (shuttleengine.AccountKeeper, error) {
++	location, err := locationHere()
++	if err != nil {
++		return nil, err
++	}
++	keeper, ok := shuttleengines.AccountKeeper(fabricengine.ConfigDirs(location), hubgeom.EngineWorktree(location))
+ 	if !ok {
+ 		return nil, errors.New(noKeeperMessage)
+ 	}
+@@ -122,13 +131,14 @@ func runWith(cmd *cobra.Command, build func() (shuttleengine.AccountKeeper, erro
+ }
+ 
+ // refuseRunSession refuses `account set` from a session whose strand name, strand, carries a task's slug.
+-// A run's agent never moves its own task's account; the operator or the hub orch does.
+-// An empty strand, or one with no slug, passes.
++// A run's agent never moves its own task's account; the operator or an orch does.
++// An empty strand, one with no slug and an orch's, a beam's orch among them, pass.
+ func refuseRunSession(strand string) error {
+-	slug := agentname.TaskSlug(strand)
+-	if slug == "" {
++	name, err := agentname.Parse(strand)
++	if err != nil || name.Slug == "" || name.Role == agentname.RoleOrch {
+ 		return nil
+ 	}
++	slug := name.Slug
+ 	return fmt.Errorf("account set refuses the session %s of the task %q, since a task's own sessions never move its account; way forward: the operator or the hub orch runs `lym claude account set <value>` in the task's worktree, for example with `env -C <worktree> lym claude account set <value>`",
+ 		strand, slug)
+ }
+@@ -137,9 +147,9 @@ func refuseRunSession(strand string) error {
+ func accountSetCmd() *cobra.Command {
+ 	return &cobra.Command{
+ 		Use:         "set <account>",
+-		Short:       "pin this task worktree's Claude account to a letter, or clear the pin with auto",
++		Short:       "set this worktree's Claude account: a task's pin, or the orch's account in the prime or a beam",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `set with a letter pins the task worktree to that letter on this machine: its
++		Long: `set with a letter pins a task worktree to that letter on this machine: its
+ account row is marked as a pin, which wins over the task's board entry and every
+ beam.task_account and beam.account above it. The letter's number, through
+ claude.account_numbers, must be registered on this machine and hold a login.
+@@ -147,23 +157,54 @@ set auto clears the pin, so the task takes its account from the hub again: its
+ entry's account, else the nearest beam.task_account, else the nearest
+ beam.account. A row without the pin only records the account a launch took.
+ The change takes effect at the worktree's next Claude launch, which carries the
+-session's transcript over; a session already running keeps its account. It
+-refuses a letter claude.account_letters lacks, and a letter whose number the
++session's transcript over; a session already running keeps its account.
++
++Run in the prime or a beam, set writes beam.account in that worktree's beam.yaml
++through lym config, which commits it. When the worktree sets no
++beam.task_account, it first writes there the account its tasks resolve to now, so
++they keep it. It then starts a detached relaunch of the worktree's orch, which
++resumes the session on the new account once set has exited. A beam below that
++sets no account of its own moves at its next lym beam start, when its orch's
++account no longer fits the setting.
++
++It refuses a letter claude.account_letters lacks, and a letter whose number the
+ machine does not register, naming lym claude account register and the map. It
+-refuses the prime and a beam worktree, whose account follows beam.account in its
+-beam.yaml, and a session of a task's own run.
++refuses a session of a task's own run, and a prime or beam whose local override
++file holds a key set would write, which would win over that write.
+ 
+ Example:
+   lym claude account set B
+   env -C <worktree> lym claude account set auto`,
+ 		Args: cobra.ExactArgs(1),
+ 		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
+ 			if err := refuseRunSession(os.Getenv(agentname.StrandNameEnv)); err != nil {
+-				if !clihelp.ShouldAbort(cmd.Context()) {
+-					clihelp.SetExit(cmd.Context(), output.Err(cmd.OutOrStdout(), err.Error()))
+-				}
++				clihelp.SetExit(cmd.Context(), output.Err(cmd.OutOrStdout(), err.Error()))
++				return nil
++			}
++			location, err := locationHere()
++			if err != nil {
++				clihelp.SetExit(cmd.Context(), output.Err(cmd.OutOrStdout(), err.Error()))
+ 				return nil
+ 			}
++			if kind := hubgeom.EngineWorktree(location).Kind; kind != shuttleengine.WorktreeTask {
++				return withKeeper(cmd, func(out io.Writer, keeper shuttleengine.AccountKeeper) int {
++					taskAccount, err := setPlaceAccount(location, keeper, kind, args[0])
++					if err != nil {
++						return output.Err(out, err.Error())
++					}
++					set := map[string]any{
++						"account":      args[0],
++						"takes_effect": "the orch resumes on it in a detached relaunch once this verb exits; the tasks keep their account",
++					}
++					if taskAccount != "" {
++						set["task_account"] = taskAccount
++					}
++					return output.Ok(out, map[string]any{"set": set})
++				})
++			}
+ 			return withKeeper(cmd, func(out io.Writer, keeper shuttleengine.AccountKeeper) int {
+ 				if err := keeper.SetAccount(args[0]); err != nil {
+ 					return output.Err(out, err.Error())
+diff --git a/internal/claudecli/cli_test.go b/internal/claudecli/cli_test.go
+index 9882ebc35..902f179d6 100644
+--- a/internal/claudecli/cli_test.go
++++ b/internal/claudecli/cli_test.go
+@@ -66,25 +66,27 @@ func TestCommand(t *testing.T) {
+ 		})
+ 	}
+ 
+-	t.Run("SetLetsAStrandWithNoSlugPastTheSessionRefusal", func(t *testing.T) {
+-		strand, err := agentname.Format("ly", "", agentname.RoleOrch)
+-		if err != nil {
+-			t.Fatalf("agentname.Format: %v", err)
+-		}
+-		t.Setenv(agentname.StrandNameEnv, strand)
+-		var out bytes.Buffer
+-		args := []string{"account", "set", "2"}
+-		code := clihelp.Execute(Command(), &out, args)
+-		if code == 0 || !strings.Contains(out.String(), "run the verb from a worktree of a hub") {
+-			t.Errorf("Execute(%v) = %d, %q; want the refusal outside a hub", args, code, out.String())
+-		}
+-		if strings.Contains(out.String(), "for example with `env -C ") {
+-			t.Errorf("Execute(%v) = %q; want no session refusal", args, out.String())
+-		}
+-	})
++	for _, orch := range []struct{ name, slug string }{{"PrimeOrch", ""}, {"BeamOrch", "some-beam"}} {
++		t.Run("SetLetsAnOrchPastTheSessionRefusal_"+orch.name, func(t *testing.T) {
++			strand, err := agentname.Format("ly", orch.slug, agentname.RoleOrch)
++			if err != nil {
++				t.Fatalf("agentname.Format: %v", err)
++			}
++			t.Setenv(agentname.StrandNameEnv, strand)
++			var out bytes.Buffer
++			args := []string{"account", "set", "2"}
++			code := clihelp.Execute(Command(), &out, args)
++			if code == 0 || !strings.Contains(out.String(), "run the verb from a worktree of a hub") {
++				t.Errorf("Execute(%v) = %d, %q; want the refusal outside a hub", args, code, out.String())
++			}
++			if strings.Contains(out.String(), "for example with `env -C ") {
++				t.Errorf("Execute(%v) = %q; want no session refusal", args, out.String())
++			}
++		})
++	}
+ 
+ 	t.Run("SetRefusesASessionOfATaskRun", func(t *testing.T) {
+-		strand, err := agentname.Format("ly", "some-task", agentname.RoleOrch)
++		strand, err := agentname.Format("ly", "some-task", "darn")
+ 		if err != nil {
+ 			t.Fatalf("agentname.Format: %v", err)
+ 		}
+diff --git a/internal/claudecli/doc.go b/internal/claudecli/doc.go
+index d03b309c4..d916025ef 100644
+--- a/internal/claudecli/doc.go
++++ b/internal/claudecli/doc.go
+@@ -6,10 +6,18 @@
+ // Each refuses anywhere else, naming that accounts belong to a hub.
+ // Their keeper is built over the worktree's config directories and the worktree geometry hubgeom tells.
+ // `set` and `show` carry the operator audience and print their result in the standard envelope.
+-// `set` takes `auto` or a letter of the hub, and writes a task worktree's row only.
+-// It refuses a session whose strand name, read from agentname.StrandNameEnv, carries a task's slug.
++// `set` takes `auto` or a letter of the hub.
++// In a task worktree it writes the worktree's row only, and takes effect at the worktree's next launch.
++// In the prime or a beam it writes beam.account in the worktree's beam.yaml through the config verb, which commits it.
++// It refuses a worktree whose local override file holds a key it would write, which would win over that write.
++// When that worktree's own files set no beam.task_account, it first writes there the account its tasks resolved to.
++// It reads that account through dobbyengine's lookup, and writing it lets the tasks keep their account.
++// It then starts the orch's relaunch through orchcli.StartAccountMove and returns.
++// The relaunch outlives the calling session, which is the orch itself when the orch runs the verb.
++// It refuses a session whose strand name carries a task's slug with a role other than orch.
++// The name is read from agentname.StrandNameEnv.
+ // The refusal names the operator's or the hub orch's `env -C <worktree>` route.
+-// It reports the account it wrote under `set`, with the note that it takes effect at the worktree's next launch.
++// It reports what it wrote under `set`, with when it takes effect.
+ // `show` reports its lines under `lines`; with `--explain` they are the machine's latest account picks, newest first.
+ // `statusline <account>` runs anywhere, since an account's usage is the machine's.
+ // It takes a registered account number, or the `default` a session an older build launched names.
+diff --git a/internal/claudecli/placeaccount.go b/internal/claudecli/placeaccount.go
+new file mode 100644
+index 000000000..a57367097
+--- /dev/null
++++ b/internal/claudecli/placeaccount.go
+@@ -0,0 +1,109 @@
++// placeaccount.go implements `lym claude account set` run in the prime or a beam:
++// the write of beam.account through the config verb, and the detached relaunch of the worktree's orch on the new account.
++
++package claudecli
++
++import (
++	"bytes"
++	"fmt"
++	"os"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configcli"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/orchcli"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// orchAccountKeyName is the full name of the setting the orch of the prime or a beam runs under.
++var orchAccountKeyName = configengine.KeyName(beamsetting.Module, beamsetting.AccountKey)
++
++// setPlaceAccount sets the account the orch of the prime or beam at location runs under to value; kind says which it is.
++// It refuses a value of no form, a letter the hub's list lacks and a letter whose number this machine does not register.
++// It also refuses a worktree whose local override file holds a key it would write.
++// When the worktree's own files set no beam.task_account, the tasks keep the account they resolve to before the change.
++// It does that by writing the account there.
++// It writes both keys in the worktree's beam.yaml through the config verb, which commits and syncs them.
++// It then starts the orch's relaunch detached and returns once it started; the relaunch waits for this process to exit.
++// It returns the task account it wrote, empty when it wrote none.
++func setPlaceAccount(location *lymcwd.Location, keeper shuttleengine.AccountKeeper, kind shuttleengine.WorktreeKind, value string) (string, error) {
++	if err := keeper.CheckAccountValue(value, true); err != nil {
++		return "", err
++	}
++	if err := refuseLocalAccount(location, beamsetting.AccountKey); err != nil {
++		return "", err
++	}
++	taskAccount, err := tasksAccountToKeep(location, kind)
++	if err != nil {
++		return "", err
++	}
++	args := []string{beamsetting.Module}
++	if taskAccount != "" {
++		if err := refuseLocalAccount(location, beamsetting.TaskAccountKey); err != nil {
++			return "", err
++		}
++		args = append(args, "--set", beamsetting.TaskAccountKey+"="+taskAccount)
++	}
++	args = append(args, "--set", beamsetting.AccountKey+"="+value)
++	var written bytes.Buffer
++	if code := clihelp.ExecuteIn(configcli.Command(), location.WorktreePath(), &written, args); code != 0 {
++		return "", fmt.Errorf("the config verb did not set %s: %s", orchAccountKeyName, strings.TrimSpace(written.String()))
++	}
++	if err := orchcli.StartAccountMove(location, os.Getpid()); err != nil {
++		wrote := fmt.Sprintf("%s is set to %s", orchAccountKeyName, value)
++		if taskAccount != "" {
++			wrote += fmt.Sprintf(" and %s to %s", configengine.KeyName(beamsetting.Module, beamsetting.TaskAccountKey), taskAccount)
++		}
++		return taskAccount, fmt.Errorf("%s, but the orch's relaunch did not start: %w; way forward: run `lym beam start` in %s, whose check relaunches the orch on its account",
++			wrote, err, location.WorktreePath())
++	}
++	return taskAccount, nil
++}
++
++// refuseLocalAccount refuses the worktree at location when its local override file holds the account key key.
++// That file wins over the beam.yaml a set writes, so the write of that key would change nothing.
++func refuseLocalAccount(location *lymcwd.Location, key string) error {
++	anchor := location.AnchorPath()
++	name := configengine.KeyName(beamsetting.Module, key)
++	file, err := dobbyengine.OwnAccountFile(anchor, key)
++	if err != nil {
++		return fmt.Errorf("read where %s is set in %s: %w", name, location.WorktreeName, err)
++	}
++	if file != configengine.LocalFile(anchor, beamsetting.Module) {
++		return nil
++	}
++	return fmt.Errorf("%s is set in %s, which wins over the beam.yaml account set writes; way forward: run `lym config %s --layer local --unset %s` in %s, then run account set again",
++		name, file, beamsetting.Module, key, location.WorktreePath())
++}
++
++// tasksAccountToKeep returns the account the tasks directly below the prime or beam at location resolve to now.
++// It returns empty when the worktree's own files set beam.task_account, which keeps the tasks' account already.
++func tasksAccountToKeep(location *lymcwd.Location, kind shuttleengine.WorktreeKind) (string, error) {
++	if _, set, err := dobbyengine.OwnTaskAccount(location.AnchorPath()); err != nil || set {
++		return "", err
++	}
++	prime, err := hubgeom.PrimeWithoutGit(location)
++	if err != nil {
++		return "", fmt.Errorf("place the prime to read the account of the tasks below %s: %w", location.WorktreeName, err)
++	}
++	slug := ""
++	if kind == shuttleengine.WorktreeBeam {
++		slug = location.WorktreeName
++	}
++	chain, err := hubgeom.TaskSettingChain(prime, slug)
++	if err != nil {
++		return "", fmt.Errorf("read the account of the tasks below %s: %w", location.WorktreeName, err)
++	}
++	// A chain built for a slug the board lacks takes its head for a task, which a beam is not.
++	chain.Places[0].Entry = false
++	value, _, err := dobbyengine.LookupTaskAccount(chain)
++	if err != nil {
++		return "", fmt.Errorf("read the account of the tasks below %s: %w", location.WorktreeName, err)
++	}
++	return value, nil
++}
+diff --git a/internal/claudecli/placeaccount_integration_test.go b/internal/claudecli/placeaccount_integration_test.go
+new file mode 100644
+index 000000000..22580422f
+--- /dev/null
++++ b/internal/claudecli/placeaccount_integration_test.go
+@@ -0,0 +1,113 @@
++// placeaccount_integration_test.go drives `account set`'s write in the prime and in a beam over a real hub.
++
++package claudecli
++
++import (
++	"bytes"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configcli"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestSetPlaceAccount_MovesTheOrchAndKeepsTheTasksAccount pins that set in the prime or a beam moves its orch alone.
++// The tasks below keep the account they resolved to before, through the task account the first set writes.
++// A later set finds that task account and writes none.
++// A letter whose number the machine does not register is refused.
++// A beam keeps for its tasks the account its own files give them, and leaves the prime's accounts alone.
++// It changes the home and state directories and the push switch, which are process-global,
++// so it does not run in parallel.
++func TestSetPlaceAccount_MovesTheOrchAndKeepsTheTasksAccount(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Setenv("HOME", t.TempDir())
++	t.Setenv("XDG_STATE_HOME", t.TempDir())
++	// The config write's commit starts a detached push, which a test binary refuses to fork.
++	t.Setenv("FABRIC_SKIP_PUSH", "1")
++
++	hub := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	prime := hub.Location
++	keeper, ok := shuttleengines.AccountKeeper(fabricengine.ConfigDirs(prime), hubgeom.EngineWorktree(prime))
++	if !ok {
++		t.Fatal("no engine keeps accounts")
++	}
++	for _, number := range []int{1, 2} {
++		if err := keeper.RegisterAccount(number); err != nil {
++			t.Fatalf("RegisterAccount(%d): %v", number, err)
++		}
++	}
++	// accounts reads the orch account of the beam slug, empty for the prime, and the account of the tasks directly below it.
++	accounts := func(slug string) (orch, tasks string) {
++		t.Helper()
++		chain, err := hubgeom.TaskSettingChain(prime, slug)
++		if err != nil {
++			t.Fatalf("TaskSettingChain: %v", err)
++		}
++		// The beam has no board entry, so the chain takes its head for a task.
++		chain.Places[0].Entry = false
++		if orch, _, err = dobbyengine.LookupOrchAccount(chain); err != nil {
++			t.Fatalf("LookupOrchAccount: %v", err)
++		}
++		if tasks, _, err = dobbyengine.LookupTaskAccount(chain); err != nil {
++			t.Fatalf("LookupTaskAccount: %v", err)
++		}
++		return orch, tasks
++	}
++	_, tasksBefore := accounts("")
++
++	for _, step := range []struct {
++		value string
++		// wantWritten is the task account the set writes, empty for none.
++		wantWritten string
++	}{{value: "B", wantWritten: tasksBefore}, {value: "A"}} {
++		written, err := setPlaceAccount(prime, keeper, shuttleengine.WorktreePrime, step.value)
++		if err != nil || written != step.wantWritten {
++			t.Fatalf("setPlaceAccount(%q) = %q, %v; want the task account %q written", step.value, written, err, step.wantWritten)
++		}
++		if orch, tasks := accounts(""); orch != step.value || tasks != tasksBefore {
++			t.Errorf("after set %s: orch account = %q, tasks' account = %q; want %q and the tasks' earlier %q", step.value, orch, tasks, step.value, tasksBefore)
++		}
++	}
++
++	if _, err := setPlaceAccount(prime, keeper, shuttleengine.WorktreePrime, "C"); err == nil || !strings.Contains(err.Error(), "does not register") {
++		t.Errorf("setPlaceAccount(C) = %v; want the refusal of a number this machine does not register", err)
++	}
++	if orch, _ := accounts(""); orch != "A" {
++		t.Errorf("after the refused set: orch account = %q; want A unchanged", orch)
++	}
++
++	hubforge.AddPairWith(t, hub, "b", fabricengine.AddOptions{SkipPush: true, Beam: true})
++	beam, err := lymcwd.Resolve(hub.PairCodeWorktree("b"))
++	if err != nil {
++		t.Fatalf("resolve the beam: %v", err)
++	}
++	// The new pair starts from the prime's files, so the beam's own account is set and the task account it inherited removed.
++	for _, args := range [][]string{{"beam", "--set", "account=B"}, {"beam", "--unset", "task_account"}} {
++		var out bytes.Buffer
++		if code := clihelp.ExecuteIn(configcli.Command(), beam.WorktreePath(), &out, args); code != 0 {
++			t.Fatalf("lym config %v in the beam: %s", args, out.String())
++		}
++	}
++	beamKeeper, ok := shuttleengines.AccountKeeper(fabricengine.ConfigDirs(beam), hubgeom.EngineWorktree(beam))
++	if !ok {
++		t.Fatal("no engine keeps accounts in the beam")
++	}
++	written, err := setPlaceAccount(beam, beamKeeper, shuttleengine.WorktreeBeam, "A")
++	if err != nil || written != "B" {
++		t.Fatalf("setPlaceAccount(A) in the beam = %q, %v; want the task account B written", written, err)
++	}
++	if orch, tasks := accounts("b"); orch != "A" || tasks != "B" {
++		t.Errorf("the beam after set A: orch account = %q, tasks' account = %q; want A and B", orch, tasks)
++	}
++	if orch, tasks := accounts(""); orch != "A" || tasks != tasksBefore {
++		t.Errorf("the prime after the beam's set: orch account = %q, tasks' account = %q; want A and %q", orch, tasks, tasksBefore)
++	}
++}
+diff --git a/internal/claudecli/testmain_test.go b/internal/claudecli/testmain_test.go
+index 9073465b0..537592ed5 100644
+--- a/internal/claudecli/testmain_test.go
++++ b/internal/claudecli/testmain_test.go
+@@ -1,5 +1,6 @@
+-// testmain_test.go runs the package's tests under tmuxkit.Main,
+-// so every temp file lives in the process run directory.
++// testmain_test.go wires the package's test binary into the hermetic git test environment.
++// A hub fixture's git therefore never reads the operator's global gitconfig.
++// The tests run under tmuxkit.Main, so every temp file lives in the process run directory.
+ 
+ package claudecli
+ 
+@@ -7,9 +8,12 @@ import (
+ 	"os"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+ 
++// TestMain sets the hermetic git environment, then runs the tests under tmuxkit.Main.
+ func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
+ 	os.Exit(tmuxkit.Main(m))
+ }
+diff --git a/internal/dobbyengine/tasksetting.go b/internal/dobbyengine/tasksetting.go
+index 4e6fbf662..eb4b62295 100644
+--- a/internal/dobbyengine/tasksetting.go
++++ b/internal/dobbyengine/tasksetting.go
+@@ -190,6 +190,28 @@ func LookupOrchAccount(chain TaskSettingChain) (value, place string, err error)
+ 	return value, place, err
+ }
+ 
++// OwnTaskAccount returns the beam.task_account the own files of the prime's or a beam's worktree at anchor set, checked.
++// set is false when neither its worktree file nor its local file sets a non-empty value.
++// The lookup reads an empty value as unset.
++// A value the key does not take is refused, naming the file that set it.
++func OwnTaskAccount(anchor string) (value string, set bool, err error) {
++	value, _, set, err = fileTaskSetting(anchor, TaskAccountKey)
++	return value, set && value != "", err
++}
++
++// OwnAccountFile returns the own file of the prime's or a beam's worktree at anchor that decides key.
++// The key is AccountKey or TaskAccountKey.
++// The file is the local one when that holds the key, whatever the value, else the worktree file.
++// It is "" when neither holds the key.
++// A value the key does not take still names its file, and an error is a file that does not read.
++func OwnAccountFile(anchor, key string) (string, error) {
++	_, path, _, err := fileTaskSetting(anchor, key)
++	if path != "" {
++		return path, nil
++	}
++	return "", err
++}
++
+ // pinPlace names a task worktree's pin as the place an account was read from.
+ const pinPlace = "the account pin of the task's worktree on this machine"
+ 
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 9767e68b2..834e156e2 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -11,7 +11,7 @@ run_watch: "stops"  # per task: which changes of a task's run dobby mails the or
+ window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request
+ plan_ahead: true  # per task: whether dobby may start a released task before its dependencies land, once each one's plan is approved: true or false; only a task whose recipe waits for its dependencies at a Dependency-Await row and needs no Discussion starts so, and a dependency that itself started ahead of its own holds the task back; decided like beam.pull_request
+ gate_host: "auto"  # per task: where the gate's tier runs of the task's worktree go: auto (the machine expected to finish the run first, this one or a connected farm), local (this machine, never asking the farm) or farm (the farm's slots alone, and this machine while no farm is connected or when the tier cannot go to a farm); lym gate test --host overrides it for one call; decided like beam.pull_request
+-account: "auto"  # per task: the Claude account the worktree's sessions run under: auto (picked for each fresh session by the forecast, among the accounts the hub's letters map to on this machine) or a letter of claude.account_letters, such as B, which each machine maps to its own account number with claude.account_numbers; the prime's and a beam's own orch runs under its own value, else the nearest place above's; a task runs under its entry's account, else the nearest place's beam.task_account, else its beam.account, looked up at each launch, and a task's own beam.yaml never sets it; lym claude account set <letter> run in a task worktree pins that task to the letter on this machine, and set auto clears the pin
++account: "auto"  # per task: the Claude account the worktree's sessions run under: auto (picked for each fresh session by the forecast, among the accounts the hub's letters map to on this machine) or a letter of claude.account_letters, such as B, which each machine maps to its own account number with claude.account_numbers; the prime's and a beam's own orch runs under its own value, else the nearest place above's; a task runs under its entry's account, else the nearest place's beam.task_account, else its beam.account, looked up at each launch, and a task's own beam.yaml never sets it; lym claude account set <letter> run in a task worktree pins that task to the letter on this machine, and set auto clears the pin; run in the prime or a beam it sets this key there, keeping the tasks' account in task_account, and relaunches the orch on the new account
+ task_account: ""  # per task: the Claude account the tasks below this place run under, apart from beam.account, which then decides only this place's own orch: "" (the tasks follow beam.account), auto or a letter of claude.account_letters; set only in the prime's or a beam's beam.yaml, and refused in a board entry's run_settings, where a plain project or a task sets its tasks' account through its account field
+ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time, and under beam.autonomy true or full chases the orch about it in place of the notice; 0 sends neither
+ gate_hold_min: 90  # the minutes the gate-hold bound is for a holder with no tier or a tier with no gate.tiers.<tier>.timeout_min, and under beam.autonomy true or full the minutes of awake time a run's verify runs before dobby chases the orch about it; at least 1
+diff --git a/internal/orchcli/accountrenew_test.go b/internal/orchcli/accountrenew_test.go
+new file mode 100644
+index 000000000..af51eaaf4
+--- /dev/null
++++ b/internal/orchcli/accountrenew_test.go
+@@ -0,0 +1,191 @@
++// accountrenew_test.go drives the bring-up's check of a live orch's account and the move-account relaunch.
++// Both run over the start harness's fakes.
++
++package orchcli
++
++import (
++	"errors"
++	"os"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/orchengine"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// renewCall is one call of the fake renewal.
++type renewCall struct {
++	guid   string
++	always bool
++}
++
++// fakeRenewal wires h's renewal to answer renewal and err, and returns the calls it records.
++func fakeRenewal(h *startHarness, renewal shuttleengine.RunAccountRenewal, err error) *[]renewCall {
++	calls := &[]renewCall{}
++	h.cli.renewAccount = func(guid string, always bool) (shuttleengine.RunAccountRenewal, error) {
++		*calls = append(*calls, renewCall{guid: guid, always: always})
++		return renewal, err
++	}
++	return calls
++}
++
++// holdWatchLock holds watch.lock for the rest of the test, so the bring-up reads the watcher live.
++func holdWatchLock(t *testing.T, h *startHarness) {
++	t.Helper()
++	if err := os.MkdirAll(h.cli.paths.Dir, 0o755); err != nil {
++		t.Fatal(err)
++	}
++	held, err := lock.AcquireWriteLock(h.cli.paths.WatchLockPath)
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { _ = held.Release() })
++}
++
++// movedRenewal is a renewal that moved the run of the strand g1 onto account B.
++var movedRenewal = shuttleengine.RunAccountRenewal{
++	AccountRenewal: shuttleengine.AccountRenewal{Moved: true, Reason: "the run recorded no numbered account it launched under", Account: shuttleengine.AccountPick{Letter: "B", Number: 2}},
++	RunDir:         "/runs/g1",
++	SessionID:      "sess-1",
++}
++
++// checkResumedOntoRenewedRun fails unless the orch strand g1 was replaced by a resume of session from the renewed run.
++func checkResumedOntoRenewedRun(t *testing.T, h *startHarness, strand any, session string) {
++	t.Helper()
++	if len(h.starter.specs) != 1 || h.starter.specs[0].ResumeSessionID != session || h.starter.specs[0].ResumeRunDir != "/runs/g1" {
++		t.Errorf("started specs = %+v; want one resume of %s from /runs/g1", h.starter.specs, session)
++	}
++	if !slices.Equal(h.strands.removed, []string{"g1"}) || strand != "new-guid" || h.spawns != 1 {
++		t.Errorf("removed = %v, strand = %v, spawns = %d; want g1 removed, new-guid reported and one watcher spawned", h.strands.removed, strand, h.spawns)
++	}
++	if st := h.state(t); st.Strand != "new-guid" || st.SessionID != session {
++		t.Errorf("state = %+v; want strand new-guid on session %s", st, session)
++	}
++}
++
++// TestStart_LiveOrchAccountCheck pins what a bring-up does with a live orch strand by the check of its run's account.
++func TestStart_LiveOrchAccountCheck(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// watcher holds watch.lock, so the watcher reads live.
++		watcher bool
++		// recorded is the session the orch state holds for the strand, empty for none.
++		recorded    string
++		renewal     shuttleengine.RunAccountRenewal
++		renewErr    error
++		withdrawErr error
++		wantAction  string
++		// wantResumed is the session the strand was relaunched on from the renewed run, empty for no relaunch.
++		wantResumed string
++		wantWarning string
++		// wantFailed reports that the bring-up failed and put the run's account back.
++		wantFailed bool
++	}{
++		{name: "AFailedCheckWithADeadWatcherRelaunchesWithAResume", renewal: movedRenewal, wantAction: actionRelaunched, wantResumed: "sess-1"},
++		{name: "AFailedCheckUnderALiveWatcherRelaunchesWithAResume", watcher: true, renewal: movedRenewal, wantAction: actionRelaunched, wantResumed: "sess-1"},
++		{name: "TheRelaunchResumesTheSessionTheStateRecordsOverTheRunsOwn", recorded: "sess-cleared", renewal: movedRenewal, wantAction: actionRelaunched, wantResumed: "sess-cleared"},
++		{name: "ARelaunchThatFailsBeforeTheStrandGoesRestoresTheRunsAccount", renewal: movedRenewal, withdrawErr: errors.New("creel is down"), wantFailed: true},
++		{name: "APassingCheckLeavesTheOrchAlone", watcher: true, wantAction: actionAlreadyRunning},
++		{
++			name: "ACheckThatCannotBeMadeWarnsAndLeavesTheOrchAlone", renewErr: errors.New("claude.yaml does not load"),
++			wantAction: actionSpawnedWatcher, wantWarning: "claude.yaml does not load",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			h := newStartHarness(t, reedengine.StrandStatus{GUID: "g1", Name: "orch", Live: true})
++			saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "g1", SessionID: tt.recorded})
++			if tt.watcher {
++				holdWatchLock(t, h)
++			}
++			if tt.withdrawErr != nil {
++				h.creel.withdrawErrs = []error{tt.withdrawErr}
++			}
++			restored := 0
++			renewal := tt.renewal
++			renewal.Restore = func() error { restored++; return nil }
++			calls := fakeRenewal(h, renewal, tt.renewErr)
++
++			code, env := h.run(t)
++			if failed := code != 0; failed != tt.wantFailed || (!failed && env["action"] != tt.wantAction) {
++				t.Fatalf("exit = %d; env = %v; want action %q, a failure: %v", code, env, tt.wantAction, tt.wantFailed)
++			}
++			if want := []renewCall{{guid: "g1"}}; !slices.Equal(*calls, want) {
++				t.Errorf("renewals = %+v; want %+v", *calls, want)
++			}
++			if (restored == 1) != tt.wantFailed {
++				t.Errorf("restores = %d; want the run's account put back: %v", restored, tt.wantFailed)
++			}
++			if tt.wantResumed != "" {
++				checkResumedOntoRenewedRun(t, h, env["strand"], tt.wantResumed)
++			} else if len(h.starter.specs) != 0 || len(h.strands.removed) != 0 {
++				t.Errorf("starts = %d, removed = %v; want the orch left alone", len(h.starter.specs), h.strands.removed)
++			}
++			if warnings := warningText(env); !strings.Contains(warnings, tt.wantWarning) {
++				t.Errorf("warnings = %q; want them to hold %q", warnings, tt.wantWarning)
++			}
++		})
++	}
++}
++
++// TestMoveAccount pins the detached move's relaunch of the orch onto the account its setting resolves to now.
++func TestMoveAccount(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name       string
++		strand     reedengine.StrandStatus
++		renewal    shuttleengine.RunAccountRenewal
++		wantAction string
++		wantCalls  []renewCall
++		wantResume bool
++	}{
++		{
++			name:   "ALiveOrchIsRenewedWhateverItsCheckAndRelaunchedWithAResume",
++			strand: reedengine.StrandStatus{GUID: "g1", Name: "orch", Live: true}, renewal: movedRenewal,
++			wantAction: actionRelaunched, wantCalls: []renewCall{{guid: "g1", always: true}}, wantResume: true,
++		},
++		{
++			name:       "ALiveOrchOnTheAccountItsSettingResolvesToIsLeftAlone",
++			strand:     reedengine.StrandStatus{GUID: "g1", Name: "orch", Live: true},
++			wantAction: actionAlreadyRunning, wantCalls: []renewCall{{guid: "g1", always: true}},
++		},
++		{
++			name:       "AnOrchWithNoLiveStrandIsLeftToItsNextBringUp",
++			strand:     reedengine.StrandStatus{GUID: "g1", Name: "orch"},
++			wantAction: actionNotRunning,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			h := newStartHarness(t, tt.strand)
++			saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "g1"})
++			calls := fakeRenewal(h, tt.renewal, nil)
++
++			report, err := h.cli.moveAccount()
++			if err != nil || report.Action != tt.wantAction {
++				t.Fatalf("moveAccount() = %+v, %v; want action %q", report, err, tt.wantAction)
++			}
++			if !slices.Equal(*calls, tt.wantCalls) {
++				t.Errorf("renewals = %+v; want %+v", *calls, tt.wantCalls)
++			}
++			if tt.wantResume {
++				checkResumedOntoRenewedRun(t, h, report.Strand, "sess-1")
++			} else if len(h.starter.specs) != 0 || len(h.strands.removed) != 0 || h.spawns != 0 {
++				t.Errorf("starts = %d, removed = %v, spawns = %d; want the orch left alone", len(h.starter.specs), h.strands.removed, h.spawns)
++			}
++		})
++	}
++}
+diff --git a/internal/orchcli/cli.go b/internal/orchcli/cli.go
+index f09172dfc..e1381d829 100644
+--- a/internal/orchcli/cli.go
++++ b/internal/orchcli/cli.go
+@@ -151,6 +151,9 @@ type orchCLI struct {
+ 	// awaitRemoteControl reports whether the orch session sessionID records its remote control connecting past checkpoint.
+ 	// It waits a bounded time for the record.
+ 	awaitRemoteControl func(sessionID string, checkpoint int64) (bool, error)
++	// renewAccount moves the account record of the strand guid's run onto the account the orch's setting names now.
++	// Without always it moves only an account that fails the check against the setting; nil renews nothing.
++	renewAccount func(guid string, always bool) (shuttleengine.RunAccountRenewal, error)
+ }
+ 
+ // Command returns the cobra command tree for the orch module.
+@@ -199,7 +202,7 @@ Every verb runs from the hub's prime worktree or from a beam.`,
+ 	}
+ 
+ 	parent.AddCommand(c.statusCmd(), c.refreshCmd(), c.distillCmd(), c.withdrawCmd(), c.stopCmd(), c.rulesCmd(), c.watchCmd(), c.resumeContextCmd(),
+-		c.remoteControlOnCmd())
++		c.remoteControlOnCmd(), c.moveAccountCmd())
+ 	return parent
+ }
+ 
+@@ -284,6 +287,7 @@ func wireCLI(c *orchCLI, location *lymcwd.Location) error {
+ 	c.awaitRemoteControl = func(sessionID string, checkpoint int64) (bool, error) {
+ 		return c.runner.AwaitRemoteControl(orchEngine, sessionID, checkpoint)
+ 	}
++	c.renewAccount = c.runner.RenewAccount
+ 	c.spawnWatcher = c.spawnWatcherProcess
+ 	c.startLockWait = stopStartLockWait
+ 	c.sleep = time.Sleep
+diff --git a/internal/orchcli/doc.go b/internal/orchcli/doc.go
+index 38f230f3d..ad079db40 100644
+--- a/internal/orchcli/doc.go
++++ b/internal/orchcli/doc.go
+@@ -37,6 +37,23 @@
+ // A resume refused because this machine holds no transcript launches fresh, and the report's warnings say so.
+ // Any other failed resume fails the start, which launches nothing fresh.
+ //
++// # The orch's account
++//
++// A `BeamUp` that finds the orch strand alive checks the account its run launched under against the orch's setting.
++// Under a letter the launched number must be the letter's; under `auto` the account must be usable.
++// A run that recorded no account, or `default`, fails.
++// A failed check relaunches the orch with a resume on the account the setting resolves to now, carrying the transcript.
++// A relaunch that fails with the orch still running puts the run's account back.
++// The run of a dead strand is checked the same way before the resume.
++// That holds for a strand still listed and recorded in the orch state.
++// A check that cannot be made is a warning, and the bring-up goes on with the account the run records.
++// The watcher's own restart takes `start.lock`, and does nothing when its strand was replaced or removed meanwhile.
++// A refresh or distill keeps the session's process, so the account reaches the orch only at its next launch.
++// `StartAccountMove` starts the hidden `move-account` verb detached, for a change of the orch's account setting.
++// The verb waits for the process that started it to exit.
++// It then relaunches the live orch under `start.lock` whenever the orch's setting resolves to another account.
++// An orch with no live strand is left to its next bring-up.
++//
+ // # The cycle request
+ //
+ // `refresh` and `distill` write a request marker the watcher acts on at the session's next idle moment.
+diff --git a/internal/orchcli/moveaccount.go b/internal/orchcli/moveaccount.go
+new file mode 100644
+index 000000000..7988303e5
+--- /dev/null
++++ b/internal/orchcli/moveaccount.go
+@@ -0,0 +1,145 @@
++// moveaccount.go implements the hidden `move-account` orch verb and its detached start.
++// A change of the account setting of the prime or a beam starts it,
++// so the orch's relaunch outlives the session that changed the setting, which may be the orch itself.
++
++package orchcli
++
++import (
++	"fmt"
++	"os"
++	"strconv"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/spf13/cobra"
++)
++
++// afterPIDFlag names the process the move waits to exit before it relaunches anything.
++const afterPIDFlag = "after-pid"
++
++// moveAccountWaitCap bounds the move's wait for the process that started it to exit.
++const moveAccountWaitCap = 30 * time.Second
++
++// moveAccountWaitTick is how often the move reads whether that process is gone.
++const moveAccountWaitTick = 200 * time.Millisecond
++
++// actionNotRunning is the move's report action when no live orch strand is listed, so nothing was relaunched.
++const actionNotRunning = "not-running"
++
++// StartAccountMove starts `<lym> orch move-account` detached in the worktree at location.
++// The child's output is appended to the orch's watch log.
++// The child waits for the process afterPID to exit.
++// It then relaunches the orch with a resume when its setting resolves to another account than it runs on.
++// StartAccountMove returns once the child has started.
++// It is a no-op under `go test`, since the running binary there is the test binary.
++func StartAccountMove(location *lymcwd.Location, afterPID int) error {
++	if testing.Testing() {
++		return nil
++	}
++	paths := orchPaths(location)
++	if err := os.MkdirAll(paths.Dir, 0o755); err != nil {
++		return fmt.Errorf("orch: create %s: %w", paths.Dir, err)
++	}
++	pid, err := startDetached(location.AnchorPath(), paths.WatchLogPath, "orch", "move-account", "--"+afterPIDFlag, strconv.Itoa(afterPID))
++	if err != nil {
++		return fmt.Errorf("orch: start the orch's move to its new account: %w", err)
++	}
++	logger.Info("orch: spawned the detached move of the orch to its new account", "pid", pid, "log", paths.WatchLogPath)
++	return nil
++}
++
++// moveAccountCmd builds the hidden `move-account` subcommand, which StartAccountMove launches detached.
++func (c *orchCLI) moveAccountCmd() *cobra.Command {
++	var afterPID int
++	cmd := &cobra.Command{
++		Use:         "move-account",
++		Short:       "relaunch the orch with a resume on the account its setting resolves to now",
++		Hidden:      true,
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
++		Long: `move-account waits for the --after-pid process to exit, then relaunches the live
++orch strand with a resume on the account the orch's beam.account resolves to now,
++carrying the session's transcript there. An orch already on that account, or with
++no live strand, is left alone. lym claude account set starts it detached.`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			out := cmd.OutOrStdout()
++			awaitExit(afterPID, c.sleep)
++			report, err := c.moveAccount()
++			if err != nil {
++				clihelp.SetExit(cmd.Context(), output.Err(out, err.Error()))
++				return nil
++			}
++			clihelp.SetExit(cmd.Context(), output.Ok(out, map[string]any{"action": report.Action, "strand": report.Strand, "warnings": report.Warnings}))
++			return nil
++		},
++	}
++	cmd.Flags().IntVar(&afterPID, afterPIDFlag, 0, "the process to wait for before relaunching, the verb that started the move")
++	return cmd
++}
++
++// awaitExit waits until the process pid is gone, for at most moveAccountWaitCap; a pid of 0 waits for nothing.
++func awaitExit(pid int, sleep func(time.Duration)) {
++	for waited := time.Duration(0); pid > 0 && waited < moveAccountWaitCap && proc.IsAlive(pid); waited += moveAccountWaitTick {
++		sleep(moveAccountWaitTick)
++	}
++}
++
++// moveAccount relaunches the live orch with a resume on the account its setting resolves to now.
++// It holds start.lock while it does.
++// An orch on that account already is left alone.
++// An orch with no live strand is left to its next bring-up.
++// That bring-up checks the run of the strand the orch state records, when still listed, before it resumes it;
++// with no strand listed it resumes on the recorded account, and the bring-up after it checks it.
++// A renewal that fails is an error.
++func (c *orchCLI) moveAccount() (BeamUpReport, error) {
++	report := BeamUpReport{Worktree: c.location.WorktreeName}
++	if err := os.MkdirAll(c.paths.Dir, 0o755); err != nil {
++		return report, fmt.Errorf("orch: create %s: %w", c.paths.Dir, err)
++	}
++	startLock, err := lock.AcquireWriteLock(c.paths.StartLockPath)
++	if err != nil {
++		return report, err
++	}
++	defer func() { _ = startLock.Release() }()
++
++	strands, err := c.strands.Strands()
++	if err != nil {
++		return report, err
++	}
++	strand, listed, err := soleOrchStrand(strands)
++	if err != nil {
++		return report, err
++	}
++	if !listed || !strand.Live {
++		report.Action = actionNotRunning
++		return report, nil
++	}
++	report.Strand = strand.GUID
++	source, err := c.renewOrchAccount(strand, true, &report)
++	if err != nil {
++		return report, err
++	}
++	if source == "" {
++		// With nothing relaunched, a warning can only be the renewal's failure.
++		if len(report.Warnings) > 0 {
++			return report, fmt.Errorf("orch: the orch was not moved: %s", strings.Join(report.Warnings, "; "))
++		}
++		report.Action = actionAlreadyRunning
++		return report, nil
++	}
++	if err := c.spawnWatcher(); err != nil {
++		return report, err
++	}
++	report.Action, report.PromptSource = actionRelaunched, source
++	return report, nil
++}
+diff --git a/internal/orchcli/moveaccount_integration_test.go b/internal/orchcli/moveaccount_integration_test.go
+new file mode 100644
+index 000000000..254466367
+--- /dev/null
++++ b/internal/orchcli/moveaccount_integration_test.go
+@@ -0,0 +1,134 @@
++// moveaccount_integration_test.go drives the move of an orch to another account across real boundaries:
++// the wait for a real process to exit, and the renewal of a recorded run through a hub's wired receiver.
++
++package orchcli
++
++import (
++	"bytes"
++	"encoding/json"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"runtime"
++	"strconv"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/orchengine"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestMoveAccountVerb_RelaunchesOnlyOnceTheStartingProcessHasExited(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := newStartHarness(t, reedengine.StrandStatus{GUID: "g1", Name: "orch", Live: true})
++	saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "g1"})
++	fakeRenewal(h, movedRenewal, nil)
++	// The starting process lives until its standard input closes, which the verb's first wait does.
++	caller := exec.Command("cat")
++	if runtime.GOOS == "windows" {
++		caller = exec.Command("cmd", "/c", "more")
++	}
++	stdin, err := caller.StdinPipe()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := caller.Start(); err != nil {
++		t.Fatal(err)
++	}
++	exited := false
++	startsBeforeExit := -1
++	exit := func() {
++		if exited {
++			return
++		}
++		exited = true
++		if err := stdin.Close(); err != nil {
++			t.Error(err)
++		}
++		if err := caller.Wait(); err != nil {
++			t.Error(err)
++		}
++	}
++	t.Cleanup(exit)
++	h.onSleep = func() {
++		if !exited {
++			startsBeforeExit = len(h.starter.specs)
++			exit()
++		}
++	}
++
++	var out bytes.Buffer
++	code := clihelp.Execute(h.cli.moveAccountCmd(), &out, []string{"--" + afterPIDFlag, strconv.Itoa(caller.Process.Pid)})
++
++	if code != 0 || !strings.Contains(out.String(), actionRelaunched) {
++		t.Fatalf("move-account exit = %d, output %s; want a relaunch", code, out.String())
++	}
++	if startsBeforeExit != 0 || len(h.starter.specs) != 1 {
++		t.Errorf("starts while the starting process lived = %d, in all = %d; want 0 and 1", startsBeforeExit, len(h.starter.specs))
++	}
++}
++
++// TestWiredRenewal_MovesARunRecordedOnTheDefaultAccount pins the renewal a hub's wired orch runs over a recorded run.
++// It changes the home and state directories, which are process-global, so it does not run in parallel.
++func TestWiredRenewal_MovesARunRecordedOnTheDefaultAccount(t *testing.T) {
++	tiergate.Require(t, 1)
++	home := t.TempDir()
++	t.Setenv("HOME", home)
++	t.Setenv("XDG_STATE_HOME", t.TempDir())
++	if err := accountkit.SeedLoggedInAccount(home); err != nil {
++		t.Fatal(err)
++	}
++	location := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."}).Location
++	keeper, ok := shuttleengines.AccountKeeper(fabricengine.ConfigDirs(location), hubgeom.EngineWorktree(location))
++	if !ok {
++		t.Fatal("no engine keeps accounts")
++	}
++	if err := keeper.RegisterAccount(1); err != nil {
++		t.Fatalf("RegisterAccount(1): %v", err)
++	}
++	c := &orchCLI{}
++	if err := wireCLI(c, location); err != nil {
++		t.Fatalf("wireCLI: %v", err)
++	}
++	runDir := filepath.Join(shuttleengine.RunDirRoot(c.shuttleCfg, location.AnchorPath()), "run-1")
++	if err := os.MkdirAll(runDir, 0o755); err != nil {
++		t.Fatal(err)
++	}
++	record, err := json.Marshal(shuttleengine.RunState{RunID: "run-1", StrandGUID: "g1", SessionID: "sess-1", Engine: "claude"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	accountPath := filepath.Join(runDir, "account.json")
++	for path, content := range map[string][]byte{
++		filepath.Join(runDir, "run.json"): record,
++		accountPath:                       []byte(`{"account":"default"}`),
++	} {
++		if err := os.WriteFile(path, content, 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++
++	renewal, err := c.renewAccount("g1", false)
++
++	if err != nil || !renewal.Moved || renewal.Account.Number != 1 || renewal.RunDir != runDir || renewal.SessionID != "sess-1" {
++		t.Fatalf("renewAccount(g1) = %+v, %v; want a move to account 1 of session sess-1 in %s", renewal, err, runDir)
++	}
++	moved, err := os.ReadFile(accountPath)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var launched map[string]string
++	if err := json.Unmarshal(moved, &launched); err != nil || launched["account"] != "1" {
++		t.Errorf("account.json = %s, %v; want account 1", moved, err)
++	}
++}
+diff --git a/internal/orchcli/spawn.go b/internal/orchcli/spawn.go
+index 9538851b7..2a2af78b4 100644
+--- a/internal/orchcli/spawn.go
++++ b/internal/orchcli/spawn.go
+@@ -1,6 +1,7 @@
+-// spawn.go holds the production watcher spawn.
+-// It starts the detached `lym orch watch` child that `start` launches,
+-// so the handoff cycle outlives the command that began it.
++// spawn.go starts the orch's detached lym children:
++// the `lym orch watch` watcher that `start` launches,
++// and the `lym orch move-account` relaunch an account change hands off.
++// Each outlives the command that began it.
+ 
+ package orchcli
+ 
+@@ -22,27 +23,37 @@ func (c *orchCLI) spawnWatcherProcess() error {
+ 	if testing.Testing() {
+ 		return nil
+ 	}
++	pid, err := startDetached(c.location.AnchorPath(), c.paths.WatchLogPath, "orch", "watch")
++	if err != nil {
++		return fmt.Errorf("orch: start watcher: %w", err)
++	}
++	logger.Info("orch: spawned detached watcher", "pid", pid, "log", c.paths.WatchLogPath)
++	return nil
++}
++
++// startDetached starts `<lym> args...` detached in dir and returns its pid.
++// The child's output is appended to the log at logPath.
++// The child is reaped in the background, so one that exits while this process lives is not left a zombie.
++func startDetached(dir, logPath string, args ...string) (int, error) {
+ 	exe, err := selfexec.LymBinary()
+ 	if err != nil {
+-		return fmt.Errorf("orch: resolve executable: %w", err)
++		return 0, fmt.Errorf("resolve executable: %w", err)
+ 	}
+-	logFile, err := os.OpenFile(c.paths.WatchLogPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
++	logFile, err := os.OpenFile(logPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+ 	if err != nil {
+-		return fmt.Errorf("orch: open watch log: %w", err)
++		return 0, fmt.Errorf("open log %s: %w", logPath, err)
+ 	}
+-	cmd := exec.Command(exe, "orch", "watch")
+-	cmd.Dir = c.location.AnchorPath()
++	cmd := exec.Command(exe, args...)
++	cmd.Dir = dir
+ 	cmd.Stdout = logFile
+ 	cmd.Stderr = logFile
+ 	proc.Detach(cmd)
+ 	if err := cmd.Start(); err != nil {
+ 		_ = logFile.Close()
+-		return fmt.Errorf("orch: start watcher: %w", err)
++		return 0, err
+ 	}
+-	logger.Info("orch: spawned detached watcher", "pid", cmd.Process.Pid, "log", c.paths.WatchLogPath)
+ 	// The child holds its own duplicated descriptor from Start.
+ 	_ = logFile.Close()
+-	// Reap the child in the background so a watcher that exits while this process lives is not left a zombie.
+ 	go func() { _ = cmd.Wait() }()
+-	return nil
++	return cmd.Process.Pid, nil
+ }
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index 50fdf477e..3351a103d 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -656,8 +656,13 @@ func relayStarter(location *lymcwd.Location, beam bool) func() (slackengine.Star
+ 
+ // startOrch leaves one live orchestrator strand and one watcher bound to it.
+ // It reports the orch's part of the bring-up.
+-// A live strand with a live watcher is left alone, a live strand with a dead watcher gets a watcher,
+-// and a missing or dead strand is relaunched under a withdraw round on each side.
++// The run's account of a live strand is checked against the orch's setting.
++// A strand that passes is left running.
++// It gets a watcher when its watcher is dead.
++// A strand that fails is relaunched with a resume, whatever its watcher.
++// The resume runs on the account the setting resolves to now.
++// A missing or dead strand is relaunched under a withdraw round on each side.
++// The run of a dead strand is checked before the resume when the strand is still listed and recorded in the orch state.
+ // note joins the prompt of a fresh launch.
+ func (c *orchCLI) startOrch(note string) (BeamUpReport, error) {
+ 	var report BeamUpReport
+@@ -684,6 +689,12 @@ func (c *orchCLI) startOrch(note string) (BeamUpReport, error) {
+ 	report.Strand = strand.GUID
+ 	switch orchengine.DecideStart(strandLive, watcherLive) {
+ 	case orchengine.StartRelaunch:
++		// The resume takes the account the run records, so the run the state resumes is checked first.
++		if hasStrand && st.Strand == strand.GUID {
++			if renewal := c.renewRunAccount(strand.GUID, false, "the orch resumes on the account its run recorded", &report); renewal.Moved {
++				st.RunDir = renewal.RunDir
++			}
++		}
+ 		_, source, err := c.relaunchStrand(st, strand, hasStrand, note, false, &report)
+ 		if err != nil {
+ 			return report, err
+@@ -696,16 +707,35 @@ func (c *orchCLI) startOrch(note string) (BeamUpReport, error) {
+ 		if err := c.adoptListedStrand(st, strand); err != nil {
+ 			return report, err
+ 		}
++		source, err := c.renewOrchAccount(strand, false, &report)
++		if err != nil {
++			return report, err
++		}
+ 		logger.Info("orch: restarted a dead watcher", "strandGUID", strand.GUID, "previousExit", st.WatcherExit)
+ 		if err := c.spawnWatcher(); err != nil {
+ 			return report, err
+ 		}
+ 		report.Action = actionSpawnedWatcher
++		if source != "" {
++			report.Action, report.PromptSource = actionRelaunched, source
++		}
+ 	default:
+ 		if err := c.adoptListedStrand(st, strand); err != nil {
+ 			return report, err
+ 		}
++		source, err := c.renewOrchAccount(strand, false, &report)
++		if err != nil {
++			return report, err
++		}
+ 		report.Action = actionAlreadyRunning
++		if source != "" {
++			// The live watcher follows the new strand, or exits had it read the old one gone;
++			// a second watcher exits when the first is live.
++			if err := c.spawnWatcher(); err != nil {
++				return report, err
++			}
++			report.Action, report.PromptSource = actionRelaunched, source
++		}
+ 	}
+ 	if watcherLive && st.WatcherStopping {
+ 		report.WatcherStopping = true
+@@ -714,6 +744,70 @@ func (c *orchCLI) startOrch(note string) (BeamUpReport, error) {
+ 	return report, nil
+ }
+ 
++// renewOrchAccount relaunches the live orch strand with a resume when the account its run launched under must move.
++// Without always it moves only an account that fails the check against the orch's setting;
++// with always it moves whenever the setting resolves to another account now.
++// The resume carries the session's transcript to the new account, as the relaunch after a usage limit does.
++// It returns the relaunch's prompt source, empty when it relaunched nothing.
++// A renewal that fails leaves the orch running on its account and adds a warning to report.
++// A relaunch that fails with the orch still on its old account puts the run's account record back,
++// so the next check finds the orch where it runs.
++func (c *orchCLI) renewOrchAccount(strand reedengine.StrandStatus, always bool, report *BeamUpReport) (string, error) {
++	renewal := c.renewRunAccount(strand.GUID, always, "the orch runs on as it is", report)
++	if !renewal.Moved {
++		return "", nil
++	}
++	st, err := orchengine.LoadState(c.paths)
++	if err != nil {
++		return "", c.restoreRunAccount(strand.GUID, renewal, err)
++	}
++	// A refresh or distill gives the same process a new session, which only the orch state records.
++	// The run's session stands in when the state holds no session of this strand.
++	if st.Strand != strand.GUID || st.SessionID == "" {
++		st.SessionID = renewal.SessionID
++	}
++	st.RunDir = renewal.RunDir
++	logger.Info("orch: relaunching the orch on another account", "strandGUID", strand.GUID, "account", renewal.Account.Number, "reason", renewal.Reason)
++	_, source, err := c.relaunchStrand(st, strand, true, "", false, report)
++	if err != nil {
++		return "", c.restoreRunAccount(strand.GUID, renewal, err)
++	}
++	return source, nil
++}
++
++// renewRunAccount renews the account the run of the strand guid launched under.
++// A receiver with no renewal wired moves nothing.
++// A renewal that fails moves nothing and adds a warning to report, where onFailure says what then happens to the orch.
++func (c *orchCLI) renewRunAccount(guid string, always bool, onFailure string, report *BeamUpReport) shuttleengine.RunAccountRenewal {
++	if c.renewAccount == nil {
++		return shuttleengine.RunAccountRenewal{}
++	}
++	renewal, err := c.renewAccount(guid, always)
++	if err != nil {
++		logger.Warn("orch: the orch's account was not renewed", "strandGUID", guid, "cause", err)
++		report.Warnings = append(report.Warnings, fmt.Sprintf("the orch's account was not checked against its setting (%v), so %s; way forward: fix the cause it names, then run `lym beam start`", err, onFailure))
++		return shuttleengine.RunAccountRenewal{}
++	}
++	return renewal
++}
++
++// restoreRunAccount puts back the account record renewal moved, unless the strand guid no longer runs.
++// A listing that fails leaves that open, so the record goes back then too.
++// It returns cause, joined with any failure of the listing or the restore.
++func (c *orchCLI) restoreRunAccount(guid string, renewal shuttleengine.RunAccountRenewal, cause error) error {
++	strands, listErr := c.strands.Strands()
++	if listErr == nil {
++		if strand, listed := trackedStrand(strands, guid); !listed || !strand.Live {
++			return cause
++		}
++	}
++	var restoreErr error
++	if renewal.Restore != nil {
++		restoreErr = renewal.Restore()
++	}
++	return errors.Join(cause, listErr, restoreErr)
++}
++
+ // soleOrchStrand returns the orch strand among strands and whether one is listed.
+ // It refuses a listing that names more than one.
+ func soleOrchStrand(strands []reedengine.StrandStatus) (strand reedengine.StrandStatus, listed bool, err error) {
+diff --git a/internal/orchcli/status.go b/internal/orchcli/status.go
+index 6901fd398..d03e3538d 100644
+--- a/internal/orchcli/status.go
++++ b/internal/orchcli/status.go
+@@ -69,12 +69,13 @@ func statusFields(st orchengine.State, cfg orchengine.Config, strand reedengine.
+ 	}
+ }
+ 
+-// errStartLockHeld reports that start.lock is held by a running start or stop, which leaves the restart to it.
++// errStartLockHeld reports that start.lock is held by a running start, stop or orch relaunch.
++// The restart is left to that holder.
+ var errStartLockHeld = errors.New("orch: start.lock is held")
+ 
+ // startLockHeldHint is the status envelope's hint for a live strand with no watcher.
+ // It is set when the restart was skipped because start.lock is held.
+-const startLockHeldHint = "a `lym beam start` or `lym orch stop` is running; rerun `lym orch status` once it ends, or run `lym beam start`"
++const startLockHeldHint = "a `lym beam start`, a `lym orch stop` or an orch relaunch is running; rerun `lym orch status` once it ends, or run `lym beam start`"
+ 
+ // restartWatcher spawns a watcher for the recorded orch strand under start.lock and reports whether it did.
+ // It restarts nothing and returns errStartLockHeld when another process holds start.lock.
+@@ -165,8 +166,8 @@ the request waits for the resume. "lym orch withdraw" removes a pending request.
+ A live strand whose watcher is dead gets a new watcher from status, spawned under
+ start.lock so it never races a start or a stop; watcher_restarted is true only
+ when this call spawned one, and watcher_live keeps what the probe found. While a
+-start or stop holds the lock nothing is restarted and a hint says to rerun
+-status. A dead strand gets no watcher: "lym beam start" relaunches strand and
++start, a stop or an orch relaunch holds the lock nothing is restarted and a hint
++says to rerun status. A dead strand gets no watcher: "lym beam start" relaunches strand and
+ watcher together. strand_elsewhere names the session:window of the strand's pane
+ when it sits in another session of reed's server, empty otherwise.
+ strand_down names why the strand is not live, empty while it is:
+diff --git a/internal/orchcli/stop.go b/internal/orchcli/stop.go
+index 63ee664e6..991d220f2 100644
+--- a/internal/orchcli/stop.go
++++ b/internal/orchcli/stop.go
+@@ -18,7 +18,7 @@ import (
+ )
+ 
+ // stopStartLockWait bounds how long `stop` waits for start.lock.
+-// A bring-up holds start.lock across its origin reconcile and session launch.
++// A bring-up holds start.lock across its origin reconcile and session launch, and an orch relaunch across its launch.
+ const stopStartLockWait = time.Minute
+ 
+ // BeamDownReport records what one BeamDown stopped.
+@@ -93,7 +93,7 @@ func (c *orchCLI) endLiveDobby(report *BeamDownReport) error {
+ // stopOrch removes the recorded orchestrator strand when reed tracks it.
+ // It holds start.lock for the removal, so a status restart never binds a watcher to a strand being removed.
+ // An untracked or unrecorded strand reports removed false; strand is the one the orch state records.
+-// It waits for a running bring-up up to startLockWait, then refuses naming the lock.
++// It waits for a running bring-up or orch relaunch up to startLockWait, then refuses naming the lock.
+ func (c *orchCLI) stopOrch() (removed bool, strand string, err error) {
+ 	if err := os.MkdirAll(c.paths.Dir, 0o755); err != nil {
+ 		return false, "", fmt.Errorf("orch: create %s: %w", c.paths.Dir, err)
+@@ -103,7 +103,7 @@ func (c *orchCLI) stopOrch() (removed bool, strand string, err error) {
+ 		return false, "", err
+ 	}
+ 	if !acquired {
+-		return false, "", fmt.Errorf("orch: start.lock (%s) is still held by a running `lym beam start`; way forward: rerun `lym orch stop` once it ends", c.paths.StartLockPath)
++		return false, "", fmt.Errorf("orch: start.lock (%s) is still held by a running `lym beam start` or orch relaunch; way forward: rerun `lym orch stop` once it ends", c.paths.StartLockPath)
+ 	}
+ 	defer func() { _ = startLock.Release() }()
+ 
+@@ -134,7 +134,8 @@ or unrecorded strand reports removed: false rather than an error. The watcher
+ exits on its own once the strand is gone, and the next start resumes the
+ recorded session. stop holds start.lock around the removal, so a status
+ restart (watcher_restarted) never binds a watcher to a strand stop is removing;
+-it waits for a running start up to a minute, then refuses and names the lock.`,
++it waits for a running start or orch relaunch up to a minute, then refuses and
++names the lock.`,
+ 		Args: cobra.NoArgs,
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+diff --git a/internal/orchcli/watch.go b/internal/orchcli/watch.go
+index 29dcb411e..53c049a7c 100644
+--- a/internal/orchcli/watch.go
++++ b/internal/orchcli/watch.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+@@ -180,6 +181,35 @@ func reapInheritedChildren() {
+ 	}
+ }
+ 
++// restartForWatcher runs the watcher's restart of the orch session asked records, under start.lock.
++// It returns the state the watcher goes on with.
++// Whoever held the lock first may have replaced or removed the strand of asked;
++// then nothing is relaunched, and the persisted state is returned.
++func (c *orchCLI) restartForWatcher(asked orchengine.State, fresh bool) (orchengine.State, error) {
++	startLock, err := lock.AcquireWriteLock(c.paths.StartLockPath)
++	if err != nil {
++		return asked, err
++	}
++	defer func() { _ = startLock.Release() }()
++
++	persisted, err := orchengine.LoadState(c.paths)
++	if err != nil {
++		return asked, err
++	}
++	strands, err := c.strands.Strands()
++	if err != nil {
++		return asked, err
++	}
++	if _, listed := trackedStrand(strands, asked.Strand); !listed || persisted.Strand != asked.Strand {
++		logger.Info("orch: the watcher's restart is dropped, since its strand was replaced or removed", "strandGUID", asked.Strand, "persistedStrandGUID", persisted.Strand)
++		return persisted, nil
++	}
++	if _, err := c.relaunchOrch(asked, fresh); err != nil {
++		return asked, err
++	}
++	return orchengine.LoadState(c.paths)
++}
++
+ // watchCmd builds the `watch` subcommand, hidden because start launches it and an operator never needs to.
+ func (c *orchCLI) watchCmd() *cobra.Command {
+ 	return &cobra.Command{
+@@ -251,12 +281,7 @@ A second watcher finding the first alive reports already_running and exits.`,
+ 				},
+ 			})
+ 			relaunch := func(fresh bool) func(orchengine.State) (orchengine.State, error) {
+-				return func(st orchengine.State) (orchengine.State, error) {
+-					if _, err := c.relaunchOrch(st, fresh); err != nil {
+-						return st, err
+-					}
+-					return orchengine.LoadState(c.paths)
+-				}
++				return func(st orchengine.State) (orchengine.State, error) { return c.restartForWatcher(st, fresh) }
+ 			}
+ 			watcher.WatchRestart(orchengine.OrchRestart{Resume: relaunch(false), Fresh: relaunch(true)})
+ 			watcher.WatchBinary(selfexec.New().Check)
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index fe1a86a12..c8f99b60f 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -228,7 +228,8 @@
+ // The first turn end that is not a usage limit clears the record and releases the hold.
+ //
+ // A watcher told a `WatchRestart` asks Session.SwitchAccountOnLimit first and calls OrchRestart.Resume on a switch.
+-// A refused resume calls OrchRestart.Fresh; a failed restart has removed the old strand and ends the watcher.
++// A refused resume calls OrchRestart.Fresh; a failed restart ends the watcher.
++// A restart whose strand was replaced or removed meanwhile launches nothing.
+ //
+ // # Binary re-exec
+ //
+diff --git a/internal/orchengine/restart.go b/internal/orchengine/restart.go
+index db6218288..69aa4ee85 100644
+--- a/internal/orchengine/restart.go
++++ b/internal/orchengine/restart.go
+@@ -11,8 +11,10 @@ import (
+ )
+ 
+ // OrchRestart holds the two restarts a watcher may run over the orch's session.
+-// Each is given the watcher's current state and returns the state it saved on the new strand.
+-// A restart removes the old strand before it launches, so a failed one leaves no strand to go on with.
++// Each is given the watcher's current state and returns the state the watcher goes on with.
++// That is the state it saved on the new strand.
++// A restart whose strand was replaced or removed meanwhile launches nothing and returns the persisted state.
++// A restart removes the old strand before it launches, so after a failed one there may be no strand to go on with.
+ type OrchRestart struct {
+ 	// Resume relaunches the orch's recorded session, under the account the worktree now resolves to.
+ 	Resume func(State) (State, error)
+@@ -56,11 +58,11 @@ func (w *Watcher) restartOnTurnEnd(st State, limit shuttleengine.UsageLimit, tur
+ 	}
+ 	next, err := run(st)
+ 	if err != nil {
+-		logger.Warn("orch: restarting the orch's session failed after its old strand was removed; the watcher ends; way forward: run `lym beam start`",
++		logger.Warn("orch: restarting the orch's session failed; the watcher ends; way forward: run `lym beam start`",
+ 			"strandGUID", st.Strand, "mode", mode, "cause", err)
+ 		st.WatcherExit = fmt.Sprintf("restart failed: %v", err)
+ 		return true, true, w.save(st)
+ 	}
+-	logger.Info("orch: restarted the orch's session", "mode", mode, "previousStrandGUID", st.Strand, "strandGUID", next.Strand)
++	logger.Info("orch: the restart of the orch's session is done", "mode", mode, "previousStrandGUID", st.Strand, "strandGUID", next.Strand)
+ 	return true, false, nil
+ }
+diff --git a/internal/shuttleengine/accountkeeper.go b/internal/shuttleengine/accountkeeper.go
+index 3273000a7..4456eaf26 100644
+--- a/internal/shuttleengine/accountkeeper.go
++++ b/internal/shuttleengine/accountkeeper.go
+@@ -44,6 +44,16 @@ type AccountKeeper interface {
+ 	// A value that lets the engine pick resolves to the account a fresh session would take now.
+ 	// It writes no worktree's account, and a non-nil error names why the value resolves to none and the way forward.
+ 	ResolveAccount(value string) (AccountPick, error)
++	// RenewLaunchedAccount moves runDir's record of its launched account onto the account the setting names now.
++	// A resume of the run then runs on that account, carrying the session's transcript there.
++	// Unless always is set, it first checks the launched account against the setting and moves nothing when the check passes:
++	// under a letter, the launched number must be the letter's number on this machine;
++	// under the value that lets the engine pick, the launched account must be usable.
++	// A usable account is one the hub's letters map to that is registered, holds a login and is blocked by no usage limit.
++	// A run that recorded no account, or one an older build named otherwise, fails the check.
++	// A fresh resolution that names the account the run launched under moves nothing either.
++	// A non-nil error names why the setting resolves to no account and the way forward, and nothing is moved.
++	RenewLaunchedAccount(runDir string, always bool) (AccountRenewal, error)
+ 	// HubLetters returns the letters the hub names its accounts by, in order.
+ 	// listed reports that the hub sets its own list; without one the letters are those whose accounts this machine registers.
+ 	HubLetters() (letters []string, listed bool, err error)
+@@ -107,6 +117,28 @@ type AccountReservation struct {
+ 	Forecast string
+ }
+ 
++// AccountRenewal is the outcome of renewing the account a run launched under.
++type AccountRenewal struct {
++	// Moved reports that the run's record now names another account, which a resume of the run takes.
++	Moved bool
++	// Reason says why the launched account failed the check; empty when it passed or no check ran.
++	Reason string
++	// Account is the account the record was moved to; zero when nothing moved.
++	Account AccountPick
++	// Restore puts the run's record and the worktree's account back as they were before the move; nil when nothing moved.
++	// It serves a caller whose resume of the run never replaced the session still running on the old account.
++	Restore func() error
++}
++
++// RunAccountRenewal is the renewal of the account one run launched under, with what a resume of the run names.
++type RunAccountRenewal struct {
++	AccountRenewal
++	// RunDir is the run's directory, whose record names the account a resume of the run takes.
++	RunDir string
++	// SessionID is the session the run records, which a resume continues.
++	SessionID string
++}
++
+ // AccountCandidate is one account in the order an auto pick takes them.
+ type AccountCandidate struct {
+ 	// Number is the account's number.
+diff --git a/internal/shuttleengine/claudeengine/accountrenew.go b/internal/shuttleengine/claudeengine/accountrenew.go
+new file mode 100644
+index 000000000..919dfed6b
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/accountrenew.go
+@@ -0,0 +1,140 @@
++// accountrenew.go renews, for the Claude engine, the account a run launched under.
++// It checks that account against the told worktree's setting.
++// It moves the run's record onto the account the setting resolves to now.
++
++package claudeengine
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"runtime"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// RenewLaunchedAccount implements shuttleengine.AccountKeeper.
++// The setting is read under the pin of the worktree's row.
++// The fresh resolution settles the row as a launch would, but records an auto pick only when the run moves.
++// It refuses an engine told no worktree.
++func (c *Claude) RenewLaunchedAccount(runDir string, always bool) (shuttleengine.AccountRenewal, error) {
++	if _, err := c.loadAccountConfig(); err != nil {
++		return shuttleengine.AccountRenewal{}, err
++	}
++	if c.worktree.Name == "" || c.worktree.AccountDir == "" {
++		return shuttleengine.AccountRenewal{}, errNoWorktreeTold
++	}
++	launched, recorded, err := readLaunchedAccount(runDir)
++	if err != nil {
++		return shuttleengine.AccountRenewal{}, fmt.Errorf("claudeengine: read the account the run in %s launched under: %w", runDir, err)
++	}
++	launchedNumber, numbered := parseAccountNumber(launched.Account)
++	numbered = numbered && recorded
++	var renewal shuttleengine.AccountRenewal
++	if !always {
++		reason, err := c.launchedAccountRefusal(launchedNumber, numbered)
++		if err != nil || reason == "" {
++			return renewal, err
++		}
++		renewal.Reason = reason
++	}
++	settled, err := c.writeSettledRow(rowAtLaunch, c.accountSetting, activeLaunch{}, 0)
++	if err != nil {
++		return renewal, err
++	}
++	row := settled.row
++	if numbered && row.number() == launchedNumber {
++		return renewal, nil
++	}
++	_, moved, err := c.accountLaunch(row.number())
++	if err != nil {
++		return renewal, err
++	}
++	if err := writeLaunchedAccount(runDir, moved); err != nil {
++		return renewal, fmt.Errorf("claudeengine: record the account the run in %s moves to: %w", runDir, err)
++	}
++	if settled.picked != nil {
++		c.recordPick(*settled.picked)
++	}
++	renewal.Moved = true
++	renewal.Account = shuttleengine.AccountPick{Letter: row.Letter, Number: row.number()}
++	renewal.Restore = func() error {
++		return errors.Join(restoreLaunchedAccount(runDir, launched, recorded), c.restoreRow(settled))
++	}
++	return renewal, nil
++}
++
++// restoreLaunchedAccount puts the account record of dir back to launched.
++// With recorded false the directory held no record, so the record is removed.
++func restoreLaunchedAccount(dir string, launched launchedAccount, recorded bool) error {
++	if recorded {
++		if err := writeLaunchedAccount(dir, launched); err != nil {
++			return fmt.Errorf("claudeengine: restore the account record of the run in %s: %w", dir, err)
++		}
++		return nil
++	}
++	path := filepath.Join(dir, launchedAccountFileName)
++	held, err := lock.AcquireWriteLock(lockPathOf(path))
++	if err != nil {
++		return fmt.Errorf("claudeengine: lock the account record of the run in %s: %w", dir, err)
++	}
++	defer func() { _ = held.Release() }()
++	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
++		return fmt.Errorf("claudeengine: remove the account record of the run in %s: %w", dir, err)
++	}
++	return nil
++}
++
++// launchedAccountRefusal returns why the account number a run launched under fails the told worktree's setting.
++// The reason is empty when the number passes.
++// numbered is false for a run that recorded no numbered account, which always fails.
++// Under a letter the number must be the one the letter maps to on this machine.
++// Under auto it must be a registered account the hub's letters map to, holding a login and blocked by no usage limit.
++// The check is of usability rather than of the account an auto pick would take now,
++// so an auto run is not moved each time the pick's order shifts.
++func (c *Claude) launchedAccountRefusal(number int, numbered bool) (string, error) {
++	if !numbered {
++		return "the run recorded no numbered account it launched under", nil
++	}
++	accounts, letters, err := c.accountContext()
++	if err != nil {
++		return "", err
++	}
++	file, err := readAccountFile(c.worktree.AccountDir)
++	if err != nil {
++		return "", fmt.Errorf("claudeengine: read the Claude account file: %w", err)
++	}
++	value, err := c.accountSetting(file.Rows[c.worktree.Name].pinOf(c.worktree.Kind))
++	if err != nil {
++		return "", err
++	}
++	choice, err := letters.readChoice(value)
++	if err != nil {
++		return "", fmt.Errorf("claudeengine: the account setting of worktree %q: %w", c.worktree.Name, err)
++	}
++	if !choice.auto {
++		if choice.number != number {
++			return fmt.Sprintf("the run launched on account %d, but its setting %s maps to number %d on this machine", number, choice.letter, choice.number), nil
++		}
++		return "", nil
++	}
++	candidates, _ := letters.hubCandidates(accounts)
++	account, candidate := findAccount(candidates, number)
++	switch {
++	case !candidate:
++		return fmt.Sprintf("the run launched on account %d, which is no registered account the hub's letters map to", number), nil
++	case !loggedIn(runtime.GOOS, account):
++		return fmt.Sprintf("the run launched on account %d, which holds no login in %s", number, account.configDir), nil
++	}
++	usage, err := c.accountUsage([]numberedAccount{account})
++	if err != nil {
++		return "", err
++	}
++	if record := usage[account.id()]; !hasHeadroom(record, c.now()) {
++		return fmt.Sprintf("the run launched on account %d, which a usage limit blocks until %s", number, record.BlockedUntil.UTC().Format(time.RFC3339)), nil
++	}
++	return "", nil
++}
+diff --git a/internal/shuttleengine/claudeengine/accountrenew_test.go b/internal/shuttleengine/claudeengine/accountrenew_test.go
+new file mode 100644
+index 000000000..465955615
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/accountrenew_test.go
+@@ -0,0 +1,137 @@
++// accountrenew_test.go tests when a run's launched account moves onto the account its setting resolves to.
++
++package claudeengine
++
++import (
++	"maps"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestClaude_RenewLaunchedAccount pins which launched accounts fail the setting's check.
++// It also pins where the run's record moves, and that restoring a move puts the record and the row back.
++func TestClaude_RenewLaunchedAccount(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	blockedLater := time.Date(2026, 10, 28, 13, 0, 0, 0, time.UTC)
++	tests := []struct {
++		name string
++		// rig is the hub, the worktree's row and setting, and the run's recorded account.
++		rig    switchRow
++		always bool
++		// unrecorded removes the run's account record before the renewal.
++		unrecorded bool
++		// wantMoved is the account the run's record moves to; zero for none.
++		wantMoved shuttleengine.AccountPick
++		// wantFailed reports that the launched account fails the check, so the renewal names a reason.
++		wantFailed bool
++		wantErr    bool
++		// wantRecord is the account the run's record names afterwards.
++		wantRecord string
++	}{
++		{
++			name:       "ALetterKeepsARunOnItsNumber",
++			rig:        switchRow{registered: registeredOneTwo, launched: "2", setting: "B"},
++			wantRecord: "2",
++		},
++		{
++			name:       "ALetterMovesARunOnAnotherNumber",
++			rig:        switchRow{registered: registeredOneTwo, launched: "1", setting: "B"},
++			wantMoved:  shuttleengine.AccountPick{Letter: "B", Number: 2},
++			wantFailed: true, wantRecord: "2",
++		},
++		{
++			name:       "ARunLaunchedOnTheLegacyDefaultMoves",
++			rig:        switchRow{registered: registeredOneTwo, launched: beamsetting.AccountLegacyDefault, setting: "A"},
++			wantMoved:  shuttleengine.AccountPick{Letter: "A", Number: 1},
++			wantFailed: true, wantRecord: "1",
++		},
++		{
++			name:       "ARunWithNoRecordMoves",
++			rig:        switchRow{registered: registeredOneTwo, setting: "A"},
++			unrecorded: true,
++			wantMoved:  shuttleengine.AccountPick{Letter: "A", Number: 1},
++			wantFailed: true, wantRecord: "1",
++		},
++		{
++			name:       "AutoLeavesARunOnAUsableAccountTheOrderDoesNotTakeFirst",
++			rig:        switchRow{registered: registeredOneTwo, launched: "2"},
++			wantRecord: "2",
++		},
++		{
++			name:       "AutoMovesARunOnABlockedAccount",
++			rig:        switchRow{registered: registeredOneTwo, launched: "1", blocked: map[string]time.Time{"1": blockedLater}},
++			wantMoved:  shuttleengine.AccountPick{Letter: "B", Number: 2},
++			wantFailed: true, wantRecord: "2",
++		},
++		{
++			name:       "AutoMovesARunOnANumberTheRegistryNoLongerHolds",
++			rig:        switchRow{registered: registeredOne, launched: "2"},
++			wantMoved:  shuttleengine.AccountPick{Letter: "A", Number: 1},
++			wantFailed: true, wantRecord: "1",
++		},
++		{
++			name:       "AlwaysMovesAUsableAutoRunToTheAccountTheOrderTakesFirst",
++			rig:        switchRow{registered: registeredOneTwo, launched: "2"},
++			always:     true,
++			wantMoved:  shuttleengine.AccountPick{Letter: "A", Number: 1},
++			wantRecord: "1",
++		},
++		{
++			name:       "AlwaysLeavesARunOnTheAccountItsLetterResolvesTo",
++			rig:        switchRow{registered: registeredOneTwo, launched: "2", setting: "B"},
++			always:     true,
++			wantRecord: "2",
++		},
++		{
++			name:       "ALetterWhoseNumberTheMachineDoesNotRegisterIsAnErrorThatMovesNothing",
++			rig:        switchRow{registered: registeredOneTwo, launched: "1", setting: "C"},
++			wantFailed: true, wantErr: true,
++			wantRecord: "1",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			rig := newSwitchRig(t, tt.rig)
++			if tt.unrecorded {
++				if err := os.Remove(filepath.Join(rig.runDir, launchedAccountFileName)); err != nil {
++					t.Fatal(err)
++				}
++			}
++			rowsBefore := rig.state(t).rows
++			got, err := rig.engine.RenewLaunchedAccount(rig.runDir, tt.always)
++			if (err != nil) != tt.wantErr {
++				t.Fatalf("RenewLaunchedAccount() error = %v; want an error: %v", err, tt.wantErr)
++			}
++			wantRenewal := shuttleengine.AccountRenewal{Moved: tt.wantMoved != (shuttleengine.AccountPick{}), Account: tt.wantMoved}
++			if got.Moved != wantRenewal.Moved || got.Account != wantRenewal.Account || (got.Reason != "") != tt.wantFailed {
++				t.Errorf("RenewLaunchedAccount() = %+v; want moved to %+v, a reason: %v", got, tt.wantMoved, tt.wantFailed)
++			}
++			if record := rig.state(t).launched; record.Account != tt.wantRecord {
++				t.Errorf("run record = %+v; want account %s", record, tt.wantRecord)
++			}
++			if !got.Moved {
++				return
++			}
++			if err := got.Restore(); err != nil {
++				t.Fatalf("Restore() = %v", err)
++			}
++			if rows := rig.state(t).rows; !maps.Equal(rows, rowsBefore) {
++				t.Errorf("restored rows = %+v; want %+v", rows, rowsBefore)
++			}
++			restored, recorded, err := readLaunchedAccount(rig.runDir)
++			if err != nil || recorded == tt.unrecorded || restored.Account != tt.rig.launched {
++				t.Errorf("restored record = %+v, recorded %v, %v; want account %q, recorded %v", restored, recorded, err, tt.rig.launched, !tt.unrecorded)
++			}
++		})
++	}
++}
+diff --git a/internal/shuttleengine/claudeengine/accountrow.go b/internal/shuttleengine/claudeengine/accountrow.go
+index 97a0448c5..bb072fec7 100644
+--- a/internal/shuttleengine/claudeengine/accountrow.go
++++ b/internal/shuttleengine/claudeengine/accountrow.go
+@@ -91,34 +91,71 @@ const (
+ // A row an auto pick decided writes the pick's record to the session ledger once the account file is written.
+ // The worktree is told and has an account directory.
+ func (c *Claude) settleRow(mode rowMode, setting func(pin string) (string, error), session activeLaunch, reserved int) (accountRow, error) {
++	settled, err := c.writeSettledRow(mode, setting, session, reserved)
++	if err == nil && settled.picked != nil {
++		c.recordPick(*settled.picked)
++	}
++	return settled.row, err
++}
++
++// rowSettlement is what one settling of the told worktree's row wrote.
++type rowSettlement struct {
++	row accountRow
++	// previous is the row the worktree held before, nil for none.
++	previous *accountRow
++	// picked is the record of the auto pick that decided row, nil when no pick did.
++	picked *pickRecord
++}
++
++// writeSettledRow resolves and writes the told worktree's row.
++// It leaves the record of an auto pick to the caller, who writes it when the pick launches a session.
++func (c *Claude) writeSettledRow(mode rowMode, setting func(pin string) (string, error), session activeLaunch, reserved int) (rowSettlement, error) {
+ 	accounts, letters, err := c.accountContext()
+ 	if err != nil {
+-		return accountRow{}, err
++		return rowSettlement{}, err
+ 	}
+ 	worktree := c.worktree
+-	var settled accountRow
+-	var picked *pickRecord
++	var settled rowSettlement
+ 	err = updateAccountFile(worktree.AccountDir, func(file accountFile) (accountFile, error) {
+ 		var err error
+-		settled, picked, err = c.decideRow(file, accounts, letters, mode, setting, session, reserved)
++		settled.row, settled.picked, err = c.decideRow(file, accounts, letters, mode, setting, session, reserved)
+ 		if err != nil {
+ 			return accountFile{}, err
+ 		}
+-		if held, holds := file.Rows[worktree.Name]; holds && held == settled {
++		held, holds := file.Rows[worktree.Name]
++		settled.previous = nil
++		if holds {
++			settled.previous = &held
++		}
++		if holds && held == settled.row {
+ 			return file, nil
+ 		}
+ 		if file.Rows == nil {
+ 			file.Rows = map[string]accountRow{}
+ 		}
+-		file.Rows[worktree.Name] = settled
++		file.Rows[worktree.Name] = settled.row
+ 		return file, nil
+ 	})
+-	if err == nil && picked != nil {
+-		c.recordPick(*picked)
+-	}
+ 	return settled, err
+ }
+ 
++// restoreRow puts the told worktree's row back as it was before settled wrote it.
++// A row written again since is left as it is.
++func (c *Claude) restoreRow(settled rowSettlement) error {
++	name := c.worktree.Name
++	return updateAccountFile(c.worktree.AccountDir, func(file accountFile) (accountFile, error) {
++		if current, holds := file.Rows[name]; !holds || current != settled.row {
++			return file, nil
++		}
++		if settled.previous == nil {
++			delete(file.Rows, name)
++		} else {
++			file.Rows[name] = *settled.previous
++		}
++		return file, nil
++	})
++}
++
+ // decideRow decides the row the told worktree holds once settled in mode, from the account file's content file.
+ // It writes nothing, and returns the record of the auto pick that decided the row, nil when no pick did.
+ // A row the worktree holds that is not usable counts as none.
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 2cdf90527..914ab0630 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -166,6 +166,14 @@
+ // The run directory's record is rewritten to that account, so a resume of the run stays on it,
+ // and the row takes `auto` as its value and the pick's letter and number.
+ // A letter, a setting that does not resolve and an `auto` run with no candidate report false, so the run waits.
++// RenewLaunchedAccount moves a run's `account.json` onto the account the worktree's setting resolves to now,
++// so a resume of the run carries the transcript there.
++// Unless told always, it moves only a run whose launched account fails the setting:
++// under a letter, an account other than the letter's number;
++// under `auto`, an account the hub's letters do not map to, or one with no login or under a usage limit's block.
++// Checking usability rather than the pick keeps an `auto` run in place when the pick's order shifts.
++// A run that recorded no number, `default` among such records, always fails the check.
++// Only a run that moves records an auto pick, and its renewal can put the record and the row back.
+ // SetAccount, ShowAccounts and RecordStatusLine are the verbs of `lym claude`.
+ // AccountOverview gives a view outside the engine each registered account by letters and number.
+ // Each shows its block, and each window's use, reset, reading time, staleness, absence and forecast.
+diff --git a/internal/shuttleengine/session.go b/internal/shuttleengine/session.go
+index 8554bdd6b..4e95ee67c 100644
+--- a/internal/shuttleengine/session.go
++++ b/internal/shuttleengine/session.go
+@@ -259,6 +259,32 @@ func (r *Runner) SwitchAccountOnLimit(guid string, turnEnd Event) (bool, error)
+ 	return switcher.SwitchAccount(runDir, turnEnd)
+ }
+ 
++// RenewAccount renews the account the run of the strand guid launched under, through the engine's account capability.
++// With always unset it moves the run's record only when the launched account fails the worktree's setting.
++// With always set it moves the record whenever the setting resolves to another account now.
++// It returns the renewal with the run's directory and session id, which a resume of the run names.
++// An engine without the capability renews nothing.
++func (r *Runner) RenewAccount(guid string, always bool) (RunAccountRenewal, error) {
++	if r.toldErr != nil {
++		return RunAccountRenewal{}, r.toldErr
++	}
++	state, runDir, err := FindRun(r.cfg, r.anchorPath, guid)
++	if err != nil {
++		return RunAccountRenewal{}, fmt.Errorf("shuttle: %q is not a shuttle strand: %w", guid, err)
++	}
++	renewal := RunAccountRenewal{RunDir: runDir, SessionID: state.SessionID}
++	engine, _, err := r.engineFor(state)
++	if err != nil {
++		return renewal, err
++	}
++	keeper, ok := engine.(AccountKeeper)
++	if !ok {
++		return renewal, nil
++	}
++	renewal.AccountRenewal, err = keeper.RenewLaunchedAccount(runDir, always)
++	return renewal, err
++}
++
+ // RefusedResume reports whether turnEnd is a refused resume's.
+ // That is the first turn end past the launch offset of the record of the run identified by guid.
+ // The record's launch must have copied a resumed session's transcript.
