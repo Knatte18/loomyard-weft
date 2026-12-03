@@ -15,5 +15,6 @@
       "title": "One non-timing gate run before the after runs",
       "digest": "78ff0109a9028ac850701b4cdaa8917bfa5e56a5b7baa120fe5b6f509f73d5d6"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
