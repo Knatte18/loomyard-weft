@@ -356,7 +356,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nReaching WSL2 on Septim from Neve over SSH took the operator many hand steps across a root WSL shell and an admin PowerShell.\nUnder NAT, WSL's address changes at each restart, so the port proxy goes stale after a reboot,\nand WSL shuts its VM down soon after its last process ends.\n\n## Done by hand (2026-12-02)\n\nThe operator's `neve-tilgang.cmd` now does the Windows side once and again at every logon:\n`vmIdleTimeout=-1`, systemd, sshd on port 2222 with Neve's key for root, a minimized \"Neve SSH\" window that keeps WSL up,\nthe port proxy to WSL's current NAT address with its firewall rule, and a logon task.\nSeptim keeps NAT networking; mirrored is ruled out as too slow (operator).\n\n## Operator decision (2026-12-02)\n\nThe operator runs ONE script on Septim, and lym on Neve does all the rest over SSH, starting the farm included.\nWhen Septim's WSL answers `ssh -p 2222 root@septim.lan`, lym may use it as the farm; when it does not, the gate runs on Neve.\nSleep and wake need no handling: the operator shuts Septim down when it is not in use.\n\n## Idea\n\n- lym ships the Septim script, so `lym gate farm pair` prints or writes it instead of the operator keeping a copy.\n- lym on Neve installs or updates `lymfarm` in the WSL distro over that SSH and starts it there, so it dials Neve's listener;\n  no desktop shortcut or paste on Windows is needed.\n- lym starts it when the gate wants the farm and Septim answers, and finds a farm already running.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-01T17:11:39Z",
       "revised": "2026-12-02T16:53:08Z",
       "released": "2026-12-03T08:25:04Z",
@@ -722,57 +722,6 @@
       "revised": "2026-12-03T07:23:50Z"
     },
     {
-      "id": 2189,
-      "handle": "T4",
-      "slug": "readme-accounts-hub-letters",
-      "title": "Board README lists machine accounts outside the hub's account_letters",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "board",
-        "claude"
-      ],
-      "issues": [
-        372
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #372](https://github.com/Knatte18/loomyard/issues/372).\n\n## Seen\n\nThe hub sets `claude.account_letters: [A]` in its default layer and `beam.account: A` in the prime's beam.yaml.\nThe machine registers accounts 1 and 2; letter A maps to 1, and account 2 carries no letter of the hub.\n\nThe board README's account usage table still lists both:\n\n```\n| `A [1]` | 5h 6% used, ... |\n| `[2]` | 5h not reported · 7d not reported |\n```\n\n## Operator decision (2026-12-03)\n\nTwo separate things:\n\n- `lym claude account` lists the Claude accounts registered with lym on the machine, by number: account 1 and account 2.\n- The letters A, B and so on are one hub's mapping onto those lym accounts.\n\n## Expected\n\n- `lym claude account show` lists every account registered with lym, by number,\n  and makes plain which of them the current hub's letters map to, so an unlinked account does not read as the hub's.\n- The board README is the hub's own view.\n  With a non-empty `claude.account_letters`, its account table lists only the accounts the hub's letters map to on this machine.\n  An account the machine registers for other hubs does not appear there.\n- With an empty `account_letters`, listing every registered account matches the key's documented meaning and can stay.\n\n## Why it matters\n\nThe README reads as the hub's account set, so a listed account looks linked to the repository when no session of the hub can run on it.\n",
-      "status": "done",
-      "created": "2026-12-03T07:41:32Z",
-      "revised": "2026-12-03T07:46:49Z",
-      "released": "2026-12-03T07:46:52Z",
-      "profile": "light",
-      "outsider_text": true
-    },
-    {
-      "id": 2190,
-      "handle": "T5",
-      "slug": "drift-judge-guard-ask-records",
-      "title": "Drift judge guard halts on the parent-review answer to the judge's own ask",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "drift"
-      ],
-      "issues": [
-        373
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #373](https://github.com/Knatte18/loomyard/issues/373).\n\n## Seen\n\nWith `drift.judge_ask_parent` on, the parent answered a `[drift-judge request]` with `lym loom parent-review answer \u003cslug\u003e --ask 1 --satisfied` while the judge session waited for it.\nThe answer wrote `_lym/kept/asks/ask-1.report.yaml` and `_lym/kept/asks/asks.json` in the records worktree, and loom committed them.\nDrift-Verify then halted with `decision halt: the judge session changed what it may not`, naming both files as added inside the judge session's window.\n`lym loom resume` halted again: the guard compared against the snapshot and still found the files.\n\n## Workaround\n\n`git rm` both files in the records worktree, commit, then `lym loom resume`.\n\n## Expected\n\nThe judge guard counts the parent-review ask records that lym itself writes for the judge's own ask as allowed, so answering the ask the judge waits for never halts the run.\nRelated: Knatte18/loomyard#145, the same guard tripping on `lym loom decision add`.\n",
-      "status": "done",
-      "created": "2026-12-03T07:41:36Z",
-      "revised": "2026-12-03T07:46:50Z",
-      "released": "2026-12-03T07:46:52Z",
-      "profile": "light",
-      "outsider_text": true
-    },
-    {
       "id": 2191,
       "handle": "T2",
       "slug": "landing-halt-fixes",
@@ -792,7 +741,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #370](https://github.com/Knatte18/loomyard/issues/370) and [issue #371](https://github.com/Knatte18/loomyard/issues/371).\nBoth came from one Finalize halt of task `status-line-row-kind`.\n\n## Leaked-process failures get the same-head rerun\n\nA Finalize landing gate ran 39918 tests with none failed and exited 1 on one package-level failure:\na `tmuxkit: process \u003cpid\u003e left running by the package` line for `internal/beamcli`, reported as `failed outside any test`.\nThe same-head rerun excludes every package that failed outside any test, on the ground that a rerun repeats it,\nwhich holds for a build error and not for a leaked process.\nA flaky leak therefore costs a fixer attempt, or halts the run when none is left.\n\nLet the landing gate rerun a failure whose only package-level cause is a leaked process, running that package once more,\nand record it as flaky when the rerun passes.\nBuild, vet and lint failures keep their present handling.\n\n## The spent-attempts halt names what happened\n\nIn one Finalize step the fixer repaired a failing landing gate in two attempts (`end=fixed spent=2 cap=2`), and the fix review approved the range.\nThe parent branch then moved, Finalize merged it again, and the gate failed on a new, unrelated failure.\nThe run halted with `landing stop: the fixer spent every attempt of Finalize and the landing gate still fails; ... fixer commits: \u003cX\u003e..\u003cX\u003e`,\nboth ends the head after the second parent merge.\n\n- Leave the `fixer commits` clause out, or name the commits the fixer did make in this entry, when the range is empty.\n- Say in the reason that the attempts were spent on an earlier, since repaired failure when that is the case.\n- Decide whether an approved fixer range followed by a new parent merge should refill the attempts.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-03T07:41:24Z",
       "revised": "2026-12-03T07:47:01Z",
       "released": "2026-12-03T07:46:51Z",
