@@ -1,6 +1,6 @@
 # gate test --host farm stays local for a shared_build tier with no notice
 
-`farm-host-silent-local` · Note · bug, gate, farm
+`farm-host-silent-local` · Task · bug, gate, farm
 
 ## Seen (2026-12-03, farm-dotnet-live-trial)
 
