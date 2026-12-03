@@ -1,6 +1,6 @@
 # Timing report splits review out of the implementer phase
 
-`timing-report-implementer-split` · Task · enhancement, report · landing · Finalize
+`timing-report-implementer-split` · Task · enhancement, report · running · Friction-Reflect
 
 ## Seen (2026-12-03)
 
