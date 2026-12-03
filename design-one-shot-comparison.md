@@ -1,6 +1,6 @@
 # Study: one-shot agent against LoomYard on three landed tasks
 
-`one-shot-comparison` · Task · research, docs · landing · Finalize
+`one-shot-comparison` · Task · research, docs · running · Friction-Reflect
 
 ## Why
 
