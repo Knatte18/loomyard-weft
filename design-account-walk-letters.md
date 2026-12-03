@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-account-walk-letters.md)
 
-Depends on: [`account-orch`](design-account-orch.md)
-
 Filed from the Sketch `claude-accounts-design`.
 
 Takes: account-letters' legacy reading and letter list

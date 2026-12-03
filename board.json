@@ -492,33 +492,6 @@
       "project": "gate-farm"
     },
     {
-      "id": 2152,
-      "handle": "T31",
-      "slug": "account-orch",
-      "title": "An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "orch",
-        "claude",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `claude-accounts-design`.\n\nTakes: account-pick-admission's relaunch on a freshly resolved account, account-task-account's lookup and task_account, and the launched-account record\nDelivers: D12 whole: beam-up checks an alive orch's launched account against its setting and relaunches it with a resume when the check fails; lym beam create resolves the account before the first orch launch. D13's prime and beam steps: lym claude account set \u003cletter|auto\u003e in the prime or a beam writes beam.account through the config verb, first writing the tasks' resolved account into an unset task_account, and hands the orch's relaunch to a detached child started as orchcli starts its watcher\nExports: nothing new\n\nThe part changes these packages:\n\n- internal/orchcli (about 550 changed lines)\n- internal/claudecli (about 200 changed lines)\n- internal/shuttleengine/claudeengine (about 150 changed lines)\n- internal/shuttleengine (about 50 changed lines)\n- internal/beamcli (about 40 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-02T12:21:32Z",
-      "revised": "2026-12-03T07:14:55Z",
-      "released": "2026-12-02T12:29:16Z",
-      "profile": "light",
-      "project": "claude-accounts",
-      "discussed": true,
-      "record_body_sha256": "a1f6d20e7ca37cb6fe3133720d75e7fb18d8b163b9ec585c9875a4719f9ce6ab"
-    },
-    {
       "id": 2153,
       "handle": "T32",
       "slug": "account-walk-letters",
@@ -532,9 +505,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "account-orch"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `claude-accounts-design`.\n\nTakes: account-letters' legacy reading and letter list\nDelivers: D1's walk steps: the value-rename step renames default and a number 1 to 26 in each walked worktree's beam.yaml and in every board entry holding an account value, run_settings or not, committed with the step's run_settings rename; a number above 26 is left as it is; on a hub that sets claude.account_letters, the hub-wide step first adds every letter the renames will write and the list lacks, and a rename whose letter the committed list lacks waits for a later walk; no machine file is touched\nExports: nothing new\n\nThe part changes these packages:\n\n- internal/hubreconcile (about 350 changed lines)\n- internal/dobbyengine (about 150 changed lines)\n- internal/boardengine (about 120 changed lines)\n",
@@ -798,7 +769,7 @@
       "isolated": false,
       "brief": "Split Weaver and Webster batch time into agent turns, gates, gate fixers and waits; find what stalled kde-window-placement-build",
       "body": "## Question\n\nWhere does the implementer phase's time go?\n`lym report timing` gives the median Weaver or Webster phase of a jacquard run as over two hours, about 20 to 27 minutes a batch,\nand the operator found that much slower than expected.\n`kde-window-placement-build` spent 14h47m awake in its implementer phase over three batches, with its machine sleep already counted apart.\n\n## Method\n\nRead the kept records and journals of landed runs; run no LLM and change no lym code.\n\n- Split each batch's wall time into: the implementer agent's own turns, the gate runs and their waits for a gate slot,\n  the gate fixers (`lym report fixers`), and waits on someone else, such as a usage-limit block, a halt or a lock.\n- Name what stalled `kde-window-placement-build` in its implementer phase, with the evidence.\n- Name the largest share and where it can be cut, such as fewer gate runs, smaller gate scope or the farm's gate slots.\n- Build on the report of `weaver-parallel-study` rather than repeating its batch timings.\n\n## Cap\n\nThe ten latest landed runs that ran Weaver or Webster, `kde-window-placement-build` among them, and fewer when fewer left the records;\nthe report names each run used and each skipped with the reason.\n\n## Output\n\nA report under `docs/research/` with the per-run split, the medians per implementer and the stall's cause.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-03T08:34:14Z",
       "revised": "2026-12-03T08:34:14Z",
       "released": "2026-12-03T08:34:15Z",
