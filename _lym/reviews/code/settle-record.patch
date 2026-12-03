@@ -1,0 +1,518 @@
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index 76c40ee24..7e56d2ca8 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -26,10 +26,33 @@ type batchMember struct {
+ 	leftOut bool
+ }
+ 
++// standFacts is what has been read about one queued run to decide whether it still stands.
++// A field not yet read holds its zero value, which is never a reason to leave the run out.
++type standFacts struct {
++	// gone marks a run whose owner process no longer lives.
++	gone   bool
++	paused bool
++	// headRead marks taskHead as read: the head the run's task branch is at.
++	headRead bool
++	taskHead string
++}
++
++// memberStands reports whether the queued run of entry still stands, from the facts read about it.
++// A run does not stand when its owner process is gone or a pause covers it.
++// It does not stand either when its task branch is off the head its entry names.
++func memberStands(entry landingqueue.Entry, facts standFacts) bool {
++	if facts.gone || facts.paused {
++		return false
++	}
++	return !facts.headRead || facts.taskHead == entry.TaskHead
++}
++
+ // stands reports whether the run's owner process lives, no pause covers it and its task branch is where its entry says.
++// The reads end at the first fact that leaves the run out.
+ // A failed read answers false.
+ func (m batchMember) stands(queue *landingqueue.Store) bool {
+-	if !queue.Live(m.entry) {
++	facts := standFacts{gone: !queue.Live(m.entry)}
++	if !memberStands(m.entry, facts) {
+ 		return false
+ 	}
+ 	if covered := m.deps.PullRequest.PauseCovered; covered != nil {
+@@ -38,7 +61,8 @@ func (m batchMember) stands(queue *landingqueue.Store) bool {
+ 			logger.Warn("landingshed: read whether a pause covers a queued run failed, so the batch leaves it out", "producer", finalizeName, "slug", m.entry.Slug, "cause", err)
+ 			return false
+ 		}
+-		if paused {
++		facts.paused = paused
++		if !memberStands(m.entry, facts) {
+ 			return false
+ 		}
+ 	}
+@@ -52,7 +76,32 @@ func (m batchMember) atEntryHead() bool {
+ 		logger.Warn("landingshed: read the task head of a queued run failed, so the batch leaves it out", "producer", finalizeName, "slug", m.entry.Slug, "cause", err)
+ 		return false
+ 	}
+-	return head == m.entry.TaskHead
++	return memberStands(m.entry, standFacts{headRead: true, taskHead: head})
++}
++
++// takeBatchEntries returns the queue entries one landing batch takes, own first, up to size entries in all.
++// The others are the entries of other runs with no outcome that stand, in the order of entries.
++// stands is asked of each such entry in turn until the batch is full;
++// one that does not stand is passed over and costs the others nothing.
++// An error from stands is returned.
++func takeBatchEntries(own landingqueue.Entry, entries []landingqueue.Entry, size int, stands func(landingqueue.Entry) (bool, error)) ([]landingqueue.Entry, error) {
++	taken := []landingqueue.Entry{own}
++	for _, entry := range entries {
++		if len(taken) >= size {
++			break
++		}
++		if entry.Slug == own.Slug || entry.Outcome != "" {
++			continue
++		}
++		ok, err := stands(entry)
++		if err != nil {
++			return nil, err
++		}
++		if ok {
++			taken = append(taken, entry)
++		}
++	}
++	return taken, nil
+ }
+ 
+ // takeBatch returns the runs one landing batch takes, the caller's own first.
+@@ -71,31 +120,110 @@ func (fz *Finalize) takeBatch(ctx context.Context) ([]batchMember, error) {
+ 	if err != nil {
+ 		return nil, fmt.Errorf("landingshed: %s: read the landing queue: %w", finalizeName, err)
+ 	}
+-	members := []batchMember{{entry: own, deps: fz.deps}}
+-	size := fz.deps.Config.BatchSize()
+-	for _, entry := range entries {
++	memberDeps := map[string]Deps{}
++	stands := func(entry landingqueue.Entry) (bool, error) {
+ 		if err := cancelErr(ctx, finalizeName); err != nil {
+-			return nil, err
+-		}
+-		if len(members) >= size {
+-			break
++			return false, err
+ 		}
+-		if entry.Slug == own.Slug || entry.Outcome != "" || !fz.deps.Queue.Live(entry) {
+-			continue
++		// A run whose owner is gone has seams not worth building.
++		if !fz.deps.Queue.Live(entry) {
++			return false, nil
+ 		}
+ 		deps, err := fz.deps.MemberDeps(entry.Pair)
+ 		if err != nil {
+ 			logger.Warn("landingshed: a queued run's seams cannot be built, so the batch skips it", "producer", finalizeName, "slug", entry.Slug, "cause", err)
+-			continue
++			return false, nil
+ 		}
+-		member := batchMember{entry: entry, deps: deps}
+-		if member.stands(fz.deps.Queue) {
+-			members = append(members, member)
++		if !(batchMember{entry: entry, deps: deps}).stands(fz.deps.Queue) {
++			return false, nil
+ 		}
++		memberDeps[entry.Slug] = deps
++		return true, nil
++	}
++	taken, err := takeBatchEntries(own, entries, fz.deps.Config.BatchSize(), stands)
++	if err != nil {
++		return nil, err
++	}
++	if err := cancelErr(ctx, finalizeName); err != nil {
++		return nil, err
++	}
++	members := []batchMember{{entry: own, deps: fz.deps}}
++	for _, entry := range taken[1:] {
++		members = append(members, batchMember{entry: entry, deps: memberDeps[entry.Slug]})
+ 	}
+ 	return members, nil
+ }
+ 
++// batchGateVerdict is what one batch gate's result means for the batch.
++type batchGateVerdict int
++
++const (
++	// batchGatePassed lets the gated commits land.
++	batchGatePassed batchGateVerdict = iota
++	// batchGateUnjudged judged no code, so no run is to blame and the row halts.
++	batchGateUnjudged
++	// batchGateBudgetOnly fails only on test packages over their time budget.
++	// A budget is judged over one run's own touched set, so it gives up the batch.
++	batchGateBudgetOnly
++	// batchGateBlames fails on some run's work, which a bisection finds.
++	batchGateBlames
++)
++
++// judgeBatchGate returns the verdict on a batch gate's result, given the reason the gate failed, empty for a pass.
++func judgeBatchGate(result verifytree.Result, reason string) batchGateVerdict {
++	switch {
++	case reason == "":
++		return batchGatePassed
++	case result.Unjudged():
++		return batchGateUnjudged
++	case result.BudgetOnly():
++		return batchGateBudgetOnly
++	}
++	return batchGateBlames
++}
++
++// chainBisection narrows a chain of landing commits down to the first commit whose prefix fails the batch gate.
++// The whole chain has already failed that gate.
++// It holds the longest prefix known to pass and the shortest known to fail, as lengths.
++// The empty prefix counts as passing and the whole chain as failing.
++type chainBisection struct {
++	passing, failing int
++}
++
++// newChainBisection starts the bisection of a failed chain of the given number of landing commits.
++func newChainBisection(commits int) chainBisection {
++	return chainBisection{failing: commits}
++}
++
++// next returns the length of the prefix to gate next, halfway between the passing and the failing one.
++// It reports false once those two are adjacent, when the commit that ends the failing prefix is the culprit.
++func (b chainBisection) next() (int, bool) {
++	if b.failing-b.passing <= 1 {
++		return 0, false
++	}
++	return (b.passing + b.failing) / 2, true
++}
++
++// record takes the gate's verdict on the prefix of length prefix.
++func (b *chainBisection) record(prefix int, passed bool) {
++	if passed {
++		b.passing = prefix
++	} else {
++		b.failing = prefix
++	}
++}
++
++// culprit returns the index in the chain of the commit whose run fails the gate.
++func (b chainBisection) culprit() int {
++	return b.failing - 1
++}
++
++// landable returns the length of the prefix that passed the gate, whose runs may land.
++// The runs from the culprit on are left out.
++func (b chainBisection) landable() int {
++	return b.passing
++}
++
+ // leadBatch lands members, the caller's own run first, under the parent lock the caller holds.
+ // It builds a chain of one landing commit per run on the parent's head, gates the chain commit and lands it.
+ // A run whose work does not merge onto the chain gets the conflict outcome, and one whose work it holds is left out.
+@@ -157,15 +285,13 @@ func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members
+ 		if end != nil {
+ 			return true, end
+ 		}
+-		if reason != "" {
+-			// No test judged the code, so there is no run to blame.
+-			if result.Unjudged() {
+-				return true, halt(ctx, finalizeName, reason)
+-			}
+-			if result.BudgetOnly() {
+-				logBatchGivenUp(result)
+-				return false, nil
+-			}
++		switch judgeBatchGate(result, reason) {
++		case batchGateUnjudged:
++			return true, halt(ctx, finalizeName, reason)
++		case batchGateBudgetOnly:
++			logBatchGivenUp(result)
++			return false, nil
++		case batchGateBlames:
+ 			end, givenUp := fz.bisectBatch(ctx, parent, base, chain.Commits, members, result, notice)
+ 			if givenUp {
+ 				return false, nil
+@@ -194,27 +320,28 @@ func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members
+ // A prefix failing only on test packages over their time budget gives up the batch with nothing landed.
+ // givenUp reports that.
+ func (fz *Finalize) bisectBatch(ctx context.Context, parent parentMerger, base string, chain []fabricengine.ChainCommit, members []batchMember, failed verifytree.Result, notice string) (end *ending, givenUp bool) {
+-	// The empty prefix counts as passing and the whole chain as failing.
+-	passing, failing := 0, len(chain)
+-	for failing-passing > 1 {
+-		middle := (passing + failing) / 2
+-		result, reason, end := fz.gateChainCommit(ctx, chain[middle-1].Commit)
+-		switch {
+-		case end != nil:
++	bisection := newChainBisection(len(chain))
++	for prefix, more := bisection.next(); more; prefix, more = bisection.next() {
++		result, reason, end := fz.gateChainCommit(ctx, chain[prefix-1].Commit)
++		if end != nil {
+ 			return end, false
+-		case reason == "":
+-			passing = middle
+-		case result.Unjudged():
++		}
++		switch judgeBatchGate(result, reason) {
++		case batchGatePassed:
++			bisection.record(prefix, true)
++		case batchGateUnjudged:
+ 			return halt(ctx, finalizeName, reason), false
+-		case result.BudgetOnly():
++		case batchGateBudgetOnly:
+ 			logBatchGivenUp(result)
+ 			return nil, true
+-		default:
+-			failing, failed = middle, result
++		case batchGateBlames:
++			bisection.record(prefix, false)
++			failed = result
+ 		}
+ 	}
+ 
+-	culprit := chain[failing-1]
++	passing := bisection.landable()
++	culprit := chain[bisection.culprit()]
+ 	if err := fz.deps.Queue.SetOutcome(culprit.Slug, landingqueue.OutcomeFailed, culprit.Commit); err != nil {
+ 		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: set the failed outcome of %s: %w", finalizeName, culprit.Slug, err)), false
+ 	}
+diff --git a/internal/landingshed/finalize_batch_test.go b/internal/landingshed/finalize_batch_test.go
+index 0cdf4f30d..aff989ff2 100644
+--- a/internal/landingshed/finalize_batch_test.go
++++ b/internal/landingshed/finalize_batch_test.go
+@@ -1,12 +1,17 @@
+-// finalize_batch_test.go covers the rules that leave a queued run out of a landing batch.
++// finalize_batch_test.go covers the rules that take queued runs into a landing batch and leave one out of it.
++// It also covers judging the batch gate's result and bisecting a failed chain to the run that fails it.
+ 
+ package landingshed
+ 
+ import (
++	"errors"
++	"slices"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/landingqueue"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+ func TestMemberMayLand_LeavesOutEveryCause(t *testing.T) {
+@@ -57,3 +62,195 @@ func TestMemberMayLand_LeavesOutEveryCause(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestMemberStands_LeavesOutEveryCause(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	entry := landingqueue.Entry{Slug: "two", TaskHead: "head2"}
++	tests := []struct {
++		name  string
++		facts standFacts
++		want  bool
++	}{
++		{"NothingRead", standFacts{}, true},
++		{"OwnerGone", standFacts{gone: true}, false},
++		{"PauseCovers", standFacts{paused: true}, false},
++		{"TaskBranchMoved", standFacts{headRead: true, taskHead: "head3"}, false},
++		{"TaskBranchEmptyHead", standFacts{headRead: true}, false},
++		{"TaskBranchAtEntryHead", standFacts{headRead: true, taskHead: "head2"}, true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := memberStands(entry, tt.facts); got != tt.want {
++				t.Errorf("memberStands(%+v, %+v) = %v; want %v", entry, tt.facts, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestTakeBatchEntries_TakesStandingRunsInJoinOrder(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	own := landingqueue.Entry{Slug: "own"}
++	queued := func(slug string) landingqueue.Entry { return landingqueue.Entry{Slug: slug} }
++	landed := landingqueue.Entry{Slug: "landed", Outcome: landingqueue.OutcomeLanded}
++	failed := landingqueue.Entry{Slug: "failed", Outcome: landingqueue.OutcomeFailed}
++	errStand := errors.New("context canceled")
++	tests := []struct {
++		name      string
++		entries   []landingqueue.Entry
++		size      int
++		notStand  []string
++		failOn    string
++		want      []string
++		wantAsked []string
++		wantErr   bool
++	}{
++		{
++			name:      "OwnFirstThenJoinOrder",
++			entries:   []landingqueue.Entry{queued("a"), own, queued("b")},
++			size:      3,
++			want:      []string{"own", "a", "b"},
++			wantAsked: []string{"a", "b"},
++		},
++		{
++			name:      "EntryWithOutcomeSkipped",
++			entries:   []landingqueue.Entry{landed, queued("a"), failed},
++			size:      3,
++			want:      []string{"own", "a"},
++			wantAsked: []string{"a"},
++		},
++		{
++			name:      "OneRunLeftOutOthersTaken",
++			entries:   []landingqueue.Entry{queued("a"), queued("b"), queued("c")},
++			size:      3,
++			notStand:  []string{"a"},
++			want:      []string{"own", "b", "c"},
++			wantAsked: []string{"a", "b", "c"},
++		},
++		{
++			name:      "StopsAskingOnceFull",
++			entries:   []landingqueue.Entry{queued("a"), queued("b"), queued("c")},
++			size:      2,
++			want:      []string{"own", "a"},
++			wantAsked: []string{"a"},
++		},
++		{
++			name:    "SizeOneTakesOwnAlone",
++			entries: []landingqueue.Entry{queued("a")},
++			size:    1,
++			want:    []string{"own"},
++		},
++		{
++			name:      "StandErrorReturned",
++			entries:   []landingqueue.Entry{queued("a"), queued("b")},
++			size:      3,
++			failOn:    "a",
++			wantAsked: []string{"a"},
++			wantErr:   true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var asked []string
++			stands := func(entry landingqueue.Entry) (bool, error) {
++				asked = append(asked, entry.Slug)
++				if entry.Slug == tt.failOn {
++					return false, errStand
++				}
++				return !slices.Contains(tt.notStand, entry.Slug), nil
++			}
++			taken, err := takeBatchEntries(own, tt.entries, tt.size, stands)
++			if tt.wantErr {
++				if !errors.Is(err, errStand) {
++					t.Errorf("takeBatchEntries() error = %v; want %v", err, errStand)
++				}
++			} else if err != nil {
++				t.Fatalf("takeBatchEntries() error = %v; want nil", err)
++			}
++			var got []string
++			for _, entry := range taken {
++				got = append(got, entry.Slug)
++			}
++			if !slices.Equal(got, tt.want) {
++				t.Errorf("takeBatchEntries() took %v; want %v", got, tt.want)
++			}
++			if !slices.Equal(asked, tt.wantAsked) {
++				t.Errorf("takeBatchEntries() asked stands of %v; want %v", asked, tt.wantAsked)
++			}
++		})
++	}
++}
++
++func TestJudgeBatchGate_VerdictPerResult(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name   string
++		result verifytree.Result
++		reason string
++		want   batchGateVerdict
++	}{
++		{"Passed", verifytree.Result{}, "", batchGatePassed},
++		{"RunnerCrash", verifytree.Result{RunnerCrash: true}, "crashed", batchGateUnjudged},
++		{"UnjudgedBesideBudget", verifytree.Result{RunnerCrash: true, BudgetFindings: "pkg over budget"}, "crashed", batchGateUnjudged},
++		{"BudgetOnly", verifytree.Result{BudgetFindings: "pkg over budget"}, "over budget", batchGateBudgetOnly},
++		{"BudgetBesideOtherFailures", verifytree.Result{BudgetFindings: "pkg over budget", OtherFailuresStand: true}, "failed", batchGateBlames},
++		{"TestFailure", verifytree.Result{}, "failed", batchGateBlames},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := judgeBatchGate(tt.result, tt.reason); got != tt.want {
++				t.Errorf("judgeBatchGate(%+v, %q) = %v; want %v", tt.result, tt.reason, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestChainBisection_FindsFirstFailingCommit(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name    string
++		commits int
++		// passes holds the prefix lengths the gate passes; every other prefix fails.
++		passes       []int
++		wantGated    []int
++		wantCulprit  int
++		wantLandable int
++	}{
++		{"TwoCommitsSecondFails", 2, []int{1}, []int{1}, 1, 1},
++		{"TwoCommitsFirstFails", 2, nil, []int{1}, 0, 0},
++		{"FourCommitsThirdFails", 4, []int{1, 2}, []int{2, 3}, 2, 2},
++		{"FourCommitsLastFails", 4, []int{1, 2, 3}, []int{2, 3}, 3, 3},
++		{"FiveCommitsFirstFails", 5, nil, []int{2, 1}, 0, 0},
++		{"EightCommitsSixthFails", 8, []int{1, 2, 3, 4, 5}, []int{4, 6, 5}, 5, 5},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			bisection := newChainBisection(tt.commits)
++			var gated []int
++			for prefix, more := bisection.next(); more; prefix, more = bisection.next() {
++				gated = append(gated, prefix)
++				bisection.record(prefix, slices.Contains(tt.passes, prefix))
++			}
++			if !slices.Equal(gated, tt.wantGated) {
++				t.Errorf("bisection of %d commits gated prefixes %v; want %v", tt.commits, gated, tt.wantGated)
++			}
++			if got := bisection.culprit(); got != tt.wantCulprit {
++				t.Errorf("culprit() = %d; want %d", got, tt.wantCulprit)
++			}
++			if got := bisection.landable(); got != tt.wantLandable {
++				t.Errorf("landable() = %d; want %d", got, tt.wantLandable)
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/finalize_queue_integration_test.go b/internal/loomcli/finalize_queue_integration_test.go
+index 14f9d7f15..452882eef 100644
+--- a/internal/loomcli/finalize_queue_integration_test.go
++++ b/internal/loomcli/finalize_queue_integration_test.go
+@@ -1843,6 +1843,21 @@ func TestFinalizeQueue_LeavesOutAMember(t *testing.T) {
+ 		q.requireOutcome("two", "")
+ 	})
+ 
++	t.Run("OneMemberLeftOutAtLandingLeavesTheOthersLanded", func(t *testing.T) {
++		t.Parallel()
++		q, deps := batch(t)
++		q.recordFixerChange("two")
++
++		q.requireDone(deps)
++
++		if !q.parentHolds("one.txt") || !q.parentHolds("three.txt") || q.parentHolds("two.txt") {
++			t.Errorf("parent holds one = %v, two = %v, three = %v; want one and three landed and two left out",
++				q.parentHolds("one.txt"), q.parentHolds("two.txt"), q.parentHolds("three.txt"))
++		}
++		q.requireOutcome("three", landingqueue.OutcomeLanded)
++		q.requireOutcome("two", "")
++	})
++
+ 	t.Run("AParentDirtiedDuringTheGateIsStuckAndUnmoved", func(t *testing.T) {
+ 		t.Parallel()
+ 		q := newQueueHub(t, "one", "two")
