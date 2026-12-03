@@ -1,0 +1,17 @@
+{
+  "slug": "account-pick-admission",
+  "handle": "T30",
+  "title": "Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f7829988286b66ece683696e77fd1e8848400a99",
+  "landing_time": "2026-12-03T07:33:02Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
