@@ -1,11 +1,11 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-03 13:58 UTC; every age below is as of then.
+Rendered 2026-12-03 13:59 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
 
-Autonomy **on** · PR setting **off** · Window **off** · Max runs **7** · Account **auto** · Tasks' account **auto**
+Autonomy **on** · PR setting **off** · Window _next_ (machine) · Max runs **7** · Account **auto** · Tasks' account **auto**
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
