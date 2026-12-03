@@ -420,3 +420,4 @@
 {"time":"2026-12-03T19:53:39.95812823Z","id":"57c30c6a53373372","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-timing","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-03T19:53:48.214099604Z","id":"11675b2250817ec1","machine":"neve","actor":"ly:DOBBY","slug":"farm-rootmode-dotnet-test","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-03T19:54:16.932666866Z","id":"f58d2c930f0a1016","machine":"neve","actor":"operator","kind":"board-write","what":"removed T18 intake-github-real-reads; removed T10 flake-shuttle-concurrent-sends; removed T19 farmbar-plain-worktree","why":""}
+{"time":"2026-12-03T19:54:21.286603601Z","id":"b333ea65cacb7eb8","machine":"neve","actor":"ly:DOBBY","slug":"flake-shuttle-concurrent-sends","kind":"landing","what":"flake-shuttle-concurrent-sends: landed as 9522113cf56c","why":""}
