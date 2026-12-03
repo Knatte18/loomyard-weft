@@ -1,0 +1,17 @@
+{
+  "slug": "drift-judge-guard-ask-records",
+  "handle": "T5",
+  "title": "Drift judge guard halts on the parent-review answer to the judge's own ask",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bad3097266e76a97c0864cd959e07879e03df598",
+  "landing_time": "2026-12-03T08:17:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
