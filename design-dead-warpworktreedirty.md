@@ -1,6 +1,6 @@
 # Remove dead Fabric.warpWorktreeDirty
 
-`dead-warpworktreedirty` · Task · enhancement, fabric · running · Code-Burler-Review
+`dead-warpworktreedirty` · Task · enhancement, fabric · running · Code-Burler-Fix
 
 ## Seen (2026-12-02)
 
