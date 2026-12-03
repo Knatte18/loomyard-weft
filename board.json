@@ -455,8 +455,8 @@
       "brief": "",
       "body": "## Idea\n\nThe farm keeps one working tree per hub, with its `obj/` and `bin/` directories, so a .NET tier run builds incrementally instead of from scratch.\n\n## Why it is apart\n\n`farm-language-seam` split it off: it is a performance step independent of correctness,\nand it touches the run-directory lifecycle and the tree store, the riskiest farm code.\nMeasure a cold .NET tier run on the farm first, once the seam has landed, and build this only if the build time dominates.\n",
       "created": "2026-12-03T11:08:43Z",
-      "revised": "2026-12-03T11:08:44Z",
-      "project": "gate-farm"
+      "revised": "2026-12-03T13:21:11Z",
+      "project": "farm-dotnet-proof"
     },
     {
       "id": 2215,
@@ -744,6 +744,26 @@
       "body": "## Seen (2026-12-03)\n\n`farm-language-seam` gives the farm a .NET language: SDK provision, a NuGet cache on the farm,\nand the packages `packages.lock.json` or `obj/project.assets.json` names sent from the hub's own cache.\nThe operator wants the farm tested with C# code and with NuGet packages.\n\n## Idea\n\nA test fixture holds a small C# solution, a library and a test project,\nthat references at least two NuGet packages, one of them with a transitive dependency, and carries `packages.lock.json`.\nA test in the farm's test tier runs a gate tier of that fixture through a farm server started by `internal/testkit/farmkit`\nand asserts that:\n\n- the hub side sends exactly the packages the farm's cache lacks, and a second run sends none;\n- the farm restores offline from its cache, never from a feed;\n- the tier's test results match a local run of the same tier;\n- a package missing from the hub's own cache fails the run with a refusal that names the package and a way forward.\n\nThe fixture's packages come from a local folder feed committed beside it, so the test needs no network.\n",
       "created": "2026-12-03T13:21:09Z",
       "revised": "2026-12-03T13:21:09Z",
+      "project": "farm-dotnet-proof"
+    },
+    {
+      "id": 2230,
+      "handle": "R1",
+      "slug": "farm-dotnet-live-trial",
+      "title": "Trial: lym-csharp gate tier on the farm against a local run",
+      "kind": "note",
+      "labels": [
+        "research",
+        "farm",
+        "dotnet"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A real .NET hub runs a gate tier on Septim farm, measured against local",
+      "body": "## Seen (2026-12-03)\n\nThe OSL46 hubs are .NET repositories with NuGet packages, and `farm-language-seam` was built so they can use a farm.\nNo real .NET hub has yet run a gate tier on the farm.\n\n## Idea\n\nA trial, run as darn with profile `docs`:\nthe `lym-csharp` hub on neve runs one of its gate tiers on Septim's farm and the same tier locally.\nThe report gives, per side, the wall time, the time spent sending packages, the restore and build times and the test results,\nand says whether the farm's results match the local ones.\nIts outcome decides whether `farm-dotnet-warm-tree` is built.\n\nRun cap: two farm runs (cold cache, then warm) and two local runs of one tier, plus one rerun of a run that fails for a reason outside the trial.\n",
+      "created": "2026-12-03T13:21:10Z",
+      "revised": "2026-12-03T13:21:10Z",
       "project": "farm-dotnet-proof"
     }
   ],
