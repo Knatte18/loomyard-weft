@@ -1,0 +1,16 @@
+{
+  "slug": "implementer-time-breakdown",
+  "handle": "T4",
+  "title": "Study: where a jacquard run spends its implementer phase",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d373068cb6027880400547b82fdea86fe812d5c6",
+  "landing_time": "2026-12-03T08:59:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
