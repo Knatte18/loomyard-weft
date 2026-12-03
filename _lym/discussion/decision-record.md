@@ -35,6 +35,12 @@ Six timing runs of the package: three before, three after, each `--host local`; 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): Timing calls and one check run
+
+Decision: The run may take 3 before and 3 after runs of 'lym gate test --host local --tier 1 --no-carry ./internal/loomcli -- -count=1', one at a time in the foreground, at most 1 rerun of a run that fails for a reason outside the change, and before the after runs one non-timing 'lym gate test --tier 1 ./internal/loomcli --host local' with up to two fix-and-rerun rounds. The orch changes the package_budget_exempt row once the after median is reported.
+
+Rationale: Same allowance as broad-tests-gatecli; the check run finds failures in the new flows before the timing runs.
+
 ## Constraints
 
 ## Auto-mode assumptions
