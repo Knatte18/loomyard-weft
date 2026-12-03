@@ -1,31 +1,49 @@
-# Research: a .NET hub's gate tier on the farm against a local run
+# Research: a .NET hub's fast tier on the farm against a local run
 
-Adds the study `docs/research/farm-dotnet-live-trial.md` and its entry in the `gate` section of `docs/research/README.md`.
+Adds `docs/research/farm-dotnet-live-trial.md` and an entry for it in `docs/research/README.md`.
 No code changes.
 
-The study ran the fast tier of `lym-csharp`, a .NET 10 solution with 138 fast NUnit tests, on Neve and on Septim's farm.
-No farm run ran a test, so it gives no farm figures to compare with the local ones.
-It found two faults that come before any warm-tree work on the farm:
+The `lym-csharp` hub, a .NET 10 solution with 138 fast NUnit tests, sent a gate tier to Septim's farm for the first time.
+The same tier ran locally on Neve for comparison.
+The report gives each run's host, transfer time, packages sent, build and test times, tier wall time, exit code and result.
 
-- **A tier with `shared_build: true` never reaches the farm, and nothing says so.**
-  `farmRoute` refuses the farm to such a tier even under `--host farm`.
-  The call ran on Neve, and only the missing `host` in its run record tells it from a local run.
-- **On the farm, `dotnet` does not start.**
-  A self-building copy of the tier, sent to Septim, failed with exit 127 and `sh: 1: dotnet: Permission denied`.
-  It failed the same way cold and warm.
-  The cold run sent the tree in 2.14 s and 13 NuGet packages, and the warm run sent nothing new in under 1 ms.
-  The cause on Septim was not traced.
+## What the report finds
 
-Locally the same tests passed 138 of 138 in every run:
-tier0 took a 2.4 s shared build and 1.8 s of tests once warm,
-and the self-building tier took 18.7 s in all.
+No farm run ran a test, so the farm's results cannot be compared with the local ones.
+Two faults stand in the way:
+
+- A tier with `shared_build: true` never reaches the farm.
+  `farmRoute` in `internal/gatecli/farmroute.go` refuses the farm to such a tier whatever `--host` says, and prints no notice.
+  Both of the hub's own tiers use the shared build, so a call with `--host farm` ran on Neve.
+- On the farm, `dotnet` does not start.
+  A self-building copy of the tier ended at once with exit 127 and `sh: 1: dotnet: Permission denied`, cold and warm alike.
+  The tree and the NuGet packages arrived; the failure is in starting the .NET host.
+
+The second warm run sent no packages and almost no tree, so the farm kept both between runs.
+The report does not decide whether `farm-dotnet-warm-tree` is built:
+both faults come first, since no .NET tier can run on the farm, warm tree or not.
+It lists the two follow-ups: make `dotnet` start on Septim, and let a `shared_build` tier build on the farm or print a line when it stays local.
 
 ## Design decisions
 
-- The fast tier was measured, not the slow one, since it is the hub's default gate tier and the cheaper one.
-- The self-building tier2 in `lym-csharp` was added to that hub's configuration, outside this repository, after the first farm call stayed local.
-  Its local run is the baseline the farm runs would have been compared against.
-- The report leaves the warm-tree question open and names the two faults as what must be fixed first.
+- The shared-build tiers could not give farm figures, so the runs used a manual tier2,
+  added to the `lym-csharp` hub outside this repository:
+  tier0's filter with `shared_build: false` and a command that restores and builds itself.
+  The hub's own tiers are unchanged.
+- The report keeps the `--host farm` call that ran locally as a finding, not as a farm run.
+- Local figures come from three runs: tier0 cold, tier0 warm, and tier2, so the farm's tier2 runs have a like-for-like local run.
+- The run's figures were taken from the hub's gate run records, one call at a time in the foreground.
+
+## To check by hand
+
+- The report's account of why `dotnet` is denied on the farm, in the "Result" section of `docs/research/farm-dotnet-live-trial.md`,
+  mentions the tar stream's file modes and the farm's umask only as unchecked context:
+  it says the cause was not traced and that whether the sent host arrived executable was not read.
+  Check that the wording claims no cause.
+- The report says what else Neve ran during the tier0 farm-asked run was not recorded,
+  so that run's slower times against the second local run are unexplained.
+
+Closes nothing: the entry is research, and both faults it names remain open.
 
 ## Merge danger
 
