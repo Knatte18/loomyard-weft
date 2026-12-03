@@ -10,12 +10,6 @@ Autonomy **full** · PR setting **off** · Window **off** · Max runs **7** · A
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Finalize reruns a leaked-process failure and its spent-attempts halt names what happened** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn · light | Friction-Reflect | neve | `A [1]` | 1h<br>58m | landing, gate |
-
 ## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
@@ -54,8 +48,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) |  | 1h<br>1h | claude, shuttle |
 
-## Done (1)
+## Done (2)
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
+| T2 | **Finalize reruns a leaked-process failure and its spent-attempts halt names what happened** | [`landing-halt-fixes`](design-landing-halt-fixes.md) |  | 1h<br>58m | landing, gate |
 | T6 | **Study: wall time Weaver would save by running batches in parallel**<br>• Measure from landed Weaver runs the serial batch time against the batch-level and card-level critical paths | [`weaver-parallel-study`](design-weaver-parallel-study.md) |  | 23m<br>23m | weaver |

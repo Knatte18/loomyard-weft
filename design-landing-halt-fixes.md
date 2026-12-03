@@ -1,6 +1,6 @@
 # Finalize reruns a leaked-process failure and its spent-attempts halt names what happened
 
-`landing-halt-fixes` · Task · bug, landing, gate · running · Friction-Reflect
+`landing-halt-fixes` · Task · bug, landing, gate · done
 
 Imported from [issue #370](https://github.com/Knatte18/loomyard/issues/370) and [issue #371](https://github.com/Knatte18/loomyard/issues/371).
 Both came from one Finalize halt of task `status-line-row-kind`.
