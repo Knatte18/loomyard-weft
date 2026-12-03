@@ -1,6 +1,6 @@
 # Orch resume can lose its run directory
 
-`orch-resume-no-run-dir` · Task · bug, orch · running · Drift-Recheck
+`orch-resume-no-run-dir` · Task · bug, orch · running · Describe
 
 ## Seen (2026-12-03)
 

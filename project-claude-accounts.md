@@ -1,6 +1,6 @@
 # P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board
 
-Rendered 2026-12-03 07:46 UTC; every age below is as of then.
+Rendered 2026-12-03 07:47 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `claude-accounts` · Age 22h · Owner `neve`

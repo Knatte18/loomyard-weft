@@ -2,6 +2,8 @@
 
 `landing-halt-fixes` · Task · bug, landing, gate
 
+Depends on: [`prreview-real-github-test`](design-prreview-real-github-test.md)
+
 Imported from [issue #370](https://github.com/Knatte18/loomyard/issues/370) and [issue #371](https://github.com/Knatte18/loomyard/issues/371).
 Both came from one Finalize halt of task `status-line-row-kind`.
 
