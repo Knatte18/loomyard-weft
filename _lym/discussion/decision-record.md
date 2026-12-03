@@ -21,6 +21,12 @@ Run cap: two farm runs (cold cache, then warm) and two local runs of one tier, p
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): Leave for the trial's measurements
+
+Decision: The writer may make the four planned lym gate test calls in lym-csharp/dotnet, tier0 --all --no-carry: two on --host farm (cold, then warm) and two on --host local, one at a time in the foreground, plus at most one rerun of a run that fails for a reason outside the trial. The orch sets up lym-csharp's farm pairing; the writer edits no config of that hub.
+
+Rationale: The operator released the trial under project farm-dotnet-proof; the run cap in the entry's body is the bound.
+
 ## Constraints
 
 ## Auto-mode assumptions
