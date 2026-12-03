@@ -1,6 +1,6 @@
 # Farm language seam: Go and .NET as implementations, shaped for Python later
 
-`farm-language-seam` · Task · feature, farm, dotnet · running · Code-Burler-Review
+`farm-language-seam` · Task · feature, farm, dotnet · running · Code-Burler-Fix
 
 ## Seen (2026-12-02)
 
