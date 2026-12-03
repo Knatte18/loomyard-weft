@@ -1,6 +1,6 @@
 # Remove dead Fabric.warpWorktreeDirty
 
-`dead-warpworktreedirty` · Task · enhancement, fabric · running · Code-Bouncer
+`dead-warpworktreedirty` · Task · enhancement, fabric · running · Describe
 
 ## Seen (2026-12-02)
 

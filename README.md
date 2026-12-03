@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 22% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 87% |
-| `B [2]` | 5h 8% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 91% · 7d 13% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 47% |
-| Fresh session's account | `A [1]`: no account with a login admits the session, and it ranks first of them though seven_day forecasts 88% with the session, over the target of 85%; total 0.52: weekly_spend 0.52 × 1, window_room 0 × 1 |
+| `A [1]` | 5h absent · 7d 22% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 85% |
+| `B [2]` | 5h 9% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 100% · 7d 13% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 46% |
+| Fresh session's account | `A [1]`: admits the session; total 0.52: weekly_spend 0.52 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -134,10 +134,10 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) | darn · light | Code-Bouncer | neve | `A [1]` | 11h<br>54m | fabric |
+| T1 | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) | darn · light | Describe | neve | `A [1]` | 11h<br>54m | fabric |
 | T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | landing · Finalize | neve | `A [1]` | 14h<br>54m | fabric, shuttle, gate |
-| T4 | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 24m<br>19m | board, claude |
-| T5 | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 24m<br>19m | drift |
+| T4 | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 25m<br>20m | board, claude |
+| T5 | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 25m<br>19m | drift |
 | T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | halted · Code-Bouncer | neve | `B [2]` | 1d<br>18h | claude, gate, testkit |
 
 ### Layer A (2)
@@ -145,7 +145,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Finalize reruns a leaked-process failure and its spent-attempts halt names what happened** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn · light | T3 |  |  | 25m<br>19m | landing, gate |
-| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T17<br>T12 |  |  | 56m<br>13m | dobby, claude |
+| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T17<br>T12 |  |  | 57m<br>13m | dobby, claude |
 
 ### Research (1)
 
