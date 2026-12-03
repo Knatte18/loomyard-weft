@@ -2,7 +2,7 @@
 
 `research-report-preamble` · Task · enhancement, docs, darn, stencil, pattern, board
 
-Depends on: [`review-catch-count`](design-review-catch-count.md), [`one-shot-comparison`](design-one-shot-comparison.md)
+Depends on: [`one-shot-comparison`](design-one-shot-comparison.md)
 
 ## Why
 

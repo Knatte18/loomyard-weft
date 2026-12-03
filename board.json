@@ -338,7 +338,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: fabric-tests-flows' landing commit as D1's before side and this part's parent tip as the landed tree; the broad tests' counting-run switch; the trace2 method and `LYM_FIXTURE_GIT` marker of `docs/research/speed/fabricengine-spawns-2026-11-09.md` and `docs/research/speed/fabric-core-remeasure-2026-12-01.md`; D1's line targets of about 22,000 engine and about 44,000 fabric lines\nDelivers: the D1 report: fabric's and the engine's production lines with the git client packages' net growth, the engine's top-level tests, the builder call total, the median of three engine tier1 package times with both sides measured in one session, and the top-level git processes per verb call from per-call trace2 directories with fixture processes left out and detached children counted toward their call, pull's and push's fetches per side among them, each against its target\nExports: docs/research/speed/fabric-engine-redesign-2026-12.md\n\nThe part changes these packages:\n\n- docs/research/speed (about 300 changed lines)\n",
-      "status": "starting · Seed-IDE",
+      "status": "starting · Open-IDE",
       "created": "2026-12-02T07:32:49Z",
       "revised": "2026-12-02T07:32:49Z",
       "released": "2026-12-02T12:06:47Z",
@@ -392,7 +392,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: fabricengine's Bolt as the fabric-core chain leaves it (bolt.go's Commit, CommitWritten, Push, PushRecorded, Pull and PullThenCommitWritten, replay.go's ReplayOutcome, boltreplay.go's RegisterBoltReplayer); the board's write section (Board.boardCriticalSectionRollingBack in internal/boardengine/board.go) and its pusher start; lock.AcquireWriteLockWithin; intake-agent-guard's intake import and the existing intake close.\nDelivers: D8 whole: internal/hubevents owning one JSON-lines file under Bolt's _lym named in internal/lymdirs, each line with UTC time, id, machine, actor, handle and slug, kind, what and why, unknown keys kept; an append under the board write lock its caller holds, or taken with a 5-second bounded wait, stamping time under the lock and committing the event file alone through a new fabricengine verb that commits a given path list under a held lock and takes none; git off under BOARD_SKIP_GIT; the Bolt pusher started; pruning past report.event_retention_days (internal/reportconfig/template.yaml, default 14, at least 1); a failed append logged, never failing its verb; the by-line-id BoltReplayer registered in cmd/lym beside the board's and in internal/testkit/boardkit; the PATTERN-hub-events line and hubevents in PATTERN-sole-parsers' background list. D9's first bullet: one event per committed board write in the write section, with actor and net change and the optional why payload key, intake imports with their outcome, and no event for SetRunStatus or writePushed writes. D9's replay-loss bullet whole with F22: Bolt.Push and PushRecorded return the lost and refused changes with their error across every retry's replay, and syncBoard, pushOwnerCommit, each boardengine caller of PullThenCommitWritten, pullBolt (internal/beamcli/dobbydeps.go) and pullBoltForCatchUp (internal/battencli/catchup.go) append one event per loss under a fresh lock, once per loss, before a failed push's error returns. D9's lym board intake close event with its reason.\nExports: hubevents' Append (actor, entry, kind, what, why) for a caller holding the board lock and for one that does not, and its span reader over the file, which hub-event-writers and hub-event-digest use.\n\nThe part changes these packages:\n\n- internal/hubevents (about 550 changed lines)\n- internal/fabricengine (about 250 changed lines)\n- internal/boardengine (about 380 changed lines)\n- internal/boardcli (about 60 changed lines)\n- internal/beamcli (about 40 changed lines)\n- internal/battencli (about 40 changed lines)\n- internal/reportconfig (about 20 changed lines)\n- internal/lymdirs (about 5 changed lines)\n- cmd/lym (about 10 changed lines)\n- internal/testkit/boardkit (about 5 changed lines)\n- PATTERN.md (about 2 changed lines)\n- pattern (about 40 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-02T17:00:57Z",
       "revised": "2026-12-02T17:00:57Z",
       "released": "2026-12-02T18:39:14Z",
@@ -601,30 +601,6 @@
       "project": "fix-wave"
     },
     {
-      "id": 2211,
-      "handle": "T17",
-      "slug": "review-catch-count",
-      "title": "Study: what review rounds and gates caught before landing, and the bugs that escaped",
-      "kind": "task",
-      "labels": [
-        "research",
-        "burler",
-        "gate",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Why\n\nAn outside review asked what LoomYard's review rounds and gates buy over a one-shot agent, and no figure answers it.\nA one-shot agent lands what its first pass wrote; what LoomYard's rows fixed before landing is a floor on what one-shot would have shipped.\n\n## Study\n\nFrom the records of runs landed on this hub, count per run:\n\n- the review findings fixed before landing, by row (Plan review, Code-Review, PR-Review) and by severity as the review recorded it;\n- the gate failures fixed before landing, by gate and tier, red-first excluded;\n- the escaped bugs: later commits that fix a bug, whose changed lines `git blame` traces to a commit carrying a `Lym-Landing:` trailer.\n  Each counted escape names the fixing commit, the landing it traces to and why the fix counts as a bug fix.\n\nReport the medians and totals, and the escaped bugs per landed run, in `docs/research/` with a line in its index.\nState plainly what the counts cannot show: a finding fixed is not proof a one-shot agent would have made the same mistake.\nThis study leaves halt counts out; `stop-classes-remeasure` covers those.\n\n## Cap\n\nThe runs landed on this hub from 2026-11-15 onward, at most 40, read from their records; no run is re-run and no agent is spawned for it.\nThe escaped-bug search covers commits on `main` up to the study's start.\nThe report names the window it read.\n",
-      "status": "done",
-      "created": "2026-12-03T10:49:34Z",
-      "revised": "2026-12-03T10:49:34Z",
-      "released": "2026-12-03T10:49:37Z",
-      "profile": "docs"
-    },
-    {
       "id": 2212,
       "handle": "T18",
       "slug": "one-shot-comparison",
@@ -706,7 +682,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "review-catch-count",
         "one-shot-comparison"
       ],
       "isolated": false,
@@ -734,6 +709,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`production-file-size-cap`: batten's Run-Shed failed at 11:15 UTC with\n\"spawn inner shed run: loom: driver did not take its driver lock; see .lym/loom/driver.log\".\nThe `driver.log` was empty, and the inner run went on: it was running Darn-Write minutes later\nand reached Finalize at 11:27, while batten still showed `failed` at Run-Shed and the dobby kept posting run-watch notices.\n`lym loom resume` in the worktree answered \"the run is already running\".\nThe step envelope records `binary_changed: true`, so the driver may have started slower than the spawn's wait for its lock.\n\n## Idea\n\nThe spawn's lock check treats a driver that takes its lock late as failed.\nEither it waits longer, or Run-Shed, on resume or on its next step,\nadopts a live inner run that holds its driver lock instead of staying failed.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-03T11:27:28Z",
       "revised": "2026-12-03T11:48:15Z",
       "released": "2026-12-03T11:48:16Z",

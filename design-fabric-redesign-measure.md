@@ -1,6 +1,6 @@
 # Measure the engine redesign's before and after figures into docs/research/speed/fabric-engine-redesign-2026-12.md
 
-`fabric-redesign-measure` · Task · research, docs, fabric · starting · Seed-IDE
+`fabric-redesign-measure` · Task · research, docs, fabric · starting · Open-IDE
 
 Decision record: [Sketch](decision-fabric-redesign-measure.md)
 
