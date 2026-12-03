@@ -16,4 +16,9 @@ but nothing beside it says what came of it.
   what changed because of it, with the landing commit or the slug, or that it was declined or is still open.
 - Each report gets one outcome line under its title, pointing at the same commit, so a reader who lands on the report sees it too.
   The report's body stays as it was.
+- Start with the reports the outside review cited, and check that each outcome line answers what it said of them:
+  `burler/review-setup-audit-2026-10-28` (review feeds on itself, fixed by fork-based reviewers and fixers in perch),
+  `loom/plan-writer-bench-2026-11-12` (twill plan against a solo plan),
+  `autonomy/stop-classes-2026-11-27` (131 unwanted halts, several classes fixed since),
+  and the network traffic it raised, which the pusher's clustered pushes answer.
 - A study that lands from now on gets the outcome line in the landing that acts on it.
