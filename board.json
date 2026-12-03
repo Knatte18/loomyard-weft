@@ -806,9 +806,9 @@
       "isolated": false,
       "brief": "Each study shows the change it led to, so an outside reader does not take a fixed finding as a current weakness",
       "body": "## Seen (2026-12-03)\n\nAn outside review of the repository read `docs/research/` reports as LoomYard's current weaknesses.\nIt cited the 2026-10-28 review-setup audit as if later review rounds still fed on the fixer's text,\nthough fork-based reviewers and fixers in perch had since fixed that.\nA report is written to find a weakness so it can be fixed, and is never rewritten when the code changes,\nbut nothing beside it says what came of it.\n\n## Idea\n\n- Each line of `docs/research/README.md` ends with the study's outcome:\n  what changed because of it, with the landing commit or the slug, or that it was declined or is still open.\n- Each report gets one outcome line under its title, pointing at the same commit, so a reader who lands on the report sees it too.\n  The report's body stays as it was.\n- A study that lands from now on gets the outcome line in the landing that acts on it.\n",
-      "status": "draft",
       "created": "2026-12-03T10:00:16Z",
       "revised": "2026-12-03T10:00:51Z",
+      "released": "2026-12-03T10:00:52Z",
       "profile": "docs"
     }
   ],
