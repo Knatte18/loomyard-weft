@@ -1,6 +1,6 @@
 # TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests fails on the upkeep gate
 
-`umask077-farm-test-host-check` · Task · bug, farm, gate, dotnet · starting · Seed-IDE
+`umask077-farm-test-host-check` · Task · bug, farm, gate, dotnet · starting · Open-IDE
 
 ## Seen (2026-12-03, upkeep gate after `farm-dotnet-exec-denied`)
 
