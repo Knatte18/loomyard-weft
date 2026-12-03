@@ -14,16 +14,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) | darn · solid | Friction-Reflect | neve | `A [1]` | 11h<br>10h | shuttle |
+| T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | starting · Worktree-Create | neve |  | 13h<br>0m | fabric, shuttle, gate |
 
-## Ready (4)
+## Ready (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Issue-read tests drop their hand-written GitHub servers**<br>• intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them | [`intake-github-stand-ins`](design-intake-github-stand-ins.md) | darn · solid |  | 1 |  | 11h<br>0m | board, testkit |
-| T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light |  | 2 |  | 13h<br>0m | fabric, shuttle, gate |
-| T4 | **beamcli re-exec test leaks a pusher** | [`beamcli-reexec-pusher-leak`](design-beamcli-reexec-pusher-leak.md) | darn · light |  | 3 |  | 7m<br>0m | dobby, testkit |
-| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light |  | 4 |  | 2m<br>0m | orch |
+| T4 | **beamcli re-exec test leaks a pusher** | [`beamcli-reexec-pusher-leak`](design-beamcli-reexec-pusher-leak.md) | darn · light |  | 2 |  | 7m<br>0m | dobby, testkit |
+| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light |  | 3 |  | 3m<br>0m | orch |
 
 ## Layer A (2)
 
@@ -50,3 +49,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 4d<br>14h | weaver |
+
+## Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T5 | **Status line records the row name as its kind** | [`status-line-row-kind`](design-status-line-row-kind.md) |  | 11h<br>10h | shuttle |

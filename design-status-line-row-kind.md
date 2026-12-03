@@ -1,6 +1,6 @@
 # Status line records the row name as its kind
 
-`status-line-row-kind` · Task · bug, shuttle · running · Friction-Reflect
+`status-line-row-kind` · Task · bug, shuttle · done
 
 ## Seen (2026-12-02)
 
