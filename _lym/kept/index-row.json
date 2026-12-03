@@ -1,0 +1,18 @@
+{
+  "slug": "reed-button-and-broad-tests",
+  "handle": "T9",
+  "title": "Reed: autonomy button, and broad flow tests in reedengine and reedcli",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "74a10d0959da982da6b2a681b986b0b727eac38f",
+  "landing_time": "2026-12-03T16:57:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
