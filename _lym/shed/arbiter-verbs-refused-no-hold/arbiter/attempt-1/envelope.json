@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision on one finding, F2 (decision, LOW): the batten notice hold (arbiterInFlightFrom in internal/battencli/wire.go) misses an arbiter whose Shuttle.Start has not returned, because the strandless marker matches no live reed row. The review itself says this is no regression and outside the board entry's scope. The board entry settles the call: it asks only that the arbiter's circling accept and continue verbs stop being refused (settlerRefusal in internal/loomcli/circling.go), which the diff does. Making the notice hold cover the window would widen the task's scope, so the only answer that keeps the scope is to leave the gap for this task. The decision record holds no decision that asks for it, so --in-scope does not apply, and decision add refuses because the scope closed at the first Code-Review round. The round holds no BLOCKING finding, live_red is false and no input is unreadable. The other two findings are already fixed: F1 in 09d27fb29 and F3 in 538f6debe. So the round is accepted, and F2 passes as an unconverged finding. Follow-up for the run's parent: file a board note for a new task so that arbiterInFlightFrom treats a strandless marker before its deadline as alive, so the notice hold covers an arbiter whose start has not returned. This attempt cannot run lym board upsert.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept arbiter-verbs-refused-no-hold"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/arbiter-verbs-refused-no-hold/_lym/shed/arbiter-verbs-refused-no-hold/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/arbiter-verbs-refused-no-hold/_lym/shed/arbiter-verbs-refused-no-hold/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step arbiter-verbs-refused-no-hold --until-stop --arbiter-attempt 1"
+}

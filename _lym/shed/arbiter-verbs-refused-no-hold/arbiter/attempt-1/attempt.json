@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-03T13:11:31.699588395+01:00",
+  "deadline": "2026-12-03T13:41:31.699588395+01:00",
+  "strand_guid": "65221aa5745cb41da94101c470c65e00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/arbiter-verbs-refused-no-hold/_lym/shed/arbiter-verbs-refused-no-hold/drive-reports/drive-envelope-20261203-131130-699c.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/arbiter-verbs-refused-no-hold/_lym/shed/arbiter-verbs-refused-no-hold/drive-reports/drive-report-20261203-131131-44c1.md",
+  "snapshot": {
+    "head": "538f6debe1ba448288eb4770404d644f447942be",
+    "branch": "arbiter-verbs-refused-no-hold",
+    "dirty": {}
+  }
+}
