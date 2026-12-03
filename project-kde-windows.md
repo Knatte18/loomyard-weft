@@ -1,9 +1,9 @@
 # P1 KDE windows: lym windows open on their desktop and tile predictably
 
-Rendered 2026-12-03 08:15 UTC; every age below is as of then.
+Rendered 2026-12-03 08:16 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-`kde-windows` · Age 5m · Lane `fast` · Owner `neve`
+`kde-windows` · Age 6m · Lane `fast` · Owner `neve`
 
 Window placement on KDE Plasma: open straight on the target desktop, and a clear tiling rule
 
@@ -14,4 +14,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn |  |  |  | 8m<br>0m | desktop, termwindow |
+| T3 | `draft` **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn |  |  |  | 9m<br>1m | desktop, termwindow |

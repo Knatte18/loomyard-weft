@@ -1,6 +1,6 @@
 # Board README lists machine accounts outside the hub's account_letters
 
-`readme-accounts-hub-letters` · Task · bug, board, claude · running · Describe
+`readme-accounts-hub-letters` · Task · bug, board, claude · landing · Finalize
 
 Imported from [issue #372](https://github.com/Knatte18/loomyard/issues/372).
 
