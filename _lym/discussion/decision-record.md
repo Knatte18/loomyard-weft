@@ -97,6 +97,14 @@ Rationale: config-version-skew is a draft task the operator has not released, an
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F1 (class design, severity BLOCKING, open in rounds 2)
+  - F3 (class decision, severity LOW, open in rounds 2)
+  - dobby-reservation-lacks-kind-and-model (class scope, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - tier1: dobby leaves a task unstarted while no account admits it and starts it once a reading frees room, the overview names it as waiting for account room, a reservation written by one hub's admission is counted by another's,
