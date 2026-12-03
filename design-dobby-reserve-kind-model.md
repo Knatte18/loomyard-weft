@@ -2,7 +2,7 @@
 
 `dobby-reserve-kind-model` · Task · bug, dobby, claude
 
-Depends on: [`usage-limit-recording`](design-usage-limit-recording.md), [`pacing-five-hour-only`](design-pacing-five-hour-only.md)
+Depends on: [`pacing-five-hour-only`](design-pacing-five-hour-only.md)
 
 ## Seen (2026-12-03)
 
