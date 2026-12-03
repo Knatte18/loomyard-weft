@@ -1,0 +1,35 @@
+# Every research report opens with a metadata and outcome preamble
+
+`research-report-preamble` · Task · enhancement, docs, darn, stencil · draft
+
+## Why
+
+The reports under `docs/research/` carry an outcome line since `research-index-outcomes`, but no common header:
+a reader cannot see at a glance when a study ran, on what, by whom, and what became of it.
+An outside review on 2026-12-03 cited two reports whose problems had long been fixed, because nothing in them said so.
+
+## Work
+
+1. Define one preamble for every research report in `docs/research/README.md`:
+   a fenced `yaml` block right under the title, with
+   - `date`: when the study ran;
+   - `commit`: the `main` commit it read or ran against;
+   - `by`: the run slug, or who wrote it, and the model where an agent wrote it;
+   - `status`: one of `open`, `acted-on`, `declined`, `superseded`;
+   - `outcome`: what was done because of it, each item with its landing commit or slug;
+     for `declined`, why it was declined; for `superseded`, the study that replaced it.
+   The outcome line under the title that `research-index-outcomes` added moves into the block; the index line keeps its outcome.
+2. Add the preamble to every report the index in `docs/research/README.md` lists.
+   Read each date, commit and run from the report itself, its git history and the run records;
+   read the outcome from the existing outcome line, the git log and the board.
+   A field the sources do not give is written `unknown`, never guessed.
+   Change nothing else in a report's text.
+3. Make new reports follow the format: the darn report passage (`reportPassage` in `internal/darnengine/spec.go` and its stencil)
+   tells the writer to open the report with the preamble, with `status: open` until something acts on it.
+4. State in `docs/research/README.md` that a landing which acts on a study, or declines or replaces it,
+   updates that report's preamble and its index line in the same landing, as it already does for the outcome line.
+
+## Cap
+
+Every report the index lists, once; no study is re-run and no agent is spawned for it.
+Reports in a folder's rounds or data files that the index does not list are left as they are.
