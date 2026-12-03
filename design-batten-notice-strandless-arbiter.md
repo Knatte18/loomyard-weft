@@ -1,6 +1,6 @@
 # Batten notice holds for a starting arbiter, and arbiter marker writes and shuttle start returns are logged
 
-`batten-notice-strandless-arbiter` · Task · bug, enhancement, batten, arbiter, shuttle · running · Code-Bouncer
+`batten-notice-strandless-arbiter` · Task · bug, enhancement, batten, arbiter, shuttle · running · Code-Burler-Review
 
 ## Seen (2026-12-03)
 
