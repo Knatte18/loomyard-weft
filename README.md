@@ -84,7 +84,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | starting · Seed-Child | neve |  | 9m<br>0m | drift, arbiter |
+| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | starting · Open-Window | neve |  | 10m<br>0m | drift, arbiter |
 | T5 | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) | darn | starting · Worktree-Create | neve |  | 1h<br>0m | dobby, claude |
 
 ### Ready (2)
