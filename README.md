@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 26% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 30% |
+| `A [1]` | 5h absent · 7d 26% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 31% |
 | `B [2]` | 5h 50% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 89% · 7d 18% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 27% |
 | Fresh session's account | `A [1]`: admits the session; total 0.5: weekly_spend 0.5 × 1, window_room 0 × 1 |
 
@@ -37,15 +37,15 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | `draft` **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn |  |  |  | 1h<br>1h | desktop, termwindow |
 
-## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (1)
+## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (0)
 
 `claude-accounts` · Age 1d · Owner `neve`
 
-### Running (1)
+### Done (1)
 
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries** | [`account-walk-letters`](design-account-walk-letters.md)<br>[Sketch](decision-account-walk-letters.md) | darn · solid | Friction-Reflect | neve | `A [1]` | 21h<br>21h | reconcile, dobby, board |
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T32 | **hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries** | [`account-walk-letters`](design-account-walk-letters.md)<br>[Sketch](decision-account-walk-letters.md) |  | 21h<br>21h | reconcile, dobby, board |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (3)
 
