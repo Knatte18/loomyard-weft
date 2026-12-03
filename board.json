@@ -598,6 +598,44 @@
       "body": "## Seen (2026-12-03, broad-tests-loomcli's timing and its Code-Bouncer round 1, finding F3)\n\nThe landing batch's take and bisect rules in `internal/landingshed` (`takeBatch`, `batchMember.stands`, `bisectBatch`)\nhave no tier0 table tests and still mix reads with decisions.\nbroad-tests-loomcli deferred moving them out; the orch accepted the deferral and points here.\n\nThe judge rule is built: broad-tests-loomcli (`fdc4b4775`) split `memberMayLand` out of `judgeMember`,\nwith a tier0 table test of its causes in `finalize_batch_test.go`.\nIt also left no test that runs a batch in which only one member is left out,\nto show that its cause alone does not stop the others landing.\n\n## Idea\n\nMove the take and bisect rules into pure functions in `internal/landingshed` and test them at tier0 with table rows.\nKeep loomcli's batch as the one flow test.\n",
       "created": "2026-12-03T14:12:50Z",
       "revised": "2026-12-03T14:57:59Z"
+    },
+    {
+      "id": 2244,
+      "handle": "B1",
+      "slug": "readme-public-machine-details",
+      "title": "Board README publishes the farm address and account usage",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "board",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The rendered board README in a public Bolt repo shows the farm listen address and per-machine details",
+      "body": "## Seen (2026-12-03)\n\nThe board README in Bolt is pushed to `Knatte18/loomyard-weft`, a public GitHub repository.\nIts hub settings table shows the farm's listen address and port (`on, listening at 0.0.0.0:45027`),\nthe machine name, and each account's usage with its reset times.\n`hubgeom.farmText` writes the farm line.\n\n## Idea\n\nRender only what a reader of the repository needs: the farm as on or off, without its address.\nWeigh each other row of the settings table, such as the account usage and the machine name,\nand keep a row that describes one machine out of the rendered README when the Bolt remote can be public.\n",
+      "created": "2026-12-03T14:58:58Z",
+      "revised": "2026-12-03T14:58:58Z"
+    },
+    {
+      "id": 2245,
+      "handle": "B3",
+      "slug": "event-record-local-config-values",
+      "title": "Hub event record pushes local config values to Bolt",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "config",
+        "report"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Config events copy machine and local layer values into the pushed Bolt record",
+      "body": "## Seen (2026-12-03, board tidy after hub-event-writers' landing)\n\n`hub-event-writers` (`4cbbdb61b`) records config writes as hub events in `_lym/events/hub-events.jsonl` in Bolt,\nand its commit says values from the machine and local layers now reach that record.\nBolt is pushed to `Knatte18/loomyard-weft`, a public GitHub repository,\nand the local layer is the untracked one, where a value meant to stay on one machine lives.\nThe record holds no config event yet.\n\n## Idea\n\nRecord a config write from the machine or local layer without its value, naming only the module, key and layer,\nso nothing the local layer keeps off git reaches a pushed record.\n",
+      "created": "2026-12-03T14:59:00Z",
+      "revised": "2026-12-03T14:59:00Z"
     }
   ],
   "prime_owner": "neve",
