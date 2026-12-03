@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "ab9b3778b258f2cb3cd4401014ab9eff80346977",
+  "added_decisions": [
+    {
+      "title": "This task builds the board half only; the GitHub half waits for the network tier",
+      "digest": "7cd77d803c1083b241312f4a1e55b3559ca973122fc24a9f222bbb09baa38408"
+    }
+  ]
+}
