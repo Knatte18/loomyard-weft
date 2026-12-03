@@ -384,3 +384,4 @@
 {"time":"2026-12-03T18:53:39.330625862Z","id":"488bc95aecde0cc4","machine":"neve","actor":"ly:DOBBY","slug":"pacing-front-load-window","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-03T19:04:48.577170159Z","id":"abe468731b35f912","machine":"neve","actor":"ly:intake-github-real-reads:arbiter","slug":"intake-github-real-reads","kind":"settle","what":"circling accept: Code-Bouncer round 1","why":""}
 {"time":"2026-12-03T19:05:03.012870821Z","id":"8ec39116fcc5ae76","machine":"neve","actor":"arbiter","slug":"intake-github-real-reads","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
+{"time":"2026-12-03T19:05:03.047688386Z","id":"26ec748664994054","machine":"neve","actor":"arbiter","slug":"intake-github-real-reads","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":""}
