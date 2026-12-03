@@ -1,0 +1,10 @@
+_lym/plan/00-overview.md
+_lym/plan/01-lymtemp-area-root.md
+_lym/plan/09-proc-area-scopes.md
+_lym/plan/12-area-cli-start.md
+_lym/plan/15-area-memory-caps.md
+_lym/plan/17-host-refusal.md
+_lym/plan/18-spawn-site-refusals.md
+_lym/plan/22-area-slack-records.md
+_lym/plan/23-area-slack-relay.md
+_lym/plan/26-area-pattern.md
