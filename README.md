@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 08:36 UTC; every age below is as of then.
+Rendered 2026-12-03 08:45 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,8 +18,8 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 24% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 56% |
-| `B [2]` | 5h 21% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 107% · 7d 14% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 39% |
+| `A [1]` | 5h absent · 7d 24% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 37% |
+| `B [2]` | 5h 26% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 102% · 7d 15% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 36% |
 | Fresh session's account | `A [1]`: admits the session; total 0.51: weekly_spend 0.51 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 KDE windows: lym windows open on their desktop and tile predictably](project-kde-windows.md) (1)
 
-`kde-windows` · Age 26m · Lane `fast` · Owner `neve`
+`kde-windows` · Age 35m · Lane `fast` · Owner `neve`
 
 Window placement on KDE Plasma: open straight on the target desktop, and a clear tiling rule
 
@@ -35,17 +35,17 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn |  |  |  | 29m<br>21m | desktop, termwindow |
+| T3 | `draft` **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn |  |  |  | 37m<br>29m | desktop, termwindow |
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (3)
 
-`claude-accounts` · Age 22h · Owner `neve`
+`claude-accounts` · Age 23h · Owner `neve`
 
 ### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Account admission guards the five-hour window only, close to its limit** | [`pacing-five-hour-only`](design-pacing-five-hour-only.md) | darn · solid | landing · Finalize | neve | `A [1]` | 44m<br>44m | claude, dobby, docs |
+| T12 | **Account admission guards the five-hour window only, close to its limit** | [`pacing-five-hour-only`](design-pacing-five-hour-only.md) | darn · solid | landing · Finalize | neve | `A [1]` | 52m<br>52m | claude, dobby, docs |
 | T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 20h<br>1h | orch, claude, shuttle |
 
 ### Layer A (1)
@@ -118,7 +118,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 1d<br>20h | tools |
+| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 1d<br>21h | tools |
 
 ## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (3)
 
@@ -134,13 +134,13 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | darn | T1 |  |  | 22h<br>12m | farm, gate, docs |
+| T9 | **Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | darn | T1 |  |  | 22h<br>21m | farm, gate, docs |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | darn | T9 |  |  | 22h<br>12m | farm, dotnet |
+| T13 | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | darn | T9 |  |  | 22h<br>21m | farm, dotnet |
 
 ## [P0 Root: entries under no project](project-root.md) (10)
 
@@ -150,15 +150,15 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Finalize reruns a leaked-process failure and its spent-attempts halt names what happened** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn · light | landing · Finalize | neve | `A [1]` | 55m<br>49m | landing, gate |
-| T6 | **Study: wall time Weaver would save by running batches in parallel**<br>• Measure from landed Weaver runs the serial batch time against the batch-level and card-level critical paths | [`weaver-parallel-study`](design-weaver-parallel-study.md) | darn · docs | landing · Finalize | neve | `A [1]` | 15m<br>15m | weaver |
+| T2 | **Finalize reruns a leaked-process failure and its spent-attempts halt names what happened** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn · light | landing · Finalize | neve | `A [1]` | 1h<br>58m | landing, gate |
+| T6 | **Study: wall time Weaver would save by running batches in parallel**<br>• Measure from landed Weaver runs the serial batch time against the batch-level and card-level critical paths | [`weaver-parallel-study`](design-weaver-parallel-study.md) | darn · docs | Friction-Reflect | neve | `A [1]` | 23m<br>23m | weaver |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Study: where a jacquard run spends its implementer phase**<br>• Split Weaver and Webster batch time into agent turns, gates, gate fixers and waits; find what stalled kde-window-placement-build | [`implementer-time-breakdown`](design-implementer-time-breakdown.md) | darn · docs | T6 |  |  | 2m<br>2m | weaver, webster |
-| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T12 |  |  | 1h<br>43m | dobby, claude |
+| T4 | **Study: where a jacquard run spends its implementer phase**<br>• Split Weaver and Webster batch time into agent turns, gates, gate fixers and waits; find what stalled kde-window-placement-build | [`implementer-time-breakdown`](design-implementer-time-breakdown.md) | darn · docs | T6 |  |  | 10m<br>10m | weaver, webster |
+| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T12 |  |  | 1h<br>52m | dobby, claude |
 
 ### Research (1)
 
@@ -170,15 +170,15 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) |  | 50m<br>50m | orch, shuttle |
+| B1 |  | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) |  | 58m<br>58m | orch, shuttle |
 
 ### Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
-| E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 1h<br>14m | board, testkit |
-| E5 |  | **Remove the uncalled fabricengine createArchiveTag** | [`dead-createarchivetag`](design-dead-createarchivetag.md) |  |  | 14m<br>14m | fabric |
+| E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 1h<br>22m | board, testkit |
+| E5 |  | **Remove the uncalled fabricengine createArchiveTag** | [`dead-createarchivetag`](design-dead-createarchivetag.md) |  |  | 22m<br>22m | fabric |
 
 ### Features (1)
 

@@ -1,6 +1,6 @@
 # Study: wall time Weaver would save by running batches in parallel
 
-`weaver-parallel-study` · Task · research, weaver · landing · Finalize
+`weaver-parallel-study` · Task · research, weaver · running · Friction-Reflect
 
 ## Question
 
