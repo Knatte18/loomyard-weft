@@ -1,0 +1,2983 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index d73589ffc..b40ec556b 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -36,6 +36,7 @@
+ - `PATTERN-dobby-runs` — Starting or holding a board task's run: only its parent's dobby, started with its orch bar `lym adopt --no-orch`; front tasks only via `fronttask`; an adopt holds the hub through Bolt's holds until an adopt's check is green. — [background](pattern/PATTERN-dobby-runs.md)
+ - `PATTERN-run-records` — Writing a run's friction note, usage or project record: only its one writer (`internal/friction`, shed's usage writer, `lym loom decision add` or `replace`); findings, ask answers, row gate fixer records, fixer and fix review reports, landing record and index row are tracked. (test) — [background](pattern/PATTERN-run-records.md)
+ - `PATTERN-tolerant-records` — Go-written JSON records: never refuse an unknown key; rewrite via `internal/state`. (test) — [background](pattern/PATTERN-tolerant-records.md)
++- `PATTERN-hub-events` — Recording a hub event: only via `internal/hubevents`, into its one Bolt file under the board's write lock, from each verb's choke point and dobby; a failed write never fails its verb; lines merge by id on replay and drop past `report.event_retention_days`. — [background](pattern/PATTERN-hub-events.md)
+ - `PATTERN-gate-slot` — Running or clearing a gate: in held `internal/gateslot` slots, verify via `verifytree.Verify`; a cold fixer only via `gatefixer`, judged by Go's re-run. (test) — [background](pattern/PATTERN-gate-slot.md)
+ - `PATTERN-gate-farm` — Sending a gate tier run to a farm: only via `farmlisten` and `farmserve` over `farmwire`, dialling out; of the caller's files only the tree, excludes, builds, toolchain and modules travel, beside run settings; a run stays in RAM and loopback-only, `/run` masked, vsock refused. (test) — [background](pattern/PATTERN-gate-farm.md)
+ - `PATTERN-sole-parsers` — Parsing an on-disk format its background lists, or classifying a plan ref: only its sole parser. (test) — [background](pattern/PATTERN-sole-parsers.md)
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index 3b88f304f..3c515271d 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -34,6 +34,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/heddleengine"
+ 	"github.com/Knatte18/loomyard/internal/helpcli"
+ 	"github.com/Knatte18/loomyard/internal/hibernatecli"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/idecli"
+ 	"github.com/Knatte18/loomyard/internal/ideengine"
+@@ -178,6 +179,9 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 				orchcli.InstallRunMailDropper()
+ 				// A records replay merges the board by entry through boardengine's Bolt replayer, in the detached push child and in a pull-first Bolt write.
+ 				fabricengine.RegisterBoltReplayer(boardengine.FabricReplay{})
++				// Every event append commits the hub's event record,
++				// so its replayer is registered wherever the board's is, before any line is written.
++				fabricengine.RegisterBoltReplayer(hubevents.Replayer{})
+ 				// Every board render shows each beam's and the root's autonomy and pull-request setting as the runs read them.
+ 				boardengine.InstallBeamModeReader(hubgeom.BeamModes)
+ 				// A worktree that fabric makes or moves reaches heddle through the worktree seam, to render its files.
+diff --git a/cmd/lym/prerunseams_test.go b/cmd/lym/prerunseams_test.go
+index e9d0fcec9..58b1ac55a 100644
+--- a/cmd/lym/prerunseams_test.go
++++ b/cmd/lym/prerunseams_test.go
+@@ -17,7 +17,7 @@ import (
+ // TestPersistentPreRunE_InstallsSeams parses cmd/lym/main.go and checks root's PersistentPreRunE.
+ // It fails naming the missing call unless the body installs the worktree seam and fabric's required seams.
+ // The pair folder namer, the workspace builder and the passage reader must be installed too.
+-// It also requires one Bolt replayer from boardengine and one from heddleengine to be registered.
++// It also requires one Bolt replayer each from boardengine, hubevents and heddleengine to be registered.
+ func TestPersistentPreRunE_InstallsSeams(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	mainGoPath := filepath.Join(scankit.Root(t), "cmd", "lym", "main.go")
+@@ -57,7 +57,7 @@ func TestPersistentPreRunE_InstallsSeams(t *testing.T) {
+ 			t.Errorf("root's PersistentPreRunE never calls %s", want)
+ 		}
+ 	}
+-	for _, want := range []string{"boardengine.FabricReplay", "heddleengine.Replayer"} {
++	for _, want := range []string{"boardengine.FabricReplay", "hubevents.Replayer", "heddleengine.Replayer"} {
+ 		found := 0
+ 		for _, qualifier := range calls["fabricengine.RegisterBoltReplayer"] {
+ 			if qualifier == want {
+diff --git a/docs/overview.md b/docs/overview.md
+index a04514a39..19953bcb9 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -306,6 +306,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/dobbyengine/         dobby, the daemon of a beam worktree: it starts released tasks, drives their batten runs in passes and spawns the board-tidy agent and a beam's describer agent; the prime's also starts and concludes the intake agent and lists bug notes for triage
+ ├── internal/boardcli/            the board CLI command
+ ├── internal/boardengine/         the board domain kernel
++├── internal/hubevents/           the hub's event record in Bolt: one JSON line per event, appended under the board's write lock and committed alone, pruned by age, replayed by line id, and read by span
+ ├── internal/boardserve/          the board's loopback server: the viewer page, the board's view projection, its live changes and the page's writes
+ ├── internal/hubissues/           the GitHub issues of the hub's own repository that `lym board intake` lists, reads, comments on and closes, with each issue's trust verdict from its authors
+ ├── internal/intakeagent/         the intake agent, which takes the hub repository's open issues onto the board in its own window, and its record of the strand and the issues it works
+@@ -415,7 +416,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/hibernatecli/        the `lym hibernate` commands (`request`, `cancel`, `status`), their hub wiring, the prime dobby's carrier, the `systemctl` spawn, and the hub pause and confirmation `lym beam stop --all` runs
+ ├── internal/hibernateengine/     the hibernate request file, the submit, cancel and status sequences, and the carrier the prime's dobby runs the request with, over seams
+ ├── internal/hibernateconfig/     the hub-wide `hibernate.yaml` config: whether the wake from a `lym hibernate request` lifts the hub pause that request added
+-├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures
++├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs and the area registry in the hub directory under the per-user state directory, which map a hub's shortname to its path, creel socket and repository, over `internal/state`, the Bolt shortname record and `internal/areaengine`
+ ├── internal/areaengine/          a hub's closed area named and tested: its hub key, area file and scope names, and the inside test over `/proc`
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys
+diff --git a/internal/battencli/catchup.go b/internal/battencli/catchup.go
+index 75cee0c56..e9f5d247b 100644
+--- a/internal/battencli/catchup.go
++++ b/internal/battencli/catchup.go
+@@ -164,6 +164,7 @@ func boltStands(prime *lymcwd.Location) (bool, error) {
+ }
+ 
+ // pullBoltForCatchUp brings the hub's Bolt level with origin.
++// Each local change the pull's replay lost or refused is recorded in the hub's event record once the pull returns.
+ // BOARD_SKIP_GIT and BOARD_SKIP_PUSH skip the pull, as they skip every board write.
+ func pullBoltForCatchUp(prime *lymcwd.Location) error {
+ 	stands, err := boltStands(prime)
+@@ -173,7 +174,9 @@ func pullBoltForCatchUp(prime *lymcwd.Location) error {
+ 	if skip := boardengine.ApplySkipEnv(boardengine.Config{}); skip.SkipGit || skip.SkipPush {
+ 		return nil
+ 	}
+-	skipped, detail, err := fabricengine.NewBolt(fabriclayout.BoltDir(prime.HubPath)).Pull(fabricengine.SyncOptions{}, fabricengine.NewMutations(prime.HubPath))
++	rec := fabricengine.NewMutations(prime.HubPath)
++	skipped, detail, err := fabricengine.NewBolt(fabriclayout.BoltDir(prime.HubPath)).Pull(fabricengine.SyncOptions{}, rec)
++	boardengine.AppendReplayLosses(fabriclayout.BoardDir(prime.HubPath), "", rec.TakeReplayLosses())
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 77cfb5efc..3910a17d2 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -501,7 +501,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 			return owner, boardengine.OwnedElsewhere(owner, read.Registry, here), nil
+ 		},
+ 		UnderAdopt:   func() bool { return underHold(geom.Slug) },
+-		PullBolt:     func() error { return pullBolt(geom.HubRoot, boardDir) },
++		PullBolt:     func() error { return pullBolt(geom.HubRoot, boardDir, geom.Slug) },
+ 		ArchiveOwner: func() error { return archiveOwnerTips(prime, geom.WorktreeName) },
+ 		CatchUp:      catchUp,
+ 		SyncBoltHold: func(_ context.Context, scope, held []string) error {
+@@ -1059,10 +1059,15 @@ func endedTeardownResult(slug string, report fabriclayout.OriginReport, reconcil
+ 	return fmt.Errorf("origin's board does not show %s ended, so the reconcile left its pair; way forward: read lym batten status %s", slug, slug)
+ }
+ 
+-// pullBolt brings the Bolt at boardDir, in the hub at hubRoot, up to date from origin.
++// pullBolt brings the Bolt at boardDir, in the hub at hubRoot, up to date from origin, for the dobby of the beam slug.
++// Each local change the pull's replay lost or refused is recorded in the hub's event record, with the dobby as actor.
+ // A pull that skips, as a dirty or diverged Bolt does, is an error carrying the skip's way forward.
+-func pullBolt(hubRoot, boardDir string) error {
+-	skip, detail, err := fabricengine.NewBolt(boardDir).Pull(fabricengine.EnvSyncOptions(), fabricengine.NewMutations(hubRoot))
++func pullBolt(hubRoot, boardDir, slug string) error {
++	rec := fabricengine.NewMutations(hubRoot)
++	skip, detail, err := fabricengine.NewBolt(boardDir).Pull(fabricengine.EnvSyncOptions(), rec)
++	if losses := rec.TakeReplayLosses(); len(losses) > 0 {
++		boardengine.AppendReplayLosses(boardDir, dobbyActor(hubRoot, slug), losses)
++	}
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -1072,6 +1077,20 @@ func pullBolt(hubRoot, boardDir string) error {
+ 	return nil
+ }
+ 
++// dobbyActor returns the program name the dobby of the beam slug, in the hub at hubRoot, records its events under.
++// It returns empty, which records the session's own actor, when the hub's shortname does not read.
++func dobbyActor(hubRoot, slug string) string {
++	shortname, found := fabricengine.ReadShortname(fabriclayout.BoltDir(hubRoot))
++	if !found {
++		return ""
++	}
++	name, err := agentname.FormatScopedProgram(shortname, slug, dobbyProgram)
++	if err != nil {
++		return ""
++	}
++	return name
++}
++
+ // waitReminderDeps fills the wait reminder seams of the dobby of worktree, whose beam slug is slug, over the hub of prime.
+ // Only the wait rows that wait on the operator alone get reminders:
+ // a row such as Beam-Await also waits on the beam's members, so it gets none.
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 4904a0077..a469185ba 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -137,10 +137,9 @@ board through "lym board", never through the JSON files under ` + fabriclayout.B
+ The config file is the hub's <hub>/` + fabriclayout.BoltDirName + `/_lym/config/board.yaml, read whatever worktree the verb runs in.
+ It controls non-geometry settings: the ` + boardKeyName("readme") + `
+ and ` + boardKeyName("design_prefix") + ` filenames and the ` + boardKeyName("types") + ` and ` + boardKeyName("labels") + ` lists. The board data dir (<hub>/` + fabriclayout.BoltDirName + `) is
+-derived from the worktree layout via lymcwd and is not config- or
+-env-overridable. The hidden --board-path flag overrides the data dir for the
+-detached sync child process. Running "lym board" with no subcommand lists
+-available subcommands without requiring a git repo.
++derived from the worktree layout and is not config- or env-overridable.
++Running "lym board" with no subcommand lists available subcommands without
++requiring a git repo.
+ 
+ ` + payloadLegend,
+ 	}
+@@ -218,7 +217,7 @@ available subcommands without requiring a git repo.
+ 
+ 	var promoteRecipe, promoteAccount string
+ 	promoteCmd := &cobra.Command{
+-		Use:         "promote {slug|id|handle, depends_on?}",
++		Use:         "promote {slug|id|handle, depends_on?, why?}",
+ 		Short:       "turn a note into a task once it is ready to be claimed",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Turn a note into a task. A task is returned unchanged, and nothing is written.
+@@ -259,6 +258,10 @@ Examples:
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
++			why, err := takeWhy(m)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
+ 			var dependsOn []string
+ 			if value, given := m["depends_on"]; given {
+ 				if dependsOn, err = dependsOnList(value); err != nil {
+@@ -280,7 +283,7 @@ Examples:
+ 				}
+ 				account, _ = fields["account"].(string)
+ 			}
+-			result, err := b.PromoteTo(lookup, promoteRecipe, account, dependsOn)
++			result, err := b.WithWhy(why).PromoteTo(lookup, promoteRecipe, account, dependsOn)
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+@@ -298,7 +301,7 @@ Examples:
+ 	promoteCmd.Flags().StringVar(&promoteAccount, "account", "", `set the promoted task's Claude account in the same write: "auto" or a letter of claude.account_letters`)
+ 
+ 	renameCmd := &cobra.Command{
+-		Use:         "rename {slug|id|handle, to}",
++		Use:         "rename {slug|id|handle, to, why?}",
+ 		Short:       "change an entry's slug in one write, keeping every other field and rewriting depends_on",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Change an entry's slug in one atomic write. The entry keeps its id, handle, position, body, kind, labels,
+@@ -337,7 +340,11 @@ Example:
+ 			if !ok {
+ 				return outputError(out, "to must be a string")
+ 			}
+-			result, err := b.Rename(selector, to)
++			why, err := takeWhy(m)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			result, err := b.WithWhy(why).Rename(selector, to)
+ 			var recordErr *boardengine.DecisionRecordError
+ 			if errors.As(err, &recordErr) {
+ 				return output.ErrFields(out, err.Error(), map[string]any{"task": result.Task, "mentions": result.Mentions})
+@@ -520,7 +527,7 @@ Example:
+ 	}
+ 
+ 	queueCmd := &cobra.Command{
+-		Use:         "queue {slug|id|handle, before|after|to}",
++		Use:         "queue {slug|id|handle, before|after|to, why?}",
+ 		Short:       "move a released task to another place in the queue its worktree starts tasks in",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Move a released task, a task with no status, to another place in its parent's release queue.
+@@ -558,7 +565,11 @@ Examples:
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+-			queue, err := b.MoveInQueue(selector, place)
++			why, err := takeWhy(m)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			queue, err := b.WithWhy(why).MoveInQueue(selector, place)
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+@@ -615,23 +626,29 @@ var entrySelector = []string{"slug", "id", "handle"}
+ // lookupPayload is the payload of the verbs that address one entry by its selector.
+ var lookupPayload = payloadKeys{exclusive: [][]string{entrySelector}}
+ 
++// removePayload is the payload of remove.
++var removePayload = withWhy(lookupPayload)
++
+ // renamePayload is the payload of rename.
+-var renamePayload = payloadKeys{required: []string{"to"}, exclusive: [][]string{entrySelector}}
++var renamePayload = payloadKeys{required: []string{"to"}, optional: []string{whyKey}, exclusive: [][]string{entrySelector}}
+ 
+-// setStatusPayload is the payload of set-status, and merge's set_status object.
++// setStatusPayload is merge's set_status object.
+ var setStatusPayload = payloadKeys{required: []string{"status"}, exclusive: [][]string{entrySelector}}
+ 
++// setStatusCommandPayload is the payload of set-status.
++var setStatusCommandPayload = withWhy(setStatusPayload)
++
+ // setDepsPayload is the payload of set-deps.
+-var setDepsPayload = payloadKeys{required: []string{"depends_on"}, exclusive: [][]string{entrySelector}}
++var setDepsPayload = payloadKeys{required: []string{"depends_on"}, optional: []string{whyKey}, exclusive: [][]string{entrySelector}}
+ 
+ // promotePayload is the payload of promote.
+-var promotePayload = payloadKeys{optional: []string{"depends_on"}, exclusive: [][]string{entrySelector}}
++var promotePayload = payloadKeys{optional: []string{"depends_on", whyKey}, exclusive: [][]string{entrySelector}}
+ 
+ // queuePlaceKeys lists the keys, exactly one of which says where a queue payload puts its task.
+ var queuePlaceKeys = []string{"before", "after", "to"}
+ 
+ // queuePayload is the payload of queue.
+-var queuePayload = payloadKeys{exclusive: [][]string{entrySelector, queuePlaceKeys}}
++var queuePayload = payloadKeys{optional: []string{whyKey}, exclusive: [][]string{entrySelector, queuePlaceKeys}}
+ 
+ // The ends of a release queue that a queue payload's "to" names.
+ const (
+@@ -712,20 +729,24 @@ func dependsOnList(value any) ([]string, error) {
+ 	return dependsOn, nil
+ }
+ 
+-// upsertPayload is the payload of upsert, and of the task objects that upsert-batch and merge nest.
++// upsertPayload is the task object of upsert, and of the task objects that upsert-batch and merge nest.
+ // The store enforces it on every upsert path.
+ var upsertPayload = func() payloadKeys {
+ 	required, optional := boardengine.UpsertPayloadKeys()
+ 	return payloadKeys{required: required, optional: optional}
+ }()
+ 
++// upsertCommandPayload is the payload of upsert: the task object and the why.
++// The why is taken out before the store sees the object.
++var upsertCommandPayload = withWhy(upsertPayload)
++
+ // upsertBatchPayload is the payload of upsert-batch.
+-var upsertBatchPayload = payloadKeys{required: []string{"tasks"}, nested: map[string]payloadKeys{"tasks": upsertPayload}}
++var upsertBatchPayload = payloadKeys{required: []string{"tasks"}, optional: []string{whyKey}, nested: map[string]payloadKeys{"tasks": upsertPayload}}
+ 
+ // mergePayload is the payload of merge.
+ var mergePayload = payloadKeys{
+ 	required: []string{"upsert"},
+-	optional: []string{"remove_slugs", "set_status"},
++	optional: []string{"remove_slugs", "set_status", whyKey},
+ 	nested:   map[string]payloadKeys{"upsert": upsertPayload, "set_status": setStatusPayload},
+ }
+ 
+@@ -738,7 +759,7 @@ func storeVerbs(board func() *boardengine.Board, checks entrySettingsChecks, rec
+ 	// upsert subcommand: create or update a single task.
+ 	var bodyFile, recordFile string
+ 	upsertCmd := &cobra.Command{
+-		Use:         "upsert {slug, title?, brief?, body?, depends_on?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?}",
++		Use:         "upsert {slug, title?, brief?, body?, depends_on?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, why?}",
+ 		Short:       "create or update a single task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Create or update a task identified by its slug.
+@@ -797,6 +818,10 @@ Example:
+ 				if decodeErr != nil {
+ 					return outputError(out, fmt.Sprintf("invalid json: %v", decodeErr))
+ 				}
++				why, err := takeWhy(fields)
++				if err != nil {
++					return outputError(out, err.Error())
++				}
+ 				var record []byte
+ 				if recordFile != "" {
+ 					var err error
+@@ -810,9 +835,9 @@ Example:
+ 				}
+ 				var result boardengine.UpsertResult
+ 				if recordFile != "" {
+-					result.Task, result.Siblings, err = board().UpsertTaskWithRecord(fields, record, recordsBranchLive)
++					result.Task, result.Siblings, err = board().WithWhy(why).UpsertTaskWithRecord(fields, record, recordsBranchLive)
+ 				} else {
+-					result, err = board().UpsertTaskReporting(fields)
++					result, err = board().WithWhy(why).UpsertTaskReporting(fields)
+ 				}
+ 				if err != nil {
+ 					return outputError(out, err.Error())
+@@ -835,7 +860,7 @@ Example:
+ 	// A typo'd wrapper (e.g. "taks") errors;
+ 	// an absent or empty tasks array also errors (nothing to upsert is a mistake).
+ 	upsertBatchCmd := &cobra.Command{
+-		Use:         "upsert-batch {tasks: [<task>]}",
++		Use:         "upsert-batch {tasks: [<task>], why?}",
+ 		Short:       "create or update several tasks in one atomic write",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Create or update multiple tasks in one atomic write.
+@@ -862,6 +887,10 @@ Example:
+ 			if err := refuseUnknownKey(upsertBatchPayload, raw); err != nil {
+ 				return outputError(out, err.Error())
+ 			}
++			why, err := takeWhy(raw)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
+ 
+ 			tasksVal, hasTasksKey := raw["tasks"]
+ 			if !hasTasksKey || tasksVal == nil {
+@@ -892,7 +921,7 @@ Example:
+ 				tasks[i] = m
+ 			}
+ 
+-			siblings, err := board().UpsertTasksBatch(tasks)
++			siblings, err := board().WithWhy(why).UpsertTasksBatch(tasks)
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+@@ -902,7 +931,7 @@ Example:
+ 
+ 	// set-status subcommand: set or clear the status field of a task identified by slug or numeric id.
+ 	setStatusCmd := &cobra.Command{
+-		Use:         "set-status {slug|id|handle, status}",
++		Use:         "set-status {slug|id|handle, status, why?}",
+ 		Short:       "set the status of a task, or release it with null",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Set the lifecycle status of a task. A new task is "draft"; null releases it, leaving it with no status, and an empty string on a task gives "draft" again.
+@@ -923,7 +952,11 @@ Examples:
+ 				return outputError(out, "json payload required")
+ 			}
+ 			// An absent status key is refused while an explicit null clears the status, so a typo cannot silently clear it.
+-			selector, m, err := resolveLookup([]byte(args[0]), setStatusPayload)
++			selector, m, err := resolveLookup([]byte(args[0]), setStatusCommandPayload)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			why, err := takeWhy(m)
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+@@ -936,7 +969,7 @@ Examples:
+ 				status = &s
+ 			}
+ 
+-			released, err := board().SetStatusReleasingProject(selector, status)
++			released, err := board().WithWhy(why).SetStatusReleasingProject(selector, status)
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+@@ -948,7 +981,7 @@ Examples:
+ 	}
+ 
+ 	removeCmd := &cobra.Command{
+-		Use:         "remove {slug|id|handle}",
++		Use:         "remove {slug|id|handle, why?}",
+ 		Short:       "remove a task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Remove a task by slug, numeric ID or handle. Errors if the task is not found.
+@@ -968,11 +1001,15 @@ Examples:
+ 			if len(args) == 0 {
+ 				return outputError(out, "json payload required")
+ 			}
+-			selector, _, err := resolveLookup([]byte(args[0]), lookupPayload)
++			selector, m, err := resolveLookup([]byte(args[0]), removePayload)
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+-			if err := board().RemoveTask(selector); err != nil {
++			why, err := takeWhy(m)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			if err := board().WithWhy(why).RemoveTask(selector); err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+ 			return outputSuccess(out)
+@@ -1173,7 +1210,7 @@ Examples:
+ 	// The set_status object is checked with the same payload rules as a status change.
+ 	var mergeBodyFile string
+ 	mergeCmd := &cobra.Command{
+-		Use:         "merge {remove_slugs?, upsert: <task>, set_status?: {slug|id|handle, status}}",
++		Use:         "merge {remove_slugs?, upsert: <task>, set_status?: {slug|id|handle, status}, why?}",
+ 		Short:       "remove tasks, upsert one and set a status in one atomic write, to fold entries together",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Remove tasks, upsert a task, and optionally set status in one atomic write.
+@@ -1224,6 +1261,10 @@ Example:
+ 				if err := refuseUnknownKey(mergePayload, raw); err != nil {
+ 					return outputError(out, err.Error())
+ 				}
++				why, err := takeWhy(raw)
++				if err != nil {
++					return outputError(out, err.Error())
++				}
+ 
+ 				var removeSlugs []string
+ 				if rsVal, ok := raw["remove_slugs"]; ok && rsVal != nil {
+@@ -1280,7 +1321,7 @@ Example:
+ 				if err != nil {
+ 					return outputError(out, err.Error())
+ 				}
+-				task, siblings, err := board().MergeTasks(removeSlugs, upsertFields, setStatusPtr)
++				task, siblings, err := board().WithWhy(why).MergeTasks(removeSlugs, upsertFields, setStatusPtr)
+ 				if err != nil {
+ 					return outputError(out, err.Error())
+ 				}
+@@ -1294,7 +1335,7 @@ Example:
+ 	// depends_on is required: an absent key is an error, while an explicit [] clears the list.
+ 	// That separates an intentional clear from a typo that would otherwise silently wipe the list.
+ 	setDepsCmd := &cobra.Command{
+-		Use:         "set-deps {slug|id|handle, depends_on}",
++		Use:         "set-deps {slug|id|handle, depends_on, why?}",
+ 		Short:       "replace a task's or note's depends_on list",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Replace the full depends_on list for a task or a note wholesale.
+@@ -1325,8 +1366,12 @@ Example:
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
++			why, err := takeWhy(m)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
+ 
+-			siblings, err := board().SetDeps(selector, dependsOn)
++			siblings, err := board().WithWhy(why).SetDeps(selector, dependsOn)
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 0c1dcee95..e763f8466 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -11,7 +11,8 @@
+ // Both refuse a run agent's session and a `--board-path` run.
+ //
+ // A `PersistentPreRunE` resolves configuration once:
+-// it loads the Bolt checkout's `_lym/config/board.yaml` through `boardengine.LoadConfig` and derives the board data dir.
++// it loads the Bolt checkout's `_lym/config/board.yaml` through `boardengine.LoadConfig`.
++// It derives the board data dir from the worktree layout through `lymcwd`.
+ // The hidden `--board-path` flag overrides the data dir for the detached sync child and skips both,
+ // so the config is path-only.
+ // Every verb's board carries the caller's `LYM_STRAND_NAME` as `boardengine.Config.StrandName`.
+diff --git a/internal/boardcli/intake.go b/internal/boardcli/intake.go
+index 3eb704a05..738ffaa91 100644
+--- a/internal/boardcli/intake.go
++++ b/internal/boardcli/intake.go
+@@ -176,7 +176,7 @@ Examples:
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+-			return intakeClose(out, repo, args[0], session)
++			return intakeClose(out, board(), repo, args[0], session)
+ 		}),
+ 	}
+ 
+@@ -492,7 +492,8 @@ func intakeImport(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, pay
+ 
+ // intakeClose comments on the open issue of repo named by payload with the reason and closes it.
+ // For an intake strand the issue must be in its listing.
+-func intakeClose(out io.Writer, repo *hubissues.Repo, payload string, caller intakeCaller) int {
++// A close records one event in the hub's event record of b's board, with the reason as its why.
++func intakeClose(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, payload string, caller intakeCaller) int {
+ 	fields, err := decodeIntakePayload(payload, intakeClosePayload)
+ 	if err != nil {
+ 		return outputError(out, err.Error())
+@@ -531,5 +532,6 @@ func intakeClose(out io.Writer, repo *hubissues.Repo, payload string, caller int
+ 	if err := repo.CommentAndClose(number, reason, completed); err != nil {
+ 		return outputError(out, err.Error())
+ 	}
++	b.RecordIntakeClose(number, completed, reason)
+ 	return output.Ok(out, map[string]any{"issue": number, "completed": completed})
+ }
+diff --git a/internal/boardcli/intake_test.go b/internal/boardcli/intake_test.go
+index 9140b8eb7..ed7a69871 100644
+--- a/internal/boardcli/intake_test.go
++++ b/internal/boardcli/intake_test.go
+@@ -670,10 +670,10 @@ func TestIntakeClose(t *testing.T) {
+ 		t.Run(tc.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			inbox := newFakeInbox(t, tc.issue)
+-			_, path := newIntakeBoard(t)
++			b, path := newIntakeBoard(t)
+ 			before := readBoard(t, path)
+ 
+-			code, envelope := runHandler(t, func(out *bytes.Buffer) int { return intakeClose(out, inbox.repo, tc.payload, intakeCaller{}) })
++			code, envelope := runHandler(t, func(out *bytes.Buffer) int { return intakeClose(out, b, inbox.repo, tc.payload, intakeCaller{}) })
+ 			if tc.want == "" {
+ 				if code != 0 {
+ 					t.Fatalf("exit %d: %v", code, envelope)
+@@ -702,7 +702,7 @@ func TestIntakeClose_RecordedOpenIssue(t *testing.T) {
+ 	before := readBoard(t, path)
+ 
+ 	code, envelope := runHandler(t, func(out *bytes.Buffer) int {
+-		return intakeClose(out, inbox.repo, `{"issue":30,"reason":"Imported into the board as `+"`has-it`"+`.","completed":true}`, intakeCaller{})
++		return intakeClose(out, b, inbox.repo, `{"issue":30,"reason":"Imported into the board as `+"`has-it`"+`.","completed":true}`, intakeCaller{})
+ 	})
+ 	if code != 0 {
+ 		t.Fatalf("exit %d: %v", code, envelope)
+diff --git a/internal/boardcli/intakestrand_test.go b/internal/boardcli/intakestrand_test.go
+index 3d9d3dadd..0b326e3ed 100644
+--- a/internal/boardcli/intakestrand_test.go
++++ b/internal/boardcli/intakestrand_test.go
+@@ -201,7 +201,7 @@ func TestIntakeImport_FromTheStrand(t *testing.T) {
+ 				return intakeImport(out, b, inbox.repo, `{"issue":3,"slug":"stray"}`, caller)
+ 			},
+ 			"close": func(out *bytes.Buffer) int {
+-				return intakeClose(out, inbox.repo, `{"issue":3,"reason":"Noise."}`, caller)
++				return intakeClose(out, b, inbox.repo, `{"issue":3,"reason":"Noise."}`, caller)
+ 			},
+ 		} {
+ 			code, envelope := runHandler(t, run)
+diff --git a/internal/boardcli/payload.go b/internal/boardcli/payload.go
+index cd3688dd3..a27ffeade 100644
+--- a/internal/boardcli/payload.go
++++ b/internal/boardcli/payload.go
+@@ -9,7 +9,30 @@ import (
+ )
+ 
+ // payloadLegend states the grammar of a board payload command's `{…}` Use token.
+-const payloadLegend = "A payload is one JSON object as a single quoted argument; ? marks an optional key, a|b exactly one of the keys, <task> stands for upsert's payload, and an unknown key is refused. A payload naming one entry by slug|id|handle may instead be the bare handle, such as B4, or the bare slug, such as my-task."
++const payloadLegend = "A payload is one JSON object as a single quoted argument; ? marks an optional key, a|b exactly one of the keys, <task> stands for upsert's payload, and an unknown key is refused. A payload naming one entry by slug|id|handle may instead be the bare handle, such as B4, or the bare slug, such as my-task. A writing verb's \"why\" is one line saying why, which the hub's event record keeps with the write."
++
++// whyKey is the optional key of a writing verb's payload: one line saying why, kept in the hub's event record.
++const whyKey = "why"
++
++// withWhy returns keys with the optional why key added.
++func withWhy(keys payloadKeys) payloadKeys {
++	keys.optional = append(slices.Clone(keys.optional), whyKey)
++	return keys
++}
++
++// takeWhy removes the why key from fields and returns its text, empty when the payload carries none.
++func takeWhy(fields map[string]any) (string, error) {
++	value, given := fields[whyKey]
++	if !given {
++		return "", nil
++	}
++	delete(fields, whyKey)
++	why, ok := value.(string)
++	if !ok {
++		return "", fmt.Errorf("%s must be a string", whyKey)
++	}
++	return why, nil
++}
+ 
+ // payloadKeys declares the keys one payload object accepts, exactly as its command's Use token spells them.
+ type payloadKeys struct {
+diff --git a/internal/boardcli/payload_test.go b/internal/boardcli/payload_test.go
+index d545b90cd..4f5093b11 100644
+--- a/internal/boardcli/payload_test.go
++++ b/internal/boardcli/payload_test.go
+@@ -29,13 +29,13 @@ func TestPayloadUse_MatchesDeclaredKeys(t *testing.T) {
+ 		wantMatch bool
+ 	}{
+ 		{name: "get", path: []string{"get"}, declared: lookupPayload, wantMatch: true},
+-		{name: "remove", path: []string{"remove"}, declared: lookupPayload, wantMatch: true},
++		{name: "remove", path: []string{"remove"}, declared: removePayload, wantMatch: true},
+ 		{name: "promote", path: []string{"promote"}, declared: promotePayload, wantMatch: true},
+ 		{name: "rename", path: []string{"rename"}, declared: renamePayload, wantMatch: true},
+-		{name: "set-status", path: []string{"set-status"}, declared: setStatusPayload, wantMatch: true},
++		{name: "set-status", path: []string{"set-status"}, declared: setStatusCommandPayload, wantMatch: true},
+ 		{name: "set-deps", path: []string{"set-deps"}, declared: setDepsPayload, wantMatch: true},
+ 		{name: "queue", path: []string{"queue"}, declared: queuePayload, wantMatch: true},
+-		{name: "upsert", path: []string{"upsert"}, declared: upsertPayload, wantMatch: true},
++		{name: "upsert", path: []string{"upsert"}, declared: upsertCommandPayload, wantMatch: true},
+ 		{name: "upsert-batch", path: []string{"upsert-batch"}, declared: upsertBatchPayload, wantMatch: true},
+ 		{name: "merge", path: []string{"merge"}, declared: mergePayload, wantMatch: true},
+ 		{name: "intake import", path: []string{"intake", "import"}, declared: intakeImportPayload, wantMatch: true},
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index d22627f7a..f43b325be 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -39,6 +39,12 @@ type Board struct {
+ 	intakeListing func() (IntakeListing, bool, error)
+ 	// expected is the entry revision the write section checks, nil for a board that expects none; Expecting sets it.
+ 	expected *expectedRevision
++	// why is the reason the hub's event record keeps beside each write; WithWhy sets it.
++	why string
++	// noEvent keeps the write section's writes out of the hub's event record, as a run's own status writes are.
++	noEvent bool
++	// recordReplaced is the slug of the entry whose stored decision record the write changes, empty for none.
++	recordReplaced string
+ }
+ 
+ // New returns a Board that runs with cfg, and uses the wall clock when cfg.Clock is nil.
+@@ -91,8 +97,10 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // It refuses an intake strand's net change its listing does not allow.
+ // It marks what that strand writes when its listing holds outsider text.
+ // It saves board.json and runs afterSave when non-nil.
+-// It then moves or removes the decision record files of the entries the write renamed or removed;
+-// it renders the outputs and starts the board's background pusher.
++// It then moves or removes the decision record files of the entries the write renamed or removed,
++// and it renders the outputs.
++// A write that changed an entry appends one event to the hub's event record, with the board's why, and commits it;
++// it then starts the board's background pusher.
+ // A fn returning a RenameResult has its dates and run lock judged against the loaded entries with that rename applied.
+ // afterSave runs under the lock after the save and before the render.
+ // When afterSave or the render fails, a non-nil rollback runs before the lock is released,
+@@ -230,6 +238,13 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 		return nil, rolledBack(fmt.Errorf("render: %w", err))
+ 	}
+ 
++	if !b.noEvent {
++		if draft, changed := b.boardWriteDraft(loaded, store.Tasks(), result, renamedFrom, renamedTo); changed {
++			// The pusher start below pushes the event's commit, so the append starts none.
++			eventRecorder(b.boardPath, b.skipGit, false).AppendHeld(draft)
++		}
++	}
++
+ 	if !b.skipGit {
+ 		_ = spawnSync(b.boardPath)
+ 	}
+@@ -318,6 +333,7 @@ func (b *Board) writePushed(message, what string, mutate func(store *Store) (cha
+ 	}
+ 	rec := fabricengine.NewMutations(filepath.Dir(b.boardPath))
+ 	result, err := bolt.PullThenCommitWritten([]fabricengine.BoltWrite{{Message: message, Write: write}}, rec)
++	AppendReplayLosses(b.boardPath, b.eventActor(), rec.TakeReplayLosses())
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -328,13 +344,16 @@ func (b *Board) writePushed(message, what string, mutate func(store *Store) (cha
+ 	default:
+ 		return fmt.Errorf("board: the %s write was refused, since the board could not be brought up to date: %s", what, result.SkipDetail)
+ 	}
+-	return pushOwnerCommit(bolt, opts, rec, time.Sleep, false)
++	return pushOwnerCommit(b.boardPath, bolt, opts, rec, time.Sleep, false)
+ }
+ 
+ // SetRunStatus sets status on the entry slug under the write lock.
+ // It writes nothing when the entry is absent, done, or already carries status.
++// A run's own status write makes no event in the hub's event record.
+ func (b *Board) SetRunStatus(slug, status string) error {
+-	_, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	silent := *b
++	silent.noEvent = true
++	_, err := silent.boardCriticalSection(func(store *Store) (any, error) {
+ 		task, found := store.GetTask(slug)
+ 		if !found || isDone(task) || (task.Status != nil && *task.Status == status) {
+ 			return noWrite{}, nil
+diff --git a/internal/boardengine/boltreplay_integration_test.go b/internal/boardengine/boltreplay_integration_test.go
+index 459c54bc2..9ad4c5f2c 100644
+--- a/internal/boardengine/boltreplay_integration_test.go
++++ b/internal/boardengine/boltreplay_integration_test.go
+@@ -1,6 +1,7 @@
+ // boltreplay_integration_test.go drives a Bolt pull of a board both machines moved.
+ // The pull replays the local commits by entry through the board's replayer.
+ // A commit that also changes heddle.json goes through heddle's replayer too.
++// It also drives a Bolt push over an event record both machines appended to, which the record's replayer merges.
+ // Its hubs are hubforge hubs, and the other machine writes on the hub's records origin.
+ 
+ package boardengine_test
+@@ -14,12 +15,14 @@ import (
+ 	"strings"
+ 	"sync"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/heddleengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+@@ -238,8 +241,8 @@ func (r emptyEntryLedger) Apply(req fabriclayout.ReplayRequest) (fabriclayout.Re
+ 	return fabriclayout.ReplayResult{Empty: true, Lost: []fabriclayout.ReplayFinding{{Reason: "origin changed it too"}}}, nil
+ }
+ 
+-// TestBoltReplayByEntry drives (*fabricengine.Bolt).Pull and PushRecorded over boards both machines moved.
+-// Each row names what the board's replayer or run ledger alone makes fabric do.
++// TestBoltReplayByEntry drives the pulls and pushes of a fabricengine.Bolt over files both machines moved.
++// Each row names what a registered replayer or the run ledger makes fabric do.
+ func TestBoltReplayByEntry(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	// Not parallel: it points the process-wide logger at a buffer.
+@@ -306,6 +309,42 @@ func TestBoltReplayByEntry(t *testing.T) {
+ 		f.requireClean()
+ 	})
+ 
++	t.Run("EventRecordAppendsOfBothMachinesMergeByLine", func(t *testing.T) {
++		t.Parallel()
++		f := newReplayedHub(t)
++		appendEvent := func(boltDir, what string, skipGit bool) {
++			recorder := hubevents.Recorder{BoltDir: boltDir, SkipGit: skipGit, Machine: what, RetentionDays: 14}
++			recorder.Append(hubevents.Draft{Actor: hubevents.ActorOperator, Kind: hubevents.KindBoardWrite, What: what})
++		}
++		other := t.TempDir()
++		appendEvent(other, "theirs", true)
++		theirs, err := os.ReadFile(hubevents.FilePath(other))
++		if err != nil {
++			t.Fatalf("read the other machine's record: %v", err)
++		}
++		f.onOrigin(hubevents.FileRel, string(theirs), "their append")
++		appendEvent(f.board, "ours", false)
++
++		if _, err := fabricengine.NewBolt(f.board).Push(fabricengine.SyncOptions{}); err != nil {
++			t.Fatalf("Bolt.Push() = %v; want the replayed append pushed", err)
++		}
++
++		if got, want := gitkit.RevParse(t, f.hub.RecordsBare, "refs/heads/"+f.branch), gitkit.RevParse(t, f.board, "HEAD"); got != want {
++			t.Errorf("origin tip = %s; want the replayed local HEAD %s", got, want)
++		}
++		span, err := hubevents.ReadSpan(f.board, time.Time{})
++		if err != nil {
++			t.Fatalf("ReadSpan() = %v; want nil", err)
++		}
++		var whats []string
++		for _, event := range span.Events {
++			whats = append(whats, event.What)
++		}
++		if want := []string{"theirs", "ours"}; !slices.Equal(whats, want) {
++			t.Errorf("merged events = %q; want %q", whats, want)
++		}
++	})
++
+ 	t.Run("AProjectFileBesideTheBoardAndReadmeReplaysByEntry", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newReplayedHub(t)
+@@ -523,10 +562,10 @@ func TestBoltReplayByEntry(t *testing.T) {
+ 			}
+ 		}
+ 
+-		if err := fabricengine.NewBolt(first.BoardDir()).Push(fabricengine.SyncOptions{}); err != nil {
++		if _, err := fabricengine.NewBolt(first.BoardDir()).Push(fabricengine.SyncOptions{}); err != nil {
+ 			t.Fatalf("first board push: %v", err)
+ 		}
+-		if err := fabricengine.NewBolt(second.BoardDir()).Push(fabricengine.SyncOptions{}); err != nil {
++		if _, err := fabricengine.NewBolt(second.BoardDir()).Push(fabricengine.SyncOptions{}); err != nil {
+ 			t.Fatalf("second board push, which origin rejects and the replay lands: %v", err)
+ 		}
+ 
+diff --git a/internal/boardengine/decision.go b/internal/boardengine/decision.go
+index ac8c6a2ba..87ead9c0a 100644
+--- a/internal/boardengine/decision.go
++++ b/internal/boardengine/decision.go
+@@ -45,7 +45,8 @@ func DecisionFileName(slug string) string {
+ // It bypasses the run lock for the flag, the stamp and the file only; every other field of a held entry stays locked.
+ // It refuses an absent entry, and a done entry with an error that matches ErrRecordEntryDone.
+ func (b *Board) StoreDecisionRecord(slug string, record []byte) error {
+-	_, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	recording := *b
++	_, err := recording.boardCriticalSection(func(store *Store) (any, error) {
+ 		i, found := store.index(slug)
+ 		if !found {
+ 			return nil, fmt.Errorf("no board entry %q to store the decision record on: restore the entry with `lym board upsert`, then re-run the step that stored", slug)
+@@ -55,13 +56,18 @@ func (b *Board) StoreDecisionRecord(slug string, record []byte) error {
+ 		}
+ 		name := DecisionFileName(slug)
+ 		stamp := bodySHA256(store.tasks[i].Body)
+-		if current, err := os.ReadFile(filepath.Join(b.boardPath, name)); err == nil && store.tasks[i].Discussed &&
+-			store.tasks[i].RecordBodySHA256 == stamp && bytes.Equal(current, record) {
++		current, readErr := os.ReadFile(filepath.Join(b.boardPath, name))
++		held := readErr == nil && bytes.Equal(current, record)
++		if held && store.tasks[i].Discussed && store.tasks[i].RecordBodySHA256 == stamp {
+ 			return noWrite{}, nil
+ 		}
+ 		if err := fsx.AtomicWrite(b.boardPath, name, string(record)); err != nil {
+ 			return nil, fmt.Errorf("write decision record %s: %w", name, err)
+ 		}
++		// A first store shows in the entry's new flag, so only a flagged entry's record is replaced.
++		if !held && store.tasks[i].Discussed {
++			recording.recordReplaced = slug
++		}
+ 		store.tasks[i].Discussed = true
+ 		store.tasks[i].RecordBodySHA256 = stamp
+ 		return nil, nil
+diff --git a/internal/boardengine/decision_test.go b/internal/boardengine/decision_test.go
+index dc4971834..4923653ff 100644
+--- a/internal/boardengine/decision_test.go
++++ b/internal/boardengine/decision_test.go
+@@ -15,6 +15,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -142,6 +143,20 @@ func TestStoreDecisionRecord(t *testing.T) {
+ 			if got, _ := os.ReadFile(filepath.Join(boardPath, "decision-old.md")); string(got) != "second\n" {
+ 				t.Errorf("decision-old.md = %q; want %q", got, "second\n")
+ 			}
++			span, err := hubevents.ReadSpan(boardPath, time.Time{})
++			if err != nil {
++				t.Fatalf("ReadSpan() = %v; want nil", err)
++			}
++			var replacements []string
++			for _, event := range span.Events {
++				if strings.Contains(event.What, "decision record") {
++					replacements = append(replacements, event.What)
++				}
++			}
++			task, _, _ := b.GetTask("old")
++			if want := []string{"replaced the decision record of " + task.Handle + " old"}; !reflect.DeepEqual(replacements, want) {
++				t.Errorf("events naming the decision record = %q; want %q, none for the first store", replacements, want)
++			}
+ 		}},
+ 		{"AbsentSlugRefused", func(t *testing.T, b *boardengine.Board, boardPath string, now *time.Time) {
+ 			err := b.StoreDecisionRecord("ghost", record)
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index b1eeb38ae..5117c77e6 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -459,6 +459,23 @@
+ // Its network gate is held under the hub scope, and under a pause it yields, leaving the change for the next start.
+ // `lym board sync` is the operator's verb for a synchronous backup.
+ //
++// # Event record
++//
++// A write through the write section that changes an entry appends one event to the hub's event record.
++// `internal/hubevents` owns that record.
++// It appends under the lock the section holds, after the save and the render.
++// The event carries the actor, the net change and the why WithWhy gave.
++// A replacement of an entry's stored decision record is part of that change, even when the entry stays as it was.
++// An intake import names its issue, and whether it made a note or was folded into an entry.
++// SetRunStatus, a run's own status write, makes none, and neither do the pulled writes outside the section.
++// The board's pulls and pushes record each local change a Bolt replay lost or refused.
++// They record under a fresh lock with a bounded wait.
++// A change is recorded once, however many of them see the mutation record that holds it.
++// AppendReplayLosses is that writer, for the dobby's and the catch-up's Bolt pulls too.
++// Each such event names the replayer, and names a board entry only for a change the board's own replayer reported.
++// RecordIntakeClose records an intake close with its reason as the why.
++// A failed record is logged and never fails the write that made the event.
++//
+ // # Storage
+ //
+ // Board lives at weft:main, never a separate repo.
+diff --git a/internal/boardengine/events.go b/internal/boardengine/events.go
+new file mode 100644
+index 000000000..81f8daef9
+--- /dev/null
++++ b/internal/boardengine/events.go
+@@ -0,0 +1,231 @@
++// events.go records the board's writes, its intake closes and the Bolt replays' losses in the hub's event record.
++
++package boardengine
++
++import (
++	"bytes"
++	"encoding/json"
++	"fmt"
++	"maps"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++)
++
++// eventUnstampedKeys are the entry keys a write stamps as a consequence of its change, which an event leaves out.
++var eventUnstampedKeys = []string{"created", "revised"}
++
++// eventValuedKeys are the entry keys an event names with their values before and after, not by name alone.
++var eventValuedKeys = []string{"handle", "kind", "status", "recipe", "profile", "project"}
++
++// WithWhy returns a copy of the board whose writes record why in the hub's event record.
++// The receiver is unchanged.
++func (b *Board) WithWhy(why string) *Board {
++	explained := *b
++	explained.why = why
++	return &explained
++}
++
++// RecordIntakeClose records that the session closed issue on GitHub, as completed or as not planned.
++// The event carries reason as its why.
++// It takes the board write lock with a bounded wait, and a failed record is logged and never fails the close.
++func (b *Board) RecordIntakeClose(issue int, completed bool, reason string) {
++	outcome := "not planned"
++	if completed {
++		outcome = "completed"
++	}
++	eventRecorder(b.boardPath, b.skipGit, true).Append(hubevents.Draft{
++		Actor: b.eventActor(),
++		Kind:  hubevents.KindIntakeClose,
++		What:  fmt.Sprintf("closed issue #%d as %s", issue, outcome),
++		Why:   reason,
++	})
++}
++
++// AppendReplayLosses records each local Bolt change a replay lost or refused as one event in the hub's event record.
++// actor names who ran the pull or push; empty reads the session's strand, or the operator when the session has none.
++// A finding of the board's own replay whose entry is a slug the local board holds names that entry by handle and slug.
++// It takes the board write lock with a bounded wait, and a failed record is logged and never fails its caller.
++// BOARD_SKIP_GIT writes the lines and commits nothing.
++func AppendReplayLosses(boardDir, actor string, losses []fabricengine.ReplayLoss) {
++	if len(losses) == 0 {
++		return
++	}
++	if actor == "" {
++		actor = hubevents.ActorFromEnv()
++	}
++	handles := map[string]string{}
++	store := NewStore(boardDir)
++	if err := store.Load(); err == nil {
++		for _, task := range store.Tasks() {
++			handles[task.Slug] = task.Handle
++		}
++	}
++	drafts := make([]hubevents.Draft, 0, len(losses))
++	for _, loss := range losses {
++		draft := hubevents.Draft{Actor: actor, Kind: hubevents.KindReplayLost, What: replayLossText(loss)}
++		if loss.Refused {
++			draft.Kind = hubevents.KindReplayRefused
++		}
++		// Another replayer's entry names are not board slugs, even where the two spell alike.
++		if handle, held := handles[loss.Finding.Entry]; held && loss.Finding.Replayer == (FabricReplay{}).Name() {
++			draft.Entry = hubevents.Entry{Handle: handle, Slug: loss.Finding.Entry}
++		}
++		drafts = append(drafts, draft)
++	}
++	eventRecorder(boardDir, ApplySkipEnv(Config{}).SkipGit, true).Append(drafts...)
++}
++
++// replayLossText words what a replay did not apply of the local change loss names.
++func replayLossText(loss fabricengine.ReplayLoss) string {
++	finding := loss.Finding
++	subject := finding.Entry
++	if finding.Field != "" {
++		subject = finding.Field + " of " + subject
++	}
++	if loss.Refused {
++		return fmt.Sprintf("the %s replay refused the local change to %s: %s", finding.Replayer, subject, finding.Reason)
++	}
++	text := fmt.Sprintf("the %s replay lost the local change to %s to origin's: %s", finding.Replayer, subject, finding.Reason)
++	if finding.Local != "" {
++		text += fmt.Sprintf(" (local value %s)", finding.Local)
++	}
++	return text
++}
++
++// eventRecorder returns the recorder of the event record in the Bolt checkout at boardPath.
++// With startPusher set an append starts the board's background pusher, which pushes the record's commit.
++func eventRecorder(boardPath string, skipGit, startPusher bool) hubevents.Recorder {
++	recorder := hubevents.Recorder{BoltDir: boardPath, SkipGit: skipGit}
++	if startPusher {
++		recorder.StartPusher = func() { _ = SpawnSync(boardPath) }
++	}
++	return recorder
++}
++
++// eventActor returns the actor of the board's events: the writing session's strand, or the operator when it has none.
++func (b *Board) eventActor() string {
++	if b.strandName == "" {
++		return hubevents.ActorOperator
++	}
++	return b.strandName
++}
++
++// boardWriteDraft describes the write from loaded to written as one event.
++// It reports false for a write that changed no entry and no stored decision record.
++// loaded holds the entries before the write, under the slugs a rename gave them.
++// An intake import is named by its issue.
++// Any other write lists each entry it created, changed or removed, and the decision record it replaced.
++// The event names the entry when the write touched exactly one.
++func (b *Board) boardWriteDraft(loaded, written []Task, result any, renamedFrom, renamedTo string) (hubevents.Draft, bool) {
++	before := map[string]Task{}
++	for _, task := range loaded {
++		before[task.Slug] = task
++	}
++	after := map[string]Task{}
++	for _, task := range written {
++		after[task.Slug] = task
++	}
++
++	var parts []string
++	var touched []Task
++	for _, task := range written {
++		prior, existed := before[task.Slug]
++		described := len(parts)
++		switch {
++		case !existed:
++			parts = append(parts, fmt.Sprintf("created %s %s (%s)", task.Handle, task.Slug, task.Kind))
++		case task.Slug == renamedTo && renamedFrom != "":
++			parts = append(parts, fmt.Sprintf("renamed %s to %s", renamedFrom, renamedTo))
++		default:
++			if changes := changedTaskFields(prior, task); len(changes) > 0 {
++				parts = append(parts, fmt.Sprintf("changed %s %s: %s", task.Handle, task.Slug, strings.Join(changes, ", ")))
++			}
++		}
++		if task.Slug == b.recordReplaced {
++			parts = append(parts, fmt.Sprintf("replaced the decision record of %s %s", task.Handle, task.Slug))
++		}
++		if len(parts) > described {
++			touched = append(touched, task)
++		}
++	}
++	for _, task := range loaded {
++		if _, kept := after[task.Slug]; !kept {
++			parts = append(parts, fmt.Sprintf("removed %s %s", task.Handle, task.Slug))
++			touched = append(touched, task)
++		}
++	}
++	if len(parts) == 0 {
++		return hubevents.Draft{}, false
++	}
++
++	draft := hubevents.Draft{Actor: b.eventActor(), Kind: hubevents.KindBoardWrite, What: strings.Join(parts, "; "), Why: b.why}
++	if len(touched) == 1 {
++		draft.Entry = hubevents.Entry{Handle: touched[0].Handle, Slug: touched[0].Slug}
++	}
++	if imported, ok := result.(ImportResult); ok && imported.issue > 0 {
++		draft.Kind = hubevents.KindIntakeImport
++		draft.Entry = hubevents.Entry{Handle: imported.Entry.Handle, Slug: imported.Entry.Slug}
++		if _, existed := before[imported.Entry.Slug]; existed {
++			draft.What = fmt.Sprintf("folded issue #%d into %s %s", imported.issue, imported.Entry.Handle, imported.Entry.Slug)
++		} else {
++			draft.What = fmt.Sprintf("imported issue #%d as %s %s %s", imported.issue, imported.Entry.Kind, imported.Entry.Handle, imported.Entry.Slug)
++		}
++	}
++	return draft, true
++}
++
++// changedTaskFields lists the entry keys whose stored value differs between before and after, in key order.
++// A key of eventValuedKeys is named with both values; a stamped date is left out.
++func changedTaskFields(before, after Task) []string {
++	beforeFields, afterFields := taskFieldValues(before), taskFieldValues(after)
++	keys := slices.Collect(maps.Keys(beforeFields))
++	for key := range afterFields {
++		if _, held := beforeFields[key]; !held {
++			keys = append(keys, key)
++		}
++	}
++	slices.Sort(keys)
++	var changes []string
++	for _, key := range keys {
++		if slices.Contains(eventUnstampedKeys, key) || bytes.Equal(beforeFields[key], afterFields[key]) {
++			continue
++		}
++		if slices.Contains(eventValuedKeys, key) {
++			changes = append(changes, fmt.Sprintf("%s %s → %s", key, fieldValueText(beforeFields[key]), fieldValueText(afterFields[key])))
++			continue
++		}
++		changes = append(changes, key)
++	}
++	return changes
++}
++
++// taskFieldValues returns the stored JSON value of each key of task, none when the entry does not encode.
++func taskFieldValues(task Task) map[string]json.RawMessage {
++	encoded, err := json.Marshal(task)
++	if err != nil {
++		return nil
++	}
++	var fields map[string]json.RawMessage
++	if err := json.Unmarshal(encoded, &fields); err != nil {
++		return nil
++	}
++	return fields
++}
++
++// fieldValueText renders a stored JSON value for an event: a string unquoted, an absent value as none.
++func fieldValueText(value json.RawMessage) string {
++	if len(value) == 0 || string(value) == "null" {
++		return "none"
++	}
++	var text string
++	if err := json.Unmarshal(value, &text); err == nil {
++		if text == "" {
++			return "none"
++		}
++		return text
++	}
++	return string(value)
++}
+diff --git a/internal/boardengine/events_test.go b/internal/boardengine/events_test.go
+new file mode 100644
+index 000000000..396221ddd
+--- /dev/null
++++ b/internal/boardengine/events_test.go
+@@ -0,0 +1,95 @@
++// events_test.go covers the events the board's writes and replay losses record in the hub's event record.
++// Its tests run with git skipped.
++
++package boardengine_test
++
++import (
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestAppendReplayLossesNamesABoardEntryForTheBoardsFindingsAlone pins which replay losses are filed under an entry,
++// and that each event names the replayer that lost or refused the change.
++func TestAppendReplayLossesNamesABoardEntryForTheBoardsFindingsAlone(t *testing.T) {
++	tiergate.Require(t, 0)
++	// Not parallel: it sets the environment that keeps the append off git.
++	t.Setenv("BOARD_SKIP_GIT", "1")
++	b, dir := newTestBoard(t)
++	if _, err := b.UpsertTask(map[string]any{"slug": "my-task", "title": "Mine", "kind": "task", "labels": bugLabels}); err != nil {
++		t.Fatalf("UpsertTask() = %v; want nil", err)
++	}
++
++	boardengine.AppendReplayLosses(dir, "loom:orch", []fabricengine.ReplayLoss{
++		{Finding: fabriclayout.ReplayFinding{Replayer: "board", Entry: "my-task", Field: "title", Reason: "origin changed it too"}},
++		{Refused: true, Finding: fabriclayout.ReplayFinding{Replayer: "heddle", Entry: "my-task", Reason: "no target"}},
++	})
++
++	span, err := hubevents.ReadSpan(dir, time.Time{})
++	if err != nil {
++		t.Fatalf("ReadSpan() = %v; want nil", err)
++	}
++	got := map[string]hubevents.Event{}
++	for _, e := range span.Events {
++		got[e.Kind] = e
++	}
++	tests := []struct {
++		kind  string
++		entry hubevents.Entry
++		what  string
++	}{
++		{hubevents.KindReplayLost, hubevents.Entry{Handle: "T1", Slug: "my-task"}, "the board replay lost the local change to title of my-task to origin's: origin changed it too"},
++		{hubevents.KindReplayRefused, hubevents.Entry{}, "the heddle replay refused the local change to my-task: no target"},
++	}
++	for _, tt := range tests {
++		if e := got[tt.kind]; e.Entry != tt.entry || e.What != tt.what {
++			t.Errorf("%s event entry, what = %+v, %q; want %+v, %q", tt.kind, e.Entry, e.What, tt.entry, tt.what)
++		}
++	}
++}
++
++// TestBoardWritesRecordEvents pins one event per write that changes an entry.
++// The event carries the write's actor, net change and why.
++// It also pins that a run's own status write makes no event.
++func TestBoardWritesRecordEvents(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	b, dir := newTestBoard(t)
++
++	if _, err := b.WithWhy("the operator asked for it").UpsertTask(map[string]any{"slug": "my-task", "title": "Mine", "kind": "task", "labels": bugLabels}); err != nil {
++		t.Fatalf("UpsertTask() = %v; want nil", err)
++	}
++	if err := b.SetRunStatus("my-task", "running"); err != nil {
++		t.Fatalf("SetRunStatus() = %v; want nil", err)
++	}
++	if err := b.SetStatus("my-task", nil); err != nil {
++		t.Fatalf("SetStatus() = %v; want nil", err)
++	}
++
++	span, err := hubevents.ReadSpan(dir, time.Time{})
++	if err != nil {
++		t.Fatalf("ReadSpan() = %v; want nil", err)
++	}
++	type event struct{ kind, actor, handle, slug, what, why string }
++	want := []event{
++		{hubevents.KindBoardWrite, hubevents.ActorOperator, "T1", "my-task", "created T1 my-task (task)", "the operator asked for it"},
++		{hubevents.KindBoardWrite, hubevents.ActorOperator, "T1", "my-task", "changed T1 my-task: status running → none", ""},
++	}
++	var got []event
++	for _, e := range span.Events {
++		got = append(got, event{e.Kind, e.Actor, e.Entry.Handle, e.Entry.Slug, e.What, e.Why})
++	}
++	if len(got) != len(want) {
++		t.Fatalf("recorded events = %+v; want %+v", got, want)
++	}
++	for i := range want {
++		if got[i] != want[i] {
++			t.Errorf("event %d = %+v; want %+v", i, got[i], want[i])
++		}
++	}
++}
+diff --git a/internal/boardengine/holdwrite_integration_test.go b/internal/boardengine/holdwrite_integration_test.go
+index 6495e461a..8dbac64b3 100644
+--- a/internal/boardengine/holdwrite_integration_test.go
++++ b/internal/boardengine/holdwrite_integration_test.go
+@@ -13,6 +13,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -32,6 +33,7 @@ func TestWriteAdopt(t *testing.T) {
+ 	// Not parallel at the top: registering the replayer is process-global.
+ 	// The rows that set holdSetterBeforePushHook, also process-global, run serially before the parallel rows start.
+ 	fabricengine.RegisterBoltReplayer(FabricReplay{})
++	fabricengine.RegisterBoltReplayer(hubevents.Replayer{})
+ 
+ 	at := time.Date(2026, 11, 17, 9, 0, 0, 0, time.UTC)
+ 	here := machinename.Identity{ID: "id-a", Name: "neve"}
+@@ -443,6 +445,7 @@ func TestWriteHold(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	// Not parallel at the top: registering the replayer is process-global, as in TestSetOwners.
+ 	fabricengine.RegisterBoltReplayer(FabricReplay{})
++	fabricengine.RegisterBoltReplayer(hubevents.Replayer{})
+ 
+ 	at := time.Date(2026, 11, 17, 9, 0, 0, 0, time.UTC)
+ 	hold := Hold{
+diff --git a/internal/boardengine/ownerset.go b/internal/boardengine/ownerset.go
+index 415a6ff7b..5229e014c 100644
+--- a/internal/boardengine/ownerset.go
++++ b/internal/boardengine/ownerset.go
+@@ -39,6 +39,7 @@ var ErrOwnerOriginUnreachable = errors.New("board: origin is unreachable, so the
+ var ErrClaimPushRefused = errors.New("board: the claim was committed and its push was refused")
+ 
+ // PullBolt brings the Bolt at boardDir level with its upstream through a pull-first write of nothing.
++// Each local change the pull's replay lost or refused is recorded in the hub's event record.
+ // BOARD_SKIP_GIT and BOARD_SKIP_PUSH skip the pull, as they skip the owner write's.
+ // An unreachable origin returns an error wrapping ErrOwnerOriginUnreachable.
+ // A Bolt that cannot be brought level returns an error naming the detail.
+@@ -48,7 +49,9 @@ func PullBolt(boardDir string) error {
+ 		return nil
+ 	}
+ 	nothing := fabricengine.BoltWrite{Message: "board: pull", Write: func() ([]string, error) { return nil, nil }}
+-	result, err := fabricengine.NewBolt(boardDir).PullThenCommitWritten([]fabricengine.BoltWrite{nothing}, fabricengine.NewMutations(filepath.Dir(boardDir)))
++	rec := fabricengine.NewMutations(filepath.Dir(boardDir))
++	result, err := fabricengine.NewBolt(boardDir).PullThenCommitWritten([]fabricengine.BoltWrite{nothing}, rec)
++	AppendReplayLosses(boardDir, "", rec.TakeReplayLosses())
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -125,6 +128,7 @@ type OwnerWrite struct {
+ // and a registration the registry refuses returns that refusal with nothing written.
+ // A competing write that origin already holds wins over the replay of this one,
+ // and the re-read after the push reports what stands.
++// Each local change the pull's or the push's replay lost or refused is recorded in the hub's event record.
+ // An unreachable origin returns ErrOwnerOriginUnreachable, wrapped with its detail.
+ // A pull that cannot bring the board up to date is refused with an error naming the way forward.
+ // A push that stays deferred is refused the same way.
+@@ -175,6 +179,7 @@ func SetOwners(boardDir string, req OwnerRequest) (OwnerWrite, error) {
+ 	} else {
+ 		rec := fabricengine.NewMutations(filepath.Dir(boardDir))
+ 		result, err := bolt.PullThenCommitWritten([]fabricengine.BoltWrite{{Message: message, Write: write}}, rec)
++		AppendReplayLosses(boardDir, "", rec.TakeReplayLosses())
+ 		if err != nil {
+ 			return OwnerWrite{}, err
+ 		}
+@@ -192,7 +197,7 @@ func SetOwners(boardDir string, req OwnerRequest) (OwnerWrite, error) {
+ 		if sleep == nil {
+ 			sleep = time.Sleep
+ 		}
+-		if err := pushOwnerCommit(bolt, opts, rec, sleep, req.Claim != ""); err != nil {
++		if err := pushOwnerCommit(boardDir, bolt, opts, rec, sleep, req.Claim != ""); err != nil {
+ 			return OwnerWrite{}, err
+ 		}
+ 	}
+@@ -389,14 +394,16 @@ func renderOwnerWrite(boardDir string, store *Store) ([]string, error) {
+ 	return paths, nil
+ }
+ 
+-// pushOwnerCommit pushes the committed board write, an owner, a claim or a status.
++// pushOwnerCommit pushes the committed board write, an owner, a claim or a status, of the Bolt at boardDir.
+ // When a held lock deferred the first push, it pushes once more after sleep.
++// Each local change a push's replay lost or refused is recorded in the hub's event record, the push's error or not.
+ // An unreachable origin is ErrOwnerOriginUnreachable wrapped with the push's error,
+ // and any other failed push is returned wrapped with its way forward.
+ // For a claim, a push rejected over a moved ref and one still deferred also wrap ErrClaimPushRefused.
+-func pushOwnerCommit(bolt *fabricengine.Bolt, opts fabricengine.SyncOptions, rec *fabricengine.Mutations, sleep func(time.Duration), claim bool) error {
++func pushOwnerCommit(boardDir string, bolt *fabricengine.Bolt, opts fabricengine.SyncOptions, rec *fabricengine.Mutations, sleep func(time.Duration), claim bool) error {
+ 	for attempt := 1; ; attempt++ {
+ 		if err := bolt.PushRecorded(opts, rec); err != nil {
++			AppendReplayLosses(boardDir, "", rec.TakeReplayLosses())
+ 			var failed *fabricengine.PushFailedError
+ 			classified := errors.As(err, &failed)
+ 			if classified && failed.Record.Class == fabriclayout.PushFailureTransport {
+@@ -409,6 +416,8 @@ func pushOwnerCommit(bolt *fabricengine.Bolt, opts fabricengine.SyncOptions, rec
+ 			return kept
+ 		}
+ 		ahead, err := bolt.HasUnpushed()
++		// Appended after the read, since the append's own commit leaves the board ahead until the pusher it starts pushes it.
++		AppendReplayLosses(boardDir, "", rec.TakeReplayLosses())
+ 		if err != nil {
+ 			return fmt.Errorf("board: read whether the owner commit was pushed: %w", err)
+ 		}
+diff --git a/internal/boardengine/ownerset_integration_test.go b/internal/boardengine/ownerset_integration_test.go
+index 79e9414d3..26e0ed0c2 100644
+--- a/internal/boardengine/ownerset_integration_test.go
++++ b/internal/boardengine/ownerset_integration_test.go
+@@ -19,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -162,8 +163,9 @@ func TestSetOwners(t *testing.T) {
+ 	// Not parallel: the SkipGit row sets the environment, which a parallel ancestor forbids;
+ 	// the rows that can run in parallel say so themselves.
+ 
+-	// A test binary never runs the lym root pre-run that registers the board replayer a rejected push is retried through.
++	// A test binary never runs the lym root pre-run that registers the replayers a rejected push is retried through.
+ 	fabricengine.RegisterBoltReplayer(FabricReplay{})
++	fabricengine.RegisterBoltReplayer(hubevents.Replayer{})
+ 
+ 	outcomes := []struct {
+ 		name         string
+diff --git a/internal/boardengine/pushreplay_integration_test.go b/internal/boardengine/pushreplay_integration_test.go
+index 63d3496e8..4b6cafb05 100644
+--- a/internal/boardengine/pushreplay_integration_test.go
++++ b/internal/boardengine/pushreplay_integration_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -164,7 +165,7 @@ func TestPush_BoardReplay(t *testing.T) {
+ 		gitkit.CommitFile(t, board, boardengine.BoardFileRel(), boardkit.BoardFile(titledEntryJSON("a", "A", ""), second("B2")), "retitle b")
+ 		gitkit.CommitOnBare(t, h.RecordsBare, branch, boardengine.BoardFileRel(), boardkit.BoardFile(titledEntryJSON("a", "A2", ""), second("B")), "retitle a")
+ 
+-		if err := fabricengine.NewBolt(board).Push(noSleep); err != nil {
++		if _, err := fabricengine.NewBolt(board).Push(noSleep); err != nil {
+ 			t.Fatalf("Bolt.Push() error = %v; want nil", err)
+ 		}
+ 
+@@ -187,6 +188,41 @@ func TestPush_BoardReplay(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("ABoardSyncWhoseReplayLosesALocalFieldRecordsTheLossOnceAndPushesIt", func(t *testing.T) {
++		t.Parallel()
++		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		board := h.BoardDir()
++		branch := gitkit.CurrentBranch(t, board)
++		titled := func(title string) string {
++			return boardkit.BoardFile(titledEntryJSON("a", title, `,"handle":"T1"`))
++		}
++		gitkit.CommitFile(t, board, boardengine.BoardFileRel(), titled("A"), "base board")
++		gitkit.Git(t, board, "push", "origin", branch)
++		gitkit.CommitFile(t, board, boardengine.BoardFileRel(), titled("local"), "retitle a locally")
++		gitkit.CommitOnBare(t, h.RecordsBare, branch, boardengine.BoardFileRel(), titled("origin"), "retitle a on origin")
++
++		if err := boardengine.Sync(board, false, false); err != nil {
++			t.Fatalf("Sync() error = %v; want nil", err)
++		}
++
++		span, err := hubevents.ReadSpan(board, time.Time{})
++		if err != nil {
++			t.Fatalf("ReadSpan() = %v; want nil", err)
++		}
++		var lost []hubevents.Entry
++		for _, event := range span.Events {
++			if event.Kind == hubevents.KindReplayLost {
++				lost = append(lost, event.Entry)
++			}
++		}
++		if want := []hubevents.Entry{{Handle: "T1", Slug: "a"}}; !slices.Equal(lost, want) {
++			t.Errorf("replay-lost events name %+v; want %+v", lost, want)
++		}
++		if got, want := tipOf(t, h.RecordsBare, branch), gitkit.RevParse(t, board, "HEAD"); got != want {
++			t.Errorf("origin tip = %s; want the board tip %s, the loss's line pushed", got, want)
++		}
++	})
++
+ 	t.Run("ABoltPushRejectedWhileTheBoardLockIsHeldDefersWithADeferredRecord", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+@@ -204,7 +240,7 @@ func TestPush_BoardReplay(t *testing.T) {
+ 		}
+ 		before := tipOf(t, h.RecordsBare, branch)
+ 
+-		if err := fabricengine.NewBolt(board).Push(noSleep); err != nil {
++		if _, err := fabricengine.NewBolt(board).Push(noSleep); err != nil {
+ 			t.Fatalf("Bolt.Push() with the board lock held error = %v; want nil", err)
+ 		}
+ 
+@@ -217,7 +253,7 @@ func TestPush_BoardReplay(t *testing.T) {
+ 		if err := boardLock.Release(); err != nil {
+ 			t.Fatalf("release the board lock: %v", err)
+ 		}
+-		if err := fabricengine.NewBolt(board).Push(noSleep); err != nil {
++		if _, err := fabricengine.NewBolt(board).Push(noSleep); err != nil {
+ 			t.Fatalf("Bolt.Push() after the release error = %v; want nil", err)
+ 		}
+ 		if got, want := tipOf(t, h.RecordsBare, branch), gitkit.RevParse(t, board, "HEAD"); got != want {
+diff --git a/internal/boardengine/recordupsert.go b/internal/boardengine/recordupsert.go
+index e911c42e6..20cf24327 100644
+--- a/internal/boardengine/recordupsert.go
++++ b/internal/boardengine/recordupsert.go
+@@ -3,6 +3,7 @@
+ package boardengine
+ 
+ import (
++	"bytes"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -51,7 +52,8 @@ func (b *Board) UpsertTaskWithRecord(fields map[string]any, record []byte, weftL
+ 	var former []byte
+ 	var siblings []Sibling
+ 	recordWritten, saved := false, false
+-	result, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	recording := *b
++	result, err := recording.boardCriticalSection(func(store *Store) (any, error) {
+ 		if _, err := b.judgeRecordReplaceIn(store, slug); err != nil {
+ 			return nil, err
+ 		}
+@@ -67,6 +69,9 @@ func (b *Board) UpsertTaskWithRecord(fields map[string]any, record []byte, weftL
+ 			return nil, fmt.Errorf("write decision record %s: %w", name, err)
+ 		}
+ 		recordWritten = true
++		if !bytes.Equal(former, record) {
++			recording.recordReplaced = slug
++		}
+ 		i, _ := store.index(slug)
+ 		store.tasks[i].RecordBodySHA256 = bodySHA256(store.tasks[i].Body)
+ 		siblings = addedSiblings(loaded, store.Tasks(), b.vocab)
+diff --git a/internal/boardengine/recordupsert_test.go b/internal/boardengine/recordupsert_test.go
+index f2e2421a5..974634f52 100644
+--- a/internal/boardengine/recordupsert_test.go
++++ b/internal/boardengine/recordupsert_test.go
+@@ -14,7 +14,9 @@ import (
+ 	"reflect"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -242,6 +244,8 @@ func TestUpsertTaskWithRecord_Refusals(t *testing.T) {
+ 
+ // TestUpsertTaskWithRecord_ReplacesRecordWithPayload pins the one write:
+ // the payload lands on the entry, the record file holds the new bytes, and the stamp is the digest of the body left.
++// It also pins that the hub's event record names each change of the stored record.
++// A change that leaves the entry as it was is named too.
+ func TestUpsertTaskWithRecord_ReplacesRecordWithPayload(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -274,6 +278,30 @@ func TestUpsertTaskWithRecord_ReplacesRecordWithPayload(t *testing.T) {
+ 	if want := sha256Hex("new body"); entry.RecordBodySHA256 != want {
+ 		t.Errorf("entry record_body_sha256 = %q; want %q, the digest of the new body", entry.RecordBodySHA256, want)
+ 	}
++
++	// The record alone changes, and the second of these writes leaves even the record as it was.
++	for range 2 {
++		if _, _, err := actor.UpsertTaskWithRecord(map[string]any{"slug": "idea"}, []byte("newest record\n"), weftLive); err != nil {
++			t.Fatalf("UpsertTaskWithRecord() with a new record alone error = %v; want nil", err)
++		}
++	}
++	span, err := hubevents.ReadSpan(boardPath, time.Time{})
++	if err != nil {
++		t.Fatalf("ReadSpan() = %v; want nil", err)
++	}
++	var replacements []string
++	for _, event := range span.Events {
++		if strings.Contains(event.What, "decision record") {
++			replacements = append(replacements, event.What)
++		}
++	}
++	want := []string{
++		"changed S1 idea: body, record_body_sha256, title; replaced the decision record of S1 idea",
++		"replaced the decision record of S1 idea",
++	}
++	if !reflect.DeepEqual(replacements, want) {
++		t.Errorf("events naming the decision record = %q; want %q", replacements, want)
++	}
+ }
+ 
+ // TestUpsertTaskWithRecord_FamilyProjectSkipsWorktreeAndWeftRefusals pins the exemption:
+diff --git a/internal/boardengine/registrysetter.go b/internal/boardengine/registrysetter.go
+index 7fd007950..6b55e6aa6 100644
+--- a/internal/boardengine/registrysetter.go
++++ b/internal/boardengine/registrysetter.go
+@@ -176,6 +176,7 @@ func commitBoardWriteAndPush(boardDir, message string, write func() ([]string, e
+ 	}
+ 	rec := fabricengine.NewMutations(filepath.Dir(boardDir))
+ 	result, err := bolt.PullThenCommitWritten([]fabricengine.BoltWrite{{Message: message, Write: write}}, rec)
++	AppendReplayLosses(boardDir, "", rec.TakeReplayLosses())
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -189,5 +190,5 @@ func commitBoardWriteAndPush(boardDir, message string, write func() ([]string, e
+ 	if beforePush != nil {
+ 		beforePush()
+ 	}
+-	return pushOwnerCommit(bolt, opts, rec, time.Sleep, false)
++	return pushOwnerCommit(boardDir, bolt, opts, rec, time.Sleep, false)
+ }
+diff --git a/internal/boardengine/registrysetter_integration_test.go b/internal/boardengine/registrysetter_integration_test.go
+index a8d2b2153..614e3d079 100644
+--- a/internal/boardengine/registrysetter_integration_test.go
++++ b/internal/boardengine/registrysetter_integration_test.go
+@@ -10,6 +10,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -18,6 +19,7 @@ func TestRegisterMachine(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	// Not parallel at the top: registering the replayer is process-global, as in TestSetOwners.
+ 	fabricengine.RegisterBoltReplayer(FabricReplay{})
++	fabricengine.RegisterBoltReplayer(hubevents.Replayer{})
+ 
+ 	t.Run("RegistrationIsOnOriginWhenItReturnsAndARepeatWritesNothing", func(t *testing.T) {
+ 		t.Parallel()
+diff --git a/internal/boardengine/sync.go b/internal/boardengine/sync.go
+index ba307a9d0..8c84072a6 100644
+--- a/internal/boardengine/sync.go
++++ b/internal/boardengine/sync.go
+@@ -23,6 +23,7 @@ import (
+ const writeLockFile = fabriclayout.BoardWriteLockFile
+ 
+ // Sync commits pending changes and pushes to the remote, looping until clean and unpushed changes are gone.
++// Each local change a push's replay lost or refused is recorded in the hub's event record, the push's error or not.
+ // skipGit disables it entirely;
+ // skipPush commits locally but skips the push.
+ func Sync(boardPath string, skipGit, skipPush bool) error {
+@@ -54,12 +55,16 @@ func syncBoard(boardPath string, skipGit, skipPush bool, push fabricengine.SyncO
+ 		if err != nil {
+ 			return false, err
+ 		}
+-		if !skipPush {
+-			if err := bolt.Push(push); err != nil {
+-				return false, fmt.Errorf("sync push: %w", err)
+-			}
++		if skipPush {
++			return committed, nil
+ 		}
+-		return committed, nil
++		losses, err := bolt.Push(push)
++		AppendReplayLosses(boardPath, "", losses)
++		if err != nil {
++			return false, fmt.Errorf("sync push: %w", err)
++		}
++		// The appended lines are a commit the push did not carry, so the step reports progress and the next pass pushes them.
++		return committed || len(losses) > 0, nil
+ 	}
+ 
+ 	return bolt.Sync(step)
+diff --git a/internal/configcli/hubwide.go b/internal/configcli/hubwide.go
+index 576a0b4aa..eefe19b2e 100644
+--- a/internal/configcli/hubwide.go
++++ b/internal/configcli/hubwide.go
+@@ -168,7 +168,8 @@ func newHubCommit(boardDir string) hubCommitFunc {
+ 		if err != nil {
+ 			return err
+ 		}
+-		return bolt.Push(opts)
++		_, err = bolt.Push(opts)
++		return err
+ 	}
+ }
+ 
+@@ -247,7 +248,7 @@ func reconcileDefaultLayer(l *lymcwd.Location, out io.Writer, apply bool, guard
+ 		return output.Err(out, fmt.Sprintf("reconciled %s in %s but did not commit them: %v; the next board sync commits them", strings.Join(written, ", "), board, commitErr))
+ 	}
+ 	if committed {
+-		if pushErr := bolt.Push(syncOpts); pushErr != nil {
++		if _, pushErr := bolt.Push(syncOpts); pushErr != nil {
+ 			return output.Err(out, fmt.Sprintf("reconciled %s in %s and committed them in %s but did not push: %v; the next board push carries them", strings.Join(written, ", "), board, fabriclayout.BoltDirName, pushErr))
+ 		}
+ 	}
+diff --git a/internal/fabriccore/replay.go b/internal/fabriccore/replay.go
+index 313bd768c..a01c5f602 100644
+--- a/internal/fabriccore/replay.go
++++ b/internal/fabriccore/replay.go
+@@ -477,6 +477,15 @@ func byEntryFollowUps(facts ReplayFacts, applied map[string][]ReplayApplied, liv
+ 	return actions
+ }
+ 
++// appendFindingsOf appends to all a copy of each of findings, marked as reported by replayer.
++func appendFindingsOf(all []fabriclayout.ReplayFinding, replayer string, findings []fabriclayout.ReplayFinding) []fabriclayout.ReplayFinding {
++	for _, finding := range findings {
++		finding.Replayer = replayer
++		all = append(all, finding)
++	}
++	return all
++}
++
+ // ReplayVerdict reports what the flow the snapshot ended on did with the local commits.
+ // A replay that restored its starting tip replayed and dropped nothing.
+ func ReplayVerdict(snapshot Snapshot) ReplayResult {
+@@ -504,8 +513,8 @@ func ReplayVerdict(snapshot Snapshot) ReplayResult {
+ 	}
+ 	for _, commit := range classes.ByEntry {
+ 		for _, answer := range applied[commit.SHA] {
+-			result.Lost = append(result.Lost, answer.Lost...)
+-			result.Refused = append(result.Refused, answer.Refused...)
++			result.Lost = appendFindingsOf(result.Lost, answer.Replayer, answer.Lost)
++			result.Refused = appendFindingsOf(result.Refused, answer.Replayer, answer.Refused)
+ 		}
+ 	}
+ 	if !ranDone(snapshot, ActionReplayPick, facts.UpstreamSHA) {
+diff --git a/internal/fabriccore/replay_test.go b/internal/fabriccore/replay_test.go
+index 0993146c5..6b285428b 100644
+--- a/internal/fabriccore/replay_test.go
++++ b/internal/fabriccore/replay_test.go
+@@ -242,7 +242,7 @@ func TestReplayFlow(t *testing.T) {
+ 			fabriccore.ReplayResult{
+ 				Replayed: []string{"c1"}, Dropped: []string{"seed"}, SeedDropped: []string{"seed"},
+ 				SetAside: []fabriccore.ReplaySetAside{{Commit: "c1", Slug: "x", Tag: "set-aside/x/c1"}},
+-				Lost:     lost.Lost, Moved: true,
++				Lost:     []fabriclayout.ReplayFinding{{Replayer: "board", Entry: "x"}}, Moved: true,
+ 			}},
+ 		{"ConflictedPick", replaySnapshot(weft, slices.Concat([]fabriccore.Outcome{weftTagged}, conflictedPick)...),
+ 			fabriccore.ReplayResult{SetAside: aside, Conflicts: []string{"notes/y"}, Stop: fabriccore.OutcomeFailed}},
+diff --git a/internal/fabricengine/bolt.go b/internal/fabricengine/bolt.go
+index 3baf44f5b..d28bec5a0 100644
+--- a/internal/fabricengine/bolt.go
++++ b/internal/fabricengine/bolt.go
+@@ -66,6 +66,23 @@ func (b *Bolt) CommitWritten(message string, write func() ([]string, error), opt
+ 	return repo.StageAndCommit(message, fabriclayout.ScopedPathspec(".", verdict.Stage))
+ }
+ 
++// CommitPathsHeld commits exactly the repo-relative paths under message, for a caller that holds the board write lock.
++// It takes no lock of its own, so it never waits on its caller's hold, and unrelated dirty files stay for the next sync.
++// A path that no longer exists stages its deletion, and one HEAD does not hold either is left out;
++// with nothing left to stage it commits nothing.
++// It never pushes.
++func (b *Bolt) CommitPathsHeld(message string, paths []string) (sha string, committed bool, err error) {
++	repo := newSnapshotReader("", nil).repo(b.path)
++	verdict, err := judgeWrittenPaths(repo, b.path, paths)
++	if err != nil {
++		return "", false, err
++	}
++	if len(verdict.Stage) == 0 {
++		return "", false, nil
++	}
++	return repo.StageAndCommit(message, fabriclayout.ScopedPathspec(".", verdict.Stage))
++}
++
+ func (b *Bolt) acquireWriteLock() (*lock.FileLock, error) {
+ 	path, err := BoltLockPath(b.path, fabriclayout.BoardWriteLockFile)
+ 	if err != nil {
+@@ -106,8 +123,9 @@ func judgeWrittenPaths(repo *gitrepo.Repo, root string, paths []string) (fabricc
+ }
+ 
+ // Push pushes any unpushed commits in the Bolt's repo, replaying them onto origin when origin rejects the push.
++// It returns, beside the push's error, the local changes that every replay its retries ran lost or refused.
+ // Dropped seed commits are logged at Info, since a caller without a mutation record has nowhere else to see them.
+-func (b *Bolt) Push(opts SyncOptions) error {
++func (b *Bolt) Push(opts SyncOptions) ([]ReplayLoss, error) {
+ 	rec := NewMutations(filepath.Dir(b.path))
+ 	err := b.PushRecorded(opts, rec)
+ 	for _, entry := range rec.Snapshot().Entries() {
+@@ -115,10 +133,12 @@ func (b *Bolt) Push(opts SyncOptions) error {
+ 			logger.Info("fabricengine: dropped seed commits from the board at push", "path", b.path, "commits", entry.Detail)
+ 		}
+ 	}
+-	return err
++	return rec.TakeReplayLosses(), err
+ }
+ 
+ // PushRecorded pushes any unpushed commits in the Bolt's repo rebase-free and records what a replay of them does in rec.
++// The local changes every replay its retries ran lost or refused are recorded in rec, whether or not the push fails.
++// The TakeReplayLosses method of rec hands them out.
+ // The replay fetches holding no lock, then runs under the push lock and then the board write lock,
+ // and it releases the board write lock before it pushes again.
+ // A held board write lock defers the push to the next one and returns nil,
+@@ -467,7 +487,9 @@ func (b *Bolt) endedByOrigin(repo *gitrepo.Repo, head, upstream string, ahead []
+ 	return location, ended, nil
+ }
+ 
+-func (b *Bolt) logReplay(outcome ReplayOutcome) {
++// reportReplay logs what a replay of the Bolt did and records its lost and refused changes in rec.
++func (b *Bolt) reportReplay(rec *Mutations, outcome ReplayOutcome) {
++	rec.recordReplayLosses(outcome)
+ 	if len(outcome.Dropped) > 0 {
+ 		logger.Info("fabricengine: dropped commits from the Bolt checkout", "path", b.path, "commits", strings.Join(outcome.Dropped, " "))
+ 	}
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index 85a84b587..53e07db2f 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -74,6 +74,8 @@
+ // It copies the recorder's snapshot into the result on every return.
+ // An entry is appended right after a primitive changed state, never for a no-op or a refusal;
+ // the executors in destroy.go record their own kinds.
++// The recorder also keeps the local Bolt changes a replay lost or refused, outside the entries,
++// and `TakeReplayLosses` hands each one out once, however many callers share the recorder.
+ // A mutating verb's result type embeds `MutationRecord`, and a read-only one does not.
+ // `TestMutationRecord_FabricengineProductionSource` in `cmd/lym` guards it.
+ //
+diff --git a/internal/fabricengine/mutation.go b/internal/fabricengine/mutation.go
+index 1d7784908..be3023129 100644
+--- a/internal/fabricengine/mutation.go
++++ b/internal/fabricengine/mutation.go
+@@ -19,6 +19,43 @@ type Mutations struct {
+ 	// hubRoot is the path Append converts a target against; empty means no conversion.
+ 	hubRoot string
+ 	entries []fabriclayout.Mutation
++	// replayLosses holds the local Bolt changes the verb's replays lost or refused, in the order the replays ran.
++	replayLosses []ReplayLoss
++	// lossesTaken counts the replay losses TakeReplayLosses has handed out.
++	lossesTaken int
++}
++
++// ReplayLoss is one local Bolt change a records replay did not apply.
++// Refused is false for a local value lost to origin's, and true for a change a replayer's own checks refused.
++type ReplayLoss struct {
++	Refused bool
++	Finding fabriclayout.ReplayFinding
++}
++
++// recordReplayLosses appends the lost and then the refused changes of outcome.
++// A nil receiver records nothing.
++func (m *Mutations) recordReplayLosses(outcome ReplayOutcome) {
++	if m == nil {
++		return
++	}
++	for _, lost := range outcome.Lost {
++		m.replayLosses = append(m.replayLosses, ReplayLoss{Finding: lost})
++	}
++	for _, refused := range outcome.Refused {
++		m.replayLosses = append(m.replayLosses, ReplayLoss{Refused: true, Finding: refused})
++	}
++}
++
++// TakeReplayLosses returns the replay losses recorded since the last take, in order, and marks them taken.
++// Each loss is handed out once, however many callers share the recorder.
++// A nil receiver returns none.
++func (m *Mutations) TakeReplayLosses() []ReplayLoss {
++	if m == nil || m.lossesTaken == len(m.replayLosses) {
++		return nil
++	}
++	taken := append([]ReplayLoss(nil), m.replayLosses[m.lossesTaken:]...)
++	m.lossesTaken = len(m.replayLosses)
++	return taken
+ }
+ 
+ // NewMutations constructs the one recorder a verb call threads through everything it performs.
+diff --git a/internal/fabricengine/pushclassified.go b/internal/fabricengine/pushclassified.go
+index 3fe11007e..4ea0bc834 100644
+--- a/internal/fabricengine/pushclassified.go
++++ b/internal/fabricengine/pushclassified.go
+@@ -1093,6 +1093,6 @@ func replayBoltOntoUpstream(rec *Mutations, repo *gitrepo.Repo, boardDir string)
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	bolt.logReplay(outcome)
++	bolt.reportReplay(rec, outcome)
+ 	return false, nil
+ }
+diff --git a/internal/fabricengine/runners.go b/internal/fabricengine/runners.go
+index 4cec46ffa..67ff59e16 100644
+--- a/internal/fabricengine/runners.go
++++ b/internal/fabricengine/runners.go
+@@ -444,7 +444,7 @@ func replayBoardCheckout(rec *Mutations, action fabriccore.Action) (fabriccore.P
+ 	}
+ 	outcome, err := replayBolt(rec, location, action.Path, action.Ref, ended)
+ 	if err == nil {
+-		NewBolt(action.Path).logReplay(outcome)
++		NewBolt(action.Path).reportReplay(rec, outcome)
+ 	}
+ 	return fabriccore.Produced{Paths: outcome.Conflicts}, err
+ }
+diff --git a/internal/fabriclayout/origintypes.go b/internal/fabriclayout/origintypes.go
+index de5b913b8..57d0eb35a 100644
+--- a/internal/fabriclayout/origintypes.go
++++ b/internal/fabriclayout/origintypes.go
+@@ -417,11 +417,13 @@ type ReplayRequest struct {
+ // ReplayFinding names one entry-level or file-level change a replay did not apply and why.
+ // Field is empty when the whole entry is concerned.
+ // Local is the local side's value of the field when it was lost to origin's.
++// Replayer is the name of the replayer that reported the finding, set in a replay's result and empty in a replayer's own.
+ type ReplayFinding struct {
+-	Entry  string
+-	Field  string
+-	Reason string
+-	Local  string
++	Replayer string
++	Entry    string
++	Field    string
++	Reason   string
++	Local    string
+ }
+ 
+ // ReplayResult reports what a replayer applied.
+diff --git a/internal/hubevents/doc.go b/internal/hubevents/doc.go
+new file mode 100644
+index 000000000..0eefe73a3
+--- /dev/null
++++ b/internal/hubevents/doc.go
+@@ -0,0 +1,45 @@
++// doc.go carries the package godoc for hubevents.
++
++// Package hubevents owns the hub's event record: one rolling file in the Bolt checkout, one JSON line per event.
++//
++// A line is one event.
++// It holds the time in UTC, a unique id, the machine and the actor.
++// It also holds the event kind, what was done, why, and the entry's handle and slug when the event concerns one.
++// The actor is a strand's full name or a lym program's name such as `<shortname>:DOBBY`.
++// A call with no strand has the actor `operator`.
++// A read keeps the keys of a line this binary does not know, and a rewrite writes them back.
++//
++// # Appends
++//
++// An append holds the board's write lock, the lock under which the board's sync stages and commits the Bolt's whole tree.
++// It stamps each line's time under that lock, so a machine's lines stand in time order.
++// It commits the record file alone before the lock is released.
++// Recorder.AppendHeld serves a caller that already holds the lock, as the board's write section does;
++// Recorder.Append takes it with a bounded wait.
++// The commit goes through fabricengine's commit of a given path list under a held lock,
++// so it never waits on its caller's hold.
++// The append then starts the Bolt's background pusher, so the line reaches origin and no verb waits for a push.
++// A failed commit leaves the line for that pusher's sync.
++// With git off, as BOARD_SKIP_GIT sets for the board, the line is written and nothing is committed.
++//
++// An append may find a line a day past `report.event_retention_days`.
++// It then drops every line past that bound in the same write.
++// A missing Bolt checkout or a lock still held when the wait runs out fails an append.
++// A failed append is logged and never fails the verb that made the event.
++//
++// # Replay
++//
++// Replayer is the record's Bolt replayer, registered wherever the board's replayer is.
++// It merges a diverged commit by line id.
++// The result is origin's lines, plus the commit's added lines, less the lines the commit pruned.
++// The lines are ordered by time and then id, so two machines' appends never conflict.
++//
++// # Reads
++//
++// ReadSpan reads the events of a span, in time order, and the time the record starts at.
++// The package is the record's sole parser and writer.
++// Callers hand it the Bolt checkout as an absolute path (see PATTERN-cwd-resolution).
++//
++// The record holds what lym's verbs and programs report;
++// a write made outside lym, such as a hand edit of the board, makes no line.
++package hubevents
+diff --git a/internal/hubevents/event.go b/internal/hubevents/event.go
+new file mode 100644
+index 000000000..527952fae
+--- /dev/null
++++ b/internal/hubevents/event.go
+@@ -0,0 +1,256 @@
++// event.go defines one line of the event record and its JSON form.
++// It also holds the record file's place in the Bolt checkout and the span reader.
++
++package hubevents
++
++import (
++	"bytes"
++	"encoding/json"
++	"errors"
++	"io/fs"
++	"maps"
++	"os"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++)
++
++// The event kinds the board's writes, its intake and its replays record.
++const (
++	// KindBoardWrite is a committed board write: the entries it created, changed or removed.
++	KindBoardWrite = "board-write"
++	// KindIntakeImport is an intake import: the issue and the entry it became or was folded into.
++	KindIntakeImport = "intake-import"
++	// KindIntakeClose is an intake close of an issue, its reason the event's why.
++	KindIntakeClose = "intake-close"
++	// KindReplayLost is a local Bolt change a replay lost to origin's value.
++	KindReplayLost = "replay-lost"
++	// KindReplayRefused is a local Bolt change a replay refused.
++	KindReplayRefused = "replay-refused"
++)
++
++// ActorOperator is the actor of an event that a call with no strand made: the operator at a terminal.
++const ActorOperator = "operator"
++
++// FileRel is the record's path relative to the Bolt checkout, as a slash path.
++const FileRel = lymdirs.LymDirName + "/" + lymdirs.HubEventsDirName + "/" + lymdirs.HubEventsFileName
++
++// FilePath returns the record's absolute path in the Bolt checkout at boltDir.
++func FilePath(boltDir string) string {
++	return filepath.Join(boltDir, filepath.FromSlash(FileRel))
++}
++
++// ActorFromEnv returns the actor of an event this process makes for its session:
++// the strand name the session carries in its environment, or ActorOperator when it carries none.
++func ActorFromEnv() string {
++	if strand := os.Getenv(agentname.StrandNameEnv); strand != "" {
++		return strand
++	}
++	return ActorOperator
++}
++
++// Entry names the board entry an event concerns; both fields are empty for an event about no entry.
++type Entry struct {
++	Handle string
++	Slug   string
++}
++
++// Event is one line of the hub's event record.
++// Time is in UTC, and ID is unique across the hub's machines.
++// Unknown holds the line's keys this binary does not know, each with its raw JSON value, nil when there are none;
++// encoding writes them back after the known keys, in key order.
++type Event struct {
++	Time    time.Time
++	ID      string
++	Machine string
++	Actor   string
++	Entry   Entry
++	Kind    string
++	What    string
++	Why     string
++	Unknown map[string]json.RawMessage
++}
++
++// eventLine is the JSON form of an Event's known keys.
++type eventLine struct {
++	Time    time.Time `json:"time"`
++	ID      string    `json:"id"`
++	Machine string    `json:"machine"`
++	Actor   string    `json:"actor"`
++	Handle  string    `json:"handle,omitempty"`
++	Slug    string    `json:"slug,omitempty"`
++	Kind    string    `json:"kind"`
++	What    string    `json:"what"`
++	Why     string    `json:"why"`
++}
++
++// knownKeys is the set of lower-cased JSON keys eventLine declares; a decoded key outside it is kept in Unknown.
++var knownKeys = func() map[string]bool {
++	keys := map[string]bool{}
++	lineType := reflect.TypeFor[eventLine]()
++	for i := range lineType.NumField() {
++		name, _, _ := strings.Cut(lineType.Field(i).Tag.Get("json"), ",")
++		keys[name] = true
++	}
++	return keys
++}()
++
++// MarshalJSON implements json.Marshaler: the known keys, then the unknown ones in key order.
++func (e Event) MarshalJSON() ([]byte, error) {
++	known, err := json.Marshal(eventLine{
++		Time: e.Time.UTC(), ID: e.ID, Machine: e.Machine, Actor: e.Actor,
++		Handle: e.Entry.Handle, Slug: e.Entry.Slug, Kind: e.Kind, What: e.What, Why: e.Why,
++	})
++	if err != nil || len(e.Unknown) == 0 {
++		return known, err
++	}
++	var buf bytes.Buffer
++	buf.Write(known[:len(known)-1])
++	for _, key := range slices.Sorted(maps.Keys(e.Unknown)) {
++		name, err := json.Marshal(key)
++		if err != nil {
++			return nil, err
++		}
++		buf.WriteByte(',')
++		buf.Write(name)
++		buf.WriteByte(':')
++		buf.Write(e.Unknown[key])
++	}
++	buf.WriteByte('}')
++	return buf.Bytes(), nil
++}
++
++// UnmarshalJSON implements json.Unmarshaler, keeping every key eventLine does not declare in Unknown.
++func (e *Event) UnmarshalJSON(data []byte) error {
++	var known eventLine
++	if err := json.Unmarshal(data, &known); err != nil {
++		return err
++	}
++	var all map[string]json.RawMessage
++	if err := json.Unmarshal(data, &all); err != nil {
++		return err
++	}
++	*e = Event{
++		Time: known.Time.UTC(), ID: known.ID, Machine: known.Machine, Actor: known.Actor,
++		Entry: Entry{Handle: known.Handle, Slug: known.Slug}, Kind: known.Kind, What: known.What, Why: known.Why,
++	}
++	for key, value := range all {
++		if knownKeys[strings.ToLower(key)] {
++			continue
++		}
++		if e.Unknown == nil {
++			e.Unknown = map[string]json.RawMessage{}
++		}
++		e.Unknown[key] = value
++	}
++	return nil
++}
++
++// line is one line of the record file, kept as it stands so a rewrite never changes a line it keeps.
++// decoded is false for a line that does not decode, which no merge or prune drops.
++type line struct {
++	raw     []byte
++	event   Event
++	decoded bool
++}
++
++// parseLines splits data into its non-blank lines and decodes each one.
++func parseLines(data []byte) []line {
++	var lines []line
++	for _, raw := range bytes.Split(data, []byte("\n")) {
++		raw = bytes.TrimSpace(raw)
++		if len(raw) == 0 {
++			continue
++		}
++		parsed := line{raw: slices.Clone(raw)}
++		parsed.decoded = json.Unmarshal(raw, &parsed.event) == nil
++		lines = append(lines, parsed)
++	}
++	return lines
++}
++
++// newLine encodes event as a line.
++func newLine(event Event) (line, error) {
++	raw, err := json.Marshal(event)
++	if err != nil {
++		return line{}, err
++	}
++	return line{raw: raw, event: event, decoded: true}, nil
++}
++
++// encodeLines joins lines into the record file's bytes, each line ending in a newline.
++func encodeLines(lines []line) []byte {
++	var buf bytes.Buffer
++	for _, l := range lines {
++		buf.Write(l.raw)
++		buf.WriteByte('\n')
++	}
++	return buf.Bytes()
++}
++
++// sortLines orders lines by time and then id, the lines that do not decode first in the order they stood.
++func sortLines(lines []line) {
++	slices.SortStableFunc(lines, func(a, b line) int {
++		if a.decoded != b.decoded {
++			if a.decoded {
++				return 1
++			}
++			return -1
++		}
++		if !a.decoded {
++			return 0
++		}
++		if c := a.event.Time.Compare(b.event.Time); c != 0 {
++			return c
++		}
++		return strings.Compare(a.event.ID, b.event.ID)
++	})
++}
++
++// readLines reads the record file at path, none when it is absent.
++func readLines(path string) ([]byte, []line, error) {
++	data, err := os.ReadFile(path)
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil, nil, nil
++	}
++	if err != nil {
++		return nil, nil, err
++	}
++	return data, parseLines(data), nil
++}
++
++// Span is the part of the record a reader asked for.
++// Start is the time of the record's earliest line, zero for an empty record,
++// so a reader can tell when a span reaches back past what the record still holds.
++type Span struct {
++	Events []Event
++	Start  time.Time
++}
++
++// ReadSpan reads the events of the record in the Bolt checkout at boltDir whose time is at or after since, in time order.
++// An absent record reads as empty, and a line that does not decode is skipped.
++func ReadSpan(boltDir string, since time.Time) (Span, error) {
++	_, lines, err := readLines(FilePath(boltDir))
++	if err != nil {
++		return Span{}, err
++	}
++	sortLines(lines)
++	var span Span
++	for _, l := range lines {
++		if !l.decoded {
++			continue
++		}
++		if span.Start.IsZero() {
++			span.Start = l.event.Time
++		}
++		if !l.event.Time.Before(since) {
++			span.Events = append(span.Events, l.event)
++		}
++	}
++	return span, nil
++}
+diff --git a/internal/hubevents/hubevents_test.go b/internal/hubevents/hubevents_test.go
+new file mode 100644
+index 000000000..ab8c7c5b2
+--- /dev/null
++++ b/internal/hubevents/hubevents_test.go
+@@ -0,0 +1,233 @@
++// hubevents_test.go covers the event record's appends, its pruning by age and its by-line-id replay, with git off.
++
++package hubevents_test
++
++import (
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// stamp is the time every test's clock starts at.
++var stamp = time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
++
++// seedRecord writes the record in boltDir holding lines, one JSON object each.
++func seedRecord(t *testing.T, boltDir string, lines ...string) {
++	t.Helper()
++	path := hubevents.FilePath(boltDir)
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatalf("MkdirAll(%q) = %v; want nil", filepath.Dir(path), err)
++	}
++	if err := os.WriteFile(path, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
++		t.Fatalf("WriteFile(%q) = %v; want nil", path, err)
++	}
++}
++
++// eventLine returns one record line with the given id, time and kind.
++func eventLine(id string, at time.Time, kind string) string {
++	return `{"time":"` + at.Format(time.RFC3339) + `","id":"` + id + `","machine":"septim","actor":"operator","kind":"` + kind + `","what":"x","why":""}`
++}
++
++// eventIDs returns the id of each event in order.
++func eventIDs(events []hubevents.Event) []string {
++	ids := make([]string, len(events))
++	for i, event := range events {
++		ids[i] = event.ID
++	}
++	return ids
++}
++
++// TestRecorderAppends pins the appends of two writers, where one holds the board's write lock.
++// It also pins the pruning past the retention bound and the unknown key a rewrite keeps.
++// It pins an append that waits out a held lock.
++func TestRecorderAppends(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("TwoWritersPruneAndKeepAnUnknownKey", func(t *testing.T) {
++		t.Parallel()
++		boltDir := t.TempDir()
++		recent := `{"time":"` + stamp.Add(-24*time.Hour).Format(time.RFC3339) + `","id":"recent","machine":"septim","actor":"operator","kind":"board-write","what":"x","why":"","extra":{"a":1}}`
++		seedRecord(t, boltDir,
++			eventLine("old", stamp.Add(-16*24*time.Hour), hubevents.KindBoardWrite),
++			eventLine("edge", stamp.Add(-14*24*time.Hour-time.Hour), hubevents.KindBoardWrite),
++			recent,
++		)
++		clock := stamp
++		recorder := hubevents.Recorder{BoltDir: boltDir, SkipGit: true, Machine: "neve", RetentionDays: 14, Now: func() time.Time {
++			clock = clock.Add(time.Second)
++			return clock
++		}}
++
++		lockPath, err := fabricengine.BoltLockPath(boltDir, fabriclayout.BoardWriteLockFile)
++		if err != nil {
++			t.Fatalf("BoltLockPath() = %v; want nil", err)
++		}
++		held, err := lock.AcquireWriteLock(lockPath)
++		if err != nil {
++			t.Fatalf("AcquireWriteLock() = %v; want nil", err)
++		}
++		recorder.AppendHeld(hubevents.Draft{Actor: "loom:orch", Entry: hubevents.Entry{Handle: "T4", Slug: "my-task"}, Kind: hubevents.KindBoardWrite, What: "created T4 my-task (task)", Why: "asked"})
++		if err := held.Release(); err != nil {
++			t.Fatalf("Release() = %v; want nil", err)
++		}
++		recorder.Append(hubevents.Draft{Actor: hubevents.ActorOperator, Kind: hubevents.KindIntakeClose, What: "closed issue #3 as not planned", Why: "Noise."})
++
++		span, err := hubevents.ReadSpan(boltDir, time.Time{})
++		if err != nil {
++			t.Fatalf("ReadSpan() = %v; want nil", err)
++		}
++		if len(span.Events) != 3 || span.Events[0].ID != "recent" {
++			t.Fatalf("ReadSpan() ids = %v; want recent and the two appended lines, the lines past the bound pruned", eventIDs(span.Events))
++		}
++		if got := string(span.Events[0].Unknown["extra"]); got != `{"a":1}` {
++			t.Errorf("recent line's extra = %q; want {\"a\":1} kept through the rewrite", got)
++		}
++		if !span.Start.Equal(stamp.Add(-24 * time.Hour)) {
++			t.Errorf("ReadSpan().Start = %s; want the recent line's time", span.Start)
++		}
++		held1, appended := span.Events[1], span.Events[2]
++		want1 := hubevents.Event{Time: stamp.Add(time.Second), ID: held1.ID, Machine: "neve", Actor: "loom:orch", Entry: hubevents.Entry{Handle: "T4", Slug: "my-task"}, Kind: hubevents.KindBoardWrite, What: "created T4 my-task (task)", Why: "asked"}
++		if held1.ID == "" || !held1.Time.Equal(want1.Time) || held1.Machine != want1.Machine || held1.Actor != want1.Actor || held1.Entry != want1.Entry || held1.Kind != want1.Kind || held1.What != want1.What || held1.Why != want1.Why {
++			t.Errorf("held writer's event = %+v; want %+v", held1, want1)
++		}
++		if appended.Kind != hubevents.KindIntakeClose || appended.Why != "Noise." || !appended.Time.Equal(stamp.Add(2*time.Second)) || appended.Entry != (hubevents.Entry{}) {
++			t.Errorf("locking writer's event = %+v; want the intake close at the clock's second tick with no entry", appended)
++		}
++	})
++
++	t.Run("ALinePastTheBoundByLessThanADayIsKept", func(t *testing.T) {
++		t.Parallel()
++		boltDir := t.TempDir()
++		seedRecord(t, boltDir, eventLine("edge", stamp.Add(-14*24*time.Hour-time.Hour), hubevents.KindBoardWrite))
++		recorder := hubevents.Recorder{BoltDir: boltDir, SkipGit: true, Machine: "neve", RetentionDays: 14, Now: func() time.Time { return stamp }}
++
++		recorder.Append(hubevents.Draft{Actor: hubevents.ActorOperator, Kind: hubevents.KindBoardWrite, What: "x"})
++
++		span, err := hubevents.ReadSpan(boltDir, time.Time{})
++		if err != nil {
++			t.Fatalf("ReadSpan() = %v; want nil", err)
++		}
++		if len(span.Events) != 2 || span.Events[0].ID != "edge" {
++			t.Errorf("ReadSpan() ids = %v; want edge kept beside the appended line", eventIDs(span.Events))
++		}
++	})
++
++	t.Run("TheDraftsOfOneAppendReadBackInTheirOrder", func(t *testing.T) {
++		t.Parallel()
++		boltDir := t.TempDir()
++		recorder := hubevents.Recorder{BoltDir: boltDir, SkipGit: true, Machine: "neve", RetentionDays: 14, Now: func() time.Time { return stamp }}
++		want := []string{"first", "second", "third", "fourth", "fifth", "sixth"}
++		var drafts []hubevents.Draft
++		for _, what := range want {
++			drafts = append(drafts, hubevents.Draft{Actor: hubevents.ActorOperator, Kind: hubevents.KindReplayLost, What: what})
++		}
++
++		recorder.Append(drafts...)
++
++		span, err := hubevents.ReadSpan(boltDir, time.Time{})
++		if err != nil {
++			t.Fatalf("ReadSpan() = %v; want nil", err)
++		}
++		var got []string
++		for _, event := range span.Events {
++			got = append(got, event.What)
++		}
++		if !slices.Equal(got, want) {
++			t.Errorf("ReadSpan() events = %q; want %q", got, want)
++		}
++	})
++
++	t.Run("AnAppendThatWaitsOutAHeldLockWritesNothing", func(t *testing.T) {
++		t.Parallel()
++		boltDir := t.TempDir()
++		lockPath, err := fabricengine.BoltLockPath(boltDir, fabriclayout.BoardWriteLockFile)
++		if err != nil {
++			t.Fatalf("BoltLockPath() = %v; want nil", err)
++		}
++		held, err := lock.AcquireWriteLock(lockPath)
++		if err != nil {
++			t.Fatalf("AcquireWriteLock() = %v; want nil", err)
++		}
++		t.Cleanup(func() { _ = held.Release() })
++		recorder := hubevents.Recorder{BoltDir: boltDir, SkipGit: true, Machine: "neve", RetentionDays: 14, LockWait: 20 * time.Millisecond}
++
++		recorder.Append(hubevents.Draft{Actor: hubevents.ActorOperator, Kind: hubevents.KindBoardWrite, What: "x"})
++
++		if _, err := os.Stat(hubevents.FilePath(boltDir)); !os.IsNotExist(err) {
++			t.Errorf("Stat(record) error = %v; want the record absent", err)
++		}
++	})
++}
++
++// TestReplayerMergesByLineID pins the replay of a diverged record commit onto origin's record:
++// origin's lines, plus the commit's added lines, less the lines it pruned, in time and then id order.
++func TestReplayerMergesByLineID(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	at := func(minutes int) time.Time { return stamp.Add(time.Duration(minutes) * time.Minute) }
++	join := func(lines ...string) []byte { return []byte(strings.Join(lines, "\n") + "\n") }
++
++	pruned := eventLine("pruned", at(0), hubevents.KindBoardWrite)
++	shared := eventLine("shared", at(20), hubevents.KindBoardWrite)
++	dir := t.TempDir()
++	seedRecord(t, dir, pruned, eventLine("origin-1", at(10), hubevents.KindBoardWrite), shared, eventLine("origin-3", at(30), hubevents.KindBoardWrite))
++	req := fabriclayout.ReplayRequest{Dir: dir, Files: []fabriclayout.ReplayFile{{
++		Path:   hubevents.FileRel,
++		Base:   join(pruned),
++		Before: join(pruned, shared),
++		After:  join(shared, eventLine("local-4", at(40), hubevents.KindReplayLost), eventLine("local-1", at(15), hubevents.KindBoardWrite), eventLine("a-tie", at(30), hubevents.KindBoardWrite)),
++	}}}
++	replayer := hubevents.Replayer{}
++	if !replayer.Claims(hubevents.FileRel) || replayer.Claims("board.json") {
++		t.Errorf("Claims() claims %q or board.json wrongly; want the record alone", hubevents.FileRel)
++	}
++
++	result, err := replayer.Apply(req)
++	if err != nil {
++		t.Fatalf("Apply() = %v; want nil", err)
++	}
++	if result.Empty || len(result.Lost) != 0 || len(result.Refused) != 0 {
++		t.Errorf("Apply() = %+v; want a non-empty replay that loses and refuses nothing", result)
++	}
++	span, err := hubevents.ReadSpan(dir, time.Time{})
++	if err != nil {
++		t.Fatalf("ReadSpan() = %v; want nil", err)
++	}
++	want := []string{"origin-1", "local-1", "shared", "a-tie", "origin-3", "local-4"}
++	if got := eventIDs(span.Events); !slices.Equal(got, want) {
++		t.Errorf("merged ids = %v; want %v", got, want)
++	}
++
++	again, err := replayer.Apply(req)
++	if err != nil || !again.Empty {
++		t.Errorf("second Apply() = %+v, %v; want an empty replay, since origin holds the commit's change", again, err)
++	}
++}
++
++// TestEventJSONKeepsUnknownKeys pins the line's JSON form: known keys first, then the unknown ones in key order.
++func TestEventJSONKeepsUnknownKeys(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	event := hubevents.Event{Time: stamp, ID: "abc", Machine: "neve", Actor: "operator", Kind: "board-write", What: "x", Why: "y",
++		Unknown: map[string]json.RawMessage{"zeta": json.RawMessage(`2`), "alpha": json.RawMessage(`"one"`)}}
++
++	got, err := json.Marshal(event)
++	if err != nil {
++		t.Fatalf("Marshal() = %v; want nil", err)
++	}
++	want := `{"time":"2026-12-01T12:00:00Z","id":"abc","machine":"neve","actor":"operator","kind":"board-write","what":"x","why":"y","alpha":"one","zeta":2}`
++	if string(got) != want {
++		t.Errorf("Marshal() = %s; want %s", got, want)
++	}
++}
+diff --git a/internal/hubevents/record.go b/internal/hubevents/record.go
+new file mode 100644
+index 000000000..628745311
+--- /dev/null
++++ b/internal/hubevents/record.go
+@@ -0,0 +1,244 @@
++// record.go appends events under the board's write lock, prunes the record by age and commits the record file alone.
++
++package hubevents
++
++import (
++	"crypto/rand"
++	"encoding/hex"
++	"fmt"
++	"os"
++	"path/filepath"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/fsx"
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/machinename"
++	"github.com/Knatte18/loomyard/internal/reportconfig"
++)
++
++// defaultLockWait bounds how long an append that does not hold the board's write lock waits for it.
++const defaultLockWait = 5 * time.Second
++
++// pruneSlack is how far past the retention bound a line must be before an append prunes,
++// so a busy record is not rewritten on every append.
++const pruneSlack = 24 * time.Hour
++
++// commitMessage is the message of the Bolt commit an append makes.
++const commitMessage = "hub events: append"
++
++// idBytes is the number of random bytes in an event id.
++const idBytes = 8
++
++// Recorder appends events to one hub's event record.
++// The zero value of each optional field reads its production default.
++type Recorder struct {
++	// BoltDir is the absolute path of the hub's Bolt checkout.
++	BoltDir string
++	// SkipGit writes the lines and commits nothing, as BOARD_SKIP_GIT does for the board.
++	SkipGit bool
++	// StartPusher starts the Bolt's background pusher after a commit; nil starts none.
++	StartPusher func()
++	// Machine names this machine on each line; empty reads the machine's name.
++	Machine string
++	// RetentionDays is how many days a line is kept; 0 reads report.event_retention_days from the hub's config.
++	RetentionDays int
++	// LockWait bounds Append's wait for the board's write lock; 0 waits five seconds.
++	LockWait time.Duration
++	// Now is the clock the lines are stamped by; nil is the wall clock.
++	Now func() time.Time
++}
++
++// Draft is an event before an append stamps its time, id and machine.
++type Draft struct {
++	Actor string
++	Entry Entry
++	Kind  string
++	What  string
++	Why   string
++}
++
++// Append takes the board's write lock, waiting at most the recorder's bound, and appends one line per draft.
++// It commits the record file alone before it releases the lock, then starts the Bolt's pusher.
++// It never fails its caller.
++// A missing Bolt checkout, a lock still held when the wait runs out and a failed write are logged.
++func (r Recorder) Append(drafts ...Draft) {
++	if len(drafts) == 0 {
++		return
++	}
++	if err := r.appendLocking(drafts); err != nil {
++		logger.Warn("hubevents: the events were not recorded", "bolt", r.BoltDir, "events", len(drafts), "error", err)
++	}
++}
++
++// AppendHeld appends one line per draft and commits the record file alone.
++// It serves a caller that holds the board's write lock.
++// It then starts the Bolt's pusher.
++// It never fails its caller: a failed write is logged.
++func (r Recorder) AppendHeld(drafts ...Draft) {
++	if len(drafts) == 0 {
++		return
++	}
++	if err := r.write(drafts); err != nil {
++		logger.Warn("hubevents: the events were not recorded", "bolt", r.BoltDir, "events", len(drafts), "error", err)
++	}
++}
++
++// appendLocking takes the board's write lock with the recorder's bounded wait and writes drafts under it.
++func (r Recorder) appendLocking(drafts []Draft) error {
++	// The lock path's directory is made on demand, so a missing checkout is refused before the lock is located.
++	if _, err := os.Stat(r.BoltDir); err != nil {
++		return fmt.Errorf("the Bolt checkout does not stand: %w", err)
++	}
++	lockPath, err := fabricengine.BoltLockPath(r.BoltDir, fabriclayout.BoardWriteLockFile)
++	if err != nil {
++		return err
++	}
++	wait := r.LockWait
++	if wait == 0 {
++		wait = defaultLockWait
++	}
++	held, acquired, err := lock.AcquireWriteLockWithin(lockPath, wait)
++	if err != nil {
++		return err
++	}
++	if !acquired {
++		return fmt.Errorf("the board write lock was still held after %s", wait)
++	}
++	defer func() { _ = held.Release() }()
++	return r.write(drafts)
++}
++
++// write stamps drafts and appends them to the record, which the caller's lock guards, then commits the file.
++// Each draft is stamped a nanosecond after the one before it, so a batch keeps its order in a record sorted by time.
++// When a line stands a day past the retention bound, the record is rewritten without every line past the bound.
++func (r Recorder) write(drafts []Draft) error {
++	now := time.Now
++	if r.Now != nil {
++		now = r.Now
++	}
++	stamped := now().UTC()
++	machine := r.machine()
++	added := make([]line, 0, len(drafts))
++	for i, draft := range drafts {
++		id, err := newID()
++		if err != nil {
++			return err
++		}
++		event := Event{Time: stamped.Add(time.Duration(i)), ID: id, Machine: machine, Actor: draft.Actor, Entry: draft.Entry, Kind: draft.Kind, What: draft.What, Why: draft.Why}
++		l, err := newLine(event)
++		if err != nil {
++			return err
++		}
++		added = append(added, l)
++	}
++
++	path := FilePath(r.BoltDir)
++	data, lines, err := readLines(path)
++	if err != nil {
++		return err
++	}
++	if kept, pruned := r.prune(lines, stamped); pruned {
++		if err := fsx.AtomicWriteBytes(path, encodeLines(append(kept, added...))); err != nil {
++			return err
++		}
++	} else if err := appendToFile(path, data, added); err != nil {
++		return err
++	}
++	r.commit()
++	return nil
++}
++
++// prune returns the lines a record stamped at now keeps, and reports whether any line was dropped.
++// Nothing is dropped until a line stands a day past the retention bound, and then every line past the bound goes.
++// A line that does not decode is kept.
++// A retention bound the hub's config cannot give is logged, and nothing is dropped.
++func (r Recorder) prune(lines []line, now time.Time) ([]line, bool) {
++	days := r.RetentionDays
++	if days == 0 {
++		cfg, err := reportconfig.LoadConfig(configengine.Dirs{Board: r.BoltDir})
++		if err != nil {
++			logger.Warn("hubevents: the retention bound did not load, so no line is pruned", "bolt", r.BoltDir, "error", err)
++			return lines, false
++		}
++		days = cfg.EventRetentionDays
++	}
++	bound := now.Add(-time.Duration(days) * 24 * time.Hour)
++	due := false
++	for _, l := range lines {
++		if l.decoded && l.event.Time.Before(bound.Add(-pruneSlack)) {
++			due = true
++			break
++		}
++	}
++	if !due {
++		return lines, false
++	}
++	var kept []line
++	for _, l := range lines {
++		if !l.decoded || !l.event.Time.Before(bound) {
++			kept = append(kept, l)
++		}
++	}
++	return kept, true
++}
++
++// appendToFile appends added to the record file at path, whose current bytes are data.
++func appendToFile(path string, data []byte, added []line) error {
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		return err
++	}
++	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0o644)
++	if err != nil {
++		return err
++	}
++	text := encodeLines(added)
++	if len(data) > 0 && data[len(data)-1] != '\n' {
++		text = append([]byte("\n"), text...)
++	}
++	if _, err := file.Write(text); err != nil {
++		_ = file.Close()
++		return err
++	}
++	return file.Close()
++}
++
++// commit commits the record file alone and starts the Bolt's pusher.
++// A failed commit is logged and leaves the line for the pusher's sync, which commits the Bolt's whole tree.
++func (r Recorder) commit() {
++	if r.SkipGit {
++		return
++	}
++	if _, _, err := fabricengine.NewBolt(r.BoltDir).CommitPathsHeld(commitMessage, []string{FileRel}); err != nil {
++		logger.Warn("hubevents: the event record was written but not committed; the Bolt's pusher commits it", "bolt", r.BoltDir, "error", err)
++	}
++	if r.StartPusher != nil {
++		r.StartPusher()
++	}
++}
++
++// machine returns the machine name the lines carry: the recorder's own, or this machine's.
++// It is empty when this machine's name does not read.
++func (r Recorder) machine() string {
++	if r.Machine != "" {
++		return r.Machine
++	}
++	name, err := machinename.Name()
++	if err != nil {
++		logger.Warn("hubevents: this machine's name did not read, so the event names no machine", "error", err)
++		return ""
++	}
++	return name
++}
++
++// newID returns a random event id, unique across the hub's machines for every practical record.
++func newID() (string, error) {
++	buf := make([]byte, idBytes)
++	if _, err := rand.Read(buf); err != nil {
++		return "", fmt.Errorf("hubevents: make an event id: %w", err)
++	}
++	return hex.EncodeToString(buf), nil
++}
+diff --git a/internal/hubevents/replayer.go b/internal/hubevents/replayer.go
+new file mode 100644
+index 000000000..5e1fca73a
+--- /dev/null
++++ b/internal/hubevents/replayer.go
+@@ -0,0 +1,83 @@
++// replayer.go holds the event record's Bolt replayer: the by-line-id merge of a local record commit onto origin's record.
++
++package hubevents
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/fsx"
++)
++
++// Replayer is the event record's Bolt replayer, named hubevents.
++// It holds no state, claims the record file alone, and is no run ledger.
++type Replayer struct{}
++
++var _ fabricengine.BoltReplayer = Replayer{}
++
++// Name returns the replayer's registry name.
++func (Replayer) Name() string { return "hubevents" }
++
++// Claims reports whether path, a Bolt-root-relative slash path, is the event record.
++func (Replayer) Claims(path string) bool { return path == FileRel }
++
++// Apply merges the request's record commit onto origin's record in req.Dir by line id.
++// The merged record holds origin's lines, plus the lines the commit added, less the lines the commit pruned.
++// The lines are ordered by time and then id;
++// a line that does not decode stays as origin holds it.
++// It writes nothing, and reports empty, when origin already holds what the commit changed.
++// It loses and refuses nothing, and takes no lock, since its caller holds the Bolt's write and push locks.
++func (Replayer) Apply(req fabriclayout.ReplayRequest) (fabriclayout.ReplayResult, error) {
++	var parentBytes, commitBytes []byte
++	for _, file := range req.Files {
++		if file.Path == FileRel {
++			parentBytes, commitBytes = file.Before, file.After
++		}
++	}
++	parentIDs := lineIDs(parseLines(parentBytes))
++	commitLines := parseLines(commitBytes)
++	commitIDs := lineIDs(commitLines)
++
++	path := FilePath(req.Dir)
++	_, origin, err := readLines(path)
++	if err != nil {
++		return fabriclayout.ReplayResult{}, fmt.Errorf("read origin's %s: %w", FileRel, err)
++	}
++	originIDs := lineIDs(origin)
++
++	changed := false
++	var merged []line
++	for _, l := range origin {
++		if l.decoded && parentIDs[l.event.ID] && !commitIDs[l.event.ID] {
++			changed = true
++			continue
++		}
++		merged = append(merged, l)
++	}
++	for _, l := range commitLines {
++		if l.decoded && !parentIDs[l.event.ID] && !originIDs[l.event.ID] {
++			merged = append(merged, l)
++			changed = true
++		}
++	}
++	if !changed {
++		return fabriclayout.ReplayResult{Empty: true}, nil
++	}
++	sortLines(merged)
++	if err := fsx.AtomicWriteBytes(path, encodeLines(merged)); err != nil {
++		return fabriclayout.ReplayResult{}, fmt.Errorf("write %s: %w", FileRel, err)
++	}
++	return fabriclayout.ReplayResult{}, nil
++}
++
++// lineIDs returns the set of ids the decoded lines carry.
++func lineIDs(lines []line) map[string]bool {
++	ids := map[string]bool{}
++	for _, l := range lines {
++		if l.decoded {
++			ids[l.event.ID] = true
++		}
++	}
++	return ids
++}
+diff --git a/internal/hubevents/testmain_test.go b/internal/hubevents/testmain_test.go
+new file mode 100644
+index 000000000..7bc489abf
+--- /dev/null
++++ b/internal/hubevents/testmain_test.go
+@@ -0,0 +1,15 @@
++// testmain_test.go runs the package's tests under tmuxkit.Main.
++// Their temp files live in the process run directory and go with it.
++
++package hubevents_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/hubforge/hub.go b/internal/hubforge/hub.go
+index c3a32b9c6..46f0e9b70 100644
+--- a/internal/hubforge/hub.go
++++ b/internal/hubforge/hub.go
+@@ -385,7 +385,7 @@ func cloneHub(tb testing.TB, anchor, warpBare, weftBare, container string, singl
+ 
+ 	// The clone's walk hands the board's push to a detached sync, which a test binary never spawns.
+ 	// So the hub-wide commit is pushed here, and the board starts clean against its upstream.
+-	if err := fabricengine.NewBolt(res.BoardDir).Push(fabricengine.SyncOptions{}); err != nil {
++	if _, err := fabricengine.NewBolt(res.BoardDir).Push(fabricengine.SyncOptions{}); err != nil {
+ 		tb.Fatalf("NewHub: push the clone's board commit: %v", err)
+ 	}
+ 
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 0c082e687..2ab800aa3 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -113,6 +113,12 @@ const IntakeRecordName = "intake.json"
+ // IntakeReportDirName is the directory in the prime's `.lym/beam/` directory that holds the intake agent's reports.
+ const IntakeReportDirName = "intake"
+ 
++// HubEventsDirName is the directory under the Bolt checkout's `_lym` that holds the hub's event record.
++const HubEventsDirName = "events"
++
++// HubEventsFileName is the hub's event record in that directory: one JSON object per line, one line per event.
++const HubEventsFileName = "hub-events.jsonl"
++
+ // CreelFlagDirName is the directory under the `creel` directory that holds one flag file per strand with unread mail.
+ const CreelFlagDirName = "flags"
+ 
+diff --git a/internal/reportconfig/config.go b/internal/reportconfig/config.go
+index 38feb2e80..bd8ada9a9 100644
+--- a/internal/reportconfig/config.go
++++ b/internal/reportconfig/config.go
+@@ -24,31 +24,38 @@ const configModule = "report"
+ // costMinRunsKey is the report.yaml key holding the run count a cost cell needs before it shows figures.
+ const costMinRunsKey = "cost_min_runs"
+ 
++// eventRetentionDaysKey is the report.yaml key holding the days the hub's event record keeps a line.
++const eventRetentionDaysKey = "event_retention_days"
++
+ // Config represents the resolved report.yaml configuration.
+ type Config struct {
+ 	// CostMinRuns is the number of runs a cell of the cost report needs before it shows its figures;
+ 	// below that the cell shows "too few runs" instead.
+ 	CostMinRuns int `yaml:"cost_min_runs"`
++	// EventRetentionDays is the number of days the hub's event record keeps a line;
++	// an append drops the lines past it once one stands a day beyond it.
++	EventRetentionDays int `yaml:"event_retention_days"`
+ }
+ 
+ // ConfigSpec returns the report module's layered-load spec.
+-// The module is hub-wide,
+-// and its one key decides which cost figures the raddle agent prices a proposal from,
+-// so the local layer refuses it.
++// The module is hub-wide, and the local layer refuses both keys:
++// the cost key decides which cost figures the raddle agent prices a proposal from,
++// and the retention key bounds the one record every machine of the hub shares.
+ func ConfigSpec() configengine.Spec {
+ 	return configengine.Spec{
+ 		Name:     configModule,
+ 		Template: []byte(ConfigTemplate()),
+ 		HubWide:  true,
+ 		Categories: map[string]configengine.Category{
+-			costMinRunsKey: configengine.CategoryCrossPair,
++			costMinRunsKey:        configengine.CategoryCrossPair,
++			eventRetentionDaysKey: configengine.CategoryCrossPair,
+ 		},
+ 	}
+ }
+ 
+ // LoadConfig loads and unmarshals the report module's configuration through the hub-wide layer stack under dirs.
+ // A hub whose base file is absent resolves the template, so a report never fails on a hub not yet reconciled.
+-// It refuses a report.cost_min_runs under 1, naming the key and the way forward.
++// It refuses a report.cost_min_runs or a report.event_retention_days under 1, naming the key and the way forward.
+ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 	resolved, err := configengine.LoadOrTemplate(dirs, ConfigSpec())
+ 	if err != nil {
+@@ -58,8 +65,16 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 	if err := yaml.Unmarshal(resolved, &cfg); err != nil {
+ 		return Config{}, configengine.MarkInvalid(fmt.Errorf("unmarshal report config: %w", err))
+ 	}
+-	if cfg.CostMinRuns < 1 {
+-		return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q holds %d; want an integer of at least 1; way forward: run `lym config report --set %s=<runs>`", configengine.KeyName(configModule, costMinRunsKey), cfg.CostMinRuns, costMinRunsKey))
++	for _, check := range []struct {
++		key, unit string
++		value     int
++	}{
++		{costMinRunsKey, "runs", cfg.CostMinRuns},
++		{eventRetentionDaysKey, "days", cfg.EventRetentionDays},
++	} {
++		if check.value < 1 {
++			return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q holds %d; want an integer of at least 1; way forward: run `lym config report --set %s=<%s>`", configengine.KeyName(configModule, check.key), check.value, check.key, check.unit))
++		}
+ 	}
+ 	return cfg, nil
+ }
+diff --git a/internal/reportconfig/config_test.go b/internal/reportconfig/config_test.go
+index 241071ebd..d4392da59 100644
+--- a/internal/reportconfig/config_test.go
++++ b/internal/reportconfig/config_test.go
+@@ -13,7 +13,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestLoadConfig covers the template default, a hub value and a zero value refused naming the key.
++// TestLoadConfig covers the template defaults, a hub value and a zero value of each key refused naming the key.
+ func TestLoadConfig(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -24,9 +24,10 @@ func TestLoadConfig(t *testing.T) {
+ 		want    reportconfig.Config
+ 		wantErr string
+ 	}{
+-		{name: "TemplateValue", hub: "", want: reportconfig.Config{CostMinRuns: 5}},
+-		{name: "HubValue", hub: "cost_min_runs: 9\n", want: reportconfig.Config{CostMinRuns: 9}},
++		{name: "TemplateValue", hub: "", want: reportconfig.Config{CostMinRuns: 5, EventRetentionDays: 14}},
++		{name: "HubValue", hub: "cost_min_runs: 9\nevent_retention_days: 3\n", want: reportconfig.Config{CostMinRuns: 9, EventRetentionDays: 3}},
+ 		{name: "ZeroRefused", hub: "cost_min_runs: 0\n", wantErr: `config key "report.cost_min_runs" holds 0`},
++		{name: "ZeroRetentionRefused", hub: "event_retention_days: 0\n", wantErr: `config key "report.event_retention_days" holds 0`},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/reportconfig/doc.go b/internal/reportconfig/doc.go
+index 864628575..b845d4e8f 100644
+--- a/internal/reportconfig/doc.go
++++ b/internal/reportconfig/doc.go
+@@ -2,11 +2,11 @@
+ 
+ // Package reportconfig owns the hub-wide report.yaml: the thresholds of `lym report` figures that a hub tunes.
+ //
+-// The module's one key is report.cost_min_runs.
+-// It is the run count a cell of `lym report cost` needs before it shows its figures.
++// report.cost_min_runs is the run count a cell of `lym report cost` needs before it shows its figures.
+ // A cell with fewer runs reads "too few runs" instead.
+ // The raddle agent prices every pair's proposals from those figures.
+-// So the key is classified cross-pair, and a worktree's local override cannot set it.
++// report.event_retention_days is the number of days the hub's event record keeps a line.
++// Both keys are classified cross-pair, so a worktree's local override cannot set either.
+ //
+ // LoadConfig degrades to the template when the hub holds no report.yaml.
+ // The module sits apart from the report engine because configreg registers its template,
+diff --git a/internal/reportconfig/template.yaml b/internal/reportconfig/template.yaml
+index a45683da2..a34fbb524 100644
+--- a/internal/reportconfig/template.yaml
++++ b/internal/reportconfig/template.yaml
+@@ -1 +1,2 @@
+ cost_min_runs: 5  # runs a cell of lym report cost needs before it shows its figures instead of "too few runs"
++event_retention_days: 14  # days the hub's event record keeps a line before an append drops it
+diff --git a/internal/testkit/boardkit/boardkit.go b/internal/testkit/boardkit/boardkit.go
+index ae34bf7c2..3e579f5f5 100644
+--- a/internal/testkit/boardkit/boardkit.go
++++ b/internal/testkit/boardkit/boardkit.go
+@@ -3,7 +3,7 @@
+ //
+ // It gives tests that open the hub's board through boardengine.OpenHub a hub with no git and no other fixture.
+ // It gives tests that read the board's entries a board file without a Board.
+-// The kit imports only boardengine, configengine, fabricengine and the standard library.
++// The kit imports only boardengine, configengine, fabricengine, hubevents and the standard library.
+ package boardkit
+ 
+ import (
+@@ -17,18 +17,21 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ )
+ 
+ var installReplayOnce sync.Once
+ 
+-// InstallReplay registers boardengine.FabricReplay as a fabricengine Bolt replayer, once per process.
+-// A test binary never runs the lym root pre-run that registers it,
++// InstallReplay registers boardengine.FabricReplay and hubevents.Replayer as fabricengine Bolt replayers.
++// It registers them once per process.
++// A test binary never runs the lym root pre-run that registers them,
+ // so a test that reaches a Bolt replay or the ended-set rule calls this first.
+-// The registration is never restored, so parallel tests share the one registration of the same value.
++// The registrations are never restored, so parallel tests share the one registration of each value.
+ func InstallReplay(tb testing.TB) {
+ 	tb.Helper()
+ 	installReplayOnce.Do(func() {
+ 		fabricengine.RegisterBoltReplayer(boardengine.FabricReplay{})
++		fabricengine.RegisterBoltReplayer(hubevents.Replayer{})
+ 	})
+ }
+ 
+diff --git a/pattern/PATTERN-hub-events.md b/pattern/PATTERN-hub-events.md
+new file mode 100644
+index 000000000..77321e20c
+--- /dev/null
++++ b/pattern/PATTERN-hub-events.md
+@@ -0,0 +1,43 @@
++# PATTERN-hub-events
++
++Recording a hub event: only via `internal/hubevents`, into its one Bolt file under the board's write lock, from each verb's choke point and dobby; a failed write never fails its verb; lines merge by id on replay and drop past `report.event_retention_days`.
++
++Held by review alone; no test enforces it.
++
++## One record per hub
++
++The hub's event record is one JSON-lines file under the Bolt checkout's `_lym`, named in `internal/lymdirs`.
++Every machine of the hub sees it, since Bolt is the one checkout they share.
++A line holds the time in UTC, a unique id, the machine, the actor, the entry's handle and slug when there is one, the kind, what was done and why.
++`internal/hubevents` is its sole parser and writer; a reader keeps the keys it does not know.
++
++## Written at the choke point
++
++- An event is written where the change it reports is made, so no caller can forget it:
++  the board's write section for every board write that changes an entry, the board's pulls and pushes for a replay's losses,
++  and any other verb or program at the one call site that makes the change it reports.
++- A run's own status writes make no event: `Board.SetRunStatus` and the pulled writes outside the write section.
++- A write made outside lym, such as a hand edit of `board.json`, makes no line.
++
++## Under the board's write lock
++
++- An append holds the board's write lock and commits the record file alone before it releases the lock,
++  through fabricengine's commit of a given path list under a held lock.
++- A caller that already holds the lock appends with `AppendHeld`; every other caller appends with `Append`,
++  which waits at most five seconds for the lock.
++- The line's time is stamped under the lock, so a machine's lines stand in time order.
++- The append starts the Bolt's pusher, so no verb waits for a push.
++- With git off, as `BOARD_SKIP_GIT` sets, the line is written and nothing is committed.
++
++## Never fails its verb
++
++A failed append, such as a missing Bolt checkout or the lock still held when the wait runs out, is logged.
++The verb that made the event goes on as if the append had succeeded.
++
++## Replay and retention
++
++- `hubevents.Replayer` is registered wherever the board's replayer is, so a commit of the record replays by entry.
++  It merges by line id: origin's lines, plus the commit's added lines, less the lines the commit pruned, in time and then id order.
++- An append that finds a line a day past `report.event_retention_days` drops every line past the bound in the same write.
++- Clocks of a hub's machines may differ; the record orders by each line's own time and corrects no skew.
++- Event text may quote an outsider's issue: the record is data for the operator, and no agent acts on it.
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index ec558b986..a34b078f9 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -21,6 +21,7 @@ Each on-disk format has one parser; consumers read only its model.
+ - The farm listener's state record: `internal/farmlisten`, through `ReadState`.
+ - A run's landing wait record: `internal/landingwait`, through `Parse`, with `Append` its one writer.
+ - A run's index row: `internal/shedrun`, through `ParseIndexRow`, with `WriteIndexRow` its one writer; the landing record through `ReadLandingRecord` and `WriteLandingRecord`.
++- The hub's event record: `internal/hubevents`, through `ReadSpan`, with its `Recorder` the one writer and its `Replayer` the one merge.
+ 
+ A format another task adds joins this list with its sole parser.
+ 
