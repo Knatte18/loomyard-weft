@@ -1,6 +1,6 @@
 # Study: one-shot agent against LoomYard on three landed tasks
 
-`one-shot-comparison` · Task · research, docs · starting · Seed-Child
+`one-shot-comparison` · Task · research, docs · running · Drift-Await
 
 ## Why
 
