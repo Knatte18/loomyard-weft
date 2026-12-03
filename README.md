@@ -20,7 +20,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 31% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 59% |
 | `B [2]` | 5h 62% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 88% · 7d 20% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 37% |
-| Fresh session's account | `B [2]`: admits the session; total 3.04: weekly_spend 0.54 × 1, window_room 2.51 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 3.07: weekly_spend 0.54 × 1, window_room 2.53 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -78,10 +78,10 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | landing · Finalize | neve | `A [1]` | 30m<br>21m | drift, arbiter |
+| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | landing · Finalize | neve | `A [1]` | 31m<br>21m | drift, arbiter |
 | T5 | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) | darn | landing · Finalize | neve | `A [1]` | 2h<br>21m | dobby, claude |
 | T6 | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) | darn | Code-Burler-Fix | neve | `A [1]` | 3h<br>21m | orch, shuttle |
-| T7 | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) | darn | Code-Bouncer | neve | `A [1]` | 1h<br>21m | config, workspaces |
+| T7 | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) | darn | Code-Burler-Review | neve | `A [1]` | 1h<br>21m | config, workspaces |
 
 ### Layer B (1)
 
@@ -131,8 +131,8 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T15 | **Cap production file length with a ratchet and split the longest files**<br>• 41 production files pass 1000 lines; a pattern check stops growth and the longest are split | [`production-file-size-cap`](design-production-file-size-cap.md) | darn |  | 1 |  | 1h<br>21m | pattern |
-| T17 | **Study: what review rounds and gates caught before landing, and the bugs that escaped** | [`review-catch-count`](design-review-catch-count.md) | darn · docs |  | 2 |  | 16m<br>16m | burler, gate, docs |
-| T18 | **Study: one-shot agent against LoomYard on three landed tasks** | [`one-shot-comparison`](design-one-shot-comparison.md) | darn · docs |  | 3 |  | 16m<br>16m | docs |
+| T17 | **Study: what review rounds and gates caught before landing, and the bugs that escaped** | [`review-catch-count`](design-review-catch-count.md) | darn · docs |  | 2 |  | 17m<br>17m | burler, gate, docs |
+| T18 | **Study: one-shot agent against LoomYard on three landed tasks** | [`one-shot-comparison`](design-one-shot-comparison.md) | darn · docs |  | 3 |  | 17m<br>17m | docs |
 
 ### Research (2)
 
