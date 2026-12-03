@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 23% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 58% |
+| `A [1]` | 5h absent · 7d 23% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 60% |
 | `B [2]` | 5h 11% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 83% · 7d 13% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 37% |
 | Fresh session's account | `A [1]`: admits the session; total 0.52: weekly_spend 0.52 × 1, window_room 0 × 1 |
 
@@ -79,7 +79,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **Every verb runs through the runner registry; runRule takes no runner map, and the engine runs git only through gitrepo outside destroy.go and housekeeping.go** | [`fabric-runners-rest`](design-fabric-runners-rest.md)<br>[Sketch](decision-fabric-runners-rest.md) | darn · solid | starting · Open-IDE | neve |  | 1d<br>1h | fabric |
+| T27 | **Every verb runs through the runner registry; runRule takes no runner map, and the engine runs git only through gitrepo outside destroy.go and housekeeping.go** | [`fabric-runners-rest`](design-fabric-runners-rest.md)<br>[Sketch](decision-fabric-runners-rest.md) | darn · solid | Darn-Write | neve |  | 1d<br>1h | fabric |
 
 ### Layer A (1)
 
@@ -147,7 +147,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Finalize reruns a leaked-process failure and its spent-attempts halt names what happened** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn · light | Darn-Write | neve | `B [2]` | 37m<br>31m | landing, gate |
-| T4 | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) | darn · light | landing · Finalize | neve | `B [2]` | 37m<br>31m | board, claude |
+| T4 | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) | darn · light | landing · Finalize | neve | `B [2]` | 37m<br>32m | board, claude |
 | T5 | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) | darn · light | landing · Finalize | neve | `A [1]` | 37m<br>31m | drift |
 
 ### Layer A (1)
