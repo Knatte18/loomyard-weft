@@ -1,0 +1,712 @@
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index bb75f13ff..d95335241 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -244,6 +244,7 @@
+ // Any other entry is there only when the caller's session does not hold it unchanged.
+ // The attempt's final override set then sets these, so none of them points outside the run:
+ // HOME, the XDG directories under it, TMPDIR, the run marker, the run's slot and the settings of the run's language.
++// It also sets `farmwire.RunEnv`, by which a test tells that it runs inside a farm run.
+ // A Go run's settings are GOTMPDIR, the Go caches and GOPROXY as a file proxy of the module cache.
+ // They also turn GOSUMDB and GOTELEMETRY off, set GOTOOLCHAIN to local and append `-mod=readonly` to GOFLAGS.
+ // A .NET run's settings include DOTNET_ROOT, the resolved directory of its `dotnet`.
+diff --git a/internal/farmserve/namespace_integration_linux_test.go b/internal/farmserve/namespace_integration_linux_test.go
+index 1f9f6aca3..cc8dac60a 100644
+--- a/internal/farmserve/namespace_integration_linux_test.go
++++ b/internal/farmserve/namespace_integration_linux_test.go
+@@ -45,6 +45,7 @@ func writableDiskDir(t *testing.T) string {
+ 
+ func TestRunnerNamespacesAndMounts(t *testing.T) {
+ 	tiergate.Require(t, 1)
++	farmkit.SkipInsideFarmRun(t, "the farm run's own namespaces and read-only mounts stand between this test's runner and the host whose view it checks")
+ 	t.Parallel()
+ 	masked, readOnly := t.TempDir(), t.TempDir()
+ 	if err := os.WriteFile(filepath.Join(masked, "host.sock"), nil, 0o600); err != nil {
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index e21526649..37485a9d9 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -141,7 +141,7 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 	final := gaterun.FinalEnv{
+ 		Set: slices.Concat(homeSettings(opts.Home, temp), lang.runSettings(opts.Home, temp, root, binary),
+ 			// This process's pid, as its PID namespace numbers it, marks the processes of this run alone for the process cap.
+-			[]string{gaterun.EnclosingGateEnv + "=" + strconv.Itoa(os.Getpid())},
++			[]string{gaterun.EnclosingGateEnv + "=" + strconv.Itoa(os.Getpid()), farmwire.RunEnv + "=1"},
+ 			lease.InheritEnv(nil)),
+ 		Unset:   sessionBusEnv,
+ 		GoFlags: lang.goFlags(),
+diff --git a/internal/farmserve/runner_integration_linux_test.go b/internal/farmserve/runner_integration_linux_test.go
+index c681b6084..946aa9031 100644
+--- a/internal/farmserve/runner_integration_linux_test.go
++++ b/internal/farmserve/runner_integration_linux_test.go
+@@ -413,6 +413,8 @@ func TestRunnerMode(t *testing.T) {
+ 			// quits names the binary a watchdog line of the output must name, empty for a row that wants no such line.
+ 			quits string
+ 			holds func(farmwire.RunResult) bool
++			// skipInsideFarmRun, when set, is why the row cannot judge its code inside a farm run.
++			skipInsideFarmRun string
+ 		}{
+ 			// Each guard acts on test binaries alone, which it tells by the .test suffix of the executable,
+ 			// so a copy of the shell under such a name is one.
+@@ -451,7 +453,8 @@ func TestRunnerMode(t *testing.T) {
+ 				},
+ 			},
+ 			{
+-				name: "TheProcessCap",
++				name:              "TheProcessCap",
++				skipInsideFarmRun: "the farm run's own process cap bounds the processes this row forks, so the cap under test is not the one that ends them",
+ 				// Each process is a forked shell that blocks on a pipe nobody writes.
+ 				// This many separate programs would hold gigabytes before the cap ends them.
+ 				line: `mkfifo "$TMPDIR/hold" && exec 3<>"$TMPDIR/hold" && ` +
+@@ -464,6 +467,9 @@ func TestRunnerMode(t *testing.T) {
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
++				if tt.skipInsideFarmRun != "" {
++					farmkit.SkipInsideFarmRun(t, tt.skipInsideFarmRun)
++				}
+ 				t.Parallel()
+ 				runDir := newRunDirectory(t, t.TempDir(), "ab12")
+ 				// A row that fails may leave its binary running, which no server is here to end.
+diff --git a/internal/farmwire/runmessages.go b/internal/farmwire/runmessages.go
+index b95dec8a8..98c4d4df9 100644
+--- a/internal/farmwire/runmessages.go
++++ b/internal/farmwire/runmessages.go
+@@ -4,6 +4,10 @@ package farmwire
+ 
+ import "time"
+ 
++// RunEnv is set to 1 in the environment of every command a farm run starts,
++// so a test can tell that it runs inside a farm run's sandbox.
++const RunEnv = "LYM_FARM_RUN"
++
+ // LeaseRequest asks the farm for slots for one run.
+ type LeaseRequest struct {
+ 	// RunID is picked by the caller, and every run frame of this run carries it.
+diff --git a/internal/gatecli/copies.go b/internal/gatecli/copies.go
+index e03ad78aa..97efe1392 100644
+--- a/internal/gatecli/copies.go
++++ b/internal/gatecli/copies.go
+@@ -131,6 +131,7 @@ func mergeCopies(results []tierResult) tierResult {
+ 		merged.failures = append(merged.failures, result.failures...)
+ 		merged.causes = append(merged.causes, result.causes...)
+ 		merged.unparsed = append(merged.unparsed, result.unparsed...)
++		merged.toolSkips = append(merged.toolSkips, result.toolSkips...)
+ 		if i == 0 {
+ 			continue
+ 		}
+diff --git a/internal/gatecli/counters.go b/internal/gatecli/counters.go
+index ddd4f8518..4ef2849be 100644
+--- a/internal/gatecli/counters.go
++++ b/internal/gatecli/counters.go
+@@ -83,6 +83,21 @@ type counter interface {
+ 	// A test binary killed in the middle of a test leaves such tests.
+ 	// It is nil when none is unfinished, and for a counter that does not read tests.
+ 	Unfinished() map[string][]string
++	// ToolSkips returns the tests that skipped for a program not on the PATH, in the order they skipped.
++	// It is nil when none did, and for a counter that reads no skip reason.
++	ToolSkips() []toolSkip
++}
++
++// missingToolSkip matches the line a test prints when it skips for a program the host's PATH lacks.
++// Such a line reads like `dotnet is not on PATH`, `tmux not found on PATH` or `no tmux binary on PATH`.
++// It may also read `no bash found on PATH` or the lookup error `executable file not found in $PATH`.
++var missingToolSkip = regexp.MustCompile(`\bnot (?:found )?(?:on|in) \$?PATH\b|\bno \S+ (?:binary |program |found )?on PATH\b`)
++
++// toolSkip is one test that skipped for a program the PATH of the host it ran on lacks.
++type toolSkip struct {
++	pkg, test string
++	// reason is the test's own line that names the missing program, trimmed.
++	reason string
+ }
+ 
+ // runFailure is one failure the failure report lists: a failed test, a failed package no failed test of it explains, or one lint finding.
+@@ -222,6 +237,11 @@ type goJSONCounter struct {
+ 	cachedRun map[string]bool
+ 	// pendingTests holds, per package, the top-level test times since its latest start event, until its closing event.
+ 	pendingTests map[string]map[string]float64
++	// toolSkips holds the tests whose skip reason missingToolSkip matches.
++	toolSkips []toolSkip
++	// latestLines holds, per test in flight, its latest printed line except go test's status lines.
++	// When the test skips, that line is its skip reason.
++	latestLines map[testKey]string
+ }
+ 
+ // testKey names one test of one package.
+@@ -398,7 +418,15 @@ func (c *goJSONCounter) Unfinished() map[string][]string {
+ 	return unfinished
+ }
+ 
++// ToolSkips returns a copy of the tests that skipped for a program not on the PATH.
++func (c *goJSONCounter) ToolSkips() []toolSkip {
++	c.lines.mu.Lock()
++	defer c.lines.mu.Unlock()
++	return slices.Clone(c.toolSkips)
++}
++
+ // observeTest folds a test's event into its first lines and, on its fail event, into the failures.
++// A skip event whose test's latest printed line names a program not on the PATH adds a tool skip.
+ func (c *goJSONCounter) observeTest(event goTestEvent) {
+ 	key := testKey{event.Package, event.Test}
+ 	switch event.Action {
+@@ -415,6 +443,10 @@ func (c *goJSONCounter) observeTest(event goTestEvent) {
+ 			kept := c.testLines[key]
+ 			kept.add(line)
+ 			c.testLines[key] = kept
++			if c.latestLines == nil {
++				c.latestLines = map[testKey]string{}
++			}
++			c.latestLines[key] = line
+ 		}
+ 	case "fail":
+ 		kept := c.testLines[key]
+@@ -424,9 +456,18 @@ func (c *goJSONCounter) observeTest(event goTestEvent) {
+ 		}
+ 		c.failedPackages[event.Package] = true
+ 		delete(c.testLines, key)
++		delete(c.latestLines, key)
++		delete(c.running, key)
++	case "skip":
++		if line := c.latestLines[key]; missingToolSkip.MatchString(line) {
++			c.toolSkips = append(c.toolSkips, toolSkip{pkg: event.Package, test: event.Test, reason: line})
++		}
++		delete(c.testLines, key)
++		delete(c.latestLines, key)
+ 		delete(c.running, key)
+-	case "pass", "skip":
++	case "pass":
+ 		delete(c.testLines, key)
++		delete(c.latestLines, key)
+ 		delete(c.running, key)
+ 	}
+ }
+@@ -652,6 +693,9 @@ func (c *vstestCounter) Unparsed() []string { return nil }
+ // Unfinished returns nil: a VSTest run reports no start event of a test.
+ func (c *vstestCounter) Unfinished() map[string][]string { return nil }
+ 
++// ToolSkips returns nil: a VSTest console summary gives no reason for a skipped test.
++func (c *vstestCounter) ToolSkips() []toolSkip { return nil }
++
+ // handle runs under the line reader's lock.
+ func (c *vstestCounter) handle(line []byte, terminated bool) error {
+ 	c.observeFailure(string(line))
+diff --git a/internal/gatecli/counters_test.go b/internal/gatecli/counters_test.go
+index f8b2b0eef..1455698e5 100644
+--- a/internal/gatecli/counters_test.go
++++ b/internal/gatecli/counters_test.go
+@@ -155,6 +155,8 @@ func TestCounters(t *testing.T) {
+ 		wantUnparsed []string
+ 		// wantUnfinished is the per-package tests that started and never ended.
+ 		wantUnfinished map[string][]string
++		// wantToolSkips is the tests that skipped for a program not on the PATH.
++		wantToolSkips []toolSkip
+ 	}{
+ 		{
+ 			name: "a package with start, a later event and a closing pass has one launch entry",
+@@ -198,6 +200,30 @@ func TestCounters(t *testing.T) {
+ 			wantCounts:   tierCounts{discovered: 1, skipped: 1},
+ 			wantTestsRun: map[string]int{"example.com/p": 1},
+ 		},
++		{
++			name: "a test that skips because a program is not on PATH is a tool skip, and one skipped for another reason is not",
++			kind: "go-json",
++			writes: []string{strings.Join([]string{
++				goEvent("run", "TestA", ""), goEvent("output", "TestA", "    a_test.go:9: dotnet is not on PATH\n"),
++				goEvent("output", "TestA", "--- SKIP: TestA (0.00s)\n"), goEvent("skip", "TestA", ""),
++				goEvent("run", "TestB", ""), goEvent("output", "TestB", "    b_test.go:4: needs tier1\n"), goEvent("skip", "TestB", ""),
++				goEvent("run", "TestC", ""), goEvent("output", "TestC", "    c_test.go:2: git is not on PATH, falling back\n"),
++				goEvent("output", "TestC", "    c_test.go:3: needs tier1\n"), goEvent("skip", "TestC", ""),
++				goEvent("run", "TestD", ""), goEvent("output", "TestD", "    d_test.go:5: tmux not found on PATH; set LYM_LOOM_TMUX to override\n"), goEvent("skip", "TestD", ""),
++				goEvent("run", "TestE", ""), goEvent("output", "TestE", "    e_test.go:6: tmux not found: exec: \"tmux\": executable file not found in $PATH\n"), goEvent("skip", "TestE", ""),
++			}, "\n") + "\n"},
++			wantOut: "    a_test.go:9: dotnet is not on PATH\n--- SKIP: TestA (0.00s)\n    b_test.go:4: needs tier1\n" +
++				"    c_test.go:2: git is not on PATH, falling back\n    c_test.go:3: needs tier1\n" +
++				"    d_test.go:5: tmux not found on PATH; set LYM_LOOM_TMUX to override\n" +
++				"    e_test.go:6: tmux not found: exec: \"tmux\": executable file not found in $PATH\n",
++			wantCounts:   tierCounts{discovered: 5, skipped: 5},
++			wantTestsRun: map[string]int{"example.com/p": 5},
++			wantToolSkips: []toolSkip{
++				{pkg: "example.com/p", test: "TestA", reason: "a_test.go:9: dotnet is not on PATH"},
++				{pkg: "example.com/p", test: "TestD", reason: "d_test.go:5: tmux not found on PATH; set LYM_LOOM_TMUX to override"},
++				{pkg: "example.com/p", test: "TestE", reason: "e_test.go:6: tmux not found: exec: \"tmux\": executable file not found in $PATH"},
++			},
++		},
+ 		{
+ 			name: "tests that started and never passed, failed or skipped are unfinished, as a killed test binary leaves them",
+ 			kind: "go-json",
+@@ -440,6 +466,9 @@ func TestCounters(t *testing.T) {
+ 			if diff := cmp.Diff(tt.wantUnfinished, c.Unfinished()); diff != "" {
+ 				t.Errorf("Unfinished() mismatch (-want +got):\n%s", diff)
+ 			}
++			if diff := cmp.Diff(tt.wantToolSkips, c.ToolSkips(), cmp.AllowUnexported(toolSkip{})); diff != "" {
++				t.Errorf("ToolSkips() mismatch (-want +got):\n%s", diff)
++			}
+ 		})
+ 	}
+ 
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 62b6cc020..e75dadd7f 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -545,7 +545,14 @@
+ // A Go module that this machine can neither find nor download is such a failure.
+ // A farm attempt with no verdict keeps its own record and is rerun once on local slots.
+ // So is one that failed on a shortage, a runner crash or slice pressure.
++// So is a passing one in which a test skipped for a program not on the farm's PATH, which its line names.
++// A test skips so when its skip reason says the program is `not on PATH`, `not found on PATH` or `not found in PATH`.
++// It does so too when the reason says there is `no <program> on PATH` or `no <program> found on PATH`.
++// A lookup error ending `not found in $PATH` counts as well.
+ // That rerun is the tier's one rerun in the call.
++// A tier run's summary line names its host.
++// A failed farm run's entry in the failure report names the farm machine.
++// The entry also gives `--host farm`, the flag that repeats the run there.
+ //
+ // # Inheritance
+ //
+@@ -587,6 +594,8 @@
+ // that call still writes its passes, so a later call of another key can carry them.
+ //
+ // A pass is recorded only when HEAD's tree is unchanged and the worktree still clean at that point.
++// A pass in which a test skipped for a program not on its host's PATH is not recorded,
++// and a line after its summary line names the first such test and the way to run it.
+ // A tier writes a whole entry when its carried part and passed remainder cover every package of its `all_targets`;
+ // else the packages it ran.
+ // Each write keeps the current tree's entries and each fingerprint's 20 newest whole-green commits;
+@@ -620,6 +629,7 @@
+ // The `vstest` counter reads the summary of every console logger verbosity:
+ // the minimal one's `Passed!` or `Failed!` line, and the normal and detailed ones' `Total tests:` block.
+ // After each tier the verb prints `gateslot.TierSummaryLine` to stderr.
++// That line names the host the tier ran on, `host local` or `host farm:<machine>`, and a carried tier names none.
+ // In that line `wait` is the tier's wait for its gate slots, on the line of a rerun too.
+ // Work done inside the held slots before the tier's command, such as the shared build, is no part of it.
+ // Its `wall` is the run's own time without that wait.
+@@ -761,6 +771,7 @@
+ // so one read of the call's result shows every failure.
+ // It opens with `gate test: failure report, every failure of this call:`.
+ // It names each failed run in plan order, lint steps last, with its outcome and log path.
++// A run on the farm also names the farm machine and `--host farm`, which repeats the run there.
+ // Under a run each failure follows: a failed test as its package and test path, a package that failed outside any test,
+ // and a lint finding as its `file:line`, each with the lines it printed.
+ // Each failure shows all of them while every failure shown whole fits the report's bound, else only its first few;
+diff --git a/internal/gatecli/failurereport.go b/internal/gatecli/failurereport.go
+index a6fc7d31b..09e02db42 100644
+--- a/internal/gatecli/failurereport.go
++++ b/internal/gatecli/failurereport.go
+@@ -15,6 +15,7 @@ import (
+ 	"strings"
+ 	"unicode/utf8"
+ 
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/commentlint"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/impactset"
+@@ -66,6 +67,8 @@ type failedRun struct {
+ 	wayForward string
+ 	// log is the run's log path, empty for a lint step.
+ 	log string
++	// host is the farm machine the run ran on, empty for a run on this machine and a lint step.
++	host string
+ 	// modulePath and moduleDir are the run's module path and worktree-relative directory; both empty when unknown.
+ 	modulePath, moduleDir string
+ 	failures              []runFailure
+@@ -82,7 +85,7 @@ func tierFailedRun(run tierRun, result tierResult, logPath, root string) failedR
+ 	if result.record.TimedOut {
+ 		outcome = "timed out"
+ 	}
+-	failed := failedRun{label: runLabel(run), outcome: outcome, log: logPath, failures: result.failures, causes: result.causes, unparsed: result.unparsed}
++	failed := failedRun{label: runLabel(run), outcome: outcome, log: logPath, host: result.record.Host, failures: result.failures, causes: result.causes, unparsed: result.unparsed}
+ 	if result.record.RunDir != "" {
+ 		if rel, err := filepath.Rel(root, result.record.RunDir); err == nil {
+ 			failed.modulePath, failed.moduleDir = modulePathOf(result.record.RunDir), filepath.ToSlash(rel)
+@@ -189,6 +192,7 @@ func touchedFiles(ctx context.Context, location *lymcwd.Location, root string, i
+ // renderFailureReport returns the failure report's lines for runs, given the files the change touches.
+ // It returns nil when no run failed.
+ // Each run names its outcome and its log.
++// A run on the farm also names the farm machine and the flag that runs it there again.
+ // Then each failure names its package and test.
+ // A failure the counter read no package for names its test alone.
+ // A failure outside any test names its package alone.
+@@ -258,6 +262,9 @@ type cutRun struct {
+ // A failure with lines not shown, or lines its counter dropped, gets a line counting them.
+ func (run failedRun) reportLines(shortened bool) []string {
+ 	header := fmt.Sprintf("%s (%s)", run.label, run.outcome)
++	if run.host != "" {
++		header += fmt.Sprintf(" on the farm machine %s; repeat it there with --%s %s", run.host, hostFlag, beamsetting.GateHostFarm)
++	}
+ 	if run.wayForward != "" {
+ 		header += "; way forward: " + run.wayForward
+ 	}
+diff --git a/internal/gatecli/failurereport_test.go b/internal/gatecli/failurereport_test.go
+index 6e3035d0d..b3e3dad4f 100644
+--- a/internal/gatecli/failurereport_test.go
++++ b/internal/gatecli/failurereport_test.go
+@@ -80,6 +80,15 @@ func TestRenderFailureReport(t *testing.T) {
+ 				"    q/q.go:3:2: undefined: y",
+ 			},
+ 		},
++		{
++			name: "a run on the farm names the farm machine and the flag that repeats it there",
++			runs: []failedRun{{label: "tier1", outcome: "exit 1", log: "/logs/tier1.log", host: "septim", causes: []string{"boom"}}},
++			want: []string{
++				failureReportHeader,
++				"tier1 (exit 1) on the farm machine septim; repeat it there with --host farm, log /logs/tier1.log:",
++				"  boom",
++			},
++		},
+ 		{
+ 			name: "a failed test with no package, as a vstest run reads one, is named by its test alone",
+ 			runs: []failedRun{{
+@@ -306,13 +315,16 @@ func TestTierFailedRun_NamesTheModuleOfItsRunDirectory(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 	result := tierResult{
+-		record:   gateslot.RunRecord{ExitCode: 1, RunDir: module},
++		record:   gateslot.RunRecord{ExitCode: 1, RunDir: module, Host: "septim"},
+ 		failures: []runFailure{{pkg: "example.com/m/p", test: "TestA"}},
+ 		causes:   []string{"cause"},
+ 		unparsed: []string{"output"},
+ 	}
+ 	got := tierFailedRun(tierRun{number: 1, vetStep: true}, result, "/logs/vet.log", root)
+-	want := failedRun{label: "vet tier1", outcome: "exit 1", log: "/logs/vet.log", modulePath: "example.com/m", moduleDir: "sub", failures: result.failures, causes: result.causes, unparsed: result.unparsed}
++	want := failedRun{
++		label: "vet tier1", outcome: "exit 1", log: "/logs/vet.log", host: "septim", modulePath: "example.com/m", moduleDir: "sub",
++		failures: result.failures, causes: result.causes, unparsed: result.unparsed,
++	}
+ 	if diff := cmp.Diff(want, got, cmp.AllowUnexported(failedRun{}, runFailure{})); diff != "" {
+ 		t.Errorf("tierFailedRun() mismatch (-want +got):\n%s", diff)
+ 	}
+diff --git a/internal/gatecli/farmmodules_integration_linux_test.go b/internal/gatecli/farmmodules_integration_linux_test.go
+index f7ba19b3a..c858670f5 100644
+--- a/internal/gatecli/farmmodules_integration_linux_test.go
++++ b/internal/gatecli/farmmodules_integration_linux_test.go
+@@ -17,6 +17,7 @@ import (
+ 	"golang.org/x/mod/sumdb/dirhash"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -175,6 +176,7 @@ func TestUses(t *testing.T) {
+ 	})
+ 
+ 	t.Run("AModuleTheCallerCannotGetRunsTheTierHere", func(t *testing.T) {
++		farmkit.SkipInsideFarmRun(t, "the farm run's module settings and offline sandbox replace the caller's module setup this case models")
+ 		// The go.sum names a version the proxy does not serve, which the build itself never needs.
+ 		uses("two", oneSums+twoSums+"example.com/ghost "+proxyVersion+"/go.mod h1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n")
+ 		cache := moduleCacheDir(t)
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 3615897bd..84d788614 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -222,6 +222,7 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ // A runEnd with fallback set says nothing ran, and the lease is already released.
+ // An attempt with no verdict keeps its own record and is rerun once on this machine.
+ // So is one that ends in a shortage, a runner crash or a slice-pressure stop.
++// So is a passing one in which a test skipped for a program not on the farm's PATH.
+ // The budget re-run of an attempt whose verdict stands runs on the farm under the same lease, as a follow-up run,
+ // so it adds no slot holder on either machine.
+ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine string, threads int) runEnd {
+@@ -304,9 +305,40 @@ func farmRerunCause(result tierResult) (cause, signal string, pressured bool) {
+ 	if stoppedOnSlicePressure(result) {
+ 		return "had a test binary killed on the farm by the memory guard for a memory limit other load filled, which judges no code", "", true
+ 	}
++	if len(result.toolSkips) > 0 && result.record.ExitCode == 0 && !result.record.TimedOut {
++		return "skipped " + describeToolSkips(result.toolSkips) + " on the farm", "", false
++	}
+ 	return "", "", false
+ }
+ 
++// describeToolSkips returns how many of skips there are and why the first skipped.
++// It reads like `1 test for a program not on the PATH (first example.com/p TestA: a_test.go:9: dotnet is not on PATH)`.
++func describeToolSkips(skips []toolSkip) string {
++	count := "1 test"
++	if len(skips) > 1 {
++		count = fmt.Sprintf("%d tests", len(skips))
++	}
++	first := skips[0]
++	return fmt.Sprintf("%s for a program not on the PATH (first %s %s: %s)", count, first.pkg, first.test, first.reason)
++}
++
++// toolSkipLine returns the stderr line of the run labelled label whose tests skips skipped for a missing program.
++// host is the farm machine the run ran on, empty for this machine.
++// exitCode is the run's exit code.
++// The line says the pass is not carried when the run passed, and that those tests did not run when it failed.
++// It gives the way to run those tests.
++func toolSkipLine(label, host string, exitCode int, skips []toolSkip) string {
++	where, way := "this machine", "put the program on this machine's PATH, then re-run the same command"
++	if host != "" {
++		where, way = "the farm machine "+host, fmt.Sprintf("re-run the same command with --%s %s", hostFlag, beamsetting.GateHostLocal)
++	}
++	consequence := "so its pass is not carried"
++	if exitCode != 0 {
++		consequence = "so those tests did not run"
++	}
++	return fmt.Sprintf("gate test: %s skipped %s on %s, %s; way forward: %s", label, describeToolSkips(skips), where, consequence, way)
++}
++
+ // rerunAfterFarm runs run once on local slots of its own, as the tier's one rerun after a farm attempt.
+ // line announces the rerun and opens its log.
+ // signal is the crash signal of the farm attempt, and is empty when that attempt did not crash.
+diff --git a/internal/gatecli/farmroute_test.go b/internal/gatecli/farmroute_test.go
+index 63d517ee2..90a51bd99 100644
+--- a/internal/gatecli/farmroute_test.go
++++ b/internal/gatecli/farmroute_test.go
+@@ -130,6 +130,21 @@ func TestFarmRerunCause(t *testing.T) {
+ 		{"a timed-out run holding a shortage marker stands", tierResult{record: gateslot.RunRecord{ExitCode: 1, TimedOut: true}, log: []byte("cannot fork\n")}, "", "", false},
+ 		{"a 134 exit with no failing test is rerun as a crash", tierResult{record: failed(134)}, "crashed its test runner", "SIGABRT", false},
+ 		{"a 134 exit with a failing test stands", tierResult{record: gateslot.RunRecord{ExitCode: 134, Failed: 1}}, "", "", false},
++		{
++			"a run with a test skipped for a program not on the PATH is rerun",
++			tierResult{toolSkips: []toolSkip{{pkg: "example.com/p", test: "TestA", reason: "a_test.go:9: dotnet is not on PATH"}}},
++			"skipped 1 test for a program not on the PATH (first example.com/p TestA: a_test.go:9: dotnet is not on PATH) on the farm", "", false,
++		},
++		{
++			"a failing run with a test skipped for a program not on the PATH stands",
++			tierResult{record: gateslot.RunRecord{ExitCode: 1, Failed: 1}, toolSkips: []toolSkip{{pkg: "example.com/p", test: "TestA", reason: "a_test.go:9: dotnet is not on PATH"}}},
++			"", "", false,
++		},
++		{
++			"a timed-out run with a test skipped for a program not on the PATH stands",
++			tierResult{record: gateslot.RunRecord{ExitCode: 1, TimedOut: true}, toolSkips: []toolSkip{{pkg: "example.com/p", test: "TestA", reason: "a_test.go:9: dotnet is not on PATH"}}},
++			"", "", false,
++		},
+ 		{"a passing run stands", tierResult{}, "", "", false},
+ 		{"a failing run with no marker stands", tierResult{record: failed(1), log: []byte("FAIL\n")}, "", "", false},
+ 	}
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 67c6e2179..6b1a7458d 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -297,6 +297,8 @@ type runEnd struct {
+ 	budget []string
+ 	// budgetOnly is set when the run's only failure is a budget finding.
+ 	budgetOnly bool
++	// toolSkipped is set when a test of the run skipped for a program its host's PATH lacks, so its pass is not carried.
++	toolSkipped bool
+ }
+ 
+ // runLabel names a run in the closing line of failed runs: its tier.
+@@ -596,6 +598,7 @@ func (e *execution) runGuard(planned tierRun) runEnd {
+ // The rest runs on the farm when the run may go there, and inside the tier's local slots when not.
+ // A module carried over an inert-only diff gets its whole entry for the current tree before the run goes on.
+ // The first slotted tier that opts into the build runs the call's build step inside its slots, before its own command.
++// A pass in which a test skipped for a program its host's PATH lacks is not recorded.
+ func (e *execution) runGreenAware(run tierRun) runEnd {
+ 	var plan greenPlan
+ 	if e.green != nil && !run.buildOnly {
+@@ -654,7 +657,7 @@ func (e *execution) runGreenAware(run tierRun) runEnd {
+ 			return e.checkBudget(run, result, e.rerunInSlots(env))
+ 		})
+ 	}
+-	if end.code == 0 && !end.halt && e.green != nil {
++	if end.code == 0 && !end.halt && !end.toolSkipped && e.green != nil {
+ 		e.green.recordPass(e.ctx, run, run.invocations, plan, e.env, end.log, time.Now())
+ 	}
+ 	return end
+@@ -744,6 +747,7 @@ func (e *execution) runInSlots(run tierRun, env []string, wait slotWait, copiesR
+ 
+ // report writes the tier's run record and log, and prints its summary line to stderr.
+ // It also prints the tier's `-trimpath` line when it has one, and a started line for the tier run, or for each copy.
++// A run in which tests skipped for a program not on its host's PATH prints a line naming them after its summary line.
+ // It returns the tier's exit code.
+ // A refusal is answered instead, so its stdout stays one JSON envelope, and it halts the call.
+ // A run that a terminating signal cancelled halts the call as well.
+@@ -778,6 +782,9 @@ func (e *execution) report(run tierRun, result tierResult, wait slotWait) runEnd
+ 		printLine(e.request.stderr, result.trimpathNote)
+ 	}
+ 	printLine(e.request.stderr, gateslot.TierSummaryLine(shown, logPath))
++	if len(result.toolSkips) > 0 {
++		printLine(e.request.stderr, toolSkipLine(runLabel(run), record.Host, record.ExitCode, result.toolSkips))
++	}
+ 	e.printStartedLines(run, result)
+ 	if record.ExitCode != 0 {
+ 		e.addFailedRuns(run, result, logPath)
+@@ -795,7 +802,7 @@ func (e *execution) report(run tierRun, result tierResult, wait slotWait) runEnd
+ 	}
+ 	return runEnd{
+ 		code: record.ExitCode, halt: e.ctx.Err() != nil, ran: true, shortage: result.shortage, crash: result.crash, pressureStop: result.pressureStop, log: endLog,
+-		budget: budget, budgetOnly: result.budgetOnly,
++		budget: budget, budgetOnly: result.budgetOnly, toolSkipped: len(result.toolSkips) > 0,
+ 	}
+ }
+ 
+diff --git a/internal/gatecli/slotwait_test.go b/internal/gatecli/slotwait_test.go
+index aa31a017c..792abc56b 100644
+--- a/internal/gatecli/slotwait_test.go
++++ b/internal/gatecli/slotwait_test.go
+@@ -44,7 +44,7 @@ func TestSummaryLineShowsTheSlotWaitAlone(t *testing.T) {
+ 	}{
+ 		{
+ 			name: "ASlottedRun", command: "exit 0",
+-			wantLine: "gate test: tier0 all wait 300.0s discovered ", wantRecordWaits: []float64{300},
++			wantLine: "gate test: tier0 all host local wait 300.0s discovered ", wantRecordWaits: []float64{300},
+ 		},
+ 		{
+ 			name: "ACarriedTier", command: "exit 0", carried: true,
+@@ -52,15 +52,15 @@ func TestSummaryLineShowsTheSlotWaitAlone(t *testing.T) {
+ 		},
+ 		{
+ 			name: "ATierBehindTheSharedBuild", command: "exit 0", build: ": > built",
+-			wantLine: "gate test: tier0 all wait 300.0s discovered ", wantRecordWaits: []float64{0, 300},
++			wantLine: "gate test: tier0 all host local wait 300.0s discovered ", wantRecordWaits: []float64{0, 300},
+ 		},
+ 		{
+ 			name: "ARerunTier", command: "if [ ! -e ran ]; then : > ran; echo 'resource temporarily unavailable'; exit 1; fi",
+-			wantLine: "gate test: tier0 all wait 300.0s discovered ", wantRecordWaits: []float64{300, 0},
++			wantLine: "gate test: tier0 all host local wait 300.0s discovered ", wantRecordWaits: []float64{300, 0},
+ 		},
+ 		{
+ 			name: "ACopiesRun", command: "exit 0", copies: 2,
+-			wantLine: "gate test: tier0 all wait 300.0s discovered ", wantRecordWaits: []float64{300},
++			wantLine: "gate test: tier0 all host local wait 300.0s discovered ", wantRecordWaits: []float64{300},
+ 		},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index eae1d01dc..1a4a7caaf 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -84,6 +84,9 @@ const (
+ 	// helperShortageEnv makes a tier invocation print a resource-shortage error and exit 1.
+ 	// The value `once` does so on the first run only, and `always` does so on every run.
+ 	helperShortageEnv = "GATECLI_TEST_SHORTAGE"
++	// helperToolSkipEnv makes a tier invocation print go-json events of one test that skips for a missing program.
++	// The invocation then exits normally.
++	helperToolSkipEnv = "GATECLI_TEST_TOOL_SKIP"
+ 	// helperCeilingEnv, helperUnitEnv, helperPipeDelayEnv and helperSampleEnv are durations.
+ 	// They are passed to newCommand in place of its defaults;
+ 	// helperSampleEnv replaces the watchdog's one-second sample period.
+@@ -377,6 +380,11 @@ func runStandIn() int {
+ 		fmt.Println("fork/exec /usr/bin/git: Resource temporarily unavailable")
+ 		return 1
+ 	}
++	if os.Getenv(helperToolSkipEnv) != "" {
++		fmt.Println(`{"Action":"run","Package":"example.com/p","Test":"TestA"}`)
++		fmt.Println(`{"Action":"output","Package":"example.com/p","Test":"TestA","Output":"    a_test.go:9: dotnet is not on PATH\n"}`)
++		fmt.Println(`{"Action":"skip","Package":"example.com/p","Test":"TestA"}`)
++	}
+ 	if delay, err := time.ParseDuration(os.Getenv(helperDelayEnv)); err == nil {
+ 		fmt.Println("standin ran")
+ 		time.Sleep(delay)
+@@ -1047,6 +1055,28 @@ func TestGateTest_GreenRecordCarriesAndRecordsOnlyACleanLivePass(t *testing.T) {
+ 		}
+ 	})
+ 
++	f.writeConfig(t, scenarioConfig(t, func(cfg map[string]any) {
++		cfg["tiers"].(map[string]any)["tier0"].(map[string]any)["about"] = "tier0 as the missing-program run declares it"
++		cfg["gates"] = map[string]any{"skipping": map[string]any{"tiers": []int{0}, "scope": "all"}}
++	}))
++
++	t.Run("a pass whose test skipped for a missing program is not recorded green and runs again on the next call", func(t *testing.T) {
++		entriesBefore := len(readGreen(f.greenPath).Entries)
++		skipEnv := []string{helperToolSkipEnv + "=1"}
++		for attempt := 1; attempt <= 2; attempt++ {
++			g := passGate(t, gateRun{cwd: f.prime, args: []string{"test", "--gate", "skipping"}, env: skipEnv})
++			if !reflect.DeepEqual(g.tierArgs(t), [][]string{{"./pkg"}}) {
++				t.Errorf("call %d tier invocations = %q; want the tier run live", attempt, g.tierArgs(t))
++			}
++			if strings.Contains(g.stdout.String(), "tier0 all carried") {
++				t.Errorf("call %d stdout = %q; want the tier not carried", attempt, g.stdout.String())
++			}
++		}
++		if got := len(readGreen(f.greenPath).Entries); got != entriesBefore {
++			t.Errorf("green record entries = %d; want the %d it held before, no entry for the skipped pass", got, entriesBefore)
++		}
++	})
++
+ 	f.writeConfig(t, scenarioConfig(t, withSharedBuild("sub")))
+ 
+ 	t.Run("a second --all run over the same clean tree carries both opted-in tiers and runs no build", func(t *testing.T) {
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index cc3f273ff..b91089dd0 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -84,6 +84,8 @@ type tierResult struct {
+ 	packageTimes map[string]packageTime
+ 	// budgetOnly is set when the run's only failure is a budget finding.
+ 	budgetOnly bool
++	// toolSkips are the tests that skipped for a program not on the PATH of the host the run ran on.
++	toolSkips []toolSkip
+ }
+ 
+ // needsPrebuiltLym reports whether run's tier asks for a prebuilt `lym` and a test the run executes may use it.
+@@ -487,6 +489,7 @@ func finishTierRun(run tierRun, request testRequest, counter counter, end tierEn
+ 		processCapped: stops.ProcessCap != "", memoryStopped: len(stops.MemoryLines()) > 0,
+ 		slicePressure: stops.SlicePressureOnly() && record.Failed == 0 && !failedBeyondKills(failures),
+ 		failures:      failures, causes: causes, unparsed: counter.Unparsed(), packageTimes: counter.PackageTimes(),
++		toolSkips: counter.ToolSkips(),
+ 	}
+ }
+ 
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index e0d6b368c..d039ea830 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -1029,13 +1029,20 @@ func reportFailureLine(line string) (string, bool) {
+ }
+ 
+ // TierSummaryLine renders the one stderr line the gate prints after each tier run.
+-// A carried tier is marked with `carried` after its scope form.
++// A carried tier is marked with `carried` after its scope form, and names no host, since it ran nowhere.
++// Any other tier names the host it ran on after its scope form:
++// `host local` for a record that names no host, and `host farm:<machine>` for one that names the farm machine.
+ // The line shows the wait for the tier's gate slots and the run's own wall time as separate values,
+ // so a caller reads the run's time without the contention for slots.
+ func TierSummaryLine(record RunRecord, logPath string) string {
+ 	scope := record.ScopeForm
+-	if record.Carried {
++	switch {
++	case record.Carried:
+ 		scope += " carried"
++	case record.Host == "":
++		scope += " host local"
++	default:
++		scope += " host farm:" + record.Host
+ 	}
+ 	return fmt.Sprintf("gate test: tier%d %s wait %.1fs discovered %d passed %d failed %d skipped %d wall %.1fs exit %d log %s",
+ 		record.Tier, scope, record.SlotWaitSeconds(), record.Discovered, record.Passed, record.Failed, record.Skipped, record.WallSec, record.ExitCode, logPath)
+diff --git a/internal/gateslot/runlog_test.go b/internal/gateslot/runlog_test.go
+index 0cb7e8ee6..054f73e8c 100644
+--- a/internal/gateslot/runlog_test.go
++++ b/internal/gateslot/runlog_test.go
+@@ -338,12 +338,17 @@ func TestTierSummaryLine(t *testing.T) {
+ 		{
+ 			"WaitAndWallApart",
+ 			RunRecord{Tier: 1, ScopeForm: "diff", Discovered: 3, Passed: 2, Failed: 1, WaitStart: start.Add(-300 * time.Second), Start: start, WallSec: 12.5, ExitCode: 1},
+-			"gate test: tier1 diff wait 300.0s discovered 3 passed 2 failed 1 skipped 0 wall 12.5s exit 1 log /runs/x.log",
++			"gate test: tier1 diff host local wait 300.0s discovered 3 passed 2 failed 1 skipped 0 wall 12.5s exit 1 log /runs/x.log",
+ 		},
+ 		{
+ 			"WaitEndsWhereTheSlotsWereHeld",
+ 			RunRecord{Tier: 1, ScopeForm: "diff", WaitStart: start.Add(-300 * time.Second), SlotsHeld: start.Add(-100 * time.Second), Start: start},
+-			"gate test: tier1 diff wait 200.0s discovered 0 passed 0 failed 0 skipped 0 wall 0.0s exit 0 log /runs/x.log",
++			"gate test: tier1 diff host local wait 200.0s discovered 0 passed 0 failed 0 skipped 0 wall 0.0s exit 0 log /runs/x.log",
++		},
++		{
++			"AFarmRunNamesTheFarmMachine",
++			RunRecord{Tier: 1, ScopeForm: "diff", Host: "septim", Discovered: 2, Passed: 1, Skipped: 1, Start: start, WallSec: 3},
++			"gate test: tier1 diff host farm:septim wait 0.0s discovered 2 passed 1 failed 0 skipped 1 wall 3.0s exit 0 log /runs/x.log",
+ 		},
+ 		{
+ 			"NoWaitStartWaitedNone",
+diff --git a/internal/testkit/farmkit/farmkit.go b/internal/testkit/farmkit/farmkit.go
+index 1ff31eea2..79b32eac5 100644
+--- a/internal/testkit/farmkit/farmkit.go
++++ b/internal/testkit/farmkit/farmkit.go
+@@ -29,6 +29,15 @@ import (
+ // Token is the farm token of every listener ListenerOptions describes.
+ var Token = bytes.Repeat([]byte{1}, 32)
+ 
++// SkipInsideFarmRun skips t when it runs inside a farm run, which sets farmwire.RunEnv.
++// why says what of the farm run's sandbox keeps the test from judging its code there.
++func SkipInsideFarmRun(t testing.TB, why string) {
++	t.Helper()
++	if os.Getenv(farmwire.RunEnv) != "" {
++		t.Skipf("skipped inside a farm run: %s", why)
++	}
++}
++
+ // FreeAddress returns a loopback address that nothing listens on.
+ func FreeAddress(t testing.TB) string {
+ 	t.Helper()
