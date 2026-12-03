@@ -5,3 +5,4 @@
 {"time":"2026-12-03T13:15:40.673944355Z","id":"0f9b8e69193768ef","machine":"neve","actor":"ly:orch","handle":"T4","slug":"broad-tests-loomcli","kind":"board-write","what":"created T4 broad-tests-loomcli (task)","why":""}
 {"time":"2026-12-03T13:15:46.023349859Z","id":"1c9e1ba747897b96","machine":"neve","actor":"ly:orch","handle":"T2","slug":"broad-tests-gatecli","kind":"board-write","what":"changed T2 broad-tests-gatecli: released, status draft → none","why":""}
 {"time":"2026-12-03T13:15:47.403525725Z","id":"777d32a626078ccc","machine":"neve","actor":"ly:orch","handle":"T4","slug":"broad-tests-loomcli","kind":"board-write","what":"changed T4 broad-tests-loomcli: released, status draft → none","why":""}
+{"time":"2026-12-03T13:15:53.446611508Z","id":"33de41a5a9a14f03","machine":"neve","actor":"ly:orch","handle":"E8","slug":"broad-tests-slow-packages","kind":"board-write","what":"changed E8 broad-tests-slow-packages: body","why":""}
