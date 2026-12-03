@@ -1,0 +1,391 @@
+diff --git a/internal/orchcli/cli.go b/internal/orchcli/cli.go
+index e1381d829..0bbb80895 100644
+--- a/internal/orchcli/cli.go
++++ b/internal/orchcli/cli.go
+@@ -82,10 +82,12 @@ type orchCLI struct {
+ 	cfg        orchengine.Config
+ 	shuttleCfg shuttleengine.Config
+ 	// orchSkills is the orch role's skill list from agents.yaml, which the watcher re-sends when the orch reloads.
+-	orchSkills  []string
+-	engines     shuttleengine.EngineSet
+-	runner      *shuttleengine.Runner
+-	strands     strandOps
++	orchSkills []string
++	engines    shuttleengine.EngineSet
++	runner     *shuttleengine.Runner
++	strands    strandOps
++	// recordStop records the run of the strand guid as stopped and interrupted, leaving the strand; nil records nothing.
++	recordStop  func(guid string) error
+ 	paths       orchengine.Paths
+ 	stencilsDir string
+ 	// pauseRecordPath is the hub's pause record; status, refresh and distill read it to tell a request held by a hub pause.
+@@ -260,6 +262,7 @@ func wireCLI(c *orchCLI, location *lymcwd.Location) error {
+ 	c.engines = engines
+ 	c.runner = shuttleengine.NewRunner(reed, engines, reedGeom.AnchorPath, reedGeom.WorktreeRoot, shuttleCfg)
+ 	c.strands = newReedStrandOps(reed)
++	c.recordStop = c.runner.RecordInterruptedStop
+ 	c.paths = orchPaths(location)
+ 	c.stencilsDir = fabriclayout.StencilsDir(location.HubPath)
+ 	pauseGeometry, err := hubgeom.PauseGeometry(location)
+diff --git a/internal/orchcli/cli_test.go b/internal/orchcli/cli_test.go
+index eb5313021..6f32b332d 100644
+--- a/internal/orchcli/cli_test.go
++++ b/internal/orchcli/cli_test.go
+@@ -618,18 +618,31 @@ func TestStop(t *testing.T) {
+ 		wantRemoved bool
+ 		wantStrand  string
+ 		wantCalls   []string
++		// recordFails makes recording the run's stop fail.
++		recordFails bool
++		// wantOrder is the record and remove steps in the order they ran.
++		wantOrder []string
+ 	}{
+-		{"removes the tracked strand", []reedengine.StrandStatus{{GUID: "g1", Name: "orch"}}, "g1", true, "g1", []string{"g1"}},
+-		{"reports a recorded but untracked strand as not removed", nil, "gone", false, "", nil},
+-		{"reports an unrecorded strand as not removed", nil, "", false, "", nil},
+-		{"leaves the runs strand beside the orch", []reedengine.StrandStatus{{GUID: "g1", Name: "orch"}, {GUID: "g2", Name: "runs"}}, "g1", true, "g1", []string{"g1"}},
++		{"removes the tracked strand after recording its run's stop", []reedengine.StrandStatus{{GUID: "g1", Name: "orch"}}, "g1", true, "g1", []string{"g1"}, false, []string{"record g1", "remove"}},
++		{"reports a recorded but untracked strand as not removed", nil, "gone", false, "", nil, false, []string{"record gone"}},
++		{"reports an unrecorded strand as not removed", nil, "", false, "", nil, false, nil},
++		{"leaves the runs strand beside the orch", []reedengine.StrandStatus{{GUID: "g1", Name: "orch"}, {GUID: "g2", Name: "runs"}}, "g1", true, "g1", []string{"g1"}, false, []string{"record g1", "remove"}},
++		{"a failed record still removes the tracked strand", []reedengine.StrandStatus{{GUID: "g1", Name: "orch"}}, "g1", true, "g1", []string{"g1"}, true, []string{"record g1", "remove"}},
+ 	}
+ 	for _, tc := range cases {
+ 		t.Run(tc.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			fake := &fakeStrands{strands: tc.strands}
++			var order []string
++			fake := &fakeStrands{strands: tc.strands, calls: &order}
+ 			c := newTestCLI(t, fake)
++			c.recordStop = func(guid string) error {
++				order = append(order, "record "+guid)
++				if tc.recordFails {
++					return errors.New("record unwritable")
++				}
++				return nil
++			}
+ 			// The removal runs under start.lock, so a try for it fails there.
+ 			fake.onRemove = func() {
+ 				if l, acquired, err := lock.TryAcquireWriteLock(c.paths.StartLockPath); err != nil || acquired {
+@@ -655,6 +668,9 @@ func TestStop(t *testing.T) {
+ 			if !slices.Equal(fake.removed, tc.wantCalls) {
+ 				t.Errorf("removed = %v; want %v", fake.removed, tc.wantCalls)
+ 			}
++			if !slices.Equal(order, tc.wantOrder) {
++				t.Errorf("steps = %v; want %v", order, tc.wantOrder)
++			}
+ 			l, acquired, err := lock.TryAcquireWriteLock(c.paths.StartLockPath)
+ 			if err != nil || !acquired {
+ 				t.Fatalf("start.lock after stop: acquired %v, err %v; want it released", acquired, err)
+diff --git a/internal/orchcli/doc.go b/internal/orchcli/doc.go
+index ad079db40..226ae7c77 100644
+--- a/internal/orchcli/doc.go
++++ b/internal/orchcli/doc.go
+@@ -24,6 +24,8 @@
+ // # The role file and the note
+ //
+ // `BeamUp` records the orch session's id in orch's state and resumes it after a reboot, a `stop` or a dead strand.
++// `stop` records the session's run as interrupted before it removes the strand.
++// That record keeps the run's directory, and the account the resume runs under, until that resume.
+ // When this machine holds no transcript of the session it launches fresh from the last note, else the start stencil;
+ // the internal/orchengine package documentation's `Continuing after a reboot` section has the detail.
+ // A context cycle asks the session for an orch note, following `.lym/orch/note-template.md`.
+diff --git a/internal/orchcli/moveaccount_integration_test.go b/internal/orchcli/moveaccount_integration_test.go
+index 254466367..06c6310dd 100644
+--- a/internal/orchcli/moveaccount_integration_test.go
++++ b/internal/orchcli/moveaccount_integration_test.go
+@@ -79,6 +79,7 @@ func TestMoveAccountVerb_RelaunchesOnlyOnceTheStartingProcessHasExited(t *testin
+ }
+ 
+ // TestWiredRenewal_MovesARunRecordedOnTheDefaultAccount pins the renewal a hub's wired orch runs over a recorded run.
++// It also pins that the wiring sets the recorder of an interrupted stop.
+ // It changes the home and state directories, which are process-global, so it does not run in parallel.
+ func TestWiredRenewal_MovesARunRecordedOnTheDefaultAccount(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -100,6 +101,9 @@ func TestWiredRenewal_MovesARunRecordedOnTheDefaultAccount(t *testing.T) {
+ 	if err := wireCLI(c, location); err != nil {
+ 		t.Fatalf("wireCLI: %v", err)
+ 	}
++	if c.recordStop == nil {
++		t.Error("wireCLI left recordStop nil; want the runner's interrupted-stop recorder")
++	}
+ 	runDir := filepath.Join(shuttleengine.RunDirRoot(c.shuttleCfg, location.AnchorPath()), "run-1")
+ 	if err := os.MkdirAll(runDir, 0o755); err != nil {
+ 		t.Fatal(err)
+diff --git a/internal/orchcli/stop.go b/internal/orchcli/stop.go
+index 991d220f2..4ff146d5d 100644
+--- a/internal/orchcli/stop.go
++++ b/internal/orchcli/stop.go
+@@ -11,6 +11,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/output"
+@@ -91,6 +92,9 @@ func (c *orchCLI) endLiveDobby(report *BeamDownReport) error {
+ }
+ 
+ // stopOrch removes the recorded orchestrator strand when reed tracks it.
++// First it records the strand's run as stopped and interrupted, so no orphan sweep removes the run's directory.
++// The record in that directory names the account the next start resumes the session under.
++// A failed record is logged and the removal goes on, since it costs only that account.
+ // It holds start.lock for the removal, so a status restart never binds a watcher to a strand being removed.
+ // An untracked or unrecorded strand reports removed false; strand is the one the orch state records.
+ // It waits for a running bring-up or orch relaunch up to startLockWait, then refuses naming the lock.
+@@ -111,6 +115,11 @@ func (c *orchCLI) stopOrch() (removed bool, strand string, err error) {
+ 	if err != nil {
+ 		return false, "", err
+ 	}
++	if st.Strand != "" && c.recordStop != nil {
++		if err := c.recordStop(st.Strand); err != nil {
++			logger.Warn("orch: recording the orch run as interrupted failed, so an orphan sweep may remove its directory and the resume pick an account afresh", "strandGUID", st.Strand, "error", err)
++		}
++	}
+ 	strands, err := c.strands.Strands()
+ 	if err != nil {
+ 		return false, "", err
+@@ -132,7 +141,9 @@ func (c *orchCLI) stopCmd() *cobra.Command {
+ 		Long: `stop removes the recorded orchestrator strand when reed tracks it. An untracked
+ or unrecorded strand reports removed: false rather than an error. The watcher
+ exits on its own once the strand is gone, and the next start resumes the
+-recorded session. stop holds start.lock around the removal, so a status
++recorded session under the account it ran on: stop first records the session's
++run as interrupted, which keeps its run directory until that resume. stop
++holds start.lock around the removal, so a status
+ restart (watcher_restarted) never binds a watcher to a strand stop is removing;
+ it waits for a running start or orch relaunch up to a minute, then refuses and
+ names the lock.`,
+diff --git a/internal/orchcli/testmain_integration_test.go b/internal/orchcli/testmain_integration_test.go
+index 3d33df4f3..09dcfaff8 100644
+--- a/internal/orchcli/testmain_integration_test.go
++++ b/internal/orchcli/testmain_integration_test.go
+@@ -3,19 +3,31 @@
+ package orchcli
+ 
+ import (
++	"fmt"
+ 	"os"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine/codexengine"
++	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+ 
+ // TestMain runs HermeticGitEnv before any test spawns git, then runs the tests under tmuxkit.Main.
++// It seeds a test home before any test reads an account,
++// so a launch on auto runs on account 1 whatever accounts the machine running the tests registers.
+ // It points both engines' lym binary at a stand-in path, since the test binary is no lym.
+ func TestMain(m *testing.M) {
+ 	gitkit.HermeticGitEnv()
++	if err := accountkit.SeedHome(); err != nil {
++		fmt.Fprintf(os.Stderr, "orchcli: %v\n", err)
++		if err := lymtemp.Remove(); err != nil {
++			fmt.Fprintf(os.Stderr, "orchcli: %v\n", err)
++		}
++		os.Exit(1)
++	}
+ 	standIn := func() (string, error) { return "/stub/lym", nil }
+ 	claudeengine.LymBinary = standIn
+ 	codexengine.LymBinary = standIn
+diff --git a/internal/shuttleengine/completionsignal_enforcement_test.go b/internal/shuttleengine/completionsignal_enforcement_test.go
+index 63e3c9247..bf06f9d74 100644
+--- a/internal/shuttleengine/completionsignal_enforcement_test.go
++++ b/internal/shuttleengine/completionsignal_enforcement_test.go
+@@ -95,8 +95,10 @@ var negativeVerdictMarkers = map[string]bool{
+ //     allOutputFilesExist call that opens the function.
+ //   - Stop [Errorf] — the failed record write, returned with the strand untouched. It is a refusal to
+ //     stop, not a verdict on whether the run finished; the write itself goes through stopOutcome.
+-//   - stopRecorded [Errorf] — the failed locked read-modify-write of the record, returned before
++//   - recordStop [Errorf] — the failed locked read-modify-write of the record, returned before
+ //     any strand removal. It is a refusal to stop, with the write behind stopOutcome.
++//   - RecordInterruptedStop [Errorf] — the failed search for the strand's run record, returned with nothing written.
++//     It is a refusal to record a stop, not a verdict on whether the run finished.
+ //   - removeStrandIfPresent [Errorf] — the failed reed probe and the failed removal, after the record was
+ //     written. They are infrastructure faults of the removal, not verdicts on any run.
+ //   - attach [Errorf] — the returns in attach's body, which Attach, AttachGated and AttachIfLive share.
+@@ -155,7 +157,8 @@ var auditedNegativeVerdictReturns = map[string]int{
+ 	"removeStrandIfPresent [Errorf]":                  2,
+ 	"Stop [Errorf]":                                   1,
+ 	"stopOutcome [runOutcomeStopped]":                 1,
+-	"stopRecorded [Errorf]":                           1,
++	"recordStop [Errorf]":                             1,
++	"RecordInterruptedStop [Errorf]":                  1,
+ 	"stopForRelaunch [Errorf]":                        2,
+ 	"relaunchUnderAccount [Errorf]":                   4,
+ 	"relaunchSpec [Errorf]":                           1,
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 272f2c245..6dc0b0c2a 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -131,6 +131,7 @@
+ // A Spec with ResumeSessionID resumes that session through the engine's resume capability.
+ // Its ResumeRunDir names the run directory whose record holds the account the session ran under.
+ // The resume stays on that account, and the start's orphan sweep keeps that directory.
++// Once the resumed session is up, the run that directory holds is set aside.
+ //
+ // # Stop verb
+ //
+@@ -141,6 +142,8 @@
+ // The record is written first; a failed write leaves the strand untouched.
+ // Runner.StopStepRuns and Runner.StopOrphanedStepRuns apply the same record-then-remove order to every run of a step.
+ // They record each stop as interrupted, since the step ended before the run's work did.
++// Runner.RecordInterruptedStop records such a stop and leaves the strand to its caller.
++// That caller removes the strand itself and resumes the session later.
+ // A run whose agent cannot be addressed is stopped only when its engine proves no process holds its session;
+ // otherwise it stays running and is listed under StepStopReport.Held.
+ //
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 418d280f2..80450a71d 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -682,6 +682,10 @@ func (r *Runner) start(spec Spec, gate GateSpec) (*Run, Result, error) {
+ 			if takesPlace {
+ 				setAside(pred.runDir)
+ 			}
++			// The resumed session runs on in the new run, so the run it resumed no longer offers it to a later start.
++			if spec.ResumeRunDir != "" {
++				setAside(spec.ResumeRunDir)
++			}
+ 			if len(carried) > 0 && !resuming {
+ 				r.noticeCarriedInstructions(run.state.StrandName, roleKey(spec), carried)
+ 			}
+diff --git a/internal/shuttleengine/run_test.go b/internal/shuttleengine/run_test.go
+index 1fa2671fb..64e628c44 100644
+--- a/internal/shuttleengine/run_test.go
++++ b/internal/shuttleengine/run_test.go
+@@ -1134,6 +1134,7 @@ func TestRunner_Start_SweepSkipsEntirelyWithoutReedState(t *testing.T) {
+ // TestRunner_Start_SweepKeepsTheResumedRunDir pins that Start's orphan sweep spares the run directory a resume names.
+ // The launch reads the account the resumed session ran under from that directory after the sweep,
+ // and its strand is gone by then, as a restart removes the old strand before it resumes the session.
++// Once the resumed session is up, the run it resumed is set aside, so a later sweep may remove its directory.
+ func TestRunner_Start_SweepKeepsTheResumedRunDir(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -1157,6 +1158,9 @@ func TestRunner_Start_SweepKeepsTheResumedRunDir(t *testing.T) {
+ 	if _, err := os.Stat(resumed); err != nil {
+ 		t.Errorf("the resumed session's run dir was swept: %v; want it kept", err)
+ 	}
++	if record, _, err := loadRunState(resumed); err != nil || !record.NoResume {
++		t.Errorf("resumed run record = no_resume %v, err %v; want it set aside", record.NoResume, err)
++	}
+ 	if _, err := os.Stat(orphan); !os.IsNotExist(err) {
+ 		t.Errorf("stat of the orphan run dir = %v; want it swept", err)
+ 	}
+diff --git a/internal/shuttleengine/stop.go b/internal/shuttleengine/stop.go
+index dae793fe6..ba31e533c 100644
+--- a/internal/shuttleengine/stop.go
++++ b/internal/shuttleengine/stop.go
+@@ -4,6 +4,7 @@
+ package shuttleengine
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"time"
+ 
+@@ -169,14 +170,43 @@ func (r *Runner) StopStrand(guid string) error {
+ 	return r.stopRecorded(runDir, guid, false)
+ }
+ 
++// RecordInterruptedStop records the run of the strand guid names as stopped and interrupted, and leaves the strand alone.
++// It serves a caller that removes the strand itself and resumes the run's session later:
++// the record keeps the run's directory, and the account its session ran under, until that resume.
++// A record already terminal keeps its outcome, and one still reading running whose output files all exist keeps running.
++// A guid with no run record has nothing to record.
++// Any other failure to find the run is returned.
++// That includes a search that matched no record while some run directory's record was absent or unreadable.
++func (r *Runner) RecordInterruptedStop(guid string) error {
++	if r.toldErr != nil {
++		return r.toldErr
++	}
++	_, runDir, err := FindRun(r.cfg, r.anchorPath, guid)
++	if errors.Is(err, ErrNoRunRecord) {
++		return nil
++	}
++	if err != nil {
++		return fmt.Errorf("shuttle: record the stop of strand %s: %w", guid, err)
++	}
++	return r.recordStop(runDir, guid, true)
++}
++
+ // stopRecorded writes the stop into the record at runDir, then removes the strand guid names.
+ // It removes the strand only when it is removable: live, held for a relaunch, or an own-window strand with a dead pane.
++// A failed read or write of the record returns its error with the strand untouched.
++func (r *Runner) stopRecorded(runDir, guid string, interrupted bool) error {
++	if err := r.recordStop(runDir, guid, interrupted); err != nil {
++		return err
++	}
++	return removeStrandIfPresent(r.reed, guid)
++}
++
++// recordStop writes the stop of the strand guid names into the record at runDir.
+ // The record is read and written in one hold of its lock,
+ // so a stop racing another writer of the record loses neither change.
+ // A record already terminal keeps its outcome, and one still reading running whose output files all exist keeps running.
+ // interrupted marks the stopped record as one whose session ended unfinished, which a later start of its role resumes.
+-// A failed read or write returns its error with the strand untouched.
+-func (r *Runner) stopRecorded(runDir, guid string, interrupted bool) error {
++func (r *Runner) recordStop(runDir, guid string, interrupted bool) error {
+ 	var stopped RunState
+ 	recorded := false
+ 	err := updateRunState(runDir, func(rs RunState, found bool) (RunState, error) {
+@@ -194,7 +224,7 @@ func (r *Runner) stopRecorded(runDir, guid string, interrupted bool) error {
+ 	if recorded {
+ 		r.reportStoppedSession(stopped)
+ 	}
+-	return removeStrandIfPresent(r.reed, guid)
++	return nil
+ }
+ 
+ // reportStoppedSession reports the session of rs, a record the stop verb moved to stopped, to the session-end hook.
+diff --git a/internal/shuttleengine/stop_test.go b/internal/shuttleengine/stop_test.go
+index c2126696d..7291a8ab3 100644
+--- a/internal/shuttleengine/stop_test.go
++++ b/internal/shuttleengine/stop_test.go
+@@ -249,6 +249,39 @@ func TestStopStrand_GuidWithNoRunRecordIsRemovedByStrandAlone(t *testing.T) {
+ 	}
+ }
+ 
++// TestRecordInterruptedStop_RecordsTheStopAndLeavesTheStrand pins what recording an interrupted stop leaves behind:
++// the record reads stopped and interrupted, and no strand is removed.
++// A guid with no run record is no error.
++func TestRecordInterruptedStop_RecordsTheStopAndLeavesTheStrand(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	fake := &fakeReed{}
++	fx := newFixture(t, fake, &fakeEngine{}, withConfig(fastConfig), withSeparateRunDir())
++	runDir := seedAttachRun(t, fx.RunRoot, "run-1", seedAttachRunOpts{
++		strandGUID: "strand-1", sessionID: "session-1", outputFiles: []string{filepath.Join(fx.RunRoot, "never-written.md")},
++		outcome: runOutcomeRunning, includeOutcome: true,
++	})
++
++	if err := fx.Runner.RecordInterruptedStop("strand-1"); err != nil {
++		t.Fatalf("RecordInterruptedStop(strand-1) error = %v; want nil", err)
++	}
++	if err := fx.Runner.RecordInterruptedStop("strand-unrecorded"); err != nil {
++		t.Errorf("RecordInterruptedStop(strand-unrecorded) error = %v; want nil", err)
++	}
++
++	record, _, err := loadRunState(runDir)
++	if err != nil {
++		t.Fatalf("loadRunState: %v", err)
++	}
++	if record.Outcome != runOutcomeStopped || !record.Interrupted {
++		t.Errorf("record = outcome %q, interrupted %v; want %q, true", record.Outcome, record.Interrupted, runOutcomeStopped)
++	}
++	if len(fake.RemoveStrandCalls) != 0 {
++		t.Errorf("RemoveStrand calls = %v; want none", fake.RemoveStrandCalls)
++	}
++}
++
+ // TestRunner_StopStepRuns_StopsOnlyTheStepsRuns covers the step form over one run-directory root:
+ // every running run tied to the step is stopped, and only a live or dead own-window strand is removed;
+ // a run whose strand is a dead window 0 one has its record stopped with no removal;
