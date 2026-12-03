@@ -62,7 +62,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | T5 | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) | darn | landing · Finalize | neve | `A [1]` | 3h<br>1h | dobby, fabric |
 | T7 | **Fabric: colleague-branch slug fix, and broad flow tests in fabriccli and pairteardown** | [`fabric-slug-and-broad-tests`](design-fabric-slug-and-broad-tests.md) | darn | Darn-Write | neve | `B [2]` | 2h<br>1h | fabric, testkit |
 | T9 | **Reed: autonomy button, and broad flow tests in reedengine and reedcli** | [`reed-button-and-broad-tests`](design-reed-button-and-broad-tests.md) | darn | Darn-Write | neve | `B [2]` | 3h<br>1h | reed, config, testkit |
-| T18 | **Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides** | [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md) | darn | Code-Bouncer | neve | `A [1]` | 1h<br>1h | gate, report, drift, config |
+| T18 | **Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides** | [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md) | darn | Code-Burler-Review | neve | `A [1]` | 1h<br>1h | gate, report, drift, config |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
