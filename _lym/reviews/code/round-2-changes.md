@@ -1,0 +1,10 @@
+contracts/stencils/gatefix/gatefix-body-card.md
+contracts/stencils/gatefix/gatefix-body-darn.md
+contracts/stencils/webster/webster-body-verify-fix.md
+internal/gatecli/doc.go
+internal/gatecli/failurereport.go
+internal/gatecli/failurereport_test.go
+internal/gatecli/run.go
+internal/gatecli/scopes_integration_test.go
+internal/gatefixer/prompt_test.go
+internal/gateslot/template.yaml
