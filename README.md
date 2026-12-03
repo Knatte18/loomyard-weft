@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 40% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 48% |
+| `A [1]` | 5h absent · 7d 40% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 45% |
 | `B [2]` | 5h 18% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 89% · 7d 27% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 45% |
 | Fresh session's account | `A [1]`: admits the session; total 0.42: weekly_spend 0.42 × 1, window_room 0 × 1 |
 
@@ -74,7 +74,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Batten notice holds for a starting arbiter, and arbiter marker writes and shuttle start returns are logged** | [`batten-notice-strandless-arbiter`](design-batten-notice-strandless-arbiter.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>11m | batten, arbiter, shuttle |
-| T12 | **Shuttle: stop typing /color, and the rm guard judges only the rm arguments** | [`drop-session-color`](design-drop-session-color.md) | darn | starting · Open-Window | neve |  | 1h<br>11m | shuttle, orch |
+| T12 | **Shuttle: stop typing /color, and the rm guard judges only the rm arguments** | [`drop-session-color`](design-drop-session-color.md) | darn | starting · Seed-IDE | neve |  | 1h<br>11m | shuttle, orch |
 | T25 | **Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing** | [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md) | darn | landing · Finalize | neve | `B [2]` | 3d<br>1d | fabric, batten, dobby |
 
 ### Layer A (5)
@@ -85,7 +85,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | T7 | **Fabric: colleague-branch slug fix, and broad flow tests in fabriccli and pairteardown** | [`fabric-slug-and-broad-tests`](design-fabric-slug-and-broad-tests.md) | darn | T25<br>T2<br>T4 |  |  | 44m<br>11m | fabric, testkit |
 | T8 | **Instructions: under full autonomy the orch releases bug fixes itself; timed gate calls pin a host** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) | darn | T10 |  |  | 2h<br>11m | orch, dobby, board, stencil |
 | T9 | **Reed: autonomy button, and broad flow tests in reedengine and reedcli** | [`reed-button-and-broad-tests`](design-reed-button-and-broad-tests.md) | darn | T2<br>T4 |  |  | 2h<br>11m | reed, config, testkit |
-| T18 | **Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides** | [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md) | darn | T2<br>T10 |  |  | 11m<br>11m | gate, report, drift, config |
+| T18 | **Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides** | [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md) | darn | T2<br>T10 |  |  | 12m<br>11m | gate, report, drift, config |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 

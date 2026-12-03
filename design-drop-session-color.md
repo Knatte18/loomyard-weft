@@ -1,6 +1,6 @@
 # Shuttle: stop typing /color, and the rm guard judges only the rm arguments
 
-`drop-session-color` · Task · enhancement, bug, shuttle, orch · starting · Open-Window
+`drop-session-color` · Task · enhancement, bug, shuttle, orch · starting · Seed-IDE
 
 Darn bundle of shuttle work (operator, 2026-12-03: mix everything together for fewer runs).
 
