@@ -851,6 +851,25 @@
       "body": "## Seen (2026-12-02)\n\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` in `cmd/lym` (upkeep gate) fails:\n\n`internal/fabricengine/pull.go:171:18: internal/fabricengine.Fabric.warpWorktreeDirty is reached by no main package of the module`\n\n`fabricengine: every verb reads its snapshot through the shared reader` (aabc7b09d) moved pull's dirty read onto `snapshotReader.dirty`, and no caller of the method remains.\n\n## Idea\n\nRemove `Fabric.warpWorktreeDirty` from `internal/fabricengine/pull.go`, or give it its first caller.\n",
       "created": "2026-12-02T20:55:04Z",
       "revised": "2026-12-02T20:55:04Z"
+    },
+    {
+      "id": 2182,
+      "handle": "B1",
+      "slug": "beamcli-reexec-pusher-leak",
+      "title": "beamcli re-exec test leaks a pusher",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "dobby",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-03)\n\n`internal/beamcli` failed tier2 outside any test twice, with the same leak:\n`tmuxkit: process \u003cpid\u003e left running by the package` for a `lym loom pusher --worktree ...` process\nstarted under `TestDobby_ReexecsOntoAReplacedBinary`'s temp dirs, its `_bolt` already deleted.\nGate logs `_bolt/.lym/gate/runs/20261202T211233Z-tier2-1680637.log` and `20261203T070412Z-tier2-463471.log`;\nthe second spent `status-line-row-kind`'s last Finalize attempt, though that run touches no beamcli code.\n\n## Idea\n\nThe test, or the dobby re-exec path it drives, starts a pair's pusher that outlives the test.\nMake the test stop every pusher it starts, or keep the re-exec path from starting one under test, before the package's leak check runs.\n",
+      "created": "2026-12-03T07:04:53Z",
+      "revised": "2026-12-03T07:04:53Z"
     }
   ],
   "prime_owner": "neve",
