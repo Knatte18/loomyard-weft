@@ -11,5 +11,6 @@
       "title": "A kept toolchain with closed modes is repaired",
       "digest": "77e3d8c8b69908ebff730ad504d72fb9f26864b9b23ce627ce97c3d5acc5b3c0"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
