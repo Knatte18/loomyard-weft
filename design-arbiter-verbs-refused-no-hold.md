@@ -1,6 +1,6 @@
 # Arbiter circling verbs are refused: no attempt holds the stop
 
-`arbiter-verbs-refused-no-hold` · Task · bug, arbiter, loom · starting · Worktree-Create
+`arbiter-verbs-refused-no-hold` · Task · bug, arbiter, loom · starting · Open-Window
 
 ## Seen (2026-12-03)
 

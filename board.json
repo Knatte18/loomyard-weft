@@ -665,7 +665,7 @@
       "isolated": false,
       "brief": "4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on",
       "body": "## Seen (2026-12-03)\n\nAn arbiter that chose `lym loom circling accept` or `continue` was refused with\n\"the caller is the run's arbiter, but no arbiter attempt holds the stop at Code-Bouncer, so the run's parent holds it\",\nand handed the stop on.\nFour runs on this hub: `gate-tier-local-only`, `account-pick-admission` (round 1), `pacing-five-hour-only`\nand `septim-ssh-shortcut`, each within its attempt's 30-minute deadline.\nEvery verb an arbiter tried after 2026-12-02 19:38 local time in the 40 newest landed runs was refused this way.\nThe refusal came with `8a6906214`; `settlerRefusal` in `internal/loomcli/circling.go` reads the arbiter in-flight marker.\nThe cause is not traced.\n\nReport: `docs/research/stop-classes-remeasure.md`.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-Window",
       "created": "2026-12-03T10:46:52Z",
       "revised": "2026-12-03T11:48:11Z",
       "released": "2026-12-03T11:48:12Z",
@@ -810,6 +810,45 @@
       "revised": "2026-12-03T11:48:15Z",
       "released": "2026-12-03T11:48:16Z",
       "project": "fix-wave"
+    },
+    {
+      "id": 2217,
+      "handle": "E5",
+      "slug": "full-auto-orch-releases",
+      "title": "Under full autonomy the orch triages and releases bug fixes itself",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "orch",
+        "dobby",
+        "board"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-03)\n\nUnder `beam.autonomy: full` the orch still put the dobby's bug triage (B1, B2, B3) to the operator and waited for a release.\nThe operator: \"If you are in full auto, everything should happen in full auto. If you stop and ask for approval, it is not full auto.\"\nThe board policy holds that only the operator promotes and releases a task, and the role's full-autonomy rules do not lift that.\n\n## Idea\n\nUnder `full`, the orch triages the dobby's bug notes and promotes and releases them as darn tasks itself,\nbundling by package as the board policy says, and reports what it released afterwards.\nThe board policy and the orch's full-autonomy role say so, and the dobby's triage notice under `full` asks the orch to release, not to propose.\nLarger calls stay with the operator: motif or project work, design choices, and anything a severe halt covers.\n",
+      "created": "2026-12-03T11:48:30Z",
+      "revised": "2026-12-03T11:48:30Z"
+    },
+    {
+      "id": 2218,
+      "handle": "E6",
+      "slug": "reed-autonomy-button",
+      "title": "Reed status line button that sets the autonomy level",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "reed",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Idea (operator, 2026-12-03)\n\nReed's status line gets an autonomy button beside its `slack` and `away` buttons.\nIt shows the hub's `beam.autonomy` level and steps it on click, off, on and full,\nso the operator can turn on full autonomy in the evening with one click and walk away.\nA click writes the setting through `lym config beam`, as a hand edit would, so the change is committed and the orch sees it.\n",
+      "created": "2026-12-03T11:48:32Z",
+      "revised": "2026-12-03T11:48:32Z"
     }
   ],
   "prime_owner": "neve",
