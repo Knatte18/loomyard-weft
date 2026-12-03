@@ -1,6 +1,6 @@
 # One rolling event record per hub in Bolt, written by every board write and every replay loss
 
-`hub-event-record` · Task · feature, fabric, board, batten, dobby, report, cwd, testkit, pattern · running · PR-Review
+`hub-event-record` · Task · feature, fabric, board, batten, dobby, report, cwd, testkit, pattern · landing · Finalize
 
 Decision record: [Sketch](decision-hub-event-record.md)
 
