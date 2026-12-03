@@ -1,6 +1,6 @@
 # Digest: merged notes join their task, gone entries show no reused handle
 
-`digest-merge-and-gone-handles` · Task · bug, report · running · Describe
+`digest-merge-and-gone-handles` · Task · bug, report · landing · Finalize
 
 ## Seen (2026-12-03, a hand check of `lym report digest` after hub-event-writers landed)
 
