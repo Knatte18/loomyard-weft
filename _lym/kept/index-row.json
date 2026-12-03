@@ -1,0 +1,18 @@
+{
+  "slug": "dobby-catchup-detached-head",
+  "handle": "T5",
+  "title": "One run's detached HEAD stops the dobby's catch-up for the hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3e7c123d1d1c5e5246772e0a8c96bc57d81df7c6",
+  "landing_time": "2026-12-03T15:33:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
