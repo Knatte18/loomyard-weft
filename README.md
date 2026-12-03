@@ -127,11 +127,11 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Research index and reports state what came of each study**<br>• Each study shows the change it led to, so an outside reader does not take a fixed finding as a current weakness | [`research-index-outcomes`](design-research-index-outcomes.md) | darn · docs |  | 1 |  | 0m<br>0m | docs |
+| T1 | **Research index and reports state what came of each study**<br>• Each study shows the change it led to, so an outside reader does not take a fixed finding as a current weakness | [`research-index-outcomes`](design-research-index-outcomes.md) | darn · docs | starting · Worktree-Create | neve |  | 0m<br>0m | docs |
 
 ### Research (2)
 
