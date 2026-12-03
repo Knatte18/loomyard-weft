@@ -1,0 +1,17 @@
+{
+  "slug": "drop-session-color",
+  "handle": "T12",
+  "title": "Shuttle: stop typing /color, and the rm guard judges only the rm arguments",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "39bd3bee8bc448dee02639437819592e6a13c777",
+  "landing_time": "2026-12-03T14:46:56Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
