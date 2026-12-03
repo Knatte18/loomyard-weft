@@ -1,0 +1,605 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 6d8ce25d8..7c0dff894 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -520,9 +520,11 @@ User-facing modules each get one `lym <module>` namespace:
+   the root's and each open beam's autonomy, pull-request setting, window mode and max runs,
+   beside each the hub's max runs across the prime and every beam on that machine,
+   and under them a hub settings table with a row each for the gate slots, the farm, the intake and the default recipe and profiles.
+-  It also has a row per Claude account registered on the rendering machine,
++  It also has a row per Claude account of the hub registered on the rendering machine,
++  only those its `claude.account_letters` map to while that list is set,
+   a row naming the account a fresh auto session would take now and why,
+-  and a warning row when no account is registered or a retired account key is still set.
++  and a warning row when no account is registered, that list maps to none registered
++  or a retired account key is still set.
+   A hub names its accounts by letter, and each machine maps the letters to its own account numbers.
+   `beam.account` is a letter or `auto`, and `beam.task_account` sets it for a project's tasks.
+   Under `auto`, each fresh session picks its account at launch by a forecast of the accounts' usage windows.
+@@ -1854,7 +1856,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The stage cell carries the stage's entry number, such as `7. Land`.
+   A child stage under Run-Shed carries one like `6.5 Plan-Write`.
+   A run a live pause covers shows `paused <minutes>` in its state cell.
+-  Below the dobby come the Claude accounts registered on the machine, each by its letters and number with its windows' use, reset, reading age and forecast, an absent window, a stale reading and a block named; below them the orch lines of the worktree's own orch and of every beam below it.
++  Below the dobby come the hub's Claude accounts registered on the machine, each by its letters and number with its windows' use, reset, reading age and forecast, an absent window, a stale reading and a block named; below them the orch lines of the worktree's own orch and of every beam below it.
+   The prime's window shows every orch.
+   It reads files, taking the dobby's and each driver's lock for an instant to learn whether it is held.
+   `lym batten cleanup` is a dry run unless given `--apply`.
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 6b78482ae..2b372aaf5 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -194,16 +194,22 @@ Neither falls back to `~/.claude` or to an unregistered number.
+   An open plain project has no row, so its facts line names its account.
+ - The README's Settings table shows, for the root and each beam, its orch's account in the Account column,
+   and its tasks' account, `task_account` else `account`, in the Tasks' account column, each with the place that set it.
+-  The hub settings table under it has a row for each account registered on the rendering machine, named by letter and number,
+-  such as `A, B [1]`, from the machine-wide usage record:
++  The hub settings table under it has a row for each of the hub's accounts registered on the rendering machine,
++  named by letter and number, such as `A, B [1]`, from the machine-wide usage record:
+   each window's use, its reset, the age of the reading and its forecast, that a reading is stale or the window absent,
+   and the time a usage limit blocks the account until.
+   A row names the account a fresh `auto` session gets now and why,
+-  and a warning row says when no account is registered or a retired account key is still set.
+-- A beam's window and `lym beam status` carry an accounts block with the same facts per account.
++  and a warning row says when no account is registered, when `claude.account_letters` maps to none registered
++  or when a retired account key is still set.
++  The hub's accounts are those its letters map to on that machine while `claude.account_letters` is set,
++  so an account the machine registers for other hubs has no row; with the list empty they are every registered account.
++- A beam's window and `lym beam status` carry an accounts block with the same accounts and facts.
+ - `lym claude account show` prints the current worktree's row and the `beam.account` it follows with the place that set it,
+-  and for each registered account by letter and number its directory, whether it admits a session or why not,
++  then the account number each hub letter maps to and the registered numbers.
++  For each registered account by letter and number it prints its directory, whether it admits a session or why not,
+   the time a usage limit blocks it until, each window's use, reset and forecast, and its active sessions per kind.
++  An account no hub letter maps to shows by its number alone, such as `[2]`.
++  In place of its admission it says that no session of the hub runs on it.
+   Its last line names the account a fresh `auto` session would take now, and why.
+   `lym claude account show --explain` prints the latest picks on the machine, newest first:
+   each candidate's factors, total, admission and whether it was chosen.
+diff --git a/internal/battencli/overview.go b/internal/battencli/overview.go
+index 4bdc09840..0696ef656 100644
+--- a/internal/battencli/overview.go
++++ b/internal/battencli/overview.go
+@@ -685,8 +685,8 @@ run it drives with its state, stage, time in the stage and last pass, and each
+ released task it has not started with what the task waits on; a run that asks
+ for a landing notice shows ` + dobbyLandNotice + `. A run at the implementer
+ row lists its batches under it: how many are done and left, then each batch
+-with its state, its time and its cards. Below it come the Claude accounts
+-registered on this machine, each named by its letters and number, such as
++with its state, its time and its cards. Below it come the hub's Claude
++accounts registered on this machine, each named by its letters and number, such as
+ A, B [1], with each usage window's use, reset, reading age and forecast, a
+ window the account's plan lacks named absent, a reading older than its window
+ marked stale and an active usage limit's block, then the account a fresh auto
+diff --git a/internal/battencli/overviewaccounts.go b/internal/battencli/overviewaccounts.go
+index 3f35b2b6e..3858b2108 100644
+--- a/internal/battencli/overviewaccounts.go
++++ b/internal/battencli/overviewaccounts.go
+@@ -1,5 +1,5 @@
+ // overviewaccounts.go draws the account block of a beam's window and of `lym beam status`:
+-// each Claude account registered on the machine with its letters, number, windows and forecasts.
++// each of the hub's Claude accounts registered on the machine with its letters, number, windows and forecasts.
+ 
+ package battencli
+ 
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index b73233db1..866b11b8d 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -351,8 +351,8 @@ A ready task shows its last refused start when one is recorded. A task starting
+ ahead of its dependencies shows them on its ready line. Each entry
+ carries the structured view and its rendered lines, and the beam's orch: whether its
+ strand is live, whether its watcher is live and the session id it recorded.
+-The accounts section holds the lines a beam's window draws for this machine's Claude
+-accounts: each account's windows with their forecasts.
++The accounts section holds the lines a beam's window draws for the hub's Claude
++accounts on this machine: each account's windows with their forecasts.
+ The adopt_checks section holds one item per subject a lym adopt check started, and the
+ adopt section the adopt hold the hub's Bolt records; each is absent when the hub holds
+ no such record.
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 8646617bf..8e188415c 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -213,8 +213,9 @@
+ //
+ // `status` prints, once, the dobby section a beam's window draws.
+ // It does so for the prime and each local beam `hubgeom.DobbyStart` lists.
+-// Under `accounts` it carries the accounts block the window draws for the Claude accounts registered on this machine:
+-// each account by its letters and number, such as A, B [1],
++// Under `accounts` it carries the accounts block the window draws for the Claude accounts registered on this machine.
++// While the hub sets `claude.account_letters`, the block holds only the accounts those letters map to.
++// It shows each account by its letters and number, such as A, B [1],
+ // with each usage window's use, reset, reading age and forecast.
+ // A window the account's plan lacks is named absent, a reading older than its window is marked stale,
+ // and an active usage limit's block and the account a fresh auto session takes are shown.
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index cd6d29c29..9db5ae913 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -86,7 +86,7 @@ type HubSettings struct {
+ 
+ // HubAccounts are the accounts an engine keeps for the hub on the machine the settings were read on.
+ type HubAccounts struct {
+-	// Accounts holds each registered account.
++	// Accounts holds each of the hub's registered accounts.
+ 	Accounts []HubAccount
+ 	// Next names the account a fresh session that lets the engine pick would run under now, empty when none would.
+ 	Next string
+@@ -272,7 +272,7 @@ const (
+ // It names the machine the settings were read on, since a machine's own layers decide some of them.
+ // Its table holds a row for each open beam and for the root, in the order their README sections stand.
+ // Each row ends in the hub's max runs, the same in every row, a beam not read on this machine included.
+-// A second table under it holds the other settings the hub holds once and the accounts registered on this machine.
++// A second table under it holds the other settings the hub holds once and the hub's accounts registered on this machine.
+ func (b boardView) settingsSection() []string {
+ 	if b.modes == nil {
+ 		return nil
+@@ -336,7 +336,7 @@ func (b boardView) settingCells(project Task) []string {
+ 
+ // hubSettingsTable is the hub settings table under the beams' table, and the blank line after it.
+ // Its rows are the gate slots, the farm, the intake, the default recipe and each recipe's default run profile.
+-// A row follows for each account registered on this machine.
++// A row follows for each of the hub's accounts registered on this machine.
+ // One row names the account a fresh session gets, and one row follows for each warning about the accounts.
+ func (b boardView) hubSettingsTable() []string {
+ 	hub := b.modes.Hub
+@@ -400,7 +400,7 @@ func (b boardView) defaultProfilesText() string {
+ 	return strings.Join(named, ", ")
+ }
+ 
+-// accountRows are the hub settings table's rows of the accounts registered on this machine:
++// accountRows are the hub settings table's rows of the hub's accounts registered on this machine:
+ // one per account with its windows, one naming the account a fresh session gets and why, and one per warning.
+ // Accounts that did not read show one row saying so.
+ func (b boardView) accountRows() [][]string {
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 76f5106c8..2dcf1542a 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -189,7 +189,8 @@
+ // The intake row shows beam.intake_interval_min and beam.triage_wait_h as the prime resolves them.
+ // It also shows whether intake runs on its own, which it does while the root's autonomy is full.
+ // It has a row too for each recipe's default run profile.
+-// It goes on with a row for each account registered on the rendering machine.
++// It goes on with a row for each of the hub's accounts registered on the rendering machine:
++// while the hub sets `claude.account_letters`, only the accounts those letters map to there.
+ // Each such row names the account by letters and number and any usage-limit block.
+ // It gives each usage window's use, reset, reading age and forecast.
+ // A reading older than its window is marked stale, and a window the plan lacks absent.
+diff --git a/internal/claudecli/cli.go b/internal/claudecli/cli.go
+index ea8fb31e5..350f04d1c 100644
+--- a/internal/claudecli/cli.go
++++ b/internal/claudecli/cli.go
+@@ -185,9 +185,11 @@ func accountShowCmd() *cobra.Command {
+ 		Short:       "show this worktree's Claude account and each registered account's usage and forecast",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `show prints the worktree's account row, the account setting it follows and the place
+-that set it, and each registered account by its hub letters and number, such as
+-A, B [1], with its directory, whether it admits one more session or why not, and the
+-time a usage limit blocks it until. Under each account come its usage windows, each
++that set it, the account number each of the hub's letters maps to on this machine,
++and each registered account by its hub letters and number, such as A, B [1], with its
++directory, whether it admits one more session or why not, and the time a usage limit
++blocks it until. An account no hub letter maps to shows as [2] alone and says that
++no session of the hub runs on it. Under each account come its usage windows, each
+ with its percentage, reset time, reading age and forecast at its horizon, a window
+ the account's plan lacks named absent and a reading older than its window marked
+ stale; then the sessions active on it per kind, and its open reservations. Its last
+diff --git a/internal/hubgeom/beammodes.go b/internal/hubgeom/beammodes.go
+index 26f6c6c18..bc731d919 100644
+--- a/internal/hubgeom/beammodes.go
++++ b/internal/hubgeom/beammodes.go
+@@ -55,7 +55,7 @@ func BoardSettingKeys() map[string][]string {
+ }
+ 
+ // BeamModes reads the settings of the root and of each beam named, for the hub whose board directory is boardDir.
+-// It also reads the settings the hub holds once, the accounts registered on this machine and the name of this machine.
++// It also reads the settings the hub holds once, the hub's accounts registered on this machine and this machine's name.
+ // It reads the account each open task runs on too, through ListedAccounts.
+ // A board that does not read leaves them out.
+ // Each per-task setting is read as the runs read it, through TaskSettingChain and the per-task lookup.
+@@ -320,7 +320,7 @@ func farmText(farm gateslot.FarmConfig) string {
+ }
+ 
+ // ReadAccountOverview reads the accounts an engine keeps for the hub of prime on this machine, through the prime's dirs:
+-// every registered account with its letters, number, windows and forecasts,
++// each of the hub's registered accounts with its letters, number, windows and forecasts,
+ // and the account a fresh auto session takes.
+ // kept is false when no engine keeps accounts.
+ func ReadAccountOverview(prime *lymcwd.Location) (overview shuttleengine.AccountOverview, kept bool, err error) {
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 8c95c7d73..a0b1ab13c 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -83,7 +83,9 @@
+ // It adds a beam's parent branch from its origin record and its pull request from its landing record.
+ // It reads the hub's gate.slots, gate.farm, beam.hub_max_runs and default run profiles once, through the prime's stack,
+ // and this machine's name.
+-// It reads the accounts registered for the hub on this machine through the engine registry's account keeper.
++// It reads the hub's accounts on this machine through the engine registry's account keeper.
++// While the hub sets `claude.account_letters`, those are only the registered accounts its letters map to.
++// Otherwise they are every registered account.
+ // The keeper is told the prime's worktree, and its overview maps into the board's own types.
+ // ReadAccountOverview gives the same overview unmapped, for the accounts block of a beam's window and status.
+ // A setting that does not read is marked unread, so it costs only its own cell.
+diff --git a/internal/shuttleengine/accountkeeper.go b/internal/shuttleengine/accountkeeper.go
+index 3273000a7..fcdea297a 100644
+--- a/internal/shuttleengine/accountkeeper.go
++++ b/internal/shuttleengine/accountkeeper.go
+@@ -62,13 +62,16 @@ type AccountKeeper interface {
+ 	// A non-nil error refuses the launch, naming the way forward.
+ 	OperatorLaunch(number int, requireLogin bool, args []string) (OperatorLaunch, error)
+ 	// ShowAccounts returns a readable report of the told worktree's account, its setting and each account's usage.
++	// It covers every account registered on this machine, and names which of them the hub's letters map to.
+ 	ShowAccounts() (string, error)
+ 	// RecordStatusLine records, machine-wide, the usage that a status line call's payload reports for the account it names.
+ 	// A call naming its launch also stamps the launch in the machine's session ledger and samples the account's use.
+ 	// It returns one short line for the status line to show.
+ 	// A non-nil error refuses an account the engine knows by no name, and nothing is recorded.
+ 	RecordStatusLine(call StatusLineCall) (string, error)
+-	// AccountOverview returns the accounts registered on this machine, their latest usage and each window's forecast.
++	// AccountOverview returns the hub's accounts on this machine, their latest usage and each window's forecast.
++	// While the hub lists its own letters they are the registered accounts those letters map to;
++	// otherwise they are every registered account.
+ 	// It writes nothing but the registry's one-time seed on a machine that has no registry yet.
+ 	AccountOverview() (AccountOverview, error)
+ 	// AdmitAccount reports whether the account number admits one more session of kind and model now, by its forecast.
+@@ -177,7 +180,7 @@ type OperatorLaunch struct {
+ 
+ // AccountOverview is the accounts an engine keeps for a hub on one machine, as a view outside the engine shows them.
+ type AccountOverview struct {
+-	// Accounts holds each registered account, in the engine's order.
++	// Accounts holds each of the hub's registered accounts, in the engine's order.
+ 	Accounts []AccountUsage
+ 	// Next names the account a fresh session that lets the engine pick would run under now, empty when none would.
+ 	Next string
+diff --git a/internal/shuttleengine/claudeengine/accountletters_test.go b/internal/shuttleengine/claudeengine/accountletters_test.go
+index 78090ebbe..15e83892a 100644
+--- a/internal/shuttleengine/claudeengine/accountletters_test.go
++++ b/internal/shuttleengine/claudeengine/accountletters_test.go
+@@ -8,7 +8,6 @@ import (
+ 	"strings"
+ 	"testing"
+ 
+-	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -18,10 +17,10 @@ import (
+ // empty makes the hub set none.
+ func lettersEngine(t *testing.T, machine, list string, numbers ...int) *Claude {
+ 	t.Helper()
+-	engine, board := engineWithAccounts(t, machine, shuttleengine.Worktree{}, numbers...)
++	engine, _ := engineWithAccounts(t, machine, shuttleengine.Worktree{}, numbers...)
+ 	loginAccounts(t, engine.home, numbers...)
+ 	if list != "" {
+-		writeClaudeLayer(t, configengine.ConfigFile(board, "claude"), strings.Replace(ConfigTemplate(), "account_letters: []", "account_letters: "+list, 1))
++		listHubLetters(t, engine, list)
+ 	}
+ 	return engine
+ }
+diff --git a/internal/shuttleengine/claudeengine/accountpick.go b/internal/shuttleengine/claudeengine/accountpick.go
+index c55cd771f..bb0159bb8 100644
+--- a/internal/shuttleengine/claudeengine/accountpick.go
++++ b/internal/shuttleengine/claudeengine/accountpick.go
+@@ -72,6 +72,8 @@ func nextAutoPick(order []pickCandidate, now time.Time) (candidate pickCandidate
+ 		now:        now,
+ 	})
+ 	switch {
++	case len(order) == 0:
++		return candidate, "no registered account is one the hub's letters map to", false
+ 	case !ok:
+ 		return candidate, "no registered account holds a login", false
+ 	case candidate.blocked(now):
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index 50ac51ca3..96f21f965 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -145,8 +145,10 @@ func (c *Claude) HubLetters() ([]string, bool, error) {
+ // It writes only the registry's one-time seed and any migration of a retired account list that loading the config runs.
+ // The first fact is the told worktree's row: its value and the letter and account number it runs under.
+ // The second is the worktree's account setting and the place that set it, or why it does not resolve.
++// The next names the account number each hub letter maps to on this machine, and the registered numbers.
+ // For each registered account the facts are its hub letters and number, such as `A, B [1]`, and its directory.
+ // Then come whether it admits a session of no known kind, or why not, and the time a limit blocks it until.
++// An account no hub letter maps to says so in place of its admission, since no session of the hub runs on it.
+ // Under each account come its windows, each with its use, reset, reading age and forecast,
+ // or that the account's plan lacks it; then its active launches and open reservations per kind.
+ // The last fact is the account a fresh session that lets the engine pick would take now, and why.
+@@ -196,13 +198,13 @@ func (c *Claude) ShowAccounts() (string, error) {
+ 			lines = append(lines, fmt.Sprintf("%s %s, set in %s", label, told.Value, told.Place))
+ 		}
+ 	}
+-	if len(accounts) == 0 {
+-		lines = append(lines, registeredNumbersText(accounts))
+-	}
++	lines = append(lines, letters.hubLettersText(accounts))
+ 	for _, forecast := range forecasts {
+ 		shown := accountUsageOf(forecast, letters.lettersOf(forecast.account.number, hub), now)
+ 		admits := "admits a session"
+-		if refusal := forecast.refusal(activeLaunch{}, pacing, now); refusal != "" {
++		if len(shown.Letters) == 0 {
++			admits = "no letter of the hub maps to it, so no session of the hub runs on it"
++		} else if refusal := forecast.refusal(activeLaunch{}, pacing, now); refusal != "" {
+ 			admits = "admits no session: " + refusal
+ 		}
+ 		blocked := "none"
+@@ -257,13 +259,16 @@ func (c *Claude) ExplainPicks() (string, error) {
+ // AccountOverview implements shuttleengine.AccountKeeper.
+ // It reads the registered accounts, their usage records, the session ledger and the sample logs,
+ // so a retired account list stays as it is.
++// It shows every registered account, except while the hub sets claude.account_letters.
++// It then shows only the accounts those letters map to on this machine, the only ones a session of the hub runs on.
+ // Each account is named by its hub letters and number, such as `A, B [1]`, and carries every usage window:
+ // a window with a reading carries its use, reset and reading time, whether the reading is older than the window,
+ // and the forecast at its horizon; a window the account's plan lacks is marked absent.
+ // An account also carries its active launches per kind and an active usage limit's block.
+ // Next is the account a fresh `auto` session would take now among those the hub's letters map to, with the reason;
+ // with no account registered there is none.
+-// It warns when no account is registered and when the machine file still holds a retired account key.
++// It warns when no account is registered, and when the machine file still holds a retired account key.
++// While the hub sets claude.account_letters, it also warns when those letters map to no registered account.
+ func (c *Claude) AccountOverview() (shuttleengine.AccountOverview, error) {
+ 	if _, err := loadConfigOrRefuse(c.dirs); err != nil {
+ 		return shuttleengine.AccountOverview{}, err
+@@ -280,7 +285,11 @@ func (c *Claude) AccountOverview() (shuttleengine.AccountOverview, error) {
+ 	hub := letters.hubLetters(accounts)
+ 	var overview shuttleengine.AccountOverview
+ 	for _, forecast := range forecasts {
+-		overview.Accounts = append(overview.Accounts, accountUsageOf(forecast, letters.lettersOf(forecast.account.number, hub), now))
++		accountLetters := letters.lettersOf(forecast.account.number, hub)
++		if letters.listed != nil && len(accountLetters) == 0 {
++			continue
++		}
++		overview.Accounts = append(overview.Accounts, accountUsageOf(forecast, accountLetters, now))
+ 	}
+ 	if len(accounts) == 0 {
+ 		overview.Warnings = append(overview.Warnings, fmt.Sprintf(
+@@ -293,6 +302,11 @@ func (c *Claude) AccountOverview() (shuttleengine.AccountOverview, error) {
+ 			overview.Next = accountLabel(letters.lettersOf(next.account.number, hub), next.account.number)
+ 		}
+ 		overview.NextReason = reason
++		if letters.listed != nil && len(overview.Accounts) == 0 {
++			overview.Warnings = append(overview.Warnings, fmt.Sprintf(
++				"no registered account is the hub's: %s; way forward: register a mapped number with `lym claude account register <n>`, or %s",
++				letters.hubLettersText(accounts), mapWayForward(hub[0])))
++		}
+ 	}
+ 	held, err := heldRetiredAccountKeys(c.dirs)
+ 	if err != nil {
+diff --git a/internal/shuttleengine/claudeengine/accountverbs_test.go b/internal/shuttleengine/claudeengine/accountverbs_test.go
+index 9578a44ef..4bbf4195b 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs_test.go
++++ b/internal/shuttleengine/claudeengine/accountverbs_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -28,6 +29,12 @@ func verbsEngine(t *testing.T, machineDocument string, worktree shuttleengine.Wo
+ 	return engine, accountDir
+ }
+ 
++// listHubLetters sets the account_letters of engine's hub to list, a YAML flow sequence.
++func listHubLetters(t *testing.T, engine *Claude, list string) {
++	t.Helper()
++	writeClaudeLayer(t, configengine.ConfigFile(engine.dirs.Board, "claude"), strings.Replace(ConfigTemplate(), "account_letters: []", "account_letters: "+list, 1))
++}
++
+ // TestClaude_RecordStatusLine pins the status bar's line and the usage reading it records.
+ func TestClaude_RecordStatusLine(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -228,6 +235,7 @@ func TestClaude_SetAccount(t *testing.T) {
+ // Each registered account shows by letter and number with its windows and their forecasts.
+ // It covers an absent window and a stale reading.
+ // It also covers the next pick with its reason, and the warnings.
++// While the hub lists its letters, an account none of them maps to is left out.
+ func TestClaude_AccountOverview(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -238,9 +246,14 @@ func TestClaude_AccountOverview(t *testing.T) {
+ 	absent := func(label string) shuttleengine.UsageWindow {
+ 		return shuttleengine.UsageWindow{Label: label, Absent: true}
+ 	}
++	first := shuttleengine.AccountUsage{Name: "A [1]", Number: 1, Letters: []string{"A"}, Windows: []shuttleengine.UsageWindow{
++		{Label: "5h", Read: true, UsedPercentage: 40, ResetsAt: resets.UTC(), ReadAt: now.UTC(), Forecast: 40}, absent("7d"),
++	}}
+ 	tests := []struct {
+ 		name    string
+ 		machine string
++		// list is the hub's account_letters as a YAML flow sequence; empty sets none.
++		list string
+ 		// registered is the registry's numbers.
+ 		registered []int
+ 		want       shuttleengine.AccountOverview
+@@ -249,9 +262,7 @@ func TestClaude_AccountOverview(t *testing.T) {
+ 			name: "EachRegisteredAccountShowsItsWindowsAndAWarningNamesARetiredKey", machine: "account_pins:\n  hub: a\n", registered: registeredOneTwo,
+ 			want: shuttleengine.AccountOverview{
+ 				Accounts: []shuttleengine.AccountUsage{
+-					{Name: "A [1]", Number: 1, Letters: []string{"A"}, Windows: []shuttleengine.UsageWindow{
+-						{Label: "5h", Read: true, UsedPercentage: 40, ResetsAt: resets.UTC(), ReadAt: now.UTC(), Forecast: 40}, absent("7d"),
+-					}},
++					first,
+ 					{Name: "B [2]", Number: 2, Letters: []string{"B"}, Windows: []shuttleengine.UsageWindow{
+ 						absent("5h"), {Label: "7d", Read: true, Stale: true, UsedPercentage: 20, ResetsAt: weekResets.UTC(), ReadAt: weekRead.UTC(), Forecast: 20},
+ 					}},
+@@ -265,6 +276,26 @@ func TestClaude_AccountOverview(t *testing.T) {
+ 				},
+ 			},
+ 		},
++		{
++			name: "WhileTheHubListsLettersAnAccountNoneMapsToIsLeftOut", list: "[A]", registered: registeredOneTwo,
++			want: shuttleengine.AccountOverview{
++				Accounts:   []shuttleengine.AccountUsage{first},
++				Next:       "A [1]",
++				NextReason: "admits the session; total 90: weekly_spend 0 × 1, window_room 90 × 1",
++			},
++		},
++		{
++			name: "AListMappingToNoRegisteredAccountIsAWarning", list: "[C]", registered: registeredOneTwo,
++			want: shuttleengine.AccountOverview{
++				NextReason: "no registered account is one the hub's letters map to",
++				Warnings: []string{
++					"no registered account is the hub's: the hub's letters map to C on 3; the registered numbers are 1, 2; " +
++						"way forward: register a mapped number with `lym claude account register <n>`, " +
++						"or map C to a registered number in claude.account_numbers with " +
++						"`lym config claude --layer machine --set 'account_numbers={C: <n>}'` from the prime, which sets the whole map",
++				},
++			},
++		},
+ 		{
+ 			name: "NoRegisteredAccountIsAWarning",
+ 			want: shuttleengine.AccountOverview{Warnings: []string{
+@@ -279,6 +310,9 @@ func TestClaude_AccountOverview(t *testing.T) {
+ 
+ 			engine, _ := verbsEngine(t, tt.machine, shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}, now, tt.registered...)
+ 			loginAccounts(t, engine.home, 1, 2)
++			if tt.list != "" {
++				listHubLetters(t, engine, tt.list)
++			}
+ 			if len(tt.want.Accounts) > 0 {
+ 				if _, err := engine.RecordStatusLine(shuttleengine.StatusLineCall{Account: "1", Input: []byte(reading)}); err != nil {
+ 					t.Fatalf("RecordStatusLine: %v", err)
+@@ -301,7 +335,8 @@ func TestClaude_AccountOverview(t *testing.T) {
+ }
+ 
+ // TestClaude_ShowAccounts pins the report's first facts and each account's line.
+-// The first facts are the worktree's row and its beam.account.
++// The first facts are the worktree's row, its beam.account and the number each hub letter maps to.
++// An account no hub letter maps to is still shown, marked as one no session of the hub runs on.
+ func TestClaude_ShowAccounts(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -340,6 +375,7 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 		want := strings.Join([]string{
+ 			"worktree t (task): row 1 (pinned), running on account A, number 1",
+ 			"account 1, set in the pin",
++			"the hub's letters map to A on 1, B on 2; the registered numbers are 1, 2",
+ 			"A [1] (" + numberedConfigDir(engine.home, 1) + "): admits no session: a usage limit blocks it until " +
+ 				blockedFirst.UTC().Format(time.RFC3339) + ", blocked until " + blockedFirst.UTC().Format(time.RFC3339),
+ 			"  five_hour: 90% used, resets " + reset.UTC().Format(time.RFC3339) + ", forecast 90%",
+@@ -398,29 +434,66 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("AWorktreeWithNoRowAndNoSettingShowsNoRow", func(t *testing.T) {
+-		t.Parallel()
++	noRowTests := []struct {
++		name string
++		// list is the hub's account_letters as a YAML flow sequence; empty sets none.
++		list string
++		// want returns the report's lines for an engine whose account directories lie under home.
++		want func(home string) []string
++	}{
++		{
++			name: "AWorktreeWithNoRowAndNoSettingShowsNoRow",
++			want: func(home string) []string {
++				return []string{
++					"worktree t (task): no row",
++					"the hub's letters map to A on 1, B on 2; the registered numbers are 1, 2",
++					"A [1] (" + numberedConfigDir(home, 1) + "): admits a session, blocked until none",
++					"  five_hour: not read, forecast 0%",
++					"  seven_day: not read, forecast 0%",
++					"  active: none",
++					"B [2] (" + numberedConfigDir(home, 2) + "): admits a session, blocked until none",
++					"  five_hour: not read, forecast 0%",
++					"  seven_day: not read, forecast 0%",
++					"  active: none",
++					"a fresh auto session gets no account: no registered account holds a login",
++				}
++			},
++		},
++		{
++			name: "AnAccountNoListedLetterMapsToIsMarkedAsNotTheHubs", list: "[A]",
++			want: func(home string) []string {
++				return []string{
++					"worktree t (task): no row",
++					"the hub's letters map to A on 1; the registered numbers are 1, 2",
++					"A [1] (" + numberedConfigDir(home, 1) + "): admits a session, blocked until none",
++					"  five_hour: not read, forecast 0%",
++					"  seven_day: not read, forecast 0%",
++					"  active: none",
++					"[2] (" + numberedConfigDir(home, 2) + "): no letter of the hub maps to it, so no session of the hub runs on it, blocked until none",
++					"  five_hour: not read, forecast 0%",
++					"  seven_day: not read, forecast 0%",
++					"  active: none",
++					"a fresh auto session gets no account: no registered account holds a login",
++				}
++			},
++		},
++	}
++	for _, tt := range noRowTests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
+ 
+-		engine, _ := verbsEngine(t, "", task, now, registeredOneTwo...)
++			engine, _ := verbsEngine(t, "", task, now, registeredOneTwo...)
++			if tt.list != "" {
++				listHubLetters(t, engine, tt.list)
++			}
+ 
+-		got, err := engine.ShowAccounts()
+-		if err != nil {
+-			t.Fatalf("ShowAccounts() error: %v", err)
+-		}
+-		want := strings.Join([]string{
+-			"worktree t (task): no row",
+-			"A [1] (" + numberedConfigDir(engine.home, 1) + "): admits a session, blocked until none",
+-			"  five_hour: not read, forecast 0%",
+-			"  seven_day: not read, forecast 0%",
+-			"  active: none",
+-			"B [2] (" + numberedConfigDir(engine.home, 2) + "): admits a session, blocked until none",
+-			"  five_hour: not read, forecast 0%",
+-			"  seven_day: not read, forecast 0%",
+-			"  active: none",
+-			"a fresh auto session gets no account: no registered account holds a login",
+-		}, "\n")
+-		if got != want {
+-			t.Errorf("ShowAccounts() =\n%s\nwant\n%s", got, want)
+-		}
+-	})
++			got, err := engine.ShowAccounts()
++			if err != nil {
++				t.Fatalf("ShowAccounts() error: %v", err)
++			}
++			if want := strings.Join(tt.want(engine.home), "\n"); got != want {
++				t.Errorf("ShowAccounts() =\n%s\nwant\n%s", got, want)
++			}
++		})
++	}
+ }
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 2cdf90527..5ce756c2f 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -154,8 +154,9 @@
+ // Each pick appends a record to the session ledger: its time, kind and model,
+ // and each candidate's factors with their inputs, scores and weights, its total, its admission and whether it was chosen.
+ // AdmitAccount and AccountOrder give the same judgment outside the engine.
+-// ShowAccounts names each account's admission, each window's forecast and its active launches per kind,
++// ShowAccounts names each registered account's admission, each window's forecast and its active launches per kind,
+ // and the account a fresh `auto` session would take, with the reason.
++// It names the number each hub letter maps to, and marks an account no hub letter maps to as one the hub does not run on.
+ // ExplainPicks gives the recorded picks newest first.
+ // SwitchAccount records a usage limit against the account the run launched under, whatever that account.
+ // It reads that account from the run directory's `account.json`;
+@@ -167,10 +168,13 @@
+ // and the row takes `auto` as its value and the pick's letter and number.
+ // A letter, a setting that does not resolve and an `auto` run with no candidate report false, so the run waits.
+ // SetAccount, ShowAccounts and RecordStatusLine are the verbs of `lym claude`.
+-// AccountOverview gives a view outside the engine each registered account by letters and number.
++// AccountOverview gives a view outside the engine each of the hub's registered accounts by letters and number.
++// Those are every registered account, except while the hub sets `claude.account_letters`.
++// They are then only the accounts its letters map to.
+ // Each shows its block, and each window's use, reset, reading time, staleness, absence and forecast.
+ // It also gives the account a fresh `auto` session would take, with the reason.
+ // It warns of no registration and of a retired key.
++// It also warns of a `claude.account_letters` list that maps to no registered account.
+ // A status line reading stamps each window with the time it was read.
+ // SetAccount pins or unpins a task worktree's row and refuses the prime and a beam.
+ // RecordStatusLine never writes or clears the blocked-until time.
