@@ -27,7 +27,8 @@ An outside review on 2026-12-03 cited two reports whose problems had long been f
    A field the sources do not give is written `unknown`, never guessed.
    Change nothing else in a report's text.
 3. A darn profile `research` for studies, benches and spikes (operator decision, 2026-12-03):
-   it takes the `docs` profile's settings with `report_dir: docs/research`,
+   it takes the `docs` profile's settings with `report_dir: docs/research` and the writer `opus[medium]`
+   (operator: a study's reading of data and its conclusions need opus, not sonnet),
    and its report passage (`reportPassage` in `internal/darnengine/spec.go` and its stencil)
    tells the writer to open the report with the preamble, with `status: open` until something acts on it.
    The `docs` profile drops `report_dir` and stays for documentation changes that write no report.
