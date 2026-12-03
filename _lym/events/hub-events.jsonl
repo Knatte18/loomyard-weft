@@ -250,3 +250,4 @@
 {"time":"2026-12-03T17:52:26.107890506Z","id":"f0576f84ad7e6f6b","machine":"neve","actor":"ly:orch","handle":"T14","slug":"area-seccomp-core","kind":"board-write","what":"changed T14 area-seccomp-core: depends_on","why":""}
 {"time":"2026-12-03T17:52:26.825254657Z","id":"1fd4089291f5cdbd","machine":"neve","actor":"ly:orch","handle":"T14","slug":"area-seccomp-core","kind":"board-write","what":"changed T14 area-seccomp-core: released, status draft → none","why":""}
 {"time":"2026-12-03T17:52:32.579227388Z","id":"48c297c3e71973ba","machine":"neve","actor":"ly:intake","handle":"B1","slug":"tmux-record-host-local","kind":"intake-import","what":"imported issue #388 as note B1 tmux-record-host-local","why":""}
+{"time":"2026-12-03T17:52:36.049905937Z","id":"36caab157606b8dd","machine":"neve","actor":"ly:intake","handle":"B2","slug":"gate-farm-host-lacks-dotnet","kind":"intake-import","what":"imported issue #387 as note B2 gate-farm-host-lacks-dotnet","why":""}
