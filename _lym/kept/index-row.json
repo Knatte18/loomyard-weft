@@ -1,0 +1,17 @@
+{
+  "slug": "batten-notice-strandless-arbiter",
+  "handle": "T6",
+  "title": "Batten notice holds for a starting arbiter, and arbiter marker writes and shuttle start returns are logged",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "94a042ba04be4f1f8c7542c63183d9b82dd27c53",
+  "landing_time": "2026-12-03T14:17:21Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
