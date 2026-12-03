@@ -1,50 +1,47 @@
-# A task's window placement ignores its forked beam.yaml and logs its mode
+# Read window_placement above a task's worktree; log its source
 
-A task worktree's window under `desktop.window_placement: next` opened on the active desktop and stayed there.
-No script was loaded before the launch and none moved the window afterwards.
-The machine's window command then arranged the window, which it does only for a window the placement did not move.
-
-The cause was the task's own `_lym/config/beam.yaml`.
-A task's records fork from its parent's, so that file held the prime's `beam.window_placement: off` as it stood when the task forked.
-The prime's value was removed later, but the per-task lookup reads a task worktree's own files first.
-The task therefore still resolved the mode `off`, and the window was left where it opened.
-The window was recorded there, with its home desktop kept, and neither the pre-launch planner nor the placement child logged a line about it.
+A window opened with `desktop.window_placement: next` stayed on the active desktop.
+The prime's `beam.window_placement` was unset, yet the task worktree's own `beam.yaml` held the value the prime had when the worktree forked.
+That frozen value decided the mode, so a change made on the prime never reached a running task's windows.
+The journal showed queries with no arm script and no move, and nothing in the lym log said which key or place had set the mode.
 
 ## What changes
 
-- `internal/dobbyengine`: a board entry's place reads `beam.window_placement` from its `run_settings` alone, never from its worktree's own files.
-  The beams, projects and prime above it decide otherwise, else the template, whose `""` hands over to the machine's `desktop.window_placement`.
-  The account keys already resolve this way.
-  Running task worktrees follow the new rule at their next window, with no repair.
-  `lym config beam --set window_placement=…` run in a task worktree no longer counts.
-  The refusal of a bad value now names the task's or project's `run_settings`, or `lym config beam` in a beam or the prime.
-- `internal/kwinplace` and `internal/reedcli`: every plan is logged with its mode and the key and place that set it,
-  such as `beam.window_placement of <task>` or `desktop.window_placement of the machine`.
-  A window under the `off` mode now logs that it stays where it opened, both before its launch and once it shows.
-  These lines go to the trace logs of the window's worktree, beside the plans of the other modes.
+- `beam.window_placement` of a task, note or plain project is now read from the `run_settings` of the task, note or project (set with `lym board upsert`) and the places above it.
+  Its worktree's own `beam.yaml` and local file no longer count, as the two account keys already behave.
+  Existing worktrees are repaired too, since the frozen value is simply no longer read.
+  The change is in `dobbyengine/tasksetting.go` (`readsOwnFiles`), with the doc comments, the `beam.yaml` template comment and
+  `pattern/PATTERN-config-layers.md` updated to say so.
+- `lym config beam --set window_placement=<value>` at the worktree or local layer of such a worktree is refused,
+  since the written value would have no effect.
+  The refusal (`configcli.refuseUncountedSet`) names setting `run_settings` with `lym board upsert`, the beam or prime layer above it, and `--unset` for a value the file already holds.
+  A set in the prime or a beam, and a set in a worktree that belongs to no hub, pass as before.
+- The error for a bad `beam.window_placement` value (`dobbyengine/config.go`) and for a failed read in `reedcli/placewindowchild.go`
+  now point at the `run_settings` of the task or its project and the beam or prime file, no longer at a set in the task's own worktree.
+- Each placement plan in `kwinplace` is logged with `mode_from`, the key and place that set the mode
+  (`beam.window_placement of <place>`, of the prime, or `desktop.window_placement on this machine`).
+  A window under mode `off` now logs that too, before its launch and once it shows, so a window left where it opened says why.
+  `retileWindowMode` drops the new return value, so its behaviour is unchanged.
+
+A second window of a worktree that already has one open is covered by the same fix: with the right mode read, it plans for the home desktop.
 
 ## Design decisions
 
-- `off` is the only path that moves no window and returns no error, so the archived trace of that window settles the cause.
-  It holds no plan line and no warning, only the window command's lines.
-- The free-tile rule is unchanged.
-  The home desktop's lower tiles read as free because their windows had been arranged by the window command, never tiled by KWin, under the same `off` mode.
-  A window the placement tiles is held by its tile, so a second window of a worktree goes into a free tile of its home desktop.
-- The other per-task keys keep reading a task's own files.
-  Only the window's desktop is a display preference that the operator expects to follow the prime at once.
-
-## Tests
-
-`TestLookupTaskSettings` gains two rows for a board entry whose worktree file sets `off`.
-In one the prime's `next` decides; in the other the entry's `run_settings` decide.
-Both fail on the previous lookup, which answered the forked `off`.
+- The value is read from above the task rather than refreshed in the worktree's file.
+  Refreshing would leave every existing worktree stale and need a migration; reading from above matches how the account keys resolve.
+- Only `beam.window_placement` gets this treatment.
+  The other per-task keys still read the worktree's own files first.
 
 ## To check by hand
 
-- On a KDE Plasma desktop with `desktop.window_placement: next`, open a second window of a task worktree whose `beam.yaml` holds `window_placement: off`.
-  It should open on the task's home desktop, and the worktree's trace should log a plan that names `desktop.window_placement of the machine`.
+- The `lym config beam --set window_placement` refusal in `internal/configcli/configcli.go`:
+  the set verb in a task worktree could write a value that no longer counts, and the refusal is the fix for it.
+  Run the set in a task worktree and in the prime and confirm the first is refused with the way forward and the second is written.
+- The original case was not re-run on a live KDE session:
+  with `desktop.window_placement: next` and the prime's `beam.window_placement` unset, run `lym reed window <worktree>` from another desktop
+  and confirm the window goes to the worktree's home desktop and the log carries `mode_from`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** termwindow
+**Blast radius:** kwinplace
