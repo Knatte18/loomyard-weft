@@ -1,0 +1,18 @@
+{
+  "slug": "status-line-row-kind",
+  "handle": "T5",
+  "title": "Status line records the row name as its kind",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "65cc549bffae1302e95a3a8ad2ba6d19a7282c18",
+  "landing_time": "2026-12-03T07:12:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
