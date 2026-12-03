@@ -1,0 +1,970 @@
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 2dcf1542a..b1eeb38ae 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -83,7 +83,7 @@
+ // Priority is part of an entry's scope, so the run lock refuses a change to it on a run-held note.
+ // An entry may carry run_settings, and a task may carry a profile.
+ // Neither is scope, so the run lock lets a run-held entry take a change to them.
+-// RewriteRunSettings rewrites every entry's run_settings in one write.
++// RewriteEntrySettings rewrites every entry's run_settings and account field in one write.
+ // It puts board.json back when a step after the save fails.
+ //
+ // # Owners
+diff --git a/internal/boardengine/runsettings.go b/internal/boardengine/runsettings.go
+index adc2e7a8a..233c95342 100644
+--- a/internal/boardengine/runsettings.go
++++ b/internal/boardengine/runsettings.go
+@@ -1,4 +1,4 @@
+-// runsettings.go rewrites the run_settings of every board entry in one board write.
++// runsettings.go rewrites the run_settings and account field of every board entry in one board write.
+ 
+ package boardengine
+ 
+@@ -13,14 +13,24 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fsx"
+ )
+ 
+-// RewriteRunSettings hands the run_settings of every entry of the hub board at boardDir to rewrite, in one board write.
++// EntrySettings is what a rewrite of the board's entries reads and writes of one entry.
++type EntrySettings struct {
++	// RunSettings is the entry's run_settings, empty while it holds none.
++	RunSettings map[string]any
++	// Account is the entry's account field, "" while it is unset.
++	Account string
++}
++
++// RewriteEntrySettings hands the run_settings and account field of every entry of the hub board at boardDir to rewrite.
++// It does so in one board write.
++// An entry that holds neither is passed over.
+ // It opens the board from the board config under boardDir.
+ // rewrite returns an entry's new settings and one line per change, and an entry with no line is left as it is.
+ // With no line from any entry, nothing is saved, rendered or synced.
+ // afterSave, when non-nil, runs under the write lock after the save and before the render.
+ // A failure after the save puts board.json back as it was, so a later call finds the same settings.
+ // It returns every line, each prefixed with its entry's slug.
+-func RewriteRunSettings(boardDir string, rewrite func(slug string, settings map[string]any) (map[string]any, []string, error), afterSave func() error) ([]string, error) {
++func RewriteEntrySettings(boardDir string, rewrite func(slug string, entry EntrySettings) (EntrySettings, []string, error), afterSave func() error) ([]string, error) {
+ 	cfg, err := LoadConfig(configengine.Dirs{Board: boardDir}, "board")
+ 	if err != nil {
+ 		return nil, err
+@@ -39,17 +49,18 @@ func RewriteRunSettings(boardDir string, rewrite func(slug string, settings map[
+ 		before = data
+ 		for i := range store.tasks {
+ 			entry := &store.tasks[i]
+-			if len(entry.RunSettings) == 0 {
++			if len(entry.RunSettings) == 0 && entry.Account == "" {
+ 				continue
+ 			}
+-			settings, changes, err := rewrite(entry.Slug, entry.RunSettings)
++			rewritten, changes, err := rewrite(entry.Slug, EntrySettings{RunSettings: entry.RunSettings, Account: entry.Account})
+ 			if err != nil {
+-				return nil, fmt.Errorf("run_settings of entry %q: %w", entry.Slug, err)
++				return nil, fmt.Errorf("settings of entry %q: %w", entry.Slug, err)
+ 			}
+ 			if len(changes) == 0 {
+ 				continue
+ 			}
+-			entry.RunSettings = settings
++			entry.RunSettings = rewritten.RunSettings
++			entry.Account = rewritten.Account
+ 			for _, change := range changes {
+ 				lines = append(lines, entry.Slug+" "+change)
+ 			}
+diff --git a/internal/dobbyengine/accountrename.go b/internal/dobbyengine/accountrename.go
+new file mode 100644
+index 000000000..c30f9cc0e
+--- /dev/null
++++ b/internal/dobbyengine/accountrename.go
+@@ -0,0 +1,96 @@
++// accountrename.go renames the account values an older build wrote to the forms they read as:
++// default to auto, and an account number from 1 to 26 to the letter at that position.
++// It also lists the letters those renames write, so the hub's letter list can take them first.
++
++package dobbyengine
++
++import (
++	"fmt"
++	"slices"
++	"strconv"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++)
++
++// AccountLetterList is the hub's claude.account_letters, empty while the hub sets none.
++type AccountLetterList []string
++
++// Holds reports whether letter is one of the hub's letters: any letter while the hub sets no list.
++func (l AccountLetterList) Holds(letter string) bool {
++	return len(l) == 0 || slices.Contains(l, letter)
++}
++
++// accountKeys returns the beam.yaml keys whose values name an account.
++func accountKeys() []string {
++	return []string{AccountKey, TaskAccountKey}
++}
++
++// legacyAccountRename reads an account value an older build wrote and returns what it is renamed to.
++// old is the value as text: a YAML integer reads in plain decimal.
++// default renames to auto with no letter, and a number from 1 to 26 to the letter at that position.
++// Any other value reports false and stays as it is, a number above 26 included, since it has no letter.
++func legacyAccountRename(value any) (old, replacement, letter string, renamed bool) {
++	old, isText := value.(string)
++	if number, isInt := value.(int); isInt {
++		old, isText = strconv.Itoa(number), true
++	}
++	if !isText {
++		return "", "", "", false
++	}
++	if old == beamsetting.AccountLegacyDefault {
++		return old, beamsetting.AccountAuto, "", true
++	}
++	if letter, form := beamsetting.ReadAccount(old); form == beamsetting.AccountFormLegacyNumber {
++		return old, letter, letter, true
++	}
++	return "", "", "", false
++}
++
++// RenameEntryAccount renames an older build's value in a board entry's account field.
++// It returns the value the field holds after the rename and one line naming the rename, or account and no line.
++// held reports a legacy account number whose letter letters lacks: it stays until the list takes that letter.
++// With holdNumbers every legacy number is held, whatever letters lists, while default is still renamed.
++// A caller sets it when letters is not the committed list.
++func RenameEntryAccount(account string, letters AccountLetterList, holdNumbers bool) (renamedTo, line string, held bool) {
++	old, replacement, letter, renamed := legacyAccountRename(account)
++	if !renamed {
++		return account, "", false
++	}
++	if letter != "" && (holdNumbers || !letters.Holds(letter)) {
++		return account, "", true
++	}
++	return replacement, rewriteLine(AccountKey, old, replacement), false
++}
++
++// RenamedAccountLetters returns each letter a rename of a legacy account number writes, sorted and without repeats.
++// It reads the account field of every entry of the board at boardDir,
++// and the beam.account and beam.task_account of each told worktree's own worktree file.
++// A worktree whose beam.yaml cannot be read is passed over, since its rename fails on the same read.
++// The error is set only when the board cannot be read.
++func RenamedAccountLetters(boardDir string, worktrees []configengine.HubWorktree) ([]string, error) {
++	tasks, err := boardengine.ReadTasks(boardDir)
++	if err != nil {
++		return nil, fmt.Errorf("read the account fields of the board in %s: %w", boardDir, err)
++	}
++	var letters []string
++	for _, task := range tasks {
++		if _, _, letter, renamed := legacyAccountRename(task.Account); renamed && letter != "" {
++			letters = append(letters, letter)
++		}
++	}
++	for _, worktree := range worktrees {
++		values, err := layerValues(configengine.Dirs{Anchor: worktree.Anchor}, configengine.LayerWorktree)
++		if err != nil {
++			continue
++		}
++		for _, key := range accountKeys() {
++			if _, _, letter, renamed := legacyAccountRename(values[key]); renamed && letter != "" {
++				letters = append(letters, letter)
++			}
++		}
++	}
++	slices.Sort(letters)
++	return slices.Compact(letters), nil
++}
+diff --git a/internal/dobbyengine/accountrename_test.go b/internal/dobbyengine/accountrename_test.go
+new file mode 100644
+index 000000000..070b58723
+--- /dev/null
++++ b/internal/dobbyengine/accountrename_test.go
+@@ -0,0 +1,43 @@
++// accountrename_test.go covers the rename of an older build's value in a board entry's account field.
++
++package dobbyengine
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRenameEntryAccount(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name     string
++		account  string
++		letters  AccountLetterList
++		hold     bool
++		want     string
++		wantLine string
++		wantHeld bool
++	}{
++		{"default becomes auto", "default", AccountLetterList{"A"}, false, "auto", "beam.account: default is retired; it now reads auto, which keeps what it meant", false},
++		{"a legacy number becomes its letter with no list", "2", nil, false, "B", "beam.account: 2 is retired; it now reads B, which keeps what it meant", false},
++		{"a legacy number becomes its letter the list holds", "2", AccountLetterList{"B"}, false, "B", "beam.account: 2 is retired; it now reads B, which keeps what it meant", false},
++		{"a legacy number whose letter the list lacks is held", "2", AccountLetterList{"A"}, false, "2", "", true},
++		{"a caller holding numbers keeps one its list holds", "2", AccountLetterList{"B"}, true, "2", "", true},
++		{"a number above 26 stays", "27", nil, false, "27", "", false},
++		{"a letter stays", "C", nil, false, "C", "", false},
++		{"auto stays", "auto", nil, false, "auto", "", false},
++		{"an unset field stays", "", nil, false, "", "", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, line, held := RenameEntryAccount(tt.account, tt.letters, tt.hold)
++			if got != tt.want || line != tt.wantLine || held != tt.wantHeld {
++				t.Errorf("RenameEntryAccount(%q, %q, %v) = %q, %q, %v; want %q, %q, %v", tt.account, tt.letters, tt.hold, got, line, held, tt.want, tt.wantLine, tt.wantHeld)
++			}
++		})
++	}
++}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index d80587849..9925efc98 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -370,6 +370,12 @@
+ //     across the rename.
+ //     RenameWorktreeValues rewrites a value of any per-task renaming in a worktree's own beam.yaml.
+ //     Every path that checks the key takes the three alike and refuses any other value, naming them.
++//   - RenameWorktreeValues and RenameEntryAccount rename an older build's account value,
++//     in a worktree's own beam.yaml and in a board entry's account field:
++//     `default` becomes `auto`, and an account number from 1 to 26 the letter at that position.
++//     A number whose letter the hub's letter list lacks is held as it is, and a number above 26 is never renamed.
++//     Both also hold every number when their caller says the list is not the committed one.
++//     RenamedAccountLetters lists the letters those renames write, so the hub's list can take them first.
+ //   - Each tick reads Deps.LandNotice for each listed run ahead of its Land row and remembers the reading.
+ //     A failed read keeps the last reading and is logged once per episode; a nil LandNotice reads every run as off.
+ //   - A run seen past its Land row that dobby remembered ahead of it with `beam.land_notice` on owes one line
+diff --git a/internal/dobbyengine/reinterpret.go b/internal/dobbyengine/reinterpret.go
+index bb360ab47..67bcd940d 100644
+--- a/internal/dobbyengine/reinterpret.go
++++ b/internal/dobbyengine/reinterpret.go
+@@ -8,6 +8,7 @@
+ // The renaming of unattended also rewrites the local beam.yaml of a machine's worktrees.
+ // A renaming also renames the values the board's entries and the hub's run profiles hold in their run settings.
+ // It renames them in each worktree's own beam.yaml as well, on every reconcile of that worktree.
++// That reconcile renames an older build's account values there too.
+ 
+ package dobbyengine
+ 
+@@ -297,20 +298,24 @@ func renamedReplacement(key, value string) (string, bool) {
+ 
+ // RenameWorktreeValues rewrites each renamed per-task value that the worktree file of the worktree at anchor holds.
+ // The new value is the one that now means the same, and every other key of the file is kept.
++// An older build's account value in beam.account or beam.task_account is renamed too:
++// default to auto, and an account number from 1 to 26 to the letter at that position.
++// A number whose letter letters lacks is held: it stays as it is, and held is true.
++// With holdNumbers every such number is held, whatever letters lists, while default is still renamed.
++// A caller sets it when letters is not the committed list.
+ // That file is tracked with the worktree's records.
+ // A once-per-hub or once-per-machine marker would pass over a worktree,
+ // so the hub reconcile runs this on every walk of every worktree and commits the file.
+ // boardDir is the hub's Bolt checkout, whose default file the worktree file stacks over.
+ // It returns one line per value rewritten, naming the file.
+ // An absent file, or one with no renamed value, is left as it is.
+-func RenameWorktreeValues(boardDir, anchor string) ([]string, error) {
++func RenameWorktreeValues(boardDir, anchor string, letters AccountLetterList, holdNumbers bool) (lines []string, held bool, err error) {
+ 	values, err := layerValues(configengine.Dirs{Anchor: anchor}, configengine.LayerWorktree)
+ 	if err != nil {
+-		return nil, err
++		return nil, false, err
+ 	}
+ 	path := configengine.ConfigFile(anchor, ConfigSpec().Name)
+ 	var pairs []yamlengine.KV
+-	var lines []string
+ 	for _, renames := range renamedValues() {
+ 		for _, key := range slices.Sorted(maps.Keys(renames)) {
+ 			text, isText := values[key].(string)
+@@ -322,13 +327,25 @@ func RenameWorktreeValues(boardDir, anchor string) ([]string, error) {
+ 			lines = append(lines, path+" "+rewriteLine(key, text, replacement))
+ 		}
+ 	}
++	for _, key := range accountKeys() {
++		old, replacement, letter, renamed := legacyAccountRename(values[key])
++		if !renamed {
++			continue
++		}
++		if letter != "" && (holdNumbers || !letters.Holds(letter)) {
++			held = true
++			continue
++		}
++		pairs = append(pairs, yamlengine.KV{Key: key, Value: replacement})
++		lines = append(lines, path+" "+rewriteLine(key, old, replacement))
++	}
+ 	if len(pairs) == 0 {
+-		return nil, nil
++		return nil, held, nil
+ 	}
+ 	if _, err := configengine.Set(configengine.Dirs{Anchor: anchor, Board: boardDir}, ConfigSpec(), configengine.LayerWorktree, pairs); err != nil {
+-		return nil, fmt.Errorf("rename the retired beam values in %s: %w", path, err)
++		return nil, false, fmt.Errorf("rename the retired beam values in %s: %w", path, err)
+ 	}
+-	return lines, nil
++	return lines, held, nil
+ }
+ 
+ // RenameRunSettingsValues replaces a renamed beam.pull_request or beam.autonomy value in run settings.
+@@ -494,7 +511,7 @@ func retiredMeaning(key, retired string) string {
+ 	case key == PullRequestKey && retired == renamedPullRequestOn:
+ 		return "which keeps what on meant, except that the review now ends only on the operator's word whatever " +
+ 			keyName(AutonomyKey) + " says, since no parent review ends it"
+-	case key == PullRequestKey, key == AutonomyKey:
++	case key == PullRequestKey, key == AutonomyKey, key == AccountKey, key == TaskAccountKey:
+ 		return "which keeps what it meant"
+ 	case retired == retiredLandNoticeAll:
+ 		return "so every run still gets the landing notice unless a task or worktree below sets off"
+diff --git a/internal/dobbyengine/reinterpret_test.go b/internal/dobbyengine/reinterpret_test.go
+index 8fbab68b7..9da65692c 100644
+--- a/internal/dobbyengine/reinterpret_test.go
++++ b/internal/dobbyengine/reinterpret_test.go
+@@ -820,11 +820,53 @@ func TestRenameWorktreeValues(t *testing.T) {
+ 		name string
+ 		// worktree is the worktree file's document; empty writes no file.
+ 		worktree string
++		// letters is the hub's account letter list; nil sets none.
++		letters     AccountLetterList
++		holdNumbers bool
+ 		// want is the worktree file's values after the rename.
+ 		want map[string]any
+ 		// wantRenamed are the key, old value, new value and opening of the meaning clause of each line, in order.
+ 		wantRenamed [][4]string
++		wantHeld    bool
+ 	}{
++		{
++			name:     "a legacy account number becomes its letter and default becomes auto",
++			worktree: "account: 3\ntask_account: default\n",
++			want:     map[string]any{AccountKey: "C", TaskAccountKey: "auto"},
++			wantRenamed: [][4]string{
++				{AccountKey, "3", "C", "which keeps what it meant"},
++				{TaskAccountKey, "default", "auto", "which keeps what it meant"},
++			},
++		},
++		{
++			name:        "a legacy account number written as text is renamed under a list holding its letter",
++			worktree:    "account: \"26\"\n",
++			letters:     AccountLetterList{"A", "Z"},
++			want:        map[string]any{AccountKey: "Z"},
++			wantRenamed: [][4]string{{AccountKey, "26", "Z", "which keeps what it meant"}},
++		},
++		{
++			name:        "a legacy account number whose letter the list lacks is held while default is renamed",
++			worktree:    "account: 3\ntask_account: default\n",
++			letters:     AccountLetterList{"A"},
++			want:        map[string]any{AccountKey: 3, TaskAccountKey: "auto"},
++			wantRenamed: [][4]string{{TaskAccountKey, "default", "auto", "which keeps what it meant"}},
++			wantHeld:    true,
++		},
++		{
++			name:        "a caller holding numbers keeps one its list holds while default is renamed",
++			worktree:    "account: 3\ntask_account: default\n",
++			letters:     AccountLetterList{"C"},
++			holdNumbers: true,
++			want:        map[string]any{AccountKey: 3, TaskAccountKey: "auto"},
++			wantRenamed: [][4]string{{TaskAccountKey, "default", "auto", "which keeps what it meant"}},
++			wantHeld:    true,
++		},
++		{
++			name:     "an account number above 26 and a letter are left as they are",
++			worktree: "account: 27\ntask_account: B\n",
++			want:     map[string]any{AccountKey: 27, TaskAccountKey: "B"},
++		},
+ 		{
+ 			name:     "each renamed value is rewritten and every other key kept",
+ 			worktree: "autonomy: unattended\npull_request: \"on\"\nmax_runs: 3\n",
+@@ -859,10 +901,13 @@ func TestRenameWorktreeValues(t *testing.T) {
+ 				writeBeamLayer(t, anchor, tt.worktree)
+ 			}
+ 
+-			lines, err := RenameWorktreeValues(board, anchor)
++			lines, held, err := RenameWorktreeValues(board, anchor, tt.letters, tt.holdNumbers)
+ 			if err != nil {
+ 				t.Fatalf("RenameWorktreeValues() error = %v; want nil", err)
+ 			}
++			if held != tt.wantHeld {
++				t.Errorf("RenameWorktreeValues() held = %v; want %v", held, tt.wantHeld)
++			}
+ 
+ 			path := configengine.ConfigFile(anchor, "beam")
+ 			var want []string
+diff --git a/internal/fabricengine/bolt.go b/internal/fabricengine/bolt.go
+index 8ff17759a..b8af4f1b1 100644
+--- a/internal/fabricengine/bolt.go
++++ b/internal/fabricengine/bolt.go
+@@ -10,6 +10,7 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+@@ -169,6 +170,17 @@ func (b *Bolt) HasUncommitted() (bool, error) {
+ 	return len(changed) > 0, err
+ }
+ 
++// FileUncommitted reports whether the Bolt's worktree holds an uncommitted change to file, read from local state:
++// an edit, a staged change or an untracked file.
++// file is relative to the checkout root.
++func (b *Bolt) FileUncommitted(file string) (bool, error) {
++	changed, err := gitrepo.New(b.path).WorktreeChangedFiles()
++	if err != nil {
++		return false, fmt.Errorf("fabricengine: board checkout worktree changes: %w", err)
++	}
++	return slices.Contains(changed, filepath.ToSlash(file)), nil
++}
++
+ // BoltWrite is one write and the commit message for its paths.
+ // Write returns the board-relative paths it wrote or deleted, and they are committed under Message.
+ type BoltWrite struct {
+diff --git a/internal/hubreconcile/accountletters.go b/internal/hubreconcile/accountletters.go
+new file mode 100644
+index 000000000..933bc78c4
+--- /dev/null
++++ b/internal/hubreconcile/accountletters.go
+@@ -0,0 +1,104 @@
++// accountletters.go reads the hub's account letter list from its default layer.
++// It widens the list by the letters the walk renames an older build's account numbers to.
++
++package hubreconcile
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/configreg"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
++)
++
++// accountLettersKeyName is the full name of the hub's account letter list.
++var accountLettersKeyName = configengine.KeyName(beamsetting.AccountLettersModule, beamsetting.AccountLettersKey)
++
++// accountLettersSpec returns the layered-load spec of the config module that holds the hub's account letter list.
++func accountLettersSpec() configengine.Spec {
++	module, registered := configreg.Lookup(beamsetting.AccountLettersModule)
++	if !registered {
++		panic("hubreconcile: no config module " + beamsetting.AccountLettersModule + " is registered to hold " + accountLettersKeyName)
++	}
++	return module.Spec()
++}
++
++// hubAccountLetters returns the account letter list the default layer of the hub at boardDir holds.
++// The list is empty while the hub sets none.
++// A value that is no list of text is refused, naming the file and the way forward.
++func hubAccountLetters(boardDir string) (dobbyengine.AccountLetterList, error) {
++	value, path, set, err := configengine.TopLevelValue(configengine.Dirs{Board: boardDir}, accountLettersSpec(), beamsetting.AccountLettersKey)
++	if err != nil || !set || value == nil {
++		return nil, err
++	}
++	refusal := fmt.Errorf("%s sets %s to %v, which is no list of letters; way forward: list each letter once with `lym config %s --layer default --set '%s=[A, B]'` from the prime",
++		path, accountLettersKeyName, value, beamsetting.AccountLettersModule, beamsetting.AccountLettersKey)
++	items, isList := value.([]any)
++	if !isList {
++		return nil, refusal
++	}
++	letters := make(dobbyengine.AccountLetterList, 0, len(items))
++	for _, item := range items {
++		letter, isText := item.(string)
++		if !isText {
++			return nil, refusal
++		}
++		letters = append(letters, letter)
++	}
++	return letters, nil
++}
++
++// accountLettersForRename returns the account letter list the walk judges a rename of an older build's account number by.
++// holdNumbers reports that the board file holding the list has uncommitted changes.
++// The list on disk may then differ from the one other machines read, so no number is to be renamed.
++func accountLettersForRename(boardDir string) (letters dobbyengine.AccountLetterList, holdNumbers bool, err error) {
++	letters, err = hubAccountLetters(boardDir)
++	if err != nil {
++		return nil, false, err
++	}
++	holdNumbers, err = fabricengine.NewBolt(boardDir).FileUncommitted(configengine.ConfigFileRel(beamsetting.AccountLettersModule))
++	if err != nil {
++		return nil, false, fmt.Errorf("check the file holding %s for uncommitted changes: %w", accountLettersKeyName, err)
++	}
++	return letters, holdNumbers, nil
++}
++
++// addRenamedAccountLetters adds to the hub's account letter list every letter the walk's renames write that it lacks.
++// Those renames turn an older build's account number into the letter at that position.
++// They cover a board entry's account field and a walked worktree's own beam.yaml.
++// A hub that sets no list is left as it is, since every letter is then the hub's.
++// It writes the list into the default layer at boardDir.
++// It returns that file board-relative and one line naming the letters added.
++// With none to add, it returns neither.
++func addRenamedAccountLetters(boardDir string, worktrees []fabriclayout.CodeWorktree) (written, lines []string, err error) {
++	letters, err := hubAccountLetters(boardDir)
++	if err != nil || len(letters) == 0 {
++		return nil, nil, err
++	}
++	renamed, err := dobbyengine.RenamedAccountLetters(boardDir, hubWorktrees(worktrees))
++	if err != nil {
++		return nil, nil, err
++	}
++	var missing []string
++	for _, letter := range renamed {
++		if !letters.Holds(letter) {
++			missing = append(missing, letter)
++		}
++	}
++	if len(missing) == 0 {
++		return nil, nil, nil
++	}
++	widened := append(slices.Clone([]string(letters)), missing...)
++	pair := yamlengine.KV{Key: beamsetting.AccountLettersKey, Value: "[" + strings.Join(widened, ", ") + "]"}
++	if _, err := configengine.Set(configengine.Dirs{Board: boardDir}, accountLettersSpec(), configengine.LayerDefault, []yamlengine.KV{pair}); err != nil {
++		return nil, nil, fmt.Errorf("add %s to %s: %w", strings.Join(missing, ", "), accountLettersKeyName, err)
++	}
++	line := fmt.Sprintf("%s.yaml %s: added %s, the letters the walk renames an older build's account numbers to", beamsetting.AccountLettersModule, accountLettersKeyName, strings.Join(missing, ", "))
++	return []string{configengine.ConfigFileRel(beamsetting.AccountLettersModule)}, []string{line}, nil
++}
+diff --git a/internal/hubreconcile/accountletters_integration_test.go b/internal/hubreconcile/accountletters_integration_test.go
+new file mode 100644
+index 000000000..5c9de0e3d
+--- /dev/null
++++ b/internal/hubreconcile/accountletters_integration_test.go
+@@ -0,0 +1,188 @@
++// accountletters_integration_test.go covers the walk's rename of an older build's account values to letters.
++// It runs against a real hubforge hub whose board sets an account letter list.
++
++package hubreconcile_test
++
++import (
++	"encoding/json"
++	"maps"
++	"os"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"strings"
++	"testing"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubreconcile"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// boardAccounts returns the account field and the run_settings of each board entry, each by slug.
++func boardAccounts(t *testing.T, h *hubforge.Hub) (map[string]string, map[string]map[string]any) {
++	t.Helper()
++	data, err := os.ReadFile(filepath.Join(h.BoardDir(), "board.json"))
++	if err != nil {
++		t.Fatalf("read board.json: %v", err)
++	}
++	var board struct {
++		Entries []struct {
++			Slug        string         `json:"slug"`
++			Account     string         `json:"account"`
++			RunSettings map[string]any `json:"run_settings"`
++		} `json:"entries"`
++	}
++	if err := json.Unmarshal(data, &board); err != nil {
++		t.Fatalf("parse board.json %s: %v", data, err)
++	}
++	accounts := map[string]string{}
++	runSettings := map[string]map[string]any{}
++	for _, entry := range board.Entries {
++		accounts[entry.Slug] = entry.Account
++		runSettings[entry.Slug] = entry.RunSettings
++	}
++	return accounts, runSettings
++}
++
++// yamlValues returns the top-level values of the YAML document data, failing the test when it does not parse.
++func yamlValues(t *testing.T, data string) map[string]any {
++	t.Helper()
++	var values map[string]any
++	if err := yaml.Unmarshal([]byte(data), &values); err != nil {
++		t.Fatalf("parse %q: %v", data, err)
++	}
++	return values
++}
++
++// TestEnsure_RenamesLegacyAccountValuesToListedLetters walks a hub whose committed list holds A alone.
++// The board's entries hold an older build's account number and default, one entry with no run_settings,
++// and the prime's and the pair's own beam.yaml hold them too.
++// An uncommitted edit of the board's list holds every letter the numbers need.
++// No number is renamed while that edit stands.
++// A first walk cannot reach the board's remote and so skips its hub-wide write.
++// A pair call on the prime follows, then a second walk whose hub-wide write runs.
++// default becomes auto all the same.
++// With the edit discarded, a third walk adds B and C to the list in a board commit.
++// That commit is made before the prime commits its rename to C.
++// The machine file is never touched.
++func TestEnsure_RenamesLegacyAccountValuesToListedLetters(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := newStaleHub(t)
++	geom := geometryOf(h)
++	claudeRel := configengine.ConfigFileRel("claude")
++	beamRel := configengine.ConfigFileRel("beam")
++	gitkit.CommitFile(t, h.BoardDir(), claudeRel, configengine.SparseBaseHeader+"\naccount_letters: [A]\n", "fixture: the hub lists the letter A")
++	gitkit.CommitFile(t, h.BoardDir(), "board.json", `{"version":1,"entries":[`+
++		`{"id":0,"slug":"only-account","title":"OA","kind":"task","account":"2"},`+
++		`{"id":1,"slug":"with-settings","title":"WS","kind":"task","account":"default","run_settings":{"drift":{"scope":"full"}}}]}`,
++		"fixture: entries hold an older build's account values")
++	gitkit.CommitFile(t, h.PrimeRecords(), beamRel, "account: 3\ntask_account: default\n", "fixture: the prime holds an older build's account values")
++	gitkit.CommitFile(t, h.PairRecordsSibling("pair-a"), beamRel, "account: default\n", "fixture: the pair holds an older build's default")
++	machineFile := configengine.MachineFile(h.BoardDir(), "claude")
++	const machine = "account_numbers:\n  C: 4\n"
++	if err := os.MkdirAll(filepath.Dir(machineFile), 0o755); err != nil {
++		t.Fatalf("create the machine file's dir: %v", err)
++	}
++	if err := os.WriteFile(machineFile, []byte(machine), 0o644); err != nil {
++		t.Fatalf("write the machine file: %v", err)
++	}
++	gitkit.Git(t, h.BoardDir(), "remote", "set-url", "origin", filepath.Join(t.TempDir(), "missing.git"))
++	uncommittedList := []byte(configengine.SparseBaseHeader + "\naccount_letters: [A, B, C]\n")
++	if err := os.WriteFile(filepath.Join(h.BoardDir(), claudeRel), uncommittedList, 0o644); err != nil {
++		t.Fatalf("edit the board's claude.yaml: %v", err)
++	}
++
++	if err := hubreconcile.Ensure(geom, hubreconcile.Options{}); err != nil {
++		t.Fatalf("Ensure with the board's remote unreachable: %v", err)
++	}
++
++	if _, found := stampKey(t, geom); found {
++		t.Errorf("stamp written although the hub-wide write was skipped")
++	}
++	accounts, _ := boardAccounts(t, h)
++	if want := map[string]string{"only-account": "2", "with-settings": "default"}; !maps.Equal(accounts, want) {
++		t.Errorf("entry accounts after a skipped hub-wide write = %v; want %v, since a skipped hub-wide write runs no carry", accounts, want)
++	}
++	primeBeam := map[string]any{"account": 3, "task_account": "auto"}
++	if got := yamlValues(t, readOrEmpty(t, filepath.Join(h.PrimeRecords(), beamRel))); !maps.Equal(got, primeBeam) {
++		t.Errorf("prime beam.yaml after a skipped hub-wide write = %v; want %v, the number held while C is uncommitted", got, primeBeam)
++	}
++	assertClean(t, h.PrimeRecords())
++	if err := hubreconcile.Ensure(geom, hubreconcile.Options{Pair: h.PrimeWorktree()}); err != nil {
++		t.Fatalf("Ensure on the prime alone: %v", err)
++	}
++	if got := yamlValues(t, readOrEmpty(t, filepath.Join(h.PrimeRecords(), beamRel))); !maps.Equal(got, primeBeam) {
++		t.Errorf("prime beam.yaml after a pair call = %v; want %v, the number held while C is uncommitted", got, primeBeam)
++	}
++
++	gitkit.Git(t, h.BoardDir(), "remote", "remove", "origin")
++	if err := hubreconcile.Ensure(geom, hubreconcile.Options{}); err != nil {
++		t.Fatalf("Ensure with the board's list uncommitted: %v", err)
++	}
++	if _, found := stampKey(t, geom); found {
++		t.Errorf("stamp written although numbers wait for the board's list to be committed")
++	}
++	accounts, _ = boardAccounts(t, h)
++	if want := map[string]string{"only-account": "2", "with-settings": "auto"}; !maps.Equal(accounts, want) {
++		t.Errorf("entry accounts with the list uncommitted = %v; want %v", accounts, want)
++	}
++	if got := yamlValues(t, readOrEmpty(t, filepath.Join(h.PrimeRecords(), beamRel))); !maps.Equal(got, primeBeam) {
++		t.Errorf("prime beam.yaml with the list uncommitted = %v; want %v", got, primeBeam)
++	}
++
++	gitkit.Git(t, h.BoardDir(), "checkout", "--", claudeRel)
++	var listAtPrimeCommit string
++	beforeCommit := func(worktreePath string) {
++		if filepath.Clean(worktreePath) == filepath.Clean(h.PrimeWorktree()) {
++			listAtPrimeCommit = gitkit.Git(t, h.BoardDir(), "show", "HEAD:"+filepath.ToSlash(claudeRel))
++		}
++	}
++	if err := hubreconcile.EnsureWithHooks(geom, hubreconcile.Options{}, nil, beforeCommit); err != nil {
++		t.Fatalf("Ensure: %v", err)
++	}
++
++	var claude struct {
++		AccountLetters []string `yaml:"account_letters"`
++	}
++	if err := yaml.Unmarshal([]byte(listAtPrimeCommit), &claude); err != nil || !slices.Equal(claude.AccountLetters, []string{"A", "B", "C"}) {
++		t.Errorf("board's committed claude.yaml when the prime commits = %q, %v; want account_letters [A B C]", listAtPrimeCommit, err)
++	}
++	accounts, runSettings := boardAccounts(t, h)
++	// The second walk's carry already renamed with-settings, so its run_settings were kept through that rename.
++	if want := map[string]string{"only-account": "B", "with-settings": "auto"}; !maps.Equal(accounts, want) {
++		t.Errorf("entry accounts = %v; want %v", accounts, want)
++	}
++	if got, want := runSettings["with-settings"], map[string]any{"drift": map[string]any{"scope": "full"}}; !reflect.DeepEqual(got, want) {
++		t.Errorf("run_settings of with-settings = %v; want %v, kept beside the account rename", got, want)
++	}
++	for _, tt := range []struct {
++		records string
++		want    map[string]any
++	}{
++		{h.PrimeRecords(), map[string]any{"account": "C", "task_account": "auto"}},
++		{h.PairRecordsSibling("pair-a"), map[string]any{"account": "auto"}},
++	} {
++		if got := yamlValues(t, readOrEmpty(t, filepath.Join(tt.records, beamRel))); !maps.Equal(got, tt.want) {
++			t.Errorf("%s beam.yaml = %v; want %v", tt.records, got, tt.want)
++		}
++		assertClean(t, tt.records)
++	}
++	// The board's background pusher commits the entry carry, which is a board write.
++	// Only the config files the hub-wide commit carries are therefore checked as committed.
++	if status := gitkit.Git(t, h.BoardDir(), "status", "--porcelain", "--", configengine.ConfigDir(h.BoardDir())); status != "" {
++		t.Errorf("board config dir is dirty after Ensure:\n%s", status)
++	}
++	if got, err := os.ReadFile(machineFile); err != nil || string(got) != machine {
++		t.Errorf("machine file = %q, %v; want it left as %q", got, err, machine)
++	}
++	mailed := strings.Join(orchMail.lines(h.BoardDir()), "\n")
++	if want := "only-account beam.account: 2 is retired; it now reads B"; !strings.Contains(mailed, want) {
++		t.Errorf("orch mail = %q; want a reconcile notice naming %q", mailed, want)
++	}
++}
+diff --git a/internal/hubreconcile/carry_test.go b/internal/hubreconcile/carry_test.go
+index 0745e0f8d..b8d3ae937 100644
+--- a/internal/hubreconcile/carry_test.go
++++ b/internal/hubreconcile/carry_test.go
+@@ -18,6 +18,7 @@ import (
+ )
+ 
+ // carryHub lays out a board dir holding boardJSON, and a prime and one worktree called task-a, under a temp dir.
++// The board dir is a git checkout with no commit, laid out by hand so no git process runs.
+ // It returns the walk geometry and the hub's code worktrees, the prime first.
+ func carryHub(t *testing.T, boardJSON string) (Geometry, []fabriclayout.CodeWorktree) {
+ 	t.Helper()
+@@ -25,11 +26,15 @@ func carryHub(t *testing.T, boardJSON string) (Geometry, []fabriclayout.CodeWork
+ 	geom := Geometry{BoardDir: filepath.Join(hub, "board")}
+ 	prime := filepath.Join(hub, "prime")
+ 	task := filepath.Join(hub, "task-a")
+-	for _, dir := range []string{configengine.ScratchDir(geom.BoardDir), filepath.Join(prime, "_lym"), filepath.Join(task, "_lym")} {
++	gitDir := filepath.Join(geom.BoardDir, ".git")
++	for _, dir := range []string{filepath.Join(gitDir, "objects"), filepath.Join(gitDir, "refs", "heads"), configengine.ScratchDir(geom.BoardDir), filepath.Join(prime, "_lym"), filepath.Join(task, "_lym")} {
+ 		if err := os.MkdirAll(dir, 0o755); err != nil {
+ 			t.Fatalf("MkdirAll(%q) = %v; want nil", dir, err)
+ 		}
+ 	}
++	if err := os.WriteFile(filepath.Join(gitDir, "HEAD"), []byte("ref: refs/heads/main\n"), 0o644); err != nil {
++		t.Fatalf("WriteFile(HEAD) = %v; want nil", err)
++	}
+ 	if err := os.WriteFile(filepath.Join(geom.BoardDir, "board.json"), []byte(boardJSON), 0o644); err != nil {
+ 		t.Fatalf("WriteFile(board.json) = %v; want nil", err)
+ 	}
+diff --git a/internal/hubreconcile/doc.go b/internal/hubreconcile/doc.go
+index 0506b6977..9560178fe 100644
+--- a/internal/hubreconcile/doc.go
++++ b/internal/hubreconcile/doc.go
+@@ -51,6 +51,17 @@
+ // Each walked worktree's own beam.yaml has such a value renamed too, on every walk, committed with its reconcile;
+ // the mail and the pair call treat those lines as moves.
+ //
++// An older build's account value takes the same two steps, with no marker:
++// `default` becomes `auto`, and an account number from 1 to 26 the letter at that position.
++// The carry renames it in every board entry's account field, whether or not the entry holds run_settings,
++// and each walked worktree's reconcile renames beam.account and beam.task_account in its own beam.yaml.
++// A number above 26 has no letter and stays.
++// On a hub that sets claude.account_letters, the hub-wide write first adds each missing letter those renames write.
++// The list's commit therefore lands before any rename to that letter.
++// A rename whose letter the list still lacks, as after a skipped hub-wide write, waits and leaves the stamp stale.
++// So does every number rename while the board file holding the list has uncommitted changes.
++// No machine file is read or written for it.
++//
+ // Keys that move between modules take the same path.
+ // The pass that moves them can create, rewrite or remove a file of a module no longer registered.
+ // A failed step's snapshot therefore covers two files of every module that a registered module's moves name.
+diff --git a/internal/hubreconcile/seam_enforcement_test.go b/internal/hubreconcile/seam_enforcement_test.go
+index 17b101219..0fa60e4f3 100644
+--- a/internal/hubreconcile/seam_enforcement_test.go
++++ b/internal/hubreconcile/seam_enforcement_test.go
+@@ -12,6 +12,7 @@ import (
+ 
+ // hubreconcileAllowedImports are the only non-stdlib import paths production code in this package may use.
+ var hubreconcileAllowedImports = []string{
++	"github.com/Knatte18/loomyard/internal/beamsetting",
+ 	"github.com/Knatte18/loomyard/internal/boardengine",
+ 	"github.com/Knatte18/loomyard/internal/buildvcs",
+ 	"github.com/Knatte18/loomyard/internal/configengine",
+@@ -24,6 +25,7 @@ var hubreconcileAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/heddleengine",
+ 	"github.com/Knatte18/loomyard/internal/lock",
+ 	"github.com/Knatte18/loomyard/internal/logger",
++	"github.com/Knatte18/loomyard/internal/yamlengine",
+ }
+ 
+ // TestToldGeometryInvariant_AllowlistOnly verifies the import allowlist of this package.
+diff --git a/internal/hubreconcile/walk.go b/internal/hubreconcile/walk.go
+index f4ac1c3af..0f2b8e51f 100644
+--- a/internal/hubreconcile/walk.go
++++ b/internal/hubreconcile/walk.go
+@@ -86,7 +86,7 @@ func ensure(geom Geometry, opts Options, hooks walkHooks) error {
+ 		return err
+ 	}
+ 	if skipped {
+-		logger.Info("hubreconcile: the hub-wide config was not committed and pushed, the hub's beam settings were not moved or wait for the prime's upstream, the board's run_settings were not carried or a worktree is mid-merge, so the build stamp stays stale and the next verb that loads a reconciled config retries")
++		logger.Info("hubreconcile: the hub-wide config was not committed and pushed, the hub's beam settings were not moved or wait for the prime's upstream, the board's run_settings were not carried, a worktree is mid-merge or an account number's rename waits for its letter in the hub's list, so the build stamp stays stale and the next verb that loads a reconciled config retries")
+ 		return nil
+ 	}
+ 	return writeStamp(geom.StampPath(), running)
+@@ -125,6 +125,8 @@ func readCurrentStamp(path, key string) (s stamp, current bool) {
+ // A failed carry counts as skipped too.
+ // So does a move of the hub's beam settings held back by uncommitted changes to the prime's beam.yaml.
+ // So does a moved setting the board's beam.yaml keeps until the prime's upstream branch holds it.
++// So does an older build's account number whose rename waits for its letter in the hub's account letter list.
++// So does one that waits for the file holding that list to be free of uncommitted changes.
+ // The walk mails the lines of the old keys it moved and the renamed beam values it rewrote once it ends.
+ // A failed walk mails them too.
+ // The next walk finds neither to report, so no later mail can carry them.
+@@ -233,6 +235,9 @@ var spawnBoardSync = boardengine.SpawnSync
+ // and the board's file without those settings joins the commit.
+ // A value its key does not take stays in the board's file.
+ // The heddle overview is rendered afresh from what heddle holds, and joins the commit when its bytes changed.
++// The walk renames an older build's account numbers to letters.
++// A hub's account letter list, when set, takes each of those letters it lacks.
++// The commit therefore lands before any rename to that letter.
+ // The board is pulled first: when it cannot be brought up to date, nothing is written and skipped is true.
+ // A reconcile or commit failure restores the board's config files and the overview to their prior bytes.
+ // It also removes a marker or template base the pass wrote.
+@@ -288,8 +293,13 @@ func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktree
+ 			if beamChanged {
+ 				reinterpreted = append(reinterpreted, configengine.ConfigFileRel(dobbyengine.ConfigSpec().Name))
+ 			}
++			lettersWritten, letterLines, err := addRenamedAccountLetters(boardDir, worktrees)
++			if err != nil {
++				return nil, err
++			}
++			reinterpreted = append(reinterpreted, lettersWritten...)
+ 			written = appendMissing(written, reinterpreted...)
+-			notices = append(lines, beamLines...)
++			notices = append(append(lines, beamLines...), letterLines...)
+ 			if renderHeddleOverview(boardDir) {
+ 				written = append(written, heddleengine.OverviewFileName)
+ 			}
+@@ -359,6 +369,9 @@ func renderHeddleOverview(boardDir string) bool {
+ // a commit that landed before a later step of it failed keeps them.
+ // A renamed per-task value in the worktree's own beam.yaml is rewritten to the value that now means the same,
+ // and the same commit carries the file.
++// So is an older build's account value there, except a number whose letter the hub's account letter list lacks,
++// and every number while the board file holding that list has uncommitted changes.
++// Such a number stays, and the worktree is reported skipped so a later walk renames it.
+ // moved lists the lines of the old keys moved and the values renamed in files that keep their new bytes.
+ // A restore leaves none.
+ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision string, hooks walkHooks) (skipped bool, moved []string, err error) {
+@@ -420,11 +433,19 @@ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision st
+ 		}
+ 		files = appendMissing(files, filepath.Join(anchorRel, configengine.ConfigFileRel(result.Module)))
+ 	}
++	letters, holdNumbers, err := accountLettersForRename(boardDir)
++	if err != nil {
++		return false, nil, failRestoringConfig(prior, &WorktreeError{Worktree: w.Path, Err: err})
++	}
+ 	beamModule := dobbyengine.ConfigSpec().Name
+-	renamed, err := dobbyengine.RenameWorktreeValues(boardDir, w.Anchor)
++	renamed, held, err := dobbyengine.RenameWorktreeValues(boardDir, w.Anchor, letters, holdNumbers)
+ 	if err != nil {
+ 		return false, nil, failRestoringConfig(prior, &WorktreeError{Worktree: w.Path, File: configengine.ConfigFile(w.Anchor, beamModule), Module: beamModule, Err: err})
+ 	}
++	if held {
++		logger.Info("hubreconcile: an account number in the worktree's beam.yaml keeps its value until the hub's committed account letter list holds its letter",
++			"worktree", w.Path, "list", accountLettersKeyName, "letters", letters, "list_uncommitted", holdNumbers)
++	}
+ 	if len(renamed) > 0 {
+ 		logger.Info("hubreconcile: renamed beam values rewritten", "worktree", w.Path, "lines", renamed)
+ 		moved = append(moved, renamed...)
+@@ -437,7 +458,7 @@ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision st
+ 		hooks.beforeCommit(w.Path)
+ 	}
+ 	if len(files) == 0 {
+-		return false, moved, nil
++		return held, moved, nil
+ 	}
+ 	res, err := f.Commit(files, "lym: reconcile config for build "+revision, nil, fabricengine.SyncOptions{})
+ 	if err != nil {
+@@ -457,35 +478,62 @@ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision st
+ 		}
+ 		return false, nil, failRestoringConfig(prior, &WorktreeError{Worktree: w.Path, Err: err})
+ 	}
+-	return false, moved, nil
++	return held, moved, nil
+ }
+ 
+ // carryMovedRunSettings moves the old keys of the run_settings held by the entries of the board at boardDir.
+ // It also renames a renamed beam.pull_request or beam.autonomy value there.
+ // Every later seed of the entry would refuse such a value.
++// In the same write it renames an older build's value in each entry's account field, run_settings or not:
++// default to auto, and an account number from 1 to 26 to the letter at that position.
++// A number whose letter the hub's account letter list lacks stays.
++// So does every number while the board file holding that list has uncommitted changes.
++// The carry is then reported skipped, so a later walk renames it.
+ // It mails the hub's orch one line of what it moved and renamed.
+ // A failed read or write is logged and reported as skipped, so the next walk tries again.
+ func carryMovedRunSettings(boardDir, label string, hooks walkHooks) (skipped bool) {
+-	lines, err := boardengine.RewriteRunSettings(boardDir, func(_ string, settings map[string]any) (map[string]any, []string, error) {
+-		settings, moved, err := configreg.MoveRunSettings(settings)
+-		if err != nil {
+-			return nil, nil, err
++	letters, holdNumbers, err := accountLettersForRename(boardDir)
++	if err != nil {
++		logger.Warn("hubreconcile: the board entries' run_settings and account fields were not carried, since the hub's account letter list does not read", "board", boardDir, "error", err,
++			"way_forward", "fix the cause the error names; the next verb that loads a reconciled config retries the carry")
++		return true
++	}
++	held := false
++	lines, err := boardengine.RewriteEntrySettings(boardDir, func(_ string, entry boardengine.EntrySettings) (boardengine.EntrySettings, []string, error) {
++		var changes []string
++		if len(entry.RunSettings) > 0 {
++			settings, moved, err := configreg.MoveRunSettings(entry.RunSettings)
++			if err != nil {
++				return boardengine.EntrySettings{}, nil, err
++			}
++			settings, renamed := dobbyengine.RenameRunSettingsValues(settings)
++			entry.RunSettings = settings
++			changes = append(moved, renamed...)
+ 		}
+-		settings, renamed := dobbyengine.RenameRunSettingsValues(settings)
+-		return settings, append(moved, renamed...), nil
++		account, line, accountHeld := dobbyengine.RenameEntryAccount(entry.Account, letters, holdNumbers)
++		held = held || accountHeld
++		if line != "" {
++			entry.Account = account
++			changes = append(changes, line)
++		}
++		return entry, changes, nil
+ 	}, hooks.afterRunSettingsCarrySave)
+ 	if err != nil {
+ 		logger.Warn("hubreconcile: the board entries' run_settings were not carried to their new key names and values", "board", boardDir, "error", err,
+ 			"way_forward", "fix the cause the error names; the next verb that loads a reconciled config retries the carry")
+ 		return true
+ 	}
++	if held {
++		logger.Info("hubreconcile: an account number in a board entry's account field keeps its value until the hub's committed account letter list holds its letter",
++			"board", boardDir, "list", accountLettersKeyName, "letters", letters, "list_uncommitted", holdNumbers)
++	}
+ 	if len(lines) == 0 {
+-		return false
++		return held
+ 	}
+-	line := fmt.Sprintf("%s lym build %s moved the board entries' run_settings keys to their new names and renamed their retired values: %s", noticePrefix, label, strings.Join(lines, "; "))
++	line := fmt.Sprintf("%s lym build %s moved the board entries' run_settings keys to their new names and renamed their retired values, account fields included: %s", noticePrefix, label, strings.Join(lines, "; "))
+ 	logger.Info("hubreconcile: the board entries' run_settings were carried to their new keys and values", "board", boardDir, "lines", lines)
+ 	mailOrch(boardDir, line)
+-	return false
++	return held
+ }
+ 
+ // notifyMovedKeys logs the lines of the old config keys a walk moved to their new names and the values it renamed.
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index c0f4a2587..db337d75d 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -199,7 +199,7 @@ Rule: Writing a hub base file, from any package: only the units the hub tuned, n
+ ## Config reinterpretation
+ 
+ Rule: Changing a hub config value's meaning: a binary carries a `configreg.Reinterpretation` on its module that rewrites the value to its old meaning, moves a value the hub pinned only by holding a whole per-name entry forward to the new template default and reports each move, or flags it with a way forward; only `hubreconcile`'s walk applies it, once per hub behind its board marker, and mails the prime orch. Moving a key ships a move table on the module's `ConfigSpec`, which `configsync` applies on every reconcile and `hubreconcile`'s walk carries to the board's `run_settings`.
+-A table may move a key across modules: it runs ahead of every module's own move and prune in the same reconciles, and a retired module's hub base file stays as a header-only stub until the operator's `lym config reconcile --layer default --apply`. A value no layer admits any more is renamed in the board's `run_settings` by that walk too, on every walk, with no marker, and in each walked worktree's own tracked file, committed with that worktree's reconcile. The per-task beam settings that the hub's default `beam.yaml` still holds are handled by `hubreconcile`'s own walk step on every walk, with no marker, as the per-task section describes.
++A table may move a key across modules: it runs ahead of every module's own move and prune in the same reconciles, and a retired module's hub base file stays as a header-only stub until the operator's `lym config reconcile --layer default --apply`. A value no layer admits any more is renamed in the board's `run_settings` by that walk too, on every walk, with no marker, and in each walked worktree's own tracked file, committed with that worktree's reconcile. The same value-rename step renames an older build's account value, `default` to `auto` and a number 1 to 26 to its letter, in each walked worktree's `beam.yaml` and in every board entry's `account` field, committed with the step's `run_settings` rename; on a hub that sets `claude.account_letters`, the hub-wide step first adds each letter those renames write, and a rename whose letter the committed list lacks waits for a later walk, as does every number rename while the board's `claude.yaml` has uncommitted changes. No machine file is touched. The per-task beam settings that the hub's default `beam.yaml` still holds are handled by `hubreconcile`'s own walk step on every walk, with no marker, as the per-task section describes.
+ 
+ A hub pins a value only by holding a whole per-name entry when it tuned another key of that entry, such as a gate key's tiers.
+ The entry then carries the template's old value of every other key with it, and the template's new default never reaches it.
