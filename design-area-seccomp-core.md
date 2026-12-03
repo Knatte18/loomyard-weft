@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-area-seccomp-core.md)
 
-Depends on: [`seedchild-named-module-overrides`](design-seedchild-named-module-overrides.md), [`launch-waits-account-room`](design-launch-waits-account-room.md)
+Depends on: [`launch-waits-account-room`](design-launch-waits-account-room.md)
 
 Builds Stage 1 of P7's decision record: D1 to D7, D9 to D12, D16 and D17's remaining backgrounds (D14 step 2).
 
