@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "7bd02e18ae04d515508eb7498bb1c517",
+    "sessionId": "3fe8b890-fb8a-4059-9951-a139f34a3c2a",
+    "engine": "claude",
+    "spawnedAt": "2026-12-03T15:17:25Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/fabric-slug-and-broad-tests/.lym/shuttle/a807e6650a86870cae3f6f912a4e1235",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/fabric-slug-and-broad-tests/.lym/shuttle/a807e6650a86870cae3f6f912a4e1235/events.jsonl",
+    "eventsOffset": 2167,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/fabric-slug-and-broad-tests/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/fabric-slug-and-broad-tests/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-03T15:19:44Z",
+    "verdict": "passed"
+  }
+]

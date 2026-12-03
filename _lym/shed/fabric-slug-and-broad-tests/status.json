@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-03T14:48:20Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-slug-and-broad-tests/_lym/landing/summary.md",
+      "at": "2026-12-03T15:23:23Z",
+      "started_at": "2026-12-03T14:48:20Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-03T15:17:18.021292551Z",
+          "end": "2026-12-03T15:17:18.041223447Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-03T15:17:18.119902295Z",
+          "end": "2026-12-03T15:20:39.290536794Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-03T15:20:39.789062956Z",
+          "end": "2026-12-03T15:23:20.818305114Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-03T15:23:21.249685228Z",
+          "end": "2026-12-03T15:23:21.419974629Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-03T15:23:21.500284969Z",
+          "end": "2026-12-03T15:23:21.500522834Z"
+        }
+      ]
     }
   ],
   "product": {
