@@ -44,6 +44,30 @@ No `lym` run, pair or board entry is made for the one-shot attempts.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): Study worktrees outside the hub
+
+Decision: Create the six plain git worktrees (one-shot and landed per task) under /home/knatte/Code/one-shot-comparison-study/, edit and build in them, and remove each with git worktree remove and its branch when the study is done, before the report is committed.
+
+Rationale: A worktree or build under .scratch is forbidden and fails; a directory outside the hub keeps the study off the hub's own worktrees.
+
+### Added after Discussion (parent, 2026-12-03): Measurement calls capped at 15
+
+Decision: Run lym gate test --tier 2 --host local -C <worktree> <packages> in the foreground, one at a time: per task one on the one-shot result, one on the landed result and one with the landed tests laid over the one-shot result, 9 in all, plus at most 6 reruns of a call that fails for a reason outside the figure; 15 at most.
+
+Rationale: Three tasks by three comparisons is the study's design; the rerun cap bounds flakes under the machine's load.
+
+### Added after Discussion (parent, 2026-12-03): One-shot subagents may run tests
+
+Decision: Each of the three one-shot subagents may run lym gate test --tier 0, 1 or 2 --host local -C <its worktree> <packages> in the foreground, at most 15 calls each, and its brief carries the gate rule with the Bash timeout 3600000.
+
+Rationale: A one-shot agent that cannot test is not the comparison the study asks for.
+
+### Added after Discussion (parent, 2026-12-03): Subagent models, efforts and briefs
+
+Decision: One-shot subagents run opus at effort medium; the blind review runs opus at effort high, as the record says. None of the six briefs names a scribe skill. The one-shot brief is the board body plus the worktree path, how to run tests, and that it reads no git history or refs beyond its checked-out commit and no other directory; the writer checks each one-shot transcript for reads of the landed result.
+
+Rationale: The record's review effort stands over the hub default for this study; house skills would steer the one-shot and the review away from a plain baseline.
+
 ## Constraints
 
 ## Auto-mode assumptions
