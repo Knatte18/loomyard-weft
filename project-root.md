@@ -24,13 +24,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **loomcli: broad flow tests in place of narrow ones**<br>• Cut internal/loomcli tier1 time with fabricengine-style broad tests, measured before and after | [`broad-tests-loomcli`](design-broad-tests-loomcli.md) | darn |  | 1 |  | 21m<br>21m | loom, testkit |
 
-## Draft (3)
+## Draft (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T17 | `draft` **reedengine: broad flow tests in place of narrow ones** | [`broad-tests-reedengine`](design-broad-tests-reedengine.md) | darn | T2<br>T4<br>T9 |  |  | 0m<br>0m | testkit, reed |
 | T18 | `draft` **reedcli: broad flow tests in place of narrow ones** | [`broad-tests-reedcli`](design-broad-tests-reedcli.md) | darn | T2<br>T4<br>T9 |  |  | 0m<br>0m | testkit, reed |
 | T19 | `draft` **fabriccli: broad flow tests in place of narrow ones** | [`broad-tests-fabriccli`](design-broad-tests-fabriccli.md) | darn | T2<br>T4<br>T25 |  |  | 0m<br>0m | testkit, fabric |
+| T20 | `draft` **pairteardown: broad flow tests in place of narrow ones** | [`broad-tests-pairteardown`](design-broad-tests-pairteardown.md) | darn | T2<br>T4<br>T7 |  |  | 0m<br>0m | testkit, fabric |
 
 ## Research (2)
 
