@@ -1,6 +1,6 @@
 # Issue-read tests run against real GitHub
 
-`intake-github-real-reads` · Task · enhancement, board, testkit · running · Describe
+`intake-github-real-reads` · Task · enhancement, board, testkit · running · PR-Review
 
 ## Seen (2026-12-03)
 
