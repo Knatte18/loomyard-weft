@@ -1,12 +1,12 @@
 {
   "current_producer": "Run-Shed",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "battenshed: Run-Shed: spawn inner shed run (resuming this run retries the spawn): exit status 1: {\"error\":\"loom: driver did not take its driver lock; see /home/knatte/Code/loomyard-LYMHUB/production-file-size-cap/.lym/loom/driver.log for why the driver exited; way forward: lym loom start\",\"ok\":false}",
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
     "last": "Open-IDE → skipped",
-    "wait": ""
+    "wait": "battenshed: Run-Shed: spawn inner shed run (resuming this run retries the spawn): exit status 1: {\"error\":\"loom: driver did not take its driver lock; see /home/knatte/Code/loomyard-LYMHUB/production-file-size-cap/.lym/loom/driver.log for why the driver exited; way forward: lym loom start\",\"ok\":false}"
   },
   "history": [
     {
