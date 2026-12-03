@@ -1,6 +1,6 @@
 # Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins
 
-`usage-limit-recording` · Task · enhancement, claude, gate, testkit · running · Friction-Reflect
+`usage-limit-recording` · Task · enhancement, claude, gate, testkit · done
 
 ## Seen (2026-12-01)
 
