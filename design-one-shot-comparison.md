@@ -1,6 +1,6 @@
 # Study: one-shot agent against LoomYard on three landed tasks
 
-`one-shot-comparison` · Task · research, docs · draft
+`one-shot-comparison` · Task · research, docs
 
 ## Why
 

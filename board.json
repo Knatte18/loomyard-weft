@@ -872,9 +872,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Why\n\nAn outside review asked what LoomYard's review rounds and gates buy over a one-shot agent, and no figure answers it.\nA one-shot agent lands what its first pass wrote; what LoomYard's rows fixed before landing is a floor on what one-shot would have shipped.\n\n## Study\n\nFrom the records of runs landed on this hub, count per run:\n\n- the review findings fixed before landing, by row (Plan review, Code-Review, PR-Review) and by severity as the review recorded it;\n- the gate failures fixed before landing, by gate and tier, red-first excluded;\n- the escaped bugs: later commits that fix a bug, whose changed lines `git blame` traces to a commit carrying a `Lym-Landing:` trailer.\n  Each counted escape names the fixing commit, the landing it traces to and why the fix counts as a bug fix.\n\nReport the medians and totals, and the escaped bugs per landed run, in `docs/research/` with a line in its index.\nState plainly what the counts cannot show: a finding fixed is not proof a one-shot agent would have made the same mistake.\nThis study leaves halt counts out; `stop-classes-remeasure` covers those.\n\n## Cap\n\nThe runs landed on this hub from 2026-11-15 onward, at most 40, read from their records; no run is re-run and no agent is spawned for it.\nThe escaped-bug search covers commits on `main` up to the study's start.\nThe report names the window it read.\n",
-      "status": "draft",
       "created": "2026-12-03T10:49:34Z",
       "revised": "2026-12-03T10:49:34Z",
+      "released": "2026-12-03T10:49:37Z",
       "profile": "docs"
     },
     {
@@ -893,9 +893,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Why\n\nMany Claude users work one-shot: one agent, one prompt, no review, no iteration and no mechanical gates, and they say it works well.\nLoomYard has no figure on what its recipes give over that.\nThis study measures it on tasks LoomYard has already landed, under controlled conditions.\n\n## Study\n\nPick three code tasks landed on this hub from 2026-11-20 on, by their landing diff's changed lines:\none under 200, one from 200 to 800, and one over 800.\nLeave out docs-only tasks, renames and research tasks.\nThe report names each task and why it was picked.\n\nFor each task:\n\n1. Check out the landing's parent commit in a plain git worktree the study creates with `git worktree add` under `.scratch/`, and removes when done.\n2. One-shot: one Claude subagent, model `claude-opus-5-5` at its default effort, gets the task's board body as it stood at release,\n   the way a user would write the prompt, and works in that worktree once, with no follow-up prompt.\n   It may write and run its own tests.\n   No review, no second pass, no fix of its output by the study.\n3. Measure the one-shot result and the landed result the same way:\n   - the landed run's own added and changed tests, applied to the one-shot result as hidden tests: how many pass;\n   - the hub's tests at tier 2 and below on the packages each diff touches: pass or fail per package;\n   - one blind review: a fresh subagent, model `claude-opus-5-5`, effort high, reads the task body and both diffs,\n     labelled X and Y in an order the study draws at random and records, and lists the defects of each by severity\n     without knowing which came from where;\n   - the changed lines, wall time and token spend of each, with LoomYard's spend read from the run's records.\n\nReport each task's figures side by side in `docs/research/` with a line in its index,\nand say where one-shot was as good, and where it was worse and by how much.\nState the limits: three tasks, one one-shot attempt each, and one reviewer.\n\n## Cap\n\nThree tasks; one one-shot attempt per task; one blind review per task.\nThat is three one-shot subagents and three review subagents in all, and no more.\nNo `lym` run, pair or board entry is made for the one-shot attempts.\n",
-      "status": "draft",
       "created": "2026-12-03T10:49:36Z",
       "revised": "2026-12-03T10:49:36Z",
+      "released": "2026-12-03T10:49:38Z",
       "profile": "docs"
     }
   ],
