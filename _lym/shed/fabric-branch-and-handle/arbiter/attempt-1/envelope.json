@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at round 1, below the hard cap, with no BLOCKING findings, no refusal and no red live gate.\nThe task's scope is closed, so both decision findings were ruled against the board entry and the record and handed to round 2's fixer with --in-scope.\nF8 (no git process count): the board entry's measurement asks for \"CPU-seconds and git process count\" before and after.\nThe record's added decision already lays down how the six calls are taken: the installed lym and a build of the task branch, each run three times in the foreground.\nSo the count is in scope. The fixer adds a git process column for the same six calls, counted for example with strace -f -e trace=execve -c, and follows that decision's build and cleanup rules.\nF11 (a colleague branch knut/\u003cslug\u003e reads as the pair's own): confirmed at internal/fabricengine/remove.go:487.\nThere slugOfBranch trims a foreign branch through its last slash, so inspectPair skips the slug's own branches and the colleague branch gets the origin delete hand-over.\nThe board entry says the removal deletes the slug's own branches whatever branch is checked out, and never deletes a code branch the pair did not make.\nSo the entry asks for the distinction, which F11's second option builds in inspectPair.\nThe round's other findings (F1-F7, F9, F10, F12, F13) are reported fixed by the fixer and converging, so another round re-reviews them.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue fabric-branch-and-handle --in-scope F8 --in-scope F11"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/fabric-branch-and-handle/_lym/shed/fabric-branch-and-handle/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/fabric-branch-and-handle/_lym/shed/fabric-branch-and-handle/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step fabric-branch-and-handle --until-stop --arbiter-attempt 1"
+}
