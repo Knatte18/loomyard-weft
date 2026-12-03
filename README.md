@@ -18,8 +18,8 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 36% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 48% |
-| `B [2]` | 5h 6% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 84% · 7d 25% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 38% |
+| `A [1]` | 5h absent · 7d 36% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 50% |
+| `B [2]` | 5h 6% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 83% · 7d 25% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 38% |
 | Fresh session's account | `A [1]`: admits the session; total 0.44: weekly_spend 0.44 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -39,7 +39,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **One rolling event record per hub in Bolt, written by every board write and every replay loss** | [`hub-event-record`](design-hub-event-record.md)<br>[Sketch](decision-hub-event-record.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 19h<br>19h | fabric, board, batten, dobby, report, cwd, testkit, pattern |
+| T8 | **One rolling event record per hub in Bolt, written by every board write and every replay loss** | [`hub-event-record`](design-hub-event-record.md)<br>[Sketch](decision-hub-event-record.md) | darn · solid | Describe | neve | `A [1]` | 19h<br>19h | fabric, board, batten, dobby, report, cwd, testkit, pattern |
 
 ### Layer A (2)
 
@@ -77,7 +77,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 1d<br>38m | tools |
+| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 1d<br>39m | tools |
 
 ## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (2)
 
@@ -103,7 +103,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **README account rows: one line per window, short** | [`readme-account-two-lines`](design-readme-account-two-lines.md) | sampler | Sampler-Session | neve | `B [2]` | 29m<br>29m | board, claude |
+| T3 | **README account rows: one line per window, short** | [`readme-account-two-lines`](design-readme-account-two-lines.md) | sampler | Sampler-Session | neve | `B [2]` | 30m<br>30m | board, claude |
 | T18 | **Study: one-shot agent against LoomYard on three landed tasks** | [`one-shot-comparison`](design-one-shot-comparison.md) | darn · docs | Darn-Write | neve | `A [1]` | 2h<br>2h | docs |
 
 ### Layer A (1)
