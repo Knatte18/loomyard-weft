@@ -1,12 +1,12 @@
 {
   "current_producer": "Darn-Write",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "gate did not pass after 3 attempts; findings: /home/knatte/Code/loomyard-LYMHUB/farm-language-seam/.lym/shed/farm-language-seam/gate-findings/Darn-Write.md; way forward: run \"lym loom resume\" in the task worktree, which re-spawns Darn-Write with a fresh verify budget",
   "pause_requested": false,
   "activity": {
     "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
-    "wait": ""
+    "last": "Darn-Write → stuck",
+    "wait": "gate did not pass after 3 attempts; findings: /home/knatte/Code/loomyard-LYMHUB/farm-language-seam/.lym/shed/farm-language-seam/gate-findings/Darn-Write.md; way forward: run \"lym loom resume\" in the task worktree, which re-spawns Darn-Write with a fresh verify budget"
   },
   "history": [
     {
@@ -43,6 +43,84 @@
       "output": "",
       "at": "2026-12-03T11:07:18Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-language-seam/_lym/landing/summary.md",
+      "at": "2026-12-03T12:32:57Z",
+      "started_at": "2026-12-03T11:07:18Z",
+      "gate_attempts": 3,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-03T11:27:42.270546267Z",
+          "end": "2026-12-03T11:27:42.286293126Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-03T11:39:33.65629553Z",
+          "end": "2026-12-03T11:39:33.676852347Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-03T11:55:35.86468005Z",
+          "end": "2026-12-03T11:55:35.878393608Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-03T12:02:44.228685225Z",
+          "end": "2026-12-03T12:02:44.255346769Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-03T11:27:42.367300393Z",
+          "end": "2026-12-03T11:39:10.829122868Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-03T11:39:11.759046919Z",
+          "end": "2026-12-03T11:39:33.13919065Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-03T11:39:33.793637346Z",
+          "end": "2026-12-03T11:45:59.904941398Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-03T11:46:00.530005027Z",
+          "end": "2026-12-03T11:55:35.626215282Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-03T11:55:35.932611781Z",
+          "end": "2026-12-03T12:00:39.754798523Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-03T12:00:40.745157775Z",
+          "end": "2026-12-03T12:02:43.964897734Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-03T12:02:44.385815595Z",
+          "end": "2026-12-03T12:32:56.348581569Z"
+        }
+      ],
+      "budget_exempt": true,
+      "stuck_cause": "gate-attempts"
     }
   ],
   "product": {
