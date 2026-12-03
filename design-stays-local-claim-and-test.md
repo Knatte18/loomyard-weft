@@ -2,6 +2,8 @@
 
 `stays-local-claim-and-test` · Task · bug, gate, farm · draft
 
+Depends on: [`gate-findings-name-farm-host`](design-gate-findings-name-farm-host.md), [`cold-fixer-comment-lint-blind`](design-cold-fixer-comment-lint-blind.md)
+
 ## Seen (2026-12-03, landing of farm-host-silent-local)
 
 The run's Code-Review ended on an accepted circling decision with two MEDIUM findings open:
