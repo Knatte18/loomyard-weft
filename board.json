@@ -545,7 +545,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`orch-resume-no-run-dir` made the resuming start's own orphan sweep spare the orch's recorded run directory.\nAnother start's sweep can still remove it first, for example after `lym orch stop` removes the strand while the run still reads running;\nthe resume then picks an account afresh.\n\n## Idea\n\nKeep the directory until the resume: `stopOrch` (`internal/orchcli/stop.go`) marks the orch run stopped and interrupted through shuttle,\nso the stopped-and-resumable keep in `sweepOrphans` (`rundir.go`, the `runOutcomeStopped` branch) spares it.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-03T07:46:53Z",
       "revised": "2026-12-03T10:45:08Z",
       "released": "2026-12-03T10:45:09Z",
