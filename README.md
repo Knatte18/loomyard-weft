@@ -141,7 +141,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Issue-read tests drop their hand-written GitHub servers**<br>• intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them | [`intake-github-stand-ins`](design-intake-github-stand-ins.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 12h<br>22m | board, testkit |
 | T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 13h<br>22m | fabric, shuttle, gate |
-| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | starting · Seed-IDE | neve |  | 25m<br>19m | orch |
+| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | starting · Open-IDE | neve |  | 25m<br>19m | orch |
 | T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>18h | claude, gate, testkit |
 
 ### Layer A (2)
