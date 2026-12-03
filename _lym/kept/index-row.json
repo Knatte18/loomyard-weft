@@ -1,0 +1,17 @@
+{
+  "slug": "dobby-reserve-kind-model",
+  "handle": "T7",
+  "title": "Dobby reservations carry the first row kind and model, and D10 matches the code",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bfe53577139c1c1aa3a8fb5b0586690d919c9333",
+  "landing_time": "2026-12-03T09:41:06Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
