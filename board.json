@@ -474,26 +474,6 @@
       "revised": "2026-12-03T07:23:50Z"
     },
     {
-      "id": 2196,
-      "handle": "P1",
-      "slug": "kde-windows",
-      "title": "KDE windows: lym windows open on their desktop and tile predictably",
-      "kind": "project",
-      "labels": [
-        "enhancement",
-        "desktop",
-        "termwindow"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Window placement on KDE Plasma: open straight on the target desktop, and a clear tiling rule",
-      "body": "",
-      "created": "2026-12-03T08:10:03Z",
-      "revised": "2026-12-03T08:10:03Z",
-      "lane": "fast"
-    },
-    {
       "id": 2200,
       "handle": "E3",
       "slug": "usage-limit-corpus-real",
