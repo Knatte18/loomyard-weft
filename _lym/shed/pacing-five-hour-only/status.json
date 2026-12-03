@@ -1,12 +1,11 @@
 {
-  "current_producer": "Land",
+  "current_producer": "Worktree-Teardown",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Land",
-    "last": "Land → stuck",
+    "now": "Worktree-Teardown",
+    "last": "Land → done",
     "wait": ""
   },
   "history": [
@@ -100,6 +99,15 @@
       "settle": "orch",
       "halts_at_row": 1,
       "halt": "Land/20261203T085332.210664666Z-1"
+    },
+    {
+      "producer": "Land",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-03T08:54:22Z",
+      "started_at": "2026-12-03T08:54:13Z",
+      "by": "shed",
+      "machine": "neve"
     }
   ]
 }
