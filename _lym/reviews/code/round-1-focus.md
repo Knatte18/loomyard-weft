@@ -1,0 +1,10 @@
+---
+round: 1
+focus:
+  - "Coverage of beam creation paths: the drop runs only in the pawl run's MarkBeam closure (internal/loomcli/pawlwiring.go). Trace `lym beam create` and every other caller of fabricengine.MarkBeam or other route that makes a pair a beam, and settle whether any leaves the parent's forked beam.account or beam.task_account in the new beam's beam.yaml, and whether account lookups between pair creation and the first mark read the forked values."
+  - "Operator-set keys: the board entry keeps a key the operator set for the beam. Settle whether anything can write beam.account or beam.task_account into a pair's worktree beam.yaml before its first mark (a verb, a create option, a hand edit, an adopted or re-created pair), so that dropForkedAccounts removes a value that was not a fork copy."
+  - "Partial failure and re-run: in dropForkedAccounts, follow a failure between configengine.Unset and CommitRecordsPaths, and between the commit and the mark. Settle whether a re-run of Beam-Up commits a drop left uncommitted, and what later steps do with a dirty records worktree."
+  - "The drop's mechanics: check what dobbyengine.OwnAccountFile and configengine.Unset do for the local override file, a missing beam.yaml, an unparsable one, a non-root anchor and the file's comments and other keys, and whether the commit takes only that file on the pair's records branch."
+  - "Landing and the config notice (internal/landingshed/finalize.go): settle whether the committed drop, or a key later set in the beam, can reach the parent's beam.yaml through any records merge or merge-parent path, as docs/reference/claude-accounts.md now claims it never does, and whether silencing both keys in the notice for every worktree is licensed by the board entry."
+  - "Claims and docs: check the statements in docs/reference/claude-accounts.md, the pawlengine docs and _lym/landing/summary.md (including the Merge danger door and blast radius, and the Root-Cause trailer) against the code, and whether any other doc describing Beam-Up, the beam mark or the landing notice is now stale."
+---
