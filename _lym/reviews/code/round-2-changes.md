@@ -1,0 +1,15 @@
+cmd/lym/filelength_test.go
+docs/overview.md
+internal/creelengine/deliver.go
+internal/creelengine/doc.go
+internal/loomcli/integration_driverbootstrap_test.go
+internal/loomcli/smoke_driverstrand_test.go
+internal/orchengine/state.go
+internal/orchengine/watcher.go
+internal/orchengine/watcher_test.go
+internal/shellguard/computedrm.go
+internal/shellguard/rows.go
+internal/shellguard/rows_integration_test.go
+internal/shuttlecli/smoke_paste_test.go
+internal/shuttleengine/claudeengine/testdata/settings-golden.json
+pattern/PATTERN-stencil-ownership.md
