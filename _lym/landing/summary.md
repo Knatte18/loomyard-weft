@@ -1,71 +1,70 @@
-# Remove a checked-out pair's own branches, keep others' landings
+# Remove all of a pair's own branches and keep other runs' landings
 
-## Removal after a checkout
+`fabric remove` now removes a pair's own slug branches after a checkout,
+a hand-over no longer resets another run's landing off the parent branch,
+and a run listing shares one set of repository handles across its origin and parent-branch reads.
 
-`fabric remove` read the pair's branches from the branch checked out at removal.
-After `fabric checkout` onto a colleague's branch it deleted only that branch and its records branch,
-and left the slug's own code branch and its records branch behind, locally and on origin.
+Closes #333
 
-The removal now reads the slug's own branch too, when the checked-out branch belongs to another slug.
-After the usual teardown it archives the slug's own records tip, unless the removal's own archive already took that tip.
-It then deletes the slug's own local records and code branches.
-The code branch goes through the same destructive gate as the task branch, so unlanded work keeps it and the result names why.
-The remote job gains a follow-up job, `TeardownJob.Then`, which the teardown child runs under the same lock after the main job succeeds.
-It deletes the slug's own records and code branches on origin.
-The checked-out branch is still deleted locally, as before, and never on origin: a colleague's pull-request branch stays.
-`RemoveResult` reports `own_branch`, `own_branch_kept_reason` and four new steps:
-`own_sibling_branch`, `own_task_branch`, `own_sibling_branch_on_origin` and `own_task_branch_on_origin`.
+## `fabric remove` after `fabric checkout`
 
-## A landing reset off the parent branch
+Removal read the pair's branches from whatever was checked out, so after a checkout it never touched the slug's own.
+Such a pair now also has:
 
-A hand-over resets the checked-out parent branch to its upstream when every commit beyond the upstream is the pair's own.
-It counted as its own every commit the pair's tip held beyond the upstream.
-A pair that had merged its parent in therefore held another run's unpushed landing commit,
-counted it as its own, and reset the parent off it.
-The hand-over now reads the parent's first-parent commits beyond the upstream.
-It leaves the branch alone when one of them carries a landing trailer naming another run.
+- the tip of the slug's own records branch tagged for the archive before anything is removed, where the removal archives;
+- the slug's own local records and code branches deleted, the code branch through the same gate as any task branch;
+- with `--remote`, a follow-up teardown job (`TeardownJob.Then`) that handles the slug's own branches on origin.
 
-The logs do not show which process reset the parent, so this is the confirmed path, not a proven match to the one incident.
-The run pusher's other reset path checks that the parent is ahead of origin by the dropped landing alone, immediately before it resets.
-It takes no lock between that check and the reset, so a landing made in that gap would still be lost.
-That path is left as it was.
+The code branch the pair stood on is deleted locally under the usual gate and never on origin,
+so a colleague's branch stays there.
+Its records branch goes as any pair's does.
+
+The result gains `own_branch`, `own_branch_kept_reason`, `own_sibling_branch_kept_reason` and new `steps` values.
+`TeardownJob` gains `then`, and `PendingTeardown` gains `then_weft_tip`, so the way forward pushes both archive tags.
+
+The checked-out branch counts as the slug's own when it is one of the slug's pair names,
+or when no pair name has a local branch and it ends in the slug under another prefix.
+One known limit: a pair made under an earlier prefix, beside a leftover local branch under a current pair name,
+reads as checked out on someone else's branch.
+Its code branch still goes through the unlanded-work gate, and is not deleted on origin.
+
+## Keeping another run's landing on the parent
+
+A hand-over reset the checked-out parent branch to its upstream when every commit beyond it counted as the pair's own.
+A pair that had merged its parent in therefore counted another run's unpushed landing as its own.
+The parent is now left alone when a first-parent commit beyond the upstream carries another run's landing trailer.
+
+The pusher's reset past a dropped landing is tightened too.
+`ResetParentToOrigin` takes the head the commits were judged at and refuses a branch that has moved since.
+`runpusher` runs it under the branch's parent lock.
+It makes one attempt at the lock and never waits:
+a busy lock records the push as held back, and a later pass judges the reset again.
 
 ## One repository handle per run listing
 
-A new `fabricengine.RepoHandles` holds one repository handle per directory and is safe for concurrent use.
-These functions now take it as their first argument and open their repositories through it:
-`OriginParentHoldsTaskWork`, `ParentHoldsTaskWork`, `OriginRunStatus`, `OriginRunRecordsFile`, `OriginCodeTip` and `FetchedTaskBranchOnOrigin`.
-`NewRunListing` makes one set for the whole listing, so each repository's objects are opened and indexed once for all its runs.
-A single `ReadRun` and every other caller pass a fresh set, which behaves as before.
+`fabricengine.RepoHandles` is a concurrency-safe set of repository handles, one per directory.
+`ParentHoldsTaskWork`, `OriginParentHoldsTaskWork`, `OriginRunStatus`, `OriginRunRecordsFile`,
+`OriginCodeTip` and `FetchedTaskBranchOnOrigin` now take the set; other callers pass a fresh one.
+`NewRunListing` creates one set and passes it to these reads, the park mark read from origin included,
+so they open each repository once for all the runs instead of once per read.
+The listing's other git reads, such as `HeadContains` and `CommittedParkMark`, still open their own.
 
-No improvement is shown.
-Three calls of `lym beam status -vv`, run from the prime under `/usr/bin/time -v`, gave these figures; all exited 0.
-The before calls used the installed binary, and the after calls a build of this branch.
+## To check by hand
 
-| Call | User CPU | Sys CPU | CPU total | Wall | Max RSS | Load average (1, 5, 15 min) |
-|---|---|---|---|---|---|---|
-| Before 1 | 0.64 s | 0.38 s | 1.02 s | 0.97 s | 118716 KB | 16.59 22.99 29.87 |
-| Before 2 | 0.72 s | 0.44 s | 1.16 s | 1.14 s | 116872 KB | 16.59 22.99 29.87 |
-| Before 3 | 0.83 s | 0.45 s | 1.28 s | 1.50 s | 121916 KB | 16.59 22.99 29.87 |
-| After 1 | 0.85 s | 0.47 s | 1.32 s | 1.40 s | 118780 KB | 34.15 25.65 28.43 |
-| After 2 | 0.78 s | 0.45 s | 1.23 s | 1.22 s | 120072 KB | 33.74 25.71 28.43 |
-| After 3 | 0.74 s | 0.40 s | 1.14 s | 1.16 s | 120788 KB | 33.74 25.71 28.43 |
-
-The two sets overlap, and the after calls ran at about twice the load, so they neither show nor rule out a saving.
-`/usr/bin/time` counts this process alone and not the git processes it starts.
-
-## Tests
-
-- `TestRemoval` gains rows for a pair standing on a colleague's branch:
-  the own records tip is tagged and both own branches deleted, and a tip the removal's own archive took is not tagged twice.
-  The job comparison is now `reflect.DeepEqual`, since the job holds a pointer.
-- `TestRemove_ArchivesTheRecordsTipAndTearsThePairDown` gains `AfterACheckoutOfAColleaguesBranch`.
-  It removes a pair with remote after a checkout and checks that the slug's own branches are gone on both sides,
-  and that the colleague's branch stands on origin.
-- `TestHandOverFlows` gains a row in which the pair's tip holds another run's landing, and the parent is left alone.
-- `TestOtherRunLandings` covers the new trailer read.
+- No valid before-and-after figure of a run listing was taken, neither CPU-seconds nor git process count.
+  `lym beam status -vv` was traced three times with the installed `lym`, built from `main` at `7c522b881`,
+  and three times with a build of this branch at `c425ab716`.
+  Each call started no git process and read no run:
+  with the prime's dobby live, the command reads the run list the dobby last wrote.
+  These calls therefore do not measure the change and show no improvement.
+  Measure a call that does read runs, on a hub with runs, with a binary from before the change and one from after,
+  taking CPU-seconds, git process count and machine load per call,
+  as `docs/research/hub-services-cpu-profile.md` took the first two.
+- Which process made the reset that removed a landing from `main` on 2026-11-30 is not established.
+  The hand-over and pusher changes close ways a reset could drop a landing, but neither is proven to match that incident,
+  so watch for a recurrence.
 
 ## Merge danger
 
-**Door:** two-way
+**Door:** one-way
 **Blast radius:** fabric
