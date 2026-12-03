@@ -37,3 +37,4 @@
 {"time":"2026-12-03T13:37:14.423649138Z","id":"9bb8b9aaca4a0233","machine":"neve","actor":"ly:orch","handle":"T20","slug":"broad-tests-pairteardown","kind":"board-write","what":"created T20 broad-tests-pairteardown (task)","why":""}
 {"time":"2026-12-03T13:37:15.684581164Z","id":"0e7d154de716819a","machine":"neve","actor":"ly:orch","handle":"T20","slug":"broad-tests-pairteardown","kind":"board-write","what":"changed T20 broad-tests-pairteardown: depends_on","why":""}
 {"time":"2026-12-03T13:37:17.308438185Z","id":"a4d6e23dc7d84e9b","machine":"neve","actor":"ly:orch","handle":"T21","slug":"broad-tests-hubreconcile","kind":"board-write","what":"created T21 broad-tests-hubreconcile (task)","why":""}
+{"time":"2026-12-03T13:37:18.877539179Z","id":"3e31664a03e8484e","machine":"neve","actor":"ly:orch","handle":"T21","slug":"broad-tests-hubreconcile","kind":"board-write","what":"changed T21 broad-tests-hubreconcile: depends_on","why":""}
