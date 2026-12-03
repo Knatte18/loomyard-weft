@@ -1,6 +1,6 @@
 # Open a lym window straight on its target KDE desktop
 
-`kwin-open-on-home-desktop` · Note · enhancement, desktop, termwindow
+`kwin-open-on-home-desktop` · Task · enhancement, desktop, termwindow · draft
 
 ## Seen (2026-12-03)
 

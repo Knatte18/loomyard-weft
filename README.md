@@ -18,18 +18,24 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 23% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 93% |
-| `B [2]` | 5h 9% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 90% · 7d 13% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 43% |
-| Fresh session's account | `A [1]`: admits the session; total 0.52: weekly_spend 0.52 × 1, window_room 0 × 1 |
+| `A [1]` | 5h absent · 7d 23% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 91% |
+| `B [2]` | 5h 9% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 69% · 7d 13% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 34% |
+| Fresh session's account | `B [2]`: admits the session; total 3.16: weekly_spend 0.57 × 1, window_room 2.58 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P1 KDE windows: lym windows open on their desktop and tile predictably](project-kde-windows.md) (0)
+## [P1 KDE windows: lym windows open on their desktop and tile predictably](project-kde-windows.md) (1)
 
 `kde-windows` · Age 0m · Lane `fast` · Owner `neve`
 
 Window placement on KDE Plasma: open straight on the target desktop, and a clear tiling rule
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | `draft` **Open a lym window straight on its target KDE desktop**<br>• Set the desktop at windowAdded instead of moving the window after it shows on the active desktop | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn |  |  |  | 2m<br>0m | desktop, termwindow |
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (3)
 
@@ -132,24 +138,19 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 | F3 |  | **Reach the Septim farm from away over a private network such as Tailscale**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) |  | 21h<br>21h | farm, docs |
 | F8 |  | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) |  | 21h<br>21h | farm, dotnet |
 
-## [P0 Root: entries under no project](project-root.md) (13)
+## [P0 Root: entries under no project](project-root.md) (12)
 
 Owner `neve`
 
-### Running (4)
+### Running (5)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) | darn · light | landing · Finalize | neve | `A [1]` | 11h<br>57m | fabric |
+| T1 | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) | darn · light | landing · Finalize | neve | `A [1]` | 11h<br>58m | fabric |
+| T2 | **Finalize reruns a leaked-process failure and its spent-attempts halt names what happened** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn · light | starting · Worktree-Create | neve |  | 28m<br>23m | landing, gate |
 | T4 | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 28m<br>23m | board, claude |
 | T5 | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 28m<br>23m | drift |
 | T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | landing · Finalize | neve | `A [1]` | 1d<br>18h | claude, gate, testkit |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Finalize reruns a leaked-process failure and its spent-attempts halt names what happened** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn · light |  | 1 |  | 28m<br>23m | landing, gate |
 
 ### Layer A (1)
 
@@ -169,14 +170,13 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) |  | 23m<br>23m | orch, shuttle |
 
-### Enhancements (4)
+### Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 54m<br>24m | board, testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 4d<br>15h | weaver |
-| E5 |  | **Open a lym window straight on its target KDE desktop**<br>• Set the desktop at windowAdded instead of moving the window after it shows on the active desktop | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) |  |  | 2m<br>2m | desktop, termwindow |
 
 ### Features (1)
 
