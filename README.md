@@ -20,7 +20,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 22% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 131% |
 | `B [2]` | 5h 1% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 49% · 7d 12% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 63% |
-| Fresh session's account | `B [2]`: admits the session; total 7.3: weekly_spend 0.58 × 1, window_room 6.72 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 7.31: weekly_spend 0.58 × 1, window_room 6.73 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -135,28 +135,28 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Owner `neve`
 
-### Running (4)
+### Running (5)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | landing · Finalize | neve | `A [1]` | 14h<br>37m | fabric, shuttle, gate |
 | T4 | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) | darn · light | starting · Worktree-Create | neve |  | 7m<br>2m | board, claude |
 | T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | landing · Finalize | neve | `A [1]` | 39m<br>34m | orch |
+| T9 | **claude-accounts reference matches per-session picks** | [`claude-accounts-doc-update`](design-claude-accounts-doc-update.md) | darn · docs | starting · Worktree-Create | neve |  | 2m<br>1m | docs, claude |
 | T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1d<br>18h | claude, gate, testkit |
 
-### Ready (2)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) | darn · light |  | 1 |  | 7m<br>2m | drift |
-| T9 | **claude-accounts reference matches per-session picks** | [`claude-accounts-doc-update`](design-claude-accounts-doc-update.md) | darn · docs |  | 2 |  | 2m<br>1m | docs, claude |
 
 ### Layer A (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) | darn · light | T24 |  |  | 10h<br>37m | fabric |
-| T2 | **Finalize reruns a leaked-process failure and its spent-attempts halt names what happened** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn · light | T3 |  |  | 7m<br>2m | landing, gate |
+| T2 | **Finalize reruns a leaked-process failure and its spent-attempts halt names what happened** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn · light | T3 |  |  | 8m<br>2m | landing, gate |
 | T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T17 |  |  | 39m<br>26m | dobby, claude |
 
 ### Research (1)

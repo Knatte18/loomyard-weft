@@ -1,6 +1,6 @@
 # claude-accounts reference matches per-session picks
 
-`claude-accounts-doc-update` · Task · enhancement, docs, claude
+`claude-accounts-doc-update` · Task · enhancement, docs, claude · starting · Worktree-Create
 
 ## Seen (2026-12-03)
 
