@@ -29,6 +29,12 @@ and no test seam reaches those durations.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): Leave for the gatecli timings
+
+Decision: The writer may run lym gate test --host local --tier 1 --no-carry ./internal/gatecli -- -count=1 three times on the base before any edit and three times on the finished branch, one at a time, plus at most one rerun of a call that fails for a reason outside the task. The change description gives each run's time and load average and the medians; the orch sets gatecli's package_budget_exempt row from them after landing.
+
+Rationale: The entry asks for before and after timings; package_budget_exempt is a hub-file guard key only the orch edits from the prime.
+
 ## Constraints
 
 ## Auto-mode assumptions
