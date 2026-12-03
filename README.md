@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 07:42 UTC; every age below is as of then.
+Rendered 2026-12-03 07:43 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -19,8 +19,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 21% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 107% |
-| `B [2]` | 5h 0% used, resets Dec 3 12:30 UTC, read 3m ago, forecast 0% · 7d 12% used, resets Dec 9 16:00 UTC, read 3m ago, forecast 12% |
-| New worktree's account | `B [2]`: no account with a login admits the session, and it ranks first of them though no rate is measured on it yet, and 4 sessions run or are reserved on it, the most an account without one takes; total 18.31: weekly_spend 0.58 × 1, window_room 17.73 × 1 |
+| `B [2]` | 5h 1% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 70% · 7d 12% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 84% |
+| Fresh session's account | `B [2]`: no account with a login admits the session, and it ranks first of them though seven_day forecasts 96.1% with the session, over the target of 85%; total 1.32: weekly_spend 0.58 × 1, window_room 0.75 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -33,7 +33,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | T6 |  |  | 19h<br>27m | orch, claude, shuttle |
+| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | T6 |  |  | 19h<br>28m | orch, claude, shuttle |
 
 ### Layer B (1)
 
@@ -72,7 +72,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **Every verb runs through the runner registry; runRule takes no runner map, and the engine runs git only through gitrepo outside destroy.go and housekeeping.go** | [`fabric-runners-rest`](design-fabric-runners-rest.md)<br>[Sketch](decision-fabric-runners-rest.md) | darn · solid | T24<br>T1 |  |  | 1d<br>29m | fabric |
+| T27 | **Every verb runs through the runner registry; runRule takes no runner map, and the engine runs git only through gitrepo outside destroy.go and housekeeping.go** | [`fabric-runners-rest`](design-fabric-runners-rest.md)<br>[Sketch](decision-fabric-runners-rest.md) | darn · solid | T24<br>T1 |  |  | 1d<br>30m | fabric |
 
 ### Layer C (1)
 
@@ -111,7 +111,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 1d<br>19h | tools |
+| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 1d<br>20h | tools |
 
 ## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (4)
 
@@ -140,8 +140,8 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Issue-read tests drop their hand-written GitHub servers**<br>• intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them | [`intake-github-stand-ins`](design-intake-github-stand-ins.md) | darn · solid | landing · Finalize | neve | `B [2]` | 12h<br>30m | board, testkit |
-| T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | Code-Bouncer | neve | `B [2]` | 14h<br>30m | fabric, shuttle, gate |
-| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 32m<br>27m | orch |
+| T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | Describe | neve | `B [2]` | 14h<br>30m | fabric, shuttle, gate |
+| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 33m<br>28m | orch |
 | T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>18h | claude, gate, testkit |
 
 ### Layer A (2)
@@ -149,7 +149,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) | darn · light | T24 |  |  | 10h<br>30m | fabric |
-| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T17 |  |  | 32m<br>19m | dobby, claude |
+| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T17 |  |  | 33m<br>20m | dobby, claude |
 
 ### Research (1)
 
@@ -161,21 +161,21 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Landing gate does not rerun a leaked-process package failure, so a flaky leak halts Finalize** | [`landing-rerun-leaked-process`](design-landing-rerun-leaked-process.md) |  | 0m<br>0m | landing, gate |
-| B2 |  | **Finalize spent-attempts halt reports an empty fixer commit range and blames a failure no fixer saw** | [`finalize-halt-fixer-range`](design-finalize-halt-fixer-range.md) |  | 0m<br>0m | landing |
-| B3 |  | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) |  | 0m<br>0m | board, claude |
-| B4 |  | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) |  | 0m<br>0m | drift |
+| B1 |  | **Landing gate does not rerun a leaked-process package failure, so a flaky leak halts Finalize** | [`landing-rerun-leaked-process`](design-landing-rerun-leaked-process.md) |  | 1m<br>1m | landing, gate |
+| B2 |  | **Finalize spent-attempts halt reports an empty fixer commit range and blames a failure no fixer saw** | [`finalize-halt-fixer-range`](design-finalize-halt-fixer-range.md) |  | 1m<br>1m | landing |
+| B3 |  | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) |  | 1m<br>1m | board, claude |
+| B4 |  | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) |  | 1m<br>1m | drift |
 
 ### Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
-| E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) | T3<br>T2 |  | 27m<br>12m | board, testkit |
+| E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) | T3<br>T2 |  | 27m<br>13m | board, testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 4d<br>14h | weaver |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) |  | 18m<br>18m | claude, shuttle |
+| F1 |  | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) |  | 19m<br>19m | claude, shuttle |
