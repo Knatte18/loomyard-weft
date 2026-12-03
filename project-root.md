@@ -23,7 +23,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | T17<br>T18<br>T12 |  |  | 27m<br>22m | docs, darn, stencil, pattern, board |
+| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | T17<br>T18<br>T12 |  |  | 27m<br>23m | docs, darn, stencil, pattern, board |
 
 ## Research (2)
 
