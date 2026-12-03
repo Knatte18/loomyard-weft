@@ -754,6 +754,25 @@
       "body": "## Idea (operator, 2026-12-03)\n\nReed's status line gets an autonomy button beside its `slack` and `away` buttons.\nIt shows the hub's `beam.autonomy` level and steps it on click, off, on and full,\nso the operator can turn on full autonomy in the evening with one click and walk away.\nA click writes the setting through `lym config beam`, as a hand edit would, so the change is committed and the orch sees it.\n",
       "created": "2026-12-03T11:48:32Z",
       "revised": "2026-12-03T11:48:32Z"
+    },
+    {
+      "id": 2219,
+      "handle": "B1",
+      "slug": "dobby-catchup-detached-head",
+      "title": "One run's detached HEAD stops the dobby's catch-up for the hub",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "dobby",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-03)\n\n`fabric-redesign-measure` checked out an older commit detached in its own code worktree for a before measurement, as its parent allowed.\nThe dobby's catch-up from origin then failed on that run's push (`gitrepo: HEAD is detached ... not on a branch`),\nand the dobby scheduled nothing for the whole hub until the run checked its branch out again.\n\n## Idea\n\nOne run's detached HEAD should not stop the dobby's catch-up for every other run.\nThe catch-up skips a run whose code worktree is detached, as it would a run with nothing to push,\nreports it once, and goes on scheduling; the push of that run waits until its branch is checked out again.\n",
+      "created": "2026-12-03T12:03:03Z",
+      "revised": "2026-12-03T12:03:03Z"
     }
   ],
   "prime_owner": "neve",
