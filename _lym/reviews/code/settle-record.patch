@@ -1,0 +1,114 @@
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 0905c35c8..dc4b49fd6 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -221,7 +221,8 @@ type testRequest struct {
+ 	tier0Base string
+ 	// copies is the --copies value: how many copies of the gate key's one tier run side by side; 0 is off.
+ 	copies int
+-	// host is the --host value, auto, local or farm; empty reads beam.gate_host.
++	// host is the --host value: auto, local or farm.
++	// Empty reads beam.gate_host in the hub's own worktree with the farm on, and places as auto elsewhere.
+ 	host string
+ 	// runsLive is set for a call whose every run, guard steps included, must start its tests:
+ 	// a --no-carry call, a --copies call and one whose gate key sets `gate.gates.<key>.reuse` to false.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 62b6cc020..2779f28c8 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -517,7 +517,8 @@
+ // A run that holds its slots never moves.
+ // A farm request carries the run time expected on the farm, which the farm's queue report shows other callers.
+ // Bound: with no farm up, or a tier that must stay local, the run acquires local slots exactly as with no farm.
+-// A call naming the farm in `--host`, or in `beam.gate_host` with the farm on, prints why each tier run stays local.
++// A call whose `--host` names the farm prints one line for each tier run a rule keeps on this machine, naming the rule.
++// So does a call with no `--host`, in the hub's own worktree with the farm on, whose `beam.gate_host` names the farm.
+ // A farm the listener lost less than `farmlisten.RedialGrace` ago is expected to dial again, so it is not yet down.
+ // A run that finds it so before it waits, or whose farm request fails while it is so, prints one line.
+ // It then reads the farm once a second until the farm is back or the grace has passed, and only then weighs the machines.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 3615897bd..e39d6733c 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -159,7 +159,8 @@ func farmBar(cfg gateslot.Config, run tierRun, e *execution) string {
+ 	return ""
+ }
+ 
+-// asksForFarm reports whether the call's --host names the farm, or the beam.gate_host it read while the farm was on does.
++// asksForFarm reports whether the call's --host or its beam.gate_host names the farm.
++// The setting counts only on a call with no --host, which reads it only in the hub's own worktree with the farm on.
+ // Such a call prints why a tier run stays on this machine, since its caller expects the farm.
+ func (e *execution) asksForFarm() bool {
+ 	return e.request.host == beamsetting.GateHostFarm || e.placeOn == beamsetting.GateHostFarm
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 97d51dc06..2b2e95c56 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -103,11 +103,25 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 		placeOn string
+ 		// noFarmTier sets the tier's farm key to false, which keeps its run off the farm.
+ 		noFarmTier bool
++		// hostFlag is the call's --host value.
++		hostFlag string
++		// farmDisabled sets gate.farm.enabled to false.
++		farmDisabled bool
++		// silent says stderr holds no line on why the run stays off the farm.
++		silent bool
+ 	}{
+ 		{
+ 			name: "a tier kept off the farm under a farm host says why", noFarm: true, noFarmTier: true, placeOn: beamsetting.GateHostFarm,
+ 			wantLine: "runs on this machine, not the farm: gate.tiers.tier6.farm is false", wantLocal: 1, wantRecords: []string{"passed"},
+ 		},
++		{
++			name: "a --host farm call with the farm disabled says why", noFarm: true, farmDisabled: true, hostFlag: beamsetting.GateHostFarm,
++			wantLine: "runs on this machine, not the farm: gate.farm.enabled is false", wantLocal: 1, wantRecords: []string{"passed"},
++		},
++		{
++			name: "a tier kept off the farm under an auto host stays silent", noFarm: true, noFarmTier: true, placeOn: beamsetting.GateHostAuto,
++			silent: true, wantLocal: 1, wantRecords: []string{"passed"},
++		},
+ 		{
+ 			name: "no farm up", noFarm: true,
+ 			wantLine: "not the farm: no farm is connected", wantLocal: 1, wantRecords: []string{"passed"},
+@@ -184,7 +198,7 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 				out: &out,
+ 				env: os.Environ(),
+ 				request: testRequest{
+-					root: rig.prime, stderr: &stderr,
++					root: rig.prime, stderr: &stderr, host: tt.hostFlag,
+ 					timeoutUnit: time.Minute, farmGrace: time.Minute, farmSetup: time.Minute,
+ 					samplePeriod: 50 * time.Millisecond, pipeWaitDelay: 200 * time.Millisecond,
+ 					phase: func(p runPhase) { phases = append(phases, strings.TrimSpace(p.String()+" "+p.Farm)) },
+@@ -193,7 +207,7 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 						Ended:   func(record gateslot.RunRecord) { ended = append(ended, record.Outcome) },
+ 					},
+ 				},
+-				cfg:        gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true, Listen: "127.0.0.1:1"}},
++				cfg:        gateslot.Config{Farm: gateslot.FarmConfig{Enabled: !tt.farmDisabled, Listen: "127.0.0.1:1"}},
+ 				location:   location,
+ 				pool:       pool,
+ 				priority:   gateslot.Priority(2),
+@@ -238,6 +252,9 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 			if !strings.Contains(stderr.String(), tt.wantLine) {
+ 				t.Errorf("stderr = %q; want a line holding %q", stderr.String(), tt.wantLine)
+ 			}
++			if tt.silent && strings.Contains(stderr.String(), "not the farm") {
++				t.Errorf("stderr = %q; want no line on why the run stays off the farm", stderr.String())
++			}
+ 			if executor.attempts != tt.wantLocal {
+ 				t.Errorf("local attempts = %d; want %d", executor.attempts, tt.wantLocal)
+ 			}
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 67c6e2179..3caab5259 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -492,7 +492,8 @@ type execution struct {
+ 	pool *gateslot.Pool
+ 	// inherited is whether an enclosing gate run's slot is held, so no tier acquires one.
+ 	inherited bool
+-	// placeOn is where the call's tier runs go: auto, local or farm, and empty, read as auto, while the farm is off.
++	// placeOn is where the call's tier runs go: auto, local or farm.
++	// It is empty, read as auto, unless the call runs in the hub's own worktree with the farm on.
+ 	placeOn   string
+ 	env       []string
+ 	runLogDir string
