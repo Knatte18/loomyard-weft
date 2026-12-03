@@ -1,0 +1,19 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "7deee195551972c669094d3a6ce1d41c4e1a6362",
+  "added_decisions": [
+    {
+      "title": "Timing runs and the farm test files",
+      "digest": "42294740665134417c8f847d33763b5c904675b83ad0b1c06027a770e7a4b77a"
+    },
+    {
+      "title": "The farm test files join the cut after farm-language-seam lands",
+      "digest": "eb8c41c8afd684a81f616e99ae5490c2734acfde4562e8d7f30c043de92b6268"
+    },
+    {
+      "title": "One non-timing gate run before the after runs",
+      "digest": "78ff0109a9028ac850701b4cdaa8917bfa5e56a5b7baa120fe5b6f509f73d5d6"
+    }
+  ]
+}
