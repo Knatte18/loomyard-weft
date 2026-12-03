@@ -489,13 +489,14 @@
       "id": 2217,
       "handle": "T8",
       "slug": "full-auto-orch-releases",
-      "title": "Under full autonomy the orch triages and releases bug fixes itself",
+      "title": "Instructions: under full autonomy the orch releases bug fixes itself; timed gate calls pin a host",
       "kind": "task",
       "labels": [
         "enhancement",
         "orch",
         "dobby",
-        "board"
+        "board",
+        "stencil"
       ],
       "issues": [],
       "recipe": "darn",
@@ -504,9 +505,9 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (2026-12-03)\n\nUnder `beam.autonomy: full` the orch still put the dobby's bug triage (B1, B2, B3) to the operator and waited for a release.\nThe operator: \"If you are in full auto, everything should happen in full auto. If you stop and ask for approval, it is not full auto.\"\nThe board policy holds that only the operator promotes and releases a task, and the role's full-autonomy rules do not lift that.\n\n## Idea\n\nUnder `full`, the orch triages the dobby's bug notes and promotes and releases them as darn tasks itself,\nbundling by package as the board policy says, and reports what it released afterwards.\nThe board policy and the orch's full-autonomy role say so, and the dobby's triage notice under `full` asks the orch to release, not to propose.\nLarger calls stay with the operator: motif or project work, design choices, and anything a severe halt covers.\n",
+      "body": "Darn bundle of instruction changes (operator, 2026-12-03: mix everything together for fewer runs).\n\n# Part: full-auto-orch-releases\n\n### Seen (2026-12-03)\n\nUnder `beam.autonomy: full` the orch still put the dobby's bug triage (B1, B2, B3) to the operator and waited for a release.\nThe operator: \"If you are in full auto, everything should happen in full auto. If you stop and ask for approval, it is not full auto.\"\nThe board policy holds that only the operator promotes and releases a task, and the role's full-autonomy rules do not lift that.\n\n### Idea\n\nUnder `full`, the orch triages the dobby's bug notes and promotes and releases them as darn tasks itself,\nbundling by package as the board policy says, and reports what it released afterwards.\nThe board policy and the orch's full-autonomy role say so, and the dobby's triage notice under `full` asks the orch to release, not to propose.\nLarger calls stay with the operator: motif or project work, design choices, and anything a severe halt covers.\n",
       "created": "2026-12-03T11:48:30Z",
-      "revised": "2026-12-03T13:36:43Z",
+      "revised": "2026-12-03T13:38:49Z",
       "released": "2026-12-03T13:37:35Z",
       "project": "fix-wave"
     },
@@ -710,55 +711,6 @@
       "project": "farm-dotnet-proof"
     },
     {
-      "id": 2235,
-      "handle": "T21",
-      "slug": "broad-tests-hubreconcile",
-      "title": "hubreconcile: broad flow tests in place of narrow ones",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit",
-        "reconcile"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "broad-tests-gatecli",
-        "broad-tests-loomcli"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n## Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n",
-      "created": "2026-12-03T13:37:16Z",
-      "revised": "2026-12-03T13:37:18Z",
-      "released": "2026-12-03T13:37:47Z"
-    },
-    {
-      "id": 2236,
-      "handle": "T22",
-      "slug": "broad-tests-farmlisten",
-      "title": "farmlisten: broad flow tests in place of narrow ones",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "broad-tests-gatecli",
-        "broad-tests-loomcli",
-        "farm-language-seam"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n## Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n",
-      "created": "2026-12-03T13:37:20Z",
-      "revised": "2026-12-03T13:37:21Z",
-      "released": "2026-12-03T13:37:49Z"
-    },
-    {
       "id": 2237,
       "handle": "T7",
       "slug": "fabric-slug-and-broad-tests",
@@ -803,6 +755,28 @@
       "created": "2026-12-03T11:48:32Z",
       "revised": "2026-12-03T13:38:46Z",
       "project": "fix-wave"
+    },
+    {
+      "id": 2239,
+      "handle": "T17",
+      "slug": "broad-tests-reconcile-farm",
+      "title": "hubreconcile and farmlisten: broad flow tests in place of narrow ones",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "testkit",
+        "reconcile",
+        "farm"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Darn bundle (operator, 2026-12-03: mix everything together for fewer runs).\nThe cut below applies to `internal/hubreconcile` and `internal/farmlisten`, one after the other.\n\n# Part: broad-tests-hubreconcile\n\n### Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n### Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n",
+      "status": "draft",
+      "created": "2026-12-03T13:37:16Z",
+      "revised": "2026-12-03T13:38:47Z"
     }
   ],
   "prime_owner": "neve",
