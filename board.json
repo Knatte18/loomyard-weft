@@ -571,13 +571,15 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "launch-waits-account-room"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, landing gate of reed-button-and-broad-tests)\n\n`internal/shuttleengine` `TestRun_Send_ConcurrentSendsTypeInSequence/a_send_beside_a_gated_re-prompt` failed, then passed on a second run of the same head.\n\n## Idea\n\nFind the timing the subtest depends on and make it deterministic.\n",
-      "status": "draft",
       "created": "2026-12-03T18:15:00Z",
-      "revised": "2026-12-03T18:23:36Z",
+      "revised": "2026-12-03T18:23:37Z",
+      "released": "2026-12-03T18:23:38Z",
       "profile": "light",
       "project": "fix-wave"
     },
