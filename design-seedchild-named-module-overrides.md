@@ -1,6 +1,6 @@
 # Seed-Child still replaces local overrides of modules the run settings name
 
-`seedchild-named-module-overrides` · Note · bug, batten, config
+`seedchild-named-module-overrides` · Task · bug, batten, config · draft
 
 ## Seen (2026-12-03, gate-report-drift-config-fixes Code-Bouncer round 2, finding F1, accepted at the hard cap)
 
