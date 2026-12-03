@@ -394,7 +394,7 @@
       "isolated": false,
       "brief": "",
       "body": "Darn bundle (operator, 2026-12-03: mix everything together for fewer runs).\nThe cut below applies to `internal/hubreconcile` and `internal/farmlisten`, one after the other.\n\n# Part: broad-tests-hubreconcile\n\n### Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n### Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-03T13:37:16Z",
       "revised": "2026-12-03T13:39:42Z",
       "released": "2026-12-03T13:39:47Z"
