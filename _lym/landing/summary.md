@@ -1,68 +1,53 @@
-# Fabric verbs run through the runner registry, git only through gitrepo
+# fabric: every verb runs through the runner registry
 
-The fabric engine runs each verb's rule through one runner per action kind,
-and it now runs git only through typed `internal/gitrepo` methods,
-with handles it opens once per run through the snapshot reader.
-What a verb leaves on disk and on origin, and its refusals, are meant to stay as they were.
+`runRule` no longer takes a runner map.
+It takes a `runEnv`, and every action kind a rule lists, but a wait, runs through the one `runnerRegistry`
+in `internal/fabricengine/runners.go`; `runRule` runs a wait itself.
+The per-verb steps structs, runner maps, `runnerSet`, `keepingLastError` and `keepingFirstError` are gone.
+Verbs whose rules list one git effect share its runner.
 
-## Every verb runs through the runner registry
+The engine also runs git only through typed `internal/gitrepo` methods,
+except for `destroy.go` (destructive calls and the helpers beside them) and `housekeeping.go` (`gc` and config writes).
+`gitrepo.New` is called only in the snapshot reader.
 
-- The verbs still on their own runner maps move onto the registry in `internal/fabricengine/runners.go`:
-  - pull, fast-forward, Bolt pull, hub pull and code-tip settle;
-  - commit, hand-over and records replay;
-  - merge and its lifecycle verbs, and the anchor change;
-  - the side push and the pair push's records landing.
-- A runner's facts come back on its outcome, and the rules read them there instead of from verb state a later read copied:
-  - a merge start's attempt and a conclude's commit;
-  - a content move's or an integration's commit;
-  - a commit's SHA, an archive's tag and replay's picks and applies.
-- Kinds that ran the same git effect merged:
-  - the merge's sync fast-forward is now `ActionUpstreamFastForward`, and `ActionFastForward` is gone;
-  - replay's set-aside tag is now a local `ActionTag`, and `ActionSetAsideTag` is gone.
-  `ActionMergeReset` stays a kind of its own: it is a forced gate over both sides with no advance record.
-- `runRule` takes the run's `*runEnv`. The runner-map type, `keepingLastError` and the per-verb runner maps are gone.
-  The registry is filled at init, since some of its runners run a rule of their own through it.
-- Some runners act on a handle the env carries:
-  - a pull, a commit or a merge on its pair;
-  - an anchor change on the change it holds;
-  - a side's push on that push, whose rejection retry and wait log need it.
-- The destructive runners, the merge reset and the restore of an anchor move's paths included, live in `destroy.go`.
+The git commands the engine runs, their order and their count may differ, and so may error message wording.
+What a verb leaves behind, its refusals by class, the error types and sentinels, the locks and the mutation record's entry kinds are meant to be unchanged.
+No file outside `internal/fabricengine`, `internal/fabriccore`, `internal/gitrepo` and `cmd/lym` changes.
 
-## The engine runs git only through gitrepo
+## Design decisions
 
-- Only `destroy.go`, for its destructive calls, and `housekeeping.go`, for `gc` and config writes, call `gitexec` to run git.
-  The rest of the engine still uses `gitexec`'s error predicates to classify errors.
-- The other git runs became typed `gitrepo` methods:
-  - clone, init, config, remote, branch and tag writes;
-  - blob, tree and commit-object writes, and an index build on a temporary index;
-  - patch reads, `worktree add` and `worktree repair`, a tag push, and a fetch that runs under an already-held remote-refs lock.
-  Each is listed in `gitrepoPinnedRunBoundMethods`.
-- `destroy.go` no longer parses `git status` text. Its dirtiness checks read typed status entries.
-- These calls moved into `destroy.go` because they can overwrite the index or working tree, or delete a ref:
-  - the fork's index steps;
-  - a held-records ref delete;
-  - a clean checkout, a branch switch, a new branch checked out from origin;
-  - an index unstage and `worktree prune`.
-- `gitrepo` gains no destructive or `gc` method.
+**Actions carry their runners' inputs.**
+`fabriccore.Action` gains the fields the moved runners need, and `fabriccore.Produced` gains the facts they return,
+so rules and verb results read them from the outcomes.
+Runners that act on a pair also get its handle through `runEnv`.
+`ActionFastForward` merges into `ActionUpstreamFastForward`, and `ActionSetAsideTag` into a local `ActionTag`.
 
-## Handles come from the reader
+**Handles come from the reader.**
+Reads, lock callbacks and runners that use one reader share one handle per directory.
+Helpers, ownership proofs and dirtiness declarations are now passed a reader or a handle.
+A reader is not safe for concurrent use, so a goroutine that reads beside its run builds its own.
+Sharing is per reader, not per process: some flows, the anchor change among them, build more than one.
+The exported `DropLocal` now takes the reader; it has no caller outside the engine.
 
-- `gitrepo.New` is called in one place in the engine: `(*snapshotReader).repo`, which opens one handle per directory.
-- Runners use the run's reader, a `Fabric` takes its two handles from a reader, and helpers take a handle or a reader from their caller.
-- An exported entry that no rule run reaches builds one reader for the call.
-- A goroutine that reads beside a run builds its own reader, since a reader is not safe for concurrent use.
-- No exported signature changed except `DropLocal`, which now takes a reader. Its only caller is in the engine.
+**Git output parsing leaves the engine.**
+The tracked-path dirtiness checks in `destroy.go` read `gitrepo`'s typed status instead of parsing porcelain text.
+`internal/gitrepo` gains typed methods for clone, init, config, branch, tag, worktree, object, index and commit writes, and for patch reads.
+None of them is destructive or runs `gc`.
+`FetchUnderHeldRemoteRefs` is a fetch that takes no remote-refs lock.
+It serves a caller that holds the lock, a fetch that writes no tracking ref,
+and the records probe's fetch into a throwaway clone that only its own call writes.
+The new methods that run git are added to the pinned list in `cmd/lym/gitrepoboundary_test.go`.
 
-## Review notes
+**`destroy.go` holds more than gated calls.**
+Worktree prune, index and ref rewrites, checkouts and switches that other files ran now sit there as helpers.
+Several run no gate check of their own and rely on git's refusal or on a precondition their comment states for the caller.
+`ResetHard` on a `gitrepo` handle is reached only from this file.
 
-- Git's commands may differ where a typed method replaced an inline call. Some inner error texts now carry a `gitrepo:` prefix.
-- Several archive-path error messages collapsed into one line.
-- A handle now lives for a whole run. If a directory were removed and re-cloned within one run, a later read could see the cached state of the old repository.
-  The clone flow reads a standing hub's records store only on a path that ends in a refusal.
-- Some exported reads that rule runs reach still build their own reader, such as `PathTracked` and `List`.
-  They are correct, but they do not share the run's handles.
-- `ProtectedBranchRefusal` still matches GitHub's refusal text inside a push error.
-  It is exported, and its callers are outside the engine's git boundary.
+**Guards and tests.**
+The remote-refs lock guard moves from `cmd/lym` to `internal/fabricengine/remoterefslock_test.go`.
+It now also flags every use of `FetchUnderHeldRemoteRefs` outside its allowlist, whose current entries each name one function.
+New tests cover a parent reset refused over a tracked change on a path it rewrites,
+and a records replay that keeps the commit of a run origin ended under a set-aside tag.
 
 ## Merge danger
 
