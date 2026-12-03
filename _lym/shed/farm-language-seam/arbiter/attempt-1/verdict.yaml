@@ -1,0 +1,22 @@
+verdict: hand-on
+reason: |-
+  The review escalated round 1 of Code-Bouncer with cause `decision` on one decision finding, F5 (MEDIUM, ledger key robustness-fixes-outside-board-entry).
+  F5 asks whether five robustness fixes belong in this task: the random token in the tied-child marker (fb465c4fa), starting the commands process without an inherited run marker (9e4cfc30d), the ETXTBSY probe retry (3931882cd), writableDiskDir in TestRunnerNamespacesAndMounts (62277fbb2) and RestartListener in farmkit (0b77d0fa0).
+  Neither the board entry nor the decision record asks for them. The board entry's Idea covers the language seam, .NET provision, the NuGet cache, package sending, the Windows-only tier marker and the Python shape. The record's one decision, "Warm .NET working tree split off", lists what the run holds: the protocol bump, the seam, the .NET provision, the NuGet cache and run env, and `farm: false`. None of the five is in that list.
+  So `--in-scope F5` has nothing in the record to back it. The task's scope closed at the first Code-Review round, so `lym loom decision add` would refuse to record a ruling, and F5 is not a bug entry's `No test seam` or `No bug fixed`.
+  The commit messages suggest the fixes address races that show up when the farm runs its own tests (a pid repeated across PID namespaces, ETXTBSY while an update binary is being written, a RAM-root tmpfs, a transient bind conflict). That is the "needed for this task's gate" ground F5 names, but it is a scope call and the files do not settle it.
+  The rest of the round: the BLOCKING finding F1 is closed by the verifier (387ead9a2, hubLanguages / cacheLayouts / scoperLanguages / prebuilds()). No BLOCKING ledger entry is open, the live gate is not red and every input was read. The fixer reports F2-F4 and F6-F17 fixed. Their ledger entries stay open until a later round re-reviews them; that includes F2 and F3, which are tagged design-wrong.
+  I made no commit and recorded nothing, because no call in this stop can be recorded under a closed scope.
+verbs: []
+question: |-
+  Code-Bouncer round 1 for farm-language-seam is waiting on decision finding F5. Neither the board entry nor the decision record covers it, so it needs your scope call.
+  F5: five robustness fixes are on the branch, and no goal point or record decision names them:
+  - fb465c4fa: a random token in the LYM_GATE_CHILD_ tied-child marker. This changes the marker every local gate run sets and sweeps.
+  - 9e4cfc30d: the farm runner's commands process starts without an inherited run marker.
+  - 3931882cd: the update probe is retried on ETXTBSY.
+  - 62277fbb2: TestRunnerNamespacesAndMounts asserts disk=read-only only where writableDiskDir finds a writable disk directory. F4 added a Loosened-Check trailer for it.
+  - 0b77d0fa0: farmkit's RestartListener restarts the update test's listener past a transient bind conflict.
+  The commit messages say each one fixes a race that shows up when the farm runs its own tests.
+  Option A: rule them in scope because this task's gate needed them on the farm. Then accept the round with `lym loom circling accept farm-language-seam` (no BLOCKING entry is open; F1 is closed), or continue so a fresh round re-reviews the fixer's F2/F3 fixes, which are still open design-wrong MEDIUM ledger entries.
+  Option B: split them into their own task, file it as a board note, and have them reverted here. That is a change past the fixer's write surface, so it needs a continue with an instruction, or your own revert.
+  Which do you choose?
