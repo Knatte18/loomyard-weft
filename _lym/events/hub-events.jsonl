@@ -104,3 +104,4 @@
 {"time":"2026-12-03T14:43:07.50424739Z","id":"472697b7ff1092cc","machine":"neve","actor":"ly:orch","slug":"drop-session-color","kind":"settle","what":"circling accept: Code-Bouncer round 2","why":""}
 {"time":"2026-12-03T14:43:09.99850232Z","id":"5f75d770e0759e0a","machine":"neve","actor":"ly:orch","slug":"drop-session-color","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-03T14:47:10.379619631Z","id":"820786933e005375","machine":"neve","actor":"ly:DOBBY","slug":"fabric-slug-and-broad-tests","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-03T14:47:10.596013412Z","id":"81207cd6307af009","machine":"neve","actor":"ly:DOBBY","slug":"reed-button-and-broad-tests","kind":"run-start","what":"started the run's first pass","why":""}
