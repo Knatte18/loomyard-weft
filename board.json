@@ -345,7 +345,7 @@
       "isolated": false,
       "brief": "The hub-event digest groups a merged note under its task and heads a gone entry by slug",
       "body": "## Seen (2026-12-03, a hand check of `lym report digest` after hub-event-writers landed)\n\n### A merged note shows as its own group\n\nThe orch folded notes into darn tasks with `lym board merge`, removing the notes and upserting a task under a new slug.\nThe digest shows each removed note as its own group beside the task that took it in,\nsuch as `fabric-colleague-branch-slug` beside `fabric-slug-and-broad-tests`.\nA rename joins its events into one group; a merge does not.\n\n### Reused handles head gone entries' groups\n\nThe digest heads a group for a removed or landed entry with the handle the entry held when its events were written.\nHandles are reused once an entry leaves the board, so one digest shows `T17` for both `broad-tests-reedengine` and `broad-tests-reconcile-farm`,\nand `T9` for both `reed-autonomy-button` and `reed-button-and-broad-tests`.\n\n## Fix\n\n- Have a merge's board-write event name the entry each removed slug was folded into,\n  and have the digest put a removed slug's events under that entry's group.\n- Show a handle only for an entry still open on the board, and head a gone entry's group by its slug alone.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-03T15:14:03Z",
       "revised": "2026-12-03T15:31:53Z",
       "released": "2026-12-03T15:31:54Z",
