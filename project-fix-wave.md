@@ -1,6 +1,6 @@
 # P5 Fixes: bug and enhancement notes bundled into darn tasks by package
 
-Rendered 2026-12-03 19:48 UTC; every age below is as of then.
+Rendered 2026-12-03 19:51 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`fix-wave`](design-fix-wave.md) · Age 2d · Owner `neve`
@@ -21,16 +21,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T12 | **beam status -vv reads the dobby's saved listing, so it measures nothing about run listing** | [`beam-status-vv-saved-listing`](design-beam-status-vv-saved-listing.md) | darn · light | landing · Finalize | neve | `A [1]` | 1h<br>1h | dobby, cli |
 | T18 | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) | darn · solid | landing · Finalize | neve | `A [1]` | 12h<br>1h | board, testkit |
 | T19 | **A plain worktree tier run can be placed on the farm** | [`farmbar-plain-worktree`](design-farmbar-plain-worktree.md) | darn · light | landing · Finalize | neve | `A [1]` | 1h<br>1h | gate, farm |
-| T20 | **Admission spends a five-hour window from its start** | [`pacing-front-load-window`](design-pacing-front-load-window.md) | darn · solid | landing · Finalize | neve | `A [1]` | 55m<br>55m | claude |
+| T20 | **Admission spends a five-hour window from its start** | [`pacing-front-load-window`](design-pacing-front-load-window.md) | darn · solid | landing · Finalize | neve | `A [1]` | 59m<br>59m | claude |
 
 ## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing lock: no full rerun on a repeat failure, pattern tests before Finalize** | [`landing-lock-rerun-waste`](design-landing-lock-rerun-waste.md) | darn · solid |  | 3 |  | 28m<br>28m | landing, gate, pattern |
+| T2 | **Landing lock: no full rerun on a repeat failure, pattern tests before Finalize** | [`landing-lock-rerun-waste`](design-landing-lock-rerun-waste.md) | darn · solid |  | 3 |  | 31m<br>31m | landing, gate, pattern |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Waiting runs pre-verify their landing on the farm** | [`landing-farm-preverify`](design-landing-farm-preverify.md) | darn · solid | T2 |  |  | 25m<br>25m | landing, farm, gate |
+| T21 | **Waiting runs pre-verify their landing on the farm** | [`landing-farm-preverify`](design-landing-farm-preverify.md) | darn · solid | T2 |  |  | 28m<br>28m | landing, farm, gate |
