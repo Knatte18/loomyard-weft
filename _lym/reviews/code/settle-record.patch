@@ -1,0 +1,1313 @@
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index 4adfe6007..76c40ee24 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -358,86 +358,137 @@ func (fz *Finalize) removeDetachMarker() {
+ 	}
+ }
+ 
++// memberFacts is what has been read about one queued run to decide whether a batch may land it.
++// A field not yet read holds its zero value, which is never a reason to leave the run out.
++type memberFacts struct {
++	slug        string
++	fixerChange bool
++	// origin is the report of the run's origin reconcile.
++	origin          fabriclayout.OriginReport
++	parentElsewhere bool
++	landBlockers    int
++	ownedElsewhere  bool
++	needsGitHub     bool
++	pullRequest     PullRequestDecision
++}
++
++// memberMayLand reports whether a batch may land the run the facts describe.
++// It may not land a run that holds a fixer change, or whose origin is unreachable.
++// Nor one with an entry that ended, stopped or is owned by another machine, or a task branch behind origin.
++// Nor one whose parent or own run another machine owns, whose landing is blocked, or whose landing goes through GitHub.
++// A pull request decision that halts leaves the run out too.
++func memberMayLand(facts memberFacts) bool {
++	if facts.fixerChange || facts.origin.Unreachable {
++		return false
++	}
++	for _, entry := range facts.origin.Entries {
++		switch entry.State {
++		case fabriclayout.EntryEnded, fabriclayout.EntryStopped, fabriclayout.EntryOwnedElsewhere:
++			return false
++		}
++	}
++	// A task branch behind origin would be fast-forwarded by the run's own reconcile first.
++	for _, branch := range facts.origin.Branches {
++		if branch.Slug == facts.slug && branch.Repo == fabriclayout.RepoCode && branch.State == fabriclayout.BranchFastForward {
++			return false
++		}
++	}
++	if facts.parentElsewhere || facts.landBlockers > 0 || facts.ownedElsewhere || facts.needsGitHub {
++		return false
++	}
++	return !facts.pullRequest.Open && facts.pullRequest.Halt == ""
++}
++
+ // judgeMember reports whether the caller may land member's run, from reads over that run's own seams alone.
+-// It answers false for a run that has ended, stopped or moved to another machine.
+-// It also answers false for one whose landing is blocked or goes through GitHub.
+-// So it does for one that would need an action before it lands, and for one with a fixer change in its current entry.
++// The reads run in a fixed order and end at the first fact that leaves the run out,
++// so no later seam is called for such a run.
+ // A failed read is returned as the error, with false.
+ func (fz *Finalize) judgeMember(ctx context.Context, member batchMember) (bool, error) {
+ 	deps := member.deps
+-	if changed, err := (&Finalize{deps: deps}).holdsFixerChange(); err != nil || changed {
+-		return false, err
+-	}
+-	if deps.Reconcile != nil {
+-		report, err := reconcileReport(ctx, finalizeName, deps.Reconcile)
+-		if err != nil || report.Unreachable {
+-			return false, err
+-		}
+-		for _, entry := range report.Entries {
+-			switch entry.State {
+-			case fabriclayout.EntryEnded, fabriclayout.EntryStopped, fabriclayout.EntryOwnedElsewhere:
+-				return false, nil
++	run := &Finalize{deps: deps}
++	facts := memberFacts{slug: member.entry.Slug}
++	reads := []func() error{
++		func() (err error) {
++			facts.fixerChange, err = run.holdsFixerChange()
++			return err
++		},
++		func() (err error) {
++			if deps.Reconcile != nil {
++				facts.origin, err = reconcileReport(ctx, finalizeName, deps.Reconcile)
+ 			}
+-		}
+-		// A task branch behind origin would be fast-forwarded by the run's own reconcile first.
+-		for _, branch := range report.Branches {
+-			if branch.Slug == member.entry.Slug && branch.Repo == fabriclayout.RepoCode && branch.State == fabriclayout.BranchFastForward {
+-				return false, nil
++			return err
++		},
++		func() error {
++			if deps.ParentOwner == nil {
++				return nil
+ 			}
+-		}
+-	}
+-	if deps.ParentOwner != nil {
+-		parent, err := deps.ParentOwner()
+-		if err != nil || !parent.Here {
+-			return false, err
+-		}
+-	}
+-	if deps.LandBlockers != nil {
+-		blockers, err := deps.LandBlockers()
+-		if err != nil || len(blockers) > 0 {
++			parent, err := deps.ParentOwner()
++			facts.parentElsewhere = !parent.Here
++			return err
++		},
++		func() error {
++			if deps.LandBlockers == nil {
++				return nil
++			}
++			blockers, err := deps.LandBlockers()
++			facts.landBlockers = len(blockers)
++			return err
++		},
++		func() (err error) {
++			if deps.OwnedElsewhere != nil && !deps.PushSkipped {
++				_, _, facts.ownedElsewhere, err = deps.OwnedElsewhere()
++			}
++			return err
++		},
++		func() (err error) {
++			facts.needsGitHub, err = run.needsGitHubOnDisk()
++			return err
++		},
++		func() (err error) {
++			facts.pullRequest, err = run.memberPullRequest(ctx)
++			return err
++		},
++	}
++	for _, read := range reads {
++		if err := read(); err != nil {
+ 			return false, err
+ 		}
+-	}
+-	if deps.OwnedElsewhere != nil && !deps.PushSkipped {
+-		_, _, elsewhere, err := deps.OwnedElsewhere()
+-		if err != nil || elsewhere {
+-			return false, err
++		if !memberMayLand(facts) {
++			return false, nil
+ 		}
+ 	}
++	return true, nil
++}
+ 
+-	needsGitHub, err := (&Finalize{deps: deps}).needsGitHubOnDisk()
+-	if err != nil || needsGitHub {
+-		return false, err
+-	}
+-	pr := deps.PullRequest
++// memberPullRequest decides whether the run's landing goes through a pull request.
++// The decision includes GitHub's rules for the parent branch.
++// With no mode seam wired it decides on none.
++func (fz *Finalize) memberPullRequest(ctx context.Context) (PullRequestDecision, error) {
++	pr := fz.deps.PullRequest
+ 	if pr.Mode == nil {
+-		return true, nil
++		return PullRequestDecision{}, nil
+ 	}
+ 	mode, err := pr.Mode()
+ 	if err != nil {
+-		return false, err
++		return PullRequestDecision{}, err
+ 	}
+ 	origin, err := pr.Origin()
+ 	if err != nil {
+-		return false, err
++		return PullRequestDecision{}, err
+ 	}
+ 	hasCommits, err := pr.TaskHasCommits()
+ 	if err != nil {
+-		return false, err
++		return PullRequestDecision{}, err
+ 	}
+ 	_, found, err := pullrequest.ReadRecord(pr.RecordPath, pr.RecordLockPath)
+ 	if err != nil {
+-		return false, err
++		return PullRequestDecision{}, err
+ 	}
+ 	beam := NotABeam
+ 	if pr.BeamRecord != nil {
+ 		beam = BeamWithoutPullRequest
+ 	}
+-	decision, err := resolveWithParentRule(ctx, finalizeName, deps, mode, beam, origin, hasCommits, found)
+-	if err != nil {
+-		return false, err
+-	}
+-	return !decision.Open && decision.Halt == "", nil
++	return resolveWithParentRule(ctx, finalizeName, fz.deps, mode, beam, origin, hasCommits, found)
+ }
+ 
+ // landPrefix moves the parent from base onto the last commit of prefix and records the landing of each of its runs.
+diff --git a/internal/landingshed/finalize_batch_test.go b/internal/landingshed/finalize_batch_test.go
+new file mode 100644
+index 000000000..0cdf4f30d
+--- /dev/null
++++ b/internal/landingshed/finalize_batch_test.go
+@@ -0,0 +1,59 @@
++// finalize_batch_test.go covers the rules that leave a queued run out of a landing batch.
++
++package landingshed
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestMemberMayLand_LeavesOutEveryCause(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	entry := func(state fabriclayout.EntryState) fabriclayout.OriginReport {
++		return fabriclayout.OriginReport{Entries: []fabriclayout.EntryOutcome{{Slug: "two", State: state}}}
++	}
++	tests := []struct {
++		name  string
++		facts memberFacts
++		want  bool
++	}{
++		{"FixerChange", memberFacts{fixerChange: true}, false},
++		{"OriginUnreachable", memberFacts{origin: fabriclayout.OriginReport{Unreachable: true}}, false},
++		{"EntryEnded", memberFacts{origin: entry(fabriclayout.EntryEnded)}, false},
++		{"EntryStopped", memberFacts{origin: entry(fabriclayout.EntryStopped)}, false},
++		{"EntryOwnedElsewhere", memberFacts{origin: entry(fabriclayout.EntryOwnedElsewhere)}, false},
++		{"TaskBranchBehindOrigin", memberFacts{origin: fabriclayout.OriginReport{Branches: []fabriclayout.BranchOutcome{
++			{Slug: "two", Repo: fabriclayout.RepoCode, State: fabriclayout.BranchFastForward},
++		}}}, false},
++		{"ParentOwnedElsewhere", memberFacts{parentElsewhere: true}, false},
++		{"LandBlocker", memberFacts{landBlockers: 1}, false},
++		{"RunOwnedElsewhere", memberFacts{ownedElsewhere: true}, false},
++		{"NeedsGitHubOnDisk", memberFacts{needsGitHub: true}, false},
++		{"PullRequestOpens", memberFacts{pullRequest: PullRequestDecision{Open: true}}, false},
++		{"PullRequestHalts", memberFacts{pullRequest: PullRequestDecision{Halt: "a pull request is required"}}, false},
++		{"NoCause", memberFacts{
++			origin: fabriclayout.OriginReport{
++				Entries: []fabriclayout.EntryOutcome{{Slug: "two", State: fabriclayout.EntryActive}},
++				Branches: []fabriclayout.BranchOutcome{
++					{Slug: "two", Repo: fabriclayout.RepoRecords, State: fabriclayout.BranchFastForward},
++					{Slug: "other", Repo: fabriclayout.RepoCode, State: fabriclayout.BranchFastForward},
++					{Slug: "two", Repo: fabriclayout.RepoCode, State: fabriclayout.BranchAhead},
++				},
++			},
++			pullRequest: PullRequestDecision{Reason: "pull request off"},
++		}, true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			tt.facts.slug = "two"
++			if got := memberMayLand(tt.facts); got != tt.want {
++				t.Errorf("memberMayLand(%+v) = %v; want %v", tt.facts, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/finalize_queue_integration_test.go b/internal/loomcli/finalize_queue_integration_test.go
+index 9e43219f2..14f9d7f15 100644
+--- a/internal/loomcli/finalize_queue_integration_test.go
++++ b/internal/loomcli/finalize_queue_integration_test.go
+@@ -68,10 +68,11 @@ type queueHub struct {
+ 
+ func newQueueHub(t *testing.T, slugs ...string) *queueHub {
+ 	t.Helper()
+-	f := newParentFixture(t)
+-	for _, slug := range slugs {
+-		f.addRun(slug, "", false)
+-		f.work(slug)
++	var f *parentFixture
++	if len(slugs) == 0 {
++		f = newParentFixture(t)
++	} else {
++		f = newRunsFixture(t, true, slugs...)
+ 	}
+ 	return &queueHub{
+ 		parentFixture: f,
+@@ -708,6 +709,7 @@ func TestFinalizeQueue_LandsOneRunAlone(t *testing.T) {
+ 	q.pushParent()
+ 	gate, record := q.recordingGate()
+ 	deps := q.deps("one", true, gate)
++	head := q.taskHead("one")
+ 	probe := deps.MergeState
+ 	var heldAtMerge []bool
+ 	deps.MergeState = func() (fabriclayout.MidMergeState, error) {
+@@ -730,6 +732,11 @@ func TestFinalizeQueue_LandsOneRunAlone(t *testing.T) {
+ 	if _, found := q.queued("one"); found {
+ 		t.Error("an entry stands after Done; want none")
+ 	}
++	q.requireRow("one", q.wantRow("one", q.primeHead()))
++	kept, found, err := shedrun.ReadLandingRecord(shedrun.KeptDir(q.location("one")))
++	if err != nil || !found || kept.KeptTip != head {
++		t.Errorf("landing record = %+v, %v, %v; want the kept tip %s", kept, found, err, head)
++	}
+ }
+ 
+ // TestFinalizeQueue_ResumedDetached resumes Finalize over a task worktree left detached at a chain commit.
+@@ -1013,20 +1020,6 @@ func TestFinalize_IndexRowOverRealParents(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	t.Run("APlainLandingNamesItsCommitAndCarriesTheRowInItsRecordsCommit", func(t *testing.T) {
+-		t.Parallel()
+-		q := newQueueHub(t, "one")
+-		head := q.taskHead("one")
+-
+-		q.requireDone(q.deps("one", true, "true"))
+-
+-		q.requireRow("one", q.wantRow("one", q.primeHead()))
+-		kept, found, err := shedrun.ReadLandingRecord(shedrun.KeptDir(q.location("one")))
+-		if err != nil || !found || kept.KeptTip != head {
+-			t.Errorf("landing record = %+v, %v, %v; want the kept tip %s", kept, found, err, head)
+-		}
+-	})
+-
+ 	t.Run("AResumeAfterAnotherRunLandedLeavesAByteIdenticalRow", func(t *testing.T) {
+ 		t.Parallel()
+ 		q := newQueueHub(t, "one", "two")
+@@ -1093,18 +1086,6 @@ func TestFinalize_IndexRowOverRealParents(t *testing.T) {
+ 		q.requireRow("one", q.wantRow("one", squash))
+ 	})
+ 
+-	t.Run("ABatchOfTwoRunsNamesEachRunsOwnChainCommit", func(t *testing.T) {
+-		t.Parallel()
+-		q := newQueueHub(t, "one", "two")
+-		q.join("two", true)
+-
+-		q.requireDone(q.leader("one", 5, "true"))
+-		q.requireDone(q.deps("two", true, "true"))
+-
+-		q.requireRow("one", q.wantRow("one", q.rev("HEAD~1")))
+-		q.requireRow("two", q.wantRow("two", q.rev("HEAD")))
+-	})
+-
+ 	t.Run("AnAdopterFirstSquashWithAnotherCommitOnTopNamesTheSquash", func(t *testing.T) {
+ 		t.Parallel()
+ 		q := newQueueHub(t, "one")
+@@ -1164,13 +1145,16 @@ func TestFinalizeQueue_LandsABatch(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	t.Run("ThreeRunsLandWithOneGateRunOverTheDetachedChainCommit", func(t *testing.T) {
++	// Each run of the batch then records and keeps its own chain commit.
++	// The leader does so in its call, and each other member in its own.
++	t.Run("ThreeRunsLandWithOneGateRunOverTheDetachedChainCommitAndEachRecordsItsOwn", func(t *testing.T) {
+ 		t.Parallel()
+ 		q := newQueueHub(t, "one", "two", "three")
+ 		q.join("two", true)
+ 		q.join("three", true)
+ 		gate, record := q.headGate("")
+ 		deps := q.leader("one", 5, gate)
++		seen := recordLandings(&deps)
+ 		head := q.taskHead("one")
+ 		var holders []string
+ 		write := deps.WriteLedgerLanding
+@@ -1199,6 +1183,37 @@ func TestFinalizeQueue_LandsABatch(t *testing.T) {
+ 		}
+ 		q.requireOnBranch("one", head)
+ 		q.requireOutcome("two", landingqueue.OutcomeLanded)
++		first, second, third := q.rev("HEAD~2"), q.rev("HEAD~1"), q.rev("HEAD")
++		if !slices.Equal(seen.recorded, []string{first}) || !slices.Equal(seen.landed, []string{first}) {
++			t.Errorf("leader recorded = %v, landed = %v; want %s", seen.recorded, seen.landed, first)
++		}
++
++		member := q.deps("two", true, "true")
++		memberSeen := recordLandings(&member)
++		var from string
++		size := member.RecordLandedSize
++		member.RecordLandedSize = func(base, landing string) error {
++			from = q.rev(base)
++			return size(base, landing)
++		}
++
++		q.requireDone(member)
++
++		if !slices.Equal(memberSeen.recorded, []string{second}) || !slices.Equal(memberSeen.landed, []string{second}) || from != first {
++			t.Errorf("member recorded = %v, landed = %v, size from %s; want %s measured from %s", memberSeen.recorded, memberSeen.landed, from, second, first)
++		}
++		q.requireRow("one", q.wantRow("one", first))
++		q.requireRow("two", q.wantRow("two", second))
++
++		last := q.deps("three", true, "true")
++		lastSeen := recordLandings(&last)
++
++		q.requireDone(last)
++
++		if !slices.Equal(lastSeen.recorded, []string{third}) || !slices.Equal(lastSeen.landed, []string{third}) {
++			t.Errorf("tip member recorded = %v, landed = %v; want %s", lastSeen.recorded, lastSeen.landed, third)
++		}
++		q.requireRow("three", q.wantRow("three", third))
+ 	})
+ 
+ 	t.Run("AFailedBatchGateLeavesTheWorktreeOnItsUnmovedBranch", func(t *testing.T) {
+@@ -1311,36 +1326,6 @@ func TestFinalizeQueue_LandsABatch(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("EachRunRecordsItsOwnLandingCommit", func(t *testing.T) {
+-		t.Parallel()
+-		q := newQueueHub(t, "one", "two")
+-		q.join("two", true)
+-		deps := q.leader("one", 5, "true")
+-		seen := recordLandings(&deps)
+-
+-		q.requireDone(deps)
+-
+-		first, second := q.rev("HEAD~1"), q.rev("HEAD")
+-		if !slices.Equal(seen.recorded, []string{first}) || !slices.Equal(seen.landed, []string{first}) {
+-			t.Errorf("leader recorded = %v, landed = %v; want %s", seen.recorded, seen.landed, first)
+-		}
+-
+-		member := q.deps("two", true, "true")
+-		memberSeen := recordLandings(&member)
+-		var from string
+-		size := member.RecordLandedSize
+-		member.RecordLandedSize = func(base, landing string) error {
+-			from = q.rev(base)
+-			return size(base, landing)
+-		}
+-
+-		q.requireDone(member)
+-
+-		if !slices.Equal(memberSeen.recorded, []string{second}) || !slices.Equal(memberSeen.landed, []string{second}) || from != first {
+-			t.Errorf("member recorded = %v, landed = %v, size from %s; want %s measured from %s", memberSeen.recorded, memberSeen.landed, from, second, first)
+-		}
+-	})
+-
+ 	t.Run("AMemberWhoseRecordsToHoldFailsHoldsItsEntrysRecordsHead", func(t *testing.T) {
+ 		t.Parallel()
+ 		q := newQueueHub(t, "one", "two")
+@@ -1400,31 +1385,29 @@ func TestFinalizeQueue_LandsABatch(t *testing.T) {
+ 		}
+ 	})
+ 
+-	for name, tt := range map[string]struct {
+-		// file and content are what the second run commits over its own work.
+-		file, content string
+-		wantOutcome   landingqueue.Outcome
+-	}{
+-		"AMemberConflictingWithTheChainGetsTheConflictOutcome": {"one.txt", "two's\n", landingqueue.OutcomeConflict},
+-		"AMemberWhoseWorkTheChainHoldsGetsNoOutcome":           {"one.txt", "one\n", ""},
+-	} {
+-		t.Run(name, func(t *testing.T) {
+-			t.Parallel()
+-			q := newQueueHub(t, "one", "three")
+-			q.addRun("two", "", false)
+-			gitkit.CommitFile(t, q.h.PairCodeWorktree("two"), tt.file, tt.content, "the work of two")
+-			q.join("two", true)
+-			q.join("three", true)
++	t.Run("AMemberConflictingWithTheChainGetsTheConflictOutcomeAndOneWhoseWorkItHoldsGetsNone", func(t *testing.T) {
++		t.Parallel()
++		q := newQueueHub(t, "one", "three")
++		// Each run commits one.txt in place of its own work: clash with other content, echo with the leader's.
++		wantOutcomes := map[string]landingqueue.Outcome{"clash": landingqueue.OutcomeConflict, "echo": ""}
++		for slug, content := range map[string]string{"clash": "two's\n", "echo": "one\n"} {
++			q.addRun(slug, "", false)
++			gitkit.CommitFile(t, q.h.PairCodeWorktree(slug), "one.txt", content, "the work of "+slug)
++		}
++		for _, slug := range []string{"clash", "echo", "three"} {
++			q.join(slug, true)
++		}
+ 
+-			q.requireDone(q.leader("one", 5, "true"))
++		q.requireDone(q.leader("one", 5, "true"))
+ 
+-			q.requireOutcome("two", tt.wantOutcome)
+-			q.requireOutcome("three", landingqueue.OutcomeLanded)
+-			if _, landed := q.landingsByRun()["two"]; landed {
+-				t.Error("a landing of two is recorded; want it left out of the chain")
++		for slug, want := range wantOutcomes {
++			q.requireOutcome(slug, want)
++			if _, landed := q.landingsByRun()[slug]; landed {
++				t.Errorf("a landing of %s is recorded; want it left out of the chain", slug)
+ 			}
+-		})
+-	}
++		}
++		q.requireOutcome("three", landingqueue.OutcomeLanded)
++	})
+ 
+ 	t.Run("AChainShorterThanTwoLandsTheLeaderAloneWithNoBatchGate", func(t *testing.T) {
+ 		t.Parallel()
+@@ -1695,16 +1678,6 @@ func TestFinalizeQueue_LeavesOutAMember(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	// requireWithoutTwo runs the leader one and fails unless it landed itself and three and left two alone.
+-	requireWithoutTwo := func(t *testing.T, q *queueHub, deps landingshed.Deps) {
+-		t.Helper()
+-		q.requireDone(deps)
+-		if !q.parentHolds("one.txt") || !q.parentHolds("three.txt") || q.parentHolds("two.txt") {
+-			t.Errorf("parent holds one = %v, two = %v, three = %v; want one and three alone", q.parentHolds("one.txt"), q.parentHolds("two.txt"), q.parentHolds("three.txt"))
+-		}
+-		q.requireOutcome("two", "")
+-		q.requireOutcome("three", landingqueue.OutcomeLanded)
+-	}
+ 	// batch builds a hub with the leader one and the waiting runs two and three.
+ 	batch := func(t *testing.T) (*queueHub, landingshed.Deps) {
+ 		t.Helper()
+@@ -1714,151 +1687,74 @@ func TestFinalizeQueue_LeavesOutAMember(t *testing.T) {
+ 		return q, q.leader("one", 5, "true")
+ 	}
+ 
+-	for name, arrange := range map[string]func(*testing.T, *queueHub, *landingshed.Deps){
+-		"AMemberEndedOnOrigin": func(t *testing.T, q *queueHub, _ *landingshed.Deps) {
+-			// Origin ends only a run that has a batten run record in the prime.
+-			status := shedengine.Status{State: shedengine.StateRunning, CurrentProducer: "Run-Shed"}
+-			if err := state.WriteJSON(shedrun.StatusFile(q.h.Location, "two"), shedrun.StatusLock(q.h.Location, "two"), status); err != nil {
+-				t.Fatalf("write the batten run record: %v", err)
+-			}
+-			done := boardengine.StatusDone
+-			if err := q.board().SetStatusPushed("two", &done); err != nil {
+-				t.Fatalf("SetStatusPushed: %v", err)
+-			}
+-		},
+-		"AMemberWhoseParentAnotherMachineOwns": func(t *testing.T, q *queueHub, deps *landingshed.Deps) {
+-			here, err := machinename.Name()
+-			if err != nil {
+-				t.Fatalf("machine name: %v", err)
+-			}
+-			amendMember(deps, "two", func(member *landingshed.Deps) {
+-				owner := member.ParentOwner
+-				// The leader reads the same parent, so the board names the other machine for the member's read alone.
+-				member.ParentOwner = func() (landingshed.ParentOwnership, error) {
+-					q.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Prime: true, Takeover: true})
+-					defer q.setOwners(boardengine.OwnerRequest{Machine: here, Prime: true, Takeover: true})
+-					return owner()
+-				}
+-			})
+-		},
+-		"AMemberWithAFixerChange": func(_ *testing.T, q *queueHub, _ *landingshed.Deps) {
+-			q.recordFixerChange("two")
+-		},
+-		"AMemberGitHubsRulesSendThroughAPullRequest": func(_ *testing.T, q *queueHub, deps *landingshed.Deps) {
+-			// With the mode off the landing needs no GitHub on disk, and only the resolver's rules read sends it there.
+-			q.setPullRequestMode("two", beamsetting.PullRequestOff)
+-			api := &prkit.API{}
+-			api.Script(prkit.MethodRequiresPullRequest, prkit.Answer{Found: true})
+-			amendMember(deps, "two", func(member *landingshed.Deps) { githubOrigin(member, api) })
+-		},
+-		"AMemberWhoseJudgingReadFails": func(t *testing.T, q *queueHub, deps *landingshed.Deps) {
+-			q.setPullRequestMode("two", beamsetting.PullRequestOff)
+-			config := configengine.ConfigFile(q.location("two").AnchorPath(), beamsetting.Module)
+-			onRestore(deps, func() { permkit.Chmod(t, config, 0) })
+-		},
+-		"AMemberPausedAfterTheBatchWasTaken": func(t *testing.T, q *queueHub, deps *landingshed.Deps) {
+-			geometry, err := hubgeom.PauseGeometry(q.location("two"))
+-			if err != nil {
+-				t.Fatalf("PauseGeometry: %v", err)
+-			}
+-			onRestore(deps, func() {
+-				now := time.Now()
+-				if _, err := pauserecord.Update(geometry.RecordPath, now, func(record *pauserecord.Record) error {
+-					record.Live = append(record.Live, pauserecord.Entry{Scope: "two", PausedAt: now, GraceEnd: now.Add(time.Hour)})
+-					return nil
+-				}); err != nil {
+-					t.Errorf("write the pause record: %v", err)
+-				}
+-			})
+-		},
+-		"AMemberWhoseTaskBranchMovedAfterTheBatchWasTaken": func(t *testing.T, q *queueHub, deps *landingshed.Deps) {
+-			onRestore(deps, func() {
+-				gitkit.CommitFile(t, q.h.PairCodeWorktree("two"), "late.txt", "late\n", "work after the batch was taken")
+-			})
+-		},
+-		"AMemberWhoseOwnerDiedAfterTheBatchWasTaken": func(t *testing.T, q *queueHub, deps *landingshed.Deps) {
+-			owner := exec.Command("sleep", "300")
+-			if err := owner.Start(); err != nil {
+-				t.Fatalf("start the owner process: %v", err)
+-			}
+-			stop := sync.OnceFunc(func() {
+-				_ = owner.Process.Kill()
+-				_ = owner.Wait()
+-			})
+-			t.Cleanup(stop)
+-			entry, _ := q.queued("two")
+-			entry.PID = owner.Process.Pid
+-			entry.StartTime, _ = proc.StartTime(entry.PID)
+-			if err := q.store.Join(entry); err != nil {
+-				t.Fatalf("Join(two): %v", err)
+-			}
+-			onRestore(deps, stop)
+-		},
+-		"AMemberWhoseSeamsCannotBeBuilt": func(t *testing.T, q *queueHub, _ *landingshed.Deps) {
+-			entry, _ := q.queued("two")
+-			entry.Pair = t.TempDir()
+-			if err := q.store.Join(entry); err != nil {
+-				t.Fatalf("Join(two): %v", err)
+-			}
+-		},
+-	} {
+-		t.Run(name, func(t *testing.T) {
+-			t.Parallel()
+-			q, deps := batch(t)
+-			arrange(t, q, &deps)
+-			requireWithoutTwo(t, q, deps)
+-		})
+-	}
+-
+-	t.Run("AMemberOwnedElsewhere", func(t *testing.T) {
+-		t.Parallel()
+-		q := newQueueHub(t, "one", "three")
+-		q.addRun("two", "", true)
+-		q.work("two")
+-		q.join("two", true)
+-		q.join("three", true)
+-		q.takeOverOnOriginOnly("two")
+-
+-		requireWithoutTwo(t, q, q.leader("one", 5, "true"))
+-	})
+-
+-	t.Run("AMemberWithALandBlocker", func(t *testing.T) {
++	// One batch meets every cause to leave a member out, each cause in a member of its own, and lands the leader and three.
++	// A member whose cause comes after the batch was taken meets it once the first gate put the worktree back.
++	// The member with a pull-request record then lands alone through it.
++	t.Run("ABatchLeavesOutEveryMemberThatCannotLandAndLandsTheRest", func(t *testing.T) {
+ 		t.Parallel()
+-		q := newQueueHub(t, "one", "three")
+-		q.addRun("two", "", true)
+-		q.work("two")
+-		// A pawl run's land blockers are the pairs still working under its beam.
+-		q.addRun("child", "two", false)
++		left := slices.Clone(leftOutMemberSlugs)
++		q := newQueueHub(t, append([]string{"one", "three"}, left...)...)
++		// elsewhere is a beam owned on origin alone, and blocked a pawl beam with a pair still working under it.
++		for _, beam := range []string{"elsewhere", "blocked"} {
++			q.addRun(beam, "", true)
++			q.work(beam)
++		}
++		q.addRun("child", "blocked", false)
+ 		seed := shedrun.Seed{Recipe: shedrun.RecipePawl, Driver: shedrun.DriverGo}
+-		if err := shedrun.WriteSeed(q.location("two"), shedrun.SelfRunID, seed); err != nil {
++		if err := shedrun.WriteSeed(q.location("blocked"), shedrun.SelfRunID, seed); err != nil {
+ 			t.Fatalf("WriteSeed: %v", err)
+ 		}
+-		q.join("two", true)
+-		q.join("three", true)
++		left = append(left, "elsewhere", "blocked")
++		for _, slug := range append(slices.Clone(left), "three") {
++			q.join(slug, true)
++		}
++		deps := q.leader("one", 20, "true")
+ 
+-		requireWithoutTwo(t, q, q.leader("one", 5, "true"))
+-	})
++		// Origin ends only a run that has a batten run record in the prime.
++		status := shedengine.Status{State: shedengine.StateRunning, CurrentProducer: "Run-Shed"}
++		if err := state.WriteJSON(shedrun.StatusFile(q.h.Location, "ended"), shedrun.StatusLock(q.h.Location, "ended"), status); err != nil {
++			t.Fatalf("write the batten run record: %v", err)
++		}
++		done := boardengine.StatusDone
++		if err := q.board().SetStatusPushed("ended", &done); err != nil {
++			t.Fatalf("SetStatusPushed: %v", err)
++		}
+ 
+-	t.Run("AMemberBehindOriginKeepsItsBranch", func(t *testing.T) {
+-		t.Parallel()
+-		q, deps := batch(t)
+-		gitkit.Git(t, q.h.PairCodeWorktree("two"), "push", "-q", "-u", "origin", "HEAD")
+-		head := q.taskHead("two")
+-		clone := q.clone(q.h.CodeBare, q.branches["two"])
+-		gitkit.CommitFile(t, clone, "remote.txt", "remote\n", "work pushed from elsewhere")
+-		gitkit.Git(t, clone, "push", "-q")
++		here, err := machinename.Name()
++		if err != nil {
++			t.Fatalf("machine name: %v", err)
++		}
++		amendMember(&deps, "foreign", func(member *landingshed.Deps) {
++			owner := member.ParentOwner
++			// The leader reads the same parent, so the board names the other machine for this member's read alone.
++			member.ParentOwner = func() (landingshed.ParentOwnership, error) {
++				q.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Prime: true, Takeover: true})
++				defer q.setOwners(boardengine.OwnerRequest{Machine: here, Prime: true, Takeover: true})
++				return owner()
++			}
++		})
++
++		q.recordFixerChange("fixed")
+ 
+-		requireWithoutTwo(t, q, deps)
++		// With the mode off the landing needs no GitHub on disk, and only the resolver's rules read sends it there.
++		q.setPullRequestMode("ruled", beamsetting.PullRequestOff)
++		rules := &prkit.API{}
++		rules.Script(prkit.MethodRequiresPullRequest, prkit.Answer{Found: true})
++		amendMember(&deps, "ruled", func(member *landingshed.Deps) { githubOrigin(member, rules) })
+ 
+-		if got := q.taskHead("two"); got != head {
+-			t.Errorf("task head of two = %s; want it unmoved at %s", got, head)
++		homeless, _ := q.queued("homeless")
++		homeless.Pair = t.TempDir()
++		if err := q.store.Join(homeless); err != nil {
++			t.Fatalf("Join(homeless): %v", err)
+ 		}
+-	})
+ 
+-	t.Run("AMemberWithAPullRequestRecordLandsAloneThroughIt", func(t *testing.T) {
+-		t.Parallel()
+-		q, deps := batch(t)
+-		member := q.deps("two", true, "true")
++		gitkit.Git(t, q.h.PairCodeWorktree("behind"), "push", "-q", "-u", "origin", "HEAD")
++		behind := q.taskHead("behind")
++		clone := q.clone(q.h.CodeBare, q.branches["behind"])
++		gitkit.CommitFile(t, clone, "remote.txt", "remote\n", "work pushed from elsewhere")
++		gitkit.Git(t, clone, "push", "-q")
++
++		member := q.deps("requested", true, "true")
+ 		record := pullrequest.Record{Number: 7, URL: "https://github.com/acme/widgets/pull/7"}
+ 		if err := pullrequest.WriteRecord(member.PullRequest.RecordPath, member.PullRequest.RecordLockPath, record); err != nil {
+ 			t.Fatalf("WriteRecord: %v", err)
+@@ -1867,17 +1763,67 @@ func TestFinalizeQueue_LeavesOutAMember(t *testing.T) {
+ 			t.Fatalf("CommitRecord: %v", err)
+ 		}
+ 
+-		requireWithoutTwo(t, q, deps)
++		// The causes that come after the batch was taken.
++		q.setPullRequestMode("unjudged", beamsetting.PullRequestOff)
++		unjudged := configengine.ConfigFile(q.location("unjudged").AnchorPath(), beamsetting.Module)
++		geometry, err := hubgeom.PauseGeometry(q.location("paused"))
++		if err != nil {
++			t.Fatalf("PauseGeometry: %v", err)
++		}
++		owner := exec.Command("sleep", "300")
++		if err := owner.Start(); err != nil {
++			t.Fatalf("start the owner process: %v", err)
++		}
++		stop := sync.OnceFunc(func() {
++			_ = owner.Process.Kill()
++			_ = owner.Wait()
++		})
++		t.Cleanup(stop)
++		orphan, _ := q.queued("orphan")
++		orphan.PID = owner.Process.Pid
++		orphan.StartTime, _ = proc.StartTime(orphan.PID)
++		if err := q.store.Join(orphan); err != nil {
++			t.Fatalf("Join(orphan): %v", err)
++		}
++		onRestore(&deps, func() {
++			permkit.Chmod(t, unjudged, 0)
++			now := time.Now()
++			if _, err := pauserecord.Update(geometry.RecordPath, now, func(record *pauserecord.Record) error {
++				record.Live = append(record.Live, pauserecord.Entry{Scope: "paused", PausedAt: now, GraceEnd: now.Add(time.Hour)})
++				return nil
++			}); err != nil {
++				t.Errorf("write the pause record: %v", err)
++			}
++			gitkit.CommitFile(t, q.h.PairCodeWorktree("moved"), "late.txt", "late\n", "work after the batch was taken")
++			stop()
++		})
++		q.takeOverOnOriginOnly("elsewhere")
++
++		q.requireDone(deps)
++
++		if !q.parentHolds("one.txt") || !q.parentHolds("three.txt") {
++			t.Errorf("parent holds one = %v, three = %v; want both landed", q.parentHolds("one.txt"), q.parentHolds("three.txt"))
++		}
++		for _, slug := range left {
++			if q.parentHolds(slug + ".txt") {
++				t.Errorf("the parent holds the work of %s; want it left out", slug)
++			}
++			q.requireOutcome(slug, "")
++		}
++		q.requireOutcome("three", landingqueue.OutcomeLanded)
++		if got := q.taskHead("behind"); got != behind {
++			t.Errorf("task head of behind = %s; want it unmoved at %s", got, behind)
++		}
+ 
+ 		api := &prkit.API{}
+ 		api.Script(prkit.MethodStatus, prkit.Answer{Status: pullrequest.Status{State: pullrequest.StateOpen}})
+ 		githubOrigin(&member, api)
+-		q.setPullRequestMode("two", beamsetting.PullRequestTrail)
++		q.setPullRequestMode("requested", beamsetting.PullRequestTrail)
+ 		// A GitHub landing waits for the batch's push of the parent.
+ 		q.pass(runpusher.LandingTarget(q.h.Location))
+ 		q.requireDone(member)
+-		if len(api.Calls(prkit.MethodMerge)) != 1 || !q.parentHolds("two.txt") {
+-			t.Errorf("GitHub merges = %v, parent holds two = %v; want one merge and two landed", api.Calls(prkit.MethodMerge), q.parentHolds("two.txt"))
++		if len(api.Calls(prkit.MethodMerge)) != 1 || !q.parentHolds("requested.txt") {
++			t.Errorf("GitHub merges = %v, parent holds requested = %v; want one merge and requested landed", api.Calls(prkit.MethodMerge), q.parentHolds("requested.txt"))
+ 		}
+ 	})
+ 
+diff --git a/internal/loomcli/landlocally_integration_test.go b/internal/loomcli/landlocally_integration_test.go
+index 0b53d8467..a584cfb51 100644
+--- a/internal/loomcli/landlocally_integration_test.go
++++ b/internal/loomcli/landlocally_integration_test.go
+@@ -108,9 +108,7 @@ func TestLandingDeps_LocalLanding(t *testing.T) {
+ 
+ 	t.Run("MergesRecordsTheLandingAndPushesNothing", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
+-		f.work("one")
++		f := newRunsFixture(t, true, "one")
+ 		originCode := f.originTip(f.branch)
+ 		originRecords := gitkit.Git(t, f.h.RecordsBare, "for-each-ref", "refs/heads")
+ 
+@@ -146,9 +144,7 @@ func TestLandingDeps_LocalLanding(t *testing.T) {
+ 
+ 	t.Run("AnUnreachableOriginIsATransientStopAndLandsOnceOriginAnswers", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
+-		f.work("one")
++		f := newRunsFixture(t, true, "one")
+ 		fz, _ := f.finalize("one", true)
+ 		before := f.primeHead()
+ 		repos := []string{f.h.PrimeWorktree(), f.h.PrimeRecords()}
+@@ -181,8 +177,7 @@ func TestLandingDeps_LocalLanding(t *testing.T) {
+ 
+ 	t.Run("AResumeOverAParentHoldingTheWorkRecordsItsHead", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
++		f := newRunsFixture(t, false, "one")
+ 		tip := f.merge("one", f.h.PrimeWorktree())
+ 
+ 		f.requireLands("one", true)
+@@ -194,11 +189,7 @@ func TestLandingDeps_LocalLanding(t *testing.T) {
+ 
+ 	t.Run("AParentAheadByARecordedTipTakesAnotherLanding", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
+-		f.addRun("two", "", false)
+-		f.work("one")
+-		f.work("two")
++		f := newRunsFixture(t, true, "one", "two")
+ 		f.requireLands("one", true)
+ 
+ 		f.requireLands("two", true)
+@@ -210,9 +201,7 @@ func TestLandingDeps_LocalLanding(t *testing.T) {
+ 
+ 	t.Run("AnUnrecordedCommitBelowTheOwedTipIsStuck", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
+-		f.addRun("two", "", false)
++		f := newRunsFixture(t, false, "one", "two")
+ 		f.work("two")
+ 		gitkit.CommitFile(t, f.h.PrimeWorktree(), "stray.txt", "stray\n", "an unrecorded commit")
+ 		f.land("one", runpusher.LandingTarget(f.h.Location))
+@@ -231,12 +220,8 @@ func TestLandingDeps_LocalLanding(t *testing.T) {
+ 
+ 	t.Run("WithoutSquashEveryLandingIsAMergeCommitCarryingTheTrailer", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
+-		f.addRun("two", "", false)
+ 		// The task branch holds all of the parent, so a plain merge of it would fast-forward and commit nothing.
+-		f.work("one")
+-		f.work("two")
++		f := newRunsFixture(t, true, "one", "two")
+ 
+ 		f.requireLands("one", false)
+ 		f.requireTrailerMerge("one")
+@@ -258,9 +243,7 @@ func TestLandingDeps_ParentPushState(t *testing.T) {
+ 	// setup builds a hub with the run one at Finalize and a second run other, whose landing the parent can owe.
+ 	setup := func(t *testing.T) (*parentFixture, landingshed.Deps, *prkit.API) {
+ 		t.Helper()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
+-		f.addRun("other", "", false)
++		f := newRunsFixture(t, false, "one", "other")
+ 		f.work("one")
+ 		_, deps := f.finalize("one", true)
+ 		api := &prkit.API{}
+@@ -404,8 +387,7 @@ func TestLandLocally(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	f := newParentFixture(t)
+-	f.addRun("one", "", false)
++	f := newRunsFixture(t, false, "one")
+ 	pair := f.atFinalize("one")
+ 	tip := f.merge("one", f.h.PrimeWorktree())
+ 	recordsDir := f.h.PairRecordsSibling("one")
+@@ -473,9 +455,7 @@ func TestLandingDeps_TaskHeadReadsTheBranchWhileDetached(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	f := newParentFixture(t)
+-	f.addRun("one", "", false)
+-	f.work("one")
++	f := newRunsFixture(t, true, "one")
+ 	_, deps := f.finalize("one", true)
+ 	worktree := f.h.PairCodeWorktree("one")
+ 	tip := gitkit.RevParse(t, worktree, "HEAD")
+@@ -494,9 +474,7 @@ func TestNewShed_RestoresADetachedTaskWorktree(t *testing.T) {
+ 	// detach leaves the pair of the run one detached at its head, with its status at row, and returns the head.
+ 	detach := func(t *testing.T, row string, marked, dirty bool) (*parentFixture, *shedengine.Shed, string) {
+ 		t.Helper()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
+-		f.work("one")
++		f := newRunsFixture(t, true, "one")
+ 		pair := f.atFinalize("one")
+ 		status := shedengine.Status{State: shedengine.StateRunning, CurrentProducer: row}
+ 		if err := state.WriteJSON(shedrun.StatusFile(pair, shedrun.SelfRunID), shedrun.StatusLock(pair, shedrun.SelfRunID), status); err != nil {
+@@ -584,12 +562,9 @@ func TestWriteLedgerLanding_AChainOfOwnTipsReadsAsOwed(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	f := newParentFixture(t)
+ 	slugs := []string{"one", "two", "three"}
++	f := newRunsFixture(t, false, slugs...)
+ 	tips, records := map[string]string{}, map[string]string{}
+-	for _, slug := range slugs {
+-		f.addRun(slug, "", false)
+-	}
+ 	for _, slug := range slugs {
+ 		tips[slug] = f.merge(slug, f.h.PrimeWorktree())
+ 		records[slug] = gitkit.CommitFile(t, f.h.PairRecordsSibling(slug), "finalize.txt", slug+"\n", "finalize records")
+diff --git a/internal/loomcli/parentpush_integration_test.go b/internal/loomcli/parentpush_integration_test.go
+index 1bc8392df..87edef2ec 100644
+--- a/internal/loomcli/parentpush_integration_test.go
++++ b/internal/loomcli/parentpush_integration_test.go
+@@ -290,9 +290,7 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("TwoLandingsSettleOnceTheNewestLands", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
+-		f.addRun("two", "", false)
++		f := newRunsFixture(t, false, "one", "two")
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		_, oneRecords := f.land("one", target)
+ 		tip, _ := f.land("two", target)
+@@ -321,8 +319,7 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("APrimeOwnedElsewhereRefusesUntilAdoptedAndPushed", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
++		f := newRunsFixture(t, false, "one")
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		before := f.originTip(f.branch)
+ 		tip, _ := f.land("one", target)
+@@ -349,8 +346,7 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("ADroppedLandingAloneResetsTheParentAndKeepsItsRecordsHeld", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
++		f := newRunsFixture(t, false, "one")
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		_, records := f.land("one", target)
+ 		f.landUnderAnotherCommit("one", f.branch)
+@@ -380,9 +376,7 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("ADroppedLandingUnderANewerOneRefusesUntilRebased", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
+-		f.addRun("two", "", false)
++		f := newRunsFixture(t, false, "one", "two")
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		f.land("one", target)
+ 		f.land("two", target)
+@@ -408,8 +402,7 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("ALandingNoEntryRecordsIsRefusedAtFinalizeAndRecordedAgainPastIt", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
++		f := newRunsFixture(t, false, "one")
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		tip := f.merge("one", f.h.PrimeWorktree())
+ 
+@@ -526,9 +519,8 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("ARefusalOverARunOwnedElsewhereEndsOnceItsTipIsOnOrigin", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
++		f := newRunsFixture(t, false, "one")
+ 		f.addRun("moved", "", true)
+-		f.addRun("one", "", false)
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		_, records := f.land("moved", target)
+ 		f.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Slugs: []string{"moved"}, Beam: true, Takeover: true})
+@@ -549,8 +541,7 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("AnOlderTipIsPushedWhileANewerRunIsHeldBack", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
++		f := newRunsFixture(t, false, "one")
+ 		f.addRun("moved", "", true)
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		older, _ := f.land("one", target)
+@@ -621,9 +612,7 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("APairRemovedAfterADropIsNeitherRecordedNorPushedAgain", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
+-		f.addRun("two", "", false)
++		f := newRunsFixture(t, false, "one", "two")
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		f.land("one", target)
+ 		f.land("two", target)
+@@ -649,8 +638,7 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("ARefusedResetIsRecordedAndMadeAgain", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
++		f := newRunsFixture(t, false, "one")
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		gitkit.CommitFile(t, f.h.PrimeWorktree(), "shared.txt", "base\n", "a shared file")
+ 		gitkit.Git(t, f.h.PrimeWorktree(), "push", "-q")
+@@ -713,8 +701,7 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("ALandingCommitRemovedFromTheParentIsNotPushed", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
++		f := newRunsFixture(t, false, "one")
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		before := f.originTip(f.branch)
+ 		tip, _ := f.land("one", target)
+@@ -730,8 +717,7 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("ALandingOnOriginWhoseEntryWasPrunedIsSettled", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
++		f := newRunsFixture(t, false, "one")
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		f.land("one", target)
+ 		gitkit.Git(t, f.h.PrimeWorktree(), "push", "-q")
+@@ -747,9 +733,7 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("AFailedDoneWriteHoldsBackNoPushOfALaterLanding", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
+-		f.addRun("two", "", false)
++		f := newRunsFixture(t, false, "one", "two")
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		f.land("one", target)
+ 		gitkit.Git(t, f.h.PrimeWorktree(), "push", "-q")
+@@ -783,8 +767,7 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
++		f := newRunsFixture(t, false, "one")
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		f.land("one", target)
+ 		gitkit.Git(t, f.h.PrimeWorktree(), "push", "-q")
+@@ -809,8 +792,7 @@ func TestParentPush(t *testing.T) {
+ 
+ 	t.Run("ADoneWriteThatFailsOtherThanForAMissingEntryReturnsTheError", func(t *testing.T) {
+ 		t.Parallel()
+-		f := newParentFixture(t)
+-		f.addRun("one", "", false)
++		f := newRunsFixture(t, false, "one")
+ 		target := runpusher.LandingTarget(f.h.Location)
+ 		f.makeBoardOriginRefusePushes()
+ 
+@@ -834,8 +816,7 @@ func TestParentPush(t *testing.T) {
+ 	for _, tt := range settledAgain {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			f := newParentFixture(t)
+-			f.addRun("one", "", false)
++			f := newRunsFixture(t, false, "one")
+ 			target := runpusher.LandingTarget(f.h.Location)
+ 			var tip string
+ 			if tt.offOrigin {
+diff --git a/internal/loomcli/projectrecord_integration_test.go b/internal/loomcli/projectrecord_integration_test.go
+index 8bee87f82..3df6e2f5a 100644
+--- a/internal/loomcli/projectrecord_integration_test.go
++++ b/internal/loomcli/projectrecord_integration_test.go
+@@ -67,12 +67,20 @@ func beamHub(t *testing.T) (hub *hubforge.Hub, location func(name string) *lymcw
+ 	return hub, location
+ }
+ 
+-func TestMemberPairs_ReturnsEveryLocalPairUnderTheBeam(t *testing.T) {
++// TestBeamHub_DecisionSeamsAndTheProjectRecordCommit drives the decision seams and the project record commit.
++// It runs them in order over one copy of the beam hub.
++// The member pairs are the beam's local pairs, the member with a pair and the forked one, and not the member with none.
++// A project record reaches the beam and every member pair, and a discussion record only the target's own runs.
++// The beam's own live orch is the parent of a project record.
++// A project record commit stages the project directory and leaves the discussion directory unstaged.
++// The hub's shortname is removed last, so the parent read is refused naming the way forward.
++func TestBeamHub_DecisionSeamsAndTheProjectRecordCommit(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	_, location := beamHub(t)
++	hub, location := beamHub(t)
++	beam := location(testBeam)
+ 
+-	pairs, err := memberPairs(location(testBeam), testBeam)
++	pairs, err := memberPairs(beam, testBeam)
+ 	if err != nil {
+ 		t.Fatalf("memberPairs(%s) error = %v; want nil", testBeam, err)
+ 	}
+@@ -84,78 +92,50 @@ func TestMemberPairs_ReturnsEveryLocalPairUnderTheBeam(t *testing.T) {
+ 	if want := []string{"forked-child", "member-with-pair"}; !slices.Equal(got, want) {
+ 		t.Errorf("memberPairs(%s) = %v; want %v, the member with a pair and the forked pair, and not the member with no pair", testBeam, got, want)
+ 	}
+-}
+ 
+-func TestDecisionReceivers_ReachABeamsMemberPairs(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	_, location := beamHub(t)
+-	beam := location(testBeam)
+ 	strandsOf := func(worktree *lymcwd.Location) ([]string, error) {
+ 		return []string{"strand-of-" + worktree.WorktreeName}, nil
+ 	}
+-
+-	tests := []struct {
+-		name   string
++	for _, tt := range []struct {
+ 		record runRecord
+ 		want   []string
+ 	}{
+-		{"AProjectRecordReachesTheBeamAndEveryMemberPair", runRecord{project: true}, []string{"strand-of-forked-child", "strand-of-member-with-pair", "strand-of-" + testBeam}},
+-		{"ADiscussionRecordReachesOnlyTheTargetsOwnRuns", runRecord{}, []string{"strand-of-" + testBeam}},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			got, err := decisionReceivers(beam, tt.record, strandsOf)
+-			if err != nil {
+-				t.Fatalf("decisionReceivers() error = %v; want nil", err)
+-			}
+-			slices.Sort(got)
+-			if !slices.Equal(got, tt.want) {
+-				t.Errorf("decisionReceivers() = %v; want %v", got, tt.want)
+-			}
+-		})
++		{runRecord{project: true}, []string{"strand-of-forked-child", "strand-of-member-with-pair", "strand-of-" + testBeam}},
++		{runRecord{}, []string{"strand-of-" + testBeam}},
++	} {
++		got, err := decisionReceivers(beam, tt.record, strandsOf)
++		if err != nil {
++			t.Fatalf("decisionReceivers(project %v) error = %v; want nil", tt.record.project, err)
++		}
++		slices.Sort(got)
++		if !slices.Equal(got, tt.want) {
++			t.Errorf("decisionReceivers(project %v) = %v; want %v", tt.record.project, got, tt.want)
++		}
+ 	}
+-}
+ 
+-func TestDecisionParent_ABeamsRecordIsItsOwnOrchs(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	_, location := beamHub(t)
+-	beam := location(testBeam)
++	live := func(*lymcwd.Location) (bool, error) { return true, nil }
+ 	beamOrch, err := agentname.Format(testShort, testBeam, agentname.RoleOrch)
+ 	if err != nil {
+ 		t.Fatalf("Format() error = %v; want nil", err)
+ 	}
++	if parent, err := decisionParent(beam, runRecord{project: true}, live); err != nil || parent.Name != beamOrch {
++		t.Errorf("decisionParent() = %q, %v; want the beam's own orch %q", parent.Name, err, beamOrch)
++	}
+ 
+-	t.Run("TheBeamsOwnLiveOrchIsTheParent", func(t *testing.T) {
+-		t.Parallel()
+-		got, err := decisionParent(beam, runRecord{project: true}, func(*lymcwd.Location) (bool, error) { return true, nil })
+-		if err != nil || got.Name != beamOrch {
+-			t.Errorf("decisionParent() = %q, %v; want the beam's own orch %q", got.Name, err, beamOrch)
+-		}
+-	})
++	requireProjectRecordCommitted(t, beam)
+ 
+-	t.Run("AHubWithNoShortnameIsRefusedNamingTheWayForward", func(t *testing.T) {
+-		t.Parallel()
+-		bareHub, bare := beamHub(t)
+-		if err := os.Remove(filepath.Join(bareHub.BoardDir(), fabriclayout.ShortnameFileName)); err != nil {
+-			t.Fatalf("remove the shortname record: %v", err)
+-		}
+-		_, err := decisionParent(bare(testBeam), runRecord{project: true}, func(*lymcwd.Location) (bool, error) { return true, nil })
+-		if err == nil || !strings.Contains(err.Error(), "lym fabric shortname") {
+-			t.Errorf("decisionParent() error = %v; want a refusal naming `lym fabric shortname`", err)
+-		}
+-	})
++	if err := os.Remove(filepath.Join(hub.BoardDir(), fabriclayout.ShortnameFileName)); err != nil {
++		t.Fatalf("remove the shortname record: %v", err)
++	}
++	if _, err := decisionParent(beam, runRecord{project: true}, live); err == nil || !strings.Contains(err.Error(), "lym fabric shortname") {
++		t.Errorf("decisionParent() with no shortname error = %v; want a refusal naming `lym fabric shortname`", err)
++	}
+ }
+ 
+-// TestCommitRunRecord_ProjectRecordCommitsItsDirectory pins that a project record commit stages the project directory:
+-// its record reads back from HEAD, and the discussion directory is not staged.
+-func TestCommitRunRecord_ProjectRecordCommitsItsDirectory(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	_, location := beamHub(t)
+-	beam := location(testBeam)
++// requireProjectRecordCommitted commits the project record of the beam and fails unless it reads back from HEAD.
++// The discussion record beside it is left uncommitted.
++func requireProjectRecordCommitted(t *testing.T, beam *lymcwd.Location) {
++	t.Helper()
+ 	record := runRecordOf(beam, "pawl")
+ 	if !record.project {
+ 		t.Fatalf("runRecordOf(%s, pawl).project = false; want a project record", testBeam)
+diff --git a/internal/loomcli/runshub_helper_test.go b/internal/loomcli/runshub_helper_test.go
+new file mode 100644
+index 000000000..7e25c3d32
+--- /dev/null
++++ b/internal/loomcli/runshub_helper_test.go
+@@ -0,0 +1,101 @@
++// runshub_helper_test.go builds the landing tests' parent fixture from hub templates that hold their runs' pairs.
++// A template is built once per test binary and per start state, so a test copies its pairs instead of adding them.
++
++package loomcli
++
++import (
++	"fmt"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
++)
++
++// runsHubKey names the start state of a runs hub template:
++// its run slugs in the order their pairs are added, and whether each run's work is committed.
++type runsHubKey struct {
++	slugs  string
++	worked bool
++}
++
++// leftOutMemberSlugs are the batch members, after the leader and `three`, that the leave-out batch test leaves out.
++var leftOutMemberSlugs = []string{
++	"ended", "foreign", "fixed", "ruled", "unjudged", "paused", "moved", "orphan", "homeless", "behind", "requested",
++}
++
++// runsHubStartStates lists every start state a landing test copies; add a new one here.
++var runsHubStartStates = []struct {
++	slugs  []string
++	worked bool
++}{
++	{[]string{"one"}, true},
++	{[]string{"one", "two"}, true},
++	{[]string{"one", "two", "three"}, true},
++	{[]string{"one", "two", "three", "four"}, true},
++	{[]string{"one", "three"}, true},
++	{[]string{"one", "paused", "moved", "decided", "five", "six"}, true},
++	{append([]string{"one", "three"}, leftOutMemberSlugs...), true},
++	{[]string{"one"}, false},
++	{[]string{"one", "two"}, false},
++	{[]string{"one", "other"}, false},
++	{[]string{"one", "two", "three"}, false},
++}
++
++// runsHubRegistrations holds the one registration of each start state in runsHubStartStates.
++var runsHubRegistrations = func() map[runsHubKey]*hubforge.Registration {
++	registrations := map[runsHubKey]*hubforge.Registration{}
++	for _, state := range runsHubStartStates {
++		pairs, worked := state.slugs, state.worked
++		key := runsHubKey{slugs: strings.Join(pairs, ","), worked: worked}
++		registrations[key] = &hubforge.Registration{
++			Key:  fmt.Sprintf("loomcli-runs-%s-worked-%v", key.slugs, worked),
++			Base: hubforge.Shape{Anchor: "."},
++			Build: func(tb testing.TB, h *hubforge.Hub) {
++				gitkit.Git(tb, h.PrimeWorktree(), "push", "-q", "-u", "origin", "HEAD")
++				for _, slug := range pairs {
++					hubforge.AddPair(tb, h, slug)
++					if worked {
++						gitkit.CommitFile(tb, h.PairCodeWorktree(slug), slug+".txt", slug+"\n", "the work of "+slug)
++					}
++				}
++			},
++		}
++	}
++	return registrations
++}()
++
++// runsHubRegistration returns the registration of the hub whose prime branch is on origin, with a pair per slug.
++// With worked, each pair also holds its run's work commit, the one parentFixture.work makes.
++// It fails the test when the start state is not in runsHubStartStates.
++func runsHubRegistration(tb testing.TB, slugs []string, worked bool) *hubforge.Registration {
++	tb.Helper()
++	key := runsHubKey{slugs: strings.Join(slugs, ","), worked: worked}
++	registration, found := runsHubRegistrations[key]
++	if !found {
++		tb.Fatalf("no runs hub template for slugs %q, worked %v; add the start state to runsHubStartStates", key.slugs, worked)
++	}
++	return registration
++}
++
++// newRunsFixture returns a parent fixture holding a run per slug under the prime.
++// Each run has the pair and the pushed board entry parentFixture.addRun gives it.
++// With worked, each run's work is committed as parentFixture.work commits it.
++func newRunsFixture(t *testing.T, worked bool, slugs ...string) *parentFixture {
++	t.Helper()
++	boardkit.InstallReplay(t)
++	h := hubforge.CopyRegistered(t, runsHubRegistration(t, slugs, worked))
++	f := &parentFixture{t: t, h: h, branch: gitkit.CurrentBranch(t, h.PrimeWorktree()), branches: map[string]string{}}
++	board := f.board()
++	for _, slug := range slugs {
++		f.branches[slug] = gitkit.CurrentBranch(t, h.PairCodeWorktree(slug))
++		if _, err := board.UpsertTask(map[string]any{"slug": slug, "kind": "task", "title": slug, "labels": []string{"bug"}}); err != nil {
++			t.Fatalf("seed the board entry %s: %v", slug, err)
++		}
++	}
++	if err := board.PusherSync(); err != nil {
++		t.Fatalf("push the board: %v", err)
++	}
++	return f
++}
