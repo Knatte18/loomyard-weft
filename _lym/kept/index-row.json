@@ -1,0 +1,18 @@
+{
+  "slug": "production-file-size-cap",
+  "handle": "T15",
+  "title": "Cap production file length with a ratchet and split the longest files",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f9c6c2f6606d1e617043bbb0ea1d50602eac897d",
+  "landing_time": "2026-12-03T12:17:07Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
