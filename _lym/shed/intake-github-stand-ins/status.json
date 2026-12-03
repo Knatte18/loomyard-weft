@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -240,6 +240,34 @@
       "output": "",
       "at": "2026-12-03T07:38:27Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/intake-github-stand-ins/_lym/landing/summary.md",
+      "at": "2026-12-03T07:39:14Z",
+      "started_at": "2026-12-03T07:38:27Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-03T07:38:56.177078232Z",
+          "end": "2026-12-03T07:38:56.177127454Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-03T07:38:56.245165054Z",
+          "end": "2026-12-03T07:38:56.245259491Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-03T07:38:56.276425728Z",
+          "end": "2026-12-03T07:39:12.861888028Z"
+        }
+      ]
     }
   ],
   "product": {
