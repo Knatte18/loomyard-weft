@@ -1,5 +1,5 @@
 max_runs: 12
-autonomy: false
+autonomy: true
 pull_request: off
 land_notice: on
 account: auto
