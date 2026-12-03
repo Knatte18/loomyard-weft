@@ -715,7 +715,7 @@
       "isolated": false,
       "brief": "lym beam create may copy task_account, so the beam stops following account set in the prime",
       "body": "## Seen (2026-12-03)\n\nThe board tidy after `account-orch` landed found one point that run left unverified:\nin a test hub, a new pair started with a copy of the prime's `beam.yaml`, `task_account` included.\nIf `lym beam create` copies it the same way, a beam with no account of its own keeps the prime's value from its creation\nand does not follow a later `lym claude account set` in the prime.\n`docs/reference/claude-accounts.md` says such a beam follows the prime.\n\n## Idea\n\nCheck whether `lym beam create` copies `task_account` into the beam's `beam.yaml`.\nIf it does, the beam leaves the key out unless the operator set one for it, so it reads the prime's.\n",
-      "status": "running · Record-Write",
+      "status": "running · Darn-Write",
       "created": "2026-12-03T09:44:13Z",
       "revised": "2026-12-03T10:45:10Z",
       "released": "2026-12-03T10:45:11Z",
@@ -774,7 +774,9 @@
       "title": "Arbiter circling verbs are refused: no attempt holds the stop",
       "kind": "note",
       "labels": [
-        "bug"
+        "bug",
+        "arbiter",
+        "loom"
       ],
       "issues": [],
       "depends_on": [],
@@ -782,7 +784,7 @@
       "brief": "4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on",
       "body": "## Seen (2026-12-03)\n\nAn arbiter that chose `lym loom circling accept` or `continue` was refused with\n\"the caller is the run's arbiter, but no arbiter attempt holds the stop at Code-Bouncer, so the run's parent holds it\",\nand handed the stop on.\nFour runs on this hub: `gate-tier-local-only`, `account-pick-admission` (round 1), `pacing-five-hour-only`\nand `septim-ssh-shortcut`, each within its attempt's 30-minute deadline.\nEvery verb an arbiter tried after 2026-12-02 19:38 local time in the 40 newest landed runs was refused this way.\nThe refusal came with `8a6906214`; `settlerRefusal` in `internal/loomcli/circling.go` reads the arbiter in-flight marker.\nThe cause is not traced.\n\nReport: `docs/research/stop-classes-remeasure.md`.\n",
       "created": "2026-12-03T10:46:52Z",
-      "revised": "2026-12-03T10:46:52Z"
+      "revised": "2026-12-03T10:56:54Z"
     },
     {
       "id": 2211,
