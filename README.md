@@ -44,12 +44,17 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 [`fix-wave`](design-fix-wave.md) · Age 2d · Owner `neve`
 
-### Draft (2)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Gate names the farm host and keeps missing-tool skips off green** | [`gate-findings-name-farm-host`](design-gate-findings-name-farm-host.md) | darn · solid |  |  |  | 1m<br>0m | gate, farm, dotnet, loom |
-| T4 | `draft` **Verify gate comment lint: dirty-tree check first, fixer told the lint verb** | [`cold-fixer-comment-lint-blind`](design-cold-fixer-comment-lint-blind.md) | darn · solid | T3 |  |  | 0m<br>0m | loom, lint, gate |
+| T3 | **Gate names the farm host and keeps missing-tool skips off green** | [`gate-findings-name-farm-host`](design-gate-findings-name-farm-host.md) | darn · solid |  | 1 |  | 1m<br>0m | gate, farm, dotnet, loom |
+
+### Layer A (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | **Verify gate comment lint: dirty-tree check first, fixer told the lint verb** | [`cold-fixer-comment-lint-blind`](design-cold-fixer-comment-lint-blind.md) | darn · solid | T3 |  |  | 1m<br>0m | loom, lint, gate |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 

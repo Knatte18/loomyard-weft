@@ -1,6 +1,6 @@
 # Verify gate comment lint: dirty-tree check first, fixer told the lint verb
 
-`cold-fixer-comment-lint-blind` · Task · bug, loom, lint, gate · draft
+`cold-fixer-comment-lint-blind` · Task · bug, loom, lint, gate
 
 Depends on: [`gate-findings-name-farm-host`](design-gate-findings-name-farm-host.md)
 
