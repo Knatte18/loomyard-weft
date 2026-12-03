@@ -1,6 +1,6 @@
 # Time a .NET tier on the farm against a local run
 
-`farm-dotnet-timing` · Note · research, farm, dotnet
+`farm-dotnet-timing` · Task · research, farm, dotnet · draft
 
 Depends on: [`farm-dotnet-exec-denied`](design-farm-dotnet-exec-denied.md)
 
