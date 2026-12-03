@@ -1,0 +1,214 @@
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index 135c3e2c8..b86cb4a8a 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -374,7 +374,7 @@ type SeedChildDeps struct {
+ 	// WriteLocalOverride writes one module's local-layer file in the task worktree atomically.
+ 	WriteLocalOverride func(ctx context.Context, module string, document []byte) error
+ 	// RemoveLocalOverrides removes the local-layer file of each module named in modules, and returns the paths removed.
+-	// SeedChild names only modules whose file an earlier Call made.
++	// SeedChild names only modules whose file an earlier Call made, so a key set in such a file meanwhile goes with it.
+ 	// A file another writer made is never named.
+ 	// While the settings name its module, it keeps that writer's keys and gains the settings' other keys.
+ 	// An open map or whole entry it holds stays whole.
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index 6602207f6..1f699a0f9 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -79,13 +79,13 @@
+ //
+ // Seed-Child writes the task worktree's local config layer from the board task's run settings.
+ // The settings are laid key by key over the profile block of the recipe the row resolved (see `internal/runprofile`).
+-// It rewrites, on every Call, the local file it made for each module the entry's settings name,
+-// so a hand edit to such a file before a resume is lost.
++// It rewrites, on every Call, the whole local file it made for each module the entry's settings name,
++// so a key set in such a file after an earlier Call is lost.
+ // A named module's file that another writer made keeps that writer's keys, on every Call:
+ // the settings add only the keys it lacks, and an open map or whole entry it holds stays whole.
+ // The row records the keys it added there, so a later Call replaces them, or drops them with the module's settings.
+ // It removes the file of a module an earlier Call made that the settings no longer name.
+-// A local file it did not make is never removed, so an override set while the run starts survives.
++// A local file it did not make is never removed.
+ // An unknown profile, a profile with no block for the recipe, or a key that fails validation stands the row Stuck.
+ // So does another writer's file that does not validate with the settings laid under it.
+ // The reason names the way forward: correct the task's `profile` or `run_settings`, then "lym batten run <slug>".
+diff --git a/internal/battenshed/seamchild.go b/internal/battenshed/seamchild.go
+index 37e967d03..fcb091c10 100644
+--- a/internal/battenshed/seamchild.go
++++ b/internal/battenshed/seamchild.go
+@@ -148,7 +148,7 @@ func (p *seedChildProducer) Call(ctx context.Context) (shedengine.Outcome, shede
+ // It logs one warning per such file the settings name.
+ // It then removes the local file of each module whose file an earlier Call made and the settings no longer name.
+ // It logs one warning per removed file.
+-// A local file another writer made is never removed, so an override set while the run starts survives.
++// A local file another writer made is never removed.
+ // The scratch directory records the modules whose file it made.
+ // It also records the keys it added to other writers' files.
+ // A non-empty reason means the row stands Stuck.
+diff --git a/internal/configcli/configcli.go b/internal/configcli/configcli.go
+index 8f7b254dc..8be009d74 100644
+--- a/internal/configcli/configcli.go
++++ b/internal/configcli/configcli.go
+@@ -20,6 +20,7 @@ import (
+ 	"golang.org/x/term"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/battenrecipe"
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+@@ -155,6 +156,9 @@ func editOne(dirs configDirs, out io.Writer, module string, edit configengine.Ed
+ 		}
+ 		return editMachine(dirs, out, mod, path, edit)
+ 	case configengine.LayerLocal:
++		if err := refuseLocalWriteBeforeSeedChild(dirs); err != nil {
++			return output.Err(out, err.Error())
++		}
+ 		return editLocal(dirs, out, mod, path, edit)
+ 	}
+ 
+@@ -270,6 +274,9 @@ func setModule(dirs configDirs, out io.Writer, module string, write layerWrite,
+ 		}
+ 		return setMachine(dirs, out, mod, path, write)
+ 	case configengine.LayerLocal:
++		if err := refuseLocalWriteBeforeSeedChild(dirs); err != nil {
++			return output.Err(out, err.Error())
++		}
+ 		return setLocal(dirs, out, mod, path, write)
+ 	}
+ 
+@@ -340,6 +347,32 @@ func refuseUncountedSet(dirs configDirs, module string, setKeys []string) error
+ 		key, worktree, key, worktree, beamsetting.Module, beamsetting.WindowPlacementKey)
+ }
+ 
++// refuseLocalWriteBeforeSeedChild refuses a local-layer write in a task worktree whose run has not passed Seed-Child.
++// Until that row is Done it may still replace the whole local file of each module the task's run settings name,
++// so a write made meanwhile could be lost.
++// The run's place is read from the status of the board entry the worktree is named for.
++// A worktree of no hub, one the board holds no entry for, and one whose entry carries no run status pass.
++func refuseLocalWriteBeforeSeedChild(dirs configDirs) error {
++	if dirs.board == "" {
++		return nil
++	}
++	tasks, err := boardengine.ReadTasks(fabriclayout.BoardDir(dirs.location.HubPath))
++	if err != nil {
++		boardDir := fabriclayout.BoardDir(dirs.location.HubPath)
++		return fmt.Errorf("read the board to check the run of the worktree %s before a local config write: %w; way forward: repair the hub board at %s so it reads, then retry", dirs.location.WorktreeName, err, boardDir)
++	}
++	index := slices.IndexFunc(tasks, func(task boardengine.Task) bool { return task.Slug == dirs.location.WorktreeName })
++	if index < 0 {
++		return nil
++	}
++	producer, running := boardengine.RunStatusProducer(tasks[index].Status)
++	if !running || (producer != battenrecipe.NameWorktreeCreate && producer != battenrecipe.NameSeedChild) {
++		return nil
++	}
++	return fmt.Errorf("a local config write in the task worktree %s is refused while its run stands at %s: the %s row writes the local file of each module the task's run settings name and would replace this write; "+
++		"way forward: retry once the %s row is Done", dirs.location.WorktreeName, producer, battenrecipe.NameSeedChild, battenrecipe.NameSeedChild)
++}
++
+ // setChecked applies write to the layer's file of module at path and checks the result with the module's own loader.
+ // A write that leaves the stack failing to load with a new error is undone, and path is put back as it was.
+ // The error names the module and carries the loader's, which names the key.
+diff --git a/internal/configcli/configcli_integration_test.go b/internal/configcli/configcli_integration_test.go
+index e4f66a71e..7e14ae3f1 100644
+--- a/internal/configcli/configcli_integration_test.go
++++ b/internal/configcli/configcli_integration_test.go
+@@ -21,6 +21,8 @@ import (
+ 	"gopkg.in/yaml.v3"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/battenrecipe"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+@@ -773,6 +775,73 @@ func TestConfigOverRealHub(t *testing.T) {
+ 			t.Errorf("hub jacquard.yaml = %q; want it to hold the moved plan.max_bounces", jacquard)
+ 		}
+ 	})
++
++	// The step writes the board entry the task worktree is named for, so it runs last.
++	t.Run("a local set in a task worktree is refused until its run is past Seed-Child", func(t *testing.T) {
++		t.Setenv(agentname.StrandNameEnv, "")
++		t.Setenv("BOARD_SKIP_GIT", "1")
++		board, err := boardengine.OpenHub(h.Location.HubPath)
++		if err != nil {
++			t.Fatalf("boardengine.OpenHub() = %v; want nil", err)
++		}
++		if _, err := board.UpsertTask(map[string]any{"slug": slug, "title": "Title of " + slug, "kind": "task", "labels": []string{"bug"}}); err != nil {
++			t.Fatalf("seed board task %q: %v", slug, err)
++		}
++		l, err := lymcwd.Resolve(codeWorktreePath)
++		if err != nil {
++			t.Fatalf("lymcwd.Resolve(%q): %v", codeWorktreePath, err)
++		}
++		localFile := configengine.LocalFile(codeWorktreePath, "darn")
++		// An absent file reads as empty bytes.
++		read := func() []byte {
++			data, err := os.ReadFile(localFile)
++			if err != nil && !os.IsNotExist(err) {
++				t.Fatalf("read %s: %v", localFile, err)
++			}
++			return data
++		}
++		for _, tt := range []struct {
++			name, producer string
++			wantCode       int
++		}{
++			{name: "at Worktree-Create", producer: battenrecipe.NameWorktreeCreate, wantCode: 1},
++			{name: "at Seed-Child", producer: battenrecipe.NameSeedChild, wantCode: 1},
++			{name: "past Seed-Child", producer: battenrecipe.NameOpenWindow},
++		} {
++			if err := board.SetRunStatus(slug, boardengine.RunStatus("starting", tt.producer)); err != nil {
++				t.Fatalf("set the run status of %q: %v", slug, err)
++			}
++			before := read()
++			var out bytes.Buffer
++			sync := (&fakeSyncTracker{}).syncFunc()
++			if code := dispatch(l, &out, []string{"darn"}, nil, sync, nil, false, []string{"writer=opus"}, nil, "local", nil, false, ""); code != tt.wantCode {
++				t.Fatalf("dispatch of the local set (%s) = %d; want %d; output: %s", tt.name, code, tt.wantCode, out.String())
++			}
++			if tt.wantCode == 0 {
++				if after := read(); !strings.Contains(string(after), "writer: opus") {
++					t.Errorf("%s: %s = %q; want it to hold writer: opus", tt.name, localFile, after)
++				}
++				continue
++			}
++			assertJSONErrContains(t, out.String(), "retry once the Seed-Child row is Done")
++			if after := read(); !bytes.Equal(before, after) {
++				t.Errorf("%s: %s = %q after a refused set; want %q", tt.name, localFile, after, before)
++			}
++
++			// The editor save reaches the same refusal through a separate call site.
++			out.Reset()
++			saveInEditor := func(path string) error {
++				return os.WriteFile(path, []byte("writer: opus\n"), 0o644)
++			}
++			if code := dispatch(l, &out, []string{"darn"}, saveInEditor, sync, nil, false, nil, nil, "local", nil, true, ""); code != 1 {
++				t.Fatalf("dispatch of the local editor save (%s) = %d; want 1; output: %s", tt.name, code, out.String())
++			}
++			assertJSONErrContains(t, out.String(), "retry once the Seed-Child row is Done")
++			if after := read(); !bytes.Equal(before, after) {
++				t.Errorf("%s: %s = %q after a refused editor save; want %q", tt.name, localFile, after, before)
++			}
++		}
++	})
+ }
+ 
+ // boardHead returns the commit the board repo at boardDir is on.
+diff --git a/internal/configcli/doc.go b/internal/configcli/doc.go
+index 0dba302e5..e1fac8f7d 100644
+--- a/internal/configcli/doc.go
++++ b/internal/configcli/doc.go
+@@ -61,6 +61,10 @@
+ // A worktree or local `--set` of `beam.window_placement` is refused in the worktree of a task, note or plain project.
+ // Such a worktree's own files never decide the key.
+ // The refusal names the entry's `run_settings` and a set in the beam or prime above it.
++// A local `--set`, `--unset` or editor save is refused in a task worktree whose run has not passed Seed-Child.
++// The board entry's run status tells: a run standing at Worktree-Create or Seed-Child has not.
++// Until Seed-Child is Done it may replace the local file of each module the task's run settings name, losing the write.
++// The refusal names the row and says to retry once it is Done.
+ //
+ // `--unset key` (repeatable) removes a key, or one entry of a map, from the layer's file through `configengine.Unset`,
+ // so its value resolves from the layers below; a key the template lacks, a retired key included, is removed the same way.
