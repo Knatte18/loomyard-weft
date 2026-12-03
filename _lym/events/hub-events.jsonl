@@ -35,3 +35,4 @@
 {"time":"2026-12-03T13:37:11.569903901Z","id":"3f900b88c8d03631","machine":"neve","actor":"ly:orch","handle":"T19","slug":"broad-tests-fabriccli","kind":"board-write","what":"created T19 broad-tests-fabriccli (task)","why":""}
 {"time":"2026-12-03T13:37:12.941993488Z","id":"a306fe2fb78b2e42","machine":"neve","actor":"ly:orch","handle":"T19","slug":"broad-tests-fabriccli","kind":"board-write","what":"changed T19 broad-tests-fabriccli: depends_on","why":""}
 {"time":"2026-12-03T13:37:14.423649138Z","id":"9bb8b9aaca4a0233","machine":"neve","actor":"ly:orch","handle":"T20","slug":"broad-tests-pairteardown","kind":"board-write","what":"created T20 broad-tests-pairteardown (task)","why":""}
+{"time":"2026-12-03T13:37:15.684581164Z","id":"0e7d154de716819a","machine":"neve","actor":"ly:orch","handle":"T20","slug":"broad-tests-pairteardown","kind":"board-write","what":"changed T20 broad-tests-pairteardown: depends_on","why":""}
