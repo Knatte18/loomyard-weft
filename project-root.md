@@ -10,17 +10,12 @@ Autonomy **on** · PR setting **off** · Window _next_ (machine) · Max runs **7
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **dobbyengine.LookupWindowPlacement is reached by no main**<br>• Upkeep test names the function: only tests call it | [`lookupwindowplacement-dead`](design-lookupwindowplacement-dead.md) | darn | starting · Worktree-Create | neve |  | 13m<br>0m | dobby |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **gate test --host farm stays local for a shared_build tier with no notice**<br>• A --host farm call on a shared_build tier runs locally and says nothing | [`farm-host-silent-local`](design-farm-host-silent-local.md) | darn |  | 1 |  | 1h<br>0m | gate, farm |
+| T1 | **dobbyengine.LookupWindowPlacement is reached by no main**<br>• Upkeep test names the function: only tests call it | [`lookupwindowplacement-dead`](design-lookupwindowplacement-dead.md) | darn | starting · Worktree-Create | neve |  | 14m<br>0m | dobby |
+| T2 | **gate test --host farm stays local for a shared_build tier with no notice**<br>• A --host farm call on a shared_build tier runs locally and says nothing | [`farm-host-silent-local`](design-farm-host-silent-local.md) | darn | starting · Worktree-Create | neve |  | 1h<br>0m | gate, farm |
 
 ## Research (2)
 
