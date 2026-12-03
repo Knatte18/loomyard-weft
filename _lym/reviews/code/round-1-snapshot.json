@@ -7,5 +7,6 @@
       "title": "Timing calls and one check run",
       "digest": "32c798013803a20ca29f3a1f1f20b7703b667c0ebb9e3919baec88e92b726ba2"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
