@@ -615,7 +615,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, operator)\n\nUnder `beam.autonomy: full` the orch made tasks only from `[dobby triage]` bug notes, as `role-autonomy.md` allows, and left every other note and draft task waiting.\nThe operator had to order each release by hand (\"Fiks alt i P1\"), and said full autonomy then does not work:\nthe orch should do what the operator would order without being told.\n\n## Idea\n\nUnder `full`, the orch promotes and releases every note it can build on its own, not only triaged bug notes:\nenhancements, research notes and draft tasks alike, as darn bundles chained by `depends_on`,\nleaving only a note that waits on something outside lym, such as another machine, a credential or an operator's own trial.\nIt reports each release afterwards, as it does for triage.\nChange `role-autonomy.md`'s Full autonomy section and the role's \"making any other task stays the operator's call\" to match.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-03T18:24:15Z",
       "revised": "2026-12-03T18:24:23Z",
       "released": "2026-12-03T18:24:24Z",
