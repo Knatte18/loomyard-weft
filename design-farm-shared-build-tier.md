@@ -1,6 +1,6 @@
 # A shared_build tier runs on the farm
 
-`farm-shared-build-tier` · Note · enhancement, gate, farm
+`farm-shared-build-tier` · Task · enhancement, gate, farm · draft
 
 Depends on: [`farm-dotnet-timing`](design-farm-dotnet-timing.md)
 
