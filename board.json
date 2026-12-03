@@ -235,33 +235,6 @@
       "revised": "2026-12-02T09:34:27Z"
     },
     {
-      "id": 2078,
-      "handle": "T25",
-      "slug": "fabric-branch-and-handle",
-      "title": "Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "enhancement",
-        "fabric",
-        "batten",
-        "dobby"
-      ],
-      "issues": [
-        333
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Makes fabric remove every branch a pair made, keep another run's unpushed landing commit on the parent,\nand open one repository handle per run listing.\n\n## fabric remove after fabric checkout leaves the pair's own slug branch and records branches behind\n\n### Seen\n\nImported from [issue #333](https://github.com/Knatte18/loomyard/issues/333).\n\n1. `lym fabric add pr355-quasisteady` made the code branch `hanf/pr355-quasisteady` and the records branch `hanf/pr355-quasisteady-weft`, and pushed both.\n2. `lym fabric checkout knut/quasisteadystate3` in the pair switched the warp to a colleague's existing remote branch and made the records branch `knut/quasisteadystate3-weft`.\n3. `lym fabric remove pr355-quasisteady` deleted only the branches checked out at that moment: the local `knut/quasisteadystate3` and the local `knut/quasisteadystate3-weft`.\n   It reported `remote_handed_off: true` and `remote_branch_deleted: false`.\n\nLeft behind:\n\n- The local code branch `hanf/pr355-quasisteady` in the hub repository.\n- The local and origin records branch `hanf/pr355-quasisteady-weft`.\n- The origin records branch `knut/quasisteadystate3-weft`.\n\n`lym fabric cleanup --remote` names none of these as candidates.\nA comment on the issue first called this not a bug, since a background step had handed off the remaining deletions.\nA later comment withdrew that: the branches were still there after the handoff and were deleted by hand with `git branch -D` and `git push origin --delete`.\n\n### Idea\n\nRemoving a pair removes every branch the pair made, the slug's own code and records branches included, whatever branch is checked out at removal.\nIt never deletes a code branch the pair did not make, such as a colleague's pull-request branch; it did not here, which is correct.\n\n## A landing commit was reset off main 18 s after it was made\n\n### Seen (2026-11-30)\n\nRun `webster-batch-budget-gate-record` landed `05c5135c2` on the prime's `main` at 12:28:37 (+01:00), on top of `7efadd1be`.\nAt 12:28:55 the prime's reflog shows `reset: moving to 7efadd1be`, which removed it.\nFabric then mailed the orch that the push of `main` failed (held_back) because the landing commit was removed from the parent, while the run went on to Friction-Reflect as if it had landed.\nOther runs were at Finalize then (`tmuxrec-leftover-reedcli-procs`, `darn-asks-parent-deferred-428132`); which process ran the reset is not established.\nThe orch restored it by hand: `git merge --ff-only 05c5135c2` in the prime and `git push origin main`.\n\n### Idea\n\nFind which landing or reconcile step resets the parent branch while another run's landing commit sits on it unpushed, and make it keep commits it did not make.\nUntil then a run can report landed while its commit is gone from `main`.\n\n## Dobby tick: one repository handle per listing, profiled\n\n### Seen (2026-12-01)\n\n`dobby-tick-judges-all-runs` narrowed dobby's tick to re-read only the runs that changed, but left two of its record's Goal points unbuilt, deferred at Code-Review:\none repository handle per tick, since `gitrepo.New` still runs per fabric read of a run listing;\nand a profile before and after the narrowed tick.\n\n### Idea\n\nMeasure one run listing on a hub before and after, as `docs/research/hub-services-cpu-profile.md` did (CPU-seconds and git process count).\nIf git handle setup still shows, open one repository handle per listing in `NewRunListing` and pass it to the fabric reads the run reader makes (`taskBranchOnOrigin`, `childOnOrigin`, `parkedOnOrigin`, `codeTip`, `originParentHolds`, `localParentHolds`), changing those `fabricengine` signatures where they take no handle today.\n",
-      "status": "done",
-      "created": "2026-11-30T11:29:37Z",
-      "revised": "2026-12-02T07:32:49Z",
-      "released": "2026-12-01T15:07:32Z",
-      "project": "fix-wave"
-    },
-    {
       "id": 2088,
       "handle": "E1",
       "slug": "area-scope-recordings",
@@ -486,7 +459,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`arbiter-verbs-refused-no-hold`'s Code-Review (finding F2) found that the batten notice hold, `arbiterHolds` in `internal/battenshed/notice.go`, still misses a running arbiter for as long as `Shuttle.Start` blocks.\n`arbiterInFlightFrom` reads `Alive` only when a live reed row carries `marker.StrandGUID`, so a marker with no strand yet never holds the notice.\nIt is the same cause that task fixed for the circling verbs.\n\n## Idea\n\n`arbiterInFlightFrom` treats a strandless arbiter marker as alive until its deadline,\nso the batten notice waits for an arbiter that is still starting, as the circling verbs now do.\n\n\n## From issue #377\n\nImported from [issue #377](https://github.com/Knatte18/loomyard/issues/377).\n\nThe arbiter's in-flight marker is ephemeral and its writes are not logged, and the shuttle logs nothing when `Start` returns.\nTracing why the arbiter's circling verbs found no hold therefore had no record to read.\nThe only hint was that the driver trace for the arbiter has no `busy` session state, while every other role's trace has one.\nBefore noticing that, the investigating agent spent many reads ruling out path mismatches and marker removals.\n\nThis is abnormal because the marker decides whether the arbiter's verbs find a hold, yet no log, trace or run record shows when it was written or whether it ever was.\n\nSuggested fix: log a line when the arbiter's marker is written, removed or rewritten, and a line when a shuttle start returns.\nEither line would have shown the cause at once.\n\nProvenance: task `arbiter-verbs-refused-no-hold`, note `Darn-Write.md`.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-03T12:11:45Z",
       "revised": "2026-12-03T13:39:08Z",
       "released": "2026-12-03T13:37:33Z",
@@ -621,7 +594,7 @@
       "isolated": false,
       "brief": "A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run",
       "body": "## Seen (2026-12-03)\n\n`farm-language-seam` gives the farm a .NET language: SDK provision, a NuGet cache on the farm,\nand the packages `packages.lock.json` or `obj/project.assets.json` names sent from the hub's own cache.\nThe operator wants the farm tested with C# code and with NuGet packages.\n\n## Idea\n\nA test fixture holds a small C# solution, a library and a test project,\nthat references at least two NuGet packages, one of them with a transitive dependency, and carries `packages.lock.json`.\nA test in the farm's test tier runs a gate tier of that fixture through a farm server started by `internal/testkit/farmkit`\nand asserts that:\n\n- the hub side sends exactly the packages the farm's cache lacks, and a second run sends none;\n- the farm restores offline from its cache, never from a feed;\n- the tier's test results match a local run of the same tier;\n- a package missing from the hub's own cache fails the run with a refusal that names the package and a way forward.\n\nThe fixture's packages come from a local folder feed committed beside it, so the test needs no network.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-03T13:21:09Z",
       "revised": "2026-12-03T13:36:29Z",
       "released": "2026-12-03T13:37:39Z",
@@ -662,7 +635,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "fabric-branch-and-handle",
         "broad-tests-gatecli",
         "broad-tests-loomcli"
       ],

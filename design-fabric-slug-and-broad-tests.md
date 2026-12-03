@@ -2,7 +2,7 @@
 
 `fabric-slug-and-broad-tests` · Task · bug, enhancement, fabric, testkit
 
-Depends on: [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md), [`broad-tests-gatecli`](design-broad-tests-gatecli.md), [`broad-tests-loomcli`](design-broad-tests-loomcli.md)
+Depends on: [`broad-tests-gatecli`](design-broad-tests-gatecli.md), [`broad-tests-loomcli`](design-broad-tests-loomcli.md)
 
 Darn bundle of fabric work (operator, 2026-12-03: mix everything together for fewer runs).
 Fix the slug bug first, then cut the tests of both packages.
