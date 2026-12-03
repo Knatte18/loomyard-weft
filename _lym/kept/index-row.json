@@ -1,0 +1,18 @@
+{
+  "slug": "prreview-real-github-test",
+  "handle": "T3",
+  "title": "A network-tier test runs the PR-review verb against real GitHub when its code changes",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "117e102cdef61b4c948acb658aa3fc8161842268",
+  "landing_time": "2026-12-03T08:08:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
