@@ -710,7 +710,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`production-file-size-cap`: batten's Run-Shed failed at 11:15 UTC with\n\"spawn inner shed run: loom: driver did not take its driver lock; see .lym/loom/driver.log\".\nThe `driver.log` was empty, and the inner run went on: it was running Darn-Write minutes later\nand reached Finalize at 11:27, while batten still showed `failed` at Run-Shed and the dobby kept posting run-watch notices.\n`lym loom resume` in the worktree answered \"the run is already running\".\nThe step envelope records `binary_changed: true`, so the driver may have started slower than the spawn's wait for its lock.\n\n## Idea\n\nThe spawn's lock check treats a driver that takes its lock late as failed.\nEither it waits longer, or Run-Shed, on resume or on its next step,\nadopts a live inner run that holds its driver lock instead of staying failed.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-03T11:27:28Z",
       "revised": "2026-12-03T11:48:15Z",
       "released": "2026-12-03T11:48:16Z",
