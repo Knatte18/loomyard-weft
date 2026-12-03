@@ -882,7 +882,10 @@
         "testkit"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "prreview-real-github-test",
+        "intake-github-stand-ins"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`intake-github-stand-ins` built only the board half of its record.\nIts GitHub half stays open: `trustServer` in `internal/hubissues/hubissues_test.go` and `GET /user` plus author logins in boardcli's `fakeInbox` are hand-written GitHub answers,\nand no test reads issues from real GitHub.\nThe trust verdict needs at least one open issue by the token's own login and one issue or comment by another account.\n\n## Idea\n\nOnce `prreview-real-github-test` has added the network tier, test the issue reads against real GitHub there.\nOpen questions for the operator before it runs:\n\n- which repository the reads run against, a dedicated test repository holding such issues or a public one asserting only fields and the verdict's shape;\n- how the test finds its token;\n- whether the hand-written servers go, or stay for the fast tiers as `prreview-real-github-test` keeps its own.\n",

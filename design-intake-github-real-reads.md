@@ -2,6 +2,8 @@
 
 `intake-github-real-reads` · Note · enhancement, board, testkit
 
+Depends on: [`prreview-real-github-test`](design-prreview-real-github-test.md), [`intake-github-stand-ins`](design-intake-github-stand-ins.md)
+
 ## Seen (2026-12-03)
 
 `intake-github-stand-ins` built only the board half of its record.
