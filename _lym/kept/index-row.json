@@ -1,0 +1,18 @@
+{
+  "slug": "board-account-always",
+  "handle": "T4",
+  "title": "Every board view shows the account a running task uses",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "41e3241f45b159f075149e8cb383ce69d513c3fe",
+  "landing_time": "2026-12-03T06:56:43Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
