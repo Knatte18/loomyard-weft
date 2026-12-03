@@ -671,6 +671,7 @@
       "isolated": false,
       "brief": "41 production files pass 1000 lines; a pattern check stops growth and the longest are split",
       "body": "## Seen (2026-12-03)\n\n41 production Go files under `internal/` and `cmd/` pass 1000 lines (`git ls-files` with `wc -l`).\nThe largest: `internal/fabricengine/destroy.go` (3149), `internal/shedadapters/bouncer.go` (2412), `internal/loomcli/decision.go` (2374),\n`internal/shuttleengine/wait.go` (2216), `internal/shuttleengine/run.go` (2014).\nThe operator does not want long files: an agent reads a file whole, and a long one costs every run that touches it.\n\n## Work\n\nA pattern check caps a production Go file's lines at 1000, with a ratchet:\nthe files over the cap today are listed with their current length and may only shrink,\nand a new file, or one under the cap, may not pass it.\nA file on the list that shrinks under the cap leaves the list.\nThis task adds the check alone and splits no file; splitting the long files is later work, one package per task.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-03T09:32:00Z",
       "revised": "2026-12-03T10:45:16Z",
       "released": "2026-12-03T10:45:17Z"
