@@ -61,6 +61,13 @@ Rationale: The two tasks run in parallel off hub-event-record and both need the 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - digest-renamed-entry-splits-group (class design, severity MEDIUM, open in rounds 1)
+  - digest-wait-slug-keeps-colon (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D10: a tier0 reportengine test renders a digest from a fixture record and board, grouped by entry, with landed, halted, chosen-and-why and waiting-for-operator parts, and the note when the span predates the record.
