@@ -402,6 +402,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: fabric-runners-first's registry and action fields\nDelivers: the rest of D3: the remaining verbs run through the registry, action kinds that run one git effect merge in fabriccore, `runRule` drops its runner map, and every steps struct, runner map, `keepingLastError` and `keepingFirstError` goes. D4's remaining steps: only destroy.go and housekeeping.go run git through `gitexec`, only destroy.go calls `ResetHard`, `gitrepo.New` is called only in the reader, the registry takes the reader's handles so a run opens each repository once a process, and gitrepo gains no destructive or `gc` method; D8 and D9 bound the change\nExports: nothing new; the engine's shape that fabric-engine-comment-cut documents\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1000 changed lines)\n- internal/fabriccore (about 150 changed lines)\n- cmd/lym (about 30 changed lines)\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-02T07:32:49Z",
       "revised": "2026-12-03T07:12:25Z",
       "released": "2026-12-02T12:06:47Z",

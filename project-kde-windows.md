@@ -1,6 +1,6 @@
 # P1 KDE windows: lym windows open on their desktop and tile predictably
 
-Rendered 2026-12-03 08:17 UTC; every age below is as of then.
+Rendered 2026-12-03 08:18 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `kde-windows` · Age 7m · Lane `fast` · Owner `neve`

@@ -1,6 +1,6 @@
 # Every verb runs through the runner registry; runRule takes no runner map, and the engine runs git only through gitrepo outside destroy.go and housekeeping.go
 
-`fabric-runners-rest` · Task · enhancement, fabric
+`fabric-runners-rest` · Task · enhancement, fabric · starting · Worktree-Create
 
 Decision record: [Sketch](decision-fabric-runners-rest.md)
 
