@@ -15,5 +15,6 @@
       "title": "Shared hub event kind names",
       "digest": "cd7f8c667e5fc9b914b343edf4b8bdbfcf751f3bc1a791b1c28d80e609eb9862"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
