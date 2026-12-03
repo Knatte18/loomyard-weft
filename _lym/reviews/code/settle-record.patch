@@ -1,0 +1,428 @@
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index 8011b99a7..e106159bb 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -56,6 +56,8 @@
+ // `-test-handshake-version <n>` makes the server speak, and the probe print, handshake version n instead of its own.
+ // `-test-apt-get <path>` replaces the package tool the server installs with,
+ // and `-test-dpkg-status <path>` the dpkg status file it reads the installed packages from.
++// `-test-backoff <duration>` replaces the dial loop's backoff, its first wait and its ceiling alike.
++// A positive duration below one second counts as one second, with a warning on standard error.
+ // `-test-fail-start <sha256>` fails the start probes of a server whose own build id it names.
+ // A broken update's start fails them the same way.
+ package main
+@@ -74,6 +76,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"syscall"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmserve"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+@@ -98,6 +101,9 @@ const testToolchainsName = "toolchains"
+ // testSelfCheckMismatchFlag is the probe mode's test-only flag that makes its handshake self-check fail.
+ const testSelfCheckMismatchFlag = "-test-self-check-mismatch"
+ 
++// testBackoffFloor is the least wait the test-only backoff flag gives the dial loop.
++const testBackoffFloor = time.Second
++
+ // testFailStartFlag is the serve mode's test-only flag that fails the start probes of the build it names.
+ const testFailStartFlag = "test-fail-start"
+ 
+@@ -214,6 +220,7 @@ func serveOptions(args []string) (farmserve.Options, string) {
+ 	handshakeVersion := flags.Int("test-handshake-version", farmwire.HandshakeVersion, "")
+ 	aptGet := flags.String("test-apt-get", "", "")
+ 	dpkgStatus := flags.String("test-dpkg-status", "", "")
++	testBackoff := flags.Duration("test-backoff", 0, "")
+ 	failStart := flags.String(testFailStartFlag, "", "")
+ 	swapped := flags.Bool(strings.TrimPrefix(farmwire.SwappedFlag, "-"), false, "")
+ 	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 {
+@@ -231,6 +238,14 @@ func serveOptions(args []string) (farmserve.Options, string) {
+ 		DpkgStatus:       *dpkgStatus,
+ 		Args:             slices.Clone(args[1:]),
+ 		Swapped:          *swapped,
++		Backoff:          farmserve.DefaultBackoff(),
++	}
++	if *testBackoff > 0 {
++		if *testBackoff < testBackoffFloor {
++			fmt.Fprintf(os.Stderr, "lymfarm: -test-backoff %s is below the floor, so %s stands\n", *testBackoff, testBackoffFloor)
++		}
++		wait := max(*testBackoff, testBackoffFloor)
++		opts.Backoff = farmserve.Backoff{First: wait, Max: wait}
+ 	}
+ 	if *testRoot != "" {
+ 		opts.RAMRoot, opts.NonRoot, opts.Steps = filepath.Join(*testRoot, testRAMRootName), true, testSteps
+@@ -327,6 +342,5 @@ func serve(opts farmserve.Options, failStart string) error {
+ 	opts.BuildID = buildID
+ 	opts.Machine = machine
+ 	opts.Timing = farmwire.DefaultTiming()
+-	opts.Backoff = farmserve.DefaultBackoff()
+ 	return farmserve.Run(ctx, opts)
+ }
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index 4dab7fae7..1818a3c8e 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -86,6 +86,12 @@
+ // # Drain
+ //
+ // A listener told to drain refuses new leases and ends once no run is active.
++// It reads whether to drain from one second, doubling to eight, and sooner once a drain file changes.
++// `Options.DrainWait` replaces the first period and the ceiling alike.
++// `TestWait` reads a replacement from the environment value `TestWaitEnv` names.
++// `lym gate farm pair`'s wait for a replaced listener's drain takes the same replacement.
++// A positive replacement below one second counts as one second,
++// and a changed drain file never brings a read within a second of the previous one.
+ // A lease not yet granted, a grant with no run under way and a run whose tree has not ended are refused at once.
+ // So is a follow-up run asked for once the drain began.
+ // None of them loses a started run, since the farm starts nothing before the tree ends.
+diff --git a/internal/farmlisten/drain.go b/internal/farmlisten/drain.go
+index c49d4a91c..79f2b61c3 100644
+--- a/internal/farmlisten/drain.go
++++ b/internal/farmlisten/drain.go
+@@ -5,6 +5,7 @@ package farmlisten
+ import (
+ 	"context"
+ 	"errors"
++	"os"
+ 	"path/filepath"
+ 	"sync"
+ 	"time"
+@@ -13,12 +14,41 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
+-// The drain wait's first period and the ceiling it doubles to while the listener does not drain.
++// The drain wait's first period, the ceiling it doubles to while the listener does not drain,
++// and the least time between two of its reads.
+ const (
+ 	drainWaitBase    = time.Second
+ 	drainWaitCeiling = 8 * time.Second
++	drainWaitFloor   = time.Second
+ )
+ 
++// TestWaitEnv names the environment value that replaces each wait for a listener's drain with one duration.
++// The value is a Go duration such as 2s, and a positive one below a second counts as a second.
++// Tests set it, so a listener they start, and a wait for its drain, keep one short period instead of backing off.
++const TestWaitEnv = "LYM_FARM_TEST_WAIT"
++
++// TestWait returns the positive duration TestWaitEnv holds, and 0 when it holds none.
++// A positive duration below one second is warned about and returned as one second.
++// A value that is not a positive duration is warned about and counts as none.
++func TestWait() time.Duration {
++	value := os.Getenv(TestWaitEnv)
++	if value == "" {
++		return 0
++	}
++	wait, err := time.ParseDuration(value)
++	if err != nil || wait <= 0 {
++		logger.Warn("farmlisten: the test wait is not a positive duration, so the production waits stand",
++			"env", TestWaitEnv, "value", value)
++		return 0
++	}
++	if wait < drainWaitFloor {
++		logger.Warn("farmlisten: the test wait is below the floor, so the floor stands",
++			"env", TestWaitEnv, "value", value, "floor", drainWaitFloor)
++		return drainWaitFloor
++	}
++	return wait
++}
++
+ // clientPhase is how far a gate call's run has come.
+ type clientPhase int
+ 
+@@ -32,26 +62,32 @@ const (
+ )
+ 
+ // drainWhen reads draining until it reports true, then drains the listener and calls stop once no run is active.
+-// It reads on a wait that doubles while draining reports false.
++// It reads on a wait that doubles from a second to eight while draining reports false.
+ // A change to one of the drain files brings the next read sooner, though never within a second of the previous one.
++// A positive opts.DrainWait replaces the first wait and the ceiling alike, and one below a second counts as a second.
+ // It returns when ctx ends, and spawns nothing.
+ func (h *hub) drainWhen(ctx context.Context, draining func() (bool, string), stop context.CancelFunc) {
+ 	after := h.opts.DrainAfter
+ 	if after == nil {
+ 		after = time.After
+ 	}
++	base, ceiling := drainWaitBase, drainWaitCeiling
++	if h.opts.DrainWait > 0 {
++		base = max(h.opts.DrainWait, drainWaitFloor)
++		ceiling = base
++	}
+ 	changed, unwatch := watchDrainFiles(h.opts.DrainFiles)
+ 	defer unwatch()
+-	wait := drainWaitBase
++	wait := base
+ 	for {
+-		floor := after(drainWaitBase)
++		floor := after(drainWaitFloor)
+ 		select {
+ 		case <-ctx.Done():
+ 			return
+ 		case <-after(wait):
+-			wait = min(2*wait, drainWaitCeiling)
++			wait = min(2*wait, ceiling)
+ 		case <-changed:
+-			wait = drainWaitBase
++			wait = base
+ 			select {
+ 			case <-ctx.Done():
+ 				return
+diff --git a/internal/farmlisten/run.go b/internal/farmlisten/run.go
+index 0da0be76b..05b3a4d76 100644
+--- a/internal/farmlisten/run.go
++++ b/internal/farmlisten/run.go
+@@ -52,6 +52,9 @@ type Options struct {
+ 	DrainFiles []string
+ 	// DrainAfter is how the drain's own wait waits, as time.After does; nil means time.After.
+ 	DrainAfter func(time.Duration) <-chan time.Time
++	// DrainWait, when positive, replaces the drain wait's one-second first period and its eight-second ceiling.
++	// One below a second counts as a second.
++	DrainWait time.Duration
+ }
+ 
+ // Run serves farms and gate calls until ctx ends, or until a drain has no active run left.
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 2eb7e470a..bb75f13ff 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -43,7 +43,8 @@
+ // While it takes one, every new grant of every caller waits, and the queue report names the update as its hold.
+ // The binary arrives in chunks into a file in the install directory, and must match the SHA-256 asked for.
+ // Once no run holds slots and no provision runs, the server runs the binary's probe mode with its own flags.
+-// A probe refused at its start because the binary is open for writing is started again a few times, with growing waits.
++// A probe refused at its start because the binary is open for writing is started again until it starts.
++// The restarts stay within the probe's bound, after waits that grow to a second.
+ // A child the server forks while it writes the binary holds that file open until the child execs.
+ // A probe that passes and prints the server's handshake version puts the binary in place.
+ // The new binary takes the installed server's path, the server's own binary is kept as the previous one,
+diff --git a/internal/farmserve/update.go b/internal/farmserve/update.go
+index 7fd8080e3..e0bbd5e83 100644
+--- a/internal/farmserve/update.go
++++ b/internal/farmserve/update.go
+@@ -40,12 +40,13 @@ const updateProbeBound = 2 * time.Minute
+ // updateProbeOutputDelay bounds how long the probe's output is read after the probe exited.
+ const updateProbeOutputDelay = 10 * time.Second
+ 
+-// probeBusyAttempts is how many times a probe refused because its binary is open for writing is started in all.
+-const probeBusyAttempts = 5
+-
+-// probeBusyFirstDelay is the wait before the first new start of such a probe; each later wait doubles it.
++// probeBusyFirstDelay is the wait before the first new start of a probe refused because its binary is open for writing.
++// Each later wait doubles it, up to probeBusyDelayCeiling.
+ const probeBusyFirstDelay = 100 * time.Millisecond
+ 
++// probeBusyDelayCeiling is the longest wait between two starts of such a probe.
++const probeBusyDelayCeiling = time.Second
++
+ // shortBuildDigits is how many hex digits of a build id a message names.
+ const shortBuildDigits = 12
+ 
+@@ -447,8 +448,10 @@ func (u *updater) probe(path string) string {
+ }
+ 
+ // runProbeUntilStarted runs the probe mode of the binary at path, and returns what it printed on stdout and stderr.
+-// A start refused because the binary is open for writing is tried again, up to probeBusyAttempts starts in all.
+-// Such a refusal comes before the binary runs and passes once the writer lets go, so it says nothing about the binary.
++// A start refused because the binary is open for writing is tried again until the binary starts or ctx ends.
++// Such a refusal comes before the binary runs and says nothing about the binary.
++// It passes once every writer lets go.
++// A child forked while the binary was written lets go only when it execs, which a loaded machine can delay for seconds.
+ // The error is that of the last start, also when ctx ends a wait between two.
+ func (u *updater) runProbeUntilStarted(ctx context.Context, path string) (printed, output string, err error) {
+ 	delay := probeBusyFirstDelay
+@@ -461,7 +464,7 @@ func (u *updater) runProbeUntilStarted(ctx context.Context, path string) (printe
+ 		err = cmd.Run()
+ 		logger.Info("farmserve: the probe of an update ended", "binary", path, "err", err)
+ 		printed, output = strings.TrimSpace(stdout.String()), strings.TrimSpace(stderr.String())
+-		if !proc.IsSpawnBusy(err) || attempt == probeBusyAttempts {
++		if !proc.IsSpawnBusy(err) {
+ 			return printed, output, err
+ 		}
+ 		select {
+@@ -469,7 +472,7 @@ func (u *updater) runProbeUntilStarted(ctx context.Context, path string) (printe
+ 		case <-ctx.Done():
+ 			return printed, output, err
+ 		}
+-		delay *= 2
++		delay = min(2*delay, probeBusyDelayCeiling)
+ 	}
+ }
+ 
+diff --git a/internal/farmserve/update_integration_linux_test.go b/internal/farmserve/update_integration_linux_test.go
+index 470032617..b46f9dabf 100644
+--- a/internal/farmserve/update_integration_linux_test.go
++++ b/internal/farmserve/update_integration_linux_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 	"sync"
+@@ -186,8 +187,9 @@ func checkRuns(t *testing.T, paths farmlisten.Paths) {
+ 
+ // TestACallerWhoseUpdateTheFarmCannotPutInPlaceIsClosedWhenTheRefusalLifts runs a real probe, a script that passes it,
+ // so the update reaches the renames that fail on the farm machine.
+-// The received binary is held open for writing until the probe's first start was refused for it.
+-// The update survives that refusal.
++// The received binary is held open for writing through the probe's first five starts.
++// A child forked meanwhile holds it so on a loaded machine.
++// The update survives those refusals, with waits between the starts that grow to a second.
+ func TestACallerWhoseUpdateTheFarmCannotPutInPlaceIsClosedWhenTheRefusalLifts(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -225,21 +227,29 @@ func TestACallerWhoseUpdateTheFarmCannotPutInPlaceIsClosedWhenTheRefusalLifts(t
+ 		t.Fatal(err)
+ 	}
+ 	t.Cleanup(func() { _ = writer.Close() })
+-	retries := make(chan time.Duration, 1)
++	const heldStarts = 5
++	var held []time.Duration
++	released := make(chan []time.Duration, 1)
+ 	u.opts.After = func(wait time.Duration) <-chan time.Time {
+-		// A child another test forked meanwhile may hold the file past the first retry, so only the first wait is kept.
+-		select {
+-		case retries <- wait:
++		if len(held) == heldStarts {
++			// A child another test forked while the writer was open may hold the file a while longer.
++			return time.After(wait)
++		}
++		held = append(held, wait)
++		if len(held) == heldStarts {
+ 			_ = writer.Close()
+-		default:
++			released <- held
+ 		}
+-		return time.After(wait)
++		elapsed := make(chan time.Time, 1)
++		elapsed <- now
++		return elapsed
+ 	}
+ 
+ 	u.receive(p, body)
+ 
+-	if wait := awaited(t, retries, "new start of the busy probe"); wait != 100*time.Millisecond {
+-		t.Errorf("wait before the probe's new start = %v; want 100ms", wait)
++	want := []time.Duration{100 * time.Millisecond, 200 * time.Millisecond, 400 * time.Millisecond, 800 * time.Millisecond, time.Second}
++	if got := awaited(t, released, "fifth new start of the busy probe"); !slices.Equal(got, want) {
++		t.Errorf("waits before the probe's new starts = %v; want %v", got, want)
+ 	}
+ 	if wait := awaited(t, waits, "wait for the refusal to lift"); wait != updateRetryAfter {
+ 		t.Errorf("wait for the refusal to lift = %v; want %v", wait, updateRetryAfter)
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index fad61b3ec..b014ed4a3 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -169,6 +169,7 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 		Timing:     farmwire.DefaultTiming(),
+ 		Draining:   draining,
+ 		DrainFiles: append(gateslot.ConfigFiles(dirs), tokenPath),
++		DrainWait:  farmlisten.TestWait(),
+ 	})
+ 	switch {
+ 	case errors.Is(err, farmlisten.ErrRunning):
+diff --git a/internal/gatecli/farm_integration_linux_test.go b/internal/gatecli/farm_integration_linux_test.go
+index 3b4320ede..6b85f8171 100644
+--- a/internal/gatecli/farm_integration_linux_test.go
++++ b/internal/gatecli/farm_integration_linux_test.go
+@@ -271,7 +271,7 @@ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 		pairing := farmkit.Pairing(t, key, filepath.Dir(binary), loopback)
+ 		stderr, read := captureStderr(t)
+ 		root := t.TempDir()
+-		argv := append([]string{binary, "serve", "-test-root", root}, farmkit.ProbeFlags(t)...)
++		argv := append([]string{binary, "serve", "-test-root", root, "-test-backoff", farmTestWait}, farmkit.ProbeFlags(t)...)
+ 		server := lymbin.StartFarm(t, argv, pairing, stderr)
+ 		// The tmpfs of the RAM root is mounted in the server's mount namespace alone, which its root link reaches.
+ 		// Once the root is ready the server logs there, and the file is absent until then.
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index c543bce8c..5c657b862 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -53,6 +53,13 @@ const (
+ 	farmSocketLimit = 107
+ )
+ 
++// farmTestWait is the wait the flows give a listener's drain, a pair's wait for that drain and a farm server's redial.
++// It stands in place of their production waits, which start at a second and double while nothing changes.
++const farmTestWait = "1s"
++
++// farmWaitEnv is the environment entry that gives a listener a call starts, and a pair's wait for a drain, farmTestWait.
++var farmWaitEnv = farmlisten.TestWaitEnv + "=" + farmTestWait
++
+ // farmFixtureModule is the module file of the fixture, whose path is the one a linked build identity names.
+ const farmFixtureModule = "module github.com/Knatte18/loomyard\n\ngo 1.24\n"
+ 
+@@ -187,7 +194,7 @@ func (r *farmRig) pair(t *testing.T) int {
+ 	t.Helper()
+ 	port := r.listen(t)
+ 	env, args := sshPairing(t, r.hub)
+-	out, code, err := lymbin.RunWithEnv(r.lym, r.prime, env, farmCallBound, append([]string{"gate", "farm", "pair"}, args...)...)
++	out, code, err := lymbin.RunWithEnv(r.lym, r.prime, append(env, farmWaitEnv), farmCallBound, append([]string{"gate", "farm", "pair"}, args...)...)
+ 	if err != nil || code != 0 {
+ 		t.Fatalf("gate farm pair = exit %d, %v, %s", code, err, out)
+ 	}
+@@ -208,7 +215,7 @@ func (r *farmRig) startServer(t *testing.T, binary, testRoot string, port int, f
+ 			t.Logf("farm server stderr:\n%s", read())
+ 		}
+ 	})
+-	argv := append([]string{binary, "serve", "-test-root", testRoot}, farmkit.ProbeFlags(t)...)
++	argv := append([]string{binary, "serve", "-test-root", testRoot, "-test-backoff", farmTestWait}, farmkit.ProbeFlags(t)...)
+ 	return lymbin.StartFarm(t, append(argv, flags...), pairing, stderr)
+ }
+ 
+@@ -254,6 +261,7 @@ func (r *farmRig) awaitState(t *testing.T, what string, holds func(farmlisten.St
+ 
+ // callEnv keeps a call these tests start from reading as an agent's or as one inside an enclosing slot.
+ // It also clears every lym variable the test process inherited, so the session that runs the tests steers no call.
++// It gives a listener the call starts the flows' short drain wait.
+ func callEnv(extra ...string) []string {
+ 	env := []string{agentname.StrandNameEnv + "=", gateslot.InheritEnv + "="}
+ 	for _, entry := range os.Environ() {
+@@ -261,7 +269,7 @@ func callEnv(extra ...string) []string {
+ 			env = append(env, name+"=")
+ 		}
+ 	}
+-	return append(env, extra...)
++	return append(append(env, farmWaitEnv), extra...)
+ }
+ 
+ // gate runs `lym gate test` with args in the prime and returns its output and exit code.
+@@ -552,7 +560,7 @@ func (r *farmRig) replaceTheListenerAfterItsActiveRun(t *testing.T) {
+ 	t.Cleanup(cancel)
+ 	env, args := sshPairing(t, r.hub)
+ 	pair := exec.CommandContext(ctx, r.lym, append([]string{"gate", "farm", "pair"}, args...)...)
+-	pair.Dir, pair.Stdout, pair.Stderr, pair.Env = r.prime, output, output, append(os.Environ(), env...)
++	pair.Dir, pair.Stdout, pair.Stderr, pair.Env = r.prime, output, output, append(append(os.Environ(), env...), farmWaitEnv)
+ 	if err := pair.Start(); err != nil {
+ 		t.Fatal(err)
+ 	}
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index 31c0adfb2..4706788b4 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -451,16 +451,20 @@ func startFarmListener(location *lymcwd.Location, bound time.Duration) error {
+ // awaitListenerDrain says on stderr that it waits, and returns once the listener that wrote record has exited.
+ // The listener starts its own drain on a changed address or token, which bounds the wait.
+ // It reads the listener's lock on a wait that doubles while the lock stays held, and spawns nothing.
++// A test wait in the environment replaces the wait's first period and its ceiling alike.
+ func awaitListenerDrain(paths farmlisten.Paths, record farmlisten.State) error {
+ 	printLine(os.Stderr, fmt.Sprintf("gate farm: waiting for the farm listener on %s to end its %d active runs before the new one starts", record.Address, record.ActiveRuns))
+-	wait := listenerDrainWaitBase
++	wait, ceiling := listenerDrainWaitBase, listenerDrainWaitCeiling
++	if test := farmlisten.TestWait(); test > 0 {
++		wait, ceiling = test, test
++	}
+ 	for {
+ 		held, err := farmlisten.Held(paths)
+ 		if err != nil || !held {
+ 			return err
+ 		}
+ 		time.Sleep(wait)
+-		wait = min(2*wait, listenerDrainWaitCeiling)
++		wait = min(2*wait, ceiling)
+ 	}
+ }
+ 
