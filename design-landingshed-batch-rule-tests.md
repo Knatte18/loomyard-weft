@@ -1,6 +1,6 @@
 # Tier0 table tests for the landing batch take and bisect rules
 
-`landingshed-batch-rule-tests` · Task · enhancement, landing · starting · Open-Window
+`landingshed-batch-rule-tests` · Task · enhancement, landing · starting · Seed-IDE
 
 ## Seen (2026-12-03, broad-tests-loomcli's timing and its Code-Bouncer round 1, finding F3)
 
