@@ -2,6 +2,8 @@
 
 `broad-tests-farmlisten` · Task · enhancement, testkit, farm · draft
 
+Depends on: [`broad-tests-gatecli`](design-broad-tests-gatecli.md), [`broad-tests-loomcli`](design-broad-tests-loomcli.md), [`farm-language-seam`](design-farm-language-seam.md)
+
 ## Seen (2026-12-03)
 
 `internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),
