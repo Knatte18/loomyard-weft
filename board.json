@@ -490,7 +490,7 @@
       "isolated": false,
       "brief": "The rendered board README in a public Bolt repo shows the farm listen address and per-machine details",
       "body": "## Seen (2026-12-03)\n\nThe board README in Bolt is pushed to `Knatte18/loomyard-weft`, a public GitHub repository.\nIts hub settings table shows the farm's listen address and port (`on, listening at 0.0.0.0:45027`),\nthe machine name, and each account's usage with its reset times.\n`hubgeom.farmText` writes the farm line.\n\n## Idea\n\nRender only what a reader of the repository needs: the farm as on or off, without its address.\nWeigh each other row of the settings table, such as the account usage and the machine name,\nand keep a row that describes one machine out of the rendered README when the Bolt remote can be public.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-03T14:58:58Z",
       "revised": "2026-12-03T15:13:26Z",
       "released": "2026-12-03T15:13:27Z"
