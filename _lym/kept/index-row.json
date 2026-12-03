@@ -1,0 +1,17 @@
+{
+  "slug": "account-walk-letters",
+  "handle": "T32",
+  "title": "hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b7ca66ce88c98446d6c5e84cb1ae608f5bb5395a",
+  "landing_time": "2026-12-03T09:45:35Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
