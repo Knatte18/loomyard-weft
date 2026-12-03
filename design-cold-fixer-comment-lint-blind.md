@@ -1,6 +1,8 @@
 # Verify gate comment lint: dirty-tree check first, fixer told the lint verb
 
-`cold-fixer-comment-lint-blind` · Note · bug, loom, lint, gate
+`cold-fixer-comment-lint-blind` · Task · bug, loom, lint, gate · draft
+
+Depends on: [`gate-findings-name-farm-host`](design-gate-findings-name-farm-host.md)
 
 Bundles two findings in loom's verify gate and its cold fixer around the comment lint: the fixer cannot see what the gate lints, and the gate reports a lint finding the worktree already fixed.
 
