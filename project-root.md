@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Study: where a jacquard run spends its implementer phase**<br>• Split Weaver and Webster batch time into agent turns, gates, gate fixers and waits; find what stalled kde-window-placement-build | [`implementer-time-breakdown`](design-implementer-time-breakdown.md) | darn · docs | Drift-Recheck | neve | `A [1]` | 24m<br>24m | weaver, webster |
+| T4 | **Study: where a jacquard run spends its implementer phase**<br>• Split Weaver and Webster batch time into agent turns, gates, gate fixers and waits; find what stalled kde-window-placement-build | [`implementer-time-breakdown`](design-implementer-time-breakdown.md) | darn · docs | landing · Finalize | neve | `A [1]` | 24m<br>24m | weaver, webster |
 | T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | Darn-Write | neve | `A [1]` | 1h<br>1h | dobby, claude |
 
 ## Research (1)

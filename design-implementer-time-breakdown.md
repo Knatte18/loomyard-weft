@@ -1,6 +1,6 @@
 # Study: where a jacquard run spends its implementer phase
 
-`implementer-time-breakdown` · Task · research, weaver, webster · running · Drift-Recheck
+`implementer-time-breakdown` · Task · research, weaver, webster · landing · Finalize
 
 ## Question
 
