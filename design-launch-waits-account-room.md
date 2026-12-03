@@ -1,6 +1,6 @@
 # A later launch in a run waits for account room
 
-`launch-waits-account-room` · Task · feature, claude, shuttle · landing · Finalize
+`launch-waits-account-room` · Task · feature, claude, shuttle · running · Friction-Reflect
 
 ## Seen (2026-12-03)
 
