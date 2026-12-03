@@ -1,9 +1,9 @@
 # P1 Farm proven on C# code with NuGet packages
 
-Rendered 2026-12-03 16:21 UTC; every age below is as of then.
+Rendered 2026-12-03 16:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 2h · Owner `neve`
+[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 3h · Owner `neve`
 
 A .NET hub with NuGet packages runs its gate tiers on the farm with the same results as locally
 
@@ -30,10 +30,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B3 |  | **dotnet does not start on the farm: Permission denied**<br>• A .NET tier on the farm exits 127 with sh: dotnet: Permission denied | [`farm-dotnet-exec-denied`](design-farm-dotnet-exec-denied.md) |  | 1m<br>1m | farm, dotnet |
+| B3 |  | **dotnet does not start on the farm: Permission denied**<br>• A .NET tier on the farm exits 127 with sh: dotnet: Permission denied | [`farm-dotnet-exec-denied`](design-farm-dotnet-exec-denied.md) |  | 3m<br>3m | farm, dotnet |
 
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | B3<br>B2 |  | 5h<br>1m | farm, dotnet |
+| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | B3<br>B2 |  | 5h<br>3m | farm, dotnet |
