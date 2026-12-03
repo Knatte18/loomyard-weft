@@ -1,0 +1,257 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 2b3c753ad..ba7ec0fa1 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -439,7 +439,7 @@ and leaves the rest of the report as it was.
+ ## testing — test practice
+ 
+ - [no-fake-other-modules](no-fake-other-modules.md) — the rule against faking another module in tests, and every stand-in found, with a verdict for each.
+-  Outcome: the rule became a PATTERN (`6cd2546f7`) and the sweep began with tmux and GitHub stand-ins (`c17e0a5f8`, `9cf62a05e`); kits such as `shedfake` and `shuttlefake` are still open.
++  Outcome: the rule became a PATTERN (`6cd2546f7`) and the sweep began with tmux and GitHub stand-ins (`c17e0a5f8`, `9cf62a05e`); the GitHub issue reads gained a test against real GitHub beside their hand-written servers; kits such as `shedfake` and `shuttlefake` are still open.
+ 
+ ## tokens — token use, cost and models
+ 
+diff --git a/docs/research/no-fake-other-modules.md b/docs/research/no-fake-other-modules.md
+index 4093b5028..a3bd81e27 100644
+--- a/docs/research/no-fake-other-modules.md
++++ b/docs/research/no-fake-other-modules.md
+@@ -8,6 +8,7 @@ status: acted-on
+ outcome: >-
+   the rule became a PATTERN (`6cd2546f7`)
+   and the sweep began with tmux and GitHub stand-ins (`c17e0a5f8`, `9cf62a05e`);
++  the GitHub issue reads gained a test against real GitHub beside their hand-written servers;
+   kits such as `shedfake` and `shuttlefake` are still open.
+ ```
+ 
+diff --git a/internal/beamcli/dobbyintake.go b/internal/beamcli/dobbyintake.go
+index a5657d47d..7bc41e427 100644
+--- a/internal/beamcli/dobbyintake.go
++++ b/internal/beamcli/dobbyintake.go
+@@ -77,6 +77,12 @@ func unrecordedOpenIssues(prime *lymcwd.Location, boardDir string) ([]intakeagen
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	return unrecordedOpenIssuesOf(repo, boardDir)
++}
++
++// unrecordedOpenIssuesOf reads every open issue of repo that no entry of the board at boardDir records.
++// Each issue carries the trust verdict of this one fresh read.
++func unrecordedOpenIssuesOf(repo *hubissues.Repo, boardDir string) ([]intakeagent.ListedIssue, error) {
+ 	store := boardengine.NewStore(boardDir)
+ 	if err := store.Load(); err != nil {
+ 		return nil, err
+diff --git a/internal/beamcli/dobbyintake_realgithub_test.go b/internal/beamcli/dobbyintake_realgithub_test.go
+new file mode 100644
+index 000000000..cd31f8f65
+--- /dev/null
++++ b/internal/beamcli/dobbyintake_realgithub_test.go
+@@ -0,0 +1,45 @@
++// dobbyintake_realgithub_test.go tests the intake's listing of unrecorded open issues against real GitHub.
++// A change in how GitHub answers the issue reads fails it.
++// It needs the network and a GitHub token in GH_TOKEN or GITHUB_TOKEN, and is skipped without one.
++
++package beamcli
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubissues"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// realIssuesOrigin is the clone URL of a public repository that holds no open issue and one open pull request.
++const realIssuesOrigin = "https://github.com/Knatte18/lym-test.git"
++
++// realOpenPull is the open pull request of that repository, which GitHub's issue list includes.
++const realOpenPull = 2
++
++// TestUnrecordedOpenIssuesOf_RealGitHub lists the open issues that a hub's board does not record.
++// The listing reads the repository the constants name.
++// The repository holds no open issue, so the listing is empty and its open pull request stays out of it.
++func TestUnrecordedOpenIssuesOf_RealGitHub(t *testing.T) {
++	tiergate.Require(t, 4)
++	t.Parallel()
++	if os.Getenv("GH_TOKEN") == "" && os.Getenv("GITHUB_TOKEN") == "" {
++		t.Skip("no GitHub token in GH_TOKEN or GITHUB_TOKEN; the listing reads the token's login to judge each issue's authors")
++	}
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	repo, err := hubissues.Open(realIssuesOrigin)
++	if err != nil {
++		t.Fatalf("Open(%s) error = %v", realIssuesOrigin, err)
++	}
++
++	issues, err := unrecordedOpenIssuesOf(repo, h.BoardDir())
++	if err != nil {
++		t.Fatalf("unrecordedOpenIssuesOf(%s) error = %v", repo.FullName(), err)
++	}
++	if len(issues) != 0 {
++		t.Errorf("unrecordedOpenIssuesOf(%s) = %+v; want none, since the repository holds no open issue and pull request #%d stays out",
++			repo.FullName(), issues, realOpenPull)
++	}
++}
+diff --git a/internal/hubissues/hubissues_realgithub_test.go b/internal/hubissues/hubissues_realgithub_test.go
+new file mode 100644
+index 000000000..7fba4e717
+--- /dev/null
++++ b/internal/hubissues/hubissues_realgithub_test.go
+@@ -0,0 +1,158 @@
++// hubissues_realgithub_test.go reads pull requests of a public repository on real GitHub through Repo's issue calls.
++// A change in how GitHub answers those reads fails it.
++// It needs the network.
++// A GitHub token in GH_TOKEN or GITHUB_TOKEN is used when set.
++// Without one, the reads that judge authors against the token's login are skipped.
++
++package hubissues_test
++
++import (
++	"fmt"
++	"os"
++	"reflect"
++	"slices"
++	"testing"
++
++	"github.com/google/go-github/v75/github"
++
++	"github.com/Knatte18/loomyard/internal/hubissues"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// The public repository the real-GitHub test reads, which holds pull requests and no issue.
++const (
++	realOwner    = "Knatte18"
++	realRepoName = "lym-test"
++	// realOpenPull is an open pull request.
++	realOpenPull = 2
++	// realClosedPull is a closed pull request with comments.
++	realClosedPull = 3
++)
++
++// openRealRepo returns the repository the constants name, and whether it reads with a token.
++// With a token in the environment it is the Repo the intake reads through in production;
++// without one it reads the public repository unauthenticated.
++func openRealRepo(t *testing.T) (*hubissues.Repo, bool) {
++	t.Helper()
++	if os.Getenv("GH_TOKEN") == "" && os.Getenv("GITHUB_TOKEN") == "" {
++		return hubissues.New(github.NewClient(nil), realOwner, realRepoName), false
++	}
++	repo, err := hubissues.Open(fmt.Sprintf("https://github.com/%s/%s.git", realOwner, realRepoName))
++	if err != nil {
++		t.Fatalf("Open(%s/%s) error = %v", realOwner, realRepoName, err)
++	}
++	return repo, true
++}
++
++// untrustedFor reports whether read's issue or one of its comments has an author other than login.
++func untrustedFor(login string, read hubissues.IssueRead) bool {
++	authors := []string{read.Issue.Author}
++	for _, comment := range read.Comments {
++		authors = append(authors, comment.Author)
++	}
++	return slices.ContainsFunc(authors, func(author string) bool { return author != login })
++}
++
++// TestRepo_ReadsRealGitHub reads the pull requests the constants name through Repo's issue calls.
++// The open listing leaves the open pull request out.
++// Each fetched pull request carries its number, state, pull request mark, URL, title, author and creation time.
++// Its comments come oldest first, as many as the pull request counts, each with its author and time.
++// With a token, one fresh read carries the comments the listing returned.
++// The open-issue reads carry the listing's issues.
++// Each verdict is untrusted exactly when an author is not the token's login.
++func TestRepo_ReadsRealGitHub(t *testing.T) {
++	tiergate.Require(t, 4)
++	t.Parallel()
++	repo, authenticated := openRealRepo(t)
++
++	open, err := repo.ListOpenIssues()
++	if err != nil {
++		t.Fatalf("ListOpenIssues() error = %v", err)
++	}
++	for _, issue := range open {
++		if issue.PullRequest || issue.Number == realOpenPull || issue.State != "open" {
++			t.Errorf("ListOpenIssues() holds %+v; want open issues alone, pull request #%d left out", issue, realOpenPull)
++		}
++	}
++
++	pulls := []struct {
++		number int
++		state  string
++	}{
++		{realOpenPull, "open"},
++		{realClosedPull, "closed"},
++	}
++	fetched := map[int]hubissues.Issue{}
++	for _, pull := range pulls {
++		issue, err := repo.GetIssue(pull.number)
++		if err != nil {
++			t.Fatalf("GetIssue(%d) error = %v", pull.number, err)
++		}
++		wantURL := fmt.Sprintf("https://github.com/%s/%s/pull/%d", realOwner, realRepoName, pull.number)
++		if issue.Number != pull.number || issue.State != pull.state || !issue.PullRequest || issue.URL != wantURL ||
++			issue.Title == "" || issue.Author == "" || issue.CreatedAt.IsZero() {
++			t.Errorf("GetIssue(%d) = %+v; want pull request #%d %s at %s, with a title, an author and a creation time",
++				pull.number, issue, pull.number, pull.state, wantURL)
++		}
++		fetched[pull.number] = issue
++	}
++
++	closed := fetched[realClosedPull]
++	if closed.Comments == 0 {
++		t.Fatalf("GetIssue(%d) counts no comments; the test needs pull request #%d commented on", realClosedPull, realClosedPull)
++	}
++	comments, err := repo.ListIssueComments(realClosedPull)
++	if err != nil {
++		t.Fatalf("ListIssueComments(%d) error = %v", realClosedPull, err)
++	}
++	if len(comments) != closed.Comments {
++		t.Errorf("ListIssueComments(%d) returned %d comments; want the %d the pull request counts", realClosedPull, len(comments), closed.Comments)
++	}
++	for i, comment := range comments {
++		if comment.Author == "" || comment.CreatedAt.IsZero() {
++			t.Errorf("ListIssueComments(%d)[%d] = %+v; want an author and a creation time", realClosedPull, i, comment)
++		}
++		if i > 0 && comment.CreatedAt.Before(comments[i-1].CreatedAt) {
++			t.Errorf("ListIssueComments(%d)[%d] created %v, before the comment above it; want oldest first", realClosedPull, i, comment.CreatedAt)
++		}
++	}
++
++	t.Run("TrustVerdicts", func(t *testing.T) {
++		if !authenticated {
++			t.Skip("no GitHub token in GH_TOKEN or GITHUB_TOKEN; a verdict judges authors against the token's login, which only an authenticated read has")
++		}
++		login, err := repo.TokenLogin()
++		if err != nil || login == "" {
++			t.Fatalf("TokenLogin() = %q, %v; want a login", login, err)
++		}
++
++		read, err := repo.ReadIssue(realClosedPull)
++		if err != nil {
++			t.Fatalf("ReadIssue(%d) error = %v", realClosedPull, err)
++		}
++		if read.Issue.Number != realClosedPull || !reflect.DeepEqual(read.Comments, comments) {
++			t.Errorf("ReadIssue(%d) = %+v; want pull request #%d with the comments ListIssueComments returned, %+v", realClosedPull, read, realClosedPull, comments)
++		}
++		if want := untrustedFor(login, read); read.Untrusted != want {
++			t.Errorf("ReadIssue(%d).Untrusted = %v; want %v for token login %q", realClosedPull, read.Untrusted, want, login)
++		}
++
++		reads, err := repo.ReadOpenIssues()
++		if err != nil {
++			t.Fatalf("ReadOpenIssues() error = %v", err)
++		}
++		var readNumbers, openNumbers []int
++		for _, openRead := range reads {
++			readNumbers = append(readNumbers, openRead.Issue.Number)
++			if want := untrustedFor(login, openRead); openRead.Untrusted != want {
++				t.Errorf("ReadOpenIssues() #%d Untrusted = %v; want %v for token login %q", openRead.Issue.Number, openRead.Untrusted, want, login)
++			}
++		}
++		for _, issue := range open {
++			openNumbers = append(openNumbers, issue.Number)
++		}
++		if !slices.Equal(readNumbers, openNumbers) {
++			t.Errorf("ReadOpenIssues() issues = %v; want the listing's, %v", readNumbers, openNumbers)
++		}
++	})
++}
