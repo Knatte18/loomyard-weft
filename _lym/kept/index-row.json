@@ -1,0 +1,16 @@
+{
+  "slug": "dead-warpworktreedirty",
+  "handle": "T1",
+  "title": "Remove dead Fabric.warpWorktreeDirty",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ab4f5385a90ddd6bc59209975413e3bb28a8f85d",
+  "landing_time": "2026-12-03T08:10:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
