@@ -1,6 +1,6 @@
 # Flaky: loomcli RecordSeedStuck resume runs Discussion (Tapestry)
 
-`flake-loomcli-recordseed-stuck` · Task · bug, loom · running · Code-Burler-Review
+`flake-loomcli-recordseed-stuck` · Task · bug, loom · running · Code-Burler-Fix
 
 ## Seen (2026-12-03, landing gate of seedchild-named-module-overrides)
 
