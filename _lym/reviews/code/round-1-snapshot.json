@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "22f23a6ce3f12d8a9f669b9e91b5226dc5dea77e",
+  "added_decisions": [
+    {
+      "title": "Warm .NET working tree split off",
+      "digest": "8876af52cabdfede3f6c925195abe7b190a4905884b84e52a785be774c06e0e9"
+    }
+  ]
+}
