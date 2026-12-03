@@ -1,6 +1,6 @@
 # Issue-read tests run against real GitHub
 
-`intake-github-real-reads` · Note · enhancement, board, testkit
+`intake-github-real-reads` · Task · enhancement, board, testkit · draft
 
 ## Seen (2026-12-03)
 
