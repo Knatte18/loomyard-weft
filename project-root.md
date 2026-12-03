@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **dobbyengine.LookupWindowPlacement is reached by no main**<br>• Upkeep test names the function: only tests call it | [`lookupwindowplacement-dead`](design-lookupwindowplacement-dead.md) | darn | starting · Worktree-Create | neve |  | 14m<br>0m | dobby |
-| T2 | **gate test --host farm stays local for a shared_build tier with no notice**<br>• A --host farm call on a shared_build tier runs locally and says nothing | [`farm-host-silent-local`](design-farm-host-silent-local.md) | darn | starting · Worktree-Create | neve |  | 1h<br>0m | gate, farm |
+| T2 | **gate test --host farm stays local for a shared_build tier with no notice**<br>• A --host farm call on a shared_build tier runs locally and says nothing | [`farm-host-silent-local`](design-farm-host-silent-local.md) | darn | starting · Seed-IDE | neve |  | 1h<br>0m | gate, farm |
 
 ## Research (2)
 
