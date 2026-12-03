@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-03T14:37:23.469896547+01:00",
+  "deadline": "2026-12-03T15:07:23.469896547+01:00",
+  "strand_guid": "66c74ba2600ce03dc3bcfa4cb925373a",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/research-report-preamble/_lym/shed/research-report-preamble/drive-reports/drive-envelope-20261203-143722-1620.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/research-report-preamble/_lym/shed/research-report-preamble/drive-reports/drive-report-20261203-143722-e075.md",
+  "snapshot": {
+    "head": "4be61c22256b387dfef38a8e7973f15fe65ea3bc",
+    "branch": "research-report-preamble",
+    "dirty": {}
+  }
+}
