@@ -1,6 +1,6 @@
 # Farm tests: event waits for the flaky farmserve test, settable waits for gatecli farm flows
 
-`farm-test-waits` · Task · bug, enhancement, farm, gate, testkit · running · Friction-Reflect
+`farm-test-waits` · Task · bug, enhancement, farm, gate, testkit · done
 
 ## Seen (2026-12-03)
 
