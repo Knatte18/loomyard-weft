@@ -1,0 +1,17 @@
+{
+  "slug": "orch-stop-keeps-run-dir",
+  "handle": "T6",
+  "title": "lym orch stop keeps the orch run directory until its resume",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9eb064333e4af9e3136a67ac9b331b67b8fdc3f2",
+  "landing_time": "2026-12-03T11:21:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
