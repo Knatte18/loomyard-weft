@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 06:56 UTC; every age below is as of then.
+Rendered 2026-12-03 06:57 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 18% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 50% |
+| `A [1]` | 5h absent · 7d 18% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 59% |
 | `B [2]` | 5h 0% used, resets Dec 2 22:00 UTC, read 10h ago, stale, forecast 0% · 7d 12% used, resets Dec 9 16:00 UTC, read 10h ago, forecast 12% |
-| New worktree's account | `B [2]`: admits the session; total 17.57: weekly_spend 0.57 × 1, window_room 17 × 1 |
+| New worktree's account | `B [2]`: admits the session; total 17.58: weekly_spend 0.58 × 1, window_room 17 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -46,12 +46,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T32 | **hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries** | [`account-walk-letters`](design-account-walk-letters.md)<br>[Sketch](decision-account-walk-letters.md) | darn · solid | T31 |  | `A` | 18h<br>18h | reconcile, dobby, board |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T4 | **Every board view shows the account a running task uses**<br>• Always show the account number a running task runs on, with its current letter, as A [1] | [`board-account-always`](design-board-account-always.md) |  | 12h<br>10h | board, claude |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (3)
 
