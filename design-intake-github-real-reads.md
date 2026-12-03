@@ -17,14 +17,18 @@
 
 The trust verdict needs at least one open issue by the token's own login and one issue or comment by another account.
 
+`prreview-real-github-test` (`117e102cd`) has since landed the network tier's first real-GitHub test, `TestReview_RealGitHub` in `internal/prreview`:
+it reads a pinned open pull request of the public `Knatte18/lym-test`,
+unauthenticated unless `GH_TOKEN` or `GITHUB_TOKEN` is set.
+It also added `gate.tiers.<tier>.diff_only`, so a `--gate` call runs such a tier only over the packages the diff reaches.
+
 ## Idea
 
-- Once `prreview-real-github-test` has added the network tier, test the issue reads against real GitHub there,
-  `unrecordedOpenIssues`' filter and verdicts included.
+- Test the issue reads against real GitHub in `tier4`, `unrecordedOpenIssues`' filter and verdicts included.
 - Drive dobbyengine's intake cases through `dobbyengine.Run` over beamcli's `hubIntakeDeps` on a hubforge hub at tier1, and delete the matching `intakeHarness` closures.
 
 Open questions for the operator before it runs:
 
 - which repository the reads run against, a dedicated test repository holding such issues or a public one asserting only fields and the verdict's shape;
-- how the test finds its token;
-- whether the hand-written servers go, or stay for the fast tiers as `prreview-real-github-test` keeps its own.
+- how the test finds its token, which the trust verdict needs although `TestReview_RealGitHub` runs without one;
+- whether the hand-written servers go, or stay for the fast tiers as the `prreview` tests keep theirs.

@@ -709,9 +709,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (2026-12-03)\n\n`intake-github-stand-ins` built only the board half of its record, and its Code-Review accepted a gap unconverged: dobbyengine's intake seam tests did not move onto beamcli's real wiring.\n\n- `trustServer` in `internal/hubissues/hubissues_test.go` and `GET /user` plus author logins in boardcli's `fakeInbox` are hand-written GitHub answers,\n  and no test reads issues from real GitHub.\n- `TestHubIntakeDeps_ReadsTheBoard` (`internal/beamcli/dobbyintake_integration_test.go`) drives the real `Level`, `Notes` and `EntriesCreated` seams over a board written through boardengine.\n  No beamcli test reaches `unrecordedOpenIssues`, neither its recorded-issue filter nor its trust verdicts:\n  a test feeding it hand-written `hubissues.IssueRead` values was removed in the run as a forbidden stand-in.\n- dobbyengine's `intakeHarness` keeps its List, Level, Notes, EntriesCreated and Post closures.\n  Their rows in `docs/research/no-fake-other-modules/mail-board.md` name the route: the cases move to beamcli through the exported `dobbyengine.Run`.\n  A case whose tick starts an agent also needs the real listing, one that runs an agent a recorded LLM session, and one that reads a posted line a live orch.\n\nThe trust verdict needs at least one open issue by the token's own login and one issue or comment by another account.\n\n## Idea\n\n- Once `prreview-real-github-test` has added the network tier, test the issue reads against real GitHub there,\n  `unrecordedOpenIssues`' filter and verdicts included.\n- Drive dobbyengine's intake cases through `dobbyengine.Run` over beamcli's `hubIntakeDeps` on a hubforge hub at tier1, and delete the matching `intakeHarness` closures.\n\nOpen questions for the operator before it runs:\n\n- which repository the reads run against, a dedicated test repository holding such issues or a public one asserting only fields and the verdict's shape;\n- how the test finds its token;\n- whether the hand-written servers go, or stay for the fast tiers as `prreview-real-github-test` keeps its own.\n",
+      "body": "## Seen (2026-12-03)\n\n`intake-github-stand-ins` built only the board half of its record, and its Code-Review accepted a gap unconverged: dobbyengine's intake seam tests did not move onto beamcli's real wiring.\n\n- `trustServer` in `internal/hubissues/hubissues_test.go` and `GET /user` plus author logins in boardcli's `fakeInbox` are hand-written GitHub answers,\n  and no test reads issues from real GitHub.\n- `TestHubIntakeDeps_ReadsTheBoard` (`internal/beamcli/dobbyintake_integration_test.go`) drives the real `Level`, `Notes` and `EntriesCreated` seams over a board written through boardengine.\n  No beamcli test reaches `unrecordedOpenIssues`, neither its recorded-issue filter nor its trust verdicts:\n  a test feeding it hand-written `hubissues.IssueRead` values was removed in the run as a forbidden stand-in.\n- dobbyengine's `intakeHarness` keeps its List, Level, Notes, EntriesCreated and Post closures.\n  Their rows in `docs/research/no-fake-other-modules/mail-board.md` name the route: the cases move to beamcli through the exported `dobbyengine.Run`.\n  A case whose tick starts an agent also needs the real listing, one that runs an agent a recorded LLM session, and one that reads a posted line a live orch.\n\nThe trust verdict needs at least one open issue by the token's own login and one issue or comment by another account.\n\n`prreview-real-github-test` (`117e102cd`) has since landed the network tier's first real-GitHub test, `TestReview_RealGitHub` in `internal/prreview`:\nit reads a pinned open pull request of the public `Knatte18/lym-test`,\nunauthenticated unless `GH_TOKEN` or `GITHUB_TOKEN` is set.\nIt also added `gate.tiers.\u003ctier\u003e.diff_only`, so a `--gate` call runs such a tier only over the packages the diff reaches.\n\n## Idea\n\n- Test the issue reads against real GitHub in `tier4`, `unrecordedOpenIssues`' filter and verdicts included.\n- Drive dobbyengine's intake cases through `dobbyengine.Run` over beamcli's `hubIntakeDeps` on a hubforge hub at tier1, and delete the matching `intakeHarness` closures.\n\nOpen questions for the operator before it runs:\n\n- which repository the reads run against, a dedicated test repository holding such issues or a public one asserting only fields and the verdict's shape;\n- how the test finds its token, which the trust verdict needs although `TestReview_RealGitHub` runs without one;\n- whether the hand-written servers go, or stay for the fast tiers as the `prreview` tests keep theirs.\n",
       "created": "2026-12-03T07:15:12Z",
-      "revised": "2026-12-03T07:45:58Z"
+      "revised": "2026-12-03T08:22:15Z"
     },
     {
       "id": 2186,
@@ -911,11 +911,29 @@
       "isolated": false,
       "brief": "Measure from landed Weaver runs the serial batch time against the batch-level and card-level critical paths",
       "body": "## Question\n\nHow much wall time would Weaver save by running independent batches in parallel, and how much more if its batcher were shaped for parallel runs?\nThe note `weaver-parallel-cards` holds the idea; `docs/research/weaver-bench-revised.md` ran its cards one at a time and never measured this.\n\n## Method\n\nRead what landed Weaver runs left; run no LLM and change no lym code.\n\n- For each run: its plan's cards, the batches the `dag` batchifier (`internal/batcher/dag.go`) made, and each batch's wall time, its gate included.\n- Serial time: the batches' sum, as the run took it.\n- Batch-level floor: the longest chain of batches that depend on each other, with the dependency graph `dag` derives from the cards' refs.\n- Card-level floor: the same over single cards, which bounds what a batcher packing for width rather than for context would reach.\n  Estimate a card's time from its batch's time shared over its cards, and say so in the report.\n- The gain is serial time minus each floor, in minutes and as a share.\n  Name what the floors leave out: the merge of parallel worktrees, parallel gates on the gate slots, and the CPU load.\n\n## Cap\n\nThe ten latest landed runs that ran Weaver, and fewer when fewer left their batch timings;\nthe report names each run used and each skipped with the reason.\n\n## Output\n\nA report under `docs/research/` with the per-run table, the totals and a verdict on whether `weaver-parallel-cards` is worth building, and with which batcher.\n",
-      "status": "running · Record-Write",
+      "status": "running · Darn-Write",
       "created": "2026-12-03T08:21:37Z",
       "revised": "2026-12-03T08:21:37Z",
       "released": "2026-12-03T08:21:38Z",
       "profile": "docs"
+    },
+    {
+      "id": 2198,
+      "handle": "E5",
+      "slug": "dead-createarchivetag",
+      "title": "Remove the uncalled fabricengine createArchiveTag",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-03)\n\nThe upkeep run after `fabric-runners-first` (`628d65b23`) failed\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`):\n`internal/fabricengine.createArchiveTag` (`internal/fabricengine/archive.go:111`) is reached by no main package of the module.\nA search of `internal`, `cmd`, `docs` and `pattern` finds no caller, test or production.\nIts helper `createTagAt` still has callers in `archive.go`, `runners.go`, `ownerarchive.go` and `handover.go`.\n\n## Idea\n\nRemove `createArchiveTag`, or give it its first caller.\n",
+      "created": "2026-12-03T08:22:16Z",
+      "revised": "2026-12-03T08:22:16Z"
     }
   ],
   "prime_owner": "neve",
