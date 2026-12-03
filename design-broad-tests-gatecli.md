@@ -1,6 +1,6 @@
 # gatecli: broad flow tests in place of narrow ones
 
-`broad-tests-gatecli` · Task · enhancement, gate, testkit · running · Describe
+`broad-tests-gatecli` · Task · enhancement, gate, testkit · running · PR-Review
 
 ## Why
 
