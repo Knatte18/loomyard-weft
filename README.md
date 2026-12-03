@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 34% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 50% |
+| `A [1]` | 5h absent · 7d 34% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 53% |
 | `B [2]` | 5h 85% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 96% · 7d 23% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 39% |
 | Fresh session's account | `A [1]`: admits the session; total 0.46: weekly_spend 0.46 × 1, window_room 0 × 1 |
 
@@ -68,7 +68,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Arbiter circling verbs are refused: no attempt holds the stop**<br>• 4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on | [`arbiter-verbs-refused-no-hold`](design-arbiter-verbs-refused-no-hold.md) | darn | Code-Bouncer | neve | `A [1]` | 1h<br>15m | arbiter, loom |
 | T4 | **Batten Run-Shed fails while its inner run lives on** | [`batten-shed-spawn-false-fail`](design-batten-shed-spawn-false-fail.md) | darn | Darn-Write | neve | `A [1]` | 35m<br>15m | batten, loom |
-| T5 | **Account show prints a stale blocked-until time** | [`account-blocked-until-stale`](design-account-blocked-until-stale.md) | darn | Darn-Write | neve | `A [1]` | 44m<br>15m | claude |
+| T5 | **Account show prints a stale blocked-until time** | [`account-blocked-until-stale`](design-account-blocked-until-stale.md) | darn | Code-Bouncer | neve | `A [1]` | 44m<br>15m | claude |
 
 ### Layer A (1)
 
