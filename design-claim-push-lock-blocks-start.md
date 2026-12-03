@@ -1,6 +1,6 @@
 # A run claim blocks when another run start holds the board lock
 
-`claim-push-lock-blocks-start` · Task · bug, batten, board · landing · Finalize
+`claim-push-lock-blocks-start` · Task · bug, batten, board · running · Friction-Reflect
 
 ## Seen (2026-12-03)
 
