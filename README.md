@@ -19,8 +19,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 34% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 60% |
-| `B [2]` | 5h 87% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 92% · 7d 23% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 36% |
-| Fresh session's account | `B [2]`: admits the session; total 4.95: weekly_spend 0.52 × 1, window_room 4.43 × 1 |
+| `B [2]` | 5h 88% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 95% · 7d 23% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 39% |
+| Fresh session's account | `A [1]`: admits the session; total 0.46: weekly_spend 0.46 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -61,8 +61,8 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Arbiter circling verbs are refused: no attempt holds the stop**<br>• 4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on | [`arbiter-verbs-refused-no-hold`](design-arbiter-verbs-refused-no-hold.md) | darn | Code-Burler-Fix | neve | `B [2]` | 1h<br>22m | arbiter, loom |
-| T4 | **Batten Run-Shed fails while its inner run lives on** | [`batten-shed-spawn-false-fail`](design-batten-shed-spawn-false-fail.md) | darn | Code-Burler-Review | neve | `A [1]` | 43m<br>22m | batten, loom |
-| T5 | **Account show prints a stale blocked-until time** | [`account-blocked-until-stale`](design-account-blocked-until-stale.md) | darn | Describe | neve | `A [1]` | 51m<br>22m | claude |
+| T4 | **Batten Run-Shed fails while its inner run lives on** | [`batten-shed-spawn-false-fail`](design-batten-shed-spawn-false-fail.md) | darn | Code-Burler-Fix | neve | `A [1]` | 43m<br>22m | batten, loom |
+| T5 | **Account show prints a stale blocked-until time** | [`account-blocked-until-stale`](design-account-blocked-until-stale.md) | darn | Describe | neve | `B [2]` | 51m<br>22m | claude |
 
 ### Ready (1)
 
@@ -118,7 +118,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | T18 |  |  | 49m<br>44m | docs, darn, stencil, pattern, board |
+| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | T18 |  |  | 49m<br>45m | docs, darn, stencil, pattern, board |
 
 ### Research (2)
 

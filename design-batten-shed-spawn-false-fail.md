@@ -1,6 +1,6 @@
 # Batten Run-Shed fails while its inner run lives on
 
-`batten-shed-spawn-false-fail` · Task · bug, batten, loom · running · Code-Burler-Review
+`batten-shed-spawn-false-fail` · Task · bug, batten, loom · running · Code-Burler-Fix
 
 ## Seen (2026-12-03)
 
