@@ -12,8 +12,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Account admission guards the five-hour window only, close to its limit** | [`pacing-five-hour-only`](design-pacing-five-hour-only.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 27m<br>27m | claude, dobby, docs |
-| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | Darn-Write | neve | `A [1]` | 19h<br>1h | orch, claude, shuttle |
+| T12 | **Account admission guards the five-hour window only, close to its limit** | [`pacing-five-hour-only`](design-pacing-five-hour-only.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 28m<br>28m | claude, dobby, docs |
+| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | Code-Bouncer | neve | `A [1]` | 19h<br>1h | orch, claude, shuttle |
 
 ## Layer A (1)
 
