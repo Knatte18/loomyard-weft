@@ -1,6 +1,6 @@
 # Reed status line button that sets the autonomy level
 
-`reed-autonomy-button` · Note · enhancement, reed, config
+`reed-autonomy-button` · Task · enhancement, reed, config · draft
 
 ## Idea (operator, 2026-12-03)
 

@@ -511,22 +511,24 @@
     },
     {
       "id": 2218,
-      "handle": "E6",
+      "handle": "T9",
       "slug": "reed-autonomy-button",
       "title": "Reed status line button that sets the autonomy level",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "reed",
         "config"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Idea (operator, 2026-12-03)\n\nReed's status line gets an autonomy button beside its `slack` and `away` buttons.\nIt shows the hub's `beam.autonomy` level and steps it on click, off, on and full,\nso the operator can turn on full autonomy in the evening with one click and walk away.\nA click writes the setting through `lym config beam`, as a hand edit would, so the change is committed and the orch sees it.\n",
+      "status": "draft",
       "created": "2026-12-03T11:48:32Z",
-      "revised": "2026-12-03T11:48:32Z"
+      "revised": "2026-12-03T13:36:25Z"
     },
     {
       "id": 2219,
@@ -594,22 +596,24 @@
     },
     {
       "id": 2222,
-      "handle": "E7",
+      "handle": "T12",
       "slug": "drop-session-color",
       "title": "lym stops typing /color into the sessions it starts",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "shuttle",
         "orch"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-03)\n\nlym types `/color \u003cname\u003e` into every claude session it starts, and the orch watcher types it again after each context cycle,\nso a `/color` command shows in every session's transcript.\nThe operator finds it not needed: Reed's status line at the bottom already colour-codes each strand.\n\n## Wanted\n\nlym stops typing the session colour.\nThe start colour in `internal/shuttleengine` (`typeStartupColor`, `typeColor`, the engines' `ColorSequence`)\nand the orch watcher's colour step and reload colour step in `internal/orchengine` go,\nwith their tests and any config key that only feeds them.\nReed's segment colours in its status line stay.\n",
+      "status": "draft",
       "created": "2026-12-03T12:40:46Z",
-      "revised": "2026-12-03T12:40:46Z"
+      "revised": "2026-12-03T13:36:28Z"
     },
     {
       "id": 2224,
@@ -721,10 +725,10 @@
     },
     {
       "id": 2229,
-      "handle": "E9",
+      "handle": "T15",
       "slug": "farm-dotnet-nuget-fixture",
       "title": "Farm test over a C# fixture with NuGet packages",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "farm",
@@ -732,14 +736,16 @@
         "testkit"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [
         "farm-language-seam"
       ],
       "isolated": false,
       "brief": "A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run",
       "body": "## Seen (2026-12-03)\n\n`farm-language-seam` gives the farm a .NET language: SDK provision, a NuGet cache on the farm,\nand the packages `packages.lock.json` or `obj/project.assets.json` names sent from the hub's own cache.\nThe operator wants the farm tested with C# code and with NuGet packages.\n\n## Idea\n\nA test fixture holds a small C# solution, a library and a test project,\nthat references at least two NuGet packages, one of them with a transitive dependency, and carries `packages.lock.json`.\nA test in the farm's test tier runs a gate tier of that fixture through a farm server started by `internal/testkit/farmkit`\nand asserts that:\n\n- the hub side sends exactly the packages the farm's cache lacks, and a second run sends none;\n- the farm restores offline from its cache, never from a feed;\n- the tier's test results match a local run of the same tier;\n- a package missing from the hub's own cache fails the run with a refusal that names the package and a way forward.\n\nThe fixture's packages come from a local folder feed committed beside it, so the test needs no network.\n",
+      "status": "draft",
       "created": "2026-12-03T13:21:09Z",
-      "revised": "2026-12-03T13:21:17Z",
+      "revised": "2026-12-03T13:36:29Z",
       "project": "farm-dotnet-proof"
     },
     {
