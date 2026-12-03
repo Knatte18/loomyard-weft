@@ -1,6 +1,6 @@
 # Farm keeps a warm .NET working tree per hub
 
-`farm-dotnet-warm-tree` · Note · enhancement, farm, dotnet
+`farm-dotnet-warm-tree` · Task · enhancement, farm, dotnet · draft
 
 Depends on: [`farm-dotnet-timing`](design-farm-dotnet-timing.md)
 

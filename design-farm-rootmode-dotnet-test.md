@@ -1,6 +1,6 @@
 # A test runs a .NET tier through a root-mode farm server
 
-`farm-rootmode-dotnet-test` · Task · enhancement, farm, dotnet, testkit · draft
+`farm-rootmode-dotnet-test` · Task · enhancement, farm, dotnet, testkit
 
 Depends on: [`farm-dotnet-exec-denied`](design-farm-dotnet-exec-denied.md)
 
