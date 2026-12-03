@@ -20,7 +20,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 22% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 131% |
 | `B [2]` | 5h 1% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 49% · 7d 12% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 63% |
-| Fresh session's account | `B [2]`: admits the session; total 7.29: weekly_spend 0.58 × 1, window_room 6.72 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 7.3: weekly_spend 0.58 × 1, window_room 6.72 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -139,7 +139,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | landing · Finalize | neve | `A [1]` | 14h<br>36m | fabric, shuttle, gate |
+| T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | landing · Finalize | neve | `A [1]` | 14h<br>37m | fabric, shuttle, gate |
 | T4 | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) | darn · light | starting · Worktree-Create | neve |  | 7m<br>2m | board, claude |
 | T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | landing · Finalize | neve | `A [1]` | 39m<br>34m | orch |
 | T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1d<br>18h | claude, gate, testkit |
@@ -149,7 +149,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) | darn · light |  | 1 |  | 7m<br>2m | drift |
-| T9 | **claude-accounts reference matches per-session picks** | [`claude-accounts-doc-update`](design-claude-accounts-doc-update.md) | darn · docs |  | 2 |  | 2m<br>0m | docs, claude |
+| T9 | **claude-accounts reference matches per-session picks** | [`claude-accounts-doc-update`](design-claude-accounts-doc-update.md) | darn · docs |  | 2 |  | 2m<br>1m | docs, claude |
 
 ### Layer A (3)
 
@@ -176,7 +176,7 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
-| E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) | T3 |  | 33m<br>3m | board, testkit |
+| E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) | T3 |  | 34m<br>3m | board, testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 4d<br>14h | weaver |
 
 ### Features (1)
