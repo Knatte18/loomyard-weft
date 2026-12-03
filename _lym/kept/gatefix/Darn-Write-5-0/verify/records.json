@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "620220b66c783a0e4d11301bd298b796",
+    "sessionId": "3665642d-dad1-400c-82f9-999bd7c4f138",
+    "engine": "claude",
+    "spawnedAt": "2026-12-03T18:26:56Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/claim-push-lock-blocks-start/.lym/shuttle/f3028d7879f2067c05b1219895e35955",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/claim-push-lock-blocks-start/.lym/shuttle/f3028d7879f2067c05b1219895e35955/events.jsonl",
+    "eventsOffset": 2175,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/claim-push-lock-blocks-start/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/claim-push-lock-blocks-start/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-03T18:37:50Z",
+    "verdict": "handed-back"
+  }
+]
