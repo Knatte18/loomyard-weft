@@ -1,6 +1,6 @@
 # Hub event record pushes local config values to Bolt
 
-`event-record-local-config-values` · Task · bug, config, report · running · Code-Bouncer
+`event-record-local-config-values` · Task · bug, config, report · running · Describe
 
 ## Seen (2026-12-03, board tidy after hub-event-writers' landing)
 
