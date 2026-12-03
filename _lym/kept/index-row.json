@@ -1,0 +1,16 @@
+{
+  "slug": "full-auto-orch-releases",
+  "handle": "T8",
+  "title": "Instructions: under full autonomy the orch releases bug fixes itself; timed gate calls pin a host",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e272054a9f14a29cdb23185da37518f9ddefb8e2",
+  "landing_time": "2026-12-03T14:46:56Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
