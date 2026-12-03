@@ -1,0 +1,18 @@
+{
+  "slug": "kwin-window-not-placed",
+  "handle": "T1",
+  "title": "A window opened with placement next stays on the active desktop",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "752960a0df2a65cc5c40a5695b5af17b0edb4d5f",
+  "landing_time": "2026-12-03T16:25:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
