@@ -19,8 +19,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 40% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 51% |
-| `B [2]` | 5h 18% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 70% · 7d 27% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 40% |
-| Fresh session's account | `B [2]`: admits the session; total 2.47: weekly_spend 0.5 × 1, window_room 1.97 × 1 |
+| `B [2]` | 5h 18% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 91% · 7d 27% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 45% |
+| Fresh session's account | `A [1]`: admits the session; total 0.42: weekly_spend 0.42 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -35,7 +35,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | darn |  | 2 |  | 29m<br>13m | farm, dotnet, testkit |
+| T15 | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | darn |  | 1 |  | 29m<br>14m | farm, dotnet, testkit |
 
 ### Research (1)
 
@@ -69,18 +69,13 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 [`fix-wave`](design-fix-wave.md) · Age 1d · Owner `neve`
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Batten notice holds for a starting arbiter, and arbiter marker writes and shuttle start returns are logged** | [`batten-notice-strandless-arbiter`](design-batten-notice-strandless-arbiter.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>11m | batten, arbiter, shuttle |
+| T12 | **Shuttle: stop typing /color, and the rm guard judges only the rm arguments** | [`drop-session-color`](design-drop-session-color.md) | darn | starting · Worktree-Create | neve |  | 1h<br>11m | shuttle, orch |
 | T25 | **Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing** | [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md) | darn | landing · Finalize | neve | `B [2]` | 3d<br>1d | fabric, batten, dobby |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Shuttle: stop typing /color, and the rm guard judges only the rm arguments** | [`drop-session-color`](design-drop-session-color.md) | darn |  | 1 |  | 1h<br>11m | shuttle, orch |
 
 ### Layer A (5)
 
