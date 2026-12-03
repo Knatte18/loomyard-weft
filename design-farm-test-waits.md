@@ -1,6 +1,6 @@
 # Farm tests: event waits for the flaky farmserve test, settable waits for gatecli farm flows
 
-`farm-test-waits` · Task · bug, enhancement, farm, gate, testkit · starting · Seed-Child
+`farm-test-waits` · Task · bug, enhancement, farm, gate, testkit · starting · Seed-IDE
 
 Depends on: [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md)
 
