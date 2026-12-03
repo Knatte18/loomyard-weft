@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 15:09 UTC; every age below is as of then.
+Rendered 2026-12-03 15:13 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -19,9 +19,9 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent |
-|  | 7d 43% · read 0m ago · forecast 51% · resets in 5d 21h (Dec 9 13:00 UTC) |
-| `B [2]` | 5h 49% · read 0m ago · forecast 95% · resets in 2h 20m (Dec 3 17:30 UTC) |
-|  | 7d 31% · read 0m ago · forecast 43% · resets in 6d (Dec 9 16:00 UTC) |
+|  | 7d 43% · read 0m ago · forecast 50% · resets in 5d 21h (Dec 9 13:00 UTC) |
+| `B [2]` | 5h 51% · read 0m ago · forecast 100% · resets in 2h 16m (Dec 3 17:30 UTC) |
+|  | 7d 31% · read 0m ago · forecast 42% · resets in 6d (Dec 9 16:00 UTC) |
 | Fresh session's account | `A [1]`: admits the session; total 0.4: weekly_spend 0.4 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -51,10 +51,6 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | R1 |  | 4h<br>1h | farm, dotnet |
 
-## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (0)
-
-[`self-healing-autonomy`](design-self-healing-autonomy.md) · Age 5d · Owner `neve`
-
 ## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (4)
 
 [`fix-wave`](design-fix-wave.md) · Age 2d · Owner `neve`
@@ -83,11 +79,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 2d<br>2h | tools |
-
-## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (0)
-
-[`gate-farm`](design-gate-farm.md) · Age 4d · Lane `fast` · Owner `neve`
+| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 2d<br>3h | tools |
 
 ## [P0 Root: entries under no project](project-root.md) (12)
 
@@ -97,7 +89,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>27m | reed, termwindow |
+| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>30m | reed, termwindow |
 | T17 | **hubreconcile and farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>1h | testkit, reconcile, farm |
 
 ### Research (2)
@@ -111,9 +103,9 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Board README publishes the farm address and account usage**<br>• The rendered board README in a public Bolt repo shows the farm listen address and per-machine details | [`readme-public-machine-details`](design-readme-public-machine-details.md) |  | 10m<br>10m | board, farm |
+| B1 |  | **Board README publishes the farm address and account usage**<br>• The rendered board README in a public Bolt repo shows the farm listen address and per-machine details | [`readme-public-machine-details`](design-readme-public-machine-details.md) |  | 14m<br>14m | board, farm |
 | B2 |  | **farmserve refusal-lift test fails once under load and passes on rerun** | [`farmserve-refusal-lift-flaky`](design-farmserve-refusal-lift-flaky.md) |  | 1h<br>1h | farm, testkit |
-| B3 |  | **Hub event record pushes local config values to Bolt**<br>• Config events copy machine and local layer values into the pushed Bolt record | [`event-record-local-config-values`](design-event-record-local-config-values.md) |  | 10m<br>10m | config, report |
+| B3 |  | **Hub event record pushes local config values to Bolt**<br>• Config events copy machine and local layer values into the pushed Bolt record | [`event-record-local-config-values`](design-event-record-local-config-values.md) |  | 14m<br>14m | config, report |
 
 ### Enhancements (4)
 
@@ -122,7 +114,7 @@ Owner `neve`
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 7h<br>6h | board, testkit |
 | E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 6h<br>6h | claude |
-| E5 |  | **Tier0 table tests for the landing batch take and bisect rules**<br>• The landing batch take and bisect rules have no tier0 table tests; the judge rule is built | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) |  |  | 57m<br>11m | landing |
+| E5 |  | **Tier0 table tests for the landing batch take and bisect rules**<br>• The landing batch take and bisect rules have no tier0 table tests; the judge rule is built | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) |  |  | 1h<br>15m | landing |
 
 ### Features (1)
 
