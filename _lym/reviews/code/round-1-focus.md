@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "Corpus scrub: read the new `usage-limit-turn-end` files, `case.yaml` included, against the board entry's demand that no prompt text, path under the home directory or account detail stays. Settle whether they went through claudeengine's scrub, and how their `source` fields compare with what that scrub and the other corpus cases leave."
+  - "Recording fidelity: compare the trimmed `transcript.jsonl` and the rebuilt `events.jsonl` with the shapes claudeengine's readers and the other corpus cases take (the orch's transcript copies are named in the board entry). Settle whether any trimmed or reconstructed field changes what a reader answers, and whether the notes in `case.yaml` and the change description match the files."
+  - "Corpus replay coverage: the board entry names `TurnEndUsageLimited`, `TurnEndActivity` and `usageLimitResetsAt` with the 18:00 Oslo reset. Settle whether `checkCorpusUsageLimit` and the case's `turn_ends` and `states` hold each of these on the real reading path, including when the reset is derived from a hand-built `Event`."
+  - "Real engine in gatefixer: in `claudeReadingEngine` and `newLimitFixture`, settle which usage-limit paths still answer from shuttlefake, whether any optional engine interface the runner probes differs from the real `Claude`, and whether the real `SwitchAccount` answers false because of the pinned account row rather than for another reason such as an error or no other account."
+  - "Changed rows in `await_test.go`: `FailedHoldCountsAsNotHeld` now expects timeout and `APIErrorTurnEndSignalOfAUsageLimitIsHeld` is removed. Settle both against the rubric's loosened-checks and tests-still-check-what-they-say rules, including whether each remaining usage-limit row would still fail if the behaviour its name states broke, and whether the commit messages carry what those rules require."
+  - "Clocks and determinism: the runner runs on `runnerClock` at `recordedLimitAt` while the fixture has its own `clock`. Settle whether spawn time, recorded waits, the reset and the timeout are all compared on consistent time bases, and whether any row still depends on the wall clock, the host timezone data or the machine's registered accounts."
+  - "Test home and shared helper: `accountkit.SeedHome` now serves gatefixer's and battencli's `TestMain`. Settle whether changing HOME for the whole gatefixer binary affects its other tests, whether build tags and tiers of both callers still compile and seed as before, and whether the transcript-cutting and line-rewriting in `loadUsageLimitRecording` is sound."
+  - "Docs and description: settle whether every reference to the deleted stand-ins is gone from the repository's code and docs, whether the edits to `doc.go` and `docs/research/no-fake-other-modules.md` are accurate, and whether each claim and the `## Merge danger` calls in `_lym/landing/summary.md` are borne out by the diff."
+---
+
+Seeded from the board entry under `## Goal`, the change description and the diff over the review range.
+No finding has been judged.
