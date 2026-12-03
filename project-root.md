@@ -36,9 +36,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) |  | 9h<br>9h | claude, shuttle |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T2 | **gate test --host farm stays local for a shared_build tier with no notice**<br>• A --host farm call on a shared_build tier runs locally and says nothing | [`farm-host-silent-local`](design-farm-host-silent-local.md) |  | 1h<br>20m | gate, farm |

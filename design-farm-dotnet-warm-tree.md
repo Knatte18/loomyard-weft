@@ -2,7 +2,7 @@
 
 `farm-dotnet-warm-tree` · Note · enhancement, farm, dotnet
 
-Depends on: [`farm-dotnet-exec-denied`](design-farm-dotnet-exec-denied.md), [`farm-host-silent-local`](design-farm-host-silent-local.md)
+Depends on: [`farm-dotnet-exec-denied`](design-farm-dotnet-exec-denied.md)
 
 ## Idea
 
