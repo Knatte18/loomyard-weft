@@ -1,6 +1,6 @@
 # Research index and reports state what came of each study
 
-`research-index-outcomes` · Note · enhancement, docs
+`research-index-outcomes` · Task · enhancement, docs · draft
 
 ## Seen (2026-12-03)
 
