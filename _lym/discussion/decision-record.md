@@ -17,6 +17,12 @@ The timing was dropped from `farm-dotnet-exec-denied`, whose branch cannot time 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): Three timed tier2 calls for the trial
+
+Decision: The run makes three timed calls, one at a time in the foreground, from lym-csharp's dotnet directory: lym gate test --wait --all --no-carry --tier 2 --host farm twice (cold, then warm) and once with --host local, and writes the figures into docs/research/farm-dotnet-live-trial.md.
+
+Rationale: The timing is the task's own measurement. The installed lym and lymfarm postdate 7164ad350, and Septim's farm server runs that installed lymfarm build.
+
 ## Constraints
 
 ## Auto-mode assumptions
