@@ -40,6 +40,12 @@ Decision: Option A: gates.darn-write and gates.code-burler-fix carry lints: [tie
 
 Rationale: The tiers lint catches a test file naming two tiers at no build cost; widening the guards would add a cmd/lym test-binary build and the slow guards to every task gate call.
 
+### Added after Discussion (parent, 2026-12-03): No tiers-lint default in the template
+
+Decision: internal/gateslot/template.yaml stays unchanged; the tiers lint on gates.darn-write and gates.code-burler-fix is this hub's own setting, written by the orch. This narrows the entry 'The tiers lint runs in darn task gates'.
+
+Rationale: The template ships to every hub, and tierlint fails any changed Go test function that does not open with tiergate.Require, so the default would fail every darn gate on a hub that does not use tiergate.
+
 ## Constraints
 
 ## Auto-mode assumptions
