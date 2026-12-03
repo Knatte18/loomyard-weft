@@ -1,6 +1,6 @@
 # loomcli: broad flow tests in place of narrow ones
 
-`broad-tests-loomcli` · Task · enhancement, loom, testkit · starting · Seed-IDE
+`broad-tests-loomcli` · Task · enhancement, loom, testkit · starting · Open-IDE
 
 ## Why
 
