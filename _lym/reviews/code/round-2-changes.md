@@ -1,0 +1,9 @@
+docs/overview.md
+docs/reference/claude-accounts.md
+internal/shuttleengine/claudeengine/accountconfig.go
+internal/shuttleengine/claudeengine/accountmigrate.go
+internal/shuttleengine/claudeengine/accountverbs.go
+internal/shuttleengine/claudeengine/config.go
+internal/shuttleengine/claudeengine/doc.go
+internal/shuttleengine/claudeengine/forecast.go
+internal/shuttleengine/claudeengine/forecast_test.go
