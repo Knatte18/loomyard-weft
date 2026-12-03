@@ -295,33 +295,6 @@
       "revised": "2026-12-03T13:21:08Z"
     },
     {
-      "id": 2252,
-      "handle": "T15",
-      "slug": "tmux-record-host-local",
-      "title": "A tmux recording run without --host local fails with a misleading no-such-file error",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "testkit",
-        "gate",
-        "farm"
-      ],
-      "issues": [
-        388
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #388](https://github.com/Knatte18/loomyard/issues/388).\n\nA reed code-review fixer re-recorded the tmux sessions with the record command named in `internal/testkit/tmuxrec/recordings_realtmux_test.go`.\nThat command carries no `--host local`.\nRun as written, every scenario failed to save with `no such file or directory` for a directory that exists on the local machine.\nThe run's temp paths suggest it went to the farm, where the worktree path is absent.\nWith `--host local` added, the same command wrote all the recordings.\n\nThis is abnormal: nothing in the failure says the run left the machine, so the agent had to infer the cause.\nFix both: make the documented record command carry `--host local` (or default to local when the worktree path is not on the farm), and make the save failure name the host the run executed on.\n\nProvenance: task `reed-button-and-broad-tests`, note `burler-code-r1.md`.",
-      "status": "done",
-      "created": "2026-12-03T17:52:32Z",
-      "revised": "2026-12-03T18:23:57Z",
-      "released": "2026-12-03T18:23:59Z",
-      "profile": "light",
-      "project": "fix-wave"
-    },
-    {
       "id": 2254,
       "handle": "T12",
       "slug": "beam-status-vv-saved-listing",
@@ -373,30 +346,6 @@
       "revised": "2026-12-03T18:26:24Z",
       "released": "2026-12-03T17:53:46Z",
       "profile": "solid",
-      "project": "fix-wave"
-    },
-    {
-      "id": 2258,
-      "handle": "T13",
-      "slug": "claim-push-lock-blocks-start",
-      "title": "A run claim blocks when another run start holds the board lock",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "batten",
-        "board"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03)\n\nTwo runs released together blocked at Worktree-Create twice today, each time on the second run's claim:\n`battencli: claim the board entry of \"\u003cslug\u003e\": board: the claim was committed and its push was refused: board: a held board lock deferred the push of the commit`.\nThe other run's start held the board lock at that moment.\nThe claim commit was already made, so a hand `lym batten run \u003cslug\u003e` went on at once both times.\n\n## Idea\n\nTreat a claim whose push a held board lock deferred as committed and go on, letting the board's own push carry it,\nor wait for the lock and retry the push inside the row, so a run that starts beside another does not block.\n",
-      "status": "done",
-      "created": "2026-12-03T17:53:00Z",
-      "revised": "2026-12-03T18:23:51Z",
-      "released": "2026-12-03T18:23:54Z",
-      "profile": "light",
       "project": "fix-wave"
     },
     {
@@ -517,29 +466,6 @@
       "created": "2026-12-03T18:15:00Z",
       "revised": "2026-12-03T18:26:19Z",
       "released": "2026-12-03T18:23:38Z",
-      "profile": "light",
-      "project": "fix-wave"
-    },
-    {
-      "id": 2264,
-      "handle": "T11",
-      "slug": "flake-loomcli-recordseed-stuck",
-      "title": "Flaky: loomcli RecordSeedStuck resume runs Discussion (Tapestry)",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03, landing gate of seedchild-named-module-overrides)\n\n`internal/loomcli` `TestRecordSeedStuck_ResumeRunsDiscussion/Tapestry` failed, then passed on a second run of the same head.\n\n## Idea\n\nFind the timing the subtest depends on and make it deterministic.\n",
-      "status": "done",
-      "created": "2026-12-03T18:15:01Z",
-      "revised": "2026-12-03T18:26:22Z",
-      "released": "2026-12-03T18:23:43Z",
       "profile": "light",
       "project": "fix-wave"
     },
