@@ -45,6 +45,16 @@ tiers:
         timeout_min: 60
         prebuilt_lym: true
         manual: true
+    tier4:
+        about: "network tests against real GitHub"
+        command: "go test -json {test_targets} {args}"
+        all_targets: ./...
+        env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "4"}
+        counter: go-json
+        parallel: 1
+        timeout_min: 15
+        manual: true
+        farm: false
 gates:
     batch: {tiers: [0, 1], scope: card, reports: []}
     webster-fix: {tiers: [0, 1], scope: diff, reports: []}
