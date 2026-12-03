@@ -342,10 +342,10 @@
     },
     {
       "id": 2091,
-      "handle": "E11",
+      "handle": "T1",
       "slug": "septim-ssh-shortcut",
       "title": "One script on Septim, and lym on Neve starts the farm over SSH",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "farm",
@@ -356,6 +356,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nReaching WSL2 on Septim from Neve over SSH took the operator many hand steps across a root WSL shell and an admin PowerShell.\nUnder NAT, WSL's address changes at each restart, so the port proxy goes stale after a reboot,\nand WSL shuts its VM down soon after its last process ends.\n\n## Done by hand (2026-12-02)\n\nThe operator's `neve-tilgang.cmd` now does the Windows side once and again at every logon:\n`vmIdleTimeout=-1`, systemd, sshd on port 2222 with Neve's key for root, a minimized \"Neve SSH\" window that keeps WSL up,\nthe port proxy to WSL's current NAT address with its firewall rule, and a logon task.\nSeptim keeps NAT networking; mirrored is ruled out as too slow (operator).\n\n## Operator decision (2026-12-02)\n\nThe operator runs ONE script on Septim, and lym on Neve does all the rest over SSH, starting the farm included.\nWhen Septim's WSL answers `ssh -p 2222 root@septim.lan`, lym may use it as the farm; when it does not, the gate runs on Neve.\nSleep and wake need no handling: the operator shuts Septim down when it is not in use.\n\n## Idea\n\n- lym ships the Septim script, so `lym gate farm pair` prints or writes it instead of the operator keeping a copy.\n- lym on Neve installs or updates `lymfarm` in the WSL distro over that SSH and starts it there, so it dials Neve's listener;\n  no desktop shortcut or paste on Windows is needed.\n- lym starts it when the gate wants the farm and Septim answers, and finds a farm already running.\n",
+      "status": "draft",
       "created": "2026-12-01T17:11:39Z",
       "revised": "2026-12-02T16:53:08Z",
       "project": "gate-farm"
@@ -893,6 +894,27 @@
       "created": "2026-12-03T08:10:03Z",
       "revised": "2026-12-03T08:10:03Z",
       "lane": "fast"
+    },
+    {
+      "id": 2197,
+      "handle": "T6",
+      "slug": "weaver-parallel-study",
+      "title": "Study: wall time Weaver would save by running batches in parallel",
+      "kind": "task",
+      "labels": [
+        "research",
+        "weaver"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Measure from landed Weaver runs the serial batch time against the batch-level and card-level critical paths",
+      "body": "## Question\n\nHow much wall time would Weaver save by running independent batches in parallel, and how much more if its batcher were shaped for parallel runs?\nThe note `weaver-parallel-cards` holds the idea; `docs/research/weaver-bench-revised.md` ran its cards one at a time and never measured this.\n\n## Method\n\nRead what landed Weaver runs left; run no LLM and change no lym code.\n\n- For each run: its plan's cards, the batches the `dag` batchifier (`internal/batcher/dag.go`) made, and each batch's wall time, its gate included.\n- Serial time: the batches' sum, as the run took it.\n- Batch-level floor: the longest chain of batches that depend on each other, with the dependency graph `dag` derives from the cards' refs.\n- Card-level floor: the same over single cards, which bounds what a batcher packing for width rather than for context would reach.\n  Estimate a card's time from its batch's time shared over its cards, and say so in the report.\n- The gain is serial time minus each floor, in minutes and as a share.\n  Name what the floors leave out: the merge of parallel worktrees, parallel gates on the gate slots, and the CPU load.\n\n## Cap\n\nThe ten latest landed runs that ran Weaver, and fewer when fewer left their batch timings;\nthe report names each run used and each skipped with the reason.\n\n## Output\n\nA report under `docs/research/` with the per-run table, the totals and a verdict on whether `weaver-parallel-cards` is worth building, and with which batcher.\n",
+      "status": "draft",
+      "created": "2026-12-03T08:21:37Z",
+      "revised": "2026-12-03T08:21:37Z",
+      "profile": "docs"
     }
   ],
   "prime_owner": "neve",
