@@ -1,6 +1,6 @@
 # One run's detached HEAD stops the dobby's catch-up for the hub
 
-`dobby-catchup-detached-head` · Task · bug, dobby, fabric · running · Code-Bouncer
+`dobby-catchup-detached-head` · Task · bug, dobby, fabric · halted · Code-Bouncer
 
 ## Seen (2026-12-03)
 

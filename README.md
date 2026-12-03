@@ -19,8 +19,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 42% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 51% |
-| `B [2]` | 5h 37% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 100% · 7d 29% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 41% |
-| Fresh session's account | `A [1]`: admits the session; total 0.41: weekly_spend 0.41 × 1, window_room 0 × 1 |
+| `B [2]` | 5h 37% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 85% · 7d 29% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 38% |
+| Fresh session's account | `B [2]`: admits the session; total 0.55: weekly_spend 0.49 × 1, window_room 0.06 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -61,7 +61,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) | darn | Code-Bouncer | neve | `A [1]` | 2h<br>1h | dobby, fabric |
+| T5 | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) | darn | halted · Code-Bouncer | neve | `A [1]` | 2h<br>1h | dobby, fabric |
 | T7 | **Fabric: colleague-branch slug fix, and broad flow tests in fabriccli and pairteardown** | [`fabric-slug-and-broad-tests`](design-fabric-slug-and-broad-tests.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>1h | fabric, testkit |
 | T8 | **Instructions: under full autonomy the orch releases bug fixes itself; timed gate calls pin a host** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) | darn | landing · Finalize | neve | `A [1]` | 3h<br>1h | orch, dobby, board, stencil |
 | T9 | **Reed: autonomy button, and broad flow tests in reedengine and reedcli** | [`reed-button-and-broad-tests`](design-reed-button-and-broad-tests.md) | darn | Darn-Write | neve | `B [2]` | 3h<br>1h | reed, config, testkit |
@@ -103,7 +103,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn |  | 2 |  | 50m<br>8m | reed, termwindow |
+| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn |  | 2 |  | 50m<br>9m | reed, termwindow |
 | T17 | **hubreconcile and farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md) | darn |  | 1 |  | 1h<br>1h | testkit, reconcile, farm |
 
 ### Research (2)
@@ -117,7 +117,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **farmserve refusal-lift test fails once under load and passes on rerun** | [`farmserve-refusal-lift-flaky`](design-farmserve-refusal-lift-flaky.md) |  | 42m<br>42m | farm, testkit |
+| B2 |  | **farmserve refusal-lift test fails once under load and passes on rerun** | [`farmserve-refusal-lift-flaky`](design-farmserve-refusal-lift-flaky.md) |  | 43m<br>43m | farm, testkit |
 
 ### Enhancements (4)
 
@@ -126,7 +126,7 @@ Owner `neve`
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 7h<br>6h | board, testkit |
 | E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 6h<br>6h | claude |
-| E5 |  | **Tier0 table tests for the landing batch rules**<br>• The landing batch take, judge and bisect rules are reached only by loomcli tier1 flows | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) |  |  | 38m<br>24m | landing |
+| E5 |  | **Tier0 table tests for the landing batch rules**<br>• The landing batch take, judge and bisect rules are reached only by loomcli tier1 flows | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) |  |  | 38m<br>25m | landing |
 
 ### Features (1)
 
