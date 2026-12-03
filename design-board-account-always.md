@@ -1,6 +1,6 @@
 # Every board view shows the account a running task uses
 
-`board-account-always` · Task · enhancement, board, claude · landing · Finalize
+`board-account-always` · Task · enhancement, board, claude · running · Friction-Reflect
 
 ## Seen (2026-12-02)
 
