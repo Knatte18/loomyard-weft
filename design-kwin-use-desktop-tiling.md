@@ -17,6 +17,7 @@ The operator found the tiling a mess.
   The operator sets each desktop's tiling in KWin, and it varies per desktop: desktop B3 holds 2×4 now.
 - lym puts a window into a free tile of the layout that stands on its target desktop, and keeps to that layout.
 - When the desktop's tiles are full, lym goes to the next desktop and uses the tiling that stands there.
+- Every desktop has a tiling: a desktop whose root tile is not split is a 1×1 tiling and takes one window.
 
 ## Work
 
@@ -28,6 +29,5 @@ The operator found the tiling a mess.
 
 ## Open points
 
-- A desktop with no tiling set, a single root tile: skip it, or take one window.
 - A next desktop that does not exist: create it (it then has no tiling), or stop and leave the window where it opens.
 - A window that closes: its tile stays free for the next window, and no window moves to fill it.
