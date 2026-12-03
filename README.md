@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 13:31 UTC; every age below is as of then.
+Rendered 2026-12-03 13:32 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,8 +18,8 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 39% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 70% |
-| `B [2]` | 5h 16% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 89% · 7d 27% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 40% |
+| `A [1]` | 5h absent · 7d 39% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 69% |
+| `B [2]` | 5h 16% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 92% · 7d 27% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 41% |
 | Fresh session's account | `A [1]`: admits the session; total 0.43: weekly_spend 0.43 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 Farm proven on C# code with NuGet packages](project-farm-dotnet-proof.md) (3)
 
-[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 10m · Owner `neve`
+[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 11m · Owner `neve`
 
 A .NET hub with NuGet packages runs its gate tiers on the farm with the same results as locally
 
@@ -35,14 +35,14 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Trial: lym-csharp gate tier on the farm against a local run**<br>• A real .NET hub runs a gate tier on Septim farm, measured against local | [`farm-dotnet-live-trial`](design-farm-dotnet-live-trial.md) | T13 |  | 10m<br>10m | farm, dotnet |
+| R1 |  | **Trial: lym-csharp gate tier on the farm against a local run**<br>• A real .NET hub runs a gate tier on Septim farm, measured against local | [`farm-dotnet-live-trial`](design-farm-dotnet-live-trial.md) | T13 |  | 11m<br>11m | farm, dotnet |
 
 ### Enhancements (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | T13<br>R1 |  | 2h<br>10m | farm, dotnet |
-| E9 |  | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | T13 |  | 10m<br>10m | farm, dotnet, testkit |
+| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | T13<br>R1 |  | 2h<br>11m | farm, dotnet |
+| E9 |  | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | T13 |  | 11m<br>11m | farm, dotnet, testkit |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (2)
 
@@ -52,7 +52,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy** | [`hub-event-writers`](design-hub-event-writers.md)<br>[Sketch](decision-hub-event-writers.md) | darn · light | Darn-Write | neve | `A [1]` | 20h<br>20h | config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle |
+| T10 | **Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy** | [`hub-event-writers`](design-hub-event-writers.md)<br>[Sketch](decision-hub-event-writers.md) | darn · light | Code-Bouncer | neve | `A [1]` | 20h<br>20h | config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle |
 | T11 | **lym report digest renders a span of the hub event record as a short summary grouped by entry** | [`hub-event-digest`](design-hub-event-digest.md)<br>[Sketch](decision-hub-event-digest.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 20h<br>20h | report |
 
 ## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (1)
@@ -100,7 +100,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | halted · Code-Bouncer | neve | `B [2]` | 2h<br>2h | docs, darn, stencil, pattern, board |
+| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | halted · Code-Bouncer | neve | `A [1]` | 2h<br>2h | docs, darn, stencil, pattern, board |
 | T2 | **gatecli: broad flow tests in place of narrow ones**<br>• Cut internal/gatecli tier1 time with fabricengine-style broad tests, measured before and after | [`broad-tests-gatecli`](design-broad-tests-gatecli.md) | darn | Darn-Write | neve | `A [1]` | 16m<br>16m | gate, testkit |
 | T3 | **README account rows: one line per window, short** | [`readme-account-two-lines`](design-readme-account-two-lines.md) | sampler | Sampler-Session | neve | `B [2]` | 1h<br>1h | board, claude |
 
@@ -123,8 +123,8 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) |  | 1h<br>1h | dobby, fabric |
 | B2 |  | **Batten notice hold misses an arbiter still starting** | [`batten-notice-strandless-arbiter`](design-batten-notice-strandless-arbiter.md) |  | 1h<br>1h | batten, arbiter |
-| B3 |  | **Gate tier 3 runs on this machine, never on the farm**<br>• Hand-run tier 3 tests need the local desktop session; the farm lacks it | [`gate-tier3-runs-local`](design-gate-tier3-runs-local.md) |  | 27m<br>27m | gate, farm |
-| B4 |  | **Pair removal mistakes a colleague branch ending in the slug for the pair own**<br>• inspectPair should tell a colleague branch knut/<slug> from the pair warp branch | [`fabric-colleague-branch-slug`](design-fabric-colleague-branch-slug.md) |  | 25m<br>25m | fabric |
+| B3 |  | **Gate tier 3 runs on this machine, never on the farm**<br>• Hand-run tier 3 tests need the local desktop session; the farm lacks it | [`gate-tier3-runs-local`](design-gate-tier3-runs-local.md) |  | 28m<br>28m | gate, farm |
+| B4 |  | **Pair removal mistakes a colleague branch ending in the slug for the pair own**<br>• inspectPair should tell a colleague branch knut/<slug> from the pair warp branch | [`fabric-colleague-branch-slug`](design-fabric-colleague-branch-slug.md) |  | 26m<br>26m | fabric |
 
 ### Enhancements (7)
 
@@ -136,7 +136,7 @@ Owner `neve`
 | E5 |  | **Under full autonomy the orch triages and releases bug fixes itself** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) |  |  | 1h<br>1h | orch, dobby, board |
 | E6 |  | **Reed status line button that sets the autonomy level** | [`reed-autonomy-button`](design-reed-autonomy-button.md) |  |  | 1h<br>1h | reed, config |
 | E7 |  | **lym stops typing /color into the sessions it starts** | [`drop-session-color`](design-drop-session-color.md) |  |  | 51m<br>51m | shuttle, orch |
-| E8 |  | **Broad flow tests for the packages exempt from the test time budget**<br>• Give the slow packages fabricengine’s cut: narrow tests become a few broad flow tests, rules become tier-0 table rows | [`broad-tests-slow-packages`](design-broad-tests-slow-packages.md) |  |  | 18m<br>15m | testkit, gate, loom, reed, fabric, reconcile, farm |
+| E8 |  | **Broad flow tests for the packages exempt from the test time budget**<br>• Give the slow packages fabricengine’s cut: narrow tests become a few broad flow tests, rules become tier-0 table rows | [`broad-tests-slow-packages`](design-broad-tests-slow-packages.md) |  |  | 18m<br>16m | testkit, gate, loom, reed, fabric, reconcile, farm |
 
 ### Features (1)
 
