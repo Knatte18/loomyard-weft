@@ -594,6 +594,42 @@
       "body": "## Seen (2026-12-03, broad-tests-gatecli's timing and the board tidy after its landing)\n\n`broad-tests-gatecli` (`65dc89da1`) cut the gatecli tests, but its timed runs showed no gain:\nmedian 71.9 s before and 81.5 s after, the after runs at load 29 to 51.\nThe slowest tests are farm flows that wait out durations inside the farm listener and server subprocesses,\nand no test seam reaches those durations.\n\n## Idea\n\nMake the farm listener's and server's waits settable from a test, through a flag or environment value the subprocess reads,\nso the gatecli farm flows run with short waits, then lower or drop gatecli's `package_budget_exempt` row.\n",
       "created": "2026-12-03T15:13:40Z",
       "revised": "2026-12-03T15:13:40Z"
+    },
+    {
+      "id": 2247,
+      "handle": "B1",
+      "slug": "digest-merge-joins-groups",
+      "title": "Digest keeps a merged note apart from the task it joined",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "report"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "lym report digest shows a note folded in by board merge as its own group",
+      "body": "## Seen (2026-12-03, a hand check of `lym report digest` after hub-event-writers landed)\n\nThe orch folded notes into darn tasks with `lym board merge`, removing the notes and upserting a task under a new slug.\nThe digest shows each removed note as its own group beside the task that took it in,\nsuch as `fabric-colleague-branch-slug` beside `fabric-slug-and-broad-tests`,\nand `reed-autonomy-button` beside `reed-button-and-broad-tests`.\nA rename joins its events into one group; a merge does not.\n\n## Idea\n\nHave a merge's board-write event name the entry each removed slug was folded into,\nand have the digest put a removed slug's events under that entry's group.\n",
+      "created": "2026-12-03T15:14:03Z",
+      "revised": "2026-12-03T15:14:03Z"
+    },
+    {
+      "id": 2248,
+      "handle": "B3",
+      "slug": "digest-stale-handles",
+      "title": "Digest shows reused handles for gone entries",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "report"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "lym report digest heads a removed entry by a handle another entry now holds",
+      "body": "## Seen (2026-12-03, a hand check of `lym report digest` after hub-event-writers landed)\n\nThe digest heads a group for a removed or landed entry with the handle the entry held when its events were written.\nHandles are reused once an entry leaves the board, so one digest shows `T17` for both `broad-tests-reedengine` and `broad-tests-reconcile-farm`,\n`T9` for both `reed-autonomy-button` and `reed-button-and-broad-tests`,\nand `T2` and `T10` for landed entries whose handles open entries now hold.\n\n## Idea\n\nShow a handle only for an entry still open on the board, and head a gone entry's group by its slug alone.\n",
+      "created": "2026-12-03T15:14:05Z",
+      "revised": "2026-12-03T15:14:05Z"
     }
   ],
   "prime_owner": "neve",
