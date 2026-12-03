@@ -249,3 +249,4 @@
 {"time":"2026-12-03T17:52:25.128091377Z","id":"1544f778e49a6ad5","machine":"neve","actor":"ly:DOBBY","slug":"launch-waits-account-room","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-03T17:52:26.107890506Z","id":"f0576f84ad7e6f6b","machine":"neve","actor":"ly:orch","handle":"T14","slug":"area-seccomp-core","kind":"board-write","what":"changed T14 area-seccomp-core: depends_on","why":""}
 {"time":"2026-12-03T17:52:26.825254657Z","id":"1fd4089291f5cdbd","machine":"neve","actor":"ly:orch","handle":"T14","slug":"area-seccomp-core","kind":"board-write","what":"changed T14 area-seccomp-core: released, status draft → none","why":""}
+{"time":"2026-12-03T17:52:32.579227388Z","id":"48c297c3e71973ba","machine":"neve","actor":"ly:intake","handle":"B1","slug":"tmux-record-host-local","kind":"intake-import","what":"imported issue #388 as note B1 tmux-record-host-local","why":""}
