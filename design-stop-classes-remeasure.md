@@ -1,6 +1,6 @@
 # Study: halts per landed run on the current build
 
-`stop-classes-remeasure` · Task · research, batten, arbiter · starting · Seed-Child
+`stop-classes-remeasure` · Task · research, batten, arbiter · starting · Open-IDE
 
 ## Seen (2026-12-03)
 
