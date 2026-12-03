@@ -117,3 +117,4 @@
 {"time":"2026-12-03T14:55:35.599938168Z","id":"11c7bc5899146bfb","machine":"neve","actor":"ly:DOBBY","slug":"drop-session-color","kind":"landing","what":"drop-session-color: landed as 39bd3bee8bc4","why":""}
 {"time":"2026-12-03T14:56:03.689133771Z","id":"d00be23a60e30ac5","machine":"neve","actor":"ly:DOBBY","slug":"readme-account-two-lines","kind":"landing","what":"readme-account-two-lines: landed as 3a6b345430d9","why":""}
 {"time":"2026-12-03T14:56:27.449942536Z","id":"1f917285eb71b06c","machine":"neve","actor":"ly:DOBBY","slug":"full-auto-orch-releases","kind":"landing","what":"full-auto-orch-releases: landed as e272054a9f14","why":""}
+{"time":"2026-12-03T14:57:59.790560199Z","id":"8a9ccbcb168ed6ee","machine":"neve","actor":"ly:board-tidy","handle":"E5","slug":"landingshed-batch-rule-tests","kind":"board-write","what":"changed E5 landingshed-batch-rule-tests: body, brief, title","why":"board tidy: broad-tests-loomcli (fdc4b4775) built the judge rule split"}
