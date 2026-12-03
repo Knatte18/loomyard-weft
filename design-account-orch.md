@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-account-orch.md)
 
-Depends on: [`account-pick-admission`](design-account-pick-admission.md)
+Depends on: [`account-pick-admission`](design-account-pick-admission.md), [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md)
 
 Filed from the Sketch `claude-accounts-design`.
 

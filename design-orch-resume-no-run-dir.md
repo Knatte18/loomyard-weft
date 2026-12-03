@@ -1,6 +1,6 @@
 # Orch resume can lose its run directory
 
-`orch-resume-no-run-dir` · Task · bug, orch · draft
+`orch-resume-no-run-dir` · Task · bug, orch
 
 Depends on: [`account-pick-admission`](design-account-pick-admission.md)
 
