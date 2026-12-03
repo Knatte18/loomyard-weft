@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -197,6 +197,30 @@
       "at": "2026-12-03T10:36:10Z",
       "started_at": "2026-12-03T10:35:46Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-runners-rest/_lym/reviews/code/round-2-review.md",
+      "at": "2026-12-03T10:39:40Z",
+      "started_at": "2026-12-03T10:36:11Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-03T10:39:39.885307991Z",
+          "end": "2026-12-03T10:39:39.885645171Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-03T10:39:39.974632127Z",
+          "end": "2026-12-03T10:39:39.97529118Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
