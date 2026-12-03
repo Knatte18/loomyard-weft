@@ -660,7 +660,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03 ~11:25 UTC)\n\n`lym claude account show` printed for account B:\n\"admits no session: five_hour forecasts 99.5% with the session, over the target of 95%, blocked until 2026-12-02T17:00:00Z\".\nThe refusal itself is right, but the \"blocked until\" time is a day old; the five-hour window resets 2026-12-03T12:30:00Z.\n\n## Idea\n\nThe \"blocked until\" time is derived from the current refusal: the reset of the window that refuses, not a stored value from an earlier block.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-03T11:19:00Z",
       "revised": "2026-12-03T11:48:18Z",
       "released": "2026-12-03T11:48:19Z",
