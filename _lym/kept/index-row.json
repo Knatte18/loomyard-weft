@@ -1,0 +1,18 @@
+{
+  "slug": "launch-waits-account-room",
+  "handle": "T2",
+  "title": "A later launch in a run waits for account room",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "35219cbd2b3bd1f379f2f2deeeae80627f28b166",
+  "landing_time": "2026-12-03T18:51:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
