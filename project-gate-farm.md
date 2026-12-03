@@ -1,6 +1,6 @@
 # P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server
 
-Rendered 2026-12-03 08:52 UTC; every age below is as of then.
+Rendered 2026-12-03 08:53 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-farm`](design-gate-farm.md) · Age 3d · Lane `fast` · Owner `neve`
@@ -14,13 +14,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **One script on Septim, and lym on Neve starts the farm over SSH** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) | darn | Code-Bouncer | neve | `B [2]` | 1d<br>15h | farm, gate |
+| T1 | **One script on Septim, and lym on Neve starts the farm over SSH** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) | darn | Code-Bouncer | neve | `A [1]` | 1d<br>16h | farm, gate |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | darn | T1 |  |  | 22h<br>28m | farm, gate, docs |
+| T9 | **Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | darn | T1 |  |  | 22h<br>29m | farm, gate, docs |
 
 ## Layer B (1)
 
