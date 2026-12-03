@@ -464,42 +464,49 @@
     },
     {
       "id": 2136,
-      "handle": "F3",
+      "handle": "T9",
       "slug": "farm-over-private-net",
-      "title": "Reach the Septim farm from away over a private network such as Tailscale",
-      "kind": "note",
+      "title": "Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease",
+      "kind": "task",
       "labels": [
         "feature",
         "farm",
+        "gate",
         "docs"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "septim-ssh-shortcut"
+      ],
       "isolated": false,
       "brief": "Neve uses the farm when away from home, over Tailscale rather than an open port",
-      "body": "## Seen (2026-12-02)\n\nThe farm on Septim serves Neve only on the home network.\nThe operator is away from home much of the day, and that is when Septim stands idle and suits the farm best.\nNeve then sits on a guest network at work, which is much slower than the home LAN, or on mobile data.\nEach tier run sends the whole worktree as a tar stream (`internal/farmwire`), about 19 MB of tracked files before compression;\nonly the module versions the farm lacks are sent beside it.\n\n## Idea\n\n- Neve reaches the farm over a private network, Tailscale as the first choice:\n  no open port on the home router, no dynamic DNS, no port forward from Windows into WSL2.\n- The farm listens only on the private network address, and the caller names the farm by that address.\n- Plain SSH with a port forward was weighed and is more work: router port, dynamic DNS, WSL2 portproxy and an SSH server open to the internet.\n- Send the farm a delta instead of the whole tree: the farm keeps a clone per hub, and a run sends its base commit and the diff on top.\n  That cuts a run from megabytes to kilobytes, which matters on a slow guest network and on mobile data.\n- `septim-farm-trial` measures a tier run over the guest network beside the home LAN: send time and total time.\n",
+      "body": "Both parts change the farm protocol in `internal/farmwire`, `internal/farmserve` and `internal/farmlisten`, so they run as one task.\n\n## A lease hosts a follow-up run\n\n### Seen (2026-12-02)\n\n`budget-package-check`'s D3 asked the farm route's budget re-run to hold its farm attempt's lease until the re-run ends and add no other slot holder.\nThe farm protocol carries one run per lease: `internal/gateslot/farmlease.go` ends a lease once its `Run` returns.\nThe run therefore landed option (a) of its Code-Review finding F1 on the parent's ruling:\nafter a farm attempt whose verdict stands, the budget re-run releases the lease and takes this machine's tier slots through `acquireSlot`.\n\n### Idea\n\nA farm lease hosts a follow-up run, so a farm attempt's budget re-run runs on the farm under the same lease, as D3 first asked.\n`runFarm` then calls `checkBudget` before `release()` with a rerunner that runs the narrowed run through that lease.\n\n## Reach the farm away from home, and send a delta\n\n### Seen (2026-12-02)\n\nThe farm on Septim serves Neve only on the home network.\nThe operator is away from home much of the day, and that is when Septim stands idle and suits the farm best.\nNeve then sits on a guest network at work, which is much slower than the home LAN, or on mobile data.\nEach tier run sends the whole worktree as a tar stream (`internal/farmwire`), about 19 MB of tracked files before compression;\nonly the module versions the farm lacks are sent beside it.\n\n### Idea\n\n- Neve reaches the farm over a private network, Tailscale as the first choice:\n  no open port on the home router, no dynamic DNS, no port forward from Windows into WSL2.\n- The farm listens only on the private network address, and the caller names the farm by that address.\n- Plain SSH with a port forward was weighed and is more work: router port, dynamic DNS, WSL2 portproxy and an SSH server open to the internet.\n- Send the farm a delta instead of the whole tree: the farm keeps a clone per hub, and a run sends its base commit and the diff on top.\n  That cuts a run from megabytes to kilobytes, which matters on a slow guest network and on mobile data.\n- `septim-farm-trial` measures a tier run over the guest network beside the home LAN: send time and total time.\n",
+      "status": "draft",
       "created": "2026-12-02T10:12:27Z",
-      "revised": "2026-12-02T10:13:17Z",
+      "revised": "2026-12-03T08:24:11Z",
       "project": "gate-farm"
     },
     {
       "id": 2137,
-      "handle": "F8",
+      "handle": "T13",
       "slug": "farm-language-seam",
       "title": "Farm language seam: Go and .NET as implementations, shaped for Python later",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "feature",
         "farm",
         "dotnet"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "farm-over-private-net"
+      ],
       "isolated": false,
       "brief": "The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go",
       "body": "## Seen (2026-12-02)\n\nThe farm runs Go tiers only.\nThe transport is language-neutral: the connection, slot leases, the sandbox with its namespaces and seccomp, the binary update, the tree stream and the result relay.\nFour parts are Go-only:\n\n- `internal/farmserve/provision.go` fetches the Go version a hub names;\n- the caches `GOCACHE` and `GOMODCACHE`, and the trim that clears them;\n- the module source, read from `go.sum` (`internal/farmlisten`, `internal/farmwire`);\n- `internal/farmserve/runner.go`, which finds the `go` binary and builds the run environment.\n\nThe OSL46 hubs are .NET repositories with NuGet packages, so they cannot use a farm today.\n\n## Idea\n\n- One language seam in the farm, with Go and .NET as its first implementations, each owning those four parts.\n- .NET: provision the .NET SDK version a hub names, keep a NuGet cache on the farm,\n  and send the packages `packages.lock.json` or `obj/project.assets.json` names that the farm lacks.\n- The hub sends packages from its own machine's cache, never the farm fetching from a feed:\n  a private feed then needs no credentials on the farm.\n- A test that only runs on Windows cannot run in WSL2; the tier config marks it to run locally.\n- Shape the seam so Python fits later without a redesign:\n  an interpreter version to provision, a package cache, a lock file naming the packages, and a test command.\n- One darn with profile `solid` should hold it, unless Discussion finds the seam larger.\n- A .NET build takes much longer than a Go build, and it has no shared build cache like `GOCACHE`:\n  its incremental build lives in each project's `obj/` and `bin/`, which a fresh tree per run throws away.\n  So the farm keeps one working tree per hub with its `obj/` and `bin/`, and each run brings it up to the run's tree,\n  through the delta send in `farm-over-private-net`, so `dotnet build` only rebuilds what changed.\n",
+      "status": "draft",
       "created": "2026-12-02T10:15:33Z",
-      "revised": "2026-12-02T10:26:22Z",
+      "revised": "2026-12-03T08:24:13Z",
       "project": "gate-farm"
     },
     {
@@ -556,25 +563,6 @@
       "project": "claude-accounts",
       "discussed": true,
       "record_body_sha256": "3553fa0c934b14dc398281800426d451ecf3924b86fdeffa4e816b600de8b691"
-    },
-    {
-      "id": 2155,
-      "handle": "E4",
-      "slug": "farm-lease-budget-rerun",
-      "title": "A farm lease hosts the budget re-run of its own attempt",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-02)\n\n`budget-package-check`'s D3 asked the farm route's budget re-run to hold its farm attempt's lease until the re-run ends and add no other slot holder.\nThe farm protocol carries one run per lease: `internal/gateslot/farmlease.go` ends a lease once its `Run` returns.\nThe run therefore landed option (a) of its Code-Review finding F1 on the parent's ruling:\nafter a farm attempt whose verdict stands, the budget re-run releases the lease and takes this machine's tier slots through `acquireSlot`.\n\n## Idea\n\nA farm lease hosts a follow-up run, so a farm attempt's budget re-run runs on the farm under the same lease, as D3 first asked.\nThis changes the farm protocol in `internal/farmwire`, `internal/farmserve` and `internal/farmlisten`, and `runFarm` then calls `checkBudget` before `release()` with a rerunner that runs the narrowed run through that lease.\n",
-      "created": "2026-12-02T16:15:26Z",
-      "revised": "2026-12-02T16:15:26Z",
-      "project": "gate-farm"
     },
     {
       "id": 2158,

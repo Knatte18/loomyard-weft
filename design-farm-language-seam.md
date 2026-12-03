@@ -1,6 +1,8 @@
 # Farm language seam: Go and .NET as implementations, shaped for Python later
 
-`farm-language-seam` · Note · feature, farm, dotnet
+`farm-language-seam` · Task · feature, farm, dotnet · draft
+
+Depends on: [`farm-over-private-net`](design-farm-over-private-net.md)
 
 ## Seen (2026-12-02)
 

@@ -1,8 +1,28 @@
-# Reach the Septim farm from away over a private network such as Tailscale
+# Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease
 
-`farm-over-private-net` · Note · feature, farm, docs
+`farm-over-private-net` · Task · feature, farm, gate, docs · draft
 
-## Seen (2026-12-02)
+Depends on: [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md)
+
+Both parts change the farm protocol in `internal/farmwire`, `internal/farmserve` and `internal/farmlisten`, so they run as one task.
+
+## A lease hosts a follow-up run
+
+### Seen (2026-12-02)
+
+`budget-package-check`'s D3 asked the farm route's budget re-run to hold its farm attempt's lease until the re-run ends and add no other slot holder.
+The farm protocol carries one run per lease: `internal/gateslot/farmlease.go` ends a lease once its `Run` returns.
+The run therefore landed option (a) of its Code-Review finding F1 on the parent's ruling:
+after a farm attempt whose verdict stands, the budget re-run releases the lease and takes this machine's tier slots through `acquireSlot`.
+
+### Idea
+
+A farm lease hosts a follow-up run, so a farm attempt's budget re-run runs on the farm under the same lease, as D3 first asked.
+`runFarm` then calls `checkBudget` before `release()` with a rerunner that runs the narrowed run through that lease.
+
+## Reach the farm away from home, and send a delta
+
+### Seen (2026-12-02)
 
 The farm on Septim serves Neve only on the home network.
 The operator is away from home much of the day, and that is when Septim stands idle and suits the farm best.
@@ -10,7 +30,7 @@ Neve then sits on a guest network at work, which is much slower than the home LA
 Each tier run sends the whole worktree as a tar stream (`internal/farmwire`), about 19 MB of tracked files before compression;
 only the module versions the farm lacks are sent beside it.
 
-## Idea
+### Idea
 
 - Neve reaches the farm over a private network, Tailscale as the first choice:
   no open port on the home router, no dynamic DNS, no port forward from Windows into WSL2.
