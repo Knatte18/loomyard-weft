@@ -1,6 +1,6 @@
 # Admission spends a five-hour window from its start
 
-`pacing-front-load-window` · Task · enhancement, claude · starting · Worktree-Create
+`pacing-front-load-window` · Task · enhancement, claude · starting · Open-Window
 
 ## Seen (2026-12-03, operator)
 
