@@ -266,7 +266,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/gate-report-drift-config-fixes/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-03T15:41:21Z",
-      "started_at": "2026-12-03T15:39:59Z"
+      "started_at": "2026-12-03T15:39:59Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261203T154122.258107756Z-2"
     }
   ],
   "product": {

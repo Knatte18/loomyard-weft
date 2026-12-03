@@ -1,0 +1,16 @@
+verdict: hand-on
+reason: |-
+  Cause decision at round 2, which is at or past the hard cap, so only `lym loom circling accept` is open. The brief names no refusal, and the live gate is not red.
+  The round-2 verification closed BLOCKING F1 (seed-child-removes-local-overrides): commits bc2bf9528 and 68a6b1113 lay a named module's existing local file over the run settings and never record it as written. The ledger holds no open BLOCKING entry.
+  F3 (drift-resume-window-restart-unreachable, design MEDIUM) and F6 (kept-ask comment, LOW) are still open in the ledger, but the fixer reports both fixed in b45d32b26. The code bears out F3: recordGuardHalt takes endsWindow and records the halt time when no judge chair is live, and changeTime then calls a later change another process's (internal/driftengine/verifywindow.go).
+  The one decision finding, F5 (report-landed-speedup-unmeasured), is not settled by the board entry or the decision record. Issue #380 asks to "Profile `lym report landed` and cut its time per call". The record's Decisions section is empty, and the support log has no interview on it. The #380 section of _lym/landing/summary.md gives no before or after figure and does not say the time was not measured.
+  Measuring needs a build of 65dc89da1 and of HEAD, plus an edit under _lym/. That is another round's fix, and the hard cap closes another round. The edit rules also bar me from editing _lym/. The task's scope closed at the first Code-Review round, so `lym loom decision add` would refuse any entry other than a bug entry. That leaves a choice between accepting without figures and doing the measurement work outside this segment. The run's parent has to make it.
+verbs: []
+question: |-
+  Task gate-report-drift-config-fixes, Code-Bouncer round 2 (hard cap, cause decision): the one open question is F5, the unmeasured speedup of `lym report landed` (issue #380).
+  The issue asks to profile the verb and cut its time per call. Commit c32adf69b removes the per-landing blame and gives no figures. The #380 section of _lym/landing/summary.md neither gives figures nor says the time was not measured.
+  Either:
+  (1) accept with `lym loom circling accept gate-report-drift-config-fixes`, leaving F5 unconverged, and file the before/after measurement as a board note for a new task; or
+  (2) have someone outside this segment time `lym report landed` on this hub with binaries built at 65dc89da1 and at HEAD, add both figures (or a line saying the time was not measured) to the #380 section of _lym/landing/summary.md, then accept.
+  Which do you choose?
+  For context: no BLOCKING entry is open, since F1 was verified closed. F3 and F6 are still open in the ledger, but the fixer reports both fixed in b45d32b26, and the F3 fix is in internal/driftengine/verifywindow.go. I made no commit and recorded no decision.
