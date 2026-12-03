@@ -1,70 +1,75 @@
-# Config, settling verbs, dobby and Slack posts record hub events
+# Record config, settling, dobby and Slack events; orch triages bug notes
 
-The hub's event record already held board writes, intake closes and replay losses.
-It now also holds every config change, every call that settles a run's stop, the dobby's own acts, the shed driver's settlements and every post to the Slack relay.
-Each event can carry a one-line why.
-Under full autonomy the orch now turns bug notes the dobby lists into darn tasks and releases them itself.
+The hub's event record now says who changed config, who settled a stop, what each dobby did and what was posted to Slack,
+with a reason where the caller gives one.
+Under full autonomy the orch can also turn bug notes into released darn tasks.
 
-## What changes
+## What gets recorded
 
-- `lym config` set, unset and editor save record one `config-change` event per changed key, at every layer.
-  Each event holds the key's full name, its old and new value, the layer and the actor.
-  A new optional `--why` flag sets the event's why.
-  A write that is rolled back or aborted records nothing.
-- The hubreconcile walk and its carries and renames record their own config rewrites, with `hubreconcile` as the actor.
-- These verbs record one `settle` event, its text opening with the verb:
-  `lym loom circling continue` and `accept`, `lym loom decision add` and `replace`, `lym loom resume`,
-  `lym loom goto` and `lym batten goto`, `lym tender pause --hold` and the `lym tender resume` that lifts a hold, and `lym batten cancel`.
-  Each takes an optional `--why`, except `decision add`, whose `--rationale` is its why.
-- The prime's and each beam's dobby record these events under the dobby's program name:
-  `run-start`, `landing`, `halt`, `chase`, `severe-post`, `intake-start`, `intake-conclusion` and `triage`.
-  A halt is recorded once, with its settle stamp.
-- The shed driver records each settle record it appends as a `settle` event, with the settler as the actor.
-- A creel post to `<shortname>:SLACK` records a `slack-post` event holding the message's first line.
-  When the message opens `[operator] severe halt|held|merge ready|split ready <slug>`, the event names that slug.
-- `contracts/orchrole/role-autonomy.md` has two additions:
-  - Full autonomy gains the triage rule for a `[dobby triage]` line from `<shortname>:DOBBY`.
-    The orch groups the listed bug notes by package and folds each group of two or more, or a group with a due note, into one kept note.
-    It promotes that note as a darn task, `light` for one note and `solid` for a bundle, then releases it, each write carrying a why.
-  - A new section asks for a why on every settling, board and config call the orch makes under autonomy.
-  Severe class 2 names the triage exception beside the merge task.
-- The glossary gains **intake agent** and **event record**, and its **task** line names the orch's full-autonomy exception.
-  The board policy's Tasks section names the same exception.
+- **Config changes:** one event per changed key, with the old and new value, the layer and the actor.
+  Written for `lym config` `--set`, `--unset` and editor saves,
+  and for the files `hubreconcile`'s walk and reinterpretations rewrite, with `hubreconcile` as actor.
+- **Settled stops:** `lym loom circling continue` and `accept`, `lym loom decision add` and `replace`, `lym loom resume`,
+  `goto` under both `lym loom` and `lym batten`, `lym tender pause <slug> --hold` and the `resume <slug>` that lifts it,
+  `lym batten cancel`, and the shed driver's own settle records.
+- **`--why`:** the verbs above and `lym config` take it as an optional reason; `decision add` uses its `--rationale`.
+  It is flattened to one line and changes nothing else a verb does.
+- **Dobby:** run starts, noticed landings, halts, chases, severe posts, intake starts and conclusions, and triage lines.
+- **Slack:** each creel post to `<shortname>:SLACK`,
+  with the entry slug read from an opening `[operator] <kind> <slug>`.
+
+## Orch and policy text
+
+- `contracts/orchrole/role-autonomy.md` gains the rule for a `[dobby triage]` line from `<shortname>:DOBBY` under `full`:
+  group the listed bug notes by package, merge a group of two or more (or one holding a due note) into a `darn` task,
+  and release it.
+  Notes needing more than darn `light` or `solid` stay notes.
+  The rule is held by the role text alone; this change adds no guard in code.
+- The same file asks for a why on every settling, board and config call made under autonomy,
+  and its severe-halt scope-change class names triage as an exception to filing no tasks.
+- The glossary adds **intake agent** and **event record** and widens **task**;
+  `internal/heddleengine/board-policy.md` names the same exception.
 
 ## Design decisions
 
-- The new kinds are the block shared with the digest reader, byte for byte:
-  `run-start`, `landing`, `halt`, `chase`, `severe-post`, `intake-start`, `intake-conclusion`, `triage`, `settle`, `config-change`, `slack-post`.
-  Every stop-settling verb and every driver settlement writes `settle`, and the event's text names the verb or the driver action.
-- `boardengine.RecordEvents` is the one append for callers outside the board.
-  It waits a bounded time for the board's write lock, honours `BOARD_SKIP_GIT`, starts the board pusher, and never fails its caller.
-- `hubevents.ConfigChangeDrafts` diffs a layer file's bytes from before and after a rewrite into one event per changed key.
-  It does this through `configengine.ChangedKeys`, so `configengine` imports nothing of the event record.
-- `lym config` and hubreconcile record after the commit returns, never inside the commit's closure, because that closure holds the board write lock an append takes.
-- The dobby's config carries and renames run from hubreconcile, so hubreconcile records them.
-  The dobby itself rewrites no config file.
-- The dobby builds its drafts with an empty actor and hands them to the new `Deps.RecordEvents` seam.
-  beamcli fills that seam and names the dobby's program as the actor.
-  The halt's key is kept in `RunState.HaltEvent`, so a restart, or the second of the notice and severe readers, records nothing more.
-- sheddriver still imports neither the board nor the event record.
-  A new `Deps.RecordSettlement` seam receives each settle record once its file append has succeeded.
-  `SettlementText` words the record, and the loom and batten driver wirings fill the seam.
-- creelengine takes an event recorder through its options, and the creel daemon fills it.
-- A why is stored as one line: every run of whitespace in it becomes one space.
-- The goto event is chained onto the shared goto verb's admitted hook, so only a goto made at the command line records one.
-- The live-strand refusal of `lym board intake start` is already pinned by `TestStart_RefusesWhileTheRecordNamesALiveStrand` in `internal/intakeagent`.
-- Tests:
-  - a dobbyengine tier0 table covers the run start, a once-only halt across a restart, the severe post, and the intake and triage events;
-  - creelengine has a tier0 table for the Slack opening-words parser;
-  - sheddriver's bounded-row settle test asserts one recorder call per appended record;
-  - a loomcli tier1 test with a built `lym` runs a board upsert with a why, a config set with `--why` and `lym loom decision add`, and reads each one's event.
-    It also checks that a run's row status write adds none.
+- Each event is written at the site that makes the change. `configengine` imports no `hubevents`,
+  because `fabric` imports `configengine` and `hubevents` builds on `fabric`.
+- Recording goes through the new `boardengine.RecordEvents`; a failed append is logged and never fails the caller.
+- `hubreconcile` records after its write lands, since the board write lock is held during the hub-wide write.
+- `sheddriver` gets a `RecordSettlement` seam and imports no event package.
+- A halt is recorded once: the dobby stores its key in the new `RunState.HaltEvent` before writing the event,
+  so an append that then fails is not retried.
+- A chase that finds no orch strand still counts as sent under `full`, but records no chase event.
+- Not every config writer records. Among those that write no event are `lym config reconcile --apply`,
+  `lym fabric reconcile`'s hub-wide config write, `lym batten`'s writing and removal of a task worktree's local config files
+  when it seeds a run, the hardening and gate-pairing writes, the Claude account migration and the pawl's `beam` unset.
+- Values from the machine and local layers, whose files are never committed, now appear in the event record,
+  which is committed to Bolt and pushed.
+
+Also included: `creel` on Linux now treats a peer whose pidfd request returns `EINVAL` as already exited,
+instead of failing to read the peer.
+
+## Tests
+
+`TestHubEvents_WritingVerbsRecordOneEventEach` in `internal/loomcli/hubevents_integration_test.go`
+runs a built `lym` over a real hub pair:
+a `board upsert` with a `why`, a `config --set` and a `loom decision add` each record one event
+with its actor and why, the upsert's and the decision's naming their entry,
+and a run's own status write records none.
+
+## To check by hand
+
+- `internal/creelengine/slackpost.go`, `openingSlug`: it trims a colon ending the slug word,
+  as the orch's `held <slug>:`, `split ready <slug>:`, `merge ready <slug>:` and keyless `severe halt <slug>:` lines carry one.
+  `TestOpeningSlug` covers these forms; confirm no sent form is missed.
+- `internal/hubreconcile/events.go`, `snapshotAnchors`, and `walk.go`, `reconcileWorktree`:
+  `snapshotConfig` captures the local override files under the anchor's `.lym/config`,
+  so a walk's rewrite of one should record an event in the local layer.
+  This change adds no test of that.
+- `internal/creelengine/peer_linux.go`, `readPeer`: the `EINVAL` handling is unrelated to the rest of this change
+  and its commit states no root cause; decide that it belongs in this merge.
 
 ## Merge danger
 
 **Door:** one-way
 **Blast radius:** board
-
-The events are lines in the hub's event record, committed to Bolt and pushed to origin, and a revert does not remove them.
-Every append takes the board's write lock with a bounded wait from verbs, the dobby, the creel daemon and the shed driver.
-A defect there would slow or crowd those writers, but a failed append never fails its verb.
