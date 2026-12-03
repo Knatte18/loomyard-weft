@@ -7,7 +7,7 @@
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      fills the {{.measure_call}} marker with the measuring call the hub's gate config can run,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=5b73ab81365d889ee4655d2aeb95cbf501fe6678e62eaf6a4fe151cfab10abdf build=41c7557e0c0532b18a29dec74ad8ad11bc4a0d78 time=2026-11-30T07:04:57Z -->
+lym-stencil: sha256=719133554c5e59104e99978236bdd0843973f56e243b6036bfa76f65be74462e build=39bd3bee8bc448dee02639437819592e6a13c777 time=2026-12-03T14:46:56Z -->
 
 1. When the task starts from a reported test failure, run that test once on your base yourself,
    before you diagnose it or make any edit:
@@ -56,6 +56,8 @@ lym-stencil: sha256=5b73ab81365d889ee4655d2aeb95cbf501fe6678e62eaf6a4fe151cfab10
    naming every call you plan and their count, then end your turn to wait.
    Run only the calls your parent's answer allows, within the limits it sets, one at a time in the foreground.
    Run them in this session: no subagent runs them.
+   Pass `--host local` on every timed call, or one `--host` value on every run whose times are compared:
+   times from different hosts do not compare.
    The verify gate's test of your committed tree is none of these calls and still runs.
    With no parent, or when the post is refused and no strand answers,
    run only the calls an `Added after Discussion` entry of the record allows,
