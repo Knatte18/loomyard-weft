@@ -1,0 +1,17 @@
+{
+  "slug": "beam-create-task-account",
+  "handle": "T7",
+  "title": "A new beam may freeze the prime task account",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f9c33bad75de78301390708bcd4c144ea4868a3e",
+  "landing_time": "2026-12-03T11:28:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
