@@ -412,3 +412,4 @@
 {"time":"2026-12-03T19:48:03.70801166Z","id":"ea934cf68ef79345","machine":"neve","actor":"ly:DOBBY","slug":"claim-push-lock-blocks-start","kind":"landing","what":"claim-push-lock-blocks-start: landed as 923c116fd044","why":""}
 {"time":"2026-12-03T19:48:38.05142431Z","id":"04a76a8f7d5c1041","machine":"neve","actor":"ly:DOBBY","slug":"flake-loomcli-recordseed-stuck","kind":"landing","what":"flake-loomcli-recordseed-stuck: landed as b418ef0ce338","why":""}
 {"time":"2026-12-03T19:48:38.149010006Z","id":"11934ef26a7917ba","machine":"neve","actor":"ly:DOBBY","slug":"tmux-record-host-local","kind":"landing","what":"tmux-record-host-local: landed as 18e16a69a5a8","why":""}
+{"time":"2026-12-03T19:51:42.199455741Z","id":"ac1e7fefa281978b","machine":"neve","actor":"ly:board-tidy","handle":"B1","slug":"umask077-farm-test-host-check","kind":"board-write","what":"created B1 umask077-farm-test-host-check (note)","why":""}
