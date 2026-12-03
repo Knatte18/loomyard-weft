@@ -423,13 +423,14 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "fabric-runners-first"
+        "fabric-runners-first",
+        "dead-warpworktreedirty"
       ],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: fabric-runners-first's registry and action fields\nDelivers: the rest of D3: the remaining verbs run through the registry, action kinds that run one git effect merge in fabriccore, `runRule` drops its runner map, and every steps struct, runner map, `keepingLastError` and `keepingFirstError` goes. D4's remaining steps: only destroy.go and housekeeping.go run git through `gitexec`, only destroy.go calls `ResetHard`, `gitrepo.New` is called only in the reader, the registry takes the reader's handles so a run opens each repository once a process, and gitrepo gains no destructive or `gc` method; D8 and D9 bound the change\nExports: nothing new; the engine's shape that fabric-engine-comment-cut documents\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1000 changed lines)\n- internal/fabriccore (about 150 changed lines)\n- cmd/lym (about 30 changed lines)\n",
       "created": "2026-12-02T07:32:49Z",
-      "revised": "2026-12-02T07:32:49Z",
+      "revised": "2026-12-03T07:12:25Z",
       "released": "2026-12-02T12:06:47Z",
       "profile": "solid",
       "project": "fabric-core",
@@ -897,13 +898,14 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "account-pick-admission"
+        "account-pick-admission",
+        "usage-limit-recording"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission` review finding F3 (MEDIUM, deferred): dobby records an account reservation with an empty kind and model.\nDecision D10 asks for the run's first row's kind and model, but no code reads them before the run starts.\nThe run's scope had closed, so neither a first-row reader nor an amendment of D10 could be recorded there.\n\n## Idea\n\nAdd a reader that resolves a recipe's first row's kind and model before launch, and have dobby's reservation carry them;\nor amend D10 so a reservation without them is the design.\n",
       "created": "2026-12-03T07:09:32Z",
-      "revised": "2026-12-03T07:12:18Z",
+      "revised": "2026-12-03T07:12:26Z",
       "released": "2026-12-03T07:12:19Z",
       "profile": "light"
     }
