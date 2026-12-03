@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 13:09 UTC; every age below is as of then.
+Rendered 2026-12-03 13:10 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 37% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 53% |
+| `A [1]` | 5h absent · 7d 37% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 55% |
 | `B [2]` | 5h 9% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 83% · 7d 25% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 38% |
 | Fresh session's account | `A [1]`: admits the session; total 0.44: weekly_spend 0.44 × 1, window_room 0 × 1 |
 
@@ -29,17 +29,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`self-healing-autonomy`](design-self-healing-autonomy.md) · Age 5d · Owner `neve`
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy** | [`hub-event-writers`](design-hub-event-writers.md)<br>[Sketch](decision-hub-event-writers.md) | darn · light | starting · Worktree-Create | neve |  | 20h<br>20h | config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **lym report digest renders a span of the hub event record as a short summary grouped by entry** | [`hub-event-digest`](design-hub-event-digest.md)<br>[Sketch](decision-hub-event-digest.md) | darn · light |  | 1 |  | 20h<br>20h | report |
+| T10 | **Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy** | [`hub-event-writers`](design-hub-event-writers.md)<br>[Sketch](decision-hub-event-writers.md) | darn · light | Darn-Write | neve | `B [2]` | 20h<br>20h | config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle |
+| T11 | **lym report digest renders a span of the hub event record as a short summary grouped by entry** | [`hub-event-digest`](design-hub-event-digest.md)<br>[Sketch](decision-hub-event-digest.md) | darn · light | starting · Worktree-Create | neve |  | 20h<br>20h | report |
 
 ### Done (1)
 
@@ -55,7 +50,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T25 | **Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing** | [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md) | darn | Code-Burler-Review | neve | `A [1]` | 3d<br>1d | fabric, batten, dobby |
+| T25 | **Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing** | [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md) | darn | Code-Burler-Fix | neve | `A [1]` | 3d<br>1d | fabric, batten, dobby |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
@@ -99,7 +94,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | Darn-Write | neve | `A [1]` | 1h<br>1h | docs, darn, stencil, pattern, board |
-| T3 | **README account rows: one line per window, short** | [`readme-account-two-lines`](design-readme-account-two-lines.md) | sampler | Sampler-Session | neve | `B [2]` | 49m<br>49m | board, claude |
+| T3 | **README account rows: one line per window, short** | [`readme-account-two-lines`](design-readme-account-two-lines.md) | sampler | Sampler-Session | neve | `B [2]` | 50m<br>50m | board, claude |
 
 ### Research (2)
 
@@ -114,8 +109,8 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) |  | 1h<br>1h | dobby, fabric |
 | B2 |  | **Batten notice hold misses an arbiter still starting** | [`batten-notice-strandless-arbiter`](design-batten-notice-strandless-arbiter.md) |  | 58m<br>58m | batten, arbiter |
-| B3 |  | **Gate tier 3 runs on this machine, never on the farm**<br>• Hand-run tier 3 tests need the local desktop session; the farm lacks it | [`gate-tier3-runs-local`](design-gate-tier3-runs-local.md) |  | 5m<br>5m | gate, farm |
-| B4 |  | **Pair removal mistakes a colleague branch ending in the slug for the pair own**<br>• inspectPair should tell a colleague branch knut/<slug> from the pair warp branch | [`fabric-colleague-branch-slug`](design-fabric-colleague-branch-slug.md) |  | 3m<br>3m | fabric |
+| B3 |  | **Gate tier 3 runs on this machine, never on the farm**<br>• Hand-run tier 3 tests need the local desktop session; the farm lacks it | [`gate-tier3-runs-local`](design-gate-tier3-runs-local.md) |  | 6m<br>6m | gate, farm |
+| B4 |  | **Pair removal mistakes a colleague branch ending in the slug for the pair own**<br>• inspectPair should tell a colleague branch knut/<slug> from the pair warp branch | [`fabric-colleague-branch-slug`](design-fabric-colleague-branch-slug.md) |  | 4m<br>4m | fabric |
 
 ### Enhancements (6)
 
