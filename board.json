@@ -854,10 +854,10 @@
     },
     {
       "id": 2183,
-      "handle": "B2",
+      "handle": "T6",
       "slug": "orch-resume-no-run-dir",
       "title": "Orch resume can lose its run directory",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "orch"
@@ -867,15 +867,16 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission`'s fixer, fixing finding F1 (a session resumed under auto names no run directory, and `Runner.start`'s orphan sweep can remove the recorded run directory before Prepare runs),\nfound the same resume-without-run-dir defect in `internal/orchcli/start.go` `resumeOrch`, outside that review's findings.\n\n## Idea\n\nGive the orch's resume the same fix F1 gets: resume names the run directory it reattaches to, and the orphan sweep keeps it.\n",
+      "status": "draft",
       "created": "2026-12-03T07:09:31Z",
       "revised": "2026-12-03T07:09:31Z"
     },
     {
       "id": 2184,
-      "handle": "B3",
+      "handle": "T7",
       "slug": "dobby-reserve-kind-model",
       "title": "Dobby reservations carry the first row kind and model",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "dobby",
@@ -888,6 +889,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission` review finding F3 (MEDIUM, deferred): dobby records an account reservation with an empty kind and model.\nDecision D10 asks for the run's first row's kind and model, but no code reads them before the run starts.\nThe run's scope had closed, so neither a first-row reader nor an amendment of D10 could be recorded there.\n\n## Idea\n\nAdd a reader that resolves a recipe's first row's kind and model before launch, and have dobby's reservation carry them;\nor amend D10 so a reservation without them is the design.\n",
+      "status": "draft",
       "created": "2026-12-03T07:09:32Z",
       "revised": "2026-12-03T07:09:33Z"
     }

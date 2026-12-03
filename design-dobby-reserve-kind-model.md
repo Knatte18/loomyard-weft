@@ -1,6 +1,6 @@
 # Dobby reservations carry the first row kind and model
 
-`dobby-reserve-kind-model` · Note · bug, dobby, claude
+`dobby-reserve-kind-model` · Task · bug, dobby, claude · draft
 
 Depends on: [`account-pick-admission`](design-account-pick-admission.md)
 
