@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "f2248326f5a0f9b59cbdcabcb368c89e",
+    "sessionId": "e3cb578b-6460-421e-870b-423ea9d79f52",
+    "engine": "claude",
+    "spawnedAt": "2026-12-03T13:11:18Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/research-report-preamble/.lym/shuttle/07fd015e0c5decf591a6adb3ad026744",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/research-report-preamble/.lym/shuttle/07fd015e0c5decf591a6adb3ad026744/events.jsonl",
+    "eventsOffset": 2143,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/research-report-preamble/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/research-report-preamble/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-03T13:12:43Z",
+    "verdict": "passed"
+  }
+]
