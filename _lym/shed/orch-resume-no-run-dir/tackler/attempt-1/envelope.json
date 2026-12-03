@@ -1,0 +1,11 @@
+{
+  "verdict": "resume",
+  "reason": "The Worktree-Create row halted at a blocked stop because its board claim push to loomyard-weft main was refused four times by the remote with \"cannot lock ref 'refs/heads/main': is at X but expected Y\". The remote tip moved between every attempt (trace 430ba14c08ff63b1 log lines 49-52: e73165..., 22d165..., e127de..., 5b9c09... each seen as the expected value of the next push), so the pusher lost a ref-update race against other writers; it was not a missing remote. The reason text \"origin is unreachable\" is misleading: `git ls-remote https://github.com/Knatte18/loomyard-weft.git refs/heads/main` answered 24396a347e396da53cbc9a9848fd129a256ca17a at read time, so origin is reachable. The stop is the first on this run (history length 1, not a resumed-unchanged stop), and the race is transient, so a plain re-launch of Worktree-Create, which re-runs the claim and its push against the current tip, is the fix the run can make. The producer reason's own suggested fix, `lym board sync` from the prime worktree, is a run-changing verb I may not run; the re-launch achieves the same retry.",
+  "question": "",
+  "goto": "Worktree-Create",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/orch-resume-no-run-dir/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/orch-resume-no-run-dir/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}
