@@ -1,0 +1,17 @@
+{
+  "slug": "tmux-record-host-local",
+  "handle": "T15",
+  "title": "A tmux recording run without --host local fails with a misleading no-such-file error",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "18e16a69a5a84418f6db3d8d2d81ca2cd17f5d4c",
+  "landing_time": "2026-12-03T19:38:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
