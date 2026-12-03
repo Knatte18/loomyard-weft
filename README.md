@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 07:08 UTC; every age below is as of then.
+Rendered 2026-12-03 07:09 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 19% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 69% |
+| `A [1]` | 5h absent · 7d 19% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 71% |
 | `B [2]` | 5h 0% used, resets Dec 2 22:00 UTC, read 10h ago, stale, forecast 0% · 7d 12% used, resets Dec 9 16:00 UTC, read 10h ago, forecast 12% |
 | New worktree's account | `B [2]`: admits the session; total 17.58: weekly_spend 0.58 × 1, window_room 17 × 1 |
 
@@ -33,7 +33,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | halted · Code-Bouncer | neve | `A [1]` | 18h<br>12h | claude, shuttle, dobby, batten, docs |
+| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 18h<br>12h | claude, shuttle, dobby, batten, docs |
 
 ### Layer A (1)
 
@@ -169,7 +169,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **beamcli re-exec test leaks a pusher** | [`beamcli-reexec-pusher-leak`](design-beamcli-reexec-pusher-leak.md) |  | 3m<br>3m | dobby, testkit |
+| B1 |  | **beamcli re-exec test leaks a pusher** | [`beamcli-reexec-pusher-leak`](design-beamcli-reexec-pusher-leak.md) |  | 4m<br>4m | dobby, testkit |
 
 ### Enhancements (5)
 
