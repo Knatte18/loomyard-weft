@@ -16,12 +16,17 @@ The board README's account usage table still lists both:
 | `[2]` | 5h not reported · 7d not reported |
 ```
 
+## Operator decision (2026-12-03)
+
+Two separate things:
+
+- `lym claude account` lists the Claude accounts registered with lym on the machine, by number: account 1 and account 2.
+- The letters A, B and so on are one hub's mapping onto those lym accounts.
+
 ## Expected
 
-The machine's registered accounts and the accounts linked to a hub are two different sets.
-
-- `lym claude account show` is a machine view and may keep listing every registered account.
-  It should make plain which of them the current hub's letters map to, so an unlinked account does not read as the hub's.
+- `lym claude account show` lists every account registered with lym, by number,
+  and makes plain which of them the current hub's letters map to, so an unlinked account does not read as the hub's.
 - The board README is the hub's own view.
   With a non-empty `claude.account_letters`, its account table lists only the accounts the hub's letters map to on this machine.
   An account the machine registers for other hubs does not appear there.
