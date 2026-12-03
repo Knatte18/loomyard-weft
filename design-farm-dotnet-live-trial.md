@@ -9,7 +9,7 @@ No real .NET hub has yet run a gate tier on the farm.
 
 ## Idea
 
-A trial, run as darn with profile `docs`:
+A trial, run as darn with profile `research`:
 the `lym-csharp` hub on neve runs one of its gate tiers on Septim's farm and the same tier locally.
 The report gives, per side, the wall time, the time spent sending packages, the restore and build times and the test results,
 and says whether the farm's results match the local ones.

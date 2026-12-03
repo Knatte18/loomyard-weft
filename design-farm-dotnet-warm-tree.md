@@ -12,4 +12,5 @@ The farm keeps one working tree per hub, with its `obj/` and `bin/` directories,
 
 `farm-language-seam` split it off: it is a performance step independent of correctness,
 and it touches the run-directory lifecycle and the tree store, the riskiest farm code.
-Measure a cold .NET tier run on the farm first, once the seam has landed, and build this only if the build time dominates.
+The seam has landed (`17b00ba3a`).
+Measure a cold .NET tier run on the farm first, and build this only if the build time dominates.

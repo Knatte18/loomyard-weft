@@ -379,9 +379,9 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "## Idea\n\nThe farm keeps one working tree per hub, with its `obj/` and `bin/` directories, so a .NET tier run builds incrementally instead of from scratch.\n\n## Why it is apart\n\n`farm-language-seam` split it off: it is a performance step independent of correctness,\nand it touches the run-directory lifecycle and the tree store, the riskiest farm code.\nMeasure a cold .NET tier run on the farm first, once the seam has landed, and build this only if the build time dominates.\n",
+      "body": "## Idea\n\nThe farm keeps one working tree per hub, with its `obj/` and `bin/` directories, so a .NET tier run builds incrementally instead of from scratch.\n\n## Why it is apart\n\n`farm-language-seam` split it off: it is a performance step independent of correctness,\nand it touches the run-directory lifecycle and the tree store, the riskiest farm code.\nThe seam has landed (`17b00ba3a`).\nMeasure a cold .NET tier run on the farm first, and build this only if the build time dominates.\n",
       "created": "2026-12-03T11:08:43Z",
-      "revised": "2026-12-03T13:21:21Z",
+      "revised": "2026-12-03T14:07:54Z",
       "project": "farm-dotnet-proof"
     },
     {
@@ -615,9 +615,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "A real .NET hub runs a gate tier on Septim farm, measured against local",
-      "body": "## Seen (2026-12-03)\n\nThe OSL46 hubs are .NET repositories with NuGet packages, and `farm-language-seam` was built so they can use a farm.\nNo real .NET hub has yet run a gate tier on the farm.\n\n## Idea\n\nA trial, run as darn with profile `docs`:\nthe `lym-csharp` hub on neve runs one of its gate tiers on Septim's farm and the same tier locally.\nThe report gives, per side, the wall time, the time spent sending packages, the restore and build times and the test results,\nand says whether the farm's results match the local ones.\nIts outcome decides whether `farm-dotnet-warm-tree` is built.\n\nRun cap: two farm runs (cold cache, then warm) and two local runs of one tier, plus one rerun of a run that fails for a reason outside the trial.\n",
+      "body": "## Seen (2026-12-03)\n\nThe OSL46 hubs are .NET repositories with NuGet packages, and `farm-language-seam` was built so they can use a farm.\nNo real .NET hub has yet run a gate tier on the farm.\n\n## Idea\n\nA trial, run as darn with profile `research`:\nthe `lym-csharp` hub on neve runs one of its gate tiers on Septim's farm and the same tier locally.\nThe report gives, per side, the wall time, the time spent sending packages, the restore and build times and the test results,\nand says whether the farm's results match the local ones.\nIts outcome decides whether `farm-dotnet-warm-tree` is built.\n\nRun cap: two farm runs (cold cache, then warm) and two local runs of one tier, plus one rerun of a run that fails for a reason outside the trial.\n",
       "created": "2026-12-03T13:21:10Z",
-      "revised": "2026-12-03T13:21:19Z",
+      "revised": "2026-12-03T14:07:56Z",
       "project": "farm-dotnet-proof"
     },
     {
