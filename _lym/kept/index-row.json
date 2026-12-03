@@ -1,0 +1,17 @@
+{
+  "slug": "gate-report-drift-config-fixes",
+  "handle": "T18",
+  "title": "Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c0f02f7108545597ede3c8fee4636df14992648a",
+  "landing_time": "2026-12-03T16:17:52Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
