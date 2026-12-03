@@ -321,7 +321,7 @@
       "isolated": false,
       "brief": "A real .NET hub runs a gate tier on Septim farm, measured against local",
       "body": "## Seen (2026-12-03)\n\nThe OSL46 hubs are .NET repositories with NuGet packages, and `farm-language-seam` was built so they can use a farm.\nNo real .NET hub has yet run a gate tier on the farm.\n\n## Idea\n\nA trial, run as darn with profile `research`:\nthe `lym-csharp` hub on neve runs one of its gate tiers on Septim's farm and the same tier locally.\nThe report gives, per side, the wall time, the time spent sending packages, the restore and build times and the test results,\nand says whether the farm's results match the local ones.\nIts outcome decides whether `farm-dotnet-warm-tree` is built.\n\nRun cap: two farm runs (cold cache, then warm) and two local runs of one tier, plus one rerun of a run that fails for a reason outside the trial.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-03T13:21:10Z",
       "revised": "2026-12-03T15:31:04Z",
       "released": "2026-12-03T15:13:31Z",
