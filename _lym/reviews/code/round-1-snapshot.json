@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "32c3f2662c0dde57e7887eb3cd93ef587b685a07",
+  "added_decisions": [
+    {
+      "title": "No root-mode test in this run; the finding lands instead",
+      "digest": "0b7eebff3f27d9bdbac06c030583ed681789bacac38d42edab4a089df8a58400"
+    }
+  ]
+}
