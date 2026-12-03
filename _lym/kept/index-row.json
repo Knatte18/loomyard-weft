@@ -1,0 +1,17 @@
+{
+  "slug": "account-orch",
+  "handle": "T31",
+  "title": "An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f13f83fddd33ef6abaa9bc31e26cf9eedc649708",
+  "landing_time": "2026-12-03T08:59:06Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
