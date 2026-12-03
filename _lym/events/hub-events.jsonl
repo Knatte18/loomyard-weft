@@ -405,3 +405,4 @@
 {"time":"2026-12-03T19:23:40.030272919Z","id":"1e3dc551fba31701","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 6 → 8 in the worktree layer","why":"Operator: 8 runs at once"}
 {"time":"2026-12-03T19:28:30.904140972Z","id":"a9c2aa0088c296b3","machine":"neve","actor":"operator","handle":"T3","slug":"gate-findings-name-farm-host","kind":"board-write","what":"removed T3 gate-findings-name-farm-host","why":""}
 {"time":"2026-12-03T19:28:34.028961436Z","id":"80755337419877ac","machine":"neve","actor":"ly:DOBBY","slug":"gate-findings-name-farm-host","kind":"landing","what":"gate-findings-name-farm-host: landed as e8a18b3ec1b2","why":""}
+{"time":"2026-12-03T19:29:22.395943681Z","id":"ab80c52427b1503e","machine":"neve","actor":"operator","kind":"board-write","what":"changed T1 farm-dotnet-timing: depends_on; changed T6 farm-rootmode-dotnet-test: depends_on; removed T5 farm-dotnet-exec-denied","why":""}
