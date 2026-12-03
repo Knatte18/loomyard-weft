@@ -33,3 +33,4 @@
 {"time":"2026-12-03T13:37:07.830485453Z","id":"56f1f8068266ef78","machine":"neve","actor":"ly:orch","handle":"T18","slug":"broad-tests-reedcli","kind":"board-write","what":"created T18 broad-tests-reedcli (task)","why":""}
 {"time":"2026-12-03T13:37:09.923887169Z","id":"50a78122040847a2","machine":"neve","actor":"ly:orch","handle":"T18","slug":"broad-tests-reedcli","kind":"board-write","what":"changed T18 broad-tests-reedcli: depends_on","why":""}
 {"time":"2026-12-03T13:37:11.569903901Z","id":"3f900b88c8d03631","machine":"neve","actor":"ly:orch","handle":"T19","slug":"broad-tests-fabriccli","kind":"board-write","what":"created T19 broad-tests-fabriccli (task)","why":""}
+{"time":"2026-12-03T13:37:12.941993488Z","id":"a306fe2fb78b2e42","machine":"neve","actor":"ly:orch","handle":"T19","slug":"broad-tests-fabriccli","kind":"board-write","what":"changed T19 broad-tests-fabriccli: depends_on","why":""}
