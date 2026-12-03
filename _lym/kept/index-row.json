@@ -1,0 +1,17 @@
+{
+  "slug": "broad-tests-loomcli",
+  "handle": "T4",
+  "title": "loomcli: broad flow tests in place of narrow ones",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fdc4b477508eac6532aff1aafc9fefc6160d88a2",
+  "landing_time": "2026-12-03T14:46:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
