@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 15:59 UTC; every age below is as of then.
+Rendered 2026-12-03 16:00 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -14,10 +14,15 @@ As read on `neve`.
 | Hub setting | Value |
 | --- | --- |
 | Gate slots | `2` |
-| Farm | on |
+| Farm | on, listening at 0.0.0.0:45027 |
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
+| `A [1]` | 5h absent |
+|  | 7d 46% · read 0m ago · forecast 51% · resets in 5d 20h (Dec 9 13:00 UTC) |
+| `B [2]` | 5h 55% · read 0m ago · forecast 90% · resets in 1h 29m (Dec 3 17:30 UTC) |
+|  | 7d 32% · read 0m ago · forecast 54% · resets in 5d 23h (Dec 9 16:00 UTC) |
+| Fresh session's account | `A [1]`: admits the session; total 0.38: weekly_spend 0.38 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -32,7 +37,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Trial: lym-csharp gate tier on the farm against a local run**<br>• A real .NET hub runs a gate tier on Septim farm, measured against local | [`farm-dotnet-live-trial`](design-farm-dotnet-live-trial.md) | darn · research | Code-Burler-Review | neve | `B [2]` | 2h<br>28m | farm, dotnet |
+| T4 | **Trial: lym-csharp gate tier on the farm against a local run**<br>• A real .NET hub runs a gate tier on Septim farm, measured against local | [`farm-dotnet-live-trial`](design-farm-dotnet-live-trial.md) | darn · research | Code-Burler-Review | neve | `A [1]` | 2h<br>29m | farm, dotnet |
 
 ### Enhancements (1)
 
@@ -49,15 +54,15 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Farm tests: event waits for the flaky farmserve test, settable waits for gatecli farm flows**<br>• farmserve and gatecli farm tests wait on events or short settable waits, not fixed durations | [`farm-test-waits`](design-farm-test-waits.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>28m | farm, gate, testkit |
-| T9 | **Reed: autonomy button, and broad flow tests in reedengine and reedcli** | [`reed-button-and-broad-tests`](design-reed-button-and-broad-tests.md) | darn | Code-Burler-Fix | neve | `A [1]` | 4h<br>2h | reed, config, testkit |
-| T10 | **Tier0 table tests for the landing batch take and bisect rules**<br>• The landing batch take and bisect rules have no tier0 table tests; the judge rule is built | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>27m | landing |
+| T9 | **Reed: autonomy button, and broad flow tests in reedengine and reedcli** | [`reed-button-and-broad-tests`](design-reed-button-and-broad-tests.md) | darn | Code-Bouncer | neve | `A [1]` | 4h<br>2h | reed, config, testkit |
+| T10 | **Tier0 table tests for the landing batch take and bisect rules**<br>• The landing batch take and bisect rules have no tier0 table tests; the judge rule is built | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>28m | landing |
 | T18 | **Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides** | [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md) | darn | landing · Finalize | neve | `A [1]` | 2h<br>2h | gate, report, drift, config |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Digest: merged notes join their task, gone entries show no reused handle**<br>• The hub-event digest groups a merged note under its task and heads a gone entry by slug | [`digest-merge-and-gone-handles`](design-digest-merge-and-gone-handles.md) | darn | T3<br>T18 |  |  | 45m<br>28m | report |
+| T6 | **Digest: merged notes join their task, gone entries show no reused handle**<br>• The hub-event digest groups a merged note under its task and heads a gone entry by slug | [`digest-merge-and-gone-handles`](design-digest-merge-and-gone-handles.md) | darn | T3<br>T18 |  |  | 46m<br>28m | report |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
