@@ -1,6 +1,6 @@
 # Flaky: shuttleengine concurrent sends beside a gated re-prompt
 
-`flake-shuttle-concurrent-sends` · Task · bug, shuttle · landing · Finalize
+`flake-shuttle-concurrent-sends` · Task · bug, shuttle · running · Friction-Reflect
 
 ## Seen (2026-12-03, landing gate of reed-button-and-broad-tests)
 
