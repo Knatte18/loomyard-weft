@@ -311,7 +311,7 @@
       "isolated": false,
       "brief": "A .NET tier on the farm exits 127 with sh: dotnet: Permission denied",
       "body": "## Seen (2026-12-03, farm-dotnet-live-trial, a534af435)\n\nA self-building .NET tier of the lym-csharp hub, sent to Septim's farm, ended at once with exit 127 and `sh: 1: dotnet: Permission denied`, cold and warm alike.\nThe tree and the NuGet packages arrived; the failure is in starting the .NET host the hub's listener sent.\nThe report is `docs/research/farm-dotnet-live-trial.md`.\n\n## Idea\n\nFind why the runner cannot execute the sent .NET distribution, such as a lost execute bit on unpack, a noexec mount of the RAM root or the runner's filter, and fix it,\nwith a tier2 test that runs a .NET tier through a farm server.\n\n## Measure once it runs\n\nSeptim is on (2026-12-03). Once a .NET tier runs on the farm, time one cold and one warm farm run of the lym-csharp hub's manual `tier2` against one local run,\nand add the figures to `docs/research/farm-dotnet-live-trial.md`.\n`farm-dotnet-warm-tree` is decided on those figures: it is built only if the build time dominates.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-03T16:19:34Z",
       "revised": "2026-12-03T17:55:21Z",
       "released": "2026-12-03T17:55:22Z",
