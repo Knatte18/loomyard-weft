@@ -2,7 +2,7 @@
 
 `farm-shared-build-tier` · Task · enhancement, gate, farm
 
-Depends on: [`farm-dotnet-timing`](design-farm-dotnet-timing.md), [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md), [`stays-local-claim-and-test`](design-stays-local-claim-and-test.md)
+Depends on: [`farm-dotnet-timing`](design-farm-dotnet-timing.md), [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md)
 
 ## Seen (2026-12-03)
 
