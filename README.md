@@ -20,7 +20,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 21% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 145% |
 | `B [2]` | 5h 0% used, resets Dec 2 22:00 UTC, read 11h ago, stale, forecast 0% · 7d 12% used, resets Dec 9 16:00 UTC, read 11h ago, forecast 12% |
-| New worktree's account | `B [2]`: admits the session; total 17.58: weekly_spend 0.58 × 1, window_room 17 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 17.58: weekly_spend 0.58 × 1, window_room 17 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -141,7 +141,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Issue-read tests drop their hand-written GitHub servers**<br>• intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them | [`intake-github-stand-ins`](design-intake-github-stand-ins.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 12h<br>22m | board, testkit |
 | T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 13h<br>22m | fabric, shuttle, gate |
-| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | halted · Worktree-Create | neve |  | 24m<br>19m | orch |
+| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | starting · Worktree-Create | neve |  | 24m<br>19m | orch |
 | T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>18h | claude, gate, testkit |
 
 ### Layer A (2)
