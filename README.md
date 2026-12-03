@@ -20,7 +20,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 23% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 91% |
 | `B [2]` | 5h 9% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 69% · 7d 13% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 34% |
-| Fresh session's account | `B [2]`: admits the session; total 3.16: weekly_spend 0.57 × 1, window_room 2.58 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 3.16: weekly_spend 0.57 × 1, window_room 2.59 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -31,11 +31,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Window placement on KDE Plasma: open straight on the target desktop, and a clear tiling rule
 
-### Draft (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Open a lym window straight on its target KDE desktop**<br>• Set the desktop at windowAdded instead of moving the window after it shows on the active desktop | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn |  |  |  | 2m<br>0m | desktop, termwindow |
+| T3 | **Open a lym window straight on its target KDE desktop**<br>• Set the desktop at windowAdded instead of moving the window after it shows on the active desktop | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn |  | 1 |  | 2m<br>0m | desktop, termwindow |
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (3)
 
@@ -175,7 +175,7 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
-| E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 54m<br>24m | board, testkit |
+| E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 55m<br>24m | board, testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 4d<br>15h | weaver |
 
 ### Features (1)
