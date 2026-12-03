@@ -806,6 +806,43 @@
       "body": "## Seen (2026-12-03)\n\n`implementer-time-breakdown` (`docs/research/implementer-time-breakdown.md`) found that `lym report timing` misreads the implementer phase:\n\n- Its `webster` phase also counts code review and the change description.\n  Over seven jacquard runs the reported median was 150.7 min, while the median implementer row was 82.9 min.\n- A batch recorded `waiting`, such as `kde-window-placement-build`'s 506 min of waiting on operator probes, counts as active implementer time.\n\n## Idea\n\n`lym report timing` reports code review and the change description apart from the implementer row,\nand counts a batch recorded `waiting` as a wait.\n",
       "created": "2026-12-03T09:00:33Z",
       "revised": "2026-12-03T09:00:33Z"
+    },
+    {
+      "id": 2203,
+      "handle": "R1",
+      "slug": "stop-classes-remeasure",
+      "title": "Study: halts per landed run on the current build",
+      "kind": "note",
+      "labels": [
+        "research",
+        "batten",
+        "arbiter"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Repeat the 2026-11-27 stop-class count on runs landed since the fixes",
+      "body": "## Seen (2026-12-03)\n\n`docs/research/autonomy/stop-classes-2026-11-27.md` counted 131 unwanted halts on one hub from 2026-11-13 to 11-27,\n62 of them review escalations.\nSeveral stop classes have had fixes since.\nAn outside review of the repository read the old count as the current state.\n\n## Idea\n\nA darn docs study repeats the count on the current build:\nthe halts of every run landed since the fixes, by the same classes, with halts per landed run as the headline figure.\nThe report names each class fixed since 11-27 and whether its count fell.\n\n## Cap\n\nThe runs landed on this hub from 2026-12-01 onward, at most 40; the report names the window it read.\n",
+      "created": "2026-12-03T09:31:59Z",
+      "revised": "2026-12-03T09:31:59Z"
+    },
+    {
+      "id": 2204,
+      "handle": "E6",
+      "slug": "production-file-size-cap",
+      "title": "Cap production file length with a ratchet and split the longest files",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "pattern"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "41 production files pass 1000 lines; a pattern check stops growth and the longest are split",
+      "body": "## Seen (2026-12-03)\n\n41 production Go files under `internal/` and `cmd/` pass 1000 lines (`git ls-files` with `wc -l`).\nThe largest: `internal/fabricengine/destroy.go` (3149), `internal/shedadapters/bouncer.go` (2412), `internal/loomcli/decision.go` (2374),\n`internal/shuttleengine/wait.go` (2216), `internal/shuttleengine/run.go` (2014).\nThe operator does not want long files: an agent reads a file whole, and a long one costs every run that touches it.\n\n## Idea\n\n- A pattern check caps a production file's lines, with a ratchet: the files over the cap today are listed and may only shrink,\n  and a new file or one under the cap may not pass it.\n- Split the largest files along their own seams, one package per task, so parallel runs do not collide.\n  `destroy.go` waits for the fabric-core chain, which is moving code into and out of it now.\n",
+      "created": "2026-12-03T09:32:00Z",
+      "revised": "2026-12-03T09:32:00Z"
     }
   ],
   "prime_owner": "neve",
