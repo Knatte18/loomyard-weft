@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 13:42 UTC; every age below is as of then.
+Rendered 2026-12-03 13:43 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -20,7 +20,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 40% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 68% |
 | `B [2]` | 5h 17% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 64% · 7d 27% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 41% |
-| Fresh session's account | `B [2]`: admits the session; total 4.02: weekly_spend 0.5 × 1, window_room 3.52 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 4.05: weekly_spend 0.5 × 1, window_room 3.55 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -68,7 +68,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Batten notice holds for a starting arbiter, and arbiter marker writes and shuttle start returns are logged** | [`batten-notice-strandless-arbiter`](design-batten-notice-strandless-arbiter.md) | darn | Darn-Write | neve |  | 1h<br>3m | batten, arbiter, shuttle |
+| T6 | **Batten notice holds for a starting arbiter, and arbiter marker writes and shuttle start returns are logged** | [`batten-notice-strandless-arbiter`](design-batten-notice-strandless-arbiter.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>3m | batten, arbiter, shuttle |
 | T25 | **Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing** | [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md) | darn | landing · Finalize | neve | `B [2]` | 3d<br>1d | fabric, batten, dobby |
 
 ### Ready (1)
@@ -85,7 +85,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | T7 | **Fabric: colleague-branch slug fix, and broad flow tests in fabriccli and pairteardown** | [`fabric-slug-and-broad-tests`](design-fabric-slug-and-broad-tests.md) | darn | T25<br>T2<br>T4 |  |  | 36m<br>3m | fabric, testkit |
 | T8 | **Instructions: under full autonomy the orch releases bug fixes itself; timed gate calls pin a host** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) | darn | T10 |  |  | 1h<br>3m | orch, dobby, board, stencil |
 | T9 | **Reed: autonomy button, and broad flow tests in reedengine and reedcli** | [`reed-button-and-broad-tests`](design-reed-button-and-broad-tests.md) | darn | T2<br>T4 |  |  | 1h<br>3m | reed, config, testkit |
-| T18 | **Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides** | [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md) | darn | T2<br>T11<br>T10 |  |  | 3m<br>2m | gate, report, drift, config |
+| T18 | **Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides** | [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md) | darn | T2<br>T11<br>T10 |  |  | 4m<br>3m | gate, report, drift, config |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
@@ -107,12 +107,6 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 ## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (0)
 
 [`gate-farm`](design-gate-farm.md) · Age 3d · Lane `fast` · Owner `neve`
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T13 | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) |  | 1d<br>5h | farm, dotnet |
 
 ## [P0 Root: entries under no project](project-root.md) (11)
 

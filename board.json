@@ -282,28 +282,6 @@
       "revised": "2026-12-01T16:41:40Z"
     },
     {
-      "id": 2137,
-      "handle": "T13",
-      "slug": "farm-language-seam",
-      "title": "Farm language seam: Go and .NET as implementations, shaped for Python later",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "farm",
-        "dotnet"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go",
-      "body": "## Seen (2026-12-02)\n\nThe farm runs Go tiers only.\nThe transport is language-neutral: the connection, slot leases, the sandbox with its namespaces and seccomp, the binary update, the tree stream and the result relay.\nFour parts are Go-only:\n\n- `internal/farmserve/provision.go` fetches the Go version a hub names;\n- the caches `GOCACHE` and `GOMODCACHE`, and the trim that clears them;\n- the module source, read from `go.sum` (`internal/farmlisten`, `internal/farmwire`);\n- `internal/farmserve/runner.go`, which finds the `go` binary and builds the run environment.\n\nThe OSL46 hubs are .NET repositories with NuGet packages, so they cannot use a farm today.\n\n## Idea\n\n- One language seam in the farm, with Go and .NET as its first implementations, each owning those four parts.\n- .NET: provision the .NET SDK version a hub names, keep a NuGet cache on the farm,\n  and send the packages `packages.lock.json` or `obj/project.assets.json` names that the farm lacks.\n- The hub sends packages from its own machine's cache, never the farm fetching from a feed:\n  a private feed then needs no credentials on the farm.\n- A test that only runs on Windows cannot run in WSL2; the tier config marks it to run locally.\n- Shape the seam so Python fits later without a redesign:\n  an interpreter version to provision, a package cache, a lock file naming the packages, and a test command.\n- One darn with profile `solid` should hold it, unless Discussion finds the seam larger.\n- A .NET build takes much longer than a Go build, and it has no shared build cache like `GOCACHE`:\n  its incremental build lives in each project's `obj/` and `bin/`, which a fresh tree per run throws away.\n  So the farm keeps one working tree per hub with its `obj/` and `bin/`, and each run brings it up to the run's tree,\n  through the delta send in `farm-over-private-net`, so `dotnet build` only rebuilds what changed.\n",
-      "status": "done",
-      "created": "2026-12-02T10:15:33Z",
-      "revised": "2026-12-03T08:24:13Z",
-      "released": "2026-12-03T08:25:05Z",
-      "project": "gate-farm"
-    },
-    {
       "id": 2159,
       "handle": "T10",
       "slug": "hub-event-writers",
@@ -449,7 +427,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "farm-language-seam",
         "farm-dotnet-live-trial"
       ],
       "isolated": false,
@@ -690,9 +667,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-language-seam"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run",
       "body": "## Seen (2026-12-03)\n\n`farm-language-seam` gives the farm a .NET language: SDK provision, a NuGet cache on the farm,\nand the packages `packages.lock.json` or `obj/project.assets.json` names sent from the hub's own cache.\nThe operator wants the farm tested with C# code and with NuGet packages.\n\n## Idea\n\nA test fixture holds a small C# solution, a library and a test project,\nthat references at least two NuGet packages, one of them with a transitive dependency, and carries `packages.lock.json`.\nA test in the farm's test tier runs a gate tier of that fixture through a farm server started by `internal/testkit/farmkit`\nand asserts that:\n\n- the hub side sends exactly the packages the farm's cache lacks, and a second run sends none;\n- the farm restores offline from its cache, never from a feed;\n- the tier's test results match a local run of the same tier;\n- a package missing from the hub's own cache fails the run with a refusal that names the package and a way forward.\n\nThe fixture's packages come from a local folder feed committed beside it, so the test needs no network.\n",
@@ -713,9 +688,7 @@
         "dotnet"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-language-seam"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "A real .NET hub runs a gate tier on Septim farm, measured against local",
       "body": "## Seen (2026-12-03)\n\nThe OSL46 hubs are .NET repositories with NuGet packages, and `farm-language-seam` was built so they can use a farm.\nNo real .NET hub has yet run a gate tier on the farm.\n\n## Idea\n\nA trial, run as darn with profile `docs`:\nthe `lym-csharp` hub on neve runs one of its gate tiers on Septim's farm and the same tier locally.\nThe report gives, per side, the wall time, the time spent sending packages, the restore and build times and the test results,\nand says whether the farm's results match the local ones.\nIts outcome decides whether `farm-dotnet-warm-tree` is built.\n\nRun cap: two farm runs (cold cache, then warm) and two local runs of one tier, plus one rerun of a run that fails for a reason outside the trial.\n",
@@ -792,8 +765,7 @@
       "recipe": "darn",
       "depends_on": [
         "broad-tests-gatecli",
-        "broad-tests-loomcli",
-        "farm-language-seam"
+        "broad-tests-loomcli"
       ],
       "isolated": false,
       "brief": "",

@@ -2,8 +2,6 @@
 
 `farm-dotnet-nuget-fixture` · Task · enhancement, farm, dotnet, testkit
 
-Depends on: [`farm-language-seam`](design-farm-language-seam.md)
-
 ## Seen (2026-12-03)
 
 `farm-language-seam` gives the farm a .NET language: SDK provision, a NuGet cache on the farm,
