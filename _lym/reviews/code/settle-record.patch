@@ -1,0 +1,143 @@
+diff --git a/internal/testkit/tmuxrec/recordings_realtmux_test.go b/internal/testkit/tmuxrec/recordings_realtmux_test.go
+index 4a28c52ab..71e6d612a 100644
+--- a/internal/testkit/tmuxrec/recordings_realtmux_test.go
++++ b/internal/testkit/tmuxrec/recordings_realtmux_test.go
+@@ -25,7 +25,8 @@ import (
+ var writeDir = flag.String("tmuxrec.write", "", "write the recordings again from real tmux into this directory")
+ 
+ // recordCommand is the command a recording names as its source.
+-const recordCommand = "lym gate test --tier 2 ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write <dir>"
++// It runs the tier on this machine, since a run on another host cannot reach the directory it writes into.
++const recordCommand = "lym gate test --tier 2 --host local ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write <dir>"
+ 
+ // paneEndPoll is how long a scenario waits between two status reads while a pane's process ends.
+ const paneEndPoll = 200 * time.Millisecond
+diff --git a/internal/testkit/tmuxrec/save_test.go b/internal/testkit/tmuxrec/save_test.go
+new file mode 100644
+index 000000000..028c8bbdd
+--- /dev/null
++++ b/internal/testkit/tmuxrec/save_test.go
+@@ -0,0 +1,34 @@
++// save_test.go pins what a failed save of a recording names.
++
++package tmuxrec_test
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/machinename"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxrec"
++)
++
++func TestSave_FailedWriteNamesTheHostItRanOn(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	host, err := machinename.Hostname()
++	if err != nil {
++		t.Fatalf("Hostname() error = %v", err)
++	}
++	path := tmuxrec.Path(filepath.Join(t.TempDir(), "absent"), "session-start-stop")
++
++	err = tmuxrec.Save(path, tmuxrec.Recording{})
++
++	// The cause's text differs between operating systems, so it is matched by identity.
++	wantPrefix := fmt.Sprintf("tmuxrec: write recording on host %s: open %s: ", host, path)
++	if err == nil || !strings.HasPrefix(err.Error(), wantPrefix) || !errors.Is(err, fs.ErrNotExist) {
++		t.Errorf("Save(%q) error = %v; want prefix %q wrapping %v", path, err, wantPrefix, fs.ErrNotExist)
++	}
++}
+diff --git a/internal/testkit/tmuxrec/testdata/session-ends.json b/internal/testkit/tmuxrec/testdata/session-ends.json
+index 6e9f4e816..18cdd5011 100644
+--- a/internal/testkit/tmuxrec/testdata/session-ends.json
++++ b/internal/testkit/tmuxrec/testdata/session-ends.json
+@@ -1,6 +1,6 @@
+ {
+   "source": {
+-    "command": "lym gate test --tier 2 ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
++    "command": "lym gate test --tier 2 --host local ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+     "date": "2026-12-03",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+diff --git a/internal/testkit/tmuxrec/testdata/session-not-started.json b/internal/testkit/tmuxrec/testdata/session-not-started.json
+index 4c058874d..5732e8c14 100644
+--- a/internal/testkit/tmuxrec/testdata/session-not-started.json
++++ b/internal/testkit/tmuxrec/testdata/session-not-started.json
+@@ -1,6 +1,6 @@
+ {
+   "source": {
+-    "command": "lym gate test --tier 2 ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
++    "command": "lym gate test --tier 2 --host local ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+     "date": "2026-12-03",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+diff --git a/internal/testkit/tmuxrec/testdata/session-paste.json b/internal/testkit/tmuxrec/testdata/session-paste.json
+index 1840f8358..84f76beda 100644
+--- a/internal/testkit/tmuxrec/testdata/session-paste.json
++++ b/internal/testkit/tmuxrec/testdata/session-paste.json
+@@ -1,6 +1,6 @@
+ {
+   "source": {
+-    "command": "lym gate test --tier 2 ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
++    "command": "lym gate test --tier 2 --host local ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+     "date": "2026-12-03",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+diff --git a/internal/testkit/tmuxrec/testdata/session-start-stop.json b/internal/testkit/tmuxrec/testdata/session-start-stop.json
+index 6c8eb7e6a..b2159edb8 100644
+--- a/internal/testkit/tmuxrec/testdata/session-start-stop.json
++++ b/internal/testkit/tmuxrec/testdata/session-start-stop.json
+@@ -1,6 +1,6 @@
+ {
+   "source": {
+-    "command": "lym gate test --tier 2 ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
++    "command": "lym gate test --tier 2 --host local ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+     "date": "2026-12-03",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+diff --git a/internal/testkit/tmuxrec/tmuxrec.go b/internal/testkit/tmuxrec/tmuxrec.go
+index 5bd3565d8..dec5774d8 100644
+--- a/internal/testkit/tmuxrec/tmuxrec.go
++++ b/internal/testkit/tmuxrec/tmuxrec.go
+@@ -20,6 +20,7 @@
+ // The package's tier0 test replays every scenario over its recording.
+ // Its tier2 test drives each scenario over real tmux and compares what reed read with the recording.
+ // Run with -tmuxrec.write, the tier2 test writes each recording again instead.
++// It writes them only on the machine that holds the directory, so its command runs the tier there.
+ package tmuxrec
+ 
+ import (
+@@ -36,6 +37,7 @@ import (
+ 	"sync"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ )
+ 
+@@ -198,13 +200,19 @@ func Load(path string) (Recording, error) {
+ }
+ 
+ // Save writes rec to path.
++// A failed write names the host it ran on.
++// A recording run placed on another machine fails on a directory that exists only on the caller's.
+ func Save(path string, rec Recording) error {
+ 	data, err := json.MarshalIndent(rec, "", "  ")
+ 	if err != nil {
+ 		return fmt.Errorf("tmuxrec: encode recording: %w", err)
+ 	}
+ 	if err := os.WriteFile(path, append(data, '\n'), 0o644); err != nil {
+-		return fmt.Errorf("tmuxrec: write recording: %w", err)
++		host, hostErr := machinename.Hostname()
++		if hostErr != nil {
++			return fmt.Errorf("tmuxrec: write recording on a host whose name does not read (%v): %w", hostErr, err)
++		}
++		return fmt.Errorf("tmuxrec: write recording on host %s: %w", host, err)
+ 	}
+ 	return nil
+ }
