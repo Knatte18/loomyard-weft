@@ -1,6 +1,6 @@
 # Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy
 
-`hub-event-writers` · Task · feature, config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle · running · Code-Burler-Review
+`hub-event-writers` · Task · feature, config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle · running · Code-Burler-Fix
 
 Decision record: [Sketch](decision-hub-event-writers.md)
 
