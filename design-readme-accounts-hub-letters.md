@@ -1,6 +1,6 @@
 # Board README lists machine accounts outside the hub's account_letters
 
-`readme-accounts-hub-letters` · Task · bug, board, claude · running · Friction-Reflect
+`readme-accounts-hub-letters` · Task · bug, board, claude · done
 
 Imported from [issue #372](https://github.com/Knatte18/loomyard/issues/372).
 
