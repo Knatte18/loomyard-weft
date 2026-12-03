@@ -561,21 +561,25 @@
     },
     {
       "id": 2263,
-      "handle": "B3",
+      "handle": "T10",
       "slug": "flake-shuttle-concurrent-sends",
       "title": "Flaky: shuttleengine concurrent sends beside a gated re-prompt",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "shuttle"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, landing gate of reed-button-and-broad-tests)\n\n`internal/shuttleengine` `TestRun_Send_ConcurrentSendsTypeInSequence/a_send_beside_a_gated_re-prompt` failed, then passed on a second run of the same head.\n\n## Idea\n\nFind the timing the subtest depends on and make it deterministic.\n",
+      "status": "draft",
       "created": "2026-12-03T18:15:00Z",
-      "revised": "2026-12-03T18:15:00Z"
+      "revised": "2026-12-03T18:23:36Z",
+      "profile": "light",
+      "project": "fix-wave"
     },
     {
       "id": 2264,
