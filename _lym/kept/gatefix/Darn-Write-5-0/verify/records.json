@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "88c04774824b6b81f43c08c917c295e6",
+    "sessionId": "512a71f2-8403-4277-8ed7-335dbe86f362",
+    "engine": "claude",
+    "spawnedAt": "2026-12-03T07:09:09Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/fabric-runners-first/.lym/shuttle/360ba8bc24a9c212111b63ffbe133313",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/fabric-runners-first/.lym/shuttle/360ba8bc24a9c212111b63ffbe133313/events.jsonl",
+    "eventsOffset": 2342,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/fabric-runners-first/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/fabric-runners-first/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-03T07:13:07Z",
+    "verdict": "passed"
+  }
+]
