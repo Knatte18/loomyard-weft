@@ -123,15 +123,9 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | darn | T9 |  |  | 23h<br>1h | farm, dotnet |
 
-## [P0 Root: entries under no project](project-root.md) (14)
+## [P0 Root: entries under no project](project-root.md) (13)
 
 Owner `neve`
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Research index and reports state what came of each study**<br>• Each study shows the change it led to, so an outside reader does not take a fixed finding as a current weakness | [`research-index-outcomes`](design-research-index-outcomes.md) | darn · docs | Friction-Reflect | neve | `A [1]` | 14m<br>13m | docs |
 
 ### Research (3)
 
@@ -165,3 +159,9 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) |  | 2h<br>2h | claude, shuttle |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T1 | **Research index and reports state what came of each study**<br>• Each study shows the change it led to, so an outside reader does not take a fixed finding as a current weakness | [`research-index-outcomes`](design-research-index-outcomes.md) |  | 14m<br>13m | docs |

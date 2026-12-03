@@ -1,6 +1,6 @@
 # Research index and reports state what came of each study
 
-`research-index-outcomes` · Task · enhancement, docs · running · Friction-Reflect
+`research-index-outcomes` · Task · enhancement, docs · done
 
 ## Seen (2026-12-03)
 
