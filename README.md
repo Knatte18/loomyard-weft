@@ -20,9 +20,9 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent |
 |  | 7d 44% · read 0m ago · forecast 63% · resets in 5d 21h (Dec 9 13:00 UTC) |
-| `B [2]` | 5h 52% · read 0m ago · forecast 80% · resets in 2h 6m (Dec 3 17:30 UTC) |
-|  | 7d 31% · read 0m ago · forecast 39% · resets in 6d (Dec 9 16:00 UTC) |
-| Fresh session's account | `B [2]`: admits the session; total 2.05: weekly_spend 0.48 × 1, window_room 1.58 × 1 |
+| `B [2]` | 5h 52% · read 0m ago · forecast 90% · resets in 2h 6m (Dec 3 17:30 UTC) |
+|  | 7d 31% · read 0m ago · forecast 42% · resets in 6d (Dec 9 16:00 UTC) |
+| Fresh session's account | `A [1]`: admits the session; total 0.4: weekly_spend 0.4 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -90,14 +90,14 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>40m | reed, termwindow |
-| T2 | **Board README publishes the farm address and account usage**<br>• The rendered board README in a public Bolt repo shows the farm listen address and per-machine details | [`readme-public-machine-details`](design-readme-public-machine-details.md) | darn | starting · Open-IDE | neve |  | 24m<br>10m | board, farm |
+| T2 | **Board README publishes the farm address and account usage**<br>• The rendered board README in a public Bolt repo shows the farm listen address and per-machine details | [`readme-public-machine-details`](design-readme-public-machine-details.md) | darn | Drift-Baseline | neve |  | 24m<br>10m | board, farm |
 | T17 | **hubreconcile and farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md) | darn | Code-Burler-Review | neve | `A [1]` | 1h<br>1h | testkit, reconcile, farm |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Hub event record pushes local config values to Bolt**<br>• Config events copy machine and local layer values into the pushed Bolt record | [`event-record-local-config-values`](design-event-record-local-config-values.md) | darn |  | 1 |  | 24m<br>9m | config, report |
+| T3 | **Hub event record pushes local config values to Bolt**<br>• Config events copy machine and local layer values into the pushed Bolt record | [`event-record-local-config-values`](design-event-record-local-config-values.md) | darn |  | 1 |  | 24m<br>10m | config, report |
 
 ### Research (2)
 
