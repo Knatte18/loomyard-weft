@@ -1,6 +1,6 @@
 # Account admission guards the five-hour window only, close to its limit
 
-`pacing-five-hour-only` · Task · bug, claude, dobby, docs · halted · Code-Bouncer
+`pacing-five-hour-only` · Task · bug, claude, dobby, docs · running · Code-Burler-Review
 
 ## Seen (2026-12-03)
 
