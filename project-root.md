@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-03 09:32 UTC; every age below is as of then.
+Rendered 2026-12-03 09:33 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Study: halts per landed run on the current build**<br>• Repeat the 2026-11-27 stop-class count on runs landed since the fixes | [`stop-classes-remeasure`](design-stop-classes-remeasure.md) |  | 0m<br>0m | batten, arbiter |
+| R1 |  | **Study: halts per landed run on the current build**<br>• Repeat the 2026-11-27 stop-class count on runs landed since the fixes | [`stop-classes-remeasure`](design-stop-classes-remeasure.md) |  | 1m<br>1m | batten, arbiter |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 2w<br>2w | shuttle |
 
 ## Bugs (2)
@@ -28,7 +28,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) |  | 1h<br>1h | orch, shuttle |
-| B2 |  | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) |  | 38m<br>38m | dobby, fabric |
+| B2 |  | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) |  | 39m<br>39m | dobby, fabric |
 
 ## Enhancements (6)
 
@@ -39,7 +39,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 44m<br>44m | claude |
 | E4 |  | **Timing report splits review out of the implementer phase**<br>• lym report timing counts review, description and waiting batches as implementer time | [`timing-report-implementer-split`](design-timing-report-implementer-split.md) |  |  | 32m<br>32m | report |
 | E5 |  | **Remove the uncalled fabricengine createArchiveTag** | [`dead-createarchivetag`](design-dead-createarchivetag.md) |  |  | 1h<br>1h | fabric |
-| E6 |  | **Cap production file length with a ratchet and split the longest files**<br>• 41 production files pass 1000 lines; a pattern check stops growth and the longest are split | [`production-file-size-cap`](design-production-file-size-cap.md) |  |  | 0m<br>0m | pattern |
+| E6 |  | **Cap production file length with a ratchet and split the longest files**<br>• 41 production files pass 1000 lines; a pattern check stops growth and the longest are split | [`production-file-size-cap`](design-production-file-size-cap.md) |  |  | 1m<br>1m | pattern |
 
 ## Features (1)
 

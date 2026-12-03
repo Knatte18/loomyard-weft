@@ -509,7 +509,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `claude-accounts-design`.\n\nTakes: account-letters' legacy reading and letter list\nDelivers: D1's walk steps: the value-rename step renames default and a number 1 to 26 in each walked worktree's beam.yaml and in every board entry holding an account value, run_settings or not, committed with the step's run_settings rename; a number above 26 is left as it is; on a hub that sets claude.account_letters, the hub-wide step first adds every letter the renames will write and the list lacks, and a rename whose letter the committed list lacks waits for a later walk; no machine file is touched\nExports: nothing new\n\nThe part changes these packages:\n\n- internal/hubreconcile (about 350 changed lines)\n- internal/dobbyengine (about 150 changed lines)\n- internal/boardengine (about 120 changed lines)\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-02T12:21:32Z",
       "revised": "2026-12-02T12:21:32Z",
       "released": "2026-12-02T12:29:16Z",
