@@ -1,47 +1,45 @@
-# Full autonomy releases triaged bug fixes; timed calls pin one host
+# Tighten the orch's full-autonomy bug release; pin timed-run hosts
 
-Under `beam.autonomy: full` the orchestrator still put the dobby's bug triage to the operator and waited for a release,
-because the board policy said only the operator releases a task.
-Full autonomy means no stop for approval, so the triage path now runs to a release on its own.
-Separately, a writer's timed measurement runs could land on different hosts under `beam.gate_host: auto`, which made their timings incomparable.
+Two instruction fixes, with the small code changes that carry the first.
 
-## Full-autonomy triage
+## The orch releases triaged bug notes without asking
 
-- `internal/dobbyengine/triage.go`: the `[dobby triage]` line now reads
-  `bug notes to bundle into darn tasks and release yourself, then report: …` in place of `bug notes for triage: …`.
-  The line goes out only under `full`, so it asks for the release, never for a proposal.
-- `contracts/orchrole/role-autonomy.md`, Triage of bug notes:
-  the orchestrator proposes no bundle and waits for no approval,
-  and after each release posts one line opening `[operator] released <slug>:` naming the notes the task bundles.
-  Every other task, such as motif or project work, stays the operator's call.
-  Reaching Slack lists the released line among the notices also posted to Slack.
-- `internal/heddleengine/board-policy.md`: the full-autonomy exception now says the bundling is by package,
-  takes no proposal and no approval, and is reported afterwards;
-  the explicit-go-ahead rule for releases is scoped to "outside that exception".
-- `internal/creelengine/slackpost.go`: `released` joins `slackKindPhrases`,
-  so the Slack post's event record reads the slug from the new line.
-- `internal/dobbyengine/doc.go` and `docs/overview.md` describe the triage line's new ask.
+Under `beam.autonomy: full` the orch still proposed the dobby's bug triage to the operator and waited for a release.
+The board policy and the orch's autonomy role already excepted full-autonomy triage from the operator's call,
+but other board-policy rules and the skill's listed description still read as operator-only,
+and the dobby's triage line did not ask for a release.
+The instructions now say the orch bundles the listed bug notes into darn tasks by package and releases them
+with no proposal and no approval, then reports each release.
 
-## Timed measurement calls
+- `board-policy.md` extends its Tasks exception to say so, and scopes the operator-only rules under Notes and Tasks to it.
+  It also adds, as a second exception, the orch's existing promotion under any autonomy of the Sketch a motif run left.
+  The skill's listed description says that release needs a named go-ahead bar the orch's exceptions.
+- `role-autonomy.md` says the orch proposes no bundle and waits for no approval.
+  After each release it posts a line opening `[operator] released <slug>:` that names the bundled notes,
+  and sends it to the Slack relay as it does held, merge-ready and split-ready lines.
+- creel's Slack post parser recognises `released` as a kind phrase, so the slug is read from that line; a test row covers it.
+- The dobby's `[dobby triage]` line now asks the orch to bundle the notes into darn tasks, release them itself and report.
 
-Both Step 4 rules of the darn writer's prompt (`contracts/stencils/darn/darn-fragment-make-change.md` and `-gated.md`)
-now say every timed measurement call passes `--host local`, or one `--host` value on every run whose times are compared.
+The triage limits stay: a note whose fix needs more than darn `light` or `solid` stays a note,
+and triage makes no motif task, project or raddle split.
 
-## Design decisions
+## Timed runs pin a host
 
-- The released report is an `[operator]` line, like the held and merge-ready notices, rather than a severe halt:
-  it informs the operator and asks for nothing.
-- The dry-lane notice's way forward, "propose the next task to the operator", is left as it is.
-  Picking the next task of a project is the operator's call this change keeps, not bug triage.
+Both darn make-change stencils, gated and ungated, now tell the writer to pass `--host local` on every timed call,
+or one `--host` value on every run whose times are compared.
+Without a pin, `beam.gate_host: auto` can spread compared runs across hosts, which forces a repeat.
 
-## Tests
+Closes #375
 
-- `TestOpeningSlug` in `internal/creelengine/slackpost_test.go` gains a `Released` row.
-- `TestDarnSpec` in `internal/darnengine/spec_test.go` checks the host-pin sentence in both the ungated and the gated Step 4.
-- The existing triage tests in `internal/dobbyengine/intake_test.go` match the line by its prefix and listed items,
-  so they cover the new wording unchanged.
+## To check by hand
+
+- No live run under full autonomy exercised the new triage behaviour, from the `[dobby triage]` line
+  through the release to the `[operator] released` line reaching Slack.
+- In `internal/heddleengine/board-policy.md`, the Notes rules on bundling notes and on changing the board
+  were found to contradict the full-autonomy exception under Tasks.
+  Both now name it; check that the wording leaves no operator-only rule that would stop the orch.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** orch
+**Blast radius:** instructions
