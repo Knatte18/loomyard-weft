@@ -35,7 +35,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn | Darn-Write | neve | `A [1]` | 2h<br>16m | desktop, termwindow |
+| T3 | **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn | Darn-Write | neve | `A [1]` | 2h<br>17m | desktop, termwindow |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (3)
 
@@ -86,7 +86,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | Darn-Write | neve | `A [1]` | 15m<br>5m | drift, arbiter |
 | T5 | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>5m | dobby, claude |
-| T6 | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) | darn | starting · Seed-IDE | neve |  | 3h<br>5m | orch, shuttle |
+| T6 | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) | darn | Drift-Baseline | neve |  | 3h<br>5m | orch, shuttle |
 
 ### Ready (1)
 
@@ -142,7 +142,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Study: halts per landed run on the current build**<br>• Repeat the 2026-11-27 stop-class count on runs landed since the fixes | [`stop-classes-remeasure`](design-stop-classes-remeasure.md) | darn · docs | landing · Finalize | neve | `A [1]` | 1h<br>15m | batten, arbiter |
+| T2 | **Study: halts per landed run on the current build**<br>• Repeat the 2026-11-27 stop-class count on runs landed since the fixes | [`stop-classes-remeasure`](design-stop-classes-remeasure.md) | darn · docs | landing · Finalize | neve | `A [1]` | 1h<br>16m | batten, arbiter |
 
 ### Ready (4)
 
@@ -157,14 +157,14 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm, home LAN and away, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) | T9 |  | 47m<br>15m | farm |
+| R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm, home LAN and away, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) | T9 |  | 48m<br>16m | farm |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  |  | 2w<br>2w | shuttle |
 
 ### Bugs (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Arbiter circling verbs are refused: no attempt holds the stop**<br>• 4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on | [`arbiter-verbs-refused-no-hold`](design-arbiter-verbs-refused-no-hold.md) |  | 3m<br>3m |  |
+| B1 |  | **Arbiter circling verbs are refused: no attempt holds the stop**<br>• 4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on | [`arbiter-verbs-refused-no-hold`](design-arbiter-verbs-refused-no-hold.md) |  | 4m<br>4m |  |
 
 ### Enhancements (3)
 
