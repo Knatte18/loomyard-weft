@@ -1,0 +1,13 @@
+verdict: resume
+reason: |-
+  Code-Review round 1 stopped with cause decision. Its one decision finding is F2: the board entry asks for a tier2 test that runs a .NET tier through a farm server, and the diff adds none.
+  The board entry asks for that test in its Idea section ("fix it, with a tier2 test that runs a .NET tier through a farm server"), and the decision record's Goal quotes that request word for word.
+  Neither of the record's two added entries drops the test. One moves the timing to a note, and the other repairs a closed kept copy.
+  So the record already asks for F2, and because the task's scope is closed, I ruled it in scope with continue --in-scope instead of recording a decision.
+  The test can be built without root. The non-root farm rig (newFarmRig/startFarm with -test-root) already runs a .NET tier through a farm server in the tier1 TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks, and the repository already runs tier2 tests.
+  The round's one BLOCKING finding, F1, is closed: verification confirms commit 4d933e76d. F3, F4 and F5 were fixed in commits 7c395160a and 0bdeed0c5.
+  No live gate is red and every input read, so nothing blocks the continue. Round 1 is below the hard cap, and the verb accepted.
+  I made no commit.
+verbs:
+  - |-
+    lym loom circling continue farm-dotnet-exec-denied --in-scope F2
