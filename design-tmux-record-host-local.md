@@ -1,6 +1,6 @@
 # A tmux recording run without --host local fails with a misleading no-such-file error
 
-`tmux-record-host-local` · Task · bug, testkit, gate, farm · starting · Open-IDE
+`tmux-record-host-local` · Task · bug, testkit, gate, farm · running · Preflight
 
 Imported from [issue #388](https://github.com/Knatte18/loomyard/issues/388).
 
