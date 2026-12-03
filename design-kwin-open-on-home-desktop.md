@@ -1,6 +1,6 @@
 # KDE windows open on their target desktop and fill its existing tiling
 
-`kwin-open-on-home-desktop` · Task · enhancement, desktop, termwindow · draft
+`kwin-open-on-home-desktop` · Task · enhancement, desktop, termwindow
 
 ## Seen (2026-12-03)
 
@@ -23,6 +23,7 @@ The operator found the tiling a mess.
 - lym never creates a desktop; the operator keeps the desktops the machine has.
   When every desktop from the target on is full and no next desktop exists, the window goes onto the last full desktop untiled,
   so the operator sees that the desktops are full and changes a tiling.
+- A window that closes leaves its tile free for the next window, and no window moves to fill it.
 
 ## Work
 
@@ -45,7 +46,6 @@ Fill the tiling that stands:
 - The spill to later desktops, the retile and the watch's regrid follow the same rule, and the code that creates desktops goes.
 - `docs/` describes the new rule.
 
-## Open points
+## Open point
 
-- A window that closes: its tile stays free for the next window, and no window moves to fill it.
 - Whether `windowAdded` comes early enough on Plasma 6 Wayland for no frame to show on the active desktop; a short hands-on check answers it.
