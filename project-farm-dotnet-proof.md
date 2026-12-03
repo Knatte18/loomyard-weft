@@ -1,6 +1,6 @@
 # P1 Farm proven on C# code with NuGet packages
 
-Rendered 2026-12-03 15:29 UTC; every age below is as of then.
+Rendered 2026-12-03 15:31 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 2h · Owner `neve`
@@ -26,14 +26,14 @@ The farm must be tested with C# code and with NuGet packages, set up as a projec
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Research (1)
+## Draft (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Trial: lym-csharp gate tier on the farm against a local run**<br>• A real .NET hub runs a gate tier on Septim farm, measured against local | [`farm-dotnet-live-trial`](design-farm-dotnet-live-trial.md) |  | 2h<br>1h | farm, dotnet |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | `draft` **Trial: lym-csharp gate tier on the farm against a local run**<br>• A real .NET hub runs a gate tier on Septim farm, measured against local | [`farm-dotnet-live-trial`](design-farm-dotnet-live-trial.md) | darn · research |  |  |  | 2h<br>0m | farm, dotnet |
 
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | R1 |  | 4h<br>1h | farm, dotnet |
+| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | T4 |  | 4h<br>1h | farm, dotnet |

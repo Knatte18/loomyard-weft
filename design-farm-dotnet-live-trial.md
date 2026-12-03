@@ -1,6 +1,6 @@
 # Trial: lym-csharp gate tier on the farm against a local run
 
-`farm-dotnet-live-trial` · Note · research, farm, dotnet
+`farm-dotnet-live-trial` · Task · research, farm, dotnet · draft
 
 ## Seen (2026-12-03)
 
