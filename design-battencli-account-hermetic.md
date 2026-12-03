@@ -1,6 +1,6 @@
 # battencli tests seed their own account registry
 
-`battencli-account-hermetic` · Task · bug, batten · landing · Finalize
+`battencli-account-hermetic` · Task · bug, batten · running · Friction-Reflect
 
 ## Seen (2026-12-02)
 
