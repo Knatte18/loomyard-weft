@@ -1,0 +1,17 @@
+{
+  "slug": "farm-test-waits",
+  "handle": "T8",
+  "title": "Farm tests: event waits for the flaky farmserve test, settable waits for gatecli farm flows",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "97401371bfa0801e03d0ff2f6cc9d2e776fde37e",
+  "landing_time": "2026-12-03T16:47:39Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
