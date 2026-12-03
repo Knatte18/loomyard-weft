@@ -1,6 +1,6 @@
 # Every research report opens with a metadata and outcome preamble
 
-`research-report-preamble` · Task · enhancement, docs, darn, stencil
+`research-report-preamble` · Task · enhancement, docs, darn, stencil, pattern, board
 
 Depends on: [`review-catch-count`](design-review-catch-count.md), [`one-shot-comparison`](design-one-shot-comparison.md), [`timing-report-implementer-split`](design-timing-report-implementer-split.md)
 
@@ -26,9 +26,16 @@ An outside review on 2026-12-03 cited two reports whose problems had long been f
    read the outcome from the existing outcome line, the git log and the board.
    A field the sources do not give is written `unknown`, never guessed.
    Change nothing else in a report's text.
-3. Make new reports follow the format: the darn report passage (`reportPassage` in `internal/darnengine/spec.go` and its stencil)
+3. A darn profile `research` for studies, benches and spikes (operator decision, 2026-12-03):
+   it takes the `docs` profile's settings with `report_dir: docs/research`,
+   and its report passage (`reportPassage` in `internal/darnengine/spec.go` and its stencil)
    tells the writer to open the report with the preamble, with `status: open` until something acts on it.
-4. State in `docs/research/README.md` that a landing which acts on a study, or declines or replaces it,
+   The `docs` profile drops `report_dir` and stays for documentation changes that write no report.
+   The board policy and the hub rules that send an exploration to darn `docs` name `research` instead.
+4. A pattern check refuses a report the index lists that has no preamble, a missing field,
+   a `status` outside the four, or a `declined` or `superseded` status with no reason or successor.
+   It also refuses an index line whose outcome disagrees with its report's `status`.
+5. State in `docs/research/README.md` that a landing which acts on a study, or declines or replaces it,
    updates that report's preamble and its index line in the same landing, as it already does for the outcome line.
 
 ## Cap
