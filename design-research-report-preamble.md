@@ -1,6 +1,8 @@
 # Every research report opens with a metadata and outcome preamble
 
-`research-report-preamble` · Task · enhancement, docs, darn, stencil · draft
+`research-report-preamble` · Task · enhancement, docs, darn, stencil
+
+Depends on: [`review-catch-count`](design-review-catch-count.md), [`one-shot-comparison`](design-one-shot-comparison.md), [`timing-report-implementer-split`](design-timing-report-implementer-split.md)
 
 ## Why
 

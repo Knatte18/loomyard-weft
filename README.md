@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 32% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 54% |
+| `A [1]` | 5h absent · 7d 32% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 55% |
 | `B [2]` | 5h 70% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 95% · 7d 21% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 37% |
 | Fresh session's account | `A [1]`: admits the session; total 0.47: weekly_spend 0.47 × 1, window_room 0 × 1 |
 
@@ -128,8 +128,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Timing report splits review out of the implementer phase**<br>• lym report timing counts review, description and waiting batches as implementer time | [`timing-report-implementer-split`](design-timing-report-implementer-split.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2h<br>35m | report |
-| T15 | **Cap production file length with a ratchet and split the longest files**<br>• 41 production files pass 1000 lines; a pattern check stops growth and the longest are split | [`production-file-size-cap`](design-production-file-size-cap.md) | darn | Code-Bouncer | neve | `B [2]` | 1h<br>35m | pattern |
+| T12 | **Timing report splits review out of the implementer phase**<br>• lym report timing counts review, description and waiting batches as implementer time | [`timing-report-implementer-split`](design-timing-report-implementer-split.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2h<br>36m | report |
+| T15 | **Cap production file length with a ratchet and split the longest files**<br>• 41 production files pass 1000 lines; a pattern check stops growth and the longest are split | [`production-file-size-cap`](design-production-file-size-cap.md) | darn | Code-Bouncer | neve | `B [2]` | 1h<br>36m | pattern |
 
 ### Ready (2)
 
@@ -138,11 +138,11 @@ Owner `neve`
 | T17 | **Study: what review rounds and gates caught before landing, and the bugs that escaped** | [`review-catch-count`](design-review-catch-count.md) | darn · docs |  | 1 |  | 31m<br>31m | burler, gate, docs |
 | T18 | **Study: one-shot agent against LoomYard on three landed tasks** | [`one-shot-comparison`](design-one-shot-comparison.md) | darn · docs |  | 2 |  | 31m<br>31m | docs |
 
-### Draft (1)
+### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · docs |  |  |  | 0m<br>0m | docs, darn, stencil |
+| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · docs | T17<br>T18<br>T12 |  |  | 0m<br>0m | docs, darn, stencil |
 
 ### Research (2)
 
