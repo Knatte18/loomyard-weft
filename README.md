@@ -20,7 +20,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 21% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 114% |
 | `B [2]` | 5h 0% used, resets Dec 3 12:30 UTC, read 2m ago, forecast 0% · 7d 12% used, resets Dec 9 16:00 UTC, read 2m ago, forecast 12% |
-| Fresh session's account | `B [2]`: no account with a login admits the session, and it ranks first of them though no rate is measured on it yet, and 4 sessions run or are reserved on it, the most an account without one takes; total 18.25: weekly_spend 0.58 × 1, window_room 17.68 × 1 |
+| Fresh session's account | `B [2]`: no account with a login admits the session, and it ranks first of them though no rate is measured on it yet, and 4 sessions run or are reserved on it, the most an account without one takes; total 18.26: weekly_spend 0.58 × 1, window_room 17.68 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -131,7 +131,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | F3 |  | **Reach the Septim farm from away over a private network such as Tailscale**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) |  | 21h<br>21h | farm, docs |
 | F8 |  | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) |  | 21h<br>21h | farm, dotnet |
 
-## [P0 Root: entries under no project](project-root.md) (13)
+## [P0 Root: entries under no project](project-root.md) (14)
 
 Owner `neve`
 
@@ -141,7 +141,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Issue-read tests drop their hand-written GitHub servers**<br>• intake-agent-guard added trustServer and GET /user to the hand-written GitHub stand-ins; the sweep covers them | [`intake-github-stand-ins`](design-intake-github-stand-ins.md) | darn · solid | landing · Finalize | neve | `B [2]` | 12h<br>29m | board, testkit |
 | T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 14h<br>29m | fabric, shuttle, gate |
-| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 31m<br>26m | orch |
+| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 32m<br>26m | orch |
 | T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>18h | claude, gate, testkit |
 
 ### Layer A (2)
@@ -149,7 +149,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) | darn · light | T24 |  |  | 10h<br>29m | fabric |
-| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T17 |  |  | 31m<br>18m | dobby, claude |
+| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T17 |  |  | 32m<br>18m | dobby, claude |
 
 ### Research (1)
 
@@ -157,12 +157,13 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 2w<br>2w | shuttle |
 
-### Bugs (2)
+### Bugs (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Landing gate does not rerun a leaked-process package failure, so a flaky leak halts Finalize** | [`landing-rerun-leaked-process`](design-landing-rerun-leaked-process.md) |  | 0m<br>0m | landing, gate |
 | B2 |  | **Finalize spent-attempts halt reports an empty fixer commit range and blames a failure no fixer saw** | [`finalize-halt-fixer-range`](design-finalize-halt-fixer-range.md) |  | 0m<br>0m | landing |
+| B3 |  | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) |  | 0m<br>0m | board, claude |
 
 ### Enhancements (3)
 
