@@ -1,6 +1,6 @@
 # claude-accounts reference matches per-session picks
 
-`claude-accounts-doc-update` · Task · enhancement, docs, claude · running · Drift-Recheck
+`claude-accounts-doc-update` · Task · enhancement, docs, claude · landing · Finalize
 
 ## Seen (2026-12-03)
 
