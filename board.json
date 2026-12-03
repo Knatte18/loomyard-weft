@@ -721,6 +721,25 @@
       "created": "2026-12-03T12:20:06Z",
       "revised": "2026-12-03T12:20:06Z",
       "released": "2026-12-03T12:22:53Z"
+    },
+    {
+      "id": 2222,
+      "handle": "E7",
+      "slug": "drop-session-color",
+      "title": "lym stops typing /color into the sessions it starts",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shuttle",
+        "orch"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (operator, 2026-12-03)\n\nlym types `/color \u003cname\u003e` into every claude session it starts, and the orch watcher types it again after each context cycle,\nso a `/color` command shows in every session's transcript.\nThe operator finds it not needed: Reed's status line at the bottom already colour-codes each strand.\n\n## Wanted\n\nlym stops typing the session colour.\nThe start colour in `internal/shuttleengine` (`typeStartupColor`, `typeColor`, the engines' `ColorSequence`)\nand the orch watcher's colour step and reload colour step in `internal/orchengine` go,\nwith their tests and any config key that only feeds them.\nReed's segment colours in its status line stay.\n",
+      "created": "2026-12-03T12:40:46Z",
+      "revised": "2026-12-03T12:40:46Z"
     }
   ],
   "prime_owner": "neve",
