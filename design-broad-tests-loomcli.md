@@ -1,6 +1,6 @@
 # loomcli: broad flow tests in place of narrow ones
 
-`broad-tests-loomcli` · Task · enhancement, loom, testkit · running · Friction-Reflect
+`broad-tests-loomcli` · Task · enhancement, loom, testkit · done
 
 ## Why
 
