@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 10:32 UTC; every age below is as of then.
+Rendered 2026-12-03 10:33 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 29% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 31% |
+| `A [1]` | 5h absent · 7d 29% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 36% |
 | `B [2]` | 5h 57% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 64% · 7d 19% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 24% |
-| Fresh session's account | `B [2]`: admits the session; total 5.45: weekly_spend 0.54 × 1, window_room 4.91 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 5.47: weekly_spend 0.54 × 1, window_room 4.92 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -111,17 +111,12 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 [`gate-farm`](design-gate-farm.md) · Age 3d · Lane `fast` · Owner `neve`
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Farm: loom resume misses the driver that start spawned** | [`farm-resume-driver-live`](design-farm-resume-driver-live.md) | darn | starting · Worktree-Create | neve |  | 6m<br>0m | farm, loom |
 | T9 | **Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | darn | Code-Burler-Fix | neve | `B [2]` | 1d<br>2h | farm, gate, docs |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Farm: loom resume misses the driver that start spawned** | [`farm-resume-driver-live`](design-farm-resume-driver-live.md) | darn |  | 1 |  | 6m<br>0m | farm, loom |
 
 ### Layer A (1)
 

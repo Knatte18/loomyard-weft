@@ -1,6 +1,6 @@
 # Farm: loom resume misses the driver that start spawned
 
-`farm-resume-driver-live` · Task · bug, farm, loom
+`farm-resume-driver-live` · Task · bug, farm, loom · starting · Worktree-Create
 
 ## Seen (2026-12-03)
 
