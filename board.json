@@ -812,29 +812,6 @@
       "profile": "solid"
     },
     {
-      "id": 2178,
-      "handle": "T6",
-      "slug": "battencli-account-hermetic",
-      "title": "battencli tests seed their own account registry",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "batten"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-02)\n\nOn the farm, 13 `internal/battencli` tier1 tests that create a worktree on `auto` fail in `CreateWorktree` with `no account number is registered on this machine`.\nThey read the real `HOME` and `XDG_STATE_HOME` account registry, and the farm user registers no Claude account.\nThey pass on Neve, where the operator's registry exists.\n\n## Idea\n\nThose tests seed their own account registry and login under the test's own `HOME` and `XDG_STATE_HOME`, so they pass on any machine.\n",
-      "status": "done",
-      "created": "2026-12-02T20:16:24Z",
-      "revised": "2026-12-02T20:54:59Z",
-      "released": "2026-12-02T20:55:00Z",
-      "profile": "light",
-      "project": "gate-farm"
-    },
-    {
       "id": 2181,
       "handle": "E5",
       "slug": "dead-warpworktreedirty",
@@ -870,6 +847,45 @@
       "body": "## Seen (2026-12-03)\n\n`internal/beamcli` failed tier2 outside any test twice, with the same leak:\n`tmuxkit: process \u003cpid\u003e left running by the package` for a `lym loom pusher --worktree ...` process\nstarted under `TestDobby_ReexecsOntoAReplacedBinary`'s temp dirs, its `_bolt` already deleted.\nGate logs `_bolt/.lym/gate/runs/20261202T211233Z-tier2-1680637.log` and `20261203T070412Z-tier2-463471.log`;\nthe second spent `status-line-row-kind`'s last Finalize attempt, though that run touches no beamcli code.\n\n## Idea\n\nThe test, or the dobby re-exec path it drives, starts a pair's pusher that outlives the test.\nMake the test stop every pusher it starts, or keep the re-exec path from starting one under test, before the package's leak check runs.\n",
       "created": "2026-12-03T07:04:53Z",
       "revised": "2026-12-03T07:04:53Z"
+    },
+    {
+      "id": 2183,
+      "handle": "B2",
+      "slug": "orch-resume-no-run-dir",
+      "title": "Orch resume can lose its run directory",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "orch"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-03)\n\n`account-pick-admission`'s fixer, fixing finding F1 (a session resumed under auto names no run directory, and `Runner.start`'s orphan sweep can remove the recorded run directory before Prepare runs),\nfound the same resume-without-run-dir defect in `internal/orchcli/start.go` `resumeOrch`, outside that review's findings.\n\n## Idea\n\nGive the orch's resume the same fix F1 gets: resume names the run directory it reattaches to, and the orphan sweep keeps it.\n",
+      "created": "2026-12-03T07:09:31Z",
+      "revised": "2026-12-03T07:09:31Z"
+    },
+    {
+      "id": 2184,
+      "handle": "B3",
+      "slug": "dobby-reserve-kind-model",
+      "title": "Dobby reservations carry the first row kind and model",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "dobby",
+        "claude"
+      ],
+      "issues": [],
+      "depends_on": [
+        "account-pick-admission"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-03)\n\n`account-pick-admission` review finding F3 (MEDIUM, deferred): dobby records an account reservation with an empty kind and model.\nDecision D10 asks for the run's first row's kind and model, but no code reads them before the run starts.\nThe run's scope had closed, so neither a first-row reader nor an amendment of D10 could be recorded there.\n\n## Idea\n\nAdd a reader that resolves a recipe's first row's kind and model before launch, and have dobby's reservation carry them;\nor amend D10 so a reservation without them is the design.\n",
+      "created": "2026-12-03T07:09:32Z",
+      "revised": "2026-12-03T07:09:33Z"
     }
   ],
   "prime_owner": "neve",
