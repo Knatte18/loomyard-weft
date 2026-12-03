@@ -1,49 +1,68 @@
-# gatefixer's usage-limit tests run on a recorded real Claude turn end
+# gatefixer: usage-limit tests run on a recorded Claude turn end
 
 Gatefixer's usage-limit `TestAwait` rows ran on `UsageLimitEngine` and `UsageLimitSignalEngine` in `internal/testkit/shuttlefake/usagelimit.go`.
-Those two engines answered for claudeengine's usage-limit reading, activity reading, session signals and account switch with hand-written answers,
-because claudeengine's corpus held no recording of a usage-limited turn end.
-Such a stand-in for another module of this repository is what `PATTERN-test-stand-ins` forbids.
-A real account hit its five-hour limit on 2026-12-02, and the sessions then running wrote usage-limited turn ends into their transcripts.
-This change adds one of them to the corpus, runs gatefixer's rows through the real engine over it, and deletes the stand-ins.
+Those engines answered for claudeengine's usage-limit reading, activity reading, session signals and account switch with hand-written answers,
+because claudeengine's corpus held no usage-limited turn end.
+`PATTERN-test-stand-ins` forbids such a stand-in for a module of this repository.
+An account hit its five-hour limit on 2026-12-02, and the sessions then running wrote usage-limited turn ends into their transcripts.
+This change adds one of them to the corpus, runs gatefixer's rows through the real engine over it and deletes the two engines.
+The events file of the new case is rebuilt by hand, as described below.
 
 ## What changes
 
-- **New corpus case** `internal/shuttleengine/claudeengine/testdata/corpus/usage-limit-turn-end`.
-  It is cut from a review session whose turn the limit ended.
-  - The transcript keeps the skill-load turn end, the synthetic API-error entry classified `rate_limit` with the text `You've hit your 5-hour limit · resets 6pm (Europe/Oslo)`, and the system line after it.
-    Each entry keeps only the fields the transcript readers take, and no prompt text, path under the home directory or account detail stays.
-  - The run directory was removed, so `events.jsonl` is rebuilt from the transcript, as for `fork-killed-api-error`: a Stop, a UserPromptSubmit with no prompt text and the StopFailure of the limited turn end.
-- **`corpus_test.go`**: a case.yaml may name a `usage_limit` with the events line, the text and the reset.
-  The replay reads that line through `TurnEndUsageLimited` and `TurnEndActivity`, so the limit must read as limited, as an API error with that text, and as resetting at 2026-12-02T17:00:00Z, 18:00 in Oslo.
-- **gatefixer's usage-limit fixture** now builds a real `claudeengine.Claude` with `NewForWorktree`.
-  It pins the fixer's worktree to account A with `SetAccount`, which writes the account file's fixed row, so the real `SwitchAccount` answers false and the runner waits the limit out.
-  Session signals, activity, usage-limit reading and the account switch go to the real engine.
-  Launches stay with the shuttlefake engine, as in the corpus replay.
-  The rows append the case's recorded lines.
-  - The limited turn end is the StopFailure, naming the whole transcript.
-  - A turn end no limit ended is the Stop, naming the transcript cut before the usage-limit entry.
-  - A turn start is the UserPromptSubmit.
-- **`internal/testkit/shuttlefake/usagelimit.go` is deleted**, and the stand-in inventory in `docs/research/no-fake-other-modules.md` no longer lists it.
-- **`accountkit.SeedHome`** makes a test home holding account 1's login and points HOME at it.
-  gatefixer's `TestMain` calls it so `SetAccount` finds a registered, logged-in account A on any machine.
-  battencli's `TestMain` now calls it too, in place of its own copy.
+- **New corpus case** `internal/shuttleengine/claudeengine/testdata/corpus/usage-limit-turn-end`, from a code-review session.
+  Its transcript keeps the skill-load turn end, the synthetic API-error entry classified `rate_limit`
+  with the text `You've hit your 5-hour limit · resets 6pm (Europe/Oslo)`, and the system line after it.
+  The entries are trimmed, and no prompt text or account detail stays.
+- **`corpus_test.go`**: a `case.yaml` may name a `usage_limit` with the events line, the text and the reset.
+  The replay checks that line through `TurnEndUsageLimited` and `TurnEndActivity`:
+  limited, an API error with that text, resetting at 2026-12-02T17:00:00Z, which is 18:00 in Oslo.
+- **gatefixer's usage-limit fixture** builds a real `claudeengine.Claude` with `NewForWorktree`.
+  `SetAccount` pins the fixer's worktree to account A, so the real `SwitchAccount` answers false and the runner waits the limit out.
+  Event parsing, session signals, activity, usage-limit reading and the account switch are the real engine's; launches stay with the `shuttlefake` engine.
+- **`internal/testkit/shuttlefake/usagelimit.go` is deleted**, and `docs/research/no-fake-other-modules.md` drops the two engines.
+- **`accountkit.SeedHome`** makes a test home holding account 1's login and points `HOME` at it.
+  gatefixer's `TestMain` calls it, so account A is logged in whatever accounts the machine registers.
+  battencli's `TestMain` calls it in place of its own copy.
 
 ## Design decisions
 
-- **The usage-limit fixture's runner runs on a fake clock at the recorded limit's time.**
-  The recorded reset, 17:00 UTC on 2026-12-02, is fixed and already past on the wall clock.
-  A runner on the wall clock would therefore send the turn again on a row's second poll, and wait out the send's real confirmation timeout.
-  At the recorded time the reset lies ahead, so a held fixer stays held, and no row reads the wall clock.
-- **`FailedHoldCountsAsNotHeld` now expects the timeout instead of asking.**
-  Claude Code ends a usage-limited turn with a StopFailure, which is an API-error turn end, and Await never reads that as asking.
-  The stand-in had read its limit line as a plain Stop.
-  The row now moves the clock past the timeout, so a failed hold, which records no wait, ends the fixer there, where a held one keeps running.
-- **`APIErrorTurnEndSignalOfAUsageLimitIsHeld` is gone.**
-  The stand-ins split the engine into one with session signals and one without.
-  The real engine always has them, so that row became the same case as `UnendedUsageLimitWaitCountsToTheWindowsEndAndKeepsFixerRunningPastTheTimeout`.
-- **gatefixer's test reads the recording from claudeengine's corpus directory by relative path**, rather than keeping a copy of it.
-  The corpus test already runs claudeengine's readers over the recording, so the readers and gatefixer's rows always work from the same bytes.
+- **The case's events are reconstructed, a departure from `PATTERN-test-stand-ins`.**
+  The pattern says what a stand-in answers is recorded, never written by hand.
+  The source run directory was removed, so `events.jsonl` is rebuilt from the transcript and marked `events_reconstructed: true`:
+  a Stop, a UserPromptSubmit without prompt text, and a StopFailure for the limited turn end.
+  gatefixer's usage-limit rows answer from these lines.
+  The StopFailure's `error` value `rate_limit` and the field sets of the lines, the UserPromptSubmit's among them,
+  are not verified against what Claude Code writes at a limit.
+- **gatefixer reads the recording from claudeengine's corpus directory by relative path**, keeping no copy.
+  Its rows rewrite `transcript_path` in each line.
+  The limited turn end is the StopFailure over the whole transcript;
+  a turn end no limit ended is the Stop over the transcript cut before the usage-limit entry;
+  the Stop over the whole transcript is a turn end that reads as limited and counts toward asking.
+- **The fixture's runner uses a fake clock set to the recorded limit's time.**
+  The recorded reset is a fixed instant, so on the wall clock it is already past and a held fixer would be sent its turn again.
+- **Rows on a held and an unheld turn end follow what the real engine reads.**
+  A StopFailure never counts as asking, held or not,
+  so whether a hold keeps the fixer from reading as asking is checked on the Stop that reads as limited:
+  `HeldStopTurnEndIsNotAsking` stays running, and `FailedHoldCountsAsNotHeld`, with the run record removed, reads asking.
+  `UnheldAPIErrorTurnEndIsNotAsking` pins the unheld StopFailure as running.
+- **Two rows are gone.**
+  `UsageLimitedTurnEndTheRunnerHoldsIsRunning` would pass without any hold on a real StopFailure.
+  `APIErrorTurnEndSignalOfAUsageLimitIsHeld` would repeat `UnendedUsageLimitWaitCountsToTheWindowsEndAndKeepsFixerRunningPastTheTimeout`,
+  since the real engine always parses session signals.
+
+## To check by hand
+
+- `internal/shuttleengine/claudeengine/testdata/corpus/usage-limit-turn-end/events.jsonl`:
+  the events lines are hand-written (`events_reconstructed: true`) and gatefixer's rows answer from them, which `PATTERN-test-stand-ins` forbids.
+  This stands in the change; compare the lines with a real usage-limited turn end's hook lines when one is at hand.
+- `internal/shuttleengine/claudeengine/testdata/corpus/usage-limit-turn-end/case.yaml`:
+  `source.transcript` must keep no path under the home directory; it names the account and project directories by placeholder.
+- `internal/gatefixer/await_test.go`, `FailedHoldCountsAsNotHeld`: a row on a failed hold can pass whether or not it counts as held.
+  Check that this one, which expects asking on the Stop that reads as limited, fails when a failed hold is reported as held.
+- `internal/gatefixer/await_test.go`: a row that expects a held fixer to stay running can pass without any hold.
+  Check that `HeldStopTurnEndIsNotAsking` and `UnendedUsageLimitWaitCountsToTheWindowsEndAndKeepsFixerRunningPastTheTimeout`
+  fail when the hold is broken.
 
 ## Merge danger
 
