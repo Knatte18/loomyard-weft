@@ -1,6 +1,6 @@
 # dobbyengine.LookupWindowPlacement is reached by no main
 
-`lookupwindowplacement-dead` · Task · enhancement, dobby · running · Code-Burler-Review
+`lookupwindowplacement-dead` · Task · enhancement, dobby · running · Code-Burler-Fix
 
 ## Seen (2026-12-03, upkeep gate after 752960a0d)
 
