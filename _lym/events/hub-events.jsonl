@@ -214,3 +214,4 @@
 {"time":"2026-12-03T16:31:01.287043003Z","id":"ef4b817c3e5450d9","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"orch.soft_threshold_tokens 120000 → absent in the worktree layer","why":""}
 {"time":"2026-12-03T16:31:01.287043004Z","id":"af841145cad38879","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"orch.threshold_tokens 160000 → absent in the worktree layer","why":""}
 {"time":"2026-12-03T16:31:01.287043005Z","id":"df9391ff5b33cd42","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"weaver.ladder [sonnet[medium] opus[medium]] → absent in the worktree layer","why":""}
+{"time":"2026-12-03T16:44:07.939431771Z","id":"fe555d5f492716ad","machine":"neve","actor":"operator","handle":"T6","slug":"digest-merge-and-gone-handles","kind":"board-write","what":"removed T6 digest-merge-and-gone-handles","why":""}
