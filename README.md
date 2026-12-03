@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 13:12 UTC; every age below is as of then.
+Rendered 2026-12-03 13:13 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 37% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 53% |
-| `B [2]` | 5h 9% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 63% · 7d 26% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 43% |
-| Fresh session's account | `B [2]`: admits the session; total 2.67: weekly_spend 0.5 × 1, window_room 2.17 × 1 |
+| `A [1]` | 5h absent · 7d 37% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 51% |
+| `B [2]` | 5h 10% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 72% · 7d 26% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 42% |
+| Fresh session's account | `B [2]`: admits the session; total 0.51: weekly_spend 0.5 × 1, window_room 0.01 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -87,8 +87,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | Darn-Write | neve | `A [1]` | 1h<br>1h | docs, darn, stencil, pattern, board |
-| T3 | **README account rows: one line per window, short** | [`readme-account-two-lines`](design-readme-account-two-lines.md) | sampler | Sampler-Session | neve | `B [2]` | 52m<br>52m | board, claude |
+| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | Code-Bouncer | neve | `A [1]` | 1h<br>1h | docs, darn, stencil, pattern, board |
+| T3 | **README account rows: one line per window, short** | [`readme-account-two-lines`](design-readme-account-two-lines.md) | sampler | Sampler-Session | neve | `B [2]` | 53m<br>53m | board, claude |
 
 ### Research (2)
 
@@ -103,8 +103,8 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) |  | 1h<br>1h | dobby, fabric |
 | B2 |  | **Batten notice hold misses an arbiter still starting** | [`batten-notice-strandless-arbiter`](design-batten-notice-strandless-arbiter.md) |  | 1h<br>1h | batten, arbiter |
-| B3 |  | **Gate tier 3 runs on this machine, never on the farm**<br>• Hand-run tier 3 tests need the local desktop session; the farm lacks it | [`gate-tier3-runs-local`](design-gate-tier3-runs-local.md) |  | 8m<br>8m | gate, farm |
-| B4 |  | **Pair removal mistakes a colleague branch ending in the slug for the pair own**<br>• inspectPair should tell a colleague branch knut/<slug> from the pair warp branch | [`fabric-colleague-branch-slug`](design-fabric-colleague-branch-slug.md) |  | 6m<br>6m | fabric |
+| B3 |  | **Gate tier 3 runs on this machine, never on the farm**<br>• Hand-run tier 3 tests need the local desktop session; the farm lacks it | [`gate-tier3-runs-local`](design-gate-tier3-runs-local.md) |  | 9m<br>9m | gate, farm |
+| B4 |  | **Pair removal mistakes a colleague branch ending in the slug for the pair own**<br>• inspectPair should tell a colleague branch knut/<slug> from the pair warp branch | [`fabric-colleague-branch-slug`](design-fabric-colleague-branch-slug.md) |  | 7m<br>7m | fabric |
 
 ### Enhancements (6)
 
