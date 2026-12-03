@@ -20,7 +20,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent |
 |  | 7d 43% · read 0m ago · forecast 50% · resets in 5d 21h (Dec 9 13:00 UTC) |
-| `B [2]` | 5h 51% · read 0m ago · forecast 100% · resets in 2h 16m (Dec 3 17:30 UTC) |
+| `B [2]` | 5h 51% · read 0m ago · forecast 101% · resets in 2h 16m (Dec 3 17:30 UTC) |
 |  | 7d 31% · read 0m ago · forecast 42% · resets in 6d (Dec 9 16:00 UTC) |
 | Fresh session's account | `A [1]`: admits the session; total 0.4: weekly_spend 0.4 × 1, window_room 0 × 1 |
 
@@ -81,7 +81,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | --- | --- | --- | --- | --- | --- | --- |
 | E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 2d<br>3h | tools |
 
-## [P0 Root: entries under no project](project-root.md) (12)
+## [P0 Root: entries under no project](project-root.md) (13)
 
 Owner `neve`
 
@@ -89,7 +89,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>30m | reed, termwindow |
+| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>31m | reed, termwindow |
 | T17 | **hubreconcile and farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>1h | testkit, reconcile, farm |
 
 ### Ready (2)
@@ -112,7 +112,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B2 |  | **farmserve refusal-lift test fails once under load and passes on rerun** | [`farmserve-refusal-lift-flaky`](design-farmserve-refusal-lift-flaky.md) |  | 1h<br>1h | farm, testkit |
 
-### Enhancements (4)
+### Enhancements (5)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -120,6 +120,7 @@ Owner `neve`
 | E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 7h<br>6h | board, testkit |
 | E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 6h<br>6h | claude |
 | E5 |  | **Tier0 table tests for the landing batch take and bisect rules**<br>• The landing batch take and bisect rules have no tier0 table tests; the judge rule is built | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) |  |  | 1h<br>15m | landing |
+| E6 |  | **Settable waits in the farm subprocesses for gatecli tests**<br>• gatecli farm flow tests sit out real waits in the farm subprocesses that no test seam reaches | [`gatecli-farm-flow-waits`](design-gatecli-farm-flow-waits.md) |  |  | 0m<br>0m | gate, farm |
 
 ### Features (1)
 

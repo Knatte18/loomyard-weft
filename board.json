@@ -575,6 +575,25 @@
       "created": "2026-12-03T14:59:00Z",
       "revised": "2026-12-03T15:13:30Z",
       "released": "2026-12-03T15:13:32Z"
+    },
+    {
+      "id": 2246,
+      "handle": "E6",
+      "slug": "gatecli-farm-flow-waits",
+      "title": "Settable waits in the farm subprocesses for gatecli tests",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "gatecli farm flow tests sit out real waits in the farm subprocesses that no test seam reaches",
+      "body": "## Seen (2026-12-03, broad-tests-gatecli's timing and the board tidy after its landing)\n\n`broad-tests-gatecli` (`65dc89da1`) cut the gatecli tests, but its timed runs showed no gain:\nmedian 71.9 s before and 81.5 s after, the after runs at load 29 to 51.\nThe slowest tests are farm flows that wait out durations inside the farm listener and server subprocesses,\nand no test seam reaches those durations.\n\n## Idea\n\nMake the farm listener's and server's waits settable from a test, through a flag or environment value the subprocess reads,\nso the gatecli farm flows run with short waits, then lower or drop gatecli's `package_budget_exempt` row.\n",
+      "created": "2026-12-03T15:13:40Z",
+      "revised": "2026-12-03T15:13:40Z"
     }
   ],
   "prime_owner": "neve",
