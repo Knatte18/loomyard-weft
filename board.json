@@ -526,22 +526,24 @@
     },
     {
       "id": 2219,
-      "handle": "B1",
+      "handle": "T5",
       "slug": "dobby-catchup-detached-head",
       "title": "One run's detached HEAD stops the dobby's catch-up for the hub",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "dobby",
         "fabric"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`fabric-redesign-measure` checked out an older commit detached in its own code worktree for a before measurement, as its parent allowed.\nThe dobby's catch-up from origin then failed on that run's push (`gitrepo: HEAD is detached ... not on a branch`),\nand the dobby scheduled nothing for the whole hub until the run checked its branch out again.\n\n## Idea\n\nOne run's detached HEAD should not stop the dobby's catch-up for every other run.\nThe catch-up skips a run whose code worktree is detached, as it would a run with nothing to push,\nreports it once, and goes on scheduling; the push of that run waits until its branch is checked out again.\n",
+      "status": "draft",
       "created": "2026-12-03T12:03:03Z",
-      "revised": "2026-12-03T12:03:03Z"
+      "revised": "2026-12-03T13:36:19Z"
     },
     {
       "id": 2220,
@@ -602,25 +604,6 @@
       "body": "## Seen (operator, 2026-12-03)\n\nlym types `/color \u003cname\u003e` into every claude session it starts, and the orch watcher types it again after each context cycle,\nso a `/color` command shows in every session's transcript.\nThe operator finds it not needed: Reed's status line at the bottom already colour-codes each strand.\n\n## Wanted\n\nlym stops typing the session colour.\nThe start colour in `internal/shuttleengine` (`typeStartupColor`, `typeColor`, the engines' `ColorSequence`)\nand the orch watcher's colour step and reload colour step in `internal/orchengine` go,\nwith their tests and any config key that only feeds them.\nReed's segment colours in its status line stay.\n",
       "created": "2026-12-03T12:40:46Z",
       "revised": "2026-12-03T12:40:46Z"
-    },
-    {
-      "id": 2223,
-      "handle": "B3",
-      "slug": "gate-tier3-runs-local",
-      "title": "Gate tier 3 runs on this machine, never on the farm",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Hand-run tier 3 tests need the local desktop session; the farm lacks it",
-      "body": "## Seen (2026-12-03)\n\n`lym gate test --tier 3 ./internal/kwinplace -- -run TestContract_` failed at once in both tests:\n`exec: \"kscreen-doctor\": executable file not found in $PATH`.\nTier 3 in the hub's `gate.yaml` carries no `farm: false`, unlike tier 0 and tier 4, so the gate sent it to the farm.\nA farm run builds its env from scratch (`internal/farmserve/runner.go`) and drops the session bus,\nand the farm machine has no Plasma session and no `kscreen-doctor`.\nWith `--host local` both contract tests passed on Neve (Plasma 6.6.6 Wayland).\n\n## Idea\n\nTier 3 holds tests run by hand that need this machine's desktop session, session bus or logged-in tools,\nso it runs local: `farm: false` on `tiers.tier3`, set with `lym config gate` from the prime.\n",
-      "created": "2026-12-03T13:04:09Z",
-      "revised": "2026-12-03T13:04:09Z"
     },
     {
       "id": 2224,
