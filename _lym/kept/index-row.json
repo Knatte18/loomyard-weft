@@ -1,0 +1,18 @@
+{
+  "slug": "farm-host-silent-local",
+  "handle": "T2",
+  "title": "gate test --host farm stays local for a shared_build tier with no notice",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3a2f0a4197f0ecdbda78eb63daab350e3649958b",
+  "landing_time": "2026-12-03T17:20:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
