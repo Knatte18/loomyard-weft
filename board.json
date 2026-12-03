@@ -647,7 +647,7 @@
       "isolated": false,
       "brief": "lym beam create may copy task_account, so the beam stops following account set in the prime",
       "body": "## Seen (2026-12-03)\n\nThe board tidy after `account-orch` landed found one point that run left unverified:\nin a test hub, a new pair started with a copy of the prime's `beam.yaml`, `task_account` included.\nIf `lym beam create` copies it the same way, a beam with no account of its own keeps the prime's value from its creation\nand does not follow a later `lym claude account set` in the prime.\n`docs/reference/claude-accounts.md` says such a beam follows the prime.\n\n## Idea\n\nCheck whether `lym beam create` copies `task_account` into the beam's `beam.yaml`.\nIf it does, the beam leaves the key out unless the operator set one for it, so it reads the prime's.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-03T09:44:13Z",
       "revised": "2026-12-03T10:45:10Z",
       "released": "2026-12-03T10:45:11Z",
