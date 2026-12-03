@@ -1,9 +1,9 @@
 # P1 Farm proven on C# code with NuGet packages
 
-Rendered 2026-12-03 13:21 UTC; every age below is as of then.
+Rendered 2026-12-03 13:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 0m · Owner `neve`
+[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 2m · Owner `neve`
 
 A .NET hub with NuGet packages runs its gate tiers on the farm with the same results as locally
 
@@ -30,11 +30,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Trial: lym-csharp gate tier on the farm against a local run**<br>• A real .NET hub runs a gate tier on Septim farm, measured against local | [`farm-dotnet-live-trial`](design-farm-dotnet-live-trial.md) | T13 |  | 0m<br>0m | farm, dotnet |
+| R1 |  | **Trial: lym-csharp gate tier on the farm against a local run**<br>• A real .NET hub runs a gate tier on Septim farm, measured against local | [`farm-dotnet-live-trial`](design-farm-dotnet-live-trial.md) | T13 |  | 2m<br>2m | farm, dotnet |
 
 ## Enhancements (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | T13<br>R1 |  | 2h<br>0m | farm, dotnet |
-| E9 |  | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | T13 |  | 0m<br>0m | farm, dotnet, testkit |
+| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | T13<br>R1 |  | 2h<br>2m | farm, dotnet |
+| E9 |  | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | T13 |  | 2m<br>2m | farm, dotnet, testkit |
