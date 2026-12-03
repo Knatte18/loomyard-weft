@@ -228,7 +228,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission`'s board body carried an operator decision (2026-12-02):\na later launch in a run that no account admits is not started, but waits for account room, shown in the overview.\nThe run's decision record did not carry it (D9 and D10's Bound say the opposite), and the change does not build it:\nonly dobby's run start is held, and a later fresh auto launch inside a run goes ahead on the order's fallback account.\n\n## Idea\n\nHold a fresh auto launch inside a run while no account admits it, as dobby holds a run start,\nand show that wait in the account overview beside dobby's \"waits on account room\".\n",
-      "status": "starting · Worktree-Create",
+      "status": "halted · Worktree-Create",
       "created": "2026-12-03T07:23:50Z",
       "revised": "2026-12-03T17:52:22Z",
       "released": "2026-12-03T17:52:22Z"
@@ -327,6 +327,7 @@
       "isolated": false,
       "brief": "A local override set while a run starts is lost for loom and any module its run settings name",
       "body": "## Seen (2026-12-03, gate-report-drift-config-fixes Code-Bouncer round 2, finding F1, accepted at the hard cap)\n\nIssue #378 asks that worktree creation never remove a local override written after the worktree appears.\ngate-report-drift-config-fixes made Seed-Child's `writeRunSettings` remove only local files an earlier call recorded writing.\nIt still replaces the whole `\u003cmodule\u003e.local.yaml` of every module the prepared run settings name, through `WriteLocalOverride`.\nEvery profile in `internal/runprofile/template.yaml` names loom for every recipe,\nso a `lym config loom --layer local` override set while the run starts is always lost,\nand a beam or drift override is lost whenever the task's run settings name that module.\n`internal/battenshed/doc.go` and `deps.go` still say such a hand edit is lost.\n\n## Fix\n\nMake `lym config \u003cmodule\u003e --layer local --set` refuse in a task worktree whose run has not passed Seed-Child,\nwith a refusal that names the row and says to retry once it is Done.\nUpdate the Seed-Child paragraph in `internal/battenshed/doc.go` and the `RemoveLocalOverrides` comment in `deps.go` to match.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-03T15:41:41Z",
       "revised": "2026-12-03T17:52:20Z",
       "released": "2026-12-03T17:52:20Z"
@@ -372,6 +373,114 @@
       "body": "Imported from [issue #388](https://github.com/Knatte18/loomyard/issues/388).\n\nA reed code-review fixer re-recorded the tmux sessions with the record command named in `internal/testkit/tmuxrec/recordings_realtmux_test.go`.\nThat command carries no `--host local`.\nRun as written, every scenario failed to save with `no such file or directory` for a directory that exists on the local machine.\nThe run's temp paths suggest it went to the farm, where the worktree path is absent.\nWith `--host local` added, the same command wrote all the recordings.\n\nThis is abnormal: nothing in the failure says the run left the machine, so the agent had to infer the cause.\nFix both: make the documented record command carry `--host local` (or default to local when the worktree path is not on the farm), and make the save failure name the host the run executed on.\n\nProvenance: task `reed-button-and-broad-tests`, note `burler-code-r1.md`.",
       "created": "2026-12-03T17:52:32Z",
       "revised": "2026-12-03T17:52:32Z"
+    },
+    {
+      "id": 2253,
+      "handle": "B2",
+      "slug": "gate-farm-host-lacks-dotnet",
+      "title": "gate test places .NET tests on a farm host without dotnet; the skip passes and is carried as green",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "farm",
+        "dotnet"
+      ],
+      "issues": [
+        387
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #387](https://github.com/Knatte18/loomyard/issues/387).\n\n## What happened\n\n`lym gate test --tier 1 ./internal/gatecli -- -run \u003ctest\u003e`, run on .NET-building tests, placed the tier on a farm host that has no `dotnet` on `PATH`.\nThe tests skipped with \"dotnet is not on PATH\" and the call exited 0.\nThe only sign in the gate's own output was `skipped 2` in its summary line (observed on one such run).\nThe output did not name the host; only the run record's `host` field showed where the tier ran.\nThe next call then carried the skipped pass as green, so running the test took `--host local --no-carry`.\nSeparate sessions of one run hit this: the `Darn-Write` step and two code-review fix rounds.\n\n## Why it is abnormal\n\nA fixer or reviewer who reads the exit code takes the changed test as verified although it never ran.\nFarm placement does not account for a host tool the test needs, nothing hints that `--host local` is needed,\nand carry then preserves the unverified result.\n\n## What to do\n\n- Match placement to the host tools a test needs, or rerun locally a test that skipped on the farm for a missing tool.\n- Name the host in the gate's output, and report missing-tool skips with their reason and a `--host local` hint.\n- Do not carry a pass as green when its tests skipped for a tool the chosen host lacks.\n\nProvenance: task `farm-dotnet-nuget-fixture`, notes `Darn-Write.md`, `burler-code-r1.md`, `burler-code-r2.md`.\n",
+      "created": "2026-12-03T17:52:36Z",
+      "revised": "2026-12-03T17:52:36Z"
+    },
+    {
+      "id": 2254,
+      "handle": "B4",
+      "slug": "beam-status-vv-saved-listing",
+      "title": "beam status -vv reads the dobby's saved listing, so it measures nothing about run listing",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "dobby",
+        "cli"
+      ],
+      "issues": [
+        386
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #386](https://github.com/Knatte18/loomyard/issues/386).\n\n## What happened\n\nA run's decision record named `lym beam status -vv` as the call that measures the cost of one run listing.\nWith the prime's dobby live, that command reads the dobby's saved listing record and builds no run listing of its own.\nSix calls started no git process, so the CPU table first taken this way measured nothing about the change under test.\n\nThe decision, the first measurement and two reviews all missed it.\nIt showed only when the `execve` calls were counted, during the fixing of code review round 2.\n\n## Why it is abnormal\n\nA command prescribed as a measurement took a path that skips the work being measured, and the result passed as evidence.\nAnyone timing run listing through `lym beam status` on a hub with a live dobby can draw the same false conclusion.\n\n## What to do\n\n- Make `lym beam status -vv` state whether it built the run listing itself or read the dobby's saved record, and the record's age.\n- Consider a way to force a freshly built listing, for measurement and debugging.\n- Consider having the Discussion and review guidance require evidence that a prescribed measurement exercises the changed path.\n\nProvenance: task `fabric-branch-and-handle`, note `burler-code-r2.md`.\n",
+      "created": "2026-12-03T17:52:39Z",
+      "revised": "2026-12-03T17:52:39Z"
+    },
+    {
+      "id": 2255,
+      "handle": "B5",
+      "slug": "gate-findings-name-farm-host",
+      "title": "Gate findings do not say tests ran on a farm host, so a cold fixer cannot reproduce farm-only failures",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "farm",
+        "loom"
+      ],
+      "issues": [
+        385
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #385](https://github.com/Knatte18/loomyard/issues/385).\n\n## What happened\n\nDarn-Write's verify gate ran `lym gate test --wait --gate darn-write --stop-on-fail`, and the tier ran on a farm host. Several tests failed there, and the cold fixer could not reproduce them with per-package runs. Its reply:\n\n```\nAll three failed on the farm host, whose run directory is `/srv/lf/...` as uid 999.\nRun on this machine, `lym gate test ./internal/farmserve` and `lym gate test ./internal/gatecli` pass in full.\n```\n\nThe three were `TestRunnerNamespacesAndMounts`, `TestRunnerMode/.../TheProcessCap` and `TestFarmRunGetsTheModulesItLacks/AModuleTheCallerCannotGetRunsTheTierHere`. The failures spent gate attempts and fixer spawns on the way to a `blocked` halt.\n\n## Why it is abnormal\n\nThe `gate test:` lines of the failing run's log, and the findings handed to the fixer, show no line saying the tier ran on a farm or on which host. The fixer inferred it from `/srv/lf/` paths inside test output. Its reproductions then passed on a different machine and environment from the one that judged the code.\n\n## What to do\n\n- Name the host that ran each tier in the `gate test:` summary and failure report, so the gate findings carry it.\n- Give the way to repeat a run on that host (`--host farm`) in the findings, or have the gate's run of the failed tests alone and the fixer's reproduction use the same host.\n- Make lym's own farm tests pass, or skip with a stated reason, when the suite itself runs inside a farm run.\n\nProvenance: task slug `farm-language-seam`, note `loom-halt.md`.\n",
+      "created": "2026-12-03T17:52:42Z",
+      "revised": "2026-12-03T17:52:42Z"
+    },
+    {
+      "id": 2256,
+      "handle": "B6",
+      "slug": "cold-fixer-comment-lint-blind",
+      "title": "Cold gate fixer passes lym gate test while loom's comment lint then rejects its work and spends gate attempts",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom",
+        "lint",
+        "gate"
+      ],
+      "issues": [
+        384
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #384](https://github.com/Knatte18/loomyard/issues/384).\n\n## What happened\n\nIn a Darn-Write run, the gate's comment lint rejected rounds that no test had judged, and each rejection counted toward the gate's attempts.\n\n- The first arrival found 53 comment line findings.\n- The cold fixer fixed them and replied that `lym gate test --gate darn-write` passed with exit 0.\n- The next arrival, right after that reply, still failed with one comment finding:\n\n```\nloomshed: verify gate found comment line findings gate=\"Darn-Write gate\" attempt=2 count=1\ninternal/farmlisten/dependencies.go:2: line length\n```\n\n- Later in the same spawn, a newly committed comment drew another single finding (`attempt=7 count=1`). It fell in the last of the three chair attempts, and the run halted `blocked` when the next arrival reported it again.\n\n## Why it is abnormal\n\n`lym loom lint-comments --base \u003ccommit\u003e` checks exactly this, uncommitted edits included. Neither of the two cold fixer transcripts checked mentions the verb, in the prompt or in a command. A fixer's passing `lym gate test --gate darn-write` did not show that loom's gate would accept the comments, so a mechanical line break cost whole attempts and a further fixer spawn.\n\n## What to do\n\n- Name `lym loom lint-comments`, with the base the gate lints from, in the cold fixer prompt and in the writer prompts of gated rows.\n- Make `lym gate test --gate \u003ckey\u003e` lint comments from the same base as loom's verify gate, or print that it did not lint them.\n- Consider not charging a comment-lint-only rejection against the attempt budget.\n\nProvenance: task slug `farm-language-seam`, note `loom-halt.md`.\n",
+      "created": "2026-12-03T17:52:46Z",
+      "revised": "2026-12-03T17:52:46Z"
+    },
+    {
+      "id": 2257,
+      "handle": "B7",
+      "slug": "halt-on-fixed-uncommitted-lint",
+      "title": "Run halts on a comment lint finding the timed-out cold fixer had fixed but not committed",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom",
+        "lint"
+      ],
+      "issues": [
+        383
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #383](https://github.com/Knatte18/loomyard/issues/383).\n\n## What happened\n\nA Darn-Write run halted `blocked` on a one-line comment lint finding that the cold gate fixer had already fixed in the worktree.\n\nTimeline of the fixer spawned for that finding (UTC):\n\n- 12:02:55 spawned, with a report listing one `wrapped break` finding and no test failure.\n- 12:03:02 edited the one comment, without committing.\n- 12:03:04 ran `lym gate test --gate darn-write`, which failed on tests outside the report.\n- 12:04 to 12:32 investigated and repeated those tests and edited product and test files, with the comment fix and the later edits uncommitted.\n- 12:32:55 stopped on timeout, before writing a reply.\n- 12:32:56 the gate arrived again and reported the same comment finding (`loomshed: verify gate found comment line findings ... attempt=8 count=1`). The step ended `stuck`.\n\nThe findings file read, with the source line left out:\n\n```\nThe round added comment lines that wrap at a fixed column or reach 120 characters, so no test ran. ...\n\n## Cold fixer reply\n\nThe cold fixer ended without a reply (timeout); any change it left uncommitted is in the worktree.\n```\n\nThe halt reason was `gate did not pass after 3 attempts`. After `lym loom resume`, the next session committed the leftover edits.\n\n## Why it is abnormal\n\n- In `internal/loomshed/verifygate.go`, the comment lint runs over the committed range and returns before `verifytree.Verify` reaches its dirty-tree check. The gate therefore reported a finding that was fixed in the worktree, and named no dirty path.\n- The fixer spent its whole time budget on failures its report did not list. Its prompt states no time budget, and nothing made it commit the reported fix before widening the work.\n\n## What to do\n\n- Check for a dirty tree before the comment and headroom lints, or name the dirty paths beside the lint findings.\n- Tell the cold fixer to commit each reported fix before it runs a wider gate, and tell it its time budget.\n- Say how a fixer should treat a test failure outside its report: record it in the reply and stop, or fix it within a stated bound.\n\nProvenance: task slug `farm-language-seam`, note `loom-halt.md`.\n",
+      "created": "2026-12-03T17:52:50Z",
+      "revised": "2026-12-03T17:52:50Z"
     }
   ],
   "prime_owner": "neve",

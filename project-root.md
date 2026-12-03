@@ -10,17 +10,12 @@ Autonomy **full** · PR setting **off** · Window _next_ (machine) · Max runs *
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) | darn | starting · Worktree-Create | neve |  | 10h<br>0m | claude, shuttle |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Seed-Child still replaces local overrides of modules the run settings name**<br>• A local override set while a run starts is lost for loom and any module its run settings name | [`seedchild-named-module-overrides`](design-seedchild-named-module-overrides.md) | darn |  | 1 |  | 2h<br>0m | batten, config |
+| T1 | **Seed-Child still replaces local overrides of modules the run settings name**<br>• A local override set while a run starts is lost for loom and any module its run settings name | [`seedchild-named-module-overrides`](design-seedchild-named-module-overrides.md) | darn | starting · Worktree-Create | neve |  | 2h<br>0m | batten, config |
+| T2 | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) | darn | halted · Worktree-Create | neve |  | 10h<br>0m | claude, shuttle |
 
 ## Research (2)
 
@@ -29,11 +24,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 | R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm, home LAN and away, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 7h<br>7h | farm |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 2w<br>3h | shuttle |
 
-## Bugs (1)
+## Bugs (6)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A tmux recording run without --host local fails with a misleading no-such-file error** | [`tmux-record-host-local`](design-tmux-record-host-local.md) |  | 0m<br>0m | testkit, gate, farm |
+| B2 |  | **gate test places .NET tests on a farm host without dotnet; the skip passes and is carried as green** | [`gate-farm-host-lacks-dotnet`](design-gate-farm-host-lacks-dotnet.md) |  | 0m<br>0m | gate, farm, dotnet |
+| B4 |  | **beam status -vv reads the dobby's saved listing, so it measures nothing about run listing** | [`beam-status-vv-saved-listing`](design-beam-status-vv-saved-listing.md) |  | 0m<br>0m | dobby, cli |
+| B5 |  | **Gate findings do not say tests ran on a farm host, so a cold fixer cannot reproduce farm-only failures** | [`gate-findings-name-farm-host`](design-gate-findings-name-farm-host.md) |  | 0m<br>0m | gate, farm, loom |
+| B6 |  | **Cold gate fixer passes lym gate test while loom's comment lint then rejects its work and spends gate attempts** | [`cold-fixer-comment-lint-blind`](design-cold-fixer-comment-lint-blind.md) |  | 0m<br>0m | loom, lint, gate |
+| B7 |  | **Run halts on a comment lint finding the timed-out cold fixer had fixed but not committed** | [`halt-on-fixed-uncommitted-lint`](design-halt-on-fixed-uncommitted-lint.md) |  | 0m<br>0m | loom, lint |
 
 ## Enhancements (3)
 

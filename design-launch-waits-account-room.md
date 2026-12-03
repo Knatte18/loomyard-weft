@@ -1,6 +1,6 @@
 # A later launch in a run waits for account room
 
-`launch-waits-account-room` · Task · feature, claude, shuttle · starting · Worktree-Create
+`launch-waits-account-room` · Task · feature, claude, shuttle · halted · Worktree-Create
 
 ## Seen (2026-12-03)
 
