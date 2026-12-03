@@ -780,7 +780,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\nThe first tier2 run on Septim's farm, `lym gate test --host farm --tier 2 ./internal/reedengine ./internal/loomcli`,\nfailed one test that passes on Neve:\n`TestRecordSeedStuck_ResumeRunsDiscussion/ReseededJacquard` in `internal/loomcli/smoke_recordseedresume_test.go`.\n`lym loom resume` answered \"a Go driver was spawned\" where the test wants \"the run is already running\".\nIt failed 3 of 3 with `-count=3` on the farm, so it is not flaky timing.\nThe `Tapestry` subtest passes there.\n\n`resume` (`internal/loomcli/resume.go`) reports a running run when the driver row is live,\nor when the run lock or the driver lock is held.\nOn the farm none of those reads true right after `lym loom start` spawned its driver.\nSo either the driver `start` spawns dies or ends at once in a farm runner's namespaces,\nor a liveness or lock read does not see it there.\n\n## Idea\n\nFind which of the three reads differs in a farm runner, and why, before changing anything.\nReproduce it with `lym gate test --host farm --tier 2 ./internal/loomcli -- -run TestRecordSeedStuck_ResumeRunsDiscussion`;\nthe farm on Septim is connected to this hub.\nAdd what logging the diagnosis needs, then fix the cause in the code, or in the test when the test is what is wrong,\nso the case passes on both Neve and the farm.\nThe change description states the cause found.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-03T10:26:07Z",
       "revised": "2026-12-03T10:32:56Z",
       "released": "2026-12-03T10:32:57Z",
