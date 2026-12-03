@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | landing · Finalize | neve | `A [1]` | 38m<br>28m | drift, arbiter |
+| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | Friction-Reflect | neve | `A [1]` | 38m<br>28m | drift, arbiter |
 | T6 | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) | darn | landing · Finalize | neve | `A [1]` | 3h<br>28m | orch, shuttle |
 | T7 | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) | darn | Code-Burler-Fix | neve | `A [1]` | 1h<br>28m | config, workspaces |
 

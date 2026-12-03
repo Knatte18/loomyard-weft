@@ -1,6 +1,6 @@
 # Drift-Verify judge guard blames lym's own ask records on the judge session
 
-`drift-judge-guard-asks` · Task · bug, drift, arbiter · landing · Finalize
+`drift-judge-guard-asks` · Task · bug, drift, arbiter · running · Friction-Reflect
 
 Imported from [issue #374](https://github.com/Knatte18/loomyard/issues/374).
 
