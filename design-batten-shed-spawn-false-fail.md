@@ -1,6 +1,6 @@
 # Batten Run-Shed fails while its inner run lives on
 
-`batten-shed-spawn-false-fail` · Task · bug, batten, loom · running · Describe
+`batten-shed-spawn-false-fail` · Task · bug, batten, loom · landing · Finalize
 
 ## Seen (2026-12-03)
 
