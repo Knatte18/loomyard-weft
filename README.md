@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 14:57 UTC; every age below is as of then.
+Rendered 2026-12-03 14:58 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -20,7 +20,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent |
 |  | 7d 43% · read 0m ago · forecast 61% · resets in 5d 22h (Dec 9 13:00 UTC) |
-| `B [2]` | 5h 40% · read 0m ago · forecast 94% · resets in 2h 32m (Dec 3 17:30 UTC) |
+| `B [2]` | 5h 41% · read 0m ago · forecast 94% · resets in 2h 31m (Dec 3 17:30 UTC) |
 |  | 7d 30% · read 0m ago · forecast 48% · resets in 6d 1h (Dec 9 16:00 UTC) |
 | Fresh session's account | `A [1]`: admits the session; total 0.4: weekly_spend 0.4 × 1, window_room 0 × 1 |
 
@@ -37,7 +37,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | darn | Describe | neve | `A [1]` | 1h<br>1h | farm, dotnet, testkit |
+| T15 | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | darn | PR-Review | neve | `A [1]` | 1h<br>1h | farm, dotnet, testkit |
 
 ### Research (1)
 

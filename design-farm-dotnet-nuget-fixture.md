@@ -1,6 +1,6 @@
 # Farm test over a C# fixture with NuGet packages
 
-`farm-dotnet-nuget-fixture` · Task · enhancement, farm, dotnet, testkit · running · Describe
+`farm-dotnet-nuget-fixture` · Task · enhancement, farm, dotnet, testkit · running · PR-Review
 
 ## Seen (2026-12-03)
 
