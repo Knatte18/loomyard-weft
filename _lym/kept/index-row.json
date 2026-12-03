@@ -1,0 +1,16 @@
+{
+  "slug": "claude-accounts-doc-update",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "48e9d451e72cba289377261bf9858c8c6b166699",
+  "landing_time": "2026-12-03T07:52:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
