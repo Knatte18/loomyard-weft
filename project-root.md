@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Research index and reports state what came of each study**<br>• Each study shows the change it led to, so an outside reader does not take a fixed finding as a current weakness | [`research-index-outcomes`](design-research-index-outcomes.md) | darn · docs | Record-Write | neve |  | 1m<br>0m | docs |
+| T1 | **Research index and reports state what came of each study**<br>• Each study shows the change it led to, so an outside reader does not take a fixed finding as a current weakness | [`research-index-outcomes`](design-research-index-outcomes.md) | darn · docs | Darn-Write | neve |  | 1m<br>0m | docs |
 
 ## Research (2)
 
