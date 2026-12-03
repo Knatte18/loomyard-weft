@@ -363,7 +363,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #386](https://github.com/Knatte18/loomyard/issues/386).\n\n## What happened\n\nA run's decision record named `lym beam status -vv` as the call that measures the cost of one run listing.\nWith the prime's dobby live, that command reads the dobby's saved listing record and builds no run listing of its own.\nSix calls started no git process, so the CPU table first taken this way measured nothing about the change under test.\n\nThe decision, the first measurement and two reviews all missed it.\nIt showed only when the `execve` calls were counted, during the fixing of code review round 2.\n\n## Why it is abnormal\n\nA command prescribed as a measurement took a path that skips the work being measured, and the result passed as evidence.\nAnyone timing run listing through `lym beam status` on a hub with a live dobby can draw the same false conclusion.\n\n## What to do\n\n- Make `lym beam status -vv` state whether it built the run listing itself or read the dobby's saved record, and the record's age.\n- Consider a way to force a freshly built listing, for measurement and debugging.\n- Consider having the Discussion and review guidance require evidence that a prescribed measurement exercises the changed path.\n\nProvenance: task `fabric-branch-and-handle`, note `burler-code-r2.md`.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-03T17:52:39Z",
       "revised": "2026-12-03T18:23:46Z",
       "released": "2026-12-03T18:23:49Z",
