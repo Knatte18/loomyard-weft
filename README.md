@@ -70,7 +70,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | T13 | **A run claim blocks when another run start holds the board lock** | [`claim-push-lock-blocks-start`](design-claim-push-lock-blocks-start.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 1h<br>29m | batten, board |
 | T15 | **A tmux recording run without --host local fails with a misleading no-such-file error** | [`tmux-record-host-local`](design-tmux-record-host-local.md) | darn · light | Describe | neve | `B [2]` | 1h<br>29m | testkit, gate, farm |
 | T18 | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 11h<br>16m | board, testkit |
-| T19 | **A plain worktree tier run can be placed on the farm** | [`farmbar-plain-worktree`](design-farmbar-plain-worktree.md) | darn · light | Preflight | neve |  | 21m<br>16m | gate, farm |
+| T19 | **A plain worktree tier run can be placed on the farm** | [`farmbar-plain-worktree`](design-farmbar-plain-worktree.md) | darn · light | Record-Write | neve |  | 21m<br>16m | gate, farm |
 
 ### Ready (1)
 
