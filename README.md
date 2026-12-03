@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 18:02 UTC; every age below is as of then.
+Rendered 2026-12-03 18:03 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -92,7 +92,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Seed-Child still replaces local overrides of modules the run settings name**<br>• A local override set while a run starts is lost for loom and any module its run settings name | [`seedchild-named-module-overrides`](design-seedchild-named-module-overrides.md) | darn | Code-Burler-Review | neve | `A [1]` | 2h<br>10m | batten, config |
+| T1 | **Seed-Child still replaces local overrides of modules the run settings name**<br>• A local override set while a run starts is lost for loom and any module its run settings name | [`seedchild-named-module-overrides`](design-seedchild-named-module-overrides.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2h<br>10m | batten, config |
 | T2 | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) | darn | Darn-Write | neve | `A [1]` | 10h<br>10m | claude, shuttle |
 
 ### Research (2)
@@ -108,7 +108,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A tmux recording run without --host local fails with a misleading no-such-file error** | [`tmux-record-host-local`](design-tmux-record-host-local.md) |  | 10m<br>10m | testkit, gate, farm |
 | B4 |  | **beam status -vv reads the dobby's saved listing, so it measures nothing about run listing** | [`beam-status-vv-saved-listing`](design-beam-status-vv-saved-listing.md) |  | 10m<br>10m | dobby, cli |
-| B8 |  | **A run claim blocks when another run start holds the board lock** | [`claim-push-lock-blocks-start`](design-claim-push-lock-blocks-start.md) |  | 9m<br>9m | batten, board |
+| B8 |  | **A run claim blocks when another run start holds the board lock** | [`claim-push-lock-blocks-start`](design-claim-push-lock-blocks-start.md) |  | 10m<br>10m | batten, board |
 
 ### Enhancements (3)
 
