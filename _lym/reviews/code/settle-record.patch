@@ -1,0 +1,688 @@
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index 6bb050ea3..10827cf93 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -134,11 +134,18 @@
+ // Each interval between rows counts under one phase through a closed table per recipe;
+ // a row the table lacks counts under other and adds a finding, so a new row shows up rather than vanishing.
+ // The jacquard table is tapestry's without its Discussion rows.
++// In both, the webster phase holds the implementer row alone:
++// the Code review and Drift rows after it count under review, and Describe under describe.
+ // TimingOptions.Sleeps, clipped to the span, is the run's sleep and comes out of every interval,
+ // so the phases plus the sleep sum to the span.
+ //
+-// A wait is time the run spent on someone else, of kind parent_review, escalation or halt,
++// A wait is time the run spent on someone else, of kind parent_review, escalation, halt or batch_waiting,
+ // or a landing wait of the run's landing wait record: landing_batch, lock_queue or parent_lock.
++// A batch_waiting wait opens at a commit of the implementer's state file holding a batch recorded waiting on the parent.
++// The file's next commit closes it, or the span's close when none follows.
++// An attempt of a waiting batch that the next copy of Weaver's file records as begun in between closes it at that start.
++// A resumed attempt that no commit of the file records yet therefore still counts as waiting.
++// A state copy that does not decode is a finding.
+ // A landing wait of a kind the report does not know, and a record that does not decode, is a finding.
+ // Overlapping waits count once under the kind listed first, and a sleep inside a wait counts as sleep alone.
+ // An open wait in a run in flight runs to the snapshot with no finding.
+diff --git a/internal/reportengine/runs.go b/internal/reportengine/runs.go
+index 29bfc5376..75c1d8275 100644
+--- a/internal/reportengine/runs.go
++++ b/internal/reportengine/runs.go
+@@ -101,6 +101,10 @@ type RunRow struct {
+ 	finished        bool
+ 	currentProducer string
+ 
++	// batchWaits are the stretches a batch of the run's implementer waited on the run's parent;
++	// only readBatchWaits fills them.
++	batchWaits []batchWait
++
+ 	// changes are the child state changes batten recorded.
+ 	// accountedChild holds the indexes of childHistory entries that an automatic step accounts for.
+ 	changes        []battenshed.StateChange
+diff --git a/internal/reportengine/seam_enforcement_test.go b/internal/reportengine/seam_enforcement_test.go
+index f2c2b69d2..01f576123 100644
+--- a/internal/reportengine/seam_enforcement_test.go
++++ b/internal/reportengine/seam_enforcement_test.go
+@@ -35,6 +35,9 @@ var allowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/landingwait",
+ 	"github.com/Knatte18/loomyard/internal/planparser",
+ 	"github.com/Knatte18/loomyard/internal/driftengine",
++	"github.com/Knatte18/loomyard/internal/runplan",
++	"github.com/Knatte18/loomyard/internal/websterengine",
++	"github.com/Knatte18/loomyard/internal/weaverengine",
+ 	"gopkg.in/yaml.v3",
+ }
+ 
+diff --git a/internal/reportengine/timing.go b/internal/reportengine/timing.go
+index 3d955f500..e71e7785a 100644
+--- a/internal/reportengine/timing.go
++++ b/internal/reportengine/timing.go
+@@ -29,10 +29,14 @@ const (
+ 	PhaseSetup      = "setup"
+ 	PhaseDiscussion = "discussion"
+ 	PhasePlan       = "plan"
+-	PhaseWebster    = "webster"
+-	// PhaseWrite is a darn run's writer and rewrite of the change description; PhaseReview reviews its committed diff.
+-	PhaseWrite           = "write"
+-	PhaseReview          = "review"
++	// PhaseWebster is a tapestry or jacquard run's implementer row alone.
++	PhaseWebster = "webster"
++	// PhaseWrite is a darn run's writer and rewrite of the change description.
++	PhaseWrite = "write"
++	// PhaseReview reviews a run's committed diff: its Code review or Harden rows, and its Drift rows after the change.
++	PhaseReview = "review"
++	// PhaseDescribe is a tapestry or jacquard run's Describe row, which writes the change description.
++	PhaseDescribe        = "describe"
+ 	PhaseMerge           = "merge"
+ 	PhasePublishFinalize = "publish-finalize"
+ 	PhaseLand            = "land"
+@@ -52,7 +56,7 @@ const (
+ )
+ 
+ // timingPhases lists every phase in report order.
+-var timingPhases = []string{PhaseSetup, PhaseDiscussion, PhasePlan, PhaseWebster, PhaseWrite, PhaseReview, PhaseMerge, PhasePublishFinalize, PhaseLand, PhasePaused, PhaseOther}
++var timingPhases = []string{PhaseSetup, PhaseDiscussion, PhasePlan, PhaseWebster, PhaseWrite, PhaseReview, PhaseDescribe, PhaseMerge, PhasePublishFinalize, PhaseLand, PhasePaused, PhaseOther}
+ 
+ // Interval is a span of time from From to To.
+ type Interval struct {
+@@ -208,7 +212,11 @@ func ComputeTiming(src Sources, opts TimingOptions) (TimingReport, error) {
+ 			if err != nil {
+ 				return TimingReport{}, err
+ 			}
+-			readFindings = append(settleFindings, waitFindings...)
++			batchFindings, err := rows[i].readBatchWaits(src.Records, tag)
++			if err != nil {
++				return TimingReport{}, err
++			}
++			readFindings = append(append(settleFindings, waitFindings...), batchFindings...)
+ 		}
+ 		run, findings := timeRun(rows[i], opts, src.SnapshotAt)
+ 		findings = append(readFindings, findings...)
+@@ -336,6 +344,11 @@ func selectPairRuns(src Sources, opts TimingOptions, batten *battenIndex, findin
+ 			return nil, err
+ 		}
+ 		*findings = append(*findings, waitFindings...)
++		batchFindings, err := row.readBatchWaits(src.Records, tip)
++		if err != nil {
++			return nil, err
++		}
++		*findings = append(*findings, batchFindings...)
+ 		stopFindings, err := row.readStops(src.Records, tip)
+ 		if err != nil {
+ 			return nil, err
+diff --git a/internal/reportengine/timing_test.go b/internal/reportengine/timing_test.go
+index fcc70bedd..4a20cd19f 100644
+--- a/internal/reportengine/timing_test.go
++++ b/internal/reportengine/timing_test.go
+@@ -21,9 +21,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/landingwait"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/weaverengine"
++	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+ 
+ func secondsAfter(base time.Time, seconds int) time.Time {
+@@ -43,6 +46,18 @@ func changeAt(output string, when time.Time) shedengine.HistoryEntry {
+ 	return entry
+ }
+ 
++// batchStateJSON is the text of an implementer state file holding one batch with status, terminal when status is done.
++func batchStateJSON(t *testing.T, status string) string {
++	t.Helper()
++
++	st := runplan.State{Batches: map[int]*runplan.BatchState{1: {Slug: "one", Status: status, Terminal: status == runplan.DigestStatusDone}}}
++	data, err := json.Marshal(st)
++	if err != nil {
++		t.Fatalf("marshal implementer state: %v", err)
++	}
++	return string(data)
++}
++
+ // seedStartedAt is the text of a loom seed started at start.
+ func seedStartedAt(start time.Time) string {
+ 	return fmt.Sprintf(`{"recipe":"tapestry","driver":"go","started_at":%q}`, start.Format(time.RFC3339))
+@@ -287,10 +302,10 @@ var loomRowPhases = []struct{ row, phase string }{
+ 	{loomshed.NameDiscussionBouncer, PhaseDiscussion},
+ 	{loomshed.NamePlanWrite, PhasePlan},
+ 	{loomshed.NamePlanBouncer, PhasePlan},
+-	{loomshed.NameDriftVerify, PhaseWebster},
++	{loomshed.NameDriftVerify, PhaseReview},
+ 	{loomshed.NameWeave, PhaseWebster},
+-	{loomshed.NameDriftRecheck, PhaseWebster},
+-	{loomshed.NameDescribe, PhaseWebster},
++	{loomshed.NameDriftRecheck, PhaseReview},
++	{loomshed.NameDescribe, PhaseDescribe},
+ 	{loomshed.NameParentAlign, PhaseMerge},
+ 	{loomshed.NameParentAlign, PhaseMerge},
+ 	{loomshed.NameParentAlign, PhaseMerge},
+@@ -304,13 +319,13 @@ var loomRowPhases = []struct{ row, phase string }{
+ 	{loomshed.NameDiscussionBurlerFix, PhaseDiscussion},
+ 	{loomshed.NamePlanBurlerReview, PhasePlan},
+ 	{loomshed.NamePlanBurlerFix, PhasePlan},
+-	{loomshed.NameDriftVerify, PhaseWebster},
+-	{loomshed.NameDriftRecheck, PhaseWebster},
++	{loomshed.NameDriftVerify, PhaseReview},
++	{loomshed.NameDriftRecheck, PhaseReview},
+ 	{loomshed.NameParentAlign, PhaseMerge},
+ 	{loomshed.NameParentAlign, PhaseMerge},
+-	{loomshed.NameCodeBouncer, PhaseWebster},
+-	{loomshed.NameCodeBurlerReview, PhaseWebster},
+-	{loomshed.NameCodeBurlerFix, PhaseWebster},
++	{loomshed.NameCodeBouncer, PhaseReview},
++	{loomshed.NameCodeBurlerReview, PhaseReview},
++	{loomshed.NameCodeBurlerFix, PhaseReview},
+ 	{loomshed.NamePRReview, PhasePublishFinalize},
+ 	{loomshed.NamePartsWrite, PhasePlan},
+ 	{loomshed.NamePartsPlanWrite, PhasePlan},
+@@ -591,7 +606,7 @@ func TestComputeTiming(t *testing.T) {
+ 			},
+ 			check: func(t *testing.T, got TimingReport) {
+ 				wantPhases(t, runOf(t, got, "every"), map[string]int64{
+-					PhaseSetup: 660, PhaseDiscussion: 240, PhasePlan: 375, PhaseWebster: 540,
++					PhaseSetup: 660, PhaseDiscussion: 240, PhasePlan: 375, PhaseWebster: 60, PhaseReview: 420, PhaseDescribe: 60,
+ 					PhaseMerge: 300, PhasePublishFinalize: 405, PhaseLand: 60,
+ 				})
+ 				if len(got.Findings) != 0 {
+@@ -600,7 +615,7 @@ func TestComputeTiming(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "a run counts its Code rows under webster and PR-Review under publish-finalize",
++			name: "a run counts its implementer row alone under webster, its Code and Drift rows under review, Describe under describe and PR-Review under publish-finalize",
+ 			setup: func(w *world) {
+ 				landedRun(w, "newtail", "t1", 3, seedStartedAt(run), []shedengine.HistoryEntry{
+ 					entryAt(loomshed.NamePreflight, secondsAfter(run, 600)),
+@@ -616,14 +631,14 @@ func TestComputeTiming(t *testing.T) {
+ 				})
+ 			},
+ 			check: func(t *testing.T, got TimingReport) {
+-				wantPhases(t, runOf(t, got, "newtail"), map[string]int64{PhaseSetup: 600, PhaseWebster: 900, PhaseMerge: 60, PhasePublishFinalize: 120})
++				wantPhases(t, runOf(t, got, "newtail"), map[string]int64{PhaseSetup: 600, PhaseWebster: 600, PhaseMerge: 60, PhaseReview: 240, PhaseDescribe: 60, PhasePublishFinalize: 120})
+ 				if len(got.Findings) != 0 {
+ 					t.Errorf("findings = %+v; want none, since every row names a phase", got.Findings)
+ 				}
+ 			},
+ 		},
+ 		{
+-			name: "a skipped Describe is no timed row, so its stretch counts with the next row's and not under Describe's webster phase",
++			name: "a skipped Describe is no timed row, so its stretch counts with the next row's and not under Describe's describe phase",
+ 			setup: func(w *world) {
+ 				skipped := entryAt(loomshed.NameDescribe, secondsAfter(run, 1260))
+ 				skipped.Outcome = shedengine.OutcomeSkipped
+@@ -643,6 +658,66 @@ func TestComputeTiming(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name: "a batch its implementer recorded waiting is a wait until the state file's next commit or a resumed Weaver attempt's start before it, or to the snapshot when none follows, and a state that does not decode is a finding",
++			live: []string{"weaving"},
++			setup: func(w *world) {
++				webster := websterengine.StateRel()
++				w.repo.commitOnChain("ws0", secondsAfter(run, 300), map[string]string{webster: "{bad"})
++				w.repo.commitOnChain("ws1", secondsAfter(run, 600), map[string]string{webster: batchStateJSON(w.t, "")})
++				w.repo.commitOnChain("ws2", secondsAfter(run, 900), map[string]string{webster: batchStateJSON(w.t, runplan.DigestStatusWaiting)})
++				w.repo.commitOnChain("ws3", secondsAfter(run, 2100), map[string]string{webster: batchStateJSON(w.t, "")})
++				loom := []shedengine.HistoryEntry{
++					entryAt(loomshed.NamePreflight, secondsAfter(run, 300)),
++					entryAt(loomshed.NameWeave, secondsAfter(run, 3000)),
++					entryAt(loomshed.NameFinalize, secondsAfter(run, 3600)),
++				}
++				done := map[string]string{webster: batchStateJSON(w.t, runplan.DigestStatusDone)}
++				w.tagOver("waited", "t1", "ws3", at(3), seedStartedAt(run), statusJSON(w.t, shedengine.Status{State: shedengine.StateDone, History: loom}), done)
++
++				// Weaver commits the waiting batch, then next commits it at the end of the resumed attempt.
++				// The tag holds only Webster's state file, as after Weaver's run directory is moved away and Webster runs next.
++				rewoven := at(50)
++				w.repo.commitOnChain("wv1", secondsAfter(rewoven, 900), map[string]string{weaverengine.StateRel(): batchStateJSON(w.t, runplan.DigestStatusWaiting)})
++				resumed, err := json.Marshal(weaverengine.State{
++					State: runplan.State{Batches: map[int]*runplan.BatchState{1: {Slug: "one"}}},
++					Attempts: []*weaverengine.AttemptState{
++						{Batch: 1, BeganAt: secondsAfter(rewoven, 300).Format(time.RFC3339)},
++						{Batch: 1, BeganAt: secondsAfter(rewoven, 1500).Format(time.RFC3339)},
++					},
++				})
++				if err != nil {
++					w.t.Fatalf("marshal weaver state: %v", err)
++				}
++				w.repo.commitOnChain("wv2", secondsAfter(rewoven, 2400), map[string]string{weaverengine.StateRel(): string(resumed)})
++				rewovenLoom := []shedengine.HistoryEntry{
++					entryAt(loomshed.NamePreflight, secondsAfter(rewoven, 300)),
++					entryAt(loomshed.NameWeave, secondsAfter(rewoven, 3000)),
++					entryAt(loomshed.NameFinalize, secondsAfter(rewoven, 3600)),
++				}
++				w.tagOver("rewoven", "t2", "wv2", at(52), seedStartedAt(rewoven), statusJSON(w.t, shedengine.Status{State: shedengine.StateDone, History: rewovenLoom}), done)
++
++				start := at(199)
++				status := shedengine.Status{
++					State:           shedengine.StateRunning,
++					CurrentProducer: loomshed.NameWeave,
++					History:         []shedengine.HistoryEntry{entryAt(loomshed.NamePreflight, secondsAfter(start, 300))},
++				}
++				waiting := map[string]string{weaverengine.StateRel(): batchStateJSON(w.t, runplan.DigestStatusWaiting)}
++				w.pairBranch("weaving", "pf1", secondsAfter(start, 600), seedStartedAt(start), statusJSON(w.t, status), waiting)
++			},
++			check: func(t *testing.T, got TimingReport) {
++				waited := runOf(t, got, "waited")
++				wantWaits(t, waited, map[string]int64{WaitBatchWaiting: 1200})
++				if waited.SpanSeconds != 3600 || waited.ActiveSeconds != 2400 {
++					t.Errorf("span, active = %d, %d; want 3600, 2400", waited.SpanSeconds, waited.ActiveSeconds)
++				}
++				wantWaits(t, runOf(t, got, "rewoven"), map[string]int64{WaitBatchWaiting: 600})
++				// The weaving run's batch waits from its state's commit 600s after its start to the snapshot an hour after.
++				wantWaits(t, runOf(t, got, "weaving"), map[string]int64{WaitBatchWaiting: 3000})
++				wantFindings(t, got, [2]string{waited.Tag, "does not decode"})
++			},
++		},
+ 		{
+ 			name: "a darn run counts each row under its darn phase, and its medians and a darn run in flight stay apart from loom's",
+ 			live: []string{"darn-flight"},
+diff --git a/internal/reportengine/timingspans.go b/internal/reportengine/timingspans.go
+index 94c2c8dd6..c250dc5cc 100644
+--- a/internal/reportengine/timingspans.go
++++ b/internal/reportengine/timingspans.go
+@@ -47,6 +47,7 @@ func tapestryPhaseTable() phaseTable {
+ const legacyImplementerRow = "Webster"
+ 
+ // jacquardPhaseTable returns the phase table of a jacquard run, which plans, builds and lands with no Discussion row.
++// The implementer row alone counts under webster, so the review rows after it count apart.
+ func jacquardPhaseTable() phaseTable {
+ 	return phaseTable{
+ 		exact: loomPhases(),
+@@ -54,7 +55,7 @@ func jacquardPhaseTable() phaseTable {
+ 			rowFamily(loomshed.NamePlanWrite):   PhasePlan,
+ 			rowFamily(loomshed.NameWeave):       PhaseWebster,
+ 			rowFamily(legacyImplementerRow):     PhaseWebster,
+-			rowFamily(loomshed.NameCodeBouncer): PhaseWebster,
++			rowFamily(loomshed.NameCodeBouncer): PhaseReview,
+ 			rowFamily(loomshed.NameParentAlign): PhaseMerge,
+ 		},
+ 	}
+@@ -70,14 +71,14 @@ func loomPhases() map[string]string {
+ 		loomshed.NameAheadCheck:      PhasePlan,
+ 		loomshed.NameAheadAwait:      PhasePlan,
+ 		loomshed.NameDependencyAwait: PhasePlan,
+-		loomshed.NameDescribe:        PhaseWebster,
++		loomshed.NameDescribe:        PhaseDescribe,
+ 		loomshed.NameDriftBaseline:   PhasePlan,
+ 		loomshed.NamePartsWrite:      PhasePlan,
+ 		loomshed.NamePartsPlanWrite:  PhasePlan,
+ 		loomshed.NameDriftAwait:      PhasePlan,
+ 		loomshed.NameDriftExpect:     PhaseSetup,
+-		loomshed.NameDriftVerify:     PhaseWebster,
+-		loomshed.NameDriftRecheck:    PhaseWebster,
++		loomshed.NameDriftVerify:     PhaseReview,
++		loomshed.NameDriftRecheck:    PhaseReview,
+ 		loomshed.NamePRReview:        PhasePublishFinalize,
+ 		loomshed.NameFinalize:        PhasePublishFinalize,
+ 		loomshed.NameFrictionReflect: PhasePublishFinalize,
+diff --git a/internal/reportengine/timingwaits.go b/internal/reportengine/timingwaits.go
+index 34456a108..5dd566136 100644
+--- a/internal/reportengine/timingwaits.go
++++ b/internal/reportengine/timingwaits.go
+@@ -1,6 +1,7 @@
+ // timingwaits.go times a run's waits on someone else and the arbiter and alignment attempts that served them.
+ // A wait is an interval of one kind, netted so overlapping waits and machine sleep count once;
+ // an attempt is one spawn with the time it ran.
++// The file also reads, from the history of the implementer's state file, the stretches a batch waited on the parent.
+ 
+ package reportengine
+ 
+@@ -16,8 +17,11 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/landingwait"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/weaverengine"
++	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+ 
+ // The kinds of wait a run's time is counted under, listed in the order an overlap is credited to them.
+@@ -28,6 +32,9 @@ const (
+ 	WaitEscalation = "escalation"
+ 	// WaitHalt is a child blocked or failed, or a batten row blocked.
+ 	WaitHalt = "halt"
++	// WaitBatchWaiting is a batch of the run's implementer recorded waiting.
++	// The batch waits on a step or an answer only the run's parent can give.
++	WaitBatchWaiting = "batch_waiting"
+ 	// WaitLandingBatch is Finalize's wait, with no lock held, for other runs to join its landing batch.
+ 	WaitLandingBatch = landingwait.KindBatch
+ 	// WaitLockQueue is a stretch of Finalize's parent lock wait in which the lock was free but another run's turn came first.
+@@ -47,7 +54,7 @@ const (
+ var landingWaitKinds = []string{WaitLandingBatch, WaitLockQueue, WaitParentLock}
+ 
+ // timingWaitKinds lists every wait kind in crediting order.
+-var timingWaitKinds = append([]string{WaitParentReview, WaitEscalation, WaitHalt}, landingWaitKinds...)
++var timingWaitKinds = append([]string{WaitParentReview, WaitEscalation, WaitHalt, WaitBatchWaiting}, landingWaitKinds...)
+ 
+ // waitInterval is a stretch of a run's time spent waiting, of one kind.
+ type waitInterval struct {
+@@ -55,6 +62,128 @@ type waitInterval struct {
+ 	Interval
+ }
+ 
++// batchWait is a stretch in which a batch of the run's implementer waited on the run's parent.
++// open marks a wait that no later commit of the state file closed.
++type batchWait struct {
++	from, to time.Time
++	open     bool
++}
++
++// implementerStateRels lists the tree-relative state files of the implementers.
++// Their batches can wait on the run's parent.
++func implementerStateRels() []string {
++	return []string{websterengine.StateRel(), weaverengine.StateRel()}
++}
++
++// holdsWaitingBatch reports whether a batch of st waits on the run's parent.
++func holdsWaitingBatch(st runplan.State) bool {
++	for _, batch := range st.Batches {
++		if batch.WaitsOnParent() {
++			return true
++		}
++	}
++	return false
++}
++
++// parseImplementerCopy decodes a committed copy of the implementer state file rel from data.
++// It returns the run-plan state, and the attempts the copy records when rel is Weaver's file.
++func parseImplementerCopy(rel string, data []byte) (runplan.State, []*weaverengine.AttemptState, error) {
++	if rel == weaverengine.StateRel() {
++		st, err := weaverengine.ParseState(data)
++		return st.State, st.Attempts, err
++	}
++	st, err := runplan.ParseState(data)
++	return st, nil, err
++}
++
++// waitEnd returns the end of a wait opened at from by the state waiting, whose file was next committed at next.
++// That is next, or the earliest start between the two of an attempt in attempts that builds a batch waiting held waiting.
++func waitEnd(waiting runplan.State, attempts []*weaverengine.AttemptState, from, next time.Time) time.Time {
++	end := next
++	for _, attempt := range attempts {
++		began, err := time.Parse(time.RFC3339, attempt.BeganAt)
++		if err == nil && began.After(from) && began.Before(end) && waiting.Batches[attempt.Batch].WaitsOnParent() {
++			end = began.UTC()
++		}
++	}
++	return end
++}
++
++// holdsImplementerState reports whether the tree at tip holds the state file of any implementer.
++func holdsImplementerState(records Reader, tip gitrepo.TagRef) (bool, error) {
++	for _, rel := range implementerStateRels() {
++		_, err := records.FileAtRevision(tip.Commit, rel)
++		if errors.Is(err, gitrepo.ErrPathNotAtRevision) {
++			continue
++		}
++		if err != nil {
++			return false, fmt.Errorf("reportengine: read %s at %s: %w", rel, tip.Name, err)
++		}
++		return true, nil
++	}
++	return false, nil
++}
++
++// readBatchWaits reads into row.batchWaits the stretches in which a batch of the run's implementer waited on its parent.
++// A tip that holds no implementer's state file has none.
++// Otherwise each implementer's state file is read at every commit that changed it, a file the tip lacks included.
++// Those commits are taken from the tip's first-parent history, from the run's seed stamp on.
++// A commit whose state holds a batch recorded waiting opens a wait that the file's next commit closes.
++// The next copy may record an attempt of a waiting batch begun after the wait opened.
++// The wait then ends earlier, at that attempt's start.
++// With no next commit the wait stays open and runs to the span's close.
++// An open wait therefore covers any resumed attempt that no commit of the file records yet.
++// A state that does not decode is a finding and opens no wait.
++func (row *RunRow) readBatchWaits(records Reader, tip gitrepo.TagRef) ([]Finding, error) {
++	if held, err := holdsImplementerState(records, tip); err != nil || !held {
++		return nil, err
++	}
++	var since time.Time
++	if started, err := time.Parse(time.RFC3339, row.startedAt); err == nil {
++		since = started.UTC()
++	}
++	var findings []Finding
++	for _, rel := range implementerStateRels() {
++		commits, err := records.Log(tip.Commit, gitrepo.LogQuery{FirstParent: true, PathPrefix: rel, Since: since})
++		if err != nil {
++			return nil, fmt.Errorf("reportengine: walk the history of %s at %s: %w", rel, tip.Name, err)
++		}
++		slices.Reverse(commits)
++		// pending is the wait the previous copy opened, and waiting is that copy's state.
++		var pending *batchWait
++		var waiting runplan.State
++		for _, commit := range commits {
++			// A commit that removed the file, like a copy that does not decode, holds no batch and no attempt.
++			var st runplan.State
++			var attempts []*weaverengine.AttemptState
++			data, err := records.FileAtRevision(commit.SHA, rel)
++			switch {
++			case errors.Is(err, gitrepo.ErrPathNotAtRevision):
++			case err != nil:
++				return nil, fmt.Errorf("reportengine: read %s at %s: %w", rel, commit.SHA, err)
++			default:
++				if st, attempts, err = parseImplementerCopy(rel, data); err != nil {
++					findings = append(findings, Finding{Tag: tip.Name, File: rel, Error: fmt.Sprintf("the state file at %s does not decode: %v", commit.SHA, err)})
++					st, attempts = runplan.State{}, nil
++				}
++			}
++			at := commit.Committed.UTC().Truncate(time.Second)
++			if pending != nil {
++				pending.to, pending.open = waitEnd(waiting, attempts, pending.from, at), false
++				row.batchWaits = append(row.batchWaits, *pending)
++				pending = nil
++			}
++			if holdsWaitingBatch(st) {
++				pending, waiting = &batchWait{from: at, open: true}, st
++			}
++		}
++		if pending != nil {
++			row.batchWaits = append(row.batchWaits, *pending)
++		}
++	}
++	return findings, nil
++}
++
+ // AttemptFigure is the count of one kind of attempt and the summed time of those whose time is known, nil when none is.
+ type AttemptFigure struct {
+ 	Count   int    `json:"count"`
+@@ -116,12 +245,12 @@ func stampAfter(rows []timedRow, from, end time.Time) time.Time {
+ 	return end
+ }
+ 
+-// runWaits returns the run's waits:
+-// its parent-review rounds, its child's changes into awaiting, blocked or failed, its batten-row halts,
+-// and the landing waits its landing wait record holds, each under its own kind.
++// runWaits returns the run's waits, each under its own kind.
++// They are its parent-review rounds, its child's changes into awaiting, blocked or failed, and its batten-row halts.
++// They also include its implementer's waiting batches and the landing waits its landing wait record holds.
+ // A change's or halt's wait runs from its entry to the next row of either history stamped after it,
+ // and a wait with no such row runs to end.
+-// A parent-review round with no verdict runs to end as well.
++// A parent-review round with no verdict, and an open waiting batch, run to end as well.
+ func runWaits(row RunRow, rows []timedRow, end time.Time) []waitInterval {
+ 	var waits []waitInterval
+ 	for _, round := range row.parentRounds {
+@@ -165,6 +294,14 @@ func runWaits(row RunRow, rows []timedRow, end time.Time) []waitInterval {
+ 		waits = append(waits, waitInterval{kind: kind, Interval: Interval{From: from, To: stampAfter(rows, from, end)}})
+ 	}
+ 
++	for _, wait := range row.batchWaits {
++		to := wait.to
++		if wait.open {
++			to = end
++		}
++		waits = append(waits, waitInterval{kind: WaitBatchWaiting, Interval: Interval{From: wait.from, To: to}})
++	}
++
+ 	for _, wait := range row.landingWaits {
+ 		waits = append(waits, waitInterval{kind: wait.Kind, Interval: Interval{From: wait.From.UTC().Truncate(time.Second), To: wait.To.UTC().Truncate(time.Second)}})
+ 	}
+diff --git a/internal/runplan/state.go b/internal/runplan/state.go
+index c9434853d..00f6ed761 100644
+--- a/internal/runplan/state.go
++++ b/internal/runplan/state.go
+@@ -7,6 +7,7 @@ package runplan
+ import (
+ 	"crypto/sha256"
+ 	"encoding/hex"
++	"encoding/json"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -254,6 +255,23 @@ func (b *BatchState) MarkTerminal(status string, now time.Time) {
+ 	b.EndedAt = now.UTC().Format(time.RFC3339)
+ }
+ 
++// WaitsOnParent reports whether b is an in-flight batch waiting on a step or an answer only the run's parent can give.
++// A nil b waits on nothing.
++func (b *BatchState) WaitsOnParent() bool {
++	return b != nil && !b.Terminal && b.Status == DigestStatusWaiting
++}
++
++// ParseState decodes the run-plan part of an implementer's state file from data, the bytes a commit stores.
++// It reads a past copy of the file, such as a report reading a run's history.
++// A key the run-plan state does not declare is ignored, so either implementer's state file decodes.
++func ParseState(data []byte) (State, error) {
++	var st State
++	if err := json.Unmarshal(data, &st); err != nil {
++		return State{}, fmt.Errorf("runplan: decode state: %w", err)
++	}
++	return st, nil
++}
++
+ // CarriedBegunAt returns the BegunAt a fresh record of a batch carries over from prior, the record it replaces.
+ // It is prior's BegunAt, else prior's SpawnedAt, else now when prior is nil or holds neither.
+ func CarriedBegunAt(prior *BatchState, now time.Time) string {
+diff --git a/internal/weaverengine/active.go b/internal/weaverengine/active.go
+index a403fadb8..21157ea5d 100644
+--- a/internal/weaverengine/active.go
++++ b/internal/weaverengine/active.go
+@@ -5,7 +5,6 @@
+ package weaverengine
+ 
+ import (
+-	"encoding/json"
+ 	"errors"
+ 	"fmt"
+ 
+@@ -93,7 +92,7 @@ func Active(deps ActiveDeps) (Implementer, *runplan.State, error) {
+ 	websterState, err := websterengine.LoadState(websterengine.Dir(deps.AnchorRoot), websterengine.ScratchDir(deps.AnchorRoot))
+ 	if err != nil {
+ 		return "", nil, fmt.Errorf("%w: %w; way forward: repair %s, or restore its committed version with git",
+-			ErrActiveRefused, err, websterStateRel())
++			ErrActiveRefused, err, websterengine.StateRel())
+ 	}
+ 	weaverState, err := LoadState(Dir(deps.AnchorRoot), ScratchDir(deps.AnchorRoot))
+ 	if err != nil {
+@@ -106,7 +105,7 @@ func Active(deps ActiveDeps) (Implementer, *runplan.State, error) {
+ 	case websterBegun && weaverBegun:
+ 		return "", nil, fmt.Errorf("%w: %w: both %s and %s hold begun batches; way forward: "+
+ 			"end the run you do not mean to keep, with `lym webster reset --to start` for Webster's run or `lym weaver reset` for Weaver's",
+-			ErrActiveRefused, ErrImplementerConflict, websterStateRel(), StateRel())
++			ErrActiveRefused, ErrImplementerConflict, websterengine.StateRel(), StateRel())
+ 	case websterBegun:
+ 		return ImplementerWebster, &websterState.State, nil
+ 	case weaverBegun:
+@@ -169,11 +168,6 @@ func settingImplementer(deps ActiveDeps) (Implementer, error) {
+ 	return "", fmt.Errorf("%w: jacquard.implementer is %q, neither webster nor weaver; %s", ErrActiveRefused, value, settingRefusal)
+ }
+ 
+-// websterStateRel returns Webster's state file's anchor-relative path.
+-func websterStateRel() string {
+-	return websterengine.DirRel() + "/" + stateFileName
+-}
+-
+ // weaverRepairAdvice names how to repair a Weaver state file that fails to load.
+ // It names the committed version restorableVersion picks, and `lym weaver reset` when it picks none.
+ func weaverRepairAdvice(deps ActiveDeps) string {
+@@ -209,8 +203,8 @@ func restorableVersion(deps ActiveDeps) (StateVersion, bool) {
+ 	}
+ 
+ 	for _, version := range versions {
+-		var parsed State
+-		if json.Unmarshal(version.Data, &parsed) != nil {
++		parsed, err := ParseState(version.Data)
++		if err != nil {
+ 			continue
+ 		}
+ 		if parsed.LastEnd != head || weaverStrandLive(live) {
+diff --git a/internal/weaverengine/state.go b/internal/weaverengine/state.go
+index 229bef5a8..7d84fc3fc 100644
+--- a/internal/weaverengine/state.go
++++ b/internal/weaverengine/state.go
+@@ -1,10 +1,12 @@
+ // state.go holds the durable run state Weaver keeps at _lym/weaver/state.json:
+ // the run identity, the shared run-plan state, and the attempt, fixer, batch-end and stop records.
+-// LoadState and SaveState are the only readers and writers of state.json.
++// LoadState and SaveState are the only readers and writers of the live state.json;
++// ParseState decodes a committed copy.
+ 
+ package weaverengine
+ 
+ import (
++	"encoding/json"
+ 	"fmt"
+ 	"os"
+ 	"path"
+@@ -115,6 +117,17 @@ func StateRel() string {
+ 	return path.Join(DirRel(), stateFileName)
+ }
+ 
++// ParseState decodes a past copy of the state file from data, the bytes a commit stores.
++// It serves a reader of a run's history, such as a report.
++// A key the type does not declare is ignored.
++func ParseState(data []byte) (State, error) {
++	var st State
++	if err := json.Unmarshal(data, &st); err != nil {
++		return State{}, fmt.Errorf("weaver: decode state: %w", err)
++	}
++	return st, nil
++}
++
+ // BegunBatches reports whether a non-nil st holds a batch record.
+ func BegunBatches(st *State) bool {
+ 	return st != nil && len(st.Batches) > 0
+diff --git a/internal/websterengine/state.go b/internal/websterengine/state.go
+index d0f178337..1eb0af51c 100644
+--- a/internal/websterengine/state.go
++++ b/internal/websterengine/state.go
+@@ -1,7 +1,8 @@
+ // state.go holds the durable run state webster keeps at _lym/webster/state.json:
+ // the run identity, the shared run-plan state and the current-batch cursor.
+ // It also holds Master's strand and session, and the audit and fixer records.
+-// LoadState and SaveState are the only readers and writers of state.json.
++// LoadState and SaveState are the only readers and writers of the live state.json;
++// a committed copy's run-plan part is read through runplan.ParseState.
+ // Dir, ReportsDir, ScratchDir and PromptsDir build webster's paths from the told anchor root.
+ // No other package declares any part of them.
+ 
+@@ -66,6 +67,11 @@ func PromptsDir(anchorRoot string) string {
+ // stateFileName is state.json's fixed filename inside a webster dir.
+ const stateFileName = "state.json"
+ 
++// StateRel returns the state file's anchor-relative path, `_lym/webster/state.json`, always with forward slashes.
++func StateRel() string {
++	return path.Join(DirRel(), stateFileName)
++}
++
+ // State is the durable run state persisted at <websterDir>/state.json:
+ // run identity, the run-plan state, the batch cursor, Master strand and session, and the audit and fixer records.
+ type State struct {
+diff --git a/internal/websterengine/waiting.go b/internal/websterengine/waiting.go
+index c3df54da6..c7dffc7c6 100644
+--- a/internal/websterengine/waiting.go
++++ b/internal/websterengine/waiting.go
+@@ -12,7 +12,7 @@ import (
+ 
+ // waitsOnParent reports whether bs is an in-flight batch waiting on a step or an answer only the run's parent can give.
+ func waitsOnParent(bs *BatchState) bool {
+-	return bs != nil && !bs.Terminal && bs.Status == DigestStatusWaiting
++	return bs.WaitsOnParent()
+ }
+ 
+ // recordWaiting records bs as waiting on the parent with digest.
