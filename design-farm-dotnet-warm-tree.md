@@ -18,7 +18,8 @@ Measure a cold .NET tier run on the farm first, and build this only if the build
 ## Trial result (2026-12-03, farm-dotnet-live-trial)
 
 The live trial (`docs/research/farm-dotnet-live-trial.md`) has landed, but no farm run ran a test, so no farm build time was measured.
-Both faults it found stand in front of this entry, which is why it waits on them:
-`farm-dotnet-exec-denied` (`dotnet` does not start on the farm) and `farm-host-silent-local` (a `shared_build` tier never reaches the farm).
+It found two faults: `dotnet` does not start on the farm (`farm-dotnet-exec-denied`), and a `shared_build` tier never reaches the farm.
+`farm-host-silent-local` has since landed (`3a2f0a419`): a call that asks for the farm now prints why such a tier stays local,
+but a shared build still does not run on the farm.
 The trial's second warm run sent no packages and almost no tree, so the farm already kept both between runs;
 re-measure the build time once a .NET tier runs on the farm before building this.
