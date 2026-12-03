@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "cab27a050816deb7406b1fea147372f9cb92a985",
+  "added_decisions": [
+    {
+      "title": "The real-GitHub test reads Knatte18/lym-test PR #2",
+      "digest": "37ff640d2ee6863a3f928ee58134f5d06e32acb77ddbfe15e375bfb7f4b60648"
+    }
+  ]
+}
