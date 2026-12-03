@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-03T16:40:43.815022203+01:00",
+  "deadline": "2026-12-03T17:10:43.815022203+01:00",
+  "strand_guid": "7dfd3d18978782318a77fb8860679afd",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/fabric-slug-and-broad-tests/_lym/shed/fabric-slug-and-broad-tests/drive-reports/drive-envelope-20261203-164043-f717.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/fabric-slug-and-broad-tests/_lym/shed/fabric-slug-and-broad-tests/drive-reports/drive-report-20261203-164043-8604.md",
+  "snapshot": {
+    "head": "24fdd08eeb43274305f1969886e96c586564188e",
+    "branch": "fabric-slug-and-broad-tests",
+    "dirty": {}
+  }
+}
