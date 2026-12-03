@@ -19,7 +19,7 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 22% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 138% |
-| `B [2]` | 5h 1% used, resets Dec 3 12:30 UTC, read 2m ago, forecast 86% · 7d 12% used, resets Dec 9 16:00 UTC, read 2m ago, forecast 103% |
+| `B [2]` | 5h 1% used, resets Dec 3 12:30 UTC, read 3m ago, forecast 86% · 7d 12% used, resets Dec 9 16:00 UTC, read 3m ago, forecast 103% |
 | Fresh session's account | `A [1]`: no account with a login admits the session, and it ranks first of them though seven_day forecasts 139.4% with the session, over the target of 85%; total 0.52: weekly_spend 0.52 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -139,9 +139,9 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | landing · Finalize | neve | `A [1]` | 14h<br>35m | fabric, shuttle, gate |
+| T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | landing · Finalize | neve | `A [1]` | 14h<br>36m | fabric, shuttle, gate |
 | T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | landing · Finalize | neve | `A [1]` | 38m<br>33m | orch |
-| T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>18h | claude, gate, testkit |
+| T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | Code-Bouncer | neve | `A [1]` | 1d<br>18h | claude, gate, testkit |
 
 ### Ready (3)
 
