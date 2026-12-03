@@ -1,0 +1,17 @@
+{
+  "slug": "fabric-runners-rest",
+  "handle": "T27",
+  "title": "Every verb runs through the runner registry; runRule takes no runner map, and the engine runs git only through gitrepo outside destroy.go and housekeeping.go",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "80ad144288bc809ee1157e04ee1c882d13704403",
+  "landing_time": "2026-12-03T10:49:52Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
