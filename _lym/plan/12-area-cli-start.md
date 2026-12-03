@@ -23,6 +23,7 @@
 - `internal/hubgeom#MakeCreelSocketDir`
 - `internal/hubgeom#CreelSocketPath`
 - `internal/lymtemp#OpenAreaRoot`
+- `internal/lymtemp#Root.NewRun`
 - `internal/areaengine#Supervise`
 - `internal/areaengine#ServeLauncher`
 - `internal/areaengine#CheckWrites`

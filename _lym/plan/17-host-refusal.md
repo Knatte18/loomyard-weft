@@ -26,6 +26,7 @@
 - `internal/reedcli#reedCLI.watchdogCmd`
 - `internal/slackcli#slackCLI.relay`
 - `internal/creelcli#daemonCmd`
+- `internal/shuttleengine/claudeengine#Claude.recordedHubAccountDirs`
 - `plan:internal/areacli_test#TestArea`
 
 **Extends:**
@@ -35,6 +36,7 @@
 - `internal/reedcli/doc.go`
 - `internal/slackcli/doc.go`
 - `internal/creelcli/doc.go`
+- `internal/shuttleengine/claudeengine/doc.go`
 
 **Intent:** D7: while a hub is an area hub, every lym verb run outside the area refuses over it, wherever the hub comes from.
 
@@ -43,8 +45,9 @@
 `TestAreaHubsInLiveLookupAndFind`, tier0, gains a row under 0.05 seconds: a machine-record entry whose hub has an area file and no registry entry is absent from `Live`, and its Bolt shortname record is a link to an unreadable file that no read touches.
 
 `areacli.RootCheck`, the first step of the root pre-run in `cmd/lym/main.go`, ahead of every other root-level step (logger mint and arm, seams, stencil seed) and any `.git` resolution, run also under `go test`:
-it refuses, for every verb, the exempt ones too, a canonical cwd on or under any directory `lyma-<uid>-*` of the system temp directory (an area root, which agents write), naming the way forward: run it from a directory outside every area root;
-then, unless the command path is exempt (`lym area …`, `lym reed attach`, `lym help` and help output, and `lym slack relay` whose exemption card 23 adds for the supervisor-started relay), it walks the canonical cwd's ancestors and refuses when any has a hub key (`areaengine.HubKey`) with `IsAreaHub` true, unless the process runs inside that hub's area.
+when `HostProc().Self()` finds the process outside every area, it refuses, for every verb, the exempt ones too, a canonical cwd on or under any directory `lyma-<uid>-*` of the host system temp directory (an area root, which agents write), naming the way forward: run it from a directory outside every area root.
+That directory is `/tmp` unless the host `TMPDIR` sets another, the directory `AreaRootPath` derives the area root under; inside an area `TMPDIR` names a run directory under the area root (card 6), so lym there, whose cwd may lie under the area root, skips this refusal.
+Then, unless the command path is exempt (`lym area …`, `lym reed attach`, `lym help` and help output), it walks the canonical cwd's ancestors and refuses when any has a hub key (`areaengine.HubKey`) with `IsAreaHub` true, unless the process runs inside that hub's area.
 The refusal names the way forward: run it from a shell window of the hub's server, after `lym area start` from a host shell when no server runs; over a hub whose area file is gone it names `lym area stop` (D2).
 So a directory with its own `.git` nested under an area hub never resolves to a hub of its own outside the check.
 `underAreaHub` is set whenever the canonical cwd lies on or under an area hub, refused or exempt.
@@ -60,7 +63,9 @@ The verbs that take their hub on a flag call `GuardPath` on it before reading an
 machinecli: `deps` gains `isAreaHub func(hubPath string) (bool, error)`, wired to `Records.IsAreaHub`; nil, as a hand-built test `deps` leaves it, reads as no area hub.
 `runStart` and `hubsToSweep` skip each area hub, an entry the registry marks (`Entry.Area`) or whose `isAreaHub` holds, printing a notice that names the hub and the same way forward, so `lym machine start` pulls no area hub's board, starts none of its worktrees and opens none of its workspaces;
 `lookupHub` refuses a shortname resolving to an area hub with the refusal.
-Cross-hub creel already takes an area hub's names from its registry entry alone (the creel part) and is untouched.
+claudeengine: `Claude.recordedHubAccountDirs`, outside an area, leaves out each hub `Records.IsAreaHub` reports, reading nothing under it, so a host Claude engine of another hub reads no account directory under an area hub.
+The hub walks were found by searching every caller of `hubregistry.Open` that reads `Live`, `Lookup` or `Find`: `machinecli/hubs.go`, `slackcli/wiring.go`, `creelcli/hubdirectory.go` and `claudeengine/machineusage.go`; slackcli's and creelcli's take an area hub's names from its area-registry entry (card 22).
+Host creel's geometry of an area hub comes from its area-registry entry (card 22).
 Bound: the refusal covers lym only; D16's docs (card 25) state that no other host program may run git over an area hub.
 
 Tests:
@@ -73,6 +78,7 @@ with the hub's `desktop.machine.yaml` naming a script, `lym reed window <worktre
 run from outside every hub, `lym reed watchdog --hub-path <hub>` and `lym creel daemon --hub-path <hub>` each refuse before reading under the hub, and a standalone verb resolved through `cliwire`'s `Module.ResolveStandalone` with its plan-directory flag naming a directory under the area hub refuses through the guard `lymcwd.resolveCore` calls;
 `lym machine start` run from another hub with the area hub in the registry prints the notice naming the area hub and leaves its prime's `.git` without a `FETCH_HEAD`.
 `TestArea` gains subtests (D7, D2, D8): with the area running, a host lym verb refuses before any other root step and `lym area show` and `lym reed attach` run;
+lym run from a pane with its cwd in a directory under the area root runs;
 with the area file removed while a pane lives, a host lym verb over the hub refuses naming `lym area stop` and the registry keeps the hub's entry; after `lym area stop`, every registry reader drops it and `lym board list` works as on a hub without an area.
 
-**ImpactSummary:** A new first step in the root pre-run and a guard seam in lymcwd's resolver, both inert for hubs with no area file and no registry entry; three flag-taking verbs, reed window and two machine walks gain the same check.
+**ImpactSummary:** A new first step in the root pre-run, whose area-root cwd refusal applies only outside every area, and a guard seam in lymcwd's resolver, both inert for hubs with no area file and no registry entry; three flag-taking verbs, reed window, two machine walks and the Claude engine's hub walk gain the same check.

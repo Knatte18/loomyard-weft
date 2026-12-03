@@ -6,7 +6,7 @@
 - `plan:internal/proc#UnitsWithPrefix` -> `func UnitsWithPrefix(prefix string) ([]string, error)`
 - `plan:internal/proc#AreaCapper` -> `type AreaCapper interface`
 - `plan:internal/proc#InstallAreaCapper` -> `func InstallAreaCapper(capper AreaCapper)`
-- `plan:internal/proc#runAreaCapped` -> `func runAreaCapped(capper AreaCapper, cmd *exec.Cmd, limit int64, kind string, start StartFunc) (treeKilled bool, err error)`
+- `plan:internal/proc#runAreaCapped` -> `func runAreaCapped(capper AreaCapper, cmd *exec.Cmd, limit int64, kind string, start StartFunc) (killed, treeKilled bool, err error)`
 - `plan:internal/proc_test#TestAreaCapper` -> `func TestAreaCapper(t *testing.T)`
 
 **Edit:**
@@ -37,13 +37,15 @@ With a capper installed:
   A `RunScopedVia` limit of 0 passes the caller's own `memory.max` as `ownMemoryLimits` reads it today, so a run from a pane stays under the pane's cap; the supervisor sets the run scope's low CPU weight.
   A refused cap falls back to `runDataLimited`'s `RLIMIT_DATA` as today, releasing the held child after setting the limit.
   After a kill of its command `runAreaCapped` asks `KillScope` with the answered cgroup, in place of `killScope`'s own `cgroup.kill` write, and reads `memory.events` from that cgroup as today for `treeKilled`.
+  It sets `killed` as `runMemoryCapped` sets it, so `RunMemoryCapped` inside an area still reports a command the kernel ended with SIGKILL;
+  `runScopedPlatform` discards `killed`, as its return carries none.
 Without a capper every path is unchanged, so a host with no area and every Windows build behave as before.
 The three `Edit` glyphs name the Linux declarations (`processscope_linux.go`, `memorycap_linux.go`); their Windows twins in `processscope_windows.go` and `memorycap_windows.go` stay as they are, so the area branch is Linux-only.
 Bound: the capper can only ask the supervisor, which checks every pid it is asked about (card 15); `proc` gains no new way to leave a scope.
 
 `TestAreaCapper`, tier1, not parallel since it installs the process-global capper and removes it in cleanup:
 a recording capper that answers the child's own cgroup from `/proc/<pid>/cgroup` writes a marker file inside its `CapMemory` call, and the command is `test -e <marker>`, so the run fails when the release comes before the cap and the command runs before the marker exists (the release follows the cap);
-`RunMemoryCapped` of a command that kills itself with SIGKILL makes the capper see `KillScope` with the cgroup it answered;
+`RunMemoryCapped` of a command that kills itself with SIGKILL reports `killed` and makes the capper see `KillScope` with the cgroup it answered;
 `CapProcessMemory` with the capper installed answers the capper's cgroup and runs no `busctl` (an empty `PATH` in the test's own environment would fail any lookup).
 The real supervisor verbs and the scopes they make are asserted by the tier2 flow test (card 15).
 

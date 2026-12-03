@@ -2,6 +2,7 @@
 
 **Create:**
 - `plan:internal/proc#CapScope` -> `func CapScope(pid int, unit string, limit int64, cpuWeight uint64) (cgroup string, err error)`
+- `plan:internal/proc#LowCPUWeight` -> `const LowCPUWeight uint64 = 1`
 - `plan:internal/areaengine#supervisor.capMemory` -> `func (s *supervisor) capMemory(peer Peer, req Request) Answer`
 - `plan:internal/areaengine#supervisor.killScope` -> `func (s *supervisor) killScope(peer Peer, req Request) Answer`
 - `plan:internal/areaengine#InsideCapper` -> `type InsideCapper struct`
@@ -28,6 +29,7 @@
 **Intent:** D9's `cap-memory` and `kill-scope` verbs, and their client installed in every lym process inside an area.
 
 `proc.CapScope` is the host-side scope maker the verb uses: `busctl` `StartTransientUnit` for `pid` with `MemoryMax=limit`, `MemorySwapMax=0`, `OOMPolicy=continue`, and `CPUWeight=cpuWeight` when it is above 0, waiting for the pid's cgroup as `capProcessMemoryPlatform` does; it answers the cgroup path.
+`LowCPUWeight` is the CPU weight of a scope that yields the CPU, and proc's unexported `scopeCPUWeight`, the string `systemd-run` takes, is derived from it, so the two never drift.
 
 `supervisor.capMemory` takes a pid, a limit and a kind, `pane` or `run`. Before anything else it opens a pidfd for the pid (`pidfd_open`), so the checks and the move name one process; then it refuses unless all hold:
 the pid carries a seccomp filter (`Seccomp_filters` 1 or more);
@@ -35,7 +37,7 @@ it descends from the supervisor (the parent chain read from `/proc/<pid>/stat` r
 and it is either a process in the supervisor's scope other than the launcher and the tmux server (the launcher's pid it holds; the server's from its socket's `SO_PEERCRED`), or a process in a pane or run scope of the area, never one in an attach scope.
 So the launcher, the server, the supervisor's host-side children (the relay among them), the operator's attach clients and their commands are refused (D9's bound).
 `Proc.CapAdmission` is that judge over `p.Root`, the pidfd's liveness checked by the verb around it, so it reads a recorded proc tree in its test; each refusal names the check that failed.
-It then makes `lym-area-<hub key>-<kind>-<pid>.scope` through `CapScope`, with `scopeCPUWeight`'s low weight for a `run`, records the scope in the supervisor record, and answers its cgroup path.
+It then makes `lym-area-<hub key>-<kind>-<pid>.scope` through `CapScope`, passing `proc.LowCPUWeight` for a `run` and 0 for a `pane`, records the scope in the supervisor record, and answers its cgroup path.
 It sets only those properties and starts no process, so no agent gains a bus call through it.
 `supervisor.killScope` takes a cgroup path and writes `1` to its `cgroup.kill` only when the record lists it as a pane or run scope, never the supervisor's scope or an attach scope.
 `supervisor.handle` routes both verbs.

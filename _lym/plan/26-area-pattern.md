@@ -28,7 +28,7 @@ Both rule texts are under `pattern.MaxEntryTextChars` (280), and the overview st
 
 `pattern/PATTERN-child-processes.md`, per D17:
 the Run process owner section's sentence that the relay sits under `runproc.HubOwner` gains that an area hub's relay is the supervisor's child, registers no record and ends through the `slack-relay` verb;
-its `EndProcess` bullet gains `lym area stop`, which ends through it the hub's host lym processes no record names;
+its `EndProcess` bullet gains `lym area stop`, which ends through it the hub's host lym processes no record names, and `lym reed attach`'s area branch, which ends through it the attach child and what it can still name in a scope it failed to stop;
 it gains that a stop of an area scope, like `kill-scope`, ends only leftovers no `runproc` end verb reached;
 its Reap children paragraph, which rests reaping a released process on no lym process being a child subreaper, names the area supervisor as the one subreaper and says it reaps the orphans it adopts.
 (Card 10 added `EndListed` to its end verbs.)

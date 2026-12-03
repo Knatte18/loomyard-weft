@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -47,9 +47,10 @@ With no area file every path behaves as today.
 
 - **Decision:** `areaengine` imports `proc`, `lymcwd`, `reedengine`, `logger` and `state` (its current dependency set), so `proc` and `lymcwd` cannot import it:
   `proc` gets an installable `AreaCapper` (card 9) and `lymcwd` an installable hub guard (card 17), both installed by `cmd/lym`'s root pre-run.
-  `areacli` imports `areaengine`, `hubregistry`, `hubgeom`, `reedengine`, `lymtemp`, `proc` and `runproc`, and never a `*cli` package;
+  `areacli` imports `areaengine`, `hubregistry`, `hubgeom`, `slackengine`, `reedengine`, `lymtemp`, `proc` and `runproc`, and never a `*cli` package;
   `reedcli`, `creelcli`, `slackcli` and `machinecli` import `areacli`, and `lym area slack-setup` is mounted from `slackcli` by `cmd/lym` (card 22).
-  `hubgeom`, `githubclient`, `slackengine`, `battenshed` and the two engines import `areaengine` directly.
+  `hubgeom`, `slackengine`, `creelengine`, `orchengine` and the two engines import `areaengine` directly;
+  `githubclient` and `battenshed` take the inside answer through seams that `cmd/lym` and `battencli` set (cards 21, 24).
 - **Rationale:** no import cycle, and each seam's production value is set in one place.
 - **Applies to:** cards 9, 12, 14 to 24
 
@@ -73,17 +74,20 @@ With no area file every path behaves as today.
 
 - **Decision:** cards also change `internal/lymdirs` (one name constant, `PATTERN-lym-files`: names only via `lymdirs`) and `internal/lymcwd` (the guard seam in its resolver, `PATTERN-cwd-resolution`: only `lymcwd` resolves a cwd).
   `internal/dobbyengine` is not changed: dobby's spawn refusal sits in `hubgeom.DobbyStart`, which wires its spawn.
-  Card 22 also changes `internal/creelengine`, whose socket dials D3's symlink rule binds for host creel daemons, and card 24 `internal/battencli`, which wires the Land row's deps.
+  Card 22 also changes `internal/creelengine`, whose socket dials D3's symlink rule binds for host creel daemons, and `internal/configengine`, whose `Dirs` gains the opener the relay's config read goes through (`PATTERN-config-layers`: only `configengine` reads layer files);
+  card 23 changes `internal/beamcli` and `internal/orchengine`, whose presence reads go through the `slack-relay` verb inside an area;
+  card 24 changes `internal/battencli`, which wires the Land row's deps.
 - **Rationale:** the PATTERN entries bind where the change lands; the record's package list names the part's reach.
-- **Applies to:** cards 2, 17, 18, 22, 24
+- **Applies to:** cards 2, 17, 18, 22, 23, 24
 
 ### Decision: tests
 
 - **Decision:** pure cores are tier0; spawns of a built lym are tier1; everything that needs a real Landlock ABI 9 kernel, a real user bus and tmux is one broad tier2 test, `internal/areacli_test#TestArea` (created on card 13, widened by cards 14 to 17, 21 and 23), skipping with a message naming the missing ABI 9 or user bus, as the Constraints admit;
   the tier1 `internal/areacli_test#TestAreaCLI` (card 12, widened by cards 13 and 23) and `cmd/lym#TestAreaHubRefusal` (card 17) cover what needs no ABI 9 kernel;
   D10's real sessions are one tier3 test (card 20).
-  The spawn-site refusals (card 18) and reed's outside boot branch (card 14) are fail-loud wiring guards behind D7's refusal, with no reaching test.
-  The tier0 estimates sum to about 2.7 seconds of the 60-second budget: cards 1 (0.1), 2 (0.15), 3 (0.3), 4 (0.05), 5 (0.2), 6 (0.1), 7 (0.5), 8 (0.3), 10 (0.05), 11 (0.1), 15 (0.1), 16 (0.05), 17 (0.1), 19 (0.2), 20 (0.1), 21 (0.05), 22 (0.1), 23 (0.05), 24 (0.05).
+  Dobby's spawn refusal (card 18) and reed's outside boot branch (card 14) are fail-loud wiring guards behind D7's refusal, with no reaching test;
+  the creel daemon's spawn refusal (card 18) is a guard behind `hubDirectory.Startable` and D7's refusal that another hub's outbound worker reaches only for an area hub no registry entry lists yet or while the records cannot be opened, with no reaching test.
+  The tier0 estimates sum to about 2.6 seconds of the 60-second budget: cards 1 (0.05), 2 (0.15), 3 (0.3), 4 (0.05), 5 (0.2), 6 (0.1), 7 (0.5), 8 (0.3), 10 (0.05), 11 (0.1), 15 (0.1), 16 (0.05), 17 (0.1), 19 (0.2), 20 (0.1), 21 (0.05), 22 (0.1), 23 (0.05), 24 (0.05).
 - **Applies to:** all cards
 
 ### Decision: what Stage 1 leaves to the host-exit part
