@@ -1,6 +1,6 @@
 # The engine's comments keep only contract and reason, doc.go documents the package, and PATTERN-fabric-core and PATTERN-gitrepo-client-boundary follow the design
 
-`fabric-engine-comment-cut` · Task · enhancement, fabric, pattern · starting · Open-IDE
+`fabric-engine-comment-cut` · Task · enhancement, fabric, pattern · running · Darn-Write
 
 Decision record: [Sketch](decision-fabric-engine-comment-cut.md)
 
