@@ -1,0 +1,18 @@
+---
+round: 1
+focus:
+  - "internal/farmlisten/provision.go CallerToolchain and its callers (cmd/lymfarm, listener start): which directory and environment do `dotnet --version`, `dotnet --list-sdks` and `go env` run in, and is the SDK provisioned the one the hub's worktrees' tier runs select, global.json included?"
+  - "internal/farmlisten/provision.go writeToolchainRoot and the .NET distribution it sends: does the filtered stream hold everything the sent SDK needs to run on the farm (host, runtimes, packs, workloads), and does the root derived from `--list-sdks` hold on the install layouts and links a Linux hub has?"
+  - "internal/farmlisten/dependencies.go worktreePackages: is every package a .NET run's offline restore and test needs named (assets files, lock files, download dependencies, SDK-implicit packs, version spellings against global packages folder names), and which unreadable, stale or foreign file in the walk turns into a failed or wrongly refused farm run?"
+  - "NuGet cache install, hit test and trim across internal/farmwire/dependency.go, internal/farmserve/dependencies.go, dotnet.go and trim.go: can a concurrent run or a trim ever see or leave a partial package that still counts as held, and can a caller-sent name or mode write outside the cache or over another run's content?"
+  - "internal/farmserve/dotnet.go runSettings with runner.go, launch.go, namespace_linux.go and ramroot.go: under a fresh tree, a RAM root and loopback-only network, can `dotnet restore`, build and test run, and does any setting or writable path leak between runs? Check that Go runs keep their previous environment and caches."
+  - "The vstest route to the farm in internal/gatecli (farmroute.go, farmchoice.go, farmattempt.go) and the runner that counts it: do command building, test counting, scoping, results, shared-build and fallback paths that assumed go-json behave correctly for a vstest tier, and does farmLanguage give the right language for each scoper and counter combination?"
+  - "Protocol and compatibility across internal/farmwire, farmserve/update.go and connection.go, farmlisten socket and state: with ProtocolVersion bumped, do the frozen handshake, stored pairings, handoffs, on-disk records, the existing Go toolchain directory and an older farm or hub still work through to an update? Compare this with the Merge danger door and blast radius."
+  - "internal/farmserve/provision.go toolchain store per language: are version validation, partial or failed receipt, re-provisioning, concurrent hubs of different languages and eviction handled, including a toolchain the farm reports as held in Hello but cannot run?"
+  - "The robustness changes in internal/gaterun/child.go, internal/farmserve/update.go, runner.go and the commands process launch: does the leftover sweep and process cap still match every process it must kill under the new marker, and are the retry and marker removal correct on failure paths?"
+  - "Tests deleted, renamed or split in internal/farmserve, farmlisten, farmwire and gatecli, and the changed update and disk-view tests: is any assertion present at the review base removed or widened without an equal holder or a Loosened-Check trailer, and do the changed tests still check what their names say?"
+  - "The amended board entry against the diff and docs/gate-farm.md, docs/overview.md, package docs, PATTERN-gate-farm and the change description: is each in-scope item (protocol bump, language seam, .NET provision, NuGet cache, run env, per-tier farm: false) delivered, is the warm working tree left out, and does each claim match the code?"
+---
+
+Seed pass over a decision-record-only answer key.
+The entries point at the .NET paths first, since the change description states they ran only in unit tests.
