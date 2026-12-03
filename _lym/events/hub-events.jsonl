@@ -169,3 +169,4 @@
 {"time":"2026-12-03T15:39:46.213541086Z","id":"07c1312f4ad68726","machine":"neve","actor":"ly:DOBBY","slug":"readme-public-machine-details","kind":"landing","what":"readme-public-machine-details: landed as 455708bbf678","why":""}
 {"time":"2026-12-03T15:41:41.515268953Z","id":"5374b4c089dd32c6","machine":"neve","actor":"ly:orch","handle":"B1","slug":"seedchild-named-module-overrides","kind":"board-write","what":"created B1 seedchild-named-module-overrides (note)","why":""}
 {"time":"2026-12-03T15:41:42.118456091Z","id":"513e7245b39cf0e7","machine":"neve","actor":"arbiter","slug":"fabric-slug-and-broad-tests","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
+{"time":"2026-12-03T15:41:42.145889506Z","id":"69f65022f7fe5085","machine":"neve","actor":"parent","slug":"fabric-slug-and-broad-tests","kind":"settle","what":"driver hand-back at awaiting of Code-Bouncer: the arbiter handed the stop on","why":""}
