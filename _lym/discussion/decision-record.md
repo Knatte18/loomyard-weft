@@ -47,6 +47,12 @@ Decision: Do the non-farm cut now, without the after runs. When the orch tells y
 
 Rationale: The before run shows the farm tests decide the package time (56.6 s and 52.0 s against at most 14.8 s for any other test), so a cut without them would barely move the median the task is for; farm-language-seam is past its review and near landing.
 
+### Added after Discussion (parent, 2026-12-03): One non-timing gate run before the after runs
+
+Decision: The run may take one non-timing run, lym gate test --tier 1 ./internal/gatecli --host local, with up to two fix-and-rerun rounds, to shake out the new flows before the after runs.
+
+Rationale: The new flows have not run yet; finding a failure before the timing runs avoids wasting them.
+
 ## Constraints
 
 ## Auto-mode assumptions
