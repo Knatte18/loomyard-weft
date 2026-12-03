@@ -546,7 +546,7 @@
       "isolated": false,
       "brief": "4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on",
       "body": "## Seen (2026-12-03)\n\nAn arbiter that chose `lym loom circling accept` or `continue` was refused with\n\"the caller is the run's arbiter, but no arbiter attempt holds the stop at Code-Bouncer, so the run's parent holds it\",\nand handed the stop on.\nFour runs on this hub: `gate-tier-local-only`, `account-pick-admission` (round 1), `pacing-five-hour-only`\nand `septim-ssh-shortcut`, each within its attempt's 30-minute deadline.\nEvery verb an arbiter tried after 2026-12-02 19:38 local time in the 40 newest landed runs was refused this way.\nThe refusal came with `8a6906214`; `settlerRefusal` in `internal/loomcli/circling.go` reads the arbiter in-flight marker.\nThe cause is not traced.\n\nReport: `docs/research/stop-classes-remeasure.md`.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-03T10:46:52Z",
       "revised": "2026-12-03T11:48:11Z",
       "released": "2026-12-03T11:48:12Z",
