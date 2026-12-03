@@ -1,43 +1,38 @@
-# Board README shows the farm as on or off and no account usage
+# Board README: drop the farm address and account usage
 
-The hub settings table in the board README showed this machine's farm listener address,
-such as `on, listening at 0.0.0.0:45027`, and a block of rows for each registered account:
-its usage per window, reset times, any usage-limit block, the account a fresh session would take, and account warnings.
-The README is pushed to the Bolt remote, which may be a public GitHub repository,
-so the table now holds nothing that describes one machine's setup.
+The board README is pushed to the Bolt remote, which can be a public repository.
+Its hub settings table showed rows that describe one machine:
+the farm's listen address and port (`on, listening at 0.0.0.0:45027`) and every registered account's usage with its reset times.
+The README now renders neither.
 
-## Behaviour changes
+## What changes
 
-- The farm row reads `on` or `off`.
-  It no longer names the listener address, and an enabled farm with no listener paired also reads `on`.
-- The hub settings table has no account rows: no usage lines, no fresh session's account row and no account warning rows.
-  Account usage still shows in a beam's window and in `lym beam status`, which stay on the machine.
+- The Farm row reads `on` or `off` alone.
+  `hubgeom.farmText` no longer appends this machine's listener, and the "no listener paired" variant is gone with it.
+- The hub settings table drops its account rows:
+  each account's usage lines, the row naming the account a fresh session gets, and the warning rows.
+- `boardengine` loses the types and code that fed those rows:
+  `HubSettings.Accounts`, `HubAccounts`, `HubAccount.Name`, the account row labels, `noAccountText` and `boardView.accountRows`.
+  `hubgeom.readAccounts` goes too, so `BeamModes` no longer reads the accounts.
+- `AccountUsageLines` and `hubgeom.ReadAccountOverview` stay.
+  The accounts block of a beam's window and `lym beam status` still uses them, so account usage remains visible on the machine.
+- `docs/overview.md`, `docs/reference/claude-accounts.md` and the `boardengine` and `hubgeom` package docs describe the README without these rows.
+  The accounts reference now places the accounts block in a beam's window and `lym beam status` only.
 
 ## Design decisions
 
-- The rows were weighed one by one, and only those that describe one machine's setup were dropped.
-  - The `As read on <machine>.` line stays.
-    The machine name is already in the pushed board data as each entry's owner machine,
-    and it tells a reader whose machine-layer values the table shows, such as a window placement set by the machine.
-  - The entry tables' Account column stays.
-    It shows a running task's account letter and number, not usage or reset times.
-  - Gate slots, the intake row, the default recipe and the default run profiles are hub settings, so they stay.
-- The README is always treated as possibly public.
-  Nothing in the repository records whether the Bolt remote is public, so no setting switches the rows back on.
-- `HubSettings.Accounts`, the `HubAccounts` type and hubgeom's `readAccounts` are deleted, since nothing else reads them.
-  `AccountUsageLines`, `HubAccount` and `HubAccountWindow` stay in `boardengine`, because the beam window's account block uses them.
-
-## Tests
-
-- `TestBeamModes` now enables the farm in the hub's gate file and pairs a listener at `0.0.0.0:45027` in the machine file.
-  It expects the farm to read as `on`, and it no longer expects any account data in the hub settings.
-  On the code before this change, the farm read as `on, listening at 0.0.0.0:45027`.
-- `TestBeamModes_AFailedReadCostsItsOwnValue` drops its account expectation in the same way.
+- The README keeps the machine name row and the per-beam account columns.
+  The machine name is a plain label.
+  The Account and Tasks' account columns show configured letters and their source, not usage.
+- The rows are deleted, with no setting to bring them back.
 
 ## To check by hand
 
-- Earlier commits on the Bolt remote still hold READMEs with the farm address and the account usage.
-  This change stops new renders from adding them; it does not rewrite that history.
+- `docs/reference/claude-accounts.md` and `docs/overview.md` carried account rows the README no longer has.
+  Both were rewritten in this change; confirm no other passage still describes account rows in the README.
+- The previous README, with the address and the account usage, is already in the history of any Bolt remote it was pushed to.
+  This change does not rewrite that history.
+  Decide whether the public remote's history needs purging.
 
 ## Merge danger
 
