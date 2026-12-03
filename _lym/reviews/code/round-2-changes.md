@@ -1,0 +1,16 @@
+docs/overview.md
+internal/fabriccli/doc.go
+internal/fabriccli/fabric.go
+internal/fabriccli/removefields_test.go
+internal/fabriccore/removal.go
+internal/fabriccore/removal_test.go
+internal/fabriccore/teardownjob.go
+internal/fabricengine/broadguards_test.go
+internal/fabricengine/broadmerge_test.go
+internal/fabricengine/destroy.go
+internal/fabricengine/pendingteardown.go
+internal/fabriclayout/origintypes.go
+internal/fabriclayout/verbresults.go
+internal/pairteardown/originseams.go
+internal/runpusher/parent.go
+internal/runpusher/parentseams.go
