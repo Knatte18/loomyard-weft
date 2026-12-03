@@ -177,7 +177,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/pacing-five-hour-only/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-03T08:19:14Z",
-      "started_at": "2026-12-03T08:18:41Z"
+      "started_at": "2026-12-03T08:18:41Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261203T081915.063833627Z-1"
     }
   ],
   "product": {

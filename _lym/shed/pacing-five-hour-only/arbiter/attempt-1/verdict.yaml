@@ -1,0 +1,27 @@
+verdict: hand-on
+reason: |-
+  The round-1 escalation has cause `decision` and one decision finding, F2 (MEDIUM): an account whose seven-day reading is already at 100 %, with no recorded usage-limit block, is still admitted.
+  The board entry's "Operator decision (2026-12-03)" settles F2 as the reviewer's choice (a), accept the gap.
+  Its Work section says "Admission checks the five-hour window only; the seven-day window stays out of admission (it may still weigh in the order)", and the operator decision says "the weekly forecast never refuses a session".
+  Choice (b) would add a seven-day check to admission, which that text rules out.
+  docs/reference/claude-accounts.md (Admission) and doc.go already state the rule: "The seven-day window refuses no session".
+  So F2 needs no fix and nothing to rule in scope.
+  The task's scope is closed, so no decision entry can be recorded.
+  The round holds no BLOCKING finding and no red live gate.
+  The judge's verdict was CONTINUE because of F1, a design-class finding whose fix the fixer made differently from the one proposed (commit 37ff193d1), and no review has checked it yet.
+  So I chose a plain continue below the hard cap, so that round 2 re-reviews the F1, F3, F4 and F5 fixes.
+  The continue verb refused, so per the rules I hand the stop on:
+  {"error":"loom: circling continue: the caller is the run's arbiter, but no arbiter attempt holds the stop at Code-Bouncer, so the run's parent holds it; way forward: hand the stop on in your verdict, quoting this refusal","ok":false}
+  I made no commit and no other change.
+verbs:
+  - |-
+    lym loom circling continue pacing-five-hour-only
+question: |-
+  Round 1 of Code-Review escalated with cause `decision` on F2: an account whose seven-day window already reads 100 %, with no recorded usage-limit block, is still admitted.
+  My arbiter's continue was refused with "the caller is the run's arbiter, but no arbiter attempt holds the stop at Code-Bouncer, so the run's parent holds it", so the stop is yours.
+  My reading: the board entry's "Operator decision (2026-12-03)" settles F2 as choice (a), accept the gap, because its Work section says "Admission checks the five-hour window only; the seven-day window stays out of admission".
+  The docs (docs/reference/claude-accounts.md Admission, doc.go) already say the seven-day window refuses no session, so F2 needs no fix and no --in-scope ruling.
+  There is no BLOCKING finding and no red gate.
+  F1's fix was made differently from the one proposed (commit 37ff193d1) and has not been reviewed yet.
+  Will you run `lym loom circling continue pacing-five-hour-only` (no --in-scope) so round 2 re-reviews the fixes, and then `lym loom resume`?
+  If the round-2 review raises F2 again, should it be filed as a board note for a new task that refuses a reached weekly limit, rather than handled in this task?
