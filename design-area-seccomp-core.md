@@ -1,6 +1,6 @@
 # Stage 1 of the closed area: supervisor, Landlock ABI 9 ruleset and socket grants, attach client and the in-area engines, token and relay
 
-`area-seccomp-core` · Task · feature, reed, shuttle, claude, codex, creel, dobby, slack, process, cwd, git, cli, docs, pattern, batten · running · Dependency-Await
+`area-seccomp-core` · Task · feature, reed, shuttle, claude, codex, creel, dobby, slack, process, cwd, git, cli, docs, pattern, batten · running · Weave · Weaver
 
 Decision record: [Sketch](decision-area-seccomp-core.md)
 
