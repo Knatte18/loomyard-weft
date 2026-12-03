@@ -153,7 +153,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Finalize reruns a leaked-process failure and its spent-attempts halt names what happened** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 40m<br>34m | landing, gate |
 | T4 | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) | darn · light | landing · Finalize | neve | `B [2]` | 40m<br>35m | board, claude |
-| T5 | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) | darn · light | landing · Finalize | neve | `A [1]` | 40m<br>34m | drift |
+| T5 | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) | darn · light | landing · Finalize | neve | `A [1]` | 40m<br>35m | drift |
 | T6 | **Study: wall time Weaver would save by running batches in parallel**<br>• Measure from landed Weaver runs the serial batch time against the batch-level and card-level critical paths | [`weaver-parallel-study`](design-weaver-parallel-study.md) | darn · docs | starting · Worktree-Create | neve |  | 0m<br>0m | weaver |
 
 ### Layer A (1)
@@ -186,4 +186,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) |  | 57m<br>57m | claude, shuttle |
+| F1 |  | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) |  | 58m<br>58m | claude, shuttle |
