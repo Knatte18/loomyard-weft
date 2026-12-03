@@ -1,6 +1,6 @@
 # The --host farm stays-local notice: claim matches code, line tested
 
-`stays-local-claim-and-test` · Task · bug, gate, farm · running · Describe
+`stays-local-claim-and-test` · Task · bug, gate, farm · landing · Finalize
 
 ## Seen (2026-12-03, landing of farm-host-silent-local)
 
