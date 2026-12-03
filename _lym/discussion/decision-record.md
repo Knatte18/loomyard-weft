@@ -80,6 +80,12 @@ Decision: Run a fresh one-shot attempt for status-line-row-kind with the working
 
 Rationale: All three measured attempts must have the same means to test, or the comparison across tasks is not like for like; one more six-minute attempt costs little.
 
+### Added after Discussion (parent, 2026-12-03): Follow-up measurement call without internal/reedcli
+
+Decision: Granted: one follow-up call over task 3's one-shot packages minus internal/reedcli, counted against the rerun allowance (9 of 15 after it). For hidden-test call 9, find non-compiling packages first with go vet on named packages, run the call on the rest and count the non-compiling ones as failed; no extra call.
+
+Rationale: Measurement call 7 stopped at reedcli's vet error, leaving 13 packages without a figure; the report needs per-package figures, and a package that no longer compiles is itself a result to report as failed.
+
 ## Constraints
 
 ## Auto-mode assumptions
