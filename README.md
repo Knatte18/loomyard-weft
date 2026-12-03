@@ -18,10 +18,8 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent |
-|  | 7d 43% · read 0m ago · forecast 57% · resets in 5d 22h (Dec 9 13:00 UTC) |
-| `B [2]` | 5h 40% · read 0m ago · forecast 89% · resets in 2h 33m (Dec 3 17:30 UTC) |
-|  | 7d 30% · read 0m ago · forecast 46% · resets in 6d 1h (Dec 9 16:00 UTC) |
+| `A [1]` | 5h absent · 7d 43% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 57% |
+| `B [2]` | 5h 40% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 89% · 7d 30% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 46% |
 | Fresh session's account | `A [1]`: admits the session; total 0.4: weekly_spend 0.4 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -37,7 +35,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | darn | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | farm, dotnet, testkit |
+| T15 | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | darn | Code-Bouncer | neve | `A [1]` | 1h<br>1h | farm, dotnet, testkit |
 
 ### Research (1)
 
@@ -97,7 +95,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | Darn-Write | neve |  | 55m<br>13m | reed, termwindow |
+| T1 | **A window opened with placement next stays on the active desktop** | [`kwin-window-not-placed`](design-kwin-window-not-placed.md) | darn | Darn-Write | neve | `A [1]` | 55m<br>13m | reed, termwindow |
 | T17 | **hubreconcile and farmlisten: broad flow tests in place of narrow ones** | [`broad-tests-reconcile-farm`](design-broad-tests-reconcile-farm.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>1h | testkit, reconcile, farm |
 
 ### Research (2)
