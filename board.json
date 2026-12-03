@@ -536,7 +536,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, landing gate of seedchild-named-module-overrides)\n\n`internal/loomcli` `TestRecordSeedStuck_ResumeRunsDiscussion/Tapestry` failed, then passed on a second run of the same head.\n\n## Idea\n\nFind the timing the subtest depends on and make it deterministic.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-03T18:15:01Z",
       "revised": "2026-12-03T18:26:22Z",
       "released": "2026-12-03T18:23:43Z",
