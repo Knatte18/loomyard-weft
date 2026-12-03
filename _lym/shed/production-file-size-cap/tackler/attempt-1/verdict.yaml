@@ -1,0 +1,3 @@
+verdict: escalate
+reason: >-
+  The stop is a producer error at Run-Shed: the inner shed run's loom driver did not take its driver lock, and the error points to driver.log in the task worktree (/home/knatte/Code/loomyard-LYMHUB/production-file-size-cap/.lym/loom/driver.log) for why the driver exited. That file is outside the read scope this tackler has, so the cause cannot be named from what was read. The error's own way forward (lym loom start) is a run-changing verb this tackler may not run, and a plain resume would likely repeat the same failure without the driver's exit reason. A stronger agent or the run's parent should read that driver.log and judge the cause. See case-brief.md in this directory.

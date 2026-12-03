@@ -1,0 +1,21 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Run-Shed",
+    "history_length": 5,
+    "state": "failed"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-03T12:15:53.393101298+01:00",
+  "deadline": "2026-12-03T12:45:53.393101298+01:00",
+  "strand_guid": "",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/production-file-size-cap/drive-reports/drive-envelope-20261203-121510-5c0d.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/production-file-size-cap/drive-reports/drive-report-20261203-121553-27eb.md",
+  "case_brief_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/production-file-size-cap/tackler/attempt-1/case-brief.md",
+  "snapshot": {
+    "head": "9953f62caaf39b65081fb241e376e77b89c72ed1",
+    "branch": "production-file-size-cap",
+    "dirty": {}
+  }
+}

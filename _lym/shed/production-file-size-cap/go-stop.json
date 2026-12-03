@@ -1,0 +1,14 @@
+{
+  "stop": {
+    "id": "20261203T111510.710025962Z-1",
+    "stop_key": {
+      "current_producer": "Run-Shed",
+      "history_length": 5,
+      "state": "failed"
+    },
+    "class": "unnamed",
+    "facts": {}
+  },
+  "open": true,
+  "opened": 1
+}
