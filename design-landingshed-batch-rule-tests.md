@@ -1,17 +1,19 @@
-# Tier0 table tests for the landing batch rules
+# Tier0 table tests for the landing batch take and bisect rules
 
 `landingshed-batch-rule-tests` · Note · enhancement, landing
 
 ## Seen (2026-12-03, broad-tests-loomcli's timing and its Code-Bouncer round 1, finding F3)
 
-The landing batch's take, judge and bisect rules in `internal/landingshed` have no tier0 table tests.
-Only loomcli's tier1 flows reach them, so a change to those rules is checked only through slow end-to-end runs.
+The landing batch's take and bisect rules in `internal/landingshed` (`takeBatch`, `batchMember.stands`, `bisectBatch`)
+have no tier0 table tests and still mix reads with decisions.
 broad-tests-loomcli deferred moving them out; the orch accepted the deferral and points here.
+
+The judge rule is built: broad-tests-loomcli (`fdc4b4775`) split `memberMayLand` out of `judgeMember`,
+with a tier0 table test of its causes in `finalize_batch_test.go`.
+It also left no test that runs a batch in which only one member is left out,
+to show that its cause alone does not stop the others landing.
 
 ## Idea
 
-Move `judgeMember`'s ordered checks into a pure function over a snapshot of their reads in `internal/landingshed`:
-fixer change, reconcile entry states and fast-forward branch, parent owner, land blockers, owned elsewhere,
-GitHub on disk and the pull-request decision.
-Test it at tier0 with table rows per cause, the leave-out causes included, and do the same for the take and bisect rules.
+Move the take and bisect rules into pure functions in `internal/landingshed` and test them at tier0 with table rows.
 Keep loomcli's batch as the one flow test.
