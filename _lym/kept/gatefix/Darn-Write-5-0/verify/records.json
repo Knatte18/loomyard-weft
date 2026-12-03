@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "837e391a1d87093bb47bf5ffe90bd461",
+    "sessionId": "b0fdcd8c-fc4d-405d-b967-7e9b6874d44e",
+    "engine": "claude",
+    "spawnedAt": "2026-12-03T08:16:58Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/landing-halt-fixes/.lym/shuttle/1cc639ae14f999e7adca720754372775",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/landing-halt-fixes/.lym/shuttle/1cc639ae14f999e7adca720754372775/events.jsonl",
+    "eventsOffset": 2095,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/landing-halt-fixes/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/landing-halt-fixes/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-03T08:18:15Z",
+    "verdict": "handed-back"
+  }
+]
