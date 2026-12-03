@@ -25,6 +25,12 @@ A second window of a worktree that already has one open is a case the fix covers
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): Window placement read above the task worktree
+
+Decision: Option A: for a task, note or project entry, beam.window_placement is read from its board entry's run_settings and the places above it, never from its worktree's own beam.yaml, as the account keys already are. Existing worktrees are repaired too. lym config beam --set window_placement in a task worktree stops counting, and its way-forward text names run_settings.
+
+Rationale: A worktree's forked beam.yaml froze the prime's old value, so a setting changed on the prime never reached a running task's windows; reading from above fixes existing worktrees as well, and matches how the account keys resolve.
+
 ## Constraints
 
 ## Auto-mode assumptions
