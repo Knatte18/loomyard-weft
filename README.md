@@ -13,12 +13,12 @@ As read on `neve`.
 
 | Hub setting | Value |
 | --- | --- |
-| Gate slots | not read |
-| Farm | not read |
+| Gate slots | `2` |
+| Farm | on, listening at 0.0.0.0:45027 |
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 26% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 35% |
+| `A [1]` | 5h absent · 7d 26% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 27% |
 | `B [2]` | 5h 55% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 96% · 7d 19% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 30% |
 | Fresh session's account | `A [1]`: admits the session; total 0.5: weekly_spend 0.5 × 1, window_room 0 × 1 |
 
@@ -66,7 +66,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **Every verb runs through the runner registry; runRule takes no runner map, and the engine runs git only through gitrepo outside destroy.go and housekeeping.go** | [`fabric-runners-rest`](design-fabric-runners-rest.md)<br>[Sketch](decision-fabric-runners-rest.md) | darn · solid | halted · Darn-Write | neve | `B [2]` | 1d<br>2h | fabric |
+| T27 | **Every verb runs through the runner registry; runRule takes no runner map, and the engine runs git only through gitrepo outside destroy.go and housekeeping.go** | [`fabric-runners-rest`](design-fabric-runners-rest.md)<br>[Sketch](decision-fabric-runners-rest.md) | darn · solid | Darn-Write | neve | `B [2]` | 1d<br>2h | fabric |
 
 ### Layer A (1)
 
@@ -140,7 +140,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) |  | 2h<br>2h | orch, shuttle |
 | B2 |  | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) |  | 1h<br>13m | dobby, fabric |
-| B3 |  | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) |  | 12m<br>12m | config, workspaces |
+| B3 |  | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) |  | 13m<br>13m | config, workspaces |
 
 ### Enhancements (6)
 
