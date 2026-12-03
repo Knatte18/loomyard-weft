@@ -1,6 +1,6 @@
 # Arbiter circling verbs are refused: no attempt holds the stop
 
-`arbiter-verbs-refused-no-hold` · Task · bug, arbiter, loom · running · Code-Bouncer
+`arbiter-verbs-refused-no-hold` · Task · bug, arbiter, loom · halted · Code-Bouncer
 
 ## Seen (2026-12-03)
 
