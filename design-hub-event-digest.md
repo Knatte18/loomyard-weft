@@ -1,6 +1,6 @@
 # lym report digest renders a span of the hub event record as a short summary grouped by entry
 
-`hub-event-digest` · Task · feature, report · landing · Finalize
+`hub-event-digest` · Task · feature, report · done
 
 Decision record: [Sketch](decision-hub-event-digest.md)
 
