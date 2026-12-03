@@ -1,6 +1,6 @@
 # Study: halts per landed run on the current build
 
-`stop-classes-remeasure` · Task · research, batten, arbiter · running · Darn-Write
+`stop-classes-remeasure` · Task · research, batten, arbiter · running · Drift-Recheck
 
 ## Seen (2026-12-03)
 
