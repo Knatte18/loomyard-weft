@@ -29,6 +29,7 @@ Sources:
 | `.claude/settings.local.json` | lym | `lym-prompt-suggestion-off` | `promptSuggestionEnabled` |
 | `.claude/settings.local.json` | derived | `lym-agent-defaults` | `effortLevel`, `env` |
 | `.claude/skills/board-policy/SKILL.md` | lym | `lym-board-policy` | What it covers |
+| `.claude/skills/board-policy/SKILL.md` | **repo** | `motif-threshold` | Propose a motif only when the work is expected to split into three or more tasks, or when its design needs a Discussion with the operator; |
 | System prompt of every orch session | lym | `lym-glossary` | lym's glossary |
 | System prompt of every orch session | **repo** | `orch-rules` | Orch rules for the loomyard hub |
 | System prompt of every orch session | **repo** | `orch-operator-rules` | The operator's standing rules |
@@ -244,6 +245,15 @@ What heddle merges in, with the entry that sets each key:
 ## `.claude/skills/board-policy/SKILL.md`
 
 Rendered at every worktree's anchor as the `board-policy` skill, which a session loads by that name.
+
+### From this repository
+
+#### `motif-threshold`
+
+```markdown
+Propose a motif only when the work is expected to split into three or more tasks, or when its design needs a Discussion with the operator;
+otherwise send it straight to darn, with profile `solid` when it needs more review.
+```
 
 ### From lym
 
