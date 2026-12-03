@@ -1,6 +1,6 @@
 # One script on Septim, and lym on Neve starts the farm over SSH
 
-`septim-ssh-shortcut` · Task · enhancement, farm, gate · running · Code-Burler-Fix
+`septim-ssh-shortcut` · Task · enhancement, farm, gate · running · Code-Bouncer
 
 ## Seen (2026-12-01)
 
