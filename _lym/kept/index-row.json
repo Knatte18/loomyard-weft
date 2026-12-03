@@ -1,0 +1,17 @@
+{
+  "slug": "usage-limit-recording",
+  "handle": "T17",
+  "title": "Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "77414430bbdd353d09a53fb9a88c0d73acb64429",
+  "landing_time": "2026-12-03T08:10:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
