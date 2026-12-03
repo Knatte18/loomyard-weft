@@ -1,10 +1,8 @@
 # Measure the engine redesign's before and after figures into docs/research/speed/fabric-engine-redesign-2026-12.md
 
-`fabric-redesign-measure` · Task · research, docs, fabric · starting · Worktree-Create
+`fabric-redesign-measure` · Task · research, docs, fabric · starting · Seed-IDE
 
 Decision record: [Sketch](decision-fabric-redesign-measure.md)
-
-Depends on: [`fabric-engine-comment-cut`](design-fabric-engine-comment-cut.md)
 
 Filed from the Sketch `fabric-engine-redesign`.
 

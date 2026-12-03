@@ -1,10 +1,8 @@
 # One rolling event record per hub in Bolt, written by every board write and every replay loss
 
-`hub-event-record` · Task · feature, fabric, board, batten, dobby, report, cwd, testkit, pattern
+`hub-event-record` · Task · feature, fabric, board, batten, dobby, report, cwd, testkit, pattern · starting · Worktree-Create
 
 Decision record: [Sketch](decision-hub-event-record.md)
-
-Depends on: [`fabric-engine-comment-cut`](design-fabric-engine-comment-cut.md)
 
 Filed from the Sketch `intake-under-full-autonomy`.
 
