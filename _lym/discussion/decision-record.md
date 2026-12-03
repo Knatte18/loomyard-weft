@@ -41,6 +41,12 @@ Decision: Granted: 3 before and 3 after runs of lym gate test --host local --tie
 
 Rationale: The entry's run cap names these calls; farm-language-seam is changing those farm test files, so leaving them avoids a merge conflict, and their cut can follow once it lands.
 
+### Added after Discussion (parent, 2026-12-03): The farm test files join the cut after farm-language-seam lands
+
+Decision: Do the non-farm cut now, without the after runs. When the orch tells you farm-language-seam has landed, bring main into the task branch and cut the gatecli farm*_test.go files the same way, then take the three after runs. This replaces the earlier ruling that left the farm test files untouched. If farm-language-seam has not landed when the non-farm cut is done, say so to the orch and wait.
+
+Rationale: The before run shows the farm tests decide the package time (56.6 s and 52.0 s against at most 14.8 s for any other test), so a cut without them would barely move the median the task is for; farm-language-seam is past its review and near landing.
+
 ## Constraints
 
 ## Auto-mode assumptions
