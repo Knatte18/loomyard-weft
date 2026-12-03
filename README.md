@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 12:08 UTC; every age below is as of then.
+Rendered 2026-12-03 12:09 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,8 +18,8 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 34% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 60% |
-| `B [2]` | 5h 86% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 96% · 7d 23% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 42% |
+| `A [1]` | 5h absent · 7d 34% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 55% |
+| `B [2]` | 5h 86% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 95% · 7d 23% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 42% |
 | Fresh session's account | `A [1]`: admits the session; total 0.46: weekly_spend 0.46 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -52,12 +52,6 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 [`fabric-core`](design-fabric-core.md) · Age 6d · Lane `fast` · Owner `neve`
 
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T29 | **Measure the engine redesign's before and after figures into docs/research/speed/fabric-engine-redesign-2026-12.md** | [`fabric-redesign-measure`](design-fabric-redesign-measure.md)<br>[Sketch](decision-fabric-redesign-measure.md) |  | 1d<br>1d | docs, fabric |
-
 ## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (4)
 
 [`fix-wave`](design-fix-wave.md) · Age 1d · Owner `neve`
@@ -66,9 +60,9 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Arbiter circling verbs are refused: no attempt holds the stop**<br>• 4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on | [`arbiter-verbs-refused-no-hold`](design-arbiter-verbs-refused-no-hold.md) | darn | Code-Burler-Fix | neve | `B [2]` | 1h<br>19m | arbiter, loom |
-| T4 | **Batten Run-Shed fails while its inner run lives on** | [`batten-shed-spawn-false-fail`](design-batten-shed-spawn-false-fail.md) | darn | Code-Burler-Review | neve | `A [1]` | 40m<br>19m | batten, loom |
-| T5 | **Account show prints a stale blocked-until time** | [`account-blocked-until-stale`](design-account-blocked-until-stale.md) | darn | Code-Burler-Fix | neve | `A [1]` | 49m<br>19m | claude |
+| T2 | **Arbiter circling verbs are refused: no attempt holds the stop**<br>• 4 of 13 arbiter attempts in 40 landed runs had their verb refused and handed the escalation on | [`arbiter-verbs-refused-no-hold`](design-arbiter-verbs-refused-no-hold.md) | darn | Code-Burler-Fix | neve | `B [2]` | 1h<br>21m | arbiter, loom |
+| T4 | **Batten Run-Shed fails while its inner run lives on** | [`batten-shed-spawn-false-fail`](design-batten-shed-spawn-false-fail.md) | darn | Code-Burler-Review | neve | `A [1]` | 42m<br>21m | batten, loom |
+| T5 | **Account show prints a stale blocked-until time** | [`account-blocked-until-stale`](design-account-blocked-until-stale.md) | darn | Code-Burler-Fix | neve | `A [1]` | 50m<br>21m | claude |
 
 ### Ready (1)
 
@@ -107,7 +101,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | T13 |  | 59m<br>59m | farm, dotnet |
+| E4 |  | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | T13 |  | 1h<br>1h | farm, dotnet |
 
 ## [P0 Root: entries under no project](project-root.md) (12)
 
@@ -124,7 +118,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | T18 |  |  | 47m<br>42m | docs, darn, stencil, pattern, board |
+| T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | T18 |  |  | 48m<br>43m | docs, darn, stencil, pattern, board |
 
 ### Research (2)
 
@@ -137,7 +131,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) |  | 5m<br>5m | dobby, fabric |
+| B1 |  | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) |  | 6m<br>6m | dobby, fabric |
 
 ### Enhancements (5)
 
@@ -146,8 +140,8 @@ Owner `neve`
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 4h<br>3h | board, testkit |
 | E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 3h<br>3h | claude |
-| E5 |  | **Under full autonomy the orch triages and releases bug fixes itself** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) |  |  | 19m<br>19m | orch, dobby, board |
-| E6 |  | **Reed status line button that sets the autonomy level** | [`reed-autonomy-button`](design-reed-autonomy-button.md) |  |  | 19m<br>19m | reed, config |
+| E5 |  | **Under full autonomy the orch triages and releases bug fixes itself** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) |  |  | 21m<br>21m | orch, dobby, board |
+| E6 |  | **Reed status line button that sets the autonomy level** | [`reed-autonomy-button`](design-reed-autonomy-button.md) |  |  | 21m<br>21m | reed, config |
 
 ### Features (1)
 

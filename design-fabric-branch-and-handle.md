@@ -2,8 +2,6 @@
 
 `fabric-branch-and-handle` · Task · bug, enhancement, fabric, batten, dobby
 
-Depends on: [`fabric-redesign-measure`](design-fabric-redesign-measure.md)
-
 Makes fabric remove every branch a pair made, keep another run's unpushed landing commit on the parent,
 and open one repository handle per run listing.
 
