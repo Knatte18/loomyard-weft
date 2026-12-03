@@ -1,6 +1,6 @@
 # Timing report splits review out of the implementer phase
 
-`timing-report-implementer-split` · Task · enhancement, report · starting · Worktree-Create
+`timing-report-implementer-split` · Task · enhancement, report · starting · Seed-Child
 
 ## Seen (2026-12-03)
 
