@@ -2,6 +2,8 @@
 
 `farm-rootmode-dotnet-test` · Task · enhancement, farm, dotnet, testkit · draft
 
+Depends on: [`farm-dotnet-exec-denied`](design-farm-dotnet-exec-denied.md)
+
 ## Seen (2026-12-03, farm-dotnet-exec-denied)
 
 `farm-dotnet-exec-denied` fixed `dotnet` not starting on the farm: the root-mode server's umask 077 left the kept toolchain closed to the separate run user.
