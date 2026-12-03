@@ -1,0 +1,18 @@
+{
+  "slug": "fabric-branch-and-handle",
+  "handle": "T25",
+  "title": "Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5b79ada37918a8e316173bede4494e0ee97874f1",
+  "landing_time": "2026-12-03T14:02:28Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
