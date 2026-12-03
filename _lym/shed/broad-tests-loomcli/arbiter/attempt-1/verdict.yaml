@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision on one decision finding, F3, and no refusal.
+  The ledger shows the round's only BLOCKING finding, F1, resolved; F2 and F4 were fixed.
+  F3 asks whether the writer may defer the goal's point "A rule whose corners need tests moves into a pure function or table, tested by rows at tier 0, where it does not already live in such a part."
+  The decision record's goal states that point as part of the task, and no recorded decision licenses deferring it.
+  judgeMember in internal/landingshed/finalize_batch.go holds the batch's per-cause leave-out rule over live seams, with no tier 0 table tests.
+  The change also folded the per-cause leave-out tests into one batch, and its description lists single-cause leave-out as no longer reached.
+  So the record already asks for the move, and ruling F3 in scope widens nothing.
+  Accepting the deferral would drop a goal point, which is not a call the record settles.
+  The scope is closed, so no decision was recorded.
+  F3 was ruled in scope with the continue verb at round 1, below the hard cap.
+  The next round's fixer moves judgeMember's ordered checks into a pure function over a snapshot of those reads, with tier 0 rows per leave-out cause.
+  The causes are the ones the change description's leave-out batch lists.
+verbs:
+  - |-
+    lym loom circling continue broad-tests-loomcli --in-scope F3
