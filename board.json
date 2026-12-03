@@ -382,7 +382,7 @@
       "isolated": false,
       "brief": "Upkeep test names the function: only tests call it",
       "body": "## Seen (2026-12-03, upkeep gate after 752960a0d)\n\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go:98`) fails:\n\n```\ninternal/dobbyengine/tasksetting.go:139:6: internal/dobbyengine.LookupWindowPlacement is reached by no main package of the module\n```\n\n`LookupWindowPlacement` in `internal/dobbyengine/tasksetting.go` is called only from `tasksetting_test.go`.\nIt is also named in the list in `internal/dobbyengine/doc.go`.\n\n## Idea\n\nRemove `LookupWindowPlacement` with the tests that test only it, or give it its first production caller,\nsuch as the placement read in `reedcli/placewindowchild.go`, if that read should go through it.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-03T16:45:58Z",
       "revised": "2026-12-03T16:59:37Z",
       "released": "2026-12-03T16:59:37Z"
