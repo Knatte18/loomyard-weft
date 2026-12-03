@@ -1,0 +1,604 @@
+diff --git a/internal/configcli/configcli.go b/internal/configcli/configcli.go
+index 11f81e0c0..8f7b254dc 100644
+--- a/internal/configcli/configcli.go
++++ b/internal/configcli/configcli.go
+@@ -20,12 +20,14 @@ import (
+ 	"golang.org/x/term"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+ 	"github.com/Knatte18/loomyard/internal/configsync"
+ 	"github.com/Knatte18/loomyard/internal/fabriccli"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -240,6 +242,7 @@ func unsetKeys(keys []string) layerWrite {
+ // a local override is written uncommitted, and a worktree file syncs fabric.
+ // A result the module's loader newly refuses leaves the file as it was.
+ // setKeys are the keys write sets, nil for an unset.
++// A worktree or local set of beam.window_placement is refused where the worktree's own files never decide it.
+ func setModule(dirs configDirs, out io.Writer, module string, write layerWrite, setKeys []string, sync syncFunc, commit hubCommitFunc) int {
+ 	// Look up the module; its declared open maps let --set add or rewrite one entry.
+ 	mod, ok := configreg.Lookup(module)
+@@ -250,6 +253,11 @@ func setModule(dirs configDirs, out io.Writer, module string, write layerWrite,
+ 	if err != nil {
+ 		return output.Err(out, err.Error())
+ 	}
++	if layer == configengine.LayerWorktree || layer == configengine.LayerLocal {
++		if err := refuseUncountedSet(dirs, module, setKeys); err != nil {
++			return output.Err(out, err.Error())
++		}
++	}
+ 	switch layer {
+ 	case configengine.LayerDefault:
+ 		if exitCode, refused := dirs.refuseHubWrite(out); refused {
+@@ -298,6 +306,40 @@ func setModule(dirs configDirs, out io.Writer, module string, write layerWrite,
+ 	return output.Err(out, fmt.Sprintf("edited _lym/config/%s.yaml but fabric sync failed: %s", module, buf.String()))
+ }
+ 
++// refuseUncountedSet refuses a set of beam.window_placement whose written value would have no effect.
++// That is a set in the worktree of a task, note or plain project, whose own files never decide the key.
++// A set of any other module or key, one in the prime or a beam, and one in a worktree of no hub pass.
++// A worktree whose place in the hub does not resolve is an error.
++func refuseUncountedSet(dirs configDirs, module string, setKeys []string) error {
++	if module != beamsetting.Module || !slices.Contains(setKeys, beamsetting.WindowPlacementKey) || dirs.board == "" {
++		return nil
++	}
++	key := configengine.KeyName(beamsetting.Module, beamsetting.WindowPlacementKey)
++	worktree := dirs.location.WorktreeName
++	primeName, err := fabricengine.PrimeName(dirs.location)
++	if err != nil {
++		return fmt.Errorf("resolve the hub's prime worktree to set %s: %w", key, err)
++	}
++	if worktree == primeName {
++		return nil
++	}
++	prime, err := lymcwd.NamedWorktree(dirs.location.HubPath, primeName)
++	if err != nil {
++		return fmt.Errorf("resolve the hub's prime worktree to set %s: %w", key, err)
++	}
++	chain, err := hubgeom.TaskSettingChain(prime, worktree)
++	if err != nil {
++		return fmt.Errorf("resolve whether the worktree %s decides %s: %w", worktree, key, err)
++	}
++	if !chain.Places[0].Entry {
++		return nil
++	}
++	return fmt.Errorf("%s set in the worktree %s would not count: the own files of a task's, note's or plain project's worktree never decide it; "+
++		"way forward: set run_settings %s on the entry %q with `lym board upsert`, adding the entry if the board has none, "+
++		"or run `lym config %s --set %s=<value>` in the beam or prime above it; --unset removes a value this worktree's file already holds",
++		key, worktree, key, worktree, beamsetting.Module, beamsetting.WindowPlacementKey)
++}
++
+ // setChecked applies write to the layer's file of module at path and checks the result with the module's own loader.
+ // A write that leaves the stack failing to load with a new error is undone, and path is put back as it was.
+ // The error names the module and carries the loader's, which names the key.
+diff --git a/internal/configcli/configcli_integration_test.go b/internal/configcli/configcli_integration_test.go
+index 708550bef..e4f66a71e 100644
+--- a/internal/configcli/configcli_integration_test.go
++++ b/internal/configcli/configcli_integration_test.go
+@@ -213,6 +213,48 @@ func TestConfigOverRealHub(t *testing.T) {
+ 		})
+ 	}
+ 
++	t.Run("a beam window_placement set is refused in a task worktree and written in the prime", func(t *testing.T) {
++		t.Setenv(agentname.StrandNameEnv, "")
++		for _, tt := range []struct {
++			name, cwd, file, layer string
++			wantCode               int
++		}{
++			{name: "the task's worktree file", cwd: codeWorktreePath, file: configengine.ConfigFile(codeWorktreePath, "beam"), wantCode: 1},
++			{name: "the task's local file", cwd: codeWorktreePath, file: configengine.LocalFile(codeWorktreePath, "beam"), layer: "local", wantCode: 1},
++			{name: "the prime's local file", cwd: primeWorktreePath, file: configengine.LocalFile(primeWorktreePath, "beam"), layer: "local"},
++		} {
++			l, err := lymcwd.Resolve(tt.cwd)
++			if err != nil {
++				t.Fatalf("lymcwd.Resolve(%q): %v", tt.cwd, err)
++			}
++			// An absent file reads as empty bytes.
++			read := func() []byte {
++				data, err := os.ReadFile(tt.file)
++				if err != nil && !os.IsNotExist(err) {
++					t.Fatalf("read %s: %v", tt.file, err)
++				}
++				return data
++			}
++			before := read()
++			// dispatch re-renders no board, so the Bolt checkout stays clean for the steps below.
++			var out bytes.Buffer
++			sync := (&fakeSyncTracker{}).syncFunc()
++			if code := dispatch(l, &out, []string{"beam"}, nil, sync, nil, false, []string{"window_placement=next"}, nil, tt.layer, nil, false, ""); code != tt.wantCode {
++				t.Fatalf("dispatch of the set (%s) = %d; want %d; output: %s", tt.name, code, tt.wantCode, out.String())
++			}
++			if tt.wantCode == 0 {
++				if after := read(); !strings.Contains(string(after), "window_placement: next") {
++					t.Errorf("%s = %q; want it to hold window_placement: next", tt.name, after)
++				}
++				continue
++			}
++			assertJSONErrContains(t, out.String(), "set run_settings beam.window_placement on the entry")
++			if after := read(); !bytes.Equal(before, after) {
++				t.Errorf("%s = %q after a refused set; want %q", tt.name, after, before)
++			}
++		}
++	})
++
+ 	t.Run("machine layer write from the prime writes the machine file and leaves the Bolt checkout untouched", func(t *testing.T) {
+ 		t.Setenv(agentname.StrandNameEnv, "")
+ 		headBefore := boardHead(t, boardDir)
+diff --git a/internal/configcli/doc.go b/internal/configcli/doc.go
+index e2199d3e9..24d068bc3 100644
+--- a/internal/configcli/doc.go
++++ b/internal/configcli/doc.go
+@@ -58,6 +58,9 @@
+ // A dot in a key always separates levels.
+ // A hub worktree write that picks a template overlay layer the base does not pick is refused.
+ // The refusal names `--layer default` from the prime.
++// A worktree or local `--set` of `beam.window_placement` is refused in the worktree of a task, note or plain project.
++// Such a worktree's own files never decide the key.
++// The refusal names the entry's `run_settings` and a set in the beam or prime above it.
+ //
+ // `--unset key` (repeatable) removes a key, or one entry of a map, from the layer's file through `configengine.Unset`,
+ // so its value resolves from the layers below; a key the template lacks, a retired key included, is removed the same way.
+diff --git a/internal/configcli/hubwide.go b/internal/configcli/hubwide.go
+index 5cce87e09..0552e07f8 100644
+--- a/internal/configcli/hubwide.go
++++ b/internal/configcli/hubwide.go
+@@ -38,6 +38,8 @@ type configDirs struct {
+ 	board    string
+ 	// root is the worktree root, which a hub-wide write's check of a command dir resolves a relative dir against.
+ 	root string
++	// location is the worktree's place in its hub, which a write that depends on the worktree's kind reads.
++	location *lymcwd.Location
+ 
+ 	// layer is the --layer value: empty, or one of the four layer names.
+ 	// Empty selects the module's own default, the worktree file of a per-worktree module and the hub file of a hub-wide one.
+@@ -94,7 +96,7 @@ func (d configDirs) refuseHubWrite(out io.Writer) (exitCode int, refused bool) {
+ // dirsOf returns the config base dirs for the worktree l resolves to.
+ // The board is empty when the hub's board dir does not exist, as for a worktree that belongs to no hub.
+ func dirsOf(l *lymcwd.Location) configDirs {
+-	return configDirs{worktree: baseDirOf(l), board: fabricengine.ConfigDirs(l).Board, root: l.WorktreePath()}
++	return configDirs{worktree: baseDirOf(l), board: fabricengine.ConfigDirs(l).Board, root: l.WorktreePath(), location: l}
+ }
+ 
+ // layerNames are the values --layer takes.
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index bdcf76dd9..068dc3954 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -377,5 +377,10 @@ func checkTaskSetting(key string, value any, where string, local bool) (string,
+ 		}
+ 	}
+ 	choices := fmt.Sprint(allowed)
++	if key == WindowPlacementKey {
++		return "", configengine.MarkInvalid(fmt.Errorf("config key %q in %s is %v: must be one of %s; way forward: fix it in the task's or its project's run_settings, "+
++			"or with `%s --set %s=<value>` in the beam or prime that sets it; a task's, note's or plain project's own file never decides it, so remove it there with `%s --unset %s`",
++			keyName(key), where, value, choices, beamSetCommand(local), key, beamSetCommand(local), key))
++	}
+ 	return "", configengine.MarkInvalid(fmt.Errorf("config key %q in %s is %v: must be one of %s; way forward: fix it with `%s --set %s=<value>` in that worktree, or in the task's run_settings for its next run", keyName(key), where, value, choices, beamSetCommand(local), key))
+ }
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 4ccac5add..20190b43d 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -341,6 +341,7 @@
+ //     LookupWithSource also names the place of the chain that set the value, or TemplateSource.
+ //     The chain's places run up the board's project links, nearest first, and the first that sets the key decides.
+ //     A board entry's place reads its worktree's own files on this machine, then its run_settings' beam key.
++//     For `beam.window_placement` it reads only its run_settings, since its worktree's files are its parent's at the fork.
+ //     A beam's place and the prime's read their worktree's own files; a beam not on this machine is passed over.
+ //     With no place setting it, the template's value applies.
+ //     The prime's value is the hub's, and the hub's default beam.yaml takes no part.
+diff --git a/internal/dobbyengine/tasksetting.go b/internal/dobbyengine/tasksetting.go
+index eb4b62295..fef7a8069 100644
+--- a/internal/dobbyengine/tasksetting.go
++++ b/internal/dobbyengine/tasksetting.go
+@@ -1,7 +1,8 @@
+ // tasksetting.go alone reads the per-task beam settings, the keys TaskSettingKeys returns.
+ // The value is read place by place up the chain the caller tells, nearest first.
+ // The first place that sets it decides.
+-// A board entry's place reads its worktree's own files, but for the account keys, then the entry's own values.
++// A board entry's place reads its worktree's own files, then the entry's own values.
++// Its worktree's own files never decide the account keys or beam.window_placement.
+ // A beam's and the prime's place read only their worktree's own files.
+ // Failing all of those, it is the template's: the prime's value is the hub's, and the hub's default layer takes no part.
+ // A task's account and an orch's account each have their own walk over the same chain.
+@@ -39,7 +40,8 @@ type TaskSettingPlace struct {
+ 	// Anchor is the anchor directory of the place's worktree on this machine, "" when it has none here.
+ 	Anchor string
+ 	// Entry marks the place of a task, note or plain project.
+-	// Its worktree's own files never set the account keys, and RunSettings and Account are its board entry's values.
++	// Its worktree's own files never set the account keys or beam.window_placement.
++	// RunSettings and Account are its board entry's values.
+ 	Entry bool
+ 	// RunSettings is the entry's run_settings, module name to keys.
+ 	RunSettings map[string]any
+@@ -132,6 +134,7 @@ func LookupRunWatch(chain TaskSettingChain) (string, error) {
+ 
+ // LookupWindowPlacement returns the beam.window_placement of the task at the chain's head: "", off, same or next.
+ // It is the only reader of the key, and "" hands the decision over to the machine's desktop.window_placement.
++// A task's own worktree files never set it, since they hold its parent's value as it stood when the task forked.
+ // A value the key does not take is refused, naming the place that set it.
+ func LookupWindowPlacement(chain TaskSettingChain) (string, error) {
+ 	return lookupTaskSetting(chain, WindowPlacementKey)
+@@ -282,7 +285,7 @@ const templatePlace = "beam.yaml's template"
+ // It also returns the index into the chain's Places of the place that set the value, or TemplateSource.
+ // The places are read in chain order, and the first that sets the key decides.
+ // A place reads its worktree's own files, its worktree file and its local file, where it has a worktree here;
+-// a board entry's place reads its entry's values after them.
++// a board entry's place reads its entry's values after them, and only those for beam.window_placement.
+ // With none set, the template decides.
+ // beam.account answers the account LookupAccount gives, and beam.task_account the one LookupTaskAccount gives.
+ // An envsource marker in a file's winning value is expanded the way a load of beam.yaml expands it.
+@@ -306,7 +309,7 @@ func lookupWithPlace(chain TaskSettingChain, key string) (value string, source i
+ 		if at.Absent {
+ 			continue
+ 		}
+-		if at.Anchor != "" {
++		if at.Anchor != "" && readsOwnFiles(at, key) {
+ 			value, path, set, err := fileTaskSetting(at.Anchor, key)
+ 			if err != nil || set {
+ 				return value, index, path, err
+@@ -329,6 +332,14 @@ func lookupWithPlace(chain TaskSettingChain, key string) (value string, source i
+ 	return value, TemplateSource, templatePlace, err
+ }
+ 
++// readsOwnFiles reports whether the place reads key from its worktree's own files.
++// A board entry's worktree forks its beam.yaml from its parent's records, so a value there is the parent's at the fork.
++// beam.window_placement is therefore never read from an entry's own files,
++// so a value changed above a running task reaches the task's next window.
++func readsOwnFiles(at TaskSettingPlace, key string) bool {
++	return !at.Entry || key != WindowPlacementKey
++}
++
+ // fileTaskSetting returns the checked value the own files of the worktree at anchor set for key, and the file's path.
+ // set is false when neither its worktree file nor its local file sets the key.
+ func fileTaskSetting(anchor, key string) (value, path string, set bool, err error) {
+diff --git a/internal/dobbyengine/tasksetting_test.go b/internal/dobbyengine/tasksetting_test.go
+index 4225f45f5..ad640fd40 100644
+--- a/internal/dobbyengine/tasksetting_test.go
++++ b/internal/dobbyengine/tasksetting_test.go
+@@ -182,29 +182,29 @@ func TestLookupTaskSettings(t *testing.T) {
+ 		t.Parallel()
+ 		rows := []struct {
+ 			name                   string
+-			taskLocal, beam, prime string
++			headLocal, beam, prime string
+ 			want                   string
+ 		}{
+-			{name: "the task's local file wins over its parent beam's worktree file", taskLocal: "same", beam: "next", want: "same"},
++			{name: "a beam's head takes its local file over its parent's worktree file", headLocal: "same", beam: "next", want: "same"},
+ 			{name: "a task that sets nothing takes its beam's value over the prime's", beam: "same", prime: "next", want: "same"},
+ 			{name: `nothing set anywhere takes the template's ""`, want: ""},
+ 		}
+ 		for _, row := range rows {
+ 			t.Run(row.name, func(t *testing.T) {
+ 				t.Parallel()
+-				taskDir, beamDir, primeDir := t.TempDir(), t.TempDir(), t.TempDir()
++				headDir, beamDir, primeDir := t.TempDir(), t.TempDir(), t.TempDir()
+ 				for dir, value := range map[string]string{beamDir: row.beam, primeDir: row.prime} {
+ 					if value != "" {
+ 						writeBeamLayer(t, dir, settingDocument(WindowPlacementKey, value))
+ 					}
+ 				}
+-				if row.taskLocal != "" {
+-					// The task's anchor gets a _lym/, since a worktree with none stacks no local layer.
+-					writeBeamLayer(t, taskDir, "")
+-					writeBeamLocalLayer(t, taskDir, settingDocument(WindowPlacementKey, row.taskLocal))
++				if row.headLocal != "" {
++					// The head's anchor gets a _lym/, since a worktree with none stacks no local layer.
++					writeBeamLayer(t, headDir, "")
++					writeBeamLocalLayer(t, headDir, settingDocument(WindowPlacementKey, row.headLocal))
+ 				}
+ 
+-				got, err := LookupWindowPlacement(anchorChain(taskDir, beamDir, primeDir))
++				got, err := LookupWindowPlacement(anchorChain(headDir, beamDir, primeDir))
+ 				if err != nil || got != row.want {
+ 					t.Errorf("LookupWindowPlacement() = %q, %v; want %q", got, err, row.want)
+ 				}
+@@ -403,6 +403,24 @@ func TestLookupTaskSettings_BoardEntryPlaces(t *testing.T) {
+ 			},
+ 			want: "true", wantSource: 2,
+ 		},
++		{
++			name: "a board entry's forked worktree file is passed over for the prime's window_placement",
++			key:  WindowPlacementKey,
++			specs: []placeSpec{
++				{name: "task", entry: true, worktree: true, file: "window_placement: off\n"},
++				{worktree: true, file: "window_placement: next\n"},
++			},
++			want: "next", wantSource: 1,
++		},
++		{
++			name: "a board entry's run_settings window_placement wins over its forked worktree file",
++			key:  WindowPlacementKey,
++			specs: []placeSpec{
++				{name: "task", entry: true, runSettings: beamRunSettings(WindowPlacementKey, "same"), worktree: true, file: "window_placement: off\n"},
++				{worktree: true, file: "window_placement: next\n"},
++			},
++			want: "same", wantSource: 0,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 834e156e2..cc698f61a 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -8,7 +8,7 @@ land_notice: "off"  # per task: whether dobby posts a line to the orch once a ta
+ autonomy: false  # per task: how far the orch settles the halts of the task's runs without the operator: false (it relays every halt it does not settle to the operator), true (it settles every halt and reaches the operator only for a severe halt, a merge-ready beam or a raddle split's approval) or full (it settles every halt and never asks the operator; only a severe halt reaches them); set full only once every machine of the hub runs a build that knows it, since an older build refuses the beam config while a layer holds it; decided like beam.pull_request
+ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for this worktree's subject between two hand adopts; 0 files none
+ run_watch: "stops"  # per task: which changes of a task's run dobby mails the orch as a `[run watch]` line: stops, rows or off; decided like beam.pull_request
+-window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request
++window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request, but a task's own beam.yaml never sets it, since it holds the parent's value as it stood when the task forked
+ plan_ahead: true  # per task: whether dobby may start a released task before its dependencies land, once each one's plan is approved: true or false; only a task whose recipe waits for its dependencies at a Dependency-Await row and needs no Discussion starts so, and a dependency that itself started ahead of its own holds the task back; decided like beam.pull_request
+ gate_host: "auto"  # per task: where the gate's tier runs of the task's worktree go: auto (the machine expected to finish the run first, this one or a connected farm), local (this machine, never asking the farm) or farm (the farm's slots alone, and this machine while no farm is connected or when the tier cannot go to a farm); lym gate test --host overrides it for one call; decided like beam.pull_request
+ account: "auto"  # per task: the Claude account the worktree's sessions run under: auto (picked for each fresh session by the forecast, among the accounts the hub's letters map to on this machine) or a letter of claude.account_letters, such as B, which each machine maps to its own account number with claude.account_numbers; the prime's and a beam's own orch runs under its own value, else the nearest place above's; a task runs under its entry's account, else the nearest place's beam.task_account, else its beam.account, looked up at each launch, and a task's own beam.yaml never sets it; lym claude account set <letter> run in a task worktree pins that task to the letter on this machine, and set auto clears the pin; run in the prime or a beam it sets this key there, keeping the tasks' account in task_account, and relaunches the orch on the new account
+diff --git a/internal/kwinplace/arm.go b/internal/kwinplace/arm.go
+index 1b074cb84..32e2c80c7 100644
+--- a/internal/kwinplace/arm.go
++++ b/internal/kwinplace/arm.go
+@@ -26,6 +26,8 @@ const armScriptLockWait = 5 * time.Second
+ // The placement that follows the launch plans again under that lock and moves the window should the desktop differ.
+ func (f Flow) ArmDesktop(ctx context.Context, req Request) (string, error) {
+ 	if req.Mode == beamsetting.WindowPlacementOff {
++		logger.Info("kwinplace: no desktop planned before the window's launch, as the mode is off",
++			"worktree", req.Worktree, "mode_from", req.ModeFrom)
+ 		return "", nil
+ 	}
+ 	tilingOutput, err := f.ReadTilingOutput(ctx)
+@@ -64,7 +66,7 @@ func (f Flow) ArmDesktop(ctx context.Context, req Request) (string, error) {
+ 		return "", fmt.Errorf("kwinplace: no desktop planned before the launch: %s", plan.Warning)
+ 	}
+ 	logger.Info("kwinplace: planned the window's desktop before its launch",
+-		"worktree", req.Worktree, "mode", req.Mode, "anchor_from", anchorFrom,
++		"worktree", req.Worktree, "mode", req.Mode, "mode_from", req.ModeFrom, "anchor_from", anchorFrom,
+ 		"target", snap.desktopLabel(plan.Target), "reason", plan.Reason)
+ 	if plan.Target == snap.CurrentDesktop {
+ 		return "", nil
+diff --git a/internal/kwinplace/doc.go b/internal/kwinplace/doc.go
+index 25fa57847..1369c83b1 100644
+--- a/internal/kwinplace/doc.go
++++ b/internal/kwinplace/doc.go
+@@ -62,7 +62,10 @@
+ // Failing that too, the mode counts from the current desktop.
+ // A parent with no entry is known by the title its window opens with, when exactly one Konsole window bears it.
+ // A shell that retitles the window hides it so.
+-// Each plan is logged with its anchor, where the anchor came from, the desktop it chose and why.
++// Each plan is logged with its mode, its anchor, the desktop it chose and why.
++// The log also names the key and place that set the mode, and where the anchor came from.
++// A window under the off mode logs that too, before its launch and once it shows.
++// A window left where it opened therefore says why.
+ // It then takes the placement lock, kwinplace.lock beside the script lock.
+ // Under that lock it queries, plans, applies and records.
+ // A placement that fails because the window did not appear or a lock stayed taken is tried again a few times.
+diff --git a/internal/kwinplace/flow.go b/internal/kwinplace/flow.go
+index 1f2a3cb74..0a79f12ee 100644
+--- a/internal/kwinplace/flow.go
++++ b/internal/kwinplace/flow.go
+@@ -53,6 +53,8 @@ type Request struct {
+ 	ParentTitle string
+ 	// Mode is the window placement mode in force: off, same or next.
+ 	Mode string
++	// ModeFrom names the key and the place that set Mode, for the placement's log.
++	ModeFrom string
+ 	// ModeOf returns the window placement mode in force for the window of any worktree of the hub.
+ 	ModeOf func(worktree string) (string, error)
+ 	// Worktrees lists every worktree the hub has, as it stands when called.
+@@ -328,6 +330,9 @@ func (f Flow) placeLocked(ctx context.Context, run *flowRun, needsAnchor *bool)
+ 	places := ReadPlaces(run.placesPath)
+ 	req := run.req
+ 	if req.Mode == beamsetting.WindowPlacementOff {
++		logger.Info("kwinplace: planned the window's place",
++			"worktree", req.Worktree, "mode", req.Mode, "mode_from", req.ModeFrom,
++			"target", snap.desktopLabel(run.seenOn), "reason", "the mode is off, so the window stays where it opened")
+ 		return false, run.record(reportUpdateFrom(snap, run.tilingOutput, ApplyReport{}, places, req, Placement{}, false, f.now()))
+ 	}
+ 
+@@ -366,7 +371,7 @@ func (f Flow) placeLocked(ctx context.Context, run *flowRun, needsAnchor *bool)
+ 		AnchorFallback: fallback,
+ 	})
+ 	logger.Info("kwinplace: planned the window's place",
+-		"worktree", req.Worktree, "mode", req.Mode, "anchor", anchorLabel, "anchor_from", anchorFrom,
++		"worktree", req.Worktree, "mode", req.Mode, "mode_from", req.ModeFrom, "anchor", anchorLabel, "anchor_from", anchorFrom,
+ 		"target", snap.desktopLabel(plan.Target), "reason", plan.Reason)
+ 	if plan.Target == "" {
+ 		return false, fmt.Errorf("kwinplace: window left where it is: %s", plan.Warning)
+diff --git a/internal/reedcli/placewindowchild.go b/internal/reedcli/placewindowchild.go
+index 8ccff4044..e23614416 100644
+--- a/internal/reedcli/placewindowchild.go
++++ b/internal/reedcli/placewindowchild.go
+@@ -16,6 +16,7 @@ import (
+ 	"syscall"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -167,7 +168,7 @@ func placementRequest(location *lymcwd.Location, dirs configengine.Dirs, window
+ 	if err != nil {
+ 		return kwinplace.Request{}, fmt.Errorf("load the desktop config: %w", err)
+ 	}
+-	mode, err := windowPlacementMode(prime, slug, desktop.WindowPlacement)
++	mode, modeFrom, err := windowPlacementMode(prime, slug, desktop.WindowPlacement)
+ 	if err != nil {
+ 		return kwinplace.Request{}, err
+ 	}
+@@ -182,26 +183,37 @@ func placementRequest(location *lymcwd.Location, dirs configengine.Dirs, window
+ 		Parent:        parent,
+ 		ParentTitle:   parentTitle,
+ 		Mode:          mode,
++		ModeFrom:      modeFrom,
+ 		ModeOf:        retileWindowMode(prime, primeName, desktop.WindowPlacement),
+ 		Worktrees:     func() ([]string, error) { return hubWorktreeNames(location.AnchorPath()) },
+ 		Armed:         window.armed,
+ 	}, nil
+ }
+ 
+-// windowPlacementMode returns the window placement mode in force for the window of the worktree slug names.
++// windowPlacementMode returns the window placement mode in force for the window of the worktree slug names,
++// and, for the placement's log, the key and the place that set it.
+ // An empty slug names the prime, and machineMode is the machine's own mode.
+-func windowPlacementMode(prime *lymcwd.Location, slug, machineMode string) (string, error) {
++func windowPlacementMode(prime *lymcwd.Location, slug, machineMode string) (mode, modeFrom string, err error) {
+ 	perTaskKey := configengine.KeyName(dobbyengine.ConfigSpec().Name, dobbyengine.WindowPlacementKey)
+ 	chain, err := hubgeom.TaskSettingChain(prime, slug)
+ 	if err != nil {
+-		return "", fmt.Errorf("resolve the chain %s is read over; way forward: repair what the error names: %w", perTaskKey, err)
++		return "", "", fmt.Errorf("resolve the chain %s is read over; way forward: repair what the error names: %w", perTaskKey, err)
+ 	}
+-	perTask, err := dobbyengine.LookupWindowPlacement(chain)
++	perTask, source, err := dobbyengine.LookupWithSource(chain, dobbyengine.WindowPlacementKey)
+ 	if err != nil {
+-		return "", fmt.Errorf("read %s; way forward: run `lym config beam --set %s=<value>` in that worktree, or set it in the task's run_settings: %w",
+-			perTaskKey, dobbyengine.WindowPlacementKey, err)
+-	}
+-	return kwinplace.Mode(perTask, machineMode), nil
++		return "", "", fmt.Errorf("read %s; way forward: set it in the task's or its project's run_settings, "+
++			"or fix it in the beam's or prime's file the error names: %w", perTaskKey, err)
++	}
++	// The template's value is the inheriting one, so a source past this case is always a place of the chain.
++	switch {
++	case perTask == beamsetting.WindowPlacementInherit:
++		modeFrom = configengine.KeyName(desktophook.ConfigSpec().Name, desktophook.WindowPlacementKey) + " on this machine"
++	case chain.Places[source].Name == "":
++		modeFrom = perTaskKey + " of the prime"
++	default:
++		modeFrom = fmt.Sprintf("%s of %s", perTaskKey, chain.Places[source].Name)
++	}
++	return kwinplace.Mode(perTask, machineMode), modeFrom, nil
+ }
+ 
+ // hubWorktreeNames returns the name of every worktree of the repository holding dir.
+diff --git a/internal/reedcli/placewindowchild_integration_test.go b/internal/reedcli/placewindowchild_integration_test.go
+index 163c4fdd2..fd5f29dd8 100644
+--- a/internal/reedcli/placewindowchild_integration_test.go
++++ b/internal/reedcli/placewindowchild_integration_test.go
+@@ -63,6 +63,28 @@ func setMachineDesktop(t *testing.T, h *hubforge.Hub, pairs ...yamlengine.KV) {
+ 	}
+ }
+ 
++// upsertBoardEntry writes the entry holding fields to the hub's board, with no git, and returns it as stored.
++func upsertBoardEntry(t *testing.T, h *hubforge.Hub, fields map[string]any) boardengine.Task {
++	t.Helper()
++	config, err := boardengine.LoadConfig(configengine.Dirs{Board: h.BoardDir()}, "board")
++	if err != nil {
++		t.Fatalf("load board config: %v", err)
++	}
++	config.Path, config.SkipGit = h.BoardDir(), true
++	entry, err := boardengine.New(config).UpsertTask(fields)
++	if err != nil {
++		t.Fatalf("upsert the board entry %v: %v", fields["slug"], err)
++	}
++	return entry
++}
++
++// upsertTaskWithWindowPlacement writes the board entry of the task slug, whose run_settings set its window placement.
++func upsertTaskWithWindowPlacement(t *testing.T, h *hubforge.Hub, slug, mode string) {
++	t.Helper()
++	upsertBoardEntry(t, h, map[string]any{"slug": slug, "kind": "task", "title": slug, "labels": []string{"bug"},
++		"run_settings": map[string]any{dobbyengine.ConfigSpec().Name: map[string]any{dobbyengine.WindowPlacementKey: mode}}})
++}
++
+ // eventually polls until done reports true, failing the test after a minute.
+ func eventually(t *testing.T, what string, done func() bool) {
+ 	t.Helper()
+@@ -152,15 +174,7 @@ func TestPlacementRequest(t *testing.T) {
+ 	hubforge.AddPair(t, h, "task")
+ 	hubforge.AddPairWith(t, h, "b", fabricengine.AddOptions{SkipPush: true, Beam: true})
+ 	hubforge.AddPairWith(t, h, "member", fabricengine.AddOptions{SkipPush: true, Parent: "b"})
+-	boardConfig, err := boardengine.LoadConfig(configengine.Dirs{Board: h.BoardDir()}, "board")
+-	if err != nil {
+-		t.Fatalf("load board config: %v", err)
+-	}
+-	boardConfig.Path, boardConfig.SkipGit = h.BoardDir(), true
+-	beam, err := boardengine.New(boardConfig).UpsertTask(map[string]any{"slug": "b", "kind": "project", "title": "b", "labels": []string{"bug"}})
+-	if err != nil {
+-		t.Fatalf("seed the beam's board entry: %v", err)
+-	}
++	beam := upsertBoardEntry(t, h, map[string]any{"slug": "b", "kind": "project", "title": "b", "labels": []string{"bug"}})
+ 	machine, err := machinename.Name()
+ 	if err != nil {
+ 		t.Fatalf("machine name: %v", err)
+@@ -173,11 +187,7 @@ func TestPlacementRequest(t *testing.T) {
+ 		t.Fatal("the hub records no shortname")
+ 	}
+ 	setMachineDesktop(t, h, yamlengine.KV{Key: "window_placement", Value: "same"})
+-	taskDirs := configengine.Dirs{Board: fabriclayout.BoltDir(h.Location.HubPath), Anchor: h.PairCodeWorktree("task")}
+-	if _, err := configengine.Set(taskDirs, dobbyengine.ConfigSpec(), configengine.LayerWorktree,
+-		[]yamlengine.KV{{Key: dobbyengine.WindowPlacementKey, Value: "next"}}); err != nil {
+-		t.Fatalf("set the task's beam key: %v", err)
+-	}
++	upsertTaskWithWindowPlacement(t, h, "task", "next")
+ 	primeName := h.Location.WorktreeName
+ 	wantWorktrees := []string{primeName, "task", "b", "member"}
+ 	slices.Sort(wantWorktrees)
+@@ -238,8 +248,11 @@ func TestRetileWindowMode(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
++	boardkit.InstallReplay(t)
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	hubforge.AddPair(t, h, "task")
++	upsertTaskWithWindowPlacement(t, h, "task", "next")
++	// A parent's place reads its worktree's own files, so a prime read under its own name finds the mode there.
+ 	taskDirs := configengine.Dirs{Board: fabriclayout.BoltDir(h.Location.HubPath), Anchor: h.PairCodeWorktree("task")}
+ 	if _, err := configengine.Set(taskDirs, dobbyengine.ConfigSpec(), configengine.LayerWorktree,
+ 		[]yamlengine.KV{{Key: dobbyengine.WindowPlacementKey, Value: "next"}}); err != nil {
+@@ -304,6 +317,7 @@ func TestPlaceWindowChild(t *testing.T) {
+ 		{Key: "window_wait_ms", Value: "600000"},
+ 	}
+ 
++	boardkit.InstallReplay(t)
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	for _, slug := range []string{"task", "unmarked", "refused"} {
+ 		hubforge.AddPair(t, h, slug)
+@@ -311,11 +325,7 @@ func TestPlaceWindowChild(t *testing.T) {
+ 	setMachineDesktop(t, h, windowKeys...)
+ 	refusedMachine := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	setMachineDesktop(t, refusedMachine, append(windowKeys, yamlengine.KV{Key: "window_placement", Value: "sideways"})...)
+-	refusedDirs := configengine.Dirs{Board: fabriclayout.BoltDir(h.Location.HubPath), Anchor: h.PairCodeWorktree("refused")}
+-	if _, err := configengine.Set(refusedDirs, dobbyengine.ConfigSpec(), configengine.LayerWorktree,
+-		[]yamlengine.KV{{Key: dobbyengine.WindowPlacementKey, Value: "sideways"}}); err != nil {
+-		t.Fatalf("set the task's beam key: %v", err)
+-	}
++	upsertTaskWithWindowPlacement(t, h, "refused", "sideways")
+ 
+ 	window := exec.Command(tools["sleep"], "60")
+ 	if err := window.Start(); err != nil {
+diff --git a/internal/reedcli/retile.go b/internal/reedcli/retile.go
+index 24bccb31a..1bac3cbb6 100644
+--- a/internal/reedcli/retile.go
++++ b/internal/reedcli/retile.go
+@@ -31,7 +31,8 @@ func retileWindowMode(prime *lymcwd.Location, primeName, machineMode string) fun
+ 		if worktree == primeName {
+ 			slug = ""
+ 		}
+-		return windowPlacementMode(prime, slug, machineMode)
++		mode, _, err := windowPlacementMode(prime, slug, machineMode)
++		return mode, err
+ 	}
+ }
+ 
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index db337d75d..5aaa4ac52 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -132,9 +132,10 @@ Rule: Reading a per-task beam setting, `beam.pull_request`, `beam.land_notice`,
+ 
+ - The chain runs from the entry through its project and on up to the root, then P0, the prime.
+   The nearest place that sets the key decides, in both directions; absence means the next place up.
+-- A task with a worktree on this machine reads that worktree's own files first, for every key but the two account keys:
++- A task with a worktree on this machine reads that worktree's own files first, for every key but the two account keys and `beam.window_placement`:
+   its worktree file and its local file, through `configengine.TopLevelValue`.
+   A merged value never counts.
++  A task's worktree forks its `beam.yaml` from its parent, so a `beam.window_placement` there is the parent's as it stood at the fork.
+ - A task then reads its entry's values: `run_settings` `beam.<key>`, or the `account` field for `beam.account`.
+   A note or a plain project reads its entry's values.
+ - A beam, open or done, reads its worktree's own files when the worktree is on this machine and is passed over otherwise.
