@@ -1,45 +1,52 @@
 # Deny Claude subagent worktrees and skip them in the orphan scan
 
-A Claude Code subagent launched with the Agent tool's `isolation: "worktree"` gets a locked git worktree under the session's `.claude/worktrees/`, on a branch `worktree-agent-<id>`.
-Made in the prime, such worktrees broke three things:
-the prime read as dirty (`?? .claude/`) and a deploy refused it;
-the dobby listed each one as an orphan pair and scheduled its teardown;
+A Claude Code subagent launched with the Agent tool's `isolation: "worktree"` gets a locked git worktree
+under the session's `.claude/worktrees/`, on a branch `worktree-agent-<id>`.
+Such worktrees made in the prime caused three failures:
+a deploy refused the prime as dirty (`?? .claude/`);
+the dobby flagged each one as an orphan pair and scheduled its teardown;
 and tests that walk the prime's tree read the worktrees' copies of the code as part of the repository.
 
-The fix leaves fabric alone.
+The change leaves fabric untouched.
 
 ## What changes
 
-- **Claude settings deny the worktree isolation.**
-  Every settings document the Claude engine writes, in every run mode, carries a `PreToolUse` hook matching `Agent`.
-  It denies a call whose input sets `isolation: "worktree"` and steers the model to call again without it, so the subagent works in the session's own worktree.
-  Any other Agent call runs, a fork included.
-  The hook greps the payload for the field as a JSON key, so a prompt that only quotes the field inside its text is not denied.
+- **Claude sessions lym launches cannot request such a worktree through an `Agent` call's `isolation` parameter.**
+  Every settings document the Claude engine writes, in every run mode and with no switch,
+  carries a `PreToolUse` hook matching `Agent`.
+  It denies a call whose input sets `isolation: "worktree"` and tells the model to call again without the parameter,
+  so the subagent works in the session's own worktree.
+  Every other Agent call runs, forks included.
 - **The launch manifest lists the deny** as the guard `agent-worktree-deny`, keyed to the Claude engine.
-  The field belongs to Claude Code's Agent tool and no other engine has it, so the engine-parity comparison lists the item and never asks Codex for it.
-  `pattern/PATTERN-engine-parity.md` records this.
-- **The dobby's orphan scan skips Claude Code's worktrees.**
+  `pattern/PATTERN-engine-parity.md` records that the engine-parity comparison lists this item and never compares it.
+- **The dobby's orphan scan skips these worktrees.**
   `battencli.DobbyOrphans` leaves out every worktree directly under a `.claude/worktrees/` directory,
-  so a worktree made by hand, or by a session lym did not launch, is never torn down as a pair.
-- **Docs:** `docs/overview.md` states both rules where it describes the Claude engine's guardrails,
-  and the `dobbyengine` and `claudeengine` package docs follow.
+  so one made by hand is never torn down as a pair.
+- **Docs:** `docs/overview.md` states both rules where it describes the Claude engine's guardrails.
+  The `dobbyengine` and `claudeengine` package docs, the `shuttleengine.Spec.Interactive` doc
+  and the refusal text for the retired `deny_agent_tool` key are updated to match.
 
 ## Design decisions
 
-- The deny is a hook rather than a permission rule, since Claude Code's permission rules match an agent type and not a tool input field.
-- The deny has no system-prompt notice: its steer tells the model what to do on the one call that hits it.
-- The skip matches the worktree's parent directory, not a branch name, since the decision names the directory, and Claude Code's branch naming is its own.
-- The prime's `.git/info/exclude` gains no `/.claude/worktrees` line: the exclude is fabric's, and the deny keeps lym's sessions from making the directory.
+- The hook greps the raw payload for `"isolation": "worktree"`.
+  A prompt that quotes that text carries it with escaped quotes in the JSON, so it is not denied.
+- The deny adds no system-prompt notice; the model learns of it from the refusal.
+- The orphan scan matches on where the worktree stands, not on its branch name.
+- The change covers only the deny and the orphan scan.
+  The hook sees only an `Agent` call whose input sets the field.
+  A worktree made another way is not denied,
+  for example through an agent definition whose frontmatter sets `isolation: worktree`,
+  through a worktree tool other than `Agent`, by hand, or by a session lym did not launch.
+  Such a worktree can still leave the prime reading as dirty and be read by tests that walk its tree.
 
-## Tests
+## To check by hand
 
-- `TestAgentWorktreeDeny_RefusesOnlyACallAskingForItsOwnWorktree` runs the settings' Agent hook under `sh`: a call with worktree isolation is denied; one with none, or whose prompt quotes the field, runs.
-  It fails before the fix, which installed no Agent hook.
-- `TestDobbyOrphans_ListsOnlyAPairNoBoardEntryAndNoRunDirectoryNames` adds a Claude Code worktree under the prime's `.claude/worktrees/`, and still wants the one orphan pair alone.
-  Before the fix the scan listed `agent-1` as well.
-- The settings golden, the deny-count matrix and the Agent-entry check now expect the one Agent entry; the manifest test expects the engine-keyed guard.
+- The deny has not been shown to fire in a live Claude session:
+  `TestStandingDenies_RenderedCommandsGrepThePayload` runs the hook command under `sh` against constructed payloads.
+  In a session lym launched, ask for a subagent with `isolation: "worktree"`;
+  expect a refusal and no new entry in `git worktree list`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** claude
+**Blast radius:** hub
