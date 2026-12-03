@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "ad28971f417126f78e3c7589bb727e5a",
+    "sessionId": "c0a53937-e8d9-438d-ad0a-ce944c9e705c",
+    "engine": "claude",
+    "spawnedAt": "2026-12-03T13:46:46Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/batten-notice-strandless-arbiter/.lym/shuttle/1557f20ac49af83657ffbfdae2630950",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/batten-notice-strandless-arbiter/.lym/shuttle/1557f20ac49af83657ffbfdae2630950/events.jsonl",
+    "eventsOffset": 2207,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/batten-notice-strandless-arbiter/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/batten-notice-strandless-arbiter/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-03T13:52:22Z",
+    "verdict": "handed-back"
+  }
+]
