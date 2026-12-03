@@ -1,6 +1,6 @@
 # The --host farm stays-local notice: claim matches code, line tested
 
-`stays-local-claim-and-test` · Task · bug, gate, farm · draft
+`stays-local-claim-and-test` · Task · bug, gate, farm
 
 Depends on: [`gate-findings-name-farm-host`](design-gate-findings-name-farm-host.md), [`cold-fixer-comment-lint-blind`](design-cold-fixer-comment-lint-blind.md)
 
