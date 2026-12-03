@@ -824,7 +824,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #372](https://github.com/Knatte18/loomyard/issues/372).\n\n## Seen\n\nThe hub sets `claude.account_letters: [A]` in its default layer and `beam.account: A` in the prime's beam.yaml.\nThe machine registers accounts 1 and 2; letter A maps to 1, and account 2 carries no letter of the hub.\n\nThe board README's account usage table still lists both:\n\n```\n| `A [1]` | 5h 6% used, ... |\n| `[2]` | 5h not reported · 7d not reported |\n```\n\n## Operator decision (2026-12-03)\n\nTwo separate things:\n\n- `lym claude account` lists the Claude accounts registered with lym on the machine, by number: account 1 and account 2.\n- The letters A, B and so on are one hub's mapping onto those lym accounts.\n\n## Expected\n\n- `lym claude account show` lists every account registered with lym, by number,\n  and makes plain which of them the current hub's letters map to, so an unlinked account does not read as the hub's.\n- The board README is the hub's own view.\n  With a non-empty `claude.account_letters`, its account table lists only the accounts the hub's letters map to on this machine.\n  An account the machine registers for other hubs does not appear there.\n- With an empty `account_letters`, listing every registered account matches the key's documented meaning and can stay.\n\n## Why it matters\n\nThe README reads as the hub's account set, so a listed account looks linked to the repository when no session of the hub can run on it.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-03T07:41:32Z",
       "revised": "2026-12-03T07:46:49Z",
       "released": "2026-12-03T07:46:52Z",
