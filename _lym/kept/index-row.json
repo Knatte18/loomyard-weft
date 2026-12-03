@@ -1,0 +1,17 @@
+{
+  "slug": "hub-event-digest",
+  "handle": "T11",
+  "title": "lym report digest renders a span of the hub event record as a short summary grouped by entry",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e8497a1f350731aed00cd81e23d07f3d662dac82",
+  "landing_time": "2026-12-03T13:41:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
