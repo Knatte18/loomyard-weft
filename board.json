@@ -869,6 +869,25 @@
       "revised": "2026-12-03T07:12:26Z",
       "released": "2026-12-03T07:12:19Z",
       "profile": "light"
+    },
+    {
+      "id": 2185,
+      "handle": "E2",
+      "slug": "intake-github-real-reads",
+      "title": "Issue-read tests run against real GitHub",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "board",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-03)\n\n`intake-github-stand-ins` built only the board half of its record.\nIts GitHub half stays open: `trustServer` in `internal/hubissues/hubissues_test.go` and `GET /user` plus author logins in boardcli's `fakeInbox` are hand-written GitHub answers,\nand no test reads issues from real GitHub.\nThe trust verdict needs at least one open issue by the token's own login and one issue or comment by another account.\n\n## Idea\n\nOnce `prreview-real-github-test` has added the network tier, test the issue reads against real GitHub there.\nOpen questions for the operator before it runs:\n\n- which repository the reads run against, a dedicated test repository holding such issues or a public one asserting only fields and the verdict's shape;\n- how the test finds its token;\n- whether the hand-written servers go, or stay for the fast tiers as `prreview-real-github-test` keeps its own.\n",
+      "created": "2026-12-03T07:15:12Z",
+      "revised": "2026-12-03T07:15:12Z"
     }
   ],
   "prime_owner": "neve",
