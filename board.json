@@ -322,31 +322,6 @@
       "revised": "2026-12-01T16:41:40Z"
     },
     {
-      "id": 2119,
-      "handle": "T27",
-      "slug": "fabric-runners-rest",
-      "title": "Every verb runs through the runner registry; runRule takes no runner map, and the engine runs git only through gitrepo outside destroy.go and housekeeping.go",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: fabric-runners-first's registry and action fields\nDelivers: the rest of D3: the remaining verbs run through the registry, action kinds that run one git effect merge in fabriccore, `runRule` drops its runner map, and every steps struct, runner map, `keepingLastError` and `keepingFirstError` goes. D4's remaining steps: only destroy.go and housekeeping.go run git through `gitexec`, only destroy.go calls `ResetHard`, `gitrepo.New` is called only in the reader, the registry takes the reader's handles so a run opens each repository once a process, and gitrepo gains no destructive or `gc` method; D8 and D9 bound the change\nExports: nothing new; the engine's shape that fabric-engine-comment-cut documents\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1000 changed lines)\n- internal/fabriccore (about 150 changed lines)\n- cmd/lym (about 30 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-02T07:32:49Z",
-      "revised": "2026-12-03T07:12:25Z",
-      "released": "2026-12-02T12:06:47Z",
-      "profile": "solid",
-      "project": "fabric-core",
-      "discussed": true,
-      "record_body_sha256": "ea48005136127e37840b26c9208554f558584f2b9a925ba5576a5d25a620ff4d"
-    },
-    {
       "id": 2120,
       "handle": "T28",
       "slug": "fabric-engine-comment-cut",
@@ -359,9 +334,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "fabric-runners-rest"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: the engine as fabric-runners-rest leaves it; PATTERN.md and `pattern/PATTERN-fabric-core.md` after tests-broad-not-every-corner and beam-pull-request-modes land\nDelivers: D6: engine comments cut to a function's contract where name and signature leave it open and a non-obvious reason, rule detail that lives in the core removed, and `doc.go` documenting only the reader, the runner registry, the guard and lock placement and the seams. D10: PATTERN-fabric-core's line and background take D2, D3 and D7, drop \"fabric's tests import no module above fabric\" and the rule that a narrow engine test whose rule a core row covers is deleted, with the Tests section rewritten to D7; PATTERN-gitrepo-client-boundary's line and background state that fabric parses no git output, gitrepo and dotgit do\nExports: nothing\n\nThe part changes these packages:\n\n- internal/fabricengine (about 300 changed lines)\n- PATTERN.md (about 4 changed lines)\n- pattern (about 60 changed lines)\n\n## Also: remove the uncalled `createArchiveTag`\n\nThe upkeep run after `fabric-runners-first` (`628d65b23`) failed\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`):\n`internal/fabricengine.createArchiveTag` (`internal/fabricengine/archive.go`) is reached by no main package and has no caller.\nRemove it, unless fabric-runners-rest gave it a caller; its helper `createTagAt` keeps its callers.\n",

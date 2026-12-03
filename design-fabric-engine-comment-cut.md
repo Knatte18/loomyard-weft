@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-fabric-engine-comment-cut.md)
 
-Depends on: [`fabric-runners-rest`](design-fabric-runners-rest.md)
-
 Filed from the Sketch `fabric-engine-redesign`.
 
 Takes: the engine as fabric-runners-rest leaves it; PATTERN.md and `pattern/PATTERN-fabric-core.md` after tests-broad-not-every-corner and beam-pull-request-modes land
