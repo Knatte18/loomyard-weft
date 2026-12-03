@@ -1,6 +1,6 @@
 # Every research report opens with a metadata and outcome preamble
 
-`research-report-preamble` · Task · enhancement, docs, darn, stencil, pattern, board · running · Friction-Reflect
+`research-report-preamble` · Task · enhancement, docs, darn, stencil, pattern, board · done
 
 ## Why
 
