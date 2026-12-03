@@ -1,0 +1,10 @@
+verdict: hand-on
+reason: |-
+  Cause budget at Code-Bouncer round 1. The budget facts read every input and the live gate is green. The one open BLOCKING ledger entry is webster-state-path-second-derivation, which is review finding F4. The fixer report does not defer it, so the accept is closed and the budget rules call for a continue. The continue verb refused, and a refusal requires a hand-on.
+  For the record: the fix for F4 is already in place. Commit fd02830a6 deletes weaverengine's websterStateRel and calls websterengine.StateRel() instead. Grepping internal/ finds no second derivation of _lym/webster/state.json left. The verifier left the entry open only because the review rated F4 LOW, so its verification list did not include F4. The judge had relabelled F4 to BLOCKING because it cites PATTERN-code-conventions. The other open entries are F2 (MEDIUM), F3 (LOW) and F5 (NIT), and none of them is BLOCKING.
+verbs:
+  - |-
+    lym loom circling continue timing-report-implementer-split
+question: |-
+  Code-Bouncer round 1 for timing-report-implementer-split stopped at cause budget. The one open BLOCKING entry is webster-state-path-second-derivation (F4). The arbiter's continue was refused with: "loom: circling continue: the caller is the run's arbiter, but no arbiter attempt holds the stop at Code-Bouncer, so the run's parent holds it; way forward: hand the stop on in your verdict, quoting this refusal".
+  The fix for F4 is already in the code: fd02830a6 deletes websterStateRel and uses websterengine.StateRel(), and no second derivation is left. The entry stays open only because the verifier's list left out the LOW-rated review finding. The accept is closed, so the budget rules point to `lym loom circling continue timing-report-implementer-split` for one more round, in which the verifier can close F4. Will you run that continue, or accept the round on the grounds that F4 is already fixed in the code? I made no commit.
