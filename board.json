@@ -444,7 +444,7 @@
       "isolated": false,
       "brief": "Config events copy machine and local layer values into the pushed Bolt record",
       "body": "## Seen (2026-12-03, board tidy after hub-event-writers' landing)\n\n`hub-event-writers` (`4cbbdb61b`) records config writes as hub events in `_lym/events/hub-events.jsonl` in Bolt,\nand its commit says values from the machine and local layers now reach that record.\nBolt is pushed to `Knatte18/loomyard-weft`, a public GitHub repository,\nand the local layer is the untracked one, where a value meant to stay on one machine lives.\nThe record holds no config event yet.\n\n## Idea\n\nRecord a config write from the machine or local layer without its value, naming only the module, key and layer,\nso nothing the local layer keeps off git reaches a pushed record.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-03T14:59:00Z",
       "revised": "2026-12-03T15:13:30Z",
       "released": "2026-12-03T15:13:32Z"
