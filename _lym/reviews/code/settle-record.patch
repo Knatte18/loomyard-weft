@@ -1,0 +1,423 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index a04514a39..d8152efcf 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1285,6 +1285,9 @@ User-facing modules each get one `lym <module>` namespace:
+   A Go driver waiting out a network failure is answered at once, naming the wait.
+   Batten starts its child with `--no-wait`, and its Inner-Run retries the refusal,
+   at most once per `notice_probe_s`, without recording the approval as acted on.
++  `start` refuses with the retryable kind `driver_starting` when its spawned Go driver is still starting.
++  Such a driver is alive but holds no driver lock when the handshake's wait ends.
++  Batten's Inner-Run then yields, and adopts that driver on a later pass once it holds the lock.
+   `start` refuses with the non-retryable kind `merge_in_progress` over a pair with an unfinished merge.
+   The refusal applies when `start` would spawn or resume a driver.
+   It lists the conflicted paths under `conflicts` and names the remedy.
+@@ -1996,8 +1999,10 @@ User-facing modules each get one `lym <module>` namespace:
+   A bootstrap that failed or was killed after seeding is thus retried on resume.
+   It is not watched as running for the whole budget.
+   A running child with a live or retiring driver strand in its reed state, or a held run lock, is adopted instead.
+-  Batten records the confirmation for itself and spawns nothing, so a second driver is never stacked.
+-  The bootstrap itself is idempotent against a driver already alive.
++  Batten records the confirmation for itself and spawns nothing.
++  The bootstrap itself launches no driver beside a live driver strand, a held run lock or a held driver lock.
++  A live Go driver that holds neither lock yet may get a second driver process started beside it,
++  and the one that loses the driver lock exits.
+   `Worktree-Teardown` is idempotent against its own post-condition.
+   Re-entered after its removal already succeeded, it finds the pair gone and reports done.
+   That happens when a process is killed before the transition persists.
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 10b26e05a..07e6c8806 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -524,6 +524,9 @@ func childStartArgs(resumeParked bool) []string {
+ // An output carrying the not-parked refusal (kind shedrun.StartNotParkedKind) also wraps battenshed.ErrChildNotParked.
+ // An output carrying the busy-pane refusal (kind shedrun.StartDriverBusyKind) also wraps battenshed.ErrChildDriverBusy.
+ // The caller retries on those two rather than failing.
++// The late-driver refusal is the one of kind shedrun.StartDriverStartingKind.
++// An output carrying it also wraps battenshed.ErrChildDriverStarting.
++// The caller then waits for that driver rather than failing.
+ // An output carrying a held-run-lock refusal (kind shedengine.ShedBusyKind) also wraps battenshed.ErrChildRunBusy.
+ // The owned-elsewhere refusal (kind shedrun.StartOwnedElsewhereKind) also wraps a *battenshed.ChildOwnedElsewhereError.
+ // The error names the owner the refusal carries, so the caller pauses rather than failing the spawn.
+@@ -549,6 +552,8 @@ func childSpawnError(runErr error, childOutput string) error {
+ 		return fmt.Errorf("%w: %w: %s", battenshed.ErrChildNotParked, runErr, trimmed)
+ 	case shedrun.StartDriverBusyKind:
+ 		return fmt.Errorf("%w: %w: %s", battenshed.ErrChildDriverBusy, runErr, trimmed)
++	case shedrun.StartDriverStartingKind:
++		return fmt.Errorf("%w: %w: %s", battenshed.ErrChildDriverStarting, runErr, trimmed)
+ 	case shedengine.ShedBusyKind:
+ 		return fmt.Errorf("%w: %w: %s", battenshed.ErrChildRunBusy, runErr, trimmed)
+ 	case shedrun.StartOwnedElsewhereKind:
+diff --git a/internal/battencli/wire_test.go b/internal/battencli/wire_test.go
+index 4712d3913..cf3b0240b 100644
+--- a/internal/battencli/wire_test.go
++++ b/internal/battencli/wire_test.go
+@@ -579,6 +579,7 @@ func TestChildStartArgs(t *testing.T) {
+ // Only the start refusal of kind shedrun.StartNotParkedKind reaches InnerRun as battenshed.ErrChildNotParked.
+ // Only one of kind shedrun.StartDriverBusyKind reaches it as battenshed.ErrChildDriverBusy;
+ // wherever it sits in the output.
++// Only one of kind shedrun.StartDriverStartingKind reaches it as battenshed.ErrChildDriverStarting.
+ // Only one of kind shedrun.StartPausedKind carries the refusal mark shedengine.RefusalPause.
+ func TestChildSpawnError(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -597,6 +598,7 @@ func TestChildSpawnError(t *testing.T) {
+ 		wantNil       bool
+ 		wantNotParked bool
+ 		wantBusy      bool
++		wantStarting  bool
+ 		wantRunBusy   bool
+ 		wantOwner     string
+ 		wantRefusal   shedengine.RefusalKind
+@@ -623,6 +625,13 @@ func TestChildSpawnError(t *testing.T) {
+ 			wantBusy:    true,
+ 			wantSubstr:  []string{"exit status 1", "holds a draft"},
+ 		},
++		{
++			name:         "driver_starting_refusal_wraps_its_own_sentinel",
++			runErr:       runErr,
++			childOutput:  `{"error":"loom: the driver is alive but has not taken its driver lock yet","kind":"` + shedrun.StartDriverStartingKind + `","ok":false}`,
++			wantStarting: true,
++			wantSubstr:   []string{"exit status 1", "driver lock"},
++		},
+ 		{
+ 			name:        "shed_busy_refusal_wraps_the_run_busy_sentinel",
+ 			runErr:      runErr,
+@@ -723,6 +732,9 @@ func TestChildSpawnError(t *testing.T) {
+ 			if errors.Is(got, battenshed.ErrChildDriverBusy) != tt.wantBusy {
+ 				t.Errorf("childSpawnError(...) = %v; errors.Is(ErrChildDriverBusy) = %v, want %v", got, !tt.wantBusy, tt.wantBusy)
+ 			}
++			if errors.Is(got, battenshed.ErrChildDriverStarting) != tt.wantStarting {
++				t.Errorf("childSpawnError(...) = %v; errors.Is(ErrChildDriverStarting) = %v, want %v", got, !tt.wantStarting, tt.wantStarting)
++			}
+ 			if errors.Is(got, battenshed.ErrChildRunBusy) != tt.wantRunBusy {
+ 				t.Errorf("childSpawnError(...) = %v; errors.Is(ErrChildRunBusy) = %v, want %v", got, !tt.wantRunBusy, tt.wantRunBusy)
+ 			}
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index 691d171c7..420d663a9 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -64,6 +64,11 @@ var ErrChildNotParked = errors.New("battenshed: the task worktree's driver has n
+ // It posts one orch notice per stall.
+ var ErrChildDriverBusy = errors.New("battenshed: the task worktree's driver pane is busy")
+ 
++// ErrChildDriverStarting is the sentinel a spawn closure wraps when the child's bootstrap is refused.
++// The refusal means the spawned driver is still alive but did not take its driver lock within the bootstrap's wait.
++// The inner run records no spawn and yields; a later pass adopts the driver once it holds its lock.
++var ErrChildDriverStarting = errors.New("battenshed: the task worktree's driver is still starting")
++
+ // ErrChildRunBusy is the sentinel a refusal of the child's run wraps when it was refused because the child's run lock is held.
+ var ErrChildRunBusy = errors.New("battenshed: the child's run lock is held")
+ 
+@@ -161,13 +166,17 @@ type InnerRunDeps struct {
+ 	// A check invokes Spawn only when its read-before-spawn step found one of two states:
+ 	// no status file yet, or a running one with no spawn confirmed under the row's scratch directory.
+ 	// A later check invokes it only to resume a decided awaiting child.
+-	// Spawn must therefore be idempotent against a driver that is already alive:
++	// Spawn must therefore never put a second driver to work beside a live one:
+ 	// a bootstrap killed after its driver came up but before it returned is spawned again.
++	// A Go driver that holds no driver lock yet may get a second driver process started,
++	// and the one that loses the lock exits.
+ 	//
+ 	// A bootstrap refused because the child's live driver has not parked yet returns an error wrapping ErrChildNotParked.
+ 	// Spawn asks for that refusal at once rather than waiting out the park.
+ 	// The check retries it on a later probe, and a check that waited would hold every other row of the tick.
+ 	// A bootstrap refused because the parked driver's pane is busy returns an error wrapping ErrChildDriverBusy.
++	// A bootstrap may be refused because its driver is alive but has not taken its driver lock.
++	// That refusal returns an error wrapping ErrChildDriverStarting.
+ 	Spawn func(ctx context.Context) error
+ 	// ResolveStatus resolves the absolute status-file path and its companion lock path for the task worktree.
+ 	// It is evaluated on each check, never at wiring time.
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index 153b28137..d8f3fcdc5 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -52,6 +52,8 @@
+ // the dobby's driver-dead notice is the only signal.
+ // A running child whose spawn this batten process has not confirmed is spawned again.
+ // It is not respawned when its reed state holds a live driver strand or its run lock or Go driver lock is held.
++// A spawn whose driver is alive but late to its driver lock is no failure:
++// the row yields and adopts that driver on a later pass once it holds the lock.
+ // The InnerRun row also reads the hub's pause record through the Pause seam.
+ // While it covers the slug, the row spawns, resumes and revives nothing.
+ // RespawnCapReached reads the respawn count for a reader outside the row.
+diff --git a/internal/battenshed/innerrun.go b/internal/battenshed/innerrun.go
+index a439f3a47..3ec132325 100644
+--- a/internal/battenshed/innerrun.go
++++ b/internal/battenshed/innerrun.go
+@@ -342,13 +342,19 @@ func NewInnerRun(name, slug string, deps InnerRunDeps, pollInterval time.Duratio
+ // so a bootstrap that failed or was killed after seeding leaves a running status with no driver behind it.
+ // The confirmation is a marker under scratchDir (SpawnConfirmedFile) holding the pid of the process that wrote it.
+ // The marker is cleared before every spawn attempt and written only once deps.Spawn returns success.
++// A spawn refused with ErrChildDriverStarting left a live driver that has not taken its driver lock yet:
++// it writes no marker and the Call yields, counted as a respawn like a successful one,
++// so a later Call adopts that driver once it holds its lock.
+ // A marker naming another pid reads as unconfirmed.
+ // Batten's own run lock means a pid other than this process's belongs to an earlier, dead batten process.
+ // An unconfirmed running child is adopted, not spawned, when deps.DriverStrand reports a live or retiring driver.
+ // It is also adopted when deps.ChildRunLockHeld reports a held run lock.
+ // Adoption records the confirmation for this process and spawns nothing.
+-// Re-spawning a running child with neither is safe, because the bootstrap it runs is idempotent against a live driver.
+-// It never stacks a second driver.
++// Re-spawning a running child with neither is safe.
++// The bootstrap it runs launches no driver beside a live driver strand, a held run lock or a held driver lock.
++// A live Go driver that holds neither lock yet may get a second driver process started beside it.
++// Whichever of the two loses the driver lock refuses at once and exits, so at most one drives the run.
++// The respawn cap bounds how many are started.
+ // A running child with no driver at work gets at most respawnCap respawns while its status file is unwritten.
+ // A write to the child's progress record (deps.ChildProgress) counts as a status write.
+ // That holds for a write made while the spawn runs too.
+@@ -362,7 +368,8 @@ func NewInnerRun(name, slug string, deps InnerRunDeps, pollInterval time.Duratio
+ //
+ // The full disposition table is evaluated top to bottom.
+ // A spawn as above logs two lines around deps.Spawn, then reads the status once more.
+-// An error from deps.Spawn is a hard error, not Stuck: a failed spawn is a mechanism failure, not an ordinary wait.
++// An error from deps.Spawn other than ErrChildDriverStarting is a hard error, not Stuck:
++// a failed spawn is a mechanism failure, not an ordinary wait.
+ // The next Call retries it.
+ // A successful spawn that leaves no status file is a hard error: the spawn returned success without producing one.
+ // A spawn that a covering pause or a standing owner holds ends the pass at once with a Yield carrying the hold's reason.
+@@ -513,7 +520,8 @@ func (p *innerRunProducer) Call(ctx context.Context) (shedengine.Outcome, sheden
+ 		logger.Info("battenshed: spawning inner shed run", "producer", p.name, "slug", p.slug, "status_found", found)
+ 		spawnErr := p.deps.Spawn(ctx)
+ 		logger.Info("battenshed: inner shed run wait complete", "producer", p.name, "slug", p.slug)
+-		if spawnErr != nil {
++		driverStarting := errors.Is(spawnErr, ErrChildDriverStarting)
++		if spawnErr != nil && !driverStarting {
+ 			if cerr := cancelErr(ctx, p.name); cerr != nil {
+ 				return "", shedengine.OutputPointer{}, cerr
+ 			}
+@@ -525,7 +533,11 @@ func (p *innerRunProducer) Call(ctx context.Context) (shedengine.Outcome, sheden
+ 			}
+ 			return "", shedengine.OutputPointer{}, fmt.Errorf("battenshed: %s: spawn inner shed run (resuming this run retries the spawn): %w", p.name, spawnErr)
+ 		}
+-		recordSpawnConfirmed(p.name, p.slug, p.scratchDir, confirmedPath)
++		if driverStarting {
++			logger.Info("battenshed: the inner shed run's driver is still starting; a later pass adopts it once it holds its driver lock", "producer", p.name, "slug", p.slug, "error", spawnErr)
++		} else {
++			recordSpawnConfirmed(p.name, p.slug, p.scratchDir, confirmedPath)
++		}
+ 
+ 		baseline = statusModTime(statusPath)
+ 		if respawning {
+@@ -535,6 +547,12 @@ func (p *innerRunProducer) Call(ctx context.Context) (shedengine.Outcome, sheden
+ 				p.respawnStatusTime = recordBefore
+ 			}
+ 		}
++		if driverStarting {
++			if cerr := cancelErr(ctx, p.name); cerr != nil {
++				return "", shedengine.OutputPointer{}, cerr
++			}
++			return shedengine.Yield, shedengine.OutputPointer{}, nil
++		}
+ 		status, found, err = p.deps.ReadStatus(statusPath, statusLockPath)
+ 		if err != nil {
+ 			if cerr := cancelErr(ctx, p.name); cerr != nil {
+diff --git a/internal/battenshed/innerrun_respawncap_test.go b/internal/battenshed/innerrun_respawncap_test.go
+index 3bb0322b1..c3ed6d42a 100644
+--- a/internal/battenshed/innerrun_respawncap_test.go
++++ b/internal/battenshed/innerrun_respawncap_test.go
+@@ -7,6 +7,7 @@ package battenshed
+ 
+ import (
+ 	"context"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"strconv"
+@@ -111,6 +112,7 @@ func writeProgress(t *testing.T, path string, at time.Time) {
+ // It asserts the pass after spawns nothing and sends no notice.
+ // It asserts RespawnCapReached reads the cap from the memory record.
+ // It asserts a live driver strand between two respawns does not reset the count.
++// It asserts a respawn whose driver is still starting counts toward the cap, so slow drivers never stack past it.
+ // It asserts a rewrite of the status file starts the count again.
+ // It asserts a rewrite of the progress record between passes starts the count again, with the status file never written.
+ // It asserts a rewrite of the progress record while the spawn runs does the same.
+@@ -177,6 +179,23 @@ func TestInnerRun_RespawnCapStopsWithoutProgress(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("ARespawnWhoseDriverIsStillStartingCountsTowardTheCap", func(t *testing.T) {
++		t.Parallel()
++		h := newRespawnHarness(t)
++		h.deps.Spawn = func(context.Context) error {
++			*h.spawns++
++			h.clock.bumpStatus()
++			return fmt.Errorf("%w: exit status 1", ErrChildDriverStarting)
++		}
++		for pass := 0; pass < respawnCap+1; pass++ {
++			h.pass()
++		}
++
++		if *h.spawns != respawnCap {
++			t.Errorf("spawns = %d; want the cap of %d with no spawn after it", *h.spawns, respawnCap)
++		}
++	})
++
+ 	t.Run("ALiveDriverStrandBetweenTwoRespawnsDoesNotResetTheCount", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newRespawnHarness(t)
+diff --git a/internal/battenshed/innerrun_test.go b/internal/battenshed/innerrun_test.go
+index e007b3c18..1e72a4321 100644
+--- a/internal/battenshed/innerrun_test.go
++++ b/internal/battenshed/innerrun_test.go
+@@ -6,6 +6,7 @@ package battenshed
+ import (
+ 	"context"
+ 	"errors"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"strconv"
+@@ -582,8 +583,11 @@ func TestInnerRun_SpawnsUntilASpawnIsConfirmed(t *testing.T) {
+ 		spawnErr      error
+ 		wantSpawns    int
+ 		wantConfirmed bool
++		// wantYield requires the Call to end with a Yield and no error.
++		wantYield bool
+ 	}{
+ 		{name: "RunningUnconfirmedSpawns", status: running, wantSpawns: 1, wantConfirmed: true},
++		{name: "RunningUnconfirmedLateDriverYieldsUnconfirmed", status: running, spawnErr: fmt.Errorf("%w: exit status 1", ErrChildDriverStarting), wantSpawns: 1, wantConfirmed: false, wantYield: true},
+ 		{name: "RunningConfirmedByThisProcessDoesNotSpawn", status: running, marker: pidMarker(os.Getpid()), wantSpawns: 0, wantConfirmed: true},
+ 		{name: "RunningConfirmedByAnEarlierPidSpawns", status: running, marker: pidMarker(os.Getpid() + 1), wantSpawns: 1, wantConfirmed: true},
+ 		{name: "RunningConfirmedInTheOldLayoutSpawns", status: running, marker: []byte("spawned\n"), wantSpawns: 1, wantConfirmed: true},
+@@ -603,8 +607,11 @@ func TestInnerRun_SpawnsUntilASpawnIsConfirmed(t *testing.T) {
+ 			}
+ 			_, spawnCalls, deps := newInnerRunDeps(t, tt.spawnErr, nil, []statusResult{tt.status}, &fakeClock{})
+ 
+-			_, _, _ = NewInnerRun("innerrun", "myslug", deps, time.Millisecond, scratchDir, testGrace).Call(context.Background())
++			outcome, _, err := NewInnerRun("innerrun", "myslug", deps, time.Millisecond, scratchDir, testGrace).Call(context.Background())
+ 
++			if tt.wantYield && (outcome != shedengine.Yield || err != nil) {
++				t.Errorf("Call() = %q, %v; want a Yield and no error", outcome, err)
++			}
+ 			if *spawnCalls != tt.wantSpawns {
+ 				t.Errorf("spawn calls = %d; want %d", *spawnCalls, tt.wantSpawns)
+ 			}
+diff --git a/internal/loomcli/bootstrap.go b/internal/loomcli/bootstrap.go
+index 1c35e6a29..23faa88f3 100644
+--- a/internal/loomcli/bootstrap.go
++++ b/internal/loomcli/bootstrap.go
+@@ -10,6 +10,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/reedengine/render"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/statuspane"
+ )
+@@ -161,9 +162,10 @@ const (
+ // Until the new driver rewrites it, that run's status file still reads halted.
+ // Refusing there would report a fast halt as a bootstrap failure.
+ //
+-// Only awaitRunLockDeadline is a genuine refusal.
++// Only awaitRunLockDeadline refuses.
+ // The child is still alive after the whole attempt budget, has never taken the lock, and the machine never left running.
+-// That is a wedged spawn and nothing else.
++// That is a wedged spawn or a driver slow to start, which may still take the lock after the refusal,
++// so the refusal is a retryable one that leaves the child running.
+ func dispositionForHandshake(result awaitRunLockResult) handshakeDisposition {
+ 	switch result {
+ 	case awaitRunLockReady, awaitRunLockChildDied, awaitRunLockHalted:
+@@ -173,6 +175,16 @@ func dispositionForHandshake(result awaitRunLockResult) handshakeDisposition {
+ 	}
+ }
+ 
++// driverStartingRefusal returns the message and envelope fields of a refused handshake:
++// the spawned driver is still alive without its driver lock.
++// The fields mark the refusal as retryable by kind, and the message names the driver log at driverLogPath.
++func driverStartingRefusal(driverLogPath string) (string, map[string]any) {
++	message := "loom: the driver is alive but has not taken its driver lock yet; way forward: transient, " +
++		"`lym loom status` shows the run once the driver holds it; if the driver exits without it, " +
++		driverLogPath + " says why and `lym loom start` starts it again"
++	return message, map[string]any{"kind": shedrun.StartDriverStartingKind}
++}
++
+ // findStatusStrand returns the first strand in strands that the given name addresses:
+ // the strand's full name or its role segment.
+ func findStatusStrand(strands []reedengine.StrandStatus, name string) (reedengine.StrandStatus, bool) {
+diff --git a/internal/loomcli/bootstrap_test.go b/internal/loomcli/bootstrap_test.go
+index 1c8d9d855..de0e42198 100644
+--- a/internal/loomcli/bootstrap_test.go
++++ b/internal/loomcli/bootstrap_test.go
+@@ -315,6 +315,7 @@ func containsSubstring(s, substr string) bool {
+ // Refusing it as a wedged spawn would report the run lock as never taken and withhold the success envelope.
+ // The Halted row guards a driver whose machine has finished but whose process is still alive:
+ // it holds the lock free, and it must not be refused either.
++// The deadline refusal carries the kind a caller reads to tell a late driver from a failed spawn.
+ func TestDispositionForHandshake(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -336,6 +337,10 @@ func TestDispositionForHandshake(t *testing.T) {
+ 			}
+ 		})
+ 	}
++
++	if _, fields := driverStartingRefusal("/log"); fields["kind"] != "driver_starting" {
++		t.Errorf("driverStartingRefusal(%q) kind = %v; want %q", "/log", fields["kind"], "driver_starting")
++	}
+ }
+ 
+ // TestResolveStatusStrandAction guards against a status pane that never comes back.
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 2ff010c3f..78718bf4b 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -105,6 +105,8 @@
+ // A run at Parent-Align or Finalize is the exception, since it redoes its own parent merge-in.
+ // A live loom driver parked at a hand-back is resumed by typing one line into its pane.
+ // A pane holding a draft or an active operator is refused with the retryable kind `driver_busy`.
++// A Go driver `start` spawned may still be alive without its driver lock when the handshake's wait ends.
++// That start is refused with the retryable kind `driver_starting`, and the driver is left running.
+ // A halted run whose driver has not yet written its park marker is waited for, and acted on once the driver parks;
+ // the wait wakes at most once a second and backs off while the driver stays unparked.
+ // A halted run whose run lock or Go driver lock is still held is waited for the same way, until the lock is released.
+@@ -119,7 +121,7 @@
+ // start returns once the driver's readiness signal confirms it is up.
+ // For the Go driver the signal is the driver lock being taken, which the driver holds for life.
+ // For a loom driver it is the provider TUI coming up within `shuttle.startup_timeout_s`.
+-// A readiness refusal removes the driver strand, so the next start spawns a fresh one.
++// A loom driver's readiness refusal removes the driver strand, so the next start spawns a fresh one.
+ // The success envelope carries the run's driver, slug, run id and status file.
+ //
+ // # Resume
+diff --git a/internal/loomcli/start.go b/internal/loomcli/start.go
+index 0109a7079..81eadc140 100644
+--- a/internal/loomcli/start.go
++++ b/internal/loomcli/start.go
+@@ -508,7 +508,8 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 		driverLogPath := loomengine.LoomDriverLog(c.location)
+ 		if dispositionForHandshake(result) == handshakeRefuse {
+ 			_ = bootstrapLock.Release()
+-			clihelp.SetExit(ctx, output.Err(out, "loom: driver did not take its driver lock; see "+driverLogPath+" for why the driver exited; way forward: lym loom start"))
++			message, fields := driverStartingRefusal(driverLogPath)
++			clihelp.SetExit(ctx, output.ErrFields(out, message, fields))
+ 			return false, false, false
+ 		}
+ 		if result == awaitRunLockChildDied {
+@@ -612,6 +613,9 @@ past it, or at once with --no-wait, start refuses with the kind
+ "driver_not_parked"; retry that one a few seconds later. A Go driver waiting
+ out a network failure drives the run: start answers at once, naming the wait,
+ and leaves it waiting.
++It refuses with the kind "driver_starting" when the Go driver it spawned is alive
++but has not taken its driver lock within start's wait. The driver is left running,
++and "lym loom status" shows the run once it holds the lock.
+ It refuses with the kind "owned_elsewhere" over a run another machine owns,
+ naming the owner and "lym adopt".
+ While a pause covers this task it refuses with the kind "paused" and names
+diff --git a/internal/shedrun/paths.go b/internal/shedrun/paths.go
+index aac63a544..1adb4d90a 100644
+--- a/internal/shedrun/paths.go
++++ b/internal/shedrun/paths.go
+@@ -140,6 +140,12 @@ const ResumeParkedFlag = "resume-parked"
+ // It is exported so battencli recognises the refusal by this one declared value rather than by its message text.
+ const StartDriverBusyKind = "driver_busy"
+ 
++// StartDriverStartingKind is the envelope "kind" of the `lym loom start` refusal.
++// It is for a spawned Go driver that is still alive but did not take its driver lock within the bootstrap's wait.
++// That refusal is retryable: the driver may still take the lock and drive the run.
++// It is exported so battencli recognises the refusal by this one declared value rather than by its message text.
++const StartDriverStartingKind = "driver_starting"
++
+ // StartOwnedElsewhereKind is the envelope "kind" of the `lym loom start` and `lym loom resume` refusal.
+ // It is for a run another machine owns.
+ // That refusal is NOT retryable: the run is taken over with `lym adopt` or left alone.
