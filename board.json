@@ -353,7 +353,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: hub-event-record's span reader over the event file, and the board.\nDelivers: D10 whole: lym report digest --since registered in internal/reportcli/cli.go, --since taking an RFC 3339 time or a duration back from now and defaulting to 12h; a summary grouped by entry of what landed, what runs or stands halted and at which row, what was chosen and why, and what waits for the operator (held runs, severe halts, merge-ready beams and split approvals from the span's Slack posts still open on the board); events with no entry in a group of their own; a span older than the retention bound printing what the record holds and where it starts.\nExports: nothing new.\n\nThe part changes these packages:\n\n- internal/reportengine (about 380 changed lines)\n- internal/reportcli (about 80 changed lines)\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-02T17:00:57Z",
       "revised": "2026-12-02T17:00:57Z",
       "released": "2026-12-02T18:39:14Z",
@@ -651,7 +651,7 @@
       "isolated": false,
       "brief": "Cut internal/loomcli tier1 time with fabricengine-style broad tests, measured before and after",
       "body": "## Why\n\n`internal/fabricengine` replaced its narrow tests with a few broad flow tests and moved its rules into table rows of a pure core,\nand its `tier1` package time fell from 155 s to about 6 s (`docs/research/speed/fabric-engine-redesign-2026-12.md`).\n`internal/loomcli` is among the slowest packages the gate exempts from its time budget (`package_budget_exempt` in the hub's `gate.yaml`, 235 s).\nThis task gives it the same cut, under `PATTERN-test-speed`'s Test economy.\n\n## What to do\n\n- Measure the package's `tier1` time before the change: three runs of\n  `lym gate test --host local --tier 1 --no-carry ./internal/loomcli -- -count=1`, median of the package time.\n- Replace the package's narrow tests that start real processes, repositories or runs with a few broad flow tests\n  through its exported verbs, one per family of behaviour.\n- A rule whose corners need tests moves into a pure function or table, tested by rows at tier 0,\n  where it does not already live in such a part.\n- Keep any test that guards against data loss or corrupted state, or that pins a bug that broke before.\n- Measure again the same way, after.\n- Lower the package's `package_budget_exempt` row to the measured time with headroom, or remove it when the package fits the default budget,\n  with `lym config gate` from the prime: say so to the parent, which makes that change.\n\n## Report\n\nThe change description gives the before and after medians, the top-level test count before and after,\nand a list of the behaviours the deleted tests pinned that neither a broad test nor a table row still reaches.\n\n## Run cap\n\nSix timing runs of the package: three before, three after, each `--host local`; one rerun of a run that fails for a reason outside the change.\n",
-      "status": "starting · Open-IDE",
+      "status": "running · Record-Write",
       "created": "2026-12-03T13:15:40Z",
       "revised": "2026-12-03T13:15:40Z",
       "released": "2026-12-03T13:15:47Z"
