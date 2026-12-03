@@ -797,7 +797,7 @@
       "isolated": false,
       "brief": "Split Weaver and Webster batch time into agent turns, gates, gate fixers and waits; find what stalled kde-window-placement-build",
       "body": "## Question\n\nWhere does the implementer phase's time go?\n`lym report timing` gives the median Weaver or Webster phase of a jacquard run as over two hours, about 20 to 27 minutes a batch,\nand the operator found that much slower than expected.\n`kde-window-placement-build` spent 14h47m awake in its implementer phase over three batches, with its machine sleep already counted apart.\n\n## Method\n\nRead the kept records and journals of landed runs; run no LLM and change no lym code.\n\n- Split each batch's wall time into: the implementer agent's own turns, the gate runs and their waits for a gate slot,\n  the gate fixers (`lym report fixers`), and waits on someone else, such as a usage-limit block, a halt or a lock.\n- Name what stalled `kde-window-placement-build` in its implementer phase, with the evidence.\n- Name the largest share and where it can be cut, such as fewer gate runs, smaller gate scope or the farm's gate slots.\n- Build on the report of `weaver-parallel-study` rather than repeating its batch timings.\n\n## Cap\n\nThe ten latest landed runs that ran Weaver or Webster, `kde-window-placement-build` among them, and fewer when fewer left the records;\nthe report names each run used and each skipped with the reason.\n\n## Output\n\nA report under `docs/research/` with the per-run split, the medians per implementer and the stall's cause.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Drift-Recheck",
       "created": "2026-12-03T08:34:14Z",
       "revised": "2026-12-03T08:34:14Z",
       "released": "2026-12-03T08:34:15Z",
