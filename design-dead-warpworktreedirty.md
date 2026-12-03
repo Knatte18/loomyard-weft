@@ -1,6 +1,8 @@
 # Remove dead Fabric.warpWorktreeDirty
 
-`dead-warpworktreedirty` · Task · enhancement, fabric · draft
+`dead-warpworktreedirty` · Task · enhancement, fabric
+
+Depends on: [`fabric-runners-first`](design-fabric-runners-first.md)
 
 ## Seen (2026-12-02)
 
