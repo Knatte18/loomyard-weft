@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 38% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 69% |
-| `B [2]` | 5h 13% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 74% · 7d 26% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 33% |
-| Fresh session's account | `A [1]`: admits the session; total 0.43: weekly_spend 0.43 × 1, window_room 0 × 1 |
+| `A [1]` | 5h absent · 7d 38% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 67% |
+| `B [2]` | 5h 13% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 46% · 7d 26% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 30% |
+| Fresh session's account | `B [2]`: admits the session; total 5.9: weekly_spend 0.5 × 1, window_room 5.4 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -71,7 +71,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | darn | Code-Burler-Review | neve | `A [1]` | 1d<br>4h | farm, dotnet |
+| T13 | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | darn | Code-Burler-Fix | neve | `A [1]` | 1d<br>4h | farm, dotnet |
 
 ### Enhancements (1)
 
@@ -88,7 +88,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Every research report opens with a metadata and outcome preamble** | [`research-report-preamble`](design-research-report-preamble.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 1h<br>1h | docs, darn, stencil, pattern, board |
-| T2 | **gatecli: broad flow tests in place of narrow ones**<br>• Cut internal/gatecli tier1 time with fabricengine-style broad tests, measured before and after | [`broad-tests-gatecli`](design-broad-tests-gatecli.md) | darn | starting · Seed-IDE | neve |  | 0m<br>0m | gate, testkit |
+| T2 | **gatecli: broad flow tests in place of narrow ones**<br>• Cut internal/gatecli tier1 time with fabricengine-style broad tests, measured before and after | [`broad-tests-gatecli`](design-broad-tests-gatecli.md) | darn | Darn-Write | neve | `A [1]` | 0m<br>0m | gate, testkit |
 | T3 | **README account rows: one line per window, short** | [`readme-account-two-lines`](design-readme-account-two-lines.md) | sampler | Sampler-Session | neve | `B [2]` | 56m<br>56m | board, claude |
 
 ### Ready (1)
