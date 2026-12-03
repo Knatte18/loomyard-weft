@@ -163,3 +163,4 @@
 {"time":"2026-12-03T15:37:42.488451559Z","id":"c58d2c132971251d","machine":"neve","actor":"parent","slug":"fabric-slug-and-broad-tests","kind":"settle","what":"driver hand-back at awaiting of Code-Bouncer: the arbiter handed the stop on","why":""}
 {"time":"2026-12-03T15:37:47.345433259Z","id":"75ed66861649ec1e","machine":"neve","actor":"ly:DOBBY","slug":"fabric-slug-and-broad-tests","kind":"halt","what":"read halt Code-Bouncer/20261203T153617.871112177Z-1 at Code-Bouncer: class review-escalation, settle orch","why":""}
 {"time":"2026-12-03T15:37:48.990152803Z","id":"3bce0f57caef0f1b","machine":"neve","actor":"ly:orch","slug":"fabric-slug-and-broad-tests","kind":"settle","what":"circling continue: Code-Bouncer round 1","why":""}
+{"time":"2026-12-03T15:37:55.959339972Z","id":"056e48ad59a3e33d","machine":"neve","actor":"ly:orch","slug":"fabric-slug-and-broad-tests","kind":"settle","what":"resume","why":""}
