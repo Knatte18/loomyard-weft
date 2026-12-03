@@ -1,0 +1,16 @@
+{
+  "slug": "readme-account-two-lines",
+  "handle": "T3",
+  "title": "README account rows: one line per window, short",
+  "recipe": "sampler",
+  "parent_branch": "main",
+  "landing_commit": "3a6b345430d9bd8a0e9274271ae037bfd53c1b1c",
+  "landing_time": "2026-12-03T14:46:56Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
