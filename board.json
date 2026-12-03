@@ -509,7 +509,7 @@
       "isolated": false,
       "brief": "A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run",
       "body": "## Seen (2026-12-03)\n\n`farm-language-seam` gives the farm a .NET language: SDK provision, a NuGet cache on the farm,\nand the packages `packages.lock.json` or `obj/project.assets.json` names sent from the hub's own cache.\nThe operator wants the farm tested with C# code and with NuGet packages.\n\n## Idea\n\nA test fixture holds a small C# solution, a library and a test project,\nthat references at least two NuGet packages, one of them with a transitive dependency, and carries `packages.lock.json`.\nA test in the farm's test tier runs a gate tier of that fixture through a farm server started by `internal/testkit/farmkit`\nand asserts that:\n\n- the hub side sends exactly the packages the farm's cache lacks, and a second run sends none;\n- the farm restores offline from its cache, never from a feed;\n- the tier's test results match a local run of the same tier;\n- a package missing from the hub's own cache fails the run with a refusal that names the package and a way forward.\n\nThe fixture's packages come from a local folder feed committed beside it, so the test needs no network.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-03T13:21:09Z",
       "revised": "2026-12-03T13:36:29Z",
       "released": "2026-12-03T13:37:39Z",
