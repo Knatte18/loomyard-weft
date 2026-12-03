@@ -1,0 +1,1 @@
+Review segment of task `account-pick-admission` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/account-pick-admission/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept account-pick-admission" or "lym loom circling continue account-pick-admission".
