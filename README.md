@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 31% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 66% |
-| `B [2]` | 5h 62% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 83% · 7d 20% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 33% |
-| Fresh session's account | `B [2]`: admits the session; total 5.09: weekly_spend 0.54 × 1, window_room 4.56 × 1 |
+| `A [1]` | 5h absent · 7d 31% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 64% |
+| `B [2]` | 5h 62% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 85% · 7d 20% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 35% |
+| Fresh session's account | `B [2]`: admits the session; total 3.61: weekly_spend 0.54 × 1, window_room 3.07 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -78,7 +78,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | Code-Bouncer | neve | `B [2]` | 25m<br>16m | drift, arbiter |
+| T4 | **Drift-Verify judge guard blames lym's own ask records on the judge session** | [`drift-judge-guard-asks`](design-drift-judge-guard-asks.md) | darn | Describe | neve | `B [2]` | 26m<br>16m | drift, arbiter |
 | T5 | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2h<br>16m | dobby, claude |
 | T6 | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) | darn | Code-Burler-Review | neve | `A [1]` | 3h<br>16m | orch, shuttle |
 | T7 | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>16m | config, workspaces |
@@ -130,10 +130,10 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Timing report splits review out of the implementer phase**<br>• lym report timing counts review, description and waiting batches as implementer time | [`timing-report-implementer-split`](design-timing-report-implementer-split.md) | darn |  | 1 |  | 2h<br>15m | report |
-| T15 | **Cap production file length with a ratchet and split the longest files**<br>• 41 production files pass 1000 lines; a pattern check stops growth and the longest are split | [`production-file-size-cap`](design-production-file-size-cap.md) | darn |  | 2 |  | 1h<br>15m | pattern |
-| T17 | **Study: what review rounds and gates caught before landing, and the bugs that escaped** | [`review-catch-count`](design-review-catch-count.md) | darn · docs |  | 3 |  | 11m<br>11m | burler, gate, docs |
-| T18 | **Study: one-shot agent against LoomYard on three landed tasks** | [`one-shot-comparison`](design-one-shot-comparison.md) | darn · docs |  | 4 |  | 11m<br>11m | docs |
+| T12 | **Timing report splits review out of the implementer phase**<br>• lym report timing counts review, description and waiting batches as implementer time | [`timing-report-implementer-split`](design-timing-report-implementer-split.md) | darn |  | 1 |  | 2h<br>16m | report |
+| T15 | **Cap production file length with a ratchet and split the longest files**<br>• 41 production files pass 1000 lines; a pattern check stops growth and the longest are split | [`production-file-size-cap`](design-production-file-size-cap.md) | darn |  | 2 |  | 1h<br>16m | pattern |
+| T17 | **Study: what review rounds and gates caught before landing, and the bugs that escaped** | [`review-catch-count`](design-review-catch-count.md) | darn · docs |  | 3 |  | 12m<br>12m | burler, gate, docs |
+| T18 | **Study: one-shot agent against LoomYard on three landed tasks** | [`one-shot-comparison`](design-one-shot-comparison.md) | darn · docs |  | 4 |  | 12m<br>12m | docs |
 
 ### Research (2)
 
