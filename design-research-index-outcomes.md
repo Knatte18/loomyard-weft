@@ -1,6 +1,6 @@
 # Research index and reports state what came of each study
 
-`research-index-outcomes` · Task · enhancement, docs · starting · Seed-Child
+`research-index-outcomes` · Task · enhancement, docs · running · Record-Write
 
 ## Seen (2026-12-03)
 

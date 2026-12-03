@@ -18,8 +18,8 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 27% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 41% |
-| `B [2]` | 5h 55% used, resets Dec 3 12:30 UTC, read 3m ago, forecast 95% · 7d 19% used, resets Dec 9 16:00 UTC, read 3m ago, forecast 31% |
+| `A [1]` | 5h absent · 7d 27% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 42% |
+| `B [2]` | 5h 55% used, resets Dec 3 12:30 UTC, read 4m ago, forecast 95% · 7d 19% used, resets Dec 9 16:00 UTC, read 4m ago, forecast 31% |
 | Fresh session's account | `A [1]`: admits the session; total 0.5: weekly_spend 0.5 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -131,7 +131,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Research index and reports state what came of each study**<br>• Each study shows the change it led to, so an outside reader does not take a fixed finding as a current weakness | [`research-index-outcomes`](design-research-index-outcomes.md) | darn · docs | starting · Seed-Child | neve |  | 0m<br>0m | docs |
+| T1 | **Research index and reports state what came of each study**<br>• Each study shows the change it led to, so an outside reader does not take a fixed finding as a current weakness | [`research-index-outcomes`](design-research-index-outcomes.md) | darn · docs | Record-Write | neve |  | 1m<br>0m | docs |
 
 ### Research (2)
 
@@ -145,8 +145,8 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) |  | 2h<br>2h | orch, shuttle |
-| B2 |  | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) |  | 1h<br>16m | dobby, fabric |
-| B3 |  | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) |  | 16m<br>16m | config, workspaces |
+| B2 |  | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) |  | 1h<br>17m | dobby, fabric |
+| B3 |  | **A new beam may freeze the prime task account**<br>• lym beam create may copy task_account, so the beam stops following account set in the prime | [`beam-create-task-account`](design-beam-create-task-account.md) |  | 17m<br>17m | config, workspaces |
 
 ### Enhancements (6)
 
