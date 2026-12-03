@@ -19,7 +19,7 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 24% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 62% |
-| `B [2]` | 5h 30% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 111% · 7d 16% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 40% |
+| `B [2]` | 5h 31% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 115% · 7d 16% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 39% |
 | Fresh session's account | `A [1]`: admits the session; total 0.51: weekly_spend 0.51 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -45,7 +45,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Account admission guards the five-hour window only, close to its limit** | [`pacing-five-hour-only`](design-pacing-five-hour-only.md) | darn · solid | landing · Finalize | neve | `A [1]` | 59m<br>59m | claude, dobby, docs |
+| T12 | **Account admission guards the five-hour window only, close to its limit** | [`pacing-five-hour-only`](design-pacing-five-hour-only.md) | darn · solid | landing · Finalize | neve | `A [1]` | 1h<br>1h | claude, dobby, docs |
 | T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | landing · Finalize | neve | `A [1]` | 20h<br>1h | orch, claude, shuttle |
 
 ### Layer A (1)
@@ -128,7 +128,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **One script on Septim, and lym on Neve starts the farm over SSH** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) | darn | Darn-Write | neve | `B [2]` | 1d<br>15h | farm, gate |
+| T1 | **One script on Septim, and lym on Neve starts the farm over SSH** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) | darn | Code-Bouncer | neve | `B [2]` | 1d<br>15h | farm, gate |
 
 ### Layer A (1)
 
@@ -156,7 +156,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T12 |  |  | 1h<br>59m | dobby, claude |
+| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T12 |  |  | 1h<br>1h | dobby, claude |
 
 ### Research (1)
 
