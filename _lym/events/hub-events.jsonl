@@ -236,3 +236,4 @@
 {"time":"2026-12-03T17:08:49.526642862Z","id":"a0f102a4c6b9f5d1","machine":"neve","actor":"operator","handle":"T1","slug":"lookupwindowplacement-dead","kind":"board-write","what":"removed T1 lookupwindowplacement-dead","why":""}
 {"time":"2026-12-03T17:08:50.621872409Z","id":"84380f715d26fedb","machine":"neve","actor":"ly:DOBBY","slug":"lookupwindowplacement-dead","kind":"landing","what":"lookupwindowplacement-dead: landed as 846822075d19","why":""}
 {"time":"2026-12-03T17:20:43.457757567Z","id":"ffc5840da7a99ca1","machine":"neve","actor":"operator","kind":"board-write","what":"changed E4 farm-dotnet-warm-tree: depends_on; removed T2 farm-host-silent-local","why":""}
+{"time":"2026-12-03T17:20:44.49380839Z","id":"d408c3fe70772813","machine":"neve","actor":"ly:DOBBY","slug":"farm-host-silent-local","kind":"landing","what":"farm-host-silent-local: landed as 3a2f0a4197f0","why":""}
