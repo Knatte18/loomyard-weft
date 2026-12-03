@@ -1,6 +1,6 @@
 # Cap production file length with a ratchet and split the longest files
 
-`production-file-size-cap` · Task · enhancement, pattern · starting · Open-IDE
+`production-file-size-cap` · Task · enhancement, pattern · running · Drift-Baseline
 
 ## Seen (2026-12-03)
 
