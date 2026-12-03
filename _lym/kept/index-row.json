@@ -1,0 +1,17 @@
+{
+  "slug": "fabric-engine-comment-cut",
+  "handle": "T28",
+  "title": "The engine's comments keep only contract and reason, doc.go documents the package, and PATTERN-fabric-core and PATTERN-gitrepo-client-boundary follow the design",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "aed1c3c3097030894dc97d93e1dfe2f614496892",
+  "landing_time": "2026-12-03T11:46:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
