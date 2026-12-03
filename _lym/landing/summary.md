@@ -1,45 +1,55 @@
-# Drift-Verify: start a resumed judge run's window at the clean re-check
+# driftengine: date a judge guard halt's changes against a bounded window
 
-A judge session that stays open across resumes kept one modification-time window, from the session mark's opening.
-A resume's guard check that found nothing cleared the earlier halt, and the judge then ran again under the same mark.
-When the guard halted that later run, it dated the window from the first opening.
-So every file written while the run sat halted, by lym's own ask writer or anyone else,
-read as "inside the judge session's window, so by the judge session or a process working beside it".
-In the reported incident the window grew from about 34 seconds to about 34 minutes over three resumes.
+A Drift-Verify judge guard halt words each change it names with the file's modification time against the judge session's window.
+That window opened with the judge session and stayed open across halts and resumes.
+In one reported run it grew from about 34 seconds to about 34 minutes,
+so a write by another process while the run sat halted read as made "by the judge session or a process working beside it".
+The reported writes were the ask records `_lym/kept/asks/ask-1.report.yaml` and `_lym/kept/asks/asks.json`.
 
-The session mark now records `checked_at`, the time of the latest guard check that found the open session unchanged.
-The judge run that follows starts its window there.
-A changed file modified before that check is worded as modified before the check, not inside the window.
+This change corrects only how a halt dates and attributes a write.
+It does not change whether the guard halts, nor the way forward a halt names.
+A file changed while the run sat halted still halts the resume.
+The guard already exempts the judge spawn's own kept asks when every added or changed ask is that spawn's (`judgeAskCopies`);
+that exemption came with the earlier fix for #373, and this change relies on it to keep the ask records from halting a run.
+Asks that are not the spawn's are still named.
+
+The window now has bounds on both sides:
+
+- A guard check of a session that has not returned, and found nothing changed, records its time as `SessionMark.CheckedAt`.
+  The window of the judge run that follows starts there, so the time the run sat halted lies outside it.
+  A file modified before that check reads as "before the guard check ... found the judge session unchanged".
+- A judge that ends with no rulings and no live chair records `SessionMark.EndedAt`.
+  `changeTime` ends the window there, and a file modified more than a second after it reads as another process's.
+  A clean re-check clears `EndedAt`, since the resumed run reopens the session.
+- A snapshot retake in `resumeJudgeSession` starts a new window: it sets `CheckedAt` and clears the earlier guard halt and end.
+- `changedSince` reads the clock before it scans the checkout, so the stored `CheckedAt` is the scan's start.
+  A write made during a clean scan is then not worded as made before the check that found the session unchanged.
+
+Closes #374
 
 ## Design decisions
 
-- **The ask records are already exempt.**
-  The other cause of the incident, the guard naming the kept parent-review ask copies under `_lym/kept/asks/`,
-  was fixed by `bad309726` (#373), which landed after the incident:
-  the copies are exempt while every ask they add or change is the judge session's own spawn's.
-  The change leaves that exemption as it is and does not exempt every ask record outright,
-  since an ask of another seat changing during a judge run is still worth naming.
-- **The window restarts at the clean check, not at the judge's respawn.**
-  A resume may continue a judge chair that is still live.
-  Anything that chair wrote before the re-check was named by that check,
-  so any file that differs afterwards was written after it, whether the run was continued or started fresh.
-- **Wording, not attribution.**
-  A file modified before the clean check is worded as such, without claiming another process wrote it,
-  because a copy that keeps its source's modification time can predate the check.
-  This matches how the guard already words a file modified before the session opened.
-- **One more records commit per clean re-check.**
-  The re-check of an open session that finds nothing now writes the scope record to store `checked_at`.
-  That re-check runs only when a pass starts on an open judge-session mark.
+- The change bounds the window instead of adding another exemption for `_lym/kept/asks`.
+  The #373 exemption already covers the judge spawn's own asks, and a write by another process is better dated than hidden.
+- `CheckedAt` and `EndedAt` are new `omitempty` fields on `SessionMark` in `records.go`.
+  Records written before the change read as having neither, which keeps the old window from the session's opening.
+- `recordJudgeEnded` probes the judge's chair and writes nothing while a chair is live.
+  It also writes nothing over records that differ from their commit, since the guard names that edit itself,
+  so that ending leaves `EndedAt` empty.
+- `doc.go` states both new window boundaries.
 
-## To check by hand
+## To check
 
-- `recordGuardHalt` (`internal/driftengine/verify.go`) sets `CheckedAt` only for a check of a session that has not returned and that names no change.
-  A returned session's clean check keeps the earlier value, and `closeJudgeSession` clears it with the rest of the mark.
-- The `AResumedRunsWindowStartsAtTheCheckThatFoundNothing` row of `TestDriftVerify` (`internal/driftengine/verify_test.go`)
-  covers a file dated between the halt and the resume and a file dated at the resumed run.
-- The reported sequence, a live run halted and resumed several times at Drift-Verify, was not run by hand.
+- `runAgent` in `internal/driftengine/verify.go`: a judge that ends unreturned, with a non-Done outcome and no live chair,
+  now records `EndedAt` through `recordJudgeEnded`.
+  Check that every such ending leaves the window closed or fails the pass.
+  The exception is records that differ from their commit, where nothing is written and the window stays open.
+  A probe error fails the pass, as it does in `settleOpenSession`.
+- The `changedSince` clock read has no test of its own: the fixture's clock is fixed per call, so no row tells the two reads apart.
+- Not run by hand: a real resume after a halt in a live run, against an ask-record write while the run sat blocked.
+  The tests cover the window arithmetic through `TestDriftVerify` in `verify_test.go`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** drift
+**Blast radius:** driftengine
