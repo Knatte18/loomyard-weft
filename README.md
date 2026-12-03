@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 14:44 UTC; every age below is as of then.
+Rendered 2026-12-03 14:45 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -20,7 +20,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 42% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 61% |
 | `B [2]` | 5h 34% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 74% · 7d 29% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 40% |
-| Fresh session's account | `B [2]`: admits the session; total 4.87: weekly_spend 0.49 × 1, window_room 4.38 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 4.88: weekly_spend 0.49 × 1, window_room 4.39 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -63,7 +63,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2h<br>1h | dobby, fabric |
 | T8 | **Instructions: under full autonomy the orch releases bug fixes itself; timed gate calls pin a host** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) | darn | landing · Finalize | neve | `A [1]` | 2h<br>1h | orch, dobby, board, stencil |
-| T12 | **Shuttle: stop typing /color, and the rm guard judges only the rm arguments** | [`drop-session-color`](design-drop-session-color.md) | darn | PR-Review | neve | `A [1]` | 2h<br>1h | shuttle, orch |
+| T12 | **Shuttle: stop typing /color, and the rm guard judges only the rm arguments** | [`drop-session-color`](design-drop-session-color.md) | darn | landing · Finalize | neve | `A [1]` | 2h<br>1h | shuttle, orch |
 | T18 | **Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides** | [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>1h | gate, report, drift, config |
 
 ### Layer A (2)
