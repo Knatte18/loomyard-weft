@@ -891,6 +891,27 @@
       "body": "## Seen (2026-12-03)\n\n`intake-github-stand-ins` built only the board half of its record.\nIts GitHub half stays open: `trustServer` in `internal/hubissues/hubissues_test.go` and `GET /user` plus author logins in boardcli's `fakeInbox` are hand-written GitHub answers,\nand no test reads issues from real GitHub.\nThe trust verdict needs at least one open issue by the token's own login and one issue or comment by another account.\n\n## Idea\n\nOnce `prreview-real-github-test` has added the network tier, test the issue reads against real GitHub there.\nOpen questions for the operator before it runs:\n\n- which repository the reads run against, a dedicated test repository holding such issues or a public one asserting only fields and the verdict's shape;\n- how the test finds its token;\n- whether the hand-written servers go, or stay for the fast tiers as `prreview-real-github-test` keeps its own.\n",
       "created": "2026-12-03T07:15:12Z",
       "revised": "2026-12-03T07:15:12Z"
+    },
+    {
+      "id": 2186,
+      "handle": "F1",
+      "slug": "launch-waits-account-room",
+      "title": "A later launch in a run waits for account room",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "claude",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [
+        "account-pick-admission"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-03)\n\n`account-pick-admission`'s board body carried an operator decision (2026-12-02):\na later launch in a run that no account admits is not started, but waits for account room, shown in the overview.\nThe run's decision record did not carry it (D9 and D10's Bound say the opposite), and the change does not build it:\nonly dobby's run start is held, and a later fresh auto launch inside a run goes ahead on the order's fallback account.\n\n## Idea\n\nHold a fresh auto launch inside a run while no account admits it, as dobby holds a run start,\nand show that wait in the account overview beside dobby's \"waits on account room\".\n",
+      "created": "2026-12-03T07:23:50Z",
+      "revised": "2026-12-03T07:23:50Z"
     }
   ],
   "prime_owner": "neve",
