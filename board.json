@@ -580,10 +580,10 @@
     },
     {
       "id": 2192,
-      "handle": "B1",
+      "handle": "T6",
       "slug": "orch-stop-keeps-run-dir",
       "title": "lym orch stop keeps the orch run directory until its resume",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "orch",
@@ -594,6 +594,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`orch-resume-no-run-dir` made the resuming start's own orphan sweep spare the orch's recorded run directory.\nAnother start's sweep can still remove it first, for example after `lym orch stop` removes the strand while the run still reads running;\nthe resume then picks an account afresh.\n\n## Idea\n\nKeep the directory until the resume: `stopOrch` (`internal/orchcli/stop.go`) marks the orch run stopped and interrupted through shuttle,\nso the stopped-and-resumable keep in `sweepOrphans` (`rundir.go`, the `runOutcomeStopped` branch) spares it.\n",
+      "status": "draft",
       "created": "2026-12-03T07:46:53Z",
       "revised": "2026-12-03T07:46:53Z"
     },
@@ -669,13 +670,15 @@
         "claude"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan",
       "body": "## Seen (2026-12-03)\n\nA Claude session in the prime spawned subagents with `isolation: \"worktree\"`.\nClaude Code put their worktrees under the prime's `.claude/worktrees/` as locked git worktrees on branches `worktree-agent-\u003cid\u003e`.\nThree things then went wrong:\n\n- Land's deploy for `pacing-five-hour-only` refused the prime as dirty (`?? .claude/`),\n  because the prime's `.git/info/exclude` names only `.claude/settings.local.json` and the board-policy skill.\n  The orch added `/.claude/worktrees` to the exclude by hand to let the landing through.\n- The dobby flagged each of them as an orphan pair and schedules their teardown, though they are no lym pairs.\n- Tests that walk the prime's tree read the worktrees' copies as part of the repository:\n  the upkeep gate's `TestCSharpFixtures_CompileWithDotnet` compiled their fixture copies,\n  and `TestDriverChoiceSingleSiteInvariant_OnlyLoomcliReadsTheSeedDriverField` in `internal/loomcli` failed on their copies of `battencli` and `loomcli`.\n\n## Decision (orch, on the operator's go-ahead, 2026-12-03)\n\nThe fix stays out of fabric, where the fabric-core chain is running.\n\n- Sessions lym launches cannot make Claude agent worktrees:\n  the settings lym writes for its Claude sessions deny the Agent tool's `isolation: \"worktree\"`,\n  so a subagent of a lym session works in its parent's worktree.\n- The dobby's orphan scan skips worktrees under `.claude/worktrees/`, so one made by hand is never torn down as a lym pair.\n- `docs/` states both rules.\n",
-      "status": "draft",
       "created": "2026-12-03T08:54:05Z",
-      "revised": "2026-12-03T10:44:57Z"
+      "revised": "2026-12-03T10:45:05Z",
+      "released": "2026-12-03T10:45:06Z",
+      "project": "fix-wave"
     },
     {
       "id": 2202,
