@@ -159,7 +159,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/intake-github-stand-ins/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-03T07:29:06Z",
-      "started_at": "2026-12-03T07:28:37Z"
+      "started_at": "2026-12-03T07:28:37Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261203T072906.682487557Z-1"
     }
   ],
   "product": {
