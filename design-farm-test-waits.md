@@ -1,6 +1,6 @@
 # Farm tests: event waits for the flaky farmserve test, settable waits for gatecli farm flows
 
-`farm-test-waits` · Task · bug, enhancement, farm, gate, testkit · running · Code-Burler-Review
+`farm-test-waits` · Task · bug, enhancement, farm, gate, testkit · running · Code-Burler-Fix
 
 ## Seen (2026-12-03)
 
