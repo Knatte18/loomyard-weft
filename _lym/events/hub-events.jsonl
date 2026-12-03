@@ -177,3 +177,4 @@
 {"time":"2026-12-03T15:42:24.554243946Z","id":"22a0183dc1ecdc27","machine":"neve","actor":"ly:DOBBY","slug":"gate-report-drift-config-fixes","kind":"halt","what":"read halt Code-Bouncer/20261203T154122.258107756Z-2 at Code-Bouncer: class review-escalation, settle orch","why":""}
 {"time":"2026-12-03T15:42:27.35066024Z","id":"93c2f4e14126c014","machine":"neve","actor":"ly:orch","slug":"gate-report-drift-config-fixes","kind":"settle","what":"circling accept: Code-Bouncer round 2","why":""}
 {"time":"2026-12-03T15:42:31.530879527Z","id":"953f7913bc1f20ac","machine":"neve","actor":"ly:orch","slug":"gate-report-drift-config-fixes","kind":"settle","what":"resume","why":""}
+{"time":"2026-12-03T15:47:44.750610637Z","id":"4bb1f6e575ad0084","machine":"neve","actor":"ly:DOBBY","slug":"farm-test-waits","kind":"run-start","what":"started the run's first pass","why":""}
