@@ -1,0 +1,919 @@
+{
+  "runGuid": "e030995b3772f9b8dc1d9bbd600ff300",
+  "planRecordsCommit": "c234d8c6422ef1273c768d48c23892bbe958bb18",
+  "planFingerprint": "54e889c62b261b3b8b141e4dbfc3976dee5d38b61367f8f568bb9ab97e7ee60a",
+  "planFileHashes": {
+    "00-overview.md": "35f0275c3139527e6c8793af88976d87afcbc5a42b3944ef9c91801baed3bf8d",
+    "01-lymtemp-area-root.md": "087fa2239fd707e4fc2739df6cdda5e2a63ecd9f33d14962579c1add13fbe2eb",
+    "02-area-file.md": "eec41f0fdfeaf90aa1a8c93b61fd16da547c1c58d9c943f004d4aa7dd118431b",
+    "03-area-ruleset.md": "8b949df3770603c4defe4822476e91517926cafc4fbf9eb93c1cbe6e64d3b75e",
+    "04-area-restrict.md": "1b491252f568d5c088487914ce8f782f7f4b52fc6b2ed7afcc30064e37ce7e56",
+    "05-open-beneath.md": "21d262ee49324724f5b9cecb18b2eb935e9efea5d9e55a0b770b10b7ab1fac3b",
+    "06-area-env.md": "cf9518542d36e899a0b77b2664d990ce051b19785f2a9f8e1cf05735f5abbb09",
+    "07-supervisor-protocol.md": "3988abe28e2d6fd442d95f1eb20aa279828908f8f27bc09ae7c2074744427a1a",
+    "08-host-processes.md": "03e85f0bc374bd773245680b62219571d21b8f0bc995d8c6f6348be01cbc6f49",
+    "09-proc-area-scopes.md": "fa32963017ea6d23b2f7a43d743dd78f8f33bbdbc34c61d48ad5a4e3ff227058",
+    "10-runproc-end-listed.md": "26be9d5f1cefacb2d426f704f7b1ab76dc78211159ba5caada0bcb1bf268013d",
+    "11-area-supervisor.md": "bf2b7a5b8ac0cb6e57dd3baf5ca8b43ebc05389d0999450e81415cc5e08f5442",
+    "12-area-cli-start.md": "667a389a1b641c831a051d60dc533f2ac95262abc65438a40fc6d8c8d31177b9",
+    "13-area-stop-and-flow.md": "c2ea0f7ce2ceda381d60246c3765ff560fbfe3ef1da925209bbf8ac16b5fae21",
+    "14-reed-area-boot.md": "7a066eebf38fa8cbe633aa6b72b07a11af6ea1bccf25bd535f1210300e3ca0b3",
+    "15-area-memory-caps.md": "9e23d67f52cbd2f3dd065e416eda93d56038fafa00a3cb19c33433209bed7714",
+    "16-area-attach.md": "299c6fe054880b6df883b4a50bf6a03af92c68eedc6291f2dc43fcd35d7598aa",
+    "17-host-refusal.md": "c34c1e104089942eb3464b7a0689947d235039f7938e433bf360e5e88684b115",
+    "18-spawn-site-refusals.md": "0db823281ceadab533f904409b3639e3748e9023e4c582f1080082d179e360d8",
+    "19-claude-area-config.md": "c849cf0fd51ba71bf31d1f0520b0c987d6659b0cfd5c9fe3f1fe230afaabc27a",
+    "20-codex-area-home.md": "3d4a1929d6b8826d763ccb4c7d6afa7c39e8d9ee505fc7f26c4533f999f7b1bd",
+    "21-area-github-token.md": "079d31d5f626be7a92063dd54dabaaabaf0d61cb1302adcc15df62d5b3c70cd1",
+    "22-area-slack-records.md": "c83ad64e2a643bb796b87331b58796d7c130e7a6f8aa1d817e6a853bd4731d47",
+    "23-area-slack-relay.md": "7ee7b31033df4c3c65954c529d516f124f1423514b75fd31f2219e91afa04ae8",
+    "24-land-deploy-skip.md": "776fdea2bcdfb64a34d07e3235c8f2fcff390902c63f585f12d4d252c0b9b79f",
+    "25-area-docs.md": "2ccd9950fbdd7fc1e4e5208ae2f2be3e7e5b90510a9da3167df247348327d9f1",
+    "26-area-pattern.md": "3a8e959edde4b4e1e266750f8171b08e5b68111691dd66f759bb2a7ab2036546"
+  },
+  "planOverviewFrameHash": "be0f0cecc6b8da19b06c66bb9cc6294d733cb16dbd6b90beb0ba873b2c8376fd",
+  "partition": [
+    {
+      "cards": [
+        "01-lymtemp-area-root",
+        "10-runproc-end-listed",
+        "26-area-pattern"
+      ],
+      "profile": "dag",
+      "estimate": 167770,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 24532,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 492,
+            "reads": {
+              "file:internal/lymtemp/doc.go": 432,
+              "file:pattern/PATTERN-lym-files.md": 1788,
+              "package:internal/lymtemp": 2000,
+              "package:pattern": 2000,
+              "tests:internal/lymtemp": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 4.32,
+            "written": 30300.000000000004
+          },
+          {
+            "card": 10,
+            "card_text": 336,
+            "reads": {
+              "file:internal/runproc/doc.go": 792,
+              "file:pattern/PATTERN-child-processes.md": 840,
+              "package:internal/runproc": 2000,
+              "package:pattern": 2000,
+              "tests:internal/runproc": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 3.24,
+            "written": 22692
+          },
+          {
+            "card": 26,
+            "card_text": 468,
+            "reads": {
+              "file:PATTERN.md": 828,
+              "file:pattern/PATTERN-child-processes.md": 840,
+              "file:pattern/PATTERN-config-layers.md": 2556,
+              "package:.": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 1.62,
+            "written": 11646
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-area-file",
+        "03-area-ruleset"
+      ],
+      "profile": "dag",
+      "estimate": 175202,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 9716,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 588,
+            "reads": {
+              "file:internal/areaengine/doc.go": 252,
+              "file:internal/lymdirs/doc.go": 276,
+              "package:internal/areaengine": 2000,
+              "package:internal/lymdirs": 2000,
+              "tests:internal/areaengine": 2000,
+              "tests:internal/lymdirs": 2000
+            },
+            "messages": 6.48,
+            "written": 45300
+          },
+          {
+            "card": 3,
+            "card_text": 600,
+            "reads": {
+              "file:internal/areaengine/doc.go": 252,
+              "package:internal/areaengine": 2000,
+              "tests:internal/areaengine": 2000
+            },
+            "messages": 5.94,
+            "written": 41586
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-area-restrict",
+        "05-open-beneath",
+        "06-area-env"
+      ],
+      "profile": "dag",
+      "estimate": 186858,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 13680,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 552,
+            "reads": {
+              "file:internal/areaengine/doc.go": 252,
+              "package:internal/areaengine": 2000,
+              "tests:internal/areaengine": 2000
+            },
+            "messages": 4.32,
+            "written": 30360.000000000004
+          },
+          {
+            "card": 5,
+            "card_text": 312,
+            "reads": {
+              "file:internal/areaengine/doc.go": 252,
+              "package:internal/areaengine": 2000,
+              "tests:internal/areaengine": 2000
+            },
+            "messages": 2.7,
+            "written": 18942
+          },
+          {
+            "card": 6,
+            "card_text": 564,
+            "reads": {
+              "file:internal/areaengine/doc.go": 252,
+              "package:cmd/lym": 2000,
+              "package:internal/areaengine": 2000,
+              "package:internal/reedengine": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/areaengine": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 6.48,
+            "written": 45276
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-supervisor-protocol",
+        "08-host-processes"
+      ],
+      "profile": "dag",
+      "estimate": 193186,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 5392,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 684,
+            "reads": {
+              "file:internal/areaengine/doc.go": 252,
+              "package:internal/areaengine": 2000,
+              "tests:internal/areaengine": 2000
+            },
+            "messages": 11.34,
+            "written": 78930
+          },
+          {
+            "card": 8,
+            "card_text": 456,
+            "reads": {
+              "file:internal/areaengine/doc.go": 252,
+              "package:internal/areaengine": 2000,
+              "tests:internal/areaengine": 2000
+            },
+            "messages": 4.32,
+            "written": 30264.000000000004
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-proc-area-scopes",
+        "11-area-supervisor"
+      ],
+      "profile": "dag",
+      "estimate": 172484,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 10616,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 624,
+            "reads": {
+              "file:internal/proc/doc.go": 1068,
+              "package:internal/proc": 2000,
+              "tests:internal/proc": 2000
+            },
+            "messages": 5.94,
+            "written": 41610
+          },
+          {
+            "card": 11,
+            "card_text": 672,
+            "reads": {
+              "file:internal/areaengine/doc.go": 252,
+              "package:internal/areaengine": 2000,
+              "tests:internal/areaengine": 2000
+            },
+            "messages": 5.94,
+            "written": 41658
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "12-area-cli-start",
+        "13-area-stop-and-flow"
+      ],
+      "profile": "dag",
+      "estimate": 164624,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 9752,
+        "cards": [
+          {
+            "card": 12,
+            "card_text": 1032,
+            "reads": {
+              "package:cmd/lym": 2000,
+              "package:internal/areacli": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/areacli": 2000
+            },
+            "messages": 7.5600000000000005,
+            "written": 53196
+          },
+          {
+            "card": 13,
+            "card_text": 720,
+            "reads": {
+              "package:internal/areacli": 2000,
+              "tests:internal/areacli": 2000
+            },
+            "messages": 3.24,
+            "written": 23076
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "14-reed-area-boot"
+      ],
+      "profile": "dag",
+      "estimate": 129712,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 20872,
+        "cards": [
+          {
+            "card": 14,
+            "card_text": 432,
+            "reads": {
+              "file:internal/hubgeom/doc.go": 1404,
+              "file:internal/reedengine/doc.go": 3036,
+              "package:cmd/lym": 2000,
+              "package:internal/areacli": 2000,
+              "package:internal/hubgeom": 2000,
+              "package:internal/reedengine": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/areacli": 2000,
+              "tests:internal/hubgeom": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 4.32,
+            "written": 30240.000000000004
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "15-area-memory-caps"
+      ],
+      "profile": "dag",
+      "estimate": 156952,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 18028,
+        "cards": [
+          {
+            "card": 15,
+            "card_text": 708,
+            "reads": {
+              "file:internal/areaengine/doc.go": 252,
+              "file:internal/proc/doc.go": 1068,
+              "package:cmd/lym": 2000,
+              "package:internal/areacli": 2000,
+              "package:internal/areaengine": 2000,
+              "package:internal/proc": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/areacli": 2000,
+              "tests:internal/areaengine": 2000,
+              "tests:internal/proc": 2000
+            },
+            "messages": 8.64,
+            "written": 60324.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "16-area-attach"
+      ],
+      "profile": "dag",
+      "estimate": 141546,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 13596,
+        "cards": [
+          {
+            "card": 16,
+            "card_text": 912,
+            "reads": {
+              "file:internal/areaengine/doc.go": 252,
+              "file:internal/reedcli/doc.go": 432,
+              "package:internal/areacli": 2000,
+              "package:internal/areaengine": 2000,
+              "package:internal/reedcli": 2000,
+              "tests:internal/areacli": 2000,
+              "tests:internal/areaengine": 2000,
+              "tests:internal/reedcli": 2000
+            },
+            "messages": 7.0200000000000005,
+            "written": 49350
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "17-host-refusal"
+      ],
+      "profile": "dag",
+      "estimate": 245556,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 10,
+        "startup": 78600,
+        "read_union": 46716,
+        "cards": [
+          {
+            "card": 17,
+            "card_text": 1008,
+            "reads": {
+              "file:internal/creelcli/doc.go": 960,
+              "file:internal/hubregistry/doc.go": 336,
+              "file:internal/machinecli/doc.go": 1428,
+              "file:internal/reedcli/doc.go": 432,
+              "file:internal/shuttleengine/claudeengine/doc.go": 5976,
+              "file:internal/slackcli/doc.go": 576,
+              "package:cmd/lym": 2000,
+              "package:internal/areacli": 2000,
+              "package:internal/creelcli": 2000,
+              "package:internal/hubregistry": 2000,
+              "package:internal/lymcwd": 2000,
+              "package:internal/machinecli": 2000,
+              "package:internal/reedcli": 2000,
+              "package:internal/shuttleengine/claudeengine": 2000,
+              "package:internal/slackcli": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/areacli": 2000,
+              "tests:internal/creelcli": 2000,
+              "tests:internal/hubregistry": 2000,
+              "tests:internal/lymcwd": 2000,
+              "tests:internal/machinecli": 2000,
+              "tests:internal/reedcli": 2000,
+              "tests:internal/shuttleengine/claudeengine": 2000,
+              "tests:internal/slackcli": 2000
+            },
+            "messages": 17.28,
+            "written": 120240.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "18-spawn-site-refusals",
+        "19-claude-area-config",
+        "20-codex-area-home"
+      ],
+      "profile": "dag",
+      "estimate": 188666,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 11,
+        "startup": 78600,
+        "read_union": 30608,
+        "cards": [
+          {
+            "card": 18,
+            "card_text": 336,
+            "reads": {
+              "file:internal/creelcli/doc.go": 960,
+              "file:internal/hubgeom/doc.go": 1404,
+              "package:internal/creelcli": 2000,
+              "package:internal/hubgeom": 2000,
+              "tests:internal/creelcli": 2000,
+              "tests:internal/hubgeom": 2000
+            },
+            "messages": 2.16,
+            "written": 15240.000000000002
+          },
+          {
+            "card": 19,
+            "card_text": 492,
+            "reads": {
+              "file:internal/shuttleengine/claudeengine/doc.go": 5976,
+              "package:internal/shuttleengine/claudeengine": 2000,
+              "tests:internal/shuttleengine/claudeengine": 2000
+            },
+            "messages": 5.4,
+            "written": 37752
+          },
+          {
+            "card": 20,
+            "card_text": 384,
+            "reads": {
+              "file:internal/shuttleengine/codexengine/doc.go": 1056,
+              "package:internal/areacli": 2000,
+              "package:internal/shuttleengine/codexengine": 2000,
+              "tests:internal/areacli": 2000,
+              "tests:internal/shuttleengine/codexengine": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26466
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "21-area-github-token"
+      ],
+      "profile": "dag",
+      "estimate": 129360,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 12,
+        "startup": 78600,
+        "read_union": 13032,
+        "cards": [
+          {
+            "card": 21,
+            "card_text": 468,
+            "reads": {
+              "file:internal/githubclient/doc.go": 564,
+              "package:cmd/lym": 2000,
+              "package:internal/areacli": 2000,
+              "package:internal/githubclient": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/areacli": 2000,
+              "tests:internal/githubclient": 2000
+            },
+            "messages": 5.4,
+            "written": 37728
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "22-area-slack-records"
+      ],
+      "profile": "dag",
+      "estimate": 281346,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 13,
+        "startup": 78600,
+        "read_union": 48648,
+        "cards": [
+          {
+            "card": 22,
+            "card_text": 1332,
+            "reads": {
+              "file:internal/configengine/doc.go": 1548,
+              "file:internal/creelcli/doc.go": 960,
+              "file:internal/creelengine/doc.go": 5076,
+              "file:internal/hubgeom/doc.go": 1404,
+              "file:internal/slackcli/doc.go": 576,
+              "file:internal/slackengine/doc.go": 744,
+              "file:pattern/PATTERN-cli-cobra.md": 1008,
+              "package:cmd/lym": 2000,
+              "package:internal/configengine": 2000,
+              "package:internal/creelcli": 2000,
+              "package:internal/creelengine": 2000,
+              "package:internal/hubgeom": 2000,
+              "package:internal/slackcli": 2000,
+              "package:internal/slackengine": 2000,
+              "package:internal/testkit/envkit": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/configengine": 2000,
+              "tests:internal/creelcli": 2000,
+              "tests:internal/creelengine": 2000,
+              "tests:internal/hubgeom": 2000,
+              "tests:internal/slackcli": 2000,
+              "tests:internal/slackengine": 2000,
+              "tests:internal/testkit/envkit": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 22.14,
+            "written": 154098
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "23-area-slack-relay"
+      ],
+      "profile": "dag",
+      "estimate": 255550,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 14,
+        "startup": 78600,
+        "read_union": 38056,
+        "cards": [
+          {
+            "card": 23,
+            "card_text": 1032,
+            "reads": {
+              "file:internal/areaengine/doc.go": 252,
+              "file:internal/beamcli/doc.go": 3288,
+              "file:internal/creelcli/doc.go": 960,
+              "file:internal/orchengine/doc.go": 3204,
+              "file:internal/slackcli/doc.go": 576,
+              "file:internal/slackengine/doc.go": 744,
+              "package:internal/areacli": 2000,
+              "package:internal/areaengine": 2000,
+              "package:internal/beamcli": 2000,
+              "package:internal/creelcli": 2000,
+              "package:internal/orchengine": 2000,
+              "package:internal/slackcli": 2000,
+              "package:internal/slackengine": 2000,
+              "tests:internal/areacli": 2000,
+              "tests:internal/areaengine": 2000,
+              "tests:internal/beamcli": 2000,
+              "tests:internal/creelcli": 2000,
+              "tests:internal/orchengine": 2000,
+              "tests:internal/slackcli": 2000,
+              "tests:internal/slackengine": 2000
+            },
+            "messages": 19.98,
+            "written": 138894
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "24-land-deploy-skip"
+      ],
+      "profile": "dag",
+      "estimate": 119454,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 15,
+        "startup": 78600,
+        "read_union": 14340,
+        "cards": [
+          {
+            "card": 24,
+            "card_text": 432,
+            "reads": {
+              "file:internal/battenshed/doc.go": 1908,
+              "package:internal/battencli": 2000,
+              "package:internal/battenshed": 2000,
+              "package:internal/testkit/envkit": 2000,
+              "tests:internal/battencli": 2000,
+              "tests:internal/battenshed": 2000,
+              "tests:internal/testkit/envkit": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26514
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "25-area-docs"
+      ],
+      "profile": "dag",
+      "estimate": 159434,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 16,
+        "startup": 78600,
+        "read_union": 61820,
+        "cards": [
+          {
+            "card": 25,
+            "card_text": 384,
+            "reads": {
+              "file:README.md": 2376,
+              "file:docs/overview.md": 27648,
+              "file:docs/research/README.md": 6624,
+              "file:docs/research/platform/landlock-abi9-kernel-2026-11-30.md": 4260,
+              "file:internal/heddleengine/glossary.md": 528,
+              "package:.": 2000,
+              "package:docs": 2000,
+              "package:docs/research": 2000,
+              "package:docs/research/platform": 2000,
+              "package:internal/heddleengine": 2000,
+              "tests:.": 2000,
+              "tests:docs": 2000,
+              "tests:docs/research": 2000,
+              "tests:docs/research/platform": 2000,
+              "tests:internal/heddleengine": 2000
+            },
+            "messages": 2.7,
+            "written": 19014
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "lymtemp-area-root",
+      "cards": [
+        "01-lymtemp-area-root",
+        "10-runproc-end-listed",
+        "26-area-pattern"
+      ],
+      "cardHashes": {
+        "01-lymtemp-area-root": "087fa2239fd707e4fc2739df6cdda5e2a63ecd9f33d14962579c1add13fbe2eb",
+        "10-runproc-end-listed": "26be9d5f1cefacb2d426f704f7b1ab76dc78211159ba5caada0bcb1bf268013d",
+        "26-area-pattern": "3a8e959edde4b4e1e266750f8171b08e5b68111691dd66f759bb2a7ab2036546"
+      },
+      "startSha": "d3c8dcc45e71a04d59f5fbd2cbab6b53709c5edf",
+      "kind": "strand",
+      "spawnedAt": "2026-12-03T19:45:15Z",
+      "begunAt": "2026-12-03T19:45:15Z",
+      "endedAt": "2026-12-03T19:52:01Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-lymtemp-area-root",
+        "status": "done",
+        "head_sha": "f371552840c98e8bded0bb2cd97578bae06a1872",
+        "deviations": [
+          "internal/lymtemp/area_root.go"
+        ]
+      },
+      "cardShas": [
+        "f371552840c98e8bded0bb2cd97578bae06a1872"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/01-lymtemp-area-root-a1.yaml",
+      "strandGuid": "9dfb4d0c1cca27bf190569ca13a46c9b",
+      "strandName": "ly:area-seccomp-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-03T19:45:16Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "f371552840c98e8bded0bb2cd97578bae06a1872"
+  },
+  "lastEnd": "f371552840c98e8bded0bb2cd97578bae06a1872"
+}

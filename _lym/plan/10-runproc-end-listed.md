@@ -1,9 +1,9 @@
 # Card 10 — runproc-end-listed
 
 **Create:**
-- `plan:internal/runproc#DecodeRecord` -> `func DecodeRecord(data []byte) (Record, error)`
-- `plan:internal/runproc#EndListed` -> `func EndListed(records []Record, callerPID int, admit func(pid int) bool) ([]Ended, error)`
-- `plan:internal/runproc#ender.endListed` -> `func (e ender) endListed(records []Record, callerPID int, admit func(pid int) bool) ([]Ended, error)`
+- `internal/runproc#DecodeRecord`
+- `internal/runproc#EndListed`
+- `internal/runproc#ender.endListed`
 
 **Edit:**
 - `internal/runproc#TestEnd`

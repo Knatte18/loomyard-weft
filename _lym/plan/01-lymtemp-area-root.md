@@ -1,9 +1,9 @@
 # Card 1 — lymtemp-area-root
 
 **Create:**
-- `plan:internal/lymtemp#AreaRootPath` -> `func AreaRootPath(tempDir string, uid int, hubPath string) string`
-- `plan:internal/lymtemp#OpenAreaRoot` -> `func OpenAreaRoot(hubPath string) (*Root, error)`
-- `plan:internal/lymtemp#Root.NewRun` -> `func (r *Root) NewRun() (dir string, err error)`
+- `internal/lymtemp#AreaRootPath`
+- `internal/lymtemp#OpenAreaRoot`
+- `internal/lymtemp#Root.NewRun`
 
 **Edit:**
 - `internal/lymtemp#resolveRootPath`
