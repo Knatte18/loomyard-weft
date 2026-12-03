@@ -1,6 +1,6 @@
 # loomcli: broad flow tests in place of narrow ones
 
-`broad-tests-loomcli` · Task · enhancement, loom, testkit · running · Code-Burler-Fix
+`broad-tests-loomcli` · Task · enhancement, loom, testkit · running · Describe
 
 ## Why
 
