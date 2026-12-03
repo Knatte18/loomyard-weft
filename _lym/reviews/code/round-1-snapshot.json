@@ -7,5 +7,6 @@
       "title": "No test seam: the defect depends on the host's Claude account registry",
       "digest": "1fa58145e34feada9c5cd37726bb5d2e13f963b896456cfa9a55521576f336cc"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
