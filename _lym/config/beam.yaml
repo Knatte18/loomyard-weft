@@ -1,6 +1,6 @@
-max_runs: 16
+max_runs: 12
 autonomy: true
 pull_request: off
 land_notice: on
 account: auto
-hub_max_runs: 16
+hub_max_runs: 12
