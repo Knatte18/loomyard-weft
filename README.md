@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 20% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 158% |
+| `A [1]` | 5h absent · 7d 20% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 160% |
 | `B [2]` | 5h 0% used, resets Dec 2 22:00 UTC, read 11h ago, stale, forecast 0% · 7d 12% used, resets Dec 9 16:00 UTC, read 11h ago, forecast 12% |
 | New worktree's account | `B [2]`: admits the session; total 17.58: weekly_spend 0.58 × 1, window_room 17 × 1 |
 
@@ -33,7 +33,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | Describe | neve | `A [1]` | 19h<br>12h | claude, shuttle, dobby, batten, docs |
+| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | PR-Review | neve | `A [1]` | 19h<br>12h | claude, shuttle, dobby, batten, docs |
 
 ### Layer B (1)
 
@@ -180,4 +180,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) | T30 |  | 1m<br>1m | claude, shuttle |
+| F1 |  | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) | T30 |  | 2m<br>2m | claude, shuttle |
