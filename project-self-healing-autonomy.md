@@ -1,9 +1,9 @@
 # P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack
 
-Rendered 2026-12-03 09:37 UTC; every age below is as of then.
+Rendered 2026-12-03 09:41 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`self-healing-autonomy`](design-self-healing-autonomy.md) · Age 4d · Owner `neve`
+[`self-healing-autonomy`](design-self-healing-autonomy.md) · Age 5d · Owner `neve`
 
 Groups the entries filed from the Sketch `self-healing-runs`: stop-settlement-table, autonomy-unattended-level, loom-verbs-await-park, stop-halt-count, dobby-pause-lift-resume, driver-settles-stops, arbiter-budget-escalations, severe-halt-slack-post, idle-notice-correct-waits, dobby-stall-chase, orch-unattended-rules.
 
