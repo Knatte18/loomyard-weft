@@ -1,6 +1,6 @@
 # Reed: autonomy button, and broad flow tests in reedengine and reedcli
 
-`reed-button-and-broad-tests` · Task · enhancement, reed, config, testkit
+`reed-button-and-broad-tests` · Task · enhancement, reed, config, testkit · starting · Worktree-Create
 
 Depends on: [`broad-tests-loomcli`](design-broad-tests-loomcli.md)
 
