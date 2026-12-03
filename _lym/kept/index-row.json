@@ -1,0 +1,18 @@
+{
+  "slug": "hub-event-record",
+  "handle": "T8",
+  "title": "One rolling event record per hub in Bolt, written by every board write and every replay loss",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7c522b881c2737012eb128edd4273ba9874c0a5d",
+  "landing_time": "2026-12-03T13:09:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
