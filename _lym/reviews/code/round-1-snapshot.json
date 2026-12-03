@@ -2,6 +2,7 @@
   "fix_scope": "source",
   "target_paths": null,
   "target_id": "41ac3f91813e48eb79d03deade7cd0894ffdd4f8",
+  "post_fix_target_id": "288c3b264a7362cdf32cd6096e0654a2e52bf66b",
   "added_decisions": [
     {
       "title": "No test seam: the defect depends on the host's Claude account registry",
