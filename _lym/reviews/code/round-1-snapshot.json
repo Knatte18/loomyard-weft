@@ -7,5 +7,6 @@
       "title": "No bug fixed: comments and test rows only",
       "digest": "067aa13268602024adf591aaf0a423d6c6b9787a0d70f3e837c0bbc32a017954"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
