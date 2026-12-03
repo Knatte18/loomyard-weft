@@ -767,6 +767,24 @@
       "body": "## Seen (2026-12-03)\n\nThe landing gate of `fabric-branch-and-handle` failed on the `internal/farmserve` tier2 test `TestACallerWhoseUpdateTheFarmCannotPutInPlaceIsClosedWhenTheRefusalLifts`;\na second run of the same head passed.\nAn earlier landing failed on the same test, per the board tidy of 2026-12-03, and this failure came after `farm-language-seam` landed its robustness fixes.\n\n## Idea\n\nFind what the test waits on that load can outrun, and make the wait follow the event it needs, not a time.\n",
       "created": "2026-12-03T14:08:43Z",
       "revised": "2026-12-03T14:08:43Z"
+    },
+    {
+      "id": 2243,
+      "handle": "E5",
+      "slug": "landingshed-batch-rule-tests",
+      "title": "Tier0 table tests for the landing batch rules",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "landing"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The landing batch take, judge and bisect rules are reached only by loomcli tier1 flows",
+      "body": "## Seen (2026-12-03, broad-tests-loomcli's timing)\n\nThe landing batch's take, judge and bisect rules in `internal/landingshed` have no tier0 table tests.\nOnly loomcli's tier1 flows reach them, so a change to those rules is checked only through slow end-to-end runs.\n\n## Idea\n\nAdd tier0 table tests for the take, judge and bisect rules in `internal/landingshed`,\nso loomcli's tier1 flows need to cover only the wiring.\n",
+      "created": "2026-12-03T14:12:50Z",
+      "revised": "2026-12-03T14:12:50Z"
     }
   ],
   "prime_owner": "neve",
