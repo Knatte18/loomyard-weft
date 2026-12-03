@@ -1,6 +1,6 @@
 # An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch
 
-`account-orch` · Task · feature, orch, claude, shuttle · running · Code-Bouncer
+`account-orch` · Task · feature, orch, claude, shuttle · running · Describe
 
 Decision record: [Sketch](decision-account-orch.md)
 
