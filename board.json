@@ -739,9 +739,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan",
-      "body": "## Seen (2026-12-03)\n\nA Claude session in the prime spawned subagents with `isolation: \"worktree\"`.\nClaude Code put their worktrees under the prime's `.claude/worktrees/` as locked git worktrees on branches `worktree-agent-\u003cid\u003e`.\nTwo things then went wrong:\n\n- Land's deploy for `pacing-five-hour-only` refused the prime as dirty (`?? .claude/`),\n  because the prime's `.git/info/exclude` names only `.claude/settings.local.json` and the board-policy skill.\n  The orch added `/.claude/worktrees` to the exclude by hand to let the landing through.\n- The dobby flagged each of them as an orphan pair and schedules their teardown, though they are no lym pairs.\n\n## Idea\n\n- lym writes `/.claude/worktrees` into the exclude it already keeps for the prime and every worktree.\n- The dobby's orphan scan skips worktrees under `.claude/worktrees/`, or the session's Agent tool denies `isolation: \"worktree\"`,\n  so subagents of lym sessions never make worktrees of their own.\n",
+      "body": "## Seen (2026-12-03)\n\nA Claude session in the prime spawned subagents with `isolation: \"worktree\"`.\nClaude Code put their worktrees under the prime's `.claude/worktrees/` as locked git worktrees on branches `worktree-agent-\u003cid\u003e`.\nThree things then went wrong:\n\n- Land's deploy for `pacing-five-hour-only` refused the prime as dirty (`?? .claude/`),\n  because the prime's `.git/info/exclude` names only `.claude/settings.local.json` and the board-policy skill.\n  The orch added `/.claude/worktrees` to the exclude by hand to let the landing through.\n- The dobby flagged each of them as an orphan pair and schedules their teardown, though they are no lym pairs.\n- The upkeep gate's `TestCSharpFixtures_CompileWithDotnet` also compiled the fixture copies under each `.claude/worktrees/agent-*`,\n  so a test that walks the prime's tree reads them as part of the repository.\n\n## Idea\n\n- lym writes `/.claude/worktrees` into the exclude it already keeps for the prime and every worktree.\n- The dobby's orphan scan skips worktrees under `.claude/worktrees/`, or the session's Agent tool denies `isolation: \"worktree\"`,\n  so subagents of lym sessions never make worktrees of their own.\n  Denying it covers the test walk as well.\n",
       "created": "2026-12-03T08:54:05Z",
-      "revised": "2026-12-03T08:54:05Z"
+      "revised": "2026-12-03T09:44:11Z"
     },
     {
       "id": 2202,
@@ -797,6 +797,25 @@
       "body": "## Seen (2026-12-03)\n\n41 production Go files under `internal/` and `cmd/` pass 1000 lines (`git ls-files` with `wc -l`).\nThe largest: `internal/fabricengine/destroy.go` (3149), `internal/shedadapters/bouncer.go` (2412), `internal/loomcli/decision.go` (2374),\n`internal/shuttleengine/wait.go` (2216), `internal/shuttleengine/run.go` (2014).\nThe operator does not want long files: an agent reads a file whole, and a long one costs every run that touches it.\n\n## Idea\n\n- A pattern check caps a production file's lines, with a ratchet: the files over the cap today are listed and may only shrink,\n  and a new file or one under the cap may not pass it.\n- Split the largest files along their own seams, one package per task, so parallel runs do not collide.\n  `destroy.go` waits for the fabric-core chain, which is moving code into and out of it now.\n",
       "created": "2026-12-03T09:32:00Z",
       "revised": "2026-12-03T09:32:00Z"
+    },
+    {
+      "id": 2205,
+      "handle": "B3",
+      "slug": "beam-create-task-account",
+      "title": "A new beam may freeze the prime task account",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "config",
+        "workspaces"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "lym beam create may copy task_account, so the beam stops following account set in the prime",
+      "body": "## Seen (2026-12-03)\n\nThe board tidy after `account-orch` landed found one point that run left unverified:\nin a test hub, a new pair started with a copy of the prime's `beam.yaml`, `task_account` included.\nIf `lym beam create` copies it the same way, a beam with no account of its own keeps the prime's value from its creation\nand does not follow a later `lym claude account set` in the prime.\n`docs/reference/claude-accounts.md` says such a beam follows the prime.\n\n## Idea\n\nCheck whether `lym beam create` copies `task_account` into the beam's `beam.yaml`.\nIf it does, the beam leaves the key out unless the operator set one for it, so it reads the prime's.\n",
+      "created": "2026-12-03T09:44:13Z",
+      "revised": "2026-12-03T09:44:13Z"
     }
   ],
   "prime_owner": "neve",
