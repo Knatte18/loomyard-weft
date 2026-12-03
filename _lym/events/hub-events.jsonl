@@ -181,3 +181,4 @@
 {"time":"2026-12-03T15:48:21.618383674Z","id":"67a7588715e6ef78","machine":"neve","actor":"operator","kind":"board-write","what":"changed T8 farm-test-waits: depends_on; removed T17 broad-tests-reconcile-farm","why":""}
 {"time":"2026-12-03T15:48:25.242000191Z","id":"78ff6736ec3ab1dd","machine":"neve","actor":"ly:DOBBY","slug":"broad-tests-reconcile-farm","kind":"landing","what":"broad-tests-reconcile-farm: landed as 8f162500aecc","why":""}
 {"time":"2026-12-03T15:54:40.749255607Z","id":"6cf6ffcb0071aac3","machine":"neve","actor":"ly:DOBBY","slug":"landingshed-batch-rule-tests","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-03T15:54:58.147667831Z","id":"34df8ba82c2cb1b7","machine":"neve","actor":"operator","handle":"T7","slug":"fabric-slug-and-broad-tests","kind":"board-write","what":"removed T7 fabric-slug-and-broad-tests","why":""}
