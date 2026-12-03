@@ -1,6 +1,6 @@
 # README account rows: one line per window, short
 
-`readme-account-two-lines` · Task · enhancement, board, claude · running · Describe
+`readme-account-two-lines` · Task · enhancement, board, claude · landing · Finalize
 
 ## Seen (operator, 2026-12-03)
 
