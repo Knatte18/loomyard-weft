@@ -1,6 +1,6 @@
 # Arbiter circling verbs are refused: no attempt holds the stop
 
-`arbiter-verbs-refused-no-hold` · Task · bug, arbiter, loom · running · Friction-Reflect
+`arbiter-verbs-refused-no-hold` · Task · bug, arbiter, loom · done
 
 ## Seen (2026-12-03)
 
