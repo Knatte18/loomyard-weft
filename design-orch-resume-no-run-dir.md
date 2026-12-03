@@ -1,6 +1,6 @@
 # Orch resume can lose its run directory
 
-`orch-resume-no-run-dir` · Task · bug, orch · running · Code-Bouncer
+`orch-resume-no-run-dir` · Task · bug, orch · halted · Code-Bouncer
 
 ## Seen (2026-12-03)
 

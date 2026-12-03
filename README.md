@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 22% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 131% |
+| `A [1]` | 5h absent · 7d 22% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 123% |
 | `B [2]` | 5h 1% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 99% · 7d 12% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 115% |
-| Fresh session's account | `A [1]`: no account with a login admits the session, and it ranks first of them though seven_day forecasts 133.1% with the session, over the target of 85%; total 0.52: weekly_spend 0.52 × 1, window_room 0 × 1 |
+| Fresh session's account | `A [1]`: no account with a login admits the session, and it ranks first of them though seven_day forecasts 124.9% with the session, over the target of 85%; total 0.52: weekly_spend 0.52 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -140,7 +140,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | landing · Finalize | neve | `A [1]` | 14h<br>33m | fabric, shuttle, gate |
-| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | Code-Bouncer | neve | `A [1]` | 35m<br>30m | orch |
+| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | halted · Code-Bouncer | neve | `A [1]` | 36m<br>30m | orch |
 | T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>18h | claude, gate, testkit |
 
 ### Layer A (2)
@@ -148,7 +148,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) | darn · light | T24 |  |  | 10h<br>33m | fabric |
-| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T17 |  |  | 35m<br>22m | dobby, claude |
+| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T17 |  |  | 36m<br>23m | dobby, claude |
 
 ### Research (1)
 
@@ -161,9 +161,9 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Landing gate does not rerun a leaked-process package failure, so a flaky leak halts Finalize** | [`landing-rerun-leaked-process`](design-landing-rerun-leaked-process.md) |  | 4m<br>4m | landing, gate |
-| B2 |  | **Finalize spent-attempts halt reports an empty fixer commit range and blames a failure no fixer saw** | [`finalize-halt-fixer-range`](design-finalize-halt-fixer-range.md) |  | 3m<br>3m | landing |
-| B3 |  | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) |  | 3m<br>3m | board, claude |
-| B4 |  | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) |  | 3m<br>3m | drift |
+| B2 |  | **Finalize spent-attempts halt reports an empty fixer commit range and blames a failure no fixer saw** | [`finalize-halt-fixer-range`](design-finalize-halt-fixer-range.md) |  | 4m<br>4m | landing |
+| B3 |  | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) |  | 4m<br>4m | board, claude |
+| B4 |  | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) |  | 4m<br>4m | drift |
 
 ### Enhancements (3)
 
