@@ -1,6 +1,6 @@
 # Research index and reports state what came of each study
 
-`research-index-outcomes` · Task · enhancement, docs · running · Drift-Recheck
+`research-index-outcomes` · Task · enhancement, docs · landing · Finalize
 
 ## Seen (2026-12-03)
 
