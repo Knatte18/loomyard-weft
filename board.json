@@ -346,7 +346,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, hand check 1 of the KDE placement)\n\nWith `desktop.window_placement: next` on the machine layer and `beam.window_placement` unset on the prime,\nthe orch ran `lym reed window /home/knatte/Code/loomyard-LYMHUB/broad-tests-gatecli` at 14:59 while the operator stood on desktop B2.\nThe worktree's home in `_bolt/.lym/window-places/places.json` is B3, where its first window already sat.\nThe new window opened on B2, the active desktop, and stayed there; places.json then recorded `lastDesktop` B2 with home B3.\n\nThe KWin journal (`journalctl --user -u plasma-kwin_wayland.service`) shows three `lym-kwinplace` query runs at 14:59:15 to 14:59:17,\neach ending with `end {}`, and no arm script and no move.\nThe machine's `desktop.window_command` (`arrange-to-tiles.sh`) ran right after, as it does only for a window the placement did not move.\nIn the last query, B3's tile report lists its four lower tiles with no windows,\nthough T4, T6 and T12 have frame geometry inside them; so B3 read as having free tiles.\n\n## Idea\n\nFind why the placement neither armed the window for B3 before launch nor moved it after it showed,\nand log the plan with its anchor and reason where the operator can read it, as the package doc says each plan is logged.\nA second window of a worktree that already has one open is a case the fix covers: it should go to the home desktop too.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-03T14:00:59Z",
       "revised": "2026-12-03T14:42:35Z",
       "released": "2026-12-03T14:42:36Z"
