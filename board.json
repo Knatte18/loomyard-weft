@@ -877,6 +877,27 @@
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission`'s board body carried an operator decision (2026-12-02):\na later launch in a run that no account admits is not started, but waits for account room, shown in the overview.\nThe run's decision record did not carry it (D9 and D10's Bound say the opposite), and the change does not build it:\nonly dobby's run start is held, and a later fresh auto launch inside a run goes ahead on the order's fallback account.\n\n## Idea\n\nHold a fresh auto launch inside a run while no account admits it, as dobby holds a run start,\nand show that wait in the account overview beside dobby's \"waits on account room\".\n",
       "created": "2026-12-03T07:23:50Z",
       "revised": "2026-12-03T07:23:50Z"
+    },
+    {
+      "id": 2187,
+      "handle": "B1",
+      "slug": "landing-rerun-leaked-process",
+      "title": "Landing gate does not rerun a leaked-process package failure, so a flaky leak halts Finalize",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "landing",
+        "gate"
+      ],
+      "issues": [
+        370
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #370](https://github.com/Knatte18/loomyard/issues/370).\n\n## What happened\n\nA Finalize landing gate ran 39918 tests with none failed and exited 1 on one package-level failure:\na `tmuxkit: process \u003cpid\u003e left running by the package` line for `internal/beamcli`, reported as `failed outside any test`.\nThe landing gate did not run it once more on the same head, as it does for failed tests.\nThe fixer attempts were already spent, so the run halted at once:\n\n```\nlandingshed: producer stuck producer=Finalize reason=\"landing stop: the fixer spent every attempt of Finalize and the landing gate still fails; ...\"\n```\n\n## Why it is abnormal\n\nA leaked-process failure depends on timing, like a test that fails on a race.\nThe same-head rerun excludes every package that failed outside any test, on the ground that a rerun repeats it, which holds for a build error and not for a leaked process.\nA flaky leak therefore costs a fixer attempt, or halts the run for a human when none is left.\n\n## What to do\n\nLet the landing gate rerun a failure whose only package-level cause is a leaked process, running that package once more, and record it as flaky when the rerun passes.\nBuild, vet and lint failures keep their present handling.\n\nProvenance: task `status-line-row-kind`, note `loom-halt.md`.\n",
+      "created": "2026-12-03T07:41:24Z",
+      "revised": "2026-12-03T07:41:24Z"
     }
   ],
   "prime_owner": "neve",
