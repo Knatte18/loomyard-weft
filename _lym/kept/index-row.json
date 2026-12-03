@@ -1,0 +1,16 @@
+{
+  "slug": "farmbar-plain-worktree",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3c10632e799f6ff0588db31614d4c6e8b382d38f",
+  "landing_time": "2026-12-03T19:47:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
