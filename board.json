@@ -745,6 +745,25 @@
       "body": "## Seen (2026-12-03)\n\n`fabric-redesign-measure` checked out an older commit detached in its own code worktree for a before measurement, as its parent allowed.\nThe dobby's catch-up from origin then failed on that run's push (`gitrepo: HEAD is detached ... not on a branch`),\nand the dobby scheduled nothing for the whole hub until the run checked its branch out again.\n\n## Idea\n\nOne run's detached HEAD should not stop the dobby's catch-up for every other run.\nThe catch-up skips a run whose code worktree is detached, as it would a run with nothing to push,\nreports it once, and goes on scheduling; the push of that run waits until its branch is checked out again.\n",
       "created": "2026-12-03T12:03:03Z",
       "revised": "2026-12-03T12:03:03Z"
+    },
+    {
+      "id": 2220,
+      "handle": "B2",
+      "slug": "batten-notice-strandless-arbiter",
+      "title": "Batten notice hold misses an arbiter still starting",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "batten",
+        "arbiter"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-03)\n\n`arbiter-verbs-refused-no-hold`'s Code-Review (finding F2) found that the batten notice hold, `arbiterHolds` in `internal/battenshed/notice.go`, still misses a running arbiter for as long as `Shuttle.Start` blocks.\n`arbiterInFlightFrom` reads `Alive` only when a live reed row carries `marker.StrandGUID`, so a marker with no strand yet never holds the notice.\nIt is the same cause that task fixed for the circling verbs.\n\n## Idea\n\n`arbiterInFlightFrom` treats a strandless arbiter marker as alive until its deadline,\nso the batten notice waits for an arbiter that is still starting, as the circling verbs now do.\n",
+      "created": "2026-12-03T12:11:45Z",
+      "revised": "2026-12-03T12:11:45Z"
     }
   ],
   "prime_owner": "neve",
