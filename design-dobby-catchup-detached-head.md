@@ -2,6 +2,8 @@
 
 `dobby-catchup-detached-head` · Task · bug, dobby, fabric · draft
 
+Depends on: [`hub-event-writers`](design-hub-event-writers.md)
+
 ## Seen (2026-12-03)
 
 `fabric-redesign-measure` checked out an older commit detached in its own code worktree for a before measurement, as its parent allowed.

@@ -543,13 +543,15 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "hub-event-writers"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`fabric-redesign-measure` checked out an older commit detached in its own code worktree for a before measurement, as its parent allowed.\nThe dobby's catch-up from origin then failed on that run's push (`gitrepo: HEAD is detached ... not on a branch`),\nand the dobby scheduled nothing for the whole hub until the run checked its branch out again.\n\n## Idea\n\nOne run's detached HEAD should not stop the dobby's catch-up for every other run.\nThe catch-up skips a run whose code worktree is detached, as it would a run with nothing to push,\nreports it once, and goes on scheduling; the push of that run waits until its branch is checked out again.\n",
       "status": "draft",
       "created": "2026-12-03T12:03:03Z",
-      "revised": "2026-12-03T13:36:19Z"
+      "revised": "2026-12-03T13:36:36Z"
     },
     {
       "id": 2220,
