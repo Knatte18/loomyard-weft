@@ -1,6 +1,6 @@
 # Farm: loom resume misses the driver that start spawned
 
-`farm-resume-driver-live` · Task · bug, farm, loom · running · Code-Burler-Review
+`farm-resume-driver-live` · Task · bug, farm, loom · running · Code-Burler-Fix
 
 ## Seen (2026-12-03)
 
