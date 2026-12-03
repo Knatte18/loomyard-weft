@@ -35,7 +35,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Digest keeps a merged note apart from the task it joined**<br>• lym report digest shows a note folded in by board merge as its own group | [`digest-merge-joins-groups`](design-digest-merge-joins-groups.md) |  | 8m<br>8m | report |
+| B1 |  | **Digest keeps a merged note apart from the task it joined**<br>• lym report digest shows a note folded in by board merge as its own group | [`digest-merge-joins-groups`](design-digest-merge-joins-groups.md) |  | 9m<br>9m | report |
 | B2 |  | **farmserve refusal-lift test fails once under load and passes on rerun** | [`farmserve-refusal-lift-flaky`](design-farmserve-refusal-lift-flaky.md) |  | 1h<br>1h | farm, testkit |
 | B3 |  | **Digest shows reused handles for gone entries**<br>• lym report digest heads a removed entry by a handle another entry now holds | [`digest-stale-handles`](design-digest-stale-handles.md) |  | 8m<br>8m | report |
 

@@ -22,7 +22,7 @@ As read on `neve`.
 |  | 7d 44% · read 0m ago · forecast 63% · resets in 5d 21h (Dec 9 13:00 UTC) |
 | `B [2]` | 5h 52% · read 0m ago · forecast 80% · resets in 2h 6m (Dec 3 17:30 UTC) |
 |  | 7d 31% · read 0m ago · forecast 39% · resets in 6d (Dec 9 16:00 UTC) |
-| Fresh session's account | `B [2]`: admits the session; total 1.98: weekly_spend 0.48 × 1, window_room 1.51 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 1.99: weekly_spend 0.48 × 1, window_room 1.51 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -110,7 +110,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Digest keeps a merged note apart from the task it joined**<br>• lym report digest shows a note folded in by board merge as its own group | [`digest-merge-joins-groups`](design-digest-merge-joins-groups.md) |  | 8m<br>8m | report |
+| B1 |  | **Digest keeps a merged note apart from the task it joined**<br>• lym report digest shows a note folded in by board merge as its own group | [`digest-merge-joins-groups`](design-digest-merge-joins-groups.md) |  | 9m<br>9m | report |
 | B2 |  | **farmserve refusal-lift test fails once under load and passes on rerun** | [`farmserve-refusal-lift-flaky`](design-farmserve-refusal-lift-flaky.md) |  | 1h<br>1h | farm, testkit |
 | B3 |  | **Digest shows reused handles for gone entries**<br>• lym report digest heads a removed entry by a handle another entry now holds | [`digest-stale-handles`](design-digest-stale-handles.md) |  | 8m<br>8m | report |
 
