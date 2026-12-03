@@ -1,9 +1,9 @@
 # P1 Farm proven on C# code with NuGet packages
 
-Rendered 2026-12-03 13:50 UTC; every age below is as of then.
+Rendered 2026-12-03 13:51 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 29m · Owner `neve`
+[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 30m · Owner `neve`
 
 A .NET hub with NuGet packages runs its gate tiers on the farm with the same results as locally
 
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | darn |  | 1 |  | 29m<br>14m | farm, dotnet, testkit |
+| T15 | **Farm test over a C# fixture with NuGet packages**<br>• A C# fixture with NuGet references runs a gate tier through a test farm, checked against a local run | [`farm-dotnet-nuget-fixture`](design-farm-dotnet-nuget-fixture.md) | darn |  | 1 |  | 30m<br>14m | farm, dotnet, testkit |
 
 ## Research (1)
 
