@@ -54,4 +54,14 @@ Rationale: It needs Neve on a guest network or tailnet away from the farm's LAN 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - delta-hides-worktree-bytes (class design, severity MEDIUM, open in rounds 1)
+  - gatecli-doc-budget-rerun-slots (class consistency, severity MEDIUM, open in rounds 1)
+  - gatecli-doc-listen-address (class consistency, severity MEDIUM, open in rounds 1)
+  - no-base-tree-layout-test (class design, severity MEDIUM, open in rounds 1)
+  - summary-door-two-way (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
