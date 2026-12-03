@@ -11,7 +11,7 @@
      return_note is the one optional marker:
      empty on a first session, and after a return the reason of the returned filing with the path to start from.
      There are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=5253f803cbc77ea1d5c221d021a793835587c03515c02dd98b94e9752babc8e0 build=8c2df4358219f2e05ef6d121d53a782862a5b39a time=2026-12-02T12:29:28Z -->
+lym-stencil: sha256=95421b87a98ddcd4ef1e3d5585888c04fef712db61ba1e780ddb92ca05c8111a build=e8497a1f350731aed00cd81e23d07f3d662dac82 time=2026-12-03T13:41:24Z -->
 
 # Raddle — split a Sketch into the entries that get approved
 
@@ -68,7 +68,7 @@ Put no design question to the operator before the proposal passes the spec's che
   A part's size, the packages it touches or the lines it changes are no reason for `solid`:
   the Sketch's Discussion already reviewed its design.
   Split a part that bundles unrelated changes on different packages instead of raising it to `solid`.
-  A part that only writes docs or measures takes `docs`.
+  A part that only writes docs takes `docs`, and one that only measures or studies takes `research`.
 - Order the parts by what each takes from the others, and keep two parts with no order between them off the same package.
 - Compare each part's packages with the changed paths of every run in flight and with every released task.
   Give the part `depends_on` on each one that changes a package the part changes,
