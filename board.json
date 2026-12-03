@@ -364,9 +364,9 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: the engine as fabric-runners-rest leaves it; PATTERN.md and `pattern/PATTERN-fabric-core.md` after tests-broad-not-every-corner and beam-pull-request-modes land\nDelivers: D6: engine comments cut to a function's contract where name and signature leave it open and a non-obvious reason, rule detail that lives in the core removed, and `doc.go` documenting only the reader, the runner registry, the guard and lock placement and the seams. D10: PATTERN-fabric-core's line and background take D2, D3 and D7, drop \"fabric's tests import no module above fabric\" and the rule that a narrow engine test whose rule a core row covers is deleted, with the Tests section rewritten to D7; PATTERN-gitrepo-client-boundary's line and background state that fabric parses no git output, gitrepo and dotgit do\nExports: nothing\n\nThe part changes these packages:\n\n- internal/fabricengine (about 300 changed lines)\n- PATTERN.md (about 4 changed lines)\n- pattern (about 60 changed lines)\n",
+      "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: the engine as fabric-runners-rest leaves it; PATTERN.md and `pattern/PATTERN-fabric-core.md` after tests-broad-not-every-corner and beam-pull-request-modes land\nDelivers: D6: engine comments cut to a function's contract where name and signature leave it open and a non-obvious reason, rule detail that lives in the core removed, and `doc.go` documenting only the reader, the runner registry, the guard and lock placement and the seams. D10: PATTERN-fabric-core's line and background take D2, D3 and D7, drop \"fabric's tests import no module above fabric\" and the rule that a narrow engine test whose rule a core row covers is deleted, with the Tests section rewritten to D7; PATTERN-gitrepo-client-boundary's line and background state that fabric parses no git output, gitrepo and dotgit do\nExports: nothing\n\nThe part changes these packages:\n\n- internal/fabricengine (about 300 changed lines)\n- PATTERN.md (about 4 changed lines)\n- pattern (about 60 changed lines)\n\n## Also: remove the uncalled `createArchiveTag`\n\nThe upkeep run after `fabric-runners-first` (`628d65b23`) failed\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`):\n`internal/fabricengine.createArchiveTag` (`internal/fabricengine/archive.go`) is reached by no main package and has no caller.\nRemove it, unless fabric-runners-rest gave it a caller; its helper `createTagAt` keeps its callers.\n",
       "created": "2026-12-02T07:32:49Z",
-      "revised": "2026-12-02T07:32:49Z",
+      "revised": "2026-12-03T10:44:57Z",
       "released": "2026-12-02T12:06:47Z",
       "profile": "light",
       "project": "fabric-core",
@@ -640,24 +640,6 @@
       "lane": "fast"
     },
     {
-      "id": 2198,
-      "handle": "E5",
-      "slug": "dead-createarchivetag",
-      "title": "Remove the uncalled fabricengine createArchiveTag",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "fabric"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03)\n\nThe upkeep run after `fabric-runners-first` (`628d65b23`) failed\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`):\n`internal/fabricengine.createArchiveTag` (`internal/fabricengine/archive.go:111`) is reached by no main package of the module.\nA search of `internal`, `cmd`, `docs` and `pattern` finds no caller, test or production.\nIts helper `createTagAt` still has callers in `archive.go`, `runners.go`, `ownerarchive.go` and `handover.go`.\n\n## Idea\n\nRemove `createArchiveTag`, or give it its first caller.\n",
-      "created": "2026-12-03T08:22:16Z",
-      "revised": "2026-12-03T08:22:16Z"
-    },
-    {
       "id": 2200,
       "handle": "E3",
       "slug": "usage-limit-corpus-real",
@@ -684,15 +666,15 @@
       "labels": [
         "bug",
         "dobby",
-        "fabric"
+        "claude"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
       "brief": "Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan",
-      "body": "## Seen (2026-12-03)\n\nA Claude session in the prime spawned subagents with `isolation: \"worktree\"`.\nClaude Code put their worktrees under the prime's `.claude/worktrees/` as locked git worktrees on branches `worktree-agent-\u003cid\u003e`.\nThree things then went wrong:\n\n- Land's deploy for `pacing-five-hour-only` refused the prime as dirty (`?? .claude/`),\n  because the prime's `.git/info/exclude` names only `.claude/settings.local.json` and the board-policy skill.\n  The orch added `/.claude/worktrees` to the exclude by hand to let the landing through.\n- The dobby flagged each of them as an orphan pair and schedules their teardown, though they are no lym pairs.\n- The upkeep gate's `TestCSharpFixtures_CompileWithDotnet` also compiled the fixture copies under each `.claude/worktrees/agent-*`,\n  so a test that walks the prime's tree reads them as part of the repository.\n\n## Idea\n\n- lym writes `/.claude/worktrees` into the exclude it already keeps for the prime and every worktree.\n- The dobby's orphan scan skips worktrees under `.claude/worktrees/`, or the session's Agent tool denies `isolation: \"worktree\"`,\n  so subagents of lym sessions never make worktrees of their own.\n  Denying it covers the test walk as well.\n",
+      "body": "## Seen (2026-12-03)\n\nA Claude session in the prime spawned subagents with `isolation: \"worktree\"`.\nClaude Code put their worktrees under the prime's `.claude/worktrees/` as locked git worktrees on branches `worktree-agent-\u003cid\u003e`.\nThree things then went wrong:\n\n- Land's deploy for `pacing-five-hour-only` refused the prime as dirty (`?? .claude/`),\n  because the prime's `.git/info/exclude` names only `.claude/settings.local.json` and the board-policy skill.\n  The orch added `/.claude/worktrees` to the exclude by hand to let the landing through.\n- The dobby flagged each of them as an orphan pair and schedules their teardown, though they are no lym pairs.\n- Tests that walk the prime's tree read the worktrees' copies as part of the repository:\n  the upkeep gate's `TestCSharpFixtures_CompileWithDotnet` compiled their fixture copies,\n  and `TestDriverChoiceSingleSiteInvariant_OnlyLoomcliReadsTheSeedDriverField` in `internal/loomcli` failed on their copies of `battencli` and `loomcli`.\n\n## Decision (orch, on the operator's go-ahead, 2026-12-03)\n\nThe fix stays out of fabric, where the fabric-core chain is running.\n\n- Sessions lym launches cannot make Claude agent worktrees:\n  the settings lym writes for its Claude sessions deny the Agent tool's `isolation: \"worktree\"`,\n  so a subagent of a lym session works in its parent's worktree.\n- The dobby's orphan scan skips worktrees under `.claude/worktrees/`, so one made by hand is never torn down as a lym pair.\n- `docs/` states both rules.\n",
       "created": "2026-12-03T08:54:05Z",
-      "revised": "2026-12-03T09:44:11Z"
+      "revised": "2026-12-03T10:44:57Z"
     },
     {
       "id": 2202,

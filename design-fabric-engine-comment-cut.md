@@ -17,3 +17,10 @@ The part changes these packages:
 - internal/fabricengine (about 300 changed lines)
 - PATTERN.md (about 4 changed lines)
 - pattern (about 60 changed lines)
+
+## Also: remove the uncalled `createArchiveTag`
+
+The upkeep run after `fabric-runners-first` (`628d65b23`) failed
+`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`):
+`internal/fabricengine.createArchiveTag` (`internal/fabricengine/archive.go`) is reached by no main package and has no caller.
+Remove it, unless fabric-runners-rest gave it a caller; its helper `createTagAt` keeps its callers.
