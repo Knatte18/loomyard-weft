@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "0af2f560a4986cc988bdaa00b3ea2aa7021d10ba",
+  "added_decisions": [
+    {
+      "title": "Farm .NET timing moves to a follow-up note",
+      "digest": "3146bad613452d08c27368a5623affde7c5869cdf0689e339f1df2c21b92c8b9"
+    },
+    {
+      "title": "A kept toolchain with closed modes is repaired",
+      "digest": "77e3d8c8b69908ebff730ad504d72fb9f26864b9b23ce627ce97c3d5acc5b3c0"
+    }
+  ]
+}
