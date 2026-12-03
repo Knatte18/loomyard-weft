@@ -1,6 +1,6 @@
 # A plain worktree tier run can be placed on the farm
 
-`farmbar-plain-worktree` · Task · bug, gate, farm · running · Darn-Write
+`farmbar-plain-worktree` · Task · bug, gate, farm · running · Code-Bouncer
 
 ## Seen (2026-12-03, stays-local-claim-and-test)
 
