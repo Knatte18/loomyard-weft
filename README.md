@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 40% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 53% |
-| `B [2]` | 5h 22% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 83% · 7d 27% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 42% |
-| Fresh session's account | `A [1]`: admits the session; total 0.42: weekly_spend 0.42 × 1, window_room 0 × 1 |
+| `A [1]` | 5h absent · 7d 40% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 54% |
+| `B [2]` | 5h 22% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 64% · 7d 27% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 38% |
+| Fresh session's account | `B [2]`: admits the session; total 4.7: weekly_spend 0.5 × 1, window_room 4.2 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -59,27 +59,32 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy** | [`hub-event-writers`](design-hub-event-writers.md)<br>[Sketch](decision-hub-event-writers.md) | darn · light | landing · Finalize | neve | `A [1]` | 21h<br>21h | config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle |
 
-## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (8)
+## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (7)
 
 [`fix-wave`](design-fix-wave.md) · Age 1d · Owner `neve`
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Batten notice holds for a starting arbiter, and arbiter marker writes and shuttle start returns are logged** | [`batten-notice-strandless-arbiter`](design-batten-notice-strandless-arbiter.md) | darn | Code-Burler-Fix | neve | `A [1]` | 1h<br>23m | batten, arbiter, shuttle |
 | T12 | **Shuttle: stop typing /color, and the rm guard judges only the rm arguments** | [`drop-session-color`](design-drop-session-color.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>23m | shuttle, orch |
-| T25 | **Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing** | [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md) | darn | Friction-Reflect | neve | `A [1]` | 3d<br>1d | fabric, batten, dobby |
 
 ### Layer A (5)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) | darn | T10 |  |  | 1h<br>23m | dobby, fabric |
-| T7 | **Fabric: colleague-branch slug fix, and broad flow tests in fabriccli and pairteardown** | [`fabric-slug-and-broad-tests`](design-fabric-slug-and-broad-tests.md) | darn | T25<br>T2<br>T4 |  |  | 56m<br>22m | fabric, testkit |
+| T7 | **Fabric: colleague-branch slug fix, and broad flow tests in fabriccli and pairteardown** | [`fabric-slug-and-broad-tests`](design-fabric-slug-and-broad-tests.md) | darn | T2<br>T4 |  |  | 56m<br>22m | fabric, testkit |
 | T8 | **Instructions: under full autonomy the orch releases bug fixes itself; timed gate calls pin a host** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) | darn | T10 |  |  | 2h<br>23m | orch, dobby, board, stencil |
 | T9 | **Reed: autonomy button, and broad flow tests in reedengine and reedcli** | [`reed-button-and-broad-tests`](design-reed-button-and-broad-tests.md) | darn | T2<br>T4 |  |  | 2h<br>22m | reed, config, testkit |
 | T18 | **Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides** | [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md) | darn | T2<br>T10 |  |  | 23m<br>22m | gate, report, drift, config |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T25 | **Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing** | [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md) |  | 3d<br>1d | fabric, batten, dobby |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
