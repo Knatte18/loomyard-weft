@@ -401,28 +401,6 @@
       "record_body_sha256": "bff8e9d6a28c1ddd3498dcdf8a595cad067e5b6a08636e10d3b11f0edbca4a3b"
     },
     {
-      "id": 2132,
-      "handle": "P2",
-      "slug": "claude-accounts",
-      "title": "Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board",
-      "kind": "project",
-      "labels": [
-        "feature",
-        "claude",
-        "config",
-        "board",
-        "orch",
-        "desktop"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "",
-      "created": "2026-12-02T09:37:33Z",
-      "revised": "2026-12-02T09:37:33Z"
-    },
-    {
       "id": 2136,
       "handle": "T9",
       "slug": "farm-over-private-net",
