@@ -35,6 +35,12 @@ The OSL46 hubs are .NET repositories with NuGet packages, so they cannot use a f
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): Warm .NET working tree split off
+
+Decision: The farm keeping one working tree per hub with obj/ and bin/ for incremental dotnet builds is out of this run's scope; it is filed as the note farm-dotnet-warm-tree. The run holds the farmwire protocol bump, the language seam in farmserve and farmlisten with Go behind it unchanged, .NET provision, NuGet cache and run env, and the per-tier gate.tiers.<tier>.farm: false marker.
+
+Rationale: The warm tree is a performance step independent of correctness, and it touches the run-directory lifecycle and tree store, the riskiest farm code.
+
 ## Constraints
 
 ## Auto-mode assumptions
