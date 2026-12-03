@@ -1,0 +1,17 @@
+{
+  "slug": "broad-tests-gatecli",
+  "handle": "T2",
+  "title": "gatecli: broad flow tests in place of narrow ones",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "65dc89da113aeea791f2d5cb84b522a1b250ff46",
+  "landing_time": "2026-12-03T14:33:15Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
