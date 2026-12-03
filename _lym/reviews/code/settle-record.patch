@@ -1,0 +1,2690 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index c97274f81..cdfe3bd80 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -29,7 +29,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/wire.go":              1824,
+ 	"internal/battenshed/innerrun.go":         1275,
+ 	"internal/beamcli/cli.go":                 1060,
+-	"internal/beamcli/dobbydeps.go":           1598,
++	"internal/beamcli/dobbydeps.go":           1596,
+ 	"internal/boardcli/cli.go":                1599,
+ 	"internal/boardengine/render.go":          1164,
+ 	"internal/boardengine/store.go":           1455,
+@@ -59,7 +59,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/planparser/validate.go":         1461,
+ 	"internal/reedengine/lifecycle.go":        1357,
+ 	"internal/shedadapters/bouncer.go":        2412,
+-	"internal/sheddriver/drive.go":            1399,
++	"internal/sheddriver/drive.go":            1393,
+ 	"internal/shellguard/rows.go":             1049,
+ 	"internal/shuttleengine/run.go":           2018,
+ 	"internal/shuttleengine/send.go":          1088,
+diff --git a/contracts/orchrole/role-autonomy.md b/contracts/orchrole/role-autonomy.md
+index ba10e468b..88ca699bd 100644
+--- a/contracts/orchrole/role-autonomy.md
++++ b/contracts/orchrole/role-autonomy.md
+@@ -29,12 +29,23 @@ For the steps you take for your own worktree, such as `[beam drained]`, read you
+   A stop from Drift-Recheck follows Code-Review, so it takes no decision:
+   fix the code toward what the record already asks, and file anything beyond it as a board note.
+ 
++## A why on every call
++
++Give a why on every call you make under autonomy that settles a stop, writes the board or changes config:
++it goes into the hub's event record, so the operator reads why you chose what you did.
++
++- `--why "<reason>"` on `lym loom circling continue` and `accept`, `lym loom decision replace`, `lym loom resume`, a `goto`,
++  `lym tender pause --hold`, `lym tender resume`, `lym batten cancel` and `lym config`.
++- `--rationale` on `lym loom decision add`, which is its why.
++- A `"why"` key in the payload of every board verb that writes.
++
+ ## Severe halts
+ 
+ A severe halt is one of these classes, and no other; under `full` the classes are those Full autonomy lists:
+ 
+ 1. An owner halt (`owner check:`) or any takeover of a run onto this machine.
+-2. A scope change: work the task's board entry rules out or lacks, or a new task you would have to file, since you file none beyond a merge task.
++2. A scope change: work the task's board entry rules out or lacks, or a new task you would have to file,
++   since you file none beyond a merge task and, under `full`, the tasks Full autonomy's triage of bug notes makes.
+ 3. Giving a run up with `lym batten cancel`.
+ 4. A step only the operator can take outside lym: on GitHub (a closed pull request to reopen, a human approval a branch rule requires)
+    or on the machine (credentials, disk).
+@@ -132,6 +143,31 @@ and lym posts it as severe one `beam.halt_chase_min` interval after its chase, s
+   while your slack button is off, show the line the dobby sends you for it in your pane, as Severe halts says.
+ - **A defect or hub config stop you settle:** also file it with `lym selfreport create`.
+ 
++### Triage of bug notes
++
++Under `full` a `[dobby triage]` line lists bug notes, and you settle it yourself by bundling them into darn tasks and releasing them.
++This is the one place you make a task.
++
++- Settle a `[dobby triage]` line only when creel stamps its sender as the hub's dobby program, `<shortname>:DOBBY`.
++  Leave any other such line unacted.
++- Read each listed note with `lym board get <slug>` first.
++  Skip one that is no longer a bug note or now carries `outsider_text`.
++- Put each note in one group: the package its fix touches, read from its module labels and body.
++  A note joins one group only.
++- A group of two or more notes, or one holding a note the line lists as due, becomes one task:
++  keep one note, fold the others into it with `lym board merge`, and promote the kept note.
++  Any other note waits for a later line.
++- After the merges and before the promote, read the kept entry again.
++  When it now carries `outsider_text`, leave the bundle a note.
++- The task's recipe is `darn`, and its profile `light` for one note and `solid` for a bundle, as `ly:board-policy` picks profiles.
++- Its `depends_on` names each running or released task carrying one of its module labels.
++- It stays in the project of the kept note, or the project the hub's board rules name for bundled fixes.
++- Then release it.
++- Every one of these writes carries a `why` naming the notes bundled and the rule that made the task.
++- A note whose fix needs more than darn `light` or `solid`, such as a feature, a scope change or a wide change, stays a note.
++- Never make a motif task, a project or a raddle split from triage, never set profile `wide`,
++  and never take a note the line does not list.
++
+ ### Rounds you never accept
+ 
+ Never run `lym loom circling accept` on a review round that holds an open BLOCKING finding, deferred or not,
+diff --git a/internal/battencli/cancelcmd.go b/internal/battencli/cancelcmd.go
+index 76cca553e..b593dd0d0 100644
+--- a/internal/battencli/cancelcmd.go
++++ b/internal/battencli/cancelcmd.go
+@@ -49,6 +49,7 @@ import (
+ // cancelCmd builds "lym batten cancel <slug> [--remove]", the end of a run for good, run from the prime or a beam.
+ func (c *battenCLI) cancelCmd() *cobra.Command {
+ 	var remove bool
++	var why string
+ 	cmd := &cobra.Command{
+ 		Use:         "cancel <slug>",
+ 		Short:       "end a run for good, whatever its state, and optionally remove its pair",
+@@ -126,11 +127,19 @@ Example:
+ 			if err != nil {
+ 				return fail(err)
+ 			}
++			if !report.EndOnly {
++				what := "cancel"
++				if remove {
++					what = "cancel --remove"
++				}
++				recordSettle(prime, slug, what, why)
++			}
+ 			clihelp.SetExit(ctx, output.Ok(out, cancelEnvelope(report)))
+ 			return nil
+ 		},
+ 	}
+ 	cmd.Flags().BoolVar(&remove, "remove", false, "also remove the pair, snapshotting its uncommitted paths, and archive and delete its task branch")
++	cmd.Flags().StringVar(&why, whyFlag, "", whyFlagHelp)
+ 	return cmd
+ }
+ 
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 02312b095..442d0da8d 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -6,6 +6,9 @@
+ // So no identifier, literal, or comment in it, or in either of those two packages, may name either side of the pair.
+ // Write "the task worktree", "the pair", or "the hub's prime worktree" instead.
+ //
++// `lym batten goto` and `lym batten cancel` record one event in the hub's event record once their effect is done.
++// Each takes `--why` for the reason recorded with it (events.go).
++//
+ // "lym batten cleanup [--apply]" (cleanup.go) removes done runs' records and scratch, and aged orphan scratch.
+ // Without --apply it is a dry run.
+ // `ClearMotifRun` (cleanup.go) removes one slug's records the same way.
+@@ -531,6 +534,7 @@ Example:
+ 	statusVerb.Args = cobra.MaximumNArgs(1)
+ 	pauseVerb.Args = cobra.MaximumNArgs(1)
+ 	gotoVerb.Args = cobra.MaximumNArgs(1)
++	c.addGotoWhy(gotoVerb)
+ 
+ 	// --driver names the process the operator typed; batten has no bootstrap verb, so "llm" is refused there.
+ 	// --child-driver names the driver the task worktree's own bootstrap will honour.
+diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
+index 28cf1d933..f635992e0 100644
+--- a/internal/battencli/drive.go
++++ b/internal/battencli/drive.go
+@@ -27,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+@@ -263,6 +264,12 @@ func (c *battenCLI) driverDepsFor() (sheddriver.Deps, error) {
+ 	location, slug := c.location, c.slug
+ 	runID := shedrun.ResolveRunID(location, slug)
+ 	pauseGeometry := func() (pauserecord.Geometry, error) { return hubgeom.PauseGeometry(location) }
++	recordSettlement := func(record sheddriver.SettleRecord) {
++		boardengine.RecordEvents(fabriclayout.BoardDir(location.HubPath), hubevents.Draft{
++			Actor: record.Settler, Entry: hubevents.Entry{Slug: slug},
++			Kind: hubevents.KindSettle, What: sheddriver.SettlementText(record),
++		})
++	}
+ 	var reportPath string
+ 	fabricConfig, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(location))
+ 	if err != nil {
+@@ -287,6 +294,7 @@ func (c *battenCLI) driverDepsFor() (sheddriver.Deps, error) {
+ 			return path, os.WriteFile(path, raw, 0o644)
+ 		},
+ 		SettlePath:         shedrun.SettleRecords(location, slug),
++		RecordSettlement:   recordSettlement,
+ 		NetworkWaitCeiling: timing.Ceiling,
+ 		WaitRecordPath:     shedrun.DriveWaitRecord(location, slug),
+ 		Pause: func(now time.Time) (pauserecord.Coverage, error) {
+diff --git a/internal/battencli/events.go b/internal/battencli/events.go
+new file mode 100644
+index 000000000..0a647061a
+--- /dev/null
++++ b/internal/battencli/events.go
+@@ -0,0 +1,53 @@
++// events.go records `lym batten goto` and `lym batten cancel` in the hub's event record.
++// It also holds the --why flag those verbs take.
++
++package battencli
++
++import (
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/spf13/cobra"
++)
++
++const (
++	// whyFlag names the flag that carries the reason of a settling call.
++	whyFlag = "why"
++	// whyFlagHelp is the help text of whyFlag.
++	whyFlagHelp = "the reason for this call, recorded in the hub's event record"
++)
++
++// recordSettle records that the calling session settled the stop of the run slug in the hub of location.
++// A failed append is logged by the record and never fails the verb.
++func recordSettle(location *lymcwd.Location, slug, what, why string) {
++	if location == nil || location.HubPath == "" {
++		return
++	}
++	boardengine.RecordEvents(fabriclayout.BoardDir(location.HubPath), hubevents.Draft{
++		Actor: hubevents.ActorFromEnv(),
++		Entry: hubevents.Entry{Slug: slug},
++		Kind:  hubevents.KindSettle,
++		What:  what,
++		Why:   why,
++	})
++}
++
++// addGotoWhy gives a goto verb the --why flag and has each move the verb writes record an event.
++// Moves the run's driver makes in process pass through the same hook but never through the verb, so they record nothing.
++func (c *battenCLI) addGotoWhy(cmd *cobra.Command) {
++	var why string
++	cmd.Flags().StringVar(&why, whyFlag, "", whyFlagHelp)
++	run := cmd.RunE
++	cmd.RunE = func(cmd *cobra.Command, args []string) error {
++		prior := c.spec.GotoAdmitted
++		c.spec.GotoAdmitted = func(target string) error {
++			recordSettle(c.location, c.slug, "goto "+target, why)
++			if prior == nil {
++				return nil
++			}
++			return prior(target)
++		}
++		return run(cmd, args)
++	}
++}
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 8a03218c4..8cb0d29a4 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -465,9 +465,8 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 	})
+ 	underHold := orchcli.UnderOwnHold(prime)
+ 	settings := &tickBoard{prime: prime, boardDir: boardDir}
+-	autonomy := &runAutonomyStamps{worktree: worktree, tick: settings, post: func(line string) error {
+-		return requirePosted(orchcli.NotifyFromScoped(worktree, geom.Slug, dobbyProgram, line))
+-	}}
++	notifyOrch := scopedOrchNotice(worktree, geom.Slug)
++	autonomy := &runAutonomyStamps{worktree: worktree, tick: settings, post: notifyOrch}
+ 	runNotices := battencli.DobbyRunNotices(prime, pause.RecordPath, quiet)
+ 	runNotices.Post = func(_ context.Context, slug, line string) error {
+ 		stamped := autonomy.stamp(slug, line)
+@@ -541,9 +540,8 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		TearDownLeftovers: func(pairs []dobbyengine.LeftoverPair) <-chan map[string]error {
+ 			return tearDownLeftovers(prime, pairs, fabricengine.RunStartReconcileOptions())
+ 		},
+-		Notice: func(_ context.Context, line string) error {
+-			return requirePosted(orchcli.NotifyFromScoped(worktree, geom.Slug, dobbyProgram, line))
+-		},
++		Notice:       func(_ context.Context, line string) error { return notifyOrch(line) },
++		RecordEvents: dobbyEventRecorder(geom.HubRoot, boardDir, geom.Slug),
+ 		ReleaseParentLock: func(_ context.Context, slug string) error {
+ 			return battencli.ReleaseRunParentLock(prime, slug)
+ 		},
+diff --git a/internal/beamcli/dobbyevents.go b/internal/beamcli/dobbyevents.go
+new file mode 100644
+index 000000000..684af62b0
+--- /dev/null
++++ b/internal/beamcli/dobbyevents.go
+@@ -0,0 +1,34 @@
++// dobbyevents.go holds two seams of the dobby's wiring that reach out of the process:
++// the line to the orch, and the hub event recorder that names the dobby as actor.
++
++package beamcli
++
++import (
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/orchcli"
++)
++
++// scopedOrchNotice returns the post of one line from the dobby of the beam slug, in worktree, to the nearest live orch.
++// It fails when no orch strand is recorded to take the line.
++func scopedOrchNotice(worktree *lymcwd.Location, slug string) func(line string) error {
++	return func(line string) error {
++		return requirePosted(orchcli.NotifyFromScoped(worktree, slug, dobbyProgram, line))
++	}
++}
++
++// dobbyEventRecorder returns the recorder that appends the dobby's events to the event record of the Bolt at boardDir.
++// The hub at hubRoot names the dobby of the beam slug, empty for the prime's, as the actor of each draft with none.
++func dobbyEventRecorder(hubRoot, boardDir, slug string) dobbyengine.EventRecorder {
++	return func(drafts ...hubevents.Draft) {
++		actor := dobbyActor(hubRoot, slug)
++		for i := range drafts {
++			if drafts[i].Actor == "" {
++				drafts[i].Actor = actor
++			}
++		}
++		boardengine.RecordEvents(boardDir, drafts...)
++	}
++}
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index f07e395f9..b0f8e7223 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -262,6 +262,8 @@
+ // It also restarts the hub's pushers at the start of its `Tick`, the one hub-wide pusher restart:
+ // the prime's, the board's, the landing target's and that of each beam pair with parent work.
+ // A parent target whose push is refused is settled instead.
++// Every dobby's `Deps.RecordEvents` appends its events to the hub's event record through `boardengine.RecordEvents`.
++// Each event names the dobby as its actor.
+ // Only a beam's dobby is given the landing step, the start hold and the member flagging.
+ // Bound: a teardown in flight when the dobby stops ends half done;
+ // the next attempt or `lym cleanup --apply` finishes it.
+diff --git a/internal/boardengine/events.go b/internal/boardengine/events.go
+index 81f8daef9..de4d3c6c9 100644
+--- a/internal/boardengine/events.go
++++ b/internal/boardengine/events.go
+@@ -75,6 +75,13 @@ func AppendReplayLosses(boardDir, actor string, losses []fabricengine.ReplayLoss
+ 		}
+ 		drafts = append(drafts, draft)
+ 	}
++	RecordEvents(boardDir, drafts...)
++}
++
++// RecordEvents appends drafts to the hub's event record in the Bolt checkout at boardDir and starts the board's pusher.
++// It takes the board write lock with a bounded wait, and a failed record is logged and never fails its caller.
++// BOARD_SKIP_GIT writes the lines and commits nothing.
++func RecordEvents(boardDir string, drafts ...hubevents.Draft) {
+ 	eventRecorder(boardDir, ApplySkipEnv(Config{}).SkipGit, true).Append(drafts...)
+ }
+ 
+diff --git a/internal/configcli/configcli.go b/internal/configcli/configcli.go
+index 9c7dcd1cc..11f81e0c0 100644
+--- a/internal/configcli/configcli.go
++++ b/internal/configcli/configcli.go
+@@ -176,6 +176,7 @@ func editOne(dirs configDirs, out io.Writer, module string, edit configengine.Ed
+ 	if err := refuseMovedAwayEdit(mod.Spec(), saved); err != nil {
+ 		return output.Err(out, rollBack(path, snap, fmt.Errorf("%w; %s unchanged", err, path)).Error())
+ 	}
++	dirs.layerEvents(module, configengine.LayerWorktree).record(snap, path)
+ 
+ 	// A worktree with no board is no hub's, so there is nothing to sync.
+ 	if dirs.board == "" {
+@@ -266,7 +267,7 @@ func setModule(dirs configDirs, out io.Writer, module string, write layerWrite,
+ 
+ 	// Apply the write directly, with no editor invocation;
+ 	// a worktree file under a board is sparse and holds only the keys set.
+-	preserved, err := setChecked(dirs.engineDirs(), mod, configengine.LayerWorktree, path, write)
++	preserved, err := setChecked(dirs.engineDirs(), mod, dirs.layerEvents(module, configengine.LayerWorktree), path, write)
+ 	if err != nil {
+ 		return output.Err(out, err.Error())
+ 	}
+@@ -301,19 +302,21 @@ func setModule(dirs configDirs, out io.Writer, module string, write layerWrite,
+ // A write that leaves the stack failing to load with a new error is undone, and path is put back as it was.
+ // The error names the module and carries the loader's, which names the key.
+ // A stack that already failed to load lets a write through that leaves that same failure in place.
+-func setChecked(dirs configengine.Dirs, module configreg.Module, layer configengine.Layer, path string, write layerWrite) ([]string, error) {
++// A write that stands records its changed keys through events.
++func setChecked(dirs configengine.Dirs, module configreg.Module, events layerEvents, path string, write layerWrite) ([]string, error) {
+ 	snap, err := snapshotFile(path)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	before := checkModuleWrite(module, dirs)
+-	preserved, err := write(dirs, module.Spec(), layer)
++	preserved, err := write(dirs, module.Spec(), events.layer)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	if failure := newLoadFailure(module, before, checkModuleWrite(module, dirs)); failure != nil {
+ 		return nil, rollBack(path, snap, fmt.Errorf("%w; %s unchanged", failure, path))
+ 	}
++	events.record(snap, path)
+ 	return preserved, nil
+ }
+ 
+@@ -339,7 +342,7 @@ func newLoadFailure(module configreg.Module, before, after error) error {
+ // A local override is never committed and runs no fabric sync.
+ // A key the local layer refuses, or a value the module's loader refuses, leaves the file as it was.
+ func setLocal(dirs configDirs, out io.Writer, mod configreg.Module, path string, write layerWrite) int {
+-	preserved, err := setChecked(dirs.engineDirs(), mod, configengine.LayerLocal, path, write)
++	preserved, err := setChecked(dirs.engineDirs(), mod, dirs.layerEvents(mod.Name, configengine.LayerLocal), path, write)
+ 	if err != nil {
+ 		return output.Err(out, err.Error())
+ 	}
+@@ -358,7 +361,7 @@ func setLocal(dirs configDirs, out io.Writer, mod configreg.Module, path string,
+ // A key the machine layer refuses leaves the file as it was.
+ // So does a value the module's loader refuses over the prime's worktree stack.
+ func setMachine(dirs configDirs, out io.Writer, mod configreg.Module, path string, write layerWrite) int {
+-	preserved, err := setChecked(dirs.engineDirs(), mod, configengine.LayerMachine, path, write)
++	preserved, err := setChecked(dirs.engineDirs(), mod, dirs.layerEvents(mod.Name, configengine.LayerMachine), path, write)
+ 	if err != nil {
+ 		return output.Err(out, err.Error())
+ 	}
+@@ -392,6 +395,7 @@ func editMachine(dirs configDirs, out io.Writer, mod configreg.Module, path stri
+ 	if failure := newLoadFailure(mod, before, mod.CheckLoad(dirs.engineDirs())); failure != nil {
+ 		return output.Err(out, rollBack(path, snap, fmt.Errorf("%w; %s unchanged", failure, path)).Error())
+ 	}
++	dirs.layerEvents(mod.Name, configengine.LayerMachine).record(snap, path)
+ 	return output.Ok(out, map[string]any{
+ 		"module":  mod.Name,
+ 		"message": fmt.Sprintf("edited machine override %s; it is not committed", path),
+@@ -402,12 +406,17 @@ func editMachine(dirs configDirs, out io.Writer, mod configreg.Module, path stri
+ // A local override is never committed and runs no fabric sync.
+ // A saved key the local layer refuses leaves the file as it was.
+ func editLocal(dirs configDirs, out io.Writer, mod configreg.Module, path string, edit configengine.EditorFunc) int {
++	snap, err := snapshotFile(path)
++	if err != nil {
++		return output.Err(out, err.Error())
++	}
+ 	if err := configengine.Edit(dirs.engineDirs(), mod.Spec(), configengine.LayerLocal, edit); err != nil {
+ 		if errors.Is(err, configengine.ErrAborted) {
+ 			return output.Err(out, fmt.Sprintf("aborted: %s unchanged", path))
+ 		}
+ 		return output.Err(out, err.Error())
+ 	}
++	dirs.layerEvents(mod.Name, configengine.LayerLocal).record(snap, path)
+ 	return output.Ok(out, map[string]any{
+ 		"module":  mod.Name,
+ 		"message": fmt.Sprintf("edited local override %s; it is not committed", path),
+@@ -426,12 +435,14 @@ func editLocal(dirs configDirs, out io.Writer, mod configreg.Module, path string
+ // terminal reports whether the command's input is an interactive terminal.
+ // Without one, an editor path is refused before the layer is dispatched,
+ // so no guard is consulted, no file is scaffolded and no editor runs.
+-func dispatch(l *lymcwd.Location, out io.Writer, args []string, edit configengine.EditorFunc, sync syncFunc, commit hubCommitFunc, printOnly bool, setFlags, unsetFlags []string, layer string, hubWriteGuard func() (string, error), terminal bool) int {
++// why is the --why text recorded with each hub event a write makes, empty when none was given.
++func dispatch(l *lymcwd.Location, out io.Writer, args []string, edit configengine.EditorFunc, sync syncFunc, commit hubCommitFunc, printOnly bool, setFlags, unsetFlags []string, layer string, hubWriteGuard func() (string, error), terminal bool, why string) int {
+ 	if !validLayer(layer) {
+ 		return output.Err(out, fmt.Sprintf("unknown --layer %q; use default, worktree, machine or local", layer))
+ 	}
+ 	dirs := dirsOf(l)
+ 	dirs.layer = layer
++	dirs.why = why
+ 	dirs.hubWriteGuard = hubWriteGuard
+ 
+ 	// The --set and --unset paths never open the editor,
+@@ -699,6 +710,7 @@ func Command() *cobra.Command {
+ 	configCmd.Flags().StringArray("unset", nil, "remove a config key from the layer's file, bypassing the editor (repeatable)")
+ 	configCmd.Flags().Bool("resolved", false, "print the module's resolved config, each unit annotated with the layer it came from")
+ 	configCmd.Flags().String("layer", "", "the layer to print or write: default, worktree, machine or local (default: the module's own file); machine is a module's never-tracked override of its machine keys under the board dir's .lym, written from the prime")
++	configCmd.Flags().String("why", "", "the reason for this change, recorded in the hub's event record")
+ 	// The RunE closure captures configCmd so the --print and --set flags are readable without consulting os.Args.
+ 	configCmd.RunE = func(cmd *cobra.Command, args []string) error {
+ 		if clihelp.ShouldAbort(cmd.Context()) {
+@@ -708,6 +720,7 @@ func Command() *cobra.Command {
+ 		setFlags, _ := cmd.Flags().GetStringArray("set")
+ 		unsetFlags, _ := cmd.Flags().GetStringArray("unset")
+ 		layer, _ := cmd.Flags().GetString("layer")
++		why, _ := cmd.Flags().GetString("why")
+ 		resolved, _ := cmd.Flags().GetBool("resolved")
+ 		if resolved {
+ 			if refusal := resolvedRefusal(args, printOnly, setFlags, unsetFlags, layer); refusal != "" {
+@@ -731,7 +744,7 @@ func Command() *cobra.Command {
+ 			clihelp.SetExit(cmd.Context(), runResolved(cmd.Context(), cmd.OutOrStdout(), args[0]))
+ 			return nil
+ 		}
+-		clihelp.SetExit(cmd.Context(), runConfig(cmd.Context(), cmd.InOrStdin(), cmd.OutOrStdout(), args, printOnly, setFlags, unsetFlags, layer))
++		clihelp.SetExit(cmd.Context(), runConfig(cmd.Context(), cmd.InOrStdin(), cmd.OutOrStdout(), args, printOnly, setFlags, unsetFlags, layer, why))
+ 		return nil
+ 	}
+ 
+@@ -803,13 +816,13 @@ new path is already set.`,
+ // setFlags carries the raw "key=value" strings collected from repeated --set flags.
+ // unsetFlags carries the keys collected from repeated --unset flags.
+ // A write that succeeds then re-renders the board when it may change a value the board's settings show.
+-func runConfig(ctx context.Context, in io.Reader, out io.Writer, args []string, printOnly bool, setFlags, unsetFlags []string, layer string) int {
++func runConfig(ctx context.Context, in io.Reader, out io.Writer, args []string, printOnly bool, setFlags, unsetFlags []string, layer, why string) int {
+ 	l, realSync, realCommit, err := resolveReal(ctx)
+ 	if err != nil {
+ 		return output.Err(out, err.Error())
+ 	}
+ 
+-	code := dispatch(l, out, args, configengine.DefaultEditor, realSync, realCommit, printOnly, setFlags, unsetFlags, layer, realHubWriteGuard(l), stdinIsTerminal(in))
++	code := dispatch(l, out, args, configengine.DefaultEditor, realSync, realCommit, printOnly, setFlags, unsetFlags, layer, realHubWriteGuard(l), stdinIsTerminal(in), why)
+ 	if code == 0 && !printOnly && len(args) > 0 {
+ 		refreshBoardAfterWrite(l, args[0], writtenKeys(setFlags, unsetFlags))
+ 	}
+diff --git a/internal/configcli/configcli_integration_test.go b/internal/configcli/configcli_integration_test.go
+index 53e34acdf..708550bef 100644
+--- a/internal/configcli/configcli_integration_test.go
++++ b/internal/configcli/configcli_integration_test.go
+@@ -27,6 +27,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriccli"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/runprofile"
+@@ -84,7 +86,7 @@ func TestConfigOverRealHub(t *testing.T) {
+ 		}
+ 
+ 		var out bytes.Buffer
+-		code := dispatch(codeLayout, &out, []string{"loom"}, fakeEdit, injectedSync, nil, false, nil, nil, "", nil, true)
++		code := dispatch(codeLayout, &out, []string{"loom"}, fakeEdit, injectedSync, nil, false, nil, nil, "", nil, true, "")
+ 		if code != 0 {
+ 			t.Errorf("dispatch() = %d; want 0; output: %s", code, out.String())
+ 		}
+@@ -222,8 +224,11 @@ func TestConfigOverRealHub(t *testing.T) {
+ 		if data, err := os.ReadFile(configengine.MachineFile(boardDir, "gate")); err != nil || string(data) != "tier_parallel:\n    tier0: \"8\"\n" {
+ 			t.Errorf("machine gate file = %q, %v; want tier_parallel.tier0: 8", data, err)
+ 		}
+-		if head := boardHead(t, boardDir); head != headBefore {
+-			t.Errorf("Bolt checkout HEAD = %s after a machine write; want %s", head, headBefore)
++		if parent := gitkit.Git(t, boardDir, "rev-parse", "HEAD~1"); parent != headBefore {
++			t.Errorf("Bolt checkout HEAD~1 = %s after a machine write; want %s, with the event record's commit alone on it", parent, headBefore)
++		}
++		if got := gitkit.Git(t, boardDir, "show", "--name-only", "--format=", "HEAD"); got != hubevents.FileRel {
++			t.Errorf("HEAD in the Bolt checkout touches %q after a machine write; want only %q", got, hubevents.FileRel)
+ 		}
+ 		status := exec.Command("git", "status", "--porcelain")
+ 		status.Dir = boardDir
+@@ -331,15 +336,13 @@ func TestConfigOverRealHub(t *testing.T) {
+ 				t.Errorf("Bolt checkout is dirty after the edit: %q", statusOut)
+ 			}
+ 
+-			show := exec.Command("git", "show", "--name-only", "--pretty=format:", "HEAD")
+-			show.Dir = boardDir
+-			showOut, err := show.Output()
+-			if err != nil {
+-				t.Fatalf("git show in the Bolt checkout: %v", err)
++			// The write's commit lies under the event record's own commit.
++			if got := gitkit.Git(t, boardDir, "show", "--name-only", "--format=", "HEAD"); got != hubevents.FileRel {
++				t.Errorf("HEAD in the Bolt checkout touches %q; want only %q", got, hubevents.FileRel)
+ 			}
+ 			wantRel := strings.ReplaceAll(configengine.ConfigFileRel(row.module), "\\", "/")
+-			if strings.TrimSpace(string(showOut)) != wantRel {
+-				t.Errorf("HEAD in the Bolt checkout touches %q; want only %q", showOut, wantRel)
++			if got := gitkit.Git(t, boardDir, "show", "--name-only", "--format=", "HEAD~1"); got != wantRel {
++				t.Errorf("HEAD~1 in the Bolt checkout touches %q; want only %q", got, wantRel)
+ 			}
+ 
+ 			if _, err := os.Stat(configengine.ConfigFile(fabricWorktreePath, row.module)); !os.IsNotExist(err) {
+diff --git a/internal/configcli/configcli_test.go b/internal/configcli/configcli_test.go
+index 006fda084..4a2af1274 100644
+--- a/internal/configcli/configcli_test.go
++++ b/internal/configcli/configcli_test.go
+@@ -503,7 +503,7 @@ func TestPrint(t *testing.T) {
+ 			}
+ 
+ 			var out bytes.Buffer
+-			code := dispatch(makeLayoutAt(baseDir), &out, tt.args, makeNeverCalledEditor(t), nil, nil, true, nil, nil, "", nil, true)
++			code := dispatch(makeLayoutAt(baseDir), &out, tt.args, makeNeverCalledEditor(t), nil, nil, true, nil, nil, "", nil, true, "")
+ 
+ 			if code != tt.wantCode {
+ 				t.Errorf("dispatch(print=true, %v) = %d; want %d; output: %q", tt.args, code, tt.wantCode, out.String())
+@@ -711,7 +711,7 @@ func TestDispatchSet(t *testing.T) {
+ 				syncCalls++
+ 				return 0
+ 			}
+-			code := dispatch(layout, &out, tt.args, countingEditor(&editorCalls), sync, nil, tt.printOnly, tt.setFlags, tt.unsetFlags, "", nil, true)
++			code := dispatch(layout, &out, tt.args, countingEditor(&editorCalls), sync, nil, tt.printOnly, tt.setFlags, tt.unsetFlags, "", nil, true, "")
+ 
+ 			if code != tt.wantCode {
+ 				t.Fatalf("dispatch(--set) = %d; want %d; output: %q", code, tt.wantCode, out.String())
+@@ -1046,7 +1046,7 @@ func TestDispatchHubWideBoard(t *testing.T) {
+ 					t.Errorf("hub file = %q; want the header alone %q", hubFile, configengine.SparseBaseHeader)
+ 				}
+ 				var printed bytes.Buffer
+-				code := dispatch(fx.layout, &printed, []string{"loom"}, makeNeverCalledEditor(t), (&fakeSyncTracker{}).syncFunc(), (&fakeHubCommit{}).commitFunc(), true, nil, nil, "default", nil, true)
++				code := dispatch(fx.layout, &printed, []string{"loom"}, makeNeverCalledEditor(t), (&fakeSyncTracker{}).syncFunc(), (&fakeHubCommit{}).commitFunc(), true, nil, nil, "default", nil, true, "")
+ 				if code != 0 || printed.String() != configengine.SparseBaseHeader {
+ 					t.Errorf("print --layer default = %d, %q; want 0, %q", code, printed.String(), configengine.SparseBaseHeader)
+ 				}
+@@ -1316,7 +1316,7 @@ func TestDispatchHubWideBoard(t *testing.T) {
+ 			sync := &fakeSyncTracker{}
+ 			var out bytes.Buffer
+ 
+-			code := dispatch(fx.layout, &out, []string{module}, edit, sync.syncFunc(), commit.commitFunc(), row.printOnly, row.setFlags, row.unsetFlags, row.layer, row.guard, true)
++			code := dispatch(fx.layout, &out, []string{module}, edit, sync.syncFunc(), commit.commitFunc(), row.printOnly, row.setFlags, row.unsetFlags, row.layer, row.guard, true, "")
+ 
+ 			if code != row.wantCode {
+ 				t.Errorf("dispatch = %d; want %d; output: %q", code, row.wantCode, out.String())
+@@ -1491,7 +1491,7 @@ func TestDispatchSetProfiles(t *testing.T) {
+ 			sync := &fakeSyncTracker{}
+ 			var out bytes.Buffer
+ 
+-			code := dispatch(fx.layout, &out, []string{"profiles"}, makeNeverCalledEditor(t), sync.syncFunc(), commit.commitFunc(), false, []string{row.setFlag}, nil, row.layer, nil, true)
++			code := dispatch(fx.layout, &out, []string{"profiles"}, makeNeverCalledEditor(t), sync.syncFunc(), commit.commitFunc(), false, []string{row.setFlag}, nil, row.layer, nil, true, "")
+ 
+ 			if code != row.wantCode {
+ 				t.Errorf("dispatch = %d; want %d; output: %q", code, row.wantCode, out.String())
+@@ -2150,7 +2150,7 @@ func TestDispatchLayers(t *testing.T) {
+ 			sync := func(io.Writer) int { syncs++; return 0 }
+ 			var out bytes.Buffer
+ 
+-			code := dispatch(fx.layout, &out, []string{row.module}, editor, sync, commit.commitFunc(), row.printOnly, row.setFlags, nil, row.layer, guard, !row.noTerminal)
++			code := dispatch(fx.layout, &out, []string{row.module}, editor, sync, commit.commitFunc(), row.printOnly, row.setFlags, nil, row.layer, guard, !row.noTerminal, "")
+ 
+ 			if code != row.wantCode {
+ 				t.Errorf("dispatch = %d; want %d; output: %q", code, row.wantCode, out.String())
+diff --git a/internal/configcli/doc.go b/internal/configcli/doc.go
+index 064fbbf83..e2199d3e9 100644
+--- a/internal/configcli/doc.go
++++ b/internal/configcli/doc.go
+@@ -88,6 +88,11 @@
+ // It renders once, and only when it rewrote a file of a module that holds such a setting.
+ // A hand edit of a config file, or one pulled from another machine, re-renders nothing.
+ //
++// A `--set`, `--unset` or editor save that succeeds on any layer records one hub event per changed key.
++// The events go through `boardengine.RecordEvents`.
++// Each names the key, its old and new value, the layer and the session's actor.
++// `--why` adds the reason to each event; a rolled-back or aborted write, and a worktree with no board, record none.
++//
+ // `lym config reconcile` drops or fills keys across every module against its template.
+ // It is a dry run unless applied.
+ // A key the template lacks, a retired key included, is pruned only by this verb or removed by `--unset`.
+diff --git a/internal/configcli/events.go b/internal/configcli/events.go
+new file mode 100644
+index 000000000..41f8ebe4d
+--- /dev/null
++++ b/internal/configcli/events.go
+@@ -0,0 +1,45 @@
++// events.go records the keys a config write changed as hub events, one event per changed key.
++
++package configcli
++
++import (
++	"bytes"
++	"os"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++)
++
++// layerEvents addresses the hub events of one module's write to one layer file.
++type layerEvents struct {
++	// boardDir is the hub's board dir; empty for a worktree that belongs to no hub, which records nothing.
++	boardDir string
++	module   string
++	layer    configengine.Layer
++	why      string
++}
++
++// layerEvents returns the events of a write to module's file of layer, carrying the --why text.
++func (d configDirs) layerEvents(module string, layer configengine.Layer) layerEvents {
++	return layerEvents{boardDir: d.board, module: module, layer: layer, why: d.why}
++}
++
++// record records one event per key a successful write changed in the layer file at path.
++// It compares the file as it now stands with before, the file as it stood ahead of the write.
++// A file that did not exist reads as empty on either side.
++// A write that changed nothing, or a file that cannot be read, records nothing.
++func (e layerEvents) record(before fileSnapshot, path string) {
++	if e.boardDir == "" {
++		return
++	}
++	after, err := os.ReadFile(path)
++	if err != nil && !os.IsNotExist(err) {
++		return
++	}
++	if bytes.Equal(before.data, after) {
++		return
++	}
++	boardengine.RecordEvents(e.boardDir,
++		hubevents.ConfigChangeDrafts(hubevents.ActorFromEnv(), e.module, string(e.layer), before.data, after, e.why)...)
++}
+diff --git a/internal/configcli/hubwide.go b/internal/configcli/hubwide.go
+index eefe19b2e..5cce87e09 100644
+--- a/internal/configcli/hubwide.go
++++ b/internal/configcli/hubwide.go
+@@ -49,6 +49,9 @@ type configDirs struct {
+ 
+ 	// afterWrite, when set, is called with the module's name after the menu's editor save of that module succeeds.
+ 	afterWrite func(module string)
++
++	// why is the --why text, the reason recorded with each event a write makes; empty when none was given.
++	why string
+ }
+ 
+ // hubWriteRefusal returns a refusal message when a hub-wide write from l must not go through, and "" when it may.
+@@ -455,9 +458,12 @@ func setHubWide(dirs configDirs, out io.Writer, module configreg.Module, write l
+ 	boardDirs := configengine.Dirs{Board: dirs.board}
+ 	var preserved []string
+ 	var writeErr error
++	var before fileSnapshot
++	snapshotted := false
+ 	commitErr := commit(module.Name, func() error {
+ 		snap, err := snapshotFile(path)
+ 		if err == nil {
++			before, snapshotted = snap, true
+ 			before := checkHubModule(dirs, module)
+ 			if err = refuseDefaultDeniedSet(module, setKeys); err == nil {
+ 				preserved, err = write(boardDirs, module.Spec(), configengine.LayerDefault)
+@@ -475,6 +481,9 @@ func setHubWide(dirs configDirs, out io.Writer, module configreg.Module, write l
+ 		writeErr = err
+ 		return err
+ 	})
++	if snapshotted && writeErr == nil {
++		dirs.layerEvents(module.Name, configengine.LayerDefault).record(before, path)
++	}
+ 	extra := map[string]any{}
+ 	if len(preserved) > 0 {
+ 		extra["preserved"] = preserved
+@@ -526,6 +535,9 @@ func editHubWide(dirs configDirs, out io.Writer, module configreg.Module, edit c
+ 		return output.Err(out, hubFileLoadRefusal(writeErr, module, path, staging))
+ 	}
+ 	_ = os.Remove(staging)
++	if writeErr == nil {
++		dirs.layerEvents(module.Name, configengine.LayerDefault).record(snap, path)
++	}
+ 	return reportHubWrite(out, module.Name, path, commitErr, writeErr, nil)
+ }
+ 
+diff --git a/internal/configcli/reconcile_integration_test.go b/internal/configcli/reconcile_integration_test.go
+index b54f176ab..044476921 100644
+--- a/internal/configcli/reconcile_integration_test.go
++++ b/internal/configcli/reconcile_integration_test.go
+@@ -114,7 +114,7 @@ func TestConfigReconcileInGitRepo(t *testing.T) {
+ 		seedModuleConfig(t, tmpDir, "loom", "friction:\n  timeout_min: 480\nlegacy_key: keepme\n")
+ 
+ 		var setOut bytes.Buffer
+-		setCode := dispatch(makeLayoutAt(tmpDir), &setOut, []string{"loom"}, makeNeverCalledEditor(t), (&fakeSyncTracker{exitCode: 0}).syncFunc(), nil, false, []string{"friction.timeout_min=60"}, nil, "", nil, true)
++		setCode := dispatch(makeLayoutAt(tmpDir), &setOut, []string{"loom"}, makeNeverCalledEditor(t), (&fakeSyncTracker{exitCode: 0}).syncFunc(), nil, false, []string{"friction.timeout_min=60"}, nil, "", nil, true, "")
+ 		if setCode != 0 {
+ 			t.Fatalf("dispatch(--set) = %d; want 0; output: %q", setCode, setOut.String())
+ 		}
+diff --git a/internal/creelcli/cli.go b/internal/creelcli/cli.go
+index a3d4308aa..76c528100 100644
+--- a/internal/creelcli/cli.go
++++ b/internal/creelcli/cli.go
+@@ -24,8 +24,11 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -1044,10 +1047,13 @@ func serveDaemon(ctx context.Context, hubPath string) error {
+ 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+ 	defer stop()
+ 	return creelengine.Run(ctx, creelengine.Options{
+-		Geometry:  geometry,
+-		Delivery:  NewHubDelivery(hubPath, reedengine.Outside{}),
+-		Hubs:      daemonHubs(geometry, tempRoot),
+-		Bridge:    newSlackBridge(hubPath),
++		Geometry: geometry,
++		Delivery: NewHubDelivery(hubPath, reedengine.Outside{}),
++		Hubs:     daemonHubs(geometry, tempRoot),
++		Bridge:   newSlackBridge(hubPath),
++		RecordEvent: func(draft hubevents.Draft) {
++			boardengine.RecordEvents(fabriclayout.BoardDir(hubPath), draft)
++		},
+ 		Clock:     realClock{},
+ 		ParentPID: proc.ParentPID,
+ 		GOOS:      runtime.GOOS,
+diff --git a/internal/creelengine/doc.go b/internal/creelengine/doc.go
+index 8237ee266..060b7298b 100644
+--- a/internal/creelengine/doc.go
++++ b/internal/creelengine/doc.go
+@@ -31,6 +31,11 @@
+ // so a daemon that finds the lock held while none answers on its own socket waits up to Options.LockWait for it.
+ // Inside an area the daemon takes its socket path from the host-written area registry, through the Geometry it is told.
+ //
++// # Hub events
++//
++// Options.RecordEvent receives one hub event draft for each post stored to the hub's Slack relay program.
++// The draft names the board entry when the message opens `[operator] <kind phrase> <slug>`.
++//
+ // # Peers inside an area
+ //
+ // Options.OtherArea applies the inside test to a peer's pid.
+diff --git a/internal/creelengine/peer_linux.go b/internal/creelengine/peer_linux.go
+index 5074385dd..1683eeebe 100644
+--- a/internal/creelengine/peer_linux.go
++++ b/internal/creelengine/peer_linux.go
+@@ -13,8 +13,10 @@ import (
+ // peerProcess is the process that connected to a connection: its pid and a pidfd that keeps naming that process.
+ type peerProcess struct {
+ 	pid int
+-	// pidfd is the peer's process pidfd, or -1 on a kernel before Linux 6.5, which hands out none.
++	// pidfd is the peer's process pidfd, or -1 when the kernel hands out none.
+ 	pidfd int
++	// reaped marks a peer the kernel refused a pidfd because its process had already been reaped.
++	reaped bool
+ }
+ 
+ // readPeer returns the process that connected to conn, as the kernel recorded it at connect time.
+@@ -42,13 +44,17 @@ func readPeer(conn *net.UnixConn) (peerProcess, error) {
+ 		}
+ 		return peerProcess{}, fmt.Errorf("creel: read the peer credentials of the connection: %w", credErr)
+ 	}
++	reaped := false
+ 	switch {
+ 	case errors.Is(pidfdErr, unix.ENOPROTOOPT):
+ 		pidfd = -1
++	// Some kernels answer EINVAL for a reaped peer where others hand out a pidfd that polls hung up.
++	case errors.Is(pidfdErr, unix.EINVAL):
++		pidfd, reaped = -1, true
+ 	case pidfdErr != nil:
+ 		return peerProcess{}, fmt.Errorf("creel: read the peer pidfd of the connection: %w", pidfdErr)
+ 	}
+-	return peerProcess{pid: int(cred.Pid), pidfd: pidfd}, nil
++	return peerProcess{pid: int(cred.Pid), pidfd: pidfd, reaped: reaped}, nil
+ }
+ 
+ // gone reports whether the peer's process has exited, reaped or not.
+@@ -56,7 +62,7 @@ func readPeer(conn *net.UnixConn) (peerProcess, error) {
+ // The poll sends no signal and does not wait.
+ func (p peerProcess) gone() (bool, error) {
+ 	if p.pidfd < 0 {
+-		return false, nil
++		return p.reaped, nil
+ 	}
+ 	fds := []unix.PollFd{{Fd: int32(p.pidfd), Events: unix.POLLIN}}
+ 	for {
+diff --git a/internal/creelengine/pool.go b/internal/creelengine/pool.go
+index d528a8bf5..165a2e7ad 100644
+--- a/internal/creelengine/pool.go
++++ b/internal/creelengine/pool.go
+@@ -10,6 +10,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ )
+ 
+ const (
+@@ -76,6 +77,8 @@ type Store struct {
+ 	// machineHook is called when a message to another machine was journaled; machineWake holds that signal until it runs.
+ 	machineHook func()
+ 	machineWake bool
++	// recordEvent receives a hub event draft for each post stored to the Slack relay program; nil records nothing.
++	recordEvent func(hubevents.Draft)
+ }
+ 
+ // paneLock returns the one mutex of receiver's pane.
+diff --git a/internal/creelengine/server.go b/internal/creelengine/server.go
+index eb8505aff..329a8b103 100644
+--- a/internal/creelengine/server.go
++++ b/internal/creelengine/server.go
+@@ -15,6 +15,7 @@ import (
+ 	"sync"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+@@ -58,6 +59,8 @@ type Options struct {
+ 	// Bridge tells the daemon this machine's names and whether an orch may post to another machine;
+ 	// nil means a daemon started without the Slack bridge, which refuses such a post.
+ 	Bridge MachineBridge
++	// RecordEvent receives one hub event draft for each post stored to the hub's Slack relay program; nil records none.
++	RecordEvent func(hubevents.Draft)
+ 	// Ready, when set, is called once the daemon listens on its socket.
+ 	Ready func()
+ 	// beforeOutcomeWait is a test seam, nil in production.
+@@ -103,6 +106,7 @@ func Run(ctx context.Context, opts Options) error {
+ 	defer func() { _ = store.Close() }()
+ 	store.SetHubs(opts.Hubs, opts.GOOS)
+ 	store.SetMachineBridge(opts.Bridge)
++	store.SetEventRecorder(opts.RecordEvent)
+ 	srv.store = store
+ 	if err := store.ReconcileFlags(); err != nil {
+ 		logger.Warn("creel daemon: could not reconcile the strands' mail flags", "error", err)
+diff --git a/internal/creelengine/slackpost.go b/internal/creelengine/slackpost.go
+new file mode 100644
+index 000000000..f9986b2f3
+--- /dev/null
++++ b/internal/creelengine/slackpost.go
+@@ -0,0 +1,69 @@
++// slackpost.go records one hub event for each post stored to the hub's Slack relay program.
++
++package creelengine
++
++import (
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++)
++
++// slackPostWhatRunes is the longest the event's text may be, in characters.
++const slackPostWhatRunes = 200
++
++// operatorMarker opens a message the operator is meant to see, followed by a kind phrase and the entry's slug.
++const operatorMarker = "[operator]"
++
++// slackKindPhrases are the kind phrases that follow operatorMarker, each one or more words, before the entry's slug.
++var slackKindPhrases = [][]string{{"severe", "halt"}, {"held"}, {"merge", "ready"}, {"split", "ready"}}
++
++// SetEventRecorder sets the function called with one hub event draft for each post stored to this hub's Slack relay.
++// It is called once, before the scheduler starts, and a nil function records nothing.
++func (s *Store) SetEventRecorder(record func(hubevents.Draft)) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	s.recordEvent = record
++}
++
++// recordSlackPost records a post of body from sender to receiver when receiver is this hub's Slack relay program.
++// It runs after the post was stored and holds no lock while the recorder runs.
++func (s *Store) recordSlackPost(sender Sender, receiver, body string) {
++	s.mu.Lock()
++	record := s.recordEvent
++	s.mu.Unlock()
++	if record == nil {
++		return
++	}
++	relay, err := agentname.FormatProgram(s.geom.Shortname, BridgeProgram)
++	if err != nil || receiver != relay {
++		return
++	}
++	firstLine, _, _ := strings.Cut(body, "\n")
++	what := []rune(strings.TrimSpace(firstLine))
++	if len(what) > slackPostWhatRunes {
++		what = what[:slackPostWhatRunes]
++	}
++	record(hubevents.Draft{
++		Actor: sender.Name, Entry: hubevents.Entry{Slug: openingSlug(body)},
++		Kind: hubevents.KindSlackPost, What: string(what),
++	})
++}
++
++// openingSlug reads the board entry's slug from a body that opens `[operator] <kind phrase> <slug>`.
++// A colon that ends the slug's word is not part of the slug.
++// It returns "" when the body opens otherwise or the kind phrase is not followed by a slug.
++func openingSlug(body string) string {
++	words := strings.Fields(body)
++	if len(words) == 0 || words[0] != operatorMarker {
++		return ""
++	}
++	rest := words[1:]
++	for _, phrase := range slackKindPhrases {
++		if len(rest) > len(phrase) && slices.Equal(rest[:len(phrase)], phrase) {
++			return strings.TrimSuffix(rest[len(phrase)], ":")
++		}
++	}
++	return ""
++}
+diff --git a/internal/creelengine/slackpost_test.go b/internal/creelengine/slackpost_test.go
+new file mode 100644
+index 000000000..da6ab960d
+--- /dev/null
++++ b/internal/creelengine/slackpost_test.go
+@@ -0,0 +1,39 @@
++// slackpost_test.go pins the opening words a Slack post names its board entry by.
++
++package creelengine
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestOpeningSlug(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		body string
++		want string
++	}{
++		{"SevereHalt", "[operator] severe halt fix-login Build/3: the gate failed", "fix-login"},
++		{"SevereHaltUnkeyed", "[operator] severe halt fix-login: scope change", "fix-login"},
++		{"Held", "[operator] held fix-login: waits for you", "fix-login"},
++		{"MergeReady", "[operator] merge ready fix-login: https://example/pr/1", "fix-login"},
++		{"SplitReady", "[operator] split ready fix-login: attach", "fix-login"},
++		{"SlugOnFirstLine", "[operator] merge ready fix-login\nsecond line", "fix-login"},
++		{"NoMarker", "severe halt fix-login", ""},
++		{"UnknownKind", "[operator] question fix-login", ""},
++		{"KindWithoutSlug", "[operator] merge ready", ""},
++		{"HalfPhrase", "[operator] severe fix-login", ""},
++		{"Empty", "", ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := openingSlug(tt.body); got != tt.want {
++				t.Errorf("openingSlug(%q) = %q; want %q", tt.body, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/creelengine/verbs.go b/internal/creelengine/verbs.go
+index fc6a89de9..e82db0cf4 100644
+--- a/internal/creelengine/verbs.go
++++ b/internal/creelengine/verbs.go
+@@ -219,6 +219,9 @@ func (s *Store) post(sender Sender, receiver, body string, opts PostOptions) (Po
+ 		return PostResult{Interrupted: true}, storedAfterInterrupt(receiver, err)
+ 	}
+ 	posted.Interrupted = interrupted
++	if err == nil {
++		s.recordSlackPost(sender, receiver, body)
++	}
+ 	if err == nil && relayLive != nil {
+ 		posted.noteRelay(receiver, *relayLive)
+ 	}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 11b37ddf5..1525ead68 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -267,7 +267,8 @@
+ //     Under full autonomy a stall still standing `beam.halt_chase_min` minutes after its chase is posted as severe.
+ //     The line of a post made while the orch's slack button is off or unreadable also goes to the orch,
+ //     tried until it lands.
+-//     Under full autonomy a chase that finds no orch strand counts as sent, so the post still follows.
++//     Under full autonomy a chase that finds no orch strand counts as sent, so the post still follows,
++//     but it writes no chase event.
+ //   - An arbiter stall is a halted stop whose newest arbiter attempt at its stop key, read through Severe.Arbiters,
+ //     has no envelope and recorded no strand or is past its deadline,
+ //     while no driver holds the stop's driver lock and no arbiter strand of the run reads live through Severe.ArbiterLive.
+@@ -561,6 +562,16 @@
+ //     and on a probe tick once a note has waited `beam.triage_wait_h` since its creation and no line listed it due.
+ //     A note enters the seen set, or is recorded as listed due, only once the post succeeds.
+ //
++// The hub events:
++//
++//   - Deps.RecordEvents takes the drafts of the dobby's acts and readings, and a nil one records nothing.
++//   - Dobby writes one for a run start, a landing it notices, a halt it reads, a chase, a severe post,
++//     an intake start, an intake conclusion and a triage line, each at the site where the act is made.
++//   - It leaves every draft's Actor empty, and the hub wiring names the dobby as actor.
++//   - A halt is recorded once: RunState.HaltEvent keeps the halt's key, so a restart reads the same halt and writes nothing.
++//   - The halt's What carries its settle stamp.
++//   - The config rewrites of this package's carries and renames are recorded by the hub reconcile that runs them.
++//
+ // The desktop launcher:
+ //
+ //   - Each start of the dobby adds the hub's desktop launcher when Deps.Owner reads the worktree owned by this machine.
+diff --git a/internal/dobbyengine/events.go b/internal/dobbyengine/events.go
+new file mode 100644
+index 000000000..86dedd808
+--- /dev/null
++++ b/internal/dobbyengine/events.go
+@@ -0,0 +1,70 @@
++// events.go builds the hub events the dobby records for its own acts and readings.
++// It hands them to the recorder the hub wiring supplies, which fills each draft's actor.
++
++package dobbyengine
++
++import (
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/hubevents"
++)
++
++// EventRecorder appends drafts to the hub's event record.
++// Dobby leaves each draft's Actor empty, and the recorder the hub wiring supplies names the dobby as actor.
++// A recorder never fails its caller.
++type EventRecorder func(drafts ...hubevents.Draft)
++
++// recordEvent records one event of the given kind about the run slug, empty for an event about no run.
++// A nil Deps.RecordEvents records nothing.
++func (d *daemon) recordEvent(kind, slug, what string) {
++	if d.deps.RecordEvents == nil {
++		return
++	}
++	d.deps.RecordEvents(hubevents.Draft{Kind: kind, Entry: hubevents.Entry{Slug: slug}, What: what})
++}
++
++// eventText returns line without its leading bracketed tag, the part that tells the orch a line from operator input.
++func eventText(line string) string {
++	if !strings.HasPrefix(line, "[") {
++		return line
++	}
++	if _, text, found := strings.Cut(line, "] "); found {
++		return text
++	}
++	return line
++}
++
++// noteHalt records the halt event of the run slug for the halt child reads, once per halt.
++// The halt's key is remembered in the state record before the event is written,
++// so a restart or a later tick that reads the same halt records nothing.
++// A reading with no halt key, or a record that cannot be written, records nothing.
++func (d *daemon) noteHalt(slug string, child ChildReading) {
++	halt := child.Halt
++	if d.deps.RecordEvents == nil || halt.Key == "" {
++		return
++	}
++	fresh := false
++	err := UpdateState(d.geom.StatePath, func(s *State) error {
++		run := s.Runs[slug]
++		if run.HaltEvent == halt.Key {
++			return nil
++		}
++		run.HaltEvent = halt.Key
++		if s.Runs == nil {
++			s.Runs = map[string]RunState{}
++		}
++		s.Runs[slug] = run
++		fresh = true
++		return nil
++	})
++	if err != nil || !fresh {
++		return
++	}
++	settle := halt.Settle
++	if settle == "" {
++		settle = "unstamped"
++	}
++	d.recordEvent(hubevents.KindHalt, slug,
++		fmt.Sprintf("read halt %s at %s: class %s, settle %s", halt.Key, child.CurrentProducer, halt.Class, settle))
++}
+diff --git a/internal/dobbyengine/events_test.go b/internal/dobbyengine/events_test.go
+new file mode 100644
+index 000000000..35ccf97c3
+--- /dev/null
++++ b/internal/dobbyengine/events_test.go
+@@ -0,0 +1,116 @@
++// events_test.go pins the hub events the dobby records for its acts and readings.
++// It drives the daemon over the harnesses of the start, severe and intake tests, collecting the drafts it records.
++
++package dobbyengine
++
++import (
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/intakeagent"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestRecordEvents_DobbyActs pins the kind and slug of the events each act of the dobby records.
++// A halt is recorded once, whatever the later ticks and a restart read, and carries its settle stamp.
++// A nil recorder records nothing and fails nothing.
++func TestRecordEvents_DobbyActs(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// drive runs the daemon's ticks with record set as its recorder.
++		drive func(t *testing.T, record EventRecorder)
++		// want holds each event as "kind slug", sorted.
++		want []string
++		// wantHalt is the exact What of the halt event, empty when no halt event is wanted.
++		wantHalt string
++	}{
++		{
++			name: "ARunStart",
++			drive: func(t *testing.T, record EventRecorder) {
++				h := newPassHarness(t)
++				h.d.deps.RecordEvents = record
++				h.fake.tasks = []TaskView{readyTask("a")}
++				h.tick(true)
++			},
++			want: []string{hubevents.KindRunStart + " a"},
++		},
++		{
++			name: "AnOperatorHaltIsReadOnceAndPosted",
++			drive: func(t *testing.T, record EventRecorder) {
++				h, f, _ := newSevereHarness(t)
++				h.d.deps.RecordEvents = record
++				haltAt(h, f, "Code-Review/k1", "operator")
++				h.probeAfter(time.Minute)
++				h.restartDobby()
++				h.probeAfter(time.Minute)
++			},
++			want:     []string{hubevents.KindHalt + " task", hubevents.KindSeverePost + " task"},
++			wantHalt: "read halt Code-Review/k1 at Code-Review: class unnamed, settle operator",
++		},
++		{
++			name: "AChaseThatFindsNoOrchStrandIsNotRecorded",
++			drive: func(t *testing.T, record EventRecorder) {
++				h, f, s := newSevereHarness(t)
++				h.d.deps.RecordEvents = record
++				s.level, s.orchFails = AutonomyFull, []error{ErrNoOrchStrand}
++				haltAt(h, f, "Code-Review/k1", "orch")
++				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
++			},
++			want:     []string{hubevents.KindHalt + " task", hubevents.KindSeverePost + " task"},
++			wantHalt: "read halt Code-Review/k1 at Code-Review: class unnamed, settle orch",
++		},
++		{
++			name: "AnIntakeStartItsConclusionAndATriageLine",
++			drive: func(t *testing.T, record EventRecorder) {
++				h := newIntakeHarness(t, 60)
++				h.d.deps.RecordEvents = record
++				h.level = AutonomyFull
++				h.issues = []intakeagent.ListedIssue{{Number: 1}}
++				h.notes = []NoteView{bugNoteAt("old-note", "B1", intakeStart.Add(-48*time.Hour))}
++				h.tick(intakeStart, true)
++				h.writeReport("#1 closed already fixed\ndone\n")
++				h.notes = append(h.notes, bugNoteAt("new-bug", "B2", intakeStart.Add(30*time.Second)))
++				h.tick(intakeStart.Add(time.Minute), false)
++			},
++			want: []string{hubevents.KindIntakeConclusion + " ", hubevents.KindIntakeStart + " ", hubevents.KindTriage + " "},
++		},
++		{
++			name: "NoRecorderRecordsNothing",
++			drive: func(t *testing.T, _ EventRecorder) {
++				h := newPassHarness(t)
++				h.fake.tasks = []TaskView{readyTask("a")}
++				h.tick(true)
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var drafts []hubevents.Draft
++			tt.drive(t, func(recorded ...hubevents.Draft) { drafts = append(drafts, recorded...) })
++
++			var got []string
++			for _, draft := range drafts {
++				got = append(got, draft.Kind+" "+draft.Entry.Slug)
++				if draft.Actor != "" {
++					t.Errorf("event %q has actor %q; want it empty for the hub wiring to fill", draft.Kind, draft.Actor)
++				}
++				if draft.Kind == hubevents.KindHalt && draft.What != tt.wantHalt {
++					t.Errorf("halt event What = %q; want %q", draft.What, tt.wantHalt)
++				}
++			}
++			slices.Sort(got)
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("recorded events mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
+diff --git a/internal/dobbyengine/intake.go b/internal/dobbyengine/intake.go
+index cd6faf703..85bcc27ac 100644
+--- a/internal/dobbyengine/intake.go
++++ b/internal/dobbyengine/intake.go
+@@ -14,6 +14,7 @@ import (
+ 	"time"
+ 	"unicode"
+ 
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/intakeagent"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -148,7 +149,8 @@ func (d *daemon) concludeIntake(ctx context.Context, now time.Time, level Autono
+ 		}
+ 		outcomes = readIntakeOutcomes(report, record.StartedAt, created)
+ 	}
+-	if err := d.deps.Intake.Post(ctx, intakeLine(record, done, outcomes), level); err != nil {
++	line := intakeLine(record, done, outcomes)
++	if err := d.deps.Intake.Post(ctx, line, level); err != nil {
+ 		failed("post the intake line", err)
+ 		return false
+ 	}
+@@ -170,6 +172,7 @@ func (d *daemon) concludeIntake(ctx context.Context, now time.Time, level Autono
+ 	}
+ 	failed("", nil)
+ 	d.logLine(now, fmt.Sprintf("intake agent %s concluded, report done: %t", record.AgentName, done))
++	d.recordEvent(hubevents.KindIntakeConclusion, "", eventText(line))
+ 	return true
+ }
+ 
+@@ -260,6 +263,7 @@ func (d *daemon) startIntake(now time.Time, issues []intakeagent.ListedIssue) er
+ 	}
+ 	logger.Info("dobbyengine: the intake agent started", "worktree", d.geom.WorktreeName, "strand", record.AgentName, "issues", record.Numbers())
+ 	d.logLine(now, fmt.Sprintf("intake agent %s started over %s", record.AgentName, record.Numbers()))
++	d.recordEvent(hubevents.KindIntakeStart, "", fmt.Sprintf("started the intake agent %s over %s", record.AgentName, record.Numbers()))
+ 	return nil
+ }
+ 
+diff --git a/internal/dobbyengine/landnotice.go b/internal/dobbyengine/landnotice.go
+index c4782edc9..77ec0aa41 100644
+--- a/internal/dobbyengine/landnotice.go
++++ b/internal/dobbyengine/landnotice.go
+@@ -12,6 +12,7 @@ import (
+ 	"slices"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
+@@ -178,6 +179,7 @@ func (d *daemon) settleLandNotices(ctx context.Context, now time.Time) {
+ 		}
+ 		d.landNoticePosts.Recover(slug, "dobbyengine: the owed landing notice went out", "slug", slug)
+ 		d.logLine(now, "land notice "+slug+": "+note.Line)
++		d.recordEvent(hubevents.KindLanding, slug, eventText(note.Line))
+ 		d.dropLandNotice(slug)
+ 	}
+ }
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index e9b298a41..e3d3bba0a 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -194,6 +194,8 @@ type Deps struct {
+ 	StencilsDir string
+ 	// NearestOrch returns the name of the nearest live orch the tidy agent's parent directive names; empty means none.
+ 	NearestOrch func() (string, error)
++	// RecordEvents appends hub events for the dobby's acts and readings; a nil RecordEvents records nothing.
++	RecordEvents EventRecorder
+ 	// RunNotices are the seams the run notices of the runs this dobby drives read; a nil RunNotices.ReadChild sends none.
+ 	RunNotices RunNoticeDeps
+ 	// RunWatch are the seams of the run watch; a nil RunWatch.Level or RunWatch.Post watches nothing.
+diff --git a/internal/dobbyengine/runnotice.go b/internal/dobbyengine/runnotice.go
+index 31381a8b3..2857e27ec 100644
+--- a/internal/dobbyengine/runnotice.go
++++ b/internal/dobbyengine/runnotice.go
+@@ -225,6 +225,7 @@ func (d *daemon) runNotice(ctx context.Context, now time.Time, slug string, memo
+ 	if !found {
+ 		return
+ 	}
++	d.noteHalt(slug, child)
+ 	recorded := memory
+ 	if memory.ChildState != child.State || memory.Since.IsZero() {
+ 		since := child.Modified
+diff --git a/internal/dobbyengine/seam_enforcement_test.go b/internal/dobbyengine/seam_enforcement_test.go
+index d6deafdc5..5386821e9 100644
+--- a/internal/dobbyengine/seam_enforcement_test.go
++++ b/internal/dobbyengine/seam_enforcement_test.go
+@@ -25,6 +25,7 @@ var dobbyengineAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/desktoplauncher",
+ 	"github.com/Knatte18/loomyard/internal/editdirective",
+ 	"github.com/Knatte18/loomyard/internal/envsource",
++	"github.com/Knatte18/loomyard/internal/hubevents",
+ 	"github.com/Knatte18/loomyard/internal/intakeagent",
+ 	"github.com/Knatte18/loomyard/internal/lock",
+ 	"github.com/Knatte18/loomyard/internal/logger",
+diff --git a/internal/dobbyengine/severe.go b/internal/dobbyengine/severe.go
+index ef8b07402..760f16337 100644
+--- a/internal/dobbyengine/severe.go
++++ b/internal/dobbyengine/severe.go
+@@ -19,6 +19,7 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
+@@ -355,6 +356,7 @@ func (d *daemon) severeRun(ctx context.Context, now time.Time, run RunView, leve
+ 			logger.Warn("dobbyengine: a severe halt was not posted to Slack; the next probe tick tries again", "slug", slug, "halt", haltKey, "error", err)
+ 		} else {
+ 			next.Posts = append(next.Posts, SeverePost{Key: haltKey, At: now})
++			d.recordEvent(hubevents.KindSeverePost, slug, eventText(severeHaltLine(slug, child)))
+ 		}
+ 	}
+ 	for i := range next.Stalls {
+@@ -559,6 +561,7 @@ func (d *daemon) readQuestionStalls(ctx context.Context, now time.Time, slug str
+ // chaseStall sends stall its chase line once it has stood chaseAfter.
+ // An arbiter stall is chased once it has stood driverStartGrace, and a gate or verify stall at once.
+ // Under full autonomy a chase that finds no orch strand counts as sent, so the post still follows.
++// Such a chase records no chase event, since its line reached no one.
+ // Under full autonomy it posts the stall as severe once the chase has stood chaseAfter more.
+ // An idle or row-overrun stall, being slowness alone, is never posted.
+ // A halt, driver or question stall counts wall time, and any other awake time net of sleeps.
+@@ -582,21 +585,27 @@ func (d *daemon) chaseStall(ctx context.Context, now time.Time, slug string, lev
+ 		if stood(from) < chaseDue(stall.Kind, chaseAfter) {
+ 			return
+ 		}
+-		err := d.sendOrch(ctx, slug, d.chaseLine(now, slug, stop, *stall))
++		line := d.chaseLine(now, slug, stop, *stall)
++		err := d.sendOrch(ctx, slug, line)
+ 		if err == nil || (level == AutonomyFull && errors.Is(err, ErrNoOrchStrand)) {
+ 			stall.ChasedAt = now
+ 		}
++		if err == nil {
++			d.recordEvent(hubevents.KindChase, slug, eventText(line))
++		}
+ 		return
+ 	}
+ 	if stall.PostedAt.IsZero() {
+ 		if level != AutonomyFull || slowKind(stall.Kind) || stood(stall.ChasedAt) < chaseAfter {
+ 			return
+ 		}
+-		if err := seams.Slack(ctx, stallPostLine(now, slug, child, *stall)); err != nil {
++		postLine := stallPostLine(now, slug, child, *stall)
++		if err := seams.Slack(ctx, postLine); err != nil {
+ 			logger.Warn("dobbyengine: a severe stall was not posted to Slack; the next probe tick tries again", "slug", slug, "stall", stall.Key, "error", err)
+ 			return
+ 		}
+ 		stall.PostedAt = now
++		d.recordEvent(hubevents.KindSeverePost, slug, eventText(postLine))
+ 		*posts = append(*posts, SeverePost{Key: stall.Key, At: now})
+ 		if reach, err := seams.Reach(); err == nil && reach.ButtonOn {
+ 			stall.OrchSentAt = now
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index 679556373..d1e3d29eb 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -12,6 +12,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ )
+@@ -696,6 +697,7 @@ func (d *daemon) startFirstPass(task TaskView, now time.Time) {
+ 		return
+ 	}
+ 	d.logLine(now, "start "+task.Slug)
++	d.recordEvent(hubevents.KindRunStart, task.Slug, "started the run's first pass")
+ 	d.flights[task.Slug] = flight{exit: exit, full: true, first: true, planAhead: startsAhead(task), fingerprint: task.Fingerprint}
+ }
+ 
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 13b42cdeb..9cf55182f 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -114,6 +114,8 @@ type RunState struct {
+ 	Notice RunNoticeState `json:"notice,omitzero"`
+ 	// OperatorWait is the wait of the run's child on the operator, zero while it is in none.
+ 	OperatorWait OperatorWaitState `json:"operator_wait,omitzero"`
++	// HaltEvent is the key of the halt whose event was recorded last, so a halt is recorded once.
++	HaltEvent string `json:"halt_event,omitempty"`
+ 	// Pause is the run's pause episode, nil while no pause covers the run and its lift owes no resume.
+ 	Pause *PauseEpisode `json:"pause,omitempty"`
+ 	// Severe is what the dobby posted to Slack and chased about the run under autonomy.
+diff --git a/internal/dobbyengine/stopstall.go b/internal/dobbyengine/stopstall.go
+index afd772b31..a6e38b386 100644
+--- a/internal/dobbyengine/stopstall.go
++++ b/internal/dobbyengine/stopstall.go
+@@ -59,6 +59,7 @@ func (d *daemon) readSevereStop(slug string, run RunView) (severeStop, bool) {
+ 			State: run.State, CurrentProducer: run.Producer, Error: run.Error, HistoryLen: run.HistoryLen,
+ 			LastRepeats: run.LastRepeats, Modified: run.StatusModified, Halt: halt,
+ 		}
++		d.noteHalt(slug, reading)
+ 		return severeStop{reading: reading, battenRun: true, driverLocked: run.DriverLockHeld}, true
+ 	}
+ 	child, found, err := d.deps.RunNotices.ReadChild(slug)
+@@ -75,6 +76,7 @@ func (d *daemon) readSevereStop(slug string, run RunView) (severeStop, bool) {
+ 		return severeStop{}, false
+ 	}
+ 	d.severeFailures.Recover(slug+"|halt", "dobbyengine: the child's stop record reads again for the severe posts", "slug", slug)
++	d.noteHalt(slug, child)
+ 	return severeStop{reading: child}, true
+ }
+ 
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+index d908d3166..9c247c96f 100644
+--- a/internal/dobbyengine/triage.go
++++ b/internal/dobbyengine/triage.go
+@@ -11,6 +11,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ )
+ 
+ // triageGapFactor times the longest wait between two ticks is the gap bound:
+@@ -201,7 +202,8 @@ func (d *daemon) postTriage(ctx context.Context, now time.Time, wait time.Durati
+ 		}
+ 		return
+ 	}
+-	if err := d.deps.Intake.Post(ctx, triageLine(listed, fresh, due, now), AutonomyFull); err != nil {
++	line := triageLine(listed, fresh, due, now)
++	if err := d.deps.Intake.Post(ctx, line, AutonomyFull); err != nil {
+ 		failed("post the triage line", err)
+ 		return
+ 	}
+@@ -212,6 +214,7 @@ func (d *daemon) postTriage(ctx context.Context, now time.Time, wait time.Durati
+ 		return nil
+ 	})
+ 	failed("record the triage line", err)
++	d.recordEvent(hubevents.KindTriage, "", eventText(line))
+ 	d.logLine(now, fmt.Sprintf("triage line posted: %d bug notes, %d new, %d due", len(listed), len(fresh), len(due)))
+ }
+ 
+diff --git a/internal/heddleengine/board-policy.md b/internal/heddleengine/board-policy.md
+index 7549fb500..bf7242c1e 100644
+--- a/internal/heddleengine/board-policy.md
++++ b/internal/heddleengine/board-policy.md
+@@ -29,6 +29,9 @@ where it differs from a rule above it, the hub's rule wins.
+ 
+ - Which notes become a task, and when a task is released for its run, is the operator's call:
+   propose the bundle and its release, and merge, promote or release only after the operator approves that bundle.
++  The one exception is the orch under full autonomy:
++  it bundles the bug notes a `[dobby triage]` line from the dobby lists into darn tasks and releases them itself,
++  as the Full autonomy rules of the orch's autonomy file say.
+ - A question is never a go-ahead.
+   Release a task only on the operator's explicit go-ahead naming that release.
+   Never infer it from a rejected alternative or from an answer to another question.
+diff --git a/internal/heddleengine/glossary.md b/internal/heddleengine/glossary.md
+index 8f3f3e3fb..670911321 100644
+--- a/internal/heddleengine/glossary.md
++++ b/internal/heddleengine/glossary.md
+@@ -8,9 +8,11 @@ A term settled that this list lacks is added here, in lym's repository at `inter
+ - **account**: one Claude login on a machine, its number `<n>`, the login in `~/.claude-account<n>`; a hub and its board name one by a letter that each machine maps to a number, or `auto`. Never: profile, plan.
+ - **board**: the hub's list of entries. Never: backlog, tracker.
+ - **entry**: one item on the board, a task, a note or a project. Never: card, kort, ticket, issue.
+-- **task**: an entry a run works; only the operator makes or promotes one. Never: card, job.
++- **task**: an entry a run works; only the operator makes or promotes one, or the orch under full autonomy from bug notes a `[dobby triage]` line from the dobby lists. Never: card, job.
+ - **note**: an entry that is not work yet, such as an idea, a finding or a Sketch. Never: card, draft.
+ - **project**: an entry that groups tasks under one aim. Never: epic.
++- **intake agent**: the agent the dobby under full autonomy, or `lym board intake start` on the operator's word, opens to take the hub repository's open issues onto the board as notes or folds, or close them. Never: intake fork.
++- **event record**: the hub's one rolling record, in Bolt, of every event lym, the orch and the operator made, in time order with the reason for each choice, pruned by age. Never: audit log, history, journal.
+ - **decision record**: what a run's change must do, from Discussion or the entry. Never: log, logg.
+ - **support log**: Discussion's interview, rejected alternatives and review rounds, beside the decision record.
+ - **Sketch**: a decision record kept on the board as a note, for an entry discussed before it runs.
+diff --git a/internal/hubevents/configchange.go b/internal/hubevents/configchange.go
+new file mode 100644
+index 000000000..712b87fac
+--- /dev/null
++++ b/internal/hubevents/configchange.go
+@@ -0,0 +1,32 @@
++// configchange.go words a rewrite of one config layer file as one event per key it changed.
++
++package hubevents
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++)
++
++// ConfigChangeDrafts returns one config-change event per key a program changed in one module's layer file.
++// before and after are the file's bytes on either side of the rewrite, and a key has an event when its value differs.
++// Each event names the key in full, its old and new value, and the layer; a key one side lacks reads as absent.
++// A side that does not parse as YAML yields one event naming the module and layer with no key.
++// actor and why are carried on every event.
++func ConfigChangeDrafts(actor, module, layer string, before, after []byte, why string) []Draft {
++	changes, err := configengine.ChangedKeys(before, after, before)
++	if err != nil {
++		return []Draft{{
++			Actor: actor, Kind: KindConfigChange, Why: why,
++			What: fmt.Sprintf("rewrote the %s config in the %s layer (keys unreadable: %v)", module, layer, err),
++		}}
++	}
++	drafts := make([]Draft, 0, len(changes))
++	for _, change := range changes {
++		drafts = append(drafts, Draft{
++			Actor: actor, Kind: KindConfigChange, Why: why,
++			What: fmt.Sprintf("%s %s → %s in the %s layer", configengine.KeyName(module, change.Key), change.Base, change.Tip, layer),
++		})
++	}
++	return drafts
++}
+diff --git a/internal/hubevents/doc.go b/internal/hubevents/doc.go
+index 0eefe73a3..eea33e1a9 100644
+--- a/internal/hubevents/doc.go
++++ b/internal/hubevents/doc.go
+@@ -27,6 +27,10 @@
+ // A missing Bolt checkout or a lock still held when the wait runs out fails an append.
+ // A failed append is logged and never fails the verb that made the event.
+ //
++// A why is stored as one line: every run of whitespace in it, line breaks included, becomes one space.
++// ConfigChangeDrafts words a program's rewrite of one config layer file as one event per key it changed,
++// so each program that records a config rewrite words it the same way.
++//
+ // # Replay
+ //
+ // Replayer is the record's Bolt replayer, registered wherever the board's replayer is.
+diff --git a/internal/hubevents/event.go b/internal/hubevents/event.go
+index 527952fae..261662d23 100644
+--- a/internal/hubevents/event.go
++++ b/internal/hubevents/event.go
+@@ -34,6 +34,32 @@ const (
+ 	KindReplayRefused = "replay-refused"
+ )
+ 
++// The event kinds the dobby, the stop-settling verbs, config changes and Slack posts record.
++const (
++	// KindRunStart is the dobby's start of a run.
++	KindRunStart = "run-start"
++	// KindLanding is a run's landing on its parent branch.
++	KindLanding = "landing"
++	// KindHalt is a run's halt.
++	KindHalt = "halt"
++	// KindChase is the dobby's chase of a halted run.
++	KindChase = "chase"
++	// KindSeverePost is a severe halt posted to the operator.
++	KindSeverePost = "severe-post"
++	// KindIntakeStart is the start of an intake.
++	KindIntakeStart = "intake-start"
++	// KindIntakeConclusion is the end of an intake.
++	KindIntakeConclusion = "intake-conclusion"
++	// KindTriage is the orch's triage of a bug note.
++	KindTriage = "triage"
++	// KindSettle is a settled stop, by a stop-settling verb or the shed driver.
++	KindSettle = "settle"
++	// KindConfigChange is a change of a config module.
++	KindConfigChange = "config-change"
++	// KindSlackPost is a post to Slack.
++	KindSlackPost = "slack-post"
++)
++
+ // ActorOperator is the actor of an event that a call with no strand made: the operator at a terminal.
+ const ActorOperator = "operator"
+ 
+diff --git a/internal/hubevents/record.go b/internal/hubevents/record.go
+index 628745311..846c7f8f0 100644
+--- a/internal/hubevents/record.go
++++ b/internal/hubevents/record.go
+@@ -8,6 +8,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -128,7 +129,7 @@ func (r Recorder) write(drafts []Draft) error {
+ 		if err != nil {
+ 			return err
+ 		}
+-		event := Event{Time: stamped.Add(time.Duration(i)), ID: id, Machine: machine, Actor: draft.Actor, Entry: draft.Entry, Kind: draft.Kind, What: draft.What, Why: draft.Why}
++		event := Event{Time: stamped.Add(time.Duration(i)), ID: id, Machine: machine, Actor: draft.Actor, Entry: draft.Entry, Kind: draft.Kind, What: draft.What, Why: oneLine(draft.Why)}
+ 		l, err := newLine(event)
+ 		if err != nil {
+ 			return err
+@@ -234,6 +235,11 @@ func (r Recorder) machine() string {
+ 	return name
+ }
+ 
++// oneLine returns text with every run of whitespace, line breaks included, as one space, so a why stays one line.
++func oneLine(text string) string {
++	return strings.Join(strings.Fields(text), " ")
++}
++
+ // newID returns a random event id, unique across the hub's machines for every practical record.
+ func newID() (string, error) {
+ 	buf := make([]byte, idBytes)
+diff --git a/internal/hubreconcile/doc.go b/internal/hubreconcile/doc.go
+index 9560178fe..16cd6abf1 100644
+--- a/internal/hubreconcile/doc.go
++++ b/internal/hubreconcile/doc.go
+@@ -102,6 +102,15 @@
+ // So does a prime beam.yaml with uncommitted changes, which the move commit would otherwise take in.
+ // What it moved, dropped or kept joins the walk's `[reconcile notice]` to the hub's orch.
+ //
++// # Events
++//
++// Every config layer file the walk rewrites records one hub event per changed key, through `boardengine.RecordEvents`.
++// The actor is `hubreconcile` and the why is empty.
++// The board's files are of the default layer.
++// A worktree's files are of the worktree layer, and its local override files of the local layer.
++// The events are recorded once the step's write has landed, and a step whose files were restored records none.
++// Recording waits for the landing because the board's write lock is held for the whole hub-wide write.
++//
+ // # The pair call
+ //
+ // Options.Pair reconciles that one pair unconditionally.
+diff --git a/internal/hubreconcile/ensure_integration_test.go b/internal/hubreconcile/ensure_integration_test.go
+index f8a148209..5add2e0d6 100644
+--- a/internal/hubreconcile/ensure_integration_test.go
++++ b/internal/hubreconcile/ensure_integration_test.go
+@@ -1312,7 +1312,7 @@ func TestEnsure_CarriesATemplateChangeIntoASeedOnlyConfigFile(t *testing.T) {
+ 	if base, err := os.ReadFile(configengine.TemplateBaseFile(h.BoardDir(), "profiles")); err != nil || !strings.HasSuffix(string(base), runprofile.ConfigTemplate()) {
+ 		t.Errorf("board profiles.template-base = %q, %v; want it to end with the running template", base, err)
+ 	}
+-	committed := gitkit.Git(t, h.BoardDir(), "log", "-1", "--name-only", "--format=")
++	committed := lastWriteCommitFiles(t, h.BoardDir())
+ 	for _, rel := range []string{configengine.ConfigFileRel("profiles"), configengine.TemplateBaseFileRel("profiles")} {
+ 		if !strings.Contains(committed, filepath.ToSlash(rel)) {
+ 			t.Errorf("the walk's board commit holds %q; want it to carry %s", committed, rel)
+@@ -1440,6 +1440,13 @@ func TestEnsure_MovesOldConfigKeysAndMailsTheMoves(t *testing.T) {
+ 	}
+ }
+ 
++// lastWriteCommitFiles returns the paths of the board repo's newest commit that is not an append to the event record.
++// board is the board repo's path.
++func lastWriteCommitFiles(t *testing.T, board string) string {
++	t.Helper()
++	return gitkit.Git(t, board, "log", "-1", "--name-only", "--format=", "--invert-grep", "--grep=^hub events: append$")
++}
++
+ // unpushedHubWide is a hub whose board holds a hub-wide config commit that origin has not taken.
+ // The detached board sync is recorded and never run, so the commit stays unpushed.
+ // origin is the records remote, and hubWidePath is the config file the commit changed.
+diff --git a/internal/hubreconcile/events.go b/internal/hubreconcile/events.go
+new file mode 100644
+index 000000000..35fb20197
+--- /dev/null
++++ b/internal/hubreconcile/events.go
+@@ -0,0 +1,99 @@
++// events.go records the config layer files a walk rewrote as hub events, one event per changed key.
++
++package hubreconcile
++
++import (
++	"bytes"
++	"errors"
++	"io/fs"
++	"os"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/configreg"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++)
++
++// eventActor is the actor of every config-change event the walk records.
++const eventActor = "hubreconcile"
++
++// anchorSnapshot is the bytes of the config files under one worktree's anchor, taken before a step wrote them.
++type anchorSnapshot struct {
++	anchor string
++	prior  map[string][]byte
++}
++
++// configModuleNames returns every module whose config file a reconcile under one anchor may write:
++// the registered modules and the modules their cross-module moves name, retired ones included.
++func configModuleNames() []string {
++	var names []string
++	for _, module := range configreg.Modules() {
++		names = append(names, module.Name)
++		for _, move := range module.Spec().CrossMoves {
++			names = append(names, move.Module)
++		}
++	}
++	slices.Sort(names)
++	return slices.Compact(names)
++}
++
++// configChangeDrafts returns one event per key that differs between prior and the module files now under anchor.
++// A module's base file is of baseLayer and its local override file of the local layer.
++// A file prior did not capture, or that cannot be read now, yields no event.
++func configChangeDrafts(anchor string, baseLayer configengine.Layer, prior map[string][]byte) []hubevents.Draft {
++	var drafts []hubevents.Draft
++	for _, module := range configModuleNames() {
++		files := []struct {
++			path  string
++			layer configengine.Layer
++		}{
++			{configengine.ConfigFile(anchor, module), baseLayer},
++			{configengine.LocalFile(anchor, module), configengine.LayerLocal},
++		}
++		for _, file := range files {
++			before, captured := prior[file.path]
++			if !captured {
++				continue
++			}
++			after, err := os.ReadFile(file.path)
++			if err != nil && !errors.Is(err, fs.ErrNotExist) {
++				continue
++			}
++			if bytes.Equal(before, after) {
++				continue
++			}
++			drafts = append(drafts, hubevents.ConfigChangeDrafts(eventActor, module, string(file.layer), before, after, "")...)
++		}
++	}
++	return drafts
++}
++
++// recordConfigChanges records in the event record at boardDir the config keys under anchor that differ from prior.
++func recordConfigChanges(boardDir, anchor string, baseLayer configengine.Layer, prior map[string][]byte) {
++	boardengine.RecordEvents(boardDir, configChangeDrafts(anchor, baseLayer, prior)...)
++}
++
++// snapshotAnchors captures the config files under each worktree's anchor.
++// A worktree whose files cannot be read is left out, so its changes record no event.
++func snapshotAnchors(worktrees []fabriclayout.CodeWorktree) []anchorSnapshot {
++	snapshots := make([]anchorSnapshot, 0, len(worktrees))
++	for _, w := range worktrees {
++		prior, err := snapshotConfig(w.Anchor)
++		if err != nil {
++			continue
++		}
++		snapshots = append(snapshots, anchorSnapshot{anchor: w.Anchor, prior: prior})
++	}
++	return snapshots
++}
++
++// recordAnchorChanges records in one write the keys that changed in each snapshotted worktree's files since the snapshot.
++func recordAnchorChanges(boardDir string, snapshots []anchorSnapshot) {
++	var drafts []hubevents.Draft
++	for _, snapshot := range snapshots {
++		drafts = append(drafts, configChangeDrafts(snapshot.anchor, configengine.LayerWorktree, snapshot.prior)...)
++	}
++	boardengine.RecordEvents(boardDir, drafts...)
++}
+diff --git a/internal/hubreconcile/reinterpret.go b/internal/hubreconcile/reinterpret.go
+index 303d376f9..5343c8a58 100644
+--- a/internal/hubreconcile/reinterpret.go
++++ b/internal/hubreconcile/reinterpret.go
+@@ -121,7 +121,9 @@ func carryBeamTaskSettings(geom Geometry, worktrees []fabriclayout.CodeWorktree,
+ 	if fileExists(marker) {
+ 		return
+ 	}
++	before := snapshotAnchors(worktrees)
+ 	carried, flagged, err := dobbyengine.CarryBeamTaskSettings(geom.BoardDir, hubWorktrees(worktrees))
++	recordAnchorChanges(geom.BoardDir, before)
+ 	if err != nil {
+ 		logger.Warn("hubreconcile: the beam settings of the board's entries were not carried, and the next walk tries again", "board", geom.BoardDir, "error", err)
+ 		return
+@@ -141,7 +143,9 @@ func carryAutonomyFull(geom Geometry, worktrees []fabriclayout.CodeWorktree, lab
+ 	if fileExists(marker) {
+ 		return
+ 	}
++	before := snapshotAnchors(worktrees)
+ 	carried, flagged := dobbyengine.CarryAutonomyFull(hubWorktrees(worktrees))
++	recordAnchorChanges(geom.BoardDir, before)
+ 	if err := fsx.AtomicWriteBytes(marker, nil); err != nil {
+ 		logger.Warn("hubreconcile: the marker of the renamed autonomy level was not written, so the next walk renames it again", "marker", marker, "error", err)
+ 	}
+diff --git a/internal/hubreconcile/reinterpret_integration_test.go b/internal/hubreconcile/reinterpret_integration_test.go
+index feb7ee400..9e129d265 100644
+--- a/internal/hubreconcile/reinterpret_integration_test.go
++++ b/internal/hubreconcile/reinterpret_integration_test.go
+@@ -120,7 +120,7 @@ func runRewrittenOnce(t *testing.T) {
+ 	if got, err := os.ReadFile(configengine.ConfigFile(board, "slack")); err != nil || string(got) != "remind_after_min: 600\n" {
+ 		t.Errorf("board slack.yaml = %q, %v after the walk; want the value rewritten to 600", got, err)
+ 	}
+-	committed := strings.Fields(gitkit.Git(t, board, "show", "--name-only", "--format=", "HEAD"))
++	committed := strings.Fields(lastWriteCommitFiles(t, board))
+ 	for _, want := range []string{filepath.ToSlash(slackRel), fakeMarkerRel()} {
+ 		if !slices.Contains(committed, want) {
+ 			t.Errorf("the walk's board commit holds %v; want it to carry %s", committed, want)
+diff --git a/internal/hubreconcile/seam_enforcement_test.go b/internal/hubreconcile/seam_enforcement_test.go
+index 0fa60e4f3..1ae4c2a8b 100644
+--- a/internal/hubreconcile/seam_enforcement_test.go
++++ b/internal/hubreconcile/seam_enforcement_test.go
+@@ -23,6 +23,7 @@ var hubreconcileAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout",
+ 	"github.com/Knatte18/loomyard/internal/fsx",
+ 	"github.com/Knatte18/loomyard/internal/heddleengine",
++	"github.com/Knatte18/loomyard/internal/hubevents",
+ 	"github.com/Knatte18/loomyard/internal/lock",
+ 	"github.com/Knatte18/loomyard/internal/logger",
+ 	"github.com/Knatte18/loomyard/internal/yamlengine",
+diff --git a/internal/hubreconcile/walk.go b/internal/hubreconcile/walk.go
+index 0f2b8e51f..086f4dfe4 100644
+--- a/internal/hubreconcile/walk.go
++++ b/internal/hubreconcile/walk.go
+@@ -253,6 +253,7 @@ var spawnBoardSync = boardengine.SpawnSync
+ func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktrees []fabriclayout.CodeWorktree, label string, hooks walkHooks) (skipped, beamDeferred bool, moved []string, err error) {
+ 	bolt := fabricengine.NewBolt(boardDir)
+ 	var prior map[string][]byte
++	primeBefore := map[string][]byte{}
+ 	var notices, followed, movedKeys []string
+ 	write := fabricengine.BoltWrite{
+ 		Message: "lym: reconcile hub-wide config for build " + label,
+@@ -265,6 +266,7 @@ func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktree
+ 			if err := snapshotFile(prior, filepath.Join(boardDir, heddleengine.OverviewFileName)); err != nil {
+ 				return nil, err
+ 			}
++			_ = snapshotFile(primeBefore, configengine.ConfigFile(prime.Anchor, dobbyengine.ConfigSpec().Name))
+ 			results, err := configsync.ReconcileHubWideAt(boardDir, prime.Anchor, configsync.HubWideOptions{Apply: true, SeedDefaults: true})
+ 			if err != nil {
+ 				return nil, err
+@@ -312,12 +314,16 @@ func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktree
+ 		},
+ 	}
+ 	res, err := bolt.PullThenCommitWritten([]fabricengine.BoltWrite{write}, fabricengine.NewMutations(filepath.Dir(boardDir)))
++	// The prime's beam.yaml is committed in the prime before the board's write can fail, so its change stands either way.
++	// The events are recorded here, since the board's write lock is held for the whole write.
++	recordConfigChanges(boardDir, prime.Anchor, configengine.LayerWorktree, primeBefore)
+ 	if err != nil {
+ 		return false, false, nil, failRestoringConfig(prior, boardErrorFor(boardDir, err))
+ 	}
+ 	if res.Skipped != "" {
+ 		return true, false, nil, nil
+ 	}
++	recordConfigChanges(boardDir, boardDir, configengine.LayerDefault, prior)
+ 	recordConfigWriter(boardDir)
+ 	notifyReinterpretations(boardDir, label, notices)
+ 	notifyTemplateFollowed(boardDir, label, followed)
+@@ -458,6 +464,7 @@ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision st
+ 		hooks.beforeCommit(w.Path)
+ 	}
+ 	if len(files) == 0 {
++		recordConfigChanges(boardDir, w.Anchor, configengine.LayerWorktree, prior)
+ 		return held, moved, nil
+ 	}
+ 	res, err := f.Commit(files, "lym: reconcile config for build "+revision, nil, fabricengine.SyncOptions{})
+@@ -465,6 +472,7 @@ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision st
+ 		// A commit that landed before a later step failed already holds the written bytes.
+ 		// A restore would dirty the tree against that commit.
+ 		if res.Committed() {
++			recordConfigChanges(boardDir, w.Anchor, configengine.LayerWorktree, prior)
+ 			return false, moved, &WorktreeError{Worktree: w.Path, Err: err}
+ 		}
+ 		var mergeInProgress *fabricengine.ErrMergeInProgress
+@@ -478,6 +486,7 @@ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision st
+ 		}
+ 		return false, nil, failRestoringConfig(prior, &WorktreeError{Worktree: w.Path, Err: err})
+ 	}
++	recordConfigChanges(boardDir, w.Anchor, configengine.LayerWorktree, prior)
+ 	return held, moved, nil
+ }
+ 
+diff --git a/internal/loomcli/circling.go b/internal/loomcli/circling.go
+index e40d63c12..431c6a340 100644
+--- a/internal/loomcli/circling.go
++++ b/internal/loomcli/circling.go
+@@ -104,6 +104,10 @@ type circlingDeps struct {
+ 	arbiterHold func() (marker loomengine.ArbiterMarker, found bool, err error)
+ 	// now reads the clock the marker's deadline is judged against.
+ 	now func() time.Time
++	// recordEvent appends to the hub's event record; nil records nothing.
++	recordEvent eventWriter
++	// why is the call's --why text, recorded with its event.
++	why string
+ }
+ 
+ // circlingVerb records decision for the escalated round of the run, or refuses with a way forward.
+@@ -196,6 +200,7 @@ func circlingVerb(out io.Writer, slug string, deps circlingDeps, decision shedad
+ 	case err != nil:
+ 		return refuse("%s; %s", err, circlingWayRetry)
+ 	}
++	deps.recordEvent.settle(slug, fmt.Sprintf("circling %s: %s round %d", verb, st.CurrentProducer, round), deps.why)
+ 	result := map[string]any{
+ 		"slug":     slug,
+ 		"decision": verb,
+@@ -239,6 +244,7 @@ func finalizeCirclingVerb(out io.Writer, slug string, deps circlingDeps, decisio
+ 	case err != nil:
+ 		return refuse("%s; %s", err, circlingWayRetry)
+ 	}
++	deps.recordEvent.settle(slug, "circling accept: "+st.CurrentProducer+" fix reviews accepted as they stand", deps.why)
+ 	return output.Ok(out, map[string]any{
+ 		"slug":     slug,
+ 		"decision": string(decision),
+@@ -400,7 +406,8 @@ func (s *circlingState) preRun(cmd *cobra.Command, args []string) error {
+ 		arbiterHold: func() (loomengine.ArbiterMarker, bool, error) {
+ 			return loomengine.ReadArbiterMarker(markerPath)
+ 		},
+-		now: time.Now,
++		now:         time.Now,
++		recordEvent: hubEventWriter(location.HubPath),
+ 	}
+ 	return nil
+ }
+@@ -508,8 +515,9 @@ Example:
+ 	}
+ 
+ 	var inScope []string
++	var why string
+ 	verb := func(decision shedadapters.CirclingDecision, short, long string) *cobra.Command {
+-		return &cobra.Command{
++		cmd := &cobra.Command{
+ 			Use:         string(decision) + " [<slug>]",
+ 			Short:       short,
+ 			Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+@@ -519,10 +527,14 @@ Example:
+ 				if clihelp.ShouldAbort(cmd.Context()) {
+ 					return nil
+ 				}
+-				clihelp.SetExit(cmd.Context(), circlingVerb(cmd.OutOrStdout(), st.slug, st.deps, decision, inScope))
++				deps := st.deps
++				deps.why = why
++				clihelp.SetExit(cmd.Context(), circlingVerb(cmd.OutOrStdout(), st.slug, deps, decision, inScope))
+ 				return nil
+ 			},
+ 		}
++		cmd.Flags().StringVar(&why, whyFlag, "", whyFlagHelp)
++		return cmd
+ 	}
+ 
+ 	accept := verb(shedadapters.CirclingAccept, "accept the escalated review loop as it stands and let the run proceed", `accept records the operator's acceptance of the round the Bouncer escalated,
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index 0f7621888..6eefe62e1 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -580,6 +580,7 @@ Example:
+ 	statusVerb.Args = cobra.MaximumNArgs(1)
+ 	pauseVerb.Args = cobra.MaximumNArgs(1)
+ 	gotoVerb.Args = cobra.MaximumNArgs(1)
++	c.addGotoWhy(gotoVerb)
+ 
+ 	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.fmtCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd())
+ 
+diff --git a/internal/loomcli/decision.go b/internal/loomcli/decision.go
+index fe25715af..1bfb99874 100644
+--- a/internal/loomcli/decision.go
++++ b/internal/loomcli/decision.go
+@@ -188,7 +188,7 @@ type decisionInput struct {
+ // replaceInput holds the flag values of one `decision replace` call.
+ // from names the file whose bytes become the record, and baseSHA256 the hex sha256 of the record the caller read.
+ type replaceInput struct {
+-	by, from, title, baseSHA256 string
++	by, from, title, baseSHA256, why string
+ }
+ 
+ // decisionEntry is one decision of a call: the per-entry flags of a one-entry call, or one object of the --from file.
+@@ -331,6 +331,8 @@ type decisionDeps struct {
+ 	recordPath string
+ 	// recordUnderLym is the record's path inside the _lym directory, which the restore way forward names.
+ 	recordUnderLym string
++	// recordEvent appends to the hub's event record; nil records nothing.
++	recordEvent eventWriter
+ 	// recordRel is the record's anchor-relative, slash-separated path, which a replace's trailer names.
+ 	recordRel string
+ 	// lockRecord takes the run's decision lock, waiting while another holder has it, and returns its release.
+@@ -1238,6 +1240,7 @@ func decisionVerb(out io.Writer, slug string, deps decisionDeps, input decisionI
+ 			return refuse("the committed record holds no entry under %q; %s", lacking, decisionWayEntryLost)
+ 		}
+ 	}
++	recordAddEvent(deps, slug, input, entries)
+ 	recordStoreError := copyRecordToBoard(deps, currentRow)
+ 	var halted shedengine.State
+ 	if found && st.State != shedengine.StateRunning {
+@@ -1246,19 +1249,13 @@ func decisionVerb(out io.Writer, slug string, deps decisionDeps, input decisionI
+ 	notified, heldBack, noticeErrors := notifyLiveRuns(deps, halted, headings, func(strand string, weaverActive bool) []string {
+ 		return addedNoticeLines(deps, added, strand, weaverActive)
+ 	})
+-	result := map[string]any{
++	result := noticeOutcome(map[string]any{
+ 		"slug":          slug,
+ 		"record":        deps.recordPath,
+ 		"headings":      headings,
+ 		"notified":      notified,
+ 		"notice_errors": noticeErrors,
+-	}
+-	if len(heldBack) > 0 {
+-		result["notice_held_back"] = heldBack
+-	}
+-	if recordStoreError != "" {
+-		result["record_store_error"] = recordStoreError
+-	}
++	}, heldBack, recordStoreError)
+ 	if len(patternBullets) > 0 {
+ 		result["pattern_changes"] = patternBullets
+ 	}
+@@ -1654,6 +1651,7 @@ func decisionReplaceVerb(out io.Writer, slug string, deps decisionDeps, input re
+ 		return refuse("%s", refusal)
+ 	}
+ 
++	recordReplaceEvent(deps, slug, input)
+ 	recordStoreError := copyRecordToBoard(deps, currentRow)
+ 	var halted shedengine.State
+ 	if found && st.State != shedengine.StateRunning {
+@@ -1916,6 +1914,7 @@ func newDecisionDeps(target *lymcwd.Location, recipe, strandName string) (decisi
+ 			return recorded.Mode == loomengine.RaddleModePerch, err
+ 		},
+ 		raddleFiled: func() ([]string, bool, error) { return raddleRunFiling(target, seedSlug(target.WorktreeName)) },
++		recordEvent: hubEventWriter(target.HubPath),
+ 	}, nil
+ }
+ 
+@@ -2368,6 +2367,7 @@ Example:
+ 	replace.Flags().StringVar(&st.replace.from, "from", "", "the file whose bytes become the decision record")
+ 	replace.Flags().StringVar(&st.replace.title, "title", "", "a short title of the change, carried by the notice and the commit")
+ 	replace.Flags().StringVar(&st.replace.baseSHA256, "base-sha256", "", "the sha256 of the committed record the file was built from")
++	replace.Flags().StringVar(&st.replace.why, whyFlag, "", whyFlagHelp)
+ 
+ 	group.AddCommand(add, replace, store)
+ 	return group
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 78718bf4b..8afc555f5 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -389,6 +389,10 @@
+ // It may refuse when they disagree.
+ // A refusal decided by the recorded value alone stays barred.
+ //
++// The verbs that settle a run's stop record one event in the hub's event record once their effect is done:
++// `circling continue` and `accept`, `decision add` and `replace`, `resume` and `goto`.
++// Each but `decision add`, whose `--rationale` is the why, takes `--why` for the reason recorded with it.
++//
+ // `bootstrap_test.go` is a tripwire, not a completeness proof:
+ // it fails when a production file outside `internal/shedrun` reads the seed's driver field.
+ // This package and the functions in its `driverFieldReadCarveOuts` are exempt.
+diff --git a/internal/loomcli/drivewiring.go b/internal/loomcli/drivewiring.go
+index af6fb6b76..a975261cd 100644
+--- a/internal/loomcli/drivewiring.go
++++ b/internal/loomcli/drivewiring.go
+@@ -24,7 +24,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/friction"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -242,6 +244,12 @@ func (c *loomCLI) goDriverDepsFor(release func() error) (sheddriver.Deps, error)
+ 	pauseGeometry := func() (pauserecord.Geometry, error) { return hubgeom.PauseGeometry(location) }
+ 	arbiterSeam := loomArbiterSeam(arbiterDeps, runID)
+ 	arbiterSeam.FileNote = boardNoteFiler(location.HubPath)
++	recordSettlement := func(record sheddriver.SettleRecord) {
++		boardengine.RecordEvents(fabriclayout.BoardDir(location.HubPath), hubevents.Draft{
++			Actor: record.Settler, Entry: hubevents.Entry{Slug: runID},
++			Kind: hubevents.KindSettle, What: sheddriver.SettlementText(record),
++		})
++	}
+ 
+ 	tacklerDeps := sheddriver.TacklerDeps{
+ 		Closed: func(key sheddriver.StopKey, spawned time.Time) (bool, error) {
+@@ -297,6 +305,7 @@ func (c *loomCLI) goDriverDepsFor(release func() error) (sheddriver.Deps, error)
+ 			return path, os.WriteFile(path, raw, 0o644)
+ 		},
+ 		SettlePath:         settlePath,
++		RecordSettlement:   recordSettlement,
+ 		NetworkWaitCeiling: timing.Ceiling,
+ 		WaitRecordPath:     shedrun.DriveWaitRecord(location, c.runID),
+ 		FrictionDir:        loomengine.LoomFrictionDir(location),
+diff --git a/internal/loomcli/events.go b/internal/loomcli/events.go
+new file mode 100644
+index 000000000..b8498f679
+--- /dev/null
++++ b/internal/loomcli/events.go
+@@ -0,0 +1,105 @@
++// events.go records the verbs that settle a run's stop in the hub's event record.
++// It also holds the --why flag those verbs share.
++
++package loomcli
++
++import (
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/spf13/cobra"
++)
++
++const (
++	// whyFlag names the flag that carries the reason of a settling call.
++	whyFlag = "why"
++	// whyFlagHelp is the help text of whyFlag.
++	whyFlagHelp = "the reason for this call, recorded in the hub's event record"
++)
++
++// eventWriter appends one draft to the hub's event record.
++// A nil eventWriter records nothing.
++type eventWriter func(draft hubevents.Draft)
++
++// hubEventWriter returns the eventWriter of the hub at hubPath.
++// A failed append is logged by the record and never fails the verb that made it.
++func hubEventWriter(hubPath string) eventWriter {
++	boardDir := fabriclayout.BoardDir(hubPath)
++	return func(draft hubevents.Draft) { boardengine.RecordEvents(boardDir, draft) }
++}
++
++// settle records that the calling session settled the stop of the run slug, with what it did and why.
++func (write eventWriter) settle(slug, what, why string) {
++	if write == nil {
++		return
++	}
++	write(hubevents.Draft{
++		Actor: hubevents.ActorFromEnv(),
++		Entry: hubevents.Entry{Slug: slug},
++		Kind:  hubevents.KindSettle,
++		What:  what,
++		Why:   why,
++	})
++}
++
++// recordSettle records a settling call on this worktree's run, and records nothing before the hub is resolved.
++func (c *loomCLI) recordSettle(what, why string) {
++	if c.location == nil || c.location.HubPath == "" {
++		return
++	}
++	hubEventWriter(c.location.HubPath).settle(seedSlug(c.location.WorktreeName), what, why)
++}
++
++// addGotoWhy gives a goto verb the --why flag and has each move the verb writes record an event.
++// Moves a driver makes in process pass through the same hook but never through the verb, so they record nothing.
++func (c *loomCLI) addGotoWhy(cmd *cobra.Command) {
++	var why string
++	cmd.Flags().StringVar(&why, whyFlag, "", whyFlagHelp)
++	run := cmd.RunE
++	cmd.RunE = func(cmd *cobra.Command, args []string) error {
++		prior := c.spec.GotoAdmitted
++		c.spec.GotoAdmitted = func(target string) error {
++			c.recordSettle("goto "+target, why)
++			if prior == nil {
++				return nil
++			}
++			return prior(target)
++		}
++		return run(cmd, args)
++	}
++}
++
++// recordAddEvent records a `decision add` call whose entries are now committed.
++// The call's rationales are the event's why.
++// The Dependency-Await row's in-process call records nothing.
++func recordAddEvent(deps decisionDeps, slug string, input decisionInput, entries []decisionEntry) {
++	if input.aheadAlign != nil {
++		return
++	}
++	titles := make([]string, 0, len(entries))
++	rationales := make([]string, 0, len(entries))
++	for _, entry := range entries {
++		titles = append(titles, strings.TrimSpace(entry.Title))
++		rationales = append(rationales, strings.TrimSpace(entry.Rationale))
++	}
++	deps.recordEvent.settle(slug, "decision add: "+strings.Join(titles, "; "), strings.Join(rationales, "; "))
++}
++
++// noticeOutcome adds to result the notices a decision call held back and the failed copy of its record onto the board.
++// Each is added only when there is one.
++func noticeOutcome(result map[string]any, heldBack []decisionNoticeHeldBack, recordStoreError string) map[string]any {
++	if len(heldBack) > 0 {
++		result["notice_held_back"] = heldBack
++	}
++	if recordStoreError != "" {
++		result["record_store_error"] = recordStoreError
++	}
++	return result
++}
++
++// recordReplaceEvent records a `decision replace` call whose record is now committed.
++func recordReplaceEvent(deps decisionDeps, slug string, input replaceInput) {
++	deps.recordEvent.settle(slug, "decision replace: "+strings.TrimSpace(input.title), input.why)
++}
+diff --git a/internal/loomcli/hubevents_integration_test.go b/internal/loomcli/hubevents_integration_test.go
+new file mode 100644
+index 000000000..22b0b0000
+--- /dev/null
++++ b/internal/loomcli/hubevents_integration_test.go
+@@ -0,0 +1,153 @@
++// hubevents_integration_test.go proves over one real hub pair that the built lym's writing verbs record hub events.
++// It covers a board write, a config change and a stop-settling decision call.
++// It also pins that a run's own status write records no event.
++
++package loomcli
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// readHubEvents returns every event in the event record of the hub at hubPath, in time order.
++func readHubEvents(t *testing.T, hubPath string) []hubevents.Event {
++	t.Helper()
++	span, err := hubevents.ReadSpan(fabriclayout.BoardDir(hubPath), time.Time{})
++	if err != nil {
++		t.Fatalf("ReadSpan(%s): %v", hubPath, err)
++	}
++	return span.Events
++}
++
++// requireNewHubEvents fails the test unless the record holds exactly want events beyond the before already read.
++// It returns the new events.
++func requireNewHubEvents(t *testing.T, hubPath string, before, want int, verb string) []hubevents.Event {
++	t.Helper()
++	events := readHubEvents(t, hubPath)
++	if len(events)-before != want {
++		t.Fatalf("after %s the event record holds %d new events; want %d; events: %+v", verb, len(events)-before, want, events[before:])
++	}
++	return events[before:]
++}
++
++// TestHubEvents_WritingVerbsRecordOneEventEach runs the built lym's writing verbs over one real hub pair.
++// The verbs are board upsert, config set and decision add, and a run's own status write is made in process.
++// Each verb appends the events it should and the status write appends none.
++// It sets an environment variable, so it does not run in parallel.
++func TestHubEvents_WritingVerbsRecordOneEventEach(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Setenv(agentname.StrandNameEnv, "")
++
++	hub := hubforge.CopyHub(t, pairHubShape)
++	waitForFixtureProcessesToExit(t, fixtureProcessPatience)
++	pair, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(hubforge.TemplatePairSlug))
++	if err != nil {
++		t.Fatalf("resolve the pair: %v", err)
++	}
++	exe := lymbin.Build(t)
++	worktree := pair.WorktreePath()
++	hubPath := pair.HubPath
++
++	const (
++		entrySlug = "hub-events-note"
++		whyBoard  = "the operator wants the note kept"
++		whyConfig = "the friction agent needs longer"
++		whyDecide = "the parent settled the open design call"
++	)
++
++	// Cloning the hub seeds its config, so a fresh record holds that seeding's events and nothing else.
++	seeded := readHubEvents(t, hubPath)
++	for _, event := range seeded {
++		if event.Kind != hubevents.KindConfigChange || event.Actor != "hubreconcile" {
++			t.Fatalf("a fresh hub's event record holds %+v; want only the config changes of hubreconcile", event)
++		}
++	}
++	base := len(seeded)
++
++	// The entry's handle is read back from the board once the upsert has written it.
++	out, code := runLymVerb(t, exe, worktree, "board", "upsert",
++		`{"slug":"`+entrySlug+`","title":"A note","kind":"note","labels":["enhancement"],"why":"`+whyBoard+`"}`)
++	if code != 0 {
++		t.Fatalf("lym board upsert = %d; want 0; output: %s", code, out)
++	}
++	board, err := boardengine.OpenHub(hubPath)
++	if err != nil {
++		t.Fatalf("OpenHub: %v", err)
++	}
++	task, found, err := board.GetTask(entrySlug)
++	if err != nil || !found || task.Handle == "" {
++		t.Fatalf("GetTask(%s) = handle %q, found %v, err %v; want a found entry with a handle", entrySlug, task.Handle, found, err)
++	}
++	boardEvents := requireNewHubEvents(t, hubPath, base, 1, "board upsert")
++	wantBoard := hubevents.Event{
++		Actor: hubevents.ActorOperator,
++		Entry: hubevents.Entry{Handle: task.Handle, Slug: entrySlug},
++		Kind:  hubevents.KindBoardWrite,
++		Why:   whyBoard,
++	}
++	if got := boardEvents[0]; got.Actor != wantBoard.Actor || got.Entry != wantBoard.Entry || got.Kind != wantBoard.Kind || got.Why != wantBoard.Why {
++		t.Errorf("board upsert event = actor %q entry %+v kind %q why %q; want actor %q entry %+v kind %q why %q",
++			got.Actor, got.Entry, got.Kind, got.Why, wantBoard.Actor, wantBoard.Entry, wantBoard.Kind, wantBoard.Why)
++	}
++
++	out, code = runLymVerb(t, exe, worktree, "config", "loom", "--set", "friction.timeout_min=45", "--why", whyConfig)
++	if code != 0 {
++		t.Fatalf("lym config loom --set friction.timeout_min=45 = %d; want 0; output: %s", code, out)
++	}
++	configEvents := requireNewHubEvents(t, hubPath, base+1, 1, "config --set")
++	if got := configEvents[0]; got.Kind != hubevents.KindConfigChange || got.Actor != hubevents.ActorOperator || got.Why != whyConfig ||
++		!strings.HasPrefix(got.What, "loom.friction.timeout_min ") {
++		t.Errorf("config event = actor %q kind %q why %q what %q; want actor %q kind %q why %q what opening %q",
++			got.Actor, got.Kind, got.Why, got.What, hubevents.ActorOperator, hubevents.KindConfigChange, whyConfig, "loom.friction.timeout_min ")
++	}
++
++	// A tapestry run past its Discussion approval, with an uncommitted record the verb appends to and commits.
++	// The run's slug has no board entry, so the verb's copy of the record onto the board writes no event.
++	runSlug := seedSlug(pair.WorktreeName)
++	seedGoRun(t, pair, shedrun.RecipeTapestry)
++	writeRunStatus(t, pair, shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: loomshed.NamePlanWrite})
++	recordPath := loomengine.DiscussionDecisionRecord(pair)
++	if err := os.MkdirAll(filepath.Dir(recordPath), 0o755); err != nil {
++		t.Fatalf("create the discussion directory: %v", err)
++	}
++	record := "# Record\n\n## Goal\n\nG.\n\n## Scope\n\nS.\n\n## Decisions\n\n### First\n\nDecision: a.\n\n" +
++		"## Constraints\n\nC.\n\n## Auto-mode assumptions\n\nA.\n\n## Open risks\n\nR.\n\n## Acceptance criteria\n\nK.\n"
++	if err := os.WriteFile(recordPath, []byte(record), 0o644); err != nil {
++		t.Fatalf("write the decision record: %v", err)
++	}
++	if err := os.WriteFile(loomengine.DiscussionSupportLog(pair), []byte("# Support log\n"), 0o644); err != nil {
++		t.Fatalf("write the support log: %v", err)
++	}
++	out, code = runLymVerb(t, exe, worktree, "loom", "decision", "add", runSlug,
++		"--by", "parent", "--title", "Keep it small", "--decision", "Keep it small.", "--rationale", whyDecide)
++	if code != 0 {
++		t.Fatalf("lym loom decision add = %d; want 0; output: %s", code, out)
++	}
++	settleEvents := requireNewHubEvents(t, hubPath, base+2, 1, "decision add")
++	if got := settleEvents[0]; got.Kind != hubevents.KindSettle || got.Actor != hubevents.ActorOperator || got.Why != whyDecide ||
++		got.Entry != (hubevents.Entry{Slug: runSlug}) || !strings.HasPrefix(got.What, "decision add:") {
++		t.Errorf("settle event = actor %q entry %+v kind %q why %q what %q; want actor %q entry slug %q kind %q why %q what opening %q",
++			got.Actor, got.Entry, got.Kind, got.Why, got.What, hubevents.ActorOperator, runSlug, hubevents.KindSettle, whyDecide, "decision add:")
++	}
++
++	if err := board.SetRunStatus(entrySlug, "running"); err != nil {
++		t.Fatalf("SetRunStatus(%s): %v", entrySlug, err)
++	}
++	requireNewHubEvents(t, hubPath, base+3, 0, "SetRunStatus")
++}
+diff --git a/internal/loomcli/resume.go b/internal/loomcli/resume.go
+index 70eeaac2f..3a2c23cd8 100644
+--- a/internal/loomcli/resume.go
++++ b/internal/loomcli/resume.go
+@@ -45,7 +45,7 @@ type resumeRefusal struct {
+ // When waiter lets it wait, it instead writes nothing and reports parkPending, and the caller tries again.
+ // A halted run whose Go driver holds its driver lock and waits out a network failure is answered at once.
+ // That answer names the wait and changes nothing.
+-func (c *loomCLI) resumeFromRunState(ctx context.Context, out io.Writer, bootstrapLock *lock.FileLock, waiter *parkWaiter) (parkPending bool) {
++func (c *loomCLI) resumeFromRunState(ctx context.Context, out io.Writer, bootstrapLock *lock.FileLock, waiter *parkWaiter, why string) (parkPending bool) {
+ 	refuse := func(r resumeRefusal) {
+ 		_ = bootstrapLock.Release()
+ 		if r.kind == shedrun.StartNotParkedKind && waiter.mayWait() {
+@@ -68,6 +68,7 @@ func (c *loomCLI) resumeFromRunState(ctx context.Context, out io.Writer, bootstr
+ 	// It releases the bootstrap lock before the stencil check, so the notice's post never runs under the lock.
+ 	succeedAfterWake := func(fields map[string]any) {
+ 		_ = bootstrapLock.Release()
++		c.recordSettle("resume", why)
+ 		if paneWarning != "" {
+ 			fields["status_pane"] = paneWarning
+ 		}
+@@ -290,6 +291,7 @@ func noLiveDriverMessage(driver reedengine.DirectoryRow, driverFound bool) strin
+ // resumeCmd builds the `resume` subcommand.
+ func (c *loomCLI) resumeCmd() *cobra.Command {
+ 	var noWait bool
++	var why string
+ 	cmd := &cobra.Command{
+ 		Use:         "resume",
+ 		Short:       "wake this task's halted loom driver and restore its status pane",
+@@ -353,7 +355,7 @@ Example:
+ 					clihelp.SetExit(ctx, output.Err(out, err.Error()))
+ 					return nil
+ 				}
+-				if !c.resumeFromRunState(ctx, out, bootstrapLock, waiter) {
++				if !c.resumeFromRunState(ctx, out, bootstrapLock, waiter, why) {
+ 					return nil
+ 				}
+ 				waiter.pauseBeforeRetry(ctx)
+@@ -361,5 +363,6 @@ Example:
+ 		},
+ 	}
+ 	cmd.Flags().BoolVar(&noWait, shedrun.NoWaitFlag, false, `refuse at once with the kind "driver_not_parked" instead of waiting for the driver to park`)
++	cmd.Flags().StringVar(&why, whyFlag, "", whyFlagHelp)
+ 	return cmd
+ }
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index ea3a0be95..acff3dbed 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -90,6 +90,8 @@
+ // The settle records at `shedrun.SettleRecords` hold one line per action taken at a stop.
+ // The repair cap, the one hand-over per build and the open tackler attempt are counted from them,
+ // so a restarted driver keeps every cap.
++// `Deps.RecordSettlement` receives each record once it is appended, which lets a wiring make a hub event of it;
++// the driver imports no event package itself.
+ //
+ // # Stops and halts
+ //
+diff --git a/internal/sheddriver/drive.go b/internal/sheddriver/drive.go
+index d0ea5bc26..65286a92a 100644
+--- a/internal/sheddriver/drive.go
++++ b/internal/sheddriver/drive.go
+@@ -123,6 +123,8 @@ type Deps struct {
+ 	SaveEnvelope func(raw []byte) (string, error)
+ 	// SettlePath is the run's settle-records file.
+ 	SettlePath string
++	// RecordSettlement receives each settle record once it is appended to SettlePath; nil records nothing.
++	RecordSettlement func(record SettleRecord)
+ 	// FrictionDir is the run's friction directory, which the stop report quotes; empty reads none.
+ 	FrictionDir string
+ 	// Pause reads what the hub's pause record says about the run's slug at now.
+@@ -611,7 +613,7 @@ func (d *goDriver) handOverTo(stop Stop, onDisk buildvcs.Identity, untracked sto
+ 	build := onDisk.Label()
+ 	d.ensureTracked(stop)
+ 	record := SettleRecord{StopKey: stop.Key(), Settler: shedrun.SettlerGoRule, Action: shedrun.SettleHandOver, Outcome: "handed over to a fresh driver", At: d.deps.Now(), Build: build}
+-	if err := AppendSettleRecord(d.deps.SettlePath, d.stamped(record)); err != nil {
++	if err := d.recordSettle(record); err != nil {
+ 		d.trackStop(stop, untracked)
+ 		return d.handBackAs(stop, driveHandBack{Rules: []string{"recording the hand-over: " + err.Error()}}, "the hand-over could not be recorded")
+ 	}
+@@ -1213,14 +1215,6 @@ func (d *goDriver) settle(stop Stop, settler, action, outcome, target string) {
+ 	d.appendSettle(SettleRecord{StopKey: stop.Key(), Settler: settler, Action: action, Outcome: outcome, At: d.deps.Now(), Target: target})
+ }
+ 
+-// appendSettle appends record to the run's settle records, carrying the identity of the open stop it names.
+-// A failed append is logged and never stops the driver.
+-func (d *goDriver) appendSettle(record SettleRecord) {
+-	if err := AppendSettleRecord(d.deps.SettlePath, d.stamped(record)); err != nil {
+-		logger.Warn("sheddriver: drive: appending a settle record failed", "run", d.deps.RunID, "action", record.Action, "error", err)
+-	}
+-}
+-
+ // finishDone commits the run's records when CommitRecords is wired.
+ // A run that finished with friction: failed is handed to the parent without being parked.
+ // The friction hand-back writes its report after the first commit,
+diff --git a/internal/sheddriver/lymsettle_test.go b/internal/sheddriver/lymsettle_test.go
+index 8397e1314..633a22c37 100644
+--- a/internal/sheddriver/lymsettle_test.go
++++ b/internal/sheddriver/lymsettle_test.go
+@@ -132,6 +132,14 @@ func TestGoDriver_BoundedRowsSettleOnceThenHandBack(t *testing.T) {
+ 			if want := []string{shedrun.SettleRestep, shedrun.SettleHandBack}; !slices.Equal(actions, want) {
+ 				t.Fatalf("settle actions = %q; want %q", actions, want)
+ 			}
++			if len(outcome.recorded) != len(outcome.settle) {
++				t.Fatalf("RecordSettlement calls = %d; want one per appended record, %d", len(outcome.recorded), len(outcome.settle))
++			}
++			for i, record := range outcome.recorded {
++				if record.Action != outcome.settle[i].Action || record.StopID != outcome.settle[i].StopID {
++					t.Errorf("RecordSettlement call %d = %+v; want the appended record %+v", i, record, outcome.settle[i])
++				}
++			}
+ 			settled, handedBack := outcome.settle[0], outcome.settle[1]
+ 			if settled.Settler != shedrun.SettlerGoRule || settled.Class != string(tt.wantClass) {
+ 				t.Errorf("settle record of the first stop = %+v; want a go-rule re-step of class %q", settled, tt.wantClass)
+diff --git a/internal/sheddriver/settle.go b/internal/sheddriver/settle.go
+index 6f33c3292..ae9b7ed2f 100644
+--- a/internal/sheddriver/settle.go
++++ b/internal/sheddriver/settle.go
+@@ -44,6 +44,37 @@ func AppendSettleRecord(path string, r SettleRecord) error {
+ 	return nil
+ }
+ 
++// recordSettle stamps record with the identity of the open stop it names and appends it to the run's settle records.
++// Once the append succeeded it passes the stamped record to the RecordSettlement seam, when wired.
++func (d *goDriver) recordSettle(record SettleRecord) error {
++	record = d.stamped(record)
++	if err := AppendSettleRecord(d.deps.SettlePath, record); err != nil {
++		return err
++	}
++	if d.deps.RecordSettlement != nil {
++		d.deps.RecordSettlement(record)
++	}
++	return nil
++}
++
++// appendSettle records record through recordSettle.
++// A failed append is logged and never stops the driver.
++func (d *goDriver) appendSettle(record SettleRecord) {
++	if err := d.recordSettle(record); err != nil {
++		logger.Warn("sheddriver: drive: appending a settle record failed", "run", d.deps.RunID, "action", record.Action, "error", err)
++	}
++}
++
++// SettlementText words a settle record as one sentence for a hub event.
++// The sentence names the action, the row and state of the settled stop, the outcome and any target.
++func SettlementText(r SettleRecord) string {
++	text := fmt.Sprintf("driver %s at %s of %s: %s", r.Action, r.StopKey.State, r.StopKey.CurrentProducer, r.Outcome)
++	if r.Target != "" {
++		text += ", to " + r.Target
++	}
++	return text
++}
++
+ // ReadSettleRecords reads every record of the file at path, in order.
+ // An absent file reads nil, and an unknown key stays readable.
+ // A line that does not decode is skipped with one Warn, so a torn append never blocks a cap.
+diff --git a/internal/sheddriver/stopidentity_test.go b/internal/sheddriver/stopidentity_test.go
+index 152e050f1..abc143444 100644
+--- a/internal/sheddriver/stopidentity_test.go
++++ b/internal/sheddriver/stopidentity_test.go
+@@ -82,6 +82,8 @@ type haltOutcome struct {
+ 	recordings []haltRecording
+ 	record     shedrun.StopRecord
+ 	settle     []SettleRecord
++	// recorded is every record the RecordSettlement seam received, in order.
++	recorded []SettleRecord
+ }
+ 
+ // haltFailedStatus is the run after a step that failed at Build before it wrote a history entry.
+@@ -165,9 +167,10 @@ func driveHaltRun(t *testing.T, root string, run haltRun) haltOutcome {
+ 			}
+ 			return path, os.WriteFile(path, raw, 0o644)
+ 		},
+-		SettlePath: settlePath,
+-		Pause:      func(time.Time) (pauserecord.Coverage, error) { return pauserecord.Coverage{}, nil },
+-		PauseHold:  func(context.Context) error { return nil },
++		SettlePath:       settlePath,
++		RecordSettlement: func(record SettleRecord) { outcome.recorded = append(outcome.recorded, record) },
++		Pause:            func(time.Time) (pauserecord.Coverage, error) { return pauserecord.Coverage{}, nil },
++		PauseHold:        func(context.Context) error { return nil },
+ 		NewReportPath: func() string {
+ 			reports++
+ 			return filepath.Join(root, "reports", fmt.Sprintf("report-%d.md", reports))
+diff --git a/internal/tendercli/cli.go b/internal/tendercli/cli.go
+index b02d82fa8..30654955f 100644
+--- a/internal/tendercli/cli.go
++++ b/internal/tendercli/cli.go
+@@ -142,7 +142,7 @@ runs, and reap ends the run processes no run owns any more.
+ // pauseCmd returns the `tender pause` verb.
+ func pauseCmd() *cobra.Command {
+ 	var grace int
+-	var hold string
++	var hold, why string
+ 	cmd := &cobra.Command{
+ 		Use:         "pause [<slug>]",
+ 		Short:       "pause the hub or one pair: hold agent and network work and interrupt running turns",
+@@ -234,18 +234,23 @@ Example:
+ 			if err != nil {
+ 				return fail(err)
+ 			}
++			if slug != "" && hold != "" {
++				recordSettle(location, slug, "hold: "+hold, why)
++			}
+ 			clihelp.SetExit(ctx, output.Ok(out, map[string]any{"pause": report}))
+ 			return nil
+ 		},
+ 	}
+ 	cmd.Flags().IntVar(&grace, "grace", defaultGraceSeconds, "seconds busy sessions and network operations get to finish before the Esc, 0 to 60")
+ 	cmd.Flags().StringVar(&hold, "hold", "", "hold the slug's run for this reason, until a resume names the slug")
++	cmd.Flags().StringVar(&why, whyFlag, "", whyFlagHelp)
+ 	return cmd
+ }
+ 
+ // resumeCmd returns the `tender resume` verb.
+ func resumeCmd() *cobra.Command {
+-	return &cobra.Command{
++	var why string
++	cmd := &cobra.Command{
+ 		Use:         "resume [<slug>]",
+ 		Short:       "lift a pause and give each interrupted session one line to carry on",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+@@ -313,21 +318,28 @@ Example:
+ 				return fail(err)
+ 			}
+ 			request := tenderengine.ResumeRequest{Slug: slug}
++			held := false
+ 			if slug != "" {
+ 				intents, err := hubRunIntents(location, slug)
+ 				if err != nil {
+ 					return fail(err)
+ 				}
+ 				request.Verdict, request.Clear = intents.Verdict, intents.Clear
++				held = slugHeld(location, slug)
+ 			}
+ 			report, err := tenderengine.Resume(deps, request)
+ 			if err != nil {
+ 				return fail(err)
+ 			}
++			if held && slices.Contains(report.Resumed, slug) {
++				recordSettle(location, slug, "hold lift", why)
++			}
+ 			clihelp.SetExit(ctx, output.Ok(out, map[string]any{"resume": report}))
+ 			return nil
+ 		},
+ 	}
++	cmd.Flags().StringVar(&why, whyFlag, "", whyFlagHelp)
++	return cmd
+ }
+ 
+ // reviveCmd returns the `tender revive` verb.
+diff --git a/internal/tendercli/doc.go b/internal/tendercli/doc.go
+index ec9adfdc1..7847eca28 100644
+--- a/internal/tendercli/doc.go
++++ b/internal/tendercli/doc.go
+@@ -41,6 +41,8 @@
+ // `pause <slug> --hold <reason>` pauses the run as a hold: its entry carries the reason.
+ // A hub-wide `resume` leaves a hold standing, and only `resume <slug>` lifts it.
+ // `--hold` with no slug is refused.
++// A hold and the `resume <slug>` that lifts one each record an event in the hub's event record.
++// The event carries the reason given in the verb's optional `--why` flag.
+ //
+ // # Bolt hold
+ //
+diff --git a/internal/tendercli/events.go b/internal/tendercli/events.go
+new file mode 100644
+index 000000000..1137c2036
+--- /dev/null
++++ b/internal/tendercli/events.go
+@@ -0,0 +1,51 @@
++// events.go records a hold and the lifting of one in the hub's event record.
++// It also holds the --why flag those verbs take.
++
++package tendercli
++
++import (
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++)
++
++const (
++	// whyFlag names the flag that carries the reason of a call.
++	whyFlag = "why"
++	// whyFlagHelp is the help text of whyFlag.
++	whyFlagHelp = "the reason for this call, recorded in the hub's event record"
++)
++
++// recordSettle records that the calling session settled the stop of the run slug in the hub of location.
++// A failed append is logged by the record and never fails the verb.
++func recordSettle(location *lymcwd.Location, slug, what, why string) {
++	boardengine.RecordEvents(fabriclayout.BoardDir(location.HubPath), hubevents.Draft{
++		Actor: hubevents.ActorFromEnv(),
++		Entry: hubevents.Entry{Slug: slug},
++		Kind:  hubevents.KindSettle,
++		What:  what,
++		Why:   why,
++	})
++}
++
++// slugHeld reports whether a live pause entry of slug's own scope is a hold.
++// A pause record that cannot be read reads as no hold.
++func slugHeld(location *lymcwd.Location, slug string) bool {
++	geometry, err := hubgeom.PauseGeometry(location)
++	if err != nil {
++		return false
++	}
++	record, err := pauserecord.Read(geometry.RecordPath)
++	if err != nil {
++		return false
++	}
++	for _, entry := range record.Live {
++		if entry.Scope == slug && entry.HoldReason != "" {
++			return true
++		}
++	}
++	return false
++}
+diff --git a/pattern/PATTERN-hub-events.md b/pattern/PATTERN-hub-events.md
+index 77321e20c..bf7e81131 100644
+--- a/pattern/PATTERN-hub-events.md
++++ b/pattern/PATTERN-hub-events.md
+@@ -18,6 +18,14 @@ A line holds the time in UTC, a unique id, the machine, the actor, the entry's h
+   and any other verb or program at the one call site that makes the change it reports.
+ - A run's own status writes make no event: `Board.SetRunStatus` and the pulled writes outside the write section.
+ - A write made outside lym, such as a hand edit of `board.json`, makes no line.
++- A config change is one event per changed key, written by the program that rewrote the file, never by `configengine`.
++- A program with no strand of its own, such as a dobby or hubreconcile, names itself as the actor.
++
++## A why on every call
++
++A verb that writes an event takes an optional why: a `why` key in a board verb's payload,
++`--rationale` on `lym loom decision add`, and `--why` on every other verb.
++The why is one line on the event and is stored nowhere else; a call without one records an empty why.
+ 
+ ## Under the board's write lock
+ 
