@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Write",
+  "current_producer": "Plan-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Write",
-    "last": "Parts-Plan-Write → skipped",
+    "now": "Plan-Bouncer",
+    "last": "Plan-Write → done",
     "wait": ""
   },
   "history": [
@@ -77,6 +77,23 @@
       "output": "",
       "at": "2026-12-03T18:27:48Z",
       "reason": "jacquard.plan.split = false",
+      "block": "Jacquard"
+    },
+    {
+      "producer": "Plan-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/plan/00-overview.md",
+      "at": "2026-12-03T19:01:36Z",
+      "started_at": "2026-12-03T18:27:48Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-12-03T18:59:52.395178929Z",
+          "end": "2026-12-03T19:01:32.255691419Z"
+        }
+      ],
       "block": "Jacquard"
     }
   ],
