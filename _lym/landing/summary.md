@@ -1,63 +1,56 @@
-# Admission guards only the five-hour window; key rates count real shares
+# Hold only the five-hour forecast to a target, set close to its limit
 
-With `beam.account: auto`, an account could be refused for a whole day at a low weekly use.
-Admission held every usage window to one `claude.pacing.target`, 85 % by default,
-and forecast each window five hours ahead at the present burn.
-So the seven-day window refused a session whenever five hours of burn would pass 85 %,
-though the hub does not run around the clock and a busy day may spend the week's quota.
-The burn itself was also inflated, which made that refusal come far sooner than the real use warranted.
+With `beam.account: auto`, dobby held every released task with `waiting for account room on A [1] (7d 146.4%)`,
+though A had used 22 % of its seven-day window.
+Admission in `internal/shuttleengine/claudeengine/forecast.go` held every window an account reports to one `claude.pacing.target`, 85 %,
+and counted each window's burn up to `claude.pacing.horizon`, five hours.
+The weekly window therefore refused a session whenever five hours at the present burn passed the target,
+which held back a day the operator wants to run at full speed.
 
 ## What changes
 
-**The burn measurement no longer overcounts.**
-A pair of samples shares its rise equally among the sessions active at the later sample,
-so the tally of one kind, or one kind and model, usually holds a fraction of a point.
-Every tally was floored at one point before it became a rate,
-so a key with a 0.05-point share over twenty minutes rated at 3 points an hour.
-A dozen such keys active together summed to a burn of 36 points an hour, though their shares came to 1.8 points an hour.
-Now a kind's or a kind and model's key rates at its own share over its active time.
-A key whose sessions saw no rise gives no rate of its own, and the next key, ending at the whole account, decides.
-Only the whole account's rate keeps the one-point bound:
-there it means what it says, that the window never ticked while the account's sessions ran.
-The regression rows in `TestMeasureRates` pin both cases.
-One session's half of a one-point rise over an hour now rates at 0.5 points an hour, where the floor gave 1.
-A key that saw no rise for half an hour now takes the account's 1 point an hour, where the floor gave 2.
-
-**Admission checks the five-hour window only.**
-The seven-day window refuses no session; it still weighs in the pick's order through `weekly_spend`,
-and every view still shows its forecast.
-The five-hour window is held to a new machine key, `claude.pacing.five_hour_target`, 95 by default,
-so admission keeps an account as close to its five-hour limit as it can without reaching it.
-A forecast at the target admits, and one past it refuses.
-The pick's factors, `weekly_spend` and `window_room`, pace to the same target.
-
-`claude.pacing.target` is retired.
-A machine file that still sets it loads, and the key reads as absent.
+- Only the five-hour window's forecast is held to a target.
+  A session is refused when the five-hour forecast with it passes the new `claude.pacing.five_hour_target`, 95 % by default,
+  so an account runs as near its five-hour limit as it can without reaching it.
+  A usage limit's block and the fallback cap refuse as before.
+- The seven-day forecast refuses no session.
+  A seven-day window already at its limit does still refuse, until its reset.
+  In the pick order, an account refusing for that reason ranks after the other refusing accounts, whatever its weighted total.
+  The week otherwise weighs only through `claude.pacing.weights.weekly_spend`.
+- The burn measurement no longer overcounts a quiet key.
+  The burn reported on account A was over 20 points an hour, where A had used 22 % in about 19 hours.
+  The overcount fixed here was not compared against that account's usage, and may not explain all of it.
+  Before, a key whose sessions saw no rise was rated at one point over its active time,
+  and a kind's share of a rise was raised to one point, so shares summed past the account's real rise.
+  Now a kind, or a kind and model, with no rise gives no rate, and the next key gives it;
+  a smaller key's share counts as it is.
+  A key active long enough whose sessions saw no rise caps the next key's rate at one point over its own active time.
+  The account's own rate still counts a rise under one point as one.
+- `claude.pacing.target` is retired and reads as absent.
+  A machine file that still holds it gets a warning in the log, once per file per process, and a warning row in the account overview,
+  both naming `lym config claude --layer machine --unset pacing.target` and the command that sets `pacing.five_hour_target`.
+  `readMachineAccountKeys` became `readMachineRetiredKeys` to read the pacing key beside the retired account keys.
+- `docs/reference/claude-accounts.md`, `docs/overview.md`, the `claudeengine` package doc and `template.yaml` describe the new rule.
+  The `template.yaml` comment on `horizon` no longer says the seven-day window refuses within it.
 
 ## Design decisions
 
-- **A new key, not a renamed one.** The old target held every window, and its default sat far from the limit.
-  Every `claude.pacing` key is a machine key, and nothing rewrites the machine layer,
-  so a move table could not carry a value there anyway.
-  Retiring the old key keeps a machine file that sets it loadable.
-- **95 as the default.** It leaves room for the forecast's error at the five-hour limit while running close to it.
-  The setting takes any value above 0 and at most 100.
-- **An account whose plan reports no five-hour window** is refused only by a usage limit or, while no rate is measured, by the fallback cap.
-  The rule that a window the account never reported never binds is unchanged.
+- The five-hour target is its own setting rather than a lowered `target`, so no window shares a threshold with another.
+  The retired key is not mapped onto it: its value was chosen to hold every window, 85 % by default,
+  and would pull the five-hour window away from its limit.
+- The seven-day forecast refuses nothing, yet a full week still refuses:
+  an account with no week left has no room, and admitting onto it would only run into the usage limit.
+- A window the account's plan lacks never refuses.
 
-## Tests
+## To check by hand
 
-- `TestMeasureRates` gains the two regression rows above.
-- `TestAccountForecast_Refusal` gains a seven-day forecast of 110 % that admits, a five-hour forecast at the target that admits,
-  and moves the no-rate refusal to 96 %.
-- The pick, reservation and account-view tests that relied on a 95 % or 90 % five-hour use, or a full seven-day window, to refuse
-  now use a use past the new target in the five-hour window, and the one total that the target feeds moves from 90 to 110.
-
-## Docs
-
-`docs/reference/claude-accounts.md`, `docs/overview.md`, the package doc and the template's comments describe the new rule and setting.
+- No run against live accounts was made, and the reported burn on account A was not compared with its real usage.
+  Check on a machine with `beam.account: auto` that a day with a low weekly use now admits released tasks,
+  and that the measured five-hour burn on an account reads near its real rise.
+- `forecast.go`, `accountreserve.go`: a seven-day window at its limit refuses admission, and with it a reservation.
+  Check that this is the intended reach of the refusal, and that an account whose reset has passed reads fresh and admits.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** claude
+**Door:** one-way
+**Blast radius:** claudeengine
