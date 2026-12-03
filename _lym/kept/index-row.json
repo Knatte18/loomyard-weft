@@ -1,0 +1,17 @@
+{
+  "slug": "arbiter-verbs-refused-no-hold",
+  "handle": "T2",
+  "title": "Arbiter circling verbs are refused: no attempt holds the stop",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "895a67e2a3006ade76db9643cdb2f0067d90b551",
+  "landing_time": "2026-12-03T12:17:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
