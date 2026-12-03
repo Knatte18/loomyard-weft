@@ -1,0 +1,16 @@
+{
+  "slug": "farm-resume-driver-live",
+  "handle": "T1",
+  "title": "Farm: loom resume misses the driver that start spawned",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "be62fa29e6af1b65772fb7753384cb63d5b1adbe",
+  "landing_time": "2026-12-03T10:49:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
