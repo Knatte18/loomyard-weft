@@ -1,62 +1,44 @@
-# Reconcile walk renames older account values to letters
+# hubreconcile: rename legacy account values to letters in the walk
 
-Account settings now take `auto` or a hub letter.
-An older build wrote `default` and account numbers, which still load:
-`default` reads as `auto`, and a number from 1 to 26 reads as the letter at that position.
-This change makes `hubreconcile`'s walk rewrite those stored values so they say what they mean.
+An older build's `default` and account numbers from 1 to 26 still load, but stay stored in their old form.
+`hubreconcile`'s walk now rewrites them to what they read as, on every walk and with no marker:
+`default` becomes `auto`, and a number becomes the letter at that position (1 is `A`).
+A number above 26 has no letter: it is refused wherever it is used, and the walk leaves it as it is.
 
-## What the walk does
+The rename covers:
 
-The rename runs on every walk with no marker, through the value-rename step that already renames retired `beam.pull_request` and `beam.autonomy` values:
+- `beam.account` and `beam.task_account` in each walked worktree's own `beam.yaml`,
+  committed with that worktree's reconcile;
+- the `account` field of every board entry, with or without `run_settings`,
+  in the same board write as the `run_settings` carry.
 
-- **Worktree `beam.yaml`.**
-  Each walked worktree's own tracked `beam.yaml` has `beam.account` and `beam.task_account` renamed:
-  `default` becomes `auto`, and a number from 1 to 26 (a YAML integer or text) becomes its letter.
-  The file is committed with that worktree's reconcile, as the other renames are.
-- **Board entries.**
-  Every entry's `account` field is renamed the same way, in the same board write as the `run_settings` carry.
-  `boardengine.RewriteRunSettings` became `RewriteEntrySettings`:
-  it hands over each entry's `run_settings` and `account` together,
-  and visits an entry that holds only an `account` field, which the old function passed over.
-- **The hub's letter list.**
-  On a hub that sets `claude.account_letters`, the hub-wide write first adds every letter those renames will write that the list lacks.
-  It reads the letters from the board's entries and each listed worktree's own `beam.yaml`,
-  and commits the widened list with the hub-wide commit, so it lands before any entry or worktree is renamed to that letter.
-- **Held renames.**
-  A rename whose letter the list still lacks stays as it is.
-  This happens when the hub-wide write is skipped, for example while the board's remote is unreachable.
-  The legacy value keeps loading as before, and the walk reports itself skipped,
-  so the build stamp stays stale and a later walk retries.
-  A number above 26 has no letter and is never renamed.
-
-No machine file is read or written: `claude.account_numbers` and the local `beam.yaml` layer are untouched.
+No machine file is read or written for the rename.
+The reconcile notice mailed to the orch names the renamed values.
 
 ## Design decisions
 
-- The rename helpers live in `dobbyengine` (`accountrename.go`):
-  `RenameEntryAccount`, `RenamedAccountLetters` and the `AccountLetterList` type.
-  `RenameWorktreeValues` takes the hub's list and reports `held`.
-  `hubreconcile` reads and widens the list through `configengine`, using the `claude` module's spec from `configreg`,
-  since it may not reach the Claude engine directly.
-  It now imports `beamsetting` and `yamlengine`, and its import allowlist says so.
-- A held rename marks the walk skipped instead of waiting for the next build.
-  The next walk's hub-wide step then sees the value and adds its letter, so the walk converges.
-- The rename line reuses the existing retired-value wording, for example
-  `only-account beam.account: 2 is retired; it now reads B, which keeps what it meant`.
-- `PATTERN-config-layers`' background now says that the value-rename step covers account values and their letter list.
-
-## Tests
-
-- `dobbyengine`: `TestRenameWorktreeValues` gains rows for a number and `default`, a number written as text,
-  a number held by a list that lacks its letter, and a number above 26 left alone.
-  `TestRenameEntryAccount` covers the entry field's forms.
-- `hubreconcile` (tier 1): `TestEnsure_RenamesLegacyAccountValuesToListedLetters` walks a hub listing only `A` twice.
-  The first walk cannot reach the board's remote: it renames `default` but holds each number, and leaves the stamp absent.
-  The second walk adds `B` and `C` in a board commit that is already at `HEAD` when the prime commits its rename to `C`.
-  It renames both entries, one of which has no `run_settings`, and both worktrees' files,
-  and leaves the machine file byte for byte as it was.
+- On a hub that sets `claude.account_letters`, the hub-wide step first adds each letter the renames will write
+  and the list lacks to the board's `claude.yaml`, and commits it before any rename to that letter.
+  A hub with no list is left without one.
+- A number is held, and keeps loading as before, while the list lacks its letter.
+  Every number is also held while the board's `claude.yaml` has any uncommitted change,
+  since the list on disk may differ from the one other machines read.
+  Holding a number does not hold `default`, which is still renamed to `auto`.
+  A held number leaves the build stamp stale, so a later walk retries it.
+- A skipped hub-wide step leaves every board entry untouched, `default` included.
+  Walked worktrees' `beam.yaml` files are still renamed, except for held numbers.
+- A `claude.account_letters` value that is not a list of text is refused, naming the file and the command that sets it.
+- `boardengine.RewriteRunSettings` is now `RewriteEntrySettings`:
+  it hands the callback an `EntrySettings` holding both `run_settings` and `account`,
+  and visits every entry that holds either.
+- `fabricengine.Bolt` gains `FileUncommitted`, which backs the uncommitted-list check.
+- `PATTERN-config-layers` and the `hubreconcile` and `dobbyengine` package docs describe the rename.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** reconcile
+**Blast radius:** hub
+
+The walk rewrites stored values in `board.json`, worktree `beam.yaml` files and possibly the hub's letter list,
+and reverting this commit does not restore them.
+An older build on another machine refuses a lettered account until it is updated.
