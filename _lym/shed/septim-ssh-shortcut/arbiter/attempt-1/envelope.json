@@ -1,0 +1,14 @@
+{
+  "verdict": "hand-on",
+  "reason": "The review escalated round 1 at cause budget. Its one open BLOCKING ledger entry is ssh-waits-log-no-teardown (F7). The bouncer raised it from MEDIUM because it cites PATTERN-child-processes. The fixer report does not defer it, so accept is closed and continue is open. The budget rules therefore call for `lym loom circling continue septim-ssh-shortcut`. Under full autonomy, accepting with a BLOCKING entry open is barred anyway.\nThe fix for F7 is in place. In internal/gatecli/farmssh.go, line 103 logs \"gate farm: ssh -G ended\" at Debug after cmd.Output(). Line 316 logs \"gate farm: the SSH start ended\" at Info after cmd.Run(), with the destination, the exit code and err. ExitCode is safe on a nil ProcessState. round-1-verification.md marks the entry closed. The bouncer still left it open (its trace shows open=[ssh-waits-log-no-teardown]), so another round should close it.\nThe continue verb refused me:\n{\"error\":\"loom: circling continue: the caller is the run's arbiter, but no arbiter attempt holds the stop at Code-Bouncer, so the run's parent holds it; way forward: hand the stop on in your verdict, quoting this refusal\",\"ok\":false}\nI recorded no decision and made no commit.",
+  "question": "Review segment Code-Bouncer of septim-ssh-shortcut is awaiting at round 1 with cause budget. The one open BLOCKING entry is ssh-waits-log-no-teardown (F7). The fix in place answers it: farmssh.go:103 and farmssh.go:316 log the teardown of both ssh waits, and round-1-verification.md marks the entry closed. The fixer deferred no BLOCKING finding, the live gate is green and every input was read. Accept is closed and continue is open, so the budget rules call for a continue.\nMy `lym loom circling continue septim-ssh-shortcut` was refused because no arbiter attempt holds the stop at Code-Bouncer.\nWill you run `lym loom circling continue septim-ssh-shortcut` and then `lym loom resume` in the task worktree, so round 2 can confirm F7 closed? The recorded circling decision was withdrawn, since the budget rules do not leave it open; record your own with `lym loom circling`.",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue septim-ssh-shortcut   (refused, quoted in reason)"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/septim-ssh-shortcut/_lym/shed/septim-ssh-shortcut/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/septim-ssh-shortcut/_lym/shed/septim-ssh-shortcut/arbiter/attempt-1/verdict.yaml",
+  "relaunch": ""
+}
