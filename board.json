@@ -228,6 +228,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission`'s board body carried an operator decision (2026-12-02):\na later launch in a run that no account admits is not started, but waits for account room, shown in the overview.\nThe run's decision record did not carry it (D9 and D10's Bound say the opposite), and the change does not build it:\nonly dobby's run start is held, and a later fresh auto launch inside a run goes ahead on the order's fallback account.\n\n## Idea\n\nHold a fresh auto launch inside a run while no account admits it, as dobby holds a run start,\nand show that wait in the account overview beside dobby's \"waits on account room\".\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-03T07:23:50Z",
       "revised": "2026-12-03T17:52:22Z",
       "released": "2026-12-03T17:52:22Z"
@@ -349,6 +350,28 @@
       "created": "2026-12-03T16:19:34Z",
       "revised": "2026-12-03T16:19:34Z",
       "project": "farm-dotnet-proof"
+    },
+    {
+      "id": 2252,
+      "handle": "B1",
+      "slug": "tmux-record-host-local",
+      "title": "A tmux recording run without --host local fails with a misleading no-such-file error",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "testkit",
+        "gate",
+        "farm"
+      ],
+      "issues": [
+        388
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #388](https://github.com/Knatte18/loomyard/issues/388).\n\nA reed code-review fixer re-recorded the tmux sessions with the record command named in `internal/testkit/tmuxrec/recordings_realtmux_test.go`.\nThat command carries no `--host local`.\nRun as written, every scenario failed to save with `no such file or directory` for a directory that exists on the local machine.\nThe run's temp paths suggest it went to the farm, where the worktree path is absent.\nWith `--host local` added, the same command wrote all the recordings.\n\nThis is abnormal: nothing in the failure says the run left the machine, so the agent had to infer the cause.\nFix both: make the documented record command carry `--host local` (or default to local when the worktree path is not on the farm), and make the save failure name the host the run executed on.\n\nProvenance: task `reed-button-and-broad-tests`, note `burler-code-r1.md`.",
+      "created": "2026-12-03T17:52:32Z",
+      "revised": "2026-12-03T17:52:32Z"
     }
   ],
   "prime_owner": "neve",
