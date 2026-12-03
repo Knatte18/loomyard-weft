@@ -1,0 +1,16 @@
+{
+  "slug": "review-catch-count",
+  "handle": "T17",
+  "title": "Study: what review rounds and gates caught before landing, and the bugs that escaped",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c75859af9e255b1c9187ba7a3bb97fd7c6160ab0",
+  "landing_time": "2026-12-03T11:56:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
