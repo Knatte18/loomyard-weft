@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -193,6 +193,54 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-dotnet-nuget-fixture/_lym/reviews/code/round-2-review.md",
+      "at": "2026-12-03T14:56:14Z",
+      "started_at": "2026-12-03T14:40:22Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-03T14:53:28.619956882Z",
+          "end": "2026-12-03T14:53:28.654248967Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-03T14:54:27.761363658Z",
+          "end": "2026-12-03T14:54:27.794700927Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-03T14:53:28.796667816Z",
+          "end": "2026-12-03T14:53:29.223885061Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-03T14:53:30.063327983Z",
+          "end": "2026-12-03T14:54:27.366570835Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-03T14:54:27.88492009Z",
+          "end": "2026-12-03T14:56:11.807923045Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-03T14:56:12.899676484Z",
+          "end": "2026-12-03T14:56:12.90022499Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer"
     }
   ],
   "product": {
