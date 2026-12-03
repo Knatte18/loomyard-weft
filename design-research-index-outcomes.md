@@ -1,6 +1,6 @@
 # Research index and reports state what came of each study
 
-`research-index-outcomes` · Task · enhancement, docs · starting · Worktree-Create
+`research-index-outcomes` · Task · enhancement, docs · starting · Seed-Child
 
 ## Seen (2026-12-03)
 
