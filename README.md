@@ -19,7 +19,7 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 42% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 56% |
-| `B [2]` | 5h 32% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 100% · 7d 29% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 46% |
+| `B [2]` | 5h 32% used, resets Dec 3 17:30 UTC, read 0m ago, forecast 98% · 7d 29% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 45% |
 | Fresh session's account | `A [1]`: admits the session; total 0.41: weekly_spend 0.41 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -62,7 +62,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **One run's detached HEAD stops the dobby's catch-up for the hub** | [`dobby-catchup-detached-head`](design-dobby-catchup-detached-head.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2h<br>1h | dobby, fabric |
-| T8 | **Instructions: under full autonomy the orch releases bug fixes itself; timed gate calls pin a host** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2h<br>1h | orch, dobby, board, stencil |
+| T8 | **Instructions: under full autonomy the orch releases bug fixes itself; timed gate calls pin a host** | [`full-auto-orch-releases`](design-full-auto-orch-releases.md) | darn | Code-Bouncer | neve | `A [1]` | 2h<br>1h | orch, dobby, board, stencil |
 | T12 | **Shuttle: stop typing /color, and the rm guard judges only the rm arguments** | [`drop-session-color`](design-drop-session-color.md) | darn | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | shuttle, orch |
 | T18 | **Fixes: gate test in a plain worktree, slow report landed, drift judge guard, lost local config overrides** | [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>1h | gate, report, drift, config |
 
@@ -132,7 +132,7 @@ Owner `neve`
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 7h<br>6h | board, testkit |
 | E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 5h<br>5h | claude |
-| E5 |  | **Tier0 table tests for the landing batch rules**<br>• The landing batch take, judge and bisect rules are reached only by loomcli tier1 flows | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) |  |  | 27m<br>13m | landing |
+| E5 |  | **Tier0 table tests for the landing batch rules**<br>• The landing batch take, judge and bisect rules are reached only by loomcli tier1 flows | [`landingshed-batch-rule-tests`](design-landingshed-batch-rule-tests.md) |  |  | 27m<br>14m | landing |
 
 ### Features (1)
 
