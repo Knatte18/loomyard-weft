@@ -19,8 +19,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 33% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 72% |
-| `B [2]` | 5h 74% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 96% · 7d 22% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 43% |
-| Fresh session's account | `A [1]`: admits the session; total 0.46: weekly_spend 0.46 × 1, window_room 0 × 1 |
+| `B [2]` | 5h 74% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 91% · 7d 22% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 38% |
+| Fresh session's account | `B [2]`: admits the session; total 0.76: weekly_spend 0.53 × 1, window_room 0.24 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -127,10 +127,10 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Timing report splits review out of the implementer phase**<br>• lym report timing counts review, description and waiting batches as implementer time | [`timing-report-implementer-split`](design-timing-report-implementer-split.md) | darn | Code-Burler-Review | neve | `A [1]` | 2h<br>43m | report |
+| T12 | **Timing report splits review out of the implementer phase**<br>• lym report timing counts review, description and waiting batches as implementer time | [`timing-report-implementer-split`](design-timing-report-implementer-split.md) | darn | Code-Burler-Review | neve | `B [2]` | 2h<br>43m | report |
 | T15 | **Cap production file length with a ratchet and split the longest files**<br>• 41 production files pass 1000 lines; a pattern check stops growth and the longest are split | [`production-file-size-cap`](design-production-file-size-cap.md) | darn | landing · Finalize | neve | `A [1]` | 1h<br>43m | pattern |
 | T17 | **Study: what review rounds and gates caught before landing, and the bugs that escaped** | [`review-catch-count`](design-review-catch-count.md) | darn · docs | Darn-Write | neve | `A [1]` | 39m<br>39m | burler, gate, docs |
-| T18 | **Study: one-shot agent against LoomYard on three landed tasks** | [`one-shot-comparison`](design-one-shot-comparison.md) | darn · docs | starting · Worktree-Create | neve |  | 39m<br>39m | docs |
+| T18 | **Study: one-shot agent against LoomYard on three landed tasks** | [`one-shot-comparison`](design-one-shot-comparison.md) | darn · docs | starting · Seed-Child | neve |  | 39m<br>39m | docs |
 
 ### Layer A (1)
 

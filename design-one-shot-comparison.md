@@ -1,6 +1,6 @@
 # Study: one-shot agent against LoomYard on three landed tasks
 
-`one-shot-comparison` · Task · research, docs · starting · Worktree-Create
+`one-shot-comparison` · Task · research, docs · starting · Seed-Child
 
 ## Why
 
