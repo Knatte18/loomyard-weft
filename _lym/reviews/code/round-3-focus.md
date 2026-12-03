@@ -1,0 +1,8 @@
+---
+round: 3
+focus:
+  - "Local override survival at run start: in internal/battenshed/seamchild.go writeRunSettings and its wiring in internal/battencli/wire.go (WriteLocalOverride), does a <module>.local.yaml that an operator wrote during worktree creation keep its keys when the prepared run settings name that module, on a first Call and on a later one? If the fix merges keys or refuses `lym config <module> --layer local --set`, check what a later Call removes, and whether internal/battenshed/doc.go, internal/battenshed/deps.go and the #378 section of _lym/landing/summary.md state what the code does."
+  - "Drift change window: in internal/driftengine/verify.go, trace a resume over an open session with a kept snapshot through settleOpenSession, changedSince, recordGuardHalt and changeTime. When the guard check names changes and a file is then written while no judge runs, which window and which author does the next re-step report? Check that a halt recorded while a judge is live is still worded correctly, that the tests reach the path through the pass itself, and that the doc comments and internal/driftengine/doc.go match."
+  - "`lym report landed` time per call: internal/reportengine/landed.go ListLanded, commit c32adf69 and the #380 section of _lym/landing/summary.md. Does each claim of a time cut carry before and after figures from the current code, or say that the time was not measured, and does the decision record carry an added entry ruling on it?"
+  - "Kept ask records: does the doc comment of keptAsksDir in internal/driftengine/judgesnapshot.go state the condition under which internal/burlerengine's updateParentAsks and seedParentAsks rebuild the live ask record and rewrite the live reports from the kept copies?"
+---
