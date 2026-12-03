@@ -584,6 +584,12 @@ Rationale: a background that says no lym process subreaps, or that a hub's repos
 - Cortex XDR lists no kernel from 7.1 for Ubuntu 26.04, and Landlock under it is unmeasured; OSL-1046 runs no area until it has an ABI 9 kernel IT accepts (D15).
 - An area process can reach any pseudo-terminal of the user (D6, D16).
 
+<!-- lym:carry-over Plan-Review -->
+- Plan-Review, round 3: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/plan/round-3-review.md; fixer report: _lym/reviews/plan/round-3-fixer-report.md.
+  - creel-spawn-refusal-reachable (class consistency, severity MEDIUM, open in rounds 1, 2, 3)
+<!-- /lym:carry-over Plan-Review -->
+
 ## Acceptance criteria
 
 - D1, D3: on a kernel with Landlock ABI 9, `lym area start` boots the hub's tmux server so that a pane process carries the Landlock domain and D4's filter, and every thread of it shows `NoNewPrivs: 1`; `lym area exec` run alone refuses without a supervisor's socket pair (`tier2`).
