@@ -234,3 +234,4 @@
 {"time":"2026-12-03T17:00:34.177388018Z","id":"1fb3803d4c8e6510","machine":"neve","actor":"tackler","slug":"lookupwindowplacement-dead","kind":"settle","what":"driver spawn at blocked of Worktree-Create: tackler spawned, to attempt-1","why":""}
 {"time":"2026-12-03T17:00:34.19659073Z","id":"16162e7fa1634824","machine":"neve","actor":"tackler","slug":"lookupwindowplacement-dead","kind":"settle","what":"driver restep at blocked of Worktree-Create: tackler resume, to Worktree-Create","why":""}
 {"time":"2026-12-03T17:08:49.526642862Z","id":"a0f102a4c6b9f5d1","machine":"neve","actor":"operator","handle":"T1","slug":"lookupwindowplacement-dead","kind":"board-write","what":"removed T1 lookupwindowplacement-dead","why":""}
+{"time":"2026-12-03T17:08:50.621872409Z","id":"84380f715d26fedb","machine":"neve","actor":"ly:DOBBY","slug":"lookupwindowplacement-dead","kind":"landing","what":"lookupwindowplacement-dead: landed as 846822075d19","why":""}
