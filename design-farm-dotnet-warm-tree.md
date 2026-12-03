@@ -2,6 +2,8 @@
 
 `farm-dotnet-warm-tree` · Note · enhancement, farm, dotnet
 
+Depends on: [`farm-dotnet-exec-denied`](design-farm-dotnet-exec-denied.md), [`farm-host-silent-local`](design-farm-host-silent-local.md)
+
 ## Idea
 
 The farm keeps one working tree per hub, with its `obj/` and `bin/` directories, so a .NET tier run builds incrementally instead of from scratch.

@@ -275,12 +275,15 @@
         "dotnet"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "farm-dotnet-exec-denied",
+        "farm-host-silent-local"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Idea\n\nThe farm keeps one working tree per hub, with its `obj/` and `bin/` directories, so a .NET tier run builds incrementally instead of from scratch.\n\n## Why it is apart\n\n`farm-language-seam` split it off: it is a performance step independent of correctness,\nand it touches the run-directory lifecycle and the tree store, the riskiest farm code.\nThe seam has landed (`17b00ba3a`).\nMeasure a cold .NET tier run on the farm first, and build this only if the build time dominates.\n",
       "created": "2026-12-03T11:08:43Z",
-      "revised": "2026-12-03T14:07:54Z",
+      "revised": "2026-12-03T16:19:35Z",
       "project": "farm-dotnet-proof"
     },
     {
@@ -454,6 +457,26 @@
       "body": "## Seen (2026-12-03, farm-dotnet-live-trial)\n\n`lym gate test --tier 0 --host farm` in the lym-csharp hub ran on the caller's machine.\n`farmRoute` in `internal/gatecli/farmroute.go` keeps every tier with `shared_build` off the farm, and `--host farm` does not override that.\nThe gate printed nothing to say the call stayed local, and the run records carry no host.\n\n## Idea\n\nRefuse `--host farm` on a tier the farm cannot take, naming the reason, or at least print that the run stays local and why.\nWeigh whether a shared build could run on the farm for a .NET hub, whose tiers all share one build today.",
       "created": "2026-12-03T15:56:51Z",
       "revised": "2026-12-03T15:56:51Z"
+    },
+    {
+      "id": 2251,
+      "handle": "B3",
+      "slug": "farm-dotnet-exec-denied",
+      "title": "dotnet does not start on the farm: Permission denied",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "dotnet"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A .NET tier on the farm exits 127 with sh: dotnet: Permission denied",
+      "body": "## Seen (2026-12-03, farm-dotnet-live-trial, a534af435)\n\nA self-building .NET tier of the lym-csharp hub, sent to Septim's farm, ended at once with exit 127 and `sh: 1: dotnet: Permission denied`, cold and warm alike.\nThe tree and the NuGet packages arrived; the failure is in starting the .NET host the hub's listener sent.\nThe report is `docs/research/farm-dotnet-live-trial.md`.\n\n## Idea\n\nFind why the runner cannot execute the sent .NET distribution, such as a lost execute bit on unpack, a noexec mount of the RAM root or the runner's filter, and fix it,\nwith a tier2 test that runs a .NET tier through a farm server.",
+      "created": "2026-12-03T16:19:34Z",
+      "revised": "2026-12-03T16:19:34Z",
+      "project": "farm-dotnet-proof"
     }
   ],
   "prime_owner": "neve",
