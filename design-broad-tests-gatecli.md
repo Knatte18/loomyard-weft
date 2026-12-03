@@ -1,6 +1,6 @@
 # gatecli: broad flow tests in place of narrow ones
 
-`broad-tests-gatecli` · Task · enhancement, gate, testkit · starting · Worktree-Create
+`broad-tests-gatecli` · Task · enhancement, gate, testkit · starting · Seed-Child
 
 ## Why
 
