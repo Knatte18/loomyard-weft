@@ -1,6 +1,6 @@
 # Issue-read tests drop their hand-written GitHub servers
 
-`intake-github-stand-ins` · Task · enhancement, board, testkit · running · Code-Burler-Fix
+`intake-github-stand-ins` · Task · enhancement, board, testkit · running · Code-Bouncer
 
 ## Seen (2026-12-02)
 
