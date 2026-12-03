@@ -807,7 +807,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`account-pick-admission`'s fixer, fixing finding F1 (a session resumed under auto names no run directory, and `Runner.start`'s orphan sweep can remove the recorded run directory before Prepare runs),\nfound the same resume-without-run-dir defect in `internal/orchcli/start.go` `resumeOrch`, outside that review's findings.\n\n## Idea\n\nGive the orch's resume the same fix F1 gets: resume names the run directory it reattaches to, and the orphan sweep keeps it.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-Window",
       "created": "2026-12-03T07:09:31Z",
       "revised": "2026-12-03T07:14:51Z",
       "released": "2026-12-03T07:14:56Z",
