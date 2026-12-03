@@ -22,6 +22,12 @@ and tests `unrecordedOpenIssues` and `bugNotes` over a board written through boa
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): This task builds the board half only; the GitHub half waits for the network tier
+
+Decision: This run tests beamcli's unrecordedOpenIssues filter and bugNotes over a board written through boardengine's writer, and moves the dobbyengine intake seam tests onto the real beamcli wiring wherever the seam is not GitHub. It adds no tier, no real-GitHub test and leaves trustServer in hubissues_test.go and boardcli's fakeInbox in place. The GitHub half (tier choice, test repository and token, whether the hand-written servers go) is filed as its own note, waiting on prreview-real-github-test.
+
+Rationale: The network tier the record names does not exist on main and prreview-real-github-test, which adds it, is still in Darn-Write; adding it here would clash with that run's gate.yaml and Finalize changes, and the test repository and token question needs the operator.
+
 ## Constraints
 
 ## Auto-mode assumptions
