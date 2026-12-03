@@ -64,3 +64,4 @@
 {"time":"2026-12-03T13:39:04.582009901Z","id":"d0cff6130450e9dd","machine":"neve","actor":"ly:orch","handle":"T5","slug":"dobby-catchup-detached-head","kind":"intake-import","what":"folded issue #376 into T5 dobby-catchup-detached-head","why":""}
 {"time":"2026-12-03T13:39:09.002114404Z","id":"5b51d50d623c1332","machine":"neve","actor":"ly:orch","handle":"T6","slug":"batten-notice-strandless-arbiter","kind":"intake-import","what":"folded issue #377 into T6 batten-notice-strandless-arbiter","why":""}
 {"time":"2026-12-03T13:39:13.813393945Z","id":"1a9644b53d22749c","machine":"neve","actor":"ly:orch","handle":"T8","slug":"full-auto-orch-releases","kind":"intake-import","what":"folded issue #375 into T8 full-auto-orch-releases","why":""}
+{"time":"2026-12-03T13:39:18.165368174Z","id":"5646f994f86f6e90","machine":"neve","actor":"ly:orch","handle":"T12","slug":"drop-session-color","kind":"intake-import","what":"folded issue #381 into T12 drop-session-color","why":""}
