@@ -1,0 +1,18 @@
+{
+  "slug": "septim-ssh-shortcut",
+  "handle": "T1",
+  "title": "One script on Septim, and lym on Neve starts the farm over SSH",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1021f40a8e442582f92ba22466d3e9ad3f1c91f6",
+  "landing_time": "2026-12-03T09:36:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
