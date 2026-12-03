@@ -1,6 +1,6 @@
 # Full autonomy: the orch releases every buildable note, not only triaged bugs
 
-`full-auto-releases-all-notes` · Task · enhancement, docs · running · Code-Bouncer
+`full-auto-releases-all-notes` · Task · enhancement, docs · halted · Code-Bouncer
 
 ## Seen (2026-12-03, operator)
 
