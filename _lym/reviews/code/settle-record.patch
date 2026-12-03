@@ -1,0 +1,300 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index c97274f81..669853936 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -26,7 +26,7 @@ var fileLengthRoots = []string{"internal", "cmd"}
+ // and the entry goes once the file is at or under the cap, or the file is gone.
+ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1223,
+-	"internal/battencli/wire.go":              1824,
++	"internal/battencli/wire.go":              1790,
+ 	"internal/battenshed/innerrun.go":         1275,
+ 	"internal/beamcli/cli.go":                 1060,
+ 	"internal/beamcli/dobbydeps.go":           1598,
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 02312b095..5282e5edc 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -172,7 +172,10 @@
+ //
+ // The Inner-Run row's state-changed notice is held while the child's arbiter is live:
+ // the row reads the child's in-flight arbiter marker against the pair's reed directory.
+-// Its strand revive ends the pair's dead arbiter strands through shuttle's stop verb before reed's resume, so an arbiter strand is never relaunched and its attempt reads as hand-on;
++// A marker that names no strand yet, because its agent is still starting, reads as live without that read,
++// and its deadline still bounds the hold.
++// The row's strand revive ends the pair's dead arbiter strands through shuttle's stop verb before reed's resume,
++// so an arbiter strand is never relaunched and its attempt reads as hand-on;
+ // a live arbiter strand is left to finish.
+ package battencli
+ 
+diff --git a/internal/battencli/inflight.go b/internal/battencli/inflight.go
+new file mode 100644
+index 000000000..97e403602
+--- /dev/null
++++ b/internal/battencli/inflight.go
+@@ -0,0 +1,51 @@
++// inflight.go reads a child's in-flight arbiter and tackler markers against its pair's reed directory.
++// The batten notice hold uses them to wait on an agent still settling the child's stop.
++
++package battencli
++
++import (
++	"github.com/Knatte18/loomyard/internal/battenshed"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
++)
++
++// arbiterInFlightFrom reads the child's in-flight arbiter marker through readMarker and reports its deadline.
++// Alive is true when a live row of the pair's reed directory carries the marker's strand guid.
++// A marker with no strand guid also reads alive, without reading the directory:
++// it is written before the agent starts and gets its strand only once the start returns.
++// An absent task worktree and an absent marker are not found;
++// a marker read error and a directory read error are returned unchanged.
++// A directory with no live row, as with no reed session, reads as not alive.
++func arbiterInFlightFrom(present bool, readMarker func() (loomengine.ArbiterMarker, bool, error), directory func() ([]reedengine.DirectoryRow, error)) (battenshed.ChildArbiter, bool, error) {
++	if !present {
++		return battenshed.ChildArbiter{}, false, nil
++	}
++	marker, found, err := readMarker()
++	if err != nil || !found {
++		return battenshed.ChildArbiter{}, false, err
++	}
++	if marker.StrandGUID == "" {
++		return battenshed.ChildArbiter{Deadline: marker.Deadline, Alive: true}, true, nil
++	}
++	rows, err := directory()
++	if err != nil {
++		return battenshed.ChildArbiter{}, false, err
++	}
++	for _, row := range rows {
++		if row.Live && row.GUID == marker.StrandGUID {
++			return battenshed.ChildArbiter{Deadline: marker.Deadline, Alive: true}, true, nil
++		}
++	}
++	return battenshed.ChildArbiter{Deadline: marker.Deadline}, true, nil
++}
++
++// readTacklerAsArbiterMarker reads the tackler marker at path as an arbiter marker of its attempt, strand and deadline.
++// One reader then serves both in-flight seams.
++func readTacklerAsArbiterMarker(path string) (loomengine.ArbiterMarker, bool, error) {
++	marker, found, err := sheddriver.ReadTacklerMarker(path)
++	if err != nil || !found {
++		return loomengine.ArbiterMarker{}, false, err
++	}
++	return loomengine.ArbiterMarker{Attempt: marker.Attempt, StrandGUID: marker.StrandGUID, Deadline: marker.Deadline}, true, nil
++}
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 80efd0d95..673a6750b 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -150,31 +150,6 @@ func driverStrandFrom(present bool, directory func() ([]reedengine.DirectoryRow,
+ 	return battenshed.ChildDriverNone, nil
+ }
+ 
+-// arbiterInFlightFrom reads the child's in-flight arbiter marker through readMarker and reports its deadline.
+-// Alive is true only when a live row of the pair's reed directory carries the marker's strand guid.
+-// An absent task worktree and an absent marker are not found;
+-// a marker read error and a directory read error are returned unchanged.
+-// A directory with no live row, as with no reed session, reads as not alive.
+-func arbiterInFlightFrom(present bool, readMarker func() (loomengine.ArbiterMarker, bool, error), directory func() ([]reedengine.DirectoryRow, error)) (battenshed.ChildArbiter, bool, error) {
+-	if !present {
+-		return battenshed.ChildArbiter{}, false, nil
+-	}
+-	marker, found, err := readMarker()
+-	if err != nil || !found {
+-		return battenshed.ChildArbiter{}, false, err
+-	}
+-	rows, err := directory()
+-	if err != nil {
+-		return battenshed.ChildArbiter{}, false, err
+-	}
+-	for _, row := range rows {
+-		if row.Live && row.GUID == marker.StrandGUID {
+-			return battenshed.ChildArbiter{Deadline: marker.Deadline, Alive: true}, true, nil
+-		}
+-	}
+-	return battenshed.ChildArbiter{Deadline: marker.Deadline}, true, nil
+-}
+-
+ // stopDeadArbiterStrands calls stop with the guid of every arbiter row that is not live, and returns the first error.
+ // A live arbiter row is left alone: it keeps working, and its verdict waits for the revived driver.
+ func stopDeadArbiterStrands(rows []reedengine.DirectoryRow, stop func(guid string) error) error {
+@@ -918,15 +893,6 @@ func syncWatchedMarker(marker string, watched bool, content []byte) (bool, error
+ 	return true, nil
+ }
+ 
+-// readTacklerAsArbiterMarker reads the tackler marker at path as the arbiter marker of the same attempt, strand and deadline, so one reader serves both in-flight seams.
+-func readTacklerAsArbiterMarker(path string) (loomengine.ArbiterMarker, bool, error) {
+-	marker, found, err := sheddriver.ReadTacklerMarker(path)
+-	if err != nil || !found {
+-		return loomengine.ArbiterMarker{}, false, err
+-	}
+-	return loomengine.ArbiterMarker{Attempt: marker.Attempt, StrandGUID: marker.StrandGUID, Deadline: marker.Deadline}, true, nil
+-}
+-
+ // dirtyPathsOutsideRunRecords lists the task pair's uncommitted or untracked paths outside the run's own records directories.
+ // Each path is joined onto the task worktree, since the records side reaches it through the `_lym` junction.
+ func dirtyPathsOutsideRunRecords(taskLocation *lymcwd.Location) ([]string, error) {
+@@ -1359,7 +1325,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 					return reedengine.New(reedCfg, reedGeom, shuttleengines.EnvScrub()).Directory()
+ 				})
+ 			},
+-			// ArbiterInFlight reads the task worktree's in-flight arbiter marker against the pair's reed directory.
++			// ArbiterInFlight reads the task worktree's arbiter marker, against the pair's reed directory once it names a strand.
+ 			ArbiterInFlight: func(ctx context.Context) (battenshed.ChildArbiter, bool, error) {
+ 				present, err := taskWorktreePresent(location, slug)
+ 				if err != nil {
+diff --git a/internal/battencli/wire_test.go b/internal/battencli/wire_test.go
+index cf3b0240b..ec8ef6a47 100644
+--- a/internal/battencli/wire_test.go
++++ b/internal/battencli/wire_test.go
+@@ -186,6 +186,7 @@ func TestDriverStrandFrom(t *testing.T) {
+ // An absent task worktree and an absent marker are not found without reading further.
+ // A marker whose strand row is live reports alive with its deadline.
+ // A marker whose row is dead or missing reports not alive.
++// A marker with no strand yet reports alive with its deadline without reading the directory.
+ // A marker or directory read error is returned.
+ func TestArbiterInFlightFrom(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -228,6 +229,7 @@ func TestArbiterInFlightFrom(t *testing.T) {
+ 		{"LiveStrandRow", true, marker(held, true, nil), rows(reedengine.DirectoryRow{Name: "ly:task:arbiter", GUID: "guid-1", Live: true}), battenshed.ChildArbiter{Deadline: deadline, Alive: true}, true, nil},
+ 		{"DeadStrandRow", true, marker(held, true, nil), rows(reedengine.DirectoryRow{Name: "ly:task:arbiter", GUID: "guid-1"}), battenshed.ChildArbiter{Deadline: deadline}, true, nil},
+ 		{"StrandRowMissing", true, marker(held, true, nil), rows(reedengine.DirectoryRow{Name: "ly:task:arbiter", GUID: "guid-2", Live: true}), battenshed.ChildArbiter{Deadline: deadline}, true, nil},
++		{"StrandlessMarkerReadsAlive", true, marker(loomengine.ArbiterMarker{Attempt: 1, Deadline: deadline}, true, nil), noDirectory, battenshed.ChildArbiter{Deadline: deadline, Alive: true}, true, nil},
+ 		{"TacklerMarkerWithItsLiveStrandRow", true, tacklerMark, rows(reedengine.DirectoryRow{Name: "ly:task:tackler", GUID: "guid-1", Live: true}), battenshed.ChildArbiter{Deadline: deadline, Alive: true}, true, nil},
+ 		{"TacklerMarkerWithoutItsStrandRow", true, tacklerMark, rows(), battenshed.ChildArbiter{Deadline: deadline}, true, nil},
+ 	}
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index 420d663a9..c62a7a016 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -117,6 +117,7 @@ type ChildArbiter struct {
+ 	// Deadline is the time the arbiter's wait for its verdict ends.
+ 	Deadline time.Time
+ 	// Alive reports whether the arbiter strand the marker names is live.
++	// It is also true when the marker names no strand yet because its agent is still starting.
+ 	Alive bool
+ }
+ 
+diff --git a/internal/shedarbiter/call.go b/internal/shedarbiter/call.go
+index 7f722d5ed..93f04582f 100644
+--- a/internal/shedarbiter/call.go
++++ b/internal/shedarbiter/call.go
+@@ -239,12 +239,31 @@ func (c *Call) extendDeadline(attempt *loomengine.ArbiterAttempt, guid string, w
+ 		return true, nil
+ 	}
+ 	marker := loomengine.ArbiterMarker{Attempt: attempt.Number, StrandGUID: guid, Deadline: deadline}
+-	if err := loomengine.WriteArbiterMarker(c.deps.MarkerPath, marker); err != nil {
++	if err := c.writeMarker(marker, "deadline extended"); err != nil {
+ 		return false, err
+ 	}
+ 	return true, nil
+ }
+ 
++// writeMarker writes marker as the in-flight marker and logs the write with why,
++// so the run's log shows when the hold the settling verbs read stood, and with which strand and deadline.
++func (c *Call) writeMarker(marker loomengine.ArbiterMarker, why string) error {
++	if err := loomengine.WriteArbiterMarker(c.deps.MarkerPath, marker); err != nil {
++		return err
++	}
++	logger.Info("loom: arbiter marker written", "run", c.in.RunID, "attempt", marker.Attempt, "strand", marker.StrandGUID, "deadline", marker.Deadline, "why", why)
++	return nil
++}
++
++// removeMarker removes the in-flight marker and logs the removal with why.
++func (c *Call) removeMarker(why string) error {
++	if err := loomengine.RemoveArbiterMarker(c.deps.MarkerPath); err != nil {
++		return err
++	}
++	logger.Info("loom: arbiter marker removed", "run", c.in.RunID, "why", why)
++	return nil
++}
++
+ // settleFresh spawns a new arbiter for the stop, after the eligibility and budget checks.
+ // It renders the prompt before it records the attempt,
+ // so a render failure leaves no attempt for a later call to attach to and spends none of the spawn budget.
+@@ -325,13 +344,13 @@ func (c *Call) settleFresh(attempts []loomengine.ArbiterAttempt) (loomengine.Arb
+ 
+ 	// The marker is the hold the settling verbs read, so it stands before the agent can run its first command.
+ 	// Start returns only once the session reads as started, which can be as late as the session's end.
+-	if err := loomengine.WriteArbiterMarker(c.deps.MarkerPath, loomengine.ArbiterMarker{Attempt: number, Deadline: attempt.Deadline}); err != nil {
++	if err := c.writeMarker(loomengine.ArbiterMarker{Attempt: number, Deadline: attempt.Deadline}, "before the start"); err != nil {
+ 		return loomengine.ArbiterEnvelope{}, err
+ 	}
+ 	logger.Info("loom: arbiter spawn", "run", c.in.RunID, "attempt", number, "producer", c.status.CurrentProducer, "state", string(c.status.State), "deadline", attempt.Deadline)
+ 	run, err := c.deps.Shuttle.Start(Spec(prompt, promptInput.VerdictPath, engine, settings), VerdictGate(promptInput.VerdictPath))
+ 	if err != nil {
+-		return loomengine.ArbiterEnvelope{}, fmt.Errorf("arbiter: start the arbiter agent: %w; %s", errors.Join(err, loomengine.RemoveArbiterMarker(c.deps.MarkerPath)), wayForward(c.deps))
++		return loomengine.ArbiterEnvelope{}, fmt.Errorf("arbiter: start the arbiter agent: %w; %s", errors.Join(err, c.removeMarker("the start failed")), wayForward(c.deps))
+ 	}
+ 	attempt.StrandGUID = run.StrandGUID()
+ 	if err := c.recordStartedArbiter(dir, attempt); err != nil {
+@@ -340,7 +359,7 @@ func (c *Call) settleFresh(attempts []loomengine.ArbiterAttempt) (loomengine.Arb
+ 		if stopErr := run.Stop(); stopErr != nil {
+ 			return loomengine.ArbiterEnvelope{}, fmt.Errorf("%w; stopping the arbiter strand %s also failed: %v", err, attempt.StrandGUID, stopErr)
+ 		}
+-		return loomengine.ArbiterEnvelope{}, errors.Join(err, loomengine.RemoveArbiterMarker(c.deps.MarkerPath))
++		return loomengine.ArbiterEnvelope{}, errors.Join(err, c.removeMarker("the started strand was not recorded"))
+ 	}
+ 
+ 	result, waitErr := run.Wait()
+@@ -353,7 +372,7 @@ func (c *Call) recordStartedArbiter(dir string, attempt loomengine.ArbiterAttemp
+ 		return err
+ 	}
+ 	marker := loomengine.ArbiterMarker{Attempt: attempt.Number, StrandGUID: attempt.StrandGUID, Deadline: attempt.Deadline}
+-	return loomengine.WriteArbiterMarker(c.deps.MarkerPath, marker)
++	return c.writeMarker(marker, "the start returned")
+ }
+ 
+ // concludeWait concludes attempt after a wait ended with result and waitErr.
+@@ -525,7 +544,7 @@ func (c *Call) handOnWith(attempt loomengine.ArbiterAttempt, edits attemptEdits,
+ 
+ // finish removes the in-flight marker and saves envelope in its attempt directory.
+ func (c *Call) finish(envelope loomengine.ArbiterEnvelope) (loomengine.ArbiterEnvelope, error) {
+-	if err := loomengine.RemoveArbiterMarker(c.deps.MarkerPath); err != nil {
++	if err := c.removeMarker("the stop is settled"); err != nil {
+ 		return loomengine.ArbiterEnvelope{}, err
+ 	}
+ 	if err := loomengine.WriteArbiterEnvelope(loomengine.ArbiterEnvelopePath(envelope.AttemptDir), envelope); err != nil {
+diff --git a/internal/shedarbiter/doc.go b/internal/shedarbiter/doc.go
+index 18c769a24..bff63b9f8 100644
+--- a/internal/shedarbiter/doc.go
++++ b/internal/shedarbiter/doc.go
+@@ -19,6 +19,8 @@
+ // so a verb that admits one settler per stop sees the hold from the agent's first command.
+ // A start that fails removes it, as does a failed record of a strand the call stopped;
+ // a call that cannot stop its arbiter leaves it standing until its deadline.
++// Every write of the marker is logged with its attempt, strand and deadline.
++// Every write and removal is logged with why it was made.
+ // A call for a stop an earlier attempt already arbitrated spawns nothing:
+ // it returns that attempt's verdict, or waits on the attempt's live arbiter.
+ // A call ends as a hand-on naming a cause in three cases:
+diff --git a/internal/sheddriver/agentshuttle.go b/internal/sheddriver/agentshuttle.go
+index 10abc3327..0c20d7953 100644
+--- a/internal/sheddriver/agentshuttle.go
++++ b/internal/sheddriver/agentshuttle.go
+@@ -6,6 +6,7 @@ package sheddriver
+ import (
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+@@ -73,11 +74,15 @@ func (s RunnerShuttle) EngineName(choice shuttleengine.ModelChoice) string {
+ }
+ 
+ // Start launches spec gated by gate through the runner and returns the started run.
++// It logs the return with the started strand or the error.
++// The start can block until the session's end, and the agent's own records say nothing of when it returned.
+ func (s RunnerShuttle) Start(spec shuttleengine.Spec, gate shuttleengine.GateSpec) (AgentRun, error) {
+ 	run, err := s.Runner.StartGated(spec, gate)
+ 	if err != nil {
++		logger.Warn("sheddriver: agent start returned an error", "role", spec.Role, "error", err)
+ 		return nil, err
+ 	}
++	logger.Info("sheddriver: agent start returned", "role", spec.Role, "strand", run.StrandGUID())
+ 	return run, nil
+ }
+ 
