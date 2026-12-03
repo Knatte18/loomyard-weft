@@ -1,0 +1,16 @@
+{
+  "slug": "one-shot-comparison",
+  "handle": "T18",
+  "title": "Study: one-shot agent against LoomYard on three landed tasks",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a54544ae201263513b22fa98886cae4b0740f3df",
+  "landing_time": "2026-12-03T12:58:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
