@@ -2,7 +2,7 @@
 
 `farm-dotnet-warm-tree` · Note · enhancement, farm, dotnet
 
-Depends on: [`farm-language-seam`](design-farm-language-seam.md)
+Depends on: [`farm-language-seam`](design-farm-language-seam.md), [`farm-dotnet-live-trial`](design-farm-dotnet-live-trial.md)
 
 ## Idea
 
