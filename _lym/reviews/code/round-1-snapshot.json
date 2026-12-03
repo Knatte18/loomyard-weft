@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "b359afbe7cc574581bd3b10a0310541eb48a3233",
+  "added_decisions": [
+    {
+      "title": "Window placement read above the task worktree",
+      "digest": "69cad25f21791290d91e263182cb9dcd7863bd48cd07ab207c50a6a521621dd6"
+    }
+  ]
+}
