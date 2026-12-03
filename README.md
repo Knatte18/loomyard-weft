@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 09:00 UTC; every age below is as of then.
+Rendered 2026-12-03 09:01 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,8 +18,8 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 25% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 36% |
-| `B [2]` | 5h 34% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 92% · 7d 16% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 28% |
+| `A [1]` | 5h absent · 7d 25% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 34% |
+| `B [2]` | 5h 34% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 93% · 7d 16% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 25% |
 | Fresh session's account | `A [1]`: admits the session; total 0.51: weekly_spend 0.51 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 KDE windows: lym windows open on their desktop and tile predictably](project-kde-windows.md) (1)
 
-`kde-windows` · Age 50m · Lane `fast` · Owner `neve`
+`kde-windows` · Age 51m · Lane `fast` · Owner `neve`
 
 Window placement on KDE Plasma: open straight on the target desktop, and a clear tiling rule
 
@@ -35,7 +35,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn |  |  |  | 53m<br>44m | desktop, termwindow |
+| T3 | `draft` **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn |  |  |  | 53m<br>45m | desktop, termwindow |
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (1)
 
@@ -45,7 +45,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries** | [`account-walk-letters`](design-account-walk-letters.md)<br>[Sketch](decision-account-walk-letters.md) | darn · solid | starting · Open-IDE | neve |  | 20h<br>20h | reconcile, dobby, board |
+| T32 | **hubreconcile's walk renames default and account numbers to letters in beam.yaml and board entries** | [`account-walk-letters`](design-account-walk-letters.md)<br>[Sketch](decision-account-walk-letters.md) | darn · solid | Drift-Await | neve |  | 20h<br>20h | reconcile, dobby, board |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (3)
 
@@ -55,14 +55,14 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **One rolling event record per hub in Bolt, written by every board write and every replay loss** | [`hub-event-record`](design-hub-event-record.md)<br>[Sketch](decision-hub-event-record.md) | darn · solid | T28 |  |  | 15h<br>15h | fabric, board, batten, dobby, report, cwd, testkit, pattern |
+| T8 | **One rolling event record per hub in Bolt, written by every board write and every replay loss** | [`hub-event-record`](design-hub-event-record.md)<br>[Sketch](decision-hub-event-record.md) | darn · solid | T28 |  |  | 16h<br>16h | fabric, board, batten, dobby, report, cwd, testkit, pattern |
 
 ### Layer C (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy** | [`hub-event-writers`](design-hub-event-writers.md)<br>[Sketch](decision-hub-event-writers.md) | darn · light | T8 |  |  | 15h<br>15h | config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle |
-| T11 | **lym report digest renders a span of the hub event record as a short summary grouped by entry** | [`hub-event-digest`](design-hub-event-digest.md)<br>[Sketch](decision-hub-event-digest.md) | darn · light | T8 |  |  | 15h<br>15h | report |
+| T10 | **Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy** | [`hub-event-writers`](design-hub-event-writers.md)<br>[Sketch](decision-hub-event-writers.md) | darn · light | T8 |  |  | 16h<br>16h | config, reconcile, dobby, loom, tender, shed, creel, batten, orch, heddle |
+| T11 | **lym report digest renders a span of the hub event record as a short summary grouped by entry** | [`hub-event-digest`](design-hub-event-digest.md)<br>[Sketch](decision-hub-event-digest.md) | darn · light | T8 |  |  | 16h<br>16h | report |
 
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (3)
 
@@ -156,7 +156,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **lym orch stop keeps the orch run directory until its resume** | [`orch-stop-keeps-run-dir`](design-orch-stop-keeps-run-dir.md) |  | 1h<br>1h | orch, shuttle |
-| B2 |  | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) |  | 6m<br>6m | dobby, fabric |
+| B2 |  | **Claude subagent worktrees dirty the prime and look like orphan pairs**<br>• Agent-tool isolation worktrees under .claude/worktrees block Land deploy and trip the dobby orphan scan | [`claude-agent-worktrees`](design-claude-agent-worktrees.md) |  | 7m<br>7m | dobby, fabric |
 
 ### Enhancements (5)
 
