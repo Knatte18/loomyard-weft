@@ -494,6 +494,47 @@
       "created": "2026-12-03T18:11:29Z",
       "revised": "2026-12-03T18:11:29Z",
       "project": "farm-dotnet-proof"
+    },
+    {
+      "id": 2261,
+      "handle": "E6",
+      "slug": "farm-shared-build-tier",
+      "title": "A shared_build tier runs on the farm",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [
+        "farm-dotnet-timing"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-03)\n\n`farm-host-silent-local` (`3a2f0a419`) made a call that asks for the farm print why a `shared_build` tier stays local, but a `shared_build` tier still never runs on the farm.\nA .NET hub's tiers all share one build today, so none of them reaches the farm; `docs/research/farm-dotnet-live-trial.md` names this open.\n\n## Idea\n\nLet a `shared_build` tier run on the farm: send the shared build's inputs with the tier and build once on the farm host, or send the built output.\nWeigh it against the self-building tier the lym-csharp trial added, once `farm-dotnet-timing` gives figures.\n",
+      "created": "2026-12-03T18:14:59Z",
+      "revised": "2026-12-03T18:14:59Z",
+      "project": "farm-dotnet-proof"
+    },
+    {
+      "id": 2262,
+      "handle": "B2",
+      "slug": "stays-local-claim-and-test",
+      "title": "The --host farm stays-local notice: claim matches code, line tested",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-03, landing of farm-host-silent-local)\n\nThe run's Code-Review ended on an accepted circling decision with two MEDIUM findings open:\n\n- `gate-host-farm-claim-wider-than-code`: the text on `--host farm` claims more than the code does.\n- `stays-local-line-untested`: the line printed when a tier stays local has no test.\n\nIts landing also asks to check the `doc.go` sentence on `beam.gate_host` against `asksForFarm` and `runGreenAware` in `internal/gatecli`.\n\n## Idea\n\nBring the claim and the `doc.go` sentence in line with `asksForFarm` and `runGreenAware`, and add a test for the stays-local line.\n",
+      "created": "2026-12-03T18:14:59Z",
+      "revised": "2026-12-03T18:14:59Z"
     }
   ],
   "prime_owner": "neve",
