@@ -19,6 +19,12 @@ Bring the claim and the `doc.go` sentence in line with `asksForFarm` and `runGre
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): No bug fixed: comments and test rows only
+
+Decision: Correct the doc.go:520 and placeOn comments to what the code does, and add rows to TestRunFarmFallsBackAndRerunsLocally: a --host farm call prints the stays-local line, and a call that did not ask for the farm stays silent. No production behaviour changes, so the red-first check does not apply.
+
+Rationale: The fixer of farm-host-silent-local already narrowed the asksForFarm comment and added the stays-local row in 3a2f0a419; what is left is text that claims more than the code and untested paths.
+
 ## Constraints
 
 ## Auto-mode assumptions
