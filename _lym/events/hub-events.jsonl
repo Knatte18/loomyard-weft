@@ -216,3 +216,4 @@
 {"time":"2026-12-03T16:31:01.287043005Z","id":"df9391ff5b33cd42","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"weaver.ladder [sonnet[medium] opus[medium]] → absent in the worktree layer","why":""}
 {"time":"2026-12-03T16:44:07.939431771Z","id":"fe555d5f492716ad","machine":"neve","actor":"operator","handle":"T6","slug":"digest-merge-and-gone-handles","kind":"board-write","what":"removed T6 digest-merge-and-gone-handles","why":""}
 {"time":"2026-12-03T16:44:15.92921247Z","id":"038d7f3cdd738677","machine":"neve","actor":"ly:DOBBY","slug":"digest-merge-and-gone-handles","kind":"landing","what":"digest-merge-and-gone-handles: landed as fbaa9fda2cef","why":""}
+{"time":"2026-12-03T16:45:54.340044582Z","id":"d84412c34acf919e","machine":"neve","actor":"ly:board-tidy","handle":"E4","slug":"farm-dotnet-warm-tree","kind":"board-write","what":"changed E4 farm-dotnet-warm-tree: body","why":""}
