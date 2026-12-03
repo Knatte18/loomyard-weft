@@ -1,0 +1,800 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 7d85c1ea3..ecd4cde3f 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -28,7 +28,6 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1223,
+ 	"internal/battencli/wire.go":              1778,
+ 	"internal/battenshed/innerrun.go":         1275,
+-	"internal/beamcli/cli.go":                 1060,
+ 	"internal/beamcli/dobbydeps.go":           1596,
+ 	"internal/boardcli/cli.go":                1599,
+ 	"internal/boardengine/render.go":          1164,
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index ce2dc3a4b..d5aa35043 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -99,6 +99,12 @@ Do not flag any of the following as a finding:
+ - **A quoted figure whose measured case changed.**
+   A constant or figure that a doc, comment, spec or stencil quotes as measured, where the diff changes the case it was measured on, is a finding unless the diff re-measures it from the current code or drops it.
+   The case is the code, input or setting the figure was taken from; a figure whose case the diff leaves alone is no finding.
++- **A measurement that skips the changed path.**
++  A figure the change description or a commit message of the range offers as evidence about changed code
++  carries a sign that its command reached that code:
++  a count of the processes the command started, a log line naming the path it took, or a test that pins the path.
++  A figure without one is a finding,
++  and so is one whose command took another path, such as a read of a cached or saved record in place of the work it times.
+ - **Declared PATTERN changes landed.**
+   Check that the branch's `PATTERN.md` and `pattern/` diff carries each entry the constraints section's declared changes list, its add, change or remove with the declared text, and raise a BLOCKING finding for each declared entry the diff does not land.
+   Read the declarations rendered into your directive, never the plan's or the record's section, so a bullet appended after the gate is checked too.
+diff --git a/contracts/stencils/loom/loom-rubric-discussion-review.md b/contracts/stencils/loom/loom-rubric-discussion-review.md
+index e13d5f069..c446a48e8 100644
+--- a/contracts/stencils/loom/loom-rubric-discussion-review.md
++++ b/contracts/stencils/loom/loom-rubric-discussion-review.md
+@@ -58,6 +58,12 @@ Do not flag any of the following as a finding:
+ - **A check left for the reviewer to infer.**
+   A record whose change must measure a figure, make a doc statement true or add a test, and whose `## Acceptance criteria` does not name the figure and its measured case, the doc statement, or the test's intent and tier, is a finding.
+   The fix names each in the criteria, as the discussion spec says.
++- **A prescribed measurement with no proof it reaches the changed path.**
++  A Decision or acceptance criterion that names a command to measure a changed path
++  also names the evidence that the command reaches that path:
++  a count of the processes it starts, a log line naming the path it took, or a test that pins it.
++  One that names the command alone is a finding,
++  because a command that reads a cached or saved record skips the work it is meant to measure.
+ - **A test asked per case.**
+   A Decision or acceptance criterion that asks for a test of its own for each case, branch, refusal or key is a finding,
+   and so is one that asks for narrow tests one broad test could hold.
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 9f64cf1a3..058ac8a24 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -111,6 +111,9 @@
+ // `DobbyViewReader` builds the dobby's view from outside its process and acts on no run.
+ // It draws a live dobby's runs from the dobby's listing record while that record was written by the live dobby's process.
+ // It reads the runs of any other dobby, and of one whose listing record is absent or not its own, from their files.
++// Once told to ignore the listing record, it reads every dobby's runs from their files.
++// The view names where its runs came from, and each read logs the same at Debug.
++// Both name when the dobby wrote a record the runs were drawn from, unless that record carries no write time.
+ //
+ // "lym batten run <slug>" is one pass: it runs the run to its next halt or yield and exits.
+ // Its parent worktree's dobby starts it, or it is started by hand.
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index b5d1a5092..393c12bc6 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -832,6 +832,14 @@ type DobbyViewReader struct {
+ 	dirs        configengine.Dirs
+ 	pauseRecord string
+ 	parents     *DobbyParents
++	// ignoreListing makes every read build the listing from the run files, live dobby or not.
++	ignoreListing bool
++}
++
++// IgnoreSavedListing makes every later Read build the run listing from the run files, live dobby or not.
++// Timing or debugging the run listing needs it, since a drawn record reads no run.
++func (r *DobbyViewReader) IgnoreSavedListing() {
++	r.ignoreListing = true
+ }
+ 
+ // NewDobbyViewReader returns the reader of the dobby of the worktree named worktree, in the hub of prime.
+@@ -866,6 +874,9 @@ func (r *DobbyViewReader) Label() string {
+ }
+ 
+ // Read builds the dobby's View at now from its liveness, state record, beam.yaml, runs, board and pause record.
++// The view names whether its runs were built from the run files or drawn from the dobby's saved listing record.
++// A view drawn from the record also names the record's write time, when the record carries one.
++// A Debug line names the source of the runs, with the write time and age of a drawn record that carries one.
+ // The view also carries beam.hub_max_runs and counts it against the runs the hub's other dobbies drive.
+ // When those do not read, the view omits the hub cap and shows each task awaiting a turn as held on it, with one Warn.
+ // It writes nothing and acts on no run;
+@@ -883,10 +894,23 @@ func (r *DobbyViewReader) Read(now time.Time) (dobbyengine.View, error) {
+ 	if err != nil {
+ 		return dobbyengine.View{}, fmt.Errorf("load beam.yaml: %w", err)
+ 	}
+-	runs, err := r.runs(alive, record)
++	runs, saved, err := r.runs(alive, record)
+ 	if err != nil {
+ 		return dobbyengine.View{}, fmt.Errorf("list the runs: %w", err)
+ 	}
++	runsFrom, listedAt := dobbyengine.RunsFromBuilt, time.Time{}
++	if saved != nil {
++		runsFrom, listedAt = dobbyengine.RunsFromSaved, saved.WrittenAt
++		if listedAt.IsZero() {
++			logger.Debug("battencli: the dobby's runs are drawn from its saved listing record, which carries no write time, and no run is read",
++				"dobby", r.Label())
++		} else {
++			logger.Debug("battencli: the dobby's runs are drawn from its saved listing record, and no run is read",
++				"dobby", r.Label(), "written_at", listedAt, "age", now.Sub(listedAt).Round(time.Second))
++		}
++	} else {
++		logger.Debug("battencli: the dobby's runs are listed from the run files", "dobby", r.Label())
++	}
+ 	tasks, err := DobbyTasks(r.prime, r.geom.BoardDir, r.parents)
+ 	if err != nil {
+ 		return dobbyengine.View{}, fmt.Errorf("read the board: %w", err)
+@@ -903,17 +927,19 @@ func (r *DobbyViewReader) Read(now time.Time) (dobbyengine.View, error) {
+ 		hubCap = &hub
+ 	}
+ 	return dobbyengine.BuildView(dobbyengine.ViewInput{
+-		Worktree:  r.geom.WorktreeName,
+-		Project:   r.geom.Slug,
+-		Alive:     alive,
+-		Config:    cfg,
+-		Hub:       hubCap,
+-		HubUnread: hubErr != nil,
+-		Record:    record,
+-		Runs:      runs,
+-		Tasks:     tasks,
+-		Covers:    func(slug string) bool { return pauses.CoverageOf(slug, now).Covered },
+-		Now:       now,
++		RunsFrom:     runsFrom,
++		RunsListedAt: listedAt,
++		Worktree:     r.geom.WorktreeName,
++		Project:      r.geom.Slug,
++		Alive:        alive,
++		Config:       cfg,
++		Hub:          hubCap,
++		HubUnread:    hubErr != nil,
++		Record:       record,
++		Runs:         runs,
++		Tasks:        tasks,
++		Covers:       func(slug string) bool { return pauses.CoverageOf(slug, now).Covered },
++		Now:          now,
+ 	}), nil
+ }
+ 
+@@ -923,21 +949,24 @@ func (r *DobbyViewReader) Read(now time.Time) (dobbyengine.View, error) {
+ // Each has its driver lock probed again, so no run is read and judged again here.
+ // Every other dobby's runs are read from their files without acting on any.
+ // That covers a dobby that is not live and a listing record that is absent, undecodable or written by another process.
+-func (r *DobbyViewReader) runs(alive bool, record dobbyengine.State) ([]dobbyengine.RunView, error) {
+-	if alive {
++// It also covers every read of a reader told to ignore the record.
++// The returned listing is the record the runs were drawn from, nil for runs read from their files.
++func (r *DobbyViewReader) runs(alive bool, record dobbyengine.State) ([]dobbyengine.RunView, *dobbyengine.Listing, error) {
++	if alive && !r.ignoreListing {
+ 		listing, found, err := dobbyengine.ReadListing(r.geom.ListingPath)
+ 		if err != nil {
+-			return nil, fmt.Errorf("read the dobby's listing record: %w", err)
++			return nil, nil, fmt.Errorf("read the dobby's listing record: %w", err)
+ 		}
+ 		if found && listing.PID == record.PID && listing.StartTicks == record.StartTicks {
+ 			listed := listing.Runs
+ 			for i := range listed {
+ 				if listed[i].DriverLockHeld, err = lockHeld(shedrun.DriverLock(r.prime, listed[i].Slug)); err != nil {
+-					return nil, fmt.Errorf("read the driver lock of %s: %w", listed[i].Slug, err)
++					return nil, nil, fmt.Errorf("read the driver lock of %s: %w", listed[i].Slug, err)
+ 				}
+ 			}
+-			return listed, nil
++			return listed, &listing, nil
+ 		}
+ 	}
+-	return readDobbyRuns(r.prime, r.geom, r.parents, r.pauseRecord)
++	runs, err := readDobbyRuns(r.prime, r.geom, r.parents, r.pauseRecord)
++	return runs, nil, err
+ }
+diff --git a/internal/battencli/dobbyruns_integration_test.go b/internal/battencli/dobbyruns_integration_test.go
+index 1e1a1d7e0..397cbd7df 100644
+--- a/internal/battencli/dobbyruns_integration_test.go
++++ b/internal/battencli/dobbyruns_integration_test.go
+@@ -1,7 +1,7 @@
+ // dobbyruns_integration_test.go pins what DobbyRuns reads of a run:
+ // its history, reason, kept cancel, hand-over mark, owner, Bolt hold, pause hold, network wait and park.
+-// It also pins where DobbyViewReader takes the runs from:
+-// a live dobby's listing record while the live dobby wrote it, else the run files.
++// It also pins where DobbyViewReader takes the runs from, and that the view names it:
++// a live dobby's listing record while the live dobby wrote it and the reader does not ignore it, else the run files.
+ // Each case runs its statuses and board over its own hubforge hub.
+ 
+ package battencli
+@@ -369,6 +369,7 @@ func TestDobbyRuns_StartsThePusherOfOnlyAPairThisMachineOwns(t *testing.T) {
+ // TestDobbyViewReader_DrawsALiveDobbysRunsFromItsListing reads the prime's dobby's runs over one listing record.
+ // The record names a run no run file holds, so only a read that draws from the record shows it,
+ // and a read that falls back to the run files shows the one run file the hub holds.
++// Each view names which of the two it listed from, and a drawn one the record's write time.
+ func TestDobbyViewReader_DrawsALiveDobbysRunsFromItsListing(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -403,9 +404,10 @@ func TestDobbyViewReader_DrawsALiveDobbysRunsFromItsListing(t *testing.T) {
+ 		Slug: "listed-only", State: "running", Producer: "Plan",
+ 		Verdict: runfsm.Verdict{Answer: runfsm.AnswerWait, Reason: runfsm.ReasonPushOwed, PushOwedError: "dial tcp: i/o timeout"},
+ 	}
++	writtenAt := time.Date(2026, 12, 3, 10, 0, 0, 0, time.UTC)
+ 	writeListing := func(pid int, ticks string) {
+ 		t.Helper()
+-		listing := dobbyengine.Listing{PID: pid, StartTicks: ticks, Runs: []dobbyengine.RunView{listed}}
++		listing := dobbyengine.Listing{PID: pid, StartTicks: ticks, WrittenAt: writtenAt, Runs: []dobbyengine.RunView{listed}}
+ 		if err := state.WriteJSON(geom.ListingPath, geom.ListingPath+".lock", listing); err != nil {
+ 			t.Fatalf("write the listing record: %v", err)
+ 		}
+@@ -421,6 +423,9 @@ func TestDobbyViewReader_DrawsALiveDobbysRunsFromItsListing(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatalf("Read() error = %v; want nil", err)
+ 		}
++		if view.RunsFrom != dobbyengine.RunsFromBuilt || !view.RunsListedAt.IsZero() {
++			t.Errorf("Read() over the run files lists from %q at %v; want %q at the zero time", view.RunsFrom, view.RunsListedAt, dobbyengine.RunsFromBuilt)
++		}
+ 		var slugs []string
+ 		for _, run := range view.Runs {
+ 			slugs = append(slugs, run.Slug)
+@@ -455,6 +460,18 @@ func TestDobbyViewReader_DrawsALiveDobbysRunsFromItsListing(t *testing.T) {
+ 	if diff := cmp.Diff(want, view.Runs); diff != "" {
+ 		t.Errorf("Read() runs of a live dobby mismatch (-want +got):\n%s", diff)
+ 	}
++	if view.RunsFrom != dobbyengine.RunsFromSaved || !view.RunsListedAt.Equal(writtenAt) {
++		t.Errorf("Read() of a live dobby lists from %q at %v; want %q at %v", view.RunsFrom, view.RunsListedAt, dobbyengine.RunsFromSaved, writtenAt)
++	}
++
++	reader.IgnoreSavedListing()
++	if got := readSlugs(); !slices.Equal(got, wantFromFiles) {
++		t.Errorf("Read() runs of a live dobby by a reader that ignores its listing = %q; want %q, read from the run files", got, wantFromFiles)
++	}
++	reader, err = NewDobbyViewReader(h.Location, h.Location.WorktreeName)
++	if err != nil {
++		t.Fatalf("NewDobbyViewReader() error = %v; want nil", err)
++	}
+ 
+ 	writeListing(dobbyPID+1, dobbyTicks)
+ 	if got := readSlugs(); !slices.Equal(got, wantFromFiles) {
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index 38439e7e7..630e26b5f 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -11,12 +11,9 @@ import (
+ 	"os/signal"
+ 	"path/filepath"
+ 	"syscall"
+-	"time"
+ 
+-	"github.com/Knatte18/loomyard/internal/adoptcli"
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/battencli"
+-	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+@@ -25,7 +22,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubreconcile"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+@@ -308,157 +304,6 @@ Example:
+ 	}
+ }
+ 
+-// statusResult is the envelope of `beam status`:
+-// one entry per local beam, the prime's first, one adopt check item per subject the hub holds a record of,
+-// and the adopt hold the hub's Bolt records, if there is one.
+-// It also carries machine_refused, the refusal that keeps every dobby of this machine from starting, when there is one,
+-// and the account block a beam's window draws, absent when no engine keeps accounts.
+-type statusResult struct {
+-	Dobbies        []statusEntry        `json:"dobbies"`
+-	Accounts       []string             `json:"accounts,omitempty"`
+-	AdoptChecks    []adoptcli.CheckView `json:"adopt_checks,omitempty"`
+-	Adopt          *adoptSection        `json:"adopt,omitempty"`
+-	MachineRefused string               `json:"machine_refused,omitempty"`
+-}
+-
+-// statusEntry is one beam's view in `beam status`:
+-// the dobby's structured view and the lines its window draws for it, and the orch's view, or why either did not read.
+-type statusEntry struct {
+-	Worktree  string            `json:"worktree"`
+-	View      *dobbyengine.View `json:"view,omitempty"`
+-	Lines     []string          `json:"lines"`
+-	Error     string            `json:"error,omitempty"`
+-	Orch      *orchView         `json:"orch,omitempty"`
+-	OrchError string            `json:"orch_error,omitempty"`
+-}
+-
+-// statusCmd returns the `beam status` verb.
+-func statusCmd() *cobra.Command {
+-	return &cobra.Command{
+-		Use:         "status",
+-		Short:       "show the dobby and the orch of the prime and of every local beam",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `Prints, once, what a beam's window draws for a dobby, for the hub's prime and
+-for every local beam: whether the dobby is alive with its ` + maxRunsName() + ` and ` + hubMaxRunsName() + `, each run it
+-drives with its state, stage, time in the stage, last pass and whether it owes a
+-landing notice, and under a run at the implementer row its batches: how many are done and left, then each batch
+-with its state, its time and its cards, and each released task it has not
+-started with what the task waits on -- open dependencies (unless it may start
+-ahead of them), another machine's ownership, a pause, a start batten refuses,
+-a refused start and its retry, ` + maxRunsName() + `, runs ahead of their
+-dependencies at ` + maxRunsName() + ` or ` + hubMaxRunsName() + `.
+-A ready task shows its last refused start when one is recorded. A task starting
+-ahead of its dependencies shows them on its ready line. Each entry
+-carries the structured view and its rendered lines, and the beam's orch: whether its
+-strand is live, whether its watcher is live and the session id it recorded.
+-The accounts section holds the lines a beam's window draws for the hub's Claude
+-accounts on this machine: each account's windows with their forecasts.
+-The adopt_checks section holds one item per subject a lym adopt check started, and the
+-adopt section the adopt hold the hub's Bolt records; each is absent when the hub holds
+-no such record.
+-The machine_refused field holds the refusal that keeps every dobby of this machine from starting,
+-because no directory holds this machine's file; it names the variable to set and the restart, and is absent
+-when the directory resolves.
+-It starts nothing; it writes only the empty orch directory its watcher probe creates, and what reading the accounts writes:
+-the account registry's one-time seed and a usage record's one-time take of the hubs' reading.
+-
+-It runs from the prime and from any beam.
+-
+-Example:
+-  lym beam status`,
+-		Args: cobra.NoArgs,
+-		RunE: func(cmd *cobra.Command, _ []string) error {
+-			return runVerb(cmd, func(_ context.Context, _ string, prime *lymcwd.Location) (any, error) {
+-				return dobbyStatus(prime, time.Now())
+-			})
+-		},
+-	}
+-}
+-
+-// dobbyStatus reads the dobby and orch views of the prime and of every local beam at the given time.
+-// A view that does not read is reported in its entry and joins the returned error, and the others still read.
+-// The refusal of a machine whose identity does not resolve is read first, so it shows while no dobby runs.
+-func dobbyStatus(prime *lymcwd.Location, now time.Time) (statusResult, error) {
+-	var machineRefused string
+-	if refusal := boardengine.IdentityRefusal(); refusal != nil {
+-		machineRefused = refusal.Error()
+-	}
+-	beams, err := hubgeom.DobbyStart(prime).Beams()
+-	if err != nil {
+-		return statusResult{MachineRefused: machineRefused}, fmt.Errorf("lym beam status: list the local beams: %w", err)
+-	}
+-	pause, err := hubgeom.PauseGeometry(prime)
+-	if err != nil {
+-		return statusResult{MachineRefused: machineRefused}, fmt.Errorf("lym beam status: locate the pause record: %w", err)
+-	}
+-	cells := battencli.NewDobbyRunCells(prime, pause.RecordPath)
+-	worktrees := []string{prime.WorktreeName}
+-	for _, beam := range beams {
+-		worktrees = append(worktrees, beam.Slug)
+-	}
+-	result := statusResult{Dobbies: make([]statusEntry, 0, len(worktrees)), MachineRefused: machineRefused}
+-	var failures []error
+-	for _, worktree := range worktrees {
+-		label := worktree
+-		if worktree == prime.WorktreeName {
+-			label = dobbyengine.PrimeLabel
+-		}
+-		entry := statusEntry{Worktree: label, Lines: []string{}}
+-		view, err := readDobbyView(prime, worktree, now)
+-		if err != nil {
+-			entry.Error = err.Error()
+-			failures = append(failures, fmt.Errorf("%s: %w", label, err))
+-		} else {
+-			entry.View = &view
+-			entry.Lines = battencli.DobbyLines(label, view, cells.Of(view.Runs, now), now)
+-		}
+-		orch, err := readOrchView(prime, worktree)
+-		if err != nil {
+-			entry.OrchError = err.Error()
+-			failures = append(failures, fmt.Errorf("%s: orch: %w", label, err))
+-		} else {
+-			entry.Orch = &orch
+-		}
+-		result.Dobbies = append(result.Dobbies, entry)
+-	}
+-	overview, kept, err := hubgeom.ReadAccountOverview(prime)
+-	switch {
+-	case err != nil:
+-		failures = append(failures, fmt.Errorf("accounts: %w", err))
+-	case kept:
+-		result.Accounts = battencli.AccountLines(overview, now)
+-	}
+-	checks, err := adoptcli.ReadCheckViews(prime.HubPath)
+-	if err != nil {
+-		failures = append(failures, fmt.Errorf("adopt checks: %w", err))
+-	}
+-	result.AdoptChecks = checks
+-	owners, err := boardengine.ReadOwners(fabriclayout.BoardDir(prime.HubPath))
+-	if err != nil {
+-		failures = append(failures, fmt.Errorf("adopt hold: %w", err))
+-	} else if len(owners.Holds) > 0 {
+-		here, err := machinename.ReadIdentity()
+-		if err != nil {
+-			failures = append(failures, fmt.Errorf("adopt hold: read this machine's name: %w", err))
+-		} else {
+-			result.Adopt = adoptSectionOf(owners.Holds[0], owners.Registry.ReadsAsHere(owners.Holds[0].Machine, here))
+-		}
+-	}
+-	if err := errors.Join(failures...); err != nil {
+-		return result, fmt.Errorf("lym beam status: %w; way forward: fix the cause each names, then run `lym beam status` again", err)
+-	}
+-	return result, nil
+-}
+-
+-// readDobbyView reads the view of the dobby of the worktree named worktree at now.
+-func readDobbyView(prime *lymcwd.Location, worktree string, now time.Time) (dobbyengine.View, error) {
+-	reader, err := battencli.NewDobbyViewReader(prime, worktree)
+-	if err != nil {
+-		return dobbyengine.View{}, err
+-	}
+-	return reader.Read(now)
+-}
+-
+ // startResult is the envelope of `beam start`: the outcome per beam.
+ type startResult struct {
+ 	Beams []startEntry `json:"beams"`
+diff --git a/internal/beamcli/dobbydeps_integration_test.go b/internal/beamcli/dobbydeps_integration_test.go
+index f9f5f2683..90b5cdc9e 100644
+--- a/internal/beamcli/dobbydeps_integration_test.go
++++ b/internal/beamcli/dobbydeps_integration_test.go
+@@ -657,7 +657,7 @@ func TestDobbyStatus_ShowsTheIdentityRefusal(t *testing.T) {
+ 		t.Setenv(variable, "")
+ 	}
+ 
+-	result, _ := dobbyStatus(h.Location, time.Now())
++	result, _ := dobbyStatus(h.Location, time.Now(), false)
+ 
+ 	variable := "XDG_CONFIG_HOME or HOME"
+ 	if runtime.GOOS == "windows" {
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 5ed328f56..bc660f362 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -217,6 +217,21 @@
+ //
+ // `status` prints, once, the dobby section a beam's window draws.
+ // It does so for the prime and each local beam `hubgeom.DobbyStart` lists.
++// The section shows whether the dobby is alive with its `beam.max_runs` and `beam.hub_max_runs`.
++// Each run it drives shows its state, stage, time in the stage, last pass and whether it owes a landing notice.
++// A run at the implementer row shows how many batches are done and left, then each batch's state, time and cards.
++// Each released task the dobby has not started shows what it waits on.
++// That can be its open dependencies, unless it may start ahead of them.
++// It can also be another machine's ownership, a pause, a start batten refuses, or a refused start and its retry.
++// It may also wait on `beam.max_runs`, or on runs ahead of their dependencies at that cap or `beam.hub_max_runs`.
++// A ready task shows its last refused start when one is recorded.
++// A task starting ahead of its dependencies shows them on its ready line.
++// Each entry also carries the beam's orch:
++// whether its strand and its watcher are live, and the session id it recorded.
++// A live dobby's runs are drawn from the listing record it saved, any other dobby's built from the run files;
++// each view's `runs_from` says which, `runs_listed_at` when the record was written, and a Debug line its age.
++// A record that carries no write time gives neither that time nor an age.
++// `--build-listing` builds every dobby's listing from the run files, the read to time or debug the listing by.
+ // Under `accounts` it carries the accounts block the window draws for the Claude accounts registered on this machine.
+ // While the hub sets `claude.account_letters`, the block holds only the accounts those letters map to.
+ // It shows each account by its letters and number, such as A, B [1], on its first line,
+@@ -228,8 +243,12 @@
+ // and the paths of its log and output.
+ // `adopt` holds the hold's kind, machine, time and subjects,
+ // under an adopt-fix hold the fix task and each subject's tries, and for this machine's own hold the way forward.
++// `machine_refused` holds the refusal that keeps every dobby of this machine from starting.
++// That happens when no directory holds this machine's file.
++// It names the variable to set and the restart, and is absent when the directory resolves.
+ // A view that does not read carries its error in its entry, the others still read, and the verb fails naming each.
+-// It starts nothing, and writes only what reading the accounts writes:
++// It starts nothing.
++// It writes only the empty orch directory its watcher probe creates, and what reading the accounts writes:
+ // the account registry's one-time seed and a usage record's one-time take of the hubs' reading.
+ //
+ // # dobby
+diff --git a/internal/beamcli/status.go b/internal/beamcli/status.go
+new file mode 100644
+index 000000000..9af848f2a
+--- /dev/null
++++ b/internal/beamcli/status.go
+@@ -0,0 +1,181 @@
++// status.go holds `lym beam status`: the dobby, orch, accounts and adopt views of the prime and of every local beam.
++
++package beamcli
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/adoptcli"
++	"github.com/Knatte18/loomyard/internal/battencli"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/machinename"
++	"github.com/spf13/cobra"
++)
++
++// statusResult is the envelope of `beam status`:
++// one entry per local beam, the prime's first, one adopt check item per subject the hub holds a record of,
++// and the adopt hold the hub's Bolt records, if there is one.
++// It also carries machine_refused, the refusal that keeps every dobby of this machine from starting, when there is one,
++// and the account block a beam's window draws, absent when no engine keeps accounts.
++type statusResult struct {
++	Dobbies        []statusEntry        `json:"dobbies"`
++	Accounts       []string             `json:"accounts,omitempty"`
++	AdoptChecks    []adoptcli.CheckView `json:"adopt_checks,omitempty"`
++	Adopt          *adoptSection        `json:"adopt,omitempty"`
++	MachineRefused string               `json:"machine_refused,omitempty"`
++}
++
++// statusEntry is one beam's view in `beam status`:
++// the dobby's structured view and the lines its window draws for it, and the orch's view, or why either did not read.
++type statusEntry struct {
++	Worktree  string            `json:"worktree"`
++	View      *dobbyengine.View `json:"view,omitempty"`
++	Lines     []string          `json:"lines"`
++	Error     string            `json:"error,omitempty"`
++	Orch      *orchView         `json:"orch,omitempty"`
++	OrchError string            `json:"orch_error,omitempty"`
++}
++
++// buildListingFlag is the `beam status` flag that reads every dobby's runs from their files.
++const buildListingFlag = "build-listing"
++
++// statusCmd returns the `beam status` verb.
++func statusCmd() *cobra.Command {
++	var buildListing bool
++	cmd := &cobra.Command{
++		Use:         "status",
++		Short:       "show the dobby and the orch of the prime and of every local beam",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `Prints, once, what a beam's window draws for a dobby, for the hub's prime and
++for every local beam: whether the dobby is alive with its ` + maxRunsName() + ` and ` + hubMaxRunsName() + `, each run it
++drives with its state, stage and batches, and each released task it has not
++started with what the task waits on. Each entry carries the structured view and
++its rendered lines, and the beam's orch: whether its strand and watcher are live
++and the session id it recorded.
++The accounts section holds the lines a beam's window draws for the hub's Claude
++accounts on this machine.
++The adopt_checks and adopt sections hold the hub's lym adopt check items and adopt
++hold, and machine_refused the refusal that keeps every dobby of this machine from
++starting; each is absent when there is none.
++It starts nothing; it writes only the empty orch directory its watcher probe
++creates, and what reading the accounts writes.
++
++A live dobby's runs are drawn from the listing record the dobby saved, and no run is
++read; any other dobby's runs are listed from the run files. Each view's runs_from
++field says which, "saved" or "built", and runs_listed_at when the dobby wrote the
++record; with -vv a debug line names the same and a stamped record's age. With
++--` + buildListingFlag + ` every dobby's runs are listed from the run files, which is the
++read to time or debug the run listing.
++
++It runs from the prime and from any beam.
++
++Example:
++  lym beam status
++  lym beam status -vv --` + buildListingFlag,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, _ []string) error {
++			return runVerb(cmd, func(_ context.Context, _ string, prime *lymcwd.Location) (any, error) {
++				return dobbyStatus(prime, time.Now(), buildListing)
++			})
++		},
++	}
++	cmd.Flags().BoolVar(&buildListing, buildListingFlag, false, "list every dobby's runs from the run files, never from a live dobby's saved listing record")
++	return cmd
++}
++
++// dobbyStatus reads the dobby and orch views of the prime and of every local beam at the given time.
++// With buildListing every dobby's runs are listed from the run files, a live dobby's saved listing record ignored.
++// A view that does not read is reported in its entry and joins the returned error, and the others still read.
++// The refusal of a machine whose identity does not resolve is read first, so it shows while no dobby runs.
++func dobbyStatus(prime *lymcwd.Location, now time.Time, buildListing bool) (statusResult, error) {
++	var machineRefused string
++	if refusal := boardengine.IdentityRefusal(); refusal != nil {
++		machineRefused = refusal.Error()
++	}
++	beams, err := hubgeom.DobbyStart(prime).Beams()
++	if err != nil {
++		return statusResult{MachineRefused: machineRefused}, fmt.Errorf("lym beam status: list the local beams: %w", err)
++	}
++	pause, err := hubgeom.PauseGeometry(prime)
++	if err != nil {
++		return statusResult{MachineRefused: machineRefused}, fmt.Errorf("lym beam status: locate the pause record: %w", err)
++	}
++	cells := battencli.NewDobbyRunCells(prime, pause.RecordPath)
++	worktrees := []string{prime.WorktreeName}
++	for _, beam := range beams {
++		worktrees = append(worktrees, beam.Slug)
++	}
++	result := statusResult{Dobbies: make([]statusEntry, 0, len(worktrees)), MachineRefused: machineRefused}
++	var failures []error
++	for _, worktree := range worktrees {
++		label := worktree
++		if worktree == prime.WorktreeName {
++			label = dobbyengine.PrimeLabel
++		}
++		entry := statusEntry{Worktree: label, Lines: []string{}}
++		view, err := readDobbyView(prime, worktree, now, buildListing)
++		if err != nil {
++			entry.Error = err.Error()
++			failures = append(failures, fmt.Errorf("%s: %w", label, err))
++		} else {
++			entry.View = &view
++			entry.Lines = battencli.DobbyLines(label, view, cells.Of(view.Runs, now), now)
++		}
++		orch, err := readOrchView(prime, worktree)
++		if err != nil {
++			entry.OrchError = err.Error()
++			failures = append(failures, fmt.Errorf("%s: orch: %w", label, err))
++		} else {
++			entry.Orch = &orch
++		}
++		result.Dobbies = append(result.Dobbies, entry)
++	}
++	overview, kept, err := hubgeom.ReadAccountOverview(prime)
++	switch {
++	case err != nil:
++		failures = append(failures, fmt.Errorf("accounts: %w", err))
++	case kept:
++		result.Accounts = battencli.AccountLines(overview, now)
++	}
++	checks, err := adoptcli.ReadCheckViews(prime.HubPath)
++	if err != nil {
++		failures = append(failures, fmt.Errorf("adopt checks: %w", err))
++	}
++	result.AdoptChecks = checks
++	owners, err := boardengine.ReadOwners(fabriclayout.BoardDir(prime.HubPath))
++	if err != nil {
++		failures = append(failures, fmt.Errorf("adopt hold: %w", err))
++	} else if len(owners.Holds) > 0 {
++		here, err := machinename.ReadIdentity()
++		if err != nil {
++			failures = append(failures, fmt.Errorf("adopt hold: read this machine's name: %w", err))
++		} else {
++			result.Adopt = adoptSectionOf(owners.Holds[0], owners.Registry.ReadsAsHere(owners.Holds[0].Machine, here))
++		}
++	}
++	if err := errors.Join(failures...); err != nil {
++		return result, fmt.Errorf("lym beam status: %w; way forward: fix the cause each names, then run `lym beam status` again", err)
++	}
++	return result, nil
++}
++
++// readDobbyView reads the view of the dobby of the worktree named worktree at now.
++// With buildListing its runs are listed from the run files even while the dobby is live.
++func readDobbyView(prime *lymcwd.Location, worktree string, now time.Time, buildListing bool) (dobbyengine.View, error) {
++	reader, err := battencli.NewDobbyViewReader(prime, worktree)
++	if err != nil {
++		return dobbyengine.View{}, err
++	}
++	if buildListing {
++		reader.IgnoreSavedListing()
++	}
++	return reader.Read(now)
++}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index ac25795b9..a230ca37a 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -57,7 +57,8 @@
+ //     Any other tick reads again only the runs whose status files, batten's or the child's, changed or whose pass exited.
+ //     It keeps the last listing's view of every other run, so a change of one run does not judge every run again.
+ //     A change the watch does not see, such as a ref a fetch moved, reaches an unchanged run at the next probe tick.
+-//   - Each listing is written to the Listing record at Geometry.ListingPath when it differs from the one last written.
++//   - Each listing is written to the Listing record at Geometry.ListingPath when it differs from the one last written,
++//     stamped with the tick's time.
+ //     A reader outside the process draws a live dobby's runs from that record instead of judging every run again,
+ //     but only while the record's PID and start ticks name the process its state record names.
+ //   - A run gets a pass only while batten's state is running and its Verdict is act.
+diff --git a/internal/dobbyengine/listing.go b/internal/dobbyengine/listing.go
+index 7c8f41053..484a7e198 100644
+--- a/internal/dobbyengine/listing.go
++++ b/internal/dobbyengine/listing.go
+@@ -7,6 +7,7 @@ import (
+ 	"os"
+ 	"reflect"
+ 	"slices"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/state"
+@@ -20,9 +21,12 @@ import (
+ // It is a machine-local cache that the live dobby's next listing rewrites.
+ type Listing struct {
+ 	// PID and StartTicks identify the dobby process that wrote the record, as its state record does.
+-	PID        int       `json:"pid"`
+-	StartTicks string    `json:"start_ticks,omitempty"`
+-	Runs       []RunView `json:"runs"`
++	PID        int    `json:"pid"`
++	StartTicks string `json:"start_ticks,omitempty"`
++	// WrittenAt is the time of the tick that wrote the record, zero in a record that carries no stamp.
++	// A tick writes the record only when its listing changed, so an old stamp can still hold the current runs.
++	WrittenAt time.Time `json:"written_at,omitzero"`
++	Runs      []RunView `json:"runs"`
+ }
+ 
+ // ReadListing reads the listing record at path and reports whether it was found.
+@@ -36,15 +40,16 @@ func ReadListing(path string) (Listing, bool, error) {
+ 	return listing, found, err
+ }
+ 
+-// recordListing writes runs as the listing record at Geometry.ListingPath, stamped with this process.
++// recordListing writes runs as the listing record at Geometry.ListingPath, stamped with this process and with now.
+ // It writes only when runs differ from the listing last written.
+ // An empty ListingPath records nothing.
+ // A write that fails is logged once per episode and holds nothing back; the next tick writes the listing again.
+-func (d *daemon) recordListing(runs []RunView) {
++func (d *daemon) recordListing(now time.Time, runs []RunView) {
+ 	if d.geom.ListingPath == "" || (d.listingWritten && reflect.DeepEqual(runs, d.writtenListing)) {
+ 		return
+ 	}
+-	if err := state.WriteJSON(d.geom.ListingPath, lockPath(d.geom.ListingPath), Listing{PID: os.Getpid(), StartTicks: d.startTicks, Runs: runs}); err != nil {
++	listing := Listing{PID: os.Getpid(), StartTicks: d.startTicks, WrittenAt: now, Runs: runs}
++	if err := state.WriteJSON(d.geom.ListingPath, lockPath(d.geom.ListingPath), listing); err != nil {
+ 		d.listingWrite.Fail("dobbyengine: the listing record was not written; readers draw an older listing", "worktree", d.geom.WorktreeName, "error", err)
+ 		d.listingWritten = false
+ 		return
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index 10e45a1ba..c3b9259f3 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -241,7 +241,7 @@ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+ 	}
+ 	d.logRunChanges(now, runs)
+ 	d.listedRuns = slices.Clone(runs)
+-	d.recordListing(d.listedRuns)
++	d.recordListing(now, d.listedRuns)
+ 	d.oweHandOverCatchUp(d.listedRuns)
+ 	d.syncBoltHold(ctx)
+ 	runs = slices.DeleteFunc(runs, func(run RunView) bool {
+diff --git a/internal/dobbyengine/passes_test.go b/internal/dobbyengine/passes_test.go
+index 6ec3d564e..390e40928 100644
+--- a/internal/dobbyengine/passes_test.go
++++ b/internal/dobbyengine/passes_test.go
+@@ -574,6 +574,9 @@ func TestDrivePasses_RecordsTheListingItRead(t *testing.T) {
+ 		if recorded.PID != os.Getpid() || recorded.StartTicks != "ticks-1" {
+ 			t.Errorf("recorded stamp %s = %d, %q; want this process, %d, \"ticks-1\"", read, recorded.PID, recorded.StartTicks, os.Getpid())
+ 		}
++		if !recorded.WrittenAt.Equal(h.clock.now()) {
++			t.Errorf("recorded write time %s = %v; want the tick's time %v", read, recorded.WrittenAt, h.clock.now())
++		}
+ 		got := map[string]string{}
+ 		for _, run := range recorded.Runs {
+ 			got[run.Slug] = run.Producer
+diff --git a/internal/dobbyengine/view.go b/internal/dobbyengine/view.go
+index 2cfab5e83..056263045 100644
+--- a/internal/dobbyengine/view.go
++++ b/internal/dobbyengine/view.go
+@@ -15,6 +15,11 @@ import (
+ // It also lists the runs it drives and the released tasks it has not started.
+ // Each run says whether it asks for a landing notice.
+ type View struct {
++	// RunsFrom names where Runs were listed, RunsFromSaved or RunsFromBuilt; empty when the builder did not say.
++	RunsFrom string `json:"runs_from,omitempty"`
++	// RunsListedAt is when the dobby wrote the saved listing Runs were drawn from;
++	// zero for a built listing and for a record that carries no stamp.
++	RunsListedAt time.Time `json:"runs_listed_at,omitzero"`
+ 	// Alive reports whether the dobby's lock is held.
+ 	Alive bool `json:"alive"`
+ 	// MaxRuns is beam.max_runs, the cap on the runs in flight.
+@@ -103,8 +108,20 @@ func (w WaitingTask) Ready() bool {
+ 	return (len(w.Dependencies) == 0 || w.PlanAhead) && !w.OwnedElsewhere && !w.Paused && w.HeldBy == "" && w.StartRefusal == "" && w.NextTry.IsZero() && !w.AtMaxRuns && !w.AtPlanAheadMax && !w.AtHubMaxRuns && !w.HubUnread && w.FrontFirst == "" && !w.ReadyHold && w.AccountWait == nil
+ }
+ 
++// Where a View's runs were listed.
++// A reader timing or debugging the run listing needs to know, since only a built listing reads and judges the runs.
++const (
++	// RunsFromSaved is a live dobby's saved Listing record, drawn on without reading any run's files.
++	RunsFromSaved = "saved"
++	// RunsFromBuilt is a listing the reader built by reading and judging every run's files.
++	RunsFromBuilt = "built"
++)
++
+ // ViewInput is everything one view is built from.
+ type ViewInput struct {
++	// RunsFrom and RunsListedAt say where Runs were listed; the View carries them as given.
++	RunsFrom     string
++	RunsListedAt time.Time
+ 	// Worktree is the name of the dobby's worktree; for the prime's dobby, it is the prime's name.
+ 	Worktree string
+ 	// Project is the dobby's beam slug, empty for the prime's dobby; it names the front tasks that hold this dobby's starts.
+@@ -139,7 +156,10 @@ type ViewInput struct {
+ // While the record carries the ready hold, every waiting task is held and none takes a slot.
+ // A task whose start record carries an account wait for the entry as it now reads is held and takes no slot either.
+ func BuildView(in ViewInput) View {
+-	view := View{Alive: in.Alive, MaxRuns: in.Config.MaxRuns, Runs: []ViewRun{}, Waiting: []WaitingTask{}, CatchUp: in.Record.CatchUp}
++	view := View{
++		RunsFrom: in.RunsFrom, RunsListedAt: in.RunsListedAt,
++		Alive: in.Alive, MaxRuns: in.Config.MaxRuns, Runs: []ViewRun{}, Waiting: []WaitingTask{}, CatchUp: in.Record.CatchUp,
++	}
+ 	// A done run whose driver lock is held has a pass in flight, which keeps it in the scheduler's list and so in its slot count.
+ 	// A reader outside the dobby's process cannot tell the dobby's own pass from a hand-run driver, so the count is the closest the held lock gives.
+ 	slotRuns := slices.DeleteFunc(slices.Clone(in.Runs), func(run RunView) bool { return run.State == runStateDone && !run.DriverLockHeld })
