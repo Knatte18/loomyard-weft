@@ -131,3 +131,4 @@
 {"time":"2026-12-03T15:13:32.320681896Z","id":"75435ad11e1d4fc3","machine":"neve","actor":"ly:orch","handle":"T3","slug":"event-record-local-config-values","kind":"board-write","what":"changed T3 event-record-local-config-values: released, status draft → none","why":""}
 {"time":"2026-12-03T15:13:40.121228943Z","id":"ec53e789cd95bf8d","machine":"neve","actor":"ly:orch","handle":"E6","slug":"gatecli-farm-flow-waits","kind":"board-write","what":"created E6 gatecli-farm-flow-waits (note)","why":""}
 {"time":"2026-12-03T15:14:04.411599559Z","id":"564f62ff2c071831","machine":"neve","actor":"ly:orch","handle":"B1","slug":"digest-merge-joins-groups","kind":"board-write","what":"created B1 digest-merge-joins-groups (note)","why":""}
+{"time":"2026-12-03T15:14:06.110653915Z","id":"73825661f613e2de","machine":"neve","actor":"ly:orch","handle":"B3","slug":"digest-stale-handles","kind":"board-write","what":"created B3 digest-stale-handles (note)","why":""}
