@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 10:33 UTC; every age below is as of then.
+Rendered 2026-12-03 10:34 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -20,7 +20,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `A [1]` | 5h absent · 7d 29% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 42% |
 | `B [2]` | 5h 57% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 63% · 7d 19% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 24% |
-| Fresh session's account | `B [2]`: admits the session; total 6.46: weekly_spend 0.54 × 1, window_room 5.92 × 1 |
+| Fresh session's account | `B [2]`: admits the session; total 6.47: weekly_spend 0.54 × 1, window_room 5.93 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
