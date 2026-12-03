@@ -40,6 +40,12 @@ The same cut applies to `internal/reedcli`.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): Reed timing runs at tier 2
+
+Decision: Time internal/reedengine and internal/reedcli with --host local --tier 2 --no-carry -count=1: 3 runs per package before the cut on 8808bc6de and 3 after, at most one rerun per package and side for a cause outside the package, plus one check run after. Tier 1 is not measured.
+
+Rationale: Nearly all of these packages' tests are tier-2 tmux tests (reedengine 91 of 92), so a tier-1 time would measure almost nothing; the budget rows the cut lowers cover the tier-2 time.
+
 ## Constraints
 
 ## Auto-mode assumptions
