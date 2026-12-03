@@ -823,7 +823,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #373](https://github.com/Knatte18/loomyard/issues/373).\n\n## Seen\n\nWith `drift.judge_ask_parent` on, the parent answered a `[drift-judge request]` with `lym loom parent-review answer \u003cslug\u003e --ask 1 --satisfied` while the judge session waited for it.\nThe answer wrote `_lym/kept/asks/ask-1.report.yaml` and `_lym/kept/asks/asks.json` in the records worktree, and loom committed them.\nDrift-Verify then halted with `decision halt: the judge session changed what it may not`, naming both files as added inside the judge session's window.\n`lym loom resume` halted again: the guard compared against the snapshot and still found the files.\n\n## Workaround\n\n`git rm` both files in the records worktree, commit, then `lym loom resume`.\n\n## Expected\n\nThe judge guard counts the parent-review ask records that lym itself writes for the judge's own ask as allowed, so answering the ask the judge waits for never halts the run.\nRelated: Knatte18/loomyard#145, the same guard tripping on `lym loom decision add`.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-03T07:41:36Z",
       "revised": "2026-12-03T07:46:50Z",
       "released": "2026-12-03T07:46:52Z",
