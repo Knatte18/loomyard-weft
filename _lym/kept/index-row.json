@@ -1,0 +1,18 @@
+{
+  "slug": "farm-dotnet-exec-denied",
+  "handle": "T5",
+  "title": "dotnet does not start on the farm: Permission denied",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7164ad350492d701233f00b9a732641903dc1259",
+  "landing_time": "2026-12-03T19:28:34Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
