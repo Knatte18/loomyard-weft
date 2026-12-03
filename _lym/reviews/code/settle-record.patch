@@ -1,0 +1,1925 @@
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index 66729b0e7..b77de5bce 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -75,8 +75,6 @@ import (
+ 	"strings"
+ 	"syscall"
+ 
+-	"golang.org/x/term"
+-
+ 	"github.com/Knatte18/loomyard/internal/farmserve"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -152,10 +150,8 @@ func serveCommand(args []string) {
+ 		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+ 		switch {
+ 		case errors.Is(err, farmserve.ErrRunning):
+-			holdWindow()
+ 			os.Exit(exitRunning)
+ 		case errors.Is(err, farmserve.ErrMachineProbe):
+-			holdWindow()
+ 			os.Exit(exitMachine)
+ 		}
+ 		os.Exit(exitFailure)
+@@ -334,19 +330,3 @@ func serve(opts farmserve.Options, failStart string) error {
+ 	opts.Backoff = farmserve.DefaultBackoff()
+ 	return farmserve.Run(ctx, opts)
+ }
+-
+-// holdWindow waits for a key on the controlling terminal, so a window opened for this program stays readable.
+-// A process with no controlling terminal returns at once.
+-func holdWindow() {
+-	tty, err := os.OpenFile("/dev/tty", os.O_RDWR, 0)
+-	if err != nil {
+-		return
+-	}
+-	defer tty.Close()
+-	fmt.Fprintln(tty, "Press a key to close this window.")
+-	// Without raw mode the read waits for a whole line, which Enter still ends.
+-	if previous, err := term.MakeRaw(int(tty.Fd())); err == nil {
+-		defer term.Restore(int(tty.Fd()), previous)
+-	}
+-	_, _ = tty.Read(make([]byte, 1))
+-}
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index b426a49cb..2f8f47c7a 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -3,62 +3,80 @@
+ A gate farm is a second machine that runs the hub's gate tier runs.
+ This page is the one-time setup of a farm that is a Windows machine running WSL2 with an Ubuntu distribution.
+ The farm server, `lymfarm`, runs inside that distribution.
+-Setup touches the Windows side by hand, since no test reaches it:
+-`.wslconfig`, `wsl.conf`, Windows' power settings and the desktop shortcut.
++The operator runs one script on the farm machine, and lym on the hub's machine does the rest over SSH:
++it installs or updates `lymfarm` in the distribution and starts it there, and the server dials the hub's listener.
+ 
+-## Windows: `.wslconfig`
++## Pairing
+ 
+-Create or edit `%UserProfile%\.wslconfig` on the farm machine:
++On the hub's machine, from a worktree of the hub:
+ 
+-```ini
+-[wsl2]
+-networkingMode=nat
+-vmIdleTimeout=-1
+-swap=0
+-memory=24GB
+-guiApplications=false
++```
++lym config gate --set farm.enabled=true
++lym gate farm pair --ssh ssh://root@<farm machine>:2222
+ ```
+ 
++`--ssh` writes `gate.farm.ssh` to the machine layer: the destination the hub's machine reaches the distribution at, as root.
++The port is the one the distribution's sshd is to take; it must not be one Windows itself serves.
++The verb creates the hub's farm token when there is none, keeps the `lymfarm` installed beside `lym`,
++starts the hub's listener and writes the farm machine's setup script, `.lym/farm/lymfarm-setup.cmd` in the hub, whose path it prints.
++It refuses while no identity file `ssh` offers at the destination has a public key file beside it;
++`ssh-keygen -t ed25519` makes one.
++
++Copy the setup script to the farm machine and run it once.
++It asks for administrator rights, and then:
++
++- in `%UserProfile%\.wslconfig`, under `[wsl2]`, adds `networkingMode=nat`, `vmIdleTimeout=-1` and `swap=0` where the key is missing;
++- in `/etc/wsl.conf`, turns on systemd and adds `[automount] enabled=false` and `[interop] enabled=false` where the section is missing;
++- restarts WSL when it changed either file;
++- installs `openssh-server` when the distribution lacks it, runs sshd on the port with root login by key alone, and authorizes the hub machine's public key for root;
++  other users' password login stays as the distribution's sshd sets it, and the opened port reaches it;
++- keeps the distribution running in a minimized window titled `lymfarm SSH`;
++- points the port, on every Windows address, at WSL's current NAT address, and allows it inbound in the Windows firewall,
++  removing the proxy and firewall rule an earlier port left;
++- turns hibernation off, which also turns fast startup off;
++- registers itself as the logon task `lymfarm SSH`, so it runs again, elevated, at every logon.
++
++It ends with `Ready` when every step succeeded, and otherwise with `Setup failed`, below the messages of the failed step.
++
++Closing the `lymfarm SSH` window stops SSH access until the next logon or the next run of the script.
++The script never holds the farm token, so it may be copied over any channel.
++
++Once the farm machine answers `ssh <destination>`, `lym gate farm pair` or `lym gate farm start` starts the farm,
++and so does any gate call that may send tier runs to the farm while no farm is connected, at most once a minute.
++A changed host key, a refused key or a failed start on the farm machine is a refusal naming its cause.
++A start writes the hub's start script into `/var/lib/lymfarm` in the distribution and starts it in a session of its own.
++The script runs the installed `lymfarm`, or else the kept previous one, once its probe passes,
++and otherwise fetches the server from the hub's listener by its SHA-256.
++A start that finds a farm server running hands it the pairing.
++The start's output goes to `/var/lib/lymfarm/start-<hub>.log` in the distribution,
++and a gate call's background start logs to `.lym/farm/start.log` in the hub.
++Pairing a second hub with the same farm machine runs `lym gate farm pair` from that hub.
++
++## Settings the setup script leaves alone
++
++The setup script adds a missing setting and never changes one that is present.
++The server's start probe names a wrong one, as the last section lists.
++
+ - `networkingMode=nat` is required.
+   The server probes that a connect to a closed loopback port is refused within a second, which mirrored networking hangs.
+ - `vmIdleTimeout=-1` keeps the WSL2 VM, and the RAM root in it, from being shut down while no terminal is open.
+ - `swap=0` keeps a run's files, which live in memory, out of WSL's swap file.
+   The server refuses to start while any swap is on.
+-- `memory=24GB` is a first value: the RAM root takes up to 16 GB of it, and the runs' own memory comes from the rest.
+-- `guiApplications=false` leaves out the GUI layer a farm never uses.
+-
+-Run `wsl --shutdown` from Windows after a change, so the next start reads the file.
+-
+-## Linux: `/etc/wsl.conf`
+-
+-Inside the distribution, `/etc/wsl.conf` holds, one key per line:
+-
+-```ini
+-[automount]
+-enabled=false
+-
+-[interop]
+-enabled=false
+-```
+-
+ - `[automount] enabled=false` mounts no Windows drive in the distribution.
+   The server refuses to start while a drvfs or 9p mount whose source is a Windows drive is present.
+   Remove any `/etc/fstab` line that mounts a drive as well.
+ - `[interop] enabled=false` keeps a run from starting Windows programs.
+   The server refuses to start while the file lacks the setting.
+ 
+-Run `wsl --shutdown` from Windows after a change.
+-
+-## Windows: hibernation and fast startup
++Two `.wslconfig` settings stay the operator's own:
+ 
+-Windows can write the VM's memory to disk, which would carry a run's files out of memory.
+-Turn both off:
++- `memory=24GB` is a first value: the RAM root takes up to 16 GB of it, and the runs' own memory comes from the rest.
++- `guiApplications=false` leaves out the GUI layer a farm never uses.
+ 
+-- Hibernation: run `powercfg /hibernate off` in an administrator terminal.
+-- Fast startup: in Control Panel, Power Options, "Choose what the power buttons do", clear "Turn on fast startup".
++Run `wsl --shutdown` from Windows after a change, so the next start reads the file.
+ 
+-A sleeping Windows host also suspends the VM, so the farm is unreachable until it wakes;
+-set the machine never to sleep while it is a farm.
++A sleeping Windows host also suspends the VM, so the farm is unreachable until it wakes.
++A farm machine that is shut down when not in use needs no other handling: gate runs stay on the hub's machine until it answers again.
+ 
+ ## The caller's inbound port
+ 
+@@ -66,32 +84,11 @@ The farm dials out to the hub's listener, so the caller's machine, not the farm,
+ `lym gate farm pair` picks the port.
+ It keeps the port `gate.farm.listen` holds when that port is free or the hub's listener holds it,
+ and otherwise writes `0.0.0.0:<port>` with a free port the kernel chose.
+-The printed command carries the caller's host name and each non-loopback interface address with that port as candidates,
+-and the farm tries them in order.
++The farm is told the caller's host name and each non-loopback interface address with that port as candidates,
++and tries them in order.
+ Allow inbound TCP on that port from the farm machine in the caller's firewall.
+ Allow only that port.
+ 
+-## Pairing
+-
+-On the caller, from a worktree of the hub, with `gate.farm.enabled` true:
+-
+-```
+-lym config gate --set farm.enabled=true
+-lym gate farm pair
+-```
+-
+-The verb creates the hub's farm token when there is none, keeps the `lymfarm` installed beside `lym`,
+-starts the hub's listener and prints one PowerShell command.
+-Paste that command once into a PowerShell window on the farm machine.
+-It writes the start script into `/var/lib/lymfarm` in the distribution, creates a `lymfarm <hub>` shortcut on the desktop and runs it once.
+-The token in the command lets its holder run commands on the farm machine, and PowerShell history may keep the command.
+-
+-Start the farm again by opening the desktop shortcut.
+-It runs the installed `lymfarm`, or else the kept previous one, once its probe passes,
+-and otherwise fetches the server from the hub's listener by its SHA-256.
+-A start that finds a farm server running hands it the pairing, and the window ends.
+-Pairing a second hub from the same machine runs the same command with that hub's pairing.
+-
+ ## What the farm installs itself
+ 
+ Setup installs nothing by hand on the farm.
+@@ -125,5 +122,6 @@ The server probes the machine before it starts and refuses while any probe fails
+ - a connect to a closed loopback port is not refused within a second, as under mirrored networking;
+ - a runner cannot make its namespaces or install its filter, which `wsl --update` repairs.
+ 
+-The cause and its way forward print in the shortcut's window, which stays open until a key is pressed.
+-Fix each cause named there, run `wsl --shutdown` from Windows when the cause is a `.wslconfig` or `wsl.conf` setting, and open the shortcut again.
++The cause and its way forward print in the start's log, `/var/lib/lymfarm/start-<hub>.log` in the distribution.
++Fix each cause named there, run `wsl --shutdown` from Windows when the cause is a `.wslconfig` or `wsl.conf` setting,
++and start the farm again with `lym gate farm start` on the hub's machine once the farm machine answers over SSH.
+diff --git a/docs/overview.md b/docs/overview.md
+index 7c0dff894..bf02c7c68 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1052,10 +1052,13 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym gate card-verify <card id>` runs a plan card's `**Verify:**` line through the shared `internal/cardverify` runner and exits with the line's code.
+   `gate.farm.enabled`, false in the hub's template, lets the hub send tier runs to a farm,
+   and `gate.farm.listen` is the machine's farm listener address, which `lym gate farm pair` writes.
++  `gate.farm.ssh` is the farm machine's SSH destination as root, which `lym gate farm pair --ssh` writes.
+   A tier run on the farm takes the tier's `gate.farm.tier_parallel.<farm machine>` count, or else the farm machine's thread count, as its parallel and as the `GOMAXPROCS` its env sets.
+   The operator's one-time setup of a farm machine is in [gate-farm.md](gate-farm.md).
+-  `lym gate farm pair` creates the hub's farm token, writes `gate.farm.listen`, starts the listener and prints the one command to paste on the farm machine.
+-  The command's start script runs the installed `lymfarm` once its probe passes, and otherwise fetches it from the listener by its SHA-256 and checks it first;
++  `lym gate farm pair` creates the hub's farm token, writes `gate.farm.listen`, starts the listener,
++  writes the farm machine's setup script, which the operator runs once there, and starts the farm over SSH.
++  `lym gate farm start`, which a gate call runs in the background while no farm is connected, writes the hub's start script on the farm machine over SSH and starts it.
++  The start script runs the installed `lymfarm` once its probe passes, and otherwise fetches it from the listener by its SHA-256 and checks it first;
+   a start that finds a farm server running hands that server its pairing.
+   At each connection the listener sends a farm of another build the `lymfarm` beside `lym`,
+   and the farm puts it in place once its active runs end and its probe passes, keeping its own binary as the previous one until it has connected again.
+diff --git a/internal/farmlisten/relay.go b/internal/farmlisten/relay.go
+index 708e46908..36b864b01 100644
+--- a/internal/farmlisten/relay.go
++++ b/internal/farmlisten/relay.go
+@@ -106,7 +106,7 @@ func (h *hub) newRelay(client io.Writer) (*runRelay, error) {
+ 	}
+ 	if held.farm.Protocol != farmwire.ProtocolVersion {
+ 		return nil, fmt.Errorf("farmlisten: the farm on %s speaks protocol %d and this listener protocol %d; "+
+-			"way forward: paste a fresh `lym gate farm pair` command on the farm, so it runs this build's `lymfarm`",
++			"way forward: run `lym gate farm pair` from the prime, which hands the farm a fresh pairing over SSH, so it runs this build's `lymfarm`",
+ 			held.farm.Machine, held.farm.Protocol, farmwire.ProtocolVersion)
+ 	}
+ 	held.lastRunID++
+diff --git a/internal/farmlisten/state.go b/internal/farmlisten/state.go
+index c4813b93c..2f9789d96 100644
+--- a/internal/farmlisten/state.go
++++ b/internal/farmlisten/state.go
+@@ -81,14 +81,14 @@ func (s State) DownReason(live bool) string {
+ 	case s.Draining:
+ 		return "the farm listener is draining: " + s.DrainCause + "; way forward: once it has ended, a later `lym gate test` call starts a new listener"
+ 	case len(s.Farms) == 0:
+-		return "no farm is connected; way forward: it connects once the farm machine's shortcut starts its server; " +
+-			"when the farm's window names a failed start probe, fix the cause it names, " +
++		return "no farm is connected; way forward: it connects once `lym gate farm start`, or a gate call while the farm machine answers over SSH, starts its server; " +
++			"when the start's log on the farm machine names a failed start probe, fix the cause it names, " +
+ 			"and `lymfarm --probe` on the farm lists every cause"
+ 	// A farm that takes no run, as one that updates, names its own cause, whatever protocol it speaks.
+ 	case s.Farms[0].Down != "":
+ 		return fmt.Sprintf("the farm on %s takes no run of this hub: %s", s.Farms[0].Machine, s.Farms[0].Down)
+ 	case s.Farms[0].Protocol != farmwire.ProtocolVersion:
+-		return fmt.Sprintf("the farm on %s speaks protocol %d and this lym protocol %d, so it is given no run; way forward: paste a fresh `lym gate farm pair` command on the farm",
++		return fmt.Sprintf("the farm on %s speaks protocol %d and this lym protocol %d, so it is given no run; way forward: run `lym gate farm pair` from the prime, which hands the farm a fresh pairing over SSH",
+ 			s.Farms[0].Machine, s.Farms[0].Protocol, farmwire.ProtocolVersion)
+ 	}
+ 	return ""
+diff --git a/internal/farmlisten/state_test.go b/internal/farmlisten/state_test.go
+index 31a426ae8..19e4f84e1 100644
+--- a/internal/farmlisten/state_test.go
++++ b/internal/farmlisten/state_test.go
+@@ -27,7 +27,7 @@ func TestDownReason(t *testing.T) {
+ 	}{
+ 		{"NotLive", farmlisten.State{Farms: connected, SocketCause: "no socket"}, false, "next `lym gate test` call"},
+ 		{"BindCause", farmlisten.State{BindCause: "cannot listen"}, false, "cannot listen"},
+-		{"NoFarm", farmlisten.State{}, true, "no farm is connected; way forward: it connects once the farm machine's shortcut"},
++		{"NoFarm", farmlisten.State{}, true, "no farm is connected; way forward: it connects once `lym gate farm start`"},
+ 		{"Draining", farmlisten.State{Farms: connected, Draining: true, DrainCause: "a new binary"}, true,
+ 			"draining: a new binary; way forward: once it has ended, a later `lym gate test` call starts a new listener"},
+ 		{"SocketCause", farmlisten.State{Farms: connected, SocketCause: "no socket"}, true, "no socket"},
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index f57fd0e3c..c01b9d6e1 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -199,7 +199,7 @@ func (c *connection) beginProvision(body []byte) {
+ 	if err := json.Unmarshal(body, &request); err != nil {
+ 		c.dialer.running.Go(func() {
+ 			c.finishProvision(nil, fmt.Sprintf("the caller's provision request does not decode: %v; "+
+-				"way forward: paste a fresh `lym gate farm pair` command on the farm", err))
++				"way forward: run `lym gate farm pair` on the hub's machine, which hands the farm a fresh pairing over SSH", err))
+ 		})
+ 		return
+ 	}
+diff --git a/internal/farmserve/handoff.go b/internal/farmserve/handoff.go
+index 1e3a608be..995a99366 100644
+--- a/internal/farmserve/handoff.go
++++ b/internal/farmserve/handoff.go
+@@ -169,7 +169,7 @@ func (s *server) takeHandoff(conn net.Conn) {
+ func (s *server) answerHandoff(r io.Reader) farmwire.HandoffAnswer {
+ 	handoff, err := farmwire.DecodeHandoff(r)
+ 	if err != nil {
+-		return farmwire.HandoffAnswer{Refusal: err.Error() + "; way forward: paste a fresh `lym gate farm pair` command"}
++		return farmwire.HandoffAnswer{Refusal: err.Error() + "; way forward: run `lym gate farm pair` on the hub's machine, which hands the farm a fresh pairing over SSH"}
+ 	}
+ 	if handoff.HandshakeVersion != s.opts.HandshakeVersion {
+ 		s.drain(handoff.HandshakeVersion)
+diff --git a/internal/farmserve/pairings.go b/internal/farmserve/pairings.go
+index 7619f0d1e..f9feebcba 100644
+--- a/internal/farmserve/pairings.go
++++ b/internal/farmserve/pairings.go
+@@ -31,7 +31,7 @@ func readNewPairing(r io.Reader, version int) (farmwire.Pairing, error) {
+ func checkServable(pairing farmwire.Pairing, version int) error {
+ 	if pairing.HandshakeVersion != version {
+ 		return fmt.Errorf("farmserve: pairing field handshake_version is %d, and this lymfarm speaks %d; "+
+-			"way forward: paste the command `lym gate farm pair` prints from a lym installed beside this lymfarm",
++			"way forward: run `lym gate farm pair` on the hub's machine from a lym installed beside this lymfarm",
+ 			pairing.HandshakeVersion, version)
+ 	}
+ 	// The hub name becomes a file name, so it must not reach outside the pairings directory.
+@@ -64,7 +64,7 @@ func loadPairings(installDir string) ([]farmwire.Pairing, error) {
+ 	for _, path := range paths {
+ 		pairing, err := readStoredPairing(path)
+ 		if err != nil {
+-			logger.Warn("farmserve: skipped a stored pairing; pasting a new `lym gate farm pair` command replaces it",
++			logger.Warn("farmserve: skipped a stored pairing; running `lym gate farm pair` on the hub's machine replaces it",
+ 				"path", path, "err", err)
+ 			continue
+ 		}
+diff --git a/internal/farmserve/provision.go b/internal/farmserve/provision.go
+index 00879f56b..25572e96f 100644
+--- a/internal/farmserve/provision.go
++++ b/internal/farmserve/provision.go
+@@ -451,7 +451,7 @@ func (m *machine) provision(ctx context.Context, request farmwire.Provision, str
+ 	logger.Info("farmserve: installing packages", "packages", install)
+ 	if err := m.installer.install(ctx, install); err != nil {
+ 		return nil, fmt.Sprintf("the farm could not install %s: %v; "+
+-			"way forward: fix the cause on the farm machine, then start the farm again from its shortcut",
++			"way forward: fix the cause on the farm machine, then run `lym gate farm pair` on the hub's machine, which starts the farm again",
+ 			strings.Join(install, ", "), err)
+ 	}
+ 	m.forgetToolLines()
+@@ -471,7 +471,7 @@ func (m *machine) toolBelowFloor() string {
+ 	}{{gitPackage, git, toolfloor.CheckGit}, {tmuxPackage, tmux, toolfloor.CheckTmux}} {
+ 		if parsed, err := tool.check(tool.line); parsed && err != nil {
+ 			return fmt.Sprintf("the farm's %s still fails lym's floor after the install: %v; "+
+-				"way forward: upgrade %s on the farm machine, then start the farm again from its shortcut",
++				"way forward: upgrade %s on the farm machine, then run `lym gate farm pair` on the hub's machine, which starts the farm again",
+ 				tool.name, err, tool.name)
+ 		}
+ 	}
+diff --git a/internal/farmserve/scheduler.go b/internal/farmserve/scheduler.go
+index 6f05289a1..359fa822a 100644
+--- a/internal/farmserve/scheduler.go
++++ b/internal/farmserve/scheduler.go
+@@ -325,7 +325,8 @@ func (s *scheduler) weigh(measured measurement) admission {
+ // noRootRefusal returns the refusal of a farm whose RAM root cannot be read, err saying why.
+ func noRootRefusal(err error) string {
+ 	return fmt.Sprintf("the farm has no usable RAM root: %v; "+
+-		"way forward: start the farm from its shortcut, which runs the server as root", err)
++		"way forward: stop the farm's server as root on the farm machine, then run `lym gate farm start` on the hub's machine, "+
++		"which starts it as root", err)
+ }
+ 
+ // drain makes the scheduler refuse every queued request and every later one, while its granted runs go on.
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index 78d8260f5..6a2fced21 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -386,8 +386,8 @@ func (s *server) join(pairing farmwire.Pairing) error {
+ func prepareRAMRoot(opts Options) *ramRoot {
+ 	root, err := openRAMRoot(opts.RAMRoot, opts.RAMRootSize, opts.CacheBoundMB)
+ 	if err != nil {
+-		logger.Warn("farmserve: serving with no RAM root; way forward: start the farm from its shortcut, "+
+-			"which runs the server as root", "err", err)
++		logger.Warn("farmserve: serving with no RAM root; way forward: stop the farm's server as root on the farm machine, "+
++			"then run `lym gate farm start` on the hub's machine, which starts it as root", "err", err)
+ 		return nil
+ 	}
+ 	if err := root.sweep(); err != nil {
+@@ -462,9 +462,9 @@ func runningError(lockPath, pidPath string) error {
+ 	if pid == "" {
+ 		pid, holder = "<pid>", "the lock "+lockPath+" is held"
+ 	}
+-	return fmt.Errorf("%w: %s; way forward: stop that server with `%s kill %s` from Windows, "+
+-		"then start the farm again from its shortcut",
+-		ErrRunning, holder, farmwire.WSLAsRoot, pid)
++	return fmt.Errorf("%w: %s; way forward: stop that server with `kill %s` as root on the farm machine, "+
++		"then start the farm again with `lym gate farm start` on the hub's machine",
++		ErrRunning, holder, pid)
+ }
+ 
+ // describeHolder names the server that holds the lock at lockPath: its pid, which pidPath holds, or the lock.
+diff --git a/internal/farmserve/serve_test.go b/internal/farmserve/serve_test.go
+index dd699a710..834dc41b4 100644
+--- a/internal/farmserve/serve_test.go
++++ b/internal/farmserve/serve_test.go
+@@ -202,8 +202,8 @@ func TestRun(t *testing.T) {
+ 		pid     string
+ 		wantErr []string
+ 	}{
+-		{"AHeldLockWhoseHandoffSocketNeverAnswersNamesTheHolder", "4242\n", []string{"pid 4242", "wsl -d Ubuntu -u root -- kill 4242"}},
+-		{"AHeldLockWithNoPidFileNamesTheLock", "", []string{lymdirs.FarmServerLockName, "wsl -d Ubuntu -u root -- kill "}},
++		{"AHeldLockWhoseHandoffSocketNeverAnswersNamesTheHolder", "4242\n", []string{"pid 4242", "`kill 4242` as root"}},
++		{"AHeldLockWithNoPidFileNamesTheLock", "", []string{lymdirs.FarmServerLockName, "`kill <pid>` as root"}},
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+diff --git a/internal/farmwire/pairing.go b/internal/farmwire/pairing.go
+index d5fda711a..31d0c7653 100644
+--- a/internal/farmwire/pairing.go
++++ b/internal/farmwire/pairing.go
+@@ -1,6 +1,5 @@
+ // pairing.go declares a farm's stored pairing with one hub, with its sole parser and the parser of a handoff.
+-// It also declares the command line that opens a run on the farm machine.
+-// It declares what a start script relies on too: the server's modes, probe exit codes and the bootstrap request.
++// It also declares what a start script relies on too: the server's modes, probe exit codes and the bootstrap request.
+ 
+ package farmwire
+ 
+@@ -52,10 +51,6 @@ type Pairing struct {
+ 	Candidates []string `json:"candidates"`
+ }
+ 
+-// WSLAsRoot is the Windows command line that opens a run as root in the farm machine's Linux distribution.
+-// The command to run follows it.
+-const WSLAsRoot = "wsl -d Ubuntu -u root --"
+-
+ // hexDigits is the length in hex digits of a token and of a SHA-256.
+ const hexDigits = 64
+ 
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 8ce5e74aa..4e5f725e2 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -404,8 +404,12 @@
+ // `lym gate farm` is the group of the hub's gate farm, a second machine that dials this hub.
+ // A bare call prints help.
+ //
+-// `lym gate farm pair` prints the one PowerShell command that pairs a farm machine with the hub.
++// `lym gate farm pair [--ssh <destination>]` pairs a farm machine with the hub over SSH.
+ // It refuses outside every hub, with `gate.farm.enabled` false and with no `lymfarm` beside `lym`.
++// `--ssh` writes `gate.farm.ssh`, the farm machine's SSH destination, to the machine layer.
++// It writes it only once the two checks below pass.
++// It refuses while `gate.farm.ssh` is empty or when `ssh -G` resolves it to a user other than root.
++// It also refuses when no identity file ssh offers there has a public key file beside it.
+ // It creates the hub's token once, and keeps that `lymfarm` in the hub's farm directory under its SHA-256.
+ // It keeps a written `gate.farm.listen` its own listener holds or whose port is free.
+ // Otherwise it writes the wildcard host with a free port to the machine layer.
+@@ -414,15 +418,40 @@
+ // Concurrent starts leave one listener.
+ // It returns once that listener is bound.
+ // It refuses when the listener cannot bind, exits or records nothing within its start bound.
+-// The command writes a start script on the farm machine, creates a desktop shortcut and runs it.
+-// The token, the digest and the candidate addresses are only inside that start script.
++// It writes the farm machine's setup script, a Windows batch script, into the hub's farm directory and prints its path.
++// The operator runs that script once on the farm machine.
++// It gives this machine's public key SSH access as root to the WSL distribution on the destination's port.
++// It keeps WSL running under NAT networking, points the port at WSL's current address and runs again at every logon.
++// It removes the proxy and firewall rule an earlier port left, and ends saying Ready only when no step failed.
++// pair then starts the farm over SSH as `lym gate farm start` does.
++// While another start holds the start lock, pair waits for it.
++// It hands a farm server already connected the pairing again.
++// A farm machine that does not answer is no refusal: pair names the cause, and the hub's gate calls start the farm later.
++// A start that fails for any other cause is a refusal, which names the written setup script.
++// The start writes the hub's start script on the farm machine and starts it in a session of its own.
++// The script's output goes to a log beside it.
++// The token, the digest and the candidate addresses travel only on the SSH connection's stdin, into that start script.
+ // The script hands the pairing to the server on stdin, and its own arguments to the server's probe and serve modes.
+ // It runs the installed server, or else the kept previous one, once its probe passes.
+ // Otherwise it fetches the server from a candidate by its SHA-256, and runs it once its digest and probe check out.
+ // A farm server already running takes a handed pairing beside its others.
+ // It drains instead for a server of another handshake version.
+-// Bound: pair writes the machine layer's address, the token and the kept binary, and starts only the listener.
+-// Bound: the token lets its holder run commands on the farm machine, and PowerShell history may keep the command.
++// Bound: pair writes the machine layer's address and SSH destination, the token, the kept binary and the setup script.
++// It starts only the listener on this machine.
++// Bound: the setup script holds the public key alone, never the token.
++//
++// `lym gate farm start` starts the farm's server over SSH at `gate.farm.ssh` while no farm is connected.
++// It refuses outside every hub, with `gate.farm.enabled` false and while `gate.farm.listen` or `gate.farm.ssh` is empty.
++// It starts the hub's listener first when none runs.
++// It holds the farm directory's start lock, registered as the hub's farm starter.
++// A start that finds the lock held answers that another start runs and starts nothing.
++// ssh runs in batch mode with a connect bound, and accepts a host key it has not seen before.
++// A farm machine that does not answer over SSH is a refusal naming the setup script.
++// A changed host key and a refused key are refusals that each name their own way forward.
++// A gate call that may send tier runs to the farm runs it detached.
++// It does so while the live listener holds no farm, neither drains nor waits for a lost farm's redial,
++// and no gate call started one within the last minute, which the farm directory's start stamp records.
++// The detached start's output goes to the farm directory's start log, which is emptied once it grows past its cap.
+ //
+ // `lym gate farm listen` binds the `gate.farm.listen` address.
+ // It holds one farm at a time, which must prove it holds the hub's token.
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index b9be10784..3ef704cb1 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -47,6 +47,7 @@ func farmCmd() *cobra.Command {
+ 	}
+ 	cmd.AddCommand(farmListenCmd())
+ 	cmd.AddCommand(farmPairCmd())
++	cmd.AddCommand(farmStartCmd())
+ 	return cmd
+ }
+ 
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 921a978a6..ed575735c 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -4,7 +4,6 @@ package gatecli
+ 
+ import (
+ 	"bytes"
+-	"encoding/hex"
+ 	"errors"
+ 	"net"
+ 	"os"
+@@ -15,12 +14,14 @@ import (
+ 	"strings"
+ 	"testing"
+ 	"testing/iotest"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+@@ -311,7 +312,7 @@ func TestPickListenAddress(t *testing.T) {
+ 	}
+ }
+ 
+-func TestWriteListenAddress(t *testing.T) {
++func TestWriteMachineKey(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	dirs := configengine.Dirs{Anchor: t.TempDir(), Board: t.TempDir()}
+@@ -323,8 +324,8 @@ func TestWriteListenAddress(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 
+-	if err := writeListenAddress(dirs, "0.0.0.0:41234"); err != nil {
+-		t.Fatalf("writeListenAddress() error = %v", err)
++	if err := writeMachineKey(dirs, gateslot.FarmListenKey, "0.0.0.0:41234"); err != nil {
++		t.Fatalf("writeMachineKey() error = %v", err)
+ 	}
+ 
+ 	cfg, err := gateslot.LoadConfig(dirs)
+@@ -338,60 +339,111 @@ func TestWriteListenAddress(t *testing.T) {
+ 	}
+ }
+ 
+-func TestRenderPairCommand(t *testing.T) {
++func TestNewFarmPairing(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	ips := []string{"127.0.0.1", "::1"}
+-	for i := range 40 {
+-		ips = append(ips, "10.20.30."+strconv.Itoa(i+1))
++	want := farmwire.Pairing{
++		Hub: "ab", Token: "0a0b", SHA256: "feed", HandshakeVersion: farmwire.HandshakeVersion,
++		InstallDir: lymdirs.FarmInstallDir, Candidates: []string{"neve:41000", "192.168.1.5:41000"},
+ 	}
+-	candidates, err := farmCandidates(41000,
++
++	got, err := newFarmPairing("ab", []byte{0x0a, 0x0b}, "feed", "0.0.0.0:41000",
+ 		func() (string, error) { return "neve", nil },
+-		func() ([]net.Addr, error) { return interfaceAddrs(ips...), nil })
+-	if err != nil {
+-		t.Fatal(err)
++		func() ([]net.Addr, error) { return interfaceAddrs("127.0.0.1", "192.168.1.5"), nil })
++
++	if err != nil || !reflect.DeepEqual(got, want) {
++		t.Errorf("newFarmPairing() = %+v, %v; want %+v", got, err, want)
+ 	}
+-	token := hex.EncodeToString(bytes.Repeat([]byte{0xcd}, 32))
+-	digest := strings.Repeat("e", 64)
+-	pairing := farmwire.Pairing{
+-		Hub: "ly", Token: token, SHA256: digest, HandshakeVersion: farmwire.HandshakeVersion,
+-		InstallDir: "/var/lib/lymfarm", Candidates: candidates,
++}
++
++func TestSSHPublicKey(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPwObLPT7jgyH//XtnRGHttdvN97XhIBnpAnJnbYkxrl"
++	tests := []struct {
++		name string
++		// pubFiles maps a file under home to the public key file written beside it.
++		pubFiles map[string]string
++		// want is the key; empty means an error naming ssh-keygen.
++		want string
++	}{
++		{"TheFirstIdentityWithAPublicKeyWins", map[string]string{"id_ed25519": key + " neve\n", "id_ecdsa": "ecdsa-sha2-nistp256 AAAAE2Vj other\n"}, "ecdsa-sha2-nistp256 AAAAE2Vj"},
++		{"AMalformedPublicKeyIsPassed", map[string]string{"id_ecdsa": "ecdsa 'quoted' key\n", "id_ed25519": key + "\n"}, key},
++		{"NoPublicKey", map[string]string{}, ""},
+ 	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			home := t.TempDir()
++			if err := os.MkdirAll(filepath.Join(home, ".ssh"), 0o700); err != nil {
++				t.Fatal(err)
++			}
++			for name, content := range tt.pubFiles {
++				if err := os.WriteFile(filepath.Join(home, ".ssh", name+".pub"), []byte(content), 0o600); err != nil {
++					t.Fatal(err)
++				}
++			}
+ 
+-	command := renderPairCommand(pairing)
++			got, err := sshPublicKey([]string{"~/.ssh/id_rsa", "~/.ssh/id_ecdsa", "~/.ssh/id_ed25519"}, home)
+ 
+-	const target = "wsl -d Ubuntu -u root -- bash /var/lib/lymfarm/start-ly"
+-	before, rest, opened := strings.Cut(command, "@'\n")
+-	program, after, closed := strings.Cut(rest, "\n'@ | wsl -d Ubuntu -u root -- bash\n")
+-	if !opened || !closed || before != "" {
+-		t.Fatalf("command = %q; want it to open by piping the install program into wsl", command)
+-	}
+-	if !strings.Contains(program, token) || !strings.Contains(program, digest) {
+-		t.Errorf("install program = %q; want the token and digest", program)
+-	}
+-	for _, secret := range append([]string{token, digest}, candidates...) {
+-		if strings.Contains(after, secret) {
+-			t.Errorf("command outside the piped program holds %q", secret)
+-		}
++			if tt.want == "" {
++				if err == nil || !strings.Contains(err.Error(), "ssh-keygen -t ed25519") {
++					t.Errorf("sshPublicKey() = %q, %v; want an error naming ssh-keygen", got, err)
++				}
++				return
++			}
++			if err != nil || got != tt.want {
++				t.Errorf("sshPublicKey() = %q, %v; want %q", got, err, tt.want)
++			}
++		})
+ 	}
+-	if !strings.Contains(after, "$target = '"+target+"'\n") || !strings.Contains(after, "$shortcut.Save()\n") {
+-		t.Errorf("command after the pipe = %q; want the shortcut created with target %q", after, target)
++}
++
++func TestRenderFarmSetupScript(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPwObLPT7jgyH"
++
++	script := renderFarmSetupScript("2222", key)
++
++	if strings.Contains(strings.ReplaceAll(script, "\r\n", ""), "\n") {
++		t.Errorf("setup script holds a line feed with no carriage return before it; a batch script needs Windows line endings")
+ 	}
+-	for _, line := range []string{
+-		"$shortcut.TargetPath = (Get-Command wsl.exe).Source",
+-		"$shortcut.Arguments = $target.Substring(4)",
+-	} {
+-		if !strings.Contains(after, line+"\n") {
+-			t.Errorf("command after the pipe = %q; want the line %q", after, line)
++	for _, placeholder := range []string{"{port}", "{key}", "{title}"} {
++		if strings.Contains(script, placeholder) {
++			t.Errorf("setup script keeps the placeholder %s", placeholder)
+ 		}
+ 	}
+-	if !strings.HasSuffix(after, "\n"+target) {
+-		t.Errorf("command ends %q; want the run of %q", after, target)
++}
++
++func TestFarmStartDue(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	now := time.Date(2026, 12, 3, 12, 0, 0, 0, time.UTC)
++	longAgo := now.Add(-farmStartRetry)
++	connected := []farmlisten.Farm{{Machine: "septim"}}
++	tests := []struct {
++		name   string
++		record farmlisten.State
++		live   bool
++		last   time.Time
++		want   bool
++	}{
++		{"NoFarmAndNoEarlierStart", farmlisten.State{}, true, time.Time{}, true},
++		{"NoFarmAndAStartARetryAgo", farmlisten.State{}, true, longAgo, true},
++		{"NoFarmAndARecentStart", farmlisten.State{}, true, now.Add(-time.Second), false},
++		{"AConnectedFarm", farmlisten.State{Farms: connected}, true, time.Time{}, false},
++		{"AListenerThatIsNotLive", farmlisten.State{}, false, time.Time{}, false},
++		{"ADrainingListener", farmlisten.State{Draining: true}, true, time.Time{}, false},
++		{"ALostFarmThatRedials", farmlisten.State{Lost: &farmlisten.LostFarm{Machine: "septim", At: now.Add(-time.Second)}}, true, time.Time{}, false},
+ 	}
+-	for _, loopback := range []string{"127.0.0.1", "[::1]"} {
+-		if strings.Contains(command, loopback) {
+-			t.Errorf("command names the loopback address %s", loopback)
+-		}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := farmStartDue(tt.record, tt.live, tt.last, now); got != tt.want {
++				t.Errorf("farmStartDue() = %v; want %v", got, tt.want)
++			}
++		})
+ 	}
+ }
+ 
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index e751de867..0f46a7fd4 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -180,7 +180,8 @@ func (r *farmRig) listen(t *testing.T) int {
+ func (r *farmRig) pair(t *testing.T) int {
+ 	t.Helper()
+ 	port := r.listen(t)
+-	out, code, err := lymbin.Run(r.lym, r.prime, farmCallBound, "gate", "farm", "pair")
++	env, args := sshPairing(t, r.hub)
++	out, code, err := lymbin.RunWithEnv(r.lym, r.prime, env, farmCallBound, append([]string{"gate", "farm", "pair"}, args...)...)
+ 	if err != nil || code != 0 {
+ 		t.Fatalf("gate farm pair = exit %d, %v, %s", code, err, out)
+ 	}
+@@ -798,8 +799,9 @@ func TestFarmListenerReplacementWaitsForItsActiveRun(t *testing.T) {
+ 	output, read := captureStderr(t)
+ 	ctx, cancel := context.WithTimeout(context.Background(), farmCallBound)
+ 	t.Cleanup(cancel)
+-	pair := exec.CommandContext(ctx, rig.lym, "gate", "farm", "pair")
+-	pair.Dir, pair.Stdout, pair.Stderr = rig.prime, output, output
++	env, args := sshPairing(t, rig.hub)
++	pair := exec.CommandContext(ctx, rig.lym, append([]string{"gate", "farm", "pair"}, args...)...)
++	pair.Dir, pair.Stdout, pair.Stderr, pair.Env = rig.prime, output, output, append(os.Environ(), env...)
+ 	if err := pair.Start(); err != nil {
+ 		t.Fatal(err)
+ 	}
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+new file mode 100644
+index 000000000..f1f4dea3c
+--- /dev/null
++++ b/internal/gatecli/farmssh.go
+@@ -0,0 +1,468 @@
++// farmssh.go starts the farm's server over SSH: `lym gate farm start` and the start a gate call runs in the background.
++// It also renders the setup script the farm machine runs once, which gives this machine that SSH access.
++
++package gatecli
++
++import (
++	"bytes"
++	"context"
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"io"
++	"net"
++	"os"
++	"os/exec"
++	"path"
++	"path/filepath"
++	"regexp"
++	"strconv"
++	"strings"
++	"time"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/machinename"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/shell"
++)
++
++// sshProgram is the client that reaches the farm machine.
++const sshProgram = "ssh"
++
++// sshConnectSeconds bounds the connect of an SSH start, so a farm machine that is off costs a start no longer.
++const sshConnectSeconds = 10
++
++// sshStartBound bounds a whole SSH start: the connect, the written start script and the start of it.
++const sshStartBound = 2 * time.Minute
++
++// sshUnreachableExit is ssh's exit code when it reaches no shell on the destination.
++const sshUnreachableExit = 255
++
++// farmRootUser is the user the farm's server runs as, whom the SSH destination must log in as.
++const farmRootUser = "root"
++
++// farmStartRetry is how long a gate call leaves the farm's server unstarted after an earlier gate call started it.
++const farmStartRetry = time.Minute
++
++// farmStartLogCap is the size in bytes past which a background start empties the start log before it writes to it.
++const farmStartLogCap int64 = 1 << 20
++
++// errFarmUnreachable says the farm machine did not answer over SSH.
++var errFarmUnreachable = errors.New("the farm machine does not answer over SSH")
++
++// sshTarget is an SSH destination as this machine's ssh resolves it.
++type sshTarget struct {
++	user string
++	host string
++	port string
++	// identityFiles are the private key files ssh offers, in its order, as `ssh -G` prints them.
++	identityFiles []string
++}
++
++// parseSSHConfig reads the user, host name, port and identity files from the output of `ssh -G`.
++func parseSSHConfig(output string) sshTarget {
++	var target sshTarget
++	for line := range strings.Lines(output) {
++		key, value, _ := strings.Cut(strings.TrimSpace(line), " ")
++		switch key {
++		case "user":
++			target.user = value
++		case "hostname":
++			target.host = value
++		case "port":
++			target.port = value
++		case "identityfile":
++			target.identityFiles = append(target.identityFiles, value)
++		}
++	}
++	return target
++}
++
++// resolveSSHTarget returns destination as this machine's ssh resolves it, with its config files applied.
++// It refuses a destination that logs in as another user than root, since the farm's server runs as root.
++func resolveSSHTarget(ctx context.Context, destination string) (sshTarget, error) {
++	cmd := exec.CommandContext(ctx, sshProgram, "-G", "--", destination)
++	var stderr bytes.Buffer
++	cmd.Stderr = &stderr
++	logger.Debug("gate farm: resolving the farm's SSH destination", "destination", destination)
++	printed, err := cmd.Output()
++	logger.Debug("gate farm: ssh -G ended", "destination", destination, "err", err)
++	if err != nil {
++		return sshTarget{}, fmt.Errorf("resolve the SSH destination %s with `ssh -G`: %v: %s; way forward: fix the destination with `lym gate farm pair --ssh <destination>` from the prime",
++			destination, err, strings.TrimSpace(stderr.String()))
++	}
++	target := parseSSHConfig(string(printed))
++	if target.user != farmRootUser {
++		return sshTarget{}, fmt.Errorf("the SSH destination %s logs in as %q, and the farm's server runs as %s; way forward: run `lym gate farm pair --ssh ssh://%s@%s` from the prime",
++			destination, target.user, farmRootUser, farmRootUser, net.JoinHostPort(target.host, target.port))
++	}
++	return target, nil
++}
++
++// The fields of a public key line that the setup script writes, which hold no character a batch or shell line reads.
++var (
++	sshKeyTypePattern = regexp.MustCompile(`^[a-z0-9@.-]+$`)
++	sshKeyDataPattern = regexp.MustCompile(`^[A-Za-z0-9+/]+=*$`)
++)
++
++// sshPublicKey returns the public key of the first identity file that has a public key file beside it.
++// The key comes as its type and base64 text.
++// home replaces the leading `~` of an identity file.
++// It fails naming the way forward when no identity file has one.
++func sshPublicKey(identityFiles []string, home string) (string, error) {
++	for _, file := range identityFiles {
++		if rest, found := strings.CutPrefix(file, "~/"); found {
++			file = filepath.Join(home, rest)
++		}
++		data, err := os.ReadFile(file + ".pub")
++		if err != nil {
++			continue
++		}
++		fields := strings.Fields(string(data))
++		if len(fields) >= 2 && sshKeyTypePattern.MatchString(fields[0]) && sshKeyDataPattern.MatchString(fields[1]) {
++			return fields[0] + " " + fields[1], nil
++		}
++	}
++	return "", fmt.Errorf("no identity file ssh offers has a public key file beside it: %s; way forward: run `ssh-keygen -t ed25519`, then re-run the same command",
++		strings.Join(identityFiles, ", "))
++}
++
++// farmSetupTitle names what the setup script creates on the farm machine:
++// its keeper window, logon task and firewall rule.
++const farmSetupTitle = "lymfarm SSH"
++
++// farmSetupScript is the Windows batch script for the farm machine's WSL distribution.
++// It gives this machine SSH access as root to that distribution.
++// {port} and {key} stand for the SSH port and this machine's public key, and {title} for farmSetupTitle.
++// It runs elevated, asking for it when it lacks it, and registers itself to run again, elevated, at every logon.
++// It keeps the WSL VM up under NAT networking with no swap, turns on systemd and keeps Windows drives and programs out.
++// It runs sshd on the port and keeps the distribution running in a minimized window.
++// It points the port at WSL's current address, and removes the proxy and firewall rule an earlier port left.
++// It also turns hibernation off, so Windows never writes the VM's memory to disk.
++// A step that fails leaves the later steps running, and the script then ends saying the setup failed instead of Ready.
++// A setting already present in .wslconfig or wsl.conf is left as it is.
++// The farm's start probe names one that is wrong.
++const farmSetupScript = `@echo off
++rem Sets this Windows machine up as a gate farm that lym reaches over SSH as root in its WSL distribution on port {port}.
++rem It keeps WSL running and registers itself to run again at every logon, so a reboot needs no click.
++net session >nul 2>&1 || (powershell -NoProfile -Command "Start-Process -Verb RunAs -FilePath '%~f0'" & exit /b)
++set failed=
++
++rem 1. Keep the WSL VM up when no console holds it, under NAT networking and with no swap.
++powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $nl=[Environment]::NewLine; $f=Join-Path $env:USERPROFILE '.wslconfig'; $t=''; if (Test-Path $f) { $t=[string](Get-Content $f -Raw) }; $added=@(); foreach ($kv in 'networkingMode=nat','vmIdleTimeout=-1','swap=0') { $k=$kv.Split('=')[0]; if ($t -notmatch ('(?m)^\s*'+$k+'\s*=')) { if ($t -notmatch '\[wsl2\]') { $t=$t.TrimEnd()+$nl+'[wsl2]'+$nl }; $t=$t -replace '\[wsl2\]',('[wsl2]'+$nl+$kv); $added+=$kv } }; if ($added) { Set-Content -Path $f -Value $t; Write-Host ('Set '+($added -join ', ')+' in .wslconfig; restarting WSL'); wsl --shutdown }"
++if %errorlevel% neq 0 set failed=1
++
++rem 2. Let systemd start sshd, and keep Windows drives and Windows programs out of the distribution.
++wsl -u root -e sh -c "set -e; f=/etc/wsl.conf; touch $f; c=0; grep -q '^systemd=true' $f || { printf '\n[boot]\nsystemd=true\n' >>$f; c=1; }; grep -q '^\[automount\]' $f || { printf '\n[automount]\nenabled=false\n' >>$f; c=1; }; grep -q '^\[interop\]' $f || { printf '\n[interop]\nenabled=false\n' >>$f; c=1; }; [ $c = 0 ] || touch /run/lymfarm-restart"
++if %errorlevel% neq 0 set failed=1
++wsl -u root -e test -f /run/lymfarm-restart && (echo Wrote /etc/wsl.conf; restarting WSL & wsl --shutdown)
++
++rem 3. sshd on port {port}, taking the hub machine's key for root.
++rem    A socket-activated sshd reads the port only after a daemon-reload and a restart of its socket.
++wsl -u root -e sh -c "(command -v sshd >/dev/null || (apt-get update && apt-get install -y openssh-server)) && mkdir -p /etc/ssh/sshd_config.d /root/.ssh && printf 'Port {port}\nPermitRootLogin prohibit-password\n' >/etc/ssh/sshd_config.d/10-lymfarm.conf && (grep -qF '{key}' /root/.ssh/authorized_keys 2>/dev/null || echo '{key} lymfarm' >>/root/.ssh/authorized_keys) && chmod 700 /root/.ssh && chmod 600 /root/.ssh/authorized_keys && systemctl daemon-reload && if systemctl is-enabled --quiet ssh.socket; then systemctl stop ssh && systemctl restart ssh.socket; fi && systemctl enable --now ssh && systemctl restart ssh && ss -ltn | grep -q ':{port} '"
++if %errorlevel% neq 0 set failed=1
++
++rem 4. Keep the distribution running in a minimized window titled "{title}", so sshd lives on when this window closes.
++rem    Closing that window stops SSH access until the next logon or the next run of this script.
++powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $visible=Get-CimInstance Win32_Process -Filter 'Name=''cmd.exe''' | Where-Object { $_.CommandLine -match '{title}' }; if (-not $visible) { Start-Process cmd.exe -ArgumentList '/c title {title} - close this window to stop SSH access to WSL & echo Keeps WSL running so the hub machine reaches sshd on port {port}. & echo Close this window to stop it. & wsl.exe -u root -e sleep infinity' -WindowStyle Minimized; Write-Host 'Started the WSL keeper in the minimized window {title}' } else { Write-Host 'The WSL keeper window {title} is already running' }"
++if %errorlevel% neq 0 set failed=1
++
++rem 5. Point port {port} at WSL's current NAT address, which changes at every WSL start.
++rem    The proxy and firewall rule of an earlier port are removed first.
++powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $ip=([string](wsl -u root -e hostname -I)).Trim().Split(' ')[0]; if (-not $ip) { Write-Host 'WSL has no address'; exit 1 }; Get-NetFirewallRule -DisplayName '{title} *' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -ne '{title} {port}' } | ForEach-Object { $old=$_.DisplayName.Substring('{title} '.Length); netsh interface portproxy delete v4tov4 listenport=$old listenaddress=0.0.0.0 | Out-Null; Remove-NetFirewallRule -Name $_.Name }; netsh interface portproxy delete v4tov4 listenport={port} listenaddress=0.0.0.0 | Out-Null; netsh interface portproxy add v4tov4 listenport={port} listenaddress=0.0.0.0 connectport={port} connectaddress=$ip; if ($LASTEXITCODE -ne 0) { exit 1 }; if (-not (Get-NetFirewallRule -DisplayName '{title} {port}' -ErrorAction SilentlyContinue)) { New-NetFirewallRule -DisplayName '{title} {port}' -Direction Inbound -Protocol TCP -LocalPort {port} -Action Allow | Out-Null }; Write-Host ('Pointed port {port} at WSL ' + $ip)"
++if %errorlevel% neq 0 set failed=1
++
++rem 6. Keep Windows from writing the VM's memory to disk; turning hibernation off also turns fast startup off.
++powercfg /hibernate off
++if %errorlevel% neq 0 set failed=1
++
++rem 7. Run this script again at every logon, elevated and without the closing pause.
++powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $a=New-ScheduledTaskAction -Execute 'cmd.exe' -Argument ('/c ""' + '%~f0' + '"" auto'); $t=New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME; $p=New-ScheduledTaskPrincipal -UserId $env:USERNAME -RunLevel Highest -LogonType Interactive; Register-ScheduledTask -TaskName '{title}' -Action $a -Trigger $t -Principal $p -Force | Out-Null; Write-Host 'Registered the logon task {title}'"
++if %errorlevel% neq 0 set failed=1
++
++if defined failed (echo Setup failed; see the messages above.) else (echo Ready: the hub machine reaches WSL on port {port}.)
++if /i not "%~1"=="auto" pause
++`
++
++// renderFarmSetupScript returns the setup script for an sshd on port that takes publicKey, with Windows line endings.
++func renderFarmSetupScript(port, publicKey string) string {
++	filled := strings.NewReplacer("{port}", port, "{key}", publicKey, "{title}", farmSetupTitle).Replace(farmSetupScript)
++	return strings.ReplaceAll(filled, "\n", "\r\n")
++}
++
++// renderFarmStartProgram returns the bash program that writes pairing's start script on the farm machine and starts it.
++// The script runs in a session of its own, so it outlives the SSH connection, and its output goes to a log beside it.
++func renderFarmStartProgram(pairing farmwire.Pairing) string {
++	quote := shell.Posix().Quote
++	script := path.Join(pairing.InstallDir, lymdirs.FarmStartScriptPrefix+pairing.Hub)
++	return renderInstallProgram(pairing) + "setsid -f bash " + quote(script) + " </dev/null >>" + quote(script+lymdirs.FarmStartLogSuffix) + " 2>&1 #\n"
++}
++
++// newFarmPairing returns the pairing a start sends the farm: the hub's token and farm server digest,
++// and the candidate addresses the farm dials, each with the port of listen.
++// hostname and addrs read this machine's name and interface addresses.
++func newFarmPairing(hubName string, token []byte, digest, listen string, hostname func() (string, error), addrs func() ([]net.Addr, error)) (farmwire.Pairing, error) {
++	_, portText, err := net.SplitHostPort(listen)
++	if err != nil {
++		return farmwire.Pairing{}, fmt.Errorf("read the port of %s: %w", listen, err)
++	}
++	port, err := strconv.Atoi(portText)
++	if err != nil {
++		return farmwire.Pairing{}, fmt.Errorf("read the port of %s: %w", listen, err)
++	}
++	candidates, err := farmCandidates(port, hostname, addrs)
++	if err != nil {
++		return farmwire.Pairing{}, err
++	}
++	return farmwire.Pairing{
++		Hub: hubName, Token: hex.EncodeToString(token), SHA256: digest,
++		HandshakeVersion: farmwire.HandshakeVersion, InstallDir: lymdirs.FarmInstallDir, Candidates: candidates,
++	}, nil
++}
++
++// sshRefusal returns the error of a start on destination whose ssh reached no shell there, printed being ssh's stderr.
++// A changed host key and a refused key each name their own way forward.
++// Every other cause returns an error wrapping errFarmUnreachable.
++func sshRefusal(destination string, target sshTarget, printed string) error {
++	switch {
++	case strings.Contains(printed, "Host key verification failed"):
++		// known_hosts names a host on another port than ssh's own in brackets.
++		known := target.host
++		if target.port != "22" {
++			known = "[" + target.host + "]:" + target.port
++		}
++		return fmt.Errorf("ssh refuses the host key of %s: %s; way forward: when the farm machine's distribution was reinstalled, remove the old key with `ssh-keygen -R '%s'`, then re-run the same command",
++			destination, printed, known)
++	// The bracket tells a refused login from a connect the system denies, which names no authentication methods.
++	case strings.Contains(printed, "Permission denied ("):
++		return fmt.Errorf("the farm machine at %s refuses this machine's key: %s; way forward: run the setup script `lym gate farm pair` writes once more on the farm machine, which authorizes the key, "+
++			"and load a key that has a passphrase into an ssh agent, then re-run the same command",
++			destination, printed)
++	}
++	return fmt.Errorf("%w at %s: %s", errFarmUnreachable, destination, printed)
++}
++
++// startFarmOverSSH starts the farm's server of the hub of location on the farm machine at cfg's SSH destination.
++// It writes the hub's start script there and starts it.
++// The script runs the installed farm server, or fetches this hub's from the listener, and that server dials the listener.
++// A farm server already running there takes the pairing instead, and the started script ends.
++// It starts the hub's listener first when none runs.
++// Unless evenIfConnected is set, it starts nothing while a farm is connected to the listener;
++// set, it hands a connected farm's server the pairing again.
++// It returns a line saying what it did.
++// An error wrapping errFarmUnreachable says the farm machine did not answer over SSH.
++// A caller holds the farm directory's start lock, so two starts never write the farm's start script at once.
++func startFarmOverSSH(ctx context.Context, location *lymcwd.Location, cfg gateslot.Config, evenIfConnected bool) (string, error) {
++	ctx, cancel := context.WithTimeout(ctx, sshStartBound)
++	defer cancel()
++	if err := ensureFarmListener(location); err != nil {
++		return "", fmt.Errorf("start the farm listener: %w; way forward: re-run the same command", err)
++	}
++	record, live, err := readListener(farmPaths(location))
++	if err != nil {
++		return "", fmt.Errorf("read the farm listener's state: %w; way forward: re-run the same command", err)
++	}
++	if live && len(record.Farms) > 0 && !evenIfConnected {
++		return fmt.Sprintf("the farm on %s is connected, so nothing was started", record.Farms[0].Machine), nil
++	}
++	hubName, found := fabricengine.ReadShortname(configDirs(location, true).Board)
++	if !found {
++		return "", errors.New("the hub has no short name; way forward: record one with `lym fabric shortname <shortname>` from the prime")
++	}
++	token, err := readFarmToken(farmTokenPath(location))
++	if err != nil {
++		return "", err
++	}
++	binary, err := selfexec.FarmBinary()
++	if err != nil {
++		return "", fmt.Errorf("locate %s: %w", selfexec.FarmBinaryName, err)
++	}
++	digest, err := keepFarmServer(binary, farmServerBinDir(location))
++	if err != nil {
++		return "", fmt.Errorf("keep the farm server: %w; way forward: re-run the same command", err)
++	}
++	target, err := resolveSSHTarget(ctx, cfg.Farm.SSH)
++	if err != nil {
++		return "", err
++	}
++	pairing, err := newFarmPairing(hubName, token, digest, cfg.Farm.Listen, machinename.Hostname, upInterfaceAddrs)
++	if err != nil {
++		return "", fmt.Errorf("%w; way forward: re-run the same command", err)
++	}
++
++	// The pairing travels on the encrypted connection's stdin alone, never in a command line.
++	cmd := exec.CommandContext(ctx, sshProgram,
++		"-o", "BatchMode=yes", "-o", "ConnectTimeout="+strconv.Itoa(sshConnectSeconds), "-o", "StrictHostKeyChecking=accept-new",
++		"--", cfg.Farm.SSH, "bash")
++	cmd.Stdin = strings.NewReader(renderFarmStartProgram(pairing))
++	var stderr bytes.Buffer
++	cmd.Stderr = &stderr
++	logger.Info("gate farm: starting the farm's server over SSH", "destination", cfg.Farm.SSH)
++	err = cmd.Run()
++	logger.Info("gate farm: the SSH start ended", "destination", cfg.Farm.SSH, "exit", cmd.ProcessState.ExitCode(), "err", err)
++	var exited *exec.ExitError
++	switch {
++	case errors.As(err, &exited) && exited.ExitCode() == sshUnreachableExit:
++		return "", sshRefusal(cfg.Farm.SSH, target, strings.TrimSpace(stderr.String()))
++	case err != nil:
++		return "", fmt.Errorf("the start on %s failed: %v: %s; way forward: fix the cause it names on the farm machine, then re-run the same command",
++			cfg.Farm.SSH, err, strings.TrimSpace(stderr.String()))
++	}
++	logPath := path.Join(pairing.InstallDir, lymdirs.FarmStartScriptPrefix+pairing.Hub+lymdirs.FarmStartLogSuffix)
++	return fmt.Sprintf("started the farm's server at %s, which dials this machine once its start probe passes; its start's output is in %s there",
++		cfg.Farm.SSH, logPath), nil
++}
++
++// farmStartCmd builds `lym gate farm start`.
++func farmStartCmd() *cobra.Command {
++	return &cobra.Command{
++		Use:         "start",
++		Short:       "start the farm's server over SSH unless a farm is connected",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `start reaches the farm machine at ` + keyName(gateslot.FarmSSHKey) + ` over SSH as root, writes this hub's start script there and starts it.
++The script runs the installed lymfarm once its probe passes, and otherwise fetches this hub's from the listener by its SHA-256.
++A farm server already running there takes the pairing beside the ones it serves.
++start first starts the hub's listener when none runs, and starts nothing while a farm is connected.
++Concurrent starts run one, and a later one answers that a start runs.
++A gate call that may send tier runs to the farm runs start in the background while no farm is connected, at most once a minute.`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, _ []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			clihelp.SetExit(cmd.Context(), runFarmStart(cmd.Context(), cmd.OutOrStdout()))
++			return nil
++		},
++	}
++}
++
++// runFarmStart starts the farm's server of the hub that contains the seam cwd over SSH, and returns the verb's exit code.
++func runFarmStart(ctx context.Context, out io.Writer) int {
++	refuse := func(format string, args ...any) int {
++		return output.Err(out, "gate farm start: "+fmt.Sprintf(format, args...))
++	}
++	cwd, err := lymcwd.CwdFrom(ctx)
++	if err != nil {
++		return refuse("cannot read the working directory: %v; way forward: re-run the same command", err)
++	}
++	location, inHub, err := resolveHub(cwd)
++	if err != nil {
++		return refuse("%v; way forward: re-run the same command", err)
++	}
++	if !inHub {
++		return refuse("no hub contains %s; way forward: run it from a directory inside the hub's worktrees", cwd)
++	}
++	cfg, err := gateslot.LoadConfig(configDirs(location, true))
++	if err != nil {
++		return refuse("cannot read the hub's gate config: %v; way forward: take the step it names, then re-run the same command", err)
++	}
++	if !cfg.Farm.Enabled {
++		return refuse("%s is false; way forward: run `lym config gate --set %s=true` from the prime%s", keyName(gateslot.FarmEnabledKey), gateslot.FarmEnabledKey, roleClause)
++	}
++	if cfg.Farm.Listen == "" || cfg.Farm.SSH == "" {
++		return refuse("%s or %s is empty; way forward: run `lym gate farm pair --ssh ssh://root@<farm machine>:2222` from the prime",
++			keyName(gateslot.FarmListenKey), keyName(gateslot.FarmSSHKey))
++	}
++
++	farmDir := filepath.Dir(farmPaths(location).Lock)
++	if err := os.MkdirAll(farmDir, 0o700); err != nil {
++		return refuse("create the farm directory: %v; way forward: re-run the same command", err)
++	}
++	held, acquired, err := lock.TryAcquireWriteLock(filepath.Join(farmDir, lymdirs.FarmStartLockName))
++	if err != nil {
++		return refuse("lock the farm's start: %v; way forward: re-run the same command", err)
++	}
++	if !acquired {
++		return output.Ok(out, map[string]any{"started": false, "outcome": "another start of the farm's server runs"})
++	}
++	defer held.Release()
++	if err := runproc.Register(fabriclayout.RunProcDir(location.HubPath), runproc.HubOwner, runproc.SelfRecord(runproc.RoleFarmStarter)); err != nil {
++		logger.Warn("gate farm start: could not register the start as a hub process", "err", err)
++	}
++
++	outcome, err := startFarmOverSSH(ctx, location, cfg, false)
++	switch {
++	case errors.Is(err, errFarmUnreachable):
++		return refuse("%v; way forward: check that the farm machine is on and has run the setup script `lym gate farm pair` writes, then re-run the same command", err)
++	case err != nil:
++		return refuse("%v", err)
++	}
++	return output.Ok(out, map[string]any{"started": true, "outcome": outcome})
++}
++
++// farmStartDue reports whether a gate call starts the farm's server over SSH.
++// The listener that wrote record must be live and hold no farm.
++// It must neither drain nor expect a lost farm to dial again.
++// The last start, at last, must lie farmStartRetry or more before now.
++func farmStartDue(record farmlisten.State, live bool, last, now time.Time) bool {
++	return live && len(record.Farms) == 0 && !record.Draining && !record.Redialing(now) && now.Sub(last) >= farmStartRetry
++}
++
++// startFarmInBackground starts `lym gate farm start` detached when cfg names an SSH destination and farmStartDue holds.
++// It touches the start stamp first, so the gate calls of the next farmStartRetry start none.
++// The start's output goes to the start log in the hub's farm directory, emptied first once it passes farmStartLogCap.
++func startFarmInBackground(location *lymcwd.Location, cfg gateslot.Config) error {
++	if cfg.Farm.SSH == "" {
++		return nil
++	}
++	paths := farmPaths(location)
++	record, live, err := readListener(paths)
++	if err != nil {
++		return err
++	}
++	farmDir := filepath.Dir(paths.Lock)
++	stamp := filepath.Join(farmDir, lymdirs.FarmStartStampName)
++	var last time.Time
++	if info, err := os.Stat(stamp); err == nil {
++		last = info.ModTime()
++	}
++	now := time.Now()
++	if !farmStartDue(record, live, last, now) {
++		return nil
++	}
++	if err := os.WriteFile(stamp, nil, 0o600); err != nil {
++		return err
++	}
++	if err := os.Chtimes(stamp, now, now); err != nil {
++		return err
++	}
++	lym, err := selfexec.LymBinary()
++	if err != nil {
++		return err
++	}
++	logPath := filepath.Join(farmDir, lymdirs.FarmStartLogName)
++	flags := os.O_WRONLY | os.O_CREATE | os.O_APPEND
++	if info, err := os.Stat(logPath); err == nil && info.Size() > farmStartLogCap {
++		flags |= os.O_TRUNC
++	}
++	log, err := os.OpenFile(logPath, flags, 0o600)
++	if err != nil {
++		return err
++	}
++	defer log.Close()
++	cmd := exec.Command(lym, "gate", "farm", "start")
++	cmd.Dir = location.AnchorPath()
++	cmd.Stdout = log
++	cmd.Stderr = log
++	proc.Detach(cmd)
++	if err := cmd.Start(); err != nil {
++		return err
++	}
++	logger.Info("gate farm: started a start of the farm's server over SSH", "pid", cmd.Process.Pid, "log", logPath)
++	proc.Reap(cmd)
++	return nil
++}
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index 85bffb362..922651ba9 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -1,5 +1,7 @@
+ // pair.go implements `lym gate farm pair`, which pairs a farm machine with this hub.
+-// It keeps the hub's token and farm server binary, starts the listener and prints the command to paste on the farm.
++// It keeps the hub's token and farm server binary and starts the listener.
++// It writes the farm machine's setup script and starts the farm over SSH.
++// It also renders the start script the farm machine keeps.
+ 
+ package gatecli
+ 
+@@ -36,7 +38,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+-	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+@@ -48,9 +49,6 @@ import (
+ // farmTokenBytes is the length of a farm token.
+ const farmTokenBytes = 32
+ 
+-// wslProgram is the Windows program that runs a command in the farm's Linux distribution.
+-const wslProgram = "wsl"
+-
+ // listenerStartBound is how long a start waits for the started listener to record itself.
+ // listenerStartPoll is how often it looks.
+ const (
+@@ -64,31 +62,36 @@ const (
+ 	listenerDrainWaitCeiling = 8 * time.Second
+ )
+ 
+-// runningFarmNote is what pair says beside the command it prints.
+-const runningFarmNote = "A farm server that is already running takes this pairing beside the ones it serves, and the command's start then exits.\n" +
+-	"Paste this into PowerShell on the farm machine:"
++// sshFlag is the `lym gate farm pair` flag, without its dashes, that writes the farm's SSH destination.
++const sshFlag = "ssh"
+ 
+ // farmPairCmd builds `lym gate farm pair`.
+ func farmPairCmd() *cobra.Command {
+-	return &cobra.Command{
++	var destination string
++	cmd := &cobra.Command{
+ 		Use:         "pair",
+-		Short:       "print the command that pairs a farm machine with this hub",
++		Short:       "pair a farm machine with this hub over SSH and write its setup script",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `pair prints one PowerShell command to paste on the farm machine.
++		Long: `pair readies this hub's side of the farm and starts the farm's server over SSH.
++--ssh writes ` + keyName(gateslot.FarmSSHKey) + `, the farm machine's SSH destination as root, such as ssh://root@farm.lan:2222.
+ It creates the hub's farm token when there is none, keeps the lymfarm installed beside lym, writes ` + keyName(gateslot.FarmListenKey) + ` and starts the hub's listener.
+-The command writes a start script in the farm's Linux distribution, creates a desktop shortcut for it and runs it once.
++It writes the farm machine's setup script into the hub's farm directory and names it.
++Run that script once on the farm machine: it gives this machine SSH access as root to its WSL distribution, keeps WSL running and runs again at every logon.
++pair then writes this hub's start script on the farm machine over SSH and starts it, handing a running farm server the pairing again.
+ Each start runs the installed lymfarm, or else the kept previous one, once its probe passes, and otherwise fetches it from this hub's listener by its SHA-256.
+-A start that finds a farm server running hands it the pairing, which that server then serves beside its others.
+-The token lets its holder run commands on the farm machine, and PowerShell history may keep the command.`,
++A farm machine that does not answer yet is started by the hub's gate calls once it does.
++A start that fails for another cause is a refusal naming it.`,
+ 		Args: cobra.NoArgs,
+ 		RunE: func(cmd *cobra.Command, _ []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+ 			}
+-			clihelp.SetExit(cmd.Context(), runFarmPair(cmd.Context(), cmd.OutOrStdout(), pairSeams{}))
++			clihelp.SetExit(cmd.Context(), runFarmPair(cmd.Context(), cmd.OutOrStdout(), destination, pairSeams{}))
+ 			return nil
+ 		},
+ 	}
++	cmd.Flags().StringVar(&destination, sshFlag, "", "the farm machine's SSH destination as root, such as ssh://root@farm.lan:2222, written to "+keyName(gateslot.FarmSSHKey))
++	return cmd
+ }
+ 
+ // pairSeams are what a pairing takes from outside; a zero field means production's.
+@@ -107,8 +110,10 @@ type pairSeams struct {
+ 	startBound time.Duration
+ }
+ 
+-// runFarmPair pairs the hub that contains the seam directory, prints the command and returns the verb's exit code.
+-func runFarmPair(ctx context.Context, out io.Writer, seams pairSeams) int {
++// runFarmPair pairs the hub that contains the seam directory and writes the setup script.
++// It starts the farm and returns the verb's exit code.
++// A non-empty destination is written as the farm's SSH destination once ssh resolves it and a public key is found.
++func runFarmPair(ctx context.Context, out io.Writer, destination string, seams pairSeams) int {
+ 	if seams.random == nil {
+ 		seams.random = rand.Reader
+ 	}
+@@ -152,7 +157,6 @@ func runFarmPair(ctx context.Context, out io.Writer, seams pairSeams) int {
+ 	if !cfg.Farm.Enabled {
+ 		return refuse("%s is false; way forward: run `lym config gate --set %s=true` from the prime%s", keyName(gateslot.FarmEnabledKey), gateslot.FarmEnabledKey, roleClause)
+ 	}
+-
+ 	const deploy = "; way forward: run `go run ./tools/deploy` in lym's repository, then re-run the same command"
+ 	binary, err := seams.farmBinary()
+ 	if err != nil {
+@@ -166,10 +170,38 @@ func runFarmPair(ctx context.Context, out io.Writer, seams pairSeams) int {
+ 		return refuse("the hub has no short name; way forward: record one with `lym fabric shortname <shortname>` from the prime, then re-run the same command")
+ 	}
+ 
+-	token, err := ensureFarmToken(farmTokenPath(location), seams.random)
++	if destination != "" {
++		if err := gateslot.CheckFarmSSH(destination); err != nil {
++			return refuse("--%s %q is no SSH destination; way forward: pass one such as ssh://root@farm.lan:2222", sshFlag, destination)
++		}
++		cfg.Farm.SSH = destination
++	}
++	if cfg.Farm.SSH == "" {
++		return refuse("%s is empty; way forward: run `lym gate farm pair --%s ssh://root@<farm machine>:2222` from the prime, naming the farm machine and the port its sshd is to take",
++			keyName(gateslot.FarmSSHKey), sshFlag)
++	}
++	target, err := resolveSSHTarget(ctx, cfg.Farm.SSH)
++	if err != nil {
++		return refuse("%v", err)
++	}
++	home, err := os.UserHomeDir()
++	if err != nil {
++		return refuse("read the home directory: %v; way forward: set HOME, then re-run the same command", err)
++	}
++	publicKey, err := sshPublicKey(target.identityFiles, home)
+ 	if err != nil {
+ 		return refuse("%v", err)
+ 	}
++	// Written only now, so a refused destination never stays for the gate calls' background starts to fail on.
++	if destination != "" {
++		if err := writeMachineKey(dirs, gateslot.FarmSSHKey, destination); err != nil {
++			return refuse("write %s: %v; way forward: take the step it names, then re-run the same command", keyName(gateslot.FarmSSHKey), err)
++		}
++	}
++
++	if _, err := ensureFarmToken(farmTokenPath(location), seams.random); err != nil {
++		return refuse("%v", err)
++	}
+ 	digest, err := keepFarmServer(binary, farmServerBinDir(location))
+ 	if err != nil {
+ 		return refuse("keep the farm server: %v; way forward: re-run the same command", err)
+@@ -191,34 +223,40 @@ func runFarmPair(ctx context.Context, out io.Writer, seams pairSeams) int {
+ 		return refuse("pick a listen address: %v; way forward: re-run the same command", err)
+ 	}
+ 	if changed {
+-		if err := writeListenAddress(dirs, address); err != nil {
++		if err := writeMachineKey(dirs, gateslot.FarmListenKey, address); err != nil {
+ 			return refuse("write %s: %v; way forward: take the step it names, then re-run the same command", keyName(gateslot.FarmListenKey), err)
+ 		}
++		cfg.Farm.Listen = address
+ 	}
+ 	if err := seams.startListener(location); err != nil {
+ 		return refuse("start the farm listener: %v; way forward: re-run the same command", err)
+ 	}
+ 
+-	_, portText, err := net.SplitHostPort(address)
+-	if err != nil {
+-		return refuse("read the port of %s: %v; way forward: re-run the same command", address, err)
++	setupScript := filepath.Join(filepath.Dir(farmTokenPath(location)), lymdirs.FarmSetupScriptName)
++	if err := fsx.AtomicWriteBytes(setupScript, []byte(renderFarmSetupScript(target.port, publicKey))); err != nil {
++		return refuse("write the farm machine's setup script: %v; way forward: re-run the same command", err)
+ 	}
+-	port, err := strconv.Atoi(portText)
++	starting, err := lock.AcquireWriteLock(filepath.Join(filepath.Dir(paths.Lock), lymdirs.FarmStartLockName))
+ 	if err != nil {
+-		return refuse("read the port of %s: %v; way forward: re-run the same command", address, err)
++		return refuse("lock the farm's start: %v; way forward: re-run the same command", err)
+ 	}
+-	candidates, err := farmCandidates(port, machinename.Hostname, upInterfaceAddrs)
+-	if err != nil {
+-		return refuse("%v; way forward: re-run the same command", err)
+-	}
+-	command := renderPairCommand(farmwire.Pairing{
+-		Hub: hubName, Token: hex.EncodeToString(token), SHA256: digest,
+-		HandshakeVersion: farmwire.HandshakeVersion, InstallDir: lymdirs.FarmInstallDir, Candidates: candidates,
++	defer starting.Release()
++	farmStart, err := startFarmOverSSH(ctx, location, cfg, true)
++	switch {
++	case errors.Is(err, errFarmUnreachable):
++		farmStart = fmt.Sprintf("the farm's server is not started yet: %v; the hub's gate calls start it once the farm machine answers over SSH", err)
++	case err != nil:
++		return refuse("wrote the farm machine's setup script %s, but the farm's start failed: %v", setupScript, err)
++	}
++	if _, err := fmt.Fprintf(out, "Run %s once on the farm machine.\n"+
++		"It asks for administrator rights, gives this machine SSH access as root to its WSL distribution on port %s, keeps WSL running and runs again at every logon.\n"+
++		"%s\n\n", setupScript, target.port, farmStart); err != nil {
++		return refuse("print the setup script's path: %v; way forward: re-run the same command", err)
++	}
++	return output.Ok(out, map[string]any{
++		"hub": hubName, "listen": address, "sha256": digest, "listen_changed": changed,
++		"ssh": cfg.Farm.SSH, "setup_script": setupScript, "farm_start": farmStart,
+ 	})
+-	if _, err := fmt.Fprintf(out, "%s\n\n%s\n\n", runningFarmNote, command); err != nil {
+-		return refuse("print the command: %v; way forward: re-run the same command", err)
+-	}
+-	return output.Ok(out, map[string]any{"hub": hubName, "listen": address, "sha256": digest, "listen_changed": changed})
+ }
+ 
+ // ensureFarmToken returns the token the file at path holds in hex.
+@@ -314,9 +352,9 @@ func pickListenAddress(written string, held bool, bind func(address string) (net
+ 	return net.JoinHostPort("0.0.0.0", port), true, nil
+ }
+ 
+-// writeListenAddress writes address as this machine's farm listener address, in the machine layer of the gate config.
+-func writeListenAddress(dirs configengine.Dirs, address string) error {
+-	_, err := configengine.Set(dirs, gateslot.ConfigSpec(), configengine.LayerMachine, []yamlengine.KV{{Key: gateslot.FarmListenKey, Value: address}})
++// writeMachineKey writes value to the gate key key in the machine layer of the gate config.
++func writeMachineKey(dirs configengine.Dirs, key, value string) error {
++	_, err := configengine.Set(dirs, gateslot.ConfigSpec(), configengine.LayerMachine, []yamlengine.KV{{Key: key, Value: value}})
+ 	return err
+ }
+ 
+@@ -445,10 +483,9 @@ const startScriptRun = `args=("$@")
+ partial=
+ trap '[ -z "$partial" ] || rm -f "$partial"' EXIT
+ 
+-# stop prints its cause, keeps the window open until a key is pressed and exits with the code $2.
++# stop prints its cause and exits with the code $2.
+ stop() {
+ 	echo "lymfarm: $1" >&2
+-	{ read -r -s -n 1 -p 'Press a key to close this window.' </dev/tty && echo; } 2>/dev/null
+ 	exit "$2"
+ }
+ 
+@@ -529,7 +566,7 @@ func renderStartScript(pairing farmwire.Pairing) string {
+ // renderInstallProgram returns the bash program that writes pairing's start script into its install directory.
+ // The program does not run the script.
+ // It removes an earlier script before it writes, so a failed install leaves none to run.
+-// Every line ends in a comment, so a carriage return a Windows pipe adds to a line is part of no command.
++// Every line ends in a comment, so a carriage return a line picks up on its way is part of no command.
+ func renderInstallProgram(pairing farmwire.Pairing) string {
+ 	quote := shell.Posix().Quote
+ 	directory := quote(pairing.InstallDir)
+@@ -553,21 +590,3 @@ func renderInstallProgram(pairing farmwire.Pairing) string {
+ 	)
+ 	return strings.Join(lines, " #\n") + " #\n"
+ }
+-
+-// renderPairCommand returns the one PowerShell command that pairs a farm machine:
+-// it writes the start script, creates a desktop shortcut that runs it and runs the shortcut's target once.
+-// The pairing travels only inside the piped script.
+-func renderPairCommand(pairing farmwire.Pairing) string {
+-	target := farmwire.WSLAsRoot + " bash " + path.Join(pairing.InstallDir, lymdirs.FarmStartScriptPrefix+pairing.Hub)
+-	return strings.Join([]string{
+-		"@'",
+-		strings.TrimSuffix(renderInstallProgram(pairing), "\n"),
+-		"'@ | " + farmwire.WSLAsRoot + " bash",
+-		"$target = '" + target + "'",
+-		"$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'lymfarm " + pairing.Hub + ".lnk'))",
+-		"$shortcut.TargetPath = (Get-Command " + wslProgram + ".exe).Source",
+-		fmt.Sprintf("$shortcut.Arguments = $target.Substring(%d)", len(wslProgram)+1),
+-		"$shortcut.Save()",
+-		target,
+-	}, "\n")
+-}
+diff --git a/internal/gatecli/pair_integration_linux_test.go b/internal/gatecli/pair_integration_linux_test.go
+index c1e49399c..11a30dc37 100644
+--- a/internal/gatecli/pair_integration_linux_test.go
++++ b/internal/gatecli/pair_integration_linux_test.go
+@@ -12,7 +12,6 @@ import (
+ 	"net"
+ 	"os"
+ 	"os/exec"
+-	"path"
+ 	"path/filepath"
+ 	"strconv"
+ 	"strings"
+@@ -32,6 +31,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -306,6 +306,37 @@ func TestStartScript(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("TheSSHStartProgramStartsTheScriptInItsOwnSessionWithItsOutputInALog", func(t *testing.T) {
++		t.Parallel()
++		pairing := farmwire.Pairing{
++			Hub: "hub", Token: strings.Repeat("07", 32), SHA256: strings.Repeat("a", 64),
++			HandshakeVersion: farmwire.HandshakeVersion, InstallDir: farmkit.ShortDir(t),
++			Candidates: []string{"127.0.0.1:" + strconv.Itoa(freePort(t))},
++		}
++		stderr, read := captureStderr(t)
++
++		// The program reaches bash on its stdin, as over SSH.
++		program := lymbin.StartFarm(t, []string{"bash"}, []byte(renderFarmStartProgram(pairing)), stderr)
++
++		if code := waitExit(t, program); code != 0 {
++			t.Fatalf("start program = exit %d, stderr %q; want exit 0", code, read())
++		}
++
++		// With no server installed and no candidate answering, the started script stops naming that.
++		logPath := filepath.Join(pairing.InstallDir, lymdirs.FarmStartScriptPrefix+pairing.Hub+lymdirs.FarmStartLogSuffix)
++		deadline := time.Now().Add(time.Minute)
++		for {
++			data, err := os.ReadFile(logPath)
++			if err == nil && strings.Contains(string(data), "no candidate answered") {
++				break
++			}
++			if time.Now().After(deadline) {
++				t.Fatalf("start log %s = %q, %v; want the started script's stop naming that no candidate answered", logPath, data, err)
++			}
++			time.Sleep(20 * time.Millisecond)
++		}
++	})
++
+ 	t.Run("TheInstallProgramCreatesAMissingInstallDirectoryForRootAlone", func(t *testing.T) {
+ 		t.Parallel()
+ 		pairing := farmwire.Pairing{
+@@ -320,6 +351,75 @@ func TestStartScript(t *testing.T) {
+ 	})
+ }
+ 
++// isolatedSSH writes an ssh program that reads an empty config file and reaches no agent.
++// It returns the program's path and the environment entry that makes a started process find it as ssh.
++// ssh finds the running user's own config through the password database, whatever HOME says.
++func isolatedSSH(t *testing.T) (program, pathEntry string) {
++	t.Helper()
++	installed, err := exec.LookPath(sshProgram)
++	if err != nil {
++		t.Fatal(err)
++	}
++	dir := t.TempDir()
++	config := filepath.Join(dir, "config")
++	if err := os.WriteFile(config, nil, 0o600); err != nil {
++		t.Fatal(err)
++	}
++	program = filepath.Join(dir, sshProgram)
++	quote := shell.Posix().Quote
++	writeExecutable(t, program, []byte("#!/bin/sh\nexec /usr/bin/env -u SSH_AUTH_SOCK "+quote(installed)+" -F "+quote(config)+" \"$@\"\n"))
++	return program, "PATH=" + dir + string(os.PathListSeparator) + os.Getenv("PATH")
++}
++
++// sshHome returns the environment entries of a process that pairs over SSH, and the public key its home holds.
++// The home directory holds a public key file beside each identity file under `~`.
++// Those are the identity files ssh offers at destination under those entries, which keep the operator's ssh config out.
++func sshHome(t *testing.T, destination string) (env []string, publicKey string) {
++	t.Helper()
++	program, pathEntry := isolatedSSH(t)
++	printed, err := exec.Command(program, "-G", "--", destination).Output()
++	if err != nil {
++		t.Fatalf("ssh -G %s: %v", destination, err)
++	}
++	const key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPwObLPT7jgyH"
++	home := t.TempDir()
++	for _, file := range parseSSHConfig(string(printed)).identityFiles {
++		rest, found := strings.CutPrefix(file, "~/")
++		if !found {
++			continue
++		}
++		pub := filepath.Join(home, rest) + ".pub"
++		if err := os.MkdirAll(filepath.Dir(pub), 0o700); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(pub, []byte(key+" test\n"), 0o600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	return []string{"HOME=" + home, pathEntry}, key
++}
++
++// sshPairing returns the environment entries and the arguments after `lym gate farm pair` that pair h's farm over SSH.
++// The destination is a loopback port where nothing listens, so pair's start over SSH finds the farm machine unreachable.
++// A start stamp dated a day ahead keeps the hub's gate calls from starting the farm in the background.
++func sshPairing(t *testing.T, h *hubforge.Hub) (env, args []string) {
++	t.Helper()
++	destination := "ssh://root@127.0.0.1:" + strconv.Itoa(freePort(t))
++	env, _ = sshHome(t, destination)
++	stamp := filepath.Join(filepath.Dir(farmPaths(h.Location).Lock), lymdirs.FarmStartStampName)
++	if err := os.MkdirAll(filepath.Dir(stamp), 0o700); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(stamp, nil, 0o600); err != nil {
++		t.Fatal(err)
++	}
++	ahead := time.Now().Add(24 * time.Hour)
++	if err := os.Chtimes(stamp, ahead, ahead); err != nil {
++		t.Fatal(err)
++	}
++	return env, []string{"--ssh", destination}
++}
++
+ func TestFarmPair(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -346,14 +446,20 @@ func TestFarmPair(t *testing.T) {
+ 	requireRefusal(t, lym, prime, "pair", "lym config gate --set farm.enabled=true")
+ 	setGateKey(t, h, configengine.LayerDefault, gateslot.FarmEnabledKey, "true")
+ 	requireRefusal(t, lymAlone, prime, "pair", "go run ./tools/deploy")
++	// The envelope escapes the angle brackets of the destination's placeholder, so the text before it is matched.
++	requireRefusal(t, lym, prime, "pair", "gate.farm.ssh is empty; way forward: run `lym gate farm pair --ssh ssh://root@")
+ 	if _, err := os.Stat(tokenPath); !errors.Is(err, fs.ErrNotExist) {
+ 		t.Errorf("stat of the token after a refusal = %v; want no token file", err)
+ 	}
++	// Nothing answers on the destination's port, so each pair's start over SSH finds the farm machine unreachable.
++	sshPort := strconv.Itoa(freePort(t))
++	destination := "ssh://root@127.0.0.1:" + sshPort
++	env, publicKey := sshHome(t, destination)
+ 
+ 	// pair runs the verb and waits for a live listener on the address it leaves written.
+ 	// It returns that address, the listener's record and the verb's output.
+ 	pair := func() (string, farmlisten.State, string) {
+-		out, code, err := lymbin.Run(lym, prime, time.Minute, "gate", "farm", "pair")
++		out, code, err := lymbin.RunWithEnv(lym, prime, env, time.Minute, "gate", "farm", "pair", "--ssh", destination)
+ 		if err != nil || code != 0 {
+ 			t.Fatalf("gate farm pair = exit %d, %v, %s", code, err, out)
+ 		}
+@@ -402,27 +508,20 @@ func TestFarmPair(t *testing.T) {
+ 	if keptDigest, err := gaterun.FileSHA256(kept); err != nil || keptDigest != digest {
+ 		t.Errorf("kept farm server %s = %q, %v; want digest %s", kept, keptDigest, err, digest)
+ 	}
+-	shortname, found := fabricengine.ReadShortname(fabricengine.ConfigDirs(h.Location).Board)
+-	if !found {
+-		t.Fatal("the hub has no short name")
++	if cfg, err := gateslot.LoadConfig(fabricengine.ConfigDirs(h.Location)); err != nil || cfg.Farm.SSH != destination {
++		t.Errorf("LoadConfig().Farm.SSH = %q, %v; want %s", cfg.Farm.SSH, err, destination)
+ 	}
+-	_, port, err := net.SplitHostPort(address)
++	setupScript := filepath.Join(filepath.Dir(tokenPath), lymdirs.FarmSetupScriptName)
++	script, err := os.ReadFile(setupScript)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	// The command alone is searched, since the verb's envelope also holds the digest and the port.
+-	_, rest, opened := strings.Cut(printed, runningFarmNote+"\n\n")
+-	command, _, closed := strings.Cut(rest, "\n\n")
+-	if !opened || !closed {
+-		t.Fatalf("gate farm pair printed %q; want the note and then the command", printed)
+-	}
+-	for _, want := range []string{
+-		string(token), digest, ":" + port + `"`,
+-		"bash " + path.Join(lymdirs.FarmInstallDir, lymdirs.FarmStartScriptPrefix+shortname),
+-	} {
+-		if !strings.Contains(command, want) {
+-			t.Errorf("printed command = %q; want it to hold %q", command, want)
+-		}
++	if !strings.Contains(string(script), publicKey+" lymfarm") || !strings.Contains(string(script), `'Port `+sshPort+`\n`) || strings.Contains(string(script), string(token)) {
++		t.Errorf("setup script = %q; want the public key and the SSH port, and no farm token", script)
++	}
++	if !strings.Contains(printed, "Run "+setupScript+" once on the farm machine") ||
++		!strings.Contains(printed, "the farm machine does not answer over SSH at "+destination) {
++		t.Errorf("gate farm pair printed %q; want the setup script named and the farm machine found unreachable", printed)
+ 	}
+ 
+ 	again, second, _ := pair()
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 1302e991f..d1cedd249 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -188,6 +188,8 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 		if exe.placeOn != beamsetting.GateHostLocal {
+ 			if err := ensureFarmListener(location); err != nil {
+ 				printLine(request.stderr, fmt.Sprintf("gate test: cannot start the farm listener, so the tiers run on this machine: %v", err))
++			} else if err := startFarmInBackground(location, cfg); err != nil {
++				logger.Warn("gate test: cannot start the farm's server over SSH", "cause", err)
+ 			}
+ 		}
+ 	}
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 769d560a7..33d5f71d3 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -13,6 +13,7 @@ import (
+ 	"strconv"
+ 	"strings"
+ 	"time"
++	"unicode"
+ 
+ 	"gopkg.in/yaml.v3"
+ 
+@@ -103,6 +104,8 @@ type FarmConfig struct {
+ 	Enabled bool `yaml:"enabled"`
+ 	// Listen is this machine's farm listener address as host:port, empty when none is paired.
+ 	Listen string `yaml:"listen"`
++	// SSH is the SSH destination this machine installs and starts the farm's server at, empty when none is set.
++	SSH string `yaml:"ssh"`
+ 	// Packages are the OS packages a tier run of the hub needs on the farm, which the farm installs when it lacks one.
+ 	Packages []string `yaml:"packages"`
+ 	// TierParallel holds each farm's parallel for each tier it names: farm machine name to tier name to count.
+@@ -115,6 +118,7 @@ type FarmConfig struct {
+ type farmFile struct {
+ 	Enabled      bool                 `yaml:"enabled"`
+ 	Listen       string               `yaml:"listen"`
++	SSH          string               `yaml:"ssh"`
+ 	Packages     []string             `yaml:"packages"`
+ 	TierParallel map[string]yaml.Node `yaml:"tier_parallel"`
+ }
+@@ -277,8 +281,9 @@ func ConfigPerNameMaps() []string {
+ }
+ 
+ // ConfigSpec returns gate's layered-load spec.
+-// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen` and `gate.farm.tier_parallel` take a machine override,
+-// and every key stays closed to the local layer.
++// These keys take a machine override:
++// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen`, `gate.farm.ssh` and `gate.farm.tier_parallel`.
++// Every key stays closed to the local layer.
+ // `gate.farm.enabled` and `gate.farm.packages` are guard keys, so only the hub file sets them.
+ // So are `gate.package_budget_sec` and `gate.package_budget_exempt`, so no run's agent lifts its own package's budget.
+ // `gate.fixer_timeout_min` and `gate.memory_quit_mb` are cross-pair like `gate.busy_quit_sec`;
+@@ -323,6 +328,7 @@ func ConfigSpec() configengine.Spec {
+ 			RiskLowProfileKey:       configengine.CategoryGuard,
+ 			FarmEnabledKey:          configengine.CategoryGuard,
+ 			FarmListenKey:           configengine.CategoryMachine,
++			FarmSSHKey:              configengine.CategoryMachine,
+ 			FarmPackagesKey:         configengine.CategoryGuard,
+ 			FarmTierParallelKey:     configengine.CategoryMachine,
+ 		},
+@@ -534,13 +540,16 @@ func decodeConfig(data []byte, machineLayerApplies bool) (Config, error) {
+ 	if err := checkFarmListen(file.Farm.Listen); err != nil {
+ 		return Config{}, err
+ 	}
++	if err := CheckFarmSSH(file.Farm.SSH); err != nil {
++		return Config{}, err
++	}
+ 	farmParallel, err := decodeFarmTierParallel(file.Farm.TierParallel, tiers, machineLayerApplies)
+ 	if err != nil {
+ 		return Config{}, err
+ 	}
+ 	return Config{
+ 		Farm: FarmConfig{
+-			Enabled: file.Farm.Enabled, Listen: file.Farm.Listen, Packages: file.Farm.Packages, TierParallel: farmParallel,
++			Enabled: file.Farm.Enabled, Listen: file.Farm.Listen, SSH: file.Farm.SSH, Packages: file.Farm.Packages, TierParallel: farmParallel,
+ 		},
+ 		Slots:               file.Slots,
+ 		BusyQuitSec:         file.BusyQuitSec,
+@@ -639,6 +648,15 @@ func checkFarmListen(listen string) error {
+ 	return guidedError{fmt.Errorf("config key %q: %q; want host:port with a port from 1 to 65535; unset it with \"lym config gate --layer machine --unset %s\" from the prime, after which \"lym gate farm pair\" writes a fresh address%s", keyName(FarmListenKey), listen, FarmListenKey, roleClause)}
+ }
+ 
++// CheckFarmSSH refuses an SSH destination that ssh would read as an option or that holds a space or control character.
++// The way forward unsets the key, since a load that meets the value refuses before `lym gate farm pair` can replace it.
++func CheckFarmSSH(destination string) error {
++	if !strings.HasPrefix(destination, "-") && !strings.ContainsFunc(destination, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }) {
++		return nil
++	}
++	return guidedError{fmt.Errorf("config key %q: %q; want an SSH destination such as ssh://root@farm.lan:2222; unset it with \"lym config gate --layer machine --unset %s\" from the prime, after which \"lym gate farm pair --ssh <destination>\" writes it%s", keyName(FarmSSHKey), destination, FarmSSHKey, roleClause)}
++}
++
+ // decodeBuild validates the build step and fills its defaults;
+ // a build with no key set is no step and decodes to the zero BuildStep.
+ func decodeBuild(file buildFile) (BuildStep, error) {
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 09c581eef..5b6e3443b 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -655,6 +655,20 @@ inert_paths: ["*.md", "docs/*"]
+ 			name: "a machine farm.listen port 0 is refused", hub: baseKeys, machine: "farm:\n  listen: host:0\n",
+ 			wantContains: refusedListen("host:0"),
+ 		},
++		{
++			name: "a machine farm.ssh is decoded as written", hub: baseKeys, machine: "farm:\n  ssh: ssh://root@farm.lan:2222\n",
++			want: hubWith(func(c *Config) { c.Farm.SSH = "ssh://root@farm.lan:2222" }),
++		},
++		{
++			name: "a machine farm.ssh that ssh would read as an option is refused", hub: baseKeys, machine: "farm:\n  ssh: -oProxyCommand=x\n",
++			wantContains: func(string, string) []string {
++				return []string{`config key "gate.farm.ssh": "-oProxyCommand=x"`, `"lym config gate --layer machine --unset farm.ssh" from the prime`}
++			},
++		},
++		{
++			name: "a machine farm.ssh holding a space is refused", hub: baseKeys, machine: "farm:\n  ssh: \"root@farm.lan true\"\n",
++			wantContains: func(string, string) []string { return []string{`config key "gate.farm.ssh": "root@farm.lan true"`} },
++		},
+ 	}
+ 	for _, tc := range machineTests {
+ 		t.Run(tc.name, func(t *testing.T) {
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index cbb761f32..61103c3b9 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -101,8 +101,9 @@
+ // # Config
+ //
+ // The hub-wide `gate` config module lives at `<BoardDir>/_lym/config/gate.yaml`, seeded from template.yaml by reconcile.
+-// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen` and `gate.farm.tier_parallel` take a machine-local override.
+-// Its file is `<BoardDir>/.lym/config/gate.machine.yaml`.
++// These keys take a machine-local override:
++// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen`, `gate.farm.ssh` and `gate.farm.tier_parallel`.
++// The override's file is `<BoardDir>/.lym/config/gate.machine.yaml`.
+ // The override is never reconciled and is read at every acquire; every other key stays hub-file only.
+ // The machine override of `gate.tier_parallel` is a sibling map and not a path under `gate.tiers`.
+ // An open map is one unit in the layer merge, so a partial `gate.tiers` layer would replace all of the hub's tiers.
+@@ -111,6 +112,9 @@
+ // `gate.farm.listen` is this machine's farm listener address, empty in the template.
+ // LoadConfig refuses a non-empty one that is no host:port with a port from 1 to 65535,
+ // and its way forward unsets the key.
++// `gate.farm.ssh` is the SSH destination this machine starts the farm's server at, empty in the template.
++// LoadConfig refuses one that ssh would read as an option or that holds a space or control character,
++// and its way forward unsets the key.
+ // `gate.farm.packages` is a guard key naming the OS packages a tier run needs on the farm.
+ // It is `[gcc, git, tmux, jq]` in the template, and the farm installs any it lacks before it grants a run.
+ // `gate.farm.tier_parallel` maps a farm machine's name, as its Hello names it, to that farm's parallel per tier:
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index cc7dd9e31..bc27e189b 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -22,6 +22,9 @@ const FarmEnabledKey = "farm.enabled"
+ // FarmListenKey is the gate.yaml key of this machine's farm listener address.
+ const FarmListenKey = "farm.listen"
+ 
++// FarmSSHKey is the gate.yaml key of the SSH destination this machine starts the farm's server at.
++const FarmSSHKey = "farm.ssh"
++
+ // FarmPackagesKey is the gate.yaml key of the OS packages a tier run of the hub needs on the farm.
+ const FarmPackagesKey = "farm.packages"
+ 
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index c25cf1ba2..b41584320 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -81,5 +81,6 @@ tier_parallel: {}
+ farm:
+   enabled: false  # true lets the hub send tier runs to a farm
+   listen: ""  # this machine's farm listener address, host:port; lym gate farm pair writes it, and it takes a machine override
++  ssh: ""  # the SSH destination of the farm machine's Linux distribution as root, such as ssh://root@farm.lan:2222; lym gate farm pair --ssh writes it, lym installs and starts the farm's server there, and it takes a machine override
+   packages: [gcc, git, tmux, jq]  # the OS packages a tier run needs on the farm, which installs a missing one from its distribution
+   tier_parallel: {}  # each farm's parallel for a tier, farm machine name to tier name to a count of at least 1, such as farm.tier_parallel.<farm machine>.tier1=8; it renders the tier's {parallel} and replaces a GOMAXPROCS the tier's env sets on that farm; a tier with no entry for its farm takes the farm machine's thread count; it takes a machine override, whose entry for a farm replaces that farm's whole mapping, so it sets every tier it wants for that farm
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 138492ae7..7d0e78d99 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -236,6 +236,25 @@ const FarmListenerLogName = "listener.log"
+ // It sits on the calling machine.
+ const FarmListenerSocketName = "listener.sock"
+ 
++// FarmStartLockName is the file under the farm directory that a start of the farm's server over SSH holds locked.
++// The lock makes concurrent starts run one.
++// It sits on the calling machine.
++const FarmStartLockName = "start.lock"
++
++// FarmStartStampName is the file under the farm directory, touched when a gate call starts the farm's server over SSH.
++// Its modification time is the last such start.
++// It sits on the calling machine.
++const FarmStartStampName = "start.at"
++
++// FarmStartLogName is the file under the farm directory that logs the starts gate calls run in the background.
++// It sits on the calling machine.
++const FarmStartLogName = "start.log"
++
++// FarmSetupScriptName is the file under the farm directory that holds the farm machine's setup script.
++// The operator runs it once on the farm machine.
++// It sits on the calling machine.
++const FarmSetupScriptName = "lymfarm-setup.cmd"
++
+ // FarmInstallDir is the absolute install directory on the farm machine, inside its Linux file system.
+ // It holds the installed farm server and that server's lock, pid file and handoff socket.
+ // It also holds the stored pairings, each hub's start script, the server an update replaced and the update record.
+@@ -282,6 +301,10 @@ const FarmPairingsDirName = "pairings"
+ // the hub's short name follows it.
+ const FarmStartScriptPrefix = "start-"
+ 
++// FarmStartLogSuffix closes the name of the log beside a hub's start script.
++// The log holds the output of the starts over SSH.
++const FarmStartLogSuffix = ".log"
++
+ // FarmRAMRootDir is the absolute directory on the farm machine, in memory, that holds the files of a run on the farm.
+ // A tmpfs is mounted at it, and its path is short so that a unix socket path below a run directory stays within limits.
+ const FarmRAMRootDir = "/srv/lf"
+diff --git a/internal/runproc/doc.go b/internal/runproc/doc.go
+index 7eeb19934..24035ac03 100644
+--- a/internal/runproc/doc.go
++++ b/internal/runproc/doc.go
+@@ -6,7 +6,8 @@
+ // It also holds the role, the command line and the registration time.
+ // The role is one of the `Role` constants.
+ // The hub's own processes register under `HubOwner`.
+-// Their roles are `RoleSync`, `RoleSlackRelay`, `RoleBoardServer`, `RoleFarmListener` and `RoleWindowWatch`.
++// Their roles are `RoleSync`, `RoleSlackRelay` and `RoleBoardServer`.
++// `RoleFarmListener`, `RoleFarmStarter` and `RoleWindowWatch` are theirs too.
+ // A fixer strand role that `internal/gatefixer` declares is also valid; its `Registrar` registers it.
+ // The provider process of a worktree's orch session registers through `RegisterOrch` as `RoleOrch`.
+ // Its owner is the beam's slug, or `HubOwner` for the prime.
+diff --git a/internal/runproc/end.go b/internal/runproc/end.go
+index abd4febff..a8096bfb9 100644
+--- a/internal/runproc/end.go
++++ b/internal/runproc/end.go
+@@ -94,7 +94,7 @@ func EndRecord(dir, owner string, pid, callerPID int) ([]Ended, error) {
+ // A teardown child is left alone in every pass.
+ // Only an operator's deliberate end may stop the remote steps of a teardown.
+ // The subject's pass also leaves alone the processes that serve the whole hub:
+-// the board syncs, the detached pushes, the Slack relay, the farm listener and the window watches.
++// the board syncs, the detached pushes, the Slack relay, the farm listener and starter and the window watches.
+ // It goes on past a failed end and returns every process it ended, with the failures joined;
+ // errors.As still finds a *SurvivorsError among them.
+ func EndSubject(dir, subject string, runs []string, callerPID int, endDobby bool) ([]Ended, error) {
+@@ -107,7 +107,7 @@ var (
+ 	// subjectPassSpared lists the roles the pass over the subject's own records leaves alone:
+ 	// the dobby, which the last pass ends or leaves to its own hand-over, and the roles that serve the whole hub.
+ 	subjectPassSpared = []string{
+-		RoleDobby, RoleTeardown, RoleAdopt, RoleSync, RolePush, RoleSlackRelay, RoleFarmListener, RoleWindowWatch,
++		RoleDobby, RoleTeardown, RoleAdopt, RoleSync, RolePush, RoleSlackRelay, RoleFarmListener, RoleFarmStarter, RoleWindowWatch,
+ 	}
+ )
+ 
+diff --git a/internal/runproc/end_test.go b/internal/runproc/end_test.go
+index de66db0f9..31f4e9e8c 100644
+--- a/internal/runproc/end_test.go
++++ b/internal/runproc/end_test.go
+@@ -487,6 +487,7 @@ func TestEndSubject_EndsTheRunsThenTheSubjectAndItsDobbyLast(t *testing.T) {
+ 			{PID: 60, StartTime: "600", Role: RoleSync},
+ 			{PID: 61, StartTime: "610", Role: RoleTeardown},
+ 			{PID: 62, StartTime: "620", Role: RoleFarmListener},
++			{PID: 63, StartTime: "630", Role: RoleFarmStarter},
+ 		},
+ 		"other": {{PID: 70, StartTime: "700", Role: RoleLoop}},
+ 		HubOwner: {
+diff --git a/internal/runproc/record.go b/internal/runproc/record.go
+index d15647724..19445dfb9 100644
+--- a/internal/runproc/record.go
++++ b/internal/runproc/record.go
+@@ -61,6 +61,9 @@ const (
+ 	// RoleFarmListener is the hub's gate farm listener, registered under HubOwner.
+ 	// It serves the whole hub, so a subject's process end leaves it alone.
+ 	RoleFarmListener = "farm-listener"
++	// RoleFarmStarter is a start of the hub's gate farm server over SSH, registered under HubOwner.
++	// It serves the whole hub, so a subject's process end leaves it alone.
++	RoleFarmStarter = "farm-starter"
+ 	// RoleWindowWatch is the detached child that retiles the desktop a placed terminal window left once it closes.
+ 	// It is registered under HubOwner.
+ 	RoleWindowWatch = "window-watch"
