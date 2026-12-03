@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "aaadcc5209c69ced2bcf37f6432008b5ee287417",
+  "added_decisions": [
+    {
+      "title": "F21: D6's held set closes the first-tick window and the outage gap, with a named gap bound",
+      "digest": "ea51a59687e234a6ff4f677f08d01b6f8f2a7009533a33bfd105b96c6a0d6a62"
+    },
+    {
+      "title": "F22: D9's replay losses are reported from a failed push and from the dobby's catch-up pull",
+      "digest": "9db1d69c01711c9709a5a4b2f438dcb5cad0a0a4c6feefa06296e26f9ccbe6b4"
+    }
+  ]
+}
