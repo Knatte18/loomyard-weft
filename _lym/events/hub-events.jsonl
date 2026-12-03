@@ -200,3 +200,4 @@
 {"time":"2026-12-03T16:25:41.793746869Z","id":"a66ac9403c5034af","machine":"neve","actor":"operator","handle":"T1","slug":"kwin-window-not-placed","kind":"board-write","what":"removed T1 kwin-window-not-placed","why":""}
 {"time":"2026-12-03T16:25:43.772728005Z","id":"eb7da5129c664e94","machine":"neve","actor":"ly:DOBBY","slug":"kwin-window-not-placed","kind":"landing","what":"kwin-window-not-placed: landed as 752960a0df2a","why":""}
 {"time":"2026-12-03T16:30:13.507397948Z","id":"5a66973517e1a2d7","machine":"neve","actor":"operator","handle":"T10","slug":"landingshed-batch-rule-tests","kind":"board-write","what":"removed T10 landingshed-batch-rule-tests","why":""}
+{"time":"2026-12-03T16:30:14.652246189Z","id":"3fb44016e4ecf089","machine":"neve","actor":"ly:DOBBY","slug":"landingshed-batch-rule-tests","kind":"landing","what":"landingshed-batch-rule-tests: landed as ea597f8acab8","why":""}
