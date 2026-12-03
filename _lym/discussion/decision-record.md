@@ -44,4 +44,14 @@ The orch kept copies of two such transcripts in the prime's `.scratch/usage-limi
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F1 (class decision, severity BLOCKING, open in rounds 1)
+  - case-source-keeps-home-path (class scope, severity MEDIUM, open in rounds 1)
+  - corpus-events-hand-written-feed-gatefixer-rows (class decision, severity BLOCKING, open in rounds 1)
+  - failed-hold-row-no-longer-distinguishes-held (class design, severity MEDIUM, open in rounds 1)
+  - running-row-passes-without-the-hold (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
