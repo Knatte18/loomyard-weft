@@ -1,6 +1,6 @@
 # Farm test over a C# fixture with NuGet packages
 
-`farm-dotnet-nuget-fixture` · Task · enhancement, farm, dotnet, testkit
+`farm-dotnet-nuget-fixture` · Task · enhancement, farm, dotnet, testkit · starting · Worktree-Create
 
 ## Seen (2026-12-03)
 
