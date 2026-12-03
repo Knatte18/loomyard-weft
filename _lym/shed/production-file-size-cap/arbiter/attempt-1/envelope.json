@@ -1,0 +1,22 @@
+{
+  "verdict": "hand-on",
+  "reason": "a resume after the arbiter's commits needs a goto target, so the run's own rows check them, and the verdict names none",
+  "question": "The arbiter could not settle this stop (precondition); decide it yourself and report the choice in the stop report. The arbiter committed on the task branch before the stop was handed on: f5fc5de Merge commit '9eb064333e4af9e3136a67ac9b331b67b8fdc3f2' into production-file-size-cap; 9104c1e pattern: fix F1 — break the new Bound line at its semicolon; dc355af pattern: fix F1 — state that the guard cannot keep the ratchet list closed; 9eb0643 orch stop keeps the orch run directory until its resume; 03c67d8 fix: break wrapped comments in the file-length guard at sentence boundaries; 840ea8a Cap production Go files at 1000 lines with a ratchet for the longer ones; 731a977 Research: the outside review's traffic and review points were already fixed; b81e1af Research: keep the outside review of 2026-12-03; keep or revert those commits.",
+  "goto": "",
+  "verbs": null,
+  "cause": "precondition",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/production-file-size-cap/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/production-file-size-cap/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "",
+  "commits": [
+    "f5fc5de Merge commit '9eb064333e4af9e3136a67ac9b331b67b8fdc3f2' into production-file-size-cap",
+    "9104c1e pattern: fix F1 — break the new Bound line at its semicolon",
+    "dc355af pattern: fix F1 — state that the guard cannot keep the ratchet list closed",
+    "9eb0643 orch stop keeps the orch run directory until its resume",
+    "03c67d8 fix: break wrapped comments in the file-length guard at sentence boundaries",
+    "840ea8a Cap production Go files at 1000 lines with a ratchet for the longer ones",
+    "731a977 Research: the outside review's traffic and review points were already fixed",
+    "b81e1af Research: keep the outside review of 2026-12-03"
+  ]
+}
