@@ -2,6 +2,8 @@
 
 `farm-dotnet-live-trial` · Note · research, farm, dotnet
 
+Depends on: [`farm-language-seam`](design-farm-language-seam.md)
+
 ## Seen (2026-12-03)
 
 The OSL46 hubs are .NET repositories with NuGet packages, and `farm-language-seam` was built so they can use a farm.
