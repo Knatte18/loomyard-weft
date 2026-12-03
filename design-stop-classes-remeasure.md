@@ -1,6 +1,6 @@
 # Study: halts per landed run on the current build
 
-`stop-classes-remeasure` · Task · research, batten, arbiter · starting · Worktree-Create
+`stop-classes-remeasure` · Task · research, batten, arbiter · starting · Seed-Child
 
 ## Seen (2026-12-03)
 
