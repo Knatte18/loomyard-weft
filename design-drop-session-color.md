@@ -19,3 +19,25 @@ The start colour in `internal/shuttleengine` (`typeStartupColor`, `typeColor`, t
 and the orch watcher's colour step and reload colour step in `internal/orchengine` go,
 with their tests and any config key that only feeds them.
 Reed's segment colours in its status line stay.
+
+
+## From issue #381
+
+Imported from [issue #381](https://github.com/Knatte18/loomyard/issues/381).
+
+## What happened
+
+The shell guard refused whole commands that joined an `rm` of literal paths with a `$` elsewhere on the line.
+It took two retries to untangle.
+
+## Why it is abnormal
+
+The guard's rule refuses `rm` on a computed path, one built from a variable or a command substitution.
+Here the `rm` targets were literal, and the `$` belonged to another part of the command.
+
+## What to do
+
+Judge only the arguments of the `rm` command itself for variables and substitutions.
+If the whole line must be refused, make the refusal say that the `$` elsewhere on the line is the trigger and that the `rm` should run as its own command.
+
+Provenance: task `one-shot-comparison`, notes `Darn-Write.md`.

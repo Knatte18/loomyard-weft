@@ -1,6 +1,8 @@
 # hubreconcile and farmlisten: broad flow tests in place of narrow ones
 
-`broad-tests-reconcile-farm` · Task · enhancement, testkit, reconcile, farm · draft
+`broad-tests-reconcile-farm` · Task · enhancement, testkit, reconcile, farm
+
+Depends on: [`broad-tests-gatecli`](design-broad-tests-gatecli.md), [`broad-tests-loomcli`](design-broad-tests-loomcli.md), [`farm-language-seam`](design-farm-language-seam.md)
 
 Darn bundle (operator, 2026-12-03: mix everything together for fewer runs).
 The cut below applies to `internal/hubreconcile` and `internal/farmlisten`, one after the other.

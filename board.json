@@ -297,7 +297,7 @@
       "isolated": false,
       "brief": "The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go",
       "body": "## Seen (2026-12-02)\n\nThe farm runs Go tiers only.\nThe transport is language-neutral: the connection, slot leases, the sandbox with its namespaces and seccomp, the binary update, the tree stream and the result relay.\nFour parts are Go-only:\n\n- `internal/farmserve/provision.go` fetches the Go version a hub names;\n- the caches `GOCACHE` and `GOMODCACHE`, and the trim that clears them;\n- the module source, read from `go.sum` (`internal/farmlisten`, `internal/farmwire`);\n- `internal/farmserve/runner.go`, which finds the `go` binary and builds the run environment.\n\nThe OSL46 hubs are .NET repositories with NuGet packages, so they cannot use a farm today.\n\n## Idea\n\n- One language seam in the farm, with Go and .NET as its first implementations, each owning those four parts.\n- .NET: provision the .NET SDK version a hub names, keep a NuGet cache on the farm,\n  and send the packages `packages.lock.json` or `obj/project.assets.json` names that the farm lacks.\n- The hub sends packages from its own machine's cache, never the farm fetching from a feed:\n  a private feed then needs no credentials on the farm.\n- A test that only runs on Windows cannot run in WSL2; the tier config marks it to run locally.\n- Shape the seam so Python fits later without a redesign:\n  an interpreter version to provision, a package cache, a lock file naming the packages, and a test command.\n- One darn with profile `solid` should hold it, unless Discussion finds the seam larger.\n- A .NET build takes much longer than a Go build, and it has no shared build cache like `GOCACHE`:\n  its incremental build lives in each project's `obj/` and `bin/`, which a fresh tree per run throws away.\n  So the farm keeps one working tree per hub with its `obj/` and `bin/`, and each run brings it up to the run's tree,\n  through the delta send in `farm-over-private-net`, so `dotnet build` only rebuilds what changed.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-02T10:15:33Z",
       "revised": "2026-12-03T08:24:13Z",
       "released": "2026-12-03T08:25:05Z",
@@ -353,7 +353,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: hub-event-record's span reader over the event file, and the board.\nDelivers: D10 whole: lym report digest --since registered in internal/reportcli/cli.go, --since taking an RFC 3339 time or a duration back from now and defaulting to 12h; a summary grouped by entry of what landed, what runs or stands halted and at which row, what was chosen and why, and what waits for the operator (held runs, severe halts, merge-ready beams and split approvals from the span's Slack posts still open on the board); events with no entry in a group of their own; a span older than the retention bound printing what the record holds and where it starts.\nExports: nothing new.\n\nThe part changes these packages:\n\n- internal/reportengine (about 380 changed lines)\n- internal/reportcli (about 80 changed lines)\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-02T17:00:57Z",
       "revised": "2026-12-02T17:00:57Z",
       "released": "2026-12-02T18:39:14Z",
@@ -498,16 +498,18 @@
         "board",
         "stencil"
       ],
-      "issues": [],
+      "issues": [
+        375
+      ],
       "recipe": "darn",
       "depends_on": [
         "hub-event-writers"
       ],
       "isolated": false,
       "brief": "",
-      "body": "Darn bundle of instruction changes (operator, 2026-12-03: mix everything together for fewer runs).\n\n# Part: full-auto-orch-releases\n\n### Seen (2026-12-03)\n\nUnder `beam.autonomy: full` the orch still put the dobby's bug triage (B1, B2, B3) to the operator and waited for a release.\nThe operator: \"If you are in full auto, everything should happen in full auto. If you stop and ask for approval, it is not full auto.\"\nThe board policy holds that only the operator promotes and releases a task, and the role's full-autonomy rules do not lift that.\n\n### Idea\n\nUnder `full`, the orch triages the dobby's bug notes and promotes and releases them as darn tasks itself,\nbundling by package as the board policy says, and reports what it released afterwards.\nThe board policy and the orch's full-autonomy role say so, and the dobby's triage notice under `full` asks the orch to release, not to propose.\nLarger calls stay with the operator: motif or project work, design choices, and anything a severe halt covers.\n",
+      "body": "Darn bundle of instruction changes (operator, 2026-12-03: mix everything together for fewer runs).\n\n# Part: full-auto-orch-releases\n\n### Seen (2026-12-03)\n\nUnder `beam.autonomy: full` the orch still put the dobby's bug triage (B1, B2, B3) to the operator and waited for a release.\nThe operator: \"If you are in full auto, everything should happen in full auto. If you stop and ask for approval, it is not full auto.\"\nThe board policy holds that only the operator promotes and releases a task, and the role's full-autonomy rules do not lift that.\n\n### Idea\n\nUnder `full`, the orch triages the dobby's bug notes and promotes and releases them as darn tasks itself,\nbundling by package as the board policy says, and reports what it released afterwards.\nThe board policy and the orch's full-autonomy role say so, and the dobby's triage notice under `full` asks the orch to release, not to propose.\nLarger calls stay with the operator: motif or project work, design choices, and anything a severe halt covers.\n\n\n## From issue #375\n\nImported from [issue #375](https://github.com/Knatte18/loomyard/issues/375).\n\n## What happened\n\nA task measured test times before and after a change.\nThe planned timed runs did not pin a host, so `beam.gate_host: auto` sent two of the three runs to the farm host.\nThey had to be redone on the local machine.\n\n## Why it is abnormal\n\nTimings taken on different hosts cannot be compared, and nothing in the writer's instructions for measurement calls asks for a host pin.\nThe mistake costs a repeat of the timed runs.\n\n## What to do\n\nState in the writer's instructions for measurement calls that every timed gate call passes `--host local`,\nor names one host for all the runs being compared.\n\nProvenance: task `fabric-redesign-measure`, note `Darn-Write.md`.\n",
       "created": "2026-12-03T11:48:30Z",
-      "revised": "2026-12-03T13:38:49Z",
+      "revised": "2026-12-03T13:39:13Z",
       "released": "2026-12-03T13:37:35Z",
       "project": "fix-wave"
     },
@@ -597,14 +599,16 @@
         "shuttle",
         "orch"
       ],
-      "issues": [],
+      "issues": [
+        381
+      ],
       "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Darn bundle of shuttle work (operator, 2026-12-03: mix everything together for fewer runs).\n\n# Part: drop-session-color\n\n### Seen (operator, 2026-12-03)\n\nlym types `/color \u003cname\u003e` into every claude session it starts, and the orch watcher types it again after each context cycle,\nso a `/color` command shows in every session's transcript.\nThe operator finds it not needed: Reed's status line at the bottom already colour-codes each strand.\n\n### Wanted\n\nlym stops typing the session colour.\nThe start colour in `internal/shuttleengine` (`typeStartupColor`, `typeColor`, the engines' `ColorSequence`)\nand the orch watcher's colour step and reload colour step in `internal/orchengine` go,\nwith their tests and any config key that only feeds them.\nReed's segment colours in its status line stay.\n",
+      "body": "Darn bundle of shuttle work (operator, 2026-12-03: mix everything together for fewer runs).\n\n# Part: drop-session-color\n\n### Seen (operator, 2026-12-03)\n\nlym types `/color \u003cname\u003e` into every claude session it starts, and the orch watcher types it again after each context cycle,\nso a `/color` command shows in every session's transcript.\nThe operator finds it not needed: Reed's status line at the bottom already colour-codes each strand.\n\n### Wanted\n\nlym stops typing the session colour.\nThe start colour in `internal/shuttleengine` (`typeStartupColor`, `typeColor`, the engines' `ColorSequence`)\nand the orch watcher's colour step and reload colour step in `internal/orchengine` go,\nwith their tests and any config key that only feeds them.\nReed's segment colours in its status line stay.\n\n\n## From issue #381\n\nImported from [issue #381](https://github.com/Knatte18/loomyard/issues/381).\n\n## What happened\n\nThe shell guard refused whole commands that joined an `rm` of literal paths with a `$` elsewhere on the line.\nIt took two retries to untangle.\n\n## Why it is abnormal\n\nThe guard's rule refuses `rm` on a computed path, one built from a variable or a command substitution.\nHere the `rm` targets were literal, and the `$` belonged to another part of the command.\n\n## What to do\n\nJudge only the arguments of the `rm` command itself for variables and substitutions.\nIf the whole line must be refused, make the refusal say that the `$` elsewhere on the line is the trigger and that the `rm` should run as its own command.\n\nProvenance: task `one-shot-comparison`, notes `Darn-Write.md`.\n",
       "created": "2026-12-03T12:40:46Z",
-      "revised": "2026-12-03T13:38:50Z",
+      "revised": "2026-12-03T13:39:17Z",
       "released": "2026-12-03T13:37:38Z",
       "project": "fix-wave"
     },
@@ -731,13 +735,17 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "fabric-branch-and-handle",
+        "broad-tests-gatecli",
+        "broad-tests-loomcli"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Darn bundle of fabric work (operator, 2026-12-03: mix everything together for fewer runs).\nFix the slug bug first, then cut the tests of both packages.\n\n# Part: fabric-colleague-branch-slug\n\n### Seen (F11 of `fabric-branch-and-handle`'s code review, 2026-12-03)\n\n`SlugOfBranch` reads any branch through its last slash as the slug, to recognise pairs made under another machine's prefix.\nSo a checked-out colleague branch whose last segment equals the slug, such as `knut/\u003cslug\u003e`, reads as the pair's own:\nthe pair's removal hands that branch's origin delete over, kept only while unlanded,\nand leaves the slug's real own branches behind.\n\n### Idea\n\n`inspectPair` in `internal/fabricengine/remove.go` treats the warp branch as the pair's own\nonly when `pairBranchNames(t.cfg, slug)` holds it or its records branch exists locally or on origin,\nand otherwise takes the own-branch path.\n\n# Part: broad-tests-fabriccli\n\n### Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n### Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n\nThe same cut applies to `internal/pairteardown`.\n",
-      "status": "draft",
       "created": "2026-12-03T13:06:05Z",
-      "revised": "2026-12-03T13:38:45Z",
+      "revised": "2026-12-03T13:39:40Z",
+      "released": "2026-12-03T13:39:45Z",
       "project": "fix-wave"
     },
     {
@@ -754,13 +762,16 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "broad-tests-gatecli",
+        "broad-tests-loomcli"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Darn bundle of reed work (operator, 2026-12-03: mix everything together for fewer runs).\nAdd the button first, then cut the tests of both packages.\n\n# Part: reed-autonomy-button\n\n### Idea (operator, 2026-12-03)\n\nReed's status line gets an autonomy button beside its `slack` and `away` buttons.\nIt shows the hub's `beam.autonomy` level and steps it on click, off, on and full,\nso the operator can turn on full autonomy in the evening with one click and walk away.\nA click writes the setting through `lym config beam`, as a hand edit would, so the change is committed and the orch sees it.\n\n# Part: broad-tests-reedengine\n\n### Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n### Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n\nThe same cut applies to `internal/reedcli`.\n",
-      "status": "draft",
       "created": "2026-12-03T11:48:32Z",
-      "revised": "2026-12-03T13:38:46Z",
+      "revised": "2026-12-03T13:39:41Z",
+      "released": "2026-12-03T13:39:46Z",
       "project": "fix-wave"
     },
     {
@@ -777,13 +788,17 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "broad-tests-gatecli",
+        "broad-tests-loomcli",
+        "farm-language-seam"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Darn bundle (operator, 2026-12-03: mix everything together for fewer runs).\nThe cut below applies to `internal/hubreconcile` and `internal/farmlisten`, one after the other.\n\n# Part: broad-tests-hubreconcile\n\n### Seen (2026-12-03)\n\n`internal/fabricengine` replaced its 466 narrow tests with 24 broad flow tests (`42172d7c2`),\nwith its rules moved to table rows in `internal/fabriccore` at tier 0.\nIts `tier1` package time fell from 155.3 s to a median of about 6 s on neve,\nmeasured in `docs/research/speed/fabric-engine-redesign-2026-12.md`.\nThe package in this task's title is exempt from the gate's time budget in the hub's `gate.yaml` `package_budget_exempt`.\n\n### Wanted\n\nThe package in this task's title gets the same cut, shaped like `broad-tests-gatecli` and `broad-tests-loomcli`,\nfollowing scribe:testing's Coverage rules, `PATTERN-test-speed`'s Test economy and `PATTERN-fabric-core`'s rule split:\n\n- narrow tests over real processes or repositories become a few broad flow tests through the exported API;\n- a rule that needs its corners tested moves into a pure part tested by table rows at tier 0;\n- the package's `tier1` time is measured with `--host local`, three runs before and three after, with at most one rerun;\n- the package's `package_budget_exempt` row is lowered or removed, reported to the orch, which edits it from the prime.\n",
-      "status": "draft",
       "created": "2026-12-03T13:37:16Z",
-      "revised": "2026-12-03T13:38:47Z"
+      "revised": "2026-12-03T13:39:42Z",
+      "released": "2026-12-03T13:39:47Z"
     },
     {
       "id": 2240,
@@ -798,16 +813,26 @@
         "drift",
         "config"
       ],
-      "issues": [],
+      "issues": [
+        379,
+        380,
+        382,
+        378
+      ],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "broad-tests-gatecli",
+        "hub-event-digest",
+        "hub-event-writers"
+      ],
       "isolated": false,
       "brief": "",
-      "body": "Darn bundle of small bugs taken in from GitHub (operator, 2026-12-03: mix everything together for fewer runs).\nEach part below is one issue; fix them one after the other.\n",
-      "status": "draft",
+      "body": "Darn bundle of small bugs taken in from GitHub (operator, 2026-12-03: mix everything together for fewer runs).\nEach part below is one issue; fix them one after the other.\n\n\n## From issue #379\n\nImported from [issue #379](https://github.com/Knatte18/loomyard/issues/379).\n\n## What happened\n\n`lym gate test -C \u003cdir\u003e` refused to run when `\u003cdir\u003e` was a plain git worktree with no `_lym`.\nA subagent working in such a worktree ran no tests, and the attempt had to be repeated.\n\n## Why it is abnormal\n\nLym sessions are refused a raw `go test` run and are told to go through `lym gate test`.\nIn a plain git worktree that leaves no sanctioned way to run tests.\n\n## What to do\n\nLet `lym gate test` run in a plain git worktree of a repository lym knows.\nIf that is out of scope, make the refusal name the way to run the tests there.\n\nProvenance: task `one-shot-comparison`, notes `Darn-Write.md`.\n\n\n## From issue #380\n\nImported from [issue #380](https://github.com/Knatte18/loomyard/issues/380).\n\n## What happened\n\n`lym report landed` took minutes per call.\nThe agent gave up on the verb and read the run records straight from the archive tags with `git show`.\n\n## Why it is abnormal\n\nA read-only report that takes minutes pushes agents to bypass it and read lym's records by hand.\n\n## What to do\n\nProfile `lym report landed` and cut its time per call, for example by reading the archive tags in one batch or caching what landed runs cannot change.\nThe cause was not measured in the run.\n\nProvenance: task `one-shot-comparison`, notes `Darn-Write.md`.\n\n\n## From issue #382\n\nImported from [issue #382](https://github.com/Knatte18/loomyard/issues/382).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/drift/current/`.\n\nDrift-Verify halted twice, blocked with anomaly `escalation-to-human`, because the judge-session guard flagged two records as changes the judge may not make:\n`_lym/kept/asks/ask-1.report.yaml` and `_lym/kept/asks/asks.json`, both reported as added.\n\nThe halt text says each file was modified inside the judge session's window, \"so by the judge session or a process working beside it\".\nThe first halt: files modified 12:41:07Z, window 12:40:18Z to 12:41:13Z.\nThe second halt, after a re-step: files modified 12:42:41Z, window 12:40:18Z to 12:42:46Z.\nThe window start is identical in both, so the second step reused the first judge window.\nBoth halts name the same capture directory under `.lym/drift/current/`, and the run history shows `Drift-Verify / stuck` at 12:41:13Z.\n\nWhy this is abnormal:\n\n- The added paths are lym's own `_lym/kept/asks` records, the ask store, not task files.\n  A guard that attributes any record written during the window to the judge produces a halt whenever an ask is filed beside the judge.\n  Nothing in the note shows the judge wrote them.\n- The way forward asks the operator to delete the added paths and resume, which is manual work for a lym-internal write.\n- The re-step hit the same halt at the same row, so a retry does not clear it.\n\nWhat to do:\n\n- Establish which process wrote `_lym/kept/asks/ask-1.report.yaml` and `asks.json` during the window.\n- If lym's own ask machinery (a parent or sibling session filing an ask) wrote them, exclude `_lym/kept/asks` from the judge-change check, or attribute writes by writer instead of by time window.\n- If the judge session wrote them, stop it from doing so.\n- Make a re-step open a new judge window, so a stale window start does not span two attempts.\n\nProvenance: task `frosk-open-rows-and-pumps-off`; notes `loom-halt.md`, `loom-halt-2.md`.\n\n\n## From issue #378\n\nImported from [issue #378](https://github.com/Knatte18/loomyard/issues/378).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/config/beam.local.yaml`.\n\n## Seen\n\nA task's code worktree appeared while its run was at `starting · Worktree-Create`.\n`lym config beam --layer local --set autonomy=false` and `lym config drift --layer local --set judge_interactive=false`, run in that worktree, both reported \"edited local override\".\nAbout an hour later `.lym/config/beam.local.yaml` was gone and `judge_interactive` resolved to its default.\nA `judge_ask_parent` local override, set later in the run, survived.\nThe run therefore kept autonomy on, so Drift-Verify's judge asked the parent and hit the guard in Knatte18/loomyard#373 twice.\n\n## Workaround\n\nSet a running task's local overrides only after its run has left Worktree-Create, and check them with `lym config --resolved \u003cmodule\u003e`.\n\n## Expected\n\nWorktree creation never removes a local override written in the worktree after it appears.\nFailing that, `lym config --layer local` refuses while the worktree is still being created and says when to retry.\n",
       "created": "2026-12-03T13:38:53Z",
-      "revised": "2026-12-03T13:38:53Z",
-      "project": "fix-wave"
+      "revised": "2026-12-03T13:39:44Z",
+      "released": "2026-12-03T13:39:48Z",
+      "project": "fix-wave",
+      "outsider_text": true
     }
   ],
   "prime_owner": "neve",

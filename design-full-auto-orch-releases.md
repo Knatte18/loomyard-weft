@@ -20,3 +20,26 @@ Under `full`, the orch triages the dobby's bug notes and promotes and releases t
 bundling by package as the board policy says, and reports what it released afterwards.
 The board policy and the orch's full-autonomy role say so, and the dobby's triage notice under `full` asks the orch to release, not to propose.
 Larger calls stay with the operator: motif or project work, design choices, and anything a severe halt covers.
+
+
+## From issue #375
+
+Imported from [issue #375](https://github.com/Knatte18/loomyard/issues/375).
+
+## What happened
+
+A task measured test times before and after a change.
+The planned timed runs did not pin a host, so `beam.gate_host: auto` sent two of the three runs to the farm host.
+They had to be redone on the local machine.
+
+## Why it is abnormal
+
+Timings taken on different hosts cannot be compared, and nothing in the writer's instructions for measurement calls asks for a host pin.
+The mistake costs a repeat of the timed runs.
+
+## What to do
+
+State in the writer's instructions for measurement calls that every timed gate call passes `--host local`,
+or names one host for all the runs being compared.
+
+Provenance: task `fabric-redesign-measure`, note `Darn-Write.md`.
