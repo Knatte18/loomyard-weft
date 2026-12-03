@@ -18,6 +18,12 @@ after checking which tier, if any, may run a root-mode farm on the gate host.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): No root-mode test in this run; the finding lands instead
+
+Decision: The run adds no root-mode farm test. It lands a written finding that no gate tier can run a root-mode farm on the gate host: tiers run as uid 1000, sudo needs a password, no lymfarm-run user exists, and lymbin.StartFarm maps only the test's own uid. The existing tier0 and tier1 coverage stays. The user-namespace emulation through the host's subuid range and newuidmap/newgidmap is filed as a board note of its own.
+
+Rationale: The emulation widens lymbin's os/exec exemption in PATTERN-test-isolation and may meet root-mode steps that fail inside a user namespace, which is larger and riskier than this light task. A task of its own weighs that change on its own.
+
 ## Constraints
 
 ## Auto-mode assumptions
