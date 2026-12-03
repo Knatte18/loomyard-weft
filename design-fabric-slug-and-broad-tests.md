@@ -1,6 +1,6 @@
 # Fabric: colleague-branch slug fix, and broad flow tests in fabriccli and pairteardown
 
-`fabric-slug-and-broad-tests` · Task · bug, enhancement, fabric, testkit · halted · Code-Bouncer
+`fabric-slug-and-broad-tests` · Task · bug, enhancement, fabric, testkit · running · Describe
 
 Darn bundle of fabric work (operator, 2026-12-03: mix everything together for fewer runs).
 Fix the slug bug first, then cut the tests of both packages.
