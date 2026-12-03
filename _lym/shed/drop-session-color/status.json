@@ -1,11 +1,11 @@
 {
-  "current_producer": "Drift-Recheck",
+  "current_producer": "Describe",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Drift-Recheck",
-    "last": "Code-Bouncer → done",
+    "now": "Describe",
+    "last": "Drift-Recheck → skipped",
     "wait": ""
   },
   "history": [
@@ -261,6 +261,13 @@
       "at": "2026-12-03T14:43:12Z",
       "started_at": "2026-12-03T14:43:12Z",
       "by": "shed"
+    },
+    {
+      "producer": "Drift-Recheck",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-12-03T14:43:14Z",
+      "reason": "drift.enabled = false"
     }
   ],
   "product": {
