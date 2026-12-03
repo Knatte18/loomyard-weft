@@ -1,6 +1,6 @@
 # Study: halts per landed run on the current build
 
-`stop-classes-remeasure` · Task · research, batten, arbiter · landing · Finalize
+`stop-classes-remeasure` · Task · research, batten, arbiter · running · Friction-Reflect
 
 ## Seen (2026-12-03)
 

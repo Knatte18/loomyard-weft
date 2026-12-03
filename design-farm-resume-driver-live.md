@@ -1,6 +1,6 @@
 # Farm: loom resume misses the driver that start spawned
 
-`farm-resume-driver-live` · Task · bug, farm, loom · running · Friction-Reflect
+`farm-resume-driver-live` · Task · bug, farm, loom · done
 
 ## Seen (2026-12-03)
 
