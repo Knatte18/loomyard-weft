@@ -8,7 +8,7 @@ Imported from [issue #357](https://github.com/Knatte18/loomyard/issues/357).
 
 Tier runs on OSL-1046 pay about 3 ms per process start that Neve does not (`tools/machinecost` and the measurements in the interim findings to IT), and the machine's kernel runs eBPF programs on exec, open and mmap that Neve's does not.
 Landlock adds a check on every file access of a restricted process: the kernel walks the rules of the domain on each path lookup, and a nested role domain (see the per-role rules note) adds a second walk.
-The Landlock research measured whether the rules work, not what they cost, and a test run opens and starts thousands of files and processes (one fabricengine test starts about 2460).
+The Landlock research measured whether the rules work, not what they cost, and a test run opens and starts thousands of files and processes.
 
 ## Idea
 
