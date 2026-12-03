@@ -1,6 +1,6 @@
 # Digest: merged notes join their task, gone entries show no reused handle
 
-`digest-merge-and-gone-handles` · Task · bug, report
+`digest-merge-and-gone-handles` · Task · bug, report · starting · Worktree-Create
 
 Depends on: [`gate-report-drift-config-fixes`](design-gate-report-drift-config-fixes.md)
 
