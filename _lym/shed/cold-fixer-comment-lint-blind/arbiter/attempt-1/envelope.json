@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision at round 1, below the hard cap, with no refusal named. The one decision finding, F9, asks whether the writer prompts of gated rows must name `lym loom lint-comments` with the gate's base. The board entry's What to do settles it: \"Name `lym loom lint-comments`, with the base the gate lints from, in the cold fixer prompt and in the writer prompts of gated rows.\" No writer stencil names the verb with its base yet (webster-body-implementer.md only lists it among allowed verbs), so the answer needs another round's fix. The task's scope closed at round 1, so F9 is ruled in scope on the continue verb rather than recorded as a decision. Accept is not open under full autonomy anyway: BLOCKING F1 is still open in the ledger, although the fixer reports it fixed (commit 3d32e573b). Round 2 re-reviews it.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue cold-fixer-comment-lint-blind --in-scope F9 --why \"The board entry's What to do asks to name lym loom lint-comments, with the base the gate lints from, in the writer prompts of gated rows; F9 asks exactly that and no writer stencil names it with its base yet. F1 BLOCKING stays open in the ledger for round 2 to re-check.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/cold-fixer-comment-lint-blind/_lym/shed/cold-fixer-comment-lint-blind/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/cold-fixer-comment-lint-blind/_lym/shed/cold-fixer-comment-lint-blind/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step cold-fixer-comment-lint-blind --until-stop --arbiter-attempt 1"
+}
