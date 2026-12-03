@@ -1,0 +1,17 @@
+---
+round: 1
+focus:
+  - "internal/fabricengine/destroy.go and mutation.go: for each destructive runner, hard resets included, settle whether it runs through the gate with the containment, ownership, dirtiness and force checks the verb's runner applied at the base, how `Owner` and `Dirt` map to declarations, and whether any destructive git or filesystem call is left outside destroy.go."
+  - "The ownership token store (`createdTokens`) against D3: settle whether tokens are keyed by creation, whether each inverse action names the creation whose token the gate receives, and what happens on collisions, missing tokens, adopted or reused objects and rollback after a partial creation."
+  - "Merged runners in internal/fabricengine/runners.go compared with every base runner of the same action kind, `ActionRefDelete` first: settle whether each difference between verbs survives as an action field the core sets, including on unset or zero-value fields, and whether kinds running the same git effect were merged in internal/fabriccore."
+  - "Mutation record per verb against D3 and D8: settle whether each runner records the same entries, kind for kind and on the same success, partial and failure paths, as the base code, including the differences listed under `Known differences in detail` in _lym/landing/summary.md."
+  - "Produced facts and error flow: settle whether each rule, inverse action and verb result reads the right outcome (`FirstFailure`, `LastFailure`, `RemovalFailure` and the like) so that refusal classes, sentinels, error types, continue-or-stop behaviour and rollback match the base, for example the failed records prune in reconcile, the failed rollback prune in add and prune's later steps after a failed pair."
+  - "The moved verbs (prune, cleanup and remote-warp sweep, pending settle, ended-run teardowns, teardown child and tag pushes, task-branch discard, checkout, remove, reconcile, takeover and landing, add, clone) against D8: settle whether locks including the remote-refs lock, archive tag before records teardown, push order, housekeeping and the left refs, worktrees, junctions and files are unchanged, and whether each passes the registry to `runRule` with no runner map or steps struct left."
+  - "Records repository resolution through the hub instead of the walked pair's layout in reconcile and add: settle whether any caller or layout makes the two differ."
+  - "internal/fabriccore against PATTERN-fabric-core and PATTERN-leaf-packages, and the diff against D9: settle whether the core stays free of git and I/O, the exported engine surface used outside fabric stays source-compatible, and the produced-fact and action fields are all set and read."
+  - "Tests changed in internal/fabriccore: settle whether removed or rewritten assertions loosen an existing check without a `Loosened-Check:` trailer, and whether the D3 acceptance criterion's gate test still drives the moved destructive runners through the exported verbs."
+  - "internal/fabricengine/doc.go, internal/fabriccore/doc.go, pattern/PATTERN-fabric-core.md, changed comments and the change description including its `## Merge danger` call: settle whether each claim holds against the code as the diff leaves it."
+---
+
+Round 1 starts from the destruction gate and the runner merge, where a lost per-verb difference could delete data without a build or test failure.
+The review range holds no plan directory, so the decision record is the whole answer key.
