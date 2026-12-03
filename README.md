@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-03 08:48 UTC; every age below is as of then.
+Rendered 2026-12-03 08:49 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,8 +18,8 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 24% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 66% |
-| `B [2]` | 5h 28% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 107% · 7d 15% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 34% |
+| `A [1]` | 5h absent · 7d 24% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 55% |
+| `B [2]` | 5h 28% used, resets Dec 3 12:30 UTC, read 0m ago, forecast 106% · 7d 15% used, resets Dec 9 16:00 UTC, read 0m ago, forecast 34% |
 | Fresh session's account | `A [1]`: admits the session; total 0.51: weekly_spend 0.51 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 KDE windows: lym windows open on their desktop and tile predictably](project-kde-windows.md) (1)
 
-`kde-windows` · Age 38m · Lane `fast` · Owner `neve`
+`kde-windows` · Age 39m · Lane `fast` · Owner `neve`
 
 Window placement on KDE Plasma: open straight on the target desktop, and a clear tiling rule
 
@@ -35,7 +35,7 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn |  |  |  | 41m<br>32m | desktop, termwindow |
+| T3 | `draft` **KDE windows open on their target desktop and fill its existing tiling**<br>• Set the desktop at windowAdded, and fill the per-desktop KWin tiling the operator sets instead of building grids | [`kwin-open-on-home-desktop`](design-kwin-open-on-home-desktop.md) | darn |  |  |  | 42m<br>33m | desktop, termwindow |
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (3)
 
@@ -45,8 +45,8 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Account admission guards the five-hour window only, close to its limit** | [`pacing-five-hour-only`](design-pacing-five-hour-only.md) | darn · solid | landing · Finalize | neve | `A [1]` | 55m<br>55m | claude, dobby, docs |
-| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 20h<br>1h | orch, claude, shuttle |
+| T12 | **Account admission guards the five-hour window only, close to its limit** | [`pacing-five-hour-only`](design-pacing-five-hour-only.md) | darn · solid | landing · Finalize | neve | `A [1]` | 56m<br>56m | claude, dobby, docs |
+| T31 | **An orch found alive runs on a usable account of its setting, and lym claude account set moves a running orch** | [`account-orch`](design-account-orch.md)<br>[Sketch](decision-account-orch.md) | darn · light | Code-Bouncer | neve | `A [1]` | 20h<br>1h | orch, claude, shuttle |
 
 ### Layer A (1)
 
@@ -134,13 +134,13 @@ Window placement on KDE Plasma: open straight on the target desktop, and a clear
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | darn | T1 |  |  | 22h<br>24m | farm, gate, docs |
+| T9 | **Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | darn | T1 |  |  | 22h<br>25m | farm, gate, docs |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | darn | T9 |  |  | 22h<br>24m | farm, dotnet |
+| T13 | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | darn | T9 |  |  | 22h<br>25m | farm, dotnet |
 
 ## [P0 Root: entries under no project](project-root.md) (9)
 
@@ -150,13 +150,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Study: where a jacquard run spends its implementer phase**<br>• Split Weaver and Webster batch time into agent turns, gates, gate fixers and waits; find what stalled kde-window-placement-build | [`implementer-time-breakdown`](design-implementer-time-breakdown.md) | darn · docs | Darn-Write | neve | `A [1]` | 14m<br>14m | weaver, webster |
+| T4 | **Study: where a jacquard run spends its implementer phase**<br>• Split Weaver and Webster batch time into agent turns, gates, gate fixers and waits; find what stalled kde-window-placement-build | [`implementer-time-breakdown`](design-implementer-time-breakdown.md) | darn · docs | Darn-Write | neve | `A [1]` | 15m<br>15m | weaver, webster |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T12 |  |  | 1h<br>55m | dobby, claude |
+| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T12 |  |  | 1h<br>56m | dobby, claude |
 
 ### Research (1)
 
@@ -175,9 +175,9 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
-| E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 1h<br>26m | board, testkit |
-| E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 0m<br>0m | claude |
-| E5 |  | **Remove the uncalled fabricengine createArchiveTag** | [`dead-createarchivetag`](design-dead-createarchivetag.md) |  |  | 26m<br>26m | fabric |
+| E2 |  | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) |  |  | 1h<br>27m | board, testkit |
+| E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 1m<br>1m | claude |
+| E5 |  | **Remove the uncalled fabricengine createArchiveTag** | [`dead-createarchivetag`](design-dead-createarchivetag.md) |  |  | 27m<br>27m | fabric |
 
 ### Features (1)
 
