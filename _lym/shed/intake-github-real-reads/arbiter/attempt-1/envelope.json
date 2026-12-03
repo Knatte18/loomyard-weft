@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision, round 1, with one finding: F1 (LOW, class decision, ledger key realgithub-verdict-check-repeats-production-formula).\nThe board entry's Decided (orch, full autonomy, 2026-12-03) bullet settles it as the finding's choice (a). That bullet says the reads \"assert the issues' fields and the trust verdict's shape, not fixed issue contents\".\nChoice (b) would pin pull request #3's authors as literals, which are fixed contents that bullet rules out.\nThe code bears out the finding's premise. untrustedFor (internal/hubissues/hubissues_realgithub_test.go:47-54) is the shape check, and the tier0 rows TestReadIssue_JudgesEveryAuthorAgainstTheTokenLogin (hubissues_test.go:483) and TestReadOpenIssues_JudgesEachIssueApart (hubissues_test.go:527) pin production untrusted (hubissues.go:217) with literal expectations.\nChoice (a) needs no code change, so nothing is ruled in scope and no further round is needed.\nThe task's scope is closed, so no decision entry can be recorded; this verdict holds the ruling.\nThe round has no BLOCKING finding, its live gate is not red (live_red false) and no input was unreadable, so the accept passes under full autonomy. The verb returned ok.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept intake-github-real-reads"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/intake-github-real-reads/_lym/shed/intake-github-real-reads/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/intake-github-real-reads/_lym/shed/intake-github-real-reads/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step intake-github-real-reads --until-stop --arbiter-attempt 1"
+}
