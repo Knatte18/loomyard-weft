@@ -38,7 +38,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Time a .NET tier on the farm against a local run** | [`farm-dotnet-timing`](design-farm-dotnet-timing.md) | darn · docs | T5 |  |  | 1h<br>50m | farm, dotnet |
+| T1 | **Time a .NET tier on the farm against a local run** | [`farm-dotnet-timing`](design-farm-dotnet-timing.md) | darn · docs | T5 |  |  | 1h<br>51m | farm, dotnet |
 | T6 | **A test runs a .NET tier through a root-mode farm server** | [`farm-rootmode-dotnet-test`](design-farm-rootmode-dotnet-test.md) | darn · light | T5 |  |  | 1h<br>50m | farm, dotnet, testkit |
 
 ### Layer B (1)
@@ -62,7 +62,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Gate names the farm host and keeps missing-tool skips off green** | [`gate-findings-name-farm-host`](design-gate-findings-name-farm-host.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>1h | gate, farm, dotnet, loom |
-| T4 | **Verify gate comment lint: dirty-tree check first, fixer told the lint verb** | [`cold-fixer-comment-lint-blind`](design-cold-fixer-comment-lint-blind.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 1h<br>47m | loom, lint, gate |
+| T4 | **Verify gate comment lint: dirty-tree check first, fixer told the lint verb** | [`cold-fixer-comment-lint-blind`](design-cold-fixer-comment-lint-blind.md) | darn · solid | halted · Code-Bouncer | neve | `B [2]` | 1h<br>47m | loom, lint, gate |
 | T8 | **The --host farm stays-local notice: claim matches code, line tested** | [`stays-local-claim-and-test`](design-stays-local-claim-and-test.md) | darn · light | landing · Finalize | neve | `A [1]` | 59m<br>47m | gate, farm |
 | T10 | **Flaky: shuttleengine concurrent sends beside a gated re-prompt** | [`flake-shuttle-concurrent-sends`](design-flake-shuttle-concurrent-sends.md) | darn · light | landing · Finalize | neve | `A [1]` | 59m<br>47m | shuttle |
 | T11 | **Flaky: loomcli RecordSeedStuck resume runs Discussion (Tapestry)** | [`flake-loomcli-recordseed-stuck`](design-flake-loomcli-recordseed-stuck.md) | darn · light | landing · Finalize | neve | `A [1]` | 59m<br>47m | loom |
@@ -71,7 +71,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | T15 | **A tmux recording run without --host local fails with a misleading no-such-file error** | [`tmux-record-host-local`](design-tmux-record-host-local.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>50m | testkit, gate, farm |
 | T18 | **Issue-read tests run against real GitHub** | [`intake-github-real-reads`](design-intake-github-real-reads.md) | darn · solid | landing · Finalize | neve | `A [1]` | 11h<br>37m | board, testkit |
 | T19 | **A plain worktree tier run can be placed on the farm** | [`farmbar-plain-worktree`](design-farmbar-plain-worktree.md) | darn · light | Describe | neve | `A [1]` | 42m<br>37m | gate, farm |
-| T20 | **Admission spends a five-hour window from its start** | [`pacing-front-load-window`](design-pacing-front-load-window.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 21m<br>21m | claude |
+| T20 | **Admission spends a five-hour window from its start** | [`pacing-front-load-window`](design-pacing-front-load-window.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 21m<br>21m | claude |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
