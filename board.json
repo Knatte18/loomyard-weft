@@ -487,13 +487,14 @@
         "landing"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "The landing batch take and bisect rules have no tier0 table tests; the judge rule is built",
       "body": "## Seen (2026-12-03, broad-tests-loomcli's timing and its Code-Bouncer round 1, finding F3)\n\nThe landing batch's take and bisect rules in `internal/landingshed` (`takeBatch`, `batchMember.stands`, `bisectBatch`)\nhave no tier0 table tests and still mix reads with decisions.\nbroad-tests-loomcli deferred moving them out; the orch accepted the deferral and points here.\n\nThe judge rule is built: broad-tests-loomcli (`fdc4b4775`) split `memberMayLand` out of `judgeMember`,\nwith a tier0 table test of its causes in `finalize_batch_test.go`.\nIt also left no test that runs a batch in which only one member is left out,\nto show that its cause alone does not stop the others landing.\n\n## Idea\n\nMove the take and bisect rules into pure functions in `internal/landingshed` and test them at tier0 with table rows.\nKeep loomcli's batch as the one flow test.\n",
       "status": "draft",
       "created": "2026-12-03T14:12:50Z",
-      "revised": "2026-12-03T15:31:51Z",
+      "revised": "2026-12-03T15:32:00Z",
       "project": "fix-wave"
     },
     {
@@ -584,9 +585,9 @@
       "isolated": false,
       "brief": "farmserve and gatecli farm tests wait on events or short settable waits, not fixed durations",
       "body": "## Seen (2026-12-03)\n\n### A flaky farmserve test\n\nThe landing gate of `fabric-branch-and-handle` failed on the `internal/farmserve` tier2 test\n`TestACallerWhoseUpdateTheFarmCannotPutInPlaceIsClosedWhenTheRefusalLifts`; a second run of the same head passed.\nAn earlier landing failed on the same test, after `farm-language-seam` landed its robustness fixes.\n\n### Slow gatecli farm flows\n\n`broad-tests-gatecli` (`65dc89da1`) cut the gatecli tests, but its timed runs showed no gain:\nmedian 71.9 s before and 81.5 s after, the after runs at load 29 to 51.\nThe slowest tests are farm flows that wait out durations inside the farm listener and server subprocesses,\nand no test seam reaches those durations.\n\n## Fix\n\n- Find what the farmserve test waits on that load can outrun, and make the wait follow the event it needs, not a time.\n- Make the farm listener's and server's waits settable from a test, through a flag or environment value the subprocess reads,\n  so the gatecli farm flows run with short waits.\n- Time the gatecli package before and after (three runs each), then lower or drop gatecli's `package_budget_exempt` row\n  to match, or name why it stays.\n",
-      "status": "draft",
       "created": "2026-12-03T14:08:43Z",
       "revised": "2026-12-03T15:31:57Z",
+      "released": "2026-12-03T15:31:59Z",
       "project": "fix-wave"
     }
   ],
