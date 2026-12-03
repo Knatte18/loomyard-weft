@@ -384,7 +384,7 @@ Appended to the system prompt of every orch session at its launch.
 
 - Default recipe darn. Never arras; motif for design-first work.
 - Read the change's size in code before choosing a profile.
-  Trivial change: `speed`, no perch. Trial, bench or measurement: `docs`.
+  Trivial change: `speed`, no perch. Trial, bench or measurement: `research`.
 - Codex is disabled: never set a Codex model on a task or hub.
 - Keep Haiku workers under 100k context.
 
