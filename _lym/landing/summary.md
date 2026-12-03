@@ -1,73 +1,59 @@
-# Record board writes, intake closes and replay losses as hub events
+# Record board writes and replay losses in a per-hub event record in Bolt
 
-The hub gains one event record that every machine sees.
-It is `_lym/events/hub-events.jsonl` in the Bolt checkout, written by the new package `internal/hubevents`.
-Each line is one JSON object: the time in UTC, a unique id, the machine, the actor, the entry's handle and slug when there is one, the kind, what was done and why.
-A reader keeps the keys it does not know.
+Each hub gets one rolling event record in Bolt, `_lym/events/hub-events.jsonl`, shared by all its machines.
+Board writes, intake closes and Bolt replay losses are recorded there,
+so what changed, who changed it and why can be read back, including local changes a replay did not apply.
 
-## Writing a line
+## What changes
 
-- `Recorder.AppendHeld` serves a caller that already holds the board's write lock.
-  `Recorder.Append` takes that lock itself, waiting at most five seconds.
-- Both stamp the time under the lock, write the line and commit the record file alone before the lock is released.
-  The commit goes through the new `Bolt.CommitPathsHeld`, which commits given paths for a holder of the board write lock and takes no lock of its own.
-- The append then starts the board's pusher, so no verb waits for a push.
-- With `BOARD_SKIP_GIT` set, the line is written and nothing is committed.
-- An append that finds a line more than a day past `report.event_retention_days` drops every line past the bound in the same write.
-  That key is new, hub-wide and cross-pair, defaults to 14, and refuses values below 1.
-- A failed append is logged and never fails the verb that made the event.
+- A committed write through the board's write section that changes an entry appends one event with the actor and the net change.
+  Replacing an entry's stored decision record counts as a change.
+  An intake import names its issue and whether it became a new entry or was folded into one.
+- `lym board upsert`, `upsert-batch`, `merge`, `set-status`, `set-deps`, `remove`, `promote`, `rename` and `queue`
+  accept an optional `why` string in their payload, kept on the event.
+- `lym board intake close` records an event with its reason as the why.
+- Each local change that a replay loses or refuses becomes its own event, also when the push then fails.
+  This covers a board sync, the pull-first writes outside the write section (such as owner, claim, status,
+  `ahead_of`, registry, hold and adopt writes), `PullBolt`, the dobby's Bolt pull and the batten catch-up pull.
+  Bolt pulls and pushes elsewhere, such as the hub-wide config commit's push, record no event.
+- `SetRunStatus` and the pull-first writes outside the write section record no write event.
+- New hub-wide config key `report.event_retention_days` (default 14, at least 1).
 
-## Replaying the record
+## Design decisions
 
-`hubevents.Replayer` is registered beside the board's replayer, both in `cmd/lym` and in `boardkit.InstallReplay`.
-A diverged commit of the record therefore replays by entry.
-The replay merges by line id: origin's lines, plus the commit's added lines, less the lines the commit pruned, ordered by time and then by id.
-
-## What records an event
-
-- **Board writes.**
-  The board's write section appends one `board-write` event for each write that changes an entry.
-  It lists each entry created, renamed, removed or changed, and names the changed fields;
-  status, kind, recipe, profile, project and handle are shown with their old and new values.
-  An intake import is recorded as `intake-import`, naming the issue and whether it made a note or was folded into an entry.
-  `SetRunStatus` and the pulled owner, registry and status writes outside the section record nothing.
-- **The why.**
-  Every writing `lym board` verb's payload takes an optional `why`, which the event keeps:
-  upsert, upsert-batch, set-status, set-deps, remove, rename, queue, promote and merge.
-- **Intake close.**
-  `lym board intake close` records an `intake-close` event with the close's reason as the why.
-- **Replay losses.**
-  A Bolt replay that loses a local value to origin's, or refuses a local change, records one `replay-lost` or `replay-refused` event per change.
-  `Mutations` now keeps those losses, and `TakeReplayLosses` hands each out once.
-  `Bolt.Push` returns them beside its error, and `PushRecorded` keeps them in the record it is given, across every retry.
-  The board's sync, `pushOwnerCommit`, each board caller of `PullThenCommitWritten`, the dobby's Bolt pull and the catch-up's Bolt pull append them.
-  A failed push appends them before its error returns.
-  The dobby's events carry the dobby's program name as actor.
-
-## Callers changed
-
-- `Bolt.Push` now returns `([]ReplayLoss, error)`.
-  The config reconcile, hub forging and the board's replay tests were updated for it.
-- `logReplay` became `reportReplay`, which also records the losses in the verb's mutation record.
-
-## Tests
-
-- `internal/hubevents/hubevents_test.go` (tier0) covers:
-  - two writers, one holding the board's write lock;
-  - pruning past the bound, with a line under a day past it kept;
-  - an unknown key kept through a rewrite;
-  - an append that waits out a held lock and writes nothing;
-  - a by-line-id replay in time and id order, including the pruned lines and a second replay that is empty;
-  - the line's JSON key order.
-- `internal/boardengine/events_test.go` (tier0) checks that an upsert with a why records one event and that a run's status write records none.
-- `internal/reportconfig/config_test.go` gains the new key's default, a hub value and a zero refused.
+- `internal/hubevents` is the record's sole parser and writer.
+  A line holds UTC time, a unique id, machine, actor, entry handle and slug when there is one, kind, what and why.
+  Unknown keys survive rewrites.
+  `ReadSpan` is the reader; no verb calls it yet.
+- The actor is the strand name, the dobby's program name for its Bolt pull, or `operator` when there is no strand.
+- An append runs under the board's write lock: `Recorder.AppendHeld` for a caller that holds it,
+  `Recorder.Append` with a wait of at most 5 seconds for everyone else.
+  The time is stamped under the lock.
+- The record file is committed alone through the new `Bolt.CommitPathsHeld`, which takes no lock.
+  `CommitWritten` would wait on the caller's own hold, and `Commit` would stage the whole tree.
+  An append pushes nothing itself and leaves its commit to the Bolt pusher.
+  The exception is a board sync whose push replay lost or refused a change:
+  it runs another pass that pushes those events' commit before it returns.
+- A failed append is logged and never fails the verb.
+  A failed commit leaves the line for the pusher's sync.
+  With `BOARD_SKIP_GIT` the line is written and nothing is committed.
+- Pruning starts only once a line is a day past the retention bound, and then drops every line past the bound.
+- `hubevents.Replayer` merges a diverged record commit by line id: origin's lines, plus the added ones, less the pruned ones,
+  ordered by time then id.
+  It is registered beside the board's replayer in `cmd/lym` and `boardkit`.
+- `Bolt.Push` now returns the lost and refused changes beside its error, accumulated over every replay its retries ran.
+  `Mutations.TakeReplayLosses` hands each one out once, and `fabriclayout.ReplayFinding` gains a `Replayer` name.
+- `PATTERN-hub-events` is added to `PATTERN.md`, held by review alone, and the record joins `PATTERN-sole-parsers`.
+- `internal/hubevents` tests, run with git off, cover appends from two writers, one of them holding the board's write lock,
+  pruning past the retention bound, an unknown key kept across a rewrite,
+  and the replay of a diverged commit onto origin's file by line id in time order.
 
 ## Merge danger
 
 **Door:** one-way
 **Blast radius:** board
 
-The record is a new tracked format in Bolt, which every machine's binary reads and replays.
-Once lines are pushed, a revert leaves them on origin.
-A build older than this change replays a commit of the record through the fallback it takes for any unclaimed Bolt path.
-A fault in the board's write section or its pull and push paths would hit every board write.
+The record is a new file format committed to Bolt and pushed to origin, which a revert does not remove.
+A machine still on an older build has no replayer for the file,
+so it replays a diverged record commit the way it treats any unclaimed Bolt path.
+The appends run inside the board's write section and its pull and push paths.
