@@ -1,6 +1,6 @@
 # Farm protocol: reach the farm over a private network, send a delta, and host a budget re-run in its lease
 
-`farm-over-private-net` · Task · feature, farm, gate, docs · running · Code-Burler-Review
+`farm-over-private-net` · Task · feature, farm, gate, docs · running · Code-Burler-Fix
 
 Both parts change the farm protocol in `internal/farmwire`, `internal/farmserve` and `internal/farmlisten`, so they run as one task.
 
