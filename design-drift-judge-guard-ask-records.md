@@ -1,6 +1,6 @@
 # Drift judge guard halts on the parent-review answer to the judge's own ask
 
-`drift-judge-guard-ask-records` · Task · bug, drift · running · PR-Review
+`drift-judge-guard-ask-records` · Task · bug, drift · landing · Finalize
 
 Imported from [issue #373](https://github.com/Knatte18/loomyard/issues/373).
 
