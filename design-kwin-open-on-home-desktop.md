@@ -1,6 +1,6 @@
 # KDE windows open on their target desktop and fill its existing tiling
 
-`kwin-open-on-home-desktop` · Task · enhancement, desktop, termwindow
+`kwin-open-on-home-desktop` · Task · enhancement, desktop, termwindow · starting · Worktree-Create
 
 ## Seen (2026-12-03)
 
