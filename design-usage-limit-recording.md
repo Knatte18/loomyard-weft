@@ -1,6 +1,6 @@
 # Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins
 
-`usage-limit-recording` · Task · enhancement, claude, gate, testkit · starting · Seed-Child
+`usage-limit-recording` · Task · enhancement, claude, gate, testkit · starting · Open-Window
 
 Depends on: [`account-pick-admission`](design-account-pick-admission.md)
 
