@@ -27,6 +27,12 @@ Tier3 is not used: it holds the LLM tests and runs only by hand.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-03): The real-GitHub test reads Knatte18/lym-test PR #2
+
+Decision: The test pins Knatte18/lym-test, PR #2 from branch dummy-r2-greet, as named constants; the run creates no repository. When the PR is gone the test fails naming it, and a dedicated repository is then the operator's call. The run ships no hub config write or reconcile: the orch writes tier4 and its place in gate.gates.finalize after landing, from the change description. The read runs unauthenticated when neither GH_TOKEN nor GITHUB_TOKEN is set, so no token goes into config.
+
+Rationale: Creating a repository is outward-facing and needs the operator; lym-test already holds a same-repo open PR. The hub-wide gate config lies outside the task's worktree.
+
 ## Constraints
 
 ## Auto-mode assumptions
