@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) | darn · light | Describe | neve | `A [1]` | 14h<br>32m | fabric, shuttle, gate |
-| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 34m<br>29m | orch |
+| T6 | **Orch resume can lose its run directory** | [`orch-resume-no-run-dir`](design-orch-resume-no-run-dir.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 35m<br>30m | orch |
 | T17 | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>18h | claude, gate, testkit |
 
 ## Layer A (2)
@@ -23,7 +23,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Remove dead Fabric.warpWorktreeDirty**<br>• Fabric.warpWorktreeDirty in internal/fabricengine/pull.go is reached by no main package | [`dead-warpworktreedirty`](design-dead-warpworktreedirty.md) | darn · light | T24 |  |  | 10h<br>32m | fabric |
-| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T17 |  |  | 34m<br>21m | dobby, claude |
+| T7 | **Dobby reservations carry the first row kind and model, and D10 matches the code** | [`dobby-reserve-kind-model`](design-dobby-reserve-kind-model.md) | darn · light | T17 |  |  | 35m<br>22m | dobby, claude |
 
 ## Research (1)
 
@@ -37,8 +37,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Landing gate does not rerun a leaked-process package failure, so a flaky leak halts Finalize** | [`landing-rerun-leaked-process`](design-landing-rerun-leaked-process.md) |  | 3m<br>3m | landing, gate |
 | B2 |  | **Finalize spent-attempts halt reports an empty fixer commit range and blames a failure no fixer saw** | [`finalize-halt-fixer-range`](design-finalize-halt-fixer-range.md) |  | 3m<br>3m | landing |
-| B3 |  | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) |  | 2m<br>2m | board, claude |
-| B4 |  | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) |  | 2m<br>2m | drift |
+| B3 |  | **Board README lists machine accounts outside the hub's account_letters** | [`readme-accounts-hub-letters`](design-readme-accounts-hub-letters.md) |  | 3m<br>3m | board, claude |
+| B4 |  | **Drift judge guard halts on the parent-review answer to the judge's own ask** | [`drift-judge-guard-ask-records`](design-drift-judge-guard-ask-records.md) |  | 3m<br>3m | drift |
 
 ## Enhancements (3)
 
@@ -52,4 +52,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) |  | 20m<br>20m | claude, shuttle |
+| F1 |  | **A later launch in a run waits for account room** | [`launch-waits-account-room`](design-launch-waits-account-room.md) |  | 21m<br>21m | claude, shuttle |
