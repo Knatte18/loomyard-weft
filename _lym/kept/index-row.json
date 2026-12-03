@@ -1,0 +1,17 @@
+{
+  "slug": "landing-halt-fixes",
+  "handle": "T2",
+  "title": "Finalize reruns a leaked-process failure and its spent-attempts halt names what happened",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "132b6757f362c3c7acb81070783bd9e284e33c2e",
+  "landing_time": "2026-12-03T08:38:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
