@@ -7,5 +7,6 @@
       "title": "No bug fixed: the flake is the test's own race",
       "digest": "9e98d515677f316cfdd68fcfc4f8ae3edbf9f279499785eb4b739d1bed828fa9"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
