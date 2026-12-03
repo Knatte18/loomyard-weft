@@ -1,6 +1,6 @@
 # Study: wall time Weaver would save by running batches in parallel
 
-`weaver-parallel-study` · Task · research, weaver · running · Darn-Write
+`weaver-parallel-study` · Task · research, weaver · running · Code-Bouncer
 
 ## Question
 
