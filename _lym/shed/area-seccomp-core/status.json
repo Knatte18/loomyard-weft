@@ -1,12 +1,11 @@
 {
-  "current_producer": "Weave",
+  "current_producer": "Parent-Align",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Weave",
-    "last": "Weave → stuck",
+    "now": "Parent-Align",
+    "last": "Weave → done",
     "wait": ""
   },
   "history": [
@@ -333,6 +332,41 @@
       "settle": "orch",
       "halts_at_row": 1,
       "halt": "Weave/20261204T093510.457596134Z-1"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/summary.md",
+      "at": "2026-12-04T09:43:22Z",
+      "started_at": "2026-12-04T09:35:13Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-04T09:35:13.810745313Z",
+          "end": "2026-12-04T09:36:36.688451285Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-04T09:36:36.700545378Z",
+          "end": "2026-12-04T09:37:56.609684694Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-04T09:38:08.355569772Z",
+          "end": "2026-12-04T09:38:57.929789296Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-04T09:38:57.933780549Z",
+          "end": "2026-12-04T09:43:22.007570426Z"
+        }
+      ],
+      "by": "shed",
+      "block": "Jacquard"
     }
   ],
   "product": {
