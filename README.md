@@ -47,7 +47,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Two runs at Finalize on one parent verify one after another instead of as one batch**<br>• The parent lock holder verified alone while a run queued 3 s earlier waited for its own verify | [`landing-batch-misses-waiter`](design-landing-batch-misses-waiter.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 23m<br>23m | landing |
+| T2 | **Two runs at Finalize on one parent verify one after another instead of as one batch**<br>• The parent lock holder verified alone while a run queued 3 s earlier waited for its own verify | [`landing-batch-misses-waiter`](design-landing-batch-misses-waiter.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 23m<br>23m | landing |
 | T3 | **Autonomy levels off, halts and full decided by one settlement table, and triage cadence per beam** | [`autonomy-table`](design-autonomy-table.md)<br>[Sketch](decision-autonomy-table.md) | jacquard · solid | Code-Burler-Review | neve | `B [2]` | 4h<br>4h | orch, dobby, config, reconcile, arbiter, loom, shed, cwd, board, reed, slack, batten, testkit, heddle, docs, pattern |
 
 ### Research (2)
