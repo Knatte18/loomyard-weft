@@ -555,6 +555,27 @@
       "body": "Imported from [issue #391](https://github.com/Knatte18/loomyard/issues/391).\n\nWhat happened: a burler code round ran the tier1 test `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks`. The rig's farm failed to provision with \"could not install libicu-dev: apt-get update exited 100: E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)\". The first subtest then ran into its 5 minute command timeout, and the whole run took over five minutes.\n\nWhy it is abnormal: the provisioning error is known at the start, yet the test neither fails fast nor skips with that reason. The agent got a timeout instead of the cause and learned nothing about its change. A test that needs root apt access in an unprivileged session should detect that up front.\n\nWhat to do: make the farm fixture test fail or skip immediately when provisioning fails, naming the apt permission error. Decide whether this test belongs in a tier that runs without apt rights.\n\nProvenance: task farm-nuget-test-restore; note burler-code-r1.md.",
       "created": "2026-12-04T09:38:27Z",
       "revised": "2026-12-04T09:38:27Z"
+    },
+    {
+      "id": 2294,
+      "handle": "B2",
+      "slug": "farm-dotnet-test-restore-nu1301",
+      "title": "Farm: .NET test projects fail to restore (NU1301) from the sent package set",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "dotnet"
+      ],
+      "issues": [
+        389
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #389](https://github.com/Knatte18/loomyard/issues/389).\n\n## What happened\n\nA .NET solution's fast tests were run on the farm with `dotnet test`, which restores and builds within one command.\n`dotnet` started, and the `src/` projects restored from the packages the farm sent.\nEvery test project then failed to restore, the run exited 1, and no test ran:\n\n```\nNU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json\nResource temporarily unavailable (api.nuget.org:443)\n```\n\nThe same tree passes all its tests when run locally.\n\n## Why it is abnormal\n\nA farm run has loopback networking only, so a restore that needs a package absent from the sent set cannot complete.\nThe sent set did not cover what the test projects need, and every later farm run of the same tree stops at the same step.\nNo farm run of such a solution reaches the build, so farm build time cannot be measured either.\n\n## What to do\n\nFind which packages the test projects' restore asks the network for, and send them beside the others.\n\nProvenance: task `farm-dotnet-warm-tree`, note `loom-halt.md`.\n",
+      "created": "2026-12-04T09:38:31Z",
+      "revised": "2026-12-04T09:38:31Z"
     }
   ],
   "prime_owner": "neve",
