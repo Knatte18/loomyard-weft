@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-04 07:49 UTC; every age below is as of then.
+Rendered 2026-12-04 07:50 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -20,13 +20,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **A parked entry that lym refuses to release** | [`board-parked-entry`](design-board-parked-entry.md) | darn |  | 1 |  | 1m<br>1m | board, dobby |
+| T13 | **A parked entry that lym refuses to release** | [`board-parked-entry`](design-board-parked-entry.md) | darn |  | 1 |  | 2m<br>2m | board, dobby |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Machine choice keeps whole Finalize tier2 runs off the farm**<br>• Read the new placement records to find why ChooseMachine picks this machine, then fix it | [`chooser-finalize-local-pick`](design-chooser-finalize-local-pick.md) | darn | T12 |  |  | 10m<br>10m | gate, farm |
+| T10 | **Machine choice keeps whole Finalize tier2 runs off the farm**<br>• Read the new placement records to find why ChooseMachine picks this machine, then fix it | [`chooser-finalize-local-pick`](design-chooser-finalize-local-pick.md) | darn | T12 |  |  | 11m<br>11m | gate, farm |
 
 ## Research (2)
 
