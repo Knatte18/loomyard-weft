@@ -191,24 +191,6 @@
       "revised": "2026-12-01T16:41:40Z"
     },
     {
-      "id": 2200,
-      "handle": "E3",
-      "slug": "usage-limit-corpus-real",
-      "title": "Replace the rebuilt usage-limit corpus with a recorded turn end",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "claude"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs",
-      "body": "## Seen (2026-12-03)\n\n`usage-limit-recording` landed its usage-limit turn-end corpus with hook lines rebuilt by hand:\n`internal/shuttleengine/claudeengine/testdata/corpus/usage-limit-turn-end/events.jsonl` carries `events_reconstructed: true`.\nIts landing summary calls this a departure from `PATTERN-test-stand-ins`,\nsince no session had recorded a real usage-limited turn end when it ran.\n\n## Idea\n\nThe next time a Claude session hits a usage limit, keep its hook lines and transcript.\nCompare them with the rebuilt corpus, replace the rebuilt lines with the recorded ones,\nand drop `events_reconstructed`.\n",
-      "created": "2026-12-03T08:48:32Z",
-      "revised": "2026-12-03T08:48:32Z"
-    },
-    {
       "id": 2207,
       "handle": "R2",
       "slug": "septim-farm-trial",
