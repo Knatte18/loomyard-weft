@@ -1,0 +1,1177 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 1f28d4721..b5ffe164d 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -42,7 +42,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/gatecli/doc.go":                 1035,
+ 	"internal/gatecli/scope.go":               1029,
+ 	"internal/gatecli/tierrun.go":             1138,
+-	"internal/gateslot/runlog.go":             1089,
++	"internal/gateslot/runlog.go":             1038,
+ 	"internal/landingshed/finalize.go":        1819,
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            2374,
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index c89322fde..c3f9ceace 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -513,13 +513,13 @@
+ // it cancels the request it leaves, prints one line naming both finishes, and keeps a grant that arrived meanwhile.
+ // A run that holds its slots never moves.
+ // A farm request carries the run time expected on the farm, which the farm's queue report shows other callers.
+-// Bound: with no farm up, or a tier that must stay local, the run acquires local slots exactly as with no farm.
+-// A `--host farm` call, or a hub call with no `--host` and a farm `beam.gate_host`, prints why each tier run stays here.
++// A run the machine choice keeps here prints the figures it compared, or that the farm went down while it waited.
++// A barred run prints why only under `--host farm` or a farm `beam.gate_host`; each placement is traced and recorded.
+ // A farm the listener lost less than `farmlisten.RedialGrace` ago is expected to dial again, so it is not yet down.
+ // A run that finds it so before it waits, or whose farm request fails while it is so, prints one line.
+ // It then reads the farm once a second until the farm is back or the grace has passed, and only then weighs the machines.
+ // A farm request that fails once the farm holds a newer connection than the request was made on is made again as well.
+-// While the farm is so, a run waiting on it keeps the farm's last weighing and one waiting on this machine stays here.
++// While the farm is so, a run waiting on it keeps its weighing and one waiting on this machine stays here.
+ // A run sent to the farm carries the environment the call builds for its tier.
+ // Each variable the gate sets goes by name, whatever the session holds, and the last entry of a name wins:
+ // the env module's, the tier's, the build-server switches, the run marker and the rewritten `GOFLAGS`.
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 1c20b8279..7a41a9896 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -36,6 +36,8 @@ type placement struct {
+ 	farmMachine string
+ 	// farmThreads is the thread count of the farm a farm lease is of, 0 when the farm names none.
+ 	farmThreads int
++	// choice is the weighing that placed the run, nil when it weighed none.
++	choice *gateslot.ChoiceRecord
+ }
+ 
+ // machineWait is a tier run's wait for slots on one machine, running in its own goroutine.
+@@ -47,6 +49,8 @@ type machineWait struct {
+ 	waitPath string
+ 	// started is when the wait began.
+ 	started time.Time
++	// record is the weighing that picked this wait.
++	record *gateslot.ChoiceRecord
+ }
+ 
+ // machineGrant is how one machine's wait ended.
+@@ -67,9 +71,10 @@ func (g machineGrant) granted() bool {
+ // It first waits out the redial of a farm that was lost a moment ago.
+ // A farm that is no candidate returns its cause with nothing held, so the run waits locally exactly as with no farm.
+ // While it waits it weighs the two machines once each choice period.
+-// A wait on the farm keeps its last weighing while the farm redials, and a wait on this machine stays here.
++// A wait on the farm keeps its weighing while the farm redials, and a wait on this machine stays here.
+ // It moves the wait when the chooser says so, cancelling the request it leaves.
+-// A grant that arrives meanwhile is kept.
++// A grant that arrives meanwhile is kept, with the weighing that picked the wait it came from.
++// A farm that goes down meanwhile leaves the last weighing of both machines as the run's, and a local grant then says so.
+ // A farm request that fails while the farm redials waits out the redial and weighs the two machines again.
+ // So does one that fails once the farm holds a newer connection than the request was made on.
+ // A farm request that fails otherwise returns its cause.
+@@ -99,17 +104,24 @@ func (e *execution) placeTier(run tierRun) placement {
+ 	defer ticker.Stop()
+ 
+ 	var current *machineWait
++	var last *gateslot.ChoiceRecord
+ 	farmUp := true
+ 	for {
+-		choice, weighed := e.weighMachines(run, records, host, view, farmUp, current)
++		choice, record, weighed := e.weighMachines(run, records, host, view, farmUp, current)
++		// A weighing that finds the farm down names no farm, so the last one that weighed both machines stays the run's.
++		if weighed && (last == nil || record.FarmHost != "") {
++			last = &record
++		}
+ 		if weighed && (current == nil || choice.Machine != current.machine) {
+ 			if current != nil {
++				// A grant that beat the move belongs to the wait it came from, so that wait's own weighing is its record.
+ 				if left := e.endWait(current); left.granted() {
+-					return e.placed(left, view)
++					return e.placed(left, view, current.record, farmUp)
+ 				}
+ 				printLine(e.request.stderr, moveLine(run, choice, view.machine, farmUp, e.placeOn == beamsetting.GateHostFarm))
+ 			}
+ 			current = e.startWait(run, choice, view.machine, dependencies)
++			current.record = last
+ 		}
+ 		select {
+ 		case grant := <-current.done:
+@@ -123,7 +135,7 @@ func (e *execution) placeTier(run tierRun) placement {
+ 					continue
+ 				}
+ 			}
+-			return e.placed(grant, view)
++			return e.placed(grant, view, last, farmUp)
+ 		case <-ticker.C:
+ 			refreshed, err := leaser.Farm()
+ 			switch {
+@@ -172,22 +184,23 @@ func (e *execution) choiceEvery() time.Duration {
+ 	return choiceInterval
+ }
+ 
+-// weighMachines returns the chooser's answer for run as the two machines stand now.
++// weighMachines returns the chooser's answer for run as the two machines stand now, and the answer as a record keeps it.
+ // It reports false when this machine's pool cannot be read while the run already waits, and the run then stays.
+ // Before the run waits, an unreadable pool sends it to the farm.
+ // A farm that is no longer up is no candidate.
+ // A call whose host is farm pins the run to the farm while it is up.
+-func (e *execution) weighMachines(run tierRun, records []gateslot.RunRecord, host string, view farmView, farmUp bool, current *machineWait) (gateslot.Choice, bool) {
++func (e *execution) weighMachines(run tierRun, records []gateslot.RunRecord, host string, view farmView, farmUp bool, current *machineWait) (gateslot.Choice, gateslot.ChoiceRecord, bool) {
+ 	local, err := e.localQueue()
+ 	if err != nil {
+ 		logger.Warn("gate test: could not read this machine's gate slots, so the machine choice stands", "cause", err)
+ 		if current != nil {
+-			return gateslot.Choice{}, false
++			return gateslot.Choice{}, gateslot.ChoiceRecord{}, false
+ 		}
+-		return gateslot.Choice{Machine: gateslot.MachineFarm}, true
++		unread := gateslot.Choice{Machine: gateslot.MachineFarm}
++		return unread, gateslot.ChoiceRecord{Machine: unread.Machine.String(), FarmHost: view.machine, Priority: int(e.priority), LocalUnread: err.Error()}, true
+ 	}
+ 	placement := gateslot.Placement{
+-		Now: time.Now(), Tier: tierName(run.number), GateKey: e.request.gate, Slots: run.tier.Slots, Priority: e.priority,
++		Now: e.choiceNow(), Tier: tierName(run.number), GateKey: e.request.gate, Slots: run.tier.Slots, Priority: e.priority,
+ 		PID: os.Getpid(), Worktree: e.request.root, Records: records, Host: host, Local: local,
+ 	}
+ 	if farmUp {
+@@ -199,7 +212,8 @@ func (e *execution) weighMachines(run tierRun, records []gateslot.RunRecord, hos
+ 	if e.placeOn == beamsetting.GateHostFarm {
+ 		placement.Pinned = gateslot.MachineFarm
+ 	}
+-	return gateslot.ChooseMachine(placement), true
++	choice := gateslot.ChooseMachine(placement)
++	return choice, placement.Record(choice), true
+ }
+ 
+ // localQueue returns this machine's pool as it stands now.
+@@ -300,16 +314,22 @@ func (e *execution) removeWait(wait *machineWait) {
+ }
+ 
+ // placed returns the placement a wait's end gives, with the machine name and thread count of the farm view names.
++// The placement keeps choice, the weighing that placed the run.
++// A local grant comes with the cause that the farm is no longer up when farmUp is false or choice picked the farm.
+ // A failed farm request gives its cause, and a failed local acquire the exit code of its refusal.
+ // Either gives exit code 1 once the call is cancelled.
+-func (e *execution) placed(grant machineGrant, view farmView) placement {
++func (e *execution) placed(grant machineGrant, view farmView, choice *gateslot.ChoiceRecord, farmUp bool) placement {
+ 	switch {
+ 	case grant.granted():
+-		return placement{local: grant.local, farm: grant.farm, farmMachine: view.machine, farmThreads: view.threads}
++		granted := placement{local: grant.local, farm: grant.farm, farmMachine: view.machine, farmThreads: view.threads, choice: choice}
++		if grant.local != nil && choice != nil && (!farmUp || choice.Machine == gateslot.MachineFarm.String()) {
++			granted.cause = "the farm is no longer up"
++		}
++		return granted
+ 	case e.ctx.Err() != nil:
+ 		return placement{code: 1}
+ 	case grant.fromFarm:
+-		return placement{cause: grant.err.Error()}
++		return placement{cause: grant.err.Error(), choice: choice}
+ 	}
+ 	return placement{code: output.Err(e.out, fmt.Sprintf("gate test: cannot acquire a gate slot: %v; way forward: re-run the same command", grant.err))}
+ }
+@@ -333,6 +353,29 @@ func moveLine(run tierRun, choice gateslot.Choice, farmMachine string, farmUp, p
+ 		tierName(run.number), from, to, finish.Round(time.Second), left.Round(time.Second))
+ }
+ 
++// stayLine renders the line that says run takes slots on this machine and not the farm, for cause.
++func stayLine(run tierRun, cause string) string {
++	return fmt.Sprintf("gate test: %s runs on this machine, not the farm: %s", runLabel(run), cause)
++}
++
++// localPickLine renders the line that says the machine choice keeps run on this machine, with the figures it compared.
++// A run that already waited here and stayed though the farm's finish was lower says the farm was not a tenth ahead.
++func localPickLine(run tierRun, choice *gateslot.ChoiceRecord) string {
++	line := stayLine(run, fmt.Sprintf("the machine choice expects it to finish here in %s and on the farm %s in %s, "+
++		"from a run of %s after a wait of %s here and a run of %s after a wait of %s there",
++		roundedSeconds(choice.LocalFinishSec), choice.FarmHost, roundedSeconds(choice.FarmFinishSec),
++		roundedSeconds(choice.LocalRunSec), roundedSeconds(choice.LocalWaitSec), roundedSeconds(choice.FarmRunSec), roundedSeconds(choice.FarmWaitSec)))
++	if choice.Waiting == gateslot.MachineLocal.String() && choice.FarmFinishSec < choice.LocalFinishSec {
++		line += "; the wait stayed here since the farm was not a tenth ahead"
++	}
++	return line
++}
++
++// roundedSeconds returns seconds as a duration rounded to the second.
++func roundedSeconds(seconds float64) time.Duration {
++	return time.Duration(seconds * float64(time.Second)).Round(time.Second)
++}
++
+ // leaser returns the call's farm leaser: the one a test set, or the hub's farm listener.
+ func (e *execution) leaser() farmLeaser {
+ 	if e.farmLeaser != nil {
+diff --git a/internal/gatecli/farmchoice_test.go b/internal/gatecli/farmchoice_test.go
+index a038479eb..bfde8d762 100644
+--- a/internal/gatecli/farmchoice_test.go
++++ b/internal/gatecli/farmchoice_test.go
+@@ -1,9 +1,11 @@
+ // farmchoice_test.go covers the modules a farm request carries and the wait for a lost farm's redial.
+ // It also covers the second request of a tier run whose farm was lost while its request waited.
++// It covers what a run kept on this machine prints and records.
+ 
+ package gatecli
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"errors"
+ 	"fmt"
+@@ -17,6 +19,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -191,6 +194,101 @@ func TestPlaceTier_FarmRequestLostWithTheFarm(t *testing.T) {
+ 	}
+ }
+ 
++func TestPlaceRun_ARunKeptOnThisMachineSaysWhy(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const wantLine = "gate test: tier1 runs on this machine, not the farm: the machine choice expects it to finish here in 0s and on the farm septim in 10m0s, " +
++		"from a run of 0s after a wait of 0s here and a run of 0s after a wait of 10m0s there\n"
++	weighedAt := time.Unix(1_700_000_000, 0)
++	var stderr strings.Builder
++	// The farm's one slot is held for ten more minutes, and this machine's slot is free.
++	busy := farmwire.QueueReport{Slots: 1, Holders: []farmwire.QueueHolder{{Tier: "tier2", Slots: 1, Since: weighedAt, ExpectedSeconds: 600}}}
++	e := &execution{
++		ctx:         context.Background(),
++		cfg:         gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true, Listen: "127.0.0.1:1"}},
++		location:    &lymcwd.Location{HubPath: t.TempDir()},
++		request:     testRequest{root: t.TempDir(), stderr: &stderr},
++		pool:        &gateslot.Pool{Dir: t.TempDir(), Limits: func() (gateslot.Limits, error) { return gateslot.Limits{Slots: 1}, nil }},
++		runLogDir:   t.TempDir(),
++		choiceClock: func() time.Time { return weighedAt },
++		farmLeaser: scriptedLeaser{
++			farm:    func() (farmView, error) { return farmView{machine: "septim", queue: busy}, nil },
++			request: func() (farmLease, error) { return nil, errors.New("the run never asks the farm") },
++		},
++	}
++
++	_, done, held := e.placeRun(tierRun{number: 1, tier: gateslot.Tier{Slots: 1}})
++	if held != nil {
++		t.Cleanup(func() { releaseSlot(held.lease, "") })
++	}
++
++	if got := stderr.String(); got != wantLine {
++		t.Errorf("placeRun() printed %q; want %q", got, wantLine)
++	}
++	if done || held == nil {
++		t.Errorf("placeRun() = done %v, held %v; want the run left to this machine, holding slots", done, held != nil)
++	}
++	got := e.placement
++	if got == nil || got.Machine != "local" || got.Cause != "" || got.Choice == nil {
++		t.Fatalf("placement = %+v; want machine local, no cause and a weighing", got)
++	}
++	choice := got.Choice
++	if choice.Machine != "local" || choice.FarmWaitSec != 600 || choice.FarmHost != "septim" ||
++		choice.FarmQueue == nil || len(choice.FarmQueue.Holders) != 1 || choice.LocalSlots != 1 {
++		t.Errorf("placement choice = %+v; want a local pick over a farm wait of 600 s on septim, its one holder and one local slot", choice)
++	}
++}
++
++func TestPlaced_ALocalGrantWithTheFarmGoneSaysTheFarmWentDown(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// picked is the machine the kept weighing picked, and farmUp says the farm was up when the grant arrived.
++		picked    string
++		farmUp    bool
++		wantCause string
++	}{
++		{"AWeighingThatPickedThisMachineWithTheFarmUpHasNoCause", "local", true, ""},
++		{"AWeighingThatPickedTheFarmGivesTheFarmGoingDownAsTheCause", "farm", true, "the farm is no longer up"},
++		{"AWeighingThatPickedThisMachineWithTheFarmDownGivesTheFarmGoingDownAsTheCause", "local", false, "the farm is no longer up"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			e := &execution{ctx: context.Background()}
++			choice := &gateslot.ChoiceRecord{Machine: tt.picked}
++
++			got := e.placed(machineGrant{local: &gateslot.Lease{}}, farmView{}, choice, tt.farmUp)
++
++			if got.local == nil || got.cause != tt.wantCause || got.choice != choice {
++				t.Errorf("placed() = %+v; want the local lease, cause %q and the weighing kept", got, tt.wantCause)
++			}
++		})
++	}
++}
++
++// The logger's output and verbosity are process-global, so this test does not run in parallel.
++func TestNotePlacement_LogsTheMachineAndCause(t *testing.T) {
++	tiergate.Require(t, 0)
++	var captured bytes.Buffer
++	logger.SetOutput(&captured)
++	logger.SetVerbosity(1)
++	t.Cleanup(func() {
++		logger.SetOutput(logger.DefaultOutput())
++		logger.SetVerbosity(0)
++	})
++	e := &execution{}
++
++	e.notePlacement(tierRun{number: 1}, gateslot.PlacementRecord{Machine: "local", Cause: "the farm is busy"})
++
++	for _, want := range []string{"tier run placed", "machine=local", `cause="the farm is busy"`} {
++		if !strings.Contains(captured.String(), want) {
++			t.Errorf("trace = %q; want it to hold %q", captured.String(), want)
++		}
++	}
++}
++
+ func TestFarmDependencies(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index d560a6eed..145fa4d2f 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -162,6 +162,70 @@ func farmBar(cfg gateslot.Config, run tierRun, e *execution) string {
+ 	return ""
+ }
+ 
++// placeRun decides where run goes, and runs it when the farm takes it.
++// done reports that end is how the run ended: on the farm, or with a wait that halts the call.
++// Otherwise the run is the caller's to run on this machine.
++// It runs in held when the weighing already took local slots, and in slots of its own when held is nil.
++// Every placement is logged to the trace and kept for the run's records.
++// A run that stays here prints why, a barred run only when the call asks for the farm.
++func (e *execution) placeRun(run tierRun) (end runEnd, done bool, held *heldSlots) {
++	local := gateslot.MachineLocal.String()
++	if bar := farmBar(e.cfg, run, e); bar != "" {
++		e.notePlacement(run, gateslot.PlacementRecord{Machine: local, Cause: bar})
++		if e.asksForFarm() {
++			printLine(e.request.stderr, stayLine(run, bar))
++		}
++		return runEnd{}, false, nil
++	}
++	wait := slotWait{start: e.slotNow()}
++	placed := e.placeTier(run)
++	record := gateslot.PlacementRecord{Machine: local, Cause: placed.cause, Choice: placed.choice}
++	switch {
++	case placed.code != 0:
++		return runEnd{code: placed.code, halt: true}, true, nil
++	case placed.farm != nil:
++		record.Machine = gateslot.MachineFarm.String()
++		e.notePlacement(run, record)
++		end = e.runFarm(run, placed.farm, wait, placed.farmMachine, placed.farmThreads)
++		e.startReported = end.fallback != ""
++		if end.fallback == "" {
++			return end, true, nil
++		}
++		record.Machine, record.Cause = local, end.fallback
++	case placed.local != nil:
++		e.notePlacement(run, record)
++		if placed.cause != "" {
++			printLine(e.request.stderr, stayLine(run, placed.cause))
++		} else {
++			printLine(e.request.stderr, localPickLine(run, placed.choice))
++		}
++		return runEnd{}, false, &heldSlots{lease: placed.local, wait: slotWait{start: wait.start, held: e.slotNow()}}
++	}
++	e.notePlacement(run, record)
++	if e.ctx.Err() == nil {
++		printLine(e.request.stderr, stayLine(run, record.Cause))
++	}
++	return runEnd{}, false, nil
++}
++
++// notePlacement keeps placement for the records of run's attempts and logs it to the trace.
++func (e *execution) notePlacement(run tierRun, placement gateslot.PlacementRecord) {
++	e.placement = &placement
++	fields := []any{"tier", runLabel(run), "machine", placement.Machine, "cause", placement.Cause}
++	if choice := placement.Choice; choice != nil {
++		fields = append(fields, "pick", choice.Machine, "pinned", choice.Pinned,
++			"local_finish_s", choice.LocalFinishSec, "farm_finish_s", choice.FarmFinishSec,
++			"local_run_s", choice.LocalRunSec, "farm_run_s", choice.FarmRunSec,
++			"local_wait_s", choice.LocalWaitSec, "farm_wait_s", choice.FarmWaitSec,
++			"local_slots", choice.LocalSlots, "local_holders", len(choice.LocalHolders), "local_waiters", len(choice.LocalWaiters),
++			"farm_host", choice.FarmHost, "waiting", choice.Waiting, "priority", choice.Priority, "local_unread", choice.LocalUnread)
++		if queue := choice.FarmQueue; queue != nil {
++			fields = append(fields, "farm_slots", queue.Slots, "farm_holders", len(queue.Holders), "farm_queued", len(queue.Queued), "farm_hold", queue.Hold)
++		}
++	}
++	logger.Info("gate test: tier run placed", fields...)
++}
++
+ // asksForFarm reports whether the call's --host or its beam.gate_host names the farm.
+ // The setting counts only on a call with no --host, which reads it only in the hub's own worktree with the farm on.
+ // Such a call prints why a tier run stays on this machine, since its caller expects the farm.
+@@ -274,6 +338,8 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	result.record.ReusedFrom = run.reusedFrom
+ 	e.writeRecord(result.record, result.log, tierName(run.number))
+ 	release()
++	// The farm attempt's record above keeps the farm; the rerun takes local slots, so its record says this machine.
++	e.notePlacement(run, gateslot.PlacementRecord{Machine: gateslot.MachineLocal.String(), Cause: cause, Choice: e.placement.Choice})
+ 	return e.rerunAfterFarm(run, wait, fmt.Sprintf("gate test: %s %s; running it once more on this machine", tierName(run.number), cause), signal, pressured)
+ }
+ 
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 2b2e95c56..6eb9a5240 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -77,10 +77,15 @@ func (o *observingExecutor) attempt(ctx context.Context, out io.Writer, run tier
+ 	return localExecutor{}.attempt(ctx, out, run, env, request, before, listed)
+ }
+ 
++// wantPlacement is the placement a run record keeps: the machine the run took its slots on, and its cause.
++// A cause that is not empty is a part of the recorded one.
++type wantPlacement struct{ machine, cause string }
++
+ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
++	farmed := wantPlacement{machine: "farm"}
+ 	const shortage = `echo 'fork: Resource temporarily unavailable'; exit 1`
+ 	tests := []struct {
+ 		name string
+@@ -94,9 +99,11 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 		wantLine  string
+ 		wantLocal int
+ 		// wantRecords holds the outcome of each record written, in order.
+-		wantRecords  []string
+-		wantCrash    string
+-		wantShortage string
++		wantRecords []string
++		// wantPlacements holds the placement of each record written, in order.
++		wantPlacements []wantPlacement
++		wantCrash      string
++		wantShortage   string
+ 		// overBudget gives the call a package budget of 1 s and counts the fixture package as touched.
+ 		overBudget bool
+ 		// placeOn is where the call's beam.gate_host places its tier runs.
+@@ -113,34 +120,42 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 		{
+ 			name: "a tier kept off the farm under a farm host says why", noFarm: true, noFarmTier: true, placeOn: beamsetting.GateHostFarm,
+ 			wantLine: "runs on this machine, not the farm: gate.tiers.tier6.farm is false", wantLocal: 1, wantRecords: []string{"passed"},
++			wantPlacements: []wantPlacement{{"local", "gate.tiers.tier6.farm is false"}},
+ 		},
+ 		{
+ 			name: "a --host farm call with the farm disabled says why", noFarm: true, farmDisabled: true, hostFlag: beamsetting.GateHostFarm,
+ 			wantLine: "runs on this machine, not the farm: gate.farm.enabled is false", wantLocal: 1, wantRecords: []string{"passed"},
++			wantPlacements: []wantPlacement{{"local", "gate.farm.enabled is false"}},
+ 		},
+ 		{
+ 			name: "a tier kept off the farm under an auto host stays silent", noFarm: true, noFarmTier: true, placeOn: beamsetting.GateHostAuto,
+ 			silent: true, wantLocal: 1, wantRecords: []string{"passed"},
++			wantPlacements: []wantPlacement{{"local", "gate.tiers.tier6.farm is false"}},
+ 		},
+ 		{
+ 			name: "no farm up", noFarm: true,
+ 			wantLine: "not the farm: no farm is connected", wantLocal: 1, wantRecords: []string{"passed"},
++			wantPlacements: []wantPlacement{{"local", "no farm is connected"}},
+ 		},
+ 		{
+ 			name: "low free space", piece: func(t *testing.T, rig *farmRig) string { return rig.shrinkRAMRoot(t) },
+ 			wantLine: "had no verdict on the farm; running it once more", wantLocal: 1, wantRecords: []string{gateslot.OutcomeNoVerdict, "passed"},
++			wantPlacements: []wantPlacement{farmed, {"local", "had no verdict on the farm"}},
+ 		},
+ 		{
+ 			name: "a runner crash, and a second one locally", piece: func(*testing.T, *farmRig) string { return "exit 134" },
+ 			wantLine: "crashed its test runner on the farm", wantLocal: 1, wantRecords: []string{"failed", "failed"}, wantCrash: "SIGABRT",
++			wantPlacements: []wantPlacement{farmed, {"local", "crashed its test runner on the farm"}},
+ 		},
+ 		{
+ 			name: "a resource shortage, and a second one locally", piece: func(*testing.T, *farmRig) string { return shortage },
+ 			wantLine: "resource shortage", wantLocal: 1, wantRecords: []string{"failed", "failed"}, wantShortage: "resource temporarily unavailable",
++			wantPlacements: []wantPlacement{farmed, {"local", "resource shortage"}},
+ 		},
+-		{name: "a passing farm run", slots: 3, wantRecords: []string{"passed"}},
++		{name: "a passing farm run", slots: 3, wantRecords: []string{"passed"}, wantPlacements: []wantPlacement{farmed}},
+ 		{
+ 			name: "a passing farm run over the package budget, re-run on the farm under its lease", overBudget: true,
++			wantPlacements: []wantPlacement{farmed},
+ 			piece: func(*testing.T, *farmRig) string {
+ 				return `echo '{"Action":"start","Package":"` + farmFixturePackage + `"}'; ` +
+ 					`echo '{"Action":"pass","Package":"` + farmFixturePackage + `","Elapsed":5}'`
+@@ -297,6 +312,10 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 				if record.Outcome != tt.wantRecords[i] || record.Failed != 0 {
+ 					t.Errorf("record %d = %+v; want outcome %s with no failed test", i, record, tt.wantRecords[i])
+ 				}
++				want, got := tt.wantPlacements[i], record.Placement
++				if got == nil || got.Machine != want.machine || !(got.Cause == want.cause || want.cause != "" && strings.Contains(got.Cause, want.cause)) {
++					t.Errorf("record %d placement = %+v; want machine %s and cause %q", i, got, want.machine, want.cause)
++				}
+ 			}
+ 			if len(records) == 2 {
+ 				if records[0].Host != rig.machine || records[0].RunnerCrash != tt.wantCrash || !records[1].Rerun || records[1].RunnerCrash != tt.wantCrash {
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 9776e21de..31a4f74d4 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -532,6 +532,8 @@ type execution struct {
+ 	failed []failedRun
+ 	// slotClock reads the times that bound a tier's wait for its slots; nil reads time.Now.
+ 	slotClock func() time.Time
++	// choiceClock reads the moment a weighing of the two machines counts the expected waits from; nil reads time.Now.
++	choiceClock func() time.Time
+ 	// executor runs each attempt of a tier run inside its slots; nil runs it locally.
+ 	executor executor
+ 	// farmLeaser asks for farm slots; nil asks the hub's farm listener.
+@@ -550,6 +552,8 @@ type execution struct {
+ 	touched map[string]bool
+ 	// host is this machine's name, once a budget check read it.
+ 	host string
++	// placement is how the tier run under way was placed, which its records keep; nil outside a placed run.
++	placement *gateslot.PlacementRecord
+ }
+ 
+ // slotWait is when a tier's wait for its gate slots started, and when it ended with the tier free to run.
+@@ -564,6 +568,14 @@ func (e *execution) slotNow() time.Time {
+ 	return time.Now()
+ }
+ 
++// choiceNow returns the moment a weighing of the two machines counts the expected waits from.
++func (e *execution) choiceNow() time.Time {
++	if e.choiceClock != nil {
++		return e.choiceClock()
++	}
++	return time.Now()
++}
++
+ // printReport writes the failure report of the call's failed runs to stderr, and nothing when no run failed.
+ // The report names the files the change touches.
+ func (e *execution) printReport(inHub bool) {
+@@ -608,10 +620,12 @@ func (e *execution) runGuard(planned tierRun) runEnd {
+ // It reports run as carried when nothing is left.
+ // Otherwise it runs the rest and records a pass.
+ // The rest runs on the farm when the run may go there, and inside the tier's local slots when not.
++// The records of its attempts keep how its machine was decided.
+ // A module carried over an inert-only diff gets its whole entry for the current tree before the run goes on.
+ // The first slotted tier that opts into the build runs the call's build step inside its slots, before its own command.
+ // A pass in which a test skipped for a program its host's PATH lacks is not recorded.
+ func (e *execution) runGreenAware(run tierRun) runEnd {
++	defer func() { e.placement = nil }()
+ 	var plan greenPlan
+ 	if e.green != nil && !run.buildOnly {
+ 		plan = e.green.subtract(e.ctx, run, e.env)
+@@ -622,36 +636,8 @@ func (e *execution) runGreenAware(run tierRun) runEnd {
+ 		run.invocations = plan.invocations
+ 		run.reusedFrom = plan.reusedFrom
+ 	}
+-	var end runEnd
+-	var held *heldSlots
+-	bar := farmBar(e.cfg, run, e)
+-	if bar != "" && e.asksForFarm() {
+-		printLine(e.request.stderr, fmt.Sprintf("gate test: %s runs on this machine, not the farm: %s", runLabel(run), bar))
+-	}
+-	onFarm := bar == ""
+-	if onFarm {
+-		wait := slotWait{start: e.slotNow()}
+-		placed := e.placeTier(run)
+-		cause := placed.cause
+-		switch {
+-		case placed.code != 0:
+-			return runEnd{code: placed.code, halt: true}
+-		case placed.farm != nil:
+-			end = e.runFarm(run, placed.farm, wait, placed.farmMachine, placed.farmThreads)
+-			cause = end.fallback
+-			e.startReported = cause != ""
+-		case placed.local != nil:
+-			onFarm = false
+-			held = &heldSlots{lease: placed.local, wait: slotWait{start: wait.start, held: e.slotNow()}}
+-		}
+-		if cause != "" {
+-			onFarm = false
+-			if e.ctx.Err() == nil {
+-				printLine(e.request.stderr, fmt.Sprintf("gate test: %s runs on this machine, not the farm: %s", runLabel(run), cause))
+-			}
+-		}
+-	}
+-	if !onFarm {
++	end, done, held := e.placeRun(run)
++	if !done {
+ 		end = e.runWithSlots(run, false, held, func(env []string, wait slotWait) tierResult {
+ 			if run.tier.SharedBuild && !run.guardStep && !run.vetStep && !e.buildDone {
+ 				if result, ok := e.runBuild(run, env); !ok {
+@@ -821,7 +807,7 @@ func (e *execution) report(run tierRun, result tierResult, wait slotWait) runEnd
+ // recordNotWritten stands where a log path is printed for a run record that could not be written.
+ const recordNotWritten = "(not written)"
+ 
+-// writeRecord adds the call's worktree, slug, tier list, gate key and call id to record.
++// writeRecord adds the call's worktree, slug, tier list, gate key and call id to record, and the run's placement.
+ // It marks the record abandoned when the call's context is cancelled.
+ // It writes the record with log under a stamp later than the previous record's.
+ // It returns the log's path, or recordNotWritten when the write failed.
+@@ -832,6 +818,7 @@ func (e *execution) writeRecord(record gateslot.RunRecord, log []byte, run strin
+ 	record.TierList = e.tierList
+ 	record.GateKey = e.request.gate
+ 	record.CallID = e.callID
++	record.Placement = e.placement
+ 	record.Abandoned = e.ctx.Err() != nil
+ 
+ 	stamp := time.Now()
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index dd27def47..6bc85c486 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -2074,7 +2074,7 @@ func TestGateTest_RealGoTestTierPassesFailsAndQuitsABusyBinary(t *testing.T) {
+ }
+ 
+ // TestGateTest_TimeoutsOrphansAndSignalsLeaveNoProcessOrSlot runs the kill paths over one hub.
+-// The tier timeout is a fraction of a second through the helper's unit.
++// The tier timeout is a few seconds through the helper's unit.
+ func TestGateTest_TimeoutsOrphansAndSignalsLeaveNoProcessOrSlot(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -2082,7 +2082,8 @@ func TestGateTest_TimeoutsOrphansAndSignalsLeaveNoProcessOrSlot(t *testing.T) {
+ 	f := newScenarioHub(t)
+ 
+ 	t.Run("a tier that outlives timeout_min is killed with the timeout line", func(t *testing.T) {
+-		g, code := callGate(t, gateRun{cwd: f.prime, args: []string{"test", "./pkg"}, env: []string{helperHoldEnv + "=1", helperUnitEnv + "=500ms"}})
++		// The unit leaves the stand-in time to start and record itself under a loaded machine before the timeout kills it.
++		g, code := callGate(t, gateRun{cwd: f.prime, args: []string{"test", "./pkg"}, env: []string{helperHoldEnv + "=1", helperUnitEnv + "=3s"}})
+ 		record := g.standIn(t)
+ 		t.Cleanup(func() { _ = (&os.Process{Pid: record.Grandchild}).Kill() })
+ 		if tier, ok := gateslot.FindTierTimeout(g.stdout.String()); code != 1 || !ok || tier != "tier0" {
+diff --git a/internal/gateslot/budgetrecord.go b/internal/gateslot/budgetrecord.go
+new file mode 100644
+index 000000000..828273157
+--- /dev/null
++++ b/internal/gateslot/budgetrecord.go
+@@ -0,0 +1,57 @@
++// budgetrecord.go holds the package time budget findings and notices a tier run record keeps.
++
++package gateslot
++
++// BudgetFinding is one Go test package that ran over its time budget in a tier run and in that run's budget re-run.
++// A re-run that judged no time leaves the first run's time standing.
++type BudgetFinding struct {
++	Package string `json:"package"`
++	// BudgetSec is the budget the package was judged against.
++	BudgetSec int `json:"budget_sec"`
++	// Exempt says the budget is the package's own gate.package_budget_exempt entry rather than the default.
++	Exempt bool `json:"exempt,omitempty"`
++	// FirstSeconds is the package's time in the tier run, and FirstHost the machine it ran on.
++	FirstSeconds float64 `json:"first_seconds"`
++	FirstHost    string  `json:"first_host"`
++	// RerunSeconds is the package's time in the re-run, and RerunHost the machine it ran on; unset when RerunVoid is set.
++	RerunSeconds float64 `json:"rerun_seconds,omitempty"`
++	RerunHost    string  `json:"rerun_host,omitempty"`
++	// RerunVoid says why the re-run judged no time of the package, such as a kill or a failed test; empty when it did.
++	RerunVoid string `json:"rerun_void,omitempty"`
++	// SlowestTests are the slowest top-level tests of the measurement whose time counted, slowest first.
++	SlowestTests []TestTime `json:"slowest_tests,omitempty"`
++}
++
++// TestTime is one top-level test's elapsed time in a tier run.
++type TestTime struct {
++	Test    string  `json:"test"`
++	Seconds float64 `json:"seconds"`
++}
++
++// The kinds of a BudgetNotice.
++const (
++	// BudgetNoticeUntouched is a package over its budget that the change under test touches no file of, so it passes.
++	BudgetNoticeUntouched = "untouched"
++	// BudgetNoticeRerunUnder is a touched package over its budget whose re-run came in within it, so it passes.
++	BudgetNoticeRerunUnder = "rerun-under"
++	// BudgetNoticeDroppable is an exempt package a whole Finalize call measured within the default budget,
++	// so its exemption can go.
++	BudgetNoticeDroppable = "droppable"
++)
++
++// BudgetNotice is one Go test package whose time a tier run reports without failing on it.
++type BudgetNotice struct {
++	Package string `json:"package"`
++	// Kind is BudgetNoticeUntouched, BudgetNoticeRerunUnder or BudgetNoticeDroppable.
++	Kind string `json:"kind"`
++	// Seconds is the package's time in the tier run, and Host the machine it ran on.
++	Seconds float64 `json:"seconds"`
++	Host    string  `json:"host"`
++	// RerunSeconds and RerunHost are its time in the budget re-run and that machine, set for BudgetNoticeRerunUnder alone.
++	RerunSeconds float64 `json:"rerun_seconds,omitempty"`
++	RerunHost    string  `json:"rerun_host,omitempty"`
++	// BudgetSec is the budget the package was judged against, its exemption's for BudgetNoticeDroppable.
++	BudgetSec int `json:"budget_sec"`
++	// Exempt says BudgetSec is the package's own gate.package_budget_exempt entry.
++	Exempt bool `json:"exempt,omitempty"`
++}
+diff --git a/internal/gateslot/chooser.go b/internal/gateslot/chooser.go
+index 637a8a35b..bed5ef227 100644
+--- a/internal/gateslot/chooser.go
++++ b/internal/gateslot/chooser.go
+@@ -80,13 +80,111 @@ type FarmQueue struct {
+ 	Report farmwire.QueueReport
+ }
+ 
++// String returns the name a run record and a trace give m: local, farm or none.
++func (m Machine) String() string {
++	switch m {
++	case MachineLocal:
++		return "local"
++	case MachineFarm:
++		return "farm"
++	}
++	return "none"
++}
++
+ // Choice is where a tier run waits and the expected finishes the choice was made on, each counted from Placement.Now.
+ type Choice struct {
+ 	Machine     Machine
+ 	LocalFinish time.Duration
+ 	FarmFinish  time.Duration
++	// LocalRunTime is the run's expected run time on this machine.
++	LocalRunTime time.Duration
+ 	// FarmRunTime is the run's expected run time on the farm, which its lease request sends.
+ 	FarmRunTime time.Duration
++	// LocalWait and FarmWait are the run's expected waits for slots on this machine and on the farm.
++	LocalWait, FarmWait time.Duration
++}
++
++// PlacementRecord is how a tier run's machine was decided, as its run record keeps it for a later read.
++type PlacementRecord struct {
++	// Machine is the machine the run took its slots on, local or farm.
++	Machine string `json:"machine"`
++	// Cause is why the run did not go to the farm, empty when the weighing alone decided.
++	Cause string `json:"cause,omitempty"`
++	// Choice is the weighing that placed the run, nil for a run that weighed none.
++	Choice *ChoiceRecord `json:"choice,omitempty"`
++}
++
++// ChoiceRecord is one weighing of the two machines, with the figures it compared and the queues it read.
++type ChoiceRecord struct {
++	// Machine is the machine the weighing picked, local or farm.
++	Machine string `json:"machine"`
++	// Pinned says the caller pinned the run to a machine, so the finishes did not decide.
++	Pinned bool `json:"pinned,omitempty"`
++	// The expected finishes, run times and waits, in seconds from the weighing.
++	LocalFinishSec float64 `json:"local_finish_seconds"`
++	FarmFinishSec  float64 `json:"farm_finish_seconds"`
++	LocalRunSec    float64 `json:"local_run_seconds"`
++	FarmRunSec     float64 `json:"farm_run_seconds"`
++	LocalWaitSec   float64 `json:"local_wait_seconds"`
++	FarmWaitSec    float64 `json:"farm_wait_seconds"`
++	// LocalSlots is this machine's slot count, and LocalHolders and LocalWaiters are its pool's holders and queue tickets.
++	LocalSlots   int          `json:"local_slots"`
++	LocalHolders []QueueEntry `json:"local_holders,omitempty"`
++	LocalWaiters []QueueEntry `json:"local_waiters,omitempty"`
++	// FarmHost is the farm's machine name, and FarmQueue its last queue report; both are unset when no farm was a candidate.
++	FarmHost  string                `json:"farm_host,omitempty"`
++	FarmQueue *farmwire.QueueReport `json:"farm_queue,omitempty"`
++	// Waiting is the machine the run already waited on, which the move margin favours; empty before it waited anywhere.
++	Waiting string `json:"waiting,omitempty"`
++	// Priority is the run's own rank, which decides the waiters and queued requests that count ahead of it.
++	Priority int `json:"priority"`
++	// LocalUnread is why this machine's pool could not be read, which leaves the figures above at zero.
++	LocalUnread string `json:"local_unread,omitempty"`
++}
++
++// QueueEntry is one holder or queue ticket of this machine's pool as a weighing read it.
++type QueueEntry struct {
++	Tier     string `json:"tier,omitempty"`
++	GateKey  string `json:"gate_key,omitempty"`
++	Priority int    `json:"priority"`
++	// Slots is how many slots the entry holds or asks for; 0 asks for every slot.
++	Slots int `json:"slots"`
++	// Since is when the holder took its slot or the waiter began to wait.
++	Since time.Time `json:"since"`
++	// Own says the ticket is the weighing run's own, which never counts as ahead of it; no holder is own.
++	Own bool `json:"own,omitempty"`
++}
++
++// Record returns choice, a weighing of p, as a run record keeps it.
++// It holds the two queues p holds, the machine the run already waits on and the run's priority.
++// It marks the waiter that is the run's own.
++func (p Placement) Record(choice Choice) ChoiceRecord {
++	record := ChoiceRecord{
++		Machine: choice.Machine.String(), Pinned: p.Pinned != MachineNone,
++		LocalFinishSec: choice.LocalFinish.Seconds(), FarmFinishSec: choice.FarmFinish.Seconds(),
++		LocalRunSec: choice.LocalRunTime.Seconds(), FarmRunSec: choice.FarmRunTime.Seconds(),
++		LocalWaitSec: choice.LocalWait.Seconds(), FarmWaitSec: choice.FarmWait.Seconds(),
++		LocalSlots: p.Local.Slots, Priority: int(p.Priority),
++	}
++	if p.Waiting != MachineNone {
++		record.Waiting = p.Waiting.String()
++	}
++	for _, holder := range p.Local.Holders {
++		record.LocalHolders = append(record.LocalHolders, QueueEntry{
++			Tier: holder.Tier, GateKey: holder.GateKey, Priority: int(holder.Priority), Slots: 1, Since: holder.Started,
++		})
++	}
++	for _, waiter := range p.Local.Waiters {
++		record.LocalWaiters = append(record.LocalWaiters, QueueEntry{
++			Tier: waiter.Tier, GateKey: waiter.GateKey, Priority: int(waiter.Priority), Slots: waiter.Slots, Since: waiter.Started,
++			Own: waiter.PID == p.PID,
++		})
++	}
++	if p.Farm != nil {
++		report := p.Farm.Report
++		record.FarmHost, record.FarmQueue = p.Farm.Host, &report
++	}
++	return record
+ }
+ 
+ // ChooseMachine returns the machine a tier run waits on: the one with the earlier expected finish, the farm on a tie.
+@@ -117,10 +215,10 @@ func ChooseMachine(p Placement) Choice {
+ 	history := newRunHistory(p.Records, p.Host)
+ 	localRun := history.expected(p.Host, p.Farm.Host, p.Tier, p.GateKey)
+ 	farmRun := history.expected(p.Farm.Host, p.Host, p.Tier, p.GateKey)
++	localWait, farmWait := p.localWait(history), p.farmWait()
+ 	choice := Choice{
+-		LocalFinish: p.localWait(history) + localRun,
+-		FarmFinish:  p.farmWait() + farmRun,
+-		FarmRunTime: farmRun,
++		LocalFinish: localWait + localRun, FarmFinish: farmWait + farmRun,
++		LocalRunTime: localRun, FarmRunTime: farmRun, LocalWait: localWait, FarmWait: farmWait,
+ 	}
+ 	choice.Machine = pickMachine(p.Waiting, choice.LocalFinish, choice.FarmFinish)
+ 	if p.Pinned != MachineNone {
+diff --git a/internal/gateslot/chooser_test.go b/internal/gateslot/chooser_test.go
+index 57fc013c9..29cf9cd6b 100644
+--- a/internal/gateslot/chooser_test.go
++++ b/internal/gateslot/chooser_test.go
+@@ -1,5 +1,6 @@
+ // chooser_test.go covers the choice of the machine a tier run waits on.
+ // It covers the expected run time from the records, each machine's simulated queue, the tie and the move margin.
++// It also covers the weighing a run record keeps.
+ 
+ package gateslot
+ 
+@@ -35,6 +36,7 @@ func TestChooseMachine(t *testing.T) {
+ 	const local = ""
+ 	ago := func(d time.Duration) time.Time { return now.Add(-d) }
+ 	idleFarm := func(slots int) *farmwire.QueueReport { return &farmwire.QueueReport{Slots: slots} }
++	const second = time.Second
+ 
+ 	tests := []struct {
+ 		name     string
+@@ -42,13 +44,14 @@ func TestChooseMachine(t *testing.T) {
+ 		priority Priority
+ 		local    LocalQueue
+ 		// farm is the farm's report; nil makes the farm no candidate.
+-		farm       *farmwire.QueueReport
+-		waiting    Machine
+-		pinned     Machine
+-		want       Machine
+-		wantLocal  time.Duration
+-		wantFarm   time.Duration
+-		wantFarmRT time.Duration
++		farm    *farmwire.QueueReport
++		waiting Machine
++		pinned  Machine
++		want    Machine
++		// The expected finishes, then each machine's expected run time and wait, which the finishes are the sums of.
++		wantLocal, wantFarm                    time.Duration
++		wantLocalRT, wantLocalWait, wantFarmRT time.Duration
++		wantFarmWait                           time.Duration
+ 	}{
+ 		{
+ 			name:    "FreeSlowMachineBeatsBusyFastOne",
+@@ -57,7 +60,8 @@ func TestChooseMachine(t *testing.T) {
+ 			farm: &farmwire.QueueReport{Slots: 2, Holders: []farmwire.QueueHolder{
+ 				{Since: now, Slots: 2, ExpectedSeconds: 120},
+ 			}},
+-			want: MachineLocal, wantLocal: 100 * time.Second, wantFarm: 160 * time.Second, wantFarmRT: 40 * time.Second,
++			want: MachineLocal, wantLocal: 100 * second, wantFarm: 160 * second,
++			wantLocalRT: 100 * second, wantFarmRT: 40 * second, wantFarmWait: 120 * second,
+ 		},
+ 		{
+ 			name:    "BusyFastMachineThatFreesFirstWins",
+@@ -66,7 +70,8 @@ func TestChooseMachine(t *testing.T) {
+ 			farm: &farmwire.QueueReport{Slots: 2, Holders: []farmwire.QueueHolder{
+ 				{Since: ago(90 * time.Second), Slots: 2, ExpectedSeconds: 120},
+ 			}},
+-			want: MachineFarm, wantLocal: 100 * time.Second, wantFarm: 70 * time.Second, wantFarmRT: 40 * time.Second,
++			want: MachineFarm, wantLocal: 100 * second, wantFarm: 70 * second,
++			wantLocalRT: 100 * second, wantFarmRT: 40 * second, wantFarmWait: 30 * second,
+ 		},
+ 		{
+ 			name: "MedianOfTheTierAndGateKey",
+@@ -75,7 +80,7 @@ func TestChooseMachine(t *testing.T) {
+ 				runs(local, "finalize", 3, 500), runs(farm, "card", 3, 50),
+ 			),
+ 			local: LocalQueue{Slots: 1}, farm: idleFarm(1),
+-			want: MachineLocal, wantLocal: 20 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++			want: MachineLocal, wantLocal: 20 * second, wantFarm: 50 * second, wantLocalRT: 20 * second, wantFarmRT: 50 * second,
+ 		},
+ 		{
+ 			name: "FewerThanThreeOfTheKeyTakeEveryKeyOfTheTier",
+@@ -84,7 +89,7 @@ func TestChooseMachine(t *testing.T) {
+ 				runs(farm, "card", 3, 50),
+ 			),
+ 			local: LocalQueue{Slots: 1}, farm: idleFarm(1),
+-			want: MachineFarm, wantLocal: 55 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++			want: MachineFarm, wantLocal: 55 * second, wantFarm: 50 * second, wantLocalRT: 55 * second, wantFarmRT: 50 * second,
+ 		},
+ 		{
+ 			name:    "NoRunOnTheFarmTakesThisMachinesFigure",
+@@ -93,7 +98,8 @@ func TestChooseMachine(t *testing.T) {
+ 				{Slot: 1, Tier: "tier0", GateKey: "card", Started: ago(10 * time.Second)},
+ 			}},
+ 			farm: idleFarm(1),
+-			want: MachineFarm, wantLocal: 50 * time.Second, wantFarm: 30 * time.Second, wantFarmRT: 30 * time.Second,
++			want: MachineFarm, wantLocal: 50 * second, wantFarm: 30 * second,
++			wantLocalRT: 30 * second, wantLocalWait: 20 * second, wantFarmRT: 30 * second,
+ 		},
+ 		{
+ 			name:  "NoRunAnywhereTakesTheTwoAsEqual",
+@@ -104,7 +110,7 @@ func TestChooseMachine(t *testing.T) {
+ 			name:    "OnlyTheLatestTwentyRunsCount",
+ 			records: slices.Concat(runs(local, "card", 21, 1000), runs(local, "card", 20, 10), runs(farm, "card", 3, 20)),
+ 			local:   LocalQueue{Slots: 1}, farm: idleFarm(1),
+-			want: MachineLocal, wantLocal: 10 * time.Second, wantFarm: 20 * time.Second, wantFarmRT: 20 * time.Second,
++			want: MachineLocal, wantLocal: 10 * second, wantFarm: 20 * second, wantLocalRT: 10 * second, wantFarmRT: 20 * second,
+ 		},
+ 		{
+ 			name: "RunsWithNoVerdictCountAsNone",
+@@ -117,7 +123,7 @@ func TestChooseMachine(t *testing.T) {
+ 				withRecord(runs(farm, "card", 3, 1), func(r *RunRecord) { r.Command = "" }),
+ 			),
+ 			local: LocalQueue{Slots: 1}, farm: idleFarm(1),
+-			want: MachineLocal, wantLocal: 40 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++			want: MachineLocal, wantLocal: 40 * second, wantFarm: 50 * second, wantLocalRT: 40 * second, wantFarmRT: 50 * second,
+ 		},
+ 		{
+ 			name:     "TicketsOfTheRunsPriorityOrAboveWaitAhead",
+@@ -134,7 +140,8 @@ func TestChooseMachine(t *testing.T) {
+ 				},
+ 			},
+ 			farm: idleFarm(1),
+-			want: MachineFarm, wantLocal: 160 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++			want: MachineFarm, wantLocal: 160 * second, wantFarm: 50 * second,
++			wantLocalRT: 40 * second, wantLocalWait: 120 * second, wantFarmRT: 50 * second,
+ 		},
+ 		{
+ 			name:    "OtherPriorityCallWaitsBehindOtherPriorityWaiters",
+@@ -144,14 +151,15 @@ func TestChooseMachine(t *testing.T) {
+ 				{Tier: "tier0", GateKey: "card", Slots: 1, PID: 2},
+ 			}},
+ 			farm: idleFarm(1),
+-			want: MachineFarm, wantLocal: 120 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++			want: MachineFarm, wantLocal: 120 * second, wantFarm: 50 * second,
++			wantLocalRT: 40 * second, wantLocalWait: 80 * second, wantFarmRT: 50 * second,
+ 		},
+ 		{
+ 			name:    "HolderOfASlotAboveALoweredCountBlocksNone",
+ 			records: slices.Concat(runs(local, "card", 3, 40), runs(farm, "card", 3, 50)),
+ 			local:   LocalQueue{Slots: 1, Holders: []Holder{{Slot: 2, Tier: "tier0", GateKey: "card", Started: now}}},
+ 			farm:    idleFarm(1),
+-			want:    MachineLocal, wantLocal: 40 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++			want:    MachineLocal, wantLocal: 40 * second, wantFarm: 50 * second, wantLocalRT: 40 * second, wantFarmRT: 50 * second,
+ 		},
+ 		{
+ 			// The holder starts in the future so that reading it as a tier run would show: a start of now gives 0 either way.
+@@ -159,14 +167,15 @@ func TestChooseMachine(t *testing.T) {
+ 			records: slices.Concat(runs(local, "card", 3, 40), runs(farm, "card", 3, 50)),
+ 			local:   LocalQueue{Slots: 1, Holders: []Holder{{Slot: 1, Started: now.Add(time.Minute)}}},
+ 			farm:    idleFarm(1),
+-			want:    MachineLocal, wantLocal: 40 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++			want:    MachineLocal, wantLocal: 40 * second, wantFarm: 50 * second, wantLocalRT: 40 * second, wantFarmRT: 50 * second,
+ 		},
+ 		{
+ 			name:    "WaiterOfEverySlotRunsBeforeASingleSlotRun",
+ 			records: slices.Concat(runs(local, "card", 3, 40), runs(farm, "card", 3, 50)),
+ 			local:   LocalQueue{Slots: 2, Waiters: []Waiter{{Tier: "tier0", GateKey: "card", Slots: 0, PID: 1}}},
+ 			farm:    idleFarm(1),
+-			want:    MachineFarm, wantLocal: 80 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++			want:    MachineFarm, wantLocal: 80 * second, wantFarm: 50 * second,
++			wantLocalRT: 40 * second, wantLocalWait: 40 * second, wantFarmRT: 50 * second,
+ 		},
+ 		{
+ 			name:     "FarmRequestsOfTheRunsPriorityOrAboveWaitAhead",
+@@ -182,7 +191,8 @@ func TestChooseMachine(t *testing.T) {
+ 					{Worktree: tree, Tier: "tier0", Priority: int(PriorityImplementer), Slots: 1, ExpectedSeconds: 999},
+ 				},
+ 			},
+-			want: MachineLocal, wantLocal: 60 * time.Second, wantFarm: 95 * time.Second, wantFarmRT: 50 * time.Second,
++			want: MachineLocal, wantLocal: 60 * second, wantFarm: 95 * second,
++			wantLocalRT: 60 * second, wantFarmRT: 50 * second, wantFarmWait: 45 * second,
+ 		},
+ 		{
+ 			name:    "FarmHoldWaitsAheadUntilItsLastHolderEnds",
+@@ -193,37 +203,38 @@ func TestChooseMachine(t *testing.T) {
+ 				Holders: []farmwire.QueueHolder{{Since: ago(10 * time.Second), Slots: 1, ExpectedSeconds: 30}},
+ 				Hold:    "trim",
+ 			},
+-			want: MachineLocal, wantLocal: 60 * time.Second, wantFarm: 70 * time.Second, wantFarmRT: 50 * time.Second,
++			want: MachineLocal, wantLocal: 60 * second, wantFarm: 70 * second,
++			wantLocalRT: 60 * second, wantFarmRT: 50 * second, wantFarmWait: 20 * second,
+ 		},
+ 		{
+ 			name:    "EqualFinishesGoToTheFarm",
+ 			records: slices.Concat(runs(local, "card", 3, 30), runs(farm, "card", 3, 30)),
+ 			local:   LocalQueue{Slots: 1}, farm: idleFarm(1),
+-			want: MachineFarm, wantLocal: 30 * time.Second, wantFarm: 30 * time.Second, wantFarmRT: 30 * time.Second,
++			want: MachineFarm, wantLocal: 30 * second, wantFarm: 30 * second, wantLocalRT: 30 * second, wantFarmRT: 30 * second,
+ 		},
+ 		{
+ 			name:    "WaitingLocallyStaysWhenTheFarmIsLessThanATenthEarlier",
+ 			records: slices.Concat(runs(local, "card", 3, 100), runs(farm, "card", 3, 91)),
+ 			local:   LocalQueue{Slots: 1}, farm: idleFarm(1), waiting: MachineLocal,
+-			want: MachineLocal, wantLocal: 100 * time.Second, wantFarm: 91 * time.Second, wantFarmRT: 91 * time.Second,
++			want: MachineLocal, wantLocal: 100 * second, wantFarm: 91 * second, wantLocalRT: 100 * second, wantFarmRT: 91 * second,
+ 		},
+ 		{
+ 			name:    "WaitingLocallyMovesWhenTheFarmIsATenthEarlier",
+ 			records: slices.Concat(runs(local, "card", 3, 100), runs(farm, "card", 3, 90)),
+ 			local:   LocalQueue{Slots: 1}, farm: idleFarm(1), waiting: MachineLocal,
+-			want: MachineFarm, wantLocal: 100 * time.Second, wantFarm: 90 * time.Second, wantFarmRT: 90 * time.Second,
++			want: MachineFarm, wantLocal: 100 * second, wantFarm: 90 * second, wantLocalRT: 100 * second, wantFarmRT: 90 * second,
+ 		},
+ 		{
+ 			name:    "WaitingOnTheFarmStaysWhenThisMachineIsLessThanATenthEarlier",
+ 			records: slices.Concat(runs(local, "card", 3, 91), runs(farm, "card", 3, 100)),
+ 			local:   LocalQueue{Slots: 1}, farm: idleFarm(1), waiting: MachineFarm,
+-			want: MachineFarm, wantLocal: 91 * time.Second, wantFarm: 100 * time.Second, wantFarmRT: 100 * time.Second,
++			want: MachineFarm, wantLocal: 91 * second, wantFarm: 100 * second, wantLocalRT: 91 * second, wantFarmRT: 100 * second,
+ 		},
+ 		{
+ 			name:    "WaitingOnTheFarmMovesWhenThisMachineIsATenthEarlier",
+ 			records: slices.Concat(runs(local, "card", 3, 90), runs(farm, "card", 3, 100)),
+ 			local:   LocalQueue{Slots: 1}, farm: idleFarm(1), waiting: MachineFarm,
+-			want: MachineLocal, wantLocal: 90 * time.Second, wantFarm: 100 * time.Second, wantFarmRT: 100 * time.Second,
++			want: MachineLocal, wantLocal: 90 * second, wantFarm: 100 * second, wantLocalRT: 90 * second, wantFarmRT: 100 * second,
+ 		},
+ 		{
+ 			name:    "NoFarmCandidateWaitsLocally",
+@@ -239,7 +250,8 @@ func TestChooseMachine(t *testing.T) {
+ 				{Since: now, Slots: 2, ExpectedSeconds: 120},
+ 			}},
+ 			waiting: MachineFarm, pinned: MachineFarm,
+-			want: MachineFarm, wantLocal: 100 * time.Second, wantFarm: 160 * time.Second, wantFarmRT: 40 * time.Second,
++			want: MachineFarm, wantLocal: 100 * second, wantFarm: 160 * second,
++			wantLocalRT: 100 * second, wantFarmRT: 40 * second, wantFarmWait: 120 * second,
+ 		},
+ 		{
+ 			name:    "PinnedToTheFarmWithNoFarmCandidateWaitsLocally",
+@@ -258,7 +270,10 @@ func TestChooseMachine(t *testing.T) {
+ 			if tt.farm != nil {
+ 				placement.Farm = &FarmQueue{Host: farm, Report: *tt.farm}
+ 			}
+-			want := Choice{Machine: tt.want, LocalFinish: tt.wantLocal, FarmFinish: tt.wantFarm, FarmRunTime: tt.wantFarmRT}
++			want := Choice{
++				Machine: tt.want, LocalFinish: tt.wantLocal, FarmFinish: tt.wantFarm,
++				LocalRunTime: tt.wantLocalRT, FarmRunTime: tt.wantFarmRT, LocalWait: tt.wantLocalWait, FarmWait: tt.wantFarmWait,
++			}
+ 			if got := ChooseMachine(placement); got != want {
+ 				t.Errorf("ChooseMachine() = %+v; want %+v", got, want)
+ 			}
+@@ -266,6 +281,43 @@ func TestChooseMachine(t *testing.T) {
+ 	}
+ }
+ 
++func TestPlacementRecord_KeepsTheInputsThatDecideThePick(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const self = 4242
++	tests := []struct {
++		name        string
++		waiting     Machine
++		wantWaiting string
++	}{
++		{"ARunThatWaitsNowhereYetRecordsNoWaitingMachine", MachineNone, ""},
++		{"ARunWaitingHereRecordsThisMachine", MachineLocal, "local"},
++		{"ARunWaitingOnTheFarmRecordsTheFarm", MachineFarm, "farm"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			placement := Placement{
++				Priority: PriorityImplementer, PID: self, Waiting: tt.waiting,
++				Local: LocalQueue{Slots: 1, Waiters: []Waiter{
++					{Priority: PriorityOther, Tier: "tier0", Slots: 1, PID: 1},
++					{Priority: PriorityImplementer, Tier: "tier0", Slots: 1, PID: self},
++				}},
++			}
++
++			record := placement.Record(Choice{Machine: MachineLocal})
++
++			if record.Waiting != tt.wantWaiting || record.Priority != int(PriorityImplementer) {
++				t.Errorf("Record() waiting %q, priority %d; want waiting %q, priority %d",
++					record.Waiting, record.Priority, tt.wantWaiting, int(PriorityImplementer))
++			}
++			if len(record.LocalWaiters) != 2 || record.LocalWaiters[0].Own || !record.LocalWaiters[1].Own {
++				t.Errorf("Record() local waiters = %+v; want only the second, this process's own, marked own", record.LocalWaiters)
++			}
++		})
++	}
++}
++
+ // withRecord returns records after mutate changed every one of them.
+ func withRecord(records []RunRecord, mutate func(*RunRecord)) []RunRecord {
+ 	for i := range records {
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index b84f6b114..a581d1f81 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -86,6 +86,8 @@
+ // and a run that already waits moves only when the other machine's finish is earlier by at least a tenth.
+ // A run pinned to a machine waits there whatever the finishes.
+ // A run pinned to the farm while no farm is a candidate waits locally.
++// Placement.Record keeps a weighing for the run record's PlacementRecord.
++// It holds both queues it read, the machine the run waited on and the run's priority.
+ //
+ // The non-tier holders hold one slot and set their own Go flags through HolderEnv.
+ // Each passes the `-p` value it reads from the pool's Limits.Tier0Parallel at its acquire,
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 4229cde61..b0c7ed96e 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -156,60 +156,9 @@ type RunRecord struct {
+ 	// BudgetRerun lists the launches of the run's budget re-run of the touched packages over their budget.
+ 	// The re-run writes no record of its own, and its launches are never in Launches.
+ 	BudgetRerun []PackageLaunch `json:"budget_rerun,omitempty"`
+-}
+-
+-// BudgetFinding is one Go test package that ran over its time budget in a tier run and in that run's budget re-run.
+-// A re-run that judged no time leaves the first run's time standing.
+-type BudgetFinding struct {
+-	Package string `json:"package"`
+-	// BudgetSec is the budget the package was judged against.
+-	BudgetSec int `json:"budget_sec"`
+-	// Exempt says the budget is the package's own gate.package_budget_exempt entry rather than the default.
+-	Exempt bool `json:"exempt,omitempty"`
+-	// FirstSeconds is the package's time in the tier run, and FirstHost the machine it ran on.
+-	FirstSeconds float64 `json:"first_seconds"`
+-	FirstHost    string  `json:"first_host"`
+-	// RerunSeconds is the package's time in the re-run, and RerunHost the machine it ran on; unset when RerunVoid is set.
+-	RerunSeconds float64 `json:"rerun_seconds,omitempty"`
+-	RerunHost    string  `json:"rerun_host,omitempty"`
+-	// RerunVoid says why the re-run judged no time of the package, such as a kill or a failed test; empty when it did.
+-	RerunVoid string `json:"rerun_void,omitempty"`
+-	// SlowestTests are the slowest top-level tests of the measurement whose time counted, slowest first.
+-	SlowestTests []TestTime `json:"slowest_tests,omitempty"`
+-}
+-
+-// TestTime is one top-level test's elapsed time in a tier run.
+-type TestTime struct {
+-	Test    string  `json:"test"`
+-	Seconds float64 `json:"seconds"`
+-}
+-
+-// The kinds of a BudgetNotice.
+-const (
+-	// BudgetNoticeUntouched is a package over its budget that the change under test touches no file of, so it passes.
+-	BudgetNoticeUntouched = "untouched"
+-	// BudgetNoticeRerunUnder is a touched package over its budget whose re-run came in within it, so it passes.
+-	BudgetNoticeRerunUnder = "rerun-under"
+-	// BudgetNoticeDroppable is an exempt package a whole Finalize call measured within the default budget,
+-	// so its exemption can go.
+-	BudgetNoticeDroppable = "droppable"
+-)
+-
+-// BudgetNotice is one Go test package whose time a tier run reports without failing on it.
+-type BudgetNotice struct {
+-	Package string `json:"package"`
+-	// Kind is BudgetNoticeUntouched, BudgetNoticeRerunUnder or BudgetNoticeDroppable.
+-	Kind string `json:"kind"`
+-	// Seconds is the package's time in the tier run, and Host the machine it ran on.
+-	Seconds float64 `json:"seconds"`
+-	Host    string  `json:"host"`
+-	// RerunSeconds and RerunHost are its time in the budget re-run and that machine, set for BudgetNoticeRerunUnder alone.
+-	RerunSeconds float64 `json:"rerun_seconds,omitempty"`
+-	RerunHost    string  `json:"rerun_host,omitempty"`
+-	// BudgetSec is the budget the package was judged against, its exemption's for BudgetNoticeDroppable.
+-	BudgetSec int `json:"budget_sec"`
+-	// Exempt says BudgetSec is the package's own gate.package_budget_exempt entry.
+-	Exempt bool `json:"exempt,omitempty"`
++	// Placement is how the run's machine was decided: the bar or cause that kept it here, and the weighing that placed it.
++	// It is nil on a record of a run never placed, such as a carried tier, and on one written before the field existed.
++	Placement *PlacementRecord `json:"placement,omitempty"`
+ }
+ 
+ // SlotWaitSeconds returns how long the run waited for its gate slots.
