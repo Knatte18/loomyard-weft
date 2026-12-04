@@ -577,3 +577,4 @@
 {"time":"2026-12-04T08:39:36.1778641Z","id":"6cc7c98efcb24bd8","machine":"neve","actor":"ly:orch","slug":"farm-dotnet-warm-tree","kind":"settle","what":"decision add: Close as no-build","why":"A halted run holds one of six run slots on an overloaded Neve; the measurement cannot run before the restore is fixed, and the restore fix belongs to another task."}
 {"time":"2026-12-04T08:39:43.688833465Z","id":"ef2349647795fb80","machine":"neve","actor":"ly:orch","slug":"farm-dotnet-warm-tree","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-04T08:41:23.815843288Z","id":"ed284850ec4fb680","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-levels-rules","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-04T08:41:29.836924458Z","id":"6523e99a7925c36e","machine":"neve","actor":"operator","handle":"T3","slug":"clone-tests-shared-hub","kind":"board-write","what":"removed T3 clone-tests-shared-hub","why":""}
