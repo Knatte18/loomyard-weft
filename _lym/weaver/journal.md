@@ -65,3 +65,18 @@ Reads:
 - `internal/loomcli/circling.go`: circlingDeps, circlingVerb, finalizeCirclingVerb, fullAutonomyAcceptHold, preRun wiring and the way-forward constants
 - `internal/sheddriver/stopidentity.go` lines 225-310: goDriver.autonomy, level, acceptHeld and recordHalt, which calls Settle
 - `internal/loomcli/autonomy.go`: autonomySettingLookup, which asks the loom raddle, motif Discussion and drift judge rows
+
+## Batch 05-dobby-sites-ask-table, attempt 1
+
+Card 5 is committed; its card gate passed at tier0 (card and guard). Tier1 was not run.
+Level.On and boardengine.AutonomyFullText are deleted, with no caller left.
+dobbyengine/severe.go gained the helper lymActs(action, level), which asks Decide at a read level and tests for VerdictLym; severeHalts, chaseStall and intakeStep use it.
+boardView.intakeText checks the root value against stopclass.Levels() before Decide, since Decide panics on a non-level.
+TestRenderToDisk_ShowsTheIntakeRow now has UnderHalts and UnderNoLevel rows beside UnderFull.
+TestSevereHalts_StallChase needed no edit: its halts row was already in place since card 1.
+The cold fixer fixed gofmt in dobbyengine/doc.go and split over-long comment lines in boardengine/doc.go and severe.go.
+
+Reads:
+- `internal/dobbyengine/severe.go` lines 237-300, 562-622, 730-778: severeHalts, chaseStall and warnSlackReach, the three branches that compared levels
+- `internal/dobbyengine/intake.go` lines 61-105: intakeStep with its two full-level branches
+- `internal/boardengine/beammodes.go` lines 340-362: boardView.intakeText with the intake row's mode

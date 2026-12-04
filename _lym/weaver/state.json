@@ -352,7 +352,7 @@
         "07-role-renders-table"
       ],
       "profile": "dag",
-      "estimate": 253170,
+      "estimate": 253182,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -368,7 +368,7 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 88008,
+        "read_union": 88020,
         "cards": [
           {
             "card": 7,
@@ -379,7 +379,7 @@
               "file:contracts/orchrole/role-autonomy.md": 3576,
               "file:contracts/orchrole/role-slack.md": 312,
               "file:docs/overview.md": 27972,
-              "file:internal/driftengine/doc.go": 3600,
+              "file:internal/driftengine/doc.go": 3612,
               "file:internal/heddleengine/board-policy.md": 1320,
               "file:internal/heddleengine/glossary.md": 540,
               "file:internal/orchengine/doc.go": 3264,
@@ -648,6 +648,34 @@
       "cardShas": [
         "22bafb5953f6ba26f06de5340be3ea1883471977"
       ]
+    },
+    "5": {
+      "slug": "dobby-sites-ask-table",
+      "cards": [
+        "05-dobby-sites-ask-table"
+      ],
+      "cardHashes": {
+        "05-dobby-sites-ask-table": "a20a385867e4c4f422937c13452c906e1c77278761b9310eb46f2d4b41775fe6"
+      },
+      "startSha": "22bafb5953f6ba26f06de5340be3ea1883471977",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T12:21:33Z",
+      "begunAt": "2026-12-04T12:21:33Z",
+      "endedAt": "2026-12-04T12:26:19Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-dobby-sites-ask-table",
+        "status": "done",
+        "head_sha": "7cb5b0450b504f1dd291a28892ffbaadcafc5fef",
+        "deviations": [
+          "internal/dobbyengine/severe.go",
+          "internal/stopclass/stopclass_test.go"
+        ]
+      },
+      "cardShas": [
+        "7cb5b0450b504f1dd291a28892ffbaadcafc5fef"
+      ]
     }
   },
   "attempts": [
@@ -690,13 +718,24 @@
       "strandName": "ly:autonomy-table:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T12:06:14Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-table/_lym/weaver/reports/05-dobby-sites-ask-table-a1.yaml",
+      "strandGuid": "95203b8a79902448ef6d3845189ca14b",
+      "strandName": "ly:autonomy-table:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T12:21:33Z"
     }
   ],
   "batchEnds": {
     "1": "c7a229f8e65755402e71deb5e0dea650aef9b55a",
     "2": "9e60933e8bc9fee48f5993e99a345c5552ace6e9",
     "3": "15a09cde07914a298c9f7d1e00a548eaaaf7ce65",
-    "4": "22bafb5953f6ba26f06de5340be3ea1883471977"
+    "4": "22bafb5953f6ba26f06de5340be3ea1883471977",
+    "5": "7cb5b0450b504f1dd291a28892ffbaadcafc5fef"
   },
-  "lastEnd": "22bafb5953f6ba26f06de5340be3ea1883471977"
+  "lastEnd": "7cb5b0450b504f1dd291a28892ffbaadcafc5fef"
 }
