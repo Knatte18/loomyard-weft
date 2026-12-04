@@ -5,7 +5,7 @@
      Each recipe sets the perch's answer key through the rows' artifact_paths and fasit, never through this rubric.
      It is a marker VALUE, never a template: it carries no top-level stencil markers,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=820c215d63988464d90fb18c1e362608d184694b2ed0bbf6f7a191d6ff1d3361 build=7fed718b6887c314771dc4e595e0a58f793221c4 time=2026-12-02T07:41:35Z -->
+lym-stencil: sha256=1fa7d817ac3af36944e7c779f286dc410eb663d59675dda3008e6441d79a1d8b build=6b4f705f9e7a3f4ed06b60cfd828e48ad8f1f196 time=2026-12-03T20:02:06Z -->
 
 # Code-Review rubric
 
@@ -100,6 +100,12 @@ Do not flag any of the following as a finding:
 - **A quoted figure whose measured case changed.**
   A constant or figure that a doc, comment, spec or stencil quotes as measured, where the diff changes the case it was measured on, is a finding unless the diff re-measures it from the current code or drops it.
   The case is the code, input or setting the figure was taken from; a figure whose case the diff leaves alone is no finding.
+- **A measurement that skips the changed path.**
+  A figure the change description or a commit message of the range offers as evidence about changed code
+  carries a sign that its command reached that code:
+  a count of the processes the command started, a log line naming the path it took, or a test that pins the path.
+  A figure without one is a finding,
+  and so is one whose command took another path, such as a read of a cached or saved record in place of the work it times.
 - **Declared PATTERN changes landed.**
   Check that the branch's `PATTERN.md` and `pattern/` diff carries each entry the constraints section's declared changes list, its add, change or remove with the declared text, and raise a BLOCKING finding for each declared entry the diff does not land.
   Read the declarations rendered into your directive, never the plan's or the record's section, so a bullet appended after the gate is checked too.

@@ -4,7 +4,7 @@
      and the Discussion-Burler-Review row interpolates it the same way into internal/burlerengine's review prompt.
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=c6b77777a1c2e9f883883055751500f4ee3a83f73bb0b8832bd55f82bcb5bdf0 build=7fed718b6887c314771dc4e595e0a58f793221c4 time=2026-12-02T07:41:35Z -->
+lym-stencil: sha256=41e0d5645053183b8b8f6f29b5d887fa098968fef8597ba75b9a6b81e3d60ed6 build=6b4f705f9e7a3f4ed06b60cfd828e48ad8f1f196 time=2026-12-03T20:02:06Z -->
 
 # Discussion-Review rubric
 
@@ -59,6 +59,12 @@ Do not flag any of the following as a finding:
 - **A check left for the reviewer to infer.**
   A record whose change must measure a figure, make a doc statement true or add a test, and whose `## Acceptance criteria` does not name the figure and its measured case, the doc statement, or the test's intent and tier, is a finding.
   The fix names each in the criteria, as the discussion spec says.
+- **A prescribed measurement with no proof it reaches the changed path.**
+  A Decision or acceptance criterion that names a command to measure a changed path
+  also names the evidence that the command reaches that path:
+  a count of the processes it starts, a log line naming the path it took, or a test that pins it.
+  One that names the command alone is a finding,
+  because a command that reads a cached or saved record skips the work it is meant to measure.
 - **A test asked per case.**
   A Decision or acceptance criterion that asks for a test of its own for each case, branch, refusal or key is a finding,
   and so is one that asks for narrow tests one broad test could hold.
