@@ -763,3 +763,4 @@
 {"time":"2026-12-04T12:06:22.101127318Z","id":"9f6a469852b0b951","machine":"neve","actor":"ly:DOBBY","slug":"intake-real-issue-filter","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T12:11:42.47122001Z","id":"245ff84e71640fd7","machine":"neve","actor":"go-rule","slug":"gatecli-farm-shared-toolchain","kind":"settle","what":"driver hand-over at awaiting of Code-Bouncer: handed over to a fresh driver","why":""}
 {"time":"2026-12-04T12:12:35.752156535Z","id":"ec7c9a403eb64490","machine":"neve","actor":"arbiter","slug":"gatecli-farm-shared-toolchain","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
+{"time":"2026-12-04T12:12:35.794116926Z","id":"6e1ada86c904863f","machine":"neve","actor":"parent","slug":"gatecli-farm-shared-toolchain","kind":"settle","what":"driver hand-back at awaiting of Code-Bouncer: the arbiter handed the stop on","why":""}
