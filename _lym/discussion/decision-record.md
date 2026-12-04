@@ -220,6 +220,12 @@ Decision: At full the orch makes a motif task from a note that needs a Discussio
 
 Rationale: Operator, 2026-12-04: full must be full, it can run overnight and fix every note itself, never stopping to ask; the glossary's full autonomy never asks the operator.
 
+### Added after Discussion (parent, 2026-12-04): Queue moves stay the operator's at every level
+
+Decision: For F2, the D3 row 'move a task in the start queue' is operator at off, halts and full, as orch-role.md has it today.
+
+Rationale: The operator has kept queue order as their own call; nothing in the entry asks to change it.
+
 ## Constraints
 
 - PATTERN-leaf-packages: `internal/stopclass` imports only the standard library and does no I/O; the action rows, the level names, the alias reader and the markdown renderer all fit that.
