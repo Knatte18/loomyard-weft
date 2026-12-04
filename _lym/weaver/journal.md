@@ -278,3 +278,34 @@ Reads:
 - `internal/areacli/gitcredential.go`: the hidden git-credential verb and its protocol/host filter
 - `cmd/lym/main.go` lines 144-175: installAreaSeams: the area token file and the memory capper
 - `internal/areaengine/env.go` lines 47-112: the GIT_CONFIG_* entries that name the credential helper
+
+## Batch 22-area-slack-records, attempt 1
+
+Card 22 is committed; the card gate (also the batch gate) is green, and lint-comments against the batch base is clean.
+A filtered cmd/lym tier0 run of the registration, file-length, test-only-code, tier, spawn-observability, tolerant-records,
+cross-compile and cli-tree guards passed (179 passed, 2 skipped).
+An extra `--gate batch` run, which was not this batch's gate, failed two tier1 tests on the farm host septim:
+gitkit TestRunDirectory_HoldsEveryTempFileAndIsGoneAfterTheRun and tmuxkit TestSetEnv/temp_directory_lands_under_TMPDIR
+(temp dirs land in the outer run directory). Both pass with --host local; card 22 touches neither package.
+That run did not include TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor, so the batch 12 note on it still stands.
+TestArea has still never run. No test drives `lym area slack-setup`, the setup refusal inside an area,
+the relay's area-hub readers in slackcli (beams, board, pause, config, anchor), the held-directory watch,
+or the area-hub branch of creelcli.hubGeometry; a reviewer should read those.
+Changes beyond the card's targets: slackengine.Geometry gained AreaHub (Dir is now the relay directory on an area hub,
+where hints are written before the rename into the inbox); new exports slackengine.OpenRegularBeneath,
+creelengine.DialSocket, lymcwd.NamedWorktreeThrough, envsource.BuildThrough (configengine opens the .env through
+Dirs.OpenLayer too, since D3 covers it), lymdirs.SlackRelayDirName; hubgeom.pauseGeometry is now exported as PauseGeometryAs.
+The relay lists an area hub's beams from the hub's directories and their origin records, with no git.
+Since the relay never writes an area hub's forwarding file, a retired beam's button stays on there,
+and the relay does not exit for lack of buttons while one does.
+cmd/lym mounts slack-setup by root.Find("area"), keeping areacli.Command() inside AddCommand for the registration guard.
+`lym area slack-setup` has no strand-pane refusal, unlike `lym slack setup`; the card names only the inside and non-area-hub refusals.
+The gate's cold fixer only rewrapped comments.
+
+Reads:
+- `internal/hubgeom/slackgeom.go`: SlackGeometry, SlackGeometryOf and the area-hub placement of the Slack files
+- `internal/slackengine/forwarding.go`: ReadForwarding, WriteForwarding and the relay's no-link readForwardingIn and forwardingOnIn
+- `internal/slackengine/relay.go` lines 575-645: wakeLoop.watch and forwardingWatchDir, the watch of an area hub's held forwarding directory
+- `internal/slackcli/wiring.go`: runRelay's deps and their area-hub readers: boardTasks, beamSlugsBeneath, orchPaused, mentionWindow
+- `internal/slackcli/cli.go` lines 455-545: setup, refuseInsideArea and recordOperator; the slackCLI insideArea seam is declared above
+- `internal/creelengine/dial.go`: DialSocket, the creel connect that follows no link outside an area

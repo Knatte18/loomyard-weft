@@ -1,9 +1,9 @@
 # Card 22 — area-slack-records
 
 **Create:**
-- `plan:internal/slackcli#AreaSlackSetupCmd` -> `func AreaSlackSetupCmd() *cobra.Command`
-- `plan:internal/slackengine#forwardingOnIn` -> `func forwardingOnIn(geom Geometry, orch string) (bool, error)`
-- `plan:internal/slackengine#ForwardingOnIn` -> `var ForwardingOnIn = forwardingOnIn`
+- `internal/slackcli#AreaSlackSetupCmd`
+- `internal/slackengine#forwardingOnIn`
+- `internal/slackengine#ForwardingOnIn`
 
 **Edit:**
 - `internal/hubgeom#SlackGeometry`

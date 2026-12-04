@@ -1,7 +1,7 @@
 {
   "runGuid": "e030995b3772f9b8dc1d9bbd600ff300",
   "planRecordsCommit": "c234d8c6422ef1273c768d48c23892bbe958bb18",
-  "planFingerprint": "e88d19af35b40a164781882db7d4b6a1284fc8f3100ed56e4f7cb7f08e67825b",
+  "planFingerprint": "7fb6956cc1c1ce521ef5eb168fdf4d7e27966e949e6452df60a03a15d8fbc34e",
   "planFileHashes": {
     "00-overview.md": "35f0275c3139527e6c8793af88976d87afcbc5a42b3944ef9c91801baed3bf8d",
     "01-lymtemp-area-root.md": "087fa2239fd707e4fc2739df6cdda5e2a63ecd9f33d14962579c1add13fbe2eb",
@@ -25,7 +25,7 @@
     "19-claude-area-config.md": "dd6a096dc7dfe10cffe959311eac4ca6a33ebdc5c5af6a0a97627e573e7e8bbe",
     "20-codex-area-home.md": "257c56ae67eec0799d3759867ba450342dc0024de3afe5a6ad3eeac93c2ed5f7",
     "21-area-github-token.md": "383f22c617f15fa6eb14b1423e753217b8ac86d898f6104e99fda4c869843c1c",
-    "22-area-slack-records.md": "c83ad64e2a643bb796b87331b58796d7c130e7a6f8aa1d817e6a853bd4731d47",
+    "22-area-slack-records.md": "e3de7a0975855f6e27b90ba879eeba3bb4c260f93183cdca52fa7f302f3ce132",
     "23-area-slack-relay.md": "f6f088056e3ac155bd576d7cf21e75bb6b71a14eb9f896db5c923b7bae34b0f0",
     "24-land-deploy-skip.md": "776fdea2bcdfb64a34d07e3235c8f2fcff390902c63f585f12d4d252c0b9b79f",
     "25-area-docs.md": "2ccd9950fbdd7fc1e4e5208ae2f2be3e7e5b90510a9da3167df247348327d9f1",
@@ -730,7 +730,7 @@
         "23-area-slack-relay"
       ],
       "profile": "dag",
-      "estimate": 256930,
+      "estimate": 256966,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -746,13 +746,13 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 39436,
+        "read_union": 39472,
         "cards": [
           {
             "card": 23,
             "card_text": 1032,
             "reads": {
-              "file:internal/areacli/doc.go": 600,
+              "file:internal/areacli/doc.go": 636,
               "file:internal/areaengine/doc.go": 984,
               "file:internal/beamcli/doc.go": 3288,
               "file:internal/creelcli/doc.go": 984,
@@ -1216,6 +1216,55 @@
         "8246557a32e4b95c996fd7aa81b3b31bba53b045"
       ]
     },
+    "22": {
+      "slug": "area-slack-records",
+      "cards": [
+        "22-area-slack-records"
+      ],
+      "cardHashes": {
+        "22-area-slack-records": "e3de7a0975855f6e27b90ba879eeba3bb4c260f93183cdca52fa7f302f3ce132"
+      },
+      "startSha": "8246557a32e4b95c996fd7aa81b3b31bba53b045",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T08:42:51Z",
+      "begunAt": "2026-12-04T08:42:51Z",
+      "endedAt": "2026-12-04T09:00:37Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "22-area-slack-records",
+        "status": "done",
+        "head_sha": "eee5e1c325ce1fa77acd6b20676ae0faeec02ad3",
+        "deviations": [
+          "internal/configengine/config.go",
+          "internal/configengine/layers.go",
+          "internal/creelengine/dial.go",
+          "internal/envsource/envsource.go",
+          "internal/envsource/envsource_test.go",
+          "internal/hubgeom/hubgeom.go",
+          "internal/hubgeom/hubgeom_test.go",
+          "internal/hubgeom/pausegeom.go",
+          "internal/hubgeom/slackgeom.go",
+          "internal/lymcwd/anchor.go",
+          "internal/lymcwd/anchorread_test.go",
+          "internal/lymcwd/lymcwd.go",
+          "internal/lymdirs/dirs.go",
+          "internal/slackcli/areasetup.go",
+          "internal/slackcli/cli.go",
+          "internal/slackcli/wiring.go",
+          "internal/slackcli/wiring_config_test.go",
+          "internal/slackcli/wiring_test.go",
+          "internal/slackengine/beneath.go",
+          "internal/slackengine/forwarding.go",
+          "internal/slackengine/geometry.go",
+          "internal/slackengine/relay.go",
+          "internal/slackengine/watchdir_linux.go"
+        ]
+      },
+      "cardShas": [
+        "eee5e1c325ce1fa77acd6b20676ae0faeec02ad3"
+      ]
+    },
     "4": {
       "slug": "area-restrict",
       "cards": [
@@ -1451,6 +1500,16 @@
       "strandName": "ly:area-seccomp-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T08:37:20Z"
+    },
+    {
+      "batch": 22,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/22-area-slack-records-a1.yaml",
+      "strandGuid": "8657a2a029d0450effc6fadd9742d608",
+      "strandName": "ly:area-seccomp-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T08:42:51Z"
     }
   ],
   "batchEnds": {
@@ -1463,9 +1522,10 @@
     "18": "52733f5e7f87a954a92f50ff0c0f15fce512254a",
     "2": "434cd93e96e7cfdb94885630bfb0bdefb47a2001",
     "21": "8246557a32e4b95c996fd7aa81b3b31bba53b045",
+    "22": "eee5e1c325ce1fa77acd6b20676ae0faeec02ad3",
     "4": "e2fdf3d665b9326f0d97ddc0b25fa3bf65fc83a2",
     "7": "9561854087a9275253cb06f7ea8e04c53c189d44",
     "9": "ddca7971c485b9174553140c95093160e2720519"
   },
-  "lastEnd": "8246557a32e4b95c996fd7aa81b3b31bba53b045"
+  "lastEnd": "eee5e1c325ce1fa77acd6b20676ae0faeec02ad3"
 }
