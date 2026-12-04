@@ -1,6 +1,6 @@
 # Test farm servers share one toolchain per test binary
 
-`gatecli-farm-shared-toolchain` · Task · enhancement, gate, farm, testkit
+`gatecli-farm-shared-toolchain` · Task · enhancement, gate, farm, testkit · starting · Worktree-Create
 
 Depends on: [`farm-rootmode-test-apt-lock`](design-farm-rootmode-test-apt-lock.md)
 
