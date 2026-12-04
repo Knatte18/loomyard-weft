@@ -1,0 +1,19 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "294c338673bfc0f92dbb3e7fcd871a78d5330406",
+  "added_decisions": [
+    {
+      "title": "Bisection probes each prefix with the chain's failed tests first",
+      "digest": "0284eaa5abd8b1d96f54b53f26448c863f3b5f2339f5c1258d92c20325458456"
+    },
+    {
+      "title": "The tiers lint runs in darn task gates",
+      "digest": "bb5c6f2d8025424ddd1663ebc1c8c78710becf2ee5696f9e32b37c25306daa58"
+    },
+    {
+      "title": "No tiers-lint default in the template",
+      "digest": "f9554170776a4f7c4163c092972f0d6ba2354fbdc7949877a88d98afe72a5916"
+    }
+  ]
+}
