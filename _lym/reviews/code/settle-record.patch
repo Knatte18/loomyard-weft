@@ -1,0 +1,583 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 788048ada..f99dbc5d7 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -65,5 +65,5 @@
+ 
+ - `PATTERN-test-speed` — Writing or running a test: via `lym gate test` by key; one `tiergate.Require` tier, lowest that fits; few broad tests, none redundant, a case's own only if it broke before or is critical; a package within the gate's time budget; markers per the background. (test) — [background](pattern/PATTERN-test-speed.md)
+ - `PATTERN-test-stand-ins` — A test's stand-in: never for a repository module's state, records, config or output; drive the real module or move the test there. For something outside: below the one module reaching it, one per boundary, answering only recordings, held to it by a contract test. — [background](pattern/PATTERN-test-stand-ins.md)
+-- `PATTERN-test-isolation` — Testing package: hermetic git and `tmuxkit.Main`; shared support in one `internal/testkit/<kit>/`; a read-only or unreadable directory via `permkit.Chmod`; hub fixtures via `hubforge`; a farm server started only through `lymbin.StartFarm`. (test) — [background](pattern/PATTERN-test-isolation.md)
++- `PATTERN-test-isolation` — Testing package: hermetic git and `tmuxkit.Main`; shared support in one `internal/testkit/<kit>/`; a read-only or unreadable directory via `permkit.Chmod`; hub fixtures via `hubforge`; a farm server started only through `lymbin.StartFarm` or `lymbin.StartRootFarm`. (test) — [background](pattern/PATTERN-test-isolation.md)
+ - `PATTERN-test-only-code` — Writing a function only tests call: it lives in a `_test.go` file or a test-support package (`internal/testkit`, `gitkit`, `hubforge`), never a production file; every other function is reachable from a `main` package. (test) — [background](pattern/PATTERN-test-only-code.md)
+diff --git a/internal/farmserve/launch_linux.go b/internal/farmserve/launch_linux.go
+index 95837eb3d..19ab035c3 100644
+--- a/internal/farmserve/launch_linux.go
++++ b/internal/farmserve/launch_linux.go
+@@ -14,13 +14,7 @@ import (
+ 	"golang.org/x/sys/unix"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+-)
+-
+-// The run user's account, which has no home and no login shell.
+-const (
+-	runUserName  = "lymfarm-run"
+-	runUserHome  = "/nonexistent"
+-	runUserShell = "/usr/sbin/nologin"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
+ // runnerAttributes returns the attributes that start a runner in new network, PID and mount namespaces.
+@@ -47,20 +41,20 @@ func runnerAttributes(nonRoot, nested bool) *syscall.SysProcAttr {
+ 
+ // ensureRunUser returns the run user's identity, and creates the user first on a machine that has none.
+ func ensureRunUser() (RunUser, error) {
+-	account, err := user.Lookup(runUserName)
++	account, err := user.Lookup(lymdirs.FarmRunUserName)
+ 	if errors.As(err, new(user.UnknownUserError)) {
+ 		if err := createRunUser(); err != nil {
+ 			return RunUser{}, err
+ 		}
+-		account, err = user.Lookup(runUserName)
++		account, err = user.Lookup(lymdirs.FarmRunUserName)
+ 	}
+ 	if err != nil {
+-		return RunUser{}, fmt.Errorf("farmserve: look up the run user %s: %w", runUserName, err)
++		return RunUser{}, fmt.Errorf("farmserve: look up the run user %s: %w", lymdirs.FarmRunUserName, err)
+ 	}
+ 	uid, uidErr := strconv.ParseUint(account.Uid, 10, 32)
+ 	gid, gidErr := strconv.ParseUint(account.Gid, 10, 32)
+ 	if err := errors.Join(uidErr, gidErr); err != nil {
+-		return RunUser{}, fmt.Errorf("farmserve: read the run user %s's ids: %w", runUserName, err)
++		return RunUser{}, fmt.Errorf("farmserve: read the run user %s's ids: %w", lymdirs.FarmRunUserName, err)
+ 	}
+ 	return RunUser{UID: uint32(uid), GID: uint32(gid)}, nil
+ }
+@@ -68,12 +62,12 @@ func ensureRunUser() (RunUser, error) {
+ // createRunUser creates the run user as a system account with a group of its own.
+ func createRunUser() error {
+ 	cmd := exec.Command("useradd", "--system", "--user-group", "--no-create-home",
+-		"--home-dir", runUserHome, "--shell", runUserShell, runUserName)
++		"--home-dir", lymdirs.FarmRunUserHome, "--shell", lymdirs.FarmRunUserShell, lymdirs.FarmRunUserName)
+ 	logger.Info("farmserve: creating the run user", "argv", cmd.Args)
+ 	output, err := cmd.CombinedOutput()
+ 	logger.Info("farmserve: useradd ended", "err", err)
+ 	if err != nil {
+-		return fmt.Errorf("farmserve: create the run user %s: %w: %s", runUserName, err, output)
++		return fmt.Errorf("farmserve: create the run user %s: %w: %s", lymdirs.FarmRunUserName, err, output)
+ 	}
+ 	return nil
+ }
+diff --git a/internal/farmserve/provision.go b/internal/farmserve/provision.go
+index 66e8d57eb..3381f7b02 100644
+--- a/internal/farmserve/provision.go
++++ b/internal/farmserve/provision.go
+@@ -27,9 +27,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/toolfloor"
+ )
+ 
+-// dpkgStatusFile is the dpkg database of the farm distribution's installed packages.
+-const dpkgStatusFile = "/var/lib/dpkg/status"
+-
+ // aptGetProgram is the distribution's package tool, found on the server's PATH.
+ const aptGetProgram = "apt-get"
+ 
+diff --git a/internal/farmserve/provision_integration_linux_test.go b/internal/farmserve/provision_integration_linux_test.go
+index f251e9f15..5cea261ca 100644
+--- a/internal/farmserve/provision_integration_linux_test.go
++++ b/internal/farmserve/provision_integration_linux_test.go
+@@ -82,16 +82,16 @@ func TestProvisionSendsTheCallersGoAndTheNextRunUsesIt(t *testing.T) {
+ func TestReadInstalledPackagesContract(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	if _, err := os.Stat(dpkgStatusFile); errors.Is(err, fs.ErrNotExist) {
+-		t.Skipf("this host keeps no dpkg status at %s", dpkgStatusFile)
++	if _, err := os.Stat(lymdirs.FarmDpkgStatusFile); errors.Is(err, fs.ErrNotExist) {
++		t.Skipf("this host keeps no dpkg status at %s", lymdirs.FarmDpkgStatusFile)
+ 	}
+-	installed, err := readInstalledPackages(dpkgStatusFile)
++	installed, err := readInstalledPackages(lymdirs.FarmDpkgStatusFile)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	for _, name := range []string{"dpkg", "git"} {
+ 		if !installed[name] {
+-			t.Errorf("readInstalledPackages(%s)[%q] = false; want the installed package found", dpkgStatusFile, name)
++			t.Errorf("readInstalledPackages(%s)[%q] = false; want the installed package found", lymdirs.FarmDpkgStatusFile, name)
+ 		}
+ 	}
+ }
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index edad6ba27..fc4a023fb 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -168,7 +168,7 @@ func Run(ctx context.Context, opts Options) error {
+ 		opts.ToolchainParent = lymdirs.FarmToolchainParent
+ 	}
+ 	if opts.DpkgStatus == "" {
+-		opts.DpkgStatus = dpkgStatusFile
++		opts.DpkgStatus = lymdirs.FarmDpkgStatusFile
+ 	}
+ 	if opts.AptGet == "" {
+ 		opts.AptGet = aptGetProgram
+diff --git a/internal/gatecli/farmdotnetrootmode_integration_linux_test.go b/internal/gatecli/farmdotnetrootmode_integration_linux_test.go
+new file mode 100644
+index 000000000..d0802e9fc
+--- /dev/null
++++ b/internal/gatecli/farmdotnetrootmode_integration_linux_test.go
+@@ -0,0 +1,81 @@
++// farmdotnetrootmode_integration_linux_test.go runs a vstest tier of a C# fixture on a root-mode farm under umask 077.
++// The farm runs as root of a user namespace that maps the user's subordinate ranges, so its run user is a second uid.
++
++package gatecli
++
++import (
++	"os"
++	"path/filepath"
++	"strconv"
++	"syscall"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// startRootFarm pairs, starts the farm server in its root mode and waits until the listener holds it.
++// The server's RAM root is the farm's own path, in the server's mount namespace.
++// Once the test failed it logs the server's log.
++func (r *farmRig) startRootFarm(t *testing.T) {
++	t.Helper()
++	r.port = r.pair(t)
++	pairing, stderr := r.serverInput(t, r.farm, r.port)
++	argv := append([]string{r.farm, "serve", "-test-backoff", farmTestWait}, farmkit.ProbeFlags(t)...)
++	r.server = lymbin.StartRootFarm(t, argv, pairing, stderr)
++	r.ramRoot = lymdirs.FarmRAMRootDir
++	logPath := filepath.Join("/proc", strconv.Itoa(r.server.Process.Pid), "root", r.ramRoot, lymdirs.FarmLogName)
++	t.Cleanup(func() {
++		if t.Failed() {
++			logged, err := os.ReadFile(logPath)
++			t.Logf("farm server log, read error %v:\n%s", err, logged)
++		}
++	})
++	r.awaitState(t, "the farm is connected", func(s farmlisten.State) bool { return len(s.Farms) == 1 })
++}
++
++// skipUnderHardCoreLimitBelowOne skips t when this process's hard core file size limit is below 1.
++// A root-mode server sets both the soft and the hard limit to 1.
++// Root of a user namespace may not raise a hard limit, so such a server refuses to start.
++func skipUnderHardCoreLimitBelowOne(t *testing.T) {
++	t.Helper()
++	var limit syscall.Rlimit
++	if err := syscall.Getrlimit(syscall.RLIMIT_CORE, &limit); err != nil {
++		t.Fatal(err)
++	}
++	if limit.Max < 1 {
++		t.Skipf("the hard core file size limit is %d, which a root-mode farm in a user namespace cannot raise to 1; "+
++			"it is 0 in a shell that ran `ulimit -c 0`", limit.Max)
++	}
++}
++
++// TestFarmRunOfADotnetFixtureOnARootModeFarmUnderUmask077PassesItsTests runs the fixture's tier.
++// The farm is a root-mode farm started under umask 077.
++// The farm runs the tier's commands as its run user, which has a uid other than its own.
++// A toolchain it keeps with modes the umask closed fails the run.
++// The farm process keeps the umask of the test process that starts it, so the umask belongs to the process.
++// This test does not run in parallel, and a parallel test of the package waits until it ends.
++// It skips on a host that grants the user no subordinate range, and under a hard core file size limit below 1.
++//
++//lym:only upkeep
++func TestFarmRunOfADotnetFixtureOnARootModeFarmUnderUmask077PassesItsTests(t *testing.T) {
++	tiergate.Require(t, 2)
++	skipUnderHardCoreLimitBelowOne(t)
++	rig := newDotnetFarmRig(t)
++	rig.restore(t)
++	previous := syscall.Umask(0o077)
++	t.Cleanup(func() { syscall.Umask(previous) })
++	rig.startRootFarm(t)
++
++	out, record := rig.gate(t, 0, "--host", beamsetting.GateHostFarm)
++
++	// A farm attempt the gate reruns on this machine keeps its own record, and the gate's output names the cause.
++	if record.Host != rig.machine || record.Passed != 2 || record.Failed != 0 {
++		t.Errorf("records = %+v; want the last to show both tests passed on the root-mode farm %s; the gate call printed:\n%s",
++			rig.records(t), rig.machine, out)
++	}
++}
+diff --git a/internal/gatecli/farmdotnetumask_integration_linux_test.go b/internal/gatecli/farmdotnetumask_integration_linux_test.go
+index 0a5787fda..2ac3b6ab6 100644
+--- a/internal/gatecli/farmdotnetumask_integration_linux_test.go
++++ b/internal/gatecli/farmdotnetumask_integration_linux_test.go
+@@ -15,12 +15,6 @@ import (
+ // this test does not run in parallel, and a parallel test of the package waits until it ends.
+ // A test farm runs commands as the test's own uid, so the test pins that the run passes under the umask,
+ // and the closed-mode fault itself shows only on a farm with a separate run user.
+-// No tier can start such a farm.
+-// The root mode creates its run user with useradd and hands the run's files to it.
+-// It also writes the farm's system directories.
+-// All of that needs real root, and tiers run as the invoking user without root.
+-// The user namespace a test farm starts in maps that one uid alone, so no second uid exists for commands to drop to.
+-// The fault stays covered below the farm, by the tests of the toolchain store's and the install directory's modes.
+ //
+ //lym:only upkeep
+ func TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests(t *testing.T) {
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 5c657b862..3387023ee 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -203,6 +203,15 @@ func (r *farmRig) pair(t *testing.T) int {
+ 
+ // startServer starts a farm server that dials the listener on port, with flags beside the test root testRoot.
+ func (r *farmRig) startServer(t *testing.T, binary, testRoot string, port int, flags ...string) *exec.Cmd {
++	t.Helper()
++	pairing, stderr := r.serverInput(t, binary, port)
++	argv := append([]string{binary, "serve", "-test-root", testRoot, "-test-backoff", farmTestWait}, farmkit.ProbeFlags(t)...)
++	return lymbin.StartFarm(t, append(argv, flags...), pairing, stderr)
++}
++
++// serverInput returns the pairing a farm server installed at binary reads to dial the listener on port,
++// and the file its stderr goes to, which the test logs once it failed.
++func (r *farmRig) serverInput(t *testing.T, binary string, port int) ([]byte, *os.File) {
+ 	t.Helper()
+ 	token, err := readFarmToken(farmTokenPath(r.hub.Location))
+ 	if err != nil {
+@@ -215,8 +224,7 @@ func (r *farmRig) startServer(t *testing.T, binary, testRoot string, port int, f
+ 			t.Logf("farm server stderr:\n%s", read())
+ 		}
+ 	})
+-	argv := append([]string{binary, "serve", "-test-root", testRoot, "-test-backoff", farmTestWait}, farmkit.ProbeFlags(t)...)
+-	return lymbin.StartFarm(t, append(argv, flags...), pairing, stderr)
++	return pairing, stderr
+ }
+ 
+ // startFarm pairs, starts the farm server with flags and waits until the listener holds it.
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index d09b754fb..d1456f599 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -271,6 +271,16 @@ const FarmInstallDir = "/var/lib/lymfarm"
+ // It lies on the farm machine, inside its Linux file system.
+ const FarmToolchainParent = "/var/lib"
+ 
++// FarmDpkgStatusFile is the dpkg database of the farm distribution's installed packages, on the farm machine.
++const FarmDpkgStatusFile = "/var/lib/dpkg/status"
++
++// The farm machine's run user, the account the commands of every run run as, which has no home and no login shell.
++const (
++	FarmRunUserName  = "lymfarm-run"
++	FarmRunUserHome  = "/nonexistent"
++	FarmRunUserShell = "/usr/sbin/nologin"
++)
++
+ // farmToolchainDirPrefix opens the name of a language's toolchain directory under FarmToolchainParent.
+ const farmToolchainDirPrefix = "lymfarm-"
+ 
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index 178149ea8..611db6966 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -12,6 +12,7 @@
+ // the account registry, the usage records, the session ledger and the sample logs, which every hub of the machine shares.
+ // FarmDirName sits there too and, with the other `Farm` constants, names the gate farm's files:
+ // the listener's side under the hub's directory, and the install, memory and Go directories on the farm machine.
++// They also name the farm machine's dpkg status file and its run user's account.
+ // The memory directory holds one directory per run, beside the prebuilt binaries and Go caches the runs share.
+ // PusherDirName holds the locks of the background pushers, one per push target.
+ // PushLedgerDirName holds the ledger of owed pushes, one entry per push target.
+diff --git a/internal/testkit/lymbin/farm_linux.go b/internal/testkit/lymbin/farm_linux.go
+index c3d417d9e..2e6759f1c 100644
+--- a/internal/testkit/lymbin/farm_linux.go
++++ b/internal/testkit/lymbin/farm_linux.go
+@@ -1,12 +1,20 @@
+ // farm_linux.go starts a farm server, or its start script, in namespaces of its own.
++// A non-root server is mapped to the test's uid.
++// A root-mode server is mapped to the user's subordinate ranges.
+ 
+ package lymbin
+ 
+ import (
++	"bufio"
+ 	"bytes"
++	"fmt"
+ 	"io"
+ 	"os"
+ 	"os/exec"
++	"os/user"
++	"path/filepath"
++	"strconv"
++	"strings"
+ 	"syscall"
+ 	"testing"
+ 	"time"
+@@ -14,11 +22,57 @@ import (
+ 	"golang.org/x/sys/unix"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
+ // farmPipeWaitDelay bounds how long Wait goes on reading a started process's output after the process exited.
+ const farmPipeWaitDelay = 10 * time.Second
+ 
++// The files a root-mode farm's start reads and the programs it runs.
++const (
++	// shellPath runs the root-mode farm's start script.
++	shellPath = "/bin/sh"
++	// passwdPath is the account database the start script binds a copy over.
++	passwdPath = "/etc/passwd"
++	// subuidPath and subgidPath grant each user its subordinate uid and gid ranges.
++	subuidPath = "/etc/subuid"
++	subgidPath = "/etc/subgid"
++	// The setuid programs that write a user namespace's maps from the subordinate ranges.
++	newuidmapProgram = "newuidmap"
++	newgidmapProgram = "newgidmap"
++)
++
++// rootFarmWaitScript is the first stage of a root-mode farm's start script, run by the shell in a fresh user namespace.
++// It waits on descriptor 3 until the namespace's id maps are written.
++// It then execs the second stage its first argument holds.
++// The exec is what hands the second stage every capability in the namespace:
++// a process gains them only at an exec made as the namespace's uid 0, which this stage was not yet when it started.
++const rootFarmWaitScript = `read -r mapped <&3 || exit 1
++exec 3<&-
++stage=$1
++shift
++exec ` + shellPath + ` -c "$stage" lymbin-root-farm "$@"
++`
++
++// rootFarmMountScript is the second stage of a root-mode farm's start script.
++// Its first arguments are the passwd copy and an empty stash directory.
++// Then come the RAM root's parent, the toolchain parent and the dpkg directory.
++// The server's command line follows.
++// It lays a tmpfs over the RAM root's parent and one over the toolchain parent.
++// It carries a dpkg directory below the toolchain parent over through the stash, so the server still reads it.
++// It binds the passwd copy over the account database and execs the server.
++const rootFarmMountScript = `set -e
++passwd=$1 stash=$2 ramparent=$3 toolchains=$4 dpkg=$5
++shift 5
++mount -t tmpfs -o mode=0755 lymbin "$ramparent"
++carried=
++if [ -d "$dpkg" ]; then mount --bind "$dpkg" "$stash"; carried=yes; fi
++mount -t tmpfs -o mode=0755 lymbin "$toolchains"
++if [ -n "$carried" ]; then mkdir -p "$dpkg"; mount --bind "$stash" "$dpkg"; fi
++mount --bind "$passwd" ` + passwdPath + `
++exec "$@"
++`
++
+ // StartFarm starts argv, a built farm server or its start script, with stdin fed to it and its stderr in stderr.
+ // The process runs in a new session, so it has no controlling terminal.
+ // It also runs in an unprivileged user and mount namespace mapped to the test's uid.
+@@ -45,6 +99,69 @@ func StartFarm(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *ex
+ 		tb.Fatalf("lymbin: start %v; the test needs a host that allows an unprivileged user namespace: %v", argv, err)
+ 	}
+ 	logger.Info("lymbin: started a farm process", "argv", argv, "pid", cmd.Process.Pid)
++	endFarmOnCleanup(tb, cmd)
++	return cmd
++}
++
++// StartRootFarm starts argv, a built farm server given no test root, in its root mode, as uid 0 of a user namespace.
++// stdin is fed to the server and its stderr goes to stderr.
++// The namespace maps uid and gid 0 to the test's own, and the ids from 1 to the user's subordinate uid and gid ranges.
++// So the server holds every capability in the namespace, and its run user is a second mapped uid it can hand files to.
++// The run user's uid and gid are the highest id that both the uid and the gid map hold.
++// Before the server starts, its start script runs in a mount namespace of the server's own.
++// There it lays a tmpfs over the parent of the farm's RAM root and over the farm's toolchain parent.
++// The host's dpkg directory stays readable there.
++// It binds over the account database a copy of the host's that adds the run user, so the server creates no user.
++// The process runs in a new session.
++// The test may wait on the returned command; cleanup ends a process it did not wait on and checks that it exited.
++// A host that grants the user no subordinate uid or gid range, or lacks newuidmap or newgidmap, skips the test.
++// A host that refuses the user namespace, or a map program that fails, fails it.
++func StartRootFarm(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
++	tb.Helper()
++	uids, gids := subordinateRanges(tb)
++	runID := min(uids.size, gids.size)
++	dir := tb.TempDir()
++	passwd := filepath.Join(dir, "passwd")
++	writeRunUserPasswd(tb, passwd, runID)
++	stash := filepath.Join(dir, "dpkg")
++	if err := os.Mkdir(stash, 0o755); err != nil {
++		tb.Fatal(err)
++	}
++
++	mapped, mapWriter, err := os.Pipe()
++	if err != nil {
++		tb.Fatal(err)
++	}
++	// Closed unread on a failed map, so the waiting stage reads end of file and exits.
++	defer mapWriter.Close()
++	args := append([]string{
++		"-c", rootFarmWaitScript, "lymbin-root-farm", rootFarmMountScript, passwd, stash,
++		filepath.Dir(lymdirs.FarmRAMRootDir), lymdirs.FarmToolchainParent, filepath.Dir(lymdirs.FarmDpkgStatusFile),
++	}, argv...)
++	cmd := exec.Command(shellPath, args...)
++	cmd.Stdin = bytes.NewReader(stdin)
++	cmd.Stderr = stderr
++	cmd.WaitDelay = farmPipeWaitDelay
++	cmd.ExtraFiles = []*os.File{mapped}
++	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true, Cloneflags: syscall.CLONE_NEWUSER | syscall.CLONE_NEWNS}
++	startErr := cmd.Start()
++	mapped.Close()
++	if startErr != nil {
++		tb.Fatalf("lymbin: start %v in a user namespace; the test needs a host that allows an unprivileged one: %v", argv, startErr)
++	}
++	logger.Info("lymbin: started a root-mode farm process", "argv", argv, "pid", cmd.Process.Pid)
++	endFarmOnCleanup(tb, cmd)
++
++	writeIDMap(tb, newuidmapProgram, cmd.Process.Pid, os.Getuid(), uids)
++	writeIDMap(tb, newgidmapProgram, cmd.Process.Pid, os.Getgid(), gids)
++	if _, err := mapWriter.Write([]byte("mapped\n")); err != nil {
++		tb.Fatalf("lymbin: tell the root-mode farm's start script its maps are written: %v", err)
++	}
++	return cmd
++}
++
++// endFarmOnCleanup ends cmd's whole process group at cleanup unless the test waited on cmd, and checks that it exited.
++func endFarmOnCleanup(tb testing.TB, cmd *exec.Cmd) {
+ 	tb.Cleanup(func() {
+ 		if cmd.ProcessState != nil {
+ 			return
+@@ -57,5 +174,102 @@ func StartFarm(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *ex
+ 		}
+ 		logger.Info("lymbin: ended a farm process", "pid", cmd.Process.Pid)
+ 	})
+-	return cmd
++}
++
++// idRange is a subordinate id range: size ids from start.
++type idRange struct {
++	start, size int
++}
++
++// subordinateRanges returns the first subordinate uid and gid ranges the host grants the test's user.
++// It skips the test, naming the cause, when either is missing or the programs that map them are not on PATH.
++func subordinateRanges(tb testing.TB) (uids, gids idRange) {
++	tb.Helper()
++	for _, program := range []string{newuidmapProgram, newgidmapProgram} {
++		if _, err := exec.LookPath(program); err != nil {
++			tb.Skipf("lymbin: a root-mode farm needs %s, which is not on PATH: %v", program, err)
++		}
++	}
++	account, err := user.Current()
++	if err != nil {
++		tb.Fatalf("lymbin: look up the test's user: %v", err)
++	}
++	for _, grant := range []struct {
++		path string
++		into *idRange
++	}{{subuidPath, &uids}, {subgidPath, &gids}} {
++		found, ok, err := readSubordinateRange(grant.path, account.Username, account.Uid)
++		if err != nil {
++			tb.Fatalf("lymbin: read %s: %v", grant.path, err)
++		}
++		if !ok {
++			tb.Skipf("lymbin: a root-mode farm needs a subordinate range for the user %s in %s, which grants none",
++				account.Username, grant.path)
++		}
++		*grant.into = found
++	}
++	return uids, gids
++}
++
++// readSubordinateRange returns the first range of a positive size that the file at path grants the user name or the id.
++// It also reports whether the file grants one.
++// A missing file grants none.
++func readSubordinateRange(path, name, id string) (idRange, bool, error) {
++	data, err := os.ReadFile(path)
++	if os.IsNotExist(err) {
++		return idRange{}, false, nil
++	}
++	if err != nil {
++		return idRange{}, false, err
++	}
++	scanner := bufio.NewScanner(bytes.NewReader(data))
++	for scanner.Scan() {
++		fields := strings.Split(strings.TrimSpace(scanner.Text()), ":")
++		if len(fields) != 3 || (fields[0] != name && fields[0] != id) {
++			continue
++		}
++		start, startErr := strconv.Atoi(fields[1])
++		size, sizeErr := strconv.Atoi(fields[2])
++		if startErr == nil && sizeErr == nil && size > 0 {
++			return idRange{start: start, size: size}, true, nil
++		}
++	}
++	return idRange{}, false, scanner.Err()
++}
++
++// writeRunUserPasswd writes to path a copy of the host's account database that holds the farm's run user.
++// The run user has runID as its uid and gid, in place of any entry of that name the host has.
++// Every user may read the copy, whatever the test's umask.
++func writeRunUserPasswd(tb testing.TB, path string, runID int) {
++	tb.Helper()
++	host, err := os.ReadFile(passwdPath)
++	if err != nil {
++		tb.Fatalf("lymbin: read %s: %v", passwdPath, err)
++	}
++	var copied strings.Builder
++	for line := range strings.Lines(string(host)) {
++		if !strings.HasPrefix(line, lymdirs.FarmRunUserName+":") {
++			copied.WriteString(strings.TrimSuffix(line, "\n") + "\n")
++		}
++	}
++	fmt.Fprintf(&copied, "%s:x:%d:%d::%s:%s\n", lymdirs.FarmRunUserName, runID, runID, lymdirs.FarmRunUserHome, lymdirs.FarmRunUserShell)
++	if err := os.WriteFile(path, []byte(copied.String()), 0o644); err != nil {
++		tb.Fatal(err)
++	}
++	if err := os.Chmod(path, 0o644); err != nil {
++		tb.Fatal(err)
++	}
++}
++
++// writeIDMap runs program, newuidmap or newgidmap, on the user namespace of pid.
++// It maps id 0 there to own, the test's id, and the ids from 1 to the subordinate range.
++func writeIDMap(tb testing.TB, program string, pid, own int, subordinate idRange) {
++	tb.Helper()
++	cmd := exec.Command(program, strconv.Itoa(pid),
++		"0", strconv.Itoa(own), "1",
++		"1", strconv.Itoa(subordinate.start), strconv.Itoa(subordinate.size))
++	logger.Info("lymbin: spawn an id map program", "argv", cmd.Args)
++	if output, err := cmd.CombinedOutput(); err != nil {
++		tb.Fatalf("lymbin: %v: %v\n%s", cmd.Args, err, output)
++	}
+ }
+diff --git a/internal/testkit/lymbin/lymbin.go b/internal/testkit/lymbin/lymbin.go
+index 0df21f122..2876806f6 100644
+--- a/internal/testkit/lymbin/lymbin.go
++++ b/internal/testkit/lymbin/lymbin.go
+@@ -4,10 +4,12 @@
+ // It is exempt from the Testkit Invariant's spawn-import rule, within this bound:
+ // the `go build` of ./cmd/lym and of ./cmd/lymfarm, the built `lym` run under group kill,
+ // and the start of a built `lymfarm` or its start script in an unprivileged user and mount namespace, ended at cleanup.
++// The bound also covers `newuidmap` and `newgidmap` run on such a namespace.
++// They map the user's subordinate ranges, so a `lymfarm` runs there in its root mode.
+ // A test binary builds `lym` at most once.
+ // Without ldflags it skips the build when `gateslot.PrebuiltLymEnv` names a gate-run binary built from the same tree.
+ // Only tagged test files may call it; Test Tier Purity bans the `lymbin.` token elsewhere.
+-// Tier1 test files alone call the farm functions.
++// Test files of tier 1 and above alone call the farm functions.
+ package lymbin
+ 
+ import (
+diff --git a/pattern/PATTERN-test-isolation.md b/pattern/PATTERN-test-isolation.md
+index e690cd9ce..047525714 100644
+--- a/pattern/PATTERN-test-isolation.md
++++ b/pattern/PATTERN-test-isolation.md
+@@ -190,10 +190,13 @@ The kits that hold one, such as `shedfake`, predate it and last until a sweep re
+   - `internal/testkit/lymbin` is exempt from the `os/exec` ban alone.
+     The exemption covers `go build` of `./cmd/lym` and of `./cmd/lymfarm`, running the built `lym` under group kill,
+     and starting a built `lymfarm` or its start script in an unprivileged user and mount namespace, ended at cleanup.
++    It also covers running `newuidmap` and `newgidmap` on such a namespace,
++    which map the user's subordinate uid and gid ranges so a `lymfarm` runs there in its root mode.
+     It builds `lym` at most once per test binary and per ldflags, or returns the binary `gateslot.PrebuiltLymEnv` names.
+     It builds `lymfarm` at most once per test binary.
+     A gate run builds the `lym` binary once for every package of a tagged run.
+-    A test starts a farm server or its start script only through `lymbin.StartFarm`.
++    A test starts a farm server or its start script only through `lymbin.StartFarm`,
++    or a farm server in its root mode through `lymbin.StartRootFarm`.
+     A `farmserve` test may start the runner mode `lymfarm run` from `lymbin.BuildFarm` itself,
+     or through the `runSession` under test, and ends it at cleanup.
+     Banning its import keeps the kit-on-kit exemption from handing another kit a transitive `go build`.
