@@ -1,6 +1,6 @@
 # Finalize gate tier runs never reach the farm
 
-`finalize-tiers-off-farm` · Task · bug, gate, farm, landing · starting · Seed-Child
+`finalize-tiers-off-farm` · Task · bug, gate, farm, landing · starting · Open-Window
 
 ## Seen (2026-12-04, landing gates on main)
 
