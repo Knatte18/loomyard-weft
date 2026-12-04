@@ -432,13 +432,14 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "landing-lock-rerun-waste"
+        "landing-lock-rerun-waste",
+        "finalize-tiers-off-farm"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, operator and landing queue on main)\n\nEleven runs stood at Finalize, each waiting up to 30 minutes for the parent lock while the holder ran its whole finalize verify, about ten minutes a pass.\nThe farm `septim` was connected meanwhile with two slots and often no active run:\nthe listener showed `active_runs: 0` while runs queued on the lock.\nA waiting run does no gate work until it holds the lock, so every failure it carries is found only under the lock.\nThe operator: the farm can help.\n\n## Idea\n\nWhile a run waits for the parent lock, verify its merge with the parent's current head on the farm,\nso the gate under the lock finds most failures already known and fixed:\n\n- A waiting run merges the parent's head into a scratch tree and runs the finalize gate's tiers there, placed on the farm when it has room,\n  and starts its fixer on a failure before it reaches the lock.\n- Under the lock, a run whose pre-verified head still matches the parent's head lands on that result;\n  otherwise the holder's batch gate runs as now.\n- The farm's slot count, now fixed at two per 16 threads by `farmserve.DefaultSlots`, becomes a setting, so the operator can give the farm more parallel tier runs.\n",
       "created": "2026-12-03T19:22:58Z",
-      "revised": "2026-12-03T19:22:58Z",
+      "revised": "2026-12-04T07:19:16Z",
       "released": "2026-12-03T19:23:00Z",
       "profile": "solid",
       "project": "fix-wave"
@@ -565,6 +566,29 @@
       "revised": "2026-12-04T06:51:53Z",
       "released": "2026-12-04T06:51:54Z",
       "profile": "light",
+      "project": "fix-wave"
+    },
+    {
+      "id": 2277,
+      "handle": "T12",
+      "slug": "finalize-tiers-off-farm",
+      "title": "Finalize gate tier runs never reach the farm",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "gate",
+        "farm",
+        "landing"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "farmBar keeps landing verify local with no line; find the bar and log it",
+      "body": "## Seen (2026-12-04, landing gates on main)\n\n`lym gate report` shows every `finalize` gate tier run on Neve and none on Septim, while `darn-write` and `code-burler-fix` tier runs reach the farm.\ntier2 has no `farm: false`, `memory_mb` or `shared_build`, and `beam.gate_host` is unset (auto).\nIn the trace of a whole finalize tier2 run the toolchain probe that `placeTier` runs before the weighing is missing,\nwhile the targeted same-head reruns probe and go to Septim; so `farmBar` (`internal/gatecli/farmroute.go`) bars the whole run.\nNo stays-local line is printed, because the line prints only when `asksForFarm()` is true.\nRuled out: plain worktree, `-overlay`, the tier's config, `gate_host`.\nLeft suspected: `e.inherited`, a gate slot inherited through Finalize's environment.\nEach whole tier2 run takes 4–6 minutes on Neve under the parent lock, once per verify and once per bisection probe.\n\n## Idea\n\n- Find the `farmBar` branch that keeps a Finalize gate's tier runs local, and let them reach the farm when nothing outside the tier bars them.\n- Log the bar's cause at every placement, also under auto, so a stay-local is visible in the gate's trace.\n",
+      "created": "2026-12-04T07:19:16Z",
+      "revised": "2026-12-04T07:19:16Z",
+      "released": "2026-12-03T18:10:12Z",
       "project": "fix-wave"
     }
   ],
