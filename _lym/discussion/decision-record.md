@@ -273,6 +273,13 @@ None.
   - parent-full-motif-task-from-note (class consistency, severity MEDIUM, open in rounds 1, 2)
 <!-- /lym:carry-over Discussion-Review -->
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - stalewalk-board-clean-assertion-narrowed (class consistency, severity MEDIUM, open in rounds 1)
+  - triage-old-record-seen-sets-kept (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1, D2: a hub whose base beam.yaml, a worktree beam.yaml, a machine-local beam.yaml, a board entry's `run_settings` and a run profile hold `true` and `false` reads `halts` and `off` after one walk, and the hub-wide rewrite mails the prime orch once and the local carry once per machine; a second walk changes nothing. Test, at the lowest tier that drives `hubreconcile`'s walk.
