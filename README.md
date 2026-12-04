@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-04 12:47 UTC; every age below is as of then.
+Rendered 2026-12-04 12:48 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -62,10 +62,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 51m<br>27m | farm, gate |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T6 | **Farm gate reports a Go compiler segfault on septim as an ordinary tier1 failure** | [`farm-compiler-crash-as-failure`](design-farm-compiler-crash-as-failure.md) |  | 1h<br>1h | gate, farm |
+| F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 52m<br>27m | farm, gate |
