@@ -23,6 +23,12 @@ Decision: Two calls, one at a time in the foreground: lym gate test --tier 2 --h
 
 Rationale: The operator wants every tier but tier0 tested on Septim; the own-farm tests run there since upkeep-farm-skip-end.
 
+### Added after Discussion (parent, 2026-12-04): Repeat the base call on the farm
+
+Decision: The base call fell back to Neve; septim is connected again. Make the base call once more with --host farm before the change is measured, so both figures come from septim. If either call falls back again, report the hosts beside the figures and make no further call.
+
+Rationale: Times from different hosts do not compare.
+
 ## Constraints
 
 ## Auto-mode assumptions
