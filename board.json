@@ -306,7 +306,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, farm-nuget-test-restore Code-Bouncer round 1, F3)\n\n`farm-nuget-test-restore` changed which packages the hub sends a farm .NET run, so test projects restore offline.\nIts proof, a tier2 `--host farm` run on lym-csharp that restores offline and passes, needs the fixed hub binary in production, which a run cannot provide.\n\n## Idea\n\nOnce production carries the fix, run tier2 `--host farm` on lym-csharp.\nCheck that it restores offline, `Microsoft.TestPlatform.ObjectModel` 17.12.0 included, and passes as a local run does.\nRecord the run in a report, and fix whatever package the hub still leaves out.\n",
-      "status": "running · Record-Write",
+      "status": "running · Darn-Write",
       "created": "2026-12-04T09:23:33Z",
       "revised": "2026-12-04T09:23:33Z",
       "released": "2026-12-04T11:11:58Z",
@@ -384,10 +384,10 @@
     },
     {
       "id": 2297,
-      "handle": "B1",
+      "handle": "T5",
       "slug": "run-agent-whole-tmux-tier-proof",
       "title": "A run can require a whole tier2 farm run that no run agent is allowed to make",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate",
@@ -403,14 +403,15 @@
       "brief": "",
       "body": "Imported from [issue #392](https://github.com/Knatte18/loomyard/issues/392).\n\n## What happened\n\nA code review finding, backed by a decision entry of the run, asked for a whole tier2 run on the farm as proof.\nThe fixer tried `lym gate test --host farm --tier 2 --all`, and it was refused before it started, because a run agent's call of the tmux tier must name a package.\nThe refusal reads:\n\n```\ngate test: a run agent's call of tier2, the tmux tier, names no package, so it would start every tmux test of its scope; way forward: run one test with lym gate test --tier 2 \u003cthe package that holds the test\u003e -- \u003ca filter selecting one test\u003e\n```\n\nThe fixer had to defer the finding, to be closed by the parent or the operator running the tier from a session allowed to, or by ruling that other tests count as the proof.\n\n## Why it is abnormal\n\nThe run records a requirement that no agent of the run is allowed to meet.\nNothing flags this when the decision is recorded or when the review raises the finding, so it surfaces only when the fixer hits the refusal.\nThe refusal's way forward (one filtered test) cannot produce the whole-tier proof, and it names no one to hand the whole run to.\nThe refusal also applies to a call with `--host farm`.\n\n## What to do\n\nPick one or more:\n\n- Let a run agent run the whole tmux tier on the farm when a recorded decision asks for it, if the memory and stray-process reasons for the refusal do not hold there.\n- Have `lym loom decision add` and the review instructions state that a run agent cannot run a whole tmux tier, so no decision or finding asks for it.\n- Make the refusal name the way to get a whole-tier run, such as asking the parent.\n\nProvenance: task `farm-dotnet-on-path`, note `burler-code-r1.md`.\n",
       "created": "2026-12-04T11:12:38Z",
-      "revised": "2026-12-04T11:12:38Z"
+      "revised": "2026-12-04T11:12:38Z",
+      "released": "2026-12-04T11:13:11Z"
     },
     {
       "id": 2298,
-      "handle": "B2",
+      "handle": "T6",
       "slug": "farm-compiler-crash-as-failure",
       "title": "Farm gate reports a Go compiler segfault on septim as an ordinary tier1 failure",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate",
@@ -419,12 +420,15 @@
       "issues": [
         393
       ],
-      "depends_on": [],
+      "depends_on": [
+        "run-agent-whole-tmux-tier-proof"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #393](https://github.com/Knatte18/loomyard/issues/393).\n\n## What happened\n\n`lym gate test --host farm --tier 1 --all`, run once by a review fixer with an installed lym at revision `ca3938339`, ended on the farm machine septim before any test ran.\nThe Go compiler segfaulted while building a test package.\nThe call reported:\n\n```\ngate test: tier1 all host farm:septim wait 0.9s discovered 0 passed 0 failed 0 skipped 0 wall 19.1s exit 1\ngate test: started 0 test binaries in tier1\ngate test: failure report, every failure of this call:\ntier1 (exit 1) on the farm machine septim; repeat it there with --host farm\n  its output:\n    # github.com/Knatte18/loomyard/internal/landingshed [github.com/Knatte18/loomyard/internal/shedengine.test]\n    unexpected fault address 0x0\n    fatal error: fault\n    [signal SIGSEGV: segmentation violation code=0x80 addr=0x0 pc=0x59a15b]\n```\n\nThe top of the compiler's stack:\n\n```\nruntime.sigpanic()\ninternal/stringslite.HasPrefix(...)\nstrings.HasPrefix(...)\ncmd/internal/obj.(*writer).StringTable.func1(...)\ncmd/internal/obj.(*Link).traverseSyms(...)\ncmd/internal/obj.(*writer).StringTable(...)\ncmd/internal/obj.WriteObjFile(...)\ncmd/compile/internal/gc.dumpLinkerObj(...)\n```\n\nThe tier ran with `GOFLAGS=-trimpath -p=16 -timeout=20m -parallel=12`.\nThe cause of the fault (the machine's hardware, its Go toolchain or its build cache) was not investigated.\n\n## Why it is abnormal\n\nA compiler crash is a fault of the farm machine or its toolchain, not of the tree under test.\nThe call reports it as an ordinary tier failure with exit 1 and advises repeating it on the farm, with nothing marking it as infrastructure.\nThe fixer was allowed that one call, so the proof it was meant to give was lost.\n\n## What to do\n\n- Check septim: memory, the Go toolchain and the build cache.\n- Have the farm gate recognise a toolchain crash (`unexpected fault address`, `fatal error: fault` inside `cmd/compile`) and either retry it, on another machine where one is available, or report it as an infrastructure failure distinct from a test or build failure.\n- Record which machine faulted, so repeated faults on one machine are visible.\n\nProvenance: task `farm-dotnet-on-path`, note `burler-code-r1.md`.\n",
       "created": "2026-12-04T11:12:45Z",
-      "revised": "2026-12-04T11:12:45Z"
+      "revised": "2026-12-04T11:13:09Z",
+      "released": "2026-12-04T11:13:12Z"
     }
   ],
   "prime_owner": "neve",
