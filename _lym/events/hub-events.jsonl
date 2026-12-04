@@ -534,3 +534,4 @@
 {"time":"2026-12-04T08:02:07.54038286Z","id":"a7c563fe737c65b9","machine":"neve","actor":"arbiter","slug":"autonomy-levels-rules","kind":"settle","what":"driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-04T08:02:07.58452208Z","id":"9aebca952365b30e","machine":"neve","actor":"arbiter","slug":"autonomy-levels-rules","kind":"settle","what":"driver restep at awaiting of Discussion-Bouncer: arbiter resume","why":""}
 {"time":"2026-12-04T08:02:08.199584608Z","id":"cdeafdbdd26936af","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.tiers.tier2.parallel 8 → 4 in the default layer","why":"load reached 68 on Neve's 12 threads with tier2 at 8 while the landing gate runs locally; loomcli ran 216 s against its 100 s budget"}
+{"time":"2026-12-04T08:02:14.944925106Z","id":"fd72df42b63d01b2","machine":"neve","actor":"ly:orch","slug":"landing-lock-rerun-waste","kind":"settle","what":"resume","why":""}
