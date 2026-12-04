@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "5b7263d0e8876045cd5608ca5c3ec826bacfc05d",
+  "added_decisions": [
+    {
+      "title": "Farm proof of the three .NET farm tests",
+      "digest": "206e887ffcaac8a1467882bcf1bc2cb17c92ac0f69425001bd66590d28f467f7"
+    }
+  ]
+}
