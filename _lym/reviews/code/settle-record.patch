@@ -1,0 +1,173 @@
+diff --git a/internal/gatecli/closing.go b/internal/gatecli/closing.go
+index 9c249cb8e..41dcf021b 100644
+--- a/internal/gatecli/closing.go
++++ b/internal/gatecli/closing.go
+@@ -10,6 +10,7 @@ import (
+ 	"io"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ )
+ 
+@@ -156,6 +157,8 @@ func printNotRunTiers(stderr io.Writer, numbers []int) {
+ // A run that hit a resource shortage twice carries the marker and the way forward of re-running once the load drops.
+ // A run that crashed its test runner twice carries the signal and says that no test failed.
+ // A run the memory guard stopped twice for a memory limit other load filled says it is an infrastructure stop.
++// A run whose output holds a NuGet restore error carries its code and the way forward of a restore.
++// A rerun on the same packages would fail the same way.
+ func failedRunLabel(run tierRun, end runEnd) string {
+ 	switch {
+ 	case end.shortage != "":
+@@ -164,6 +167,13 @@ func failedRunLabel(run tierRun, end runEnd) string {
+ 		return fmt.Sprintf("%s (exit %d, a runner crash, %s, in its run and its rerun with no failing test: the code under test was not judged)", runLabel(run), end.code, end.crash)
+ 	case end.pressureStop:
+ 		return fmt.Sprintf("%s (exit %d, a memory guard kill in its run and its rerun for a memory limit other load filled: an infrastructure stop, not a test failure; way forward: re-run the same command once that load ends)", runLabel(run), end.code)
++	case end.restoreError != "":
++		wayForward := "run dotnet restore on this machine with its package sources reachable, then re-run the same command"
++		if end.restoreOnFarm {
++			wayForward += fmt.Sprintf(", or pass --%s %s if the farm still lacks the package", hostFlag, beamsetting.GateHostLocal)
++		}
++		return fmt.Sprintf("%s (exit %d, a NuGet restore failure, %s: a package source the restore could not reach or a package it lacks, not a resource shortage; way forward: %s)",
++			runLabel(run), end.code, end.restoreError, wayForward)
+ 	}
+ 	return fmt.Sprintf("%s (exit %d)", runLabel(run), end.code)
+ }
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 167286813..d29d66bd8 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -75,7 +75,7 @@
+ // The line is output only and changes no exit code or record.
+ //
+ // A tier run that fails without timing out is rerun once after a delay in three cases.
+-// The first is an output that holds a resource-shortage marker.
++// The first is an output that holds a resource-shortage marker and no NuGet restore error such as `error NU1301`.
+ // The markers are `resource temporarily unavailable`, `failed to create new OS thread` and `cannot fork`.
+ // The second is a run that reports no failing test and exits 128 plus a crash signal number.
+ // That code is what a shell reports when a runtime aborted and crashed its test runner.
+diff --git a/internal/gatecli/farmroute_test.go b/internal/gatecli/farmroute_test.go
+index cf1c391d3..bbbc87b3b 100644
+--- a/internal/gatecli/farmroute_test.go
++++ b/internal/gatecli/farmroute_test.go
+@@ -131,6 +131,11 @@ func TestFarmRerunCause(t *testing.T) {
+ 		{"a slice-pressure stop is rerun", tierResult{slicePressure: true}, "memory limit other load filled", "", true},
+ 		{"an attempt with no verdict is rerun", tierResult{noVerdict: "no result"}, "had no verdict on the farm", "", false},
+ 		{"a failing run holding a shortage marker is rerun", tierResult{record: failed(1), log: []byte("fork: Resource temporarily unavailable\n")}, "resource shortage", "", false},
++		{
++			"a failing run holding a NuGet restore error with a shortage marker's words stands",
++			tierResult{record: failed(1), log: []byte("error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Resource temporarily unavailable (api.nuget.org:443)\n")},
++			"", "", false,
++		},
+ 		{"a timed-out run holding a shortage marker stands", tierResult{record: gateslot.RunRecord{ExitCode: 1, TimedOut: true}, log: []byte("cannot fork\n")}, "", "", false},
+ 		{"a 134 exit with no failing test is rerun as a crash", tierResult{record: failed(134)}, "crashed its test runner", "SIGABRT", false},
+ 		{"a 134 exit with a failing test stands", tierResult{record: gateslot.RunRecord{ExitCode: 134, Failed: 1}}, "", "", false},
+diff --git a/internal/gatecli/restoreerror.go b/internal/gatecli/restoreerror.go
+new file mode 100644
+index 000000000..6e24c2a54
+--- /dev/null
++++ b/internal/gatecli/restoreerror.go
+@@ -0,0 +1,23 @@
++// restoreerror.go recognises the NuGet restore errors in a tier run's output.
++// Such an error ends a .NET run before any test runs, and a rerun on the same packages ends the same way.
++
++package gatecli
++
++import "bytes"
++
++// nugetRestoreErrors are the error lines NuGet prints when a restore cannot reach a package source.
++// They are also those it prints when it cannot find a package or a version it needs.
++// Their text can hold a resource-shortage marker, as NU1301 holds the socket's "Resource temporarily unavailable",
++// but the cause is a package the restore lacks.
++var nugetRestoreErrors = []string{"error NU1100", "error NU1101", "error NU1102", "error NU1103", "error NU1301"}
++
++// nugetRestoreError returns the code of the first NuGet restore error that log holds, such as "NU1301".
++// It returns "" when log holds none.
++func nugetRestoreError(log []byte) string {
++	for _, line := range nugetRestoreErrors {
++		if bytes.Contains(log, []byte(line)) {
++			return line[len("error "):]
++		}
++	}
++	return ""
++}
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index e51f2563e..04d34e839 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -298,6 +298,10 @@ type runEnd struct {
+ 	crash string
+ 	// pressureStop is set when the memory guard stopped the run and its rerun for a memory limit other load filled.
+ 	pressureStop bool
++	// restoreError is the code of the NuGet restore error the run's output holds, such as NU1301; empty otherwise.
++	restoreError string
++	// restoreOnFarm is set when the run that restoreError was read from ran on a farm machine.
++	restoreOnFarm bool
+ 	// log is the log path of the run's record, empty for a run that wrote none.
+ 	log string
+ 	// fallback is why a farm run ran nothing, so the tier still has to run on this machine.
+@@ -814,6 +818,7 @@ func (e *execution) report(run tierRun, result tierResult, wait slotWait) runEnd
+ 	}
+ 	return runEnd{
+ 		code: record.ExitCode, halt: e.ctx.Err() != nil, ran: true, shortage: result.shortage, crash: result.crash, pressureStop: result.pressureStop, log: endLog,
++		restoreError: nugetRestoreError(result.log), restoreOnFarm: record.Host != "",
+ 		budget: budget, budgetOnly: result.budgetOnly, toolSkipped: len(result.toolSkips) > 0,
+ 	}
+ }
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index 543296697..ac9ba16bf 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -633,11 +633,11 @@ func resourceShortage(log []byte) string {
+ 	return ""
+ }
+ 
+-// failedOnShortage returns the resource-shortage marker of a tier run that ran to a failing exit without timing out.
++// failedOnShortage returns the shortage marker of a tier run that failed without timing out or a NuGet restore error.
+ // It returns "" for any other result, a run the process cap or a memory guard stopped included:
+-// its shortage is the runaway's own, which a rerun would only repeat.
++// its shortage is the runaway's own, or its restore's missing package, which a rerun would only repeat.
+ func failedOnShortage(result tierResult) string {
+-	if result.refusal != "" || result.buildFailed || result.record.ExitCode == 0 || result.record.TimedOut || result.processCapped || result.memoryStopped {
++	if result.refusal != "" || result.buildFailed || result.record.ExitCode == 0 || result.record.TimedOut || result.processCapped || result.memoryStopped || nugetRestoreError(result.log) != "" {
+ 		return ""
+ 	}
+ 	return resourceShortage(result.log)
+diff --git a/internal/gatecli/tierrun_test.go b/internal/gatecli/tierrun_test.go
+index 201350a84..2b9502d3a 100644
+--- a/internal/gatecli/tierrun_test.go
++++ b/internal/gatecli/tierrun_test.go
+@@ -46,6 +46,8 @@ func TestRetryTier(t *testing.T) {
+ 	}
+ 	eagain := failed(2, "fork/exec /usr/bin/git: Resource temporarily unavailable\n")
+ 	thread := failed(2, "runtime: failed to create new OS thread (have 12 already; errno=11)\n")
++	nugetUnreachable := failed(1, "/src/App.Tests/App.Tests.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n"+
++		"  Resource temporarily unavailable (api.nuget.org:443)\n")
+ 	abort := 128 + int(syscall.SIGABRT)
+ 	aborted := failed(abort, "Fatal error. Internal CLR error. (0x80131506)\nAborted (core dumped)\n")
+ 	segv := failed(128+int(syscall.SIGSEGV), "Segmentation fault (core dumped)\n")
+@@ -80,6 +82,7 @@ func TestRetryTier(t *testing.T) {
+ 		{name: "ShortageThenPassEndsPassed", attempts: []tierResult{eagain, failed(0, "ok\n")}, wantAttempts: 2, wantAnnounced: shortageAnnounced},
+ 		{name: "ShortageThenOrdinaryFailureCarriesNoShortage", attempts: []tierResult{thread, failed(1, "--- FAIL: TestX\n")}, wantAttempts: 2, wantExit: 1, wantAnnounced: shortageAnnounced},
+ 		{name: "ShortageTwiceCarriesTheMarker", attempts: []tierResult{eagain, thread}, wantAttempts: 2, wantExit: 2, wantShortage: "failed to create new os thread", wantAnnounced: shortageAnnounced},
++		{name: "NuGetRestoreErrorIsNotAShortage", attempts: []tierResult{nugetUnreachable, nugetUnreachable}, wantAttempts: 1, wantExit: 1},
+ 		{name: "ShellForkFailureIsAShortage", attempts: []tierResult{failed(1, "sh: Cannot fork\n"), failed(1, "bash: fork: Cannot fork\n")}, wantAttempts: 2, wantExit: 1, wantShortage: "cannot fork", wantAnnounced: shortageAnnounced},
+ 		{name: "CrashThenPassEndsPassed", attempts: []tierResult{aborted, failed(0, "Passed!  - Failed: 0, Passed: 138, Skipped: 0, Total: 138\n")}, wantAttempts: 2, wantAnnounced: crashAnnounced},
+ 		{name: "CrashTwiceCarriesTheSignal", attempts: []tierResult{aborted, segv}, wantAttempts: 2, wantExit: 128 + int(syscall.SIGSEGV), wantCrash: "SIGSEGV", wantAnnounced: crashAnnounced},
+@@ -744,6 +747,16 @@ func TestFailedRunLabel(t *testing.T) {
+ 			end:  runEnd{code: 1, ran: true, pressureStop: true},
+ 			want: "tier1 (exit 1, a memory guard kill in its run and its rerun for a memory limit other load filled: an infrastructure stop, not a test failure; way forward: re-run the same command once that load ends)",
+ 		},
++		{
++			name: "NuGetRestoreError",
++			end:  runEnd{code: 1, ran: true, restoreError: "NU1301", restoreOnFarm: true},
++			want: "tier1 (exit 1, a NuGet restore failure, NU1301: a package source the restore could not reach or a package it lacks, not a resource shortage; way forward: run dotnet restore on this machine with its package sources reachable, then re-run the same command, or pass --host local if the farm still lacks the package)",
++		},
++		{
++			name: "NuGetRestoreErrorOnThisMachine",
++			end:  runEnd{code: 1, ran: true, restoreError: "NU1301"},
++			want: "tier1 (exit 1, a NuGet restore failure, NU1301: a package source the restore could not reach or a package it lacks, not a resource shortage; way forward: run dotnet restore on this machine with its package sources reachable, then re-run the same command)",
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
