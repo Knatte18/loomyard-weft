@@ -1,0 +1,14 @@
+{
+  "verdict": "hand-on",
+  "reason": "Code-Review round 1 escalated with cause decision. It has no BLOCKING finding, the live gate is not red and every input reads. The fixer's commits already answer the design and consistency findings F2, F3, F4 and F7.\nThree decision findings remain. I settled F5: the task's scope is closed, so the verb takes only a bug entry's \"No test seam\" entry, and I recorded one. The window between proc.StartTied's return and tied.Store can be entered deterministically only through a hook in a production file, and PATTERN-test-only-code rules that out.\nThe board entry and the decision record leave F1 and F6 open, so I ran no circling verb:\n- F1: the Idea asks for whole farm runs as proof, with every failure gone. The after runs still fail gitkit's rundir test and tmuxkit's TestSetEnv, because the farm serves the base lymfarm. The record does not say whether the in-tree farmserve tests can stand in for that proof.\n- F6: the Aim is that everything runs and passes on the farm. The Idea keeps a skip only when the farm cannot remove the difference. A missing dotnet is a difference that farm provisioning, not this diff, could remove, and nothing rules on whose work that is.\nI made no code commit.",
+  "question": "Code-Review round 1 of farm-only-test-failures is awaiting a circling decision on two findings. F5 is settled by the arbiter's \"No test seam\" entry, and F2, F3, F4 and F7 are fixed in commits 02bb43b88, bba234bc6, 9b0034ca9 and 3a63174d8.\n(1) F1: the farm still serves the base lymfarm, so the after runs still fail gitkit TestRunDirectory_HoldsEveryTempFileAndIsGoneAfterTheRun and tmuxkit TestSetEnv in every tier. Do you accept the in-tree farmserve tests (TestRunSettings, TestRunnerMode) plus a post-landing farm run as the proof, which means `lym loom circling accept farm-only-test-failures`? Or must the farm serve this branch's lymfarm and the whole tier0, tier1 and tier2 --host farm runs be redone before landing?\n(2) F6: ten tests skip on the farm with \"dotnet is not on PATH\", and a local run does not skip them. Is installing .NET on the farm this task's work, or does it go to a board note for a new task while this task lands with the named skips?",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add farm-only-test-failures --by arbiter --title \"No test seam for the cancel that races the tied handle's store\" --decision \"…\" --rationale \"…\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-only-test-failures/_lym/shed/farm-only-test-failures/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-only-test-failures/_lym/shed/farm-only-test-failures/arbiter/attempt-1/verdict.yaml",
+  "relaunch": ""
+}
