@@ -1,0 +1,469 @@
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index e678d8146..c6e6969a4 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -11,6 +11,9 @@
+ // A connection fails when the peer sends no frame within the silence bound of farmwire.DefaultTiming.
+ // That bound spans tens of seconds, so a farm that load stalls stays held.
+ // A farm lost less than RedialGrace ago is expected to dial again, and State.Redialing reports so.
++// A listener that started less than FirstDialGrace ago and has held no farm since expects its first dial.
++// A farm server whose earlier listener ended dials the new one within its longest wait between dials.
++// State.AwaitsFirstDial reports so.
+ //
+ // # Provisioning
+ //
+@@ -103,7 +106,7 @@
+ //
+ // # State record
+ //
+-// The listener keeps a state record of its pid, its address and a digest of its token.
++// The listener keeps a state record of its pid, its address, a digest of its token and when it started.
+ // The record also says why the listener could not bind, and holds the connected farm and its last queue report.
+ // The connected farm carries the build id, protocol version, slot count and thread count its Hello names.
+ // It names the last farm refused while another was held,
+diff --git a/internal/farmlisten/run.go b/internal/farmlisten/run.go
+index 05b3a4d76..b2b030ebc 100644
+--- a/internal/farmlisten/run.go
++++ b/internal/farmlisten/run.go
+@@ -78,7 +78,7 @@ func Run(ctx context.Context, opts Options) error {
+ 		return fmt.Errorf("farmlisten: register the listener: %w", err)
+ 	}
+ 
+-	record := State{PID: os.Getpid(), Address: opts.Addr, TokenSHA256: TokenDigest(opts.Token), Farms: []Farm{}}
++	record := State{PID: os.Getpid(), Address: opts.Addr, TokenSHA256: TokenDigest(opts.Token), Started: time.Now().UTC(), Farms: []Farm{}}
+ 	listener, err := net.Listen("tcp", opts.Addr)
+ 	if err != nil {
+ 		cause := fmt.Errorf("farmlisten: cannot listen on %s: %w; way forward: run `lym gate farm pair`, "+
+diff --git a/internal/farmlisten/state.go b/internal/farmlisten/state.go
+index 2f9789d96..aa493231c 100644
+--- a/internal/farmlisten/state.go
++++ b/internal/farmlisten/state.go
+@@ -46,6 +46,8 @@ type State struct {
+ 	Address string `json:"address"`
+ 	// TokenSHA256 is the digest of the token the listener serves, as TokenDigest returns it.
+ 	TokenSHA256 string `json:"token_sha256"`
++	// Started is when the listener started serving, zero in a record of a listener that recorded none.
++	Started time.Time `json:"started,omitzero"`
+ 	// BindCause says why the listener could not bind, with the way forward; empty once it is bound.
+ 	BindCause string `json:"bind_cause,omitempty"`
+ 	// Farms holds the connected farm, and is empty while none is connected.
+@@ -103,6 +105,18 @@ func (s State) Redialing(now time.Time) bool {
+ 	return len(s.Farms) == 0 && s.Lost != nil && now.Sub(s.Lost.At) < RedialGrace
+ }
+ 
++// FirstDialGrace is how long after it started a listener that has held no farm yet expects one to dial it.
++// A farm server whose earlier listener ended dials again within its longest wait between dials,
++// and the grace adds one candidate's dial timeout.
++// A farm server whose pass first waits out an unreachable candidate may dial later than the grace.
++// After the grace the call runs here.
++const FirstDialGrace = farmwire.RedialBackoffCeiling + 15*time.Second
++
++// AwaitsFirstDial reports whether the listener has held no farm since it started, less than FirstDialGrace before now.
++func (s State) AwaitsFirstDial(now time.Time) bool {
++	return len(s.Farms) == 0 && s.Lost == nil && !s.Started.IsZero() && now.Sub(s.Started) < FirstDialGrace
++}
++
+ // RefusedFarm is a farm the listener closed because it already held one.
+ type RefusedFarm struct {
+ 	Machine string    `json:"machine"`
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index dfda68d63..5afe7dd24 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -112,7 +112,7 @@ type Backoff struct {
+ 
+ // DefaultBackoff returns the backoff a server uses outside tests.
+ func DefaultBackoff() Backoff {
+-	return Backoff{First: time.Second, Max: 30 * time.Second}
++	return Backoff{First: time.Second, Max: farmwire.RedialBackoffCeiling}
+ }
+ 
+ // DefaultSlots returns the number of run slots a machine with threads hardware threads offers when its start names none:
+diff --git a/internal/farmwire/heartbeat.go b/internal/farmwire/heartbeat.go
+index a068e6ab6..6e2c22ece 100644
+--- a/internal/farmwire/heartbeat.go
++++ b/internal/farmwire/heartbeat.go
+@@ -1,4 +1,5 @@
+ // heartbeat.go holds a connection's timing: the heartbeat a quiet end sends and the bound on a silent peer.
++// It also holds the ceiling of a farm server's wait between dials.
+ 
+ package farmwire
+ 
+@@ -8,6 +9,10 @@ import (
+ 	"time"
+ )
+ 
++// RedialBackoffCeiling is the longest a farm server waits after a pass in which none of its caller's addresses answered.
++// A listener that starts is so dialled within it by a farm server that dials its address.
++const RedialBackoffCeiling = 30 * time.Second
++
+ // Timing holds the durations of a connection and the function its waits use.
+ type Timing struct {
+ 	// Heartbeat is how long an end that sent nothing waits before it sends a heartbeat.
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 6e32dd922..b26ab8fe9 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -178,6 +178,63 @@ func TestFarmStatusNamesTheHoldOfTheFarmsQueue(t *testing.T) {
+ 	}
+ }
+ 
++// A listener's record is read as the listener wrote it, at a clock the row sets, with a start stamp where a row says so.
++func TestListenerLeaserFarm_ACallThatAsksForTheFarmAwaitsAnExpectedDial(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name        string
++		asksForFarm bool
++		// readAfter is how long after the listener started the reading is taken.
++		readAfter time.Duration
++		// startAgo is how long before the reading a gate call started the farm's server over SSH; 0 means none did.
++		startAgo time.Duration
++		// want is what the error holds, and wantExpected says it wraps errFarmExpected.
++		want         string
++		wantExpected bool
++	}{
++		{"AFreshListenerAwaitsItsFirstDial", true, 0, 0, "the farm listener started at", true},
++		{"ACallThatDoesNotAskForTheFarmFindsNoFarm", false, 0, time.Second, "no farm is connected", false},
++		{"ARecentStartOverSSHIsAwaited", true, farmlisten.FirstDialGrace, time.Second, "a start of the farm's server over SSH began at", true},
++		{"AStartARetryAgoIsNotAwaited", true, farmlisten.FirstDialGrace, farmStartRetry, "no farm is connected", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir, err := lymtemp.MkdirTemp("h")
++			if err != nil {
++				t.Fatal(err)
++			}
++			t.Cleanup(func() {
++				if err := os.RemoveAll(dir); err != nil {
++					t.Errorf("remove the hub directory: %v", err)
++				}
++			})
++			location := &lymcwd.Location{HubPath: filepath.Join(dir, "h")}
++			paths := farmPaths(location)
++			farmkit.StartOnFreePort(t, paths)
++			readAt := time.Now().Add(tt.readAfter)
++			if tt.startAgo != 0 {
++				stamp := farmStartStamp(paths)
++				if err := os.WriteFile(stamp, nil, 0o600); err != nil {
++					t.Fatal(err)
++				}
++				at := readAt.Add(-tt.startAgo)
++				if err := os.Chtimes(stamp, at, at); err != nil {
++					t.Fatal(err)
++				}
++			}
++
++			leaser := listenerLeaser{location: location, asksForFarm: tt.asksForFarm, now: func() time.Time { return readAt }}
++			_, err = leaser.Farm()
++
++			if err == nil || !strings.Contains(err.Error(), tt.want) || errors.Is(err, errFarmExpected) != tt.wantExpected {
++				t.Errorf("Farm() error = %v; want one holding %q that wraps errFarmExpected: %v", err, tt.want, tt.wantExpected)
++			}
++		})
++	}
++}
++
+ func TestFarmStatusOfARecord(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 141391035..dc5a6143e 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -24,6 +24,9 @@ import (
+ // choiceInterval is how often a run that waits for slots weighs the two machines again.
+ const choiceInterval = time.Second
+ 
++// farmExpectBound bounds a run's wait for a farm expected to dial: the longest span in which one is expected.
++const farmExpectBound = max(farmlisten.RedialGrace, farmlisten.FirstDialGrace, farmStartRetry)
++
+ // placement is where a tier run got its slots, or why it got none.
+ type placement struct {
+ 	local *gateslot.Lease
+@@ -68,20 +71,20 @@ func (g machineGrant) granted() bool {
+ }
+ 
+ // placeTier waits for run's slots on the machine expected to finish it first.
+-// It first waits out the redial of a farm that was lost a moment ago.
++// It first waits while a farm is expected to dial the listener, as one lost a moment ago is.
+ // A farm that is no candidate returns its cause with nothing held, so the run waits locally exactly as with no farm.
+ // While it waits it weighs the two machines once each choice period.
+-// A wait on the farm keeps its weighing while the farm redials, and a wait on this machine stays here.
++// A wait on the farm keeps its weighing while a farm is expected to dial, and a wait on this machine stays here.
+ // It moves the wait when the chooser says so, cancelling the request it leaves.
+ // A grant that arrives meanwhile is kept, with the weighing that picked the wait it came from.
+ // A farm that goes down meanwhile leaves the last weighing of both machines as the run's, and a local grant then says so.
+-// A farm request that fails while the farm redials waits out the redial and weighs the two machines again.
++// A farm request that fails while a farm is expected to dial waits for it and weighs the two machines again.
+ // So does one that fails once the farm holds a newer connection than the request was made on.
+ // A farm request that fails otherwise returns its cause.
+ // A cancelled call or a failed local acquire returns the exit code.
+ func (e *execution) placeTier(run tierRun) placement {
+ 	leaser := e.leaser()
+-	view, _, err := e.farmAfterRedial(run, leaser)
++	view, _, err := e.awaitExpectedFarm(run, leaser)
+ 	switch {
+ 	case e.ctx.Err() != nil:
+ 		return placement{code: 1}
+@@ -130,7 +133,7 @@ func (e *execution) placeTier(run tierRun) placement {
+ 			if grant.fromFarm && !grant.granted() && e.ctx.Err() == nil {
+ 				// A farm lost while its request waited is redialing or already holds a newer connection,
+ 				// so the request is made again once the farm is back.
+-				if refreshed, waited, err := e.farmAfterRedial(run, leaser); err == nil && (waited || refreshed.since.After(started)) {
++				if refreshed, waited, err := e.awaitExpectedFarm(run, leaser); err == nil && (waited || refreshed.since.After(started)) {
+ 					view, farmUp, current = refreshed, true, nil
+ 					continue
+ 				}
+@@ -141,31 +144,31 @@ func (e *execution) placeTier(run tierRun) placement {
+ 			switch {
+ 			case err == nil:
+ 				view, farmUp = refreshed, true
+-			case !errors.Is(err, errFarmRedialing) || current.machine != gateslot.MachineFarm:
++			case !errors.Is(err, errFarmExpected) || current.machine != gateslot.MachineFarm:
+ 				farmUp = false
+ 			}
+ 		}
+ 	}
+ }
+ 
+-// farmAfterRedial returns the farm as leaser reads it, first waiting while the farm lost is expected to dial again.
++// awaitExpectedFarm returns the farm as leaser reads it, first waiting while a farm is expected to dial the listener.
+ // Before it waits it prints one line naming run.
+ // It then reads the farm once each choice period.
+-// It stops when the farm is back, its redial is no longer expected or the call is cancelled.
+-// It also stops once farmlisten.RedialGrace has passed, measured on the monotonic clock.
++// It stops when the farm is up, no dial is expected any more or the call is cancelled.
++// It also stops once farmExpectBound has passed, measured on the monotonic clock.
+ // So a wall clock stepped back does not extend the wait.
+ // waited reports whether it waited; a cancelled call returns the context's error.
+-// When the grace passes, it returns the last reading, whose error wraps errFarmRedialing.
+-func (e *execution) farmAfterRedial(run tierRun, leaser farmLeaser) (view farmView, waited bool, err error) {
++// When the bound passes, it returns the last reading, whose error wraps errFarmExpected.
++func (e *execution) awaitExpectedFarm(run tierRun, leaser farmLeaser) (view farmView, waited bool, err error) {
+ 	view, err = leaser.Farm()
+-	if !errors.Is(err, errFarmRedialing) {
++	if !errors.Is(err, errFarmExpected) {
+ 		return view, false, err
+ 	}
+-	printLine(e.request.stderr, fmt.Sprintf("gate test: %s waits up to %s for the farm: %v", tierName(run.number), farmlisten.RedialGrace, err))
+-	deadline := time.Now().Add(farmlisten.RedialGrace)
++	printLine(e.request.stderr, fmt.Sprintf("gate test: %s waits up to %s for the farm: %v", tierName(run.number), farmExpectBound, err))
++	deadline := time.Now().Add(farmExpectBound)
+ 	ticker := time.NewTicker(e.choiceEvery())
+ 	defer ticker.Stop()
+-	for errors.Is(err, errFarmRedialing) && time.Now().Before(deadline) {
++	for errors.Is(err, errFarmExpected) && time.Now().Before(deadline) {
+ 		select {
+ 		case <-e.ctx.Done():
+ 			return farmView{}, true, e.ctx.Err()
+@@ -398,5 +401,5 @@ func (e *execution) leaser() farmLeaser {
+ 	if e.farmLeaser != nil {
+ 		return e.farmLeaser
+ 	}
+-	return listenerLeaser{location: e.location}
++	return listenerLeaser{location: e.location, asksForFarm: e.asksForFarm(), now: time.Now}
+ }
+diff --git a/internal/gatecli/farmchoice_test.go b/internal/gatecli/farmchoice_test.go
+index bfde8d762..59633a17b 100644
+--- a/internal/gatecli/farmchoice_test.go
++++ b/internal/gatecli/farmchoice_test.go
+@@ -1,4 +1,4 @@
+-// farmchoice_test.go covers the modules a farm request carries and the wait for a lost farm's redial.
++// farmchoice_test.go covers the modules a farm request carries and the wait for a farm expected to dial.
+ // It also covers the second request of a tier run whose farm was lost while its request waited.
+ // It covers what a run kept on this machine prints and records.
+ 
+@@ -68,7 +68,7 @@ func redialSignal(t *testing.T) (lineSignal, <-chan struct{}) {
+ 	return lines, back
+ }
+ 
+-func TestFarmAfterRedial(t *testing.T) {
++func TestAwaitExpectedFarm(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tests := []struct {
+@@ -95,16 +95,16 @@ func TestFarmAfterRedial(t *testing.T) {
+ 				case <-back:
+ 					return farmView{machine: "septim"}, nil
+ 				default:
+-					return farmView{}, fmt.Errorf("the connection to the farm on septim was lost: %w", errFarmRedialing)
++					return farmView{}, fmt.Errorf("the connection to the farm on septim was lost: %w", errFarmExpected)
+ 				}
+ 			}}
+ 			e := &execution{ctx: context.Background(), request: testRequest{stderr: lines}, choicePeriod: time.Millisecond}
+ 
+-			view, waited, err := e.farmAfterRedial(tierRun{number: 1}, leaser)
++			view, waited, err := e.awaitExpectedFarm(tierRun{number: 1}, leaser)
+ 
+ 			if waited != tt.wantWaited || view.machine != tt.wantMachine || (err == nil) != (tt.wantErr == "") ||
+ 				(err != nil && !strings.Contains(err.Error(), tt.wantErr)) {
+-				t.Errorf("farmAfterRedial() = farm %q, waited %v, %v; want farm %q, waited %v and an error holding %q",
++				t.Errorf("awaitExpectedFarm() = farm %q, waited %v, %v; want farm %q, waited %v and an error holding %q",
+ 					view.machine, waited, err, tt.wantMachine, tt.wantWaited, tt.wantErr)
+ 			}
+ 		})
+@@ -152,7 +152,7 @@ func TestPlaceTier_FarmRequestLostWithTheFarm(t *testing.T) {
+ 						select {
+ 						case <-back:
+ 						default:
+-							return farmView{}, fmt.Errorf("the connection to the farm on septim was lost: %w", errFarmRedialing)
++							return farmView{}, fmt.Errorf("the connection to the farm on septim was lost: %w", errFarmExpected)
+ 						}
+ 					case newer:
+ 						up.since = askedAt.Add(time.Millisecond)
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index fa688824d..f6676a6ff 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -127,8 +127,15 @@
+ // A barred run prints why only under `--host farm`, a farm `beam.gate_host` or an upkeep call with no `--host`;
+ // each placement is traced and recorded.
+ // A farm the listener lost less than `farmlisten.RedialGrace` ago is expected to dial again, so it is not yet down.
+-// A run that finds it so before it waits, or whose farm request fails while it is so, prints one line.
+-// It then reads the farm once a second until the farm is back or the grace has passed, and only then weighs the machines.
++// A call that asks for the farm also expects a dial in two more cases.
++// It asks for the farm by its `--host`, its `beam.gate_host` or its upkeep key.
++// One is a listener that started less than `farmlisten.FirstDialGrace` ago and has held no farm since:
++// a farm server whose earlier listener ended, as a replaced lym binary ends it, dials the new one within its backoff.
++// The other is a start of the farm's server over SSH that a gate call began less than a minute ago.
++// A call that does not ask for the farm finds no farm in both cases, and its tier runs here at once.
++// A run that finds a dial expected before it waits, or whose farm request fails while one is, prints one line.
++// It then reads the farm once a second until the farm is up or no dial is expected any more.
++// Only then does it weigh the machines.
+ // A farm request that fails once the farm holds a newer connection than the request was made on is made again as well.
+ // While the farm is so, a run waiting on it keeps its weighing and one waiting on this machine stays here.
+ // A run sent to the farm carries the environment the call builds for its tier.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 8841d7f5b..6db042f26 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -45,19 +45,26 @@ type farmView struct {
+ 	since time.Time
+ }
+ 
+-// errFarmRedialing says no farm is connected but the one lost is expected to dial the listener again.
+-var errFarmRedialing = errors.New("the farm is expected to dial again")
++// errFarmExpected says no farm is connected but one is expected to dial the listener soon.
++var errFarmExpected = errors.New("a farm is expected to dial the listener soon")
+ 
+ // listenerLeaser is the farmLeaser of the farm listener of the hub of location.
+ type listenerLeaser struct {
+ 	location *lymcwd.Location
++	// asksForFarm says the call asks for the farm, so it also waits for the dial awaitedDial names.
++	asksForFarm bool
++	// now is the clock the wait cases read.
++	now func() time.Time
+ }
+ 
+ // Farm implements farmLeaser from the listener's state record.
+ // A farm that has sent no queue report yet reads as its slot count with nothing held.
+-// With no farm connected, an error wrapping errFarmRedialing says the farm lost is expected to dial again.
++// With no farm connected, an error wrapping errFarmExpected says a farm is expected to dial the listener soon:
++// the farm lost less than farmlisten.RedialGrace ago, or, for a call that asks for the farm, the one awaitedDial names.
+ func (l listenerLeaser) Farm() (farmView, error) {
+-	record, live, err := readListener(farmPaths(l.location))
++	paths := farmPaths(l.location)
++	record, live, err := readListener(paths)
++	now := l.now()
+ 	switch {
+ 	case err != nil:
+ 		return farmView{}, fmt.Errorf("read the farm listener's state: %w", err)
+@@ -69,10 +76,15 @@ func (l listenerLeaser) Farm() (farmView, error) {
+ 		return farmView{}, errors.New(record.SocketCause)
+ 	case record.Draining:
+ 		return farmView{}, fmt.Errorf("the farm listener is draining: %s", record.DrainCause)
+-	case record.Redialing(time.Now()):
++	case record.Redialing(now):
+ 		return farmView{}, fmt.Errorf("the connection to the farm on %s was lost at %s: %w",
+-			record.Lost.Machine, record.Lost.At.Format(time.RFC3339), errFarmRedialing)
++			record.Lost.Machine, record.Lost.At.Format(time.RFC3339), errFarmExpected)
+ 	case len(record.Farms) == 0:
++		if l.asksForFarm {
++			if awaited := awaitedDial(paths, record, now); awaited != "" {
++				return farmView{}, fmt.Errorf("%s: %w", awaited, errFarmExpected)
++			}
++		}
+ 		return farmView{}, errors.New("no farm is connected to the farm listener")
+ 	}
+ 	farm := record.Farms[0]
+@@ -83,6 +95,22 @@ func (l listenerLeaser) Farm() (farmView, error) {
+ 	return view, nil
+ }
+ 
++// awaitedDial returns why a farm is expected to dial the listener of paths soon, or "" when none is.
++// record is that listener's state.
++// A listener that has held no farm since it started less than farmlisten.FirstDialGrace before now awaits its first dial:
++// a farm server whose earlier listener ended, as a replaced lym binary ends it, dials the new one.
++// A start of the farm's server over SSH less than farmStartRetry before now awaits the server it started.
++// That server dials once its start probe passes, and a start that failed leaves the wait to run out.
++func awaitedDial(paths farmlisten.Paths, record farmlisten.State, now time.Time) string {
++	if record.AwaitsFirstDial(now) {
++		return fmt.Sprintf("the farm listener started at %s, and no farm has dialled it yet", record.Started.Format(time.RFC3339))
++	}
++	if started := lastFarmStart(paths); now.Sub(started) < farmStartRetry {
++		return fmt.Sprintf("a start of the farm's server over SSH began at %s, and no farm has dialled since", started.Format(time.RFC3339))
++	}
++	return ""
++}
++
+ // Request implements farmLeaser over the listener's unix socket.
+ func (l listenerLeaser) Request(ctx context.Context, request farmwire.LeaseRequest) (farmLease, error) {
+ 	lease, err := gateslot.RequestFarmLease(ctx, farmPaths(l.location).Socket, request)
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 495f6b1b9..4f86aa5eb 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -203,7 +203,7 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		}
+ 	}
+ 	var waitHost string
+-	leaser := &recordingLeaser{farmLeaser: listenerLeaser{location: location}, waiting: func() {
++	leaser := &recordingLeaser{farmLeaser: listenerLeaser{location: location, now: time.Now}, waiting: func() {
+ 		waits, err := gateslot.ReadWaits(gateslot.WaitDir(location.AnchorPath()))
+ 		if err != nil || len(waits) != 1 {
+ 			t.Errorf("ReadWaits() while the lease waits = %+v, %v; want one record", waits, err)
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index 3aa86fe09..696e881b9 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -405,6 +405,22 @@ func farmStartDue(record farmlisten.State, live bool, last, now time.Time) bool
+ 	return live && len(record.Farms) == 0 && !record.Draining && !record.Redialing(now) && now.Sub(last) >= farmStartRetry
+ }
+ 
++// farmStartStamp returns the start stamp in the farm directory of paths.
++// Its modification time is when a gate call last started the farm's server.
++func farmStartStamp(paths farmlisten.Paths) string {
++	return filepath.Join(filepath.Dir(paths.Lock), lymdirs.FarmStartStampName)
++}
++
++// lastFarmStart returns when a gate call last started the farm's server of the listener of paths.
++// It returns the zero time when none did.
++func lastFarmStart(paths farmlisten.Paths) time.Time {
++	info, err := os.Stat(farmStartStamp(paths))
++	if err != nil {
++		return time.Time{}
++	}
++	return info.ModTime()
++}
++
+ // startFarmInBackground starts `lym gate farm start` detached when cfg names an SSH destination and farmStartDue holds.
+ // It touches the start stamp first, so the gate calls of the next farmStartRetry start none.
+ // The start's output goes to the start log in the hub's farm directory, emptied first once it passes farmStartLogCap.
+@@ -418,13 +434,9 @@ func startFarmInBackground(location *lymcwd.Location, cfg gateslot.Config) error
+ 		return err
+ 	}
+ 	farmDir := filepath.Dir(paths.Lock)
+-	stamp := filepath.Join(farmDir, lymdirs.FarmStartStampName)
+-	var last time.Time
+-	if info, err := os.Stat(stamp); err == nil {
+-		last = info.ModTime()
+-	}
++	stamp := farmStartStamp(paths)
+ 	now := time.Now()
+-	if !farmStartDue(record, live, last, now) {
++	if !farmStartDue(record, live, lastFarmStart(paths), now) {
+ 		return nil
+ 	}
+ 	if err := os.WriteFile(stamp, nil, 0o600); err != nil {
