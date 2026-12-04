@@ -1,6 +1,6 @@
 # The upkeep gate runs on the farm
 
-`upkeep-on-farm` · Task · enhancement, gate, farm, dobby
+`upkeep-on-farm` · Task · enhancement, gate, farm, dobby · starting · Worktree-Create
 
 ## Seen (2026-12-04)
 

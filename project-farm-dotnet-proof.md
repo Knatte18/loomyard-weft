@@ -38,9 +38,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E3 |  | **A tier2 farm run on lym-csharp restores offline and passes** | [`farm-csharp-offline-proof`](design-farm-csharp-offline-proof.md) |  | 48m<br>48m | farm, dotnet |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T4 | **Gate shells set only the soft core-file limit**<br>• ulimit -c 0 sets the hard limit too, which namespace-root farm servers cannot raise | [`gate-core-limit-soft`](design-gate-core-limit-soft.md) |  | 2h<br>2h | gate, farm |

@@ -314,29 +314,6 @@
       "project": "fix-wave"
     },
     {
-      "id": 2280,
-      "handle": "T4",
-      "slug": "gate-core-limit-soft",
-      "title": "Gate shells set only the soft core-file limit",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "ulimit -c 0 sets the hard limit too, which namespace-root farm servers cannot raise",
-      "body": "## Seen (2026-12-04, farm-rootmode-userns-test)\n\nEvery gate tier shell opens with `ulimit -c 0` (`internal/gaterun/child_unix.go`, `coreDumpsOffPrelude`), which sets the hard core-file limit to 0 as well as the soft one.\nA root-mode farm server started under a gate as user-namespace root then fails its first root-mode step,\n`farmserve: set the core file size to 1: operation not permitted`,\nsince raising a hard rlimit needs CAP_SYS_RESOURCE in the initial user namespace.\nThe user-namespace root-mode test therefore skips under every gate run.\n\n## Idea\n\nThe prelude sets only the soft limit, `ulimit -S -c 0`, so no process the shell starts writes a core dump by default and a child may still raise its own soft limit up to the hard one.\nUpdate the prelude's docs in `gaterun` and `gatecli`, and check that `farmserve`'s `LimitCoreDumps` pipe-helper guard still holds.\n",
-      "status": "done",
-      "created": "2026-12-04T07:34:32Z",
-      "revised": "2026-12-04T07:34:32Z",
-      "released": "2026-12-04T07:34:33Z",
-      "project": "farm-dotnet-proof"
-    },
-    {
       "id": 2282,
       "handle": "T10",
       "slug": "chooser-finalize-local-pick",
@@ -530,6 +507,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04)\n\nThe prime's board tidy runs the upkeep gate (`lym gate test --gate upkeep`) on Neve after landings.\nIts tier1 and tier2 runs load Neve while runs are working there.\n\n## Operator decision (2026-12-04)\n\nThe upkeep checks stay in the board tidy, and they run on the farm, not on Neve.\n\n## Idea\n\nMake the upkeep gate's tiers go to the farm whenever a farm is up, whatever `beam.gate_host` and a tier's `farm: false` say, and on this machine only when no farm is reachable.\nUpkeep tests that start a test farm of their own must still pass when the call itself runs on the farm; any that cannot gets a skip naming why.\nShow it with an upkeep call whose placement names the farm.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-04T09:48:26Z",
       "revised": "2026-12-04T09:48:26Z",
       "released": "2026-12-04T09:48:28Z"
