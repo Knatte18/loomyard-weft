@@ -1,6 +1,6 @@
 # P1 Farm proven on C# code with NuGet packages
 
-Rendered 2026-12-04 07:54 UTC; every age below is as of then.
+Rendered 2026-12-04 07:55 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 18h · Owner `neve`
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **A test farm in root mode through a user namespace** | [`farm-rootmode-userns-test`](design-farm-rootmode-userns-test.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 11h<br>11h | farm, testkit, pattern, dotnet |
+| T5 | **A test farm in root mode through a user namespace** | [`farm-rootmode-userns-test`](design-farm-rootmode-userns-test.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 11h<br>11h | farm, testkit, pattern, dotnet |
 | T8 | **Farm installs the system libraries .NET loads** | [`farm-dotnet-system-libs`](design-farm-dotnet-system-libs.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>1h | farm, dotnet, gate |
 
 ## Layer A (2)
