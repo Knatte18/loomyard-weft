@@ -1,0 +1,10 @@
+docs/dotnet-hub.md
+docs/gate-farm.md
+internal/gatecli/doc.go
+internal/gatecli/farmattempt.go
+internal/gatecli/farmattempt_test.go
+internal/gatecli/farmroute.go
+internal/gatecli/farmroute_integration_linux_test.go
+internal/gatecli/farmroute_test.go
+internal/gateslot/template.yaml
+pattern/PATTERN-gate-slot.md
