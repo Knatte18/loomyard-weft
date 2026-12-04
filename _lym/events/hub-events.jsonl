@@ -669,3 +669,4 @@
 {"time":"2026-12-04T10:08:54.271331078Z","id":"1ff3937e9060a145","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.account auto → A in the worktree layer","why":""}
 {"time":"2026-12-04T10:08:54.271331079Z","id":"d0a4900ce6f4b9ac","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.task_account absent → auto in the worktree layer","why":""}
 {"time":"2026-12-04T10:11:27.369988588Z","id":"bddef5f9e19da00d","machine":"neve","actor":"ly:DOBBY","slug":"farm-build-once-per-call","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-04T10:11:37.201143186Z","id":"356d10d3d9f7f7f5","machine":"neve","actor":"ly:DOBBY","slug":"upkeep-on-farm","kind":"run-start","what":"started the run's first pass","why":""}
