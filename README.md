@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-04 12:52 UTC; every age below is as of then.
+Rendered 2026-12-04 12:55 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,8 +30,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | `draft` **Prove the closed area on a Landlock ABI 9 kernel** | [`area-abi9-proof`](design-area-abi9-proof.md) | darn |  |  |  | 4h<br>4h | reed, process, cli, pattern |
-| T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T11 |  |  | 8d<br>4h | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
+| T11 | `draft` **Prove the closed area on a Landlock ABI 9 kernel** | [`area-abi9-proof`](design-area-abi9-proof.md) | darn |  |  |  | 5h<br>5h | reed, process, cli, pattern |
+| T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T11 |  |  | 8d<br>5h | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
 
 ### Enhancements (1)
 
@@ -47,7 +47,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Two runs at Finalize on one parent verify one after another instead of as one batch**<br>• The parent lock holder verified alone while a run queued 3 s earlier waited for its own verify | [`landing-batch-misses-waiter`](design-landing-batch-misses-waiter.md) | darn · solid | Darn-Write | neve | `B [2]` | 7m<br>7m | landing |
+| T2 | **Two runs at Finalize on one parent verify one after another instead of as one batch**<br>• The parent lock holder verified alone while a run queued 3 s earlier waited for its own verify | [`landing-batch-misses-waiter`](design-landing-batch-misses-waiter.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 11m<br>11m | landing |
 | T3 | **Autonomy levels off, halts and full decided by one settlement table, and triage cadence per beam** | [`autonomy-table`](design-autonomy-table.md)<br>[Sketch](decision-autonomy-table.md) | jacquard · solid | Weave · Weaver | neve | `B [2]` | 4h<br>4h | orch, dobby, config, reconcile, arbiter, loom, shed, cwd, board, reed, slack, batten, testkit, heddle, docs, pattern |
 
 ### Research (2)
@@ -61,4 +61,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 56m<br>31m | farm, gate |
+| F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 59m<br>35m | farm, gate |
