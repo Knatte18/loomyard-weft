@@ -2,6 +2,7 @@
   "fix_scope": "source",
   "target_paths": null,
   "target_id": "d1ff8b0e05e981604081c6ef2cd5e6c2fddb038f",
+  "post_fix_target_id": "d1ff8b0e05e981604081c6ef2cd5e6c2fddb038f",
   "added_decisions": [
     {
       "title": "A judged fixer change may lead a batch",
