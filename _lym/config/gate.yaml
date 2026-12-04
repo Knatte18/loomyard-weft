@@ -35,6 +35,7 @@ tiers:
         timeout_min: 30
         prebuilt_lym: true
         covers: [0, 1]
+        farm: false
     tier3:
         about: llm tests run by hand only
         command: "go test -json {targets} {args}"
