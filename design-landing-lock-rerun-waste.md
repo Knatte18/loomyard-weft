@@ -1,6 +1,6 @@
 # Landing lock: no full rerun on a repeat failure, pattern tests before Finalize
 
-`landing-lock-rerun-waste` · Task · enhancement, landing, gate, pattern · running · Code-Bouncer
+`landing-lock-rerun-waste` · Task · enhancement, landing, gate, pattern · running · Drift-Recheck
 
 ## Seen (2026-12-03, landing queue on main)
 
