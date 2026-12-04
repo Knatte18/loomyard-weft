@@ -1,0 +1,17 @@
+{
+  "slug": "run-agent-whole-tmux-tier-proof",
+  "handle": "T5",
+  "title": "A run can require a whole tier2 farm run that no run agent is allowed to make",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7696a7e0e743cb7158d5205a425f568cb4246a82",
+  "landing_time": "2026-12-04T11:56:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
