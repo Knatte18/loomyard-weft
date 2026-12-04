@@ -2,8 +2,6 @@
 
 `farm-compiler-crash-as-failure` · Task · bug, gate, farm · starting · Worktree-Create
 
-Depends on: [`run-agent-whole-tmux-tier-proof`](design-run-agent-whole-tmux-tier-proof.md)
-
 Imported from [issue #393](https://github.com/Knatte18/loomyard/issues/393).
 
 ## What happened
