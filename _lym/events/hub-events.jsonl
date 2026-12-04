@@ -557,3 +557,4 @@
 {"time":"2026-12-04T08:34:50.209394339Z","id":"8beddc3eaafbe843","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-warm-tree","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T08:35:07.666229065Z","id":"655f5c3f5571b2f5","machine":"neve","actor":"operator","kind":"board-write","what":"changed T7 farm-dotnet-warm-tree: depends_on; removed T8 farm-dotnet-system-libs","why":""}
 {"time":"2026-12-04T08:35:11.886300321Z","id":"489143a425654eab","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-system-libs","kind":"landing","what":"farm-dotnet-system-libs: landed as a13411626278","why":""}
+{"time":"2026-12-04T08:36:40.546813643Z","id":"ae1cf6a6d003daf5","machine":"neve","actor":"ly:orch","slug":"farm-dotnet-warm-tree","kind":"settle","what":"decision add: Measurement calls","why":"The body's condition needs the measurement, and the system-libs fix that makes a farm .NET run possible has just landed."}
