@@ -1,11 +1,11 @@
 {
-  "current_producer": "Ahead-Await",
+  "current_producer": "Drift-Baseline",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Ahead-Await",
-    "last": "Ahead-Check → done",
+    "now": "Drift-Baseline",
+    "last": "Ahead-Await → done",
     "wait": ""
   },
   "history": [
@@ -29,6 +29,13 @@
       "output": "",
       "at": "2026-12-04T10:18:30Z",
       "started_at": "2026-12-04T10:18:30Z"
+    },
+    {
+      "producer": "Ahead-Await",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-04T10:18:32Z",
+      "started_at": "2026-12-04T10:18:32Z"
     }
   ],
   "product": {
