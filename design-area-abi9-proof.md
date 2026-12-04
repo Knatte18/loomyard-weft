@@ -2,8 +2,6 @@
 
 `area-abi9-proof` · Task · feature, reed, process, cli, pattern · draft
 
-Depends on: [`area-seccomp-core`](design-area-seccomp-core.md)
-
 ## Why
 
 `area-seccomp-core` lands without proof that the area holds: Neve ran kernel 7.0 without Landlock ABI 9,

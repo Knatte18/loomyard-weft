@@ -2,8 +2,6 @@
 
 `area-scope-recordings` · Note · enhancement, testkit
 
-Depends on: [`area-seccomp-core`](design-area-seccomp-core.md)
-
 ## Seen (2026-12-01)
 
 `area-creel-identity`'s Code-Review round 1, finding F3: `internal/areaengine/testdata` holds status and cgroup files recorded from the real kernel,
