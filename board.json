@@ -560,7 +560,7 @@
       "isolated": false,
       "brief": "A rebuilt stand-in stays; no note waits on a live session to record it",
       "body": "## Seen (2026-12-04)\n\nAgents keep filing notes that ask to replace a rebuilt or hand-made stand-in with a real recording \"the next time\" a live session shows the case,\nsuch as the removed `usage-limit-corpus-real`, which waited for a Claude session to hit a usage limit by chance.\nSuch a note waits on luck, and the recording it asks for goes stale with the next version of the outside thing.\nThe operator does not want these notes (2026-12-04).\n\n## Decision\n\n- `PATTERN-test-stand-ins` states that a stand-in rebuilt because no real recording was at hand stays as it is, marked as rebuilt with its source.\n  Its kind's `tier3` contract test, which can record it again from a live session, is what replaces it; no note asks for a recording later.\n- The stencils and skills that tell agents to file follow-up notes (writers, fixers, Friction-Reflect, the board tidy agent, landing summaries) say:\n  never file a note whose work is to record a case from a live session, or to replace a rebuilt stand-in with a recording.\n- Find every place an agent is told to file notes and add the rule where agents read it; keep it stated once and referenced elsewhere.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-04T06:51:53Z",
       "revised": "2026-12-04T06:51:53Z",
       "released": "2026-12-04T06:51:54Z",
