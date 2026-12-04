@@ -328,7 +328,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, upkeep-on-farm Code-Bouncer round 1, F1 and F4)\n\n`upkeep-on-farm` keeps an upkeep farm pass whose tests skip for any program `missingToolSkip` matches, with no end condition.\nToday that lets the three .NET upkeep tests that start a test farm of their own skip on the farm for \"dotnet is not on PATH\".\nOnce `farm-dotnet-on-path` puts dotnet on the farm, such a skip would still pass silently.\nThe three tests were also never shown to pass inside a farm run, nor given a skip that names why a test farm cannot start there.\n\n## Idea\n\nTie the standing of a missing-program skip to the toolchains the farm reports, so a skip for a program the farm carries fails the pass.\nNo language is named in code; the list comes from the farm or a config key.\nThen run the three .NET farm tests inside a farm run once: either they pass, or they skip with a reason naming why a nested test farm cannot start on the farm.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-04T10:34:07Z",
       "revised": "2026-12-04T10:34:09Z",
       "released": "2026-12-04T11:12:08Z"
