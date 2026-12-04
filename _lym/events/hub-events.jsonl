@@ -741,3 +741,4 @@
 {"time":"2026-12-04T11:43:02.5267459Z","id":"a762e5355a903d69","machine":"neve","actor":"ly:DOBBY","slug":"gatecli-farm-shared-toolchain","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T11:43:41.744441592Z","id":"bac11c726b627496","machine":"neve","actor":"operator","kind":"board-write","what":"changed T8 gatecli-farm-shared-toolchain: depends_on; removed T4 upkeep-farm-skip-end; removed T1 farm-rootmode-test-apt-lock","why":""}
 {"time":"2026-12-04T11:43:45.085899596Z","id":"fdd5e1c04c0d02ad","machine":"neve","actor":"ly:DOBBY","slug":"upkeep-farm-skip-end","kind":"landing","what":"upkeep-farm-skip-end: landed as 0525929ded1e","why":""}
+{"time":"2026-12-04T11:44:25.5518059Z","id":"c07db9c5febaa633","machine":"neve","actor":"ly:DOBBY","slug":"farm-rootmode-test-apt-lock","kind":"landing","what":"farm-rootmode-test-apt-lock: landed as e23b64b965bd","why":""}
