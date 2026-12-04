@@ -1,0 +1,139 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index fda803f0c..ee9620206 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -163,6 +163,10 @@ an arbiter's hand-on question; a `decision` escalation; a review finding;
+ a hard-cap accept; a landing stop; or a false premise in the entry.
+ Only a design question goes to the operator:
+ what to build, a change of a task's scope, or a choice between designs the board entry leaves open.
++Never record a call, and never rule a finding in scope, that asks a run's agents for a whole run of the tmux tier on a hub under the `go` scoper:
++`lym gate test` refuses a run agent's `--tier` or `--upto` call of that tier that names no package, on the farm too.
++Ask the operator for that run, or name the package's or the one test's run that counts as the proof;
++under `autonomy: full`, always name that narrower run.
+ Under `autonomy: full` no question goes to the operator, and some accepts below are forbidden:
+ `role-autonomy.md` says what takes their place.
+ 
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index d5aa35043..5f051a283 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -55,6 +55,12 @@ Do not flag any of the following as a finding:
+   A finding about what the plan, the decision record or the board entry should have said cannot be satisfied by changing the diff, which is the only thing this segment can fix.
+ - **A missing `ImpactSummary` on any card, or an incomplete `DependsOn`/`Produces` list.**
+   Both belong to `Plan-Review`, which has already passed.
++- **A fix that needs a whole run of the tmux tier.**
++  On a hub under the `go` scoper, `lym gate test` refuses a run agent's `--tier` or `--upto` call of the tier that holds the tmux tests when it names no package, on the farm too.
++  A finding asking for tmux-tier proof names the package to run, or the one test, instead.
++  When the answer key itself asks for that run, raise one finding of class `decision` at severity MEDIUM naming the run.
++  Its fix text tells the fixer to defer the finding to the run's parent,
++  who asks the operator for that run, or files it as a board note and accepts the work as it stands.
+ - **Anything that is not the diff.**
+   The discussion files and the plan directory under `_lym`, and this segment's own round artifacts under `_lym/reviews/code/`, are never the subject of a finding.
+ 
+diff --git a/contracts/stencils/loom/loom-template-arbiter.md b/contracts/stencils/loom/loom-template-arbiter.md
+index 3f77ea025..2c19c95e4 100644
+--- a/contracts/stencils/loom/loom-template-arbiter.md
++++ b/contracts/stencils/loom/loom-template-arbiter.md
+@@ -69,6 +69,10 @@ A run whose description names none leaves you a plain re-launch, a goto or a han
+ When the run's repair verbs include `lym loom decision add`, you settle every call the board entry's design and the decision record's decisions already settle, as the run's parent would, so it never reaches the parent:
+ 
+ - Record each call you make with `lym loom decision add {{.slug}} --by arbiter …`, worded so the run's own agents act on it without you.
++- Record no call, and rule no finding in scope, that asks the run's agents for a whole run of the tmux tier on a hub under the `go` scoper,
++  since `lym gate test` refuses a run agent's `--tier` or `--upto` call of that tier that names no package, on the farm too.
++  When the board entry or the decision record itself asks for that run, hand on;
++  otherwise name the package's or the one test's run that counts as the proof.
+ - When the stop asks for one edit, such as the correction of a false clause in the decision record, record that edit as a decision that names the clause and its exact replacement.
+   That is the one decision edit you make; the edit rules below govern any other.
+ - Anything wider than the edit rules below let you make, such as a change across several cards, you record as a decision for the run's own agents to carry out, and never make yourself.
+diff --git a/internal/gatecli/cli_test.go b/internal/gatecli/cli_test.go
+index 279b9020c..5cf64d954 100644
+--- a/internal/gatecli/cli_test.go
++++ b/internal/gatecli/cli_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -24,14 +25,15 @@ import (
+ // TestTmuxTierRefusal pins one refusal.
+ // Under the go scoper, a run agent's call that lists the tmux tier and names no package target is refused.
+ // A filter alone and a wildcard target name no package.
+-// The refusal names the single-test form as its way forward.
++// A call that asks for the farm is refused alike.
++// The refusal names the single-test form as its way forward, and the parent for a whole run.
+ // An operator's call, a call naming a package, and a call of another tier pass.
+ // So does a call of a tier whose command takes no targets, and any call under another scoper.
+ func TestTmuxTierRefusal(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	const wantRefusal = "gate test: a run agent's call of tier2, the tmux tier, names no package, so it would start every tmux test of its scope; way forward: run one test with lym gate test --tier 2 <the package that holds the test> -- <a filter selecting one test>"
++	const wantRefusal = "gate test: a run agent's call of tier2, the tmux tier, names no package, so it would start every tmux test of its scope, and a run agent's call of this form is refused on this machine and the farm alike; way forward: run one test with lym gate test --tier 2 <the package that holds the test> -- <a filter selecting one test>, and when a whole run of the tier is needed, ask your parent for it"
+ 	goHub := gateslot.Config{Scoper: gateslot.ScoperGo, Tiers: map[string]gateslot.Tier{"tier2": {Command: "go test {test_targets} {args}"}}}
+ 	goHubWholeTier := gateslot.Config{Scoper: gateslot.ScoperGo, Tiers: map[string]gateslot.Tier{"tier2": {Command: "make tmux-tests {args}"}}}
+ 	dotnetHub := gateslot.Config{Scoper: gateslot.ScoperDotnet, Tiers: map[string]gateslot.Tier{"tier2": {Command: "dotnet test {targets} {filter} {args}"}}}
+@@ -45,6 +47,7 @@ func TestTmuxTierRefusal(t *testing.T) {
+ 		{"tier_flag_among_others", goHub, testRequest{runAgent: true, tiers: []int{0, 2}}, wantRefusal},
+ 		{"upto_reaching_the_tier", goHub, testRequest{runAgent: true, upto: 3, uptoGiven: true}, wantRefusal},
+ 		{"all_scope_of_the_tier", goHub, testRequest{runAgent: true, tiers: []int{2}, all: true}, wantRefusal},
++		{"all_scope_of_the_tier_on_the_farm", goHub, testRequest{runAgent: true, tiers: []int{2}, all: true, host: beamsetting.GateHostFarm}, wantRefusal},
+ 		{"package_target", goHub, testRequest{runAgent: true, tiers: []int{2}, targets: []string{"./internal/reedengine"}}, ""},
+ 		{"wildcard_target", goHub, testRequest{runAgent: true, tiers: []int{2}, targets: []string{"./..."}}, wantRefusal},
+ 		{"filter_after_dashes_alone", goHub, testRequest{runAgent: true, tiers: []int{2}, args: []string{"-run", "TestAttach"}}, wantRefusal},
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 823258699..3a6823d5d 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -153,6 +153,8 @@
+ // `--tier` or a reaching `--upto` lists `gateslot.TmuxTier`, that tier's command takes targets,
+ // and the call names no explicit target free of `...`; a filter after `--` alone does not open the call.
+ // The refusal names `lym gate test --tier <n> <package> -- <filter>` as the way forward.
++// For a whole run of the tier it names the agent's parent.
++// `--host farm` does not open the call, since a farm tier run falls back to this machine when the farm cannot take it.
+ // Under any other scoper that tier is an ordinary tier, so a run agent selects one of its tests by a filter alone.
+ // A `--gate` key that lists the tier is not refused, since `gate.yaml` sets its scope.
+ //
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index ed7f2950f..88b39f973 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -390,6 +390,9 @@ func flagShapeRefusal(request testRequest) string {
+ // Only a hub under the go scoper has a tmux tier, gateslot.TmuxTier.
+ // A call that lists it and names no package is refused when the tier's command takes targets,
+ // so that naming one package narrows the call.
++// A call that asks for the farm is refused too: a farm tier run falls back to this machine when the farm cannot take it.
++// The refusal names the parent as the way to a whole run of the tier,
++// so an agent that needs one hands it on instead of stalling.
+ // A tier the hub does not declare is left to planning's refusal.
+ func tmuxTierRefusal(cfg gateslot.Config, request testRequest) string {
+ 	if !request.runAgent || cfg.Scoper != gateslot.ScoperGo || !runsTmuxTier(request) || namesPackage(request) {
+@@ -399,7 +402,7 @@ func tmuxTierRefusal(cfg gateslot.Config, request testRequest) string {
+ 	if err != nil || !gateslot.HoldsTargets(tier.Command) {
+ 		return ""
+ 	}
+-	return fmt.Sprintf("gate test: a run agent's call of tier%d, the tmux tier, names no package, so it would start every tmux test of its scope; way forward: run one test with lym gate test --tier %d <the package that holds the test> -- <a filter selecting one test>", gateslot.TmuxTier, gateslot.TmuxTier)
++	return fmt.Sprintf("gate test: a run agent's call of tier%d, the tmux tier, names no package, so it would start every tmux test of its scope, and a run agent's call of this form is refused on this machine and the farm alike; way forward: run one test with lym gate test --tier %d <the package that holds the test> -- <a filter selecting one test>, and when a whole run of the tier is needed, ask your parent for it", gateslot.TmuxTier, gateslot.TmuxTier)
+ }
+ 
+ // runsTmuxTier reports whether the call's flags list the tmux tier, through --tier or an --upto range that reaches it.
+diff --git a/internal/loomcli/decision.go b/internal/loomcli/decision.go
+index 1bfb99874..7aa82c162 100644
+--- a/internal/loomcli/decision.go
++++ b/internal/loomcli/decision.go
+@@ -2259,6 +2259,13 @@ session (--by operator only) are refused, as is any call while Discussion-Write
+ runs or before a recipe's Record-Write or Record-Seed row has committed the
+ record.
+ 
++Record no call, and rule no finding in scope, that asks the run's agents for a
++whole run of the tmux tier on a hub under the go scoper: "lym gate test"
++refuses a run agent's --tier or --upto call of that tier that names no
++package, on the farm too. Ask the operator for that run, or name the package's
++or the one test's run that counts as the proof; under autonomy full, always
++name that narrower run.
++
+ From the first Code-Review round until Finalize only a bug's "No test seam" or
+ "No bug fixed" entry that changes nothing else is taken: file any other call
+ as a board note, or rule an asked-for finding in with
