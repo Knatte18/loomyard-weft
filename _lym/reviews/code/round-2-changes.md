@@ -1,0 +1,10 @@
+docs/research/README.md
+docs/research/farm-dotnet-live-trial.md
+internal/farmserve/apt_integration_linux_test.go
+internal/farmserve/dial.go
+internal/farmserve/doc.go
+internal/farmwire/doc.go
+internal/farmwire/messages.go
+internal/gatecli/counters.go
+internal/gatecli/failurereport.go
+internal/gatecli/failurereport_test.go
