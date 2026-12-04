@@ -554,3 +554,4 @@
 {"time":"2026-12-04T08:32:48.920185839Z","id":"1b67fa5e43d93b52","machine":"neve","actor":"ly:board-parked-entry:arbiter","slug":"board-parked-entry","kind":"settle","what":"circling continue: Code-Bouncer round 1","why":""}
 {"time":"2026-12-04T08:33:04.790566892Z","id":"24e9410aa9634fd9","machine":"neve","actor":"arbiter","slug":"board-parked-entry","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-04T08:33:04.840889024Z","id":"e820d3ac10469768","machine":"neve","actor":"arbiter","slug":"board-parked-entry","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":""}
+{"time":"2026-12-04T08:34:50.209394339Z","id":"8beddc3eaafbe843","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-warm-tree","kind":"run-start","what":"started the run's first pass","why":""}
