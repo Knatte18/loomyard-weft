@@ -122,3 +122,25 @@ Reads:
 - `internal/areaengine/env.go` lines 1-150: area environment allow list and supervisor-set variables
 - `internal/areaengine/protocol.go` lines 1-100: supervisor verbs, Request and Answer
 - `internal/runproc/end.go` lines 1-540: EndListed, EndProcess and how records' process groups are signalled
+
+## Batch 14-reed-area-boot, attempt 1
+
+Card 14 is committed and the batch gate is green. The new TestArea subtest APaneBootsAKilledServerAgain compiles (go vet)
+but has never run, like the rest of TestArea; treat it as unverified, its "start-server" command-line check above all.
+Two changes in ensureServerAndSessionLocked go beyond the card's text and need a reviewer's eye. With BootArea set, a server
+that answers is never reaped as a sessionless socket holder: the supervisor's server holds no session, so boot-session would
+otherwise reap it and call boot while the supervisor still holds its boot lock. With BootArea set, identityBefore stays empty,
+so a session boot on the supervisor's sessionless server still sources reed.tmux_conf (the server's claim keeps it to once).
+Left open: the zombie-boot retry in that loop still reaps and calls BootArea; reached from inside boot-session it would wait
+on the supervisor's boot lock until the client's 30s deadline and fail.
+hubgeom.ReedGeometry now answers an error when the user's lym config directory does not resolve (Linux only), and scans
+/proc on every call for a hub with no area file; off Linux BootArea is always nil (internal/hubgeom/areaboot.go).
+A gate's cold fixer only reworded a comment in internal/reedengine/doc.go.
+
+Reads:
+- `internal/reedengine/lifecycle.go` lines 340-575: preflightBootHost and ensureServerAndSessionLocked: the stale-socket reap, the spawn closure and the boot loop
+- `internal/reedengine/spawnargv.go`: serverSpawnArgv and serverAnswersLocked
+- `internal/hubgeom/areaboot.go`: areaBoot: which BootArea reed is told, inside the area, outside it and with no area
+- `internal/areaengine/client.go`: Dial, DialInside, Client.Call and its default deadline
+- `internal/areaengine/supervisor.go` lines 70-160: supervisor boot under bootMu, ensureServer and serverAnswers
+- `internal/areacli/area_test.go`: TestArea's rig, pane and probe helpers and its sequential subtests

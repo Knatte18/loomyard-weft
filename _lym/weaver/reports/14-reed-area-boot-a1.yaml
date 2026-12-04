@@ -1,0 +1,29 @@
+status: OK
+head_sha: e5e393a202d85e4efb11bcfea448b9a5d0516d42
+journal: |
+  Card 14 is committed and the batch gate is green. The new TestArea subtest APaneBootsAKilledServerAgain compiles (go vet)
+  but has never run, like the rest of TestArea; treat it as unverified, its "start-server" command-line check above all.
+  Two changes in ensureServerAndSessionLocked go beyond the card's text and need a reviewer's eye. With BootArea set, a server
+  that answers is never reaped as a sessionless socket holder: the supervisor's server holds no session, so boot-session would
+  otherwise reap it and call boot while the supervisor still holds its boot lock. With BootArea set, identityBefore stays empty,
+  so a session boot on the supervisor's sessionless server still sources reed.tmux_conf (the server's claim keeps it to once).
+  Left open: the zombie-boot retry in that loop still reaps and calls BootArea; reached from inside boot-session it would wait
+  on the supervisor's boot lock until the client's 30s deadline and fail.
+  hubgeom.ReedGeometry now answers an error when the user's lym config directory does not resolve (Linux only), and scans
+  /proc on every call for a hub with no area file; off Linux BootArea is always nil (internal/hubgeom/areaboot.go).
+  A gate's cold fixer only reworded a comment in internal/reedengine/doc.go.
+reads:
+  - path: internal/reedengine/lifecycle.go
+    lines: "340-575"
+    holds: "preflightBootHost and ensureServerAndSessionLocked: the stale-socket reap, the spawn closure and the boot loop"
+  - path: internal/reedengine/spawnargv.go
+    holds: "serverSpawnArgv and serverAnswersLocked"
+  - path: internal/hubgeom/areaboot.go
+    holds: "areaBoot: which BootArea reed is told, inside the area, outside it and with no area"
+  - path: internal/areaengine/client.go
+    holds: "Dial, DialInside, Client.Call and its default deadline"
+  - path: internal/areaengine/supervisor.go
+    lines: "70-160"
+    holds: "supervisor boot under bootMu, ensureServer and serverAnswers"
+  - path: internal/areacli/area_test.go
+    holds: "TestArea's rig, pane and probe helpers and its sequential subtests"
