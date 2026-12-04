@@ -2,7 +2,7 @@
 
 `gatecli-farm-shared-toolchain` · Task · enhancement, gate, farm, testkit
 
-Depends on: [`farm-test-apt-lock-denied`](design-farm-test-apt-lock-denied.md)
+Depends on: [`farm-test-apt-lock-denied`](design-farm-test-apt-lock-denied.md), [`farm-rootmode-test-apt-lock`](design-farm-rootmode-test-apt-lock.md)
 
 ## Seen (2026-12-04, gatecli-farm-tests-cost Code-Bouncer round 1, F1)
 
