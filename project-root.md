@@ -21,13 +21,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **A parked entry that lym refuses to release** | [`board-parked-entry`](design-board-parked-entry.md) | darn |  | 1 |  | 4m<br>4m | board, dobby |
-| T15 | **Four tests fail only on a farm landing tier** | [`farm-only-test-failures`](design-farm-only-test-failures.md) | darn |  | 2 |  | 0m<br>0m | farm, gate, testkit |
+| T15 | **Four tests fail only on a farm landing tier** | [`farm-only-test-failures`](design-farm-only-test-failures.md) | darn |  | 2 |  | 1m<br>1m | farm, gate, testkit |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Machine choice keeps whole Finalize tier2 runs off the farm**<br>• Read the new placement records to find why ChooseMachine picks this machine, then fix it | [`chooser-finalize-local-pick`](design-chooser-finalize-local-pick.md) | darn | T12 |  |  | 12m<br>12m | gate, farm |
+| T10 | **Machine choice keeps whole Finalize tier2 runs off the farm**<br>• Read the new placement records to find why ChooseMachine picks this machine, then fix it | [`chooser-finalize-local-pick`](design-chooser-finalize-local-pick.md) | darn | T12 |  |  | 13m<br>13m | gate, farm |
 
 ## Research (2)
 
