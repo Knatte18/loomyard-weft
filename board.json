@@ -483,7 +483,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, farm-shared-build-tier Code-Bouncer round 1, F3)\n\nEvery farm run of a `shared_build` tier runs the whole hub build first, a budget re-run on the farm included (`internal/gatecli/farmroute.go`).\nThe farm keeps no build output between runs, so a gate call that sends two such tiers to the farm builds twice there.\n\n## Idea\n\nKeep the shared build on the farm across the runs of one gate call, so the farm builds once per call and later runs reuse it.\nShow it with a call that sends two `shared_build` tiers to the farm and builds once.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-04T09:26:05Z",
       "revised": "2026-12-04T09:26:05Z",
       "released": "2026-12-04T09:26:07Z",
@@ -507,7 +507,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04)\n\nThe prime's board tidy runs the upkeep gate (`lym gate test --gate upkeep`) on Neve after landings.\nIts tier1 and tier2 runs load Neve while runs are working there.\n\n## Operator decision (2026-12-04)\n\nThe upkeep checks stay in the board tidy, and they run on the farm, not on Neve.\n\n## Idea\n\nMake the upkeep gate's tiers go to the farm whenever a farm is up, whatever `beam.gate_host` and a tier's `farm: false` say, and on this machine only when no farm is reachable.\nUpkeep tests that start a test farm of their own must still pass when the call itself runs on the farm; any that cannot gets a skip naming why.\nShow it with an upkeep call whose placement names the farm.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-04T09:48:26Z",
       "revised": "2026-12-04T09:48:26Z",
       "released": "2026-12-04T09:48:28Z"
