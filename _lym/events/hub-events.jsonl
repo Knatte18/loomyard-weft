@@ -640,3 +640,4 @@
 {"time":"2026-12-04T09:35:10.464483041Z","id":"eaf2e3f8bc22e96f","machine":"neve","actor":"go-rule","slug":"area-seccomp-core","kind":"settle","what":"driver hand-over at blocked of Weave: handed over to a fresh driver","why":""}
 {"time":"2026-12-04T09:38:13.102348385Z","id":"55864260279da755","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #391, #390, #389","why":""}
 {"time":"2026-12-04T09:38:27.241206983Z","id":"4a7c550d495ebd3e","machine":"neve","actor":"ly:intake","handle":"B1","slug":"farm-fixture-test-apt-fail-fast","kind":"intake-import","what":"imported issue #391 as note B1 farm-fixture-test-apt-fail-fast","why":""}
+{"time":"2026-12-04T09:38:31.25754459Z","id":"fa689fe08d7692c8","machine":"neve","actor":"ly:intake","handle":"B2","slug":"farm-dotnet-test-restore-nu1301","kind":"intake-import","what":"imported issue #389 as note B2 farm-dotnet-test-restore-nu1301","why":""}
