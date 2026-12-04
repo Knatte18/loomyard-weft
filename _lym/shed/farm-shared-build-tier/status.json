@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Bouncer",
+  "current_producer": "Drift-Recheck",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Bouncer",
-    "last": "Code-Bouncer → awaiting",
+    "now": "Drift-Recheck",
+    "last": "Code-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -231,6 +230,14 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/farm-shared-build-tier/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-04T09:29:46Z",
       "started_at": "2026-12-04T09:29:25Z"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-shared-build-tier/_lym/reviews/code/round-2-bouncer-ledger.md",
+      "at": "2026-12-04T09:30:41Z",
+      "started_at": "2026-12-04T09:30:41Z",
+      "by": "shed"
     }
   ],
   "product": {

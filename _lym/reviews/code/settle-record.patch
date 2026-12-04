@@ -1,0 +1,814 @@
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index 8aa6a57f4..767634b25 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -65,7 +65,7 @@ and a crashed test host's cause reaches the gate log.
+ A call whose own words hold a results directory or a `trx` logger is refused, since the gate owns them.
+ A tier without `results` keeps counting the console summary and logs no crash cause.
+ 
+-`shared_build: true` makes the tier depend on the hub's `gate.build` step, which lym runs once per call before it,
++`shared_build: true` makes the tier depend on the hub's `gate.build` step, which lym runs once per call on this machine before it, and again as the first command of each run of the tier sent to the farm,
+ so the tier's command carries `--no-build`.
+ A command without `--no-build` builds again inside its own run, since lym does not read the command.
+ 
+@@ -105,6 +105,14 @@ A failed or timed-out build fails every opted-in tier of the call without runnin
+ Each failure names the build's log.
+ The call exits with the build's code, or 1 for a timeout.
+ 
++A `shared_build` tier run sent to the farm runs the build there, as the first command of that run.
++The farm keeps no build output between runs, so each such run builds its own.
++The build runs in its `dir` with the call's own value of each variable the tier's `env` sets and of `GOFLAGS`, then its own `env`,
++and its `gate.build.timeout_min` adds to the tier's bound.
++The run's `wall` holds the build, and a build's timeout or crash reads as the tier's.
++A build that fails there fails that tier run alone.
++A scope that runs only the build keeps it on this machine.
++
+ ## Inert paths
+ 
+ `gate.inert_paths` lists glob patterns of files no test reads:
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 6094f37e8..2bf7aef7f 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -141,6 +141,8 @@ A .NET project with no lock file and no restore result as new as its project fil
+ For a .NET hub the farm also installs the libraries the .NET runtime loads: `libunwind8`, and `libicu-dev`, which brings the release's ICU.
+ A tier whose tests run only on Windows sets `gate.tiers.<tier>.farm: false`, which keeps its runs on the hub's machine.
+ A vstest tier that asks for a TRX results file, or runs more than one invocation, stays on the hub's machine too.
++A `shared_build` tier's run goes to the farm and runs the hub's build there first,
++while a run of the build alone, whose scope selected no test class, stays on the hub's machine.
+ It updates its own server: a farm of another build than the hub's takes the hub's `lymfarm` once its active runs end and the binary's probe passes.
+ 
+ ## Parallel settings on the farm
+diff --git a/docs/overview.md b/docs/overview.md
+index c01a3cb10..58b6a8c2e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1090,7 +1090,8 @@ User-facing modules each get one `lym <module>` namespace:
+   or the largest one once the memory limit lym sits under runs short, and names its package;
+   a tier's `memory_mb` runs its whole command under a kernel memory cap.
+   The `dotnet` scoper narrows a C# hub's computed, `--base` and `--card` scopes to the test projects and classes that name a changed type, rendered into the tier's `{filter}` placeholder (`internal/dotnetimpact`),
+-  and a hub's `build` step runs once per call inside the slots of the first tier that sets `shared_build`, with its own summary line and run record.
++  and a hub's `build` step runs once per call inside the slots of the first tier that sets `shared_build`, with its own summary line and run record,
++  and again on the farm as the first command of each such tier run sent there.
+   `gate.inert_paths` makes a diff of files no test reads run no tier,
+   and a tier with `carry: false` runs whole under every scope form but explicit targets and never carries.
+   `gate.risk` ranks a task's change by the paths it touches:
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 34b7537ac..cfb3a5293 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -244,7 +244,8 @@ and leaves the rest of the report as it was.
+   a second timing after that fix reached dotnet on the farm, which then failed to load libcoreclr.so for want of libunwind-x86_64.so.8, missing on Septim, so still no farm run ran a test;
+   the farm now installs libunwind8 and libicu-dev for a .NET caller,
+   and the gate's report now names a silent farm run's last error line;
+-  a shared build on the farm and the timed farm runs are still open.
++  a shared_build tier now runs on the farm, which runs the hub's build before the tier's commands (farm-shared-build-tier);
++  the timed farm runs are still open.
+ 
+ ## glyph — what Webster forks read
+ 
+diff --git a/docs/research/farm-dotnet-live-trial.md b/docs/research/farm-dotnet-live-trial.md
+index c842308b3..73e44ee02 100644
+--- a/docs/research/farm-dotnet-live-trial.md
++++ b/docs/research/farm-dotnet-live-trial.md
+@@ -12,7 +12,8 @@ outcome: >-
+   a second timing after that fix reached dotnet on the farm, which then failed to load libcoreclr.so for want of libunwind-x86_64.so.8, missing on Septim, so still no farm run ran a test;
+   the farm now installs libunwind8 and libicu-dev for a .NET caller,
+   and the gate's report now names a silent farm run's last error line;
+-  a shared build on the farm and the timed farm runs are still open.
++  a shared_build tier now runs on the farm, which runs the hub's build before the tier's commands (farm-shared-build-tier);
++  the timed farm runs are still open.
+ ```
+ 
+ The first gate tier of a real .NET hub sent to the farm.
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index f1b551e8b..02b1f2c75 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -247,6 +247,7 @@
+ // It then takes the entries the caller sent.
+ // Those hold every variable the gate set.
+ // Any other entry is there only when the caller's session does not hold it unchanged.
++// A command's own sent entries, such as a build step's env, then replace those of the same names.
+ // The attempt's final override set then sets these, so none of them points outside the run:
+ // HOME, the XDG directories under it, TMPDIR, the run marker, the run's slot and the settings of the run's language.
+ // It also sets `farmwire.RunEnv`, by which a test tells that it runs inside a farm run.
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index 37485a9d9..991fa7615 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -95,7 +95,7 @@ func RunRunner(ctx context.Context, opts RunnerOptions) error {
+ 
+ // runRequest runs request in the run directory of opts, holding the run's one slot.
+ // Each command's environment starts from a PATH of the toolchain's directory and the distribution's.
+-// It starts with runShell and runLocale too, then takes the sent entries.
++// It starts with runShell and runLocale too, then takes the sent entries, and then the command's own.
+ // The attempt's final override set then gives it these:
+ // the run's settings, its language's settings, the run marker and the run's slot.
+ // It also appends its language's flags to its GOFLAGS, so neither a sent entry nor the tier's env undoes any of these.
+@@ -152,7 +152,7 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 		commands[i] = gaterun.Command{
+ 			Line: sent.Line,
+ 			Dir:  sent.Dir,
+-			Env:  replaceEnv(baseEnv, request.Env),
++			Env:  replaceEnv(replaceEnv(baseEnv, request.Env), sent.Env),
+ 		}
+ 	}
+ 	attempt := gaterun.Attempt{
+diff --git a/internal/farmserve/runner_integration_linux_test.go b/internal/farmserve/runner_integration_linux_test.go
+index 946aa9031..559f28faf 100644
+--- a/internal/farmserve/runner_integration_linux_test.go
++++ b/internal/farmserve/runner_integration_linux_test.go
+@@ -208,9 +208,12 @@ func TestRunnerMode(t *testing.T) {
+ 		// Its run marker stands in for that of an enclosing run, which the commands process must not carry.
+ 		runner := startRunner(t, bin, runDir, "SESSION_ONLY=1", "LYM_LOG_LEVEL=info", "LYM_GATE_TEST_PID=1")
+ 
+-		output, result := runner.complete(t, runRequestOf(runDir, line,
+-			"HOME=/elsewhere", "GOCACHE=/elsewhere", "LYM_GATE_TEST_PID=1", "SENT_ONLY=kept",
+-			"GOFLAGS=-count=1 -trimpath", "XDG_RUNTIME_DIR=/run/user/1000", "PATH="+sentPath))
++		request := runRequestOf(runDir, line,
++			"HOME=/elsewhere", "GOCACHE=/elsewhere", "LYM_GATE_TEST_PID=1", "SENT_ONLY=kept", "REPLACED=run",
++			"GOFLAGS=-count=1 -trimpath", "XDG_RUNTIME_DIR=/run/user/1000", "PATH="+sentPath)
++		// The command's own entries replace the run's, and the run's settings still win over both.
++		request.Commands[0].Env = []string{"REPLACED=command", "HOME=/command"}
++		output, result := runner.complete(t, request)
+ 
+ 		if result.ExitCode != 0 {
+ 			t.Fatalf("run = exit %d, output %q; want exit 0", result.ExitCode, output)
+@@ -242,6 +245,7 @@ func TestRunnerMode(t *testing.T) {
+ 			"LANG":              "C.UTF-8",
+ 			"LYM_GATE_TEST_PID": vars["PPID"],
+ 			"SENT_ONLY":         "kept",
++			"REPLACED":          "command",
+ 			"PARENT_MARKS":      "0",
+ 		}
+ 		for name, value := range want {
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index 218dd9d2d..8cb65e1d5 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -3,7 +3,7 @@
+ package farmwire
+ 
+ // ProtocolVersion is the version of the protocol past its frozen part.
+-const ProtocolVersion = 7
++const ProtocolVersion = 8
+ 
+ // HandshakeVersion is the version of the frozen part: the handshake, a stored pairing and a handoff.
+ const HandshakeVersion = 1
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index cf3aa3d2f..bf6018d31 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -185,7 +185,7 @@ func TestDecodePairing(t *testing.T) {
+ 			{farmwire.LeaseAnswer{}, []string{
+ 				"run_id", "granted", "slots", "machine", "tree", "refusal", "missing_dependencies", "trees",
+ 			}},
+-			{farmwire.TierCommand{}, []string{"line", "dir"}},
++			{farmwire.TierCommand{}, []string{"line", "dir", "env,omitempty"}},
+ 			{farmwire.RunRequest{}, []string{
+ 				"tier", "commands", "env", "busy_quit_seconds", "memory_quit_bytes", "sample_period_ns", "watching",
+ 				"memory_guarding", "pipe_wait_delay_ns", "timeout_seconds", "grace_seconds", "prebuild",
+diff --git a/internal/farmwire/runmessages.go b/internal/farmwire/runmessages.go
+index 98c4d4df9..f5847a9fc 100644
+--- a/internal/farmwire/runmessages.go
++++ b/internal/farmwire/runmessages.go
+@@ -55,6 +55,8 @@ type TierCommand struct {
+ 	Line string `json:"line"`
+ 	// Dir is the directory the shell runs in.
+ 	Dir string `json:"dir"`
++	// Env holds entries of this command alone, which replace the run's entries of the same names.
++	Env []string `json:"env,omitempty"`
+ }
+ 
+ // RunRequest tells the farm what to run in a leased run, with the bounds the commands run under.
+diff --git a/internal/gatecli/build.go b/internal/gatecli/build.go
+index 1cd3ce9cf..531245ba3 100644
+--- a/internal/gatecli/build.go
++++ b/internal/gatecli/build.go
+@@ -114,6 +114,12 @@ func (e *execution) reportBlocked(run tierRun) runEnd {
+ 	return runEnd{code: e.buildExit, halt: e.ctx.Err() != nil, ran: true, blocked: true}
+ }
+ 
++// buildsFirst reports whether run needs the hub's build before its command:
++// it opts into the build and is no guard or vet step.
++func buildsFirst(run tierRun) bool {
++	return run.tier.SharedBuild && !run.guardStep && !run.vetStep
++}
++
+ // renderBuildEnv returns the build's env as KEY=VALUE entries in key order.
+ func renderBuildEnv(step gateslot.BuildStep) []string {
+ 	keys := make([]string, 0, len(step.Env))
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 167286813..833cf92b0 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -249,7 +249,7 @@
+ //
+ // # Build step
+ //
+-// A hub's `gate.build` declares a shell command, run once per call, that the tiers with `shared_build: true` depend on.
++// A hub's `gate.build` declares a shell command, run once per call here, that `shared_build: true` tiers depend on.
+ // The first such tier in plan order whose run takes slots runs it inside its slots, before its own command.
+ // A call whose opted-in tiers are all carried or empty runs no build; a `carry: false` tier runs it before its command.
+ // A `shared_build` tier with no invocation takes its slots only to run the build,
+@@ -265,6 +265,22 @@
+ // `lym gate report` totals build records apart, in `build_runs` and `build_seconds`.
+ // Bound: a `shared_build` tier whose command lacks `--no-build` builds again inside its own run; lym does not read it.
+ //
++// A `shared_build` tier run sent to the farm runs the build there as its first command.
++// The farm keeps no build output between runs, so each such run builds its own.
++// It runs in the build's `dir` in the farm's tree, with the build's `env` over the run's environment,
++// and the build's `gate.build.timeout_min` adds to the tier's bound.
++// The build also gets the call's own value of each variable the tier's `env` sets and of `GOFLAGS`,
++// so it builds as a local build does, and the build's own `env` wins over them.
++// A variable the call's environment lacks keeps the tier's value, since a sent entry cannot unset it.
++// A build that fails there fails that tier run with the build's exit code; it writes no build record and blocks no tier.
++// The farm's result names no command that ended the run,
++// so a farm build's timeout reads as the tier outliving its summed bound,
++// and a build killed by a crash signal with no failing test reads as a crash of the tier's test runner.
++// Bound: a `shared_build` tier's farm records count the build in their `wall`, while its local records do not,
++// so the machine choice weighs a farm run with its build against a local run without it.
++// A run of the build alone, whose scope selected no test class, stays on this machine.
++// A tier rerun on this machine after its farm attempt runs the call's build first, unless the call already ran it.
++//
+ // # Vet step
+ //
+ // Under the `go` scoper a `--card` scope also plans vet runs, after the listed tiers and before the guard step.
+@@ -497,7 +513,7 @@
+ // A start that fails prints its cause, and the call goes on.
+ // Such a call may send a tier run that takes its own slots, runs no `--copies` and holds no `-overlay` flag to the farm.
+ // Its tier must count with `go-json`, or with `vstest` asking for no TRX file and running one invocation at most.
+-// The tier must set neither `gate.tiers.<tier>.shared_build` nor `gate.tiers.<tier>.memory_mb`.
++// The tier must not set `gate.tiers.<tier>.memory_mb`, and a `shared_build` run of the build alone stays local.
+ // The hub's `gate.scoper` names the language of its farm runs: .NET under `dotnet` and Go under any other.
+ // A tier with `gate.tiers.<tier>.farm: false` stays on this machine unless the call's own `--host` names the farm.
+ // A run on a temp checkout stays local too, as does a call in a plain git worktree of the hub's repository.
+@@ -624,6 +640,7 @@
+ // In that line `wait` is the tier's wait for its gate slots, on the line of a rerun too.
+ // Work done inside the held slots before the tier's command, such as the shared build, is no part of it.
+ // Its `wall` is the run's own time without that wait.
++// A farm run's `wall` holds the build it runs as its first command.
+ // The `lym` prebuild of a `--copies` run is in neither figure, while a run without copies counts it in `wall`.
+ // The verb then writes the run record and log through `gateslot.WriteRunRecord` under `gateslot.RunLogDir`:
+ // the board's gate directory inside a hub, so the records outlive the worktree;
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 7edb6f9c6..f4cd7e9b4 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -156,6 +156,10 @@ func (t worktreeTree) Toolchain(ctx context.Context) (farmwire.Toolchain, error)
+ 
+ // farmRunRequest renders the commands of run against the caller's worktree and builds the request a farm runs them from.
+ // env is the call's environment, and treeDir is the directory on the farm that the worktree is unpacked into.
++// A build with a command runs first, in its dir, and its timeout adds to the tier's.
++// Its env is the call's own value of each variable the tier's env sets and of GOFLAGS, then the build's own env,
++// so it builds as a local build does, which sees neither the tier's env nor its test cache flag.
++// A variable the call's environment lacks keeps the tier's value, since a sent entry cannot unset a variable.
+ // It returns the request and the commands as rendered for the caller, which a run record names.
+ // In the request, a run directory and an env value under the worktree are rewritten under treeDir.
+ // The sent env carries every variable the gate sets for the call, by name, whatever the session holds,
+@@ -164,11 +168,35 @@ func (t worktreeTree) Toolchain(ctx context.Context) (farmwire.Toolchain, error)
+ // No command gets a variable that reaches a user session bus.
+ // A non-empty third result is why the tier must run on this machine, with no request.
+ // The request leaves the exclude patterns to the caller.
+-func farmRunRequest(ctx context.Context, run tierRun, env []string, request testRequest, treeDir string, identity buildvcs.Identity) (farmwire.RunRequest, []string, string) {
++func farmRunRequest(ctx context.Context, run tierRun, env []string, request testRequest, build gateslot.BuildStep, treeDir string, identity buildvcs.Identity) (farmwire.RunRequest, []string, string) {
+ 	commandEnv := tierCommandEnv(run, env, request)
+ 	sentEnv := farmEnv(commandEnv, gateSetEnvNames(run, request), request.sessionEnv, request.root, treeDir)
+ 	var commands []string
+ 	var sent []farmwire.TierCommand
++	if build.Command != "" {
++		dir := resolveRunDir(request.root, build.Dir)
++		farmDir, inside := pathOnFarm(request.root, treeDir, dir)
++		if !inside {
++			return farmwire.RunRequest{}, nil, fmt.Sprintf("the dir %s of the build lies outside the worktree %s", dir, request.root)
++		}
++		names := []string{"GOFLAGS"}
++		for _, entry := range renderTierEnv(run.tier) {
++			name, _, _ := strings.Cut(entry, "=")
++			if !slices.Contains(farmDroppedEnv, name) {
++				names = append(names, name)
++			}
++		}
++		var buildEnv []string
++		for _, entry := range slices.Concat(callEnvEntries(env, names), renderBuildEnv(build)) {
++			name, value, _ := strings.Cut(entry, "=")
++			if farmPath, inside := pathOnFarm(request.root, treeDir, value); inside {
++				entry = name + "=" + farmPath
++			}
++			buildEnv = append(buildEnv, entry)
++		}
++		commands = append(commands, build.Command)
++		sent = append(sent, farmwire.TierCommand{Line: build.Command, Dir: farmDir, Env: buildEnv})
++	}
+ 	for _, invocation := range run.invocations {
+ 		dir := resolveRunDir(request.root, invocation.dir)
+ 		farmDir, inside := pathOnFarm(request.root, treeDir, dir)
+@@ -200,7 +228,7 @@ func farmRunRequest(ctx context.Context, run tierRun, env []string, request test
+ 		Watching:         request.watching,
+ 		MemoryGuarding:   request.memoryGuarding,
+ 		PipeWaitDelay:    request.pipeWaitDelay,
+-		TimeoutSeconds:   wholeSeconds(tierTimeout(run, request)),
++		TimeoutSeconds:   wholeSeconds(farmTimeout(run, request, build)),
+ 		GraceSeconds:     wholeSeconds(request.farmGrace),
+ 		Prebuild:         needsPrebuiltLym(run, request.root),
+ 		PrebuildParallel: run.tier.Parallel,
+@@ -214,6 +242,15 @@ func tierTimeout(run tierRun, request testRequest) time.Duration {
+ 	return time.Duration(run.tier.TimeoutMin) * request.timeoutUnit
+ }
+ 
++// farmTimeout returns the bound on a farm run of run: the tier's timeout, plus build's when build has a command.
++func farmTimeout(run tierRun, request testRequest, build gateslot.BuildStep) time.Duration {
++	timeout := tierTimeout(run, request)
++	if build.Command != "" {
++		timeout += time.Duration(build.TimeoutMin) * request.timeoutUnit
++	}
++	return timeout
++}
++
+ // wholeSeconds returns d in seconds, rounded up, so a short bound never reads as none.
+ func wholeSeconds(d time.Duration) int {
+ 	return int((d + time.Second - 1) / time.Second)
+@@ -274,6 +311,20 @@ func gateSetEnvNames(run tierRun, request testRequest) []string {
+ 	return names
+ }
+ 
++// callEnvEntries returns the last entry of env for each of names that env holds, in the order of names.
++func callEnvEntries(env, names []string) []string {
++	var entries []string
++	for _, name := range names {
++		for i := len(env) - 1; i >= 0; i-- {
++			if key, _, _ := strings.Cut(env[i], "="); key == name {
++				entries = append(entries, env[i])
++				break
++			}
++		}
++	}
++	return entries
++}
++
+ // farmEnv returns env as a farm command gets it.
+ // It sends the last entry of each name in gateSet, whatever session holds.
+ // Of the other entries it leaves out those session holds unchanged.
+@@ -311,7 +362,9 @@ func farmEnv(env, gateSet, session []string, root, treeDir string) []string {
+ 
+ // runFarmAttempt runs run once on the farm under lease, with the worktree that tree sends.
+ // env is the call's environment, and the output goes to out and the result's log as a local run's does.
+-// The attempt is bounded by the tier's timeout, twice request.farmGrace and request.farmSetup.
++// A build with a command runs on the farm before the tier's commands, in the same run.
++// The attempt is bounded by the tier's timeout and the build's.
++// Twice request.farmGrace and request.farmSetup add to that bound.
+ // That bound counts from when the tree has been sent.
+ // A result with fallback set says nothing ran, so the tier can still run on this machine; it carries no record.
+ // A result with refusal set carries no record either, and the tier runs on neither machine.
+@@ -319,7 +372,7 @@ func farmEnv(env, gateSet, session []string, root, treeDir string) []string {
+ // A result with noVerdict set judged no code: the run gave no result in time, ran short of free space,
+ // or the farm could not run it.
+ // The caller releases the lease.
+-func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []string, request testRequest, lease farmLease, tree farmTree) tierResult {
++func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []string, request testRequest, build gateslot.BuildStep, lease farmLease, tree farmTree) tierResult {
+ 	granted := time.Now()
+ 	answer := lease.Answer()
+ 
+@@ -331,7 +384,7 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	if err != nil {
+ 		return tierResult{fallback: err.Error()}
+ 	}
+-	farmRequest, commands, localReason := farmRunRequest(ctx, run, env, request, answer.Tree, identity)
++	farmRequest, commands, localReason := farmRunRequest(ctx, run, env, request, build, answer.Tree, identity)
+ 	if localReason != "" {
+ 		return tierResult{fallback: localReason}
+ 	}
+@@ -393,7 +446,7 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 		logBuffer.WriteString(trimpathNote + "\n")
+ 	}
+ 
+-	timeout := tierTimeout(run, request)
++	timeout := farmTimeout(run, request, build)
+ 	allowance := timeout + 2*request.farmGrace + request.farmSetup
+ 	runCtx, cancel := context.WithCancelCause(ctx)
+ 	defer cancel(nil)
+diff --git a/internal/gatecli/farmattempt_integration_linux_test.go b/internal/gatecli/farmattempt_integration_linux_test.go
+index bf6644412..771d2aaae 100644
+--- a/internal/gatecli/farmattempt_integration_linux_test.go
++++ b/internal/gatecli/farmattempt_integration_linux_test.go
+@@ -326,7 +326,7 @@ func TestRunFarmAttempt(t *testing.T) {
+ 			}
+ 			t.Cleanup(func() { _ = lease.Release() })
+ 
+-			got := runFarmAttempt(ctx, &out, c.run, c.env, c.request, lease, c.tree)
++			got := runFarmAttempt(ctx, &out, c.run, c.env, c.request, gateslot.BuildStep{}, lease, c.tree)
+ 
+ 			tt.check(t, c, got, stderr.String())
+ 		})
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index bcbb6c9ff..6d9edf327 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -6,6 +6,7 @@ package gatecli
+ import (
+ 	"context"
+ 	"path/filepath"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -13,6 +14,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/buildvcs"
+ 	"github.com/Knatte18/loomyard/internal/envconfig"
++	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -54,7 +56,7 @@ func TestFarmRunRequest(t *testing.T) {
+ 		},
+ 	}
+ 
+-	got, commands, reason := farmRunRequest(context.Background(), run, env, request, treeDir, identity)
++	got, commands, reason := farmRunRequest(context.Background(), run, env, request, gateslot.BuildStep{}, treeDir, identity)
+ 
+ 	if reason != "" || len(got.Commands) != 1 || len(commands) != 1 {
+ 		t.Fatalf("farmRunRequest() = %d commands, %q, reason %q; want one command and no reason", len(got.Commands), commands, reason)
+@@ -90,15 +92,28 @@ func TestFarmRunRequest(t *testing.T) {
+ 		live.runsLive = tt.runsLive
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			got, _, _ := farmRunRequest(context.Background(), cached, env, live, treeDir, identity)
++			got, _, _ := farmRunRequest(context.Background(), cached, env, live, gateslot.BuildStep{}, treeDir, identity)
+ 			if len(got.Env) == 0 || got.Env[len(got.Env)-1] != tt.want {
+ 				t.Errorf("farmRunRequest() sent env = %q; want one that ends with %s", got.Env, tt.want)
+ 			}
+ 		})
+ 	}
+ 
++	// A build runs first, in its dir, and its timeout of 3 minutes adds to the tier's 2.
++	// It gets the call's own SHADOW, which the tier's env overrides for the tier's command, and then its own env.
++	build := gateslot.BuildStep{Command: "dotnet build All.sln", Dir: "sln", Env: map[string]string{"OUT": filepath.Join(root, "out")}, TimeoutMin: 3}
++	got, commands, reason = farmRunRequest(context.Background(), run, env, request, build, treeDir, identity)
++	wantCommands := []farmwire.TierCommand{
++		{Line: "dotnet build All.sln", Dir: "/farm/tree/sln", Env: []string{"SHADOW=b", "OUT=/farm/tree/out"}},
++		{Line: "go test './a'", Dir: "/farm/tree/sub"},
++	}
++	if reason != "" || !reflect.DeepEqual(got.Commands, wantCommands) || !slices.Equal(commands, []string{"dotnet build All.sln", "go test './a'"}) || got.TimeoutSeconds != 300 {
++		t.Errorf("farmRunRequest(with a build) = commands %+v, rendered %q, timeout %d s, reason %q; want %+v, timeout 300 s and no reason",
++			got.Commands, commands, got.TimeoutSeconds, reason, wantCommands)
++	}
++
+ 	run.invocations = []invocation{{dir: other}}
+-	got, _, reason = farmRunRequest(context.Background(), run, env, request, treeDir, identity)
++	got, _, reason = farmRunRequest(context.Background(), run, env, request, gateslot.BuildStep{}, treeDir, identity)
+ 	if !strings.Contains(reason, other) || len(got.Commands) != 0 {
+ 		t.Errorf("farmRunRequest(dir outside the worktree) = %d commands, reason %q; want no command and a reason naming %s", len(got.Commands), reason, other)
+ 	}
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index d560a6eed..503b321ab 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -121,7 +121,7 @@ func farmLanguage(scoper string) farmwire.Language {
+ // The tier must count with `go-json`, or with `vstest`.
+ // A vstest tier must ask for no TRX results file, which the farm would keep.
+ // It must also run at most one invocation, since the farm counts the output of every invocation together.
+-// It must have neither the shared build nor a memory cap.
++// It must have no memory cap, and it must run a test: a run of the shared build alone stays local.
+ // A tier kept off the farm goes only when the call's own --host names the farm.
+ // The call's own words must hold no `-overlay` flag, whose file and the files it names are on this machine alone.
+ // Nor may it run on a temp checkout, whose paths its targets name and only this machine holds.
+@@ -152,8 +152,8 @@ func farmBar(cfg gateslot.Config, run tierRun, e *execution) string {
+ 		return tierKeyName(tier, tierResultsLeaf) + " asks for a results file, which the farm would keep"
+ 	case run.tier.Counter == counterVSTest && len(run.invocations) > 1:
+ 		return fmt.Sprintf("the run has %d invocations, and the farm counts the output of every invocation together", len(run.invocations))
+-	case run.tier.SharedBuild:
+-		return tierKeyName(tier, tierSharedBuildLeaf) + " is true, and the shared build runs on this machine alone"
++	case run.buildOnly:
++		return "the run builds only, since its scope selected no test class, and the build alone runs on this machine"
+ 	case run.tier.MemoryMB != 0:
+ 		return tierKeyName(tier, tierMemoryMBLeaf) + " is set, and a tier with a memory cap runs on this machine alone"
+ 	case run.tier.NoFarm && e.request.host != beamsetting.GateHostFarm:
+@@ -248,7 +248,7 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	tree := worktreeTree{
+ 		root: e.request.root, language: language, program: farmlisten.DependencyProgram(language, e.request.goBinary), env: e.env,
+ 	}
+-	result := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, machine, threads), e.env, e.request, lease, tree)
++	result := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, machine, threads), e.env, e.request, e.farmBuild(run), lease, tree)
+ 	if result.fallback != "" {
+ 		return runEnd{fallback: result.fallback}
+ 	}
+@@ -285,7 +285,7 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ // A re-run the farm could not start says why.
+ func (e *execution) rerunOnFarm(lease farmLease, tree farmTree, machine string, threads int) budgetRerunner {
+ 	return func(run tierRun) (tierResult, string) {
+-		again := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, machine, threads), e.env, e.request, lease, tree)
++		again := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, machine, threads), e.env, e.request, e.farmBuild(run), lease, tree)
+ 		if again.fallback != "" {
+ 			return tierResult{}, "it could not run on the farm: " + again.fallback
+ 		}
+@@ -293,6 +293,15 @@ func (e *execution) rerunOnFarm(lease farmLease, tree farmTree, machine string,
+ 	}
+ }
+ 
++// farmBuild returns the build step a farm run of run runs before its commands, and the zero step when it runs none.
++// A run that opts into the hub's build runs it on the farm, since the farm keeps no build output between runs.
++func (e *execution) farmBuild(run tierRun) gateslot.BuildStep {
++	if !buildsFirst(run) {
++		return gateslot.BuildStep{}
++	}
++	return e.cfg.Build
++}
++
+ // farmRerunCause returns why a farm attempt that ended as result is run once more on this machine.
+ // The cause is empty when the result stands.
+ // signal is the crash signal of a runner crash, and pressured says the attempt was a slice-pressure stop.
+@@ -344,6 +353,7 @@ func toolSkipLine(label, host string, exitCode int, skips []toolSkip) string {
+ }
+ 
+ // rerunAfterFarm runs run once on local slots of its own, as the tier's one rerun after a farm attempt.
++// A run that opts into the hub's build first runs the call's build in those slots, unless the call already ran it.
+ // line announces the rerun and opens its log.
+ // signal is the crash signal of the farm attempt, and is empty when that attempt did not crash.
+ // pressured says the farm attempt was a slice-pressure stop.
+@@ -356,13 +366,22 @@ func (e *execution) rerunAfterFarm(run tierRun, wait slotWait, line, signal stri
+ 	defer releaseSlot(lease, e.request.root)
+ 	rerunWait.held = e.slotNow()
+ 
+-	// The listing is taken with the slots held, so files local work wrote during the farm attempt are not the rerun's.
+-	before, listed := e.untrackedFiles(run)
+ 	printLine(e.request.stderr, line)
+ 	if e.request.phase != nil {
+ 		e.request.phase(runPhase{State: phaseRunning, Tier: tierName(run.number)})
+ 	}
+-	retried := e.attempter().attempt(e.ctx, e.out, run, lease.InheritEnv(e.env), e.request, before, listed)
++	env := lease.InheritEnv(e.env)
++	if buildsFirst(run) && !e.buildDone {
++		if result, ok := e.runBuild(run, env); !ok {
++			if result.buildFailed {
++				printLine(e.request.stderr, fmt.Sprintf("gate test: the local rerun of %s did not run, since the build failed; see %s", tierName(run.number), e.buildFailure))
++			}
++			return e.report(run, result, wait)
++		}
++	}
++	// The listing is taken with the slots held, so files local work wrote during the farm attempt are not the rerun's.
++	before, listed := e.untrackedFiles(run)
++	retried := e.attempter().attempt(e.ctx, e.out, run, env, e.request, before, listed)
+ 	retried.record.Rerun = true
+ 	retried.rerunWait = rerunWait
+ 	retried.shortage = failedOnShortage(retried)
+@@ -373,7 +392,7 @@ func (e *execution) rerunAfterFarm(run tierRun, wait slotWait, line, signal stri
+ 	retried.pressureStop = pressured && stoppedOnSlicePressure(retried)
+ 	retried.record.MemoryPressure = stoppedOnSlicePressure(retried)
+ 	retried.log = append([]byte(line+"\n"), retried.log...)
+-	return e.report(run, e.checkBudget(run, retried, e.rerunInSlots(lease.InheritEnv(e.env))), wait)
++	return e.report(run, e.checkBudget(run, retried, e.rerunInSlots(env)), wait)
+ }
+ 
+ // attempter returns the executor that runs the call's local attempts.
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 2b2e95c56..a2ba51efa 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -109,7 +109,25 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 		farmDisabled bool
+ 		// silent says stderr holds no line on why the run stays off the farm.
+ 		silent bool
++		// build returns the hub's build command for the prime worktree, and makes the tier opt into the build; nil sets none.
++		build func(prime string) string
++		// wantBuildBlock says the local rerun's build fails and blocks the tier's rerun.
++		wantBuildBlock bool
+ 	}{
++		{
++			name: "a rerun of a shared-build tier builds locally before it runs", piece: func(*testing.T, *farmRig) string { return "exit 134" },
++			build: func(prime string) string {
++				return `if [ "$(pwd -P)" = "$(cd '` + prime + `' && pwd -P)" ]; then touch build-marker; fi`
++			},
++			wantLine: "crashed its test runner on the farm", wantLocal: 1, wantRecords: []string{"failed", "passed", "failed"}, wantCrash: "SIGABRT",
++		},
++		{
++			name: "a rerun of a shared-build tier whose local build fails runs no command", piece: func(*testing.T, *farmRig) string { return "exit 134" },
++			build: func(prime string) string {
++				return `[ "$(pwd -P)" != "$(cd '` + prime + `' && pwd -P)" ]`
++			},
++			wantLine: "the local rerun of tier6 did not run, since the build failed", wantLocal: 0, wantRecords: []string{"failed", "failed", "failed"}, wantBuildBlock: true,
++		},
+ 		{
+ 			name: "a tier kept off the farm under a farm host says why", noFarm: true, noFarmTier: true, placeOn: beamsetting.GateHostFarm,
+ 			wantLine: "runs on this machine, not the farm: gate.tiers.tier6.farm is false", wantLocal: 1, wantRecords: []string{"passed"},
+@@ -231,10 +249,13 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 				exe.budget = newBudgetPolicy(gateslot.Config{PackageBudgetSec: 1}, exe.request)
+ 				exe.touched = map[string]bool{filepath.Join(rig.prime, "pkg"): true}
+ 			}
++			if tt.build != nil {
++				exe.cfg.Build = gateslot.BuildStep{Command: tt.build(rig.prime), TimeoutMin: 1}
++			}
+ 			slots := max(tt.slots, 1)
+ 			run := tierRun{
+ 				number:      6,
+-				tier:        gateslot.Tier{Command: piece + "; : {targets}", TimeoutMin: 1, Counter: counterGoJSON, Slots: slots, NoFarm: tt.noFarmTier},
++				tier:        gateslot.Tier{Command: piece + "; : {targets}", TimeoutMin: 1, Counter: counterGoJSON, Slots: slots, NoFarm: tt.noFarmTier, SharedBuild: tt.build != nil},
+ 				invocations: []invocation{{targets: []string{"./pkg"}}},
+ 			}
+ 
+@@ -272,7 +293,7 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 			if starts != 1 || !slices.Equal(ended, []string{tt.wantRecords[len(tt.wantRecords)-1]}) {
+ 				t.Errorf("observer heard %d starts and the ends %q; want one start and the last record's end", starts, ended)
+ 			}
+-			if tt.wantLocal == 0 {
++			if tt.wantLocal == 0 && !tt.wantBuildBlock {
+ 				if want := []string{"slots tier6 " + rig.machine, "running tier6"}; !slices.Equal(phases, want) {
+ 					t.Errorf("phases = %q; want %q; stderr %s", phases, want, stderr.String())
+ 				}
+@@ -298,6 +319,20 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 					t.Errorf("record %d = %+v; want outcome %s with no failed test", i, record, tt.wantRecords[i])
+ 				}
+ 			}
++			if tt.build != nil {
++				// The farm attempt's own build ran in the farm's tree, so the build record is the rerun's, before its record.
++				if !records[1].Build || records[1].Host != "" {
++					t.Errorf("record 1 = %+v; want the local build's record, written before the rerun", records[1])
++				}
++				_, markerErr := os.Stat(filepath.Join(rig.prime, "build-marker"))
++				if tt.wantBuildBlock {
++					if records[2].BlockedBy == "" || records[2].BlockedBy != exe.buildFailure {
++						t.Errorf("record 2 = %+v; want it blocked by the build's log %q", records[2], exe.buildFailure)
++					}
++				} else if markerErr != nil || records[2].BlockedBy != "" || !records[2].Rerun {
++					t.Errorf("marker error %v, record 2 = %+v; want the build to have run in %s before the rerun", markerErr, records[2], rig.prime)
++				}
++			}
+ 			if len(records) == 2 {
+ 				if records[0].Host != rig.machine || records[0].RunnerCrash != tt.wantCrash || !records[1].Rerun || records[1].RunnerCrash != tt.wantCrash {
+ 					t.Errorf("records = %+v; want the farm's on %s and a rerun, with runner crash %q; stderr %s", records, rig.machine, tt.wantCrash, stderr.String())
+diff --git a/internal/gatecli/farmroute_test.go b/internal/gatecli/farmroute_test.go
+index cf1c391d3..5e17edfb3 100644
+--- a/internal/gatecli/farmroute_test.go
++++ b/internal/gatecli/farmroute_test.go
+@@ -33,46 +33,49 @@ func TestFarmBar(t *testing.T) {
+ 		tier  gateslot.Tier
+ 		// invocations is the number of invocations the tier run has.
+ 		invocations int
+-		host        string
+-		hostFlag    string
+-		want        string
++		// buildOnly says the run builds only, since its scope selected no test class.
++		buildOnly bool
++		host      string
++		hostFlag  string
++		want      string
+ 	}{
+-		{"a go-json tier goes", on, nil, "", false, goJSON, 1, "", "", ""},
+-		{"a hub with the farm off stays local", gateslot.FarmConfig{Listen: "127.0.0.1:1"}, nil, "", false, goJSON, 1, "", farmHost, "gate.farm.enabled is false"},
+-		{"a machine with no listen address stays local", gateslot.FarmConfig{Enabled: true}, nil, "", false, goJSON, 1, "", farmHost, "gate.farm.listen is empty"},
+-		{"an overlay flag with its file stays local", on, []string{"-overlay=/tmp/overlay.json", "-run=^(TestA)$"}, "", false, goJSON, 1, "", "",
++		{"a go-json tier goes", on, nil, "", false, goJSON, 1, false, "", "", ""},
++		{"a hub with the farm off stays local", gateslot.FarmConfig{Listen: "127.0.0.1:1"}, nil, "", false, goJSON, 1, false, "", farmHost, "gate.farm.enabled is false"},
++		{"a machine with no listen address stays local", gateslot.FarmConfig{Enabled: true}, nil, "", false, goJSON, 1, false, "", farmHost, "gate.farm.listen is empty"},
++		{"an overlay flag with its file stays local", on, []string{"-overlay=/tmp/overlay.json", "-run=^(TestA)$"}, "", false, goJSON, 1, false, "", "",
+ 			"the call holds an -overlay flag, whose files are on this machine alone"},
+-		{"an overlay flag spelled apart from its file stays local", on, []string{"--overlay", "/tmp/overlay.json"}, "", false, goJSON, 1, "", "",
++		{"an overlay flag spelled apart from its file stays local", on, []string{"--overlay", "/tmp/overlay.json"}, "", false, goJSON, 1, false, "", "",
+ 			"the call holds an -overlay flag, whose files are on this machine alone"},
+-		{"a run on a temp checkout stays local", on, nil, "/tmp/checkout", false, goJSON, 1, "", "", "the call runs on a temp checkout, which only this machine holds"},
+-		{"a call in a plain worktree stays local", on, nil, "", true, goJSON, 1, "", "",
++		{"a run on a temp checkout stays local", on, nil, "/tmp/checkout", false, goJSON, 1, false, "", "", "the call runs on a temp checkout, which only this machine holds"},
++		{"a call in a plain worktree stays local", on, nil, "", true, goJSON, 1, false, "", "",
+ 			"the call runs in a plain git worktree of the hub's repository, whose tier runs stay on this machine"},
+-		{"a vstest tier with no results file goes", on, nil, "", false, gateslot.Tier{Counter: counterVSTest}, 1, "", "", ""},
+-		{"a vstest tier with two invocations stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest}, 2, "", "",
++		{"a vstest tier with no results file goes", on, nil, "", false, gateslot.Tier{Counter: counterVSTest}, 1, false, "", "", ""},
++		{"a vstest tier with two invocations stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest}, 2, false, "", "",
+ 			"the run has 2 invocations, and the farm counts the output of every invocation together"},
+-		{"a go-json tier with two invocations goes", on, nil, "", false, goJSON, 2, "", "", ""},
+-		{"a vstest tier with a TRX results file stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, Results: gateslot.ResultsTRX}, 1, "", "",
++		{"a go-json tier with two invocations goes", on, nil, "", false, goJSON, 2, false, "", "", ""},
++		{"a vstest tier with a TRX results file stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, Results: gateslot.ResultsTRX}, 1, false, "", "",
+ 			"gate.tiers.tier0.results asks for a results file, which the farm would keep"},
+-		{"a shared-build tier stays local when the call's --host names the farm", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, SharedBuild: true}, 1, farmHost, farmHost,
+-			"gate.tiers.tier0.shared_build is true, and the shared build runs on this machine alone"},
+-		{"a tier with a memory cap stays local", on, nil, "", false, gateslot.Tier{Counter: counterGoJSON, MemoryMB: 512}, 1, "", "",
++		{"a shared-build tier goes", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, SharedBuild: true}, 1, false, "", "", ""},
++		{"a shared-build run of the build alone stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, SharedBuild: true}, 0, true, "", "",
++			"the run builds only, since its scope selected no test class, and the build alone runs on this machine"},
++		{"a tier with a memory cap stays local", on, nil, "", false, gateslot.Tier{Counter: counterGoJSON, MemoryMB: 512}, 1, false, "", "",
+ 			"gate.tiers.tier0.memory_mb is set, and a tier with a memory cap runs on this machine alone"},
+-		{"a call whose host is local stays local", on, nil, "", false, goJSON, 1, beamsetting.GateHostLocal, "", "the call's host is local"},
+-		{"a call whose host is farm goes", on, nil, "", false, goJSON, 1, farmHost, "", ""},
+-		{"a tier kept off the farm stays local", on, nil, "", false, noFarm, 1, beamsetting.GateHostAuto, "", "gate.tiers.tier0.farm is false, which only the call's own --host farm overrides"},
+-		{"a tier kept off the farm stays local when the setting names the farm", on, nil, "", false, noFarm, 1, farmHost, "",
++		{"a call whose host is local stays local", on, nil, "", false, goJSON, 1, false, beamsetting.GateHostLocal, "", "the call's host is local"},
++		{"a call whose host is farm goes", on, nil, "", false, goJSON, 1, false, farmHost, "", ""},
++		{"a tier kept off the farm stays local", on, nil, "", false, noFarm, 1, false, beamsetting.GateHostAuto, "", "gate.tiers.tier0.farm is false, which only the call's own --host farm overrides"},
++		{"a tier kept off the farm stays local when the setting names the farm", on, nil, "", false, noFarm, 1, false, farmHost, "",
+ 			"gate.tiers.tier0.farm is false, which only the call's own --host farm overrides"},
+-		{"a tier kept off the farm goes when the call's --host names the farm", on, nil, "", false, noFarm, 1, farmHost, farmHost, ""},
++		{"a tier kept off the farm goes when the call's --host names the farm", on, nil, "", false, noFarm, 1, false, farmHost, farmHost, ""},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			exe := &execution{pool: &gateslot.Pool{}, plain: tt.plain, placeOn: tt.host, request: testRequest{args: tt.args, checkoutRoot: tt.checkout, host: tt.hostFlag}}
+-			run := tierRun{tier: tt.tier, invocations: make([]invocation, tt.invocations)}
++			run := tierRun{tier: tt.tier, invocations: make([]invocation, tt.invocations), buildOnly: tt.buildOnly}
+ 
+ 			if got := farmBar(gateslot.Config{Farm: tt.farm}, run, exe); got != tt.want {
+-				t.Errorf("farmBar(args %q, plain %t, tier %+v, %d invocations, host %q, --host %q) = %q; want %q",
+-					tt.args, tt.plain, tt.tier, tt.invocations, tt.host, tt.hostFlag, got, tt.want)
++				t.Errorf("farmBar(args %q, plain %t, tier %+v, %d invocations, build only %t, host %q, --host %q) = %q; want %q",
++					tt.args, tt.plain, tt.tier, tt.invocations, tt.buildOnly, tt.host, tt.hostFlag, got, tt.want)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 3387023ee..c60065787 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -427,6 +427,10 @@ func (r *farmRig) stayLocalWithoutAFarm(t *testing.T) {
+ 	if out := r.mustGate(t, 0, "--tier", "6"); !strings.Contains(out, "not the farm") {
+ 		t.Fatalf("gate test with both keys set = %s; want a line saying it did not go to the farm", out)
+ 	}
++	// A shared-build tier may go to the farm too, and once it cannot it runs the build here before its command.
++	if out := r.mustGate(t, 0, "--tier", "5"); !strings.Contains(out, "tier5 runs on this machine, not the farm") || !strings.Contains(out, "build before tier5") {
++		t.Errorf("gate test of a shared-build tier with no farm = %s; want a line saying it did not go to the farm and a local build before it", out)
++	}
+ 	slot, err := hubgeom.GateSlots(r.hub.Location).Acquire(context.Background(), gateslot.Holder{Worktree: r.prime, Site: "parent"})
+ 	if err != nil {
+ 		t.Fatal(err)
+@@ -438,7 +442,6 @@ func (r *farmRig) stayLocalWithoutAFarm(t *testing.T) {
+ 		args []string
+ 	}{
+ 		{"inherited slot", slot.InheritEnv(callEnv()), []string{"--tier", "6"}},
+-		{"shared build", callEnv(), []string{"--tier", "5"}},
+ 		// With no user bus the cap needs no scope of the user manager.
+ 		{"memory cap", callEnv("XDG_RUNTIME_DIR=", "DBUS_SESSION_BUS_ADDRESS="), []string{"--tier", "4"}},
+ 		{"copies", callEnv(), []string{"--gate", "batch", "--copies", "1", "./pkg"}},
+diff --git a/internal/gatecli/keynames.go b/internal/gatecli/keynames.go
+index 39b10a919..b245ed054 100644
+--- a/internal/gatecli/keynames.go
++++ b/internal/gatecli/keynames.go
+@@ -20,14 +20,13 @@ const (
+ 	gatesKey        = "gates"
+ 	tiersKey        = gaterun.TiersKey
+ 	// The keys of one tier's mapping that texts cite.
+-	tierDirLeaf         = "dir"
+-	tierMemoryMBLeaf    = gaterun.TierMemoryMBLeaf
+-	tierTimeoutMinLeaf  = "timeout_min"
+-	tierFilterLeaf      = "filter"
+-	tierDiffOnlyLeaf    = "diff_only"
+-	tierResultsLeaf     = "results"
+-	tierSharedBuildLeaf = "shared_build"
+-	tierFarmLeaf        = "farm"
++	tierDirLeaf        = "dir"
++	tierMemoryMBLeaf   = gaterun.TierMemoryMBLeaf
++	tierTimeoutMinLeaf = "timeout_min"
++	tierFilterLeaf     = "filter"
++	tierDiffOnlyLeaf   = "diff_only"
++	tierResultsLeaf    = "results"
++	tierFarmLeaf       = "farm"
+ )
+ 
+ // keyName returns the full name of the gate.yaml key at path.
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index e51f2563e..eda89ba2c 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -653,7 +653,7 @@ func (e *execution) runGreenAware(run tierRun) runEnd {
+ 	}
+ 	if !onFarm {
+ 		end = e.runWithSlots(run, false, held, func(env []string, wait slotWait) tierResult {
+-			if run.tier.SharedBuild && !run.guardStep && !run.vetStep && !e.buildDone {
++			if buildsFirst(run) && !e.buildDone {
+ 				if result, ok := e.runBuild(run, env); !ok {
+ 					return result
+ 				}
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 901cd4e02..19bae7ee7 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -14,7 +14,7 @@ package_budget_exempt: []
+ # A tier is written whole with one flow mapping: lym config gate --set 'tiers.tier0={command: "go test -json {targets} {args}", all_targets: ./..., timeout_min: 60, counter: go-json}'
+ # A gate.tiers.<tier> entry holds command (with {targets}, {test_targets}, {parallel}, {args} and {test_timeout} placeholders; {test_targets} is {targets} narrowed to the packages holding a test of the tier, for go test), timeout_min (at least 1) and counter (go-json or vstest), and all_targets when the command holds {targets} or {test_targets}.
+ # It may also hold about, dir (absolute or relative to the worktree root, the base drift.capture.dir uses too; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime), env, parallel (at least 1, default 1), covers (lower tier numbers whose tests its run executes too), slots (a count of at least 1, or all; default 1), prebuilt_lym and manual (true keeps a tier above tier0 out of lym gate test --upto, so it runs only when --tier names it).
+-# More keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints), test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a tier whose covers names this one runs each package whose tests all belong to this tier under this tier's command and env, so it reuses the same results, when this tier's command holds {targets} and {args}, bar an invocation whose packages would all go so, which runs unsplit under the covering tier's command; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with counter go-json; default false) and farm (false keeps the tier's runs on the calling machine whatever beam.gate_host says, while a call's --host farm still sends them to the farm; default true).
++# More keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call on this machine, and again as the first command of each run of the tier sent to the farm), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints), test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a tier whose covers names this one runs each package whose tests all belong to this tier under this tier's command and env, so it reuses the same results, when this tier's command holds {targets} and {args}, bar an invocation whose packages would all go so, which runs unsplit under the covering tier's command; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with counter go-json; default false) and farm (false keeps the tier's runs on the calling machine whatever beam.gate_host says, while a call's --host farm still sends them to the farm; default true).
+ # A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it under the go scoper over the impacted set of the diff from the merge base with the parent branch, never over the whole tree; such a call runs it whole only when that set cannot be derived, when its command takes no targets or under --no-carry; refused beside gate.tiers.<tier>.carry: false; default false; it fits a tier whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches them.
+ # A tier with counter vstest and {args} in its command may hold results: trx, which makes the gate put the options that write a TRX results file at the front of {args} and take the run's counts, failed tests and a crashed test host's cause from that file; a call's own words after -- may then hold no results directory and no trx logger.
+ # Inside the mapping a value holding a brace, comma or bracket is a double-quoted string.
+@@ -51,7 +51,7 @@ gates:
+ # How a computed, base or card scope maps to {targets}: go derives the impacted Go packages per module, dotnet derives the impacted C# test projects and classes from the type-name closure over test classes, none runs every tier whole.
+ scoper: none
+ 
+-# The build a gate.tiers.<tier> entry with shared_build runs once per call; {} declares none.
++# The build a gate.tiers.<tier> entry with shared_build runs once per call on this machine, and again as the first command of each run of that tier sent to the farm; {} declares none.
+ # It holds command and timeout_min (at least 1), and may hold about, dir (absolute or relative to the worktree root; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime) and env.
+ build: {}
+ 
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index e8a94fd5d..09335fccb 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -23,6 +23,7 @@ so the hub never runs more at once than its configured count.
+   A cgo dependency in the module cache sits at the same path in every worktree and stays allowed.
+   Enforced by `cmd/lym/nocgo_test.go`.
+ - The hub's shared build step runs once per `lym gate test` call, inside the slots of the first tier that opts into it.
++  A tier run sent to the farm runs the build again as its first command there.
+ - A tier run on the farm holds a farm lease from `internal/gateslot`, and the slot count then holds per machine.
+ 
+ ### Trimpath-safe root
