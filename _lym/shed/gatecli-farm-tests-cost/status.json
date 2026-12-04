@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -178,6 +178,52 @@
       "output": "",
       "at": "2026-12-04T09:55:05Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/gatecli-farm-tests-cost/_lym/landing/summary.md",
+      "at": "2026-12-04T09:57:30Z",
+      "started_at": "2026-12-04T09:55:05Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-04T09:55:52.335105099Z",
+          "end": "2026-12-04T09:55:52.33517556Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-04T09:57:27.997669409Z",
+          "end": "2026-12-04T09:57:27.997741594Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-04T09:55:52.423761161Z",
+          "end": "2026-12-04T09:55:52.42387316Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-04T09:55:52.461347293Z",
+          "end": "2026-12-04T09:57:10.710476718Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-04T09:57:11.252153514Z",
+          "end": "2026-12-04T09:57:27.382870223Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-04T09:57:28.606574385Z",
+          "end": "2026-12-04T09:57:28.60659852Z"
+        }
+      ]
     }
   ],
   "product": {
