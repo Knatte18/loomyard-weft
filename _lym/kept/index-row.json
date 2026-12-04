@@ -1,0 +1,17 @@
+{
+  "slug": "farm-rootmode-userns-test",
+  "handle": "T5",
+  "title": "A test farm in root mode through a user namespace",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a9efeac37565088d3047f59589ad5bba8b1416c0",
+  "landing_time": "2026-12-04T08:14:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
