@@ -1,0 +1,20 @@
+verdict: resume
+reason: |-
+  Cause decision, round 1, with no BLOCKING finding, no red live gate and no refusal.
+  The one decision finding, F1, asks whether the change keeps its code. The record's first
+  added entry says the run lands no code only "if the measurement shows no real gain".
+  These are the measured figures: the two missing-Bolt subtests now take 0.54 s in place of
+  4.56 s and 0.73 s in place of 3.95 s, and the change ran them under the higher load. The
+  measurement therefore shows a real gain and does not show "no real gain". Only the package
+  totals fail to compare, and the record's second added entry covers that case: "If the pair
+  still does not compare, report the numbers as they stand with the load named." The
+  description at _lym/landing/summary.md does exactly that. The diff is the copy-instead-of-
+  build change the board entry's Idea asks for, and the review traced every assertion as
+  unchanged. Ruling: keep the code and the description as they stand. The task's scope closed
+  at the first Code-Review round, so `lym loom decision add` takes only bug entries, and this
+  ruling stays in this verdict. A continue --in-scope would hand F1 to a fixer whose fix is
+  "change nothing", so the round is accepted. F2, a LOW scope finding, was fixed in the
+  description by the round's fixer.
+verbs:
+  - |-
+    lym loom circling accept clone-tests-shared-hub

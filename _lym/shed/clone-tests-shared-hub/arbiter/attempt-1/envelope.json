@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision, round 1, with no BLOCKING finding, no red live gate and no refusal.\nThe one decision finding, F1, asks whether the change keeps its code. The record's first\nadded entry says the run lands no code only \"if the measurement shows no real gain\".\nThese are the measured figures: the two missing-Bolt subtests now take 0.54 s in place of\n4.56 s and 0.73 s in place of 3.95 s, and the change ran them under the higher load. The\nmeasurement therefore shows a real gain and does not show \"no real gain\". Only the package\ntotals fail to compare, and the record's second added entry covers that case: \"If the pair\nstill does not compare, report the numbers as they stand with the load named.\" The\ndescription at _lym/landing/summary.md does exactly that. The diff is the copy-instead-of-\nbuild change the board entry's Idea asks for, and the review traced every assertion as\nunchanged. Ruling: keep the code and the description as they stand. The task's scope closed\nat the first Code-Review round, so `lym loom decision add` takes only bug entries, and this\nruling stays in this verdict. A continue --in-scope would hand F1 to a fixer whose fix is\n\"change nothing\", so the round is accepted. F2, a LOW scope finding, was fixed in the\ndescription by the round's fixer.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept clone-tests-shared-hub"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/clone-tests-shared-hub/_lym/shed/clone-tests-shared-hub/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/clone-tests-shared-hub/_lym/shed/clone-tests-shared-hub/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step clone-tests-shared-hub --until-stop --arbiter-attempt 1"
+}
