@@ -1,0 +1,769 @@
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 6a1c29dc9..b7027377c 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -82,6 +82,8 @@
+ // so no leader takes the run meanwhile.
+ // The leader builds one chain of landing commits and gates it with its task worktree detached at the chain's tip.
+ // It bisects a failed gate to the run that fails it, and moves the parent over the passing runs with one fast-forward.
++// Each prefix the bisection gates first runs the chain's failed tests alone, when the chain's log names them so they can;
++// a prefix where they fail again fails without its whole gate.
+ // A run woken with an outcome acts on it.
+ // A landed run finishes its landing without merging or gating.
+ // A failed run merges, gates and lands alone under the lock, with its own fixer.
+@@ -127,11 +129,12 @@
+ // A rerun that refuses again halts the same way.
+ // A gate whose only failures are test packages over their time budget halts the same way, with no rerun:
+ // cutting tests to a time is the writer's design call, which the run's parent settles by sending the run back.
+-// A failure of test runs takes one flaky rerun on the same head before any fixer.
++// A failure of test runs takes one flaky rerun of its failed tests alone on the same head before any fixer.
+ // A package failed outside any test takes it only when its one failure there is a process its tests left running;
+ // the rerun then runs that package whole.
++// A failure whose tests cannot run alone, such as one of a test that is not Go, takes no rerun:
++// a test failure never runs the whole verify twice on one head.
+ // A failure beside budget findings takes the flaky rerun, and a rerun that passes halts on the findings alone.
+-// When that rerun was the whole call, the call's verified-tree entry is dropped first, so a resume gates again.
+ // The queue batch gives up its batch on budget findings alone, in its chain gate or its bisection,
+ // so each run lands alone and its own Finalize judges its own touched set.
+ // A failing gate spawns the merge fixer, whose whole change is judged against the size and kind caps.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index a78a58372..61606cdf0 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -41,6 +41,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedtransient"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+ // finalizeName is the producer name Finalize's log lines and error text carry.
+@@ -79,6 +80,9 @@ type Finalize struct {
+ 	// gate is the post-merge verify gate the merged tree passes through.
+ 	// A zero value carries no command, so struct-literal tests run without a gate.
+ 	gate verifyGate
++	// batchVerify, when set, replaces the verify the batch gate of a chain commit runs its calls through.
++	// It is an in-package seam for tests; nil runs the real verify.
++	batchVerify func(ctx context.Context, p verifytree.Paths, site verifytree.Site, command string) (verifytree.Result, error)
+ 	// premerge clears the merge-in a previous attempt left parked.
+ 	// A zero value runs no probe, so struct-literal tests run without it.
+ 	premerge preMerge
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index 7e56d2ca8..01e395f04 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -281,7 +281,7 @@ func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members
+ 			return false, nil
+ 		}
+ 
+-		result, reason, end := fz.gateChainCommit(ctx, chain.Commits[len(chain.Commits)-1].Commit)
++		result, reason, end := fz.gateChainCommit(ctx, chain.Commits[len(chain.Commits)-1].Commit, testsProbe{})
+ 		if end != nil {
+ 			return true, end
+ 		}
+@@ -312,6 +312,8 @@ func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members
+ }
+ 
+ // bisectBatch finds the run that fails the batch gate by gating prefixes of chain, whose whole failed with failed.
++// Each prefix first runs the failed tests of failed alone, when its log names them so they can:
++// a prefix where they fail again fails without its whole gate, and only a prefix where they pass runs the whole gate.
+ // The run whose commit first fails gets the failed outcome with that commit, and the runs after it get none.
+ // The runs before it are landed.
+ // A failing run that is the caller's own lands nothing, and goes on to its fixer.
+@@ -321,8 +323,9 @@ func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members
+ // givenUp reports that.
+ func (fz *Finalize) bisectBatch(ctx context.Context, parent parentMerger, base string, chain []fabricengine.ChainCommit, members []batchMember, failed verifytree.Result, notice string) (end *ending, givenUp bool) {
+ 	bisection := newChainBisection(len(chain))
++	probe := failedTestsProbe(finalizeName, failed)
+ 	for prefix, more := bisection.next(); more; prefix, more = bisection.next() {
+-		result, reason, end := fz.gateChainCommit(ctx, chain[prefix-1].Commit)
++		result, reason, end := fz.gateChainCommit(ctx, chain[prefix-1].Commit, probe)
+ 		if end != nil {
+ 			return end, false
+ 		}
+@@ -395,12 +398,16 @@ func (fz *Finalize) failAsCulprit(ctx context.Context, base string, result verif
+ }
+ 
+ // gateChainCommit runs the batch gate over commit, checked out with a detached HEAD in the caller's task worktree.
++// A probe, a run of failed tests alone, runs first when probe holds one:
++// when its failure report names a probed test again, its result and reason stand for the gate's,
++// and the whole gate does not run.
++// Any other probe result, a failure that names no probed test included, leaves the whole gate to run.
+ // It puts the worktree back on the task branch on every way out.
+ // The detach marker is written before the checkout and left standing.
+ // It returns the gate's result and the reason it failed, empty for a pass.
+ // A non-nil ending ends the call.
+ // A worktree that cannot be put back is a halting Stuck naming its dirty paths.
+-func (fz *Finalize) gateChainCommit(ctx context.Context, commit string) (result verifytree.Result, reason string, end *ending) {
++func (fz *Finalize) gateChainCommit(ctx context.Context, commit string, probe testsProbe) (result verifytree.Result, reason string, end *ending) {
+ 	failed := func(what string, err error) *ending {
+ 		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: %s: %w", finalizeName, what, err))
+ 	}
+@@ -451,6 +458,23 @@ func (fz *Finalize) gateChainCommit(ctx context.Context, commit string) (result
+ 		return result, "", end
+ 	}
+ 	gate := newBatchGate(fz.deps)
++	if fz.batchVerify != nil {
++		gate.verify = fz.batchVerify
++	}
++	if probe.call != "" {
++		probed, repeated, err := gate.repeatsFailure(ctx, finalizeName, probe)
++		if err != nil {
++			return probed, "", fail(ctx, finalizeName, err)
++		}
++		if repeated {
++			logger.Info("landingshed: the chain's failed tests fail again at this commit, so its whole batch gate does not run", "producer", finalizeName, "commit", commit, "log", probed.Log)
++			reason, err = gate.verdict(probed, "landing gate", finalizeName, fz.deps.ParentBranch)
++			if err != nil {
++				return probed, "", fail(ctx, finalizeName, err)
++			}
++			return probed, reason, nil
++		}
++	}
+ 	gate.onFlakyPass = func(pass flakyPass) {
+ 		for _, failure := range pass.failures {
+ 			logger.Warn("landingshed: a failure of the batch gate did not repeat", "producer", finalizeName, "commit", commit, "failure", failure, "log", pass.log)
+diff --git a/internal/landingshed/finalize_batch_test.go b/internal/landingshed/finalize_batch_test.go
+index aff989ff2..e1f1724e7 100644
+--- a/internal/landingshed/finalize_batch_test.go
++++ b/internal/landingshed/finalize_batch_test.go
+@@ -4,11 +4,15 @@
+ package landingshed
+ 
+ import (
++	"context"
+ 	"errors"
++	"os"
++	"path/filepath"
+ 	"slices"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/landingqueue"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+@@ -213,6 +217,92 @@ func TestJudgeBatchGate_VerdictPerResult(t *testing.T) {
+ 	}
+ }
+ 
++// TestGateChainCommit_ProbeDecidesWhetherTheWholeGateRuns pins how a chain commit's gate acts on a probe of failed tests:
++// a probe that fails on a probed test again stands for the gate, and no whole gate runs.
++// Any other probe result, or no probe, runs the whole gate, whose result stands.
++func TestGateChainCommit_ProbeDecidesWhetherTheWholeGateRuns(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const whole = "lym gate test --wait --tier 0 --all"
++	probe := testsProbe{
++		call:  "lym gate test --wait --stop-on-fail --tier 0 example.com/m/a -- -run '^(TestA)$'",
++		tests: []gateslot.FailedTest{{Tier: 0, Package: "example.com/m/a", Test: "TestA"}},
++	}
++	failing := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1}
++	passing := verifytree.Result{Status: verifytree.StatusPassed}
++	probedFailure := failureReport("tier0 (exit 1), log /runs/a.log:", "  example.com/m/a TestA:", "    a_test.go:3: got 1; want 2")
++	otherFailure := failureReport("tier0 (exit 1), log /runs/a.log:", "  example.com/m/a TestOther:", "    a_test.go:9: got 1; want 2")
++	tests := []struct {
++		name      string
++		probe     testsProbe
++		probeRun  verifytree.Result
++		probeLog  string
++		wholeRun  verifytree.Result
++		wantCalls []string
++		wantFails bool
++	}{
++		{name: "ProbeFailsAgain", probe: probe, probeRun: failing, probeLog: probedFailure, wholeRun: passing, wantCalls: []string{probe.call}, wantFails: true},
++		{name: "ProbePasses", probe: probe, probeRun: passing, wholeRun: passing, wantCalls: []string{probe.call, whole}},
++		{name: "ProbePassesWholeFails", probe: probe, probeRun: passing, wholeRun: failing, wantCalls: []string{probe.call, whole}, wantFails: true},
++		{name: "ProbeFailsOnAnotherTest", probe: probe, probeRun: failing, probeLog: otherFailure, wholeRun: passing, wantCalls: []string{probe.call, whole}},
++		{name: "NoProbe", wholeRun: passing, wantCalls: []string{whole}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir := t.TempDir()
++			var calls, checkouts []string
++			restores := 0
++			verify := func(_ context.Context, _ verifytree.Paths, _ verifytree.Site, command string) (verifytree.Result, error) {
++				calls = append(calls, command)
++				result := tt.wholeRun
++				if command == probe.call {
++					result = tt.probeRun
++				}
++				if result.Status == verifytree.StatusFailed {
++					result.Log = filepath.Join(dir, "verify.log")
++					if err := os.WriteFile(result.Log, []byte(tt.probeLog), 0o644); err != nil {
++						t.Errorf("write the verify log: %v", err)
++					}
++				}
++				return result, nil
++			}
++			fz := &Finalize{
++				deps: Deps{
++					GateKey:       "finalize",
++					WorktreeRoot:  dir,
++					VerifyDir:     filepath.Join(dir, "verify"),
++					ParentBranch:  "main",
++					VerifyCommand: func(string) (string, error) { return whole, nil },
++					TaskHead:      func() (string, error) { return "task-head", nil },
++					Detach: DetachDeps{
++						WriteMarker: func() error { return nil },
++						Checkout:    func(commit string) error { checkouts = append(checkouts, commit); return nil },
++						Restore:     func() error { restores++; return nil },
++					},
++				},
++				batchVerify: verify,
++			}
++
++			_, reason, end := fz.gateChainCommit(context.Background(), "chain-commit", tt.probe)
++
++			if end != nil {
++				t.Fatalf("gateChainCommit() ending = %+v; want nil", end)
++			}
++			if (reason != "") != tt.wantFails {
++				t.Errorf("gateChainCommit() reason = %q; want a failure reason = %v", reason, tt.wantFails)
++			}
++			if !slices.Equal(calls, tt.wantCalls) {
++				t.Errorf("gateChainCommit() ran verify calls %q; want %q", calls, tt.wantCalls)
++			}
++			if !slices.Equal(checkouts, []string{"chain-commit"}) || restores != 1 {
++				t.Errorf("gateChainCommit() checked out %q and restored %d times; want [chain-commit] and once", checkouts, restores)
++			}
++		})
++	}
++}
++
+ func TestChainBisection_FindsFirstFailingCommit(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/landingshed/finalize_gate_test.go b/internal/landingshed/finalize_gate_test.go
+index 8215bcc2f..78c138ed0 100644
+--- a/internal/landingshed/finalize_gate_test.go
++++ b/internal/landingshed/finalize_gate_test.go
+@@ -290,8 +290,7 @@ func TestFinalize_FlakyGateFailureLands(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	fx := newFinalizeGateFixture(t)
+-	writeVerifyLog(t, fx.gate, gateslot.FailureReportHeader+"\ntier0 (exit 1), log /runs/a.log:\n  Ns.Tests.EnumeratesTree:\n    System.UnauthorizedAccessException : denied\n"+
+-		gateslot.FailedRunsPrefix+"tier0 (exit 1)\n")
++	writeVerifyLog(t, fx.gate, failureReport("tier0 (exit 1), log /runs/a.log:", "  example.com/m/a TestA:", "    a_test.go:3: got 1; want 2"))
+ 	fx.scriptGate(verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1}, verifytree.Result{Status: verifytree.StatusPassed})
+ 
+ 	outcome, ptr := fx.call(t)
+@@ -304,7 +303,7 @@ func TestFinalize_FlakyGateFailureLands(t *testing.T) {
+ 		t.Errorf("verify calls = %d; want the gate and its one rerun", fx.gate.fake.verifyCalls)
+ 	}
+ 	message := fx.merger.calls[0].opts.Message
+-	if !strings.Contains(message, flakyHeading+"\n") || !strings.Contains(message, "\n- `tier0 Ns.Tests.EnumeratesTree`") {
++	if !strings.Contains(message, flakyHeading+"\n") || !strings.Contains(message, "\n- `tier0 example.com/m/a TestA`") {
+ 		t.Errorf("landing message = %q; want the flaky section naming the failure", message)
+ 	}
+ }
+@@ -324,8 +323,7 @@ func TestNewFinalize_WiresTheGateFlakyPassesIntoTheLandingTexts(t *testing.T) {
+ 		t.Fatalf("NewFinalize() error = %v; want nil", err)
+ 	}
+ 	g := newGateFixture(t, "finalize", gateLandingCall, nil)
+-	writeVerifyLog(t, g, gateslot.FailureReportHeader+"\ntier0 (exit 1), log /runs/a.log:\n  Ns.Tests.EnumeratesTree:\n    System.UnauthorizedAccessException : denied\n"+
+-		gateslot.FailedRunsPrefix+"tier0 (exit 1)\n")
++	writeVerifyLog(t, g, failureReport("tier0 (exit 1), log /runs/a.log:", "  example.com/m/a TestA:", "    a_test.go:3: got 1; want 2"))
+ 	results := []verifytree.Result{{Status: verifytree.StatusFailed, ExitCode: 1}, {Status: verifytree.StatusPassed}}
+ 	g.fake.onVerify = func() { g.fake.result = results[min(g.fake.verifyCalls, len(results))-1] }
+ 	fz.gate.command, fz.gate.paths, fz.gate.dirty, fz.gate.verify = g.gate.command, g.paths, g.fake.dirty, g.fake.verify
+@@ -337,7 +335,7 @@ func TestNewFinalize_WiresTheGateFlakyPassesIntoTheLandingTexts(t *testing.T) {
+ 	}
+ 	_, body, message := fz.landingTexts(summaryparser.Summary{Title: "A title", Body: "A body."}, "")
+ 	for name, text := range map[string]string{"body": body, "message": message} {
+-		if !strings.Contains(text, flakyHeading+"\n") || !strings.Contains(text, "\n- `tier0 Ns.Tests.EnumeratesTree`") {
++		if !strings.Contains(text, flakyHeading+"\n") || !strings.Contains(text, "\n- `tier0 example.com/m/a TestA`") {
+ 			t.Errorf("%s = %q; want the flaky section naming the failure", name, text)
+ 		}
+ 	}
+diff --git a/internal/landingshed/verifygate.go b/internal/landingshed/verifygate.go
+index eea348f31..18f89bfe8 100644
+--- a/internal/landingshed/verifygate.go
++++ b/internal/landingshed/verifygate.go
+@@ -22,10 +22,9 @@ import (
+ const dirtyPathsShown = 10
+ 
+ // verifyGate holds the told values of one gate.
+-// The dirty, verify, dropPass and now fields are in-package seams tests replace with fakes,
++// The dirty, verify and now fields are in-package seams tests replace with fakes,
+ // so unit tests never spawn git or a shell and the mark's start time is fixed.
+ // A nil dirty seam skips the clean-tree check, and a nil command skips the landing verify.
+-// A nil dropPass drops no verified-tree entry.
+ // A nil baseCommand names no base command, and a nil waitMark marks nothing.
+ type verifyGate struct {
+ 	// key is the gate key of the row the gate belongs to: the key command renders and the kind a failure record carries.
+@@ -42,9 +41,7 @@ type verifyGate struct {
+ 	paths  verifytree.Paths
+ 	dirty  func(worktree string) ([]string, error)
+ 	verify func(ctx context.Context, p verifytree.Paths, site verifytree.Site, command string) (verifytree.Result, error)
+-	// dropPass removes command's entry from the verified-tree record at p.
+-	dropPass func(p verifytree.Paths, command string) error
+-	now      func() time.Time
++	now    func() time.Time
+ 	// recorder is set by the landing producers: nil leaves a failed verify unrecorded.
+ 	recorder *failureRecorder
+ 	// onFlakyPass, when set, makes check run a failure of test runs once more on the same head before judging it.
+@@ -196,7 +193,6 @@ func newVerifyGate(deps Deps) verifyGate {
+ 		verify: func(ctx context.Context, p verifytree.Paths, site verifytree.Site, command string) (verifytree.Result, error) {
+ 			return verifytree.Verify(ctx, p, site, command)
+ 		},
+-		dropPass: verifytree.RemovePass,
+ 		treePasses: func() ([]string, error) {
+ 			tree, err := verifytree.HeadTree(deps.WorktreeRoot)
+ 			if err != nil {
+@@ -390,7 +386,7 @@ func (g verifyGate) checkResult(ctx context.Context, producer, parentBranch stri
+ 		}
+ 	}
+ 	if g.onFlakyPass != nil {
+-		if result, err = g.rerunTestFailure(ctx, producer, site, command, result); err != nil {
++		if result, err = g.rerunTestFailure(ctx, producer, site, result); err != nil {
+ 			return "", false, result, fmt.Errorf("landingshed: %s: %w", producer, err)
+ 		}
+ 	}
+@@ -402,19 +398,19 @@ func (g verifyGate) checkResult(ctx context.Context, producer, parentBranch stri
+ 	return reason, result.Status == verifytree.StatusFailed && (result.Unjudged() || result.BudgetOnly()), result, err
+ }
+ 
+-// rerunTestFailure runs the failed verify first once more on the same head and returns the result the gate judges.
++// rerunTestFailure runs the failed tests of the failed verify first once more on the same head.
++// It returns the result the gate judges.
+ // A test can fail on a race with another test, so only a failure whose report lists tier and guard runs alone is rerun.
+ // A timeout, an unjudged run, a budget-only run and a shell that could not start come back as they are.
+ // So do a build, vet or lint failure and a log with no report.
+ // So does a package that failed outside any test, unless its only failure there is a process its tests left running.
+-// The rerun runs the report's failed tests alone, and each such package whole, when it names nothing else;
+-// it runs command otherwise.
++// The rerun runs the report's failed tests alone, and each such package whole.
++// A report whose failures cannot be run that way, such as one naming a test that is not Go, comes back as it is:
++// a test failure never runs the whole verify again on the same head.
+ // A rerun that passes hands first's failures to onFlakyPass and returns the pass.
+ // When first also carries budget findings, it returns first's budget findings alone on first's log instead, which halts.
+-// A rerun of command itself recorded the tree as passed, so its verified-tree entry is dropped first,
+-// and a resume runs the gate again.
+ // Any other rerun result comes back, so a failure the rerun repeats is judged on the rerun's log.
+-func (g verifyGate) rerunTestFailure(ctx context.Context, producer string, site verifytree.Site, command string, first verifytree.Result) (verifytree.Result, error) {
++func (g verifyGate) rerunTestFailure(ctx context.Context, producer string, site verifytree.Site, first verifytree.Result) (verifytree.Result, error) {
+ 	if first.Status != verifytree.StatusFailed || first.TimedOut || first.Unjudged() || first.BudgetOnly() || first.ExitCode < 0 || first.Log == "" {
+ 		return first, nil
+ 	}
+@@ -427,16 +423,12 @@ func (g verifyGate) rerunTestFailure(ctx context.Context, producer string, site
+ 	if !testRuns {
+ 		return first, nil
+ 	}
+-	rerun := command
+-	if tests, named := gateslot.RerunTargets(string(content)); named {
+-		call, err := gateslot.FailedTestsCall(runtime.GOOS, tests)
+-		if err != nil {
+-			logger.Warn("landingshed: cannot render the run of the failed tests alone; the whole verify runs again", "producer", producer, "cause", err)
+-		} else {
+-			rerun = call
+-		}
++	rerun, _, named := failedTestsRun(producer, string(content))
++	if !named {
++		logger.Info("landingshed: the verify's failed tests cannot run alone, so it is judged without a rerun", "producer", producer, "failures", strings.Join(failures, "; "), "log", first.Log)
++		return first, nil
+ 	}
+-	logger.Warn("landingshed: the verify failed in its test runs; it runs once more on the same head before any fixer", "producer", producer, "failures", strings.Join(failures, "; "), "log", first.Log, "rerun", rerun)
++	logger.Warn("landingshed: the verify failed in its test runs; its failed tests run once more on the same head before any fixer", "producer", producer, "failures", strings.Join(failures, "; "), "log", first.Log, "rerun", rerun)
+ 	second, err := g.runMarked(ctx, producer, site, rerun)
+ 	if err != nil {
+ 		return verifytree.Result{}, err
+@@ -447,17 +439,88 @@ func (g verifyGate) rerunTestFailure(ctx context.Context, producer string, site
+ 		if first.BudgetFindings == "" {
+ 			return second, nil
+ 		}
+-		if rerun == command && g.dropPass != nil {
+-			if err := g.dropPass(g.paths, command); err != nil {
+-				return verifytree.Result{}, err
+-			}
+-		}
+ 		logger.Warn("landingshed: the verify's other failures passed when run once more, so its budget findings stand alone and the row halts", "producer", producer, "packages", first.BudgetFindings, "log", first.Log)
+ 		return first.CarriedBudget(), nil
+ 	}
+ 	return second, nil
+ }
+ 
++// failedTestsRun returns the call that runs the failed tests the failure report in log names alone,
++// and each package whose only failure is a process its tests left running whole.
++// It also returns those failed tests, and reports false when the report names any other failure.
++// It also reports false when the call cannot be rendered, and logs that for producer.
++func failedTestsRun(producer, log string) (call string, tests []gateslot.FailedTest, ok bool) {
++	tests, named := gateslot.RerunTargets(log)
++	if !named {
++		return "", nil, false
++	}
++	call, err := gateslot.FailedTestsCall(runtime.GOOS, tests)
++	if err != nil {
++		logger.Warn("landingshed: cannot render the run of the failed tests alone", "producer", producer, "cause", err)
++		return "", nil, false
++	}
++	return call, tests, true
++}
++
++// testsProbe is a run of the failed tests of a failed verify alone.
++// The zero value is no probe.
++type testsProbe struct {
++	// call is the command that runs tests.
++	call string
++	// tests are the named tests call runs.
++	tests []gateslot.FailedTest
++}
++
++// failedTestsProbe returns the probe that runs the named failed tests of failed, a failed verify, alone.
++// A bisection runs it on a prefix before the whole gate, since a repeat of those failures already fails the prefix.
++// It returns no probe when failed has no readable log, or its failures cannot run alone as named tests.
++// A package failed outside any test is not probed, since a run of it whole is no run of a named test.
++func failedTestsProbe(producer string, failed verifytree.Result) testsProbe {
++	if failed.Log == "" {
++		return testsProbe{}
++	}
++	content, err := os.ReadFile(failed.Log)
++	if err != nil {
++		logger.Warn("landingshed: could not read the failed verify's log, so no probe of its failed tests runs", "producer", producer, "log", failed.Log, "cause", err)
++		return testsProbe{}
++	}
++	call, tests, named := failedTestsRun(producer, string(content))
++	if !named || slices.ContainsFunc(tests, func(test gateslot.FailedTest) bool { return test.Test == "" }) {
++		return testsProbe{}
++	}
++	return testsProbe{call: call, tests: tests}
++}
++
++// repeatsFailure runs probe for producer at the site of the row's gate key.
++// It returns the probe's result and reports whether the probe failed again:
++// a judged failure whose report names at least one of the probed tests.
++// A pass, a skip, a timeout, an unjudged or budget-only run and a shell that could not start report false.
++// So does a failure whose log is unreadable or names none of the probed tests, such as a build failure.
++// That failure is no repeat of the probed tests' failure.
++// A gate told no command, which runs nothing, reports false too.
++// It returns a non-nil error for an infrastructure fault or a cancellation.
++func (g verifyGate) repeatsFailure(ctx context.Context, producer string, probe testsProbe) (verifytree.Result, bool, error) {
++	_, site, ok, err := g.gateCall(producer, "landingshed: the probe of the failed tests skipped because no verify command is configured")
++	if !ok {
++		return verifytree.Result{}, false, err
++	}
++	result, err := g.runMarked(ctx, producer, site, probe.call)
++	if err != nil {
++		return result, false, fmt.Errorf("landingshed: %s: %w", producer, err)
++	}
++	if result.Status != verifytree.StatusFailed || result.TimedOut || result.Unjudged() || result.BudgetOnly() || result.ExitCode <= 0 {
++		return result, false, nil
++	}
++	content, err := os.ReadFile(result.Log)
++	if err != nil {
++		logger.Warn("landingshed: could not read the probe's log, so its failure is no repeat", "producer", producer, "log", result.Log, "cause", err)
++		return result, false, nil
++	}
++	failed, named := gateslot.RerunTargets(string(content))
++	repeated := named && slices.ContainsFunc(failed, func(test gateslot.FailedTest) bool { return slices.Contains(probe.tests, test) })
++	return result, repeated, nil
++}
++
+ // checkHead runs the pr-review gate over the commits made in the task worktree while the review waits:
+ // the call of the row's gate key over the task head for producer.
+ // It reads the key's command and base command, and it marks the wait as verifying the producer while the call runs.
+diff --git a/internal/landingshed/verifygate_test.go b/internal/landingshed/verifygate_test.go
+index f8e3859a7..488939180 100644
+--- a/internal/landingshed/verifygate_test.go
++++ b/internal/landingshed/verifygate_test.go
+@@ -9,6 +9,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"runtime"
+ 	"slices"
+ 	"strings"
+@@ -388,16 +389,14 @@ func TestVerifyGate_CheckMapsVerifyResult(t *testing.T) {
+ // TestVerifyGate_RerunsATestFailureOnce pins the rerun of a gate told onFlakyPass before it judges a failure.
+ // It pins which failures rerun, the command the rerun runs and the flaky failures reported.
+ // It also pins the log each outcome of the rerun is judged on, and that an error of the rerun is the gate's error.
+-// A first result carrying budget findings halts on its own log when the rerun passes,
+-// and a rerun of the whole call drops the call's verified-tree entry first.
++// A first result carrying budget findings halts on its own log when the rerun passes.
++// A failure whose tests cannot run alone is judged with no rerun, so a test failure never runs the whole call twice.
+ // A call refused on its gate config runs once more whatever the gate was told, and halts when it refuses again.
+ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	report := func(lines ...string) string {
+-		return gateslot.FailureReportHeader + "\n" + strings.Join(lines, "\n") + "\n" + gateslot.FailedRunsPrefix + "tier0 (exit 1)\n"
+-	}
++	report := failureReport
+ 	goFailure := report("tier0 (exit 1), log /runs/a.log:", "  example.com/m/a TestA:", "    a_test.go:3: got 1; want 2")
+ 	dotnetFailure := report("tier0 (exit 1), log /runs/a.log:", "  Ns.Tests.EnumeratesTree:", "    System.UnauthorizedAccessException : denied")
+ 	buildFailure := report("build (exit 2), log /runs/b.log:", "  its output:", "    main.go:1: syntax error")
+@@ -439,8 +438,6 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 		// wantReasonLog is the 1-based verify call whose log the reason names, 0 for a pass and -1 for a failure with no log.
+ 		wantReasonLog int
+ 		wantHalting   bool
+-		// wantDropped lists the commands whose verified-tree entry the gate dropped.
+-		wantDropped []string
+ 	}{
+ 		{name: "a passing verify runs no rerun", log: goFailure, results: []verifytree.Result{passed}, wantCommands: []string{gateLandingCall}},
+ 		{
+@@ -448,12 +445,12 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 			results: []verifytree.Result{failed, passed}, wantCommands: []string{gateLandingCall, goRerun}, wantFlaky: []string{"tier0 example.com/m/a TestA"},
+ 		},
+ 		{
+-			name: "a failure naming no Go test reruns the whole call", log: dotnetFailure,
+-			results: []verifytree.Result{failed, passed}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantFlaky: []string{"tier0 Ns.Tests.EnumeratesTree"},
++			name: "a failure naming no Go test is not rerun", log: dotnetFailure,
++			results: []verifytree.Result{failed, passed}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1,
+ 		},
+ 		{
+-			name: "a failure the rerun repeats fails the gate on the rerun's log", log: dotnetFailure,
+-			results: []verifytree.Result{failed, failed}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantReasonLog: 2,
++			name: "a failure the rerun repeats fails the gate on the rerun's log", log: goFailure,
++			results: []verifytree.Result{failed, failed}, wantCommands: []string{gateLandingCall, goRerun}, wantReasonLog: 2,
+ 		},
+ 		{name: "a build failure is not rerun", log: buildFailure, results: []verifytree.Result{failed}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1},
+ 		{name: "a timed-out failure is not rerun", log: goFailure, results: []verifytree.Result{timedOut}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1},
+@@ -473,18 +470,13 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 		},
+ 		{name: "a budget-only failure is not rerun and halts", log: goFailure, results: []verifytree.Result{budgetOnly}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1, wantHalting: true},
+ 		{
+-			name: "budget findings beside a Go test failure whose tests pass alone halt on the first log and drop nothing", log: goFailure,
++			name: "budget findings beside a Go test failure whose tests pass alone halt on the first log", log: goFailure,
+ 			results: []verifytree.Result{mixed, passed}, wantCommands: []string{gateLandingCall, goRerun}, wantFlaky: []string{"tier0 example.com/m/a TestA"},
+ 			wantReasonLog: 1, wantHalting: true,
+ 		},
+ 		{
+-			name: "budget findings beside a failure whose whole call passes again halt on the first log and drop the call's entry", log: dotnetFailure,
+-			results: []verifytree.Result{mixed, passed}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantFlaky: []string{"tier0 Ns.Tests.EnumeratesTree"},
+-			wantReasonLog: 1, wantHalting: true, wantDropped: []string{gateLandingCall},
+-		},
+-		{
+-			name: "budget findings beside a failure the rerun repeats fail the gate on the rerun's log", log: dotnetFailure,
+-			results: []verifytree.Result{mixed, failed}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantReasonLog: 2,
++			name: "budget findings beside a failure the rerun repeats fail the gate on the rerun's log", log: goFailure,
++			results: []verifytree.Result{mixed, failed}, wantCommands: []string{gateLandingCall, goRerun}, wantReasonLog: 2,
+ 		},
+ 		{name: "a shell that could not start is not rerun", log: goFailure, results: []verifytree.Result{cannotStart}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1},
+ 		{name: "a failure with no log is not rerun", results: []verifytree.Result{failed}, wantCommands: []string{gateLandingCall}, wantReasonLog: -1},
+@@ -500,24 +492,24 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 			wantFlaky: []string{"tier0 example.com/m/b" + gateslot.ReportOutsideAnyTestSuffix},
+ 		},
+ 		{
+-			name: "a rerun that times out fails the gate on the rerun's log", log: dotnetFailure,
+-			results: []verifytree.Result{failed, timedOut}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantReasonLog: 2,
++			name: "a rerun that times out fails the gate on the rerun's log", log: goFailure,
++			results: []verifytree.Result{failed, timedOut}, wantCommands: []string{gateLandingCall, goRerun}, wantReasonLog: 2,
+ 		},
+ 		{
+-			name: "a rerun whose runner crashes halts on the rerun's log", log: dotnetFailure,
+-			results: []verifytree.Result{failed, crashed}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantReasonLog: 2, wantHalting: true,
++			name: "a rerun whose runner crashes halts on the rerun's log", log: goFailure,
++			results: []verifytree.Result{failed, crashed}, wantCommands: []string{gateLandingCall, goRerun}, wantReasonLog: 2, wantHalting: true,
+ 		},
+ 		{
+-			name: "a rerun whose shell could not start fails the gate on the rerun's log", log: dotnetFailure,
+-			results: []verifytree.Result{failed, cannotStart}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantReasonLog: 2,
++			name: "a rerun whose shell could not start fails the gate on the rerun's log", log: goFailure,
++			results: []verifytree.Result{failed, cannotStart}, wantCommands: []string{gateLandingCall, goRerun}, wantReasonLog: 2,
+ 		},
+ 		{
+-			name: "a rerun the verify cannot run is the gate's error", log: dotnetFailure,
+-			results: []verifytree.Result{failed}, rerunErr: errors.New("verify record unreadable"), wantCommands: []string{gateLandingCall, gateLandingCall},
++			name: "a rerun the verify cannot run is the gate's error", log: goFailure,
++			results: []verifytree.Result{failed}, rerunErr: errors.New("verify record unreadable"), wantCommands: []string{gateLandingCall, goRerun},
+ 		},
+ 		{
+-			name: "a rerun skipped over a recorded pass is flaky and passes the gate", log: dotnetFailure,
+-			results: []verifytree.Result{failed, skipped}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantFlaky: []string{"tier0 Ns.Tests.EnumeratesTree"},
++			name: "a rerun skipped over a recorded pass is flaky and passes the gate", log: goFailure,
++			results: []verifytree.Result{failed, skipped}, wantCommands: []string{gateLandingCall, goRerun}, wantFlaky: []string{"tier0 example.com/m/a TestA"},
+ 		},
+ 	}
+ 	for _, tt := range tests {
+@@ -545,14 +537,6 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 			if !tt.noSink {
+ 				f.gate.onFlakyPass = func(pass flakyPass) { flaky = append(flaky, pass) }
+ 			}
+-			var dropped []string
+-			f.gate.dropPass = func(p verifytree.Paths, command string) error {
+-				if p != f.paths {
+-					t.Errorf("dropPass paths = %+v; want the gate's %+v", p, f.paths)
+-				}
+-				dropped = append(dropped, command)
+-				return nil
+-			}
+ 
+ 			reason, halting, _, err := f.gate.checkResult(context.Background(), "Finalize", "main")
+ 
+@@ -562,9 +546,6 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 			if halting != tt.wantHalting {
+ 				t.Errorf("check() halting = %v; want %v", halting, tt.wantHalting)
+ 			}
+-			if !slices.Equal(dropped, tt.wantDropped) {
+-				t.Errorf("dropped entries = %q; want %q", dropped, tt.wantDropped)
+-			}
+ 			if tt.wantHalting && !strings.HasPrefix(reason, LandingStopPrefix) {
+ 				t.Errorf("reason = %q; want a halt reason opening with %q", reason, LandingStopPrefix)
+ 			}
+@@ -594,6 +575,138 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 	}
+ }
+ 
++// failureReport returns a verify log holding one failure report of lines, ending with a failed tier0 run.
++func failureReport(lines ...string) string {
++	return gateslot.FailureReportHeader + "\n" + strings.Join(lines, "\n") + "\n" + gateslot.FailedRunsPrefix + "tier0 (exit 1)\n"
++}
++
++// TestFailedTestsProbe_RunsOnlyNamedGoTests pins the probe a bisection takes from a failed verify:
++// the run of its failed Go tests alone, and none for a package left running outside any test or a log it cannot read.
++func TestFailedTestsProbe_RunsOnlyNamedGoTests(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	// The shell of the host OS quotes the call's arguments.
++	quote := "'"
++	if runtime.GOOS == "windows" {
++		quote = `"`
++	}
++	tests := []struct {
++		name string
++		// log is the failed verify's log; empty leaves the result with no log, and missing names a file never written.
++		log     string
++		missing bool
++		want    testsProbe
++	}{
++		{
++			name: "GoTestFailure", log: failureReport("tier0 (exit 1), log /runs/a.log:", "  example.com/m/a TestA:", "    a_test.go:3: got 1; want 2"),
++			want: testsProbe{
++				call:  "lym gate test --wait --stop-on-fail --tier 0 " + quote + "example.com/m/a" + quote + " -- -run " + quote + "^(TestA)$" + quote,
++				tests: []gateslot.FailedTest{{Tier: 0, Package: "example.com/m/a", Test: "TestA"}},
++			},
++		},
++		{
++			name: "LeakedProcessPackage",
++			log: failureReport("tier0 (exit 1), log /runs/a.log:", "  example.com/m/b"+gateslot.ReportOutsideAnyTestSuffix+":",
++				`    tmuxkit: process 4242 left running by the package in /tmp/lym-kit-1: ["sleep" "60"]`),
++		},
++		{name: "NoLog"},
++		{name: "UnreadableLog", missing: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			failed := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1}
++			switch {
++			case tt.missing:
++				failed.Log = filepath.Join(t.TempDir(), "missing.log")
++			case tt.log != "":
++				failed.Log = filepath.Join(t.TempDir(), "verify.log")
++				if err := os.WriteFile(failed.Log, []byte(tt.log), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if got := failedTestsProbe("Finalize", failed); !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("failedTestsProbe() = %+v; want %+v", got, tt.want)
++			}
++		})
++	}
++}
++
++// TestVerifyGate_RepeatsFailure pins which results of a probe of failed tests count as a repeat of their failure:
++// a judged failure whose report names a probed test, and no other failure.
++// It also pins that the probe runs at the gate's site, that a gate told no command runs none,
++// and that an error of the verify is the probe's error.
++func TestVerifyGate_RepeatsFailure(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	probe := testsProbe{
++		call:  "lym gate test --wait --stop-on-fail --tier 0 example.com/m/a -- -run '^(TestA)$'",
++		tests: []gateslot.FailedTest{{Tier: 0, Package: "example.com/m/a", Test: "TestA"}},
++	}
++	probedFailure := failureReport("tier0 (exit 1), log /runs/a.log:", "  example.com/m/a TestA:", "    a_test.go:3: got 1; want 2")
++	otherTestFailure := failureReport("tier0 (exit 1), log /runs/a.log:", "  example.com/m/a TestOther:", "    a_test.go:9: got 1; want 2")
++	buildFailure := failureReport("build (exit 2), log /runs/b.log:", "  its output:", "    main.go:1: syntax error")
++	verifyErr := errors.New("verify record unreadable")
++	tests := []struct {
++		name      string
++		result    verifytree.Result
++		verifyErr error
++		noCommand bool
++		// log is the probe's log; empty means the report of the probed test's failure.
++		log  string
++		want bool
++	}{
++		{name: "FailedAgain", result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1}, want: true},
++		{name: "FailedOnANonProbedTest", result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1}, log: otherTestFailure},
++		{name: "FailedToBuild", result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1}, log: buildFailure},
++		{name: "Passed", result: verifytree.Result{Status: verifytree.StatusPassed}},
++		{name: "Skipped", result: verifytree.Result{Status: verifytree.StatusSkipped}},
++		{name: "TimedOut", result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, TimedOut: true}},
++		{name: "RunnerCrash", result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 134, RunnerCrash: true}},
++		{name: "BudgetOnly", result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/m/slow"}},
++		{name: "CouldNotStart", result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: -1}},
++		{name: "VerifyError", verifyErr: verifyErr},
++		{name: "NoCommand", result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1}, noCommand: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			f := newGateFixture(t, "finalize", gateLandingCall, nil)
++			if tt.noCommand {
++				f.gate.command = nil
++			}
++			f.fake.result = tt.result
++			f.fake.verifyErr = tt.verifyErr
++			log := tt.log
++			if log == "" {
++				log = probedFailure
++			}
++			writeVerifyLog(t, f, log)
++
++			_, repeated, err := f.gate.repeatsFailure(context.Background(), "Finalize", probe)
++
++			if !errors.Is(err, tt.verifyErr) {
++				t.Fatalf("repeatsFailure() error = %v; want %v", err, tt.verifyErr)
++			}
++			if repeated != tt.want {
++				t.Errorf("repeatsFailure() repeated = %v; want %v", repeated, tt.want)
++			}
++			wantCommands := []string{probe.call}
++			if tt.noCommand {
++				wantCommands = nil
++			}
++			if !slices.Equal(f.fake.commands, wantCommands) {
++				t.Errorf("verify commands = %q; want %q", f.fake.commands, wantCommands)
++			}
++			if !tt.noCommand && f.fake.site.Label != "Finalize" {
++				t.Errorf("verify site label = %q; want Finalize", f.fake.site.Label)
++			}
++		})
++	}
++}
++
+ // TestVerifyGate_CheckWithoutCommandSkipsVerify pins that a gate with no command proceeds without calling verify.
+ // It also pins that the gate warns once when the command closure answers empty.
+ // With no closure wired, the gate stays silent.
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index 4b44cf1f9..e8a94fd5d 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -137,6 +137,7 @@ the `landing` gate's at Parent-Align, Finalize, Code-Burler-Fix and Darn-Write.
+   an empty one, rendered when no touched tree contributes a target, runs nothing.
+   A Finalize gate failure whose report lists tier and guard runs alone reruns once on the same head before any fixer,
+   and a passing rerun is recorded as flaky.
++  A failure whose tests cannot run alone, such as one naming a test that is not Go, takes no rerun.
+   A batch's chain gate reruns the same way and only logs a failure the rerun did not repeat.
+ - Each run that spawns its command writes its own `verify-<n>.log` in the verify directory and names it on its result,
+   so no later verify overwrites an earlier run's log.
+diff --git a/pattern/PATTERN-landing.md b/pattern/PATTERN-landing.md
+index 90576bc82..5e94ec1ed 100644
+--- a/pattern/PATTERN-landing.md
++++ b/pattern/PATTERN-landing.md
+@@ -29,6 +29,7 @@ A run at Finalize writes an entry in its parent branch's landing queue and waits
+ - **Gate.** A batch that passes is gated once, in the leader's task worktree detached at the chain commit.
+   The worktree is restored on every way out.
+ - **Bisection.** A failure is bisected over prefixes of the chain under the same lock.
++  Each prefix first runs the chain's failed tests alone, and runs its whole gate only when they pass.
+   The culprit gets the outcome `failed` and is fixed by its own fixer.
+ - **Landing.** A prefix lands by one guarded fast-forward of the parent,
+   after each member's own checks, which run as reads.
