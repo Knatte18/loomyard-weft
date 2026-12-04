@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "1444773f79e2d64bb1e1b37fd25e5a330a324570",
+  "added_decisions": [
+    {
+      "title": "Diagnose from code",
+      "digest": "ddbe7385593bbb4c203945e4e883b3868ec9360d527d31d369b2bba288e2c312"
+    }
+  ]
+}
