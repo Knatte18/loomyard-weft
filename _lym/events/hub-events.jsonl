@@ -621,3 +621,4 @@
 {"time":"2026-12-04T09:25:13.415124001Z","id":"01ef7188048debf4","machine":"neve","actor":"ly:DOBBY","slug":"nu1301-not-shortage","kind":"landing","what":"nu1301-not-shortage: landed as db4385355d38","why":""}
 {"time":"2026-12-04T09:25:55.427431096Z","id":"8d06f9aa2fef53ce","machine":"neve","actor":"arbiter","slug":"farm-shared-build-tier","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-04T09:25:55.460432311Z","id":"5fbbfa57040349ca","machine":"neve","actor":"parent","slug":"farm-shared-build-tier","kind":"settle","what":"driver hand-back at awaiting of Code-Bouncer: the arbiter handed the stop on","why":""}
+{"time":"2026-12-04T09:25:55.846173783Z","id":"584bb4e549801f71","machine":"neve","actor":"ly:DOBBY","slug":"farm-shared-build-tier","kind":"halt","what":"read halt Code-Bouncer/20261204T092455.977692121Z-1 at Code-Bouncer: class review-escalation, settle orch","why":""}
