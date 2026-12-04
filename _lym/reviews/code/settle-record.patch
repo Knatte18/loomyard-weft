@@ -1,0 +1,558 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 18925ec02..6094f37e8 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -138,7 +138,7 @@ A package the farm needs and the hub's folder lacks fails the gate call with a r
+ until `dotnet restore` fetches it there.
+ For a package that restore does not fetch, `lym gate test --host local` runs the tier on the hub.
+ A .NET project with no lock file and no restore result as new as its project file keeps the run on the hub.
+-The .NET runtime needs ICU on the farm's distribution: name its package, such as `libicu74` on Ubuntu 24.04, in `gate.farm.packages`.
++For a .NET hub the farm also installs the libraries the .NET runtime loads: `libunwind8`, and `libicu-dev`, which brings the release's ICU.
+ A tier whose tests run only on Windows sets `gate.tiers.<tier>.farm: false`, which keeps its runs on the hub's machine.
+ A vstest tier that asks for a TRX results file, or runs more than one invocation, stays on the hub's machine too.
+ It updates its own server: a farm of another build than the hub's takes the hub's `lymfarm` once its active runs end and the binary's probe passes.
+diff --git a/docs/overview.md b/docs/overview.md
+index aa8eea0c1..c01a3cb10 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1074,7 +1074,8 @@ User-facing modules each get one `lym <module>` namespace:
+   and `lym gate status` shows each held slot's host and whether that farm is up.
+   The listener provisions the farm it holds for the hub's language, Go or .NET as `gate.scoper` names it:
+   it sends its own toolchain distribution when the farm lacks its version, a Go distribution or a .NET SDK,
+-  and names the OS packages of `gate.farm.packages`, which the farm installs with `apt-get` before it grants a run.
++  and names the OS packages of `gate.farm.packages`, which the farm installs with `apt-get` before it grants a run,
++  with the libraries the .NET runtime loads for a .NET hub.
+   A run sends the Go modules or NuGet packages the farm lacks from this machine's own cache, so the farm reaches no feed.
+   `lym gate red-first --gate <key> [--base <rev>]` runs the tests the worktree's diff adds or changes, which `internal/testreach` names, once under the key's tiers,
+   with a Go overlay that puts the base's production files and the non-Go files they embed back, and exits 0 when one of them fails there;
+diff --git a/docs/research/README.md b/docs/research/README.md
+index e180118c0..c764b7acd 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -241,6 +241,8 @@ and leaves the rest of the report as it was.
+   Outcome: open; the gate now prints why a tier run that --host farm or beam.gate_host asks the farm for stays on this machine,
+   naming the rule, such as a set shared_build (farm-host-silent-local);
+   dotnet not starting on the farm was traced to the farm server's umask 077, which left the kept toolchain closed to the run user, and the server now opens every kept toolchain to every user;
++  dotnet then failed to load libcoreclr.so for want of libunwind, so the farm now installs libunwind8 and libicu-dev for a .NET caller,
++  and the gate's report now names a silent farm run's last error line;
+   a shared build on the farm and the timed farm runs are still open.
+ 
+ ## glyph — what Webster forks read
+diff --git a/docs/research/farm-dotnet-live-trial.md b/docs/research/farm-dotnet-live-trial.md
+index a91db786b..08a29af0f 100644
+--- a/docs/research/farm-dotnet-live-trial.md
++++ b/docs/research/farm-dotnet-live-trial.md
+@@ -9,6 +9,8 @@ outcome: >-
+   open; the gate now prints why a tier run that --host farm or beam.gate_host asks the farm for stays on this machine,
+   naming the rule, such as a set shared_build (farm-host-silent-local);
+   dotnet not starting on the farm was traced to the farm server's umask 077, which left the kept toolchain closed to the run user, and the server now opens every kept toolchain to every user;
++  dotnet then failed to load libcoreclr.so for want of libunwind, so the farm now installs libunwind8 and libicu-dev for a .NET caller,
++  and the gate's report now names a silent farm run's last error line;
+   a shared build on the farm and the timed farm runs are still open.
+ ```
+ 
+diff --git a/internal/farmserve/apt_integration_linux_test.go b/internal/farmserve/apt_integration_linux_test.go
+index 577f9ab5a..c3e644849 100644
+--- a/internal/farmserve/apt_integration_linux_test.go
++++ b/internal/farmserve/apt_integration_linux_test.go
+@@ -188,7 +188,7 @@ func TestInstallerStopsWaitingOutALockWhenItsContextEnds(t *testing.T) {
+ 	}
+ }
+ 
+-func TestProvisionRefusesAToolStillBelowTheFloorAfterTheInstall(t *testing.T) {
++func TestProvisionInstallsTheLanguagesPackagesAndRefusesAToolStillBelowTheFloor(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	dpkgStatus, err := filepath.Abs(dpkgStatusRecording)
+@@ -198,10 +198,19 @@ func TestProvisionRefusesAToolStillBelowTheFloorAfterTheInstall(t *testing.T) {
+ 	tests := []struct {
+ 		name      string
+ 		git, tmux string
+-		wantDown  string
++		request   farmwire.Provision
++		// wantDown is the start of why the farm takes no run; empty means it takes them.
++		wantDown string
++		// wantInstalled is the packages the install reports.
++		wantInstalled []string
+ 	}{
+-		{"AGitBelowTheFloor", "git version 2.40.1", "tmux 3.6a", "the farm's git still fails lym's floor after the install: "},
+-		{"ATmuxBelowTheFloor", "git version 2.53.0", "tmux 3.3a", "the farm's tmux still fails lym's floor after the install: "},
++		{"AGitBelowTheFloor", "git version 2.40.1", "tmux 3.6a", farmwire.Provision{Packages: []string{"jq"}},
++			"the farm's git still fails lym's floor after the install: ", nil},
++		{"ATmuxBelowTheFloor", "git version 2.53.0", "tmux 3.3a", farmwire.Provision{Packages: []string{"jq"}},
++			"the farm's tmux still fails lym's floor after the install: ", nil},
++		{"ADotnetCallerInstallsItsRuntimeLibraries", "git version 2.53.0", "tmux 3.6a",
++			farmwire.Provision{Toolchain: farmwire.Toolchain{Language: farmwire.LanguageDotnet}, Packages: []string{"jq"}},
++			"", []string{"jq", "libunwind8", "libicu-dev"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -214,11 +223,16 @@ func TestProvisionRefusesAToolStillBelowTheFloorAfterTheInstall(t *testing.T) {
+ 				installer: &installer{program: program, after: clock.after, now: clock.now},
+ 			}
+ 
+-			installed, down := m.provision(context.Background(), farmwire.Provision{Packages: []string{"jq"}}, nil, "")
++			installed, down := m.provision(context.Background(), tt.request, nil, "")
+ 
+-			if installed != nil || !strings.HasPrefix(down, tt.wantDown) || !strings.Contains(down, "way forward") {
+-				t.Errorf("provision() = %q, %q; want no install reported and a cause starting %q with a way forward",
+-					installed, down, tt.wantDown)
++			if !slices.Equal(installed, tt.wantInstalled) {
++				t.Errorf("provision() installed = %q; want %q", installed, tt.wantInstalled)
++			}
++			if tt.wantDown == "" && down != "" {
++				t.Errorf("provision() cause = %q; want none", down)
++			}
++			if tt.wantDown != "" && (!strings.HasPrefix(down, tt.wantDown) || !strings.Contains(down, "way forward")) {
++				t.Errorf("provision() cause = %q; want one starting %q with a way forward", down, tt.wantDown)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index d5d743cc2..c3983cc3d 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -205,7 +205,7 @@ func (c *connection) beginProvision(body []byte) {
+ 		})
+ 		return
+ 	}
+-	c.dialer.rememberPackages(request.Packages)
++	c.dialer.rememberPackages(provisionPackages(request))
+ 	var staging string
+ 	if request.SendsToolchain {
+ 		var err error
+diff --git a/internal/farmserve/dial.go b/internal/farmserve/dial.go
+index 67a64351c..3c01e5403 100644
+--- a/internal/farmserve/dial.go
++++ b/internal/farmserve/dial.go
+@@ -31,7 +31,8 @@ type dialer struct {
+ 	token   []byte
+ 	// proofWarned is set once a failed proof was warned about, until a handshake completes.
+ 	proofWarned bool
+-	// named are the packages the caller named in its last Provision, which the next Hello reports on; mu guards it.
++	// named are the packages the caller's last Provision asked for, its language's own included.
++	// The next Hello reports on them; mu guards it.
+ 	named []string
+ 
+ 	// sched hands out the farm's slots, which every pairing's runs share.
+@@ -70,7 +71,7 @@ func (d *dialer) rememberPackages(named []string) {
+ 	d.named = slices.Clone(named)
+ }
+ 
+-// namedPackages returns the packages the caller named in its last Provision.
++// namedPackages returns the packages the caller's last Provision asked for, its language's own included.
+ func (d *dialer) namedPackages() []string {
+ 	d.mu.Lock()
+ 	defer d.mu.Unlock()
+@@ -181,7 +182,7 @@ func (d *dialer) logFailedHandshake(address string, err error) {
+ }
+ 
+ // serve says Hello over conn and serves the caller's runs over it until it ends or ctx does.
+-// The Hello names the machine's provisioning, with the packages the caller named before.
++// The Hello names the machine's provisioning, with the packages the caller asked for before, its language's own included.
+ func (d *dialer) serve(ctx context.Context, conn *farmwire.Conn) {
+ 	defer conn.Close()
+ 	stop := context.AfterFunc(ctx, func() { conn.Close() })
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 7955b4892..f1b551e8b 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -149,8 +149,9 @@
+ //
+ // The Hello names the toolchains each language's toolchain directory holds a distribution of.
+ // It also names the Go versions alone.
+-// It also names the machine's git and tmux version lines,
+-// and the packages the dpkg status holds as installed of those the caller named on its last connection.
++// It also names the machine's git and tmux version lines.
++// It names the packages the dpkg status holds as installed too, of those the caller's last connection asked for.
++// Those include its language's own.
+ // It names the machine's hardware thread count too.
+ // A connection grants no lease until the caller's Provision is met.
+ // A toolchain distribution the caller sends is spooled and unpacked in a staging directory.
+@@ -165,6 +166,7 @@
+ // A language the farm does not run is refused, as is a version that is no release of the language.
+ // A start removes the staging directories an earlier server left.
+ // Each package the caller names that the machine lacks is installed.
++// So is each package of a library the toolchain of the caller's language loads at run time, such as ICU for .NET.
+ // So are git and tmux when a line fails lym's floor.
+ // A package name must match `[a-z0-9][a-z0-9+.-]*`, and a package comes only from the distribution's configured sources.
+ // The install runs `apt-get update` and then `apt-get install` of the packages, both with DEBIAN_FRONTEND=noninteractive.
+diff --git a/internal/farmserve/dotnet.go b/internal/farmserve/dotnet.go
+index 41354c57d..1a6041fd5 100644
+--- a/internal/farmserve/dotnet.go
++++ b/internal/farmserve/dotnet.go
+@@ -18,6 +18,16 @@ var dotnetVersionPattern = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za
+ // dotnetProgram is the name of the .NET host program, which lies at the root of a distribution.
+ const dotnetProgram = "dotnet"
+ 
++// The OS packages of the libraries the .NET runtime loads on Linux that a farm distribution may lack.
++const (
++	// libunwindPackage holds the unwinder that the runtime of a distribution built from source links against.
++	libunwindPackage = "libunwind8"
++	// icuPackage brings the release's ICU library, which the runtime's globalization loads.
++	// The library's own package carries ICU's version in its name, which differs per release;
++	// this package's name is the same on every Debian and Ubuntu release.
++	icuPackage = "libicu-dev"
++)
++
+ // dotnetLanguage is the .NET language of the farm.
+ type dotnetLanguage struct{}
+ 
+@@ -90,6 +100,11 @@ func (dotnetLanguage) goFlags() []string {
+ 	return nil
+ }
+ 
++// systemPackages implements language: the unwinder and ICU, without which `dotnet` fails as it starts.
++func (dotnetLanguage) systemPackages() []string {
++	return []string{libunwindPackage, icuPackage}
++}
++
+ // cacheItems implements language: each package version of the global packages folder is one item.
+ // It lies two levels down, under the package's id.
+ // Any other file there is one item.
+diff --git a/internal/farmserve/export_test.go b/internal/farmserve/export_test.go
+index 7825928d8..cd0d648a4 100644
+--- a/internal/farmserve/export_test.go
++++ b/internal/farmserve/export_test.go
+@@ -6,6 +6,7 @@ package farmserve
+ import "context"
+ 
+ var (
++	ProvisionPackages     = provisionPackages
+ 	PackagesToInstall     = packagesToInstall
+ 	ValidPackageName      = validPackageName
+ 	ValidGoVersion        = validGoVersion
+diff --git a/internal/farmserve/golang.go b/internal/farmserve/golang.go
+index 38b8a536b..55a7c794a 100644
+--- a/internal/farmserve/golang.go
++++ b/internal/farmserve/golang.go
+@@ -88,6 +88,11 @@ func (goLanguage) goFlags() []string {
+ 	return runGoFlags
+ }
+ 
++// systemPackages implements language: a Go toolchain loads no library a farm distribution lacks.
++func (goLanguage) systemPackages() []string {
++	return nil
++}
++
+ // cacheItems implements language: each file of the build cache, and the module cache's items.
+ func (g goLanguage) cacheItems(root string) ([]cacheItem, error) {
+ 	items, err := fileItems(filepath.Join(root, lymdirs.FarmGoCacheDirName))
+diff --git a/internal/farmserve/language.go b/internal/farmserve/language.go
+index 315e5c799..098440e49 100644
+--- a/internal/farmserve/language.go
++++ b/internal/farmserve/language.go
+@@ -35,6 +35,9 @@ type language interface {
+ 	prebuilds() bool
+ 	// cacheItems returns the items of the language's caches in the RAM root at root, which a trim may remove.
+ 	cacheItems(root string) ([]cacheItem, error)
++	// systemPackages returns the OS packages of the libraries the language's toolchain loads at run time.
++	// The farm installs them for a caller of the language beside the packages the caller names; nil for none.
++	systemPackages() []string
+ }
+ 
+ // languages holds every language the farm runs.
+diff --git a/internal/farmserve/provision.go b/internal/farmserve/provision.go
+index 66e8d57eb..fbeb938a7 100644
+--- a/internal/farmserve/provision.go
++++ b/internal/farmserve/provision.go
+@@ -1,4 +1,5 @@
+-// provision.go brings the farm to what a caller's runs need: the caller's toolchain and the OS packages it names.
++// provision.go brings the farm to what a caller's runs need:
++// the caller's toolchain and the OS packages it and its language need.
+ // It holds the provisioning rule, the toolchain directories, the dpkg status reader and the apt-get installer.
+ 
+ package farmserve
+@@ -66,6 +67,20 @@ func validPackageName(name string) bool {
+ 	return packageNamePattern.MatchString(name)
+ }
+ 
++// provisionPackages returns the OS packages the farm holds for a caller whose Provision is request:
++// the packages it names, then those the libraries of its toolchain's language come in.
++func provisionPackages(request farmwire.Provision) []string {
++	named := slices.Clone(request.Packages)
++	if lang, ok := languageOf(request.Toolchain.Language); ok {
++		for _, name := range lang.systemPackages() {
++			if !slices.Contains(named, name) {
++				named = append(named, name)
++			}
++		}
++	}
++	return named
++}
++
+ // packagesToInstall returns what the farm whose state hello describes installs for a caller that names named:
+ // each named package hello lacks, then git and tmux when its version line fails lym's floor.
+ // A version line that does not parse is admitted.
+@@ -444,7 +459,8 @@ func (m *machine) provision(ctx context.Context, request farmwire.Provision, str
+ 				"way forward: the next connection sends it again", request.Toolchain.Language, request.Toolchain.Version, err)
+ 		}
+ 	}
+-	install := packagesToInstall(m.state(request.Packages), request.Packages)
++	named := provisionPackages(request)
++	install := packagesToInstall(m.state(named), named)
+ 	if len(install) == 0 {
+ 		return []string{}, ""
+ 	}
+diff --git a/internal/farmserve/provision_test.go b/internal/farmserve/provision_test.go
+index 0fb00ae2a..708a64380 100644
+--- a/internal/farmserve/provision_test.go
++++ b/internal/farmserve/provision_test.go
+@@ -58,6 +58,34 @@ func TestPackagesToInstall(t *testing.T) {
+ 	}
+ }
+ 
++func TestProvisionPackages(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	named := []string{"gcc", "git", "tmux", "jq"}
++	tests := []struct {
++		name     string
++		language farmwire.Language
++		named    []string
++		want     []string
++	}{
++		{"AGoCallerGetsTheNamedPackages", farmwire.LanguageGo, named, named},
++		{"ADotnetCallerGetsTheLibrariesTheRuntimeLoadsToo", farmwire.LanguageDotnet, named,
++			[]string{"gcc", "git", "tmux", "jq", "libunwind8", "libicu-dev"}},
++		{"ADotnetLibraryTheCallerNamesIsNamedOnce", farmwire.LanguageDotnet, []string{"libunwind8"},
++			[]string{"libunwind8", "libicu-dev"}},
++		{"ACallerOfNoLanguageGetsTheNamedPackages", "", named, named},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			request := farmwire.Provision{Toolchain: farmwire.Toolchain{Language: tt.language}, Packages: tt.named}
++			if got := farmserve.ProvisionPackages(request); !slices.Equal(got, tt.want) {
++				t.Errorf("ProvisionPackages(%+v) = %q; want %q", request, got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestProvisionBounds(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index 096913bb4..983226c52 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -74,7 +74,7 @@
+ //
+ // The farm's Hello names the toolchains it holds, of every language it runs, and its git and tmux version lines.
+ // It still names its Go versions alone too, a field of the frozen Hello.
+-// It names the OS packages it has of those its caller named before.
++// It names the OS packages it has of those its caller asked for before, its language's own included.
+ // It also names the machine's hardware thread count, by which the caller sizes the parallelism of a run's commands.
+ // After the candidates the caller sends a Provision naming its toolchain and the packages its runs need.
+ // When the Hello lacks that toolchain, the caller's distribution of it follows.
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index 00dc31bfe..218dd9d2d 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -52,7 +52,8 @@ type Hello struct {
+ 	// Git and Tmux are the lines `git --version` and `tmux -V` print on the farm, empty when the tool does not run.
+ 	Git  string `json:"git_version"`
+ 	Tmux string `json:"tmux_version"`
+-	// Packages are the OS packages the farm has installed of those its caller named on an earlier connection.
++	// Packages are the OS packages the farm has installed of those its caller asked for on an earlier connection.
++	// Those include its language's own.
+ 	Packages []string `json:"packages"`
+ 	// Threads is the farm machine's hardware thread count; 0 from a farm of a build that names none.
+ 	Threads int `json:"threads"`
+diff --git a/internal/gatecli/counters.go b/internal/gatecli/counters.go
+index 4ef2849be..f9836e843 100644
+--- a/internal/gatecli/counters.go
++++ b/internal/gatecli/counters.go
+@@ -687,7 +687,7 @@ func (c *vstestCounter) Failures() []runFailure {
+ 	return slices.Clone(c.failures)
+ }
+ 
+-// Unparsed returns nil: a VSTest run's output is all text, so the failure report points at its log instead.
++// Unparsed returns nil: a VSTest run's output is all text, so the failure report reads its log instead.
+ func (c *vstestCounter) Unparsed() []string { return nil }
+ 
+ // Unfinished returns nil: a VSTest run reports no start event of a test.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index c89322fde..a6ad8a054 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -765,6 +765,7 @@
+ // A run on the farm also names the farm machine and `--host farm`, which repeats the run there.
+ // Under a run each failure follows: a failed test as its package and test path, a package that failed outside any test,
+ // and a lint finding as its `file:line`, each with the lines it printed.
++// A farm run that read no test and printed no line the report reads lists its log's last error line instead.
+ // Each failure shows all of them while every failure shown whole fits the report's bound, else only its first few;
+ // a line then counts the lines it does not show and points at the log.
+ // The report holds a bounded number of lines and names the lines each run lost.
+diff --git a/internal/gatecli/failurereport.go b/internal/gatecli/failurereport.go
+index 09e02db42..5e83f8b61 100644
+--- a/internal/gatecli/failurereport.go
++++ b/internal/gatecli/failurereport.go
+@@ -57,6 +57,10 @@ var bareGoFile = regexp.MustCompile(`^[A-Za-z0-9_.\-]+\.go:[0-9]+`)
+ // Either path separator is accepted, since the go command prints the platform's own.
+ var runRelativeGoFile = regexp.MustCompile(`^(\.[/\\]|[A-Za-z0-9_.\-]+[/\\])([A-Za-z0-9_.\-]+[/\\])*[A-Za-z0-9_.\-]+\.go:[0-9]+`)
+ 
++// errorWord matches a log line that states an error, as `error:`, `error <code>:` or a host's `fatal error`.
++// A count line such as `1 Error(s)` is no match.
++var errorWord = regexp.MustCompile(`(?i)\bfatal error\b|\berror(\s+[A-Z]+[0-9]+)?\s*:`)
++
+ // failedRun is one failed run of a call as the failure report lists it: a tier, vet, guard or build run, or a lint step.
+ type failedRun struct {
+ 	// label names the run as the closing line of failed runs does, such as `tier0`, `vet tier1`, `build` or `lint comments`.
+@@ -75,11 +79,14 @@ type failedRun struct {
+ 	// causes are the lines the gate states the run's failure with, such as a timeout, listed even without a read failure.
+ 	causes []string
+ 	// unparsed are the first lines of the run's output no test event carried, listed when no failure was read.
++	// A silent farm run lists its log's last error line instead.
+ 	unparsed []string
+ }
+ 
+ // tierFailedRun returns the failed run the report lists for the tier, vet or guard run that ended as result.
+ // logPath is its log, and root is the worktree root its run directory resolves against.
++// A farm run that read no test, and gave no failure or output line, lists its log's last error line as its output.
++// The log is otherwise the only place that shows why the run ended on the farm.
+ func tierFailedRun(run tierRun, result tierResult, logPath, root string) failedRun {
+ 	outcome := fmt.Sprintf("exit %d", result.record.ExitCode)
+ 	if result.record.TimedOut {
+@@ -91,9 +98,26 @@ func tierFailedRun(run tierRun, result tierResult, logPath, root string) failedR
+ 			failed.modulePath, failed.moduleDir = modulePathOf(result.record.RunDir), filepath.ToSlash(rel)
+ 		}
+ 	}
++	silent := len(failed.failures) == 0 && len(failed.unparsed) == 0
++	if failed.host != "" && result.record.Discovered == 0 && silent {
++		if line := lastErrorLine(result.log); line != "" {
++			failed.unparsed = []string{line}
++		}
++	}
+ 	return failed
+ }
+ 
++// lastErrorLine returns the last line of log that states an error, trimmed, or "" when no line does.
++func lastErrorLine(log []byte) string {
++	last := ""
++	for line := range strings.Lines(string(log)) {
++		if text := strings.TrimSpace(line); errorWord.MatchString(text) {
++			last = text
++		}
++	}
++	return last
++}
++
+ // buildFailedRun returns the failed run the report lists for the build step that exited with code, or timed out.
+ // logPath is its log. Of output, it keeps the last non-empty lines, where a build states its errors.
+ func buildFailedRun(code int, timedOut bool, logPath string, output []byte) failedRun {
+@@ -202,6 +226,7 @@ func touchedFiles(ctx context.Context, location *lymcwd.Location, root string, i
+ // A path a run printed relative to its directory is prefixed with the directory's worktree-relative path.
+ // A run lists its cause lines, such as a timeout.
+ // Then, when no failure was read, it lists the first lines of output no test event carried,
++// or a silent farm run's last error line from its log,
+ // or it says that its log holds the cause.
+ // Past failureReportLines lines the report stops with a line saying how many lines each run lost and where to read them.
+ // The touched-files line closes it, naming at most touchedFilesListed files.
+diff --git a/internal/gatecli/failurereport_test.go b/internal/gatecli/failurereport_test.go
+index b3e3dad4f..684ba766f 100644
+--- a/internal/gatecli/failurereport_test.go
++++ b/internal/gatecli/failurereport_test.go
+@@ -302,31 +302,80 @@ func TestBuildFailedRun_KeepsTheLastLinesOfItsOutput(t *testing.T) {
+ 	}
+ }
+ 
+-func TestTierFailedRun_NamesTheModuleOfItsRunDirectory(t *testing.T) {
++func TestTierFailedRun(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	root := t.TempDir()
+-	module := filepath.Join(root, "sub")
+-	if err := os.MkdirAll(module, 0o755); err != nil {
+-		t.Fatal(err)
+-	}
+-	if err := os.WriteFile(filepath.Join(module, "go.mod"), []byte("module example.com/m\n\ngo 1.26\n"), 0o644); err != nil {
+-		t.Fatal(err)
+-	}
+-	result := tierResult{
+-		record:   gateslot.RunRecord{ExitCode: 1, RunDir: module, Host: "septim"},
+-		failures: []runFailure{{pkg: "example.com/m/p", test: "TestA"}},
+-		causes:   []string{"cause"},
+-		unparsed: []string{"output"},
+-	}
+-	got := tierFailedRun(tierRun{number: 1, vetStep: true}, result, "/logs/vet.log", root)
+-	want := failedRun{
+-		label: "vet tier1", outcome: "exit 1", log: "/logs/vet.log", host: "septim", modulePath: "example.com/m", moduleDir: "sub",
+-		failures: result.failures, causes: result.causes, unparsed: result.unparsed,
++	const loadError = "Failed to load /var/lib/lymfarm-dotnet/10.0.115/shared/Microsoft.NETCore.App/10.0.15/libcoreclr.so, " +
++		"error: libunwind-x86_64.so.8: cannot open shared object file"
++	const compileError = "Foo.cs(3,5): error CS1002: ; expected"
++	const hostError = "A fatal error occurred. The required library libhostfxr.so could not be found."
++	log := []byte("  Determining projects to restore...\nerror: an earlier error\n" + loadError + "\n\n")
++	tests := []struct {
++		name string
++		// module makes the run's directory a Go module at `sub` under the root.
++		module bool
++		result tierResult
++		// want is the failed run without its label and log, which every row shares.
++		want failedRun
++	}{
++		{name: "NamesTheModuleOfItsRunDirectory", module: true,
++			result: tierResult{
++				record:   gateslot.RunRecord{ExitCode: 1, Host: "septim"},
++				failures: []runFailure{{pkg: "example.com/m/p", test: "TestA"}},
++				causes:   []string{"cause"},
++				unparsed: []string{"output"},
++			},
++			want: failedRun{
++				outcome: "exit 1", host: "septim", modulePath: "example.com/m", moduleDir: "sub",
++				failures: []runFailure{{pkg: "example.com/m/p", test: "TestA"}}, causes: []string{"cause"}, unparsed: []string{"output"},
++			}},
++		{name: "AFarmRunListsTheLastErrorLine",
++			result: tierResult{record: gateslot.RunRecord{ExitCode: 137, Host: "septim"}, log: log},
++			want:   failedRun{outcome: "exit 137", host: "septim", unparsed: []string{loadError}}},
++		{name: "ALocalRunListsNone",
++			result: tierResult{record: gateslot.RunRecord{ExitCode: 137}, log: log},
++			want:   failedRun{outcome: "exit 137"}},
++		{name: "AFarmRunThatReadATestListsNone",
++			result: tierResult{record: gateslot.RunRecord{ExitCode: 1, Host: "septim", Discovered: 1}, log: log},
++			want:   failedRun{outcome: "exit 1", host: "septim"}},
++		{name: "AFarmRunWithACauseListsTheLastErrorLine",
++			result: tierResult{record: gateslot.RunRecord{ExitCode: 1, Host: "septim"}, log: log, causes: []string{"timed out"}},
++			want:   failedRun{outcome: "exit 1", host: "septim", causes: []string{"timed out"}, unparsed: []string{loadError}}},
++		{name: "AFarmRunWithNoErrorLineListsNone",
++			result: tierResult{record: gateslot.RunRecord{ExitCode: 137, Host: "septim"}, log: []byte("Killed\n")},
++			want:   failedRun{outcome: "exit 137", host: "septim"}},
++		{name: "AFarmRunListsTheCompilerErrorNotTheErrorCount",
++			result: tierResult{
++				record: gateslot.RunRecord{ExitCode: 1, Host: "septim"},
++				log:    []byte(compileError + "\n    0 Warning(s)\n    1 Error(s)\n"),
++			},
++			want: failedRun{outcome: "exit 1", host: "septim", unparsed: []string{compileError}}},
++		{name: "AFarmRunListsAHostErrorLineWithNoColon",
++			result: tierResult{record: gateslot.RunRecord{ExitCode: 131, Host: "septim"}, log: []byte(hostError + "\n")},
++			want:   failedRun{outcome: "exit 131", host: "septim", unparsed: []string{hostError}}},
+ 	}
+-	if diff := cmp.Diff(want, got, cmp.AllowUnexported(failedRun{}, runFailure{})); diff != "" {
+-		t.Errorf("tierFailedRun() mismatch (-want +got):\n%s", diff)
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			if tt.module {
++				module := filepath.Join(root, "sub")
++				if err := os.MkdirAll(module, 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(filepath.Join(module, "go.mod"), []byte("module example.com/m\n\ngo 1.26\n"), 0o644); err != nil {
++					t.Fatal(err)
++				}
++				tt.result.record.RunDir = module
++			}
++			got := tierFailedRun(tierRun{number: 1, vetStep: true}, tt.result, "/logs/vet.log", root)
++			want := tt.want
++			want.label, want.log = "vet tier1", "/logs/vet.log"
++			if diff := cmp.Diff(want, got, cmp.AllowUnexported(failedRun{}, runFailure{})); diff != "" {
++				t.Errorf("tierFailedRun() mismatch (-want +got):\n%s", diff)
++			}
++		})
+ 	}
+ }
+ 
