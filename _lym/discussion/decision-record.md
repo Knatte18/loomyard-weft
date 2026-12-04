@@ -214,6 +214,12 @@ Decision: At halts the orch keeps lym loom decision add and answering an agent's
 
 Rationale: The operator asked for clearer names and rules, not to take run-level calls back from the orch; a halts orch that cannot answer a run's design question would stall every run.
 
+### Added after Discussion (parent, 2026-12-04): Full makes motif tasks and projects from notes that need a Discussion
+
+Decision: At full the orch makes a motif task from a note that needs a Discussion, and promotes the resulting Sketch to raddle and releases its split, without asking. Split the D3 row so the motif-task cell is orch at full; setting profile wide stays as the writer judges. Drop the matching Open risks and Rejected alternatives lines.
+
+Rationale: Operator, 2026-12-04: full must be full, it can run overnight and fix every note itself, never stopping to ask; the glossary's full autonomy never asks the operator.
+
 ## Constraints
 
 - PATTERN-leaf-packages: `internal/stopclass` imports only the standard library and does no I/O; the action rows, the level names, the alias reader and the markdown renderer all fit that.
