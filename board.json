@@ -533,6 +533,28 @@
       "revised": "2026-12-04T09:26:05Z",
       "released": "2026-12-04T09:26:07Z",
       "project": "farm-dotnet-proof"
+    },
+    {
+      "id": 2293,
+      "handle": "B1",
+      "slug": "farm-fixture-test-apt-fail-fast",
+      "title": "Gate test tier1 farm fixture test burns its 5 minute timeout when farm provisioning fails on apt permission",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "gate",
+        "dotnet"
+      ],
+      "issues": [
+        391
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #391](https://github.com/Knatte18/loomyard/issues/391).\n\nWhat happened: a burler code round ran the tier1 test `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks`. The rig's farm failed to provision with \"could not install libicu-dev: apt-get update exited 100: E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)\". The first subtest then ran into its 5 minute command timeout, and the whole run took over five minutes.\n\nWhy it is abnormal: the provisioning error is known at the start, yet the test neither fails fast nor skips with that reason. The agent got a timeout instead of the cause and learned nothing about its change. A test that needs root apt access in an unprivileged session should detect that up front.\n\nWhat to do: make the farm fixture test fail or skip immediately when provisioning fails, naming the apt permission error. Decide whether this test belongs in a tier that runs without apt rights.\n\nProvenance: task farm-nuget-test-restore; note burler-code-r1.md.",
+      "created": "2026-12-04T09:38:27Z",
+      "revised": "2026-12-04T09:38:27Z"
     }
   ],
   "prime_owner": "neve",
