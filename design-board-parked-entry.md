@@ -1,6 +1,6 @@
 # A parked entry that lym refuses to release
 
-`board-parked-entry` · Note · enhancement, board, dobby
+`board-parked-entry` · Task · enhancement, board, dobby
 
 ## Seen (2026-12-04, closed-area)
 
