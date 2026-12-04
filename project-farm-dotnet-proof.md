@@ -1,6 +1,6 @@
 # P1 Farm proven on C# code with NuGet packages
 
-Rendered 2026-12-04 09:48 UTC; every age below is as of then.
+Rendered 2026-12-04 09:49 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 20h · Owner `neve`
@@ -37,16 +37,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **The farm runs the Go tests that need dotnet on PATH** | [`farm-dotnet-on-path`](design-farm-dotnet-on-path.md) | darn |  | 1 |  | 50m<br>50m | farm, dotnet |
+| T6 | **The farm runs the Go tests that need dotnet on PATH** | [`farm-dotnet-on-path`](design-farm-dotnet-on-path.md) | darn |  | 1 |  | 51m<br>51m | farm, dotnet |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **The farm builds a shared_build hub once per gate call** | [`farm-build-once-per-call`](design-farm-build-once-per-call.md) | darn | T9 |  |  | 22m<br>22m | gate, farm |
+| T5 | **The farm builds a shared_build hub once per gate call** | [`farm-build-once-per-call`](design-farm-build-once-per-call.md) | darn | T9 |  |  | 23m<br>23m | gate, farm |
 
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **A tier2 farm run on lym-csharp restores offline and passes** | [`farm-csharp-offline-proof`](design-farm-csharp-offline-proof.md) |  | 25m<br>25m | farm, dotnet |
+| E3 |  | **A tier2 farm run on lym-csharp restores offline and passes** | [`farm-csharp-offline-proof`](design-farm-csharp-offline-proof.md) |  | 26m<br>26m | farm, dotnet |
