@@ -1,43 +1,45 @@
-# A farm run whose Go toolchain crashed judges no code and reruns here
+# gatecli: a farm run whose Go toolchain crashed judges no code
 
-A tier run on a farm machine could end because the Go compiler itself faulted,
-as when `cmd/compile` died with `unexpected fault address` / `fatal error: fault` while it wrote an object file.
-`lym gate test` then reported an ordinary failing tier, exit 1, and advised repeating it on the farm,
-so the call's verdict was lost to a fault of that machine and nothing marked it as one.
+A Go compiler segfault on a farm machine used to surface as an ordinary tier failure: exit 1, no test counted, and advice to repeat the tier on the farm.
+Nothing marked it as a fault of the machine, and a caller allowed one farm call lost its proof.
+
+A farm attempt now has no verdict when a Go toolchain program crashed in it.
+It takes the same path as the other no-verdict attempts, so it keeps its own record and is rerun once on local slots.
+The line it prints names the farm machine and the fault marker found in the output.
+Its record carries the new `toolchain_crash` field, with the machine in `Host`, so repeated faults of one machine can be counted.
+
+Closes #393
 
 ## What changes
 
-- `internal/gatecli/farmattempt.go`: `toolchainCrash` reads a finished farm attempt that failed without timing out and failed no test.
-  It is a toolchain crash when its log holds a Go runtime fault line
-  (`unexpected fault address`, `fatal error: fault`, `unexpected signal during runtime execution`, `[signal SIGSEGV`, `[signal SIGBUS`)
-  beside a stack frame of the compiler, linker or assembler (`cmd/compile/internal/`, `cmd/link/internal/`, `cmd/asm/internal/`, `cmd/internal/obj`).
-  Those packages are internal to the Go distribution, so a test binary's own fault never matches.
-  `markToolchainCrash` then turns the attempt into a no-verdict result:
-  a line naming the farm machine goes to stderr, the log and the causes,
-  and the record gets outcome `no-verdict` and the new `toolchain_crash` field beside its `host`.
-- The existing no-verdict path does the rest: the attempt keeps its own record, and the tier runs once more on this machine, whose result is the tier's.
-  A budget re-run on the farm that crashes so reads as "it had no verdict" instead of a failure.
-- `internal/gateslot/runlog.go`: `RunRecord.ToolchainCrash` (`toolchain_crash`, omitted when false).
-- `internal/gatecli/report.go`: each `lym gate report` row counts such runs in `toolchain_crashes`, per host,
-  so repeated faults of one machine show; they still count in `no_verdict_runs` and add nothing to the host's timings.
-- Package docs of `gatecli` and `gateslot` state the new outcome and report column.
+- `toolchainCrash` in `internal/gatecli/farmattempt.go` recognises the crash.
+  It applies only to a failed run that did not time out and failed no test.
+  The log must hold a Go fault marker (`unexpected fault address`, `fatal error: fault`, `unexpected signal during runtime execution`, `[signal SIGSEGV` or `[signal SIGBUS`).
+  The trace that follows the marker must hold a frame of the compiler, linker or assembler.
+- `markToolchainCrash` turns the result into a no-verdict one: outcome `no_verdict`, `ToolchainCrash` set, test counts and launches cleared, and the line written to stderr, the log and the causes.
+- `gateslot.RunRecord` gains `ToolchainCrash` (`toolchain_crash`, omitted when false).
+- `lym gate report` gains a `toolchain_crashes` field on each row.
+  A crash counts there and in `no_verdict_runs`, on the row of the host that faulted, and in no other total.
+- The `gatecli` and `gateslot` package docs and `farmdoc.go` describe the new behaviour.
 
 ## Design decisions
 
-- The retry runs on this machine, through the farm's existing one-rerun-after-no-verdict path, rather than on another farm machine:
-  a call's farm is the one machine its listener holds, so this machine is the other one available.
-- Only a fault with a toolchain frame counts.
-  An `internal compiler error` without a fault, a deterministic compiler bug on the code, stays an ordinary build failure, since a rerun would repeat it.
-  A run with a failing test or a timeout also stands, as it judged code.
-- Checking the faulting machine's memory, toolchain and build cache is an operation on that machine, not a change to this repository, and is left to its operator;
-  the new line and record name the machine to check.
+- The trace is scoped to the fault: it runs from the marker to the next package header (`# `) or package result line (`FAIL\t`, `ok  `).
+  A test binary's own fault, followed by another package's output that quotes a compiler frame, is therefore not read as a toolchain crash.
+  Toolchain packages are internal to the Go distribution, so no frame of the code under test matches.
+- A failing test, a timeout or a zero exit code rules the match out, so a real failure is never relabelled as infrastructure.
+- The retry is the existing rerun on local slots that every no-verdict farm attempt gets.
+  The change adds no retry on another farm machine.
+- Checking septim's memory, toolchain and build cache, which the issue also asks for, is machine work and not part of this change.
 
-## Tests
+## To check
 
-- `TestToolchainCrash` (tier 0): the compiler fault from the report is a crash, as is a linker's fatal signal;
-  a test binary's own SIGSEGV, an internal compiler error with no fault, a run with a failing test, a timed-out run and a passing run are not.
-- `TestMarkToolchainCrashNamesTheMachineAndJudgesNoCode` (tier 0): the line names the machine and lands on stderr, log and causes, and the record turns no-verdict with `toolchain_crash` set.
-- `TestGateReport` gains a toolchain-crash record on the farm host, counted in both `no_verdict_runs` and `toolchain_crashes`.
+- The detection is covered by the unit table `TestToolchainCrash`.
+  The attempt-level crash path of `runFarmAttempt` (`internal/gatecli/farmattempt.go`) has one test only,
+  the Linux integration row `a Go toolchain crash is no verdict and names the machine`.
+  Check that this row covers the path enough, and that it runs in a farm tier.
+- Check septim by hand: memory, the Go toolchain and the build cache.
+  The recorded `toolchain_crash` rows in `lym gate report` show whether it faults again.
 
 ## Merge danger
 
