@@ -1,6 +1,6 @@
 # Waiting runs pre-verify their landing on the farm
 
-`landing-farm-preverify` · Task · enhancement, landing, farm, gate · starting · Seed-Child
+`landing-farm-preverify` · Task · enhancement, landing, farm, gate · starting · Open-IDE
 
 Depends on: [`finalize-tiers-off-farm`](design-finalize-tiers-off-farm.md)
 
