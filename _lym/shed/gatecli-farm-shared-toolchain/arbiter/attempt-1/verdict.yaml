@@ -1,0 +1,30 @@
+verdict: hand-on
+reason: |-
+  The escalation's cause is `decision`, and its only decision finding is F2 (MEDIUM, ledger key shared-build-store-not-built, tagged design-wrong).
+  The board entry's Idea asks the farm servers of one test binary to "share one toolchain and build store, made once per binary".
+  The diff shares only the toolchain parent.
+  The change description (_lym/landing/summary.md, Design decisions, first bullet) keeps the Go build and module caches per server.
+  It gives the reason that they live in each server's tmpfs RAM root, so sharing them needs a server mode that mounts no tmpfs, and test servers would then run unlike production ones.
+  Neither the board entry nor the decision record settles this.
+  The record holds only the two parent measurement entries, and the support log shows no interview.
+  Accepting the narrowing would cut a goal the board entry states.
+  Ruling F2 in scope with --in-scope F2 would make the fixer pick a design the entry leaves open: a tmpfs-free test server mode or another way to share the caches.
+  Both choices belong to the parent, so I ran no verb.
+  The other findings need no ruling.
+  F1 (BLOCKING) is resolved in the ledger, by commits 8b74e6197, e4998f8a3 and d09c0f6e7.
+  The fixer reports F3 and F4 fixed with red-checks, by commits 6326de395, 9ce640701 and fbe52ad53.
+  round-2-focus.md already asks a next round to re-check F1, F3 and F4.
+  The brief names no refusal.
+  The live gate is not red, every input could be read, and the ledger holds no open BLOCKING entry.
+verbs: []
+question: |-
+  F2, the only decision finding: the board entry asks the farm servers of one test binary to share "one toolchain and build store", but the change shares only the toolchain parent.
+  The Go build and module caches stay per server, because each server's RAM root is a tmpfs in its own mount namespace.
+  The change description says sharing them would need a server mode that mounts no tmpfs, so test servers would run unlike production ones.
+  Which way do you rule?
+  (a) Accept the narrowing.
+  File the shared build store as a board note for a new task, then run `lym loom circling continue gatecli-farm-shared-toolchain`, so that round 2 re-reviews the F1, F3 and F4 fixes already committed.
+  Running `lym loom circling accept gatecli-farm-shared-toolchain` instead ends the segment now with F3 and F4 recorded as unconverged.
+  (b) Hold the task to the entry's goal: run `lym loom circling continue gatecli-farm-shared-toolchain --in-scope F2` and name the build-store design the fixer is to build.
+  The scope is closed, so `lym loom decision add` takes no design entry here.
+  No arbiter commit was made.
