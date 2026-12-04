@@ -1,0 +1,27 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "95f0a6329de30a0459f06aa9c5a52f23c996fce4",
+  "added_decisions": [
+    {
+      "title": "Halts keeps run-level design calls with the orch",
+      "digest": "e8a3b991a7d32aef464331e078da7753c723ad4ff692f4691edfbe6e8fdcae7f"
+    },
+    {
+      "title": "Full makes motif tasks and projects from notes that need a Discussion",
+      "digest": "b92dc2cf3af363a6932c9801b5729ae3ad407b38e5e9afb1d837042cdf851da1"
+    },
+    {
+      "title": "Queue moves stay the operator's at every level",
+      "digest": "69d68cca8c2bbc033f0325d381dca6baf59d287b2623d092b0b62900ccf41a44"
+    },
+    {
+      "title": "At halts the orch keeps the run-level design calls",
+      "digest": "377ab92b4e643d00c079d123e393e15b64712dc624291cf9bec8e91fed938b91"
+    },
+    {
+      "title": "At full the orch makes a motif task from a note that needs a Discussion",
+      "digest": "6bddc6060476cfcbfda03a6ef4fb0e4936a567130d31b5a276a5abce8a6b173b"
+    }
+  ]
+}
