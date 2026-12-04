@@ -1,6 +1,6 @@
 # Root-mode .NET farm test fails: apt-get install refused the dpkg lock
 
-`farm-rootmode-test-apt-lock` · Task · bug, farm, gate, dotnet · landing · Finalize
+`farm-rootmode-test-apt-lock` · Task · bug, farm, gate, dotnet · done
 
 ## Seen (tidy, 2026-12-04, `lym gate test --gate upkeep --host local`)
 
