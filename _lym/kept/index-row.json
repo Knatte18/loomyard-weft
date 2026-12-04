@@ -1,0 +1,16 @@
+{
+  "slug": "full-auto-releases-all-notes",
+  "handle": "T17",
+  "title": "Full autonomy: the orch releases every buildable note, not only triaged bugs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "595ba7be64730a4bdae89881001a7b38c520c96d",
+  "landing_time": "2026-12-04T06:45:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
