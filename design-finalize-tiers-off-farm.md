@@ -1,6 +1,6 @@
 # Finalize gate tier runs never reach the farm
 
-`finalize-tiers-off-farm` · Task · bug, gate, farm, landing · running · Code-Bouncer
+`finalize-tiers-off-farm` · Task · bug, gate, farm, landing · running · Code-Burler-Review
 
 ## Seen (2026-12-04, landing gates on main)
 
