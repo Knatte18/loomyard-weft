@@ -11,5 +11,6 @@
       "title": "Two more fabriccli measurements against a base checkout",
       "digest": "d6e7f519bb40dae06d3f40d1259ca27adc78eb8ae595207293d0d905f7fc1971"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
