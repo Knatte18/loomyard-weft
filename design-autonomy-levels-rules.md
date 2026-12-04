@@ -1,6 +1,6 @@
 # Autonomy levels with clear lym-level rules, and triage cadence per beam
 
-`autonomy-levels-rules` · Task · enhancement, orch, dobby, heddle, board, docs
+`autonomy-levels-rules` · Task · enhancement, orch, dobby, heddle, board, docs · starting · Worktree-Create
 
 ## Operator's wish (2026-12-04)
 
