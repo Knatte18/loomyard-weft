@@ -1,6 +1,6 @@
 # A parked entry that lym refuses to release
 
-`board-parked-entry` · Task · enhancement, board, dobby · starting · Open-IDE
+`board-parked-entry` · Task · enhancement, board, dobby · running · Darn-Write
 
 ## Seen (2026-12-04, closed-area)
 

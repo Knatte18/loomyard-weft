@@ -418,30 +418,6 @@
       "project": "farm-dotnet-proof"
     },
     {
-      "id": 2276,
-      "handle": "T11",
-      "slug": "no-record-later-notes",
-      "title": "Agents file no notes asking to record a case later",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A rebuilt stand-in stays; no note waits on a live session to record it",
-      "body": "## Seen (2026-12-04)\n\nAgents keep filing notes that ask to replace a rebuilt or hand-made stand-in with a real recording \"the next time\" a live session shows the case,\nsuch as the removed `usage-limit-corpus-real`, which waited for a Claude session to hit a usage limit by chance.\nSuch a note waits on luck, and the recording it asks for goes stale with the next version of the outside thing.\nThe operator does not want these notes (2026-12-04).\n\n## Decision\n\n- `PATTERN-test-stand-ins` states that a stand-in rebuilt because no real recording was at hand stays as it is, marked as rebuilt with its source.\n  Its kind's `tier3` contract test, which can record it again from a live session, is what replaces it; no note asks for a recording later.\n- The stencils and skills that tell agents to file follow-up notes (writers, fixers, Friction-Reflect, the board tidy agent, landing summaries) say:\n  never file a note whose work is to record a case from a live session, or to replace a rebuilt stand-in with a recording.\n- Find every place an agent is told to file notes and add the rule where agents read it; keep it stated once and referenced elsewhere.\n",
-      "status": "done",
-      "created": "2026-12-04T06:51:53Z",
-      "revised": "2026-12-04T06:51:53Z",
-      "released": "2026-12-04T06:51:54Z",
-      "profile": "light",
-      "project": "fix-wave"
-    },
-    {
       "id": 2277,
       "handle": "T12",
       "slug": "finalize-tiers-off-farm",
@@ -601,7 +577,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, closed-area)\n\nThe project `closed-area` says in its body that it is parked: no member is released or worked until the operator boots a Landlock ABI 9 kernel and the probe passes.\nOn 2026-12-03 at 17:52Z the orch released its member `area-seccomp-core` all the same, with no reason in the event, and the run started.\nThe park lived only in prose, so nothing in lym stopped the release.\n\n## Idea\n\nA board entry, a project or a task, carries a `parked` field with the operator's reason, set and cleared only by the operator.\n`set-status` refuses to release a parked entry or a member of a parked project, naming the reason;\ndobby starts no run for one, and full auto's release of buildable notes skips them.\n`lym board list --text` shows the park on the row.\n",
-      "status": "starting · Open-IDE",
+      "status": "running · Darn-Write",
       "created": "2026-12-04T07:48:01Z",
       "revised": "2026-12-04T07:48:01Z",
       "released": "2026-12-04T07:48:09Z"
@@ -625,7 +601,7 @@
       "body": "## Seen (2026-12-04, landing-lock-rerun-waste Finalize, verify-6 and verify-7 on farm:septim)\n\nFour tests fail only when a whole landing tier runs on the farm; all pass on Neve on the same head:\n\n- `internal/proc` `TestRunMemoryCapped`: the child exits with status 2 inside the cap.\n- `internal/gitkit` `TestRunDirectory_HoldsEveryTempFileAndIsGoneAfterTheRun`\n  and `internal/tmuxkit` `TestSetEnv/temp_directory_lands_under_TMPDIR`:\n  `t.TempDir` lands in the farm's run directory, not under the test's own TMPDIR.\n- `internal/gaterun` `TestRunAttempt/CallerCancelEndsTheAttempt`: a leftover process.\n\nUntil they pass on the farm, `beam.gate_host` stays `auto`, so the landing gate keeps running on Neve.\n\n## Idea\n\nFind in each case what the farm's run environment sets differently from a local tier run (TMPDIR, the memory cap's cgroup, process reaping),\nand fix the farm's environment where it differs from a local run, or the test where it assumes the local one.\nProve it with each package's tier run on the farm.\n",
       "created": "2026-12-04T07:51:03Z",
       "revised": "2026-12-04T07:51:03Z",
-      "released": "2026-12-04T07:51:06Z"
+      "released": "2026-12-03T18:23:22Z"
     }
   ],
   "prime_owner": "neve",
