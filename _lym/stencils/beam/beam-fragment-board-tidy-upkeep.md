@@ -1,18 +1,19 @@
 <!-- This is the board-tidy prompt's upkeep step for the prime's agent, whose worktree is on the main branch.
      internal/dobbyengine's TidyPrompt fills upkeep_call, the agent's call of the upkeep gate key rendered from the hub's gate config,
      and puts the step in the board-tidy stencil's upkeep marker.
-lym-stencil: sha256=d792d13e22984663aa61af362b150e9a9a264021c278877dad3bd82ccde6ceb1 build=ca3938339278b5e8b093a1d2eb4402ad2061245d time=2026-12-04T10:44:41Z -->
+lym-stencil: sha256=b851081360fc29d8425179bb0c7dbee36c554b0bd86c2803956612b0a77b7b6b build=e23b64b965bd3e8a7a3cad95ceaf6ed192b32b90 time=2026-12-04T11:34:45Z -->
 
 3. Run the upkeep checks, the tests that need not stop a task, on this worktree:
    `{{.upkeep_call}}`.
    When the call answers `done: false`, run the same command again in a turn that does nothing else.
-   A line naming tests skipped for a program not on the farm's PATH is no failure:
-   file no note for it and do not run the call again with another `--host`.
+   A line naming tests skipped for a program not on the farm's PATH is no failure of its own, whatever it advises:
+   do not run the call again with another `--host`, and file no note for it but the one a bullet below may ask for.
    File a board note for each failure it reports, through `lym board upsert` with `kind` `note`, after you search the board with `lym board find`:
    a failure that an open note already names gets no second note.
    - A test that names dead code, such as a production function no `main` reaches, gets one note per function it names.
      The note names the function, its file and the test, and asks for the function's removal or its first caller.
    - Any other failing test gets one `bug` note naming the test and the first lines of its failure.
+   - A run that failed because its tests skipped for a program the farm run carries gets one `bug` note holding the line that says the run fails.
    - A call refused because no test is marked for it has nothing to check and gets no note.
      Any other refused call ran no check, and gets one `bug` note holding the refusal.
    Pick each note's labels with `lym board labels`.
