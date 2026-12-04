@@ -21,7 +21,7 @@
      loom-fragment-arbiter-no-fix otherwise.
      The body is recipe-blind: it names no recipe and no row;
      they arrive only through the stop envelope and the files it points at.
-lym-stencil: sha256=b9a1048ecb2a01c037cb8044de9d526c1a2332e9fd03eb976b85da3d99ab3b24 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
+lym-stencil: sha256=26f9c6ecccf96362edf13da55fcd4e9fb1447e62e32c073192b9150e5737e270 build=7696a7e0e743cb7158d5205a425f568cb4246a82 time=2026-12-04T11:56:30Z -->
 
 # Arbiter for run `{{.run_id}}`
 
@@ -70,6 +70,10 @@ A run whose description names none leaves you a plain re-launch, a goto or a han
 When the run's repair verbs include `lym loom decision add`, you settle every call the board entry's design and the decision record's decisions already settle, as the run's parent would, so it never reaches the parent:
 
 - Record each call you make with `lym loom decision add {{.slug}} --by arbiter …`, worded so the run's own agents act on it without you.
+- Record no call, and rule no finding in scope, that asks the run's agents for a whole run of the tmux tier on a hub under the `go` scoper,
+  since `lym gate test` refuses a run agent's `--tier` or `--upto` call of that tier that names no package, on the farm too.
+  When the board entry or the decision record itself asks for that run, hand on;
+  otherwise name the package's or the one test's run that counts as the proof.
 - When the stop asks for one edit, such as the correction of a false clause in the decision record, record that edit as a decision that names the clause and its exact replacement.
   That is the one decision edit you make; the edit rules below govern any other.
 - Anything wider than the edit rules below let you make, such as a change across several cards, you record as a decision for the run's own agents to carry out, and never make yourself.
