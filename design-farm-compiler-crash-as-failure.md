@@ -1,6 +1,6 @@
 # Farm gate reports a Go compiler segfault on septim as an ordinary tier1 failure
 
-`farm-compiler-crash-as-failure` · Task · bug, gate, farm · starting · Open-IDE
+`farm-compiler-crash-as-failure` · Task · bug, gate, farm · running · Record-Write
 
 Imported from [issue #393](https://github.com/Knatte18/loomyard/issues/393).
 
