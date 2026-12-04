@@ -1,12 +1,12 @@
 # Card 17 — host-refusal
 
 **Create:**
-- `plan:internal/hubregistry#Records.IsAreaHub` -> `func (r Records) IsAreaHub(hubPath string) (bool, error)`
-- `plan:internal/areacli#RootCheck` -> `func RootCheck(canonicalCwd, commandPath string) error`
-- `plan:internal/areacli#GuardPath` -> `func GuardPath(path string) error`
-- `plan:internal/lymcwd#InstallHubGuard` -> `func InstallHubGuard(guard func(path string) error)`
-- `plan:cmd/lym#underAreaHub` -> `var underAreaHub bool`
-- `plan:cmd/lym#TestAreaHubRefusal` -> `func TestAreaHubRefusal(t *testing.T)`
+- `internal/hubregistry#Records.IsAreaHub`
+- `internal/areacli#RootCheck`
+- `internal/areacli#GuardPath`
+- `internal/lymcwd#InstallHubGuard`
+- `cmd/lym#underAreaHub`
+- `cmd/lym#TestAreaHubRefusal`
 
 **Edit:**
 - `cmd/lym#newRoot`

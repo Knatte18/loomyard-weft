@@ -196,3 +196,31 @@ Reads:
 - `internal/reedcli/cli.go` lines 140-225: the reed group's pre-run, with the area attach branch ahead of lymcwd.Resolve
 - `internal/areaengine/supervisor.go` lines 70-125: supervisor struct and handle's verb routing
 - `internal/areacli/area_test.go`: TestArea's rig, hostTerminals, the attach helpers and the sequential subtests
+
+## Batch 17-host-refusal, attempt 1
+
+Card 17 is committed and the card gate (also the batch gate) is green. Tier1 passed for cmd/lym TestAreaHubRefusal (farm)
+and for areacli, machinecli, cliwire, slackcli, creelcli and hubregistry (local).
+The three new TestArea subtests only compile; TestArea has still never run.
+Parent decisions (creel #5585) added to the card: internal/cliwire gained InstallToldDirGuard (toldguard.go), which
+ResolveStandalone calls on its target, stencils and plan directories; cmd/lym installs areacli.GuardPath in it.
+An exempt verb under an area hub writes its file log in <area state dir>/logs (os.DevNull when that does not resolve);
+nothing sweeps that directory. Hub-mode --stencils-dir and --plan-dir do not pass the told-directory guard.
+Exports the card did not name: areacli.IsExemptCommand, areacli.LogDirUnderAreaHub, areacli.HubRefusal.
+Records.IsAreaHub is the negation of AreaOff, which covers a registry listing.
+The new TestAreaHubsInLiveLookupAndFind row puts a matching, readable shortname record behind the link, not an unreadable
+one, since an unreadable record would drop the entry with or without the skip.
+Records.Live now fails outside an area when the lym config directory does not resolve and the machine record holds a hub.
+The gate's cold fixer set a context on the roots of two cmd/lym hook tests, changed how a slackcli TestLiveHubGeometries
+subtest fails a geometry (assertion unchanged) and reworded comments.
+Each area-hub walk scans /proc once per ancestor without an area file, on every host lym command.
+Still unfixed from batch 12 and skipped by the card gate: TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor wants
+internal/areaengine/supervisor_linux.go listed in unboundedWaitFiles in cmd/lym/daemonwakeups_test.go; it will fail at a landing gate.
+
+Reads:
+- `internal/areacli/guard.go`: IsExemptCommand, RootCheck, LogDirUnderAreaHub, GuardPath and HubRefusal
+- `cmd/lym/main.go` lines 160-285: underAreaHub, checkAreaHub and the root pre-run's order of installs
+- `internal/hubregistry/hubregistry.go` lines 89-290: Open, IsAreaHub, Record, AreaHubs and Live
+- `internal/machinecli/hubs.go`: lookupHub's area refusal, areaEntry, areaHubNotice and hubsToSweep
+- `cmd/lym/areahubrefusal_integration_test.go`: TestAreaHubRefusal over a built lym with an area file and no area running
+- `internal/areacli/area_test.go` lines 465-560: TestArea's start and its first sequential subtest

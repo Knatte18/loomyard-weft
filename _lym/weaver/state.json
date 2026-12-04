@@ -1,7 +1,7 @@
 {
   "runGuid": "e030995b3772f9b8dc1d9bbd600ff300",
   "planRecordsCommit": "c234d8c6422ef1273c768d48c23892bbe958bb18",
-  "planFingerprint": "83290db625d31dd8935ec48181187b3269aa860c08ee5a1dd2a304fd56ca8579",
+  "planFingerprint": "108dcbdcf3aaff28df28eab92b039488cf1d73676fa317b002eccf8f144997e1",
   "planFileHashes": {
     "00-overview.md": "35f0275c3139527e6c8793af88976d87afcbc5a42b3944ef9c91801baed3bf8d",
     "01-lymtemp-area-root.md": "087fa2239fd707e4fc2739df6cdda5e2a63ecd9f33d14962579c1add13fbe2eb",
@@ -20,7 +20,7 @@
     "14-reed-area-boot.md": "e0ffc543c7f9b6b6d085aacf15a88d730037d50102875c18d775292e2e2de299",
     "15-area-memory-caps.md": "81b3f97ca105dbe9c2a39251c4dab8b9288dec24bd8b223caa1d054ec33e03d1",
     "16-area-attach.md": "69936387aa3563bb4f5695ad9a69e9824e3799f994dbb147cf61f0d4f398ea60",
-    "17-host-refusal.md": "656356c830b8f7b0ba2baa27b9ff42cabb6cdbc74db52aaf18abf5be83bafc76",
+    "17-host-refusal.md": "5cb2e10c01f0601eae2bafb3459b8fe45fd56b3be915c1cca669445b1e30e2a2",
     "18-spawn-site-refusals.md": "0db823281ceadab533f904409b3639e3748e9023e4c582f1080082d179e360d8",
     "19-claude-area-config.md": "c849cf0fd51ba71bf31d1f0520b0c987d6659b0cfd5c9fe3f1fe230afaabc27a",
     "20-codex-area-home.md": "3d4a1929d6b8826d763ccb4c7d6afa7c39e8d9ee505fc7f26c4533f999f7b1bd",
@@ -504,7 +504,7 @@
         "17-host-refusal"
       ],
       "profile": "dag",
-      "estimate": 245964,
+      "estimate": 246084,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -520,17 +520,17 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 47124,
+        "read_union": 47244,
         "cards": [
           {
             "card": 17,
             "card_text": 1008,
             "reads": {
-              "file:internal/areacli/doc.go": 408,
+              "file:internal/areacli/doc.go": 504,
               "file:internal/creelcli/doc.go": 960,
               "file:internal/hubregistry/doc.go": 336,
               "file:internal/machinecli/doc.go": 1428,
-              "file:internal/reedcli/doc.go": 432,
+              "file:internal/reedcli/doc.go": 456,
               "file:internal/shuttleengine/claudeengine/doc.go": 5976,
               "file:internal/slackcli/doc.go": 576,
               "package:cmd/lym": 2000,
@@ -629,7 +629,7 @@
         "21-area-github-token"
       ],
       "profile": "dag",
-      "estimate": 129768,
+      "estimate": 129864,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -645,13 +645,13 @@
         },
         "position": 12,
         "startup": 78600,
-        "read_union": 13440,
+        "read_union": 13536,
         "cards": [
           {
             "card": 21,
             "card_text": 468,
             "reads": {
-              "file:internal/areacli/doc.go": 408,
+              "file:internal/areacli/doc.go": 504,
               "file:internal/githubclient/doc.go": 564,
               "package:cmd/lym": 2000,
               "package:internal/areacli": 2000,
@@ -730,7 +730,7 @@
         "23-area-slack-relay"
       ],
       "profile": "dag",
-      "estimate": 256606,
+      "estimate": 256786,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -746,14 +746,14 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 39112,
+        "read_union": 39292,
         "cards": [
           {
             "card": 23,
             "card_text": 1032,
             "reads": {
-              "file:internal/areacli/doc.go": 408,
-              "file:internal/areaengine/doc.go": 900,
+              "file:internal/areacli/doc.go": 504,
+              "file:internal/areaengine/doc.go": 984,
               "file:internal/beamcli/doc.go": 3288,
               "file:internal/creelcli/doc.go": 960,
               "file:internal/orchengine/doc.go": 3204,
@@ -1068,6 +1068,49 @@
         "dac177462faf44d1f417d6e93e88ce616254d4bd"
       ]
     },
+    "17": {
+      "slug": "host-refusal",
+      "cards": [
+        "17-host-refusal"
+      ],
+      "cardHashes": {
+        "17-host-refusal": "5cb2e10c01f0601eae2bafb3459b8fe45fd56b3be915c1cca669445b1e30e2a2"
+      },
+      "startSha": "dac177462faf44d1f417d6e93e88ce616254d4bd",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T07:53:29Z",
+      "begunAt": "2026-12-04T07:53:29Z",
+      "endedAt": "2026-12-04T08:19:26Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "17-host-refusal",
+        "status": "done",
+        "head_sha": "709fa51144b59ec4c3800e74077ffb767805758f",
+        "deviations": [
+          "cmd/lym/areahubrefusal_integration_test.go",
+          "cmd/lym/main.go",
+          "cmd/lym/main_test.go",
+          "internal/areacli/guard.go",
+          "internal/areacli/hub.go",
+          "internal/cliwire/doc.go",
+          "internal/cliwire/standalone.go",
+          "internal/cliwire/toldguard.go",
+          "internal/hubregistry/hubregistry.go",
+          "internal/lymcwd/lymcwd.go",
+          "internal/machinecli/cli.go",
+          "internal/machinecli/forget.go",
+          "internal/machinecli/hubs.go",
+          "internal/machinecli/set.go",
+          "internal/machinecli/start.go",
+          "internal/machinecli/start_test.go",
+          "internal/slackcli/wiring_geometry_test.go"
+        ]
+      },
+      "cardShas": [
+        "709fa51144b59ec4c3800e74077ffb767805758f"
+      ]
+    },
     "2": {
       "slug": "area-file",
       "cards": [
@@ -1304,6 +1347,16 @@
       "strandName": "ly:area-seccomp-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T07:38:44Z"
+    },
+    {
+      "batch": 17,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/17-host-refusal-a1.yaml",
+      "strandGuid": "36b99f6d9c9ace5d321806c6f3bfd283",
+      "strandName": "ly:area-seccomp-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T07:53:29Z"
     }
   ],
   "batchEnds": {
@@ -1312,10 +1365,11 @@
     "14": "e5e393a202d85e4efb11bcfea448b9a5d0516d42",
     "15": "4a8e61cba4e277c214dc059e370512fb36b504ca",
     "16": "dac177462faf44d1f417d6e93e88ce616254d4bd",
+    "17": "709fa51144b59ec4c3800e74077ffb767805758f",
     "2": "434cd93e96e7cfdb94885630bfb0bdefb47a2001",
     "4": "e2fdf3d665b9326f0d97ddc0b25fa3bf65fc83a2",
     "7": "9561854087a9275253cb06f7ea8e04c53c189d44",
     "9": "ddca7971c485b9174553140c95093160e2720519"
   },
-  "lastEnd": "dac177462faf44d1f417d6e93e88ce616254d4bd"
+  "lastEnd": "709fa51144b59ec4c3800e74077ffb767805758f"
 }
