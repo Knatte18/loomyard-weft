@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **The upkeep gate runs on the farm** | [`upkeep-on-farm`](design-upkeep-on-farm.md) | darn | Describe | neve | `A [1]` | 48m<br>48m | gate, farm, dobby |
 | T3 | **Autonomy levels off, halts and full decided by one settlement table, and triage cadence per beam** | [`autonomy-table`](design-autonomy-table.md)<br>[Sketch](decision-autonomy-table.md) | jacquard · solid | Plan-Write | neve | `B [2]` | 1h<br>1h | orch, dobby, config, reconcile, arbiter, loom, shed, cwd, board, reed, slack, batten, testkit, heddle, docs, pattern |
-| T7 | **Farm dotnet tests fail: test farm cannot install libicu-dev, apt lock denied** | [`farm-test-apt-lock-denied`](design-farm-test-apt-lock-denied.md) | darn | starting · Seed-Child | neve |  | 1h<br>58m | farm, gate, dotnet |
+| T7 | **Farm dotnet tests fail: test farm cannot install libicu-dev, apt lock denied** | [`farm-test-apt-lock-denied`](design-farm-test-apt-lock-denied.md) | darn | starting · Open-Window | neve |  | 1h<br>58m | farm, gate, dotnet |
 
 ## Layer A (1)
 
@@ -38,4 +38,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) |  |  | 2d<br>2d | testkit |
 | E2 |  | **Real-GitHub test of the intake filter over a pinned lym-test issue** | [`intake-real-issue-filter`](design-intake-real-issue-filter.md) |  |  | 15h<br>15h | board |
 | E4 |  | **Move dobbyengine intake cases onto dobbyengine.Run** | [`intake-cases-through-run`](design-intake-cases-through-run.md) |  |  | 15h<br>15h | dobby |
-| E5 |  | **Missing-program skips of an upkeep farm pass end when the farm carries the program** | [`upkeep-farm-skip-end`](design-upkeep-farm-skip-end.md) | T6<br>T2 |  | 2m<br>2m | gate, farm |
+| E5 |  | **Missing-program skips of an upkeep farm pass end when the farm carries the program** | [`upkeep-farm-skip-end`](design-upkeep-farm-skip-end.md) | T6<br>T2 |  | 3m<br>2m | gate, farm |
