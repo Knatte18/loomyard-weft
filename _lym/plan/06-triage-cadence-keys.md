@@ -28,6 +28,7 @@
 - `internal/hubgeom#BoardSettingKeys`
 - `internal/hubgeom/doc.go`
 - `internal/hubgeom_test#TestBeamModes`
+- `internal/hubgeom_test#TestBeamModes_AFailedReadCostsItsOwnValue`
 - `internal/boardengine#BeamMode`
 - `internal/boardengine#BeamMode.settings`
 - `internal/boardengine#settingLabels`
@@ -36,6 +37,7 @@
 - `pattern/PATTERN-config-layers.md`
 - `internal/landingshed#Finalize.configChangeNotice`
 - `internal/landingshed/doc.go`
+- `cmd/lym#fileLengthRatchet`
 
 **Uses:**
 - `internal/dobbyengine#lookupAsText`
@@ -63,6 +65,7 @@ Nothing reads them for triage yet; card 8 does.
   `TestBeamModes` and `TestRenderToDisk_ReadsTheInstalledBeamModes` take the two added cells.
 - `pattern/PATTERN-config-layers.md`'s per-task settings rule names the four keys.
 - `Finalize.configChangeNotice`'s `unnamedBeamKeys` gains the four keys beside beam.autonomy: the operator alone sets them at every level (D3's triage-key row), so the notice never asks the orch to re-apply a change of one.
+  `internal/landingshed/finalize.go` is on the file-length ratchet at exactly its line count, so it does not grow; when it shrinks, its `fileLengthRatchet` entry drops to the file's new count in the same commit.
 - `doc.go` of `internal/dobbyengine`, `internal/hubgeom` and `internal/boardengine` names the keys where it lists the per-task settings or the settings view.
 
 Tests, tier0 unless named:
@@ -72,6 +75,7 @@ Tests, tier0 unless named:
 - `plan:internal/dobbyengine#TestLookupTriage` is one table test of what `LookupTriage` adds over the per-key lookup: `bug, enhancement,` parsed as two types, the four values filled into the struct, and an entry's `run_settings` holding `{"triage_batch_min":30}` as JSON decodes it, read as 30.
   These add under 1 second.
 - `TestBeamModes` is tier1.
+- `TestBeamModes_AFailedReadCostsItsOwnValue` (tier1) builds a whole `boardengine.BeamModes` want literal, so its root's and its beam's `BeamMode` gain the triage cadence and types cells as the chain reads them.
 
 **ImpactSummary:** Four new per-task keys flow through the existing per-task lookup, local-value check and settings view; no existing key or reader changes behaviour.
 

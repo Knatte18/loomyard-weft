@@ -4,6 +4,7 @@
 - `plan:internal/dobbyengine#TriageDeps` -> `type TriageDeps struct`
 - `plan:internal/dobbyengine#NoteView.covered` -> `func (note NoteView) covered() bool`
 - `plan:internal/dobbyengine#daemon.triageStep` -> `func (d *daemon) triageStep(ctx context.Context, now time.Time) (TriageTick, error)`
+- `plan:internal/dobbyengine#daemon.runTriage` -> `func (d *daemon) runTriage(ctx context.Context, now time.Time)`
 - `plan:internal/dobbyengine#triageLineGoes` -> `func triageLineGoes(fresh []NoteView, owed bool, now time.Time) bool`
 - `plan:internal/dobbyengine#TestTriageStep_ListsCoveredNotesByCadenceAndLevel` -> `func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T)`
 - `plan:internal/beamcli#hubTriageDeps` -> `func hubTriageDeps(prime, worktree *lymcwd.Location, beam, boardDir string) dobbyengine.TriageDeps`
@@ -30,6 +31,7 @@
 - `internal/dobbyengine#daemon.intakeStep` -> `func (d *daemon) intakeStep(ctx context.Context, now time.Time, scheduling bool) error`
 - `internal/dobbyengine#daemon.recordTriageTick`
 - `internal/dobbyengine#Deps`
+- `internal/dobbyengine#daemon`
 - `internal/dobbyengine#daemon.tick`
 - `internal/dobbyengine/doc.go`
 - `internal/dobbyengine#intakeHarness`
@@ -43,6 +45,7 @@
 - `internal/beamcli#hubDobbyDepsStarting`
 - `internal/beamcli/doc.go`
 - `internal/beamcli#TestHubIntakeDeps_ReadsTheBoard`
+- `cmd/lym#fileLengthRatchet`
 - `contracts/orchrole#OnDemand`
 - `contracts/orchrole/role-autonomy.md`
 - `contracts/orchrole/orch-role.md`
@@ -95,14 +98,25 @@ Memory and when a line goes (D8):
   it was filed since the last recorded tick ended and the tick starts past `triageGapBound` after it; at the first triage, every one; or the last recorded tick read it and did not cover it.
   A note the last recorded tick did not read at all is fresh unless the gap rule or the first triage holds it.
 - `plan:internal/dobbyengine#triageLineGoes` decides whether a tick sends lines, over the fresh notes (covered, outside the held and seen sets):
-  a fresh note's cadence is `immediate`; a fresh `batch` note has waited its batch minutes since creation; the fresh notes number at least the smallest nonzero batch count among the fresh `batch` notes; or an intake conclusion owes a line.
+  a fresh note's cadence is `immediate`; a fresh `batch` note has waited its batch minutes since creation; the fresh notes number at least the smallest nonzero batch count among the fresh `batch` notes; or an intake conclusion owes a line and a fresh note stands.
   `daemon.postTriage` also sends on a probe tick when a listed note outside the held set has waited the dobby's own beam.triage_wait_h and no line listed it due.
-  A note enters the seen set, or is recorded as listed due, only once its line posts; a failed post is retried on a later tick, and the owed flag stays until a line posts.
-- `plan:internal/dobbyengine#daemon.triageStep` reads the notes and the level, advances the memory, and calls `postTriage` with the dobby's own beam.triage_wait_h; `daemon.tick` runs it at every dobby while no adopt hold stands, after the intake step, and records the tick with `recordTriageTick` at the tick's end.
+  A note enters the seen set, or is recorded as listed due, only once its line posts; a failed post is retried on a later tick.
+  A tick that finds the owed flag set and no fresh covered note clears it, whatever due line that tick posts, so the flag outlives a tick only while a fresh covered note stands and its line failed to post.
+  On a tick with lines for more than one level, the flag clears only once every level's line holding a fresh note has posted; one level's failed post keeps it beside another level's posted line.
+- `plan:internal/dobbyengine#daemon.triageStep` reads the notes and the level, advances the memory, and calls `postTriage` with the dobby's own beam.triage_wait_h.
+  `plan:internal/dobbyengine#daemon.runTriage`, in `triage.go` beside it, runs nothing while `Triage.Notes` is nil or an adopt hold stands, and otherwise runs `triageStep` and records the tick with `recordTriageTick`, each failure logged through the `triageFailures` episode.
+  `daemon.tick` runs it at every dobby after the intake step as one deferred call, so the tick is recorded at the tick's end.
   `daemon.intakeStep` keeps the intake alone and returns only its error.
   It sets `LineOwed` on every intake conclusion, at every level, since D7 and D8 owe the prime's dobby a line whenever a conclusion leaves a fresh covered note;
   it sets it on a listing that started no agent where the intake row reads `lym`, the one level at which a listing runs.
   No wait loop is added: triage rides the existing tick.
+
+File length:
+- `internal/dobbyengine/loop.go` is at 992 lines and not on the ratchet, so it stays at or under 1000.
+  `daemon.tick`'s intake block loses its deferred triage record and gains the one deferred `runTriage` call, and the triage code lives in `triage.go`.
+  `Deps.Intake`'s doc is shortened as `Deps.Triage` joins it, since `IntakeDeps` loses `Notes`, and the `daemon` struct's comment on its intake episodes says `intakeReads` covers the intake step's reads of the level and beam.yaml and its state writes, and `triageFailures` the triage step's reads, state writes and line, so the struct gains no field.
+- `internal/beamcli/dobbydeps.go` is on the file-length ratchet at exactly its line count, so it does not grow.
+  When it shrinks, its `fileLengthRatchet` entry drops to the file's new count in the same commit.
 
 Lines (D9):
 - `daemon.postTriage` sends one line per level among the listed notes, each through `TriageDeps.Post` stamped with that level, and records each as today's hub event.
@@ -119,7 +133,7 @@ Role text and docs:
 - `doc.go` of both packages describes the triage seams, covered notes, the held set, when a line goes and the line per level, in place of the bug-note text.
 
 Tests, all tier0:
-- `plan:internal/dobbyengine#TestTriageStep_ListsCoveredNotesByCadenceAndLevel` is the one broad test of D7 to D9, over `intakeHarness`, whose `daemonOver` wires the triage seams, whose fake `Post` records each line with its level and can be told the orch is down, and whose `tick` runs the intake step, then the triage step, then records the tick.
+- `plan:internal/dobbyengine#TestTriageStep_ListsCoveredNotesByCadenceAndLevel` is the one broad test of D7 to D9, over `intakeHarness`, whose `daemonOver` wires the triage seams, whose fake `Post` records each line with its level and can be told the orch is down or to fail one level's post, and whose `tick` runs the intake step, then the triage step, then records the tick.
   `bugNoteAt` builds a covered note of the dobby's own beam at `full`, `batch` and type `bug`, which a case then varies.
   The test walks one hub through ticks and asserts:
   a note of another beam, a note whose type triage_types omits and one whose cadence is `off` are never listed;
@@ -130,11 +144,16 @@ Tests, all tier0:
   the upgrade step seeds the state file, before the first tick, with a record as an older build wrote it: the old `stamp`, `full_since` and `full_left` keys and a `last_tick` holding `bug_notes` and the level `"true"`.
   It asserts the first tick reads that record as no triage yet, holding every covered note, and that `ReadState` reads the stamped level as `halts`, which pins the alias reader's production caller;
   an intake conclusion below `full` with a fresh covered note owes a line, which the tick posts;
+  an intake conclusion with no fresh covered note leaves no line owed, so a `batch` note filed after it posts none before its minutes;
+  a tick with fresh notes at `full` and at `halts` whose `halts` post fails keeps the owed flag and those notes fresh, and the next tick posts the `halts` line and clears the flag;
   a covered note whose chain fails at one tick is neither listed nor held then and is not held after;
   a note first read after a tick dated later than its creation is fresh;
   and a tick with notes at `full` and at `halts` posts two lines, the `full` one asking for release and the `halts` one for proposals, each stamped with its level.
   It adds about 2 seconds to a tier0 run.
-- `TestIntakeStep_HoldsWhatFullCannotVouchFor` is deleted: its cases, the gap hold, the first-triage hold, the held note never coming due and a restart's hold, move into the broad test above as rows of its walk; its full-since and full-left cases are dropped, since D8 drops those times.
+- `TestIntakeStep_HoldsWhatFullCannotVouchFor` is deleted, each subtest landing as follows:
+  `PrimeDip` is dropped with the full-since and full-left times D8 drops;
+  `OutageBelowFull` and `OutageAtFull` become the walk's rows of a note filed across a gap past the bound, across a restart;
+  `UnreadLevelHoldsNothing` becomes the walk's case of a covered note whose chain fails at one tick and is not held after.
   `TestIntakeStep_UnderFull` keeps its intake assertions and moves its triage-line assertions into the broad test; `TestIntakeStep_BelowFullConcludesOnly` drops its triage assertions.
   `TestRecordEvents_DobbyActs` keeps its triage event, posted through the triage seam.
 - `TestHubIntakeDeps_ReadsTheBoard` (tier1) builds its hub with the pair `hubforge.TemplatePairSlug` and lists that pair on the board as an open beam project, as `hubgeom`'s `TestBeamModes` does.

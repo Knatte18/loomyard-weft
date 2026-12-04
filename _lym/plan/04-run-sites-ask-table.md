@@ -40,7 +40,12 @@
 - `internal/sheddriver#driveHaltRun`
 - `internal/sheddriver#TestGoDriver_HandBackClassOfAStop`
 - `internal/slackcli#wireProduction`
+- `internal/slackcli#slackCLI.hookCmd`
+- `internal/slackcli#slackCLI.replyHook`
 - `internal/slackcli/doc.go`
+- `internal/slackcli#TestWireProduction_OrchAutonomousReadsFullAsOn`
+- `internal/loomcli#TestPawlDeps_AutonomousReadsFullAsOn`
+- `cmd/lym#fileLengthRatchet`
 - `contracts/specs/shed-recipe-spec.md`
 - `contracts/stencils/bouncer/bouncer-fragment-decide-operator.md`
 - `contracts/stencils/bouncer/bouncer-fragment-decision.md`
@@ -58,8 +63,6 @@
 - `internal/stopclass#ActionSlackOperatorOnly`
 - `internal/hubgeom#Autonomy`
 - `internal/hubgeom#AutonomyWithRefusal`
-- `internal/loomcli#TestPawlDeps_AutonomousReadsFullAsOn`
-- `internal/slackcli#TestWireProduction_OrchAutonomousReadsFullAsOn`
 - `internal/loomcli#TestRunAutonomy_ForcesTheRunsKeysOverARealHub`
 
 **Intent:**
@@ -96,7 +99,11 @@ Make every Go site of a run, its review and its wiring that decides by autonomy 
   `TestApplyAutonomy` in each engine and `TestAutonomySettingLookup` hold one row per level, `off` keeping the layered values (tier0, under 1 second added together).
 - The drain notice: `pawlDeps`'s `Autonomous` seam answers `Decide(ActionBeamDrained, level, true) == VerdictLym`.
 - The Slack hook: `wireProduction`'s `orchAutonomous` answers `Decide(ActionSlackOperatorOnly, level, true) == VerdictLym`.
-  Both answer what `On` answered, so `TestPawlDeps_AutonomousReadsFullAsOn` and `TestWireProduction_OrchAutonomousReadsFullAsOn` keep passing unchanged, and so does `TestRunAutonomy_ForcesTheRunsKeysOverARealHub`.
+  Both answer what `On` answered, so `TestPawlDeps_AutonomousReadsFullAsOn` and `TestWireProduction_OrchAutonomousReadsFullAsOn` keep their assertions, and `TestRunAutonomy_ForcesTheRunsKeysOverARealHub` passes unchanged.
+  The two tests' docs say the seam asks whether the autonomy is halts or full where they say "is on".
+  The `hook` command's help in `slackCLI.hookCmd` and `slackCLI.replyHook`'s doc read "while the orch's autonomy is halts or full" where they read "while the orch's autonomy is on".
+- File length: `internal/loomcli/wiring.go`, `internal/sheddriver/drive.go` and `internal/loomengine/config.go`, which holds `loomengine.ApplyAutonomy`, are on the file-length ratchet at exactly their line counts, so none grows.
+  When one shrinks, its `fileLengthRatchet` entry drops to the file's new count in the same commit.
 - Each package doc that names `full` or `true` as what a site checks says the site asks the settlement table.
 - The texts that state the accept bound, `contracts/specs/shed-recipe-spec.md`, the three Bouncer stencils and the arbiter stencil's body, say the bound is the settlement table's `held` verdict for an accept over an open BLOCKING finding, a red gate or an unread input, at `full` or a level that does not read.
 

@@ -171,12 +171,12 @@ In `internal/dobbyengine`:
 - `doc.go` names the levels `off`, `halts` and `full` where it names `false`, `true` or `full`.
 
 In `internal/orchengine`, `Paths.Autonomy` (a field: its type changes to `func() stopclass.Level`, a nil seam reading off) replaces the int-typed level, which is deleted.
-`WithLaunchFacts` picks its line from `plan:internal/orchengine#autonomyLines`, one line per `stopclass` level naming it: `Autonomy is off.`, `Autonomy is halts: ...` and `Autonomy is full: ...`, each pointing at role-autonomy.md as today; a level the map lacks reads the off line.
+`WithLaunchFacts` picks its line from `plan:internal/orchengine#autonomyLines`, one line per `stopclass` level naming it: `Autonomy is off.`, `Autonomy is halts: ...` and `Autonomy is full: ...`, each pointing at role-autonomy.md as today.
 `orchengineAllowedImports` gains `internal/stopclass`, which `orchengine` now imports, so `TestSeamInvariants_AllowlistOnly` keeps passing.
 `orchcli#orchPaths` passes `hubgeom.Autonomy` straight through, so `orchcli#orchAutonomy` and its test `TestOrchAutonomy_KeepsEachLevel` are deleted: the mapping they pinned is gone, and `TestWithLaunchFacts` pins each level's line.
 `StampAutonomy`'s doc names `off`, `halts` or `full`.
 
-The toggle (D1): `nextAutonomy` steps through `stopclass.Levels` by index, `off` to `halts` to `full` and back, a level outside them stepping to off.
+The toggle (D1): `nextAutonomy` steps through `stopclass.Levels` by index, `off` to `halts` to `full` and back.
 `autonomyToggleWord` maps each level to `reedengine`'s word through a map keyed by level, never a `switch` on level constants; `reedengine#AutonomyToggleOn` becomes `AutonomyToggleHalts` with the bar word `autonomy-halts`, and `autonomyOnCondition` and `autonomyButtonFormat` draw `auto off`, `auto halts` and `auto full`.
 `autonomyBarCmd`'s and `autonomyStepCmd`'s help name the new words and steps.
 The board files' settings view: `hubgeom#readBeamSettings` shows the read level as its own text, so `autonomyTexts` is deleted and the view shows `halts`.
