@@ -1,55 +1,47 @@
-# A shared_build tier runs on the farm, building there first
+# A shared_build tier runs on the farm
 
-A tier with `shared_build: true` never went to the farm: `farmBar` kept it local whatever `--host` said.
-A .NET hub's tiers all share one build, so none of them could reach the farm.
+A tier with `shared_build: true` used to stay on the hub's machine, so a .NET hub, whose tiers all share one build, sent nothing to the farm.
+Such a tier's run now goes to the farm and runs the hub's `gate.build` command there, as the first command of that run.
 
-The farm keeps no build output between runs, since each run checks its tree out fresh in RAM.
-So a farm run of such a tier now carries the hub's `gate.build` command as its first command, in the same run as the tier's commands:
+## What changes
 
-- It runs in the build's `dir` under the farm's tree, with the build's `env` rewritten for that tree.
-- The build's `gate.build.timeout_min` adds to the tier's timeout, both in the request and in the caller's allowance.
-- The farm runs a run's commands in order and stops at the first failure, so a failed build fails that tier run with the build's exit code.
-  It writes no separate build record and blocks no other tier.
-- The run record's command names the build, then the tier's command.
-
-## Changes
-
-- `farmwire.TierCommand` gains `Env`, entries of that command alone.
-  The farm runner applies them over the run's sent entries and beneath the run's own settings, so a build's env cannot undo the farm's HOME, caches or run marker.
-  The wire shape changed, so `ProtocolVersion` is 8 and connected farms update.
-- `gatecli`: `farmRunRequest` and `runFarmAttempt` take the build step, and `execution.farmBuild` passes the hub's build for a run that opts into it (`buildsFirst`, shared with the local path).
-  The budget re-run on the farm builds again too, since it is a fresh run.
-- `farmBar` no longer bars `shared_build`.
-  It keeps a build-only run local: a run whose scope selected no test class only builds, and on this machine its build record and the blocking of later tiers are the point of that run.
-- `rerunAfterFarm` runs the call's build before the local rerun of a shared-build tier, unless the call already ran it.
-  Before this, that path never reached the build, which did not matter while no such tier went to the farm.
-- The unused `tierSharedBuildLeaf` key name is gone.
-- Docs: the `gatecli` and `farmserve` package docs, `docs/dotnet-hub.md`, `docs/overview.md`, and the preamble and index entry of `docs/research/farm-dotnet-live-trial.md`.
+- `farmBar` in `internal/gatecli/farmroute.go` no longer keeps a `shared_build` tier local.
+  Among the runs of a `shared_build` tier, the shared build now bars only the build-only one, whose scope selected no test class (`run.buildOnly`).
+  The other bars, such as a set `memory_mb`, a TRX results file or an `-overlay` flag, stay.
+- `farmRunRequest` puts the build first among the run's commands, in the build's `dir` in the farm's tree.
+  The build's `gate.build.timeout_min` adds to the tier's bound, through `farmTimeout`.
+- The build's environment is the run's environment with two layers laid over it:
+  the call's own value of each variable the tier's `env` sets and of `GOFLAGS`, then the build's own `env`.
+  It therefore builds as a local build does, which sees neither the tier's `env` nor its test cache flag, with one exception:
+  a variable the call lacks keeps the tier's value, since a sent entry cannot unset one.
+- A build that fails on the farm fails that tier run with the build's exit code.
+  It writes no build record and blocks no other tier.
+- A `shared_build` tier rerun on this machine after its farm attempt runs the call's build first, unless the call already ran it (`rerunAfterFarm`).
+- `buildsFirst` in `internal/gatecli/build.go` names the one condition, "opts into the build and is no guard or vet step", for the local and the farm path alike.
+- The docs (`docs/dotnet-hub.md`, `docs/gate-farm.md`, `docs/overview.md`), the gate template and `pattern/PATTERN-gate-slot.md` say the build runs again per farm run.
+  The research notes record the open item as settled.
 
 ## Design decisions
 
-- **Build on the farm, not ship the built output.**
-  Sending `bin`/`obj` output would mean a local build before every farm run, plus a large transfer that the tree delta cannot shrink.
-  Sending the inputs reuses the tree and NuGet transfer the farm already does.
-  The request said to weigh this against the self-building tier once timing figures exist.
-  None do: no farm run in the study ran a test, so there is no build time on the farm to compare.
-- **A per-command env on the wire, not the build's env in the run's env.**
-  Putting the build's variables into the run's shared env would hand them to the tier's commands too, which a local run never does.
-  Exporting them inside the shell line would let them override the farm's own settings.
-- **A farm build failure fails only its tier run.**
-  Each farm run builds its own tree, so one run's failed build says nothing certain about another run's.
+- **The build runs again in each farm run.**
+  The farm keeps no build output between runs, so each run builds its own, rather than the hub sending built output or the farm building once per call.
+- **A per-command `Env` on `farmwire.TierCommand`.**
+  The build needs an environment other than the tier's, so a command's own entries replace the run's entries of the same names on the farm (`internal/farmserve/runner.go`).
+  The field is `omitempty`, and `farmwire.ProtocolVersion` goes from 7 to 8.
+  Stored pairings stay decodable across the bump, but a farm that speaks another protocol takes no run until it runs this build's `lymfarm`.
+- **Timing.**
+  A `shared_build` tier's farm records count the build in `wall`, while its local records do not, so the machine choice weighs a farm run with its build against a local run without it.
+  The farm's result names no command that ended the run, so a build's timeout reads as the tier outliving its summed bound, and a build killed by a crash signal with no failing test reads as a crash of the tier's test runner.
 
-## Tests
+## To check by hand
 
-- `TestFarmRunRequest` gains a build case: the build leads the commands with its dir and rewritten env, and the timeout is the sum.
-- `TestFarmBar`: the shared-build row now goes to the farm, and a build-only run stays local.
-- `TestFarmListenerLifeCycle` no longer counts a shared-build tier among the runs that never try the farm.
-  It now checks that such a tier, with no farm connected, says it stays on this machine and runs the build here before its command.
-- `TestDecodePairing` pins the new `env` field name of `farmwire.TierCommand`.
-- `TestRunnerMode` checks that a command's own entry replaces the run's entry of the same name, while the run's HOME still wins.
-
-These tests were compiled and vetted but not run before handoff.
-No farm run of a .NET tier has run yet, so there is no before/after timing.
+- A tier run with `shared_build: true` on a real farm host, which the integration tests under `internal/gatecli` and `internal/farmserve` do not replace.
+  The weighing of this against a self-building tier needs the timed farm runs, which are still open.
+- The build runs in every farm run of a tier rather than once per call (`internal/gatecli/farmattempt.go`, `farmBuild` in `internal/gatecli/farmroute.go`).
+  A hub with many `shared_build` tiers pays the build once per farm run, and a tier run again on the farm builds again,
+  so check the cost against a local call, which builds once.
+- The farm's result gives no signal for which command ended the run, so a build's timeout and crash read as the tier's (`internal/gatecli/doc.go`, Build step).
+  Check that the message a reader gets for these two cases is acceptable.
 
 ## Merge danger
 
