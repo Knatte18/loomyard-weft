@@ -1,6 +1,6 @@
 # A shared_build tier runs on the farm
 
-`farm-shared-build-tier` · Task · enhancement, gate, farm · landing · Finalize
+`farm-shared-build-tier` · Task · enhancement, gate, farm · running · Friction-Reflect
 
 ## Seen (2026-12-03)
 
