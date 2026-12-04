@@ -1,6 +1,6 @@
 # Stage 1 of the closed area: supervisor, Landlock ABI 9 ruleset and socket grants, attach client and the in-area engines, token and relay
 
-`area-seccomp-core` · Task · feature, reed, shuttle, claude, codex, creel, dobby, slack, process, cwd, git, cli, docs, pattern, batten · running · Code-Burler-Review
+`area-seccomp-core` · Task · feature, reed, shuttle, claude, codex, creel, dobby, slack, process, cwd, git, cli, docs, pattern, batten · running · Code-Burler-Fix
 
 Decision record: [Sketch](decision-area-seccomp-core.md)
 
