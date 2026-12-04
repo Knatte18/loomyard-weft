@@ -1,9 +1,9 @@
 # P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside
 
-Rendered 2026-12-04 11:58 UTC; every age below is as of then.
+Rendered 2026-12-04 11:59 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`closed-area`](design-closed-area.md) · Age 7d · Owner `neve`
+[`closed-area`](design-closed-area.md) · Age 8d · Owner `neve`
 
 Groups the parts of the closed area: area-creel-identity, area-seccomp-core and area-host-exits.
 
@@ -41,7 +41,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | `draft` **Prove the closed area on a Landlock ABI 9 kernel** | [`area-abi9-proof`](design-area-abi9-proof.md) | darn |  |  |  | 4h<br>4h | reed, process, cli, pattern |
-| T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T11 |  |  | 7d<br>4h | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
+| T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T11 |  |  | 8d<br>4h | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
 
 ## Enhancements (1)
 
