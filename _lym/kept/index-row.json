@@ -1,0 +1,16 @@
+{
+  "slug": "upkeep-on-farm",
+  "handle": "T2",
+  "title": "The upkeep gate runs on the farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ca3938339278b5e8b093a1d2eb4402ad2061245d",
+  "landing_time": "2026-12-04T10:44:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
