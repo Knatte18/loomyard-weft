@@ -1,0 +1,349 @@
+diff --git a/contracts/stencils/beam/beam-fragment-board-tidy-upkeep.md b/contracts/stencils/beam/beam-fragment-board-tidy-upkeep.md
+index 5bf5e9a16..ca5fb2338 100644
+--- a/contracts/stencils/beam/beam-fragment-board-tidy-upkeep.md
++++ b/contracts/stencils/beam/beam-fragment-board-tidy-upkeep.md
+@@ -5,13 +5,14 @@
+ 3. Run the upkeep checks, the tests that need not stop a task, on this worktree:
+    `{{.upkeep_call}}`.
+    When the call answers `done: false`, run the same command again in a turn that does nothing else.
+-   A line naming tests skipped for a program not on the farm's PATH is no failure:
+-   file no note for it and do not run the call again with another `--host`.
++   A line naming tests skipped for a program not on the farm's PATH is no failure of its own, whatever it advises:
++   do not run the call again with another `--host`, and file no note for it but the one a bullet below may ask for.
+    File a board note for each failure it reports, through `lym board upsert` with `kind` `note`, after you search the board with `lym board find`:
+    a failure that an open note already names gets no second note.
+    - A test that names dead code, such as a production function no `main` reaches, gets one note per function it names.
+      The note names the function, its file and the test, and asks for the function's removal or its first caller.
+    - Any other failing test gets one `bug` note naming the test and the first lines of its failure.
++   - A run that failed because its tests skipped for a program the farm run carries gets one `bug` note holding the line that says the run fails.
+    - A call refused because no test is marked for it has nothing to check and gets no note.
+      Any other refused call ran no check, and gets one `bug` note holding the refusal.
+    Pick each note's labels with `lym board labels`.
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 9b83e8d7c..5262fd27f 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -155,6 +155,8 @@ whatever `beam.gate_host` and a tier's `farm: false` say;
+ they run on the hub's machine while no farm is up, or when a bar or a failed farm attempt keeps a tier run there.
+ A test of theirs that skips on the farm for a program not on its PATH stays skipped there,
+ named in the call's output, and is not run again on the hub's machine.
++A test that skips there for a program the farm run carries fails the run instead:
++the toolchain program of the hub's language, or of a language `gate.farm.toolchains` names.
+ A call's own `--host` replaces that placement.
+ A vstest tier that asks for a TRX results file, or runs more than one invocation, stays on the hub's machine too.
+ A `shared_build` tier's run goes to the farm.
+diff --git a/internal/farmlisten/language.go b/internal/farmlisten/language.go
+index c46513d4a..9cf573e7d 100644
+--- a/internal/farmlisten/language.go
++++ b/internal/farmlisten/language.go
+@@ -59,7 +59,7 @@ func (goHub) archive(ctx context.Context, source DependencySource, missing []far
+ 
+ // callerToolchain implements hubLanguage: the toolchain `go env GOVERSION GOROOT` names.
+ func (goHub) callerToolchain(ctx context.Context, dir string) (farmwire.Toolchain, string, error) {
+-	out, err := runToolchain(ctx, dir, "go", "env", "GOVERSION", "GOROOT")
++	out, err := runToolchain(ctx, dir, farmwire.LanguageGo.Program(), "env", "GOVERSION", "GOROOT")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+@@ -96,12 +96,12 @@ func (dotnetHub) archive(ctx context.Context, source DependencySource, missing [
+ // callerToolchain implements hubLanguage: the SDK `dotnet --version` names in dir.
+ // Its root is the directory that holds the sdk directory `dotnet --list-sdks` lists.
+ func (dotnetHub) callerToolchain(ctx context.Context, dir string) (farmwire.Toolchain, string, error) {
+-	version, err := runToolchain(ctx, dir, "dotnet", "--version")
++	version, err := runToolchain(ctx, dir, farmwire.LanguageDotnet.Program(), "--version")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+ 	version = strings.TrimSpace(version)
+-	sdks, err := runToolchain(ctx, dir, "dotnet", "--list-sdks")
++	sdks, err := runToolchain(ctx, dir, farmwire.LanguageDotnet.Program(), "--list-sdks")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+diff --git a/internal/farmserve/dotnet.go b/internal/farmserve/dotnet.go
+index 1a6041fd5..49eb05bf5 100644
+--- a/internal/farmserve/dotnet.go
++++ b/internal/farmserve/dotnet.go
+@@ -8,6 +8,7 @@ import (
+ 	"path/filepath"
+ 	"regexp"
+ 
++	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
+@@ -15,9 +16,6 @@ import (
+ // It matches a version as `dotnet --version` prints it, a preview's label included.
+ var dotnetVersionPattern = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$`)
+ 
+-// dotnetProgram is the name of the .NET host program, which lies at the root of a distribution.
+-const dotnetProgram = "dotnet"
+-
+ // The OS packages of the libraries the .NET runtime loads on Linux that a farm distribution may lack.
+ const (
+ 	// libunwindPackage holds the unwinder that the runtime of a distribution built from source links against.
+@@ -38,7 +36,7 @@ func (dotnetLanguage) validVersion(version string) bool {
+ 
+ // binaryIn implements language: the host program at the distribution's root.
+ func (dotnetLanguage) binaryIn(root string) string {
+-	return filepath.Join(root, dotnetProgram)
++	return filepath.Join(root, farmwire.LanguageDotnet.Program())
+ }
+ 
+ // prebuilds implements language: a .NET run builds nothing ahead of its commands.
+@@ -48,7 +46,7 @@ func (dotnetLanguage) prebuilds() bool {
+ 
+ // pathProgram implements language.
+ func (dotnetLanguage) pathProgram() string {
+-	return dotnetProgram
++	return farmwire.LanguageDotnet.Program()
+ }
+ 
+ // cacheDirNames implements language: the NuGet global packages folder.
+diff --git a/internal/farmserve/golang.go b/internal/farmserve/golang.go
+index 23e706aaf..76487ab14 100644
+--- a/internal/farmserve/golang.go
++++ b/internal/farmserve/golang.go
+@@ -37,7 +37,7 @@ func (goLanguage) validVersion(version string) bool {
+ 
+ // binaryIn implements language: the go binary at bin/go.
+ func (goLanguage) binaryIn(root string) string {
+-	return filepath.Join(root, "bin", "go")
++	return filepath.Join(root, "bin", farmwire.LanguageGo.Program())
+ }
+ 
+ // prebuilds implements language: a Go run builds its program under test with go.
+@@ -47,7 +47,7 @@ func (goLanguage) prebuilds() bool {
+ 
+ // pathProgram implements language.
+ func (goLanguage) pathProgram() string {
+-	return "go"
++	return farmwire.LanguageGo.Program()
+ }
+ 
+ // cacheDirNames implements language: the build cache and the module cache.
+diff --git a/internal/farmwire/dependency.go b/internal/farmwire/dependency.go
+index 0d7004ad7..eb2cd65fc 100644
+--- a/internal/farmwire/dependency.go
++++ b/internal/farmwire/dependency.go
+@@ -26,6 +26,18 @@ func Languages() []Language {
+ 	return []Language{LanguageGo, LanguageDotnet}
+ }
+ 
++// programs holds the toolchain program of every language a farm runs, by the name a run finds it under on PATH.
++var programs = map[Language]string{
++	LanguageGo:     "go",
++	LanguageDotnet: "dotnet",
++}
++
++// Program returns the name of the language's toolchain program on a run's PATH.
++// It returns "" for a language no farm runs.
++func (l Language) Program() string {
++	return programs[l]
++}
++
+ // Toolchain is one version of a language's toolchain.
+ type Toolchain struct {
+ 	Language Language `json:"language"`
+diff --git a/internal/gatecli/counters.go b/internal/gatecli/counters.go
+index f9836e843..decd5cc52 100644
+--- a/internal/gatecli/counters.go
++++ b/internal/gatecli/counters.go
+@@ -9,6 +9,7 @@ import (
+ 	"fmt"
+ 	"io"
+ 	"maps"
++	"path/filepath"
+ 	"regexp"
+ 	"slices"
+ 	"strconv"
+@@ -93,6 +94,27 @@ type counter interface {
+ // It may also read `no bash found on PATH` or the lookup error `executable file not found in $PATH`.
+ var missingToolSkip = regexp.MustCompile(`\bnot (?:found )?(?:on|in) \$?PATH\b|\bno \S+ (?:binary |program |found )?on PATH\b`)
+ 
++// missingProgramPatterns read the missing program's name out of a line missingToolSkip matches, tried in order.
++// Each one's first group is the name, perhaps quoted.
++// It is the program of a lookup error or of `no <program> on PATH`.
++// Otherwise it is the word before `not on PATH`, past a `toolchain`, `binary` or `program` that follows it.
++var missingProgramPatterns = []*regexp.Regexp{
++	regexp.MustCompile(`\bexec: "([^"]+)": executable file not found in \$PATH`),
++	regexp.MustCompile(`\bno (\S+) (?:binary |program |found )?on PATH\b`),
++	regexp.MustCompile(`(?:^|\s)(\S+)(?: toolchain| binary| program)? (?:is )?not (?:found )?(?:on|in) \$?PATH\b`),
++}
++
++// skippedProgram returns the base name of the program a tool skip's reason says the PATH lacks.
++// It returns "" for a reason that names none.
++func skippedProgram(reason string) string {
++	for _, pattern := range missingProgramPatterns {
++		if match := pattern.FindStringSubmatch(reason); match != nil {
++			return filepath.Base(strings.Trim(match[1], "\"'`"))
++		}
++	}
++	return ""
++}
++
+ // toolSkip is one test that skipped for a program the PATH of the host it ran on lacks.
+ type toolSkip struct {
+ 	pkg, test string
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 62142ad80..fa688824d 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -156,6 +156,8 @@
+ // So is one that failed on a shortage, a runner crash or slice pressure.
+ // So is a passing one in which a test skipped for a program not on the farm's PATH, which its line names.
+ // The pass of an upkeep call with no `--host` that holds such skips stands on the farm instead, the skips named.
++// It fails when a test skipped for a program the farm run carries:
++// the program of the hub's language, or of a language `gate.farm.toolchains` names.
+ // A test skips so when its skip reason, such as a lookup error it prints, says the program is not on PATH.
+ // That rerun is the tier's one rerun in the call.
+ package gatecli
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index d44b47044..8841d7f5b 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -8,6 +8,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"slices"
++	"strings"
+ 	"sync"
+ 	"time"
+ 
+@@ -303,6 +304,7 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ // An attempt with no verdict keeps its own record and is rerun once on this machine.
+ // So is one that ends in a shortage, a runner crash or a slice-pressure stop.
+ // So is a passing one in which a test skipped for a program not on the farm's PATH, bar on an upkeep call with no --host.
++// There such a pass stands, unless a test skipped for a program the farm run carries, which fails it.
+ // The budget re-run of an attempt whose verdict stands runs on the farm under the same lease, as a follow-up run,
+ // so it adds no slot holder on either machine.
+ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine string, threads int) runEnd {
+@@ -337,6 +339,10 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	}
+ 	cause, signal, pressured := farmRerunCause(result, upkeepOnFarm(e.request))
+ 	if cause == "" {
++		var line string
++		if result, line = failOnCarriedToolSkips(result, farmPrograms(e.cfg), runLabel(run)); line != "" {
++			printLine(e.request.stderr, line)
++		}
+ 		checked := e.checkBudget(run, result, e.rerunOnFarm(followUpLease{farmLease: lease, sentBase: result.sentBase}, tree, machine, threads))
+ 		release()
+ 		return e.report(run, checked, wait)
+@@ -404,6 +410,59 @@ func farmRerunCause(result tierResult, toolSkipsStand bool) (cause, signal strin
+ 	return "", "", false
+ }
+ 
++// farmPrograms returns the toolchain programs a farm run of the hub under cfg has on PATH:
++// its own language's, and that of each language `gate.farm.toolchains` names.
++func farmPrograms(cfg gateslot.Config) []string {
++	languages := []farmwire.Language{farmLanguage(cfg.Scoper)}
++	for _, name := range cfg.Farm.Toolchains {
++		languages = append(languages, farmwire.Language(name))
++	}
++	var programs []string
++	for _, language := range languages {
++		if program := language.Program(); program != "" {
++			programs = append(programs, program)
++		}
++	}
++	return programs
++}
++
++// failOnCarriedToolSkips fails result, a passing farm attempt, when a test of it skipped for a program of programs.
++// programs are the toolchain programs the farm run has on PATH.
++// A test that finds such a program missing shows a farm run that lost a toolchain it was given,
++// and a pass would leave that test unrun with nothing to end it.
++// The failing line names those skips, goes to the log, joins the causes and is returned.
++// It is empty when result stands as it is.
++// label names the run in the line.
++func failOnCarriedToolSkips(result tierResult, programs []string, label string) (tierResult, string) {
++	if result.record.ExitCode != 0 || result.record.TimedOut {
++		return result, ""
++	}
++	var carried []toolSkip
++	var named []string
++	for _, skip := range result.toolSkips {
++		program := skippedProgram(skip.reason)
++		if !slices.Contains(programs, program) {
++			continue
++		}
++		carried = append(carried, skip)
++		if !slices.Contains(named, program) {
++			named = append(named, program)
++		}
++	}
++	if len(carried) == 0 {
++		return result, ""
++	}
++	list := strings.Join(named, ", ")
++	line := fmt.Sprintf("gate test: %s skipped %s on the farm, whose runs carry %s on PATH, so it fails; "+
++		"way forward: find why the farm run lacks %s, such as a toolchain this machine's farm listener could not read, "+
++		"or re-run the same command with --%s %s", label, describeToolSkips(carried), list, list, hostFlag, beamsetting.GateHostLocal)
++	result.log = append(result.log, line+"\n"...)
++	result.causes = append(result.causes, line)
++	result.record.ExitCode = 1
++	result.record.Outcome = "failed"
++	return result, line
++}
++
+ // describeToolSkips returns how many of skips there are and why the first skipped.
+ // It reads like `1 test for a program not on the PATH (first example.com/p TestA: a_test.go:9: dotnet is not on PATH)`.
+ func describeToolSkips(skips []toolSkip) string {
+diff --git a/internal/gatecli/farmroute_test.go b/internal/gatecli/farmroute_test.go
+index ec07fc27a..ccba1a520 100644
+--- a/internal/gatecli/farmroute_test.go
++++ b/internal/gatecli/farmroute_test.go
+@@ -206,3 +206,53 @@ func TestFarmRerunCause(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestFailOnCarriedToolSkips(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	skip := func(reason string) []toolSkip {
++		return []toolSkip{{pkg: "example.com/p", test: "TestA", reason: reason}}
++	}
++	dotnetSkip := skip("a_test.go:9: dotnet is not on PATH")
++	goHub := gateslot.Config{}
++	goHubWithDotnet := gateslot.Config{Farm: gateslot.FarmConfig{Toolchains: []string{string(farmwire.LanguageDotnet)}}}
++	dotnetHub := gateslot.Config{Scoper: gateslot.ScoperDotnet}
++	tests := []struct {
++		name     string
++		cfg      gateslot.Config
++		result   tierResult
++		wantExit int
++		// wantLine is a part of the failing line, empty when the result stands.
++		wantLine string
++	}{
++		{
++			"a pass whose test skipped for a program of the farm config's toolchains fails", goHubWithDotnet, tierResult{toolSkips: dotnetSkip}, 1,
++			"tier1 skipped 1 test for a program not on the PATH (first example.com/p TestA: a_test.go:9: dotnet is not on PATH) on the farm, whose runs carry dotnet on PATH, so it fails",
++		},
++		{"a pass whose test skipped for a program the farm run lacks stands", goHub, tierResult{toolSkips: dotnetSkip}, 0, ""},
++		{"a pass whose test skipped for the hub language's program fails", dotnetHub, tierResult{toolSkips: dotnetSkip}, 1, "carry dotnet on PATH"},
++		{"a lookup error names its program", goHub, tierResult{toolSkips: skip(`a_test.go:3: exec: "go": executable file not found in $PATH`)}, 1, "carry go on PATH"},
++		{"a word between the program and not on PATH is passed over", goHub, tierResult{toolSkips: skip("a_test.go:37: go toolchain not on PATH")}, 1, "carry go on PATH"},
++		{"a no-binary line names its program", goHub, tierResult{toolSkips: skip("a_test.go:30: no go binary on PATH")}, 1, "carry go on PATH"},
++		{"a not-found-on-PATH line names its program", goHubWithDotnet, tierResult{toolSkips: skip("a_test.go:9: dotnet not found on PATH; set X to override")}, 1, "carry dotnet on PATH"},
++		{"a failing run keeps its exit code", goHubWithDotnet, tierResult{record: gateslot.RunRecord{ExitCode: 2, Failed: 1}, toolSkips: dotnetSkip}, 2, ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			got, line := failOnCarriedToolSkips(tt.result, farmPrograms(tt.cfg), "tier1")
++
++			if got.record.ExitCode != tt.wantExit {
++				t.Errorf("failOnCarriedToolSkips() exit = %d; want %d", got.record.ExitCode, tt.wantExit)
++			}
++			if (tt.wantLine == "") != (line == "") || !strings.Contains(line, tt.wantLine) {
++				t.Errorf("failOnCarriedToolSkips() line = %q; want one holding %q", line, tt.wantLine)
++			}
++			if line != "" && (!slices.Contains(got.causes, line) || got.record.Outcome != "failed") {
++				t.Errorf("failOnCarriedToolSkips() causes = %q, outcome %q; want the line among the causes and outcome failed", got.causes, got.record.Outcome)
++			}
++		})
++	}
++}
