@@ -1,0 +1,31 @@
+attempt: 1
+cap: 2
+command: lym gate test --wait --gate webster
+exit_code: 1
+failures:
+    - id: github.com/Knatte18/loomyard/internal/areaengine.TestClient/OtherPeerIsRefusedBeforeAnythingIsSent
+      kind: test
+      package: github.com/Knatte18/loomyard/internal/areaengine
+      tail: 'internal/areaengine/client_linux_test.go:102: ListenUnix() error = listen unix /srv/lf/9v2j/tmp/lym-999/rqn73/TestClientOtherPeerIsRefusedBeforeAnythingIsSent3699919917/001/supervisor.sock: bind: invalid argument; want nil'
+    - id: github.com/Knatte18/loomyard/internal/proc.TestRunMemoryCapped/AChildWithinACapThatIsNoPageMultipleEndsOnItsOwn
+      kind: test
+      package: github.com/Knatte18/loomyard/internal/proc
+      tail: 'internal/proc/memorycap_test.go:59: RunMemoryCapped(a child keeping 16 MB, 134217729) = killed false, exit status 2; want ended false'
+    - id: github.com/Knatte18/loomyard/internal/proc.TestRunMemoryCapped/AChildWithinTheCapEndsOnItsOwn
+      kind: test
+      package: github.com/Knatte18/loomyard/internal/proc
+      tail: 'internal/proc/memorycap_test.go:59: RunMemoryCapped(a child keeping 16 MB, 134217728) = killed false, exit status 2; want ended false'
+    - id: github.com/Knatte18/loomyard/internal/testcover.TestRunAlone/MemoryCapped
+      kind: test
+      package: github.com/Knatte18/loomyard/internal/testcover
+      tail: 'internal/testcover/runner_test.go:209: RunAlone(TestStandInHoards) = {Name:TestStandInHoards Elapsed:0 Action:fail Profile:[] TimedOut:false MemoryCapped:false}; want {Name:TestStandInHoards Elapsed:0 Action:fail Profile:[] TimedOut:false MemoryCapped:true}'
+log_path: /home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/.lym/verify/verify-20.log
+hint:
+    - 02-area-file
+    - 04-area-restrict
+    - 07-supervisor-protocol
+    - 09-proc-area-scopes
+    - 15-area-memory-caps
+    - 16-area-attach
+    - 23-area-slack-relay
+fixer: verify fixer

@@ -1667,5 +1667,33 @@
     "7": "9561854087a9275253cb06f7ea8e04c53c189d44",
     "9": "ddca7971c485b9174553140c95093160e2720519"
   },
-  "lastEnd": "88a4b13ee99319ed3f231745888e4ee27d7c20ef"
+  "lastEnd": "88a4b13ee99319ed3f231745888e4ee27d7c20ef",
+  "fixers": [
+    {
+      "number": 1,
+      "replyPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/fix-1.md",
+      "rung": 0,
+      "outcome": "lost",
+      "findings": "Weaver hands this failure to a verify fixer, which fixes it and commits; Weaver then runs the verify again.\nVerify gate failed (evaluation 1; the session may be re-prompted 2 time(s)).\nFailing identities:\n- github.com/Knatte18/loomyard/internal/beamcli (package)\n    tmuxkit: process 4017271 left running by the package in /tmp/lym-1000/rr4sk/TestDobby_ReexecsOntoAReplacedBinary1192374967/001/container/warp-bare-LYMHUB/_bolt (deleted): [\"/tmp/lym-1000/rr4sk/TestDobby_ReexecsOntoAReplacedBinary1192374967/002/lym\" \"loom\" \"pusher\" \"--worktree\" \"/tmp/lym-1000/rr4...\nFull log: /home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/.lym/verify/verify-18.log\nCards whose commits touched a failing package: 23-area-slack-relay\n"
+    },
+    {
+      "number": 2,
+      "replyPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/fix-2.md",
+      "rung": 0,
+      "record": {
+        "strandGuid": "87c57d119a356cdcf7406c6721c2e6d0",
+        "sessionId": "e864dad8-7bb0-49d4-bcc2-30058c6f4261",
+        "engine": "claude",
+        "spawnedAt": "2026-12-04T09:38:08Z",
+        "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/.lym/shuttle/3b37205d95d07793f4c27d039730a780",
+        "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/.lym/shuttle/3b37205d95d07793f4c27d039730a780/events.jsonl",
+        "eventsOffset": 2091,
+        "reportPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/verify-gate.yaml",
+        "replyPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/fix-2.md",
+        "status": "done"
+      },
+      "outcome": "done",
+      "findings": "Weaver hands this failure to a verify fixer, which fixes it and commits; Weaver then runs the verify again.\nVerify gate failed (evaluation 1; the session may be re-prompted 2 time(s)).\nFailing identities:\n- github.com/Knatte18/loomyard/internal/areaengine.TestClient/OtherPeerIsRefusedBeforeAnythingIsSent (test)\n    internal/areaengine/client_linux_test.go:102: ListenUnix() error = listen unix /srv/lf/9v2j/tmp/lym-999/rqn73/TestClientOtherPeerIsRefusedBeforeAnythingIsSent3699919917/001/supervisor.sock: bind: invalid argument; want nil\n- github.com/Knatte18/loomyard/internal/proc.TestRunMemoryCapped/AChildWithinACapThatIsNoPageMultipleEndsOnItsOwn (test)\n    internal/proc/memorycap_test.go:59: RunMemoryCapped(a child keeping 16 MB, 134217729) = killed false, exit status 2; want ended false\n- github.com/Knatte18/loomyard/internal/proc.TestRunMemoryCapped/AChildWithinTheCapEndsOnItsOwn (test)\n    internal/proc/memorycap_test.go:59: RunMemoryCapped(a child keeping 16 MB, 134217728) = killed false, exit status 2; want ended false\n- github.com/Knatte18/loomyard/internal/testcover.TestRunAlone/MemoryCapped (test)\n    internal/testcover/runner_test.go:209: RunAlone(TestStandInHoards) = {Name:TestStandInHoards Elapsed:0 Action:fail Profile:[] TimedOut:false MemoryCapped:false}; want {Name:TestStandInHoards Elapsed:0 Action:fail Profile:[] TimedOut:false MemoryCapped:true}\nFull log: /home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/.lym/verify/verify-20.log\nCards whose commits touched a failing package: 02-area-file, 04-area-restrict, 07-supervisor-protocol, 09-proc-area-scopes, 15-area-memory-caps, 16-area-attach, 23-area-slack-relay\n"
+    }
+  ]
 }
