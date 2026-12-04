@@ -159,7 +159,10 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/gatecli-farm-shared-toolchain/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-04T12:11:41Z",
-      "started_at": "2026-12-04T12:10:51Z"
+      "started_at": "2026-12-04T12:10:51Z",
+      "class": "stale-build",
+      "settle": "orch",
+      "halt": "Code-Bouncer/20261204T121141.922120866Z-1"
     }
   ],
   "product": {
