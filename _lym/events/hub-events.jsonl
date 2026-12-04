@@ -752,3 +752,4 @@
 {"time":"2026-12-04T11:56:07.84122193Z","id":"deb23da38a93709b","machine":"neve","actor":"ly:orch","handle":"F1","slug":"farm-wake-on-lan","kind":"board-write","what":"created F1 farm-wake-on-lan (note)","why":"septim start failures with no route to host; operator suspects sleep"}
 {"time":"2026-12-04T11:56:44.925259972Z","id":"4a54f25b304b20bd","machine":"neve","actor":"ly:DOBBY","slug":"farm-compiler-crash-as-failure","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T11:56:53.26632533Z","id":"7d50681d276732ed","machine":"neve","actor":"operator","kind":"board-write","what":"changed T6 farm-compiler-crash-as-failure: depends_on; removed T5 run-agent-whole-tmux-tier-proof","why":""}
+{"time":"2026-12-04T11:56:57.522155335Z","id":"01736264182163bd","machine":"neve","actor":"ly:DOBBY","slug":"run-agent-whole-tmux-tier-proof","kind":"landing","what":"run-agent-whole-tmux-tier-proof: landed as 7696a7e0e743","why":""}
