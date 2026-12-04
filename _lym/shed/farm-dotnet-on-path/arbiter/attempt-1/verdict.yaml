@@ -1,0 +1,11 @@
+verdict: resume
+reason: |-
+  Cause decision at round 1, with no BLOCKING finding, no refusal and no red live gate. Both decision findings are settled by the record and the code in place, and neither needs fixer work, so neither is ruled in scope. The task's scope is closed, so no decision entry could be recorded; the rulings are in the continue's --why.
+  F9 (lock file location): the decision entry's aim is that a farm run sends the NuGet packages the worktree's lock files name. skippedDirNames in internal/farmlisten/dependencies.go skips testdata, so a lock file there would never be read. Keeping internal/gatecli/dotnettestpackages/packages.lock.json where it is meets that aim, and the change description and the file's README both say why.
+  F8 (the hub's farm.toolchains unset): the record gives this hub [dotnet], but the hub's gate config lives outside the worktree and outside the code change. The change description's Design decisions section names the post-merge step `lym config gate --set farm.toolchains=[dotnet]` from the prime. The parent applies it after the merge.
+  I chose continue over accept because the judge's round-1 verdict was CONTINUE on the gating finding F3. The fixer then changed code and tests for F3, F4, F6 and F10, and those changes still need a review round. Round 1 is below the hard cap.
+  Note for round 2: F2 (the farm proof run) is answered by the decision entry itself. Its tier1 call ran the installed lym (ca3938339, which lacks this change), and the entry says that in that case the in-tree tests count as the proof.
+  No commit was made, so no goto is needed.
+verbs:
+  - |-
+    lym loom circling continue farm-dotnet-on-path --why "Arbiter: decision findings F8 and F9 need no fixer work. F9: the record's aim (a farm run sends the NuGet packages the worktree's lock files name) only works outside testdata, which skippedDirNames skips, so internal/gatecli/dotnettestpackages/ answers the record; the change description states why. F8: the record gives this hub [dotnet]; the hub's gate config is outside the worktree, and the change description names the post-merge step 'lym config gate --set farm.toolchains=[dotnet]' from the prime. The judge's round-1 verdict was CONTINUE on F3, whose fix and the other round-1 fixes still need a review round."
