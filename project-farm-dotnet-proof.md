@@ -32,6 +32,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | darn · solid | halted · Darn-Write | neve | `B [2]` | 21h<br>2h | farm, dotnet |
 
+## Ready (2)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | **Farm sends every package the test projects restore** | [`farm-nuget-test-restore`](design-farm-nuget-test-restore.md) | darn |  | 2 |  | 0m<br>0m | farm, dotnet |
+| T5 | **The gate reads NU1301 as a restore failure, not a shortage** | [`nu1301-not-shortage`](design-nu1301-not-shortage.md) | darn |  | 3 |  | 0m<br>0m | gate, dotnet |
+
 ## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
