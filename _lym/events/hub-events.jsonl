@@ -683,3 +683,4 @@
 {"time":"2026-12-04T10:35:06.319610594Z","id":"93dc74860e9e1bde","machine":"neve","actor":"arbiter","slug":"upkeep-on-farm","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-04T10:35:06.357146636Z","id":"fa81fe2cebcfa527","machine":"neve","actor":"parent","slug":"upkeep-on-farm","kind":"settle","what":"driver hand-back at awaiting of Code-Bouncer: the arbiter handed the stop on","why":""}
 {"time":"2026-12-04T10:35:12.912154587Z","id":"9ab65251b4d9b54a","machine":"neve","actor":"ly:orch","slug":"upkeep-on-farm","kind":"settle","what":"circling accept: Code-Bouncer round 1","why":"No BLOCKING open; F1 and F4 deferred to note upkeep-farm-skip-end, which waits for farm-dotnet-on-path"}
+{"time":"2026-12-04T10:35:19.650643116Z","id":"ecf2660e1dce41f6","machine":"neve","actor":"ly:orch","slug":"upkeep-on-farm","kind":"settle","what":"resume","why":""}
