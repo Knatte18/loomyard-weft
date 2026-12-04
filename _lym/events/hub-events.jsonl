@@ -518,3 +518,4 @@
 {"time":"2026-12-04T07:51:13.589966585Z","id":"13907b99ebc906a8","machine":"neve","actor":"ly:orch","slug":"farm-only-test-failures","kind":"slack-post","what":"[operator] released farm-only-test-failures: four tests (proc, gitkit, tmuxkit, gaterun) fail only on a farm landing tier; gate_host is auto until fixed","why":""}
 {"time":"2026-12-04T07:52:08.818501937Z","id":"440cf4b84c72f387","machine":"neve","actor":"ly:DOBBY","slug":"board-parked-entry","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T07:52:57.237166691Z","id":"ec8d1f7d2bfa5ad9","machine":"neve","actor":"operator","handle":"T11","slug":"no-record-later-notes","kind":"board-write","what":"removed T11 no-record-later-notes","why":""}
+{"time":"2026-12-04T07:52:59.825462689Z","id":"87757657ec319569","machine":"neve","actor":"ly:DOBBY","slug":"no-record-later-notes","kind":"landing","what":"no-record-later-notes: landed as 818b14c0258e","why":""}
