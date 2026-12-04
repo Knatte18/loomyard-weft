@@ -1,0 +1,16 @@
+{
+  "slug": "farm-csharp-offline-proof",
+  "handle": "T2",
+  "title": "A tier2 farm run on lym-csharp restores offline and passes",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e636dbb192fcd3a0b38d488426786e458342c439",
+  "landing_time": "2026-12-04T11:22:03Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
