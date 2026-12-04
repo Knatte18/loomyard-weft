@@ -589,3 +589,4 @@
 {"time":"2026-12-04T08:48:58.147578061Z","id":"c1a3661cd0328fdf","machine":"neve","actor":"ly:DOBBY","slug":"board-parked-entry","kind":"landing","what":"board-parked-entry: landed as b6acc3ff70e9","why":""}
 {"time":"2026-12-04T08:49:22.962089375Z","id":"27e7dbe398a66696","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-warm-tree","kind":"landing","what":"farm-dotnet-warm-tree: landed as b6acc3ff70e9","why":""}
 {"time":"2026-12-04T08:49:36.56743233Z","id":"9067db9637bd0c57","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-levels-rules","kind":"landing","what":"autonomy-levels-rules: landed, commit unknown","why":""}
+{"time":"2026-12-04T08:55:02.712342767Z","id":"39c57a81838abff6","machine":"neve","actor":"ly:DOBBY","slug":"landing-farm-preverify","kind":"run-start","what":"started the run's first pass","why":""}
