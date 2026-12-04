@@ -1,0 +1,29 @@
+status: OK
+head_sha: 565f09a6111eb9689cf9df5259baf0f862ddc910
+journal: |
+  Card 8 is committed; its card gate passed at tier0 (card and guard). Tier1 TestHubIntakeDeps_ReadsTheBoard and TestHubDobbyDeps_* in internal/beamcli passed.
+  Triage lives wholly in internal/dobbyengine/triage.go: TriageDeps, NoteView (covered), TriageState (Since replaces Stamp, FullSince, FullLeft),
+  TriageTick (Covered and Read replace BugNotes), advanceTriage, recordedTick, triageLineGoes, triageStep, runTriage, recordTriageTick (moved from intake.go), postTriage and triageLine.
+  intakeStep now returns only an error and sets LineOwed on every conclusion and on a listing that started no agent; the intake row decides whether a listing runs.
+  daemon.tick ends with one deferred d.runTriage(ctx, now); loop.go is at 991 lines.
+  postTriage sends a level's line only when that level holds a fresh or due note; a line lists every covered note of its level outside the held set.
+  Beyond the card's names: beamcli gained dobbytriage.go (hubTriageDeps, triageNotes) and autonomyReader in dobbyintake.go, which both hubIntakeDeps and hubTriageDeps take.
+  bugNotes is gone; dobbydeps.go stays at 1596 lines (its header pointer line was dropped for the Triage field), so its ratchet entry is unchanged.
+  Tests: startPrimeOrch was split out of orchMailHub in dobbynoticestamp_integration_test.go.
+  OrchLive is false for the fake prime orch in tier1, so TestHubIntakeDeps_ReadsTheBoard asserts the negative only: a beam's Post fails and the prime's orch receives no mail.
+  A board write refuses a beam project, so that test writes the beam entry into board.json first; a beam's notes inherit the prime's level.
+  role-triage.md (new, embedded as orchrole's triage, listed in OnDemand) holds the moved triage how-to; role-autonomy.md's Releasing notes takes a covered note past the orch's own beam.triage_wait_h.
+  TestIntakeStep_HoldsWhatFullCannotVouchFor is deleted; its cases live in TestTriageStep_ListsCoveredNotesByCadenceAndLevel's subtests.
+reads:
+  - path: internal/dobbyengine/triage.go
+    holds: "TriageDeps, NoteView, TriageState and TriageTick, advanceTriage, triageLineGoes, triageStep, runTriage, postTriage and triageLine"
+  - path: internal/dobbyengine/intake.go
+    lines: "60-95"
+    holds: "intakeStep, which concludes the agent, lists at the intake row's level and owes the triage a line"
+  - path: internal/dobbyengine/loop.go
+    lines: "880-895"
+    holds: "daemon.tick's intake block and the one deferred runTriage call"
+  - path: internal/beamcli/dobbytriage.go
+    holds: "hubTriageDeps and triageNotes"
+  - path: internal/dobbyengine/intake_test.go
+    holds: "intakeHarness with its triage seams, and TestTriageStep_ListsCoveredNotesByCadenceAndLevel"

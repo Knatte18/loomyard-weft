@@ -1,15 +1,15 @@
 # Card 8 — beam-triage
 
 **Create:**
-- `plan:internal/dobbyengine#TriageDeps` -> `type TriageDeps struct`
-- `plan:internal/dobbyengine#NoteView.covered` -> `func (note NoteView) covered() bool`
-- `plan:internal/dobbyengine#daemon.triageStep` -> `func (d *daemon) triageStep(ctx context.Context, now time.Time) (TriageTick, error)`
-- `plan:internal/dobbyengine#daemon.runTriage` -> `func (d *daemon) runTriage(ctx context.Context, now time.Time)`
-- `plan:internal/dobbyengine#triageLineGoes` -> `func triageLineGoes(fresh []NoteView, owed bool, now time.Time) bool`
-- `plan:internal/dobbyengine#TestTriageStep_ListsCoveredNotesByCadenceAndLevel` -> `func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T)`
-- `plan:internal/beamcli#hubTriageDeps` -> `func hubTriageDeps(prime, worktree *lymcwd.Location, beam, boardDir string) dobbyengine.TriageDeps`
-- `plan:internal/beamcli#triageNotes` -> `func triageNotes(prime *lymcwd.Location, boardDir string, chainReads *logger.EpisodeSet) ([]dobbyengine.NoteView, error)`
-- `plan:contracts/orchrole#triage` -> `var triage []byte`
+- `internal/dobbyengine#TriageDeps`
+- `internal/dobbyengine#NoteView.covered`
+- `internal/dobbyengine#daemon.triageStep`
+- `internal/dobbyengine#daemon.runTriage`
+- `internal/dobbyengine#triageLineGoes`
+- `internal/dobbyengine#TestTriageStep_ListsCoveredNotesByCadenceAndLevel`
+- `internal/beamcli#hubTriageDeps`
+- `internal/beamcli#triageNotes`
+- `contracts/orchrole#triage`
 - `contracts/orchrole/role-triage.md`
 
 **Delete:**
