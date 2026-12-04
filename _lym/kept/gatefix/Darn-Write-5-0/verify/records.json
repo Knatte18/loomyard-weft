@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "0bd2a8cc9c2fb6b0eac8de7dfe5e2364",
+    "sessionId": "fc3c4fbe-fc35-40f3-b952-b76e28f79be7",
+    "engine": "claude",
+    "spawnedAt": "2026-12-04T10:27:31Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/farm-build-once-per-call/.lym/shuttle/41da150063a9f2bd1f8211b63ac2af9f",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/farm-build-once-per-call/.lym/shuttle/41da150063a9f2bd1f8211b63ac2af9f/events.jsonl",
+    "eventsOffset": 2143,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-build-once-per-call/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-build-once-per-call/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-04T10:29:13Z",
+    "verdict": "passed"
+  }
+]
