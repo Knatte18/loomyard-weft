@@ -7,5 +7,6 @@
       "title": "A judged fixer change may lead a batch",
       "digest": "75ce4ac4ff9602b94cdbebe41db40ca6b10414f4932fa6e63b987944b1e4f6d5"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
