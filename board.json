@@ -491,6 +491,53 @@
       "revised": "2026-12-04T07:19:16Z",
       "released": "2026-12-03T18:10:12Z",
       "project": "fix-wave"
+    },
+    {
+      "id": 2278,
+      "handle": "T1",
+      "slug": "gatecli-farm-tests-cost",
+      "title": "gatecli farm tests share one started farm",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "gate",
+        "farm",
+        "testkit"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "finalize-tiers-off-farm"
+      ],
+      "isolated": false,
+      "brief": "Six farm tests cost ~425 s of tier2 test time",
+      "body": "## Seen (2026-12-04, a whole tier2 run on Neve)\n\n`internal/gatecli` takes 88 s of a 364 s tier2 run, most of it in farm tests that each start a real listener and server:\n`TestFarmRunMatchesLocalAndSeesTheWorktree` 85 s, `TestFarmRunGetsTheModulesItLacks` 83 s, `TestFarmListenerLifeCycle` 73 s,\n`TestFarmRunSurvivesAStalledClient…` 66 s, `TestFarmListenAuthenticatesTheFarm` 62 s and `TestRunFarmAttempt` 55 s, about 425 s of test time together.\nEvery landing gate and bisection probe pays it.\n\n## Idea\n\nCut these tests' cost the way `fabricengine`'s were cut: share one started listener and farm server across the tests that only need a live farm,\nstart a fresh one only for the tests that judge its start or its loss, and run the farm's dependency fetch once per package.\nKeep every assertion; measure the package before and after on the same machine and put both numbers in the change description.\n",
+      "status": "draft",
+      "created": "2026-12-04T07:23:43Z",
+      "revised": "2026-12-04T07:23:43Z",
+      "project": "fix-wave"
+    },
+    {
+      "id": 2279,
+      "handle": "T3",
+      "slug": "clone-tests-shared-hub",
+      "title": "fabriccli and hubreconcile tests clone one shared hub",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "fabric",
+        "testkit"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Clone scenarios cost 30–47 s each in tier2",
+      "body": "## Seen (2026-12-04, a whole tier2 run on Neve)\n\n`internal/fabriccli` takes 92 s and `internal/hubreconcile` 41 s of a 364 s tier2 run.\nTheir git and clone scenarios take 30–47 s each, such as `TestCommand_CloneAndReconcileOverAClonedHub`, `HubMutationScenario` and the `TestEnsure_*` tests,\neach building a hub from scratch.\n\n## Idea\n\nGive both packages a shared hub fixture built once per package and cloned per test, as `fabricengine` got,\nso each test starts from a copy instead of building its hub.\nKeep every assertion; measure each package before and after on the same machine and put both numbers in the change description.\n",
+      "status": "draft",
+      "created": "2026-12-04T07:23:44Z",
+      "revised": "2026-12-04T07:23:44Z",
+      "project": "fix-wave"
     }
   ],
   "prime_owner": "neve",
