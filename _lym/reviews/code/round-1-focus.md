@@ -1,0 +1,19 @@
+---
+round: 1
+focus:
+  - "internal/areaengine launcher and attach client: do the calls run in the order prctl(PR_SET_NO_NEW_PRIVS), then Landlock restrict with LANDLOCK_RESTRICT_SELF_TSYNC, then the seccomp filter with SECCOMP_FILTER_FLAG_TSYNC, on a locked OS thread, with every error path failing the start closed rather than running tmux unrestricted?"
+  - "internal/areaengine ruleset and socket grants: does the ruleset handle every ABI 9 filesystem right plus both scopes and no network right, and does RESOLVE_UNIX go only to the supervisor socket, the creel root, the area file's connect entries and the attach client's tmux directory, never to a bus or other hub's tmux socket?"
+  - "internal/areaengine seccomp filter: does it refuse only foreign-ABI calls and clone3 with ENOSYS, allow everything else, and carry no connect or io_uring rule?"
+  - "Supervisor verbs (cap-memory, kill-scope, attach-scope, boot, slack-relay): does each verify the SO_PEERCRED pid and pidfd, the seccomp-filter check, descent from the supervisor and the scope-kind restriction the decision record states, and can a caller inside reach the supervisor's own scope, the launcher, the server or an attach scope?"
+  - "Host-side start, stop and attach (internal/areacli, internal/reedengine, internal/reedcli): does the start refuse on the D2 write-grant overlaps, the host-side process scan (tmux peer, daemon.lock holder, /proc scan by cwd and build info), the dev.tty.legacy_tiocsti check and a missing kernel floor, and does stop end processes in the stated order signalling only pids in an area scope?"
+  - "Symlink rule of D3: do host-side opens under the hub root, area root and creel socket directory use openat2 with RESOLVE_NO_SYMLINKS and RESOLVE_BENEATH, connect only through an O_PATH descriptor and chdir only by fchdir, including internal/slackengine's forwarding-file read and the new beneath helpers?"
+  - "cmd/lym root pre-run and the host-side refusal (D7): is the area-file check the first step, before any .git resolution or hub read, and does it also cover path arguments, flags, the machine record, shortnames, the exit sweep and machine walks, with only the listed verbs exempt?"
+  - "Inside-area branches (internal/proc, internal/runproc, internal/lymtemp, internal/hubregistry): is the inside test applied as stated (Seccomp_filters plus a scope name matched whole, with the trailing deleted suffix removed), and does every inside branch take it from the test rather than from the environment or a hub file?"
+  - "Environment allow list and engine config (internal/areaengine, claudeengine, codexengine, githubclient): does the area environment keep only the listed variables, strip the host-path and identity marks, and set TMPDIR, GOTMPDIR, TMUX_TMPDIR, GOCACHE, GOMODCACHE and D11's git credential entries, with every engine config reader resolving the area directory and no host token or Codex login path reachable?"
+  - "Slack relay (internal/slackengine, internal/slackcli, internal/creelcli): is each record on the side of the boundary D12 assigns, does the relay run as the supervisor's child with HubOwner registration off, and does the in-area path use only the slack-relay verb for presence and status?"
+  - "Docs and PATTERN: do README.md, docs/overview.md, the new packages' doc.go files, the glossary entry and the four PATTERN backgrounds carry what D16 and D17 state, and do they name no tooling of the run?"
+  - "Tests and the commit trailers: do the new tests skip on a kernel below ABI 9 with the missing ABI named, avoid duplicating coverage and avoid tautological expected values, and does any Loosened-Check, Pattern-Departure or Root-Cause trailer in the range stand on its stated reason?"
+---
+
+Seed focus for round 1, set from the decision record's decisions D1 to D17 and the range's changed packages.
+The record's constraints section after line 555 was not read in this pass.
