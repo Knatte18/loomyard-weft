@@ -1,0 +1,16 @@
+{
+  "slug": "farm-dotnet-timing",
+  "handle": "T1",
+  "title": "Time a .NET tier on the farm against a local run",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bad9a37a762bcc8f2a4bc8845525946e606fd732",
+  "landing_time": "2026-12-04T06:57:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
