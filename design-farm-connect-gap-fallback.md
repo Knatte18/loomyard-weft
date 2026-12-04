@@ -1,6 +1,6 @@
 # A --host farm call falls back while septim reconnects minutes later
 
-`farm-connect-gap-fallback` · Task · bug, farm, gate · running · Describe
+`farm-connect-gap-fallback` · Task · bug, farm, gate · running · PR-Review
 
 ## Seen (2026-12-04)
 
