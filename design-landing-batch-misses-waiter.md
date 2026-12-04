@@ -1,6 +1,6 @@
 # Two runs at Finalize on one parent verify one after another instead of as one batch
 
-`landing-batch-misses-waiter` · Task · bug, landing · running · Code-Bouncer
+`landing-batch-misses-waiter` · Task · bug, landing · running · Describe
 
 ## Seen
 
