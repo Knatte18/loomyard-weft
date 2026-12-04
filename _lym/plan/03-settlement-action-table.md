@@ -1,57 +1,57 @@
 # Card 3 — settlement-action-table
 
 **Create:**
-- `plan:internal/stopclass#Action` -> `type Action string`
-- `plan:internal/stopclass#SettingKey` -> `type SettingKey string`
-- `plan:internal/stopclass#VerdictHeld` -> `const VerdictHeld Verdict = "held"`
-- `plan:internal/stopclass#VerdictSetting` -> `const VerdictSetting Verdict = "setting"`
-- `plan:internal/stopclass#VerdictNone` -> `const VerdictNone Verdict = "none"`
-- `plan:internal/stopclass#ActionResume` -> `const ActionResume Action = "resume"`
-- `plan:internal/stopclass#ActionDecisionAdd` -> `const ActionDecisionAdd Action = "decision-add"`
-- `plan:internal/stopclass#ActionDesignQuestion` -> `const ActionDesignQuestion Action = "design-question"`
-- `plan:internal/stopclass#ActionAcceptClean` -> `const ActionAcceptClean Action = "accept-clean"`
-- `plan:internal/stopclass#ActionAcceptHeld` -> `const ActionAcceptHeld Action = "accept-held"`
-- `plan:internal/stopclass#ActionBudgetAccept` -> `const ActionBudgetAccept Action = "budget-accept"`
-- `plan:internal/stopclass#ActionScopeNote` -> `const ActionScopeNote Action = "scope-note"`
-- `plan:internal/stopclass#ActionCancel` -> `const ActionCancel Action = "cancel"`
-- `plan:internal/stopclass#ActionHold` -> `const ActionHold Action = "hold"`
-- `plan:internal/stopclass#ActionDarnFromTriage` -> `const ActionDarnFromTriage Action = "darn-from-triage"`
-- `plan:internal/stopclass#ActionDarnFromNote` -> `const ActionDarnFromNote Action = "darn-from-note"`
-- `plan:internal/stopclass#ActionReleaseDraft` -> `const ActionReleaseDraft Action = "release-draft"`
-- `plan:internal/stopclass#ActionQueueMove` -> `const ActionQueueMove Action = "queue-move"`
-- `plan:internal/stopclass#ActionPromoteSketch` -> `const ActionPromoteSketch Action = "promote-sketch"`
-- `plan:internal/stopclass#ActionDiscussion` -> `const ActionDiscussion Action = "discussion"`
-- `plan:internal/stopclass#ActionRaddleProposal` -> `const ActionRaddleProposal Action = "raddle-proposal"`
-- `plan:internal/stopclass#ActionSplitApproval` -> `const ActionSplitApproval Action = "split-approval"`
-- `plan:internal/stopclass#ActionMotifFromNote` -> `const ActionMotifFromNote Action = "motif-from-note"`
-- `plan:internal/stopclass#ActionProjectOrWide` -> `const ActionProjectOrWide Action = "project-or-wide"`
-- `plan:internal/stopclass#ActionProfileOrProject` -> `const ActionProfileOrProject Action = "profile-or-project"`
-- `plan:internal/stopclass#ActionSetAutonomy` -> `const ActionSetAutonomy Action = "set-autonomy"`
-- `plan:internal/stopclass#ActionSetTriageKeys` -> `const ActionSetTriageKeys Action = "set-triage-keys"`
-- `plan:internal/stopclass#ActionSetOtherKey` -> `const ActionSetOtherKey Action = "set-other-key"`
-- `plan:internal/stopclass#ActionSetHubWideKey` -> `const ActionSetHubWideKey Action = "set-hub-wide-key"`
-- `plan:internal/stopclass#ActionEndReview` -> `const ActionEndReview Action = "end-review"`
-- `plan:internal/stopclass#ActionChase` -> `const ActionChase Action = "chase"`
-- `plan:internal/stopclass#ActionSeverePost` -> `const ActionSeverePost Action = "severe-post"`
-- `plan:internal/stopclass#ActionIntake` -> `const ActionIntake Action = "intake"`
-- `plan:internal/stopclass#ActionDriftJudge` -> `const ActionDriftJudge Action = "drift-judge"`
-- `plan:internal/stopclass#ActionBeamDrained` -> `const ActionBeamDrained Action = "beam-drained"`
-- `plan:internal/stopclass#ActionSlackOperatorOnly` -> `const ActionSlackOperatorOnly Action = "slack-operator-only"`
-- `plan:internal/stopclass#KeyAutonomy` -> `const KeyAutonomy SettingKey = "autonomy"`
-- `plan:internal/stopclass#KeyTriageCadence` -> `const KeyTriageCadence SettingKey = "triage-cadence"`
-- `plan:internal/stopclass#KeyTriageTypes` -> `const KeyTriageTypes SettingKey = "triage-types"`
-- `plan:internal/stopclass#KeyTriageBatchMin` -> `const KeyTriageBatchMin SettingKey = "triage-batch-min"`
-- `plan:internal/stopclass#KeyTriageBatchCount` -> `const KeyTriageBatchCount SettingKey = "triage-batch-count"`
-- `plan:internal/stopclass#KeyDiscussionInteractive` -> `const KeyDiscussionInteractive SettingKey = "discussion-interactive"`
-- `plan:internal/stopclass#KeyRaddleAutoApprove` -> `const KeyRaddleAutoApprove SettingKey = "raddle-auto-approve"`
-- `plan:internal/stopclass#KeyDriftJudgeAskParent` -> `const KeyDriftJudgeAskParent SettingKey = "drift-judge-ask-parent"`
-- `plan:internal/stopclass#actionRow` -> `type actionRow struct`
-- `plan:internal/stopclass#actionTable` -> `var actionTable map[Action]actionRow`
-- `plan:internal/stopclass#actionOrder` -> `var actionOrder []Action`
-- `plan:internal/stopclass#Actions` -> `func Actions() []Action`
-- `plan:internal/stopclass#Decide` -> `func Decide(action Action, level Level, read bool) Verdict`
-- `plan:internal/stopclass_test#TestDecide_ActionRows` -> `func TestDecide_ActionRows(t *testing.T)`
-- `plan:internal/stopclass#TableActions` -> `func TableActions() []Action`
+- `internal/stopclass#Action`
+- `internal/stopclass#SettingKey`
+- `internal/stopclass#VerdictHeld`
+- `internal/stopclass#VerdictSetting`
+- `internal/stopclass#VerdictNone`
+- `internal/stopclass#ActionResume`
+- `internal/stopclass#ActionDecisionAdd`
+- `internal/stopclass#ActionDesignQuestion`
+- `internal/stopclass#ActionAcceptClean`
+- `internal/stopclass#ActionAcceptHeld`
+- `internal/stopclass#ActionBudgetAccept`
+- `internal/stopclass#ActionScopeNote`
+- `internal/stopclass#ActionCancel`
+- `internal/stopclass#ActionHold`
+- `internal/stopclass#ActionDarnFromTriage`
+- `internal/stopclass#ActionDarnFromNote`
+- `internal/stopclass#ActionReleaseDraft`
+- `internal/stopclass#ActionQueueMove`
+- `internal/stopclass#ActionPromoteSketch`
+- `internal/stopclass#ActionDiscussion`
+- `internal/stopclass#ActionRaddleProposal`
+- `internal/stopclass#ActionSplitApproval`
+- `internal/stopclass#ActionMotifFromNote`
+- `internal/stopclass#ActionProjectOrWide`
+- `internal/stopclass#ActionProfileOrProject`
+- `internal/stopclass#ActionSetAutonomy`
+- `internal/stopclass#ActionSetTriageKeys`
+- `internal/stopclass#ActionSetOtherKey`
+- `internal/stopclass#ActionSetHubWideKey`
+- `internal/stopclass#ActionEndReview`
+- `internal/stopclass#ActionChase`
+- `internal/stopclass#ActionSeverePost`
+- `internal/stopclass#ActionIntake`
+- `internal/stopclass#ActionDriftJudge`
+- `internal/stopclass#ActionBeamDrained`
+- `internal/stopclass#ActionSlackOperatorOnly`
+- `internal/stopclass#KeyAutonomy`
+- `internal/stopclass#KeyTriageCadence`
+- `internal/stopclass#KeyTriageTypes`
+- `internal/stopclass#KeyTriageBatchMin`
+- `internal/stopclass#KeyTriageBatchCount`
+- `internal/stopclass#KeyDiscussionInteractive`
+- `internal/stopclass#KeyRaddleAutoApprove`
+- `internal/stopclass#KeyDriftJudgeAskParent`
+- `internal/stopclass#actionRow`
+- `internal/stopclass#actionTable`
+- `internal/stopclass#actionOrder`
+- `internal/stopclass#Actions`
+- `internal/stopclass#Decide`
+- `internal/stopclass_test#TestDecide_ActionRows`
+- `internal/stopclass#TableActions`
 
 **Extends:**
 - `internal/stopclass#Verdict`

@@ -1,12 +1,12 @@
 {
   "runGuid": "ac21fed57993e70d3501b49b5a0d82a3",
   "planRecordsCommit": "aea7c8d5d6b879e485e512ef944ea459361b090c",
-  "planFingerprint": "3d38d20c88ebb157b00d62dd493d4bb42dd18c21f613719f89843e13aef96f40",
+  "planFingerprint": "601f8a979881dbe6095da5f646b533ea08cda92698c52ac6ff49f07756f9e8ae",
   "planFileHashes": {
     "00-overview.md": "c5f756b57477adc9b84b19abf1dbd04e3bea830c8f2d5a42a72f6be74ed254e7",
     "01-autonomy-level-names.md": "e821c2e1d4597126647ecdb7cc357fd4bf3e9cd6a9138360575007874b8b31ac",
     "02-autonomy-level-migration.md": "3b982d0cee0df85b6746c3bb634c60742454510761d84dc163bf5ef3492a87c6",
-    "03-settlement-action-table.md": "a77eaddf0d3aaa357cba660bdfbf8f4b6ec78322b7f8a217df8e82d5749321d6",
+    "03-settlement-action-table.md": "c130bde8a94136eabd64498f376fcf42b3d33002af4e6e370003084c951a8689",
     "04-run-sites-ask-table.md": "dab3dc57f1a9a5c70f2126bc914836e30269e27d54aa82d87691dafd61d4b4ed",
     "05-dobby-sites-ask-table.md": "a20a385867e4c4f422937c13452c906e1c77278761b9310eb46f2d4b41775fe6",
     "06-triage-cadence-keys.md": "45b626136b79978e85427c6771cc6c45dc4075fde0ccd751695309baeef7387c",
@@ -256,7 +256,7 @@
         "05-dobby-sites-ask-table"
       ],
       "profile": "dag",
-      "estimate": 153774,
+      "estimate": 153810,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -272,14 +272,14 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 26196,
+        "read_union": 26232,
         "cards": [
           {
             "card": 5,
             "card_text": 540,
             "reads": {
               "file:internal/boardengine/doc.go": 6312,
-              "file:internal/dobbyengine/doc.go": 7344,
+              "file:internal/dobbyengine/doc.go": 7380,
               "package:internal/boardengine": 2000,
               "package:internal/dobbyengine": 2000,
               "package:internal/stopclass": 2000,
@@ -298,7 +298,7 @@
         "06-triage-cadence-keys"
       ],
       "profile": "dag",
-      "estimate": 259366,
+      "estimate": 259402,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -314,14 +314,14 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 49372,
+        "read_union": 49408,
         "cards": [
           {
             "card": 6,
             "card_text": 984,
             "reads": {
               "file:internal/boardengine/doc.go": 6312,
-              "file:internal/dobbyengine/doc.go": 7344,
+              "file:internal/dobbyengine/doc.go": 7380,
               "file:internal/dobbyengine/template.yaml": 240,
               "file:internal/hubgeom/doc.go": 1536,
               "file:internal/landingshed/doc.go": 2376,
@@ -414,7 +414,7 @@
         "08-beam-triage"
       ],
       "profile": "dag",
-      "estimate": 343912,
+      "estimate": 343948,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -430,7 +430,7 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 84460,
+        "read_union": 84496,
         "cards": [
           {
             "card": 8,
@@ -441,7 +441,7 @@
               "file:contracts/orchrole/role-autonomy.md": 3576,
               "file:docs/overview.md": 27972,
               "file:internal/beamcli/doc.go": 3528,
-              "file:internal/dobbyengine/doc.go": 7344,
+              "file:internal/dobbyengine/doc.go": 7380,
               "file:internal/heddleengine/board-policy.md": 1320,
               "file:internal/heddleengine/glossary.md": 540,
               "package:.": 2000,
@@ -582,6 +582,33 @@
       "cardShas": [
         "9e60933e8bc9fee48f5993e99a345c5552ace6e9"
       ]
+    },
+    "3": {
+      "slug": "settlement-action-table",
+      "cards": [
+        "03-settlement-action-table"
+      ],
+      "cardHashes": {
+        "03-settlement-action-table": "c130bde8a94136eabd64498f376fcf42b3d33002af4e6e370003084c951a8689"
+      },
+      "startSha": "9e60933e8bc9fee48f5993e99a345c5552ace6e9",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T12:03:22Z",
+      "begunAt": "2026-12-04T12:03:22Z",
+      "endedAt": "2026-12-04T12:06:09Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-settlement-action-table",
+        "status": "done",
+        "head_sha": "15a09cde07914a298c9f7d1e00a548eaaaf7ce65",
+        "deviations": [
+          "internal/stopclass/stopclass.go"
+        ]
+      },
+      "cardShas": [
+        "15a09cde07914a298c9f7d1e00a548eaaaf7ce65"
+      ]
     }
   },
   "attempts": [
@@ -604,11 +631,22 @@
       "strandName": "ly:autonomy-table:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T11:56:19Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-table/_lym/weaver/reports/03-settlement-action-table-a1.yaml",
+      "strandGuid": "ec3367839a1274619ce9871ac90f1f6c",
+      "strandName": "ly:autonomy-table:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T12:03:22Z"
     }
   ],
   "batchEnds": {
     "1": "c7a229f8e65755402e71deb5e0dea650aef9b55a",
-    "2": "9e60933e8bc9fee48f5993e99a345c5552ace6e9"
+    "2": "9e60933e8bc9fee48f5993e99a345c5552ace6e9",
+    "3": "15a09cde07914a298c9f7d1e00a548eaaaf7ce65"
   },
-  "lastEnd": "9e60933e8bc9fee48f5993e99a345c5552ace6e9"
+  "lastEnd": "15a09cde07914a298c9f7d1e00a548eaaaf7ce65"
 }

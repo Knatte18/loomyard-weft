@@ -32,3 +32,18 @@ Reads:
 - `internal/dobbyengine/reinterpret.go`: renamedValues, renamedAutonomyBooleans, renamedText, carryAutonomyRenames, ReinterpretAutonomyLevels and the profile reinterpretation
 - `internal/hubreconcile/reinterpret.go`: carryAutonomyFull and carryAutonomyLevels, the once-per-machine carries behind carriedMarker
 - `internal/hubreconcile/ensure_integration_test.go` lines 424-640: TestEnsure_StaleWalk, the one walk over a stale hub with every kind of change
+
+## Batch 03-settlement-action-table, attempt 1
+
+Card 3 is committed and its card gate passed (tier0 card and guard).
+The action rows live in the new internal/stopclass/actions.go; Verdict and its three new constants stay in stopclass.go.
+actionRow keeps one verdict field per level (off, halts, full) and Decide switches on the level, so a caller never indexes by level order.
+A row's text holds %s placeholders for its keys in key order; the rows that name a setting (discussion, raddle-proposal, drift-judge)
+carry the key both in keys and in settingKey, and their text ends "; %s decides at the level off".
+No accessor returns a row's text or keys yet: card 7's RenderActions needs one added to actions.go.
+The cold fixer rewrapped two comments in actions.go.
+
+Reads:
+- `internal/stopclass/stopclass.go`: Class, Level, Levels, ReadStampedLevel, Verdict and Settle with the stop class table
+- `internal/stopclass/export_test.go`: TableClasses and now TableActions, the test-only views of the tables
+- `internal/stopclass/actions.go`: Action and SettingKey constants, actionRow, actionOrder, actionTable, Actions and Decide

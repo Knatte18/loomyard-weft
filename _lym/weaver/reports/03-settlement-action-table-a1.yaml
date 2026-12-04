@@ -1,0 +1,17 @@
+status: OK
+head_sha: 15a09cde07914a298c9f7d1e00a548eaaaf7ce65
+journal: |
+  Card 3 is committed and its card gate passed (tier0 card and guard).
+  The action rows live in the new internal/stopclass/actions.go; Verdict and its three new constants stay in stopclass.go.
+  actionRow keeps one verdict field per level (off, halts, full) and Decide switches on the level, so a caller never indexes by level order.
+  A row's text holds %s placeholders for its keys in key order; the rows that name a setting (discussion, raddle-proposal, drift-judge)
+  carry the key both in keys and in settingKey, and their text ends "; %s decides at the level off".
+  No accessor returns a row's text or keys yet: card 7's RenderActions needs one added to actions.go.
+  The cold fixer rewrapped two comments in actions.go.
+reads:
+  - path: internal/stopclass/stopclass.go
+    holds: "Class, Level, Levels, ReadStampedLevel, Verdict and Settle with the stop class table"
+  - path: internal/stopclass/export_test.go
+    holds: "TableClasses and now TableActions, the test-only views of the tables"
+  - path: internal/stopclass/actions.go
+    holds: "Action and SettingKey constants, actionRow, actionOrder, actionTable, Actions and Decide"
