@@ -11,6 +11,15 @@ Four tests fail only when a whole landing tier runs on the farm; all pass on Nev
   and `internal/tmuxkit` `TestSetEnv/temp_directory_lands_under_TMPDIR`:
   `t.TempDir` lands in the farm's run directory, not under the test's own TMPDIR.
 - `internal/gaterun` `TestRunAttempt/CallerCancelEndsTheAttempt`: a leftover process.
+- `internal/testcover` `TestRunAlone/MemoryCapped` fails the same way as `TestRunMemoryCapped`.
+
+They fail on every farm run since 06:44Z, for every branch.
+
+## Cause found for the temp-directory failures
+
+farmserve's `goLanguage.runSettings` sets `GOTMPDIR` to the run's temp directory,
+and Go 1.26's `t.TempDir` prefers `GOTMPDIR` over `TMPDIR`, so a test that sets `TMPDIR` to steer `t.TempDir` is ignored on the farm.
+The memory-cap failure, a child exiting with status 2 inside its cap, is not diagnosed.
 
 Until they pass on the farm, `beam.gate_host` stays `auto`, so the landing gate keeps running on Neve.
 
