@@ -1,6 +1,6 @@
 # A shared_build tier runs on the farm
 
-`farm-shared-build-tier` · Task · enhancement, gate, farm · starting · Worktree-Create
+`farm-shared-build-tier` · Task · enhancement, gate, farm · starting · Seed-Child
 
 ## Seen (2026-12-03)
 
