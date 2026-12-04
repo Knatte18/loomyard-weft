@@ -146,7 +146,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, intake-github-real-reads)\n\nThe tier4 real-GitHub test of issue reads could not exercise `unrecordedOpenIssues`' recorded-issue filter or its trust verdict over a real open issue,\nsince `Knatte18/lym-test` held no issue, only pull requests.\n\n## The pinned issue\n\n`Knatte18/lym-test` issue #5, \"Pinned test issue: intake filter\", is open with one comment and is kept open, like PR #2 (opened 2026-12-04 on the operator's word).\n\n## Idea\n\nThe test lists issue #5, records it on a hubforge board, sees it filtered out, and checks its verdict against the token's login.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-03T18:39:23Z",
       "revised": "2026-12-04T12:06:16Z",
       "released": "2026-12-04T12:06:19Z"
