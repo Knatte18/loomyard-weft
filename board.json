@@ -450,7 +450,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, landing queue on main)\n\nEleven runs stood at Finalize at once, and each waited on the parent lock for up to 30 minutes.\n`farm-dotnet-exec-denied` held the lock from 19:51 to 20:12 UTC+1 on one failure, from its trace:\n\n- Its batch gate failed at 20:01 on `cmd/lym` `TestTierTags_OneTierPerTestFile`:\n  `internal/gatecli/farmdotnet_integration_linux_test.go` named tier1 and tier2 after the merge with main.\n- landingshed logged \"the verify failed in its test runs; it runs once more on the same head before any fixer\"\n  and ran the whole finalize verify again, ten more minutes under the lock, to the same deterministic failure.\n- Only then did it free the lock for the fixer.\n\n`TestTierTags_OneTierPerTestFile` checks every test file of the repository, but it lives in `cmd/lym`,\nso a run's own diff-scoped gates before Finalize never run it unless the diff reaches `cmd/lym`;\nthe run met it first at landing, under the lock.\n\n## Idea\n\n- Before the same-head rerun, rerun only the failed tests, not the whole verify;\n  free the lock for the fixer at once when they fail again.\n- Run the repository-wide pattern tests, such as `TestTierTags_OneTierPerTestFile`,\n  in a run's own gate whatever packages its diff reaches, so they fail before Finalize takes the lock.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-03T19:19:44Z",
       "revised": "2026-12-03T19:19:44Z",
       "released": "2026-12-03T19:19:45Z",
