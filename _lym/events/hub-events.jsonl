@@ -670,3 +670,4 @@
 {"time":"2026-12-04T10:08:54.271331079Z","id":"d0a4900ce6f4b9ac","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.task_account absent → auto in the worktree layer","why":""}
 {"time":"2026-12-04T10:11:27.369988588Z","id":"bddef5f9e19da00d","machine":"neve","actor":"ly:DOBBY","slug":"farm-build-once-per-call","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T10:11:37.201143186Z","id":"356d10d3d9f7f7f5","machine":"neve","actor":"ly:DOBBY","slug":"upkeep-on-farm","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-04T10:11:52.109313693Z","id":"f02d293b7fb0b9c1","machine":"neve","actor":"operator","handle":"T4","slug":"gate-core-limit-soft","kind":"board-write","what":"removed T4 gate-core-limit-soft","why":""}
