@@ -309,3 +309,29 @@ Reads:
 - `internal/slackcli/wiring.go`: runRelay's deps and their area-hub readers: boardTasks, beamSlugsBeneath, orchPaused, mentionWindow
 - `internal/slackcli/cli.go` lines 455-545: setup, refuseInsideArea and recordOperator; the slackCLI insideArea seam is declared above
 - `internal/creelengine/dial.go`: DialSocket, the creel connect that follows no link outside an area
+
+## Batch 23-area-slack-relay, attempt 1
+
+Gates: the card gate passed (run twice, before and after the commit, same command). Tier1 over areacli, slackcli,
+slackengine, creelcli, orchcli, beamcli and areaengine passed. TestArea (tier2) was not run.
+Not built from card 23's tests: the TestArea subtests for a cross-machine post and for an operator message reaching
+the area hub's orch while another hub's relay holds the socket. Both need a real Slack login, a second machine or a
+human operator. The relay and `slack away` subtests use a fake login with HTTPS_PROXY pointed at a dead port instead
+of skipping, and have never executed.
+Behavior gaps: the restart cap (GaveUp/Waiting) is not applied to a start through the verb. A `lym slack login` from
+a host shell ends relays by run-process records, so it does not end an area hub's supervised relay.
+New names: areaengine RelayAction{Start,Stop,Presence,Status}; SuperviseConfig RelayArgv, RelayStatus, SetPresence,
+RelayConfigured; Record.RelayPID (relay_pid); areacli.AreaSupervisedFlag; slackengine AreaStatus, ReadAreaStatus,
+SetAreaPresence, RequireAreaConfigured, StatusFromArea, CurrentPresence, SetPresenceThroughArea, AwaitFirstReadOf;
+orchengine Paths.PresenceReader (nil reads the file); slackcli/area.go holds the inside-or-file routing.
+The `slack-relay status` answer is JSON of slackengine.AreaStatus in Answer.RelayStatus; `presence` answers
+"true"/"false" (changed) there.
+Still open from an earlier batch: TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor is reported to want
+internal/areaengine/supervisor_linux.go in unboundedWaitFiles (cmd/lym/daemonwakeups_test.go); the card gate skips it.
+
+signature change: plan:internal/slackengine#productionStarter: productionStarter (edit target, was func productionStarter() starter) -> func productionStarter(primeName string) starter (The slack-relay start request carries the prime's name, and the relay seam takes only the action.)
+signature change: plan:internal/slackcli#slackCLI.runRelay: slackCLI.relay / runRelay (edit targets) -> runRelay func(ctx, hubPath, primeName string, areaSupervised bool) error; relay() takes areaSupervised (runRelay skips deps.Register only for the supervised relay.)
+
+Reads:
+- `internal/areaengine/slackrelay_linux.go` lines 1-170: supervisor's slack-relay verb: start, stop, presence, status
+- `internal/slackengine/arearelay.go` lines 1-180: AreaStatus, host-side readers, in-area calls to the supervisor

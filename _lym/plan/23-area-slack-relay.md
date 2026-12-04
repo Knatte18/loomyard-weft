@@ -1,9 +1,9 @@
 # Card 23 — area-slack-relay
 
 **Create:**
-- `plan:internal/areaengine#supervisor.slackRelay` -> `func (s *supervisor) slackRelay(peer Peer, req Request) Answer`
-- `plan:internal/areacli#SupervisedRelay` -> `func SupervisedRelay(hubPath string) bool`
-- `plan:internal/slackengine#StarterWithArea` -> `func StarterWithArea(s Starter, inside func() (bool, error), relay func(action string) error) Starter`
+- `internal/areaengine#supervisor.slackRelay`
+- `internal/areacli#SupervisedRelay`
+- `internal/slackengine#StarterWithArea`
 
 **Edit:**
 - `internal/areaengine#supervisor.handle`

@@ -1,7 +1,7 @@
 {
   "runGuid": "e030995b3772f9b8dc1d9bbd600ff300",
   "planRecordsCommit": "c234d8c6422ef1273c768d48c23892bbe958bb18",
-  "planFingerprint": "7fb6956cc1c1ce521ef5eb168fdf4d7e27966e949e6452df60a03a15d8fbc34e",
+  "planFingerprint": "7bce49360fdb3a9e7a317af4b64b0d08a398c176eb7a73fc322d1e107b90c70a",
   "planFileHashes": {
     "00-overview.md": "35f0275c3139527e6c8793af88976d87afcbc5a42b3944ef9c91801baed3bf8d",
     "01-lymtemp-area-root.md": "087fa2239fd707e4fc2739df6cdda5e2a63ecd9f33d14962579c1add13fbe2eb",
@@ -26,7 +26,7 @@
     "20-codex-area-home.md": "257c56ae67eec0799d3759867ba450342dc0024de3afe5a6ad3eeac93c2ed5f7",
     "21-area-github-token.md": "383f22c617f15fa6eb14b1423e753217b8ac86d898f6104e99fda4c869843c1c",
     "22-area-slack-records.md": "e3de7a0975855f6e27b90ba879eeba3bb4c260f93183cdca52fa7f302f3ce132",
-    "23-area-slack-relay.md": "f6f088056e3ac155bd576d7cf21e75bb6b71a14eb9f896db5c923b7bae34b0f0",
+    "23-area-slack-relay.md": "f16ba0a23b6d778fe072318c1afc8a28d03a070aed5725a86b42cb656671d063",
     "24-land-deploy-skip.md": "776fdea2bcdfb64a34d07e3235c8f2fcff390902c63f585f12d4d252c0b9b79f",
     "25-area-docs.md": "2ccd9950fbdd7fc1e4e5208ae2f2be3e7e5b90510a9da3167df247348327d9f1",
     "26-area-pattern.md": "3a8e959edde4b4e1e266750f8171b08e5b68111691dd66f759bb2a7ab2036546"
@@ -730,7 +730,7 @@
         "23-area-slack-relay"
       ],
       "profile": "dag",
-      "estimate": 256966,
+      "estimate": 257122,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -746,7 +746,7 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 39472,
+        "read_union": 39628,
         "cards": [
           {
             "card": 23,
@@ -755,10 +755,10 @@
               "file:internal/areacli/doc.go": 636,
               "file:internal/areaengine/doc.go": 984,
               "file:internal/beamcli/doc.go": 3288,
-              "file:internal/creelcli/doc.go": 984,
+              "file:internal/creelcli/doc.go": 1008,
               "file:internal/orchengine/doc.go": 3204,
-              "file:internal/slackcli/doc.go": 600,
-              "file:internal/slackengine/doc.go": 744,
+              "file:internal/slackcli/doc.go": 660,
+              "file:internal/slackengine/doc.go": 816,
               "package:internal/areacli": 2000,
               "package:internal/areaengine": 2000,
               "package:internal/beamcli": 2000,
@@ -1265,6 +1265,61 @@
         "eee5e1c325ce1fa77acd6b20676ae0faeec02ad3"
       ]
     },
+    "23": {
+      "slug": "area-slack-relay",
+      "cards": [
+        "23-area-slack-relay"
+      ],
+      "cardHashes": {
+        "23-area-slack-relay": "f16ba0a23b6d778fe072318c1afc8a28d03a070aed5725a86b42cb656671d063"
+      },
+      "startSha": "eee5e1c325ce1fa77acd6b20676ae0faeec02ad3",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T09:00:40Z",
+      "begunAt": "2026-12-04T09:00:40Z",
+      "endedAt": "2026-12-04T09:18:24Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "23-area-slack-relay",
+        "status": "done",
+        "head_sha": "af88c259d734702d912a8e5c4c334eeaa5d9e2bb",
+        "deviations": [
+          "internal/areacli/inside.go",
+          "internal/areacli/relay.go",
+          "internal/areaengine/record.go",
+          "internal/areaengine/slackrelay.go",
+          "internal/areaengine/slackrelay_linux.go",
+          "internal/areaengine/supervisor.go",
+          "internal/creelcli/slackbridge.go",
+          "internal/orchcli/paths.go",
+          "internal/orchengine/state.go",
+          "internal/slackcli/area.go",
+          "internal/slackcli/cli.go",
+          "internal/slackcli/cli_test.go",
+          "internal/slackcli/wiring.go",
+          "internal/slackengine/arearelay.go",
+          "internal/slackengine/start.go"
+        ],
+        "signature_changes": [
+          {
+            "target": "plan:internal/slackengine#productionStarter",
+            "declared": "productionStarter (edit target, was func productionStarter() starter)",
+            "built": "func productionStarter(primeName string) starter",
+            "reason": "The slack-relay start request carries the prime's name, and the relay seam takes only the action."
+          },
+          {
+            "target": "plan:internal/slackcli#slackCLI.runRelay",
+            "declared": "slackCLI.relay / runRelay (edit targets)",
+            "built": "runRelay func(ctx, hubPath, primeName string, areaSupervised bool) error; relay() takes areaSupervised",
+            "reason": "runRelay skips deps.Register only for the supervised relay."
+          }
+        ]
+      },
+      "cardShas": [
+        "af88c259d734702d912a8e5c4c334eeaa5d9e2bb"
+      ]
+    },
     "4": {
       "slug": "area-restrict",
       "cards": [
@@ -1510,6 +1565,16 @@
       "strandName": "ly:area-seccomp-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T08:42:51Z"
+    },
+    {
+      "batch": 23,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/23-area-slack-relay-a1.yaml",
+      "strandGuid": "175fc4ef971d5c996daff3e8bc4d1581",
+      "strandName": "ly:area-seccomp-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T09:00:40Z"
     }
   ],
   "batchEnds": {
@@ -1523,9 +1588,10 @@
     "2": "434cd93e96e7cfdb94885630bfb0bdefb47a2001",
     "21": "8246557a32e4b95c996fd7aa81b3b31bba53b045",
     "22": "eee5e1c325ce1fa77acd6b20676ae0faeec02ad3",
+    "23": "af88c259d734702d912a8e5c4c334eeaa5d9e2bb",
     "4": "e2fdf3d665b9326f0d97ddc0b25fa3bf65fc83a2",
     "7": "9561854087a9275253cb06f7ea8e04c53c189d44",
     "9": "ddca7971c485b9174553140c95093160e2720519"
   },
-  "lastEnd": "eee5e1c325ce1fa77acd6b20676ae0faeec02ad3"
+  "lastEnd": "af88c259d734702d912a8e5c4c334eeaa5d9e2bb"
 }
