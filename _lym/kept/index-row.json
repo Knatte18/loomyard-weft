@@ -1,0 +1,16 @@
+{
+  "slug": "umask077-farm-test-host-check",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "60c173dabae1288d47c44280a88c32808584f747",
+  "landing_time": "2026-12-04T06:57:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
