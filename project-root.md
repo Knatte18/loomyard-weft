@@ -5,16 +5,16 @@ Under: [Board](README.md).
 
 Owner `neve`
 
-Autonomy **on** · PR setting **off** · Window _next_ (machine) · Max runs **8** · Account **auto** · Tasks' account **auto**
+Autonomy **full** · PR setting **off** · Window _next_ (machine) · Max runs **8** · Account **auto** · Tasks' account **auto**
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Draft (1)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | `draft` **Autonomy levels with clear lym-level rules, and triage cadence per beam**<br>• Rename on/full so each says what it allows; one table in lym decides each level; triage immediate or batch per beam | [`autonomy-levels-rules`](design-autonomy-levels-rules.md) | motif |  |  |  | 1m<br>1m | orch, dobby, heddle, board, docs |
+| T6 | **Autonomy levels with clear lym-level rules, and triage cadence per beam**<br>• Rename on/full so each says what it allows; one table in lym decides each level; triage immediate or batch per beam | [`autonomy-levels-rules`](design-autonomy-levels-rules.md) | motif |  | 1 |  | 2m<br>2m | orch, dobby, heddle, board, docs |
 
 ## Research (2)
 
