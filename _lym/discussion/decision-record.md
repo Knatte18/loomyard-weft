@@ -22,4 +22,11 @@ Show it with a call that sends two `shared_build` tiers to the farm and builds o
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - call-level-build-once-not-demonstrated (class scope, severity MEDIUM, open in rounds 1)
+  - failed-build-keeps-nothing-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
