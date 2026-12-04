@@ -1,0 +1,664 @@
+diff --git a/internal/gatecli/farmattempt_integration_linux_test.go b/internal/gatecli/farmattempt_integration_linux_test.go
+index bf6644412..e9fbc43dc 100644
+--- a/internal/gatecli/farmattempt_integration_linux_test.go
++++ b/internal/gatecli/farmattempt_integration_linux_test.go
+@@ -1,6 +1,6 @@
+ // farmattempt_integration_linux_test.go covers the result a farm attempt makes of what a real farm sends back.
+-// Each row has a command or a file in the worktree that provokes its outcome on one real listener and farm server.
+-// The rows share that listener and server and run against them in turn.
++// Each row has a command or a file in the worktree that provokes its outcome on a real listener and farm server.
++// The rows run in turn on the one live farm the shared farm flows start.
+ // The attempts sample and wait out a command's pipes at short periods, so no row waits a production duration.
+ 
+ package gatecli
+@@ -21,7 +21,6 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+ // onFarm returns a shell piece that runs then on the farm alone, whose runs lie under the rig's test root.
+@@ -174,10 +173,9 @@ func checkFallback(t *testing.T, got tierResult, cause string) {
+ 	}
+ }
+ 
+-func TestRunFarmAttempt(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
++// runAttemptRows runs a farm attempt for each row on the rig's live farm and checks the result it makes.
++func runAttemptRows(t *testing.T, rig *farmRig) {
++	t.Helper()
+ 	noVerdict := func(cause string) func(*testing.T, *attemptCase, tierResult, string) {
+ 		return func(t *testing.T, c *attemptCase, got tierResult, stderr string) {
+ 			checkNoVerdict(t, got, stderr, c.rig.machine, cause)
+@@ -292,8 +290,6 @@ func TestRunFarmAttempt(t *testing.T) {
+ 			check: noVerdict("sent no result within"),
+ 		},
+ 	}
+-	rig := newFarmRig(t)
+-	rig.startFarm(t)
+ 	for _, tt := range tests {
+ 		// The rows are not parallel: they share one farm and its worktree.
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/gatecli/farmmodules_integration_linux_test.go b/internal/gatecli/farmmodules_integration_linux_test.go
+index c858670f5..1fee4fd20 100644
+--- a/internal/gatecli/farmmodules_integration_linux_test.go
++++ b/internal/gatecli/farmmodules_integration_linux_test.go
+@@ -18,7 +18,6 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+ // proxyVersion is the one version of each module the test's proxy serves.
+@@ -97,10 +96,11 @@ func moduleCacheDir(t *testing.T) string {
+ 	return dir
+ }
+ 
+-func TestFarmRunGetsTheModulesItLacks(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	rig := newFarmRig(t)
++// getTheModulesItLacks runs tier0 on the rig's live farm over a fixture that requires a module from the test's proxy.
++// It checks that a module this machine can get is sent to the farm, and that one it cannot get keeps the run here.
++// The fixture's go.mod and go.sum stay rewritten after it.
++func getTheModulesItLacks(t *testing.T, rig *farmRig) {
++	t.Helper()
+ 	proxy := t.TempDir()
+ 	oneSums, twoSums := writeProxyModule(t, proxy, "example.com/one", "one"), writeProxyModule(t, proxy, "example.com/two", "two")
+ 	// uses makes the fixture's one test depend on the module example.com/<name>, whose go.sum lines are sums.
+@@ -122,7 +122,6 @@ func TestUses(t *testing.T) {
+ }
+ `)
+ 	}
+-	rig.startFarm(t)
+ 	// recordKey names a run record by what no two runs share.
+ 	recordKey := func(r gateslot.RunRecord) string { return fmt.Sprint(r.Start.UnixNano(), r.Tier, r.Host) }
+ 	// seen holds the records on disk before the latest gate call.
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 6eb9a5240..6254f35ac 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -1,5 +1,6 @@
+ // farmroute_integration_linux_test.go covers which way a tier run goes between a real farm and this machine:
+ // the fallbacks before a farm run starts and the one local rerun after one.
++// Its rows run in turn on the one live farm the shared farm flows start.
+ 
+ package gatecli
+ 
+@@ -19,7 +20,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+ // recordingLeaser passes every call to the real leaser, and records what was asked and what the lease did.
+@@ -81,42 +81,43 @@ func (o *observingExecutor) attempt(ctx context.Context, out io.Writer, run tier
+ // A cause that is not empty is a part of the recorded one.
+ type wantPlacement struct{ machine, cause string }
+ 
+-func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
++// fallbackCase is one tier run placed between the listener's farm and this machine, and what its placement must give.
++type fallbackCase struct {
++	name string
++	// noFarm runs the case while the listener has no farm connected.
++	noFarm bool
++	// piece returns the shell piece the tier's command runs, farm and local runs alike; nil runs `true`.
++	piece func(t *testing.T, rig *farmRig) string
++	// slots is the slot count of the tier; 0 stands for 1.
++	slots int
++	// wantLine is a part of a line stderr must hold.
++	wantLine  string
++	wantLocal int
++	// wantRecords holds the outcome of each record written, in order.
++	wantRecords []string
++	// wantPlacements holds the placement of each record written, in order.
++	wantPlacements []wantPlacement
++	wantCrash      string
++	wantShortage   string
++	// overBudget gives the call a package budget of 1 s and counts the fixture package as touched.
++	overBudget bool
++	// placeOn is where the call's beam.gate_host places its tier runs.
++	placeOn string
++	// noFarmTier sets the tier's farm key to false, which keeps its run off the farm.
++	noFarmTier bool
++	// hostFlag is the call's --host value.
++	hostFlag string
++	// farmDisabled sets gate.farm.enabled to false.
++	farmDisabled bool
++	// silent says stderr holds no line on why the run stays off the farm.
++	silent bool
++}
+ 
++// fallbackCases returns the placements the fallbacks and the local rerun are checked on.
++func fallbackCases() []fallbackCase {
+ 	farmed := wantPlacement{machine: "farm"}
+ 	const shortage = `echo 'fork: Resource temporarily unavailable'; exit 1`
+-	tests := []struct {
+-		name string
+-		// noFarm leaves the listener with no farm connected.
+-		noFarm bool
+-		// piece returns the shell piece the tier's command runs, farm and local runs alike; nil runs `true`.
+-		piece func(t *testing.T, rig *farmRig) string
+-		// slots is the slot count of the tier; 0 stands for 1.
+-		slots int
+-		// wantLine is a part of a line stderr must hold.
+-		wantLine  string
+-		wantLocal int
+-		// wantRecords holds the outcome of each record written, in order.
+-		wantRecords []string
+-		// wantPlacements holds the placement of each record written, in order.
+-		wantPlacements []wantPlacement
+-		wantCrash      string
+-		wantShortage   string
+-		// overBudget gives the call a package budget of 1 s and counts the fixture package as touched.
+-		overBudget bool
+-		// placeOn is where the call's beam.gate_host places its tier runs.
+-		placeOn string
+-		// noFarmTier sets the tier's farm key to false, which keeps its run off the farm.
+-		noFarmTier bool
+-		// hostFlag is the call's --host value.
+-		hostFlag string
+-		// farmDisabled sets gate.farm.enabled to false.
+-		farmDisabled bool
+-		// silent says stderr holds no line on why the run stays off the farm.
+-		silent bool
+-	}{
++	return []fallbackCase{
+ 		{
+ 			name: "a tier kept off the farm under a farm host says why", noFarm: true, noFarmTier: true, placeOn: beamsetting.GateHostFarm,
+ 			wantLine: "runs on this machine, not the farm: gate.tiers.tier6.farm is false", wantLocal: 1, wantRecords: []string{"passed"},
+@@ -163,172 +164,167 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 			wantLine: "running it once more alone with the test cache off", wantRecords: []string{"failed"},
+ 		},
+ 	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
++}
+ 
+-			rig := newFarmRig(t)
+-			if tt.noFarm {
+-				rig.pair(t)
+-			} else {
+-				rig.startFarm(t)
+-			}
+-			piece := "true"
+-			if tt.piece != nil {
+-				piece = tt.piece(t, rig)
+-			}
+-			location := rig.hub.Location
+-			pool := &gateslot.Pool{Dir: t.TempDir(), Limits: func() (gateslot.Limits, error) { return gateslot.Limits{Slots: 1}, nil }}
+-			requireHeldSlot := func(when string) {
+-				if holders, err := pool.Holders(); err != nil || len(holders) != 1 {
+-					t.Errorf("Holders() during %s = %+v, %v; want one", when, holders, err)
+-				}
+-			}
+-			var waitHost string
+-			leaser := &recordingLeaser{farmLeaser: listenerLeaser{location: location}, waiting: func() {
+-				waits, err := gateslot.ReadWaits(gateslot.WaitDir(location.AnchorPath()))
+-				if err != nil || len(waits) != 1 {
+-					t.Errorf("ReadWaits() while the lease waits = %+v, %v; want one record", waits, err)
+-					return
+-				}
+-				waitHost = waits[0].Host
+-			}}
+-			executor := &observingExecutor{}
+-			executor.observe = func() {
+-				requireHeldSlot("the local attempt")
+-				if !tt.noFarm && !leaser.released {
+-					t.Error("the farm lease is still held during the local attempt")
+-				}
+-			}
+-			listedAfterFarm := false
+-			var phases []string
+-			var starts int
+-			var ended []string
+-			clock := time.Unix(1000, 0)
+-			var out, stderr bytes.Buffer
+-			ctx, cancel := context.WithTimeout(context.Background(), farmCallBound)
+-			defer cancel()
+-			exe := &execution{
+-				ctx: ctx,
+-				out: &out,
+-				env: os.Environ(),
+-				request: testRequest{
+-					root: rig.prime, stderr: &stderr, host: tt.hostFlag,
+-					timeoutUnit: time.Minute, farmGrace: time.Minute, farmSetup: time.Minute,
+-					samplePeriod: 50 * time.Millisecond, pipeWaitDelay: 200 * time.Millisecond,
+-					phase: func(p runPhase) { phases = append(phases, strings.TrimSpace(p.String()+" "+p.Farm)) },
+-					observer: TierObserver{
+-						Started: func(int) { starts++ },
+-						Ended:   func(record gateslot.RunRecord) { ended = append(ended, record.Outcome) },
+-					},
+-				},
+-				cfg:        gateslot.Config{Farm: gateslot.FarmConfig{Enabled: !tt.farmDisabled, Listen: "127.0.0.1:1"}},
+-				location:   location,
+-				pool:       pool,
+-				priority:   gateslot.Priority(2),
+-				runLogDir:  t.TempDir(),
+-				callID:     "farm",
+-				placeOn:    tt.placeOn,
+-				executor:   executor,
+-				farmLeaser: leaser,
+-				// Each reading is a second after the one before, so every wait lasts a whole number of seconds.
+-				slotClock: func() time.Time {
+-					clock = clock.Add(time.Second)
+-					return clock
+-				},
+-				listUntracked: func(root string) (map[string]bool, bool) {
+-					listedAfterFarm = leaser.ran
+-					requireHeldSlot("the untracked listing")
+-					return gaterun.UntrackedFiles(root)
+-				},
+-			}
+-			if tt.overBudget {
+-				exe.budget = newBudgetPolicy(gateslot.Config{PackageBudgetSec: 1}, exe.request)
+-				exe.touched = map[string]bool{filepath.Join(rig.prime, "pkg"): true}
+-			}
+-			slots := max(tt.slots, 1)
+-			run := tierRun{
+-				number:      6,
+-				tier:        gateslot.Tier{Command: piece + "; : {targets}", TimeoutMin: 1, Counter: counterGoJSON, Slots: slots, NoFarm: tt.noFarmTier},
+-				invocations: []invocation{{targets: []string{"./pkg"}}},
+-			}
++// runFallbackCase places the case's tier run through the rig's listener and checks where it went and what it recorded.
++// The rig's listener has a farm connected unless the case runs with none.
++// Its run records go to a directory of the case's own.
++func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
++	t.Helper()
++	piece := "true"
++	if tt.piece != nil {
++		piece = tt.piece(t, r)
++	}
++	location := r.hub.Location
++	pool := &gateslot.Pool{Dir: t.TempDir(), Limits: func() (gateslot.Limits, error) { return gateslot.Limits{Slots: 1}, nil }}
++	requireHeldSlot := func(when string) {
++		if holders, err := pool.Holders(); err != nil || len(holders) != 1 {
++			t.Errorf("Holders() during %s = %+v, %v; want one", when, holders, err)
++		}
++	}
++	var waitHost string
++	leaser := &recordingLeaser{farmLeaser: listenerLeaser{location: location}, waiting: func() {
++		waits, err := gateslot.ReadWaits(gateslot.WaitDir(location.AnchorPath()))
++		if err != nil || len(waits) != 1 {
++			t.Errorf("ReadWaits() while the lease waits = %+v, %v; want one record", waits, err)
++			return
++		}
++		waitHost = waits[0].Host
++	}}
++	executor := &observingExecutor{}
++	executor.observe = func() {
++		requireHeldSlot("the local attempt")
++		if !tt.noFarm && !leaser.released {
++			t.Error("the farm lease is still held during the local attempt")
++		}
++	}
++	listedAfterFarm := false
++	var phases []string
++	var starts int
++	var ended []string
++	clock := time.Unix(1000, 0)
++	var out, stderr bytes.Buffer
++	ctx, cancel := context.WithTimeout(context.Background(), farmCallBound)
++	defer cancel()
++	exe := &execution{
++		ctx: ctx,
++		out: &out,
++		env: os.Environ(),
++		request: testRequest{
++			root: r.prime, stderr: &stderr, host: tt.hostFlag,
++			timeoutUnit: time.Minute, farmGrace: time.Minute, farmSetup: time.Minute,
++			samplePeriod: 50 * time.Millisecond, pipeWaitDelay: 200 * time.Millisecond,
++			phase: func(p runPhase) { phases = append(phases, strings.TrimSpace(p.String()+" "+p.Farm)) },
++			observer: TierObserver{
++				Started: func(int) { starts++ },
++				Ended:   func(record gateslot.RunRecord) { ended = append(ended, record.Outcome) },
++			},
++		},
++		cfg:        gateslot.Config{Farm: gateslot.FarmConfig{Enabled: !tt.farmDisabled, Listen: "127.0.0.1:1"}},
++		location:   location,
++		pool:       pool,
++		priority:   gateslot.Priority(2),
++		runLogDir:  t.TempDir(),
++		callID:     "farm",
++		placeOn:    tt.placeOn,
++		executor:   executor,
++		farmLeaser: leaser,
++		// Each reading is a second after the one before, so every wait lasts a whole number of seconds.
++		slotClock: func() time.Time {
++			clock = clock.Add(time.Second)
++			return clock
++		},
++		listUntracked: func(root string) (map[string]bool, bool) {
++			listedAfterFarm = leaser.ran
++			requireHeldSlot("the untracked listing")
++			return gaterun.UntrackedFiles(root)
++		},
++	}
++	if tt.overBudget {
++		exe.budget = newBudgetPolicy(gateslot.Config{PackageBudgetSec: 1}, exe.request)
++		exe.touched = map[string]bool{filepath.Join(r.prime, "pkg"): true}
++	}
++	slots := max(tt.slots, 1)
++	run := tierRun{
++		number:      6,
++		tier:        gateslot.Tier{Command: piece + "; : {targets}", TimeoutMin: 1, Counter: counterGoJSON, Slots: slots, NoFarm: tt.noFarmTier},
++		invocations: []invocation{{targets: []string{"./pkg"}}},
++	}
+ 
+-			end := exe.runGreenAware(run)
++	end := exe.runGreenAware(run)
+ 
+-			if !tt.noFarm {
+-				if waitHost != rig.machine {
+-					t.Errorf("wait record host = %q; want %s", waitHost, rig.machine)
+-				}
+-				want := farmwire.LeaseRequest{Slots: slots, Priority: 2, Worktree: rig.prime, Tier: "tier6", Language: farmwire.LanguageGo}
+-				if !reflect.DeepEqual(leaser.requested, want) {
+-					t.Errorf("lease request = %+v; want %+v", leaser.requested, want)
+-				}
+-			}
+-			if !strings.Contains(stderr.String(), tt.wantLine) {
+-				t.Errorf("stderr = %q; want a line holding %q", stderr.String(), tt.wantLine)
+-			}
+-			if tt.silent && strings.Contains(stderr.String(), "not the farm") {
+-				t.Errorf("stderr = %q; want no line on why the run stays off the farm", stderr.String())
+-			}
+-			if executor.attempts != tt.wantLocal {
+-				t.Errorf("local attempts = %d; want %d", executor.attempts, tt.wantLocal)
+-			}
+-			if !tt.noFarm && !leaser.released {
+-				t.Error("the farm lease was never released")
+-			}
+-			// Two records are the farm attempt's and the rerun's.
+-			if len(tt.wantRecords) == 2 && !listedAfterFarm {
+-				t.Error("the rerun's untracked listing was not taken after the farm attempt")
+-			}
+-			if end.crash != tt.wantCrash || end.shortage != tt.wantShortage || end.pressureStop || end.halt || !end.ran {
+-				t.Errorf("runGreenAware() = %+v; want a run that ran with crash %q, shortage %q, no pressure stop and no halt",
+-					end, tt.wantCrash, tt.wantShortage)
+-			}
+-			if starts != 1 || !slices.Equal(ended, []string{tt.wantRecords[len(tt.wantRecords)-1]}) {
+-				t.Errorf("observer heard %d starts and the ends %q; want one start and the last record's end", starts, ended)
+-			}
+-			if tt.wantLocal == 0 {
+-				if want := []string{"slots tier6 " + rig.machine, "running tier6"}; !slices.Equal(phases, want) {
+-					t.Errorf("phases = %q; want %q; stderr %s", phases, want, stderr.String())
+-				}
+-			}
+-			records, err := gateslot.ReadRunRecords(exe.runLogDir)
+-			if err != nil || len(records) != len(tt.wantRecords) {
+-				t.Fatalf("ReadRunRecords() = %+v, %v; want %d records, stderr %s", records, err, len(tt.wantRecords), stderr.String())
+-			}
+-			if tt.overBudget {
+-				if leaser.runs != 2 || leaser.ranAfterRelease {
+-					t.Errorf("farm runs = %d, one after the release %v; want the attempt and its budget re-run under the held lease",
+-						leaser.runs, leaser.ranAfterRelease)
+-				}
+-				findings := records[0].BudgetFindings
+-				if len(findings) != 1 || findings[0].Package != farmFixturePackage || findings[0].FirstHost != rig.machine ||
+-					findings[0].FirstSeconds != 5 || findings[0].RerunSeconds != 5 || findings[0].RerunHost != rig.machine ||
+-					findings[0].RerunVoid != "" {
+-					t.Errorf("BudgetFindings = %+v; want one for %s, 5 s on %s first and in the re-run", findings, farmFixturePackage, rig.machine)
+-				}
+-			}
+-			for i, record := range records {
+-				if record.Outcome != tt.wantRecords[i] || record.Failed != 0 {
+-					t.Errorf("record %d = %+v; want outcome %s with no failed test", i, record, tt.wantRecords[i])
+-				}
+-				want, got := tt.wantPlacements[i], record.Placement
+-				if got == nil || got.Machine != want.machine || !(got.Cause == want.cause || want.cause != "" && strings.Contains(got.Cause, want.cause)) {
+-					t.Errorf("record %d placement = %+v; want machine %s and cause %q", i, got, want.machine, want.cause)
+-				}
+-			}
+-			if len(records) == 2 {
+-				if records[0].Host != rig.machine || records[0].RunnerCrash != tt.wantCrash || !records[1].Rerun || records[1].RunnerCrash != tt.wantCrash {
+-					t.Errorf("records = %+v; want the farm's on %s and a rerun, with runner crash %q; stderr %s", records, rig.machine, tt.wantCrash, stderr.String())
+-				}
+-				if got := records[1].SlotWaitSeconds(); got != 1 {
+-					t.Errorf("rerun's slot wait = %v s; want the 1 s it waited for its local slots", got)
+-				}
+-				// The farm's wait was a second too.
+-				if !strings.Contains(stderr.String(), " wait 2.0s ") {
+-					t.Errorf("stderr = %q; want the rerun's summary line to show both waits", stderr.String())
+-				}
+-			}
+-		})
++	if !tt.noFarm {
++		if waitHost != r.machine {
++			t.Errorf("wait record host = %q; want %s", waitHost, r.machine)
++		}
++		want := farmwire.LeaseRequest{Slots: slots, Priority: 2, Worktree: r.prime, Tier: "tier6", Language: farmwire.LanguageGo}
++		if !reflect.DeepEqual(leaser.requested, want) {
++			t.Errorf("lease request = %+v; want %+v", leaser.requested, want)
++		}
++	}
++	if !strings.Contains(stderr.String(), tt.wantLine) {
++		t.Errorf("stderr = %q; want a line holding %q", stderr.String(), tt.wantLine)
++	}
++	if tt.silent && strings.Contains(stderr.String(), "not the farm") {
++		t.Errorf("stderr = %q; want no line on why the run stays off the farm", stderr.String())
++	}
++	if executor.attempts != tt.wantLocal {
++		t.Errorf("local attempts = %d; want %d", executor.attempts, tt.wantLocal)
++	}
++	if !tt.noFarm && !leaser.released {
++		t.Error("the farm lease was never released")
++	}
++	// Two records are the farm attempt's and the rerun's.
++	if len(tt.wantRecords) == 2 && !listedAfterFarm {
++		t.Error("the rerun's untracked listing was not taken after the farm attempt")
++	}
++	if end.crash != tt.wantCrash || end.shortage != tt.wantShortage || end.pressureStop || end.halt || !end.ran {
++		t.Errorf("runGreenAware() = %+v; want a run that ran with crash %q, shortage %q, no pressure stop and no halt",
++			end, tt.wantCrash, tt.wantShortage)
++	}
++	if starts != 1 || !slices.Equal(ended, []string{tt.wantRecords[len(tt.wantRecords)-1]}) {
++		t.Errorf("observer heard %d starts and the ends %q; want one start and the last record's end", starts, ended)
++	}
++	if tt.wantLocal == 0 {
++		if want := []string{"slots tier6 " + r.machine, "running tier6"}; !slices.Equal(phases, want) {
++			t.Errorf("phases = %q; want %q; stderr %s", phases, want, stderr.String())
++		}
++	}
++	records, err := gateslot.ReadRunRecords(exe.runLogDir)
++	if err != nil || len(records) != len(tt.wantRecords) {
++		t.Fatalf("ReadRunRecords() = %+v, %v; want %d records, stderr %s", records, err, len(tt.wantRecords), stderr.String())
++	}
++	if tt.overBudget {
++		if leaser.runs != 2 || leaser.ranAfterRelease {
++			t.Errorf("farm runs = %d, one after the release %v; want the attempt and its budget re-run under the held lease",
++				leaser.runs, leaser.ranAfterRelease)
++		}
++		findings := records[0].BudgetFindings
++		if len(findings) != 1 || findings[0].Package != farmFixturePackage || findings[0].FirstHost != r.machine ||
++			findings[0].FirstSeconds != 5 || findings[0].RerunSeconds != 5 || findings[0].RerunHost != r.machine ||
++			findings[0].RerunVoid != "" {
++			t.Errorf("BudgetFindings = %+v; want one for %s, 5 s on %s first and in the re-run", findings, farmFixturePackage, r.machine)
++		}
++	}
++	for i, record := range records {
++		if record.Outcome != tt.wantRecords[i] || record.Failed != 0 {
++			t.Errorf("record %d = %+v; want outcome %s with no failed test", i, record, tt.wantRecords[i])
++		}
++		want, got := tt.wantPlacements[i], record.Placement
++		if got == nil || got.Machine != want.machine || !(got.Cause == want.cause || want.cause != "" && strings.Contains(got.Cause, want.cause)) {
++			t.Errorf("record %d placement = %+v; want machine %s and cause %q", i, got, want.machine, want.cause)
++		}
++	}
++	if len(records) == 2 {
++		if records[0].Host != r.machine || records[0].RunnerCrash != tt.wantCrash || !records[1].Rerun || records[1].RunnerCrash != tt.wantCrash {
++			t.Errorf("records = %+v; want the farm's on %s and a rerun, with runner crash %q; stderr %s", records, r.machine, tt.wantCrash, stderr.String())
++		}
++		if got := records[1].SlotWaitSeconds(); got != 1 {
++			t.Errorf("rerun's slot wait = %v s; want the 1 s it waited for its local slots", got)
++		}
++		// The farm's wait was a second too.
++		if !strings.Contains(stderr.String(), " wait 2.0s ") {
++			t.Errorf("stderr = %q; want the rerun's summary line to show both waits", stderr.String())
++		}
+ 	}
+ }
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 3387023ee..364290f8b 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -1,8 +1,9 @@
+ // farmrun_integration_linux_test.go runs `lym gate test` against a real listener and farm server.
+-// Each flow has a hub and a farm of its own.
+-// The flows cover the listener's life cycle and a run over the farm that matches a local one.
+-// They also cover a stalled client with a cut server and a lost listener, and the farm's status while a call waits.
+-// The prime of each flow's hub holds a fixture Go module.
++// The flows that judge a farm's start or its loss each have a hub and a farm of their own.
++// They cover the listener's life cycle, a stalled client with a cut server and a lost listener,
++// and the farm's status while a call waits.
++// The flows that only need a live farm, a run that matches a local one among them, share one hub and farm.
++// The prime of each hub holds a fixture Go module.
+ 
+ package gatecli
+ 
+@@ -27,6 +28,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/envconfig"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -77,9 +79,9 @@ type farmRig struct {
+ 	testRoot, ramRoot string
+ 	paths             farmlisten.Paths
+ 	machine           string
+-	// server is the farm server startFarm or reconnect last started.
++	// server is the farm server last started on the listener of port.
+ 	server *exec.Cmd
+-	// port is the listener port startFarm paired on.
++	// port is the port of the paired listener that server dials.
+ 	port int
+ }
+ 
+@@ -231,12 +233,18 @@ func (r *farmRig) serverInput(t *testing.T, binary string, port int) ([]byte, *o
+ func (r *farmRig) startFarm(t *testing.T, flags ...string) *exec.Cmd {
+ 	t.Helper()
+ 	r.port = r.pair(t)
++	r.connect(t, flags...)
++	return r.server
++}
++
++// connect starts the farm server with flags on the listener of the rig's port, and waits until the listener holds it.
++func (r *farmRig) connect(t *testing.T, flags ...string) {
++	t.Helper()
+ 	r.server = r.startServer(t, r.farm, r.testRoot, r.port, flags...)
+ 	r.awaitState(t, "the farm is connected", func(s farmlisten.State) bool { return len(s.Farms) == 1 })
+-	return r.server
+ }
+ 
+-// reconnect starts a farm server again on the listener startFarm paired, once the listener holds no farm.
++// reconnect starts a farm server again on the listener the rig paired, once the listener holds no farm.
+ // It waits until the listener holds the new one.
+ func (r *farmRig) reconnect(t *testing.T, flags ...string) {
+ 	t.Helper()
+@@ -593,14 +601,50 @@ func (r *farmRig) replaceTheListenerAfterItsActiveRun(t *testing.T) {
+ // durationPattern matches the elapsed times in a test run's output.
+ var durationPattern = regexp.MustCompile(`\d+(\.\d+)?m?s\b`)
+ 
+-// TestFarmRunMatchesLocalAndSeesTheWorktree runs tiers locally and then on one farm,
+-// and both must give the same logs and records.
+-// It then checks a run whose build identity is the caller's.
+-// It ends with a run over a worktree of edited, removed, untracked and linked files.
+-func TestFarmRunMatchesLocalAndSeesTheWorktree(t *testing.T) {
++// TestFarmFlowsOnOneLiveFarm runs, in turn, the flows that need a live farm and judge neither its start nor its loss.
++// They share one hub, listener and farm server,
++// so the toolchain the listener sends a new farm and the farm's cold build are paid once.
++// The fallback rows that need a listener with no farm run first, before the server connects.
++// Every tier the flows run is declared before the listener starts:
++// the listener can read a config file half rewritten as one with the farm off, and drain.
++// The modules flow runs last, since the module its fixture then requires comes from that flow's own proxy alone.
++func TestFarmFlowsOnOneLiveFarm(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	rig := newFarmRig(t)
++	rig.declareTier(t, "tier4", `command: "go test -json {targets}", all_targets: ./tagged`)
++	rig.declareTier(t, "tier5", `command: "go test -json {targets}", all_targets: ./..., dir: sub`)
++	rig.declareTier(t, "tier6", `command: "\"$LYM_PREBUILT_LYM\"", prebuilt_lym: true`)
++	rig.declareTier(t, "tier7", `command: "go test -json {targets}", all_targets: ./wt`)
++	rig.port = rig.pair(t)
++	cases := fallbackCases()
++
++	t.Run("FallsBackWithNoFarm", func(t *testing.T) {
++		for _, tt := range cases {
++			if tt.noFarm {
++				t.Run(tt.name, func(t *testing.T) { rig.runFallbackCase(t, tt) })
++			}
++		}
++	})
++	rig.connect(t)
++	t.Run("FarmAttempt", func(t *testing.T) { runAttemptRows(t, rig) })
++	t.Run("FallsBackAndRerunsLocally", func(t *testing.T) {
++		for _, tt := range cases {
++			if !tt.noFarm {
++				t.Run(tt.name, func(t *testing.T) { rig.runFallbackCase(t, tt) })
++			}
++		}
++	})
++	t.Run("MatchesLocalAndSeesTheWorktree", func(t *testing.T) { matchLocalAndSeeTheWorktree(t, rig) })
++	t.Run("GetsTheModulesItLacks", func(t *testing.T) { getTheModulesItLacks(t, rig) })
++}
++
++// matchLocalAndSeeTheWorktree runs tiers on this machine and then on the rig's live farm,
++// and both must give the same logs and records.
++// It then checks a run whose build identity is the caller's.
++// It ends with a run over a worktree of edited, removed, untracked and linked files.
++func matchLocalAndSeeTheWorktree(t *testing.T, rig *farmRig) {
++	t.Helper()
+ 	rig.write(t, "pkg/p_test.go", `package pkg
+ 
+ import "testing"
+@@ -610,10 +654,8 @@ func TestPasses(t *testing.T) {}
+ func TestFails(t *testing.T) { t.Error("got 1; want 2") }
+ `)
+ 	dirs := filepath.Join(t.TempDir(), "dirs")
+-	rig.declareTier(t, "tier4", `command: "go test -json {targets}", all_targets: ./tagged`)
+ 	rig.write(t, "tagged/doc.go", "package tagged\n")
+ 	rig.write(t, "tagged/t_test.go", "//go:build tier4\n\npackage tagged\n\nimport \"testing\"\n\nfunc TestTagged(t *testing.T) {}\n")
+-	rig.declareTier(t, "tier5", `command: "go test -json {targets}", all_targets: ./..., dir: sub`)
+ 	rig.write(t, "sub/go.mod", "module example.com/sub\n\ngo 1.24\n")
+ 	rig.write(t, "sub/s_test.go", fmt.Sprintf(`package sub
+ 
+@@ -637,12 +679,16 @@ func TestDir(t *testing.T) {
+ `, dirs))
+ 
+ 	// outcome is what a tier's run gives: its log without elapsed times and its record's verdict.
++	// A run that must stay on this machine names it as the call's host, since the farm is live.
+ 	outcome := func(tier, wantCode int, wantHost string) (string, gateslot.RunRecord) {
+ 		t.Helper()
++		args := []string{"--tier", strconv.Itoa(tier)}
+ 		if wantHost != "" {
+ 			rig.awaitIdleFarm(t)
++		} else {
++			args = append(args, "--"+hostFlag, beamsetting.GateHostLocal)
+ 		}
+-		out := rig.mustGate(t, wantCode, "--tier", strconv.Itoa(tier))
++		out := rig.mustGate(t, wantCode, args...)
+ 		log, err := os.ReadFile(summaryLogPath(t, out, tier))
+ 		if err != nil {
+ 			t.Fatal(err)
+@@ -665,11 +711,6 @@ func TestDir(t *testing.T) {
+ 		t.Fatalf("local logs = %q; want the failing test's line and the missing tag's", localLogs)
+ 	}
+ 
+-	// The tiers the steps below run are declared before the farm connects:
+-	// the listener can read a config file half rewritten as one with the farm off, and drain.
+-	rig.declareTier(t, "tier6", `command: "\"$LYM_PREBUILT_LYM\"", prebuilt_lym: true`)
+-	rig.declareTier(t, "tier7", `command: "go test -json {targets}", all_targets: ./wt`)
+-	rig.startFarm(t)
+ 	for i, tt := range tiers {
+ 		log, record := outcome(tt.tier, tt.code, rig.machine)
+ 		if log != localLogs[i] {
