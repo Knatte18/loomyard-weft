@@ -1,6 +1,6 @@
 # Test farm servers share one toolchain per test binary
 
-`gatecli-farm-shared-toolchain` · Task · enhancement, gate, farm, testkit · starting · Seed-IDE
+`gatecli-farm-shared-toolchain` · Task · enhancement, gate, farm, testkit · starting · Open-IDE
 
 ## Seen (2026-12-04, gatecli-farm-tests-cost Code-Bouncer round 1, F1)
 
