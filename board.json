@@ -327,7 +327,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (tidy, 2026-12-04, `lym gate test --gate upkeep --host local`)\n\n`TestFarmRunOfADotnetFixtureOnARootModeFarmUnderUmask077PassesItsTests` (tier2, `internal/gatecli/farmdotnetrootmode_integration_linux_test.go:78`) fails.\nThe test farm refuses the lease, and tier0 runs on this machine instead:\n\n```\nthe farm could not install libicu-dev: apt-get install exited 100: E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied); E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?\n```\n\nLog: `_bolt/.lym/gate/runs/20261204T105850Z-tier2-3687664.log`.\n\nThe test runs since `gate-core-limit-soft` (`f653c2ddb`) removed the core-file limit it skipped on under a gate.\n\n## Relation to `farm-test-apt-lock-denied`\n\nThat running task names two other tests.\nIts branch, read at `77d545f5d` before landing, stops only a non-root server from installing packages\nand makes this test fail at once on a refused provisioning.\nA root-mode server in a user namespace would still run `apt-get install` against the host's dpkg lock.\n\n## Idea\n\nOnce that task lands, run this test again.\nIf it still fails, give the root-mode test farm a stand-in package tool (`-test-apt-get`) or a dpkg status that already holds the packages.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-04T10:59:20Z",
       "revised": "2026-12-04T10:59:20Z",
       "released": "2026-12-04T11:00:07Z"
