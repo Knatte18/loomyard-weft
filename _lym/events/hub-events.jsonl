@@ -547,3 +547,4 @@
 {"time":"2026-12-04T08:15:14.710567046Z","id":"1073a3a25bffad27","machine":"neve","actor":"operator","kind":"board-write","what":"changed T4 gate-core-limit-soft: depends_on; removed T5 farm-rootmode-userns-test","why":""}
 {"time":"2026-12-04T08:15:26.568125957Z","id":"06aad64b3bc1d8d4","machine":"neve","actor":"ly:DOBBY","slug":"farm-rootmode-userns-test","kind":"landing","what":"farm-rootmode-userns-test: landed as a9efeac37565","why":""}
 {"time":"2026-12-04T08:21:59.756545151Z","id":"abaea497e1ae9f75","machine":"neve","actor":"ly:DOBBY","slug":"farm-only-test-failures","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-04T08:22:41.533165327Z","id":"e0de8867e5fe32fa","machine":"neve","actor":"operator","kind":"board-write","what":"changed T21 landing-farm-preverify: depends_on; removed T2 landing-lock-rerun-waste","why":""}
