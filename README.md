@@ -61,10 +61,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 55m<br>31m | farm, gate |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T1 | **A deliberate skip in a self-test sends every farm tier2 run back to Neve**<br>• The farm missing-program skip check counts llmkit TestClaude/neither_skips/inner, so tier2 landing verify reruns locally | [`farm-skip-selftest-fallback`](design-farm-skip-selftest-fallback.md) |  | 20m<br>20m | gate, farm |
+| F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 56m<br>31m | farm, gate |
