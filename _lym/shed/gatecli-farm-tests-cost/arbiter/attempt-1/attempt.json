@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-04T10:53:45.9532931+01:00",
+  "deadline": "2026-12-04T11:23:45.9532931+01:00",
+  "strand_guid": "417516d2176da4540e90c48410e7b47b",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/gatecli-farm-tests-cost/_lym/shed/gatecli-farm-tests-cost/drive-reports/drive-envelope-20261204-105345-de7f.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/gatecli-farm-tests-cost/_lym/shed/gatecli-farm-tests-cost/drive-reports/drive-report-20261204-105345-1c59.md",
+  "snapshot": {
+    "head": "ee916bb1335d9c3d5ec721cf03c9155fbc2e05a7",
+    "branch": "gatecli-farm-tests-cost",
+    "dirty": {}
+  }
+}

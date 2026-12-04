@@ -159,7 +159,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/gatecli-farm-tests-cost/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-04T09:53:45Z",
-      "started_at": "2026-12-04T09:53:16Z"
+      "started_at": "2026-12-04T09:53:16Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261204T095345.503974649Z-1"
     }
   ],
   "product": {
