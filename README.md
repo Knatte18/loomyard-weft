@@ -47,7 +47,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A deliberate skip in a self-test sends every farm tier2 run back to Neve**<br>• The farm missing-program skip check counts llmkit TestClaude/neither_skips/inner, so tier2 landing verify reruns locally | [`farm-skip-selftest-fallback`](design-farm-skip-selftest-fallback.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 5m<br>5m | gate, farm |
+| T1 | **A deliberate skip in a self-test sends every farm tier2 run back to Neve**<br>• The farm missing-program skip check counts llmkit TestClaude/neither_skips/inner, so tier2 landing verify reruns locally | [`farm-skip-selftest-fallback`](design-farm-skip-selftest-fallback.md) | darn · light | Code-Bouncer | neve | `B [2]` | 6m<br>6m | gate, farm |
 | T2 | **Real-GitHub test of the intake filter over a pinned lym-test issue** | [`intake-real-issue-filter`](design-intake-real-issue-filter.md) | darn | landing · Finalize | neve | `B [2]` | 17h<br>31m | board |
 | T3 | **Autonomy levels off, halts and full decided by one settlement table, and triage cadence per beam** | [`autonomy-table`](design-autonomy-table.md)<br>[Sketch](decision-autonomy-table.md) | jacquard · solid | Weave · Weaver | neve | `B [2]` | 3h<br>3h | orch, dobby, config, reconcile, arbiter, loom, shed, cwd, board, reed, slack, batten, testkit, heddle, docs, pattern |
 | T6 | **Farm gate reports a Go compiler segfault on septim as an ordinary tier1 failure** | [`farm-compiler-crash-as-failure`](design-farm-compiler-crash-as-failure.md) | darn | landing · Finalize | neve | `B [2]` | 1h<br>1h | gate, farm |
