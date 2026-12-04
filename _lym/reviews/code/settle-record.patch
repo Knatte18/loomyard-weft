@@ -1,0 +1,239 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 788048ada..1d6b7cd44 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -64,6 +64,6 @@
+ ## Testing
+ 
+ - `PATTERN-test-speed` — Writing or running a test: via `lym gate test` by key; one `tiergate.Require` tier, lowest that fits; few broad tests, none redundant, a case's own only if it broke before or is critical; a package within the gate's time budget; markers per the background. (test) — [background](pattern/PATTERN-test-speed.md)
+-- `PATTERN-test-stand-ins` — A test's stand-in: never for a repository module's state, records, config or output; drive the real module or move the test there. For something outside: below the one module reaching it, one per boundary, answering only recordings, held to it by a contract test. — [background](pattern/PATTERN-test-stand-ins.md)
++- `PATTERN-test-stand-ins` — A test's stand-in: never for a repository module's state, records, config or output; drive the real module or move the test there. For something outside: below the one module reaching it, one per boundary, answering only recordings, held to it by a contract test; a recording rebuilt for want of a real one stays, marked, until that test records it, and no note asks to record it later. — [background](pattern/PATTERN-test-stand-ins.md)
+ - `PATTERN-test-isolation` — Testing package: hermetic git and `tmuxkit.Main`; shared support in one `internal/testkit/<kit>/`; a read-only or unreadable directory via `permkit.Chmod`; hub fixtures via `hubforge`; a farm server started only through `lymbin.StartFarm`. (test) — [background](pattern/PATTERN-test-isolation.md)
+ - `PATTERN-test-only-code` — Writing a function only tests call: it lives in a `_test.go` file or a test-support package (`internal/testkit`, `gitkit`, `hubforge`), never a production file; every other function is reachable from a `main` package. (test) — [background](pattern/PATTERN-test-only-code.md)
+diff --git a/contracts/stencils/beam/beam-template-board-tidy.md b/contracts/stencils/beam/beam-template-board-tidy.md
+index 42c9ec468..9132e9da8 100644
+--- a/contracts/stencils/beam/beam-template-board-tidy.md
++++ b/contracts/stencils/beam/beam-template-board-tidy.md
+@@ -1,5 +1,7 @@
+ <!-- This is the board-tidy agent's launch prompt: the whole procedure of the cold session dobby spawns after every few landings to bring the board's notes in line with what the landings built.
+-     It is filled via internal/stencil.Fill (internal/dobbyengine's TidyPrompt) and typed into the agent's session as its entire instruction set.
++     internal/dobbyengine's TidyPrompt reads it through stencilstore.ReadForEngine,
++     which writes its included fragment in place.
++     It is filled via internal/stencil.Fill and typed into the agent's session as its entire instruction set.
+      Every marker below is a top-level {{.X}} substitution and every one is required non-empty:
+      {{.landed}} is the bulleted list of task slugs landed since the last tidy, {{.report_path}} the one file the agent writes,
+      {{.parent_directive}} the parent directive rendered by internal/parentdirective, naming the nearest live orch when there is one,
+@@ -38,3 +40,5 @@ These tasks landed since the last tidy:
+ - File or promote a task.
+ 
+ A note that needs one of these is listed in the report for the nearest live orch to put to the operator.
++
++{{template "loom-fragment-no-record-later"}}
+diff --git a/contracts/stencils/darn/darn-template-write.md b/contracts/stencils/darn/darn-template-write.md
+index d1bdca5e6..f13106687 100644
+--- a/contracts/stencils/darn/darn-template-write.md
++++ b/contracts/stencils/darn/darn-template-write.md
+@@ -139,6 +139,8 @@ Code-Review reads this line.
+ 
+ {{template "loom-fragment-tooling-names"}}
+ 
++{{template "loom-fragment-no-record-later"}}
++
+ ## What happens after you hand off
+ 
+ The handoff checks the change description and re-prompts you in this same session with the findings.
+diff --git a/contracts/stencils/friction/friction-template-reflection.md b/contracts/stencils/friction/friction-template-reflection.md
+index 733e54750..1789f9508 100644
+--- a/contracts/stencils/friction/friction-template-reflection.md
++++ b/contracts/stencils/friction/friction-template-reflection.md
+@@ -1,7 +1,8 @@
+ <!-- This is the reflection agent's own prompt.
+      It is shipped as an embedded default in the top-level stencils package (stencils/stencils.go),
+      seeded to the Bolt checkout's `_lym/stencils/friction/`.
+-     internal/frictionengine reads it from there at call time and fills it through stencil.Fill.
++     internal/frictionengine reads it from there at call time through stencilstore.ReadForEngine,
++     which writes its included fragment in place, and fills it through stencil.Fill.
+      It hands the result to shuttle as the reflection agent's entire instruction set.
+      Every marker below is a top-level {{.X}} substitution, and stencil.Fill requires each to be non-empty.
+      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive.
+@@ -77,6 +78,8 @@ Content rule, which is a hard rule: the repository these issues go to is public.
+ An issue body describes the lym problem and may quote lym's own output, verb names and repo-relative lym paths.
+ It never quotes the task repository's source, diffs or plan text, credentials, tokens, environment values or absolute home paths.
+ 
++{{template "loom-fragment-no-record-later"}}
++
+ ## Step 4 — Write your report, only after filing
+ 
+ Write the report file at exactly this path:
+diff --git a/contracts/stencils/loom/loom-fragment-no-record-later.md b/contracts/stencils/loom/loom-fragment-no-record-later.md
+new file mode 100644
+index 000000000..9e9811792
+--- /dev/null
++++ b/contracts/stencils/loom/loom-fragment-no-record-later.md
+@@ -0,0 +1,12 @@
++<!-- This is the rule that no note or issue asks to record a case from a live session later.
++     A brief that carries this rule includes this fragment by name, with no pipeline.
++     It declares no marker and no engine block. -->
++
++## Notes that wait on a live session
++
++Never file a note or an issue whose work is to record a case from a live session.
++Never file one whose work is to replace a rebuilt stand-in with a recording.
++Such a note waits for a live session to show the case by chance,
++and the recording it asks for goes stale with the next version of the thing recorded.
++A stand-in rebuilt because no real recording was at hand stays as it is, marked as rebuilt with its source;
++the contract test of its kind, which can record it again from a live session, is what replaces it.
+diff --git a/contracts/stencils/loom/loom-template-discussion-chair.md b/contracts/stencils/loom/loom-template-discussion-chair.md
+index 077414c26..1fa12cdee 100644
+--- a/contracts/stencils/loom/loom-template-discussion-chair.md
++++ b/contracts/stencils/loom/loom-template-discussion-chair.md
+@@ -5,12 +5,17 @@
+      the advisors are seats of their own;
+      motif.discussion.lenses, when set, has the lead alone fork its lens review.
+      internal/seatengine is its only filler, through stencil.FillWith, from the lead's value map.
+-     It declares no marker of its own; every marker reaches it through the two blocks it includes, each rendered whole from that same map:
+-     loom-template-discussion, the interview prompt, and seat-directive-chair. -->
++     It declares no marker of its own;
++     every marker reaches it through the blocks it includes, each rendered whole from that same map:
++     loom-template-discussion, the interview prompt, and seat-directive-chair.
++     It also includes loom-fragment-no-record-later, which carries no marker;
++     it sits here, since a block's own plain includes are not read. -->
+ 
+ {{template "loom-template-discussion"}}
+ {{template "seat-directive-chair"}}
+ 
++{{template "loom-fragment-no-record-later"}}
++
+ ## Working with your advisors
+ 
+ If your seat directive names advisors, you are not a single agent in this step: you use them as the rest of this section says, and that replaces the single-agent framing at the top of this prompt.
+diff --git a/contracts/stencils/loom/loom-template-plan.md b/contracts/stencils/loom/loom-template-plan.md
+index 7aebfd5d4..55c70d6b8 100644
+--- a/contracts/stencils/loom/loom-template-plan.md
++++ b/contracts/stencils/loom/loom-template-plan.md
+@@ -100,6 +100,8 @@ Write `{{.overview_path}}` only after every `NN-<card-slug>.md` card file alread
+ 
+ {{.self_check}}
+ 
++{{template "loom-fragment-no-record-later"}}
++
+ ## Never use {{template "engine-question-tool"}}
+ 
+ Never call the {{template "engine-question-tool"}} tool at any point in this session — this session is autonomous, no operator is present.
+diff --git a/contracts/stencils/markers_test.go b/contracts/stencils/markers_test.go
+index 2ba144993..5c2140112 100644
+--- a/contracts/stencils/markers_test.go
++++ b/contracts/stencils/markers_test.go
+@@ -47,6 +47,7 @@ func TestStencils_TopLevelMarkers(t *testing.T) {
+ 		{"loom-fragment-arbiter-no-fix", LoomFragmentArbiterNoFix, nil},
+ 		{"loom-fragment-loosened-check", LoomFragmentLoosenedCheck, nil},
+ 		{"loom-fragment-tooling-names", LoomFragmentToolingNames, nil},
++		{"loom-fragment-no-record-later", LoomFragmentNoRecordLater, nil},
+ 		{"loom-template-part-writer", LoomTemplatePartWriter, []string{"decision_record_path", "edit_directive", "friction_directive", "overview_path", "parent_directive", "part_name", "parts_path", "pattern_directive", "plan_dir", "relevant_path", "specs_dir"}},
+ 		{"loom-template-parts-chair", LoomTemplatePartsChair, []string{"decision_record_path", "edit_directive", "friction_directive", "join_path", "overview_path", "parent_directive", "parts_dir", "parts_path", "pattern_directive", "plan_dir", "specs_dir"}},
+ 		{"seat-directive-chair", SeatDirectiveChair, []string{"advisor_names", "inputs", "output_files"}},
+diff --git a/contracts/stencils/sampler/sampler-template-agent.md b/contracts/stencils/sampler/sampler-template-agent.md
+index 86e91dcb7..0d1b1a769 100644
+--- a/contracts/stencils/sampler/sampler-template-agent.md
++++ b/contracts/stencils/sampler/sampler-template-agent.md
+@@ -52,6 +52,8 @@ Commit what the trial settled as an ordinary change.
+ 
+ {{template "loom-fragment-tooling-names"}}
+ 
++{{template "loom-fragment-no-record-later"}}
++
+ ## The operator's ending
+ 
+ The build ends when the operator says the work is done.
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index 77a845e83..b57dbe99b 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -248,6 +248,12 @@ var LoomFragmentLoosenedCheck []byte
+ //go:embed loom/loom-fragment-tooling-names.md
+ var LoomFragmentToolingNames []byte
+ 
++// LoomFragmentNoRecordLater is the rule that no note or issue asks to record a case from a live session later.
++// A brief that carries the rule includes it by name.
++//
++//go:embed loom/loom-fragment-no-record-later.md
++var LoomFragmentNoRecordLater []byte
++
+ // LoomRubricDiscussionReview is the Discussion-Review rubric, read by every row of the Discussion-Review perch.
+ //
+ //go:embed loom/loom-rubric-discussion-review.md
+@@ -1029,6 +1035,7 @@ var entries = []registryEntry{
+ 	{"loom-fragment-arbiter-no-fix", &LoomFragmentArbiterNoFix},
+ 	{"loom-fragment-loosened-check", &LoomFragmentLoosenedCheck},
+ 	{"loom-fragment-tooling-names", &LoomFragmentToolingNames},
++	{"loom-fragment-no-record-later", &LoomFragmentNoRecordLater},
+ 	{"loom-rubric-discussion-review", &LoomRubricDiscussionReview},
+ 	{"loom-rubric-plan-review", &LoomRubricPlanReview},
+ 	{"loom-rubric-raddle-review", &LoomRubricRaddleReview},
+diff --git a/internal/dobbyengine/tidy.go b/internal/dobbyengine/tidy.go
+index 95de494e2..9a74ef81d 100644
+--- a/internal/dobbyengine/tidy.go
++++ b/internal/dobbyengine/tidy.go
+@@ -88,7 +88,7 @@ func TidyPrompt(stencilsDir, engine string, in TidyPromptInput) (string, error)
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	template, err := stencilstore.Read(stencilsDir, tidyStencilName)
++	template, err := stencilstore.ReadForEngine(stencilsDir, engine, tidyStencilName)
+ 	if err != nil {
+ 		return "", fmt.Errorf("dobby: board-tidy prompt: read stencil %q: %w", tidyStencilName, err)
+ 	}
+diff --git a/internal/frictionengine/spec.go b/internal/frictionengine/spec.go
+index d04a2441d..8c7192ca2 100644
+--- a/internal/frictionengine/spec.go
++++ b/internal/frictionengine/spec.go
+@@ -28,7 +28,7 @@ const frictionRole = "friction"
+ //
+ // The model is resolved in three steps:
+ // modelspec.Parse(deps.FrictionSpec), then deps.Registry.Resolve(parsed), then shuttleengine.NewModelChoice(resolved).
+-// The prompt is read from deps.StencilsDir with stencilstore.Read and filled with stencil.Fill.
++// The prompt is read from deps.StencilsDir with stencilstore.ReadForEngine and filled with stencil.Fill.
+ // It is never composed from a Go string literal.
+ //
+ // The prompt is rendered for the engine deps.Shuttle resolves the model choice to.
+@@ -75,7 +75,7 @@ func buildReflectionSpec(deps Deps, notes []string, reportPath string) (shuttlee
+ // The edit directive in it is the copy for the named engine, so the prompt suits the engine the agent runs on.
+ // It reads the stencils from deps.StencilsDir and needs no shuttle.
+ func RenderReflectionPrompt(deps Deps, notes []string, reportPath, engine string) (string, error) {
+-	template, err := stencilstore.Read(deps.StencilsDir, reflectionStencilName)
++	template, err := stencilstore.ReadForEngine(deps.StencilsDir, engine, reflectionStencilName)
+ 	if err != nil {
+ 		return "", err
+ 	}
+diff --git a/internal/heddleengine/board-policy.md b/internal/heddleengine/board-policy.md
+index 6c0b72461..28c9fcb7b 100644
+--- a/internal/heddleengine/board-policy.md
++++ b/internal/heddleengine/board-policy.md
+@@ -15,6 +15,11 @@ where it differs from a rule above it, the hub's rule wins.
+   or by the orch under full autonomy, as Tasks says.
+ - A note that must wait for another entry, such as a running task, carries that entry in its `depends_on`, set with `lym board set-deps`;
+   the board then shows what it waits for, and the promoted task keeps it.
++- Never file a note whose work is to record a case from a live session.
++  Never file one whose work is to replace a rebuilt stand-in with a recording:
++  either waits for a live session to show the case by chance,
++  and the recording goes stale with the next version of the thing recorded.
++  A rebuilt stand-in stays, marked as rebuilt with its source, until the contract test of its kind records it again.
+ - A board body holds the current design only.
+   When a newer design, decision or answer replaces part of an entry's body, rewrite the body so it holds only what stands now.
+   Remove the replaced drafts, recommendations and open questions in the same write, never keeping them under a "this replaces everything above" line.
+diff --git a/pattern/PATTERN-test-stand-ins.md b/pattern/PATTERN-test-stand-ins.md
+index c96c3451e..4c02c4f29 100644
+--- a/pattern/PATTERN-test-stand-ins.md
++++ b/pattern/PATTERN-test-stand-ins.md
+@@ -74,6 +74,11 @@ Only `tier3` runs a real LLM, and no gate runs `tier3`, so its stand-in takes th
+   records the affected kinds again through those tests in the same task.
+   Running `tier3` is the operator's call, so a run asks its parent for it.
+ - A fault a real session shows adds its recording, and the case that names what went wrong.
++- A recording rebuilt because no real one was at hand, such as events rebuilt from a transcript,
++  stays as it is, marked as rebuilt beside its source.
++  Its kind's `tier3` contract test, which can record it again from a live session, is what replaces it.
++  No note asks for a recording the next time a live session shows the case:
++  such a note waits on chance, and the recording goes stale with the next version of the provider.
+ - Bound: a provider that changes by itself goes unseen until the next `tier3` run.
+ 
+ `internal/shuttleengine/claudeengine`'s turn-end corpus is the model for a recording and its source lines.
