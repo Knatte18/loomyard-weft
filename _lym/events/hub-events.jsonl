@@ -718,3 +718,4 @@
 {"time":"2026-12-04T11:12:08.433139704Z","id":"cdbabe11150187c1","machine":"neve","actor":"ly:orch","handle":"T4","slug":"upkeep-farm-skip-end","kind":"board-write","what":"changed T4 upkeep-farm-skip-end: released, status draft → none","why":"full auto release"}
 {"time":"2026-12-04T11:12:09.751179248Z","id":"b621d9861bd5e368","machine":"neve","actor":"ly:DOBBY","slug":"upkeep-farm-skip-end","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T11:12:10.127123912Z","id":"c2db6c77b3d157a2","machine":"neve","actor":"ly:orch","slug":"upkeep-farm-skip-end","kind":"slack-post","what":"[operator] released upkeep-farm-skip-end: missing-program skips of an upkeep farm pass end once the farm carries the program","why":""}
+{"time":"2026-12-04T11:12:13.989212623Z","id":"746d8d69e88491f0","machine":"neve","actor":"ly:DOBBY","slug":"farm-csharp-offline-proof","kind":"run-start","what":"started the run's first pass","why":""}
