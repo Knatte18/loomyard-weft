@@ -1,6 +1,6 @@
 # A test runs a .NET tier through a root-mode farm server
 
-`farm-rootmode-dotnet-test` · Task · enhancement, farm, dotnet, testkit · landing · Finalize
+`farm-rootmode-dotnet-test` · Task · enhancement, farm, dotnet, testkit · done
 
 ## Seen (2026-12-03, farm-dotnet-exec-denied)
 
