@@ -1,6 +1,6 @@
 # Farm installs the system libraries .NET loads
 
-`farm-dotnet-system-libs` · Task · bug, farm, dotnet, gate · starting · Worktree-Create
+`farm-dotnet-system-libs` · Task · bug, farm, dotnet, gate · running · Darn-Write
 
 ## Seen (2026-12-03, farm-dotnet-timing on the lym-csharp hub)
 
