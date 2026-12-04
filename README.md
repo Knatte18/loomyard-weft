@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-04 06:46 UTC; every age below is as of then.
+Rendered 2026-12-04 06:49 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -34,14 +34,14 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Time a .NET tier on the farm against a local run** | [`farm-dotnet-timing`](design-farm-dotnet-timing.md) | darn · docs | landing · Finalize | neve | `B [2]` | 12h<br>12h | farm, dotnet |
 | T6 | **A test runs a .NET tier through a root-mode farm server** | [`farm-rootmode-dotnet-test`](design-farm-rootmode-dotnet-test.md) | darn · light | landing · Finalize | neve | `A [1]` | 12h<br>12h | farm, dotnet, testkit |
-| T8 | **Farm installs the system libraries .NET loads** | [`farm-dotnet-system-libs`](design-farm-dotnet-system-libs.md) | darn · solid | Darn-Write | neve | `B [2]` | 24m<br>24m | farm, dotnet, gate |
+| T8 | **Farm installs the system libraries .NET loads** | [`farm-dotnet-system-libs`](design-farm-dotnet-system-libs.md) | darn · solid | Darn-Write | neve | `B [2]` | 26m<br>26m | farm, dotnet, gate |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **A test farm in root mode through a user namespace** | [`farm-rootmode-userns-test`](design-farm-rootmode-userns-test.md) | darn · solid | T6 |  |  | 10h<br>10h | farm, testkit, pattern, dotnet |
-| T7 | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | darn · solid | T1<br>T8 |  |  | 19h<br>24m | farm, dotnet |
+| T7 | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | darn · solid | T1<br>T8 |  |  | 19h<br>26m | farm, dotnet |
 
 ### Layer B (1)
 
@@ -57,7 +57,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing lock: no full rerun on a repeat failure, pattern tests before Finalize** | [`landing-lock-rerun-waste`](design-landing-lock-rerun-waste.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 11h<br>11h | landing, gate, pattern |
+| T2 | **Landing lock: no full rerun on a repeat failure, pattern tests before Finalize** | [`landing-lock-rerun-waste`](design-landing-lock-rerun-waste.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 11h<br>11h | landing, gate, pattern |
 | T3 | **TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests fails on the upkeep gate**<br>• Test wants the run on farm neve but the gate reran it locally after a dotnet-missing skip | [`umask077-farm-test-host-check`](design-umask077-farm-test-host-check.md) | darn · light | landing · Finalize | neve | `B [2]` | 10h<br>10h | farm, gate, dotnet |
 | T4 | **Verify gate comment lint: dirty-tree check first, fixer told the lint verb** | [`cold-fixer-comment-lint-blind`](design-cold-fixer-comment-lint-blind.md) | darn · solid | landing · Finalize | neve | `B [2]` | 12h<br>12h | loom, lint, gate |
 | T10 | **Flaky: loomcli smoke status strand across driver seeds** | [`flake-loomcli-smoke-status`](design-flake-loomcli-smoke-status.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 10h<br>10h | loom |
@@ -107,5 +107,5 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 2d<br>2d | testkit |
 | E2 |  | **Real-GitHub test of the intake filter over a pinned lym-test issue** | [`intake-real-issue-filter`](design-intake-real-issue-filter.md) |  |  | 12h<br>12h | board |
-| E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 21h<br>21h | claude |
+| E3 |  | **Replace the rebuilt usage-limit corpus with a recorded turn end**<br>• The usage-limit turn-end corpus has hand-rebuilt hook lines; swap in a real recording when one occurs | [`usage-limit-corpus-real`](design-usage-limit-corpus-real.md) |  |  | 22h<br>22h | claude |
 | E4 |  | **Move dobbyengine intake cases onto dobbyengine.Run** | [`intake-cases-through-run`](design-intake-cases-through-run.md) |  |  | 12h<br>12h | dobby |
