@@ -1,0 +1,274 @@
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 7955b4892..68726ac43 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -248,7 +248,8 @@
+ // The attempt's final override set then sets these, so none of them points outside the run:
+ // HOME, the XDG directories under it, TMPDIR, the run marker, the run's slot and the settings of the run's language.
+ // It also sets `farmwire.RunEnv`, by which a test tells that it runs inside a farm run.
+-// A Go run's settings are GOTMPDIR, the Go caches and GOPROXY as a file proxy of the module cache.
++// A Go run's settings are the Go caches and GOPROXY as a file proxy of the module cache.
++// They leave GOTMPDIR unset, so `t.TempDir` follows TMPDIR as on a local run.
+ // They also turn GOSUMDB and GOTELEMETRY off, set GOTOOLCHAIN to local and append `-mod=readonly` to GOFLAGS.
+ // A .NET run's settings include DOTNET_ROOT, the resolved directory of its `dotnet`.
+ // They put the CLI's home in the run's HOME and name the global packages folder as NUGET_PACKAGES.
+@@ -257,6 +258,7 @@
+ // A .NET restore so takes its packages from the global packages folder alone, since the run reaches no feed.
+ // The override set removes the session bus variables, which a sent entry could still carry.
+ // A command that sees one starts in a scope of that bus, which the farm has none of.
++// The override set removes GOTMPDIR too, so a sent one cannot point a run's temp files outside the run.
+ // A sent entry or a tier env entry for any of these is overridden.
+ // The spawn lines of the build and the commands name the tier alone, with no directory, path or command.
+ // Every language's caches sit in the RAM root, so every run shares them.
+diff --git a/internal/farmserve/golang.go b/internal/farmserve/golang.go
+index 38b8a536b..749e3e1b1 100644
+--- a/internal/farmserve/golang.go
++++ b/internal/farmserve/golang.go
+@@ -68,10 +68,12 @@ func (goLanguage) cachePath(name string) string {
+ // runSettings implements language.
+ // The Go caches sit in the RAM root, so runs of trees at different paths share them.
+ // Modules come from the module cache alone, served as a file proxy, with no checksum database and no other toolchain.
+-func (g goLanguage) runSettings(_, temp, root, _ string) []string {
++// GOTMPDIR stays unset: `t.TempDir` prefers it over TMPDIR,
++// so a test that points TMPDIR elsewhere would find its temp directories outside it, unlike on a local run.
++// The go command's own temp files follow TMPDIR, which names the run's temp directory.
++func (g goLanguage) runSettings(_, _, root, _ string) []string {
+ 	moduleCache := g.dependencyCache(root)
+ 	return []string{
+-		"GOTMPDIR=" + temp,
+ 		// No go env file, of the caller's or of this machine, sets a Go setting.
+ 		"GOENV=off",
+ 		"GOCACHE=" + filepath.Join(root, lymdirs.FarmGoCacheDirName),
+diff --git a/internal/farmserve/language_test.go b/internal/farmserve/language_test.go
+index da9e707e7..35a556400 100644
+--- a/internal/farmserve/language_test.go
++++ b/internal/farmserve/language_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+@@ -76,6 +77,8 @@ func TestRunSettings(t *testing.T) {
+ 		viaLink bool
+ 		// want returns the entries the settings must hold, given the distribution's directory and the run's directories.
+ 		want func(distribution, home, temp, root string) []string
++		// unset names variables the settings must not set.
++		unset []string
+ 	}{
+ 		{"DotnetRootIsTheDirectoryOfTheProgramTheLinkResolvesTo", dotnetLanguage{}, true,
+ 			func(distribution, home, temp, root string) []string {
+@@ -83,16 +86,17 @@ func TestRunSettings(t *testing.T) {
+ 					"DOTNET_ROOT=" + distribution, "DOTNET_CLI_HOME=" + home,
+ 					"NUGET_PACKAGES=" + filepath.Join(root, "nugetpackages"),
+ 				}
+-			}},
++			}, nil},
+ 		{"DotnetRootIsTheDirectoryOfAProgramThatIsNoLink", dotnetLanguage{}, false,
+-			func(distribution, _, _, _ string) []string { return []string{"DOTNET_ROOT=" + distribution} }},
+-		{"GoCachesLieInTheRamRoot", goLanguage{}, false,
+-			func(_, _, temp, root string) []string {
++			func(distribution, _, _, _ string) []string { return []string{"DOTNET_ROOT=" + distribution} }, nil},
++		// A test's temp directories follow TMPDIR, as on a local run, because GOTMPDIR would win over it.
++		{"GoCachesLieInTheRamRootAndTempDirectoriesFollowTMPDIR", goLanguage{}, false,
++			func(_, _, _, root string) []string {
+ 				return []string{
+-					"GOTMPDIR=" + temp, "GOMODCACHE=" + filepath.Join(root, "gomodcache"),
++					"GOMODCACHE=" + filepath.Join(root, "gomodcache"),
+ 					"GOPROXY=file://" + filepath.Join(root, "gomodcache", "cache", "download"),
+ 				}
+-			}},
++			}, []string{"GOTMPDIR"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -118,6 +122,11 @@ func TestRunSettings(t *testing.T) {
+ 					t.Errorf("runSettings() = %q; want it to hold %q", got, want)
+ 				}
+ 			}
++			for _, name := range tt.unset {
++				if slices.ContainsFunc(got, func(entry string) bool { return strings.HasPrefix(entry, name+"=") }) {
++					t.Errorf("runSettings() = %q; want no entry setting %s", got, name)
++				}
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index 37485a9d9..2a91e458e 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -143,7 +143,8 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 			// This process's pid, as its PID namespace numbers it, marks the processes of this run alone for the process cap.
+ 			[]string{gaterun.EnclosingGateEnv + "=" + strconv.Itoa(os.Getpid()), farmwire.RunEnv + "=1"},
+ 			lease.InheritEnv(nil)),
+-		Unset:   sessionBusEnv,
++		// A sent GOTMPDIR would win over the run's TMPDIR and could point outside the run.
++		Unset:   append(slices.Clone(sessionBusEnv), "GOTMPDIR"),
+ 		GoFlags: lang.goFlags(),
+ 	}
+ 
+diff --git a/internal/farmserve/runner_integration_linux_test.go b/internal/farmserve/runner_integration_linux_test.go
+index 946aa9031..14ec13845 100644
+--- a/internal/farmserve/runner_integration_linux_test.go
++++ b/internal/farmserve/runner_integration_linux_test.go
+@@ -210,7 +210,7 @@ func TestRunnerMode(t *testing.T) {
+ 
+ 		output, result := runner.complete(t, runRequestOf(runDir, line,
+ 			"HOME=/elsewhere", "GOCACHE=/elsewhere", "LYM_GATE_TEST_PID=1", "SENT_ONLY=kept",
+-			"GOFLAGS=-count=1 -trimpath", "XDG_RUNTIME_DIR=/run/user/1000", "PATH="+sentPath))
++			"GOFLAGS=-count=1 -trimpath", "XDG_RUNTIME_DIR=/run/user/1000", "GOTMPDIR=/elsewhere", "PATH="+sentPath))
+ 
+ 		if result.ExitCode != 0 {
+ 			t.Fatalf("run = exit %d, output %q; want exit 0", result.ExitCode, output)
+@@ -228,7 +228,6 @@ func TestRunnerMode(t *testing.T) {
+ 			"XDG_CACHE_HOME":    filepath.Join(home, ".cache"),
+ 			"XDG_DATA_HOME":     filepath.Join(home, ".local", "share"),
+ 			"XDG_STATE_HOME":    filepath.Join(home, ".local", "state"),
+-			"GOTMPDIR":          vars["TMPDIR"],
+ 			"GOENV":             "off",
+ 			"GOCACHE":           filepath.Join(ramRoot, "gocache"),
+ 			"GOMODCACHE":        moduleCache,
+@@ -249,7 +248,7 @@ func TestRunnerMode(t *testing.T) {
+ 				t.Errorf("%s = %q (set %t); want %q", name, got, set, value)
+ 			}
+ 		}
+-		for _, name := range []string{"SESSION_ONLY", "XDG_RUNTIME_DIR", "fd3-open"} {
++		for _, name := range []string{"SESSION_ONLY", "XDG_RUNTIME_DIR", "GOTMPDIR", "fd3-open"} {
+ 			if _, set := vars[name]; set {
+ 				t.Errorf("the command's output holds %s; want none", name)
+ 			}
+diff --git a/internal/gaterun/child.go b/internal/gaterun/child.go
+index 74cecc9f0..8734f1263 100644
+--- a/internal/gaterun/child.go
++++ b/internal/gaterun/child.go
+@@ -73,9 +73,21 @@ func RunTiedChild(cmd *exec.Cmd, pipeWaitDelay time.Duration, niceness int, memo
+ 	cmd.Cancel = func() error {
+ 		pid := cmd.Process.Pid
+ 		logger.Info("gate test: killing go test process group", "pid", pid)
+-		// A cancel racing the return of StartTied finds no handle yet and kills the child alone.
++		// A cancel racing the return of StartTied finds no handle yet.
++		// The child leads a process group of its own from its start, so a kill of that group still ends what it started;
++		// a process left running would hold the output pipe through the whole wait delay.
++		// Where there is no process group, as on Windows, the child alone is killed.
+ 		handle := tied.Load()
+ 		if handle == nil {
++			startTime, _ := proc.StartTime(pid)
++			// An unread start time leaves KillTree reporting false with no error.
++			killed, err := proc.KillTree(proc.TreeRecord{PID: pid, PGID: pid, StartTime: startTime})
++			switch {
++			case err != nil:
++				logger.Warn("gate test: process group kill failed", "pid", pid, "cause", err)
++			case !killed:
++				logger.Warn("gate test: no process group was killed, only the child is", "pid", pid)
++			}
+ 			return cmd.Process.Kill()
+ 		}
+ 		err := handle.Kill()
+diff --git a/internal/proc/memorycap_test.go b/internal/proc/memorycap_test.go
+index d6bfa4677..582ac7a77 100644
+--- a/internal/proc/memorycap_test.go
++++ b/internal/proc/memorycap_test.go
+@@ -4,6 +4,7 @@
+ package proc_test
+ 
+ import (
++	"bytes"
+ 	"os"
+ 	"os/exec"
+ 	"strconv"
+@@ -14,7 +15,13 @@ import (
+ )
+ 
+ // testMemoryCap is the cap the capped-run tests run a child under, in bytes.
+-const testMemoryCap = 128 << 20
++// A host with no user manager caps the data segment, which counts every thread's reserved stack too,
++// so the cap sits well above the data a Go child maps at its start, for a child within the cap to run.
++const testMemoryCap = 256 << 20
++
++// hogMaxProcs bounds the threads of a memoryHog child, whose stacks a data-segment cap counts,
++// so the data it maps does not grow with the host's CPU count.
++const hogMaxProcs = "GOMAXPROCS=2"
+ 
+ // The megabytes a child keeps: within testMemoryCap, and over it.
+ // The larger child stops there by itself, so a cap that does not hold fails its test and never the machine.
+@@ -31,7 +38,7 @@ func memoryHog(t *testing.T, megabytes int) *exec.Cmd {
+ 		t.Fatal(err)
+ 	}
+ 	cmd := exec.Command(testBinary)
+-	cmd.Env = append(os.Environ(), memoryHogEnv+"="+strconv.Itoa(megabytes))
++	cmd.Env = append(os.Environ(), memoryHogEnv+"="+strconv.Itoa(megabytes), hogMaxProcs)
+ 	return cmd
+ }
+ 
+@@ -54,9 +61,12 @@ func TestRunMemoryCapped(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			killed, err := proc.RunMemoryCapped(memoryHog(t, tt.megabytes), tt.limit)
++			cmd := memoryHog(t, tt.megabytes)
++			var stderr bytes.Buffer
++			cmd.Stderr = &stderr
++			killed, err := proc.RunMemoryCapped(cmd, tt.limit)
+ 			if ended := err != nil; ended != tt.wantEnded || (killed && !tt.wantEnded) {
+-				t.Errorf("RunMemoryCapped(a child keeping %d MB, %d) = killed %v, %v; want ended %v", tt.megabytes, tt.limit, killed, err, tt.wantEnded)
++				t.Errorf("RunMemoryCapped(a child keeping %d MB, %d) = killed %v, %v, stderr %q; want ended %v", tt.megabytes, tt.limit, killed, err, stderr.String(), tt.wantEnded)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/testcover/runner_test.go b/internal/testcover/runner_test.go
+index 4427f32c9..00d782137 100644
+--- a/internal/testcover/runner_test.go
++++ b/internal/testcover/runner_test.go
+@@ -19,6 +19,15 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// standInMemoryLimit is the memory limit of the rows that cap the stand-in, in bytes.
++// A host with no user manager caps the data segment, which counts every thread's reserved stack too,
++// so the limit sits well above the data a Go child maps at its start, and below standInHoardMegabytes.
++const standInMemoryLimit = 256 << 20
++
++// standInMaxProcs bounds the stand-in's threads, whose stacks a data-segment cap counts,
++// so the data it maps does not grow with the host's CPU count.
++const standInMaxProcs = "GOMAXPROCS=2"
++
+ // standIn returns a toolchain whose go command is the test binary acting as a stand-in.
+ // It also returns the file the stand-in records its arguments into.
+ // At cleanup it kills any child the stand-in left running, so no child outlives the package's run.
+@@ -41,7 +50,7 @@ func standIn(t *testing.T) (testcover.Toolchain, string) {
+ 		}
+ 		_ = proc.KillPID(pid)
+ 	})
+-	return testcover.Toolchain{Go: testBinary, Env: append(os.Environ(), standInRecordEnv+"="+record)}, record
++	return testcover.Toolchain{Go: testBinary, Env: append(os.Environ(), standInRecordEnv+"="+record, standInMaxProcs)}, record
+ }
+ 
+ // steppingClock returns a clock that advances by step on each call.
+@@ -157,20 +166,20 @@ func TestRunAlone(t *testing.T) {
+ 			want: testcover.RunResult{Name: standInHang, Action: testcover.ActionFail, TimedOut: true},
+ 		},
+ 		{
+-			name: "PassUnderTheMemoryLimit", test: standInPass, memory: 128 << 20,
++			name: "PassUnderTheMemoryLimit", test: standInPass, memory: standInMemoryLimit,
+ 			want: testcover.RunResult{Name: standInPass, Elapsed: 0.25, Action: testcover.ActionPass, Profile: []testcover.ProfileBlock{
+ 				{File: "m/p/x.go", StartLine: 3, StartCol: 21, EndLine: 5, EndCol: 2, Statements: 1, Count: 1},
+ 			}},
+ 		},
+ 		{
+-			// The stand-in passes by itself once it holds three times the limit, so a cap that does not hold fails the row.
+-			name: "MemoryCapped", test: standInHoards, memory: 128 << 20,
++			// The stand-in passes by itself once it holds more than the limit, so a cap that does not hold fails the row.
++			name: "MemoryCapped", test: standInHoards, memory: standInMemoryLimit,
+ 			want: testcover.RunResult{Name: standInHoards, Action: testcover.ActionFail, MemoryCapped: true},
+ 		},
+ 		{
+ 			// The stand-in fails as a test does whose allocation the cap refused.
+ 			// So the row pins the runtime-error branch on any host.
+-			name: "MemoryCappedByTheRuntimesOutOfMemoryLine", test: standInOutOfMemory, memory: 128 << 20,
++			name: "MemoryCappedByTheRuntimesOutOfMemoryLine", test: standInOutOfMemory, memory: standInMemoryLimit,
+ 			want: testcover.RunResult{Name: standInOutOfMemory, Action: testcover.ActionFail, MemoryCapped: true},
+ 		},
+ 		{
