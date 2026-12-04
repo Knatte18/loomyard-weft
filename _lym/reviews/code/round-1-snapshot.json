@@ -15,5 +15,6 @@
       "title": "No tiers-lint default in the template",
       "digest": "f9554170776a4f7c4163c092972f0d6ba2354fbdc7949877a88d98afe72a5916"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
