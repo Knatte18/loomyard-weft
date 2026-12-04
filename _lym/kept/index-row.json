@@ -1,0 +1,16 @@
+{
+  "slug": "farm-rootmode-test-apt-lock",
+  "handle": "T1",
+  "title": "Root-mode .NET farm test fails: apt-get install refused the dpkg lock",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e23b64b965bd3e8a7a3cad95ceaf6ed192b32b90",
+  "landing_time": "2026-12-04T11:34:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
