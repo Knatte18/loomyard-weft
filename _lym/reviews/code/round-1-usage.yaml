@@ -1,0 +1,13 @@
+round: 1
+fan: ""
+fix_fan: ""
+seed:
+    - engine: claude
+      model: sonnet
+      effort: medium
+      start: 2026-12-04T10:19:27Z
+      end: 2026-12-04T11:20:42.918753193+01:00
+      wall_seconds: 75.918753193
+      tokens_known: true
+      fresh_tokens: 87192
+      cache_read_tokens: 435799
