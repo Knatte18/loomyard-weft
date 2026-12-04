@@ -507,6 +507,26 @@
       "revised": "2026-12-04T08:58:13Z",
       "released": "2026-12-04T08:58:14Z",
       "project": "farm-dotnet-proof"
+    },
+    {
+      "id": 2290,
+      "handle": "B1",
+      "slug": "farm-test-apt-lock-denied",
+      "title": "Farm dotnet tests fail: test farm cannot install libicu-dev, apt lock denied",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "gate",
+        "dotnet"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (tidy, 2026-12-04, `lym gate test --gate upkeep`)\n\nTwo upkeep tests in `internal/gatecli` fail on the same cause, which `farm-dotnet-system-libs` (a13411626) brought in:\nthe test farm refuses the lease with\n`the farm could not install libicu-dev: apt-get update exited 100: E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)`.\nThe gate call then runs tier0 on this machine instead of the farm.\n\n- `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` (tier1, `farmdotnet_integration_linux_test.go`):\n  subtest `APackageThisMachineLacksFailsTheRunNamingIt` (line 241) gets the refusal, then an NU1301 restore error, and\n  subtest `TheFarmGetsWhatItLacksOnceAndMatchesTheLocalRun` (line 266) reports `run 1 went to \"\"; want the farm neve`.\n- `TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests` (tier2, `farmdotnetumask_integration_linux_test.go:28`):\n  `gate test --tier 0 --host farm` outlived its 5m timeout, printing the same refusal.\n\nLogs: `_bolt/.lym/gate/runs/20261204T091211Z-tier1-3228949.log` and `20261204T091730Z-tier2-3228949.log`.\n\n## Idea\n\nFind why a non-root test farm runs `apt-get update` against the host's `/var/lib/apt/lists`, and make the test farm skip the install or fake the package check, so the two tests reach the farm as they did before the landing.\n",
+      "created": "2026-12-04T09:17:43Z",
+      "revised": "2026-12-04T09:17:43Z"
     }
   ],
   "prime_owner": "neve",
