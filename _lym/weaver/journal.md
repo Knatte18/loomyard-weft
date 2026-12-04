@@ -80,3 +80,21 @@ Reads:
 - `internal/dobbyengine/severe.go` lines 237-300, 562-622, 730-778: severeHalts, chaseStall and warnSlackReach, the three branches that compared levels
 - `internal/dobbyengine/intake.go` lines 61-105: intakeStep with its two full-level branches
 - `internal/boardengine/beammodes.go` lines 340-362: boardView.intakeText with the intake row's mode
+
+## Batch 06-triage-cadence-keys, attempt 1
+
+Card 6 is committed; its card gate passed (tier0 card and guard). Tier1 TestBeamModes* in internal/hubgeom passed too.
+The new checks and LookupTriage live in the new internal/dobbyengine/triagesetting.go (TriageSetting, LookupTriage, parseTriageTypes, wholeNumber, triageTakes, checkTriageValue); checkTaskSetting in config.go asks triageTakes for the three non-cadence keys and takes the cadence through its allowed-values switch.
+beam.triage_types is refused when it names no label, but a trailing comma is accepted ("bug, enhancement," reads as two types), because the card's TestLookupTriage needs that; the card's "each non-empty once trimmed" is read as "at least one non-empty label".
+dobbyengine names no aliases for the four keys: ConfigSpec and the check use beamsetting's names directly, and hubgeom's BoardSettingKeys imports beamsetting.
+The settings view puts Triage cadence and Triage types right after Autonomy, in BeamMode.settings and settingLabels.
+internal/landingshed/finalize.go keeps exactly 1819 lines (unnamedBeamKeys got its four keys on the same line), so its ratchet entry is unchanged.
+internal/landingshed/doc.go holds no text on the config-change notice's unnamed keys, so it was not edited.
+The card's "template rows and an entry's run_settings overriding the cadence live in TestLoadConfig alone" was not possible there (no entry in that test); those rows are in a TestLookupTaskSettings subtest.
+Filter syntax for one tier1 test: lym gate test --tier 1 ./internal/hubgeom -- -run 'TestBeamModes'.
+
+Reads:
+- `internal/dobbyengine/config.go` lines 155-200 and 303-395: ConfigSpec's category map, LoadConfig's per-task check loop, and checkTaskSetting with its per-key branches
+- `internal/dobbyengine/tasksetting.go` lines 263-325: lookupTaskSetting and lookupWithPlace, which check each place's value through checkTaskSetting
+- `internal/hubgeom/beammodes.go` lines 34-48 and 119-185: BoardSettingKeys, readTaskSettings with its unread fallback, and readBeamSettings
+- `internal/boardengine/beammodes.go` lines 38-70 and 172-210: BeamMode, its settings method, the setting labels and settingLabels

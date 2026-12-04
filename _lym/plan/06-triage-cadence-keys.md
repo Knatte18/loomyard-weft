@@ -1,18 +1,18 @@
 # Card 6 — triage-cadence-keys
 
 **Create:**
-- `plan:internal/beamsetting#TriageCadenceKey` -> `const TriageCadenceKey = "triage_cadence"`
-- `plan:internal/beamsetting#TriageTypesKey` -> `const TriageTypesKey = "triage_types"`
-- `plan:internal/beamsetting#TriageBatchMinKey` -> `const TriageBatchMinKey = "triage_batch_min"`
-- `plan:internal/beamsetting#TriageBatchCountKey` -> `const TriageBatchCountKey = "triage_batch_count"`
-- `plan:internal/beamsetting#TriageCadenceImmediate` -> `const TriageCadenceImmediate = "immediate"`
-- `plan:internal/beamsetting#TriageCadenceBatch` -> `const TriageCadenceBatch = "batch"`
-- `plan:internal/beamsetting#TriageCadenceOff` -> `const TriageCadenceOff = "off"`
-- `plan:internal/beamsetting#TriageCadenceValues` -> `func TriageCadenceValues() []string`
-- `plan:internal/dobbyengine#TriageSetting` -> `type TriageSetting struct`
-- `plan:internal/dobbyengine#LookupTriage` -> `func LookupTriage(chain TaskSettingChain) (TriageSetting, error)`
-- `plan:internal/dobbyengine#parseTriageTypes` -> `func parseTriageTypes(text string) []string`
-- `plan:internal/dobbyengine#TestLookupTriage` -> `func TestLookupTriage(t *testing.T)`
+- `internal/beamsetting#TriageCadenceKey`
+- `internal/beamsetting#TriageTypesKey`
+- `internal/beamsetting#TriageBatchMinKey`
+- `internal/beamsetting#TriageBatchCountKey`
+- `internal/beamsetting#TriageCadenceImmediate`
+- `internal/beamsetting#TriageCadenceBatch`
+- `internal/beamsetting#TriageCadenceOff`
+- `internal/beamsetting#TriageCadenceValues`
+- `internal/dobbyengine#TriageSetting`
+- `internal/dobbyengine#LookupTriage`
+- `internal/dobbyengine#parseTriageTypes`
+- `internal/dobbyengine#TestLookupTriage`
 
 **Edit:**
 - `internal/beamsetting#TaskKeys`
