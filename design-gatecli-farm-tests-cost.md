@@ -1,6 +1,6 @@
 # gatecli farm tests share one started farm
 
-`gatecli-farm-tests-cost` · Task · enhancement, gate, farm, testkit · running · Describe
+`gatecli-farm-tests-cost` · Task · enhancement, gate, farm, testkit · landing · Finalize
 
 ## Seen (2026-12-04, a whole tier2 run on Neve)
 
