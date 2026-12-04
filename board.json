@@ -354,7 +354,7 @@
       "isolated": false,
       "brief": "ulimit -c 0 sets the hard limit too, which namespace-root farm servers cannot raise",
       "body": "## Seen (2026-12-04, farm-rootmode-userns-test)\n\nEvery gate tier shell opens with `ulimit -c 0` (`internal/gaterun/child_unix.go`, `coreDumpsOffPrelude`), which sets the hard core-file limit to 0 as well as the soft one.\nA root-mode farm server started under a gate as user-namespace root then fails its first root-mode step,\n`farmserve: set the core file size to 1: operation not permitted`,\nsince raising a hard rlimit needs CAP_SYS_RESOURCE in the initial user namespace.\nThe user-namespace root-mode test therefore skips under every gate run.\n\n## Idea\n\nThe prelude sets only the soft limit, `ulimit -S -c 0`, so no process the shell starts writes a core dump by default and a child may still raise its own soft limit up to the hard one.\nUpdate the prelude's docs in `gaterun` and `gatecli`, and check that `farmserve`'s `LimitCoreDumps` pipe-helper guard still holds.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-04T07:34:32Z",
       "revised": "2026-12-04T07:34:32Z",
       "released": "2026-12-04T07:34:33Z",
