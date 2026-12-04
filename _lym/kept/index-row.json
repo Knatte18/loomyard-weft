@@ -1,0 +1,17 @@
+{
+  "slug": "board-parked-entry",
+  "handle": "T13",
+  "title": "A parked entry that lym refuses to release",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b6acc3ff70e9e8dea1bb46819c004a8a62a7faaa",
+  "landing_time": "2026-12-04T08:47:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
