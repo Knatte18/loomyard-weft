@@ -1,0 +1,10 @@
+docs/gate-farm.md
+docs/overview.md
+internal/farmserve/provision.go
+internal/farmserve/runsession_integration_linux_test.go
+internal/farmserve/update_test.go
+internal/gatecli/farmattempt_integration_linux_test.go
+internal/gatecli/farmchoice.go
+internal/gatecli/farmdoc.go
+internal/gateslot/config.go
+internal/gateslot/config_test.go
