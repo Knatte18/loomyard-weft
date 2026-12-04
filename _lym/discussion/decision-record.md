@@ -18,6 +18,12 @@ Keep every assertion; measure each package before and after on the same machine 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): Narrowed scope: the remaining fresh hub builds, measured
+
+Decision: The entry's premise is overtaken: both packages already copy a template hub. The scope is to move fabriccli's remaining NewHub/NewOneRepoHub/CloneSecond calls to copies where a test does not need a fresh clone, and to cut the number of distinct template keys each test binary builds. TestCommand_CloneAndReconcileOverAClonedHub keeps its own bares. Every assertion stays. Measurement leave: four calls, one at a time, in the foreground: 'lym gate test --tier 2 --host local ./internal/fabriccli' and the same for ./internal/hubreconcile, once on the base and once after the change. If the measurement shows no real gain, the run reports that and changes no code.
+
+Rationale: The writer found the template copies already landed in 8f162500a; the 30-47 s per test is template build wait and contention, so only measured changes are worth landing.
+
 ## Constraints
 
 ## Auto-mode assumptions
