@@ -1,0 +1,17 @@
+{
+  "slug": "cold-fixer-comment-lint-blind",
+  "handle": "T4",
+  "title": "Verify gate comment lint: dirty-tree check first, fixer told the lint verb",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c665f00d4ed88d4c1e45f7803ad092db8cdb02d9",
+  "landing_time": "2026-12-04T07:25:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
