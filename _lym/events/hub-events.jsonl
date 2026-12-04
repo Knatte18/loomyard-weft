@@ -652,3 +652,4 @@
 {"time":"2026-12-04T09:49:35.818176695Z","id":"767bb2eb88a81da3","machine":"neve","actor":"ly:landing-farm-preverify:arbiter","slug":"landing-farm-preverify","kind":"settle","what":"circling accept: Code-Bouncer round 2","why":""}
 {"time":"2026-12-04T09:49:50.809609461Z","id":"d16febc89837606a","machine":"neve","actor":"arbiter","slug":"landing-farm-preverify","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-04T09:49:50.87307665Z","id":"2b1730d2398827f6","machine":"neve","actor":"arbiter","slug":"landing-farm-preverify","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":""}
+{"time":"2026-12-04T09:54:43.436545524Z","id":"7a831d099bb639af","machine":"neve","actor":"arbiter","slug":"gatecli-farm-tests-cost","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
