@@ -1,6 +1,6 @@
 # The upkeep gate runs on the farm
 
-`upkeep-on-farm` · Task · enhancement, gate, farm, dobby · running · Darn-Write
+`upkeep-on-farm` · Task · enhancement, gate, farm, dobby · running · Drift-Verify
 
 ## Seen (2026-12-04)
 
