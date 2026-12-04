@@ -1,6 +1,6 @@
 # A shared_build tier runs on the farm
 
-`farm-shared-build-tier` · Task · enhancement, gate, farm
+`farm-shared-build-tier` · Task · enhancement, gate, farm · starting · Worktree-Create
 
 Depends on: [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md)
 

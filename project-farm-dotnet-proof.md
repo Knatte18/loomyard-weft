@@ -26,18 +26,13 @@ The farm must be tested with C# code and with NuGet packages, set up as a projec
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Farm sends every package the test projects restore** | [`farm-nuget-test-restore`](design-farm-nuget-test-restore.md) | darn | starting · Worktree-Create | neve |  | 9m<br>9m | farm, dotnet |
-
-## Ready (2)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **The gate reads NU1301 as a restore failure, not a shortage** | [`nu1301-not-shortage`](design-nu1301-not-shortage.md) | darn |  | 2 |  | 9m<br>9m | gate, dotnet |
-| T9 | **A shared_build tier runs on the farm** | [`farm-shared-build-tier`](design-farm-shared-build-tier.md) | darn · solid |  | 1 |  | 14h<br>14h | gate, farm |
+| T5 | **The gate reads NU1301 as a restore failure, not a shortage** | [`nu1301-not-shortage`](design-nu1301-not-shortage.md) | darn | starting · Worktree-Create | neve |  | 9m<br>9m | gate, dotnet |
+| T9 | **A shared_build tier runs on the farm** | [`farm-shared-build-tier`](design-farm-shared-build-tier.md) | darn · solid | starting · Worktree-Create | neve |  | 14h<br>14h | gate, farm |
 
 ## Layer A (1)
 
