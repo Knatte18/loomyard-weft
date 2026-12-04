@@ -3,7 +3,7 @@
 Rendered 2026-12-04 11:21 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 21h · Owner `neve`
+[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 22h · Owner `neve`
 
 A .NET hub with NuGet packages runs its gate tiers on the farm with the same results as locally
 
