@@ -1,51 +1,54 @@
-# A --host farm call waits for a farm a fresh listener or start expects
+# A --host farm call waits for a farm that is about to dial
 
-A `--host farm` gate call could fall back to this machine with "no farm is connected to the farm listener",
-and a `lym gate farm start` minutes later would report the farm as connected.
+A call that asks for the farm fell back to the local machine with "no farm is connected to the farm listener",
+and `lym gate farm start` minutes later found the farm connected.
+Two `--host farm` proof calls lost their run on the farm this way.
+The likely cause is a gap before a farm dials a listener that is new to it; no record shows which gap either call fell in.
+This change covers the two gaps below, and not an idle drop.
+A replaced `lym` binary ends the listener, and the farm server dials the new one only within its longest wait between dials.
+A start of the farm's server over SSH likewise dials only once its start probe passes.
+A call that landed in either gap saw a listener with no farm and no lost-farm record, so it found no farm.
 
-## Cause
+## What changes
 
-When a replaced lym binary drains a hub's farm listener, the next gate call starts a new one.
-The new listener writes a fresh state record: no farm held and no farm lost.
-`listenerLeaser.Farm` expected a dial only from a farm the listener had lost less than `farmlisten.RedialGrace` ago,
-so it read this record as no farm at all, and the tier ran here at once.
-The farm then dialled seconds later: either the farm server that served the old listener redials the same address within its backoff,
-or the SSH start the same call had just begun in the background connects.
-
-The hub's own records show the gap.
-On the loomyard hub the listener process started at 11:46:18Z, the call's SSH start stamp is 11:46:19Z, and the farm's held connection dates from 11:46:28Z.
-On the lym-csharp hub the SSH start stamp of the 11:14Z call is 11:14:05Z, after which the farm connected.
-
-## Change
-
-- The listener records when it started (`State.Started`).
-  `State.AwaitsFirstDial` reports a listener that has held no farm since it started less than `farmlisten.FirstDialGrace` ago.
-  That grace is the farm server's longest wait between dials plus a margin for the handshake.
-  That ceiling is now one constant, `farmwire.RedialBackoffCeiling`, which the farm server's default backoff also uses.
-- A call that asks for the farm, by its `--host`, its `beam.gate_host` or its upkeep key, now treats two more cases as a dial to wait for:
-  a listener awaiting its first dial, and a start of the farm's server over SSH that a gate call began less than a minute ago.
-  It waits the same way it already waits for a lost farm's redial, printing one line and reading the farm once a second.
-- The wait's bound is the longest of these spans, `farmExpectBound`; each case ends the wait sooner once its own span has passed.
-- The error that marks a pending dial is renamed `errFarmExpected`, and the wait `awaitExpectedFarm`, since a redial is now one case among three.
+- A call that asks for the farm, by its `--host`, its `beam.gate_host` or its upkeep key, now waits for a dial in two more cases, besides the redial of a farm lost less than `farmlisten.RedialGrace` ago:
+  - the listener started less than `farmlisten.FirstDialGrace` ago and has held no farm since;
+  - a gate call started the farm's server over SSH less than `farmStartRetry` ago and no farm has dialled since.
+- A call that does not ask for the farm finds no farm in both cases, so its tier runs on this machine at once, as before.
+- The wait reads the farm once a second, prints one line naming the reason, and ends when the farm is up or no dial is expected any more.
+  It is bounded by `farmExpectBound`, the longest of the three spans, so a farm that never dials still ends in the local fallback.
+- The listener's state record gains a `started` stamp, written when `farmlisten.Run` starts serving.
+  A record without it, from a listener that predates this change, has no first-dial grace.
 
 ## Design decisions
 
-- Only a call that asks for the farm waits for a fresh listener or an SSH start.
-  An `auto` call still runs here at once in those cases, so its local runs never pay up to a minute for a farm they did not ask for.
-  The existing wait for a lost farm's redial still applies to every call.
-- A fresh listener does not hold back the background SSH start.
-  The start is cheap, a farm server already running takes the pairing again, and it covers a farm server that died with the old listener.
-- A start that failed, such as one to a farm machine that is off, leaves a call asking for the farm waiting until the minute has passed.
-  The call does not read the start's outcome.
+- `FirstDialGrace` is `farmwire.RedialBackoffCeiling` plus 15s, one candidate's dial timeout.
+  `farmserve.DefaultBackoff` now takes its maximum from the same constant, so the grace follows the backoff it is derived from.
+  The value of the ceiling stays 30s.
+- A farm server whose dial pass first waits out an unreachable candidate may dial after the grace.
+  The grace does not cover that case; the call then runs here, as it did before.
+- The "start over SSH" case reads the start stamp that `startFarmInBackground` already touches.
+  `farmStartStamp` and `lastFarmStart` now hold that path and read, so the writer and the new reader share them.
+  A start that failed leaves the wait to run out at `farmStartRetry`, when the next gate call may start the server again.
+- `errFarmRedialing` is renamed `errFarmExpected`, and `farmAfterRedial` is renamed `awaitExpectedFarm`, since they now cover more than a redial.
+  `placeTier` treats all three cases alike, including a farm request that fails while a dial is expected.
+- `listenerLeaser` gains `asksForFarm` and a `now` clock, so a test can read a listener's record at a set time.
+  Every construction of `listenerLeaser` outside `execution.leaser` must set `now`.
 
 ## Tests
 
-`TestListenerLeaserFarm_ACallThatAsksForTheFarmAwaitsAnExpectedDial` starts a real listener with no farm.
-It checks that a call asking for the farm reads a fresh listener and a recent SSH start as a dial to wait for.
-A call that does not ask for the farm reads no farm.
-Once both spans have passed, the call reads no farm too.
+`TestListenerLeaserFarm_ACallThatAsksForTheFarmAwaitsAnExpectedDial` covers a fresh listener, a call that does not ask for the farm, a recent start over SSH and a start older than `farmStartRetry`.
+`TestAwaitExpectedFarm` and the lost-farm placement test follow the rename.
+
+## To check by hand
+
+Not run: a real replacement of the `lym` binary on a hub with a connected farm, to see the first `--host farm` call after it wait for the farm instead of falling back.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** farm
+**Blast radius:** gatecli
+
+The change also touches `farmlisten`, `farmwire` and `farmserve`.
+The listener's state record gains a `started` field, which an older record lacks and reads as no first-dial grace.
+`farmserve.DefaultBackoff` keeps its 30s maximum, now read from `farmwire.RedialBackoffCeiling`.
