@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-04 12:17 UTC; every age below is as of then.
+Rendered 2026-12-04 12:18 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -39,15 +39,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 2d<br>1h | tools |
 
-## [P0 Root: entries under no project](project-root.md) (8)
+## [P0 Root: entries under no project](project-root.md) (7)
 
 Owner `neve`
 
-### Running (5)
+### Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A --host farm call falls back while septim reconnects minutes later** | [`farm-connect-gap-fallback`](design-farm-connect-gap-fallback.md) | darn | Friction-Reflect | neve | `B [2]` | 29m<br>29m | farm, gate |
 | T2 | **Real-GitHub test of the intake filter over a pinned lym-test issue** | [`intake-real-issue-filter`](design-intake-real-issue-filter.md) | darn | Code-Burler-Fix | neve | `B [2]` | 17h<br>11m | board |
 | T3 | **Autonomy levels off, halts and full decided by one settlement table, and triage cadence per beam** | [`autonomy-table`](design-autonomy-table.md)<br>[Sketch](decision-autonomy-table.md) | jacquard · solid | Weave · Weaver | neve | `B [2]` | 3h<br>3h | orch, dobby, config, reconcile, arbiter, loom, shed, cwd, board, reed, slack, batten, testkit, heddle, docs, pattern |
 | T6 | **Farm gate reports a Go compiler segfault on septim as an ordinary tier1 failure** | [`farm-compiler-crash-as-failure`](design-farm-compiler-crash-as-failure.md) | darn | landing · Finalize | neve | `B [2]` | 1h<br>1h | gate, farm |
@@ -64,4 +63,10 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 21m<br>21m | farm, gate |
+| F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 22m<br>22m | farm, gate |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T1 | **A --host farm call falls back while septim reconnects minutes later** | [`farm-connect-gap-fallback`](design-farm-connect-gap-fallback.md) |  | 29m<br>29m | farm, gate |
