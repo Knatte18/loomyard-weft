@@ -1,0 +1,17 @@
+{
+  "slug": "finalize-tiers-off-farm",
+  "handle": "T12",
+  "title": "Finalize gate tier runs never reach the farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "35fadfa5958e809b96a6f876b8a1272df35f8570",
+  "landing_time": "2026-12-04T08:54:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
