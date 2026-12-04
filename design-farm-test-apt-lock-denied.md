@@ -1,6 +1,6 @@
 # Farm dotnet tests fail: test farm cannot install libicu-dev, apt lock denied
 
-`farm-test-apt-lock-denied` · Task · bug, farm, gate, dotnet · running · PR-Review
+`farm-test-apt-lock-denied` · Task · bug, farm, gate, dotnet · landing · Finalize
 
 ## Seen (tidy, 2026-12-04, `lym gate test --gate upkeep`)
 
