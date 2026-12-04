@@ -582,3 +582,4 @@
 {"time":"2026-12-04T08:41:43.881985202Z","id":"db643f16486b5709","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-levels-rules","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T08:48:07.507778207Z","id":"1ecb5e87a1bd6b4b","machine":"neve","actor":"ly:DOBBY","slug":"farm-nuget-test-restore","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T08:48:09.925684111Z","id":"388b98f0e37ae34d","machine":"neve","actor":"operator","handle":"T3","slug":"autonomy-table","kind":"board-write","what":"created T3 autonomy-table (task)","why":""}
+{"time":"2026-12-04T08:48:10.089455877Z","id":"dab8c5a727d7e77f","machine":"neve","actor":"operator","handle":"T6","slug":"autonomy-levels-rules","kind":"board-write","what":"changed T6 autonomy-levels-rules: status running · Raddle-File → done","why":""}
