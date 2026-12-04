@@ -222,7 +222,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "farm-dotnet-timing",
         "farm-dotnet-system-libs"
       ],
       "isolated": false,
@@ -282,55 +281,6 @@
       "project": "fix-wave"
     },
     {
-      "id": 2259,
-      "handle": "T1",
-      "slug": "farm-dotnet-timing",
-      "title": "Time a .NET tier on the farm against a local run",
-      "kind": "task",
-      "labels": [
-        "research",
-        "farm",
-        "dotnet"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Idea\n\nOnce `farm-dotnet-exec-denied` has landed and Septim's farm server runs the fixed build, time the lym-csharp hub's manual `tier2` from its `dotnet` dir:\n`lym gate test --wait --all --no-carry --tier 2 --host farm` twice (cold, then warm), and once with `--host local`.\nAdd the three figures to `docs/research/farm-dotnet-live-trial.md`.\n\n## Why\n\n`farm-dotnet-warm-tree` is built only if the build time dominates a farm run, and no farm run of a .NET tier has run a test yet.\nThe timing was dropped from `farm-dotnet-exec-denied`, whose branch cannot time code the installed lym and the farm do not yet run.\n",
-      "status": "done",
-      "created": "2026-12-03T18:01:04Z",
-      "revised": "2026-12-03T18:23:10Z",
-      "released": "2026-12-03T18:23:13Z",
-      "profile": "docs",
-      "project": "farm-dotnet-proof"
-    },
-    {
-      "id": 2260,
-      "handle": "T6",
-      "slug": "farm-rootmode-dotnet-test",
-      "title": "A test runs a .NET tier through a root-mode farm server",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm",
-        "dotnet",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03, farm-dotnet-exec-denied)\n\n`farm-dotnet-exec-denied` fixed `dotnet` not starting on the farm: the root-mode server's umask 077 left the kept toolchain closed to the separate run user.\nIts board entry asked for a tier2 test that runs a .NET tier through a farm server, and the run built none:\nevery farm test in the gate runs a non-root server whose commands run as the server's own uid, where owner bits suffice, so no such test can show this fault.\nThe fix is covered by tier0 `TestStoreToolchainOpensTheDistributionToEveryUserUnderAnyUmask` and tier1 `TestPrepareInstallDirsKeepsTheInstallDirectoryToRootAndOpensTheBinary`.\n\n## Idea\n\nAdd a test that starts a root-mode farm server with a separate run user and runs a .NET tier through it,\nafter checking which tier, if any, may run a root-mode farm on the gate host.\n",
-      "status": "done",
-      "created": "2026-12-03T18:11:29Z",
-      "revised": "2026-12-03T18:23:17Z",
-      "released": "2026-12-03T18:23:18Z",
-      "profile": "light",
-      "project": "farm-dotnet-proof"
-    },
-    {
       "id": 2261,
       "handle": "T9",
       "slug": "farm-shared-build-tier",
@@ -344,7 +294,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "farm-dotnet-timing",
         "farm-dotnet-warm-tree"
       ],
       "isolated": false,
@@ -445,31 +394,6 @@
       "project": "fix-wave"
     },
     {
-      "id": 2272,
-      "handle": "T3",
-      "slug": "umask077-farm-test-host-check",
-      "title": "TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests fails on the upkeep gate",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "gate",
-        "dotnet"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Test wants the run on farm neve but the gate reran it locally after a dotnet-missing skip",
-      "body": "## Seen (2026-12-03, upkeep gate after `farm-dotnet-exec-denied`)\n\n`lym gate test --gate upkeep` fails tier2 in `internal/gatecli`:\n\n```\nTestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests:\n  farmdotnetumask_integration_linux_test.go:31: record = {... Command:dotnet test 'Library.Tests/Library.Tests.csproj' ... ExitCode:0 Outcome:passed ... Host: ... Discovered:2 Passed:2 Failed:0 ... Rerun:true ...}; want both tests passed on the farm neve\n```\n\nThe test was first skipped on the farm for `dotnet is not on PATH`, then run once more on this machine.\nThe run passed both tests, but its record has an empty `Host`, so the assertion that they passed on the farm `neve` fails.\nLog: `_bolt/.lym/gate/runs/20261203T195122Z-tier2-2072782.log`.\n\n## Idea\n\nMake the test skip, or assert the host, correctly when the gate reruns it on this machine because the farm lacks `dotnet`.\n",
-      "status": "done",
-      "created": "2026-12-03T19:51:42Z",
-      "revised": "2026-12-03T19:52:04Z",
-      "released": "2026-12-03T19:52:05Z",
-      "profile": "light",
-      "project": "fix-wave"
-    },
-    {
       "id": 2273,
       "handle": "T5",
       "slug": "farm-rootmode-userns-test",
@@ -484,9 +408,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-rootmode-dotnet-test"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, farm-rootmode-dotnet-test)\n\nNo gate tier can run a root-mode farm on the gate host, so no test catches a fault such as the umask-077 toolchain modes `farm-dotnet-exec-denied` fixed:\ntiers run as uid 1000, sudo needs a password, and no `lymfarm-run` user exists.\nRoot mode needs real root for `useradd`, a chown to another uid, and the fixed paths `/var/lib/lymfarm`, `/var/lib` and `/srv/lf`.\n`lymbin.StartFarm` maps only the test's own uid into its user namespace, so a test farm cannot drop to a second uid.\nThe host has a subuid range for its user and setuid `newuidmap` and `newgidmap`.\n\n## Idea\n\n- Give `lymbin` a farm start that maps the user's subuid range, so the server is namespace root and the run user a second mapped uid.\n- Its start script puts tmpfs over `/srv` and the farm's `/var/lib` directories and binds an `/etc/passwd` holding `lymfarm-run`.\n- A tier2 upkeep-only test runs the dotnet fixture under umask 077 through that server, and skips with a stated reason on a host with no subuid range.\n- Widen `lymbin`'s os/exec exemption in `PATTERN-test-isolation` to cover `newuidmap` and `newgidmap`.\n- A root-mode step that fails inside a user namespace is reported in the run's change description, not worked around.\n",
@@ -495,29 +417,6 @@
       "released": "2026-12-03T19:57:08Z",
       "profile": "solid",
       "project": "farm-dotnet-proof"
-    },
-    {
-      "id": 2274,
-      "handle": "T10",
-      "slug": "flake-loomcli-smoke-status",
-      "title": "Flaky: loomcli smoke status strand across driver seeds",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03, landing gates on main)\n\n`internal/loomcli` `TestSmokeStatusStrandAcrossDriverSeeds` failed in tier2 of two landing gates, then passed on a rerun of the same head:\n`farm-dotnet-exec-denied`'s verify at 20:01 UTC+1 and `stays-local-claim-and-test`'s at 20:47 UTC+1.\nEach failure costs a landing a same-head rerun under the parent lock.\n\n## Idea\n\nFind the timing the test or its subtests depend on and make it deterministic.\n",
-      "status": "done",
-      "created": "2026-12-03T19:59:09Z",
-      "revised": "2026-12-03T19:59:09Z",
-      "released": "2026-12-03T19:59:11Z",
-      "profile": "light",
-      "project": "fix-wave"
     },
     {
       "id": 2275,
@@ -586,7 +485,7 @@
       "isolated": false,
       "brief": "farmBar keeps landing verify local with no line; find the bar and log it",
       "body": "## Seen (2026-12-04, landing gates on main)\n\n`lym gate report` shows every `finalize` gate tier run on Neve and none on Septim, while `darn-write` and `code-burler-fix` tier runs reach the farm.\ntier2 has no `farm: false`, `memory_mb` or `shared_build`, and `beam.gate_host` is unset (auto).\nIn the trace of a whole finalize tier2 run the toolchain probe that `placeTier` runs before the weighing is missing,\nwhile the targeted same-head reruns probe and go to Septim; so `farmBar` (`internal/gatecli/farmroute.go`) bars the whole run.\nNo stays-local line is printed, because the line prints only when `asksForFarm()` is true.\nRuled out: plain worktree, `-overlay`, the tier's config, `gate_host`.\nLeft suspected: `e.inherited`, a gate slot inherited through Finalize's environment.\nEach whole tier2 run takes 4–6 minutes on Neve under the parent lock, once per verify and once per bisection probe.\n\n## Idea\n\n- Find the `farmBar` branch that keeps a Finalize gate's tier runs local, and let them reach the farm when nothing outside the tier bars them.\n- Log the bar's cause at every placement, also under auto, so a stay-local is visible in the gate's trace.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-04T07:19:16Z",
       "revised": "2026-12-04T07:19:16Z",
       "released": "2026-12-03T18:10:12Z",

@@ -2,8 +2,6 @@
 
 `farm-rootmode-userns-test` · Task · enhancement, farm, testkit, pattern, dotnet
 
-Depends on: [`farm-rootmode-dotnet-test`](design-farm-rootmode-dotnet-test.md)
-
 ## Seen (2026-12-03, farm-rootmode-dotnet-test)
 
 No gate tier can run a root-mode farm on the gate host, so no test catches a fault such as the umask-077 toolchain modes `farm-dotnet-exec-denied` fixed:

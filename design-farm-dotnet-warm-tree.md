@@ -2,7 +2,7 @@
 
 `farm-dotnet-warm-tree` · Task · enhancement, farm, dotnet
 
-Depends on: [`farm-dotnet-timing`](design-farm-dotnet-timing.md), [`farm-dotnet-system-libs`](design-farm-dotnet-system-libs.md)
+Depends on: [`farm-dotnet-system-libs`](design-farm-dotnet-system-libs.md)
 
 ## Idea
 
