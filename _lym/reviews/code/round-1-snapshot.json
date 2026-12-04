@@ -7,5 +7,6 @@
       "title": "Root-mode test skips under a hard core limit of 0; gate prelude fix is its own task",
       "digest": "45f960cf289dee3b108b1441b7a93e00aaa8bbc8e1ca251f7002ebd27bc804ac"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
