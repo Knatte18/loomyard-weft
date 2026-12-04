@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **The upkeep gate runs on the farm** | [`upkeep-on-farm`](design-upkeep-on-farm.md) | darn |  | 2 |  | 12m<br>12m | gate, farm, dobby |
+| T2 | **The upkeep gate runs on the farm** | [`upkeep-on-farm`](design-upkeep-on-farm.md) | darn |  | 3 |  | 12m<br>12m | gate, farm, dobby |
 
 ## Layer A (1)
 
@@ -32,7 +32,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Test farm servers share one toolchain per test binary** | [`gatecli-farm-shared-toolchain`](design-gatecli-farm-shared-toolchain.md) | darn | T7 |  |  | 5m<br>5m | gate, farm, testkit |
+| T8 | **Test farm servers share one toolchain per test binary** | [`gatecli-farm-shared-toolchain`](design-gatecli-farm-shared-toolchain.md) | darn | T7 |  |  | 6m<br>6m | gate, farm, testkit |
 
 ## Draft (1)
 
