@@ -1,0 +1,16 @@
+{
+  "slug": "gatecli-farm-shared-toolchain",
+  "handle": "T8",
+  "title": "Test farm servers share one toolchain per test binary",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d300ca2e2aff80a132e1705c89e16e7ec7e96a74",
+  "landing_time": "2026-12-04T12:26:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
