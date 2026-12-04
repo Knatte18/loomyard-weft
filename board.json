@@ -545,6 +545,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, farm-dotnet-warm-tree measurement on lym-csharp)\n\nA tier2 .NET run on the farm (septim) restores the source projects but fails to restore the three test projects offline:\n`NU1301` names api.nuget.org as unreachable, so a package the test projects need is not among the packages the farm run was sent.\nThe same run passes locally, 138 of 138.\n\n## Idea\n\nFind which packages the test projects' restore needs that the farm's package set leaves out, such as test SDK and adapter packages pulled in by `Microsoft.NET.Test.Sdk`,\nand make the package set the hub sends cover every project the tier builds, test projects included.\nProve it with a tier2 `--host farm` run on lym-csharp that restores offline and passes.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-04T08:39:05Z",
       "revised": "2026-12-04T08:39:05Z",
       "released": "2026-12-04T08:39:09Z",
