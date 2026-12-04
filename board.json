@@ -114,23 +114,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2067,
-      "handle": "P5",
-      "slug": "fix-wave",
-      "title": "Fixes: bug and enhancement notes bundled into darn tasks by package",
-      "kind": "project",
-      "labels": [
-        "bug"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Groups the darn tasks bundled from the board's bug and enhancement notes, each bundle holding notes whose fixes touch the same packages (operator, 2026-12-01).\nEach triage of the root project's notes adds its tasks here (operator, 2026-12-02).\n",
-      "created": "2026-12-01T15:01:53Z",
-      "revised": "2026-12-02T09:34:27Z"
-    },
-    {
       "id": 2207,
       "handle": "R2",
       "slug": "septim-farm-trial",
@@ -147,25 +130,6 @@
       "body": "## Seen (2026-12-03)\n\n`farm-over-private-net` built the private-network listener (`lym gate farm pair --listen`) and the per-hub tree store,\nso a farm run sends a pack of missing tree objects plus the changed files.\nIts measurement was dropped from the run, since it needs a caller away from the home LAN.\n\n## Idea\n\nThe operator runs one tier of one package, such as tier1 of `./internal/reedengine`, on the farm twice:\nonce from Neve on the home LAN, once from OSL46 at home on mobile data over the tailnet.\nThe mobile run needs no trip to work.\nRead `TransferSec` and `WallSec` from each run record and compare.\n",
       "created": "2026-12-03T10:02:39Z",
       "revised": "2026-12-03T10:34:46Z"
-    },
-    {
-      "id": 2228,
-      "handle": "P1",
-      "slug": "farm-dotnet-proof",
-      "title": "Farm proven on C# code with NuGet packages",
-      "kind": "project",
-      "labels": [
-        "feature",
-        "farm",
-        "dotnet"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A .NET hub with NuGet packages runs its gate tiers on the farm with the same results as locally",
-      "body": "## Aim\n\nThe farm is proven on C# code that takes NuGet packages, not only on Go:\na .NET hub's gate tiers run on the farm and give the same results as a local run,\nwith the packages the hub's lock file names sent from the hub's own cache.\n\n## Operator decision (2026-12-03)\n\nThe farm must be tested with C# code and with NuGet packages, set up as a project of its own.\n\n## Members\n\n- `farm-dotnet-nuget-fixture`: a C# fixture with NuGet references, run through the farm in a test.\n- `farm-dotnet-live-trial`: a real .NET hub runs its gate tiers on the farm, measured against a local run.\n- `farm-dotnet-warm-tree`: an incremental .NET build tree on the farm, built only if the trial shows the build dominates.\n",
-      "created": "2026-12-03T13:21:08Z",
-      "revised": "2026-12-03T13:21:08Z"
     },
     {
       "id": 2267,
