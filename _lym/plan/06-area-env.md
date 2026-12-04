@@ -1,13 +1,13 @@
 # Card 6 — area-env
 
 **Create:**
-- `plan:internal/reedengine#StripSpawnIdentity` -> `func StripSpawnIdentity(env []string) []string`
-- `plan:internal/areaengine#AreaDirEnv` -> `const AreaDirEnv = "LYM_AREA_DIR"`
-- `plan:internal/areaengine#EngineConfigDir` -> `func EngineConfigDir(name string) (dir string, inside bool, err error)`
-- `plan:internal/areaengine#EnvRoots` -> `type EnvRoots struct`
-- `plan:internal/areaengine#Env` -> `func Env(host []string, roots EnvRoots) []string`
-- `plan:internal/areaengine#ClientEnv` -> `func ClientEnv(host []string) []string`
-- `plan:internal/areaengine_test#TestEnv` -> `func TestEnv(t *testing.T)`
+- `internal/reedengine#StripSpawnIdentity`
+- `internal/areaengine#AreaDirEnv`
+- `internal/areaengine#EngineConfigDir`
+- `internal/areaengine#EnvRoots`
+- `internal/areaengine#Env`
+- `internal/areaengine#ClientEnv`
+- `internal/areaengine_test#TestEnv`
 
 **Edit:**
 - `internal/reedengine#stripTraceID`

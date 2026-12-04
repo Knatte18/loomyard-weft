@@ -1,13 +1,13 @@
 # Card 4 — area-restrict
 
 **Create:**
-- `plan:internal/areaengine#LandlockABI` -> `func LandlockABI() (int, error)`
-- `plan:internal/areaengine#CheckKernel` -> `func CheckKernel(abi int, err error) error`
-- `plan:internal/areaengine#Restrict` -> `func Restrict(rules []Rule) error`
-- `plan:internal/areaengine#areaFilter` -> `func areaFilter() []unix.SockFilter`
-- `plan:internal/areaengine#nativeAuditArch` -> `const nativeAuditArch = unix.AUDIT_ARCH_X86_64`
-- `plan:internal/areaengine#foreignSyscallBit` -> `const foreignSyscallBit = 0x40000000`
-- `plan:internal/areaengine_test#TestCheckKernel` -> `func TestCheckKernel(t *testing.T)`
+- `internal/areaengine#LandlockABI`
+- `internal/areaengine#CheckKernel`
+- `internal/areaengine#Restrict`
+- `internal/areaengine#areaFilter`
+- `internal/areaengine#nativeAuditArch`
+- `internal/areaengine#foreignSyscallBit`
+- `internal/areaengine_test#TestCheckKernel`
 
 **Extends:**
 - `internal/areaengine/doc.go`

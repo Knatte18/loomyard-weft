@@ -1,10 +1,10 @@
 # Card 5 — open-beneath
 
 **Create:**
-- `plan:internal/areaengine#OpenBeneath` -> `func OpenBeneath(root, rel string, flags int, mode uint32) (*os.File, error)`
-- `plan:internal/areaengine#DialBeneath` -> `func DialBeneath(root, rel string) (*net.UnixConn, error)`
-- `plan:internal/areaengine#ChdirBeneath` -> `func ChdirBeneath(root, rel string) error`
-- `plan:internal/areaengine_test#TestOpenBeneath` -> `func TestOpenBeneath(t *testing.T)`
+- `internal/areaengine#OpenBeneath`
+- `internal/areaengine#DialBeneath`
+- `internal/areaengine#ChdirBeneath`
+- `internal/areaengine_test#TestOpenBeneath`
 
 **Extends:**
 - `internal/areaengine/doc.go`

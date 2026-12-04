@@ -7,7 +7,7 @@
 - `plan:internal/areaengine#CheckLegacyTIOCSTI` -> `func CheckLegacyTIOCSTI(value string) error`
 
 **Edit:**
-- `plan:internal/areaengine_test#TestCheckKernel`
+- `internal/areaengine_test#TestCheckKernel`
 - `plan:internal/areaengine#supervisor.handle`
 - `plan:internal/areacli#Command`
 - `internal/reedcli#Command`

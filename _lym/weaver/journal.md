@@ -26,3 +26,20 @@ Reads:
 - `internal/areaengine/inside.go` lines 31-114: Proc, HostProc, Area, Self and ScopeHoldsProcess, which IsAreaHub extends.
 - `internal/areaengine/inside_test.go` lines 121-160: TestProcScopeHoldsProcess over recorded proc trees via prockit.
 - `internal/fabriclayout/hubpaths.go` lines 94-100: HubScratchDir, the Bolt checkout's `.lym`.
+
+## Batch 04-area-restrict, attempt 1
+
+Card 4's `Restrict` is built for linux amd64 and arm64 in `restrict_linux.go`, with the seccomp filter and its label assembler in `restrict_filter_linux.go`; other platforms get `restrict_other.go`, which answers `errors.ErrUnsupported`.
+`Restrict` fills the kernel's packed 12-byte `landlock_path_beneath_attr` by hand, since `unix.LandlockPathBeneathAttr` pads to 16 bytes.
+Card 5's `TestOpenBeneath` is deliberately not parallel: its chdir subtests change the process-global working directory.
+Card 6's `Env` appends five `GIT_CONFIG_*` entries (COUNT, KEY_0, VALUE_0, KEY_1, VALUE_1), not the three the card's test text says; `TestEnv` pins the five literals.
+`EnvRoots` fields are `RunDirectory`, `AreaRoot`, `GoBuildCache`, `GoModCache`, `HubAreaDirectory`, `GitHost`, `LymBinary`; card 11 fills them.
+`EngineConfigDir` has no tier0 test, since it needs a real inside process; the tier2 flow test (card 13) covers it.
+`internal/reedengine/lifecycle.go` is 1324 lines and its ratchet entry says so.
+Gates' cold fixers only reworded comments: a comment may not say "host" in fabric's sense, and comments break at sentence boundaries.
+
+Reads:
+- `internal/farmserve/sandbox_filter_linux.go`: installRunFilter and the label-resolving classic BPF assembler that areaengine's filter copies.
+- `internal/areaengine/ruleset.go` lines 14-60: The ABI 9 right constants, HandledAccess, accessDirectoryOnly and the Rule type that Restrict applies.
+- `internal/reedengine/lifecycle.go` lines 465-476: The tmux server spawn's environment scrub that calls StripSpawnIdentity.
+- `cmd/lym/filelength_test.go` lines 57: The ratchet entry for internal/reedengine/lifecycle.go.
