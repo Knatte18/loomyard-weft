@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -243,6 +243,52 @@
       "output": "",
       "at": "2026-12-04T12:17:01Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/gatecli-farm-shared-toolchain/_lym/landing/summary.md",
+      "at": "2026-12-04T12:18:18Z",
+      "started_at": "2026-12-04T12:17:01Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-04T12:17:35.873395093Z",
+          "end": "2026-12-04T12:17:35.873465044Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-04T12:18:17.638209877Z",
+          "end": "2026-12-04T12:18:17.638271542Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-04T12:17:36.488655964Z",
+          "end": "2026-12-04T12:17:36.488799763Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-04T12:17:36.559861704Z",
+          "end": "2026-12-04T12:18:03.41948445Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-04T12:18:03.884671728Z",
+          "end": "2026-12-04T12:18:16.945770104Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-04T12:18:17.740479629Z",
+          "end": "2026-12-04T12:18:17.740497482Z"
+        }
+      ]
     }
   ],
   "product": {
