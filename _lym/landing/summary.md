@@ -1,28 +1,35 @@
 # llmkit's self-test records Claude's skip instead of skipping a subtest
 
-Every full tier2 run on the farm fell back to the local machine after about 2.5 minutes on the farm.
-The farm's missing-program check treats a passing run as unproven when a test skipped with a reason saying a program is not on PATH.
-`TestClaude` in `internal/testkit/llmkit` produced such a skip on purpose:
-its `neither skips` case ran `llmkit.Claude` in an inner subtest with `PATH` set to an empty directory,
-and that subtest skipped with `LLMKIT_TEST_CLAUDE is unset and claude is not on PATH`.
-The check read that skip as `claude` missing from the farm and sent the tier back.
+`TestClaude/neither_skips/inner` in `internal/testkit/llmkit/llmkit_test.go` skipped on purpose,
+to show that `llmkit.Claude` skips when `claude` is not on `PATH`.
+The farm's missing-program skip check read that skip as a program the farm lacks and sent the whole run back to the local machine.
+A farm trace of a landing verify showed this: the skip of `TestClaude/neither_skips/inner` ("claude is not on PATH") was named as the cause of the fallback.
+llmkit is in every full tier2 run, so each such run paid for the farm attempt and then the local run.
 
-## What changed
+The self-test now records the skip and never provokes a real one.
 
 - `llmkit.Claude` takes a `testing.TB` instead of a `*testing.T`.
-  Every caller passes a `*testing.T`, so none changes.
-- `TestClaude` hands `Claude` a stand-in `testing.TB` that records the skip reason and ends `Claude`'s goroutine, as a real skip ends its test.
-  The test asserts the exact reason, and no skip event leaves the test.
+  Each caller outside llmkit passes the `t` of its own test, which a `*testing.T` satisfies.
+  No build of those callers was run here.
+- The test wraps the `testing.TB` in a `skipRecorder`, whose `Skipf` stores the formatted reason and ends the goroutine with `runtime.Goexit`, as a real skip does.
+  `Claude` runs in a goroutine of its own, so the recorded skip ends that goroutine and not the test.
+- `TestClaude` compares the recorded skip reason with the expected one, in place of the old `wantSkipped` flag,
+  so the test now also pins the reason text that names the override variable and `claude`.
 
 ## Design decisions
 
-- The fix is in the self-test, not in the missing-program check.
-  The check could have ignored a skip in a subtest whose parent passed,
-  but a parent passes whenever its subtests skip,
-  so that would also hide a real missing program, such as `claude` or `tmux`, in any table-driven test.
-  The check stays as it is, and a real skip from `llmkit.Claude` still reads as a missing program.
+The skip check itself is unchanged.
+It keeps flagging any real skip for a missing program, such as `claude` in a run that needs it.
+Teaching the check to ignore a skip under a passing parent would have made it trust test structure,
+and a real missing-program skip nested the same way would then have gone unnoticed.
+
+## To check by hand
+
+A full tier2 run on the farm with llmkit among its targets, to confirm it finishes there with no local re-run.
+A build of every package that calls `llmkit.Claude`, to confirm the `testing.TB` signature compiles at each call.
+Neither was run here.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** testkit
+**Blast radius:** llmkit
