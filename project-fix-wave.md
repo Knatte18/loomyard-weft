@@ -1,6 +1,6 @@
 # P5 Fixes: bug and enhancement notes bundled into darn tasks by package
 
-Rendered 2026-12-04 10:35 UTC; every age below is as of then.
+Rendered 2026-12-04 10:36 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`fix-wave`](design-fix-wave.md) · Age 2d · Owner `neve`
@@ -15,4 +15,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **gatecli farm tests share one started farm**<br>• Six farm tests cost ~425 s of tier2 test time | [`gatecli-farm-tests-cost`](design-gatecli-farm-tests-cost.md) | darn | landing · Finalize | neve | `A [1]` | 3h<br>3h | gate, farm, testkit |
+| T1 | **gatecli farm tests share one started farm**<br>• Six farm tests cost ~425 s of tier2 test time | [`gatecli-farm-tests-cost`](design-gatecli-farm-tests-cost.md) | darn | Friction-Reflect | neve | `A [1]` | 3h<br>3h | gate, farm, testkit |
