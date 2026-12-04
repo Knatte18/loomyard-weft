@@ -769,3 +769,4 @@
 {"time":"2026-12-04T12:12:53.76441294Z","id":"98c86778b3d9c572","machine":"neve","actor":"ly:orch","slug":"gatecli-farm-shared-toolchain","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-04T12:16:43.633193219Z","id":"1ed7463d45e6821b","machine":"neve","actor":"arbiter","slug":"gatecli-farm-shared-toolchain","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-04T12:16:43.665056815Z","id":"442bc41f7297e70f","machine":"neve","actor":"parent","slug":"gatecli-farm-shared-toolchain","kind":"settle","what":"driver hand-back at awaiting of Code-Bouncer: the arbiter handed the stop on","why":""}
+{"time":"2026-12-04T12:16:47.087556951Z","id":"952a9cf26a265dd1","machine":"neve","actor":"ly:DOBBY","slug":"gatecli-farm-shared-toolchain","kind":"halt","what":"read halt Code-Bouncer/20261204T121552.262570873Z-3 at Code-Bouncer: class review-escalation, settle orch","why":""}
