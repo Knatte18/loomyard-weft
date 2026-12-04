@@ -1,0 +1,22 @@
+status: OK
+head_sha: 88a4b13ee99319ed3f231745888e4ee27d7c20ef
+journal: |
+  Card 25 is committed and the card gate (also the batch gate) is green; it ran tier0 only.
+  README names `lym area deploy` in a non-claim, as D16 and the card word it; Stage 1 builds no such verb.
+  README adds one qualifier beyond the card: the "run lym and git only from a shell window of the hub's server" rule
+  excepts the `lym area` commands and attaching, which run from a host shell.
+  Left outside the card's targets, for a reviewer or the parent: in docs/research/README.md the entry for
+  sandboxing-options-2026-10-30 still says "the README warning is open", though README now carries the bypass-permissions
+  and Konsole warning, and the entries for landlock-area-2026-11-23 and sandbox-without-new-kernel-2026-11-23
+  still say the closed area is open (their reports' preambles are not card targets).
+  The batch 12 daemon-wakeups guard note still stands; the card gate skips that guard.
+reads:
+  - path: "README.md"
+    lines: "106-215"
+    holds: "Beyond the run, its closed-area subsection, and the Names at a glance table"
+  - path: "docs/overview.md"
+    holds: "package tree near internal/areaengine and internal/areacli, and the reed, slack and area bullets under Modules"
+  - path: "internal/areaengine/doc.go"
+    holds: "what the area is, its ruleset, restriction, supervisor verbs and bounds"
+  - path: "internal/areacli/doc.go"
+    holds: "what each lym area verb does and writes, the host refusal and the area attach"

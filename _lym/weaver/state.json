@@ -1348,6 +1348,30 @@
         "09add126fe74fbeaf8f97419e5916cbee2637d9f"
       ]
     },
+    "25": {
+      "slug": "area-docs",
+      "cards": [
+        "25-area-docs"
+      ],
+      "cardHashes": {
+        "25-area-docs": "2ccd9950fbdd7fc1e4e5208ae2f2be3e7e5b90510a9da3167df247348327d9f1"
+      },
+      "startSha": "09add126fe74fbeaf8f97419e5916cbee2637d9f",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T09:22:53Z",
+      "begunAt": "2026-12-04T09:22:53Z",
+      "endedAt": "2026-12-04T09:25:15Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "25-area-docs",
+        "status": "done",
+        "head_sha": "88a4b13ee99319ed3f231745888e4ee27d7c20ef"
+      },
+      "cardShas": [
+        "88a4b13ee99319ed3f231745888e4ee27d7c20ef"
+      ]
+    },
     "4": {
       "slug": "area-restrict",
       "cards": [
@@ -1613,6 +1637,16 @@
       "strandName": "ly:area-seccomp-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T09:18:25Z"
+    },
+    {
+      "batch": 25,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/25-area-docs-a1.yaml",
+      "strandGuid": "69c7fda69d94e5f15573870a28690397",
+      "strandName": "ly:area-seccomp-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T09:22:53Z"
     }
   ],
   "batchEnds": {
@@ -1628,9 +1662,10 @@
     "22": "eee5e1c325ce1fa77acd6b20676ae0faeec02ad3",
     "23": "af88c259d734702d912a8e5c4c334eeaa5d9e2bb",
     "24": "09add126fe74fbeaf8f97419e5916cbee2637d9f",
+    "25": "88a4b13ee99319ed3f231745888e4ee27d7c20ef",
     "4": "e2fdf3d665b9326f0d97ddc0b25fa3bf65fc83a2",
     "7": "9561854087a9275253cb06f7ea8e04c53c189d44",
     "9": "ddca7971c485b9174553140c95093160e2720519"
   },
-  "lastEnd": "09add126fe74fbeaf8f97419e5916cbee2637d9f"
+  "lastEnd": "88a4b13ee99319ed3f231745888e4ee27d7c20ef"
 }

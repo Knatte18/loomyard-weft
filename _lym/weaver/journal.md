@@ -348,3 +348,21 @@ The batch 12 daemon-wakeups guard note still stands; the card gate skips that gu
 Reads:
 - `internal/battenshed/land.go` lines 300-375: landProducer.deploy with the inside-area skip ahead of the push wait
 - `internal/battencli/land.go` lines 50-185: landDeps, the production wiring of the Land row's seams
+
+## Batch 25-area-docs, attempt 1
+
+Card 25 is committed and the card gate (also the batch gate) is green; it ran tier0 only.
+README names `lym area deploy` in a non-claim, as D16 and the card word it; Stage 1 builds no such verb.
+README adds one qualifier beyond the card: the "run lym and git only from a shell window of the hub's server" rule
+excepts the `lym area` commands and attaching, which run from a host shell.
+Left outside the card's targets, for a reviewer or the parent: in docs/research/README.md the entry for
+sandboxing-options-2026-10-30 still says "the README warning is open", though README now carries the bypass-permissions
+and Konsole warning, and the entries for landlock-area-2026-11-23 and sandbox-without-new-kernel-2026-11-23
+still say the closed area is open (their reports' preambles are not card targets).
+The batch 12 daemon-wakeups guard note still stands; the card gate skips that guard.
+
+Reads:
+- `README.md` lines 106-215: Beyond the run, its closed-area subsection, and the Names at a glance table
+- `docs/overview.md`: package tree near internal/areaengine and internal/areacli, and the reed, slack and area bullets under Modules
+- `internal/areaengine/doc.go`: what the area is, its ruleset, restriction, supervisor verbs and bounds
+- `internal/areacli/doc.go`: what each lym area verb does and writes, the host refusal and the area attach
