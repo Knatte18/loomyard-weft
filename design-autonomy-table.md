@@ -1,6 +1,6 @@
 # Autonomy levels off, halts and full decided by one settlement table, and triage cadence per beam
 
-`autonomy-table` · Task · feature, orch, dobby, config, reconcile, arbiter, loom, shed, cwd, board, reed, slack, batten, testkit, heddle, docs, pattern · running · Plan-Burler-Fix
+`autonomy-table` · Task · feature, orch, dobby, config, reconcile, arbiter, loom, shed, cwd, board, reed, slack, batten, testkit, heddle, docs, pattern · running · Plan-Bouncer
 
 Decision record: [Sketch](decision-autonomy-table.md)
 
