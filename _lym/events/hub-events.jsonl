@@ -473,3 +473,4 @@
 {"time":"2026-12-04T07:19:49.860952434Z","id":"5a82dfb089f0e024","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-timing","kind":"landing","what":"farm-dotnet-timing: landed as bad9a37a762b","why":""}
 {"time":"2026-12-04T07:20:11.350013632Z","id":"60f50b560484c62a","machine":"neve","actor":"ly:DOBBY","slug":"farm-rootmode-userns-test","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T07:23:27.017434959Z","id":"33d79515fd725568","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.tiers.tier2.parallel 4 → 8 in the default layer","why":"tier2 wall time is total work over -p=4 on a 12-thread machine; study 2026-12-04"}
+{"time":"2026-12-04T07:23:43.299392524Z","id":"d89899c33152dbf7","machine":"neve","actor":"ly:orch","handle":"T1","slug":"gatecli-farm-tests-cost","kind":"board-write","what":"created T1 gatecli-farm-tests-cost (task)","why":"full auto: tier2 speed, operator asked"}
