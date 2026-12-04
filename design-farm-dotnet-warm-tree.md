@@ -1,8 +1,6 @@
 # Farm keeps a warm .NET working tree per hub
 
-`farm-dotnet-warm-tree` · Task · enhancement, farm, dotnet
-
-Depends on: [`farm-dotnet-system-libs`](design-farm-dotnet-system-libs.md)
+`farm-dotnet-warm-tree` · Task · enhancement, farm, dotnet · starting · Worktree-Create
 
 ## Idea
 

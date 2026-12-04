@@ -222,12 +222,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-dotnet-system-libs"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Idea\n\nThe farm keeps one working tree per hub, with its `obj/` and `bin/` directories, so a .NET tier run builds incrementally instead of from scratch.\n\n## Why it is apart\n\n`farm-language-seam` split it off: it is a performance step independent of correctness,\nand it touches the run-directory lifecycle and the tree store, the riskiest farm code.\nThe seam has landed (`17b00ba3a`).\nMeasure a cold .NET tier run on the farm first, and build this only if the build time dominates.\n\n## Trial result (2026-12-03, farm-dotnet-live-trial)\n\nThe live trial (`docs/research/farm-dotnet-live-trial.md`) has landed, but no farm run ran a test, so no farm build time was measured.\nIt found two faults: `dotnet` does not start on the farm (`farm-dotnet-exec-denied`), and a `shared_build` tier never reaches the farm.\n`farm-host-silent-local` has since landed (`3a2f0a419`): a call that asks for the farm now prints why such a tier stays local,\nbut a shared build still does not run on the farm.\nThe trial's second warm run sent no packages and almost no tree, so the farm already kept both between runs;\nre-measure the build time once a .NET tier runs on the farm before building this.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-03T11:08:43Z",
       "revised": "2026-12-04T06:22:23Z",
       "released": "2026-12-03T18:23:23Z",
@@ -339,31 +338,6 @@
       "released": "2026-12-03T19:23:00Z",
       "profile": "solid",
       "project": "fix-wave"
-    },
-    {
-      "id": 2275,
-      "handle": "T8",
-      "slug": "farm-dotnet-system-libs",
-      "title": "Farm installs the system libraries .NET loads",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "dotnet",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03, farm-dotnet-timing on the lym-csharp hub)\n\nAfter the kept toolchains were opened to the run user, `dotnet` starts on Septim and fails one step later:\n`Failed to load /var/lib/lymfarm-dotnet/10.0.115/shared/Microsoft.NETCore.App/10.0.15/libcoreclr.so, error: libunwind-x86_64.so.8: cannot open shared object file`.\nThe farm's tier2 calls ended with exit 137 and no test run, and the gate's report read\n\"no failing test or error line was read from its output\", though the log held the cause.\n`gate.farm.packages` holds the template's `gcc, git, tmux, jq`, none of the system libraries the .NET runtime loads.\n\n## Idea\n\n- When the farm provisions a .NET toolchain, it also installs the system libraries the .NET runtime needs on Linux,\n  such as `libunwind8` and `libicu`, as it installs `gate.farm.packages`.\n- A farm tier run that ends with no test read names the log's last error line in the gate's report.\n",
-      "status": "done",
-      "created": "2026-12-04T06:22:20Z",
-      "revised": "2026-12-04T06:22:20Z",
-      "released": "2026-12-04T06:22:22Z",
-      "profile": "solid",
-      "project": "farm-dotnet-proof"
     },
     {
       "id": 2277,
