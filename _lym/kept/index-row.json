@@ -1,0 +1,17 @@
+{
+  "slug": "farm-rootmode-dotnet-test",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "74958fc9dff2b23d0c78cd8d149a67006b242dc3",
+  "landing_time": "2026-12-04T06:57:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
