@@ -605,3 +605,4 @@
 {"time":"2026-12-04T09:04:33.690538571Z","id":"7bd1d38f15dd7b29","machine":"neve","actor":"ly:DOBBY","slug":"gatecli-farm-tests-cost","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T09:05:28.862216651Z","id":"4342d62ccf037937","machine":"neve","actor":"operator","handle":"T15","slug":"farm-only-test-failures","kind":"board-write","what":"removed T15 farm-only-test-failures","why":""}
 {"time":"2026-12-04T09:05:29.921297087Z","id":"67bcf0d5a3d56f74","machine":"neve","actor":"ly:DOBBY","slug":"farm-only-test-failures","kind":"landing","what":"farm-only-test-failures: landed as 4ae167dc7a6b","why":""}
+{"time":"2026-12-04T09:07:15.925852419Z","id":"ea265e3ed4a9333b","machine":"neve","actor":"ly:orch","slug":"gatecli-farm-tests-cost","kind":"settle","what":"decision add: Measurement calls","why":"The entry asks for a before and after measurement on the same machine; three calls of one package keep the load on Neve small."}
