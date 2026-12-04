@@ -1,0 +1,16 @@
+{
+  "slug": "farm-test-apt-lock-denied",
+  "handle": "T7",
+  "title": "Farm dotnet tests fail: test farm cannot install libicu-dev, apt lock denied",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "17db0a45032c6ad213b1ae10c36c7afad3f74d60",
+  "landing_time": "2026-12-04T11:15:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
