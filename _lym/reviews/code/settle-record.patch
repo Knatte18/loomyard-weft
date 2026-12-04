@@ -1,0 +1,298 @@
+diff --git a/internal/farmserve/apt_integration_linux_test.go b/internal/farmserve/apt_integration_linux_test.go
+index 77bf460f3..0928ba728 100644
+--- a/internal/farmserve/apt_integration_linux_test.go
++++ b/internal/farmserve/apt_integration_linux_test.go
+@@ -1,5 +1,5 @@
+-// apt_integration_linux_test.go holds the stand-in for apt-get, which answers apt-get's recordings,
+-// and the tests of the installer and of a farm server's install that run against it.
++// apt_integration_linux_test.go holds the tests of the installer and of a farm server's install.
++// They run against the stand-in for apt-get that answers apt-get's recordings.
+ // It also holds the contract test that runs the real apt-get and compares its answers with their recordings.
+ 
+ package farmserve
+@@ -28,61 +28,16 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// aptRecordingsDir holds apt-get's recorded answers, a directory each.
+-const aptRecordingsDir = "testdata/apt-get"
+-
+ // dpkgStatusRecording is Neve's dpkg status, cut so that it lacks jq.
+ const dpkgStatusRecording = "testdata/dpkg/neve-status"
+ 
+-// standInScript answers each run of apt-get with the next recorded answer of its kind, an update or an install.
+-// The last answer of a kind answers every later run of it.
+-// It logs each run's arguments and DEBIAN_FRONTEND, a bar between them.
+-// @DIR@ is the stand-in's own directory.
+-const standInScript = `#!/bin/sh
+-dir='@DIR@'
+-printf '%s|%s\n' "$*" "$DEBIAN_FRONTEND" >>"$dir/log"
+-case "$1" in update) kind=update ;; *) kind=install ;; esac
+-n=$(cat "$dir/$kind.count" 2>/dev/null || echo 0)
+-n=$((n + 1))
+-echo "$n" >"$dir/$kind.count"
+-answer=$(sed -n "${n}p" "$dir/$kind.answers")
+-[ -n "$answer" ] || answer=$(tail -n 1 "$dir/$kind.answers")
+-cat "$answer/stdout"
+-cat "$answer/stderr" >&2
+-exit "$(cat "$answer/exit")"
+-`
+-
+-// The log lines of an update and of the install of jq, as the stand-in writes them.
++// The log lines of an update and of the install of jq, as the stand-in for apt-get writes them.
+ const (
+ 	updateRun     = "update|noninteractive"
+ 	installJqRun  = "-o DPkg::Lock::Timeout=300 install -y --no-install-recommends jq|noninteractive"
+ 	heldLockCause = "E: Could not get lock"
+ )
+ 
+-// aptStandIn writes a stand-in for apt-get that answers updates with the recordings updates names, in order.
+-// It answers installs with those installs names.
+-// It returns the stand-in's program and the log of its runs.
+-func aptStandIn(t *testing.T, updates, installs []string) (program, log string) {
+-	t.Helper()
+-	dir := t.TempDir()
+-	answers := func(names []string) []byte {
+-		var lines []string
+-		for _, name := range names {
+-			path, err := filepath.Abs(filepath.Join(aptRecordingsDir, name))
+-			if err != nil {
+-				t.Fatal(err)
+-			}
+-			lines = append(lines, path+"\n")
+-		}
+-		return []byte(strings.Join(lines, ""))
+-	}
+-	mustDo(t, os.WriteFile(filepath.Join(dir, "update.answers"), answers(updates), 0o600))
+-	mustDo(t, os.WriteFile(filepath.Join(dir, "install.answers"), answers(installs), 0o600))
+-	program = filepath.Join(dir, "apt-get")
+-	mustDo(t, os.WriteFile(program, []byte(strings.ReplaceAll(standInScript, "@DIR@", dir)), 0o755))
+-	return program, filepath.Join(dir, "log")
+-}
+-
+ // runsOf returns the lines of the stand-in's log, or none when nothing ran.
+ func runsOf(t *testing.T, log string) []string {
+ 	t.Helper()
+@@ -144,7 +99,7 @@ func TestInstallerWaitsOutAHeldLock(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			program, log := aptStandIn(t, tt.updates, tt.installs)
++			program, log := farmkit.AptStandIn(t, tt.updates, tt.installs)
+ 			clock := &steppedClock{}
+ 			installer := &installer{program: program, after: clock.after, now: clock.now}
+ 
+@@ -166,7 +121,7 @@ func TestInstallerWaitsOutAHeldLock(t *testing.T) {
+ func TestInstallerStopsWaitingOutALockWhenItsContextEnds(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	program, log := aptStandIn(t, []string{"held-update"}, []string{"install"})
++	program, log := farmkit.AptStandIn(t, []string{"held-update"}, []string{"install"})
+ 	ctx, cancel := context.WithCancel(context.Background())
+ 	defer cancel()
+ 	// The wait starts once the first update has run; the context ends then, and the wait itself never fires.
+@@ -219,7 +174,7 @@ func TestProvisionInstallsTheLanguagesPackagesAndRefusesAToolStillBelowTheFloor(
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			program, _ := aptStandIn(t, []string{"update"}, []string{"install"})
++			program, _ := farmkit.AptStandIn(t, []string{"update"}, []string{"install"})
+ 			if tt.noPackageTool {
+ 				program = ""
+ 			}
+@@ -266,7 +221,7 @@ func TestProvisionInstallsAMissingPackageBeforeAnyGrant(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			program, log := aptStandIn(t, []string{"update"}, tt.installs)
++			program, log := farmkit.AptStandIn(t, []string{"update"}, tt.installs)
+ 			serve := func(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
+ 				return lymbin.StartFarm(tb, append(argv, "-test-apt-get", program, "-test-dpkg-status", dpkgStatus), stdin, stderr)
+ 			}
+@@ -375,7 +330,7 @@ func TestAptGetContract(t *testing.T) {
+ func recordedAnswer(t *testing.T, name string) aptAnswer {
+ 	t.Helper()
+ 	read := func(file string) string {
+-		data, err := os.ReadFile(filepath.Join(aptRecordingsDir, name, file))
++		data, err := os.ReadFile(filepath.Join(farmkit.AptRecordingsDir(t), name, file))
+ 		if err != nil {
+ 			t.Fatal(err)
+ 		}
+diff --git a/internal/farmserve/connection_integration_linux_test.go b/internal/farmserve/connection_integration_linux_test.go
+index 89bdf1887..44ec62f9c 100644
+--- a/internal/farmserve/connection_integration_linux_test.go
++++ b/internal/farmserve/connection_integration_linux_test.go
+@@ -11,13 +11,14 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+ func TestALeaseThatWaitsForAFailedProvisionIsRefusedWithItsCause(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	program, _ := aptStandIn(t, []string{"held-update"}, []string{"install"})
++	program, _ := farmkit.AptStandIn(t, []string{"held-update"}, []string{"install"})
+ 	dpkgStatus, err := filepath.Abs(dpkgStatusRecording)
+ 	if err != nil {
+ 		t.Fatal(err)
+diff --git a/internal/farmserve/provision_test.go b/internal/farmserve/provision_test.go
+index b0fabe96c..da6840fbc 100644
+--- a/internal/farmserve/provision_test.go
++++ b/internal/farmserve/provision_test.go
+@@ -15,15 +15,13 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmserve"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+ // dpkgRecording is Neve's dpkg status, cut to gcc, git and tmux installed and one package with config files alone.
+ const dpkgRecording = "testdata/dpkg/neve-status"
+ 
+-// aptRecordings holds apt-get's recorded answers, a directory each.
+-const aptRecordings = "testdata/apt-get"
+-
+ func TestPackagesToInstall(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -168,11 +166,12 @@ func TestAptReaders(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.answer, func(t *testing.T) {
+ 			t.Parallel()
+-			stdout, err := os.ReadFile(filepath.Join(aptRecordings, tt.answer, "stdout"))
++			recording := filepath.Join(farmkit.AptRecordingsDir(t), tt.answer)
++			stdout, err := os.ReadFile(filepath.Join(recording, "stdout"))
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+-			stderr, err := os.ReadFile(filepath.Join(aptRecordings, tt.answer, "stderr"))
++			stderr, err := os.ReadFile(filepath.Join(recording, "stderr"))
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+diff --git a/internal/gatecli/farmdotnetrootmode_integration_linux_test.go b/internal/gatecli/farmdotnetrootmode_integration_linux_test.go
+index 195fa9e08..31057585a 100644
+--- a/internal/gatecli/farmdotnetrootmode_integration_linux_test.go
++++ b/internal/gatecli/farmdotnetrootmode_integration_linux_test.go
+@@ -20,12 +20,15 @@ import (
+ 
+ // startRootFarm pairs, starts the farm server in its root mode and waits until the listener holds it.
+ // The server's RAM root is the farm's own path, in the server's mount namespace.
++// The server installs packages with the stand-in for apt-get, which answers the recorded update and install:
++// its root holds no capability over the host's dpkg lock, so the host's apt-get could not install a package it lacks.
+ // Once the test failed it logs the server's log.
+ func (r *farmRig) startRootFarm(t *testing.T) {
+ 	t.Helper()
+ 	r.port = r.pair(t)
+ 	pairing, stderr := r.serverInput(t, r.farm, r.port)
+-	argv := append([]string{r.farm, "serve", "-test-backoff", farmTestWait}, farmkit.ProbeFlags(t)...)
++	aptGet, _ := farmkit.AptStandIn(t, []string{"update"}, []string{"install"})
++	argv := append([]string{r.farm, "serve", "-test-backoff", farmTestWait, "-test-apt-get", aptGet}, farmkit.ProbeFlags(t)...)
+ 	r.server = lymbin.StartRootFarm(t, argv, pairing, stderr)
+ 	r.ramRoot = lymdirs.FarmRAMRootDir
+ 	logPath := filepath.Join("/proc", strconv.Itoa(r.server.Process.Pid), "root", r.ramRoot, lymdirs.FarmLogName)
+@@ -55,6 +58,7 @@ func skipUnderHardCoreLimitBelowOne(t *testing.T) {
+ 
+ // TestFarmRunOfADotnetFixtureOnARootModeFarmUnderUmask077PassesItsTests runs the fixture's tier.
+ // The farm is a root-mode farm started under umask 077.
++// The farm provisions with a stand-in for apt-get, so the run finds only the libraries the machine holds.
+ // The farm runs the tier's commands as its run user, which has a uid other than its own.
+ // A toolchain it keeps with modes the umask closed fails the run.
+ // The farm process keeps the umask of the test process that starts it, so the umask belongs to the process.
+diff --git a/internal/testkit/farmkit/apt.go b/internal/testkit/farmkit/apt.go
+new file mode 100644
+index 000000000..7e4a6798b
+--- /dev/null
++++ b/internal/testkit/farmkit/apt.go
+@@ -0,0 +1,75 @@
++// apt.go hands tests the directory of apt-get's recorded answers and a stand-in for apt-get that answers with them.
++// A farm server under test installs packages with the stand-in.
++
++package farmkit
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/scankit"
++)
++
++// aptRecordingsDir holds apt-get's recorded answers, a directory each, module-relative.
++// The SOURCES.md beside them names their source.
++const aptRecordingsDir = "internal/farmserve/testdata/apt-get"
++
++// aptStandInScript answers each run of apt-get with the next recorded answer of its kind, an update or an install.
++// The last answer of a kind answers every later run of it.
++// It logs each run's arguments and DEBIAN_FRONTEND, a bar between them.
++// @DIR@ is the stand-in's own directory.
++const aptStandInScript = `#!/bin/sh
++dir='@DIR@'
++printf '%s|%s\n' "$*" "$DEBIAN_FRONTEND" >>"$dir/log"
++case "$1" in update) kind=update ;; *) kind=install ;; esac
++n=$(cat "$dir/$kind.count" 2>/dev/null || echo 0)
++n=$((n + 1))
++echo "$n" >"$dir/$kind.count"
++answer=$(sed -n "${n}p" "$dir/$kind.answers")
++[ -n "$answer" ] || answer=$(tail -n 1 "$dir/$kind.answers")
++cat "$answer/stdout"
++cat "$answer/stderr" >&2
++exit "$(cat "$answer/exit")"
++`
++
++// AptRecordingsDir returns the absolute path of the directory of apt-get's recorded answers.
++// It holds a directory per answer, with the files "stdout", "stderr" and "exit".
++func AptRecordingsDir(t testing.TB) string {
++	t.Helper()
++	root, err := scankit.ModuleRoot()
++	if err != nil {
++		t.Fatalf("farmkit: %v", err)
++	}
++	return filepath.Join(root, filepath.FromSlash(aptRecordingsDir))
++}
++
++// AptStandIn writes a stand-in for apt-get that answers updates with the recorded answers updates names, in order.
++// It answers installs with those installs names.
++// A recorded answer is named by its directory, such as "update", "install" or "held-install".
++// It returns the stand-in's program and the log of its runs, a line per run, which exists once the program has run.
++// The program and its files belong to the test's user alone.
++// A farm server reaches them when it runs as that user, or as root of a user namespace that maps root to that user.
++func AptStandIn(t testing.TB, updates, installs []string) (program, log string) {
++	t.Helper()
++	recordings := AptRecordingsDir(t)
++	dir := t.TempDir()
++	answers := func(names []string) []byte {
++		var lines strings.Builder
++		for _, name := range names {
++			lines.WriteString(filepath.Join(recordings, name) + "\n")
++		}
++		return []byte(lines.String())
++	}
++	for name, content := range map[string][]byte{"update.answers": answers(updates), "install.answers": answers(installs)} {
++		if err := os.WriteFile(filepath.Join(dir, name), content, 0o600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	program = filepath.Join(dir, "apt-get")
++	if err := os.WriteFile(program, []byte(strings.ReplaceAll(aptStandInScript, "@DIR@", dir)), 0o700); err != nil {
++		t.Fatal(err)
++	}
++	return program, filepath.Join(dir, "log")
++}
+diff --git a/internal/testkit/farmkit/farmkit.go b/internal/testkit/farmkit/farmkit.go
+index f839ebb0f..028f748f6 100644
+--- a/internal/testkit/farmkit/farmkit.go
++++ b/internal/testkit/farmkit/farmkit.go
+@@ -2,6 +2,7 @@
+ // The listener is the real one.
+ // The server is the built binary the test hands it, started by the function the test hands it.
+ // The kit also hands tests the recordings of the files the server's start probes read.
++// It hands them apt-get's recorded answers and a stand-in for apt-get that answers with those.
+ package farmkit
+ 
+ import (
