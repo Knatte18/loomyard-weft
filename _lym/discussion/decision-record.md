@@ -26,6 +26,12 @@ re-measure the build time once a .NET tier runs on the farm before building this
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): Measurement calls
+
+Decision: (a): three calls, one at a time, foreground, --host on each, from lym-csharp's dotnet directory on Neve: tier2 --host farm cold, tier2 --host farm warm on the same tree, tier2 --host local. Read restore, build and test time from the run logs. The calls only read that checkout: no edit, commit or board write there. Build the warm tree only if build dominates the farm wall; otherwise write the stop report with the figures.
+
+Rationale: The body's condition needs the measurement, and the system-libs fix that makes a farm .NET run possible has just landed.
+
 ## Constraints
 
 ## Auto-mode assumptions
