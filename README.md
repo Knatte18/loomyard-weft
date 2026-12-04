@@ -33,7 +33,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Farm sends every package the test projects restore** | [`farm-nuget-test-restore`](design-farm-nuget-test-restore.md) | darn | Darn-Write | neve | `A [1]` | 16m<br>16m | farm, dotnet |
-| T5 | **The gate reads NU1301 as a restore failure, not a shortage** | [`nu1301-not-shortage`](design-nu1301-not-shortage.md) | darn | Darn-Write | neve | `A [1]` | 16m<br>16m | gate, dotnet |
+| T5 | **The gate reads NU1301 as a restore failure, not a shortage** | [`nu1301-not-shortage`](design-nu1301-not-shortage.md) | darn | Code-Bouncer | neve | `A [1]` | 16m<br>16m | gate, dotnet |
 | T9 | **A shared_build tier runs on the farm** | [`farm-shared-build-tier`](design-farm-shared-build-tier.md) | darn · solid | Darn-Write | neve | `A [1]` | 14h<br>14h | gate, farm |
 
 ### Ready (1)
@@ -50,7 +50,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Waiting runs pre-verify their landing on the farm** | [`landing-farm-preverify`](design-landing-farm-preverify.md) | darn · solid | Darn-Write | neve |  | 13h<br>1h | landing, farm, gate |
+| T21 | **Waiting runs pre-verify their landing on the farm** | [`landing-farm-preverify`](design-landing-farm-preverify.md) | darn · solid | Darn-Write | neve | `B [2]` | 13h<br>1h | landing, farm, gate |
 
 ### Ready (1)
 
@@ -72,7 +72,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **Stage 1 of the closed area: supervisor, Landlock ABI 9 ruleset and socket grants, attach client and the in-area engines, token and relay** | [`area-seccomp-core`](design-area-seccomp-core.md)<br>[Sketch](decision-area-seccomp-core.md) | tapestry · solid | Weave · Weaver | neve | `A [1]` | 7d<br>14h | reed, shuttle, claude, codex, creel, dobby, slack, process, cwd, git, cli, docs, pattern, batten |
+| T14 | **Stage 1 of the closed area: supervisor, Landlock ABI 9 ruleset and socket grants, attach client and the in-area engines, token and relay** | [`area-seccomp-core`](design-area-seccomp-core.md)<br>[Sketch](decision-area-seccomp-core.md) | tapestry · solid | Weave · Weaver | neve | `B [2]` | 7d<br>14h | reed, shuttle, claude, codex, creel, dobby, slack, process, cwd, git, cli, docs, pattern, batten |
 
 ### Draft (2)
 
