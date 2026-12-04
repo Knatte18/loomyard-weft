@@ -306,7 +306,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, farm-nuget-test-restore Code-Bouncer round 1, F3)\n\n`farm-nuget-test-restore` changed which packages the hub sends a farm .NET run, so test projects restore offline.\nIts proof, a tier2 `--host farm` run on lym-csharp that restores offline and passes, needs the fixed hub binary in production, which a run cannot provide.\n\n## Idea\n\nOnce production carries the fix, run tier2 `--host farm` on lym-csharp.\nCheck that it restores offline, `Microsoft.TestPlatform.ObjectModel` 17.12.0 included, and passes as a local run does.\nRecord the run in a report, and fix whatever package the hub still leaves out.\n",
-      "status": "running · Preflight",
+      "status": "running · Record-Write",
       "created": "2026-12-04T09:23:33Z",
       "revised": "2026-12-04T09:23:33Z",
       "released": "2026-12-04T11:11:58Z",
