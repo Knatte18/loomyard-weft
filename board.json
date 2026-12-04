@@ -283,7 +283,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, gatecli-farm-tests-cost Code-Bouncer round 1, F1)\n\n`gatecli-farm-tests-cost` merged the farm flows of `internal/gatecli` onto one live farm, so the module fetch runs once per package.\nThe tests that keep a farm of their own (life cycle, authentication, stalled client, farm status, .NET) each still pay the toolchain send and a cold build.\n`internal/gatecli/farmrun_integration_linux_test.go` notes that a second server on the first server's test root would sweep the Go distribution that server is still unpacking.\n\n## Idea\n\nLet the farm servers one test binary starts share one toolchain and build store, made once per binary, with a farmserve guarantee that one server never sweeps a distribution another is unpacking.\nMeasure the own-farm tests before and after in one whole tier2 run of `./internal/gatecli` each.\n",
-      "status": "starting · Open-IDE",
+      "status": "running · Drift-Baseline",
       "created": "2026-12-04T09:54:54Z",
       "revised": "2026-12-04T11:00:12Z",
       "released": "2026-12-04T09:54:55Z"
