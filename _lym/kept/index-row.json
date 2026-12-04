@@ -1,0 +1,16 @@
+{
+  "slug": "pacing-front-load-window",
+  "handle": "T20",
+  "title": "Admission spends a five-hour window from its start",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6b4f13be99f9a030bbbf183619713ae6b58ab37a",
+  "landing_time": "2026-12-03T20:02:06Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
