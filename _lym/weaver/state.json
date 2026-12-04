@@ -1,7 +1,7 @@
 {
   "runGuid": "e030995b3772f9b8dc1d9bbd600ff300",
   "planRecordsCommit": "c234d8c6422ef1273c768d48c23892bbe958bb18",
-  "planFingerprint": "b42a3b5b84319d6f096fcff7316b6c3f0c795c75604f7d0851615211b64827f7",
+  "planFingerprint": "e88d19af35b40a164781882db7d4b6a1284fc8f3100ed56e4f7cb7f08e67825b",
   "planFileHashes": {
     "00-overview.md": "35f0275c3139527e6c8793af88976d87afcbc5a42b3944ef9c91801baed3bf8d",
     "01-lymtemp-area-root.md": "087fa2239fd707e4fc2739df6cdda5e2a63ecd9f33d14962579c1add13fbe2eb",
@@ -24,7 +24,7 @@
     "18-spawn-site-refusals.md": "0db823281ceadab533f904409b3639e3748e9023e4c582f1080082d179e360d8",
     "19-claude-area-config.md": "dd6a096dc7dfe10cffe959311eac4ca6a33ebdc5c5af6a0a97627e573e7e8bbe",
     "20-codex-area-home.md": "257c56ae67eec0799d3759867ba450342dc0024de3afe5a6ad3eeac93c2ed5f7",
-    "21-area-github-token.md": "896dfeeb2030de36ae012e9cc95766e867d7a18ad9a21a529ef9f162d48434b9",
+    "21-area-github-token.md": "383f22c617f15fa6eb14b1423e753217b8ac86d898f6104e99fda4c869843c1c",
     "22-area-slack-records.md": "c83ad64e2a643bb796b87331b58796d7c130e7a6f8aa1d817e6a853bd4731d47",
     "23-area-slack-relay.md": "f6f088056e3ac155bd576d7cf21e75bb6b71a14eb9f896db5c923b7bae34b0f0",
     "24-land-deploy-skip.md": "776fdea2bcdfb64a34d07e3235c8f2fcff390902c63f585f12d4d252c0b9b79f",
@@ -671,7 +671,7 @@
         "22-area-slack-records"
       ],
       "profile": "dag",
-      "estimate": 281442,
+      "estimate": 281478,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -687,16 +687,16 @@
         },
         "position": 13,
         "startup": 78600,
-        "read_union": 48744,
+        "read_union": 48780,
         "cards": [
           {
             "card": 22,
             "card_text": 1332,
             "reads": {
               "file:internal/configengine/doc.go": 1548,
-              "file:internal/creelcli/doc.go": 972,
+              "file:internal/creelcli/doc.go": 984,
               "file:internal/creelengine/doc.go": 5076,
-              "file:internal/hubgeom/doc.go": 1464,
+              "file:internal/hubgeom/doc.go": 1488,
               "file:internal/slackcli/doc.go": 600,
               "file:internal/slackengine/doc.go": 744,
               "file:pattern/PATTERN-cli-cobra.md": 1008,
@@ -730,7 +730,7 @@
         "23-area-slack-relay"
       ],
       "profile": "dag",
-      "estimate": 256918,
+      "estimate": 256930,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -746,7 +746,7 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 39424,
+        "read_union": 39436,
         "cards": [
           {
             "card": 23,
@@ -755,7 +755,7 @@
               "file:internal/areacli/doc.go": 600,
               "file:internal/areaengine/doc.go": 984,
               "file:internal/beamcli/doc.go": 3288,
-              "file:internal/creelcli/doc.go": 972,
+              "file:internal/creelcli/doc.go": 984,
               "file:internal/orchengine/doc.go": 3204,
               "file:internal/slackcli/doc.go": 600,
               "file:internal/slackengine/doc.go": 744,
@@ -1187,6 +1187,35 @@
         "434cd93e96e7cfdb94885630bfb0bdefb47a2001"
       ]
     },
+    "21": {
+      "slug": "area-github-token",
+      "cards": [
+        "21-area-github-token"
+      ],
+      "cardHashes": {
+        "21-area-github-token": "383f22c617f15fa6eb14b1423e753217b8ac86d898f6104e99fda4c869843c1c"
+      },
+      "startSha": "52733f5e7f87a954a92f50ff0c0f15fce512254a",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T08:37:20Z",
+      "begunAt": "2026-12-04T08:37:20Z",
+      "endedAt": "2026-12-04T08:42:48Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "21-area-github-token",
+        "status": "done",
+        "head_sha": "8246557a32e4b95c996fd7aa81b3b31bba53b045",
+        "deviations": [
+          "internal/areacli/gitcredential.go",
+          "internal/githubclient/areatoken.go",
+          "internal/githubclient/token.go"
+        ]
+      },
+      "cardShas": [
+        "8246557a32e4b95c996fd7aa81b3b31bba53b045"
+      ]
+    },
     "4": {
       "slug": "area-restrict",
       "cards": [
@@ -1412,6 +1441,16 @@
       "strandName": "ly:area-seccomp-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T08:19:31Z"
+    },
+    {
+      "batch": 21,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/21-area-github-token-a1.yaml",
+      "strandGuid": "736d8884496da47c17b0ded9d482ec88",
+      "strandName": "ly:area-seccomp-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T08:37:20Z"
     }
   ],
   "batchEnds": {
@@ -1423,9 +1462,10 @@
     "17": "709fa51144b59ec4c3800e74077ffb767805758f",
     "18": "52733f5e7f87a954a92f50ff0c0f15fce512254a",
     "2": "434cd93e96e7cfdb94885630bfb0bdefb47a2001",
+    "21": "8246557a32e4b95c996fd7aa81b3b31bba53b045",
     "4": "e2fdf3d665b9326f0d97ddc0b25fa3bf65fc83a2",
     "7": "9561854087a9275253cb06f7ea8e04c53c189d44",
     "9": "ddca7971c485b9174553140c95093160e2720519"
   },
-  "lastEnd": "52733f5e7f87a954a92f50ff0c0f15fce512254a"
+  "lastEnd": "8246557a32e4b95c996fd7aa81b3b31bba53b045"
 }

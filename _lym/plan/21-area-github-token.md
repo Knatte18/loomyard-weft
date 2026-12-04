@@ -1,9 +1,9 @@
 # Card 21 — area-github-token
 
 **Create:**
-- `plan:internal/githubclient#areaTokenFile` -> `var areaTokenFile string`
-- `plan:internal/githubclient#InstallAreaToken` -> `func InstallAreaToken(path string)`
-- `plan:internal/areacli#gitCredentialCmd` -> `func gitCredentialCmd() *cobra.Command`
+- `internal/githubclient#areaTokenFile`
+- `internal/githubclient#InstallAreaToken`
+- `internal/areacli#gitCredentialCmd`
 
 **Edit:**
 - `internal/githubclient#resolveToken`

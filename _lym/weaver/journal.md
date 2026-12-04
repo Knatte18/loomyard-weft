@@ -258,3 +258,23 @@ Reads:
 - `internal/shuttleengine/codexengine/codexengine.go` lines 360-425: Codex.homes and readyHome
 - `internal/areaengine/ruleset.go` lines 60-140: Geometry and Ruleset, the paths an area grants
 - `internal/areacli/area_llm_test.go`: TestAreaEngineSessions and its login variables
+
+## Batch 21-area-github-token, attempt 1
+
+Card 21 is committed and the card gate (also the batch gate) is green. A filtered cmd/lym tier0 run of the test-only-code,
+gh, pull-request, tier-purity, registration, file-length, spawn-observability, removed-verbs and pre-run tests passed.
+The new TestArea subtest GitInTheAreaTakesTheAreasTokenAlone only compiles (go vet); TestArea has still never run.
+It stops and starts the area so the ruleset grants a ~/.gitconfig it writes with a host credential helper.
+One export the card did not name: githubclient.ReadAreaToken(path), in the new file areatoken.go with InstallAreaToken,
+so resolveToken and `lym area git-credential` share one reader and token resolution stays in githubclient.
+The new tokenSource sourceAreaFile takes the transport's cache-source path on a 401: it re-reads the file and replays once.
+A process inside derives the token path from HOME, since the area environment drops XDG_CONFIG_HOME:
+a host with XDG_CONFIG_HOME elsewhere would look under $HOME/.config (same limit as XDG_STATE_HOME, batch 15).
+The gate's cold fixer only rewrapped comments.
+The batch 12 daemon-wakeups guard note still stands; that guard was not run here.
+
+Reads:
+- `internal/githubclient/areatoken.go`: InstallAreaToken, ReadAreaToken and the error matching ErrTokenUnresolvable
+- `internal/areacli/gitcredential.go`: the hidden git-credential verb and its protocol/host filter
+- `cmd/lym/main.go` lines 144-175: installAreaSeams: the area token file and the memory capper
+- `internal/areaengine/env.go` lines 47-112: the GIT_CONFIG_* entries that name the credential helper
