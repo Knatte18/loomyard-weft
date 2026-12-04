@@ -1,0 +1,16 @@
+{
+  "slug": "farm-dotnet-warm-tree",
+  "handle": "T7",
+  "title": "Farm keeps a warm .NET working tree per hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a13411626278fa2fd3fee84ea85abc602e822ff4",
+  "landing_time": "2026-12-04T08:34:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
