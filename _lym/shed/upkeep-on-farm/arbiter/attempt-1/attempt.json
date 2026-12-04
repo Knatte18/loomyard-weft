@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-04T11:33:35.218695188+01:00",
+  "deadline": "2026-12-04T12:03:35.218695188+01:00",
+  "strand_guid": "63d2902888b590ab3439c4433060a094",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/upkeep-on-farm/_lym/shed/upkeep-on-farm/drive-reports/drive-envelope-20261204-113334-05fe.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/upkeep-on-farm/_lym/shed/upkeep-on-farm/drive-reports/drive-report-20261204-113334-fef0.md",
+  "snapshot": {
+    "head": "e50839342fe7471ce332f4b679bfc2bbbdf54400",
+    "branch": "upkeep-on-farm",
+    "dirty": {}
+  }
+}
