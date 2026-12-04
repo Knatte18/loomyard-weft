@@ -662,3 +662,4 @@
 {"time":"2026-12-04T09:55:02.018414036Z","id":"67f37a0d2513f1c6","machine":"neve","actor":"ly:orch","slug":"gatecli-farm-shared-toolchain","kind":"slack-post","what":"[operator] released gatecli-farm-shared-toolchain: test farm servers in gatecli share one toolchain per test binary","why":""}
 {"time":"2026-12-04T10:01:00.365293508Z","id":"15a4b43c42fe445b","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-on-path","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T10:01:46.448989299Z","id":"00784e60634e48b3","machine":"neve","actor":"operator","kind":"board-write","what":"changed T5 farm-build-once-per-call: depends_on; removed T9 farm-shared-build-tier","why":""}
+{"time":"2026-12-04T10:01:47.151300369Z","id":"6a5fd7ef66b721e7","machine":"neve","actor":"ly:DOBBY","slug":"farm-shared-build-tier","kind":"landing","what":"farm-shared-build-tier: landed as a127d1b6475c","why":""}
