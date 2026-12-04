@@ -1,41 +1,40 @@
-# Send the lowest version each NuGet dependency admits to a farm run
+# farmlisten: send the lowest version each NuGet dependency admits
 
-A .NET test run on a farm restored the source projects of a solution without lock files but failed on its three test projects.
-Each failed with `NU1301`, the feed being out of reach.
-The hub had sent every package the test projects' `project.assets.json` files list as libraries, 13 in all.
-The run record's `sent_dependencies` shows all 13.
+A .NET run on the farm restores offline from the packages the hub sends.
+Its test projects failed that restore with `NU1301`, because a package they need was not among those sent.
 
-NuGet's resolver reads more than the versions it picks.
-For each dependency range it reads the lowest version the range admits, even when a higher version wins elsewhere in the graph.
-`Microsoft.Testing.Extensions.VSTestBridge` 1.5.3 depends on `Microsoft.TestPlatform.ObjectModel` 17.12.0,
-while `Microsoft.TestPlatform.TestHost` 17.14.1 pins 17.14.1, which wins.
-The restore on this machine fetched 17.12.0 into the global packages folder, but the assets file lists only 17.14.1 among its libraries.
-So 17.12.0 never travelled, and the farm's offline restore asked the feed for it.
-The source projects reference no package, so their restores never reach a feed.
+The diagnosis, not yet confirmed by a farm run, is how NuGet resolves a version range without a lock file.
+It reads the package at the range's lowest version while it resolves, even when a higher version wins.
+`project.assets.json` records only the winning version in its libraries, so the lowest bound was never sent.
+No record names the package the failed restore missed.
 
-## Change
-
-`internal/farmlisten`'s read of a .NET worktree now also names, for each library in an assets file's `targets`,
-the lowest version each of its dependency ranges admits.
-A bare version and the first bound of a `[`-opened range both count.
-A range with an exclusive or absent lower bound, or a floating version, names nothing,
-since no single version is what the resolver reads first.
-Lock files are read as before.
-A restore that uses a valid lock file takes the locked versions and reads no lower one,
-which is why the existing farm fixture test, whose projects write lock files, passed.
-
-`TestWorktreeDependencies` gains assets `targets` entries.
-Their rows cover a bare version, a bounded range, a pinned range, an exclusive bound, a floating version and a project library's dependency.
-On the merge base the read leaves out every one of those versions, so the row fails there.
+`worktreePackages` in `internal/farmlisten/dependencies.go` now also reads each assets file's `targets`.
+When no `packages.lock.json` lies beside the project,
+it adds, for each package dependency in them, the lowest version the range admits, through the new `minimumVersion`.
+A range with an exclusive or absent lower bound, or a floating version, adds nothing.
+`internal/farmlisten/doc.go` and the doc comments state the rule.
 
 ## Design decisions
 
-- A lower bound the hub's own global packages folder lacks makes the send fail with the existing "packages are missing on this machine" refusal.
-  That happens only when the bound version was never published, as NuGet's `NU1603` warns.
-  A farm restore then fails anyway, since it cannot list a feed's versions offline.
-- The entry asked for proof by a farm run of the lym-csharp solution's test tier.
-  That run needs the fixed binary on the hub and a farm, so it is not part of this change.
-  From the 13 packages sent before, it should now also send `Microsoft.TestPlatform.ObjectModel` 17.12.0.
+- **Which ranges count.** A bare version and the first bound of a `[a, b)` range are lowest versions.
+  A range with an exclusive or absent lower bound, and a floating version such as `1.*`, name no version and add nothing.
+- **Lock files win.**
+  A project with a `packages.lock.json` beside it is taken to restore the locked versions, so its assets file adds no lower bounds.
+  That assumption is not shown by a run.
+- **Referenced projects are not packages.**
+  A dependency entry names a package and a referenced project alike, as a bare version.
+  Per target, an id that a project library of that target carries is skipped.
+  An id may be a project in one target and a package in another, so the check is per target.
+- Names that differ in case only stay one package, as before.
+
+## To check by hand
+
+- No tier2 `--host farm` run on lym-csharp was made.
+  The restore-offline-and-pass proof is still open.
+- The lowest-bound read for referenced projects: confirm that no referenced project id is sent as a package on a multi-target solution.
+- The skip for projects with a lock file: confirm that a restore from a valid lock file never fetches an eclipsed lower bound,
+  so the skipped bounds leave its farm restore short of nothing.
+- The choice of which ranges name a version, above: confirm that dropping exclusive and floating ranges leaves no restore short.
 
 ## Merge danger
 
