@@ -1,6 +1,6 @@
 # Agents file no notes asking to record a case later
 
-`no-record-later-notes` · Task · enhancement, pattern, docs · running · Code-Bouncer
+`no-record-later-notes` · Task · enhancement, pattern, docs · running · Describe
 
 ## Seen (2026-12-04)
 
