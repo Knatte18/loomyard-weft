@@ -38,8 +38,8 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Farm sends every package the test projects restore** | [`farm-nuget-test-restore`](design-farm-nuget-test-restore.md) | darn |  | 2 |  | 2m<br>2m | farm, dotnet |
-| T5 | **The gate reads NU1301 as a restore failure, not a shortage** | [`nu1301-not-shortage`](design-nu1301-not-shortage.md) | darn |  | 3 |  | 2m<br>2m | gate, dotnet |
+| T2 | **Farm sends every package the test projects restore** | [`farm-nuget-test-restore`](design-farm-nuget-test-restore.md) | darn |  | 1 |  | 2m<br>2m | farm, dotnet |
+| T5 | **The gate reads NU1301 as a restore failure, not a shortage** | [`nu1301-not-shortage`](design-nu1301-not-shortage.md) | darn |  | 2 |  | 2m<br>2m | gate, dotnet |
 
 ### Layer A (2)
 
@@ -64,12 +64,6 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **gatecli farm tests share one started farm**<br>• Six farm tests cost ~425 s of tier2 test time | [`gatecli-farm-tests-cost`](design-gatecli-farm-tests-cost.md) | darn | T12 |  |  | 1h<br>1h | gate, farm, testkit |
 | T21 | **Waiting runs pre-verify their landing on the farm** | [`landing-farm-preverify`](design-landing-farm-preverify.md) | darn · solid | T12 |  |  | 13h<br>1h | landing, farm, gate |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T3 | **fabriccli and hubreconcile tests clone one shared hub**<br>• Clone scenarios cost 30–47 s each in tier2 | [`clone-tests-shared-hub`](design-clone-tests-shared-hub.md) |  | 1h<br>1h | fabric, testkit |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (4)
 
@@ -98,18 +92,13 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 Owner `neve`
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T6 | **Autonomy levels with clear lym-level rules, and triage cadence per beam**<br>• Rename on/full so each says what it allows; one table in lym decides each level; triage immediate or batch per beam | [`autonomy-levels-rules`](design-autonomy-levels-rules.md)<br>[Sketch](decision-autonomy-levels-rules.md) | raddle | starting · Worktree-Create | neve |  | 1h<br>27m | orch, dobby, heddle, board, docs |
 | T13 | **A parked entry that lym refuses to release** | [`board-parked-entry`](design-board-parked-entry.md) | darn | Describe | neve | `A [1]` | 53m<br>53m | board, dobby |
 | T15 | **Every test passes on the farm as it does locally** | [`farm-only-test-failures`](design-farm-only-test-failures.md) | darn | Darn-Write | neve | `B [2]` | 50m<br>38m | farm, gate, testkit |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Autonomy levels with clear lym-level rules, and triage cadence per beam**<br>• Rename on/full so each says what it allows; one table in lym decides each level; triage immediate or batch per beam | [`autonomy-levels-rules`](design-autonomy-levels-rules.md)<br>[Sketch](decision-autonomy-levels-rules.md) | raddle |  | 1 |  | 1h<br>27m | orch, dobby, heddle, board, docs |
 
 ### Layer A (1)
 

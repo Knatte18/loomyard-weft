@@ -389,29 +389,6 @@
       "project": "fix-wave"
     },
     {
-      "id": 2279,
-      "handle": "T3",
-      "slug": "clone-tests-shared-hub",
-      "title": "fabriccli and hubreconcile tests clone one shared hub",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Clone scenarios cost 30–47 s each in tier2",
-      "body": "## Seen (2026-12-04, a whole tier2 run on Neve)\n\n`internal/fabriccli` takes 92 s and `internal/hubreconcile` 41 s of a 364 s tier2 run.\nTheir git and clone scenarios take 30–47 s each, such as `TestCommand_CloneAndReconcileOverAClonedHub`, `HubMutationScenario` and the `TestEnsure_*` tests,\neach building a hub from scratch.\n\n## Idea\n\nGive both packages a shared hub fixture built once per package and cloned per test, as `fabricengine` got,\nso each test starts from a copy instead of building its hub.\nKeep every assertion; measure each package before and after on the same machine and put both numbers in the change description.\n",
-      "status": "done",
-      "created": "2026-12-04T07:23:44Z",
-      "revised": "2026-12-04T07:23:44Z",
-      "released": "2026-12-04T07:23:47Z",
-      "project": "fix-wave"
-    },
-    {
       "id": 2280,
       "handle": "T4",
       "slug": "gate-core-limit-soft",
@@ -455,6 +432,7 @@
       "isolated": false,
       "brief": "Rename on/full so each says what it allows; one table in lym decides each level; triage immediate or batch per beam",
       "body": "## Operator's wish (2026-12-04)\n\n1. The level name `on` (`beam.autonomy: true`) is vague: it and `full` both read as full autonomy, and only `full` is.\n2. `full` must be full: an orch under it can run overnight and builds every buildable note itself, never stopping to ask, triage included.\n3. How soon notes are triaged differs per hub and per beam.\n   In loomyard many bug and enhancement notes come in, so the orch must not be woken for each; it triages them in clusters.\n   In some beams of other hubs, such as Models, each bug or E-note an agent files should be triaged at once.\n4. What each level allows is decided by clear rules at lym level, not by the orch's reading of prose.\n\n## Idea\n\n- Rename the levels so each name says what it allows, for example `off`, `halts` (the orch settles halts and run-level calls, the operator still decides releases and design) and `full`.\n  Migrate `true` and the old names, as `unattended` was migrated to `full`.\n- One table in lym states per level every action the orch may take without the operator:\n  settling each stop class (the settlement table in `internal/stopclass` today), and the board and config actions:\n  promoting and releasing notes, making motif tasks, projects and raddle splits, moving the queue, changing config, accepting review rounds.\n  The orch role, `role-autonomy.md`, the docs and the refusals lym gives are rendered from or checked against that table, so they cannot drift apart.\n- Triage cadence is a beam setting of its own, read up the beam chain like the other beam settings:\n  `immediate` wakes the orch for each note an agent files under that beam; `batch` collects them and sends one triage line per interval or note count.\n  Which note types it covers is part of the setting.\n  The cadence is independent of the level: it says when the orch triages, the level says what triage may release.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-04T07:35:26Z",
       "revised": "2026-12-04T08:14:22Z",
       "released": "2026-12-04T08:14:22Z",
