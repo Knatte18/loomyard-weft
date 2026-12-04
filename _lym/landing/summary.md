@@ -1,48 +1,59 @@
 # The upkeep gate's tier runs go to the farm whenever one is up
 
-The upkeep checks (`lym gate test --gate upkeep`) run on the main branch beside the hub's working runs.
-Their tier1 and tier2 runs loaded the hub's machine while those runs were working there.
-With this change they run on the farm, and on the hub's machine only while no farm is up.
+The upkeep checks (`lym gate test --gate upkeep`) run on the main branch after landings,
+and their tier1 and tier2 runs load the hub's machine while other work runs there.
+With this change an upkeep call with no `--host` sends its tier runs to the farm whenever one is up.
+A tier run stays on the hub's machine while no farm is up, or when a bar or a failed farm attempt keeps it there.
 
 ## Changes
 
-- **An upkeep call with no `--host` places as `--host farm` does.**
-  `gateHost` returns `farm` for such a call without reading `beam.gate_host`,
-  so its tier runs wait on the farm alone while it is up and move to this machine once it is not.
-  The call's own `--host` still wins, so `--host local` keeps an upkeep call on this machine.
-- **An upkeep call overrides `gate.tiers.<tier>.farm: false`.**
+- **Placement.**
+  `gateHost` returns `farm` for an upkeep call with no `--host` without reading `beam.gate_host`,
+  so the call places as `--host farm` does: its runs wait on the farm alone while it is up.
+  A call's own `--host` still wins, so `--host local` keeps an upkeep call on this machine.
+- **`gate.tiers.<tier>.farm: false`.**
   `farmBar` lets such a tier go on an upkeep call with no `--host`, as it already did for `--host farm`.
-  The bar's message now names both overrides.
-  Like a `--host farm` call, an upkeep call prints why a barred tier run stays on this machine.
-- **An upkeep call's farm pass with skips for a missing program stands.**
-  A passing farm attempt in which a test skipped for a program not on the farm's PATH is otherwise run once more on this machine.
-  Most upkeep tests need dotnet, which the farm does not have yet, so that rerun would put every upkeep tier back on the hub's machine.
-  On an upkeep call the pass stands on the farm, and the call's output names the skipped tests with `--host local` as the way to run them.
-  A farm attempt with no verdict, a resource shortage, a runner crash or a slice-pressure stop is still rerun here.
-- `internal/gatecli`'s farm documentation, `gateslot.Tier.NoFarm` and `docs/gate-farm.md` state the new placement.
+  The bar's message names both overrides.
+  An upkeep call with no `--host` also prints why a barred tier run stays on this machine.
+- **Skips for a missing program.**
+  A passing farm attempt in which a test skipped for a program not on the farm's PATH is otherwise run once more on this machine,
+  which would bring upkeep tiers back to it.
+  On an upkeep call with no `--host` the pass stands.
+  The call's output says how many tests skipped, names the first, and gives `--host local` as the way to run them.
+  An attempt with no verdict, a resource shortage, a runner crash or a slice-pressure stop is still rerun here.
+- **Board-tidy upkeep stencil.**
+  It says such a skip line is no failure: no note is filed for it, and the call is not run again with another `--host`.
+- `docs/gate-farm.md`, the farm documentation in `internal/gatecli`, the `farm` and `gate_host` config template comments,
+  and the related Go doc comments state the new placement.
 
 ## Tests
 
-- `TestFarmBar` gains rows for an upkeep call: a `farm: false` tier goes when the call names no host, and stays when its `--host` is `auto`.
-- `TestGateHost_AnUpkeepCallWithNoHostGoesToTheFarm` pins that an upkeep call with no `--host` places as farm, and that a given `--host` wins.
-- `TestFarmRerunCause` gains rows: a pass with a skip for a missing program stands when such skips stand, and an attempt with no verdict is still rerun.
-
-## Design decisions
-
-- **A live upkeep call is not part of this change.**
-  The placement tests above are its proof.
-  The next upkeep run after a deployed build carries this change should show the placement.
-- **No farm-run skips are added to the upkeep tests that start a test farm of their own.**
-  They are all .NET fixture tests.
-  On the farm today they skip with "dotnet is not on PATH",
-  and the root-mode one also skips where the run user has no subordinate uid range.
-  Whether they pass inside a farm run once the farm has dotnet depends on the separate work that installs .NET on the farm and fixes the test farm's package install.
-  The Go tests that start a test farm already pass in farm runs.
+- `TestFarmBar` gains upkeep rows: a `farm: false` tier goes when the call names no host, and stays when its `--host` is `auto`.
+- `TestGateHost_AnUpkeepCallWithNoHostGoesToTheFarm` pins that an upkeep call with no `--host` places as farm,
+  and that a given `--host` wins.
+- `TestFarmRerunCause` gains rows: a pass with a skip for a missing program stands when such skips stand,
+  and an attempt with no verdict is still rerun.
 
 ## To check by hand
 
-- After a deployed build carries this change, run the upkeep checks,
-  and confirm that each tier run's placement line and run record name the farm machine.
+- No live upkeep call was run; the placement tests are the proof here.
+  After production carries this change, run the upkeep checks,
+  and confirm that each tier run's summary line reads `host farm:<machine>` and its run record names that machine.
+- The upkeep tests that start a test farm of their own are unchanged:
+  `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks`,
+  `TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests` and
+  `TestFarmRunOfADotnetFixtureOnARootModeFarmUnderUmask077PassesItsTests` in `internal/gatecli`.
+  They were not shown to pass when the call itself runs on the farm,
+  and have no skip that names why they could not.
+  The skip they share in `newDotnetFarmRig` is for dotnet missing from the PATH.
+- `toolSkipsStand` in `internal/gatecli/farmroute.go` keeps a pass with a skip for any missing program,
+  dotnet included, with no end condition.
+- Statements of which calls override `farm: false` and `beam.gate_host` are spread over config template comments,
+  Go doc comments, the bar message and `docs/gate-farm.md`:
+  `internal/gateslot/template.yaml`, `internal/gateslot/doc.go`, `internal/gateslot/tiers.go`,
+  `internal/dobbyengine/template.yaml`, `internal/gatecli/cli.go`, `internal/gatecli/farmdoc.go`,
+  `internal/gatecli/farmroute.go` and `docs/gate-farm.md`.
+  Check that each matches `upkeepOnFarm` and `gateHost`.
 
 ## Merge danger
 
