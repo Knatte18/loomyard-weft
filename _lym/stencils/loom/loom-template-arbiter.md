@@ -13,7 +13,7 @@
      {{.decision_record_path}} and {{.support_log_path}} are the task's decision record and support log.
      {{.verdict_path}} is the one file the arbiter writes.
      {{.amendment_target}} is the row a plan amendment routes to, or the literal `none`.
-     {{.autonomy}} is the run's autonomy level: `false`, `true` or `full`.
+     {{.autonomy}} is the run's autonomy level: `off`, `halts` or `full`.
      {{.budget_facts}} is the list of a `budget` escalation's facts and the options its rules leave open, or the literal `none`.
      {{.parent_directive}} is the hand-back variant of the parent directive rendered by internal/parentdirective.
      {{.edit_directive}} is the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
@@ -21,7 +21,7 @@
      loom-fragment-arbiter-no-fix otherwise.
      The body is recipe-blind: it names no recipe and no row;
      they arrive only through the stop envelope and the files it points at.
-lym-stencil: sha256=26f9c6ecccf96362edf13da55fcd4e9fb1447e62e32c073192b9150e5737e270 build=7696a7e0e743cb7158d5205a425f568cb4246a82 time=2026-12-04T11:56:30Z -->
+lym-stencil: sha256=18f7d292932946098290067415434efa94fd1681db9e1edfce457579e7b0df7b build=8564908b9583051bc40408aeaea9a8b56cfabdaf time=2026-12-04T13:18:47Z -->
 
 # Arbiter for run `{{.run_id}}`
 
@@ -37,9 +37,10 @@ One stop of run `{{.run_id}}` in task `{{.slug}}` that the run's driver could no
 You start cold: everything you know comes from the files below.
 
 The run's autonomy level is `{{.autonomy}}`.
-Under `full` you never accept a round, whatever the escalation's cause, that holds an open BLOCKING finding, a red live gate or an input that could not be read:
+Where the settlement table's verdict for an accept at the run's level is `held`, at `full` and at a level that does not read,
+you never accept a round, whatever the escalation's cause, that holds an open BLOCKING finding, a red live gate or an input that could not be read:
 where you would accept such a round, hand the escalation on, naming what it holds.
-The accept verb refuses such a round under `full` too.
+The accept verb refuses such a round there too.
 
 ## The run
 

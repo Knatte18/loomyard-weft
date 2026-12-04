@@ -1,7 +1,7 @@
 <!-- This is the decision detail of the Bouncer's escalation brief for cause `decision`: the questions the review cannot settle itself, the BLOCKING findings the round's review holds, the refusal the recorded answer would meet, and the verbs that record it.
      renderDecisionDetail fills it and passes the result as the brief's cause_detail marker, after the cause list.
      Every marker below is a top-level {{.X}} substitution: decision_findings, blocking_findings, refusal, answer_route and decide_verbs, each Go-filled and non-empty.
-lym-stencil: sha256=23ccaaa63ff7cab99602dbbd3fce021a54671be156066a82bb5af0722d2684fd build=bb8030c3737dc3c3e822ef753f48cc2cd9496eab time=2026-12-01T18:45:54Z -->
+lym-stencil: sha256=6d76271d90e8f4968dd200a0f2f29372afd319c9ef0a458b9b1f4242bfe4ae95 build=8564908b9583051bc40408aeaea9a8b56cfabdaf time=2026-12-04T13:18:47Z -->
 
 ### Decision findings
 
@@ -21,7 +21,7 @@ Settle each remaining finding yourself when it is a run-level call, and put it t
 
 When a refusal is named, the round is re-judged before the recorded answer acts while budget is left.
 An `accept` passes the round over every BLOCKING finding listed once a judgment is admitted, except that over a CONTINUE or CIRCLING verdict an open BLOCKING ledger entry of another class holds it: the round then runs another round, or inside the soft-cap window escalates again with cause budget, which no automatic accept passes. An `accept` at or past the hard cap halts the run if the refusal still holds at the budget.
-While the task's `beam.autonomy` is `full`, or cannot be read, the accept verb refuses a round that holds an open BLOCKING ledger entry of any class, a red live gate or an input that could not be read.
+While the settlement table's verdict for an accept at the task's `beam.autonomy` is `held`, at `full` and at a level that cannot be read, the accept verb refuses a round that holds an open BLOCKING ledger entry of any class, a red live gate or an input that could not be read.
 A `continue` runs another round whose fresh reviewers re-review the artifact, so a listed BLOCKING finding reaches that round's fixer only if they raise it again.
 
 ### Way forward
