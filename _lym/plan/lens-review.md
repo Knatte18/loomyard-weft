@@ -1,0 +1,35 @@
+# Lens review
+
+```yaml
+lenses: [coverage, row-validity, forced-edits, guard-reach, way-forward]
+forks_without_report: none
+```
+
+- forced-edits 1 — BLOCKING — fixed as proposed: card 1 lists `internal/orchengine#orchengineAllowedImports` and adds `internal/stopclass`; card 7 adds `loomengine`, `driftengine` and `beamsetting`. `go list -deps` shows neither engine imports `orchengine`, so there is no cycle. Passing the key names in from `orchcli` was rejected: `RenderRoleFile` is also called inside `orchengine` (`resumecontext.go:32`, `watcher.go:211`), where those names are not in scope.
+- forced-edits 2 — MEDIUM — fixed as proposed: card 6 has `checkTaskSetting` accept a whole `float64` from a JSON `run_settings`, and `TestLookupTriage` gains a row for a numeric `run_settings` value.
+- forced-edits 3 — LOW — fixed differently: card 2's Intent says the file header comments of `dobbyengine/reinterpret.go` and `hubreconcile/reinterpret.go` change. Those file paths are not listed, because listing them would trip redundant-file-target beside their members.
+- forced-edits 4 — LOW — fixed as proposed: card 4 lists `shed-recipe-spec.md`, the three Bouncer stencils and the arbiter stencil, and each names the table's `held` verdict as the accept bound.
+- forced-edits 5 — LOW — fixed as proposed: card 6 lists `internal/landingshed#Finalize.configChangeNotice` and adds the four triage keys to `unnamedBeamKeys`, since the operator alone sets them at every level.
+- forced-edits 6 — LOW — fixed as proposed: card 1 says `autonomyToggleWord` uses a map keyed by level, and `checkTaskSetting` uses `slices.Contains` over `AutonomyValues`.
+- coverage 1 — MEDIUM — fixed as proposed: card 8 adds `README.md` as a target, and `README.md`, `docs/overview.md` and `orch-role.md` all name the four triage keys.
+- coverage 2 / guard-reach 1 — MEDIUM — fixed as proposed: card 4 has `sheddriver#Deps.Autonomy` answer whether the level read, wired from `hubgeom.AutonomyWithRefusal` in `loomCLI.goDriverDepsFor` and `battenCLI.driverDepsFor`. It adds `goDriver.autonomy` and passes the read flag to `Decide` in `goDriver.facts`. The `driveHaltRun` fake gains an unread flag, and `TestGoDriver_HandBackClassOfAStop` gains an unread-level row. The overview states the rule for every accept-held site.
+- coverage 3 / guard-reach 2 — BLOCKING / MEDIUM — fixed as proposed: card 5's `intakeText` calls `Decide` only for a root value in `stopclass.Levels`. Any other value, such as the empty value of a render with no beam modes installed, shows the manual row as it does today.
+- coverage 4 — MEDIUM — fixed as proposed: card 8 has an intake conclusion owe the line at every level, and a listing that started no agent owe it only where the intake row reads `lym`. The broad test gains a row for a conclusion below `full`.
+- coverage 5 — MEDIUM — fixed differently: Finalize's describer writes the description from commits, so card 8's commit body carries the statement that hubs below `full` now get triage lines asking for proposals and that cadence `off` stops them. The overview says where the statement lives.
+- coverage 6 — LOW — disputed: one beam.yaml holds a single `autonomy` value, so no place can hold both `true` and `false` in one walk. Card 2's tier0 rows cover both booleans in each rename helper (`TestReinterpretAutonomyFull`, `TestRenameWorktreeValues`, `TestReinterpretProfileRenamedValues`).
+- coverage 7 / row-validity 1 — MEDIUM — fixed as proposed: card 8's broad test seeds a state record in the older build's format (`stamp`, `full_since`, `full_left`, `last_tick.bug_notes`, level `"true"`) before the first tick. It asserts the first tick reads that record as no triage yet.
+- coverage 8 — LOW — fixed as proposed: card 3 creates `TableActions` in `export_test.go`, and `TestDecide_ActionRows` checks that it equals `Actions()`, so a row missing from `actionOrder` fails.
+- coverage 9 — LOW — disputed: `role-autonomy.md:194-195` says only the operator lifts a park. Listing parked notes would ask the orch to act on entries it must skip. The overview keeps today's park exclusion as a stated decision.
+- coverage 10 / row-validity 7 — LOW — fixed as proposed: card 8's old-record step asserts that `ReadState` reads the stamped `"true"` as `halts`, which covers the alias reader's production caller.
+- row-validity 2 — MEDIUM — fixed as proposed: `TestHubIntakeDeps_ReadsTheBoard` builds its hub with `hubforge.TemplatePairSlug` and lists that pair as an open beam project. It records the prime's orch with `orchengine.SaveState`, then asserts that the beam's post fails and the prime gets no mail.
+- row-validity 3 — LOW — fixed as proposed: card 4 renames `TestRuleBudget`'s three existing green-round rows and adds a `wantClosedText` field; no row is added.
+- row-validity 4 — LOW — fixed as proposed: card 5 drops the planned `halts` row. The existing chase-without-post row reads `halts` since card 1.
+- row-validity 5 — LOW — fixed differently: card 7's test runs one helper that cuts the block out of a whole document and compares it. The helper passes over the real file and reports a mismatch over the same document with one cell changed, so the mutation runs through the same code path the real file does.
+- row-validity 6 — LOW — fixed as proposed: `TestLookupTriage` keeps the types parse, the struct fill and a numeric `run_settings` row. The template and override rows stay in `TestLookupTaskSettings` alone.
+- guard-reach 3 / way-forward 1 — LOW / MEDIUM — fixed as proposed: card 8's `hubTriageDeps` `Post` checks `orchcli.OrchLive(worktree)` first and fails while the orch is not live. `NotifyOrchAt` checks only that a strand is recorded (`notify.go:126-128`), so without this check a stopped orch could still receive mail.
+- way-forward 2 — MEDIUM — fixed as proposed: card 2's carry flags a local file it cannot rewrite with the way forward `lym config beam --layer local --set autonomy=<new level>` in that worktree.
+- way-forward 3 — LOW — fixed as proposed: card 4's `circlingDeps.autonomy` carries `AutonomyWithRefusal`'s refusal, and an unread-level refusal names it in its message.
+- way-forward 4 — LOW — fixed as proposed: the held refusal's way forward also names `lym tender pause <slug> --hold "<note>"` and the `[operator] held` line. The full-level test rows assert the hold verb.
+- way-forward 5 — LOW — fixed as proposed: card 1's refusal names the place its `where` names, which covers a worktree file, a `run_settings` and a profile block. The set command is given for a worktree's file.
+- way-forward 6 — LOW — disputed: `dobbyengine/config.go:212` refuses a per-task value at write time, through `LoadConfig` and `CheckLocalValues` for layers and through `run_settings`. A triage value the lookup would refuse therefore never gets stored, and a chain that fails to read is a transient fault that the log covers, as it does for today's `bugNotes`.
+- way-forward 7 — LOW — fixed as proposed: card 9's failure message names asking `stopclass.Decide`, or adding the action's row to the table.
