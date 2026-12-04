@@ -2,18 +2,18 @@
 
 **Create:**
 - `internal/areacli/doc.go`
-- `plan:internal/areacli#Command` -> `func Command() *cobra.Command`
-- `plan:internal/areacli#FindAreaHub` -> `func FindAreaHub(canonicalCwd string) (hubPath string, found bool, err error)`
-- `plan:internal/areacli#hostGeometry` -> `func hostGeometry(hubPath string, file areaengine.File) (areaengine.Geometry, error)`
-- `plan:internal/areacli#initCmd` -> `func initCmd() *cobra.Command`
-- `plan:internal/areacli#showCmd` -> `func showCmd() *cobra.Command`
-- `plan:internal/areacli#startCmd` -> `func startCmd() *cobra.Command`
-- `plan:internal/areacli#start` -> `func start(hubPath string) error`
-- `plan:internal/areacli#superviseCmd` -> `func superviseCmd() *cobra.Command`
-- `plan:internal/areacli#execCmd` -> `func execCmd() *cobra.Command`
-- `plan:internal/areacli#bootSessionCmd` -> `func bootSessionCmd() *cobra.Command`
-- `plan:internal/areacli_test#TestMain` -> `func TestMain(m *testing.M)`
-- `plan:internal/areacli_test#TestAreaCLI` -> `func TestAreaCLI(t *testing.T)`
+- `internal/areacli#Command`
+- `internal/areacli#FindAreaHub`
+- `internal/areacli#hostGeometry`
+- `internal/areacli#initCmd`
+- `internal/areacli#showCmd`
+- `internal/areacli#startCmd`
+- `internal/areacli#start`
+- `internal/areacli#superviseCmd`
+- `internal/areacli#execCmd`
+- `internal/areacli#bootSessionCmd`
+- `internal/areacli_test#TestMain`
+- `internal/areacli_test#TestAreaCLI`
 
 **Edit:**
 - `cmd/lym#newRoot`

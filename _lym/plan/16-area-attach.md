@@ -9,10 +9,10 @@
 **Edit:**
 - `internal/areaengine_test#TestCheckKernel`
 - `internal/areaengine#supervisor.handle`
-- `plan:internal/areacli#Command`
+- `internal/areacli#Command`
 - `internal/reedcli#Command`
 - `internal/reedcli#reedCLI.attachCmd`
-- `plan:internal/areacli_test#TestArea`
+- `internal/areacli_test#TestArea`
 
 **Extends:**
 - `internal/areaengine/doc.go`
@@ -28,7 +28,7 @@
 - `internal/proc#StopScope`
 - `internal/runproc#EndProcess`
 - `internal/reedengine#SessionName`
-- `plan:internal/areacli#FindAreaHub`
+- `internal/areacli#FindAreaHub`
 
 **Intent:** The operator's tmux client of an area hub runs under the area (D6), and `lym reed attach` of an area hub reads no hub config or state before it restricts itself (D6, D7).
 

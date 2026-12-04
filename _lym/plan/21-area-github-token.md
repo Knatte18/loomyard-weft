@@ -9,8 +9,8 @@
 - `internal/githubclient#resolveToken`
 - `internal/githubclient#TestResolveToken_Chain`
 - `plan:cmd/lym#installAreaSeams`
-- `plan:internal/areacli#Command`
-- `plan:internal/areacli_test#TestArea`
+- `internal/areacli#Command`
+- `internal/areacli_test#TestArea`
 
 **Extends:**
 - `internal/githubclient/doc.go`

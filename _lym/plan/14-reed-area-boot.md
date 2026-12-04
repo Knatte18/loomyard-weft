@@ -6,7 +6,7 @@
 - `internal/reedengine#Engine.serverSpawnArgv`
 - `internal/hubgeom#ReedGeometry`
 - `cmd/lym#fileLengthRatchet`
-- `plan:internal/areacli_test#TestArea`
+- `internal/areacli_test#TestArea`
 
 **Extends:**
 - `internal/reedengine/doc.go`

@@ -89,3 +89,36 @@ Reads:
 - `internal/areaengine/restrict_linux.go` lines 38-64: Restrict, the sequence the launcher applies.
 - `internal/areaengine/openbeneath_linux.go`: OpenBeneath, DialBeneath and ChdirBeneath, which boot and the launcher use.
 - `internal/areaengine/inside.go` lines 133-150: Proc.scope, which reads the last element of a process's cgroup v2 path.
+
+## Batch 12-area-cli-start, attempt 1
+
+Cards 12 and 13 are committed, and the card gate over both is green.
+TestArea has never executed: the local kernel answers Landlock below ABI 9 and the tier2 farm host answers ABI 3.
+It compiles and skips. Treat every one of its subtests as unverified, above all the beam dobby spawns,
+the cross-hub mail subtest (strand names, journal event names) and the exec of the probe copy under the hub.
+A `lym gate test --tier 0 ./cmd/lym` run fails one guard, which these cards do not cause:
+TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor reports time.NewTicker at internal/areaengine/supervisor_linux.go:91,
+a file not listed in unboundedWaitFiles in cmd/lym/daemonwakeups_test.go. It is left unfixed. The card gate skips that guard.
+The engines' install locations come through new files: shuttleengine.HostInstall,
+claudeengine.HostInstall, codexengine.HostInstall and shuttleengines.HostInstalls (provider specifics stay under engine dirs).
+init writes `deploy_branch: main` through one named constant in areacli, as the card asks;
+PATTERN-code-conventions' no-hard-coded-branch wording may be read against it, and a reviewer should decide.
+The hidden verbs live in internal/areacli/inside.go. boot-session uses lymcwd.ResolveWorktree, since strict Resolve
+refuses a worktree root under a subpath anchor.
+start runs CheckMarketplaces before CheckWrites, so a marketplace inside the hub gets its own way forward.
+The supervisor's output goes to supervisor.log in the area state directory.
+The area's git credential host is a constant (github.com), not read from the hub's origin.
+The new `area` module is listed in excludedModules in cmd/lym/sandbox_coverage_test.go.
+stop signals a run record's process group only when the record's process leads it and every live member is admitted,
+because agents write the records. Records and the creel lock are opened with O_NONBLOCK and no link followed.
+areacli tests: newAreaHub in cli_test.go builds a user with HOME-relative config and state dirs;
+TestMain in testmain_test.go turns the test binary into a probe when AREACLI_PROBE is set (probe_linux_test.go).
+
+Reads:
+- `internal/areacli/doc.go` lines 1-34: what each lym area verb does and writes
+- `internal/areacli/start.go` lines 1-305: start order, loadAreaFile, bootLiveSupervisor, prepareStart, spawnSupervisor, awaitSupervisor
+- `internal/areacli/geometry.go` lines 1-278: gatherMachine, hostGeometry, host inputs, hostTmuxDir
+- `internal/areacli/cli.go` lines 1-95: Command, verb builder, refuseInside, outsideAreaHub
+- `internal/areaengine/env.go` lines 1-150: area environment allow list and supervisor-set variables
+- `internal/areaengine/protocol.go` lines 1-100: supervisor verbs, Request and Answer
+- `internal/runproc/end.go` lines 1-540: EndListed, EndProcess and how records' process groups are signalled

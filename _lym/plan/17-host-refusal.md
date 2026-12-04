@@ -27,7 +27,7 @@
 - `internal/slackcli#slackCLI.relay`
 - `internal/creelcli#daemonCmd`
 - `internal/shuttleengine/claudeengine#Claude.recordedHubAccountDirs`
-- `plan:internal/areacli_test#TestArea`
+- `internal/areacli_test#TestArea`
 
 **Extends:**
 - `internal/hubregistry/doc.go`

@@ -8,7 +8,7 @@
 **Edit:**
 - `internal/areaengine#supervisor.handle`
 - `internal/areaengine#SuperviseConfig`
-- `plan:internal/areacli#superviseCmd`
+- `internal/areacli#superviseCmd`
 - `internal/slackengine#starter`
 - `internal/slackengine#productionStarter`
 - `internal/slackengine#starter.ensure`
@@ -31,8 +31,8 @@
 - `internal/beamcli#waitReminderDeps`
 - `internal/orchengine#WithPresence`
 - `internal/slackengine_test#TestEnsureRelay`
-- `plan:internal/areacli_test#TestAreaCLI`
-- `plan:internal/areacli_test#TestArea`
+- `internal/areacli_test#TestAreaCLI`
+- `internal/areacli_test#TestArea`
 
 **Extends:**
 - `internal/areaengine/doc.go`

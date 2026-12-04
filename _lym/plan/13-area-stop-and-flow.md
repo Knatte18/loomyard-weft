@@ -1,13 +1,13 @@
 # Card 13 — area-stop-and-flow
 
 **Create:**
-- `plan:internal/areacli#stopCmd` -> `func stopCmd() *cobra.Command`
-- `plan:internal/areacli#stop` -> `func stop(hubPath string, callerPID int) error`
-- `plan:internal/areacli_test#TestArea` -> `func TestArea(t *testing.T)`
+- `internal/areacli#stopCmd`
+- `internal/areacli#stop`
+- `internal/areacli_test#TestArea`
 
 **Edit:**
-- `plan:internal/areacli#Command`
-- `plan:internal/areacli_test#TestAreaCLI`
+- `internal/areacli#Command`
+- `internal/areacli_test#TestAreaCLI`
 
 **Extends:**
 - `internal/areacli/doc.go`

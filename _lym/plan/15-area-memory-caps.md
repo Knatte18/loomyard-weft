@@ -16,7 +16,7 @@
 - `internal/areaengine#supervisor.handle`
 - `cmd/lym#newRoot`
 - `cmd/lym#TestPersistentPreRunE_InstallsSeams`
-- `plan:internal/areacli_test#TestArea`
+- `internal/areacli_test#TestArea`
 
 **Extends:**
 - `internal/proc/doc.go`
