@@ -496,3 +496,4 @@
 {"time":"2026-12-04T07:37:27.834833956Z","id":"63d9d8e8d72ff999","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy true → full in the worktree layer","why":"operator 2026-12-04: back to full after testing the button"}
 {"time":"2026-12-04T07:37:29.214460201Z","id":"c27779b1bd984682","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-levels-rules","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T07:37:29.666495393Z","id":"a4cd0cb126f7337d","machine":"neve","actor":"ly:orch","slug":"autonomy-levels-rules","kind":"slack-post","what":"[operator] released autonomy-levels-rules: clear lym-level rules per autonomy level, triage cadence per beam","why":""}
+{"time":"2026-12-04T07:38:05.976956258Z","id":"4918a644654dbf0a","machine":"neve","actor":"ly:DOBBY","slug":"flake-loomcli-smoke-status","kind":"landing","what":"flake-loomcli-smoke-status: landed as e1cad7cdc00c","why":""}
