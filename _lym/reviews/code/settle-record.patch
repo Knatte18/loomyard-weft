@@ -1,0 +1,1309 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index c7b4d99a2..66e1600b0 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -43,7 +43,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/gatecli/scope.go":               1029,
+ 	"internal/gatecli/tierrun.go":             1138,
+ 	"internal/gateslot/runlog.go":             1038,
+-	"internal/landingshed/finalize.go":        1819,
++	"internal/landingshed/finalize.go":        1722,
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            2374,
+ 	"internal/loomcli/landingdeps.go":         1395,
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index e106159bb..36228dda5 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -41,11 +41,15 @@
+ //
+ // Every mode exits 2 on a command line it does not know.
+ //
++// The serve and probe modes take `-slots <n>`, the run slots the server offers, which a start script passes.
++// A count of 0 or less, or none, keeps two slots per 16 hardware threads, and at least one.
++// A start that hands its pairing to a running server leaves that server's count as it is.
++//
+ // The serve mode's `-test-` flags exist for tests alone.
+ // Tests run the server without root, inside a user and mount namespace of their own.
+ // `-test-root <dir>` selects that mode, puts the RAM root at `<dir>/ram` and the toolchain parent at `<dir>/toolchains`.
+ // The mode makes no run user, and starts each runner in a user namespace of its own when the kernel allows one.
+-// Beside it `-test-size <size>` replaces the root's size, and `-test-slots <n>` the number of run slots.
++// Beside it `-test-size <size>` replaces the root's size.
+ // `-test-bound <MB>` replaces the bound on what the root's caches hold.
+ // `-test-mask <path>`, repeatable, replaces the runners' masked paths, which are none without it.
+ // `-test-read-only <path>`, repeatable, names a path each runner binds onto itself and remounts read-only.
+@@ -196,11 +200,11 @@ func probeCommand(args []string) {
+ // It ends the program on a command line it does not know.
+ func serveOptions(args []string) (farmserve.Options, string) {
+ 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
+-	// The flags are for tests, so no usage text lists them.
++	// A start script passes the slot count and tests the rest, so no usage text lists them.
+ 	flags.SetOutput(io.Discard)
++	slots := flags.Int(strings.TrimPrefix(farmwire.SlotsFlag, "-"), 0, "")
+ 	testRoot := flags.String("test-root", "", "")
+ 	testSize := flags.String("test-size", "", "")
+-	testSlots := flags.Int("test-slots", 0, "")
+ 	testBound := flags.Int64("test-bound", 0, "")
+ 	var testSteps farmserve.MountSteps
+ 	flags.Func("test-mask", "", func(path string) error {
+@@ -240,6 +244,9 @@ func serveOptions(args []string) (farmserve.Options, string) {
+ 		Swapped:          *swapped,
+ 		Backoff:          farmserve.DefaultBackoff(),
+ 	}
++	if *slots > 0 {
++		opts.Slots = *slots
++	}
+ 	if *testBackoff > 0 {
+ 		if *testBackoff < testBackoffFloor {
+ 			fmt.Fprintf(os.Stderr, "lymfarm: -test-backoff %s is below the floor, so %s stands\n", *testBackoff, testBackoffFloor)
+@@ -253,9 +260,6 @@ func serveOptions(args []string) (farmserve.Options, string) {
+ 		if *testSize != "" {
+ 			opts.RAMRootSize = *testSize
+ 		}
+-		if *testSlots > 0 {
+-			opts.Slots = *testSlots
+-		}
+ 		opts.CacheBoundMB = *testBound
+ 	}
+ 	return opts, *failStart
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 6094f37e8..9dc4de38f 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -160,6 +160,16 @@ lym config gate --layer machine --set farm.tier_parallel.<farm machine>.tier1=8
+ A run that falls back to the caller's machine, or is rerun there after the farm gave no verdict,
+ keeps the caller's own settings.
+ 
++The farm's server offers two run slots per 16 hardware threads, and at least one; every paired hub's runs share them.
++`gate.farm.slots` sets another count, which `lym gate farm start` passes the server it starts, and it takes a machine override:
++
++```
++lym config gate --layer machine --set farm.slots=4
++```
++
++A server that already runs keeps its count, so a new count takes effect at the server's next start;
++the restart after an update keeps the count the server started with.
++
+ ## When the server refuses to start
+ 
+ The server probes the machine before it starts and refuses while any probe fails:
+diff --git a/docs/overview.md b/docs/overview.md
+index c01a3cb10..56a359afb 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1061,6 +1061,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and `gate.farm.listen` is the machine's farm listener address, which `lym gate farm pair` writes.
+   `gate.farm.ssh` is the farm machine's SSH destination as root, which `lym gate farm pair --ssh` writes.
+   A tier run on the farm takes the tier's `gate.farm.tier_parallel.<farm machine>` count, or else the farm machine's thread count, as its parallel and as the `GOMAXPROCS` its env sets.
++  `gate.farm.slots` sets the run slots the farm's server offers, which a start passes it; 0, the template's value, keeps two per 16 of the farm's hardware threads.
+   The operator's one-time setup of a farm machine is in [gate-farm.md](gate-farm.md).
+   `lym gate farm pair` creates the hub's farm token, writes `gate.farm.listen`, starts the listener,
+   writes the farm machine's setup script, which the operator runs once there, and starts the farm over SSH.
+@@ -1526,10 +1527,13 @@ User-facing modules each get one `lym <module>` namespace:
+   `Finalize` merges the parent's tip into the task in place with no parent lock held.
+   It runs its owner checks before that merge, and again under the lock.
+   It resolves a conflict with the conflict session.
+-  It then waits up to `landing.batch_wait_min`, with no lock held, for other runs on its parent.
++  While another live run holds the parent lock, it then gates its lock-free merge with no lock held.
++  A failure runs the merge fixer, and a fixer change sends it back to the lock-free merge.
++  Unless that gate passed, it then waits up to `landing.batch_wait_min`, with no lock held, for other runs on its parent.
+   Those are the runs past their recipe's last review row and at `Finalize` or estimated to reach it within that time.
+   It then waits in the parent lock's queue, and the lock's holder gates and lands up to `landing.batch_max` queued runs together.
+-  Under the lock it merges the parent again, then runs the `finalize` gate key and the merge fixer in finalize mode.
++  Under the lock, a run whose task head and parent head are those that gate passed leads no batch, runs no gate and lands alone.
++  Any other run merges the parent again under the lock, then runs the `finalize` gate key and the merge fixer in finalize mode.
+   It lands on the parent with the credit block and releases the lock on every exit.
+   It frees the lock while its fixer or fix review works.
+   It then runs both passes again and retakes the lock at the front of the queue.
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index fc4a023fb..c5b1ee711 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -112,7 +112,7 @@ func DefaultBackoff() Backoff {
+ 	return Backoff{First: time.Second, Max: 30 * time.Second}
+ }
+ 
+-// DefaultSlots returns the number of run slots a machine with threads hardware threads offers:
++// DefaultSlots returns the number of run slots a machine with threads hardware threads offers when its start names none:
+ // two per 16 threads, and at least one.
+ func DefaultSlots(threads int) int {
+ 	return max(1, threads/threadsPerSlot)
+diff --git a/internal/farmserve/update_integration_linux_test.go b/internal/farmserve/update_integration_linux_test.go
+index b46f9dabf..9df3832a3 100644
+--- a/internal/farmserve/update_integration_linux_test.go
++++ b/internal/farmserve/update_integration_linux_test.go
+@@ -88,7 +88,7 @@ func serveUpdatingFarm(t *testing.T, opts farmlisten.Options, stop func(), insta
+ 			t.Logf("farm server stderr:\n%s", stderr)
+ 		}
+ 	})
+-	argv := append(append([]string{installed, "serve", "-test-root", farmkit.ShortDir(t), "-test-slots", "1"},
++	argv := append(append([]string{installed, "serve", "-test-root", farmkit.ShortDir(t), farmwire.SlotsFlag, "1"},
+ 		farmkit.ProbeFlags(t)...), flags...)
+ 	server := lymbin.StartFarm(t, argv, farmkit.Pairing(t, farmkit.Token, filepath.Dir(installed), opts.Addr), stderr)
+ 	return updatingFarm{listener: opts, stopListener: stop, server: server, installed: installed}
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index 983226c52..18deadb13 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -95,6 +95,7 @@
+ // It takes none when its build differs or its update is refused.
+ // The update's frames and their order are frozen with the handshake, so a farm of any build takes an update.
+ // SwappedFlag starts a farm server that a server of another build put in place, so it is frozen too.
++// SlotsFlag names that server's run slots, so it is frozen with it.
+ //
+ // # Frozen messages
+ //
+diff --git a/internal/farmwire/pairing.go b/internal/farmwire/pairing.go
+index 31d0c7653..a1a2ab042 100644
+--- a/internal/farmwire/pairing.go
++++ b/internal/farmwire/pairing.go
+@@ -29,6 +29,12 @@ const (
+ // A server of one build passes it to a server of another, so it never changes in a later build.
+ const SwappedFlag = "-swapped"
+ 
++// SlotsFlag is the serve and probe modes' flag that names the run slots the farm server offers.
++// A start script passes it before its own arguments, and a server started without it derives the count itself.
++// A server of one build passes it to a server of another on its restart after an update,
++// so it never changes in a later build.
++const SlotsFlag = "-slots"
++
+ // BootstrapRequest opens the one line a start script sends the listener's address to fetch a farm server binary.
+ // The binary's SHA-256 in hex and a newline follow it.
+ // The listener answers with the binary's bytes and then closes the connection.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index c5c3d90b1..26cbacd84 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -430,7 +430,7 @@
+ // The start writes the hub's start script on the farm machine and starts it in a session of its own.
+ // The script's output goes to a log beside it.
+ // The token, the digest and the candidate addresses travel only on the SSH connection's stdin, into that start script.
+-// The script hands the pairing to the server on stdin, and its own arguments to the server's probe and serve modes.
++// The script hands the pairing to the server on stdin, and `gate.farm.slots` and its own arguments to its modes.
+ // It runs the installed server, or else the kept previous one, once its probe passes.
+ // Otherwise it fetches the server from a candidate by its SHA-256, and runs it once its digest and probe check out.
+ // A farm server already running takes a handed pairing beside its others.
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 3387023ee..56eb13eba 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -882,11 +882,11 @@ func TestBlocksOnTheFarm(t *testing.T) {
+ 	// A committed fixture leaves the tree clean, so a pass can be carried.
+ 	gitkit.Git(t, rig.prime, "add", "-A")
+ 	gitkit.Git(t, rig.prime, "commit", "-m", "fixture")
+-	rig.startFarm(t, "-test-slots", "2")
++	rig.startFarm(t, farmwire.SlotsFlag, "2")
+ 
+ 	rig.cancelAStalledClientAndCarryAPass(t)
+ 	rig.rerunLocallyAfterTheServerIsCut(t, marker)
+-	rig.reconnect(t, "-test-slots", "2")
++	rig.reconnect(t, farmwire.SlotsFlag, "2")
+ 	rig.endARunOfALostListener(t)
+ }
+ 
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index 455b2f29e..3aa86fe09 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -205,11 +205,12 @@ func renderFarmSetupScript(port, publicKey string) string {
+ }
+ 
+ // renderFarmStartProgram returns the bash program that writes pairing's start script on the farm machine and starts it.
++// The script passes the server a slot count of slots when it is above 0.
+ // The script runs in a session of its own, so it outlives the SSH connection, and its output goes to a log beside it.
+-func renderFarmStartProgram(pairing farmwire.Pairing) string {
++func renderFarmStartProgram(pairing farmwire.Pairing, slots int) string {
+ 	quote := shell.Posix().Quote
+ 	script := path.Join(pairing.InstallDir, lymdirs.FarmStartScriptPrefix+pairing.Hub)
+-	return renderInstallProgram(pairing) + "setsid -f bash " + quote(script) + " </dev/null >>" + quote(script+lymdirs.FarmStartLogSuffix) + " 2>&1 #\n"
++	return renderInstallProgram(pairing, slots) + "setsid -f bash " + quote(script) + " </dev/null >>" + quote(script+lymdirs.FarmStartLogSuffix) + " 2>&1 #\n"
+ }
+ 
+ // newFarmPairing returns the pairing a start sends the farm: the hub's token and farm server digest,
+@@ -300,7 +301,7 @@ func startFarmOverSSH(ctx context.Context, location *lymcwd.Location, cfg gatesl
+ 	cmd := exec.CommandContext(ctx, sshProgram,
+ 		"-o", "BatchMode=yes", "-o", "ConnectTimeout="+strconv.Itoa(sshConnectSeconds), "-o", "StrictHostKeyChecking=accept-new",
+ 		"--", cfg.Farm.SSH, "bash")
+-	cmd.Stdin = strings.NewReader(renderFarmStartProgram(pairing))
++	cmd.Stdin = strings.NewReader(renderFarmStartProgram(pairing, cfg.Farm.Slots))
+ 	var stderr bytes.Buffer
+ 	cmd.Stderr = &stderr
+ 	logger.Info("gate farm: starting the farm's server over SSH", "destination", cfg.Farm.SSH)
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index 4706788b4..ebff53d85 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -506,7 +506,7 @@ const startFetchSeconds = 300
+ // Otherwise it fetches the server from the first candidate that answers the bootstrap request.
+ // It checks the digest and the probe of what it fetched, and only then installs and runs it.
+ // A probe that fails on the machine stops the script before any fetch, and a fetch that fails a check is deleted.
+-const startScriptRun = `args=("$@")
++const startScriptRun = `args=(${serve_flags[@]+"${serve_flags[@]}"} "$@")
+ partial=
+ trap '[ -z "$partial" ] || rm -f "$partial"' EXIT
+ 
+@@ -554,8 +554,9 @@ stop "no candidate answered with the farm server of SHA-256 $sha256: ${candidate
+ 
+ // renderStartScript returns the bash script that starts the farm server with pairing on its stdin,
+ // so no part of the pairing is ever in a command line.
+-// The script hands its own arguments to the server's probe and serve modes.
+-func renderStartScript(pairing farmwire.Pairing) string {
++// The script hands the server's probe and serve modes a slot count of slots when it is above 0.
++// It hands them its own arguments after that count.
++func renderStartScript(pairing farmwire.Pairing, slots int) string {
+ 	document, err := json.Marshal(pairing)
+ 	if err != nil {
+ 		panic(err)
+@@ -565,6 +566,10 @@ func renderStartScript(pairing farmwire.Pairing) string {
+ 	for i, candidate := range pairing.Candidates {
+ 		candidates[i] = quote(candidate)
+ 	}
++	var serveFlags []string
++	if slots > 0 {
++		serveFlags = []string{quote(farmwire.SlotsFlag), strconv.Itoa(slots)}
++	}
+ 	values := []string{
+ 		"#!/usr/bin/env bash",
+ 		"# Starts the farm server of hub " + pairing.Hub + ", fetching it from the hub when no installed one passes its probe.",
+@@ -581,6 +586,7 @@ func renderStartScript(pairing farmwire.Pairing) string {
+ 		"fetch_seconds=" + strconv.Itoa(startFetchSeconds),
+ 		"fetch_template=" + quote(lymdirs.FarmFetchPrefix+"XXXXXX"),
+ 		"candidates=(" + strings.Join(candidates, " ") + ")",
++		"serve_flags=(" + strings.Join(serveFlags, " ") + ")",
+ 		"pairing=$(cat <<'PAIRING'",
+ 		string(document),
+ 		"PAIRING",
+@@ -591,10 +597,11 @@ func renderStartScript(pairing farmwire.Pairing) string {
+ }
+ 
+ // renderInstallProgram returns the bash program that writes pairing's start script into its install directory.
++// The script passes the server a slot count of slots when it is above 0.
+ // The program does not run the script.
+ // It removes an earlier script before it writes, so a failed install leaves none to run.
+ // Every line ends in a comment, so a carriage return a line picks up on its way is part of no command.
+-func renderInstallProgram(pairing farmwire.Pairing) string {
++func renderInstallProgram(pairing farmwire.Pairing, slots int) string {
+ 	quote := shell.Posix().Quote
+ 	directory := quote(pairing.InstallDir)
+ 	scriptPath := path.Join(pairing.InstallDir, lymdirs.FarmStartScriptPrefix+pairing.Hub)
+@@ -607,7 +614,7 @@ func renderInstallProgram(pairing farmwire.Pairing) string {
+ 		"rm -f " + script,
+ 		"{",
+ 	}
+-	for line := range strings.Lines(renderStartScript(pairing)) {
++	for line := range strings.Lines(renderStartScript(pairing, slots)) {
+ 		lines = append(lines, `printf '%s\n' `+quote(strings.TrimSuffix(line, "\n")))
+ 	}
+ 	lines = append(lines,
+diff --git a/internal/gatecli/pair_integration_linux_test.go b/internal/gatecli/pair_integration_linux_test.go
+index 64ec09547..4f6a529d3 100644
+--- a/internal/gatecli/pair_integration_linux_test.go
++++ b/internal/gatecli/pair_integration_linux_test.go
+@@ -43,7 +43,7 @@ import (
+ func runInstallProgram(t *testing.T, pairing farmwire.Pairing) {
+ 	t.Helper()
+ 	cmd := exec.Command("bash")
+-	cmd.Stdin = strings.NewReader(strings.ReplaceAll(renderInstallProgram(pairing), "\n", "\r\n"))
++	cmd.Stdin = strings.NewReader(strings.ReplaceAll(renderInstallProgram(pairing, 0), "\n", "\r\n"))
+ 	if out, err := cmd.CombinedOutput(); err != nil {
+ 		t.Fatalf("install program: %v: %s", err, out)
+ 	}
+@@ -353,7 +353,7 @@ func TestStartScript(t *testing.T) {
+ 		stderr, read := captureStderr(t)
+ 
+ 		// The program reaches bash on its stdin, as over SSH.
+-		program := lymbin.StartFarm(t, []string{"bash"}, []byte(renderFarmStartProgram(pairing)), stderr)
++		program := lymbin.StartFarm(t, []string{"bash"}, []byte(renderFarmStartProgram(pairing, 0)), stderr)
+ 
+ 		if code := waitExit(t, program); code != 0 {
+ 			t.Fatalf("start program = exit %d, stderr %q; want exit 0", code, read())
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 33d5f71d3..47131b177 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -111,6 +111,8 @@ type FarmConfig struct {
+ 	// TierParallel holds each farm's parallel for each tier it names: farm machine name to tier name to count.
+ 	// A tier with no entry for the farm a run goes to runs there with that farm machine's thread count.
+ 	TierParallel map[string]map[string]int `yaml:"tier_parallel"`
++	// Slots is the run slots a start of the farm's server tells it to offer; 0 keeps the count the farm derives itself.
++	Slots int `yaml:"slots"`
+ }
+ 
+ // farmFile is the gate.yaml farm mapping as it is spelled, before validation.
+@@ -121,6 +123,7 @@ type farmFile struct {
+ 	SSH          string               `yaml:"ssh"`
+ 	Packages     []string             `yaml:"packages"`
+ 	TierParallel map[string]yaml.Node `yaml:"tier_parallel"`
++	Slots        int                  `yaml:"slots"`
+ }
+ 
+ // RiskConfig is the gate.yaml risk mapping: the path patterns that rank a task's change and each level's run profile.
+@@ -282,7 +285,8 @@ func ConfigPerNameMaps() []string {
+ 
+ // ConfigSpec returns gate's layered-load spec.
+ // These keys take a machine override:
+-// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen`, `gate.farm.ssh` and `gate.farm.tier_parallel`.
++// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen` and `gate.farm.ssh`.
++// So do `gate.farm.tier_parallel` and `gate.farm.slots`.
+ // Every key stays closed to the local layer.
+ // `gate.farm.enabled` and `gate.farm.packages` are guard keys, so only the hub file sets them.
+ // So are `gate.package_budget_sec` and `gate.package_budget_exempt`, so no run's agent lifts its own package's budget.
+@@ -331,6 +335,7 @@ func ConfigSpec() configengine.Spec {
+ 			FarmSSHKey:              configengine.CategoryMachine,
+ 			FarmPackagesKey:         configengine.CategoryGuard,
+ 			FarmTierParallelKey:     configengine.CategoryMachine,
++			FarmSlotsKey:            configengine.CategoryMachine,
+ 		},
+ 		RetiredKeys: map[string]configengine.Category{
+ 			"cli_wait_sec":          configengine.CategoryCrossPair,
+@@ -543,6 +548,9 @@ func decodeConfig(data []byte, machineLayerApplies bool) (Config, error) {
+ 	if err := CheckFarmSSH(file.Farm.SSH); err != nil {
+ 		return Config{}, err
+ 	}
++	if file.Farm.Slots < 0 {
++		return Config{}, fmt.Errorf("config key %q: %d; want at least 0, where 0 keeps the farm's own count", keyName(FarmSlotsKey), file.Farm.Slots)
++	}
+ 	farmParallel, err := decodeFarmTierParallel(file.Farm.TierParallel, tiers, machineLayerApplies)
+ 	if err != nil {
+ 		return Config{}, err
+@@ -550,6 +558,7 @@ func decodeConfig(data []byte, machineLayerApplies bool) (Config, error) {
+ 	return Config{
+ 		Farm: FarmConfig{
+ 			Enabled: file.Farm.Enabled, Listen: file.Farm.Listen, SSH: file.Farm.SSH, Packages: file.Farm.Packages, TierParallel: farmParallel,
++			Slots: file.Farm.Slots,
+ 		},
+ 		Slots:               file.Slots,
+ 		BusyQuitSec:         file.BusyQuitSec,
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 5b6e3443b..ddbd49623 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -669,6 +669,14 @@ inert_paths: ["*.md", "docs/*"]
+ 			name: "a machine farm.ssh holding a space is refused", hub: baseKeys, machine: "farm:\n  ssh: \"root@farm.lan true\"\n",
+ 			wantContains: func(string, string) []string { return []string{`config key "gate.farm.ssh": "root@farm.lan true"`} },
+ 		},
++		{
++			name: "a machine farm.slots is decoded as written", hub: baseKeys, machine: "farm:\n  slots: 4\n",
++			want: hubWith(func(c *Config) { c.Farm.Slots = 4 }),
++		},
++		{
++			name: "a negative machine farm.slots is refused", hub: baseKeys, machine: "farm:\n  slots: -1\n",
++			wantContains: func(string, string) []string { return []string{`config key "gate.farm.slots": -1; want at least 0`} },
++		},
+ 	}
+ 	for _, tc := range machineTests {
+ 		t.Run(tc.name, func(t *testing.T) {
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index a581d1f81..0dd456660 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -105,7 +105,8 @@
+ //
+ // The hub-wide `gate` config module lives at `<BoardDir>/_lym/config/gate.yaml`, seeded from template.yaml by reconcile.
+ // These keys take a machine-local override:
+-// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen`, `gate.farm.ssh` and `gate.farm.tier_parallel`.
++// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen` and `gate.farm.ssh`.
++// So do `gate.farm.tier_parallel` and `gate.farm.slots`.
+ // The override's file is `<BoardDir>/.lym/config/gate.machine.yaml`.
+ // The override is never reconciled and is read at every acquire; every other key stays hub-file only.
+ // The machine override of `gate.tier_parallel` is a sibling map and not a path under `gate.tiers`.
+@@ -127,6 +128,8 @@
+ // so a machine file sets every tier count it wants for that farm.
+ // It is empty in the template, and a tier with no entry for its farm runs there with the farm machine's thread count.
+ // An entry under a farm machine that is no mapping of tiers is refused, naming the per-farm form.
++// `gate.farm.slots` is the run slots a start of the farm's server tells it to offer, 0 in the template.
++// 0 keeps the count the farm derives from its hardware threads, and LoadConfig refuses a negative count.
+ // LoadConfig reads the file strictly and refuses a retired key naming it.
+ // It also refuses an invalid or inconsistent tier, build, gate key or bound naming the key and `lym config gate`.
+ // An absent hub file is ErrConfigAbsent with the way forward `lym fabric reconcile`.
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index c8daaf431..27faa85ee 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -31,6 +31,9 @@ const FarmPackagesKey = "farm.packages"
+ // FarmTierParallelKey is the gate.yaml mapping of each farm machine's parallel for each tier it names.
+ const FarmTierParallelKey = "farm.tier_parallel"
+ 
++// FarmSlotsKey is the gate.yaml key of the run slots the farm's server offers, 0 keeping the farm's own count.
++const FarmSlotsKey = "farm.slots"
++
+ // The gate.yaml keys of the path risk ranking.
+ const (
+ 	// RiskKey is the gate.yaml mapping that holds the path risk ranking.
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 901cd4e02..435c3a54e 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -84,3 +84,4 @@ farm:
+   ssh: ""  # the SSH destination of the farm machine's Linux distribution as root, such as ssh://root@farm.lan:2222; lym gate farm pair --ssh writes it, lym installs and starts the farm's server there, and it takes a machine override
+   packages: [gcc, git, tmux, jq]  # the OS packages a tier run needs on the farm, which installs a missing one from its distribution
+   tier_parallel: {}  # each farm's parallel for a tier, farm machine name to tier name to a count of at least 1, such as farm.tier_parallel.<farm machine>.tier1=8; it renders the tier's {parallel} and replaces a GOMAXPROCS the tier's env sets on that farm; a tier with no entry for its farm takes the farm machine's thread count; it takes a machine override, whose entry for a farm replaces that farm's whole mapping, so it sets every tier it wants for that farm
++  slots: 0  # the run slots the farm's server offers to every paired hub's tier runs, at least 0; lym gate farm start passes it to the server it starts, and a server that already runs keeps its count until its next start; 0 keeps the farm's own count, two per 16 hardware threads and at least one; it takes a machine override
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index b7027377c..3315cd3f1 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -71,12 +71,27 @@
+ // The wait ends once no run is due, the queue holds a full batch or the minutes pass.
+ // It ends too once a pause covers the run, or the run's own entry is gone or has an outcome.
+ // It never holds the lock.
++// A first pass whose pre-verify passed waits for no batch, since it leads none while that pass stands.
++// While another live run holds the parent lock, Finalize pre-verifies before the batch wait and the lock wait.
++// It gates the task worktree, which the lock-free merge left holding the parent's tip.
++// The gate takes the key and the narrowing the locked pass would use, and it runs with no lock held.
++// Its gate calls take their slots behind every lock holder's.
++// Its tier runs therefore go to the farm when they finish there sooner.
++// A failure runs the merge fixer before the lock, after its entry gets the failed outcome,
++// and a fixer change sends the run back to the lock-free merge.
++// A pass is kept with the task head and the parent tip it gated.
++// Under the lock, a run whose task head and parent head still match that pass leads no batch and gates nothing.
++// It lands alone on that pass.
++// A parent that moved meanwhile is merged and gated under the lock as before.
++// The run then leads a batch it did not wait for.
++// Bound: the pass is kept in the process alone, so a Finalize resumed in another process gates under the lock.
+ // Finalize adds the batch wait, and each stretch of its parent lock wait, to the run's landing wait record as it ends.
+ // A lock wait stretch is queued behind another run's turn or held up by the run holding the lock.
+ // The record sits in the run's tracked records directory, so it outlives the worktree.
+ // Under the lock it first runs the backstop, which writes the ledger landings that a move still owes.
+ // Such a move is one whose mover ended before it recorded them.
+ // A holder whose entry has no outcome, and whose work the parent does not hold, leads a batch of the queued runs.
++// A holder whose pre-verify still stands leads none.
+ // A run whose current entry holds a fixer change neither leads a batch nor lands in one.
+ // An entry with no outcome gets the failed one before its run's own fixer or fix review runs,
+ // so no leader takes the run meanwhile.
+@@ -89,6 +104,7 @@
+ // A failed run merges, gates and lands alone under the lock, with its own fixer.
+ // A run with a conflict frees the lock and merges unlocked before it lands alone.
+ // A run that lands alone merges the parent again and gates the merged tree under the lock.
++// A pre-verified run whose merge-in brings no parent commits onto the head that pass gated gates nothing there.
+ // That gate runs its key over the diff from the merge base, through `gateslot.DiffCall`, when three things hold:
+ // the merge brought no parent commits, the key has scope all, and another verify of the run passed the same tree.
+ // When the merge brought parent commits and the key has scope all, the gate runs through `gateslot.Tier0BaseCall`.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index a78a58372..65f1156b7 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -25,7 +25,6 @@ import (
+ 	"path"
+ 	"path/filepath"
+ 	"slices"
+-	"strconv"
+ 	"strings"
+ 	"time"
+ 
+@@ -37,7 +36,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/landingwait"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/mergeresolve"
+-	"github.com/Knatte18/loomyard/internal/pullrequest"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedtransient"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+@@ -107,6 +105,11 @@ type Finalize struct {
+ 	// configBeforeMerge is the read of the task's config changes made before the current call's first merge of the parent.
+ 	// It is nil until that read.
+ 	configBeforeMerge *configRead
++	// preVerified is the merged tree the current pass's pre-verify passed, zero when none passed.
++	preVerified preVerified
++	// preVerifyOvertaken reports that a lock holder's batch landed the run while its pre-verify gated,
++	// so the fixer the pre-verify's failure would call was skipped.
++	preVerifyOvertaken bool
+ }
+ 
+ // configRead is what one read of the task's per-worktree config changes answered.
+@@ -212,7 +215,7 @@ func (fz *Finalize) flakySection() string {
+ // Call runs one Finalize iteration.
+ //
+ // Before it takes the parent lock, Finalize merges the parent's tip into the task worktree.
+-// The merge runs with no lock and the gate only under it.
++// The merge runs with no lock, and the gate runs under it unless a pre-verify passed.
+ // Under the lock Finalize merges the parent again and gates the merged tree there.
+ // That second merge finds a parent that did not move up to date.
+ // A parent already holding the task's work runs no lock-free merge.
+@@ -226,10 +229,15 @@ func (fz *Finalize) flakySection() string {
+ // a review row's length tells nothing of one run's progress.
+ // The wait lets them land in one batch.
+ // A run overdue in its current row by more than that time is not waited for.
++// A first pass whose pre-verify passed waits for no batch, since it leads none while that pass stands.
++// While another run holds the lock, the run first pre-verifies with no lock held:
++// it gates the tree the lock-free merge left, and a failure runs the merge fixer then.
++// A fixer change sends the run back to the lock-free merge.
++// Under the lock, a run whose task head and parent its pre-verify passed leads no batch, gates nothing and lands.
+ // Under the lock it finishes the records an earlier move left, prunes dead entries and acts on its own entry.
+ // A run whose work the parent holds merges nothing and records its own landing commit.
+ // A run whose outcome is a conflict merges with the lock freed first.
+-// Any other run leads a batch of the queued runs or lands alone.
++// Any other run leads a batch of the queued runs or lands alone, and a run whose pre-verify stands lands alone.
+ // A run whose attempt record holds a fixer change leads no batch and joins none.
+ // Before a fixer or fix review, an entry with no outcome gets the failed one, so no leader takes the run meanwhile.
+ // A merge under the lock that would need a conflict session frees the lock and merges unlocked first.
+@@ -371,8 +379,17 @@ func (fz *Finalize) Call(ctx context.Context) (shedengine.Outcome, shedengine.Ou
+ 		if end := fz.joinQueue(ctx, *summary, credit); end != nil {
+ 			return end.result()
+ 		}
++		end, again := fz.preVerify(ctx)
++		if end != nil {
++			return end.result()
++		}
++		if again {
++			continue
++		}
+ 		// A pass back from a fixer lands at the front of the queue, so only a first pass waits for a batch.
+-		if !front {
++		// A pass whose pre-verify stands leads no batch, so it waits for none.
++		// A parent that moves meanwhile makes the run lead, and it then lands with no gather wait.
++		if !front && fz.preVerified.taskHead == "" {
+ 			if end := fz.gatherBatch(ctx); end != nil {
+ 				return end.result()
+ 			}
+@@ -508,6 +525,7 @@ func (fz *Finalize) returningFromFixer() (bool, error) {
+ // A landing that merges on GitHub ends before that merge while the parent branch owes a push.
+ // One known to need GitHub before the lock ends without taking it.
+ // A run whose queue entry has no outcome leads a batch of the queued runs when one holds more than itself.
++// A run whose pre-verify still stands leads none.
+ // It lands alone otherwise, as does a landing that has anything to do with a pull request.
+ // summary and credit compose the GitHub merge's title and message and the landing commit's message once the gate passed.
+ // It returns nil when the pass freed the lock for a fixer or fix review whose change was let through.
+@@ -629,7 +647,8 @@ func (fz *Finalize) landUnderLock(ctx context.Context, front bool, summary summa
+ 
+ 	// Step 1d: a run with no outcome leads a batch of the queued runs.
+ 	// A run with a fixer change leads none, since only its own gate pass judges that change.
+-	leads := action == queueLead && fz.deps.MemberDeps != nil && fz.lockHeld && !landing.atOnce && !landing.dropBeamRecord
++	// Nor does a run whose pre-verify still stands, which lands alone on its pass.
++	leads := action == queueLead && fz.deps.MemberDeps != nil && fz.lockHeld && !landing.atOnce && !landing.dropBeamRecord && !fz.preVerifiedStands(parentHandle)
+ 	if leads {
+ 		changed, err := fz.holdsFixerChange()
+ 		if err != nil {
+@@ -779,54 +798,6 @@ func (fz *Finalize) parentPushBlocks(ctx context.Context) *ending {
+ 	return nil
+ }
+ 
+-// needsGitHubOnDisk reports whether the landing needs GitHub, as read with no parent lock and no GitHub call.
+-// A recorded pull request needs it, and so does a trail mode.
+-// A review mode needs it when its origin and task branch let a pull request open.
+-// A failed read is returned as the error, with false.
+-func (fz *Finalize) needsGitHubOnDisk() (bool, error) {
+-	pr := fz.deps.PullRequest
+-	if pr.Mode == nil {
+-		return false, nil
+-	}
+-	_, found, err := pullrequest.ReadRecord(pr.RecordPath, pr.RecordLockPath)
+-	if err != nil {
+-		return false, err
+-	}
+-	if found {
+-		return true, nil
+-	}
+-	beam := NotABeam
+-	if pr.BeamRecord != nil {
+-		_, recorded, err := pr.BeamRecord()
+-		if err != nil {
+-			return false, err
+-		}
+-		if recorded {
+-			return true, nil
+-		}
+-		beam = BeamWithoutPullRequest
+-	}
+-	mode, err := pr.Mode()
+-	if err != nil {
+-		return false, err
+-	}
+-	switch mode {
+-	case beamsetting.PullRequestTrail:
+-		return true, nil
+-	case beamsetting.PullRequestReview:
+-		origin, err := pr.Origin()
+-		if err != nil {
+-			return false, err
+-		}
+-		hasCommits, err := pr.TaskHasCommits()
+-		if err != nil {
+-			return false, err
+-		}
+-		return ResolvePullRequest(mode, beam, false, origin, hasCommits).Open, nil
+-	}
+-	return false, nil
+-}
+-
+ // parentHoldsWork reports whether the parent branch already holds the task's work; with no seam wired it does not.
+ func (fz *Finalize) parentHoldsWork() (bool, error) {
+ 	if fz.deps.ParentHoldsTaskWork == nil {
+@@ -951,83 +922,6 @@ func (fz *Finalize) syncParent(parent parentMerger, held bool) (string, error) {
+ 	}
+ }
+ 
+-// maxListedDirtyPaths caps how many dirty paths a refusal lists before it counts the rest.
+-const maxListedDirtyPaths = 20
+-
+-// gotoResumeWayForward is the closing step every dirty-parent way forward ends in.
+-const gotoResumeWayForward = `"lym loom goto --to Finalize" and "lym loom resume" in the task worktree`
+-
+-// dirtyPathList renders the first maxListedDirtyPaths paths, Go-quoted and joined by ", ".
+-// It ends the list with ", and N more" when there are more paths.
+-// Quoting keeps a path holding a space or a comma one item, and the form holds no line break.
+-func dirtyPathList(paths []string) string {
+-	shown := paths
+-	if len(shown) > maxListedDirtyPaths {
+-		shown = shown[:maxListedDirtyPaths]
+-	}
+-	quoted := make([]string, len(shown))
+-	for i, p := range shown {
+-		quoted[i] = strconv.Quote(p)
+-	}
+-	list := strings.Join(quoted, ", ")
+-	if more := len(paths) - len(shown); more > 0 {
+-		list += fmt.Sprintf(", and %d more", more)
+-	}
+-	return list
+-}
+-
+-// dirtyParentSubject names the parent's code checkout and the tracked paths dirty in it.
+-func dirtyParentSubject(checkout string, paths []string) string {
+-	return fmt.Sprintf("the parent's code checkout %s has uncommitted tracked paths: %s", checkout, dirtyPathList(paths))
+-}
+-
+-// DirtyParentRefusal words the refusal for a parent whose code checkout holds uncommitted tracked paths.
+-// It names the checkout, the paths (capped and quoted), and the way forward when the dirt is the only obstacle.
+-func DirtyParentRefusal(checkout string, paths []string) string {
+-	return fmt.Sprintf("%s; way forward: commit or discard them in %s with plain git, then %s",
+-		dirtyParentSubject(checkout, paths), checkout, gotoResumeWayForward)
+-}
+-
+-// dirtyParentReason words the Stuck reason for a parent-side merge that the dirty guard refused.
+-// The reason takes one of four forms, set by the other reasons the guard error carries:
+-// a merge already in progress, a detached HEAD, a branch not synced to its upstream, or dirt alone.
+-func (fz *Finalize) dirtyParentReason(parentHandle parentMerger, guardErr *fabricengine.MergeGuardError) string {
+-	checkout := guardErr.Checkout
+-	text := guardErr.Error()
+-	switch {
+-	case guardErr.AlreadyInProgress():
+-		reason := fmt.Sprintf("%s; the parent's code checkout is %s", text, checkout)
+-		wayForward := gotoResumeWayForward
+-		state, err := parentHandle.MidMerge()
+-		switch {
+-		case err != nil:
+-			logger.Warn("landingshed: read the parent pair's parked merge failed", "producer", finalizeName, "cause", err)
+-			wayForward = fz.parkedMergeWayForward(checkout)
+-		case state.Kind == fabriclayout.MidMergeParked:
+-			reason += fmt.Sprintf("; the parked fabric merge is a %s of %s in the parent pair", state.Verb, state.Source)
+-			wayForward = fz.parkedMergeWayForward(checkout)
+-		}
+-		return reason + "; way forward: " + wayForward
+-	case guardErr.DetachedHead():
+-		return fmt.Sprintf("%s: %s; way forward: check out the parent branch %q in %s with plain git, and when the checkout refuses to carry the changes, set them aside first with plain git and restore them on the branch after it; then commit them on the parent branch or discard them in %s with plain git; then %s",
+-			text, dirtyParentSubject(checkout, guardErr.DirtyPaths), fz.deps.ParentBranch, checkout, checkout, gotoResumeWayForward)
+-	case guardErr.NotSynced():
+-		return fmt.Sprintf("%s: %s; way forward: commit them on the parent branch or discard them in %s with plain git; then push or reconcile the parent branch %q in its own pair; then %s",
+-			text, dirtyParentSubject(checkout, guardErr.DirtyPaths), checkout, fz.deps.ParentBranch, gotoResumeWayForward)
+-	default:
+-		return text + ": " + DirtyParentRefusal(checkout, guardErr.DirtyPaths)
+-	}
+-}
+-
+-// parkedMergeWayForward words the way forward out of a fabric merge parked in the parent pair.
+-// "--abort" hard-resets the parent's code checkout,
+-// and a plain git commit or stash there would take the staged merge with it,
+-// so the operator saves a copy of their own change outside the checkout first.
+-func (fz *Finalize) parkedMergeWayForward(checkout string) string {
+-	return fmt.Sprintf(`the party that started that merge, or the orch or the operator when that party is gone, concludes it with "lym fabric merge --continue" or discards it with "lym fabric merge --abort" in the parent pair, then %s; "--abort" hard-resets the parent's code checkout to the merge's start, so the operator first saves a copy of any change of their own in %s outside it, since a plain git commit or stash there would take the staged merge with it; a session lym refuses the verb from reports status: FAILED and the orch runs it`,
+-		gotoResumeWayForward, checkout)
+-}
+-
+ // readConfigBeforeMerge reads the task's per-worktree config changes, once per call.
+ // A merge of the parent moves the base the changes are measured from, so the read precedes the call's first one.
+ func (fz *Finalize) readConfigBeforeMerge() {
+@@ -1313,6 +1207,7 @@ func (fz *Finalize) mergeAndGate(ctx context.Context, parentHandle parentMerger)
+ // Neither applies when the diff from that merge base to the task head touches an untrusted file.
+ // The gate config does not trust a narrowed gate over such a file, for example a template a test reads by path.
+ // Any other pass runs the key's call as it is.
++// A merge-in that brought no parent commits onto the head the pass's pre-verify passed runs no gate.
+ // A failing gate writes the landing failure record, and a verify that writes none, a passing one included, removes it.
+ // The fixer and the fix review run with the parent lock freed.
+ //
+@@ -1341,6 +1236,7 @@ func (fz *Finalize) mergeAndGate(ctx context.Context, parentHandle parentMerger)
+ // An unusable turn and an attempt record that does not decode each halt with LandingStopPrefix;
+ // a failed spawn is an error that spends no attempt.
+ // It returns nil when the tree passed and its change is settled, and the caller proceeds.
++// It returns nil too, with no fixer or fix review run, when a lock holder's batch landed the run during a lock-free gate.
+ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ 	attemptsPath := FixerAttemptsPath(fz.deps.RecordsDir, finalizeName)
+ 	rec, reason, err := fz.readAttempts(attemptsPath)
+@@ -1374,7 +1270,7 @@ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ 		gate.tier0Base = fz.mergeInBase
+ 		logger.Info("landingshed: the merge-in brought parent commits, so the gate's call names the task's merge base with the parent before that merge for tier0 to diff from; a call with explicit targets keeps them", "producer", finalizeName, "base", fz.mergeInBase)
+ 	}
+-	gateReason, halting, gateResult, err := gate.checkResult(ctx, finalizeName, fz.deps.ParentBranch)
++	gateReason, halting, gateResult, err := fz.checkGate(ctx, gate)
+ 	if err != nil {
+ 		return fail(ctx, finalizeName, err)
+ 	}
+@@ -1480,7 +1376,11 @@ func (fz *Finalize) readAttempts(path string) (FixerAttempts, string, error) {
+ // A fixer spawned on a fix review's findings reads that review's report, which the record names.
+ // A fixed end clears the pending findings and is judged against the caps;
+ // a spent end ends as a spent cap, and every other end halts with its reason.
++// A run a lock holder's batch landed during the pre-verify's gate runs no fixer, and it returns nil.
+ func (fz *Finalize) runFixer(ctx context.Context, rec FixerAttempts) *ending {
++	if fz.landedWhilePreVerifying() {
++		return nil
++	}
+ 	if end := fz.keepOutOfBatches(ctx); end != nil {
+ 		return end
+ 	}
+@@ -1562,6 +1462,9 @@ func (fz *Finalize) judgeFixerChange(ctx context.Context, rec FixerAttempts) *en
+ 		rec.AcceptedHead, rec.ReviewRounds, rec.Findings = "", 0, nil
+ 	}
+ 
++	if fz.landedWhilePreVerifying() {
++		return nil
++	}
+ 	if end := fz.keepOutOfBatches(ctx); end != nil {
+ 		return end
+ 	}
+diff --git a/internal/landingshed/finalize_dirtyparent.go b/internal/landingshed/finalize_dirtyparent.go
+new file mode 100644
+index 000000000..a15cbf2de
+--- /dev/null
++++ b/internal/landingshed/finalize_dirtyparent.go
+@@ -0,0 +1,91 @@
++// finalize_dirtyparent.go words Finalize's refusals of a parent pair whose code checkout holds uncommitted paths,
++// or a merge left parked there.
++
++package landingshed
++
++import (
++	"fmt"
++	"strconv"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// maxListedDirtyPaths caps how many dirty paths a refusal lists before it counts the rest.
++const maxListedDirtyPaths = 20
++
++// gotoResumeWayForward is the closing step every dirty-parent way forward ends in.
++const gotoResumeWayForward = `"lym loom goto --to Finalize" and "lym loom resume" in the task worktree`
++
++// dirtyPathList renders the first maxListedDirtyPaths paths, Go-quoted and joined by ", ".
++// It ends the list with ", and N more" when there are more paths.
++// Quoting keeps a path holding a space or a comma one item, and the form holds no line break.
++func dirtyPathList(paths []string) string {
++	shown := paths
++	if len(shown) > maxListedDirtyPaths {
++		shown = shown[:maxListedDirtyPaths]
++	}
++	quoted := make([]string, len(shown))
++	for i, p := range shown {
++		quoted[i] = strconv.Quote(p)
++	}
++	list := strings.Join(quoted, ", ")
++	if more := len(paths) - len(shown); more > 0 {
++		list += fmt.Sprintf(", and %d more", more)
++	}
++	return list
++}
++
++// dirtyParentSubject names the parent's code checkout and the tracked paths dirty in it.
++func dirtyParentSubject(checkout string, paths []string) string {
++	return fmt.Sprintf("the parent's code checkout %s has uncommitted tracked paths: %s", checkout, dirtyPathList(paths))
++}
++
++// DirtyParentRefusal words the refusal for a parent whose code checkout holds uncommitted tracked paths.
++// It names the checkout, the paths (capped and quoted), and the way forward when the dirt is the only obstacle.
++func DirtyParentRefusal(checkout string, paths []string) string {
++	return fmt.Sprintf("%s; way forward: commit or discard them in %s with plain git, then %s",
++		dirtyParentSubject(checkout, paths), checkout, gotoResumeWayForward)
++}
++
++// dirtyParentReason words the Stuck reason for a parent-side merge that the dirty guard refused.
++// The reason takes one of four forms, set by the other reasons the guard error carries:
++// a merge already in progress, a detached HEAD, a branch not synced to its upstream, or dirt alone.
++func (fz *Finalize) dirtyParentReason(parentHandle parentMerger, guardErr *fabricengine.MergeGuardError) string {
++	checkout := guardErr.Checkout
++	text := guardErr.Error()
++	switch {
++	case guardErr.AlreadyInProgress():
++		reason := fmt.Sprintf("%s; the parent's code checkout is %s", text, checkout)
++		wayForward := gotoResumeWayForward
++		state, err := parentHandle.MidMerge()
++		switch {
++		case err != nil:
++			logger.Warn("landingshed: read the parent pair's parked merge failed", "producer", finalizeName, "cause", err)
++			wayForward = fz.parkedMergeWayForward(checkout)
++		case state.Kind == fabriclayout.MidMergeParked:
++			reason += fmt.Sprintf("; the parked fabric merge is a %s of %s in the parent pair", state.Verb, state.Source)
++			wayForward = fz.parkedMergeWayForward(checkout)
++		}
++		return reason + "; way forward: " + wayForward
++	case guardErr.DetachedHead():
++		return fmt.Sprintf("%s: %s; way forward: check out the parent branch %q in %s with plain git, and when the checkout refuses to carry the changes, set them aside first with plain git and restore them on the branch after it; then commit them on the parent branch or discard them in %s with plain git; then %s",
++			text, dirtyParentSubject(checkout, guardErr.DirtyPaths), fz.deps.ParentBranch, checkout, checkout, gotoResumeWayForward)
++	case guardErr.NotSynced():
++		return fmt.Sprintf("%s: %s; way forward: commit them on the parent branch or discard them in %s with plain git; then push or reconcile the parent branch %q in its own pair; then %s",
++			text, dirtyParentSubject(checkout, guardErr.DirtyPaths), checkout, fz.deps.ParentBranch, gotoResumeWayForward)
++	default:
++		return text + ": " + DirtyParentRefusal(checkout, guardErr.DirtyPaths)
++	}
++}
++
++// parkedMergeWayForward words the way forward out of a fabric merge parked in the parent pair.
++// "--abort" hard-resets the parent's code checkout,
++// and a plain git commit or stash there would take the staged merge with it,
++// so the operator saves a copy of their own change outside the checkout first.
++func (fz *Finalize) parkedMergeWayForward(checkout string) string {
++	return fmt.Sprintf(`the party that started that merge, or the orch or the operator when that party is gone, concludes it with "lym fabric merge --continue" or discards it with "lym fabric merge --abort" in the parent pair, then %s; "--abort" hard-resets the parent's code checkout to the merge's start, so the operator first saves a copy of any change of their own in %s outside it, since a plain git commit or stash there would take the staged merge with it; a session lym refuses the verb from reports status: FAILED and the orch runs it`,
++		gotoResumeWayForward, checkout)
++}
+diff --git a/internal/landingshed/finalize_pr.go b/internal/landingshed/finalize_pr.go
+index c38349855..3d866201f 100644
+--- a/internal/landingshed/finalize_pr.go
++++ b/internal/landingshed/finalize_pr.go
+@@ -1,4 +1,5 @@
+ // finalize_pr.go holds the landing's handling of the run's pull request.
++// It has the lock-free reading of whether a landing needs GitHub.
+ // It has the decision made under the parent lock and the merge on GitHub before the parent-side merge.
+ // Its halt texts for a failed beam.yaml read, push or GitHub call are shared with PR-Review.
+ 
+@@ -238,6 +239,54 @@ func removePRRecord(pr PullRequestDeps, producer string) error {
+ 	return commitPRRecord(pr, producer)
+ }
+ 
++// needsGitHubOnDisk reports whether the landing needs GitHub, as read with no parent lock and no GitHub call.
++// A recorded pull request needs it, and so does a trail mode.
++// A review mode needs it when its origin and task branch let a pull request open.
++// A failed read is returned as the error, with false.
++func (fz *Finalize) needsGitHubOnDisk() (bool, error) {
++	pr := fz.deps.PullRequest
++	if pr.Mode == nil {
++		return false, nil
++	}
++	_, found, err := pullrequest.ReadRecord(pr.RecordPath, pr.RecordLockPath)
++	if err != nil {
++		return false, err
++	}
++	if found {
++		return true, nil
++	}
++	beam := NotABeam
++	if pr.BeamRecord != nil {
++		_, recorded, err := pr.BeamRecord()
++		if err != nil {
++			return false, err
++		}
++		if recorded {
++			return true, nil
++		}
++		beam = BeamWithoutPullRequest
++	}
++	mode, err := pr.Mode()
++	if err != nil {
++		return false, err
++	}
++	switch mode {
++	case beamsetting.PullRequestTrail:
++		return true, nil
++	case beamsetting.PullRequestReview:
++		origin, err := pr.Origin()
++		if err != nil {
++			return false, err
++		}
++		hasCommits, err := pr.TaskHasCommits()
++		if err != nil {
++			return false, err
++		}
++		return ResolvePullRequest(mode, beam, false, origin, hasCommits).Open, nil
++	}
++	return false, nil
++}
++
+ // pullRequestLanding decides, under the parent lock, how the landing relates to the run's pull request.
+ // The decision reads beam.pull_request for the landing and GitHub's rules for the parent branch.
+ // It never reads the record alone.
+diff --git a/internal/landingshed/finalize_preverify.go b/internal/landingshed/finalize_preverify.go
+new file mode 100644
+index 000000000..e04d1c056
+--- /dev/null
++++ b/internal/landingshed/finalize_preverify.go
+@@ -0,0 +1,185 @@
++// finalize_preverify.go implements Finalize's pre-verify.
++// While another run holds the parent lock, a run gates its merge with the parent's tip before it waits for that lock,
++// so a failure is fixed with no lock held.
++// A pass that neither the parent nor the task head outran lands with no gate under the lock.
++
++package landingshed
++
++import (
++	"context"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/landingqueue"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/verifytree"
++)
++
++// preVerified names the merged tree a pre-verify passed: the task head it gated and the parent tip merged into that head.
++// The zero value names no pass.
++type preVerified struct {
++	taskHead  string
++	parentTip string
++}
++
++// preVerify gates the tree the lock-free merge left in the task worktree while another live run holds the parent lock.
++// It runs the landing gate and the merge fixer as the locked pass does, with the same narrowing, and holds no lock.
++// Its gate calls therefore take their slots behind every lock holder's,
++// and their tier runs go to the farm when they finish there sooner.
++// A failure runs the merge fixer at once, and the run's queue entry gets the failed outcome first.
++// again is true when the fixer changed the task branch; the caller then runs its passes again from the lock-free merge.
++// It is also true when a lock holder's batch landed the run during the gate, which runs no fixer and keeps no pass.
++// A pass keeps the task head and the parent tip it gated, which the locked pass may land on.
++// It gates nothing when no lock store is wired, or when the lock is free or the run's own.
++// Nor does it when the parent holds the run's work or the run's entry is landed at the task head.
++// A merge record that names no merged tip gates nothing too.
++// A failed read of any of these gates nothing either, and is logged.
++// It returns the call's ending when the gate or its fixer ends the call.
++func (fz *Finalize) preVerify(ctx context.Context) (end *ending, again bool) {
++	fz.preVerified = preVerified{}
++	holder, waits := fz.otherLockHolder()
++	if !waits {
++		return nil, false
++	}
++	before, err := fz.deps.TaskHead()
++	if err != nil {
++		logger.Warn("landingshed: could not read the task head, so the run does not pre-verify", "producer", finalizeName, "cause", err)
++		return nil, false
++	}
++	parentTip, gates := fz.preVerifyTip(before)
++	if !gates {
++		return nil, false
++	}
++	logger.Info("landingshed: another run holds the parent lock, so the run gates its merge with the parent before it waits",
++		"producer", finalizeName, "holder", holder, "head", before, "parentTip", parentTip)
++	fz.preVerifyOvertaken = false
++	if end := fz.gateAndFix(ctx); end != nil {
++		return end, false
++	}
++	if fz.preVerifyOvertaken {
++		return nil, true
++	}
++	after, err := fz.deps.TaskHead()
++	if err != nil {
++		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: read the task head after the pre-verify: %w", finalizeName, err)), false
++	}
++	if after != before {
++		logger.Info("landingshed: the pre-verify's fixer changed the task branch, so the run merges the parent again", "producer", finalizeName, "from", before, "to", after)
++		return nil, true
++	}
++	fz.preVerified = preVerified{taskHead: before, parentTip: parentTip}
++	return nil, false
++}
++
++// landedWhilePreVerifying reports whether a lock holder's batch landed the run during its pre-verify's gate.
++// A fixer or fix review then has nothing to judge: its commits would be dropped behind the landing and an attempt spent.
++// It records the answer in preVerifyOvertaken.
++// On true it also clears the failed gate's landing failure record, which judges nothing once the run is landed.
++// A held lock or no queue answers false, and so does a failed read, which the caller's own read then reports.
++func (fz *Finalize) landedWhilePreVerifying() bool {
++	if fz.lockHeld || fz.deps.Queue == nil {
++		return false
++	}
++	entry, found, err := fz.deps.Queue.Read(fz.deps.Slug)
++	if err != nil || !found || entry.Outcome != landingqueue.OutcomeLanded {
++		return false
++	}
++	logger.Info("landingshed: a batch landed the run while its pre-verify gated, so no fixer runs and the run finishes its landing",
++		"producer", finalizeName, "commit", entry.Commit)
++	fz.gate.clearFailure()
++	fz.preVerifyOvertaken = true
++	return true
++}
++
++// otherLockHolder returns the slug of the live run other than this one that holds the parent lock, and true.
++// It returns false when the lock is free, stale or the run's own, and when no lock store is wired.
++// A failed read returns false too, and is logged.
++func (fz *Finalize) otherLockHolder() (string, bool) {
++	lock := fz.guard.lock
++	if lock.Store == nil || lock.Owner == nil {
++		return "", false
++	}
++	owner, err := lock.Owner()
++	if err != nil {
++		logger.Warn("landingshed: could not resolve the parent lock owner, so the run does not pre-verify", "producer", finalizeName, "cause", err)
++		return "", false
++	}
++	entries, err := lock.Store.List()
++	if err != nil {
++		logger.Warn("landingshed: could not read the parent locks, so the run does not pre-verify", "producer", finalizeName, "cause", err)
++		return "", false
++	}
++	for _, entry := range entries {
++		if entry.Err == "" && entry.Alive && entry.Record.Branch == fz.deps.ParentBranch && !entry.Record.Owner.SameRun(owner) {
++			return entry.Record.Owner.Slug, true
++		}
++	}
++	return "", false
++}
++
++// preVerifyTip returns the parent tip the lock-free merge brought into the task worktree at head.
++// It reports true when that merge is gated.
++// A parent that holds the run's work, a queue entry landed at head and a merge record naming no merged tip are not gated.
++// A failed read is logged and gates nothing.
++func (fz *Finalize) preVerifyTip(head string) (string, bool) {
++	skip := func(what string, err error) (string, bool) {
++		logger.Warn("landingshed: could not read "+what+", so the run does not pre-verify", "producer", finalizeName, "cause", err)
++		return "", false
++	}
++	held, err := fz.parentHoldsWork()
++	if err != nil {
++		return skip("whether the parent holds the run's work", err)
++	}
++	if held {
++		return "", false
++	}
++	if fz.deps.Queue != nil {
++		entry, found, err := fz.deps.Queue.Read(fz.deps.Slug)
++		if err != nil {
++			return skip("the queue entry", err)
++		}
++		if found && entry.Outcome == landingqueue.OutcomeLanded && entry.TaskHead == head {
++			return "", false
++		}
++	}
++	record, found, err := ReadMergeRecord(fz.deps.MergeRecordPath)
++	if err != nil {
++		return skip("the merge record", err)
++	}
++	if !found || record.MergedTip == "" {
++		return "", false
++	}
++	return record.MergedTip, true
++}
++
++// preVerifiedStands reports whether this pass's pre-verify still judges the landing under the lock:
++// the task head is the one it gated, and the parent pair's head is the tip merged into it.
++// A failed read reports false, so the locked pass gates as it would with no pre-verify.
++func (fz *Finalize) preVerifiedStands(parent parentMerger) bool {
++	if fz.preVerified.taskHead == "" {
++		return false
++	}
++	head, err := fz.deps.TaskHead()
++	if err != nil || head != fz.preVerified.taskHead {
++		return false
++	}
++	parentHead, err := parent.HeadSHA()
++	if err != nil || parentHead != fz.preVerified.parentTip {
++		return false
++	}
++	logger.Info("landingshed: the task head and the parent are those the run's pre-verify passed, so it leads no batch and lands on that pass",
++		"producer", finalizeName, "head", head, "parent", parentHead)
++	return true
++}
++
++// checkGate runs gate over the merged tree and returns its verdict.
++// A merge-in that brought no parent commits onto the head this pass's pre-verify passed runs nothing.
++// That pass then stands for the gate.
++func (fz *Finalize) checkGate(ctx context.Context, gate verifyGate) (reason string, halting bool, result verifytree.Result, err error) {
++	if fz.mergedUpToDate && fz.preVerified.taskHead != "" {
++		if head, err := fz.deps.TaskHead(); err == nil && head == fz.preVerified.taskHead {
++			logger.Info("landingshed: the merge-in brought no parent commits onto the head the pre-verify passed, so the gate stands on that pass", "producer", finalizeName, "head", head)
++			return "", false, verifytree.Result{}, nil
++		}
++	}
++	return gate.checkResult(ctx, finalizeName, fz.deps.ParentBranch)
++}
+diff --git a/internal/landingshed/finalize_preverify_test.go b/internal/landingshed/finalize_preverify_test.go
+new file mode 100644
+index 000000000..530f55906
+--- /dev/null
++++ b/internal/landingshed/finalize_preverify_test.go
+@@ -0,0 +1,158 @@
++// finalize_preverify_test.go drives Finalize's pre-verify while another run holds the parent lock.
++// It runs over the gate fixture and a real parentlock.Store.
++
++package landingshed
++
++import (
++	"context"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/landingqueue"
++	"github.com/Knatte18/loomyard/internal/mergeresolve"
++	"github.com/Knatte18/loomyard/internal/parentlock"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/verifytree"
++)
++
++// upToDateResolver answers a merge of the parent as up to date when it brings the parent commit the last merge brought.
++type upToDateResolver struct {
++	// local is the local parent branch's head, which a merge of "" brings in.
++	local *string
++	last  string
++}
++
++func (r *upToDateResolver) Resolve(_ context.Context, _, tip string) (mergeresolve.Result, error) {
++	merged := tip
++	if merged == "" {
++		merged = *r.local
++	}
++	upToDate := merged == r.last
++	r.last = merged
++	return resolved(upToDate), nil
++}
++
++// TestFinalize_PreVerifiesWhileAnotherRunHoldsTheLock pins the gate a run runs before it waits for a held parent lock.
++// The run gates its lock-free merge with no lock held.
++// Under the lock, a parent that did not move lands on that pass with no second gate,
++// and a parent that moved during the wait is gated again.
++// A failure runs the fixer before the lock, and the fixed head is gated again before the lock.
++// A task head that moved during the wait is gated again under the lock.
++// A failure of a run another holder's batch landed meanwhile runs no fixer, and the run finishes its landing.
++func TestFinalize_PreVerifiesWhileAnotherRunHoldsTheLock(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	failing := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1}
++	passing := verifytree.Result{Status: verifytree.StatusPassed}
++	tests := []struct {
++		name string
++		// moves makes another landing move the parent to p2 while the run waits for the lock.
++		moves bool
++		// movesHead makes the task head move to t9 while the run waits for the lock, with the parent unmoved.
++		movesHead bool
++		// landedDuringGate makes a lock holder's batch land the run during the first verify.
++		landedDuringGate bool
++		// gates scripts the verifies in order; the last answers every later one.
++		gates []verifytree.Result
++		// fixed scripts one fixer turn that moves the task head to t3.
++		fixed bool
++		// wantLockAtVerify is whether the run held the parent lock at each verify.
++		wantLockAtVerify []bool
++		// wantLockAtTurn is whether the run held the parent lock at each fixer turn.
++		wantLockAtTurn []bool
++	}{
++		{name: "an unmoved parent lands on the pre-verify's pass", gates: []verifytree.Result{passing}, wantLockAtVerify: []bool{false}},
++		{name: "a parent that moved during the wait is gated under the lock", moves: true, gates: []verifytree.Result{passing}, wantLockAtVerify: []bool{false, true}},
++		{
++			name: "a failure is fixed and gated again before the lock", gates: []verifytree.Result{failing, passing}, fixed: true,
++			wantLockAtVerify: []bool{false, false, false}, wantLockAtTurn: []bool{false},
++		},
++		{name: "a task head moved during the wait is gated under the lock", movesHead: true, gates: []verifytree.Result{passing}, wantLockAtVerify: []bool{false, true}},
++		{name: "a failure of a run landed during the gate runs no fixer", landedDuringGate: true, gates: []verifytree.Result{failing}, wantLockAtVerify: []bool{false}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			fx := newFinalizeGateFixture(t)
++			parent := "p1"
++			fx.fz.deps.ReadParentTips = func(bool) (fabriclayout.ParentTips, error) {
++				return fabriclayout.ParentTips{Local: parent, Upstream: parent, Relation: fabriclayout.ParentEqual}, nil
++			}
++			fx.merger.preMergeHeadSHA = &parent
++			fx.fz.resolver = &upToDateResolver{local: &parent}
++			store := fx.deps.Lock.Store
++			other := parentlock.Owner{Slug: "other", Pair: "/p/other", RunID: "r2", PID: 111, StartTime: "t1"}
++			if _, err := store.TryAcquire("main", other); err != nil {
++				t.Fatalf("take the lock for the other run: %v", err)
++			}
++			fx.fz.guard = newParentGuard(fx.deps)
++			// The other run lands and frees the lock while the run waits for it.
++			fx.fz.guard.sleep = func(context.Context, time.Duration) error {
++				if tt.moves {
++					parent = "p2"
++				}
++				if tt.movesHead {
++					fx.head = "t9"
++				}
++				_, err := store.Release("main", other)
++				return err
++			}
++			lockHeld := func() bool {
++				record, found, _ := store.Read("main")
++				return found && record.Owner.Slug == "me"
++			}
++			var lockAtVerify []bool
++			fx.scriptGate(tt.gates...)
++			scripted := fx.gate.fake.onVerify
++			var queue *landingqueue.Store
++			if tt.landedDuringGate {
++				queue = &landingqueue.Store{Dir: t.TempDir(), Branch: "main", Alive: func(int, string) bool { return true }}
++				fx.fz.deps.Queue = queue
++				fx.fz.deps.RecordsHead = func() (string, error) { return "records-head", nil }
++				fx.fz.deps.IsAncestor = func(sha, _ string) (bool, error) { return sha == "land1", nil }
++			}
++			fx.gate.fake.onVerify = func() {
++				lockAtVerify = append(lockAtVerify, lockHeld())
++				scripted()
++				if queue != nil {
++					if err := queue.SetOutcome("me", landingqueue.OutcomeLanded, "land1"); err != nil {
++						t.Errorf("land the run's entry: %v", err)
++					}
++				}
++			}
++			var lockAtTurn []bool
++			if tt.fixed {
++				fx.lineChange = fabriclayout.LineChange{Lines: 3, Paths: []string{"a/a.go"}}
++				fixerTurn := fx.turn(t, fixedReport, "t3")
++				fx.seats.turns = []func(){func() {
++					lockAtTurn = append(lockAtTurn, lockHeld())
++					fixerTurn()
++				}}
++			}
++
++			outcome, ptr := fx.call(t)
++
++			if tt.landedDuringGate {
++				if outcome != shedengine.Done || len(fx.merger.calls) != 0 || fx.sessionRoles() != "" {
++					t.Errorf("Call() = %q with %d parent-side merge(s) and sessions %q; want Done, no merge and no fixer session",
++						outcome, len(fx.merger.calls), fx.sessionRoles())
++				}
++				if _, found, _ := verifytree.ReadLandingFailure(fx.gate.paths); found {
++					t.Error("the landing failure record outlived a landing that no gate judges")
++				}
++			} else {
++				fx.requireLanded(t, outcome, ptr)
++			}
++			if !slices.Equal(lockAtVerify, tt.wantLockAtVerify) {
++				t.Errorf("lock held at each verify = %v; want %v", lockAtVerify, tt.wantLockAtVerify)
++			}
++			if !slices.Equal(lockAtTurn, tt.wantLockAtTurn) {
++				t.Errorf("lock held at each fixer turn = %v; want %v", lockAtTurn, tt.wantLockAtTurn)
++			}
++		})
++	}
++}
+diff --git a/internal/testkit/farmkit/farmkit.go b/internal/testkit/farmkit/farmkit.go
+index 79b32eac5..f839ebb0f 100644
+--- a/internal/testkit/farmkit/farmkit.go
++++ b/internal/testkit/farmkit/farmkit.go
+@@ -279,7 +279,7 @@ func ConnectFarm[P any](
+ 			t.Logf("farm server stderr:\n%s", stderr)
+ 		}
+ 	})
+-	argv := append([]string{binary, "serve", "-test-root", testRoot, "-test-slots", strconv.Itoa(slots)}, ProbeFlags(t)...)
++	argv := append([]string{binary, "serve", "-test-root", testRoot, farmwire.SlotsFlag, strconv.Itoa(slots)}, ProbeFlags(t)...)
+ 	server := serve(t, argv, Pairing(t, Token, filepath.Dir(binary), opts.Addr), stderr)
+ 	WaitState(t, opts.Paths, func(s farmlisten.State) bool { return len(s.Farms) == 1 })
+ 	return Farm[P]{Paths: opts.Paths, Server: server, TestRoot: testRoot}
+diff --git a/pattern/PATTERN-landing.md b/pattern/PATTERN-landing.md
+index 5e94ec1ed..0eb551075 100644
+--- a/pattern/PATTERN-landing.md
++++ b/pattern/PATTERN-landing.md
+@@ -14,6 +14,12 @@ Rule: Moving, merging into or landing on a local parent branch, or merging a run
+ 
+ A run at Finalize writes an entry in its parent branch's landing queue and waits for the parent lock.
+ 
++- **Pre-verify.** While another live run holds the parent lock, a run gates its lock-free merge with the parent's tip before it waits,
++  with no lock held, and runs its own fixer on a failure then.
++  It moves nothing on the parent: the landing itself stays under the lock.
++  Under the lock, a run whose task head and parent head are those its pre-verify passed leads no batch and lands alone on that pass;
++  any other run merges and gates as below.
++
+ - **Gather.** Before the lock, a first pass with no outcome waits up to `landing.batch_wait_min` for running runs on its parent
+   that have no entry, are past their recipe's last review row and are estimated to reach Finalize within that time.
+   A run at a review row or earlier is never waited for, whatever its estimate.
