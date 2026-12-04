@@ -1,0 +1,16 @@
+{
+  "slug": "intake-real-issue-filter",
+  "handle": "T2",
+  "title": "Real-GitHub test of the intake filter over a pinned lym-test issue",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "843bbefc04b5c3f924ad2e5ff5bc436c4d4c7bb7",
+  "landing_time": "2026-12-04T12:40:54Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
