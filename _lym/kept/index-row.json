@@ -1,0 +1,17 @@
+{
+  "slug": "beam-status-vv-saved-listing",
+  "handle": "T12",
+  "title": "beam status -vv reads the dobby's saved listing, so it measures nothing about run listing",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6b4f705f9e7a3f4ed06b60cfd828e48ad8f1f196",
+  "landing_time": "2026-12-03T20:02:06Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
