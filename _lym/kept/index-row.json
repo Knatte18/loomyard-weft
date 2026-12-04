@@ -1,0 +1,16 @@
+{
+  "slug": "upkeep-farm-skip-end",
+  "handle": "T4",
+  "title": "Missing-program skips of an upkeep farm pass end when the farm carries the program",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0525929ded1e4b5d150c27a8f46705d1dacc0b5e",
+  "landing_time": "2026-12-04T11:34:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
