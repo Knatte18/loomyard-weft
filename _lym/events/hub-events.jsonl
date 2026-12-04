@@ -754,3 +754,4 @@
 {"time":"2026-12-04T11:56:53.26632533Z","id":"7d50681d276732ed","machine":"neve","actor":"operator","kind":"board-write","what":"changed T6 farm-compiler-crash-as-failure: depends_on; removed T5 run-agent-whole-tmux-tier-proof","why":""}
 {"time":"2026-12-04T11:56:57.522155335Z","id":"01736264182163bd","machine":"neve","actor":"ly:DOBBY","slug":"run-agent-whole-tmux-tier-proof","kind":"landing","what":"run-agent-whole-tmux-tier-proof: landed as 7696a7e0e743","why":""}
 {"time":"2026-12-04T11:58:02.506514296Z","id":"b7b094c7aa036d1f","machine":"neve","actor":"ly:orch","handle":"P1","slug":"farm-dotnet-proof","kind":"board-write","what":"removed P1 farm-dotnet-proof","why":"operator: P1 done, delete"}
+{"time":"2026-12-04T11:58:03.426518624Z","id":"9828d2dd04bf4be7","machine":"neve","actor":"ly:orch","handle":"P5","slug":"fix-wave","kind":"board-write","what":"removed P5 fix-wave","why":"operator: P5 done, delete"}
