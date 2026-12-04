@@ -33,7 +33,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **The farm builds a shared_build hub once per gate call** | [`farm-build-once-per-call`](design-farm-build-once-per-call.md) | darn | landing · Finalize | neve | `A [1]` | 1h<br>1h | gate, farm |
-| T6 | **The farm runs the Go tests that need dotnet on PATH** | [`farm-dotnet-on-path`](design-farm-dotnet-on-path.md) | darn | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | farm, dotnet |
+| T6 | **The farm runs the Go tests that need dotnet on PATH** | [`farm-dotnet-on-path`](design-farm-dotnet-on-path.md) | darn | Code-Bouncer | neve | `A [1]` | 1h<br>1h | farm, dotnet |
 
 ### Enhancements (1)
 
