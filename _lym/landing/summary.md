@@ -1,42 +1,53 @@
-# Probe a failed landing batch with its failed tests before whole verifies
+# landingshed: probe failed tests first when bisecting a landing chain
 
-A landing batch whose chain fails its gate is bisected over prefixes of the chain while the parent lock is held.
-Each prefix ran the whole gate, so a deterministic failure cost one more whole verify per bisection step before the culprit's fixer could start.
-In the case that prompted this, the chain's whole verify failed after ten minutes,
-its failed tests failed again alone in fifteen seconds,
-and the bisection then ran the whole verify on the leader's own prefix for another ten minutes, to the same failure, before it freed the lock.
+A batch bisection no longer runs the whole gate on a prefix where the chain's failed Go tests fail again.
+This shortens the time the parent lock is held on a deterministic test failure.
+
+On 2026-12-03 eleven runs queued at Finalize at once.
+One of them held the lock from 19:51 to 20:12 (UTC+1) on a single failure:
+its batch gate failed at 20:01 on `TestTierTags_OneTierPerTestFile` in `cmd/lym`,
+because `internal/gatecli/farmdotnet_integration_linux_test.go` named two tiers after the merge with main.
+The same-head rerun already ran only the failed tests.
+The ten minutes after it came from the bisection, which gated the leader's prefix with the whole gate and reached the same failure.
+The times come from the landing log of that incident, which the pull request does not hold.
 
 ## What changes
 
-- `bisectBatch` takes a probe from the chain's failed result: the run of its failed Go tests alone, rendered by `gateslot.FailedTestsCall` from the failure report.
-  `gateChainCommit` runs that probe on each prefix first.
-  When the tests fail again, the prefix fails on the probe's result and log, and its whole gate does not run.
-  When they pass, or the probe ends without a judged failure (a timeout, a crash, a shell that could not start, budget findings alone), the prefix runs its whole gate as before.
-  The first gate of the whole chain takes no probe.
-- The same-head flaky rerun runs only the failed tests alone.
-  A failure whose tests cannot be run alone, such as one naming a test that is not Go, is now judged as it stands, with no rerun;
-  before, it reran the whole verify on the same head.
-  With no whole rerun left, the gate never records a pass of its own call during a rerun, so the `dropPass` seam that removed that record is gone.
-- The package doc of `internal/landingshed` and the bisection bullet of `pattern/PATTERN-landing.md` state the probe.
+- **Bisection probes first.**
+  `bisectBatch` runs the chain's failed tests alone on each prefix before that prefix's whole gate.
+  When one of those tests fails again, the prefix fails at once with the probe's result and reason, and its whole gate does not run.
+  The saving is confined to prefixes that fail: a prefix that passes the probe, such as one before the culprit, still runs its whole gate.
+  A probe that passes, times out, fails to build, or names none of the probed tests leaves the whole gate to run.
+  The chain's own gate in `leadBatch` passes no probe and still runs whole.
+  A failure with no probe gates every bisected prefix whole: a test that is not Go, or a package that failed outside any test.
+- **No whole-verify fallback on a test failure.**
+  `rerunTestFailure` used to run the whole verify again when the failed tests could not be named.
+  A failure whose tests cannot run alone, such as a test that is not Go, now takes no rerun and is judged on its first log.
+  The verified-tree entry drop that fallback needed (`dropPass`) is removed with it.
+- **Shared helper.**
+  `failedTestsRun` renders the failed-tests call for both the rerun and the probe.
+  A package that failed outside any test is not probed, since running it whole is no run of a named test.
+- **Test seam.**
+  `Finalize.batchVerify` replaces the verify the batch gate runs, so tests drive `gateChainCommit` without spawning a shell.
+- `doc.go`, `pattern/PATTERN-landing.md` and `pattern/PATTERN-gate-slot.md` state the new behaviour.
 
 ## Design decisions
 
-- A prefix that passes the probe still runs its whole gate: a prefix that lands needs a whole pass, and the probe covers only the chain's failed tests.
-- The probe is taken once, from the chain's result after its flaky rerun, so it names only the failures that repeated.
-  A failed result whose report cannot be run test by test, such as a build or vet failure, gives no probe, and every prefix runs its whole gate.
-- A prefix whose probe fails gets that probe's result as its failure, so the culprit's fixer is handed the probe's log, which names exactly the repeated tests.
-- Running `cmd/lym`'s whole-repository guards in a task's own diff-scoped checks is not part of this change.
-  `PATTERN-test-speed` keeps them at landing to spare every task check a `cmd/lym` test-binary build.
-  The tier rule that failed in that case already has a per-file lint step, `tiers`, that a key of `gate.gates` can list;
-  the template keeps it off by default, since it fails every Go test file of a repository that does not select tiers through `tiergate`.
+- A probe repeats a failure only when a judged failure report names at least one probed test.
+  A build failure or an unreadable log counts as no repeat, so a prefix is never failed on a probe that did not reproduce the original failure.
+- Running the repository-wide tier check before Finalize takes the lock is a setting outside this diff:
+  `lints: [tiers]` on `gates.darn-write` and `gates.code-burler-fix`, set in the deployment's own configuration.
+  `internal/gateslot/template.yaml` is unchanged, because `tierlint` fails any changed Go test function that does not open with `tiergate.Require`,
+  so a template default would fail those gates in every deployment that does not use `tiergate`.
+  The whole-repo guards in `cmd/lym` keep their `//lym:only` markers, since widening them would add a `cmd/lym` test-binary build and the slow guards to every run of those gates.
 
-## Tests
+## To check by hand
 
-- `TestVerifyGate_RepeatsFailure` pins which probe results count as a repeat, that the probe runs at the gate's site, and that a gate with no command runs none.
-- `TestFailedTestsProbe_RunsOnlyNamedGoTests` pins the probe taken from a failed verify: the named Go tests alone, and none for a non-Go test, a build failure, no log or an unreadable log.
-- `TestVerifyGate_RerunsATestFailureOnce` now pins that a failure naming no Go test is not rerun; its rerun rows run the failed Go tests alone.
+- `bisectBatch` has no test that drives its loop with a probe: a test covers how `gateChainCommit` acts on a probe, but none covers the probe's flow through the bisection itself.
+- Confirm that `lints: [tiers]` is set on `gates.darn-write` and `gates.code-burler-fix` where this change deploys; the diff does not set it, and without it a test file naming two tiers is still first met under the lock.
+- No landing queue was run against a repeat failure, so the saving is not measured.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** landing
+**Blast radius:** landingshed
