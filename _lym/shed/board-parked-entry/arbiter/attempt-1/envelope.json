@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision, round 1, no refusal named, live gate not red. The verifier closed BLOCKING F1, and the fixer report shows F3-F6 fixed (F4 in the uncommitted _lym landing summary), so the only open question is decision finding F2, the front-task exemption in Parks.Of.\nThe board entry settles F2 as option (a): its Idea says set-status refuses to release \"a parked entry or a member of a parked project\" and \"dobby starts no run for one\", and its Seen section says no member is released or worked. It makes no exception for front tasks. The decision record and support log hold no entry that allows the exemption, so it was the writer's own unlicensed call.\nOption (a) keeps the task's scope as the entry states it. The fronttask package already handles a refused release: it leaves a closed draft entry that holds no start, and File returns the board's refusal, which names the park.\nThe task's scope is closed and round 1 is below the hard cap, so I ruled F2 in scope with a continue. The next round's fixer applies fix (a) as F2 states it: delete the `if current.Front` branch in Parks.Of, drop the front-task sentences from the Parks.Of doc comment, the boardengine `# Park` doc and the dobbyengine start rule, and turn the TestParkGuards front-task release row into a refusal row and the TestListTasksBrief_CarriesPark front-fix want into {\"waits for a kernel\", \"area\"}. The fixer should also correct the front-task sentences in the landing summary.\nAccepting was not open, because F2 is an open design-wrong finding that the entry says to fix.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue board-parked-entry --in-scope F2"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/board-parked-entry/_lym/shed/board-parked-entry/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/board-parked-entry/_lym/shed/board-parked-entry/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step board-parked-entry --until-stop --arbiter-attempt 1"
+}
