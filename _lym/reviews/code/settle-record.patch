@@ -1,0 +1,416 @@
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index 65a459562..17beca39c 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -49,7 +49,8 @@
+ // Tests run the server without root, inside a user and mount namespace of their own.
+ // `-test-root <dir>` selects that mode, puts the RAM root at `<dir>/ram` and the toolchain parent at `<dir>/toolchains`.
+ // The mode makes no run user, and starts each runner in a user namespace of its own when the kernel allows one.
+-// Beside it `-test-size <size>` replaces the root's size.
++// Beside it `-test-toolchains <dir>` puts the toolchain parent at `<dir>`, which test servers of one test binary share.
++// `-test-size <size>` replaces the root's size.
+ // `-test-bound <MB>` replaces the bound on what the root's caches hold.
+ // `-test-mask <path>`, repeatable, replaces the runners' masked paths, which are none without it.
+ // `-test-read-only <path>`, repeatable, names a path each runner binds onto itself and remounts read-only.
+@@ -204,6 +205,7 @@ func serveOptions(args []string) (farmserve.Options, string) {
+ 	flags.SetOutput(io.Discard)
+ 	slots := flags.Int(strings.TrimPrefix(farmwire.SlotsFlag, "-"), 0, "")
+ 	testRoot := flags.String("test-root", "", "")
++	testToolchains := flags.String(strings.TrimPrefix(farmwire.TestToolchainsFlag, "-"), "", "")
+ 	testSize := flags.String("test-size", "", "")
+ 	testBound := flags.Int64("test-bound", 0, "")
+ 	var testSteps farmserve.MountSteps
+@@ -257,6 +259,9 @@ func serveOptions(args []string) (farmserve.Options, string) {
+ 	if *testRoot != "" {
+ 		opts.RAMRoot, opts.NonRoot, opts.Steps = filepath.Join(*testRoot, testRAMRootName), true, testSteps
+ 		opts.ToolchainParent = filepath.Join(*testRoot, testToolchainsName)
++		if *testToolchains != "" {
++			opts.ToolchainParent = *testToolchains
++		}
+ 		if *testSize != "" {
+ 			opts.RAMRootSize = *testSize
+ 		}
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 835798323..b18b02389 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -168,7 +168,11 @@
+ // and its other files 0644, since a run's commands run as another user.
+ // A root-mode start, and a send of a version already kept, open a distribution kept with closed modes the same way.
+ // A language the farm does not run is refused, as is a version that is no release of the language.
+-// A start removes the staging directories an earlier server left.
++// Servers on one machine may share a toolchain parent, and each live one holds a lock in it shared.
++// A start removes the staging directories an earlier server left only when no other live server shares the parent,
++// so no server removes a distribution another is still unpacking.
++// A distribution takes its version's name under a second lock in the parent.
++// So two servers never replace a version the other just kept.
+ // Each package the caller names that the machine lacks is installed.
+ // So is each package of a library that a toolchain of the caller's languages loads at run time, such as ICU for .NET.
+ // So are git and tmux when a line fails lym's floor.
+diff --git a/internal/farmserve/provision.go b/internal/farmserve/provision.go
+index 11a5924e6..8f7f50362 100644
+--- a/internal/farmserve/provision.go
++++ b/internal/farmserve/provision.go
+@@ -23,6 +23,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/toolfloor"
+@@ -314,9 +315,6 @@ type machine struct {
+ 	toolsRead bool
+ 	git, tmux string
+ 
+-	// toolchainStoring makes the check that a version is kept and the keeping of it one step.
+-	toolchainStoring sync.Mutex
+-
+ 	// provisionsMu guards provisions, swapReleased and provisionsIdle.
+ 	provisionsMu sync.Mutex
+ 	// provisions counts the provisions in progress.
+@@ -524,6 +522,40 @@ func (m *machine) toolBelowFloor(failure string) string {
+ 	return ""
+ }
+ 
++// holdToolchainParent creates the toolchain parent and marks this server live on it.
++// It returns the release of the mark.
++// Every live server holds the parent's live lock shared.
++// A start that first takes that lock exclusive knows no other live server shares the parent.
++// Only such a start removes the staging directories an earlier server left.
++// A start beside a live server leaves them, since one may hold a distribution that server is still unpacking.
++// A step that fails is warned about, and the start goes on without the removal or the mark.
++func holdToolchainParent(parent string) func() {
++	if err := os.MkdirAll(parent, 0o755); err != nil {
++		logger.Warn("farmserve: the toolchain parent is not ready", "dir", parent, "err", err)
++		return func() {}
++	}
++	path := filepath.Join(parent, lymdirs.FarmToolchainLiveLockName)
++	sole, ok, err := lock.TryAcquireWriteLock(path)
++	switch {
++	case err != nil:
++		logger.Warn("farmserve: the toolchain parent's live lock is not taken, so no staging directory is removed", "lock", path, "err", err)
++	case ok:
++		removeToolchainStaging(parent)
++		if err := sole.Release(); err != nil {
++			logger.Warn("farmserve: the toolchain parent's live lock is not released", "lock", path, "err", err)
++		}
++	default:
++		logger.Info("farmserve: another live server shares the toolchain parent, so its staging directories stay", "dir", parent)
++	}
++	shared, err := lock.AcquireReadLock(path)
++	if err != nil {
++		logger.Warn("farmserve: this server is not marked live on the toolchain parent, "+
++			"so a later start may remove a distribution it unpacks", "lock", path, "err", err)
++		return func() {}
++	}
++	return func() { _ = shared.Release() }
++}
++
+ // removeToolchainStaging removes the staging directories that a server which ended mid-stream left behind.
+ // It looks in the toolchain directory of each language under parent.
+ func removeToolchainStaging(parent string) {
+@@ -596,8 +628,13 @@ func (m *machine) storeToolchain(toolchain farmwire.Toolchain, stream io.ReadClo
+ 	if err := openToEveryUser(dist); err != nil {
+ 		return err
+ 	}
+-	m.toolchainStoring.Lock()
+-	defer m.toolchainStoring.Unlock()
++	// The check that a version is kept and the keeping of it are one step for every server that shares the parent.
++	// So none replaces a distribution another just kept and runs from.
++	storing, err := lock.AcquireWriteLock(filepath.Join(m.toolchains, lymdirs.FarmToolchainStoreLockName))
++	if err != nil {
++		return err
++	}
++	defer storing.Release()
+ 	target := filepath.Join(toolchainDir(m.toolchains, toolchain.Language), toolchain.Version)
+ 	if isRegularFile(lang.binaryIn(target)) {
+ 		err := openToEveryUser(target)
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index dfda68d63..fe7a98005 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -135,7 +135,9 @@ func BuildID(path string) (string, error) {
+ // Outside the non-root mode it keeps the install directory to root alone.
+ // It also makes the runner binary executable for the run user.
+ // It creates each language's toolchain directory, which every user may read.
+-// It removes the staging directories an earlier server left in any language's toolchain directory.
++// It holds the toolchain parent's live lock shared while it serves.
++// When it can take that lock exclusive first, no other live server shares the parent.
++// Only then does it remove the staging directories an earlier server left in any language's toolchain directory.
+ // It then makes the run user.
+ // A RAM root it cannot create, mount or give the run user is warned about, and it serves without one.
+ // A RAM root it keeps then gets the server's log lines, and its runners' standard error, in a log of its own.
+@@ -236,7 +238,7 @@ func serveHeld(ctx context.Context, opts Options) (string, error) {
+ 	if !opts.NonRoot {
+ 		prepareInstallDirs(opts.InstallDir, opts.ToolchainParent, opts.RunnerBinary)
+ 	}
+-	removeToolchainStaging(opts.ToolchainParent)
++	defer holdToolchainParent(opts.ToolchainParent)()
+ 	removeUpdateLeftovers(opts.InstallDir)
+ 	// Before the pid file, so a pid file names a server whose root is already mounted and swept.
+ 	var root *ramRoot
+diff --git a/internal/farmserve/serve_test.go b/internal/farmserve/serve_test.go
+index 485031dc4..0ddd9cc36 100644
+--- a/internal/farmserve/serve_test.go
++++ b/internal/farmserve/serve_test.go
+@@ -417,24 +417,46 @@ func TestRun(t *testing.T) {
+ 		case err := <-done:
+ 			t.Fatalf("Run() ended with %v before the good pairing's caller read a Hello", err)
+ 		}
++		liveLock := filepath.Join(dir, lymdirs.FarmToolchainLiveLockName)
++		if sole, ok, err := lock.TryAcquireWriteLock(liveLock); err != nil || ok {
++			t.Errorf("TryAcquireWriteLock() while serving = ok %v, %v; want the serving Run to hold the live lock shared", ok, err)
++			if ok {
++				_ = sole.Release()
++			}
++		}
+ 		cancel()
+ 
+ 		if err := <-done; err != nil {
+ 			t.Errorf("Run() error = %v", err)
+ 		}
++		sole, ok, err := lock.TryAcquireWriteLock(liveLock)
++		if err != nil || !ok {
++			t.Fatalf("TryAcquireWriteLock() after Run = ok %v, %v; want the live lock released", ok, err)
++		}
++		_ = sole.Release()
+ 	})
+ 
+ 	for _, tt := range []struct {
+ 		name     string
+ 		language farmwire.Language
+ 		version  string
++		// liveServer has another live server share the toolchain parent.
++		liveServer bool
+ 	}{
+-		{"AGoStagingDirectoryAnEarlierServerLeftIsRemoved", farmwire.LanguageGo, "go1.99.0"},
+-		{"ADotnetStagingDirectoryAnEarlierServerLeftIsRemoved", farmwire.LanguageDotnet, "8.0.100"},
++		{"AGoStagingDirectoryAnEarlierServerLeftIsRemoved", farmwire.LanguageGo, "go1.99.0", false},
++		{"ADotnetStagingDirectoryAnEarlierServerLeftIsRemoved", farmwire.LanguageDotnet, "8.0.100", false},
++		{"AStagingDirectoryStaysWhileAnotherLiveServerSharesTheToolchainParent", farmwire.LanguageGo, "go1.99.0", true},
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			dir := t.TempDir()
++			if tt.liveServer {
++				live, err := lock.AcquireReadLock(filepath.Join(dir, lymdirs.FarmToolchainLiveLockName))
++				if err != nil {
++					t.Fatal(err)
++				}
++				t.Cleanup(func() { _ = live.Release() })
++			}
+ 			toolchains := filepath.Join(dir, lymdirs.FarmToolchainDirName(string(tt.language)))
+ 			staging, kept := filepath.Join(toolchains, ".incoming-x"), filepath.Join(toolchains, tt.version)
+ 			for _, made := range []string{staging, kept} {
+@@ -450,8 +472,8 @@ func TestRun(t *testing.T) {
+ 				t.Fatalf("Run() error = %v", err)
+ 			}
+ 
+-			if _, err := os.Stat(staging); !os.IsNotExist(err) {
+-				t.Errorf("staging directory stat error = %v; want it removed", err)
++			if _, err := os.Stat(staging); os.IsNotExist(err) != !tt.liveServer {
++				t.Errorf("staging directory stat error = %v; want it removed only with no other live server", err)
+ 			}
+ 			if _, err := os.Stat(kept); err != nil {
+ 				t.Errorf("kept version stat error = %v; want it kept", err)
+diff --git a/internal/farmserve/toolchainstore_test.go b/internal/farmserve/toolchainstore_test.go
+index 565028008..5c9502164 100644
+--- a/internal/farmserve/toolchainstore_test.go
++++ b/internal/farmserve/toolchainstore_test.go
+@@ -11,8 +11,11 @@ import (
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -79,6 +82,59 @@ func TestStoreToolchainKeepsADistributionOnlyWithItsProgram(t *testing.T) {
+ 	}
+ }
+ 
++func TestStoreToolchainWaitsForAnotherServersKeepOnTheSameParent(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	toolchain := farmwire.Toolchain{Language: farmwire.LanguageGo, Version: "go1.99.0"}
++	m := &machine{toolchains: t.TempDir()}
++	directory := toolchainDir(m.toolchains, toolchain.Language)
++	mustDo(t, os.MkdirAll(directory, 0o755))
++	staging := filepath.Join(directory, ".incoming-test")
++	mustDo(t, os.Mkdir(staging, 0o755))
++	other, err := lock.AcquireWriteLock(filepath.Join(m.toolchains, lymdirs.FarmToolchainStoreLockName))
++	mustDo(t, err)
++	t.Cleanup(func() { _ = other.Release() })
++
++	stream := distributionStream(t, map[string]string{"bin/go": "new"})
++	done := make(chan error, 1)
++	go func() { done <- m.storeToolchain(toolchain, io.NopCloser(stream), staging) }()
++
++	unpacked := filepath.Join(staging, toolchainDistName, "bin", "go")
++	deadline := time.Now().Add(10 * time.Second)
++	for {
++		if _, err := os.Stat(unpacked); err == nil {
++			break
++		}
++		select {
++		case err := <-done:
++			t.Fatalf("storeToolchain() returned %v while another server held the store lock; want it waiting", err)
++		case <-time.After(5 * time.Millisecond):
++		}
++		if time.Now().After(deadline) {
++			t.Fatalf("storeToolchain did not unpack %s within the deadline", unpacked)
++		}
++	}
++	// The unpack ends just before the lock is asked for, so a short grace shows whether the keep waits on it.
++	select {
++	case err := <-done:
++		t.Fatalf("storeToolchain() returned %v while another server held the store lock; want it waiting", err)
++	case <-time.After(200 * time.Millisecond):
++	}
++	target := filepath.Join(directory, toolchain.Version)
++	if _, err := os.Stat(target); !os.IsNotExist(err) {
++		t.Errorf("Stat(%s) error = %v; want the version absent while the store lock is held", target, err)
++	}
++
++	mustDo(t, other.Release())
++
++	if err := <-done; err != nil {
++		t.Fatalf("storeToolchain() error = %v; want none once the lock is released", err)
++	}
++	if kept, err := os.ReadFile(filepath.Join(target, "bin", "go")); err != nil || string(kept) != "new" {
++		t.Errorf("kept bin/go = %q, %v; want %q", kept, err, "new")
++	}
++}
++
+ // distributionStream returns a tar stream of the regular files in files, by path.
+ func distributionStream(t *testing.T, files map[string]string) io.Reader {
+ 	t.Helper()
+diff --git a/internal/farmwire/pairing.go b/internal/farmwire/pairing.go
+index a1a2ab042..72eddbf94 100644
+--- a/internal/farmwire/pairing.go
++++ b/internal/farmwire/pairing.go
+@@ -1,5 +1,6 @@
+ // pairing.go declares a farm's stored pairing with one hub, with its sole parser and the parser of a handoff.
+ // It also declares what a start script relies on too: the server's modes, probe exit codes and the bootstrap request.
++// A test flag of the serve mode, which only a test binary passes, is declared here too.
+ 
+ package farmwire
+ 
+@@ -35,6 +36,11 @@ const SwappedFlag = "-swapped"
+ // so it never changes in a later build.
+ const SlotsFlag = "-slots"
+ 
++// TestToolchainsFlag is the serve mode's test flag.
++// It names a test server's toolchain parent in place of its test root's.
++// It takes effect only beside the test root flag.
++const TestToolchainsFlag = "-test-toolchains"
++
+ // BootstrapRequest opens the one line a start script sends the listener's address to fetch a farm server binary.
+ // The binary's SHA-256 in hex and a newline follow it.
+ // The listener answers with the binary's bytes and then closes the connection.
+diff --git a/internal/gatecli/farm_integration_linux_test.go b/internal/gatecli/farm_integration_linux_test.go
+index 6b85f8171..3b89171b0 100644
+--- a/internal/gatecli/farm_integration_linux_test.go
++++ b/internal/gatecli/farm_integration_linux_test.go
+@@ -271,7 +271,9 @@ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 		pairing := farmkit.Pairing(t, key, filepath.Dir(binary), loopback)
+ 		stderr, read := captureStderr(t)
+ 		root := t.TempDir()
+-		argv := append([]string{binary, "serve", "-test-root", root, "-test-backoff", farmTestWait}, farmkit.ProbeFlags(t)...)
++		argv := append([]string{
++			binary, "serve", "-test-root", root, farmwire.TestToolchainsFlag, sharedFarmToolchains(t), "-test-backoff", farmTestWait,
++		}, farmkit.ProbeFlags(t)...)
+ 		server := lymbin.StartFarm(t, argv, pairing, stderr)
+ 		// The tmpfs of the RAM root is mounted in the server's mount namespace alone, which its root link reaches.
+ 		// Once the root is ready the server logs there, and the file is absent until then.
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 3b6d1657d..1917b29ec 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -23,6 +23,7 @@ import (
+ 	"slices"
+ 	"strconv"
+ 	"strings"
++	"sync"
+ 	"syscall"
+ 	"testing"
+ 	"time"
+@@ -62,6 +63,25 @@ const farmTestWait = "1s"
+ // farmWaitEnv is the environment entry that gives a listener a call starts, and a pair's wait for a drain, farmTestWait.
+ var farmWaitEnv = farmlisten.TestWaitEnv + "=" + farmTestWait
+ 
++// farmToolchains is the toolchain parent every farm server of this test binary shares, made on first use.
++var farmToolchains struct {
++	once sync.Once
++	dir  string
++	err  error
++}
++
++// sharedFarmToolchains returns the toolchain parent the non-root farm servers of this test binary share.
++// The toolchain a listener sends a new farm is then sent and unpacked once per binary, not once per server.
++// It lies in the binary's run directory, which is removed after the run.
++func sharedFarmToolchains(t testing.TB) string {
++	t.Helper()
++	farmToolchains.once.Do(func() { farmToolchains.dir, farmToolchains.err = lymtemp.MkdirTemp("tc-") })
++	if farmToolchains.err != nil {
++		t.Fatalf("make the farm servers' shared toolchain parent: %v", farmToolchains.err)
++	}
++	return farmToolchains.dir
++}
++
+ // farmFixtureModule is the module file of the fixture, whose path is the one a linked build identity names.
+ const farmFixtureModule = "module github.com/Knatte18/loomyard\n\ngo 1.24\n"
+ 
+@@ -204,10 +224,13 @@ func (r *farmRig) pair(t *testing.T) int {
+ }
+ 
+ // startServer starts a farm server that dials the listener on port, with flags beside the test root testRoot.
++// The server keeps its toolchains in the toolchain parent the test binary's servers share.
+ func (r *farmRig) startServer(t *testing.T, binary, testRoot string, port int, flags ...string) *exec.Cmd {
+ 	t.Helper()
+ 	pairing, stderr := r.serverInput(t, binary, port)
+-	argv := append([]string{binary, "serve", "-test-root", testRoot, "-test-backoff", farmTestWait}, farmkit.ProbeFlags(t)...)
++	argv := append([]string{
++		binary, "serve", "-test-root", testRoot, farmwire.TestToolchainsFlag, sharedFarmToolchains(t), "-test-backoff", farmTestWait,
++	}, farmkit.ProbeFlags(t)...)
+ 	return lymbin.StartFarm(t, append(argv, flags...), pairing, stderr)
+ }
+ 
+@@ -500,9 +523,8 @@ func (r *farmRig) refuseASecondFarmAndDrain(t *testing.T, port int) []*exec.Cmd
+ 	t.Helper()
+ 	first := r.startServer(t, r.farm, r.testRoot, port)
+ 	r.awaitState(t, "the farm is connected", func(s farmlisten.State) bool { return len(s.Farms) == 1 })
+-	// The second server's install directory holds a lock of its own, so it gets a test root of its own as well.
+-	// On the first server's test root, its start would sweep the Go distribution that server is still unpacking.
+-	second := r.startServer(t, lymbin.InstallFarm(t, r.farm), newFarmTestRoot(t), port)
++	// The second server's install directory holds a lock of its own, and its RAM root is a tmpfs of its own mount namespace.
++	second := r.startServer(t, lymbin.InstallFarm(t, r.farm), r.testRoot, port)
+ 	r.awaitState(t, "a second farm is refused", func(s farmlisten.State) bool { return s.Refused != nil && len(s.Farms) == 1 })
+ 	refused := waitFarmStatus(t, r.lym, r.prime, func(farmStatusDoc) bool { return true }).Refused
+ 	if refused == nil || refused.Machine != r.machine || refused.At == "" || refused.WayForward != "stop the farm server on that machine, or end the connected one" {
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index ca4ea495f..ffc1997fd 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -303,6 +303,16 @@ func FarmToolchainDirName(language string) string {
+ // A toolchain distribution a caller sends is unpacked there before it takes its version's name.
+ const FarmToolchainIncomingPattern = ".incoming-*"
+ 
++// FarmToolchainLiveLockName is a lock file under the farm's toolchain parent.
++// Every live farm server holds it shared.
++// A start that takes it exclusive knows no other live server shares the parent.
++const FarmToolchainLiveLockName = "lymfarm-toolchains.lock"
++
++// FarmToolchainStoreLockName is a lock file under the farm's toolchain parent.
++// A farm server holds it while it keeps a toolchain distribution there.
++// So servers that share the parent keep one version at a time.
++const FarmToolchainStoreLockName = "lymfarm-toolchains-store.lock"
++
+ // FarmServerLockName is the file under the farm's install directory that the running farm server holds locked.
+ // The lock keeps a second server from starting beside it.
+ const FarmServerLockName = "lymfarm.lock"
