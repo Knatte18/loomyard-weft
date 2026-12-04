@@ -536,7 +536,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, farm-dotnet-timing on the lym-csharp hub)\n\nAfter the kept toolchains were opened to the run user, `dotnet` starts on Septim and fails one step later:\n`Failed to load /var/lib/lymfarm-dotnet/10.0.115/shared/Microsoft.NETCore.App/10.0.15/libcoreclr.so, error: libunwind-x86_64.so.8: cannot open shared object file`.\nThe farm's tier2 calls ended with exit 137 and no test run, and the gate's report read\n\"no failing test or error line was read from its output\", though the log held the cause.\n`gate.farm.packages` holds the template's `gcc, git, tmux, jq`, none of the system libraries the .NET runtime loads.\n\n## Idea\n\n- When the farm provisions a .NET toolchain, it also installs the system libraries the .NET runtime needs on Linux,\n  such as `libunwind8` and `libicu`, as it installs `gate.farm.packages`.\n- A farm tier run that ends with no test read names the log's last error line in the gate's report.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-04T06:22:20Z",
       "revised": "2026-12-04T06:22:20Z",
       "released": "2026-12-04T06:22:22Z",
