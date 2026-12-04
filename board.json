@@ -245,7 +245,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`farm-host-silent-local` (`3a2f0a419`) made a call that asks for the farm print why a `shared_build` tier stays local, but a `shared_build` tier still never runs on the farm.\nA .NET hub's tiers all share one build today, so none of them reaches the farm; `docs/research/farm-dotnet-live-trial.md` names this open.\n\n## Idea\n\nLet a `shared_build` tier run on the farm: send the shared build's inputs with the tier and build once on the farm host, or send the built output.\nWeigh it against the self-building tier the lym-csharp trial added, once `farm-dotnet-timing` gives figures.\n",
-      "status": "running · Code-Bouncer",
+      "status": "halted · Code-Bouncer",
       "created": "2026-12-03T18:14:59Z",
       "revised": "2026-12-03T18:23:32Z",
       "released": "2026-12-03T18:23:33Z",
