@@ -7,5 +7,6 @@
       "title": "No test seam: the flake is the test's shared state",
       "digest": "926f41503d80048093af12233571a5841f1df584f67ade4a8b4335839b36beca"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
