@@ -1,0 +1,40 @@
+status: OK
+head_sha: 4a8e61cba4e277c214dc059e370512fb36b504ca
+journal: |
+  Card 15 is committed and the card gate (also the batch gate) is green. Tier1 over areaengine, proc and areacli passed with --host local.
+  The new TestArea subtests (strand pane scope, killed capped run, cap verb refusals, gate run from a pane) and the probe op "capped" compile
+  but have never run, like the rest of TestArea; treat them as unverified, the gate-run one's `config gate --set` and tier command above all.
+  This replaces batch 09's note on exec.Cmd under the supervisor: reapChildren now peeks with waitid(WNOWAIT) and reaps under childWaits,
+  so a handler of cards 16 and 23 that starts and waits on a process must run it inside supervisor.runOwnChild (supervisor.go).
+  A temporary tier1 test of that reaper passed and was removed; the reaper returns once the supervisor has no child at all.
+  proc.CapScope was run against the local user manager (memory.max and cpu.weight held). The farm host septim has no user bus.
+  CapAdmission goes one step past the card's text: with no tmux server pid known it refuses every process in the supervisor's scope.
+  The supervisor record's Scopes only grows; nothing prunes a scope that has gone.
+  A process inside derives the area state directory from HOME, since the area environment drops XDG_STATE_HOME
+  (installAreaSeams, and hubgeom's bootThroughSupervisor likewise): a host with XDG_STATE_HOME elsewhere would not reach the socket.
+  Still unfixed from batch 12 and skipped by the card gate: TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor wants
+  internal/areaengine/supervisor_linux.go listed in unboundedWaitFiles in cmd/lym/daemonwakeups_test.go; it will fail at a landing gate.
+  prockit gained WriteStat, recorded stat files of a parent chain, and recorded supervisor and attach scope cgroup lines.
+  The gate's cold fixer only rewrapped comments.
+reads:
+  - path: internal/areaengine/supervisor.go
+    lines: "70-200"
+    holds: "supervisor struct, handle's verb routing, dialServer and runOwnChild"
+  - path: internal/areaengine/supervisor_linux.go
+    holds: "Supervise, startLauncher and the reaping that spares the supervisor's own children"
+  - path: internal/areaengine/capmemory_linux.go
+    holds: "capMemory, killScope, recordScope under recordMu, serverPID"
+  - path: internal/areaengine/capadmission.go
+    holds: "Proc.CapAdmission and the parent chain read from stat"
+  - path: internal/areaengine/area.go
+    lines: "25-130"
+    holds: "ScopeKind constants, IsScopeOf, madeScopeName, kindOfScope and ParseScope"
+  - path: internal/areaengine/record.go
+    holds: "Record, MadeScope, AttachClient, ReadRecord and WriteRecord"
+  - path: internal/proc/processscope.go
+    holds: "CapScope, LowCPUWeight, StartScope, StopScope and UnitsWithPrefix"
+  - path: cmd/lym/main.go
+    lines: "135-215"
+    holds: "installAreaSeams, where card 21 adds the token file's seam, and the root pre-run"
+  - path: internal/areacli/area_test.go
+    holds: "TestArea's rig, pane and probe helpers, unifiedCgroup and its sequential subtests"

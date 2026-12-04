@@ -144,3 +144,32 @@ Reads:
 - `internal/areaengine/client.go`: Dial, DialInside, Client.Call and its default deadline
 - `internal/areaengine/supervisor.go` lines 70-160: supervisor boot under bootMu, ensureServer and serverAnswers
 - `internal/areacli/area_test.go`: TestArea's rig, pane and probe helpers and its sequential subtests
+
+## Batch 15-area-memory-caps, attempt 1
+
+Card 15 is committed and the card gate (also the batch gate) is green. Tier1 over areaengine, proc and areacli passed with --host local.
+The new TestArea subtests (strand pane scope, killed capped run, cap verb refusals, gate run from a pane) and the probe op "capped" compile
+but have never run, like the rest of TestArea; treat them as unverified, the gate-run one's `config gate --set` and tier command above all.
+This replaces batch 09's note on exec.Cmd under the supervisor: reapChildren now peeks with waitid(WNOWAIT) and reaps under childWaits,
+so a handler of cards 16 and 23 that starts and waits on a process must run it inside supervisor.runOwnChild (supervisor.go).
+A temporary tier1 test of that reaper passed and was removed; the reaper returns once the supervisor has no child at all.
+proc.CapScope was run against the local user manager (memory.max and cpu.weight held). The farm host septim has no user bus.
+CapAdmission goes one step past the card's text: with no tmux server pid known it refuses every process in the supervisor's scope.
+The supervisor record's Scopes only grows; nothing prunes a scope that has gone.
+A process inside derives the area state directory from HOME, since the area environment drops XDG_STATE_HOME
+(installAreaSeams, and hubgeom's bootThroughSupervisor likewise): a host with XDG_STATE_HOME elsewhere would not reach the socket.
+Still unfixed from batch 12 and skipped by the card gate: TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor wants
+internal/areaengine/supervisor_linux.go listed in unboundedWaitFiles in cmd/lym/daemonwakeups_test.go; it will fail at a landing gate.
+prockit gained WriteStat, recorded stat files of a parent chain, and recorded supervisor and attach scope cgroup lines.
+The gate's cold fixer only rewrapped comments.
+
+Reads:
+- `internal/areaengine/supervisor.go` lines 70-200: supervisor struct, handle's verb routing, dialServer and runOwnChild
+- `internal/areaengine/supervisor_linux.go`: Supervise, startLauncher and the reaping that spares the supervisor's own children
+- `internal/areaengine/capmemory_linux.go`: capMemory, killScope, recordScope under recordMu, serverPID
+- `internal/areaengine/capadmission.go`: Proc.CapAdmission and the parent chain read from stat
+- `internal/areaengine/area.go` lines 25-130: ScopeKind constants, IsScopeOf, madeScopeName, kindOfScope and ParseScope
+- `internal/areaengine/record.go`: Record, MadeScope, AttachClient, ReadRecord and WriteRecord
+- `internal/proc/processscope.go`: CapScope, LowCPUWeight, StartScope, StopScope and UnitsWithPrefix
+- `cmd/lym/main.go` lines 135-215: installAreaSeams, where card 21 adds the token file's seam, and the root pre-run
+- `internal/areacli/area_test.go`: TestArea's rig, pane and probe helpers, unifiedCgroup and its sequential subtests

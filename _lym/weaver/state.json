@@ -1,7 +1,7 @@
 {
   "runGuid": "e030995b3772f9b8dc1d9bbd600ff300",
   "planRecordsCommit": "c234d8c6422ef1273c768d48c23892bbe958bb18",
-  "planFingerprint": "4805833c47bf909020ba5f96262c08b776d5cf9bda8504db634faca4e6720287",
+  "planFingerprint": "dc4dfd445ab9c62036c30fb7d97285f093de08b959099a4550362ee4192dbd8b",
   "planFileHashes": {
     "00-overview.md": "35f0275c3139527e6c8793af88976d87afcbc5a42b3944ef9c91801baed3bf8d",
     "01-lymtemp-area-root.md": "087fa2239fd707e4fc2739df6cdda5e2a63ecd9f33d14962579c1add13fbe2eb",
@@ -18,13 +18,13 @@
     "12-area-cli-start.md": "bda9a1678bdc4427ff53e995a9c0e98912406cda90b61e82f656ecf4c0f0e1b5",
     "13-area-stop-and-flow.md": "1d2a302cb97974c7b4153eb8aacc2b09b0b08250aed58da2ee803c313879577b",
     "14-reed-area-boot.md": "e0ffc543c7f9b6b6d085aacf15a88d730037d50102875c18d775292e2e2de299",
-    "15-area-memory-caps.md": "947a50e4cab954bd9ec05166909ea6d860a96195779040188479762df960b5c0",
+    "15-area-memory-caps.md": "81b3f97ca105dbe9c2a39251c4dab8b9288dec24bd8b223caa1d054ec33e03d1",
     "16-area-attach.md": "981a428f3b676d1e66fcb9c664c1a4f1de2cf87a6c73e04492cabd93005f4adb",
     "17-host-refusal.md": "656356c830b8f7b0ba2baa27b9ff42cabb6cdbc74db52aaf18abf5be83bafc76",
     "18-spawn-site-refusals.md": "0db823281ceadab533f904409b3639e3748e9023e4c582f1080082d179e360d8",
     "19-claude-area-config.md": "c849cf0fd51ba71bf31d1f0520b0c987d6659b0cfd5c9fe3f1fe230afaabc27a",
     "20-codex-area-home.md": "3d4a1929d6b8826d763ccb4c7d6afa7c39e8d9ee505fc7f26c4533f999f7b1bd",
-    "21-area-github-token.md": "ee49f78374c907bed816cfa66f59bbf5c16a25366f81982315fea86b0f7929aa",
+    "21-area-github-token.md": "896dfeeb2030de36ae012e9cc95766e867d7a18ad9a21a529ef9f162d48434b9",
     "22-area-slack-records.md": "c83ad64e2a643bb796b87331b58796d7c130e7a6f8aa1d817e6a853bd4731d47",
     "23-area-slack-relay.md": "f6f088056e3ac155bd576d7cf21e75bb6b71a14eb9f896db5c923b7bae34b0f0",
     "24-land-deploy-skip.md": "776fdea2bcdfb64a34d07e3235c8f2fcff390902c63f585f12d4d252c0b9b79f",
@@ -565,7 +565,7 @@
         "20-codex-area-home"
       ],
       "profile": "dag",
-      "estimate": 188666,
+      "estimate": 188726,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -581,14 +581,14 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 30608,
+        "read_union": 30668,
         "cards": [
           {
             "card": 18,
             "card_text": 336,
             "reads": {
               "file:internal/creelcli/doc.go": 960,
-              "file:internal/hubgeom/doc.go": 1404,
+              "file:internal/hubgeom/doc.go": 1464,
               "package:internal/creelcli": 2000,
               "package:internal/hubgeom": 2000,
               "tests:internal/creelcli": 2000,
@@ -671,7 +671,7 @@
         "22-area-slack-records"
       ],
       "profile": "dag",
-      "estimate": 281346,
+      "estimate": 281406,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -687,7 +687,7 @@
         },
         "position": 13,
         "startup": 78600,
-        "read_union": 48648,
+        "read_union": 48708,
         "cards": [
           {
             "card": 22,
@@ -696,7 +696,7 @@
               "file:internal/configengine/doc.go": 1548,
               "file:internal/creelcli/doc.go": 960,
               "file:internal/creelengine/doc.go": 5076,
-              "file:internal/hubgeom/doc.go": 1404,
+              "file:internal/hubgeom/doc.go": 1464,
               "file:internal/slackcli/doc.go": 576,
               "file:internal/slackengine/doc.go": 744,
               "file:pattern/PATTERN-cli-cobra.md": 1008,
@@ -978,6 +978,51 @@
         "e5e393a202d85e4efb11bcfea448b9a5d0516d42"
       ]
     },
+    "15": {
+      "slug": "area-memory-caps",
+      "cards": [
+        "15-area-memory-caps"
+      ],
+      "cardHashes": {
+        "15-area-memory-caps": "81b3f97ca105dbe9c2a39251c4dab8b9288dec24bd8b223caa1d054ec33e03d1"
+      },
+      "startSha": "e5e393a202d85e4efb11bcfea448b9a5d0516d42",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T07:20:23Z",
+      "begunAt": "2026-12-04T07:20:23Z",
+      "endedAt": "2026-12-04T07:38:37Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "15-area-memory-caps",
+        "status": "done",
+        "head_sha": "4a8e61cba4e277c214dc059e370512fb36b504ca",
+        "deviations": [
+          "internal/areacli/area_test.go",
+          "internal/areacli/probe_linux_test.go",
+          "internal/areaengine/area.go",
+          "internal/areaengine/capadmission.go",
+          "internal/areaengine/capmemory_linux.go",
+          "internal/areaengine/capper.go",
+          "internal/areaengine/supervisor.go",
+          "internal/areaengine/supervisor_linux.go",
+          "internal/proc/memorycap_linux.go",
+          "internal/proc/processscope_linux.go",
+          "internal/testkit/prockit/prockit.go",
+          "internal/testkit/prockit/testdata/SOURCES.md",
+          "internal/testkit/prockit/testdata/cgroup-area-attach-scope.txt",
+          "internal/testkit/prockit/testdata/cgroup-area-supervisor-scope.txt",
+          "internal/testkit/prockit/testdata/stat-chain-cat.txt",
+          "internal/testkit/prockit/testdata/stat-chain-claude.txt",
+          "internal/testkit/prockit/testdata/stat-chain-shell.txt",
+          "internal/testkit/prockit/testdata/stat-chain-top.txt",
+          "internal/testkit/prockit/testdata/stat-service.txt"
+        ]
+      },
+      "cardShas": [
+        "4a8e61cba4e277c214dc059e370512fb36b504ca"
+      ]
+    },
     "2": {
       "slug": "area-file",
       "cards": [
@@ -1194,16 +1239,27 @@
       "strandName": "ly:area-seccomp-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T07:15:43Z"
+    },
+    {
+      "batch": 15,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/15-area-memory-caps-a1.yaml",
+      "strandGuid": "ce4703d9826590208c5770df495b8211",
+      "strandName": "ly:area-seccomp-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T07:20:23Z"
     }
   ],
   "batchEnds": {
     "1": "f371552840c98e8bded0bb2cd97578bae06a1872",
     "12": "5858a9d91406d47aa45f9a7653589d10d986c339",
     "14": "e5e393a202d85e4efb11bcfea448b9a5d0516d42",
+    "15": "4a8e61cba4e277c214dc059e370512fb36b504ca",
     "2": "434cd93e96e7cfdb94885630bfb0bdefb47a2001",
     "4": "e2fdf3d665b9326f0d97ddc0b25fa3bf65fc83a2",
     "7": "9561854087a9275253cb06f7ea8e04c53c189d44",
     "9": "ddca7971c485b9174553140c95093160e2720519"
   },
-  "lastEnd": "e5e393a202d85e4efb11bcfea448b9a5d0516d42"
+  "lastEnd": "4a8e61cba4e277c214dc059e370512fb36b504ca"
 }

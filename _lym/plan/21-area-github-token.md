@@ -8,7 +8,7 @@
 **Edit:**
 - `internal/githubclient#resolveToken`
 - `internal/githubclient#TestResolveToken_Chain`
-- `plan:cmd/lym#installAreaSeams`
+- `cmd/lym#installAreaSeams`
 - `internal/areacli#Command`
 - `internal/areacli_test#TestArea`
 

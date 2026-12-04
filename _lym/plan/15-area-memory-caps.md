@@ -1,16 +1,16 @@
 # Card 15 — area-memory-caps
 
 **Create:**
-- `plan:internal/proc#CapScope` -> `func CapScope(pid int, unit string, limit int64, cpuWeight uint64) (cgroup string, err error)`
-- `plan:internal/proc#LowCPUWeight` -> `const LowCPUWeight uint64 = 1`
-- `plan:internal/areaengine#supervisor.capMemory` -> `func (s *supervisor) capMemory(peer Peer, req Request) Answer`
-- `plan:internal/areaengine#supervisor.killScope` -> `func (s *supervisor) killScope(peer Peer, req Request) Answer`
-- `plan:internal/areaengine#InsideCapper` -> `type InsideCapper struct`
-- `plan:internal/areaengine#InsideCapper.CapMemory` -> `func (c InsideCapper) CapMemory(pid int, limit int64, kind string) (string, error)`
-- `plan:internal/areaengine#InsideCapper.KillScope` -> `func (c InsideCapper) KillScope(cgroup string) error`
-- `plan:internal/areaengine#Proc.CapAdmission` -> `func (p Proc) CapAdmission(pid, supervisorPID, launcherPID, serverPID int, hubKey string) error`
-- `plan:internal/areaengine_test#TestCapAdmission` -> `func TestCapAdmission(t *testing.T)`
-- `plan:cmd/lym#installAreaSeams` -> `func installAreaSeams()`
+- `internal/proc#CapScope`
+- `internal/proc#LowCPUWeight`
+- `internal/areaengine#supervisor.capMemory`
+- `internal/areaengine#supervisor.killScope`
+- `internal/areaengine#InsideCapper`
+- `internal/areaengine#InsideCapper.CapMemory`
+- `internal/areaengine#InsideCapper.KillScope`
+- `internal/areaengine#Proc.CapAdmission`
+- `internal/areaengine_test#TestCapAdmission`
+- `cmd/lym#installAreaSeams`
 
 **Edit:**
 - `internal/areaengine#supervisor.handle`
