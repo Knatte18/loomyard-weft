@@ -1,6 +1,6 @@
 # Farm dotnet tests fail: test farm cannot install libicu-dev, apt lock denied
 
-`farm-test-apt-lock-denied` · Task · bug, farm, gate, dotnet · draft
+`farm-test-apt-lock-denied` · Task · bug, farm, gate, dotnet
 
 Depends on: [`gatecli-farm-tests-cost`](design-gatecli-farm-tests-cost.md)
 
