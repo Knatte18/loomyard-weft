@@ -1,14 +1,14 @@
 # Card 7 — role-renders-table
 
 **Create:**
-- `plan:internal/stopclass#RenderActions` -> `func RenderActions(keys map[SettingKey]string) string`
-- `plan:internal/loomengine#DiscussionInteractiveKeyName` -> `func DiscussionInteractiveKeyName() string`
-- `plan:internal/loomengine#RaddleAutoApproveKeyName` -> `func RaddleAutoApproveKeyName() string`
-- `plan:internal/driftengine#JudgeAskParentKeyName` -> `func JudgeAskParentKeyName() string`
-- `plan:internal/orchengine#autonomyTableKeys` -> `func autonomyTableKeys() map[stopclass.SettingKey]string`
-- `plan:internal/orchengine#AutonomyTable` -> `func AutonomyTable() string`
-- `plan:internal/orchengine#autonomyTableMarker` -> `const autonomyTableMarker = "autonomy_table"`
-- `plan:internal/orchengine#TestOverviewAutonomyTable_MatchesTheRenderer` -> `func TestOverviewAutonomyTable_MatchesTheRenderer(t *testing.T)`
+- `internal/stopclass#RenderActions`
+- `internal/loomengine#DiscussionInteractiveKeyName`
+- `internal/loomengine#RaddleAutoApproveKeyName`
+- `internal/driftengine#JudgeAskParentKeyName`
+- `internal/orchengine#autonomyTableKeys`
+- `internal/orchengine#AutonomyTable`
+- `internal/orchengine#autonomyTableMarker`
+- `internal/orchengine#TestOverviewAutonomyTable_MatchesTheRenderer`
 
 **Edit:**
 - `internal/stopclass/doc.go`

@@ -1,7 +1,7 @@
 {
   "runGuid": "ac21fed57993e70d3501b49b5a0d82a3",
   "planRecordsCommit": "aea7c8d5d6b879e485e512ef944ea459361b090c",
-  "planFingerprint": "2a2fc5a61187fc2271b84ce936878d537a3250044e2efd2d1a42eab7e87c3d5d",
+  "planFingerprint": "2f02222232fa26ff67da1b97c9cbdb64ea2b0b851665255f17f33aeb0740484a",
   "planFileHashes": {
     "00-overview.md": "c5f756b57477adc9b84b19abf1dbd04e3bea830c8f2d5a42a72f6be74ed254e7",
     "01-autonomy-level-names.md": "e821c2e1d4597126647ecdb7cc357fd4bf3e9cd6a9138360575007874b8b31ac",
@@ -10,7 +10,7 @@
     "04-run-sites-ask-table.md": "61d2458d9a91e546b73a8a670913eedaea2aa874ec1b95907787bb357371fb09",
     "05-dobby-sites-ask-table.md": "a20a385867e4c4f422937c13452c906e1c77278761b9310eb46f2d4b41775fe6",
     "06-triage-cadence-keys.md": "338e9cc003095a37b0f24c928c9fc6fdee98feea80fc71b03ff5c8e5d8eae722",
-    "07-role-renders-table.md": "5bb225ec2e8bd7b3bf74504d4becf79410438d5f43a33315800ccfea7ffc9b32",
+    "07-role-renders-table.md": "240a4809826f1b0fd92ce2053c42659c84b425b2e156f636d6c7b3001ae94bf2",
     "08-beam-triage.md": "1c1c19cda74d31802344edcef82424a31575be87ff07c3836fe9aa3be2b792fc",
     "09-autonomy-table-pattern.md": "506552a041389d958032ec92d8892471a3cb3274a23a9e86dfd6c8fe0814d74f"
   },
@@ -414,7 +414,7 @@
         "08-beam-triage"
       ],
       "profile": "dag",
-      "estimate": 343960,
+      "estimate": 344020,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -430,7 +430,7 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 84508,
+        "read_union": 84568,
         "cards": [
           {
             "card": 8,
@@ -441,7 +441,7 @@
               "file:contracts/orchrole/role-autonomy.md": 3576,
               "file:docs/overview.md": 27972,
               "file:internal/beamcli/doc.go": 3528,
-              "file:internal/dobbyengine/doc.go": 7392,
+              "file:internal/dobbyengine/doc.go": 7452,
               "file:internal/heddleengine/board-policy.md": 1320,
               "file:internal/heddleengine/glossary.md": 540,
               "package:.": 2000,
@@ -706,6 +706,34 @@
       "cardShas": [
         "d8a9e49dfe953e568f6f1e0bb53d00d0158e986e"
       ]
+    },
+    "7": {
+      "slug": "role-renders-table",
+      "cards": [
+        "07-role-renders-table"
+      ],
+      "cardHashes": {
+        "07-role-renders-table": "240a4809826f1b0fd92ce2053c42659c84b425b2e156f636d6c7b3001ae94bf2"
+      },
+      "startSha": "d8a9e49dfe953e568f6f1e0bb53d00d0158e986e",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T12:36:01Z",
+      "begunAt": "2026-12-04T12:36:01Z",
+      "endedAt": "2026-12-04T12:41:57Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-role-renders-table",
+        "status": "done",
+        "head_sha": "60891890a62a9d6792d4472cc9cf124694b2e27b",
+        "deviations": [
+          "internal/orchengine/autonomytable_test.go",
+          "internal/orchengine/prompt.go"
+        ]
+      },
+      "cardShas": [
+        "60891890a62a9d6792d4472cc9cf124694b2e27b"
+      ]
     }
   },
   "attempts": [
@@ -768,6 +796,16 @@
       "strandName": "ly:autonomy-table:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T12:26:24Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-table/_lym/weaver/reports/07-role-renders-table-a1.yaml",
+      "strandGuid": "85c8e834e4ce2b5d612dc5b16cc81a9d",
+      "strandName": "ly:autonomy-table:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T12:36:01Z"
     }
   ],
   "batchEnds": {
@@ -776,7 +814,8 @@
     "3": "15a09cde07914a298c9f7d1e00a548eaaaf7ce65",
     "4": "22bafb5953f6ba26f06de5340be3ea1883471977",
     "5": "7cb5b0450b504f1dd291a28892ffbaadcafc5fef",
-    "6": "d8a9e49dfe953e568f6f1e0bb53d00d0158e986e"
+    "6": "d8a9e49dfe953e568f6f1e0bb53d00d0158e986e",
+    "7": "60891890a62a9d6792d4472cc9cf124694b2e27b"
   },
-  "lastEnd": "d8a9e49dfe953e568f6f1e0bb53d00d0158e986e"
+  "lastEnd": "60891890a62a9d6792d4472cc9cf124694b2e27b"
 }

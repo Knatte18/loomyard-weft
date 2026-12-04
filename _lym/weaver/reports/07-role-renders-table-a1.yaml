@@ -1,0 +1,23 @@
+status: OK
+head_sha: 60891890a62a9d6792d4472cc9cf124694b2e27b
+journal: |
+  Card 7 is committed and its card gate passed (tier0 card and guard); tier1 was not run.
+  stopclass.RenderActions lives in internal/stopclass/actions.go and returns the table with no trailing newline; it panics on a missing key name.
+  The new orchengine/autonomytable.go holds autonomyTableKeys, AutonomyTable and autonomyTableMarker; prompt.go gained the autonomyRoleFile constant.
+  The overview's `### Autonomy` subsection sits at the end of the Modules section, before "Execution stack", and holds the rendered block between the markers; the cold fixer filled the block.
+  role-autonomy.md dropped the `## Full autonomy` and `### Triage of bug notes` sections.
+  It also dropped the bug-note age sentences of the release section, which named Triage of bug notes and beam.triage_wait_h: card 8 owns the triage text and must put its own back.
+  The release section now makes a motif task from a note that needs a Discussion (motif-from-note row) and leaves a project or profile `wide` to the operator.
+  Glossary lines changed: autonomy, halts (new), full autonomy, settlement table; the triage cadence line was not added, as card 7 does not list it.
+  Fixer rewrapped comments in contracts/orchrole/orchrole.go, orchengine/doc.go and autonomytable_test.go.
+reads:
+  - path: internal/stopclass/actions.go
+    holds: "Action and SettingKey constants, actionRow, actionOrder, actionTable, Actions, Decide and now RenderActions"
+  - path: internal/orchengine/prompt.go
+    lines: "90-120"
+    holds: "RenderRoleFile, which fills role-autonomy.md's marker"
+  - path: internal/orchengine/autonomytable.go
+    holds: "autonomyTableKeys and AutonomyTable"
+  - path: docs/overview.md
+    lines: "2130-2180"
+    holds: "the Autonomy subsection and the rendered table block between the markers"
