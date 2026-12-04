@@ -699,3 +699,4 @@
 {"time":"2026-12-04T10:56:28.725211015Z","id":"70289c016bdf96b0","machine":"neve","actor":"arbiter","slug":"farm-dotnet-on-path","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-04T10:56:28.761106039Z","id":"e616a17f54be9d69","machine":"neve","actor":"arbiter","slug":"farm-dotnet-on-path","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":""}
 {"time":"2026-12-04T10:57:41.930236768Z","id":"0cd9c9b2c1d1500f","machine":"neve","actor":"operator","handle":"T5","slug":"farm-build-once-per-call","kind":"board-write","what":"removed T5 farm-build-once-per-call","why":""}
+{"time":"2026-12-04T10:57:46.805005038Z","id":"3ecb0ce098e1e3f3","machine":"neve","actor":"ly:DOBBY","slug":"farm-build-once-per-call","kind":"landing","what":"farm-build-once-per-call: landed as 523b28b3f14a","why":""}
