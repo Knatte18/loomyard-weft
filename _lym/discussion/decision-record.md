@@ -32,6 +32,12 @@ Decision: (a): three calls, one at a time, foreground, --host on each, from lym-
 
 Rationale: The body's condition needs the measurement, and the system-libs fix that makes a farm .NET run possible has just landed.
 
+### Added after Discussion (parent, 2026-12-04): Measurement calls after the farm reconnect
+
+Decision: Call 1 stayed local because no farm was connected; the farm on septim is connected now. Run the three calls again (farm cold, farm warm, local); call 1 does not count. If the farm run fails because the installed lymfarm predates a13411626 and lacks the .NET system libraries, stop and write the stop report naming that.
+
+Rationale: The farm had dropped its connection to the lym-csharp listener; lym gate farm start shows it connected again.
+
 ## Constraints
 
 ## Auto-mode assumptions
