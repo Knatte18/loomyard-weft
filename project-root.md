@@ -15,13 +15,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Autonomy levels off, halts and full decided by one settlement table, and triage cadence per beam** | [`autonomy-table`](design-autonomy-table.md)<br>[Sketch](decision-autonomy-table.md) | jacquard · solid | Plan-Burler-Fix | neve | `A [1]` | 2h<br>2h | orch, dobby, config, reconcile, arbiter, loom, shed, cwd, board, reed, slack, batten, testkit, heddle, docs, pattern |
-| T7 | **Farm dotnet tests fail: test farm cannot install libicu-dev, apt lock denied** | [`farm-test-apt-lock-denied`](design-farm-test-apt-lock-denied.md) | darn | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | farm, gate, dotnet |
+| T7 | **Farm dotnet tests fail: test farm cannot install libicu-dev, apt lock denied** | [`farm-test-apt-lock-denied`](design-farm-test-apt-lock-denied.md) | darn | Code-Bouncer | neve | `A [1]` | 1h<br>1h | farm, gate, dotnet |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Root-mode .NET farm test fails: apt-get install refused the dpkg lock** | [`farm-rootmode-test-apt-lock`](design-farm-rootmode-test-apt-lock.md) | darn | T7 |  |  | 0m<br>0m | farm, gate, dotnet |
+| T1 | **Root-mode .NET farm test fails: apt-get install refused the dpkg lock** | [`farm-rootmode-test-apt-lock`](design-farm-rootmode-test-apt-lock.md) | darn | T7 |  |  | 1m<br>1m | farm, gate, dotnet |
 
 ## Layer B (1)
 
