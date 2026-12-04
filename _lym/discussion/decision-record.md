@@ -46,6 +46,12 @@ Decision: Allowed, one at a time in the foreground: (A) the three whole --host f
 
 Rationale: Farm runs load Septim, not Neve; whole local tier 1 and 2 runs would cost Neve about 10 minutes of heavy load each for a list the landing gates already give.
 
+### Added after Discussion (arbiter, 2026-12-04): No test seam for the cancel that races the tied handle's store
+
+Decision: The group kill in internal/gaterun/child.go RunTiedChild's cmd.Cancel, taken when a cancel comes after proc.StartTied returns and before tied.Store, gets no deterministic test. TestRunAttempt/CallerCancelEndsTheAttempt stays the only row reaching it, and only under load. No round adds a hook to reach that window.
+
+Rationale: The window is a few instructions between StartTied's return and tied.Store inside RunTiedChild's own start closure, so a test can enter it only through a hook in that production file. PATTERN-test-only-code keeps a function only tests call out of a production file. The fix's evidence is the loaded farm run that left a marked process before the fix (10.07 s), which the change description records.
+
 ## Constraints
 
 ## Auto-mode assumptions
