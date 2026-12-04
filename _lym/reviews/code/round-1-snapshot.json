@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "9f74e8ba9b112adf70241ceeb25675553770977a",
+  "added_decisions": [
+    {
+      "title": "No test seam: the flake is the test's shared state",
+      "digest": "926f41503d80048093af12233571a5841f1df584f67ade4a8b4335839b36beca"
+    }
+  ]
+}
