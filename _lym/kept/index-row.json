@@ -1,0 +1,18 @@
+{
+  "slug": "landing-lock-rerun-waste",
+  "handle": "T2",
+  "title": "Landing lock: no full rerun on a repeat failure, pattern tests before Finalize",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f683b4ebbe7bf92f673f65c868f0240a040f8920",
+  "landing_time": "2026-12-04T08:21:43Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
