@@ -1,0 +1,352 @@
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 3a6823d5d..002280779 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -859,6 +859,7 @@
+ // and the launch time with its share.
+ // A record with no verdict counts only in `no_verdict_runs`,
+ // so a farm attempt that judged no code adds nothing to a host's figures.
++// One in which a Go toolchain program crashed counts in `toolchain_crashes` too, so repeated faults of one machine show.
+ // A tier is partly carried when its record names earlier passes and it ran the rest.
+ // Such a tier counts in `partly_carried` and not among the tier runs.
+ // A record marked abandoned counts only in the row's `abandoned_*` fields and adds nothing to the other totals.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index bc93cda63..ac4bc4653 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -414,8 +414,8 @@ func farmEnv(env, gateSet, session []string, root, treeDir string) []string {
+ // A NuGet package that the farm needs and this machine lacks gives such a result.
+ // A missing dependency of another language than the run's that this machine cannot send is left out with a warning,
+ // so the run goes ahead without it.
+-// A result with noVerdict set judged no code: the run gave no result in time, ran short of free space,
+-// or the farm could not run it.
++// A result with noVerdict set judged no code.
++// Its run gave no result in time, ran short of free space, could not run on the farm, or crashed a Go toolchain program.
+ // The caller releases the lease.
+ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []string, request testRequest, build farmBuildStep, lease farmLease, tree farmTree) tierResult {
+ 	granted := time.Now()
+@@ -594,6 +594,10 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 				farm.record.Outcome = "failed"
+ 			}
+ 		}
++		if marker := toolchainCrash(farm); marker != "" {
++			logger.Warn("gate test: a Go toolchain program crashed on the farm machine", "tier", tierName(run.number), "machine", answer.Machine, "marker", marker)
++			markToolchainCrash(&farm, request.stderr, tierName(run.number), answer.Machine, marker)
++		}
+ 	}
+ 	farm.record.Host = answer.Machine
+ 	farm.record.TransferSec = transfer.Seconds()
+@@ -638,6 +642,77 @@ func encodedBytes(request farmwire.RunRequest) int {
+ 	return len(encoded)
+ }
+ 
++// goFaultMarkers are the lines the Go runtime prints as a program it runs dies on a fault or a fatal signal.
++var goFaultMarkers = []string{
++	"unexpected fault address",
++	"fatal error: fault",
++	"unexpected signal during runtime execution",
++	"[signal SIGSEGV",
++	"[signal SIGBUS",
++}
++
++// toolchainFrames are fragments of the stack frames of the Go compiler, linker and assembler.
++// Their packages are internal to the Go distribution, so no frame of the code under test holds one.
++var toolchainFrames = []string{"cmd/compile/internal/", "cmd/link/internal/", "cmd/asm/internal/", "cmd/internal/obj"}
++
++// toolchainCrash returns the fault marker of a run that failed because a Go toolchain program crashed.
++// Such a run failed without timing out and failed no test,
++// and its log holds one of goFaultMarkers whose own trace holds a stack frame of the compiler, linker or assembler.
++// A trace ends at the next package header or package result line.
++// A fault there is one of the machine or its toolchain, never of the code under test.
++// It returns "" for any other result, a test binary's own fault included.
++func toolchainCrash(result tierResult) string {
++	if result.refusal != "" || result.record.ExitCode == 0 || result.record.TimedOut || result.record.Failed > 0 || len(result.record.Failures) > 0 {
++		return ""
++	}
++	log := string(result.log)
++	for _, marker := range goFaultMarkers {
++		for offset := 0; ; {
++			found := strings.Index(log[offset:], marker)
++			if found < 0 {
++				break
++			}
++			start := offset + found
++			trace := faultTrace(log[start:])
++			if slices.ContainsFunc(toolchainFrames, func(frame string) bool { return strings.Contains(trace, frame) }) {
++				return marker
++			}
++			offset = start + len(marker)
++		}
++	}
++	return ""
++}
++
++// faultTrace returns the start of text, up to the first line that opens a package header or a package result.
++// A package header is a go build "# " line, and a package result is a go test "FAIL" or "ok" line.
++// It returns all of text when no such line follows.
++func faultTrace(text string) string {
++	end := len(text)
++	for _, opener := range []string{"\n# ", "\nFAIL\t", "\nok  "} {
++		if at := strings.Index(text, opener); at >= 0 && at < end {
++			end = at
++		}
++	}
++	return text[:end]
++}
++
++// markToolchainCrash turns farm into a result that judged no code, whose record carries ToolchainCrash and no test count.
++// farm is a run of tier on the farm machine machine in which a Go toolchain program crashed.
++// marker is the fault line its log holds.
++// The line naming the machine goes to stderr, the log and the causes.
++func markToolchainCrash(farm *tierResult, stderr io.Writer, tier, machine, marker string) {
++	line := fmt.Sprintf("gate test: %s on the farm has no verdict: a Go toolchain program crashed on the farm machine %s (%q in its output), "+
++		"a fault of that machine or its toolchain and not of the code under test", tier, machine, marker)
++	printLine(stderr, line)
++	farm.log = append(farm.log, line+"\n"...)
++	farm.causes = append(farm.causes, line)
++	farm.noVerdict = line
++	farm.record.Outcome = gateslot.OutcomeNoVerdict
++	farm.record.ToolchainCrash = true
++	farm.record.Discovered, farm.record.Passed, farm.record.Failed, farm.record.Skipped = 0, 0, 0, 0
++	farm.record.Launches = nil
++}
++
+ // noVerdictResult is the result of a farm attempt of run that judged no code, for the cause given.
+ // Its record holds no test count and no failed test, and its exit code is 1, so it never reads as a pass.
+ // granted is when the attempt's lease was granted, and logBuffer holds the output so far.
+diff --git a/internal/gatecli/farmattempt_integration_linux_test.go b/internal/gatecli/farmattempt_integration_linux_test.go
+index cb615ddde..41250a562 100644
+--- a/internal/gatecli/farmattempt_integration_linux_test.go
++++ b/internal/gatecli/farmattempt_integration_linux_test.go
+@@ -462,6 +462,20 @@ func runAttemptRows(t *testing.T, rig *farmRig) {
+ 			prepare: func(_ *testing.T, c *attemptCase) { c.command(c.rig.onFarm("kill -9 $PPID")) },
+ 			check:   noVerdict("ended with no result"),
+ 		},
++		{
++			name: "a Go toolchain crash is no verdict and names the machine",
++			prepare: func(_ *testing.T, c *attemptCase) {
++				c.command(`printf '%s\n' '{"Action":"pass","Package":"example.com/m/a","Test":"TestA"}'; ` +
++					`printf 'unexpected fault address 0x0\nfatal error: fault\ncmd/compile/internal/gc.dumpLinkerObj(...)\n'; exit 1`)
++			},
++			check: func(t *testing.T, c *attemptCase, got tierResult, stderr string) {
++				checkNoVerdict(t, got, stderr, c.rig.machine, "a Go toolchain program crashed")
++				record := got.record
++				if !record.ToolchainCrash || record.Discovered != 0 || record.Passed != 0 || record.Skipped != 0 || record.Launches != nil {
++					t.Errorf("record = %+v; want a toolchain crash with no test count and no launches", record)
++				}
++			},
++		},
+ 		{
+ 			name:    "a farm refusal is no verdict",
+ 			prepare: func(_ *testing.T, c *attemptCase) { c.run.invocations[0].dir = "absent" },
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index 0e3439c3a..247fff7f3 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -125,6 +125,57 @@ func TestFarmRunRequest(t *testing.T) {
+ 	}
+ }
+ 
++func TestToolchainCrash(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	// compilerFault is the output of a tier whose compiler faulted on a farm machine while it built a test package.
++	const compilerFault = "# example.com/m/a [example.com/m/b.test]\n" +
++		"unexpected fault address 0x0\n" +
++		"fatal error: fault\n" +
++		"[signal SIGSEGV: segmentation violation code=0x80 addr=0x0 pc=0x59a15b]\n" +
++		"runtime.sigpanic()\n" +
++		"cmd/internal/obj.(*writer).StringTable.func1(...)\n" +
++		"cmd/compile/internal/gc.dumpLinkerObj(...)\n"
++	// testBinaryFault is the output of a test binary that faulted in the code under test.
++	const testBinaryFault = "panic: runtime error: invalid memory address or nil pointer dereference\n" +
++		"[signal SIGSEGV: segmentation violation code=0x1 addr=0x0 pc=0x4a1b2c]\n" +
++		"example.com/m/a.Load(...)\n"
++	tests := []struct {
++		name   string
++		result tierResult
++		want   string
++	}{
++		{"a compiler fault with no failing test is a toolchain crash",
++			tierResult{record: gateslot.RunRecord{ExitCode: 1}, log: []byte(compilerFault)}, "unexpected fault address"},
++		{"a linker's fatal signal is a toolchain crash",
++			tierResult{record: gateslot.RunRecord{ExitCode: 1}, log: []byte("fatal error: unexpected signal during runtime execution\ncmd/link/internal/ld.Main(...)\n")},
++			"unexpected signal during runtime execution"},
++		{"a test binary's own fault is no toolchain crash",
++			tierResult{record: gateslot.RunRecord{ExitCode: 1}, log: []byte(testBinaryFault)}, ""},
++		{"a compile error that names a toolchain frame but no fault is no toolchain crash",
++			tierResult{record: gateslot.RunRecord{ExitCode: 1}, log: []byte("internal compiler error: bad type\ncmd/compile/internal/types2.(*Checker).expr(...)\n")}, ""},
++		{"a test binary's fault followed by another package's output quoting a toolchain frame is no toolchain crash",
++			tierResult{record: gateslot.RunRecord{ExitCode: 1}, log: []byte(
++				"[signal SIGSEGV: segmentation violation code=0x1 addr=0x0 pc=0x4a1b2c]\nFAIL\texample.com/m/a\t0.01s\n" +
++					"cmd/compile/internal/gc.Main(...)\nok  \texample.com/m/b\t0.01s\n")}, ""},
++		{"a run with a failing test is no toolchain crash",
++			tierResult{record: gateslot.RunRecord{ExitCode: 1, Failed: 1}, log: []byte(compilerFault)}, ""},
++		{"a timed-out run is no toolchain crash",
++			tierResult{record: gateslot.RunRecord{ExitCode: 1, TimedOut: true}, log: []byte(compilerFault)}, ""},
++		{"a passing run is no toolchain crash",
++			tierResult{log: []byte(compilerFault)}, ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := toolchainCrash(tt.result); got != tt.want {
++				t.Errorf("toolchainCrash() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestSplitMissingDependencies(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index fa688824d..a3148a33b 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -152,6 +152,8 @@
+ // A request whose dependency list passes the farm's frame cap stays local.
+ // Any other failure to send the run to the farm prints one line naming the cause and runs the tier on local slots.
+ // A Go module that this machine can neither find nor download is such a failure.
++// A farm attempt judges no code when a Go toolchain program, such as the compiler, crashed in it with no failing test.
++// Its line names the farm machine, and its record carries `toolchain_crash`.
+ // A farm attempt with no verdict keeps its own record and is rerun once on local slots.
+ // So is one that failed on a shortage, a runner crash or slice pressure.
+ // So is a passing one in which a test skipped for a program not on the farm's PATH, which its line names.
+diff --git a/internal/gatecli/report.go b/internal/gatecli/report.go
+index 65fba7f8d..f6be46584 100644
+--- a/internal/gatecli/report.go
++++ b/internal/gatecli/report.go
+@@ -172,6 +172,8 @@ type reportGroup struct {
+ 	carried           int
+ 	// noVerdictRuns counts the runs that judged no code, which no other total holds.
+ 	noVerdictRuns int
++	// toolchainCrashes counts the no-verdict runs in which a Go toolchain program crashed on the row's host.
++	toolchainCrashes int
+ 	// partlyCarried counts the runs of what was left of a tier an earlier pass covered in part.
+ 	partlyCarried int
+ 	waitSeconds   float64
+@@ -204,6 +206,7 @@ func recordLabel(record gateslot.RunRecord) string {
+ // runReport prints an ok envelope holding one row per slug, gate key and host of records, sorted in that order.
+ // caller is this machine's name, the host of a record that names none.
+ // A run that ended with no verdict counts in the row's no_verdict_runs alone.
++// One in which a Go toolchain program crashed also counts in toolchain_crashes.
+ // A non-empty slug keeps that slug's records only, and a record started before since is dropped when since is set.
+ // A row carries the tier runs, the carried tiers and the partly carried tiers.
+ // A partly carried tier is a run that names earlier passes it reuses.
+@@ -243,6 +246,9 @@ func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since t
+ 		}
+ 		if record.Outcome == gateslot.OutcomeNoVerdict {
+ 			group.noVerdictRuns++
++			if record.ToolchainCrash {
++				group.toolchainCrashes++
++			}
+ 			continue
+ 		}
+ 		if record.Build {
+@@ -281,7 +287,8 @@ func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since t
+ 		row := map[string]any{
+ 			"slug": group.slug, "gate_key": group.label, "host": group.host,
+ 			"tier_runs": group.runs, "carried": group.carried, "partly_carried": group.partlyCarried, "no_verdict_runs": group.noVerdictRuns,
+-			"wait_seconds": group.waitSeconds, "wall_seconds": group.wallSeconds,
++			"toolchain_crashes": group.toolchainCrashes,
++			"wait_seconds":      group.waitSeconds, "wall_seconds": group.wallSeconds,
+ 			"build_runs": group.buildRuns, "build_seconds": group.buildSeconds,
+ 			"abandoned_runs": group.abandonedRuns, "abandoned_wait_seconds": group.abandonedWaitSeconds, "abandoned_wall_seconds": group.abandonedWallSeconds,
+ 		}
+diff --git a/internal/gatecli/report_test.go b/internal/gatecli/report_test.go
+index f3e3d113d..e6df24a16 100644
+--- a/internal/gatecli/report_test.go
++++ b/internal/gatecli/report_test.go
+@@ -49,25 +49,28 @@ func TestGateReport(t *testing.T) {
+ 		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", Start: at, WallSec: 3, Host: "septim"},
+ 		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", WaitStart: at.Add(-time.Second), Start: at, WallSec: 9, Host: "septim", Outcome: gateslot.OutcomeNoVerdict,
+ 			Launches: []gateslot.PackageLaunch{{Package: "a", LaunchSeconds: 1, ElapsedSeconds: 1}}},
++		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", Start: at, WallSec: 4, Host: "septim", ExitCode: 1, Outcome: gateslot.OutcomeNoVerdict, ToolchainCrash: true},
+ 	}
+ 	ptr := func(value float64) *float64 { return &value }
+ 	type row struct {
+-		Slug          string   `json:"slug"`
+-		GateKey       string   `json:"gate_key"`
+-		Host          string   `json:"host"`
+-		NoVerdictRuns int      `json:"no_verdict_runs"`
+-		TierRuns      int      `json:"tier_runs"`
+-		Carried       int      `json:"carried"`
+-		PartlyCarried int      `json:"partly_carried"`
+-		WaitSeconds   float64  `json:"wait_seconds"`
+-		WallSeconds   float64  `json:"wall_seconds"`
+-		LaunchSeconds *float64 `json:"launch_seconds"`
+-		LaunchShare   *float64 `json:"launch_share"`
+-		BuildRuns     int      `json:"build_runs"`
+-		BuildSeconds  float64  `json:"build_seconds"`
+-		AbandonedRuns int      `json:"abandoned_runs"`
+-		AbandonedWait float64  `json:"abandoned_wait_seconds"`
+-		AbandonedWall float64  `json:"abandoned_wall_seconds"`
++		Slug          string `json:"slug"`
++		GateKey       string `json:"gate_key"`
++		Host          string `json:"host"`
++		NoVerdictRuns int    `json:"no_verdict_runs"`
++		// ToolchainCrashes counts the no-verdict runs in which a Go toolchain program crashed.
++		ToolchainCrashes int      `json:"toolchain_crashes"`
++		TierRuns         int      `json:"tier_runs"`
++		Carried          int      `json:"carried"`
++		PartlyCarried    int      `json:"partly_carried"`
++		WaitSeconds      float64  `json:"wait_seconds"`
++		WallSeconds      float64  `json:"wall_seconds"`
++		LaunchSeconds    *float64 `json:"launch_seconds"`
++		LaunchShare      *float64 `json:"launch_share"`
++		BuildRuns        int      `json:"build_runs"`
++		BuildSeconds     float64  `json:"build_seconds"`
++		AbandonedRuns    int      `json:"abandoned_runs"`
++		AbandonedWait    float64  `json:"abandoned_wait_seconds"`
++		AbandonedWall    float64  `json:"abandoned_wall_seconds"`
+ 	}
+ 	keyed := row{Slug: "s1", GateKey: "webster-fix", Host: "neve", TierRuns: 1, Carried: 1, PartlyCarried: 1, WaitSeconds: 2, WallSeconds: 11, LaunchSeconds: ptr(1), LaunchShare: ptr(0.25), AbandonedRuns: 1, AbandonedWait: 3, AbandonedWall: 6}
+ 	unkeyed := row{Slug: "s1", GateKey: "tiers 0,1 all", Host: "neve", TierRuns: 1, WallSeconds: 3}
+@@ -76,8 +79,9 @@ func TestGateReport(t *testing.T) {
+ 	// A build record counts in build_runs and build_seconds alone.
+ 	build := row{Slug: "s3", GateKey: "batch", Host: "neve", BuildRuns: 1, BuildSeconds: 4, AbandonedRuns: 1, AbandonedWait: 1, AbandonedWall: 2}
+ 	// A record naming no host is the caller's, and a no-verdict record counts in no_verdict_runs alone.
++	// One in which a Go toolchain program crashed counts in toolchain_crashes too, on the host that faulted.
+ 	local := row{Slug: "s4", GateKey: "card", Host: "neve", TierRuns: 1, WallSeconds: 2}
+-	farm := row{Slug: "s4", GateKey: "card", Host: "septim", TierRuns: 1, WallSeconds: 3, NoVerdictRuns: 1}
++	farm := row{Slug: "s4", GateKey: "card", Host: "septim", TierRuns: 1, WallSeconds: 3, NoVerdictRuns: 2, ToolchainCrashes: 1}
+ 
+ 	type droppable struct {
+ 		Package   string  `json:"package"`
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 43d31b856..946549b67 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -218,6 +218,7 @@
+ // WriteRunRecord writes one RunRecord per tier run, and the build step's record has its `build` field set.
+ // A record names the machine a farm run ran on, and a record that names none reads as the caller's machine.
+ // A farm attempt that judged no code has the outcome OutcomeNoVerdict.
++// One in which a Go toolchain program crashed also carries `toolchain_crash`, beside the farm machine it names.
+ // A record holds its run's budget findings and notices, and the launches of its budget re-run apart from Launches.
+ // ReadRunRecords skips a file that does not decode.
+ // The record is a domain log that no run reads to proceed.
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index b0c7ed96e..0fd7c00a0 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -96,7 +96,7 @@ type RunRecord struct {
+ 	ExitCode  int       `json:"exit_code"`
+ 	TimedOut  bool      `json:"timed_out"`
+ 	// Outcome is "passed", "failed" or OutcomeNoVerdict.
+-	// A farm attempt that ended with no result, or ran short of free space, has no verdict.
++	// A farm attempt that ended with no result, ran short of free space or crashed a Go toolchain program has no verdict.
+ 	Outcome   string `json:"outcome"`
+ 	GuardStep bool   `json:"guard_step"`
+ 	// Host is the machine name the tier ran on, empty for a record that names none.
+@@ -137,6 +137,9 @@ type RunRecord struct {
+ 	// RunnerCrash names the signal, such as SIGABRT, that ended a tier run with no failing test.
+ 	// Such a run judged no code; the field is empty for any other run.
+ 	RunnerCrash string `json:"runner_crash,omitempty"`
++	// ToolchainCrash is set on the record of a farm attempt in which a Go toolchain program, such as the compiler, crashed.
++	// Such a run judged no code, and its Host names the machine that faulted.
++	ToolchainCrash bool `json:"toolchain_crash,omitempty"`
+ 	// MemoryPressure is set on the record of a tier run, the first or the rerun, that judged no code.
+ 	// The memory guard's only stops of such a run were for a memory limit other load filled.
+ 	MemoryPressure bool `json:"memory_pressure,omitempty"`
