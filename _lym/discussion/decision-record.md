@@ -22,6 +22,12 @@ Each whole tier2 run takes 4–6 minutes on Neve under the parent lock, once per
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): Scope: make every placement say why, chooser fix later
+
+Decision: Option A. At every placement log to the trace at Info the farmBar cause, the placeTier cause, or the chooser's pick with both finishes, the run-time figures it used and both waits; print a stderr line whenever placeTier keeps a run local under auto. Also write the chooser's inputs, the farm's queue report included, into the tier run record, so a later read can recover the pick. Red-first: a call whose chooser keeps the run local must print and log why. File a board note to fix the chooser once a trace names the cause. No blind change to the chooser.
+
+Rationale: The writer's records show farmBar did not fire and placeTier chose this machine for reasons nothing records; changing the chooser without the cause would be a guess.
+
 ## Constraints
 
 ## Auto-mode assumptions
