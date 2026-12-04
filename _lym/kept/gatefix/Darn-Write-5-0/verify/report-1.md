@@ -10,3 +10,5 @@ internal/testkit/lymbin/farm_linux.go:109: wrapped break: // Before the server s
 internal/testkit/lymbin/farm_linux.go:212: wrapped break: // readSubordinateRange returns the first range of a positive size the file at path grants the user name or the id,
 internal/testkit/lymbin/farm_linux.go:238: wrapped break: // writeRunUserPasswd writes to path a copy of the host's account database that holds the farm's run user,
 internal/testkit/lymbin/lymbin.go:7: wrapped break: // The bound also covers `newuidmap` and `newgidmap` run on such a namespace,
+
+Check the fixes before you commit them with `lym loom lint-comments --base e1cad7cdc00c80a56acb64064fc25b81f1adf0f6`, which lints the working tree from the commit this gate lints from; then commit them.
