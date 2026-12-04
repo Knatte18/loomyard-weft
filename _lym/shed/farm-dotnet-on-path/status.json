@@ -1,12 +1,13 @@
 {
   "current_producer": "Code-Bouncer",
-  "state": "running",
-  "error": "",
+  "state": "awaiting",
+  "error": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/farm-dotnet-on-path/_lym/reviews/code/round-2-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add farm-dotnet-on-path --by parent`, file every other call the record does not ask for as a board note for a new task, since the task's scope is closed, then decide with `lym loom circling accept farm-dotnet-on-path`, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `farm-dotnet-on-path` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/farm-dotnet-on-path/_lym/reviews/code/round-2-escalation.md` with a one-shot fork. Way forward: the task's scope is closed, so only a bug entry's \"No test seam\" or \"No bug fixed\" entry is still recorded, with \"lym loom decision add farm-dotnet-on-path --by parent\": file every other call as a board note for a new task, then decide with \"lym loom circling accept farm-dotnet-on-path\".",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
-    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
-    "wait": ""
+    "last": "Code-Bouncer → awaiting",
+    "wait": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/farm-dotnet-on-path/_lym/reviews/code/round-2-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add farm-dotnet-on-path --by parent`, file every other call the record does not ask for as a board note for a new task, since the task's scope is closed, then decide with `lym loom circling accept farm-dotnet-on-path`, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -220,6 +221,13 @@
       "started_at": "2026-12-04T10:55:04Z",
       "budget_exempt": true,
       "routed_to": "Code-Bouncer"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-dotnet-on-path/_lym/reviews/code/round-2-bouncer-ledger.md",
+      "at": "2026-12-04T10:55:32Z",
+      "started_at": "2026-12-04T10:55:06Z"
     }
   ],
   "product": {
