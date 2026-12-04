@@ -632,3 +632,4 @@
 {"time":"2026-12-04T09:26:21.314018623Z","id":"ab3ad7dff276f586","machine":"neve","actor":"arbiter","slug":"landing-farm-preverify","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":""}
 {"time":"2026-12-04T09:29:38.03083113Z","id":"055249d8bc41406e","machine":"neve","actor":"ly:DOBBY","slug":"chooser-finalize-local-pick","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T09:30:10.870369444Z","id":"e56784e0d7703566","machine":"neve","actor":"operator","kind":"board-write","what":"changed E3 farm-csharp-offline-proof: depends_on; removed T2 farm-nuget-test-restore","why":""}
+{"time":"2026-12-04T09:30:11.252657447Z","id":"4783dcf8b994d16d","machine":"neve","actor":"ly:DOBBY","slug":"farm-nuget-test-restore","kind":"landing","what":"farm-nuget-test-restore: landed as 83c515604efc","why":""}
