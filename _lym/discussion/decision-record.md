@@ -31,6 +31,12 @@ A test in the landing queue's package shows it.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): A judged fixer change may lead a batch
+
+Decision: Take option (a): a run whose fixer change a gate pass already judged at the task head, its outcome cleared, may lead a batch and take queued waiters; a failing batch is bisected with that run as the first suspect. A run whose fixer change no gate pass has judged still neither leads nor lands in a batch.
+
+Rationale: Landing speed is the operator's main worry; the incident cost one full finalize verify, 6 to 9 minutes, and bisection keeps a bad fixer change from landing with others.
+
 ## Constraints
 
 ## Auto-mode assumptions
@@ -38,3 +44,7 @@ A test in the landing queue's package shows it.
 ## Open risks
 
 ## Acceptance criteria
+
+## PATTERN changes
+
+- `PATTERN-landing` — changes: A run whose Finalize entry holds a fixer change no gate pass has judged neither leads a batch nor lands in one; once a pass judged it, the run may lead a batch, and a failing batch is bisected with that run as first suspect. — added after Discussion (parent, 2026-12-04)
