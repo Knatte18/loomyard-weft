@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-04 13:11 UTC; every age below is as of then.
+Rendered 2026-12-04 13:12 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -61,9 +61,3 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 1h<br>51m | farm, gate |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T2 | **Two runs at Finalize on one parent verify one after another instead of as one batch**<br>• The parent lock holder verified alone while a run queued 3 s earlier waited for its own verify | [`landing-batch-misses-waiter`](design-landing-batch-misses-waiter.md) |  | 27m<br>27m | landing |
