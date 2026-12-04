@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-04 08:48 UTC; every age below is as of then.
+Rendered 2026-12-04 08:49 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -32,8 +32,8 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Farm sends every package the test projects restore** | [`farm-nuget-test-restore`](design-farm-nuget-test-restore.md) | darn | starting · Worktree-Create | neve |  | 9m<br>9m | farm, dotnet |
-| T5 | **The gate reads NU1301 as a restore failure, not a shortage** | [`nu1301-not-shortage`](design-nu1301-not-shortage.md) | darn | starting · Worktree-Create | neve |  | 9m<br>9m | gate, dotnet |
+| T2 | **Farm sends every package the test projects restore** | [`farm-nuget-test-restore`](design-farm-nuget-test-restore.md) | darn | starting · Worktree-Create | neve |  | 10m<br>10m | farm, dotnet |
+| T5 | **The gate reads NU1301 as a restore failure, not a shortage** | [`nu1301-not-shortage`](design-nu1301-not-shortage.md) | darn | starting · Worktree-Create | neve |  | 10m<br>10m | gate, dotnet |
 | T9 | **A shared_build tier runs on the farm** | [`farm-shared-build-tier`](design-farm-shared-build-tier.md) | darn · solid | starting · Worktree-Create | neve |  | 14h<br>14h | gate, farm |
 
 ### Layer A (1)
@@ -90,7 +90,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Every test passes on the farm as it does locally** | [`farm-only-test-failures`](design-farm-only-test-failures.md) | darn | Code-Burler-Fix | neve | `A [1]` | 57m<br>45m | farm, gate, testkit |
+| T15 | **Every test passes on the farm as it does locally** | [`farm-only-test-failures`](design-farm-only-test-failures.md) | darn | Code-Burler-Fix | neve | `A [1]` | 58m<br>46m | farm, gate, testkit |
 
 ### Layer A (1)
 
