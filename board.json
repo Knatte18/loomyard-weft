@@ -284,29 +284,6 @@
       "record_body_sha256": "0273f2ee99388cb675fe0399ec3126009f538cb9f589c7134bbac08fa11fe333"
     },
     {
-      "id": 2289,
-      "handle": "T6",
-      "slug": "farm-dotnet-on-path",
-      "title": "The farm runs the Go tests that need dotnet on PATH",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm",
-        "dotnet"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-04, farm-only-test-failures whole tier runs on farm:septim)\n\nTen Go tests skip on the farm with \"dotnet is not on PATH\", while a local run on Neve runs them.\nThe skips name their cause, so nothing passes silently, but the farm proves less than a local run.\n\n## Idea\n\nGive the farm runner a .NET SDK on PATH, the same version the hub's local runs use, so these tests run on the farm.\nProve it with whole `--host farm` runs of the tiers that hold them, showing none of the ten skip.\n",
-      "status": "done",
-      "created": "2026-12-04T08:58:04Z",
-      "revised": "2026-12-04T08:58:13Z",
-      "released": "2026-12-04T08:58:14Z",
-      "project": "farm-dotnet-proof"
-    },
-    {
       "id": 2290,
       "handle": "T7",
       "slug": "farm-test-apt-lock-denied",
@@ -388,9 +365,7 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-dotnet-on-path"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, upkeep-on-farm Code-Bouncer round 1, F1 and F4)\n\n`upkeep-on-farm` keeps an upkeep farm pass whose tests skip for any program `missingToolSkip` matches, with no end condition.\nToday that lets the three .NET upkeep tests that start a test farm of their own skip on the farm for \"dotnet is not on PATH\".\nOnce `farm-dotnet-on-path` puts dotnet on the farm, such a skip would still pass silently.\nThe three tests were also never shown to pass inside a farm run, nor given a skip that names why a test farm cannot start there.\n\n## Idea\n\nTie the standing of a missing-program skip to the toolchains the farm reports, so a skip for a program the farm carries fails the pass.\nNo language is named in code; the list comes from the farm or a config key.\nThen run the three .NET farm tests inside a farm run once: either they pass, or they skip with a reason naming why a nested test farm cannot start on the farm.\n",

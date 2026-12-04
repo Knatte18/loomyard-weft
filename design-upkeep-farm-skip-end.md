@@ -2,8 +2,6 @@
 
 `upkeep-farm-skip-end` · Note · enhancement, gate, farm
 
-Depends on: [`farm-dotnet-on-path`](design-farm-dotnet-on-path.md)
-
 ## Seen (2026-12-04, upkeep-on-farm Code-Bouncer round 1, F1 and F4)
 
 `upkeep-on-farm` keeps an upkeep farm pass whose tests skip for any program `missingToolSkip` matches, with no end condition.
