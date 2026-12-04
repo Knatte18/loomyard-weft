@@ -40,6 +40,12 @@ Everything runs on the farm and passes there, as it does locally.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): Measurement calls
+
+Decision: Allowed, one at a time in the foreground: (A) the three whole --host farm runs (tier 0, 1, 2) on the base head; locally only the whole tier 0 run, since Neve is overloaded and every landing gate today already ran tier 1 and 2 locally with only load timeouts failing; compare each test failing on the farm by a targeted --host local call on its package instead. (B) up to 6 targeted farm calls on single packages with -- -run <test> -v. (C) the three whole --host farm runs as proof. At most 15 calls. --host farm overrides the hub's tier2 farm: false; that is intended.
+
+Rationale: Farm runs load Septim, not Neve; whole local tier 1 and 2 runs would cost Neve about 10 minutes of heavy load each for a list the landing gates already give.
+
 ## Constraints
 
 ## Auto-mode assumptions
