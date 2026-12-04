@@ -777,3 +777,4 @@
 {"time":"2026-12-04T12:20:25.590636Z","id":"69ed0c17c09e7378","machine":"neve","actor":"ly:board-tidy","handle":"F1","slug":"farm-wake-on-lan","kind":"board-write","what":"changed F1 farm-wake-on-lan: body","why":""}
 {"time":"2026-12-04T12:26:47.534620987Z","id":"66cc5e425efde133","machine":"neve","actor":"operator","handle":"T8","slug":"gatecli-farm-shared-toolchain","kind":"board-write","what":"removed T8 gatecli-farm-shared-toolchain","why":""}
 {"time":"2026-12-04T12:26:54.236570401Z","id":"e9945b526fb384e3","machine":"neve","actor":"ly:orch","kind":"slack-post","what":"sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 lymfarm-run","why":""}
+{"time":"2026-12-04T12:26:55.885849801Z","id":"834c1de142934c97","machine":"neve","actor":"ly:DOBBY","slug":"gatecli-farm-shared-toolchain","kind":"landing","what":"gatecli-farm-shared-toolchain: landed as d300ca2e2aff","why":""}
