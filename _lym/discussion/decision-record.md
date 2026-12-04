@@ -226,6 +226,18 @@ Decision: For F2, the D3 row 'move a task in the start queue' is operator at off
 
 Rationale: The operator has kept queue order as their own call; nothing in the entry asks to change it.
 
+### Added after Discussion (arbiter, 2026-12-04): At halts the orch keeps the run-level design calls
+
+Decision: At `halts` the orch alone records a design choice with `lym loom decision add` and answers an agent's design question, as `true` lets it today: D3's rows "record a design choice with `lym loom decision add`" and "answer an agent's design question" stay `operator`, `orch`, `orch`. The "design" the operator keeps at `halts` is the design that makes or shapes tasks from notes: Discussions and motif tasks, projects and profile `wide`, as D3's rows already give the operator. Drop the Open risks bullet that asks whether "design" at `halts` covers run-level design calls, and the matching Question ledger line Q13 reads as settled by this decision.
+
+Rationale: The board entry's Idea defines `halts` as the level where "the orch settles halts and run-level calls, the operator still decides releases and design": a design call made inside a running task is a run-level call, so the entry gives it to the orch. D1 says `halts` is the old `true`, and D3's rationale says its verdicts are today's role text made explicit, so narrowing `halts` below `true` would change what the renamed level allows, which the entry does not ask for.
+
+### Added after Discussion (arbiter, 2026-12-04): At full the orch makes a motif task from a note that needs a Discussion
+
+Decision: Split D3's row "make a motif task or a project, or set profile `wide`" into two rows: "make and release a motif task from a note that needs a Discussion" with verdicts `operator`, `operator`, `orch`; and "make a project, or set profile `wide`" with verdicts `operator`, `operator`, `operator`. The motif task's Discussion then runs with no operator interview, as D3's Discussion row already gives lym at `full`. Drop the Open risks bullet that asks whether the orch at `full` may make a motif task, change the Rejected alternatives line "Letting `full` make motif tasks or projects" to "Letting `full` make projects or set profile `wide`: a project spans several tasks and `wide` is a resource choice, which the entry does not hand to `full`", and add both new rows' cells to the D3 acceptance criterion's list of checked rows.
+
+Rationale: The board entry's point 2 says `full` must be full: the orch "builds every buildable note itself, never stopping to ask". A note that needs a Discussion is buildable at `full` without the operator, since D3 already runs its Discussion with no interview and lets the orch promote the Sketch to its raddle run; holding the note for the operator would be stopping to ask. The entry names no project or profile change for `full`, so those stay the operator's, as the review finding's own fix proposes.
+
 ## Constraints
 
 - PATTERN-leaf-packages: `internal/stopclass` imports only the standard library and does no I/O; the action rows, the level names, the alias reader and the markdown renderer all fit that.
