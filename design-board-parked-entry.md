@@ -1,6 +1,6 @@
 # A parked entry that lym refuses to release
 
-`board-parked-entry` · Task · enhancement, board, dobby · running · Friction-Reflect
+`board-parked-entry` · Task · enhancement, board, dobby · done
 
 ## Seen (2026-12-04, closed-area)
 
