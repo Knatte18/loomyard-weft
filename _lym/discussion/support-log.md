@@ -64,7 +64,7 @@ All six forks returned: interactions, existing-paths, bound-breaker, walkthrough
 - A template cadence of `off`: hubs at `full` would lose today's bug triage.
 - beam.triage_wait_h as a fifth per-task key: the orch reads it from its own worktree, and a per-note due age adds lookups without a use the entry names.
 - One mixed triage line with two groups: the notice stamps one level, and the orch settles a line under its stamp.
-- Letting `full` make motif tasks or projects: kept as today pending the parent's answer in Open risks.
+- Letting `full` make projects or set profile `wide`: a project spans several tasks and `wide` is a resource choice, which the entry does not hand to `full`.
 - Layers accepting `true` and `false` as aliases forever: two spellings per level would keep the vagueness the entry removes.
 
 ## Review rounds
@@ -85,5 +85,5 @@ _No rounds yet._
 - Q10 Old values in stamped records? Auto-pick: one alias reader for stamped records, and the same mapping in the role text; layers take only new names.
 - Q11 Level read when it does not read? Auto-pick: per row; `full` for accepts, `off` otherwise, as today's two readers do.
 - Q12 Where does triage_wait_h come from on a beam? Auto-pick: each dobby's own worktree value.
-- Q13 Open, for the parent: does "design" at `halts` cover run-level design calls? (Open risks.)
-- Q14 Open, for the parent: may the orch at `full` make a motif task from a note that needs a Discussion? (Open risks.)
+- Q13 Does design at `halts` cover run-level design calls? Settled by the parent: no; the orch keeps `lym loom decision add` and an agent's design question at `halts`.
+- Q14 May the orch at `full` make a motif task from a note that needs a Discussion? Settled by the parent: yes; projects and profile `wide` stay the operator's.
