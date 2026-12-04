@@ -22,6 +22,12 @@ The host has a subuid range for its user and setuid `newuidmap` and `newgidmap`.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): Root-mode test skips under a hard core limit of 0; gate prelude fix is its own task
+
+Decision: Option A: the new user-namespace root-mode test skips, naming the cause, whenever the hard core-file limit is below 1; the old non-root umask test stays as it is. LimitCoreDumps is not touched. The gate prelude change to a soft-only limit ('ulimit -S -c 0') is filed by the parent as a task of its own; once it lands the skip no longer fires under a gate.
+
+Rationale: Raising a hard rlimit needs CAP_SYS_RESOURCE in the initial user namespace; the prelude is gate code outside this task, and a skip keyed on the limit itself lifts on its own once the prelude changes.
+
 ## Constraints
 
 ## Auto-mode assumptions
