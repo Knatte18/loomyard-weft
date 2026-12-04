@@ -253,34 +253,6 @@
       "revised": "2026-12-03T13:21:08Z"
     },
     {
-      "id": 2256,
-      "handle": "T4",
-      "slug": "cold-fixer-comment-lint-blind",
-      "title": "Verify gate comment lint: dirty-tree check first, fixer told the lint verb",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom",
-        "lint",
-        "gate"
-      ],
-      "issues": [
-        384,
-        383
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Bundles two findings in loom's verify gate and its cold fixer around the comment lint: the fixer cannot see what the gate lints, and the gate reports a lint finding the worktree already fixed.\n\n## Seen: the cold fixer is blind to the comment lint (issue #384)\n\nIn a Darn-Write run, the gate's comment lint rejected rounds that no test had judged, and each rejection counted toward the gate's attempts.\n\n- The first arrival found 53 comment line findings.\n- The cold fixer fixed them and replied that `lym gate test --gate darn-write` passed with exit 0.\n- The next arrival still failed with one finding: `internal/farmlisten/dependencies.go:2: line length` (`attempt=2 count=1`).\n- Later a newly committed comment drew another single finding (`attempt=7 count=1`), in the last of the three chair attempts, and the run halted `blocked`.\n\n`lym loom lint-comments --base \u003ccommit\u003e` checks exactly this, uncommitted edits included, but neither cold fixer transcript mentions it.\nA fixer's passing `lym gate test --gate darn-write` did not show that loom's gate would accept the comments.\n\n## Seen: a halt on a lint finding fixed but not committed (issue #383)\n\nA Darn-Write run halted `blocked` on a one-line comment lint finding the cold gate fixer had already fixed in the worktree.\nThe fixer edited the comment without committing, ran `lym gate test --gate darn-write`, which failed on tests outside its report,\nspent its whole time budget on those, and timed out with its edits uncommitted.\nThe gate arrived again and reported the same comment finding (`attempt=8 count=1`); the halt reason was `gate did not pass after 3 attempts`.\nIn `internal/loomshed/verifygate.go` the comment lint runs over the committed range and returns before `verifytree.Verify` reaches its dirty-tree check,\nso the gate reported a finding fixed in the worktree and named no dirty path.\n\nProvenance: task slug `farm-language-seam`, note `loom-halt.md`.\n\n## What to do\n\n- Check for a dirty tree before the comment and headroom lints, or name the dirty paths beside the lint findings.\n- Name `lym loom lint-comments`, with the base the gate lints from, in the cold fixer prompt and in the writer prompts of gated rows.\n- Make `lym gate test --gate \u003ckey\u003e` lint comments from the same base as loom's verify gate, or print that it did not lint them.\n- Tell the cold fixer to commit each reported fix before it runs a wider gate, and tell it its time budget.\n- Say how a fixer treats a test failure outside its report: record it in the reply and stop, or fix it within a stated bound.\n- Consider not charging a comment-lint-only rejection against the attempt budget.\n",
-      "status": "done",
-      "created": "2026-12-03T17:52:46Z",
-      "revised": "2026-12-03T18:26:24Z",
-      "released": "2026-12-03T17:53:46Z",
-      "profile": "solid",
-      "project": "fix-wave"
-    },
-    {
       "id": 2261,
       "handle": "T9",
       "slug": "farm-shared-build-tier",
