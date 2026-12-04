@@ -38,6 +38,12 @@ Decision: Call 1 stayed local because no farm was connected; the farm on septim 
 
 Rationale: The farm had dropped its connection to the lym-csharp listener; lym gate farm start shows it connected again.
 
+### Added after Discussion (parent, 2026-12-04): Close as no-build
+
+Decision: (b): land the stop report with the local figures (9.1 s and 11.4 s, 138 of 138) and the farm restore failure as the reason; build no warm tree. The restore fix is its own task, farm-nuget-test-restore, whose proof run on the farm gives the .NET farm time.
+
+Rationale: A halted run holds one of six run slots on an overloaded Neve; the measurement cannot run before the restore is fixed, and the restore fix belongs to another task.
+
 ## Constraints
 
 ## Auto-mode assumptions
