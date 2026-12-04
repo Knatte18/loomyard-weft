@@ -16,6 +16,12 @@ Prove it with whole `--host farm` runs of the tiers that hold them, showing none
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): Extra farm toolchains and proof runs
+
+Decision: Build the recommended plan: a gate.farm.toolchains key listing extra languages (this hub: [dotnet]); the listener provisions each on the farm from this machine's toolchain beside the hub language's, a run gets each on PATH after the hub's toolchain with its run settings, and for dotnet the run also sends the NuGet packages the worktree's lock files name, with a committed packages.lock.json for the three test packages under internal/gatecli/testdata. Failures from the nested test farm's apt lock stay T7's (farm-test-apt-lock-denied). Proof: at most two calls after the change is committed, lym gate test --host farm --tier tier1 and --tier tier2, whole tiers, one at a time in the foreground. If those calls run the installed lym rather than this branch's build, say so in the change description and count the in-tree tests as the proof.
+
+Rationale: SDK on PATH alone only moves the skips to a new cause; the aim is that these tests run on the farm. Whole farm tiers load Septim, not Neve.
+
 ## Constraints
 
 ## Auto-mode assumptions
