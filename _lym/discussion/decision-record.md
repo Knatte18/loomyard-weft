@@ -19,6 +19,12 @@ Keep every assertion; measure the package before and after on the same machine a
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): Measurement calls
+
+Decision: At most three whole tier2 calls of ./internal/gatecli with --host local, one at a time in the foreground: one before any edit on the base, one after the change, and at most one repeat after a fix.
+
+Rationale: The entry asks for a before and after measurement on the same machine; three calls of one package keep the load on Neve small.
+
 ## Constraints
 
 ## Auto-mode assumptions
