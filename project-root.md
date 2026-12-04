@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **The upkeep gate runs on the farm** | [`upkeep-on-farm`](design-upkeep-on-farm.md) | darn | Code-Burler-Fix | neve | `A [1]` | 40m<br>40m | gate, farm, dobby |
+| T2 | **The upkeep gate runs on the farm** | [`upkeep-on-farm`](design-upkeep-on-farm.md) | darn | Code-Burler-Fix | neve | `A [1]` | 41m<br>41m | gate, farm, dobby |
 | T3 | **Autonomy levels off, halts and full decided by one settlement table, and triage cadence per beam** | [`autonomy-table`](design-autonomy-table.md)<br>[Sketch](decision-autonomy-table.md) | jacquard · solid | Plan-Write | neve | `B [2]` | 1h<br>1h | orch, dobby, config, reconcile, arbiter, loom, shed, cwd, board, reed, slack, batten, testkit, heddle, docs, pattern |
 
 ## Layer A (1)
