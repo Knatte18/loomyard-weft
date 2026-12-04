@@ -1,6 +1,6 @@
 # The gate reads NU1301 as a restore failure, not a shortage
 
-`nu1301-not-shortage` · Task · bug, gate, dotnet · starting · Worktree-Create
+`nu1301-not-shortage` · Task · bug, gate, dotnet · starting · Open-Window
 
 ## Seen (2026-12-04, farm-dotnet-warm-tree measurement on lym-csharp)
 
