@@ -676,3 +676,4 @@
 {"time":"2026-12-04T10:17:47.916608051Z","id":"d5011d9355156dee","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-table","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T10:18:55.92725199Z","id":"49ba9cc5658984b9","machine":"neve","actor":"operator","kind":"board-write","what":"changed E1 area-scope-recordings: depends_on; changed T11 area-abi9-proof: depends_on; removed T14 area-seccomp-core; removed T10 chooser-finalize-local-pick","why":""}
 {"time":"2026-12-04T10:19:00.583667541Z","id":"9cc5f7ee336ea46e","machine":"neve","actor":"ly:DOBBY","slug":"area-seccomp-core","kind":"landing","what":"area-seccomp-core: landed as b0f0b3fdcbf5","why":""}
+{"time":"2026-12-04T10:30:00.482003105Z","id":"b53fe064273da0ed","machine":"neve","actor":"operator","handle":"T21","slug":"landing-farm-preverify","kind":"board-write","what":"removed T21 landing-farm-preverify","why":""}
