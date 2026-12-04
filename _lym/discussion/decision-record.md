@@ -17,6 +17,12 @@ Measure the own-farm tests before and after in one whole tier2 run of `./interna
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): Measurement calls on the farm
+
+Decision: Two calls, one at a time in the foreground: lym gate test --tier 2 --host farm ./internal/gatecli, once on the base before any edit and once after the change is committed. Read the own-farm tests' times from each report.
+
+Rationale: The operator wants every tier but tier0 tested on Septim; the own-farm tests run there since upkeep-farm-skip-end.
+
 ## Constraints
 
 ## Auto-mode assumptions
