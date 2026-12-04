@@ -1,0 +1,68 @@
+diff --git a/internal/fabriccli/hubpull_integration_test.go b/internal/fabriccli/hubpull_integration_test.go
+index d2b64e41e..22ea6c4a1 100644
+--- a/internal/fabriccli/hubpull_integration_test.go
++++ b/internal/fabriccli/hubpull_integration_test.go
+@@ -52,7 +52,9 @@ func pullSides(env envelope.Envelope) []string {
+ func TestCommand_PullHubFromATaskPair(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++	const taskPair = "task"
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	hubforge.AddPair(t, h, taskPair)
+ 	second := hubforge.CloneSecond(t, h)
+ 
+ 	steps := []struct {
+@@ -74,7 +76,7 @@ func TestCommand_PullHubFromATaskPair(t *testing.T) {
+ 				}
+ 			}
+ 
+-			code, out := runFabric(t, h.PairCodeWorktree(hubforge.TemplatePairSlug), "pull", "--hub")
++			code, out := runFabric(t, h.PairCodeWorktree(taskPair), "pull", "--hub")
+ 			if code != tt.wantExit {
+ 				t.Errorf("Execute(pull --hub) = %d; want %d\noutput: %s", code, tt.wantExit, out)
+ 			}
+diff --git a/internal/fabriccli/reconcile_missingbolt_integration_test.go b/internal/fabriccli/reconcile_missingbolt_integration_test.go
+index 166ab8d7f..8ab453899 100644
+--- a/internal/fabriccli/reconcile_missingbolt_integration_test.go
++++ b/internal/fabriccli/reconcile_missingbolt_integration_test.go
+@@ -39,7 +39,7 @@ func TestCommand_HubWithoutItsBoltNamesTheResetClone(t *testing.T) {
+ 			return h, fabriclayout.CloneOptions{WeftURL: url}, join + " when origin holds the hub's board, or " + seed + " when it holds none", join
+ 		}},
+ 		{"TwoRepository", func(t *testing.T) (*hubforge.Hub, fabriclayout.CloneOptions, string, string) {
+-			h := hubforge.NewHub(t, ".")
++			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 			// A clone refusal names the plain --reset only for a hub whose records origin holds.
+ 			gitkit.Git(t, h.PrimeRecords(), "push", "-q", "origin", "--all")
+ 			recordsURL, codeURL := filepath.ToSlash(h.RecordsBare), filepath.ToSlash(h.CodeBare)
+@@ -47,7 +47,7 @@ func TestCommand_HubWithoutItsBoltNamesTheResetClone(t *testing.T) {
+ 			return h, fabriclayout.CloneOptions{WeftURL: recordsURL, WarpURL: codeURL}, clone, clone
+ 		}},
+ 		{"TwoRepositoryWithUnpushedRecords", func(t *testing.T) (*hubforge.Hub, fabriclayout.CloneOptions, string, string) {
+-			h := hubforge.NewHub(t, ".")
++			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 			recordsURL, codeURL := filepath.ToSlash(h.RecordsBare), filepath.ToSlash(h.CodeBare)
+ 			clone := "`lym fabric clone " + recordsURL + " " + codeURL + " --into " + h.Container + " --reset --discard-work`"
+ 			return h, fabriclayout.CloneOptions{WeftURL: recordsURL, WarpURL: codeURL},
+diff --git a/internal/fabriccli/worktreeseam_integration_test.go b/internal/fabriccli/worktreeseam_integration_test.go
+index a6f213984..c682fe65a 100644
+--- a/internal/fabriccli/worktreeseam_integration_test.go
++++ b/internal/fabriccli/worktreeseam_integration_test.go
+@@ -36,13 +36,13 @@ func TestWorktreeSeam_CloneAndPullVerbs(t *testing.T) {
+ 	const heal = "lym heddle render"
+ 	const walkRanCheck = "walk ran"
+ 
+-	// Every hub is built before the seam is installed.
+-	healthy := hubforge.NewHub(t, ".")
++	// Every hub is copied before the seam is installed.
++	healthy := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	// A clone of failing's code origin holds a directory where the Claude instructions file is rendered.
+-	failing := hubforge.NewHub(t, ".")
++	failing := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	gitkit.CommitOnBare(t, failing.CodeBare, gitkit.CurrentBranch(t, failing.PrimeWorktree()),
+ 		heddleengine.ClaudeLocalInstructionsFile+"/keep", "tracked", "occupy the rendered file's path")
+-	pulled := hubforge.NewHub(t, ".")
++	pulled := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	pulledBranch := gitkit.CurrentBranch(t, pulled.PrimeWorktree())
+ 	gitkit.Git(t, pulled.PrimeRecords(), "push", "--set-upstream", "origin", gitkit.CurrentBranch(t, pulled.PrimeRecords()))
+ 
