@@ -1,6 +1,6 @@
 # Agents file no notes asking to record a case later
 
-`no-record-later-notes` · Task · enhancement, pattern, docs · starting · Worktree-Create
+`no-record-later-notes` · Task · enhancement, pattern, docs · starting · Seed-Child
 
 ## Seen (2026-12-04)
 
