@@ -1,22 +1,23 @@
 # fabriccli: copy the template hub in place of five fresh clones
 
-Most of `internal/fabriccli`'s and `internal/hubreconcile`'s scenarios already copy a template hub, built once per test binary.
+Most scenarios in `internal/fabriccli` and `internal/hubreconcile` already copy a template hub built once per test binary.
 A few `fabriccli` tests still built hubs of their own.
 
 - `TestWorktreeSeam_CloneAndPullVerbs` built three hubs with `hubforge.NewHub`, each a full clone and hub walk.
-  The test does not run in parallel, so the three builds ran one after another before any parallel test started.
+  The test runs without `t.Parallel` because it installs a process-wide seam, so the three builds ran one after another before any parallel test started.
   It now takes three copies of the plain `"."` template, still before it installs its worktree seam.
 - `TestCommand_HubWithoutItsBoltNamesTheResetClone` built a fresh hub for each of its two two-repository cases.
   Both now copy the same template.
-  A copy's bares carry the same names as a fresh build's, so the hub path and the clone commands the refusals name stay the same.
+  The subtests still pass with their assertions on the hub path and the clone commands the refusals name unchanged.
 - `TestCommand_PullHubFromATaskPair` was the only test in the package that used the one-pair template.
-  It now copies the plain template and adds its own pair, so the binary builds one template fewer.
+  It now copies the plain template and adds its own pair with `hubforge.AddPair`.
+  No other `internal/fabriccli` file passes `Pairs` or `hubforge.TemplatePairSlug` any more, so the binary builds no one-pair template.
 
 Every assertion stays as it was.
 
 ## Design decisions
 
-- `hubreconcile` is unchanged.
+- `internal/hubreconcile` is unchanged.
   Its two templates hold different start states, one with a pair and one without.
   Merging them would add a pair-add or a pair removal to each test that copies the shared one.
 - The `hubforge.CloneSecond` calls stay.
@@ -29,6 +30,7 @@ Every assertion stays as it was.
 
 Each figure is from `internal/fabriccli` alone, run on one machine under `GOFLAGS=-p=8 -parallel=12`.
 The machine was shared with other work, and its load average is named beside each run.
+The figures were read from the author's own local runs of the package's integration tests and are not recorded in the repository.
 
 | Run | Load average | Wall time | `go test` time |
 |---|---|---|---|
@@ -46,8 +48,17 @@ The subtests that now copy instead of building are faster even under that higher
 | `TestCommand_HubWithoutItsBoltNamesTheResetClone/TwoRepository` | 0.54 s | 4.56 s |
 | `TestCommand_HubWithoutItsBoltNamesTheResetClone/TwoRepositoryWithUnpushedRecords` | 0.73 s | 3.95 s |
 
-No package-level gain is claimed until both sides are measured at the same load.
-`internal/hubreconcile`, unchanged, took 20.6 s on the base.
+No package-level gain is claimed: the totals were not measured at the same load, so they neither show a gain nor rule one out.
+The change lands anyway because the two subtests show a gain even under the heavier load,
+and it removes three serial hub builds and a template build from the package, at no cost to any assertion.
+`internal/hubreconcile`, whose code is unchanged, took 20.6 s on the base and 63.2 s on this change, at a load average of 39–49.
+The base run's load was not recorded, so those two figures do not compare either.
+
+## To check by hand
+
+- Run the `internal/fabriccli` integration tests on this branch and on the base at the same low load,
+  to see whether the package total improves.
+  The package-level gain is unproven; only the two subtests above show one.
 
 ## Merge danger
 
