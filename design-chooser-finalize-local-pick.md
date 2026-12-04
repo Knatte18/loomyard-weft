@@ -1,6 +1,6 @@
 # Machine choice keeps whole Finalize tier2 runs off the farm
 
-`chooser-finalize-local-pick` · Note · bug, gate, farm
+`chooser-finalize-local-pick` · Task · bug, gate, farm
 
 Depends on: [`finalize-tiers-off-farm`](design-finalize-tiers-off-farm.md)
 
