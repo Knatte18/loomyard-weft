@@ -1,0 +1,17 @@
+{
+  "slug": "farm-build-once-per-call",
+  "handle": "T5",
+  "title": "The farm builds a shared_build hub once per gate call",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "523b28b3f14a44033479081e5b1a4b8be04cfeae",
+  "landing_time": "2026-12-04T10:57:11Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
