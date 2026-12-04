@@ -1,51 +1,47 @@
-# Record and explain every gate tier run's machine placement
+# gatecli: say and record why a test tier run stays off the farm
 
-Whole Finalize tier2 runs never reached the farm, and nothing said why.
-The run records show that no farm bar kept them here.
-A barred run takes its local slots 3–7 ms after its wait starts (Finalize's tier4, which `farm: false` bars, over 13 runs).
-Finalize's tier2 spent 650–1540 ms in 11 of its 13 runs, the time `placeTier` takes to read the run records and weigh the two machines.
-So the machine choice placed those runs here.
-It did so silently: a local grant from `placeTier` printed, logged and recorded nothing,
-so the figures behind the pick, including the farm's queue report, were lost.
+Whole tier runs started by Finalize have been running on the local machine while a farm was available to other runs,
+with nothing printed or recorded to say why.
+`farmBar` is not what keeps them local: the machine choice in `placeTier` does, and its reason was never written down.
+This change makes each placement explain itself.
+It does not change the chooser, so those runs are not expected to move to the farm yet;
+a fix waits for a trace that names the cause.
 
-This change makes every placement visible:
+## What changes
 
-- **Trace:** each tier run's placement is logged at Info as `gate test: tier run placed`.
-  The line carries the farm bar or the cause that kept the run here.
-  After a weighing it also carries the pick, both finishes, both run times, both waits, the local pool's size and holders, and the farm's slots, holders, queue and hold.
-- **Run record:** a new `placement` field keeps the machine, the cause and the last weighing.
-  The weighing is a `gateslot.ChoiceRecord` with the figures above, the local holders and queue tickets, and the farm's full queue report.
-  A later read can then recover why a run stayed here.
-- **stderr:** a run the machine choice keeps here prints the finishes, run times and waits it compared, under every `beam.gate_host`.
-  A barred run still prints its bar only when the call asks for the farm.
+- A run the machine choice keeps local now prints a stderr line, under `auto` too,
+  with both expected finishes and the run time and wait behind each.
+  When the run was already waiting locally and stayed although the farm's finish was lower,
+  the line adds that the farm was not a tenth ahead.
+- A run that gets local slots after the farm went down during the wait, or on a wait whose weighing had picked the farm,
+  prints that the farm is no longer up.
+- A barred run still prints its bar only when the call asks for the farm (`--host farm` or a farm `beam.gate_host`).
+- Every placement, barred or weighed, is logged at Info as `gate test: tier run placed`,
+  with the machine, the cause and, when the machines were weighed, the pick and its figures.
+- Tier run records gain an optional `placement` field (`gateslot.PlacementRecord`):
+  the machine, the cause, and the weighing with its finishes, run times, waits,
+  the local pool's holders and waiters, the farm's queue report, the machine already waited on and the run's priority.
+  That is enough to work out the pick from the record later.
 
-The chooser itself is unchanged.
-Its inputs at the time of these runs cannot be recovered, and changing it without the cause would be a guess.
-A follow-up reads the new records of the next local pick and fixes the chooser at that cause.
+## Design notes
 
-## Design decisions
+- A weighing made after the farm dropped names no farm, so it does not replace the last weighing of both machines.
+- A grant that arrives while the run is moving its wait is recorded with the weighing that picked the wait it came from.
+- When a farm attempt is run again locally, the farm attempt's record keeps `farm`.
+  The local rerun's record says `local` with the fallback cause and carries the original weighing.
+- The placement logic moves out of `runGreenAware` into `execution.placeRun` in `farmroute.go`.
+  `Choice` now also returns each machine's run time and wait.
+- `BudgetFinding`, `BudgetNotice` and `TestTime` move unchanged from `runlog.go` to `budgetrecord.go`,
+  and the file-length ratchet entry for `runlog.go` is lowered.
+- The tier-timeout integration test uses a 3 s helper unit instead of 500 ms,
+  so the stand-in has time to record itself on a loaded machine before it is killed.
 
-- `gateslot.Choice` now carries the local run time and both waits beside the finishes, so the record and the line show every term of each finish.
-  `Placement.Record` turns a weighing into the record form together with the queues it read.
-- The placement decision moves out of `runGreenAware` into `placeRun` (`internal/gatecli/farmroute.go`), which notes each outcome once.
-  Every attempt record of the run, a farm fallback's local attempt included, carries the placement the run had when the record was written.
-- The budget record types move from `internal/gateslot/runlog.go` to a new `budgetrecord.go`.
-  The file-length ratchet entry for `runlog.go` drops to its new length.
-- The `gatecli` package doc drops the sentence that a run with no farm up acquires local slots as with no farm.
-  Its place goes to the new line and record behaviour, which keeps the ratcheted `doc.go` at its length.
-- The investigation pointed first at the farm bar, a gate slot inherited from an enclosing run, and the missing toolchain probe.
-  The records rule out the first two.
-  The probe runs inside the farm attempt after the farm grants its slots, so its absence only says that no farm attempt ran.
+## To check by hand
 
-## Tests
-
-`TestPlaceRun_ARunKeptOnThisMachineSaysWhy` drives `placeRun` against a farm whose one slot is held for ten more minutes and a free local pool.
-The run is kept here.
-The test checks the exact stderr line with its figures, and the recorded weighing: a local pick, a 600 s farm wait, the farm's holder and the local slot count.
-A second row checks that a `farm: false` tier records its bar and prints nothing under auto.
-`TestChooseMachine` keeps the finishes and farm run time it pinned, and checks that each finish is its wait plus its run time.
+- On a hub with a farm connected, read the stderr line, the trace and the run record of a whole tier2 run
+  that Finalize keeps local, and confirm they name why the farm was not chosen.
 
 ## Merge danger
 
-**Door:** one-way
+**Door:** two-way
 **Blast radius:** gate
