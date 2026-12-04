@@ -1,6 +1,6 @@
 # Farm gate reports a Go compiler segfault on septim as an ordinary tier1 failure
 
-`farm-compiler-crash-as-failure` · Task · bug, gate, farm
+`farm-compiler-crash-as-failure` · Task · bug, gate, farm · starting · Worktree-Create
 
 Depends on: [`run-agent-whole-tmux-tier-proof`](design-run-agent-whole-tmux-tier-proof.md)
 
