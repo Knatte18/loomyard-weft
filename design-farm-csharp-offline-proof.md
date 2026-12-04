@@ -2,8 +2,6 @@
 
 `farm-csharp-offline-proof` · Note · enhancement, farm, dotnet
 
-Depends on: [`farm-nuget-test-restore`](design-farm-nuget-test-restore.md)
-
 ## Seen (2026-12-04, farm-nuget-test-restore Code-Bouncer round 1, F3)
 
 `farm-nuget-test-restore` changed which packages the hub sends a farm .NET run, so test projects restore offline.
