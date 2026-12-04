@@ -229,30 +229,6 @@
       "revised": "2026-12-03T13:21:08Z"
     },
     {
-      "id": 2261,
-      "handle": "T9",
-      "slug": "farm-shared-build-tier",
-      "title": "A shared_build tier runs on the farm",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03)\n\n`farm-host-silent-local` (`3a2f0a419`) made a call that asks for the farm print why a `shared_build` tier stays local, but a `shared_build` tier still never runs on the farm.\nA .NET hub's tiers all share one build today, so none of them reaches the farm; `docs/research/farm-dotnet-live-trial.md` names this open.\n\n## Idea\n\nLet a `shared_build` tier run on the farm: send the shared build's inputs with the tier and build once on the farm host, or send the built output.\nWeigh it against the self-building tier the lym-csharp trial added, once `farm-dotnet-timing` gives figures.\n",
-      "status": "done",
-      "created": "2026-12-03T18:14:59Z",
-      "revised": "2026-12-03T18:23:32Z",
-      "released": "2026-12-03T18:23:33Z",
-      "profile": "solid",
-      "project": "farm-dotnet-proof"
-    },
-    {
       "id": 2267,
       "handle": "E2",
       "slug": "intake-real-issue-filter",
@@ -376,7 +352,7 @@
       "isolated": false,
       "brief": "Read the new placement records to find why ChooseMachine picks this machine, then fix it",
       "body": "## Seen (2026-12-04, Finalize verify on main)\n\nEvery whole `finalize` tier2 run went through `placeTier` (0.65–1.5 s between `wait_start` and `slots_held`, against 3–7 ms for a barred tier4) and `gateslot.ChooseMachine` placed it on Neve.\nBy the run records the farm's tier2 figure is about 7 s (Septim's targeted runs) against about 350 s here, so the pick should be the farm unless the farm's queue report showed a wait over five minutes.\nThat report was recorded nowhere, so the cause is unknown.\n\n`finalize-tiers-off-farm` now writes each run's placement into its run record (`placement.choice`: both finishes, run times, waits, both queues) and logs it to the trace as `gate test: tier run placed`.\n\n## Idea\n\n- Read the `placement` of the next whole Finalize tier2 records that stayed local, and find what made the farm's finish the later one.\n- Fix the chooser at that cause, with a `ChooseMachine` row for it.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Drift-Recheck",
       "created": "2026-12-04T07:39:07Z",
       "revised": "2026-12-04T07:39:07Z",
       "released": "2026-12-04T07:43:29Z"
@@ -461,7 +437,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, farm-only-test-failures whole tier runs on farm:septim)\n\nTen Go tests skip on the farm with \"dotnet is not on PATH\", while a local run on Neve runs them.\nThe skips name their cause, so nothing passes silently, but the farm proves less than a local run.\n\n## Idea\n\nGive the farm runner a .NET SDK on PATH, the same version the hub's local runs use, so these tests run on the farm.\nProve it with whole `--host farm` runs of the tiers that hold them, showing none of the ten skip.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Drift-Baseline",
       "created": "2026-12-04T08:58:04Z",
       "revised": "2026-12-04T08:58:13Z",
       "released": "2026-12-04T08:58:14Z",
@@ -526,9 +502,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-shared-build-tier"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, farm-shared-build-tier Code-Bouncer round 1, F3)\n\nEvery farm run of a `shared_build` tier runs the whole hub build first, a budget re-run on the farm included (`internal/gatecli/farmroute.go`).\nThe farm keeps no build output between runs, so a gate call that sends two such tiers to the farm builds twice there.\n\n## Idea\n\nKeep the shared build on the farm across the runs of one gate call, so the farm builds once per call and later runs reuse it.\nShow it with a call that sends two `shared_build` tiers to the farm and builds once.\n",

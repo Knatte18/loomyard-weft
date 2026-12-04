@@ -2,8 +2,6 @@
 
 `farm-build-once-per-call` · Task · enhancement, gate, farm
 
-Depends on: [`farm-shared-build-tier`](design-farm-shared-build-tier.md)
-
 ## Seen (2026-12-04, farm-shared-build-tier Code-Bouncer round 1, F3)
 
 Every farm run of a `shared_build` tier runs the whole hub build first, a budget re-run on the farm included (`internal/gatecli/farmroute.go`).
