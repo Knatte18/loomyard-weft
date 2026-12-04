@@ -24,6 +24,12 @@ Decision: The entry's premise is overtaken: both packages already copy a templat
 
 Rationale: The writer found the template copies already landed in 8f162500a; the 30-47 s per test is template build wait and contention, so only measured changes are worth landing.
 
+### Added after Discussion (parent, 2026-12-04): Two more fabriccli measurements against a base checkout
+
+Decision: Leave for two more fabriccli calls, back to back: 'lym gate test --tier 2 --host local ./internal/fabriccli' on HEAD, then the same in the base checkout /home/knatte/Code/loomyard-base-e1cad7cdc (detached at e1cad7cdc, made by the parent, kept until Code-Review ends). Note the load average beside each number. If the pair still does not compare, report the numbers as they stand with the load named.
+
+Rationale: The earlier after-call ran at load average 48 and does not compare with the base; a separate checkout keeps the task branch free of revert commits.
+
 ## Constraints
 
 ## Auto-mode assumptions
