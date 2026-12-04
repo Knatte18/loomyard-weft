@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Burler-Review",
+  "current_producer": "Plan-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Burler-Review",
-    "last": "Plan-Bouncer → bounced to Plan-Burler-Review",
+    "now": "Plan-Burler-Fix",
+    "last": "Plan-Burler-Review → bounced to Plan-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -137,6 +137,30 @@
       "at": "2026-12-04T11:07:04Z",
       "started_at": "2026-12-04T11:06:24Z",
       "routed_to": "Plan-Burler-Review"
+    },
+    {
+      "producer": "Plan-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/autonomy-table/_lym/reviews/plan/round-2-review.md",
+      "at": "2026-12-04T11:23:30Z",
+      "started_at": "2026-12-04T11:07:05Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-04T11:23:29.638200526Z",
+          "end": "2026-12-04T11:23:29.638613739Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-04T11:23:29.705270725Z",
+          "end": "2026-12-04T11:23:29.705515272Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Plan-Burler-Fix"
     }
   ],
   "product": {
