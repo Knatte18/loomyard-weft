@@ -1,6 +1,6 @@
 # A shared_build tier runs on the farm
 
-`farm-shared-build-tier` · Task · enhancement, gate, farm · halted · Code-Bouncer
+`farm-shared-build-tier` · Task · enhancement, gate, farm · running · Code-Burler-Review
 
 ## Seen (2026-12-03)
 

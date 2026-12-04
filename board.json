@@ -245,7 +245,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`farm-host-silent-local` (`3a2f0a419`) made a call that asks for the farm print why a `shared_build` tier stays local, but a `shared_build` tier still never runs on the farm.\nA .NET hub's tiers all share one build today, so none of them reaches the farm; `docs/research/farm-dotnet-live-trial.md` names this open.\n\n## Idea\n\nLet a `shared_build` tier run on the farm: send the shared build's inputs with the tier and build once on the farm host, or send the built output.\nWeigh it against the self-building tier the lym-csharp trial added, once `farm-dotnet-timing` gives figures.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-03T18:14:59Z",
       "revised": "2026-12-03T18:23:32Z",
       "released": "2026-12-03T18:23:33Z",
@@ -306,7 +306,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, operator and landing queue on main)\n\nEleven runs stood at Finalize, each waiting up to 30 minutes for the parent lock while the holder ran its whole finalize verify, about ten minutes a pass.\nThe farm `septim` was connected meanwhile with two slots and often no active run:\nthe listener showed `active_runs: 0` while runs queued on the lock.\nA waiting run does no gate work until it holds the lock, so every failure it carries is found only under the lock.\nThe operator: the farm can help.\n\n## Idea\n\nWhile a run waits for the parent lock, verify its merge with the parent's current head on the farm,\nso the gate under the lock finds most failures already known and fixed:\n\n- A waiting run merges the parent's head into a scratch tree and runs the finalize gate's tiers there, placed on the farm when it has room,\n  and starts its fixer on a failure before it reaches the lock.\n- Under the lock, a run whose pre-verified head still matches the parent's head lands on that result;\n  otherwise the holder's batch gate runs as now.\n- The farm's slot count, now fixed at two per 16 threads by `farmserve.DefaultSlots`, becomes a setting, so the operator can give the farm more parallel tier runs.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-03T19:22:58Z",
       "revised": "2026-12-04T07:19:16Z",
       "released": "2026-12-03T19:23:00Z",
@@ -531,6 +531,30 @@
       "body": "## Seen (2026-12-04, farm-nuget-test-restore Code-Bouncer round 1, F3)\n\n`farm-nuget-test-restore` changed which packages the hub sends a farm .NET run, so test projects restore offline.\nIts proof, a tier2 `--host farm` run on lym-csharp that restores offline and passes, needs the fixed hub binary in production, which a run cannot provide.\n\n## Idea\n\nOnce production carries the fix, run tier2 `--host farm` on lym-csharp.\nCheck that it restores offline, `Microsoft.TestPlatform.ObjectModel` 17.12.0 included, and passes as a local run does.\nRecord the run in a report, and fix whatever package the hub still leaves out.\n",
       "created": "2026-12-04T09:23:33Z",
       "revised": "2026-12-04T09:23:33Z",
+      "project": "farm-dotnet-proof"
+    },
+    {
+      "id": 2292,
+      "handle": "T5",
+      "slug": "farm-build-once-per-call",
+      "title": "The farm builds a shared_build hub once per gate call",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "gate",
+        "farm"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "farm-shared-build-tier"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-04, farm-shared-build-tier Code-Bouncer round 1, F3)\n\nEvery farm run of a `shared_build` tier runs the whole hub build first, a budget re-run on the farm included (`internal/gatecli/farmroute.go`).\nThe farm keeps no build output between runs, so a gate call that sends two such tiers to the farm builds twice there.\n\n## Idea\n\nKeep the shared build on the farm across the runs of one gate call, so the farm builds once per call and later runs reuse it.\nShow it with a call that sends two `shared_build` tiers to the farm and builds once.\n",
+      "created": "2026-12-04T09:26:05Z",
+      "revised": "2026-12-04T09:26:05Z",
+      "released": "2026-12-04T09:26:07Z",
       "project": "farm-dotnet-proof"
     }
   ],
