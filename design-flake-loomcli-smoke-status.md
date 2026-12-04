@@ -1,6 +1,6 @@
 # Flaky: loomcli smoke status strand across driver seeds
 
-`flake-loomcli-smoke-status` · Task · bug, loom · running · Describe
+`flake-loomcli-smoke-status` · Task · bug, loom · running · PR-Review
 
 ## Seen (2026-12-03, landing gates on main)
 
