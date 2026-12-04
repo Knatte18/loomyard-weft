@@ -1,0 +1,16 @@
+{
+  "slug": "gatecli-farm-tests-cost",
+  "handle": "T1",
+  "title": "gatecli farm tests share one started farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "efed314ed1fafe42fcbfd81f7a38309db6d25164",
+  "landing_time": "2026-12-04T10:36:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
