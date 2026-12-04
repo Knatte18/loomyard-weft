@@ -442,7 +442,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04)\n\nThe prime's board tidy runs the upkeep gate (`lym gate test --gate upkeep`) on Neve after landings.\nIts tier1 and tier2 runs load Neve while runs are working there.\n\n## Operator decision (2026-12-04)\n\nThe upkeep checks stay in the board tidy, and they run on the farm, not on Neve.\n\n## Idea\n\nMake the upkeep gate's tiers go to the farm whenever a farm is up, whatever `beam.gate_host` and a tier's `farm: false` say, and on this machine only when no farm is reachable.\nUpkeep tests that start a test farm of their own must still pass when the call itself runs on the farm; any that cannot gets a skip naming why.\nShow it with an upkeep call whose placement names the farm.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-04T09:48:26Z",
       "revised": "2026-12-04T09:48:26Z",
       "released": "2026-12-04T09:48:28Z"
