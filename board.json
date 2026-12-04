@@ -245,7 +245,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03)\n\n`farm-host-silent-local` (`3a2f0a419`) made a call that asks for the farm print why a `shared_build` tier stays local, but a `shared_build` tier still never runs on the farm.\nA .NET hub's tiers all share one build today, so none of them reaches the farm; `docs/research/farm-dotnet-live-trial.md` names this open.\n\n## Idea\n\nLet a `shared_build` tier run on the farm: send the shared build's inputs with the tier and build once on the farm host, or send the built output.\nWeigh it against the self-building tier the lym-csharp trial added, once `farm-dotnet-timing` gives figures.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-03T18:14:59Z",
       "revised": "2026-12-03T18:23:32Z",
       "released": "2026-12-03T18:23:33Z",
@@ -420,7 +420,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, farm-dotnet-warm-tree measurement on lym-csharp)\n\nA tier2 .NET run on the farm (septim) restores the source projects but fails to restore the three test projects offline:\n`NU1301` names api.nuget.org as unreachable, so a package the test projects need is not among the packages the farm run was sent.\nThe same run passes locally, 138 of 138.\n\n## Idea\n\nFind which packages the test projects' restore needs that the farm's package set leaves out, such as test SDK and adapter packages pulled in by `Microsoft.NET.Test.Sdk`,\nand make the package set the hub sends cover every project the tier builds, test projects included.\nProve it with a tier2 `--host farm` run on lym-csharp that restores offline and passes.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-04T08:39:05Z",
       "revised": "2026-12-04T08:39:05Z",
       "released": "2026-12-04T08:39:09Z",
@@ -531,6 +531,28 @@
       "created": "2026-12-04T09:17:43Z",
       "revised": "2026-12-04T09:18:00Z",
       "released": "2026-12-04T09:18:01Z"
+    },
+    {
+      "id": 2291,
+      "handle": "E3",
+      "slug": "farm-csharp-offline-proof",
+      "title": "A tier2 farm run on lym-csharp restores offline and passes",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "farm",
+        "dotnet"
+      ],
+      "issues": [],
+      "depends_on": [
+        "farm-nuget-test-restore"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-04, farm-nuget-test-restore Code-Bouncer round 1, F3)\n\n`farm-nuget-test-restore` changed which packages the hub sends a farm .NET run, so test projects restore offline.\nIts proof, a tier2 `--host farm` run on lym-csharp that restores offline and passes, needs the fixed hub binary in production, which a run cannot provide.\n\n## Idea\n\nOnce production carries the fix, run tier2 `--host farm` on lym-csharp.\nCheck that it restores offline, `Microsoft.TestPlatform.ObjectModel` 17.12.0 included, and passes as a local run does.\nRecord the run in a report, and fix whatever package the hub still leaves out.\n",
+      "created": "2026-12-04T09:23:33Z",
+      "revised": "2026-12-04T09:23:33Z",
+      "project": "farm-dotnet-proof"
     }
   ],
   "prime_owner": "neve",
