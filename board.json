@@ -353,7 +353,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04)\n\nTwo `--host farm` calls fell back to Neve with \"no farm is connected to the farm listener\":\n`farm-csharp-offline-proof`'s first call on the lym-csharp hub at 11:14Z,\nand `gatecli-farm-shared-toolchain`'s base call on the loomyard hub shortly after.\nMinutes later `lym gate farm start` in each hub answered \"the farm on septim is connected, so nothing was started\".\nBoth calls were proof or measurement calls a run is allowed once, so each fallback cost the run its proof on Septim.\n\n## Idea\n\nFind why septim's farm is not connected at the moment of a call while it is connected minutes later:\na reconnect gap after a listener restart, a production update, or an idle drop.\nA `--host farm` call that finds no farm connected could wait a bounded time for one to connect, or start it as `lym gate farm start` does, before it falls back.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-Window",
       "created": "2026-12-04T11:48:32Z",
       "revised": "2026-12-04T11:48:32Z",
       "released": "2026-12-04T11:48:35Z"
