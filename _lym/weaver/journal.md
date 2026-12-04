@@ -335,3 +335,16 @@ signature change: plan:internal/slackcli#slackCLI.runRelay: slackCLI.relay / run
 Reads:
 - `internal/areaengine/slackrelay_linux.go` lines 1-170: supervisor's slack-relay verb: start, stop, presence, status
 - `internal/slackengine/arearelay.go` lines 1-180: AreaStatus, host-side readers, in-area calls to the supervisor
+
+## Batch 24-land-deploy-skip, attempt 1
+
+Card 24 is committed; the card gate (also the batch gate) is green before and after the commit.
+Tier1 and above did not run. battencli's production InsideArea closure has no test that calls it.
+deploySkipped keeps no per-run marker, so a Land row resumed after the skip (a failed board prune) posts the notice again.
+NewLand resolves a nil InsideArea to outside. An InsideArea error is a Stuck reason and has no test row.
+The gate's cold fixer only reworded the new doc.go lines.
+The batch 12 daemon-wakeups guard note still stands; the card gate skips that guard.
+
+Reads:
+- `internal/battenshed/land.go` lines 300-375: landProducer.deploy with the inside-area skip ahead of the push wait
+- `internal/battencli/land.go` lines 50-185: landDeps, the production wiring of the Land row's seams

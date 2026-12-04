@@ -1,7 +1,7 @@
 # Card 24 — land-deploy-skip
 
 **Create:**
-- `plan:internal/battenshed#rowNotifier.deploySkipped` -> `func (n rowNotifier) deploySkipped(ctx context.Context, parent string)`
+- `internal/battenshed#rowNotifier.deploySkipped`
 
 **Edit:**
 - `internal/battenshed#LandDeps`

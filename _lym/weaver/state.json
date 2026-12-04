@@ -1,7 +1,7 @@
 {
   "runGuid": "e030995b3772f9b8dc1d9bbd600ff300",
   "planRecordsCommit": "c234d8c6422ef1273c768d48c23892bbe958bb18",
-  "planFingerprint": "7bce49360fdb3a9e7a317af4b64b0d08a398c176eb7a73fc322d1e107b90c70a",
+  "planFingerprint": "0cbb893a192b9f2bd76c09a7baf65ad8fce40709f349017855d95cd46383532f",
   "planFileHashes": {
     "00-overview.md": "35f0275c3139527e6c8793af88976d87afcbc5a42b3944ef9c91801baed3bf8d",
     "01-lymtemp-area-root.md": "087fa2239fd707e4fc2739df6cdda5e2a63ecd9f33d14962579c1add13fbe2eb",
@@ -27,7 +27,7 @@
     "21-area-github-token.md": "383f22c617f15fa6eb14b1423e753217b8ac86d898f6104e99fda4c869843c1c",
     "22-area-slack-records.md": "e3de7a0975855f6e27b90ba879eeba3bb4c260f93183cdca52fa7f302f3ce132",
     "23-area-slack-relay.md": "f16ba0a23b6d778fe072318c1afc8a28d03a070aed5725a86b42cb656671d063",
-    "24-land-deploy-skip.md": "776fdea2bcdfb64a34d07e3235c8f2fcff390902c63f585f12d4d252c0b9b79f",
+    "24-land-deploy-skip.md": "0c598b8402396963b5bdeee61e9d32d9128ad3a42c5b4bdb66aa34a4d3597a7f",
     "25-area-docs.md": "2ccd9950fbdd7fc1e4e5208ae2f2be3e7e5b90510a9da3167df247348327d9f1",
     "26-area-pattern.md": "3a8e959edde4b4e1e266750f8171b08e5b68111691dd66f759bb2a7ab2036546"
   },
@@ -1320,6 +1320,34 @@
         "af88c259d734702d912a8e5c4c334eeaa5d9e2bb"
       ]
     },
+    "24": {
+      "slug": "land-deploy-skip",
+      "cards": [
+        "24-land-deploy-skip"
+      ],
+      "cardHashes": {
+        "24-land-deploy-skip": "0c598b8402396963b5bdeee61e9d32d9128ad3a42c5b4bdb66aa34a4d3597a7f"
+      },
+      "startSha": "af88c259d734702d912a8e5c4c334eeaa5d9e2bb",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T09:18:25Z",
+      "begunAt": "2026-12-04T09:18:25Z",
+      "endedAt": "2026-12-04T09:22:53Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "24-land-deploy-skip",
+        "status": "done",
+        "head_sha": "09add126fe74fbeaf8f97419e5916cbee2637d9f",
+        "deviations": [
+          "internal/battenshed/land.go",
+          "internal/battenshed/land_test.go"
+        ]
+      },
+      "cardShas": [
+        "09add126fe74fbeaf8f97419e5916cbee2637d9f"
+      ]
+    },
     "4": {
       "slug": "area-restrict",
       "cards": [
@@ -1575,6 +1603,16 @@
       "strandName": "ly:area-seccomp-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T09:00:40Z"
+    },
+    {
+      "batch": 24,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/24-land-deploy-skip-a1.yaml",
+      "strandGuid": "769572aeed46afa640d23217f892981f",
+      "strandName": "ly:area-seccomp-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T09:18:25Z"
     }
   ],
   "batchEnds": {
@@ -1589,9 +1627,10 @@
     "21": "8246557a32e4b95c996fd7aa81b3b31bba53b045",
     "22": "eee5e1c325ce1fa77acd6b20676ae0faeec02ad3",
     "23": "af88c259d734702d912a8e5c4c334eeaa5d9e2bb",
+    "24": "09add126fe74fbeaf8f97419e5916cbee2637d9f",
     "4": "e2fdf3d665b9326f0d97ddc0b25fa3bf65fc83a2",
     "7": "9561854087a9275253cb06f7ea8e04c53c189d44",
     "9": "ddca7971c485b9174553140c95093160e2720519"
   },
-  "lastEnd": "af88c259d734702d912a8e5c4c334eeaa5d9e2bb"
+  "lastEnd": "09add126fe74fbeaf8f97419e5916cbee2637d9f"
 }
