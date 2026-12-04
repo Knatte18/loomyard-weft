@@ -19,6 +19,12 @@ That report was recorded nowhere, so the cause is unknown.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): Diagnose from code
+
+Decision: Option (b): diagnose ChooseMachine from code and from any placement or gate report records written before 2026-12-04 09:02 +0100, and fix each cause you can show with a ChooseMachine row that fails before the fix. Do not wait for new records and do not change gate.tiers.tier2.farm. Aim: with tier2.farm true, a whole Finalize tier2 run picks the farm unless the farm is down or busier than Neve.
+
+Rationale: The orch, not the operator, set tier2.farm false to hold tier2 on Neve until farm-only-test-failures reaches production; it goes back to true after the next production update, and the chooser must then send whole Finalize tier2 runs to Septim as the operator wants.
+
 ## Constraints
 
 ## Auto-mode assumptions
