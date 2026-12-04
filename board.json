@@ -266,31 +266,6 @@
       "record_body_sha256": "0273f2ee99388cb675fe0399ec3126009f538cb9f589c7134bbac08fa11fe333"
     },
     {
-      "id": 2290,
-      "handle": "T7",
-      "slug": "farm-test-apt-lock-denied",
-      "title": "Farm dotnet tests fail: test farm cannot install libicu-dev, apt lock denied",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "gate",
-        "dotnet"
-      ],
-      "issues": [
-        391
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (tidy, 2026-12-04, `lym gate test --gate upkeep`)\n\nTwo upkeep tests in `internal/gatecli` fail on the same cause, which `farm-dotnet-system-libs` (a13411626) brought in:\nthe test farm refuses the lease with\n`the farm could not install libicu-dev: apt-get update exited 100: E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)`.\nThe gate call then runs tier0 on this machine instead of the farm.\n\n- `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` (tier1, `farmdotnet_integration_linux_test.go`):\n  subtest `APackageThisMachineLacksFailsTheRunNamingIt` (line 241) gets the refusal, then an NU1301 restore error, and\n  subtest `TheFarmGetsWhatItLacksOnceAndMatchesTheLocalRun` (line 266) reports `run 1 went to \"\"; want the farm neve`.\n- `TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests` (tier2, `farmdotnetumask_integration_linux_test.go:28`):\n  `gate test --tier 0 --host farm` outlived its 5m timeout, printing the same refusal.\n\nLogs: `_bolt/.lym/gate/runs/20261204T091211Z-tier1-3228949.log` and `20261204T091730Z-tier2-3228949.log`.\n\n## Seen (issue #391, farm-nuget-test-restore burler round 1)\n\nThe same refusal in a run's code round: the first subtest of `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` ran into its 5 minute command timeout.\nThe provisioning error is known at the start, yet the test neither fails fast nor skips with that reason, so the agent got a timeout instead of the cause.\n\n## Idea\n\nFind why a non-root test farm runs `apt-get update` against the host's `/var/lib/apt/lists`, and make the test farm skip the install or fake the package check, so the two tests reach the farm as they did before the landing.\nWhen a test farm still cannot provision, the fixture test fails at once naming the provisioning error, never by its command timeout.\n",
-      "status": "done",
-      "created": "2026-12-04T09:17:43Z",
-      "revised": "2026-12-04T09:38:59Z",
-      "released": "2026-12-04T09:18:01Z"
-    },
-    {
       "id": 2291,
       "handle": "T2",
       "slug": "farm-csharp-offline-proof",
@@ -306,7 +281,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, farm-nuget-test-restore Code-Bouncer round 1, F3)\n\n`farm-nuget-test-restore` changed which packages the hub sends a farm .NET run, so test projects restore offline.\nIts proof, a tier2 `--host farm` run on lym-csharp that restores offline and passes, needs the fixed hub binary in production, which a run cannot provide.\n\n## Idea\n\nOnce production carries the fix, run tier2 `--host farm` on lym-csharp.\nCheck that it restores offline, `Microsoft.TestPlatform.ObjectModel` 17.12.0 included, and passes as a local run does.\nRecord the run in a report, and fix whatever package the hub still leaves out.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-04T09:23:33Z",
       "revised": "2026-12-04T09:23:33Z",
       "released": "2026-12-04T11:11:58Z",
@@ -328,7 +303,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "farm-test-apt-lock-denied",
         "farm-rootmode-test-apt-lock"
       ],
       "isolated": false,
@@ -372,13 +346,11 @@
         "dotnet"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-test-apt-lock-denied"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (tidy, 2026-12-04, `lym gate test --gate upkeep --host local`)\n\n`TestFarmRunOfADotnetFixtureOnARootModeFarmUnderUmask077PassesItsTests` (tier2, `internal/gatecli/farmdotnetrootmode_integration_linux_test.go:78`) fails.\nThe test farm refuses the lease, and tier0 runs on this machine instead:\n\n```\nthe farm could not install libicu-dev: apt-get install exited 100: E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied); E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?\n```\n\nLog: `_bolt/.lym/gate/runs/20261204T105850Z-tier2-3687664.log`.\n\nThe test runs since `gate-core-limit-soft` (`f653c2ddb`) removed the core-file limit it skipped on under a gate.\n\n## Relation to `farm-test-apt-lock-denied`\n\nThat running task names two other tests.\nIts branch, read at `77d545f5d` before landing, stops only a non-root server from installing packages\nand makes this test fail at once on a refused provisioning.\nA root-mode server in a user namespace would still run `apt-get install` against the host's dpkg lock.\n\n## Idea\n\nOnce that task lands, run this test again.\nIf it still fails, give the root-mode test farm a stand-in package tool (`-test-apt-get`) or a dpkg status that already holds the packages.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-04T10:59:20Z",
       "revised": "2026-12-04T10:59:20Z",
       "released": "2026-12-04T11:00:07Z"
