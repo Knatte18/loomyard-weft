@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Write",
+  "current_producer": "Plan-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Write",
-    "last": "Parts-Plan-Write → skipped",
+    "now": "Plan-Bouncer",
+    "last": "Plan-Write → done",
     "wait": ""
   },
   "history": [
@@ -57,6 +57,22 @@
       "output": "",
       "at": "2026-12-04T10:18:34Z",
       "reason": "jacquard.plan.split = false"
+    },
+    {
+      "producer": "Plan-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/autonomy-table/_lym/plan/00-overview.md",
+      "at": "2026-12-04T10:46:34Z",
+      "started_at": "2026-12-04T10:18:34Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-12-04T10:41:31.93810189Z",
+          "end": "2026-12-04T10:46:33.113827236Z"
+        }
+      ]
     }
   ],
   "product": {
