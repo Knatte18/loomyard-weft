@@ -43,6 +43,9 @@ A `configreg.Reinterpretation` on the beam module, beside the one that renamed `
 `hubreconcile`'s walk applies it the way the `unattended` rename runs today: in the hub base file once per hub behind its marker, in every walked worktree's own beam.yaml and in every board entry's `run_settings`.
 A `configreg.Reinterpretation` of its own on the profiles module, beside `dobbyengine.ProfileAutonomyFullReinterpretationID`'s, rewrites run profiles' `run_settings` the same way.
 A once-per-machine carry, behind a marker of its own as `carryAutonomyFull` has, rewrites this machine's local beam.yaml files, which are untracked.
+Every one of these steps matches `true` and `false` as YAML or JSON booleans as well as text:
+today's renames of the worktree file, the run_settings and the local files (`RenameWorktreeValues`, `RenameRunSettingsValues`, `CarryAutonomyFull`) match text alone,
+and a layer or a `run_settings` holds the old levels as booleans.
 The hub-wide rewrite mails the prime orch once, and the local carry mails it once per machine.
 A layer and a `run_settings` admit only the new names after it; a refused old value names the new one as its way forward.
 A value stamped before the rename, in a halt notice's `autonomy:` field, a dobby state record or a run's status history, reads `false` as `off`, `true` as `halts` and `unattended` as `full`, through one alias reader in `internal/stopclass`.
@@ -58,7 +61,7 @@ Each action row gives, per level, one verdict:
 `orch` (the orch alone, with a why), `operator` (only on the operator's word, the orch proposing or relaying), `held` (nobody takes it: the orch holds the run and posts its `[operator] held` line, which brings the operator to it), `lym` (lym alone, with no ask), `setting` (the layered config key the row names decides, as today) or `none` (nobody takes it at that level).
 Each verdict maps to one behaviour at every site that asks the row: a verb run on `operator` acts on the operator's word, and one run on `held` refuses.
 Each row also names the level it reads when the level does not read, its most restrictive column:
-`full` for the two accept rows whose `full` cell is `held`, where that fails closed as the Bouncer's bound does today,
+`full` for the accept row whose `full` cell is `held`, where that fails closed as the Bouncer's bound does today,
 and `off` for every other row, the clean accept and the arbiter's budget accept included, as `hubgeom.Autonomy` does today.
 The rows and their verdicts at `off`, `halts`, `full`:
 
@@ -68,8 +71,7 @@ The rows and their verdicts at `off`, `halts`, `full`:
 | record a design choice with `lym loom decision add` | operator | orch | orch |
 | answer an agent's design question | operator | orch | orch |
 | accept a review round with no open BLOCKING finding and a green gate | operator | orch | orch |
-| accept a review round over an open BLOCKING finding or a red gate | operator | orch | held |
-| accept a review round past its spent budget | operator | orch | held |
+| accept a review round over an open BLOCKING finding, a red gate or an input that could not be read | operator | orch | held |
 | the arbiter accepts a review round past its spent budget | none | lym | none |
 | file a scope change as a board note and let the run finish | operator | operator | orch |
 | give a run up with `lym batten cancel` | operator | operator | operator |
@@ -82,7 +84,9 @@ The rows and their verdicts at `off`, `halts`, `full`:
 | run a Discussion with no operator interview | setting | lym | lym |
 | file a raddle proposal at Raddle-Write with no split perch | setting | lym | lym |
 | approve a raddle split at a split perch | operator | operator | operator |
-| make a motif task or a project, or set profile `wide` | operator | operator | operator |
+| make and release a motif task from a note that needs a Discussion | operator | operator | orch |
+| make a project, or set profile `wide` | operator | operator | operator |
+| give an entry, when making it or later, a profile or a project whose block or project chain sets beam.autonomy or a triage key | operator | operator | operator |
 | set beam.autonomy, in a worktree's beam.yaml or a task's `run_settings` | operator | operator | operator |
 | set beam.triage_cadence, beam.triage_types, beam.triage_batch_min or beam.triage_batch_count, in a worktree's beam.yaml or a task's `run_settings` | operator | operator | operator |
 | set any other per-worktree config key or `run_settings` key | operator | orch | orch |
@@ -94,15 +98,17 @@ The rows and their verdicts at `off`, `halts`, `full`:
 
 The two `setting` cells name motif.discussion.interactive and loom.raddle.auto_approve.
 The existing stop class rows and `stopclass.Settle` keep their verdicts; the severe halt stays the stop's `operator` verdict at `halts` and `full`.
+Making an entry with a profile or a project the profile-and-project row covers is that row's action, not a make row's, so the write takes one verdict.
 An `operator` cell at `full` is no ask: the orch holds the run or leaves the entry, as its role text says for each.
 The row and level sets are closed: a test fails on an action row without a verdict at every level.
 
-Bound: the last config row lets the orch alone set every per-worktree key and `run_settings` key but beam.autonomy and the four triage keys, which only the operator sets at every level, so no write of the orch raises a level or changes when its own notes reach it.
+Bound: the last config row lets the orch alone set every per-worktree key and `run_settings` key but beam.autonomy and the four triage keys, which only the operator sets at every level, and the row on an entry's profile and project keeps the orch from reaching those keys through a profile or a project, so no write of the orch raises a level or changes when its own notes reach it.
 The role text the table renders holds the orch to this bound; no Go refusal enforces it, as Scope leaves the orch's board writes unrefused by level.
 
 Rationale: one table answers the entry's point 4, extending the table the glossary already calls the one table that decides who settles a stop.
 The verdicts are today's role text and Go branches made explicit;
-what a level allows changes only by the triage cadence of D6 to D9 and by the bound above on the orch's writes of beam.autonomy and the triage keys.
+what a level allows changes only by the triage cadence of D6 to D9, by the orch making motif tasks at `full`,
+and by the bound above on the orch's writes of beam.autonomy and the triage keys, through a key, a profile or a project.
 
 ### D4 — Every Go branch on the level asks the table
 
@@ -115,6 +121,7 @@ Rationale: a branch that compares levels itself can drift from the table; one th
 ### D5 — The role text renders the table; the docs are checked against it
 
 `orchengine.RenderRoleFile` renders the action table into `contracts/orchrole/role-autonomy.md` at one placeholder line when it writes the role's on-demand files, from one markdown renderer in `internal/stopclass`.
+The renderer takes each config key's display name from its caller: `orchengine.RenderRoleFile` and the overview test pass names built by `configengine.KeyName` from named constants, so `internal/stopclass` names no key itself.
 The role file drops every per-level statement the table now makes, such as what `full` makes and releases and which accepts it refuses, and keeps the how of each action.
 The orch-classified severe classes stay one list in the role text, each naming the table row that decides it per level, in place of today's two lists.
 `docs/overview.md` carries the same rendered table in its autonomy section, between markers, and a test compares that block with the renderer's output.
@@ -240,7 +247,7 @@ Rationale: The board entry's point 2 says `full` must be full: the orch "builds 
 
 ## Constraints
 
-- PATTERN-leaf-packages: `internal/stopclass` imports only the standard library and does no I/O; the action rows, the level names, the alias reader and the markdown renderer all fit that.
+- PATTERN-leaf-packages: `internal/stopclass` imports only the standard library and does no I/O; the action rows, the level names, the alias reader and the markdown renderer all fit that, the renderer taking key names from its caller.
   Its background paragraph changes to say the package holds the levels and the table for stop classes and actions alike.
 - PATTERN-config-layers: the rename ships a `configreg.Reinterpretation` on the beam module and one on the profiles module, applied only by `hubreconcile`'s walk, and a once-per-machine carry of local beam.yaml files run from the same walk; the four triage keys are read only through `dobbyengine`'s per-task lookup, and the background's list of per-task beam settings names them.
 - A machine running an older build refuses `off` and `halts` in a hub file once a newer machine's walk writes them, as it refused `full` before; `configengine.RefusalOfNewerBuild` marks that as build skew, with the current binary as the way forward.
@@ -257,16 +264,22 @@ Picked without the operator: the name `halts` (D1), the verdicts of D3, the cade
 
 ## Open risks
 
-- Question for the parent: the entry says that at `halts` "the operator still decides releases and design". Does "design" mean Discussions and motif tasks, which D3 keeps the operator's, or also the run-level design calls, `lym loom decision add` and an agent's design question, which D3 gives the orch at `halts` as `true` does today?
-- Question for the parent: the entry asks that under `full` the orch "builds every buildable note itself, never stopping to ask". D3 keeps a note that needs a Discussion, and so a motif task and a project, the operator's at `full`, as today. Should the orch at `full` make a motif task from such a note itself, its Discussion running without the operator as autonomy already forces?
+None.
+
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-2-review.md; fixer report: _lym/reviews/discussion/round-2-fixer-report.md.
+  - parent-design-at-halts-run-level-calls (class consistency, severity MEDIUM, open in rounds 1, 2)
+  - parent-full-motif-task-from-note (class consistency, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Discussion-Review -->
 
 ## Acceptance criteria
 
 - D1, D2: a hub whose base beam.yaml, a worktree beam.yaml, a machine-local beam.yaml, a board entry's `run_settings` and a run profile hold `true` and `false` reads `halts` and `off` after one walk, and the hub-wide rewrite mails the prime orch once and the local carry once per machine; a second walk changes nothing. Test, at the lowest tier that drives `hubreconcile`'s walk.
 - D1: the toggle steps `off`, `halts`, `full` and writes those values, and the board files' settings view shows `halts`. Test, at the tier of the existing `beamcli` and `hubgeom` toggle and view tests.
 - D2: a layer or `run_settings` holding `true` is refused with a way forward naming `halts`, tested at tier0 in `configengine` or `beamsetting`; a halt notice or dobby state stamped `true`, `false` or `unattended` reads as `halts`, `off` or `full`, tested at tier0 for the alias reader.
-- D3: every action row has a verdict at every level and one unread level, its most restrictive column, `full` for the two accept rows whose `full` cell is `held` and `off` for every other row; the verdicts of the accept, arbiter budget, queue-move, beam.autonomy, triage-key, raddle, Discussion and severe-post rows match D3's cells. Test, tier0 in `internal/stopclass`.
-- D4: the circling accept at `full` over an open BLOCKING finding is refused with the table's `held` verdict in its message, and accepted at `halts` and, on the operator's word, at `off`; the arbiter's budget accept is allowed at `halts` alone, where its row reads `lym`; an unread level refuses the accept over an open BLOCKING finding or a red gate. Test, at the tier of the existing `loomcli` circling and `arbiterstop` tests.
+- D3: every action row has a verdict at every level and one unread level, its most restrictive column, `full` for the accept row whose `full` cell is `held` and `off` for every other row; the verdicts of the accept, arbiter budget, queue-move, motif-task, project, profile-and-project, beam.autonomy, triage-key, raddle, Discussion and severe-post rows match D3's cells. Test, tier0 in `internal/stopclass`.
+- D4: the circling accept at `full` over an open BLOCKING finding or an input that could not be read is refused with the table's `held` verdict in its message, and accepted at `halts` and, on the operator's word, at `off`; the arbiter's budget accept is allowed at `halts` alone, where its row reads `lym`; an unread level refuses the accept over an open BLOCKING finding, a red gate or an input that could not be read. Test, at the tier of the existing `loomcli` circling and `arbiterstop` tests.
 - D5: the rendered role file holds the table the renderer produces, and the overview block equal to it passes while a changed cell fails. Test, tier0.
 - Review: `contracts/orchrole/role-autonomy.md` holds no per-level statement the table makes, keeps one severe-class list naming its rows, names the levels `off`, `halts` and `full`, and says a notice stamped `true`, `false` or `unattended` is settled as `halts`, `off` or `full`.
 - Review: `docs/overview.md`, `README.md`, the beam template comments and `contracts/orchrole/orch-role.md` name the new levels and the four triage keys; no doc names `true` or `on` as a level outside a statement of the migration.
