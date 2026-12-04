@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "84a803cca948f4b103ada0259618951a1437b2f6",
+  "added_decisions": [
+    {
+      "title": "Narrowed scope: the remaining fresh hub builds, measured",
+      "digest": "c531fb24d148e1e2774bd6bbf56ab75e0acf5c646662886cd9d4a3d3aa1d7b72"
+    },
+    {
+      "title": "Two more fabriccli measurements against a base checkout",
+      "digest": "d6e7f519bb40dae06d3f40d1259ca27adc78eb8ae595207293d0d905f7fc1971"
+    }
+  ]
+}
