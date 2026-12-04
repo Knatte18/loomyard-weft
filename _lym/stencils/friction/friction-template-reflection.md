@@ -1,12 +1,13 @@
 <!-- This is the reflection agent's own prompt.
      It is shipped as an embedded default in the top-level stencils package (stencils/stencils.go),
      seeded to the Bolt checkout's `_lym/stencils/friction/`.
-     internal/frictionengine reads it from there at call time and fills it through stencil.Fill.
+     internal/frictionengine reads it from there at call time through stencilstore.ReadForEngine,
+     which writes its included fragment in place, and fills it through stencil.Fill.
      It hands the result to shuttle as the reflection agent's entire instruction set.
      Every marker below is a top-level {{.X}} substitution, and stencil.Fill requires each to be non-empty.
      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=43aee41013a67958c6454b1df07a3057c7a3930833d449e7bd3ba7bae0344dd3 build=cbc061bc7d91b1ccbb47a6ed758db66eb01be5b6 time=2026-12-02T17:42:43Z -->
+lym-stencil: sha256=f6dada9d4110ca061ceb879348c6522115355b394c78b079ef948dd57414f6e6 build=818b14c0258ee88e1c1403f3a2cddf0d5b9caa95 time=2026-12-04T07:51:59Z -->
 
 # Reflection — read the friction notes, file every distinct lym problem
 
@@ -77,6 +78,8 @@ An attachment obeys the content rule below like the rest of the body: quote an e
 Content rule, which is a hard rule: the repository these issues go to is public.
 An issue body describes the lym problem and may quote lym's own output, verb names and repo-relative lym paths.
 It never quotes the task repository's source, diffs or plan text, credentials, tokens, environment values or absolute home paths.
+
+{{template "loom-fragment-no-record-later"}}
 
 ## Step 4 — Write your report, only after filing
 

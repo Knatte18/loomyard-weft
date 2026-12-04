@@ -1,12 +1,21 @@
-<!-- This is the lead's opening prompt: the Discussion-Write row always runs as a seat table, with one advisor per entry of loom.yaml's discussion_advisors and the lead alone when it is empty.
-     Two independent axes shape the table: the advisors are seats of their own, and loom.yaml's discussion_lenses, when set, has the lead alone fork its lens review.
+<!-- This is the lead's opening prompt.
+     The Discussion-Write row always runs as a seat table, with one advisor per entry of motif.discussion.advisors
+     and the lead alone when it is empty.
+     Two independent axes shape the table:
+     the advisors are seats of their own;
+     motif.discussion.lenses, when set, has the lead alone fork its lens review.
      internal/seatengine is its only filler, through stencil.FillWith, from the lead's value map.
-     It declares no marker of its own; every marker reaches it through the two blocks it includes, each rendered whole from that same map:
+     It declares no marker of its own;
+     every marker reaches it through the blocks it includes, each rendered whole from that same map:
      loom-template-discussion, the interview prompt, and seat-directive-chair.
-lym-stencil: sha256=e8c8bb79129fafb6fb066b87ce6469621482fb98b9026510020fd6bd6f97d3ee build=ef912d4155479098331ad98253e9a38250450e09 time=2026-10-27T07:47:27Z -->
+     It also includes loom-fragment-no-record-later, which carries no marker;
+     it sits here, since a block's own plain includes are not read.
+lym-stencil: sha256=b4e353e58cf6ed119babf17cb6b52b22ffef77ac3fb3102c9a99809f48624e37 build=818b14c0258ee88e1c1403f3a2cddf0d5b9caa95 time=2026-12-04T07:51:59Z -->
 
 {{template "loom-template-discussion"}}
 {{template "seat-directive-chair"}}
+
+{{template "loom-fragment-no-record-later"}}
 
 ## Working with your advisors
 

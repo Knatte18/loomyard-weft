@@ -21,7 +21,7 @@
      self_check is a required marker, the body of Step 5, filled by internal/loomengine's PlanTable.
      It carries the fragment that has the writer run the validator or, when the row's gate has a cold fixer, the one that has it run none.
      The subagent_model marker is declared by the Claude engine block the stencil includes, and filled from loom.subagent_model.
-lym-stencil: sha256=bb8901eab13713acbf00deb20dd9f7e27991e49a1bf1f8768e1e6b2fb4494379 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
+lym-stencil: sha256=e92001afb23990a8b59b5510b71ee8f40f6e5c7afd2b8e5ab67ba1c008486ecd build=818b14c0258ee88e1c1403f3a2cddf0d5b9caa95 time=2026-12-04T07:51:59Z -->
 
 # Plan — read the decision record, write a plan-format flat-card plan
 
@@ -100,6 +100,8 @@ Write `{{.overview_path}}` only after every `NN-<card-slug>.md` card file alread
 ## Step 5 — Self-check before ending your turn
 
 {{.self_check}}
+
+{{template "loom-fragment-no-record-later"}}
 
 ## Never use {{template "engine-question-tool"}}
 

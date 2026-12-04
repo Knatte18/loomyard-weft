@@ -11,7 +11,7 @@
      It is empty when the worktree has no PATTERN overview.
      The prompt carries paths only, never file content, bar the PATTERN overview inside pattern_directive.
      There are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=7c6d27d7473b31376b9537fb53e2f956b2a116692a13862185390362a3d90a74 build=41f21291af2270176d3d37d61d9637fb4dc57008 time=2026-11-27T11:01:14Z -->
+lym-stencil: sha256=1540f80dd60a5d8309a88e456d73aef8fe0502e52b9481d33e7870f6c108dfcc build=818b14c0258ee88e1c1403f3a2cddf0d5b9caa95 time=2026-12-04T07:51:59Z -->
 
 # Sampler — work out a change with the operator
 
@@ -52,6 +52,8 @@ Commit what the trial settled as an ordinary change.
 {{template "loom-fragment-loosened-check"}}
 
 {{template "loom-fragment-tooling-names"}}
+
+{{template "loom-fragment-no-record-later"}}
 
 ## The operator's ending
 
