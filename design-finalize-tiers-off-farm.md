@@ -1,6 +1,6 @@
 # Finalize gate tier runs never reach the farm
 
-`finalize-tiers-off-farm` · Task · bug, gate, farm, landing
+`finalize-tiers-off-farm` · Task · bug, gate, farm, landing · starting · Worktree-Create
 
 ## Seen (2026-12-04, landing gates on main)
 
