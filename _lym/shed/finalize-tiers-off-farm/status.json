@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Bouncer",
+  "current_producer": "Code-Burler-Review",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Bouncer",
-    "last": "Code-Bouncer → awaiting",
+    "now": "Code-Burler-Review",
+    "last": "Code-Bouncer → bounced to Code-Burler-Review",
     "wait": ""
   },
   "history": [
@@ -183,6 +182,16 @@
       "settle": "orch",
       "halts_at_row": 1,
       "halt": "Code-Bouncer/20261204T083634.269464842Z-2"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/finalize-tiers-off-farm/_lym/reviews/code/round-1-bouncer-ledger.md",
+      "at": "2026-12-04T08:37:58Z",
+      "started_at": "2026-12-04T08:37:58Z",
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Review",
+      "by": "shed"
     }
   ],
   "product": {
