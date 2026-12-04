@@ -43,3 +43,24 @@ Reads:
 - `internal/areaengine/ruleset.go` lines 14-60: The ABI 9 right constants, HandledAccess, accessDirectoryOnly and the Rule type that Restrict applies.
 - `internal/reedengine/lifecycle.go` lines 465-476: The tmux server spawn's environment scrub that calls StripSpawnIdentity.
 - `cmd/lym/filelength_test.go` lines 57: The ratchet entry for internal/reedengine/lifecycle.go.
+
+## Batch 07-supervisor-protocol, attempt 1
+
+Card 7 adds types its Create list does not name: `StartAnswer` (pid, error), and `MadeScope` and `AttachClient` inside `Record`.
+`Request` has a `Timeout` field (not sent) through which a verb that waits longer passes its own deadline to `Client.Call`.
+`Answer.RelayStatus` is a plain string; `Request` carries `Action` and `Argument` strings for the relay.
+`Serve` refuses unknown verbs itself against `servedVerbs` in `protocol.go`, so a new verb is added there; it closes `Peer.PIDFD` after writing the answer.
+`Serve` answers one request per connection and then closes it; the attach that holds its connection (card 16) has to extend that.
+`Serve` waits for every handler before it returns, so a handler that blocks must end with the supervisor's context.
+The launcher's first socket-pair message is a bare JSON array of `Rule`.
+`LockHolder` and `HostTmuxServer` answer `errors.ErrUnsupported` off Linux.
+`prockit` gained `WriteLinks` (cwd and exe links) and the `locks.txt` recording.
+The card gate runs tier0 only; `TestIsLymBinary` is tier1 and passed with `lym gate test --tier 1 ./internal/areaengine`.
+Gates' cold fixers reworded comments (one sentence per line) and made `prockit` create links through `fslink`.
+
+Reads:
+- `internal/areaengine/protocol.go`: Verb constants, Request, Answer, Peer, Serve, StartRequest and StartAnswer
+- `internal/areaengine/client.go`: Dial, DialInside, Client.Call, the call deadline and the start way forward
+- `internal/areaengine/record.go`: Record, MadeScope, AttachClient, ReadRecord and WriteRecord
+- `internal/areaengine/hostprocesses.go`: LymMainPackage, IsLymBinary and Proc.HostProcesses
+- `internal/areaengine/hostprocesses_linux.go`: Proc.LockHolder and HostTmuxServer

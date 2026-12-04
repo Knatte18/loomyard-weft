@@ -1,13 +1,13 @@
 # Card 8 — host-processes
 
 **Create:**
-- `plan:internal/areaengine#LymMainPackage` -> `const LymMainPackage = "github.com/Knatte18/loomyard/cmd/lym"`
-- `plan:internal/areaengine#IsLymBinary` -> `func IsLymBinary(path string) bool`
-- `plan:internal/areaengine#Proc.HostProcesses` -> `func (p Proc) HostProcesses(hubRoot, hubKey string, spare []int, isLym func(exe string) bool) ([]int, error)`
-- `plan:internal/areaengine#Proc.LockHolder` -> `func (p Proc) LockHolder(dev, ino uint64) (int, bool, error)`
-- `plan:internal/areaengine#HostTmuxServer` -> `func HostTmuxServer(socketPath string) (int, bool, error)`
-- `plan:internal/areaengine_test#TestHostProcesses` -> `func TestHostProcesses(t *testing.T)`
-- `plan:internal/areaengine_test#TestIsLymBinary` -> `func TestIsLymBinary(t *testing.T)`
+- `internal/areaengine#LymMainPackage`
+- `internal/areaengine#IsLymBinary`
+- `internal/areaengine#Proc.HostProcesses`
+- `internal/areaengine#Proc.LockHolder`
+- `internal/areaengine#HostTmuxServer`
+- `internal/areaengine_test#TestHostProcesses`
+- `internal/areaengine_test#TestIsLymBinary`
 
 **Extends:**
 - `internal/areaengine/doc.go`

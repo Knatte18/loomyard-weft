@@ -1,0 +1,25 @@
+status: OK
+head_sha: 9561854087a9275253cb06f7ea8e04c53c189d44
+journal: |
+  Card 7 adds types its Create list does not name: `StartAnswer` (pid, error), and `MadeScope` and `AttachClient` inside `Record`.
+  `Request` has a `Timeout` field (not sent) through which a verb that waits longer passes its own deadline to `Client.Call`.
+  `Answer.RelayStatus` is a plain string; `Request` carries `Action` and `Argument` strings for the relay.
+  `Serve` refuses unknown verbs itself against `servedVerbs` in `protocol.go`, so a new verb is added there; it closes `Peer.PIDFD` after writing the answer.
+  `Serve` answers one request per connection and then closes it; the attach that holds its connection (card 16) has to extend that.
+  `Serve` waits for every handler before it returns, so a handler that blocks must end with the supervisor's context.
+  The launcher's first socket-pair message is a bare JSON array of `Rule`.
+  `LockHolder` and `HostTmuxServer` answer `errors.ErrUnsupported` off Linux.
+  `prockit` gained `WriteLinks` (cwd and exe links) and the `locks.txt` recording.
+  The card gate runs tier0 only; `TestIsLymBinary` is tier1 and passed with `lym gate test --tier 1 ./internal/areaengine`.
+  Gates' cold fixers reworded comments (one sentence per line) and made `prockit` create links through `fslink`.
+reads:
+  - path: internal/areaengine/protocol.go
+    holds: "Verb constants, Request, Answer, Peer, Serve, StartRequest and StartAnswer"
+  - path: internal/areaengine/client.go
+    holds: "Dial, DialInside, Client.Call, the call deadline and the start way forward"
+  - path: internal/areaengine/record.go
+    holds: "Record, MadeScope, AttachClient, ReadRecord and WriteRecord"
+  - path: internal/areaengine/hostprocesses.go
+    holds: "LymMainPackage, IsLymBinary and Proc.HostProcesses"
+  - path: internal/areaengine/hostprocesses_linux.go
+    holds: "Proc.LockHolder and HostTmuxServer"

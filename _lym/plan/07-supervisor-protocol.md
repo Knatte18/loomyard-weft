@@ -1,26 +1,26 @@
 # Card 7 — supervisor-protocol
 
 **Create:**
-- `plan:internal/areaengine#Verb` -> `type Verb string`
-- `plan:internal/areaengine#VerbBoot` -> `const VerbBoot Verb = "boot"`
-- `plan:internal/areaengine#VerbAttachScope` -> `const VerbAttachScope Verb = "attach-scope"`
-- `plan:internal/areaengine#VerbCapMemory` -> `const VerbCapMemory Verb = "cap-memory"`
-- `plan:internal/areaengine#VerbKillScope` -> `const VerbKillScope Verb = "kill-scope"`
-- `plan:internal/areaengine#VerbSlackRelay` -> `const VerbSlackRelay Verb = "slack-relay"`
-- `plan:internal/areaengine#Request` -> `type Request struct`
-- `plan:internal/areaengine#Answer` -> `type Answer struct`
-- `plan:internal/areaengine#Peer` -> `type Peer struct`
-- `plan:internal/areaengine#Serve` -> `func Serve(ctx context.Context, listener *net.UnixListener, handle func(peer Peer, req Request) Answer) error`
-- `plan:internal/areaengine#Record` -> `type Record struct`
-- `plan:internal/areaengine#ReadRecord` -> `func ReadRecord(stateDir string) (Record, bool, error)`
-- `plan:internal/areaengine#WriteRecord` -> `func WriteRecord(stateDir string, record Record) error`
-- `plan:internal/areaengine#Client` -> `type Client struct`
-- `plan:internal/areaengine#Dial` -> `func Dial(stateDir string) (*Client, error)`
-- `plan:internal/areaengine#DialInside` -> `func DialInside(stateDir string) (*Client, error)`
-- `plan:internal/areaengine#Client.Call` -> `func (c *Client) Call(req Request) (Answer, error)`
-- `plan:internal/areaengine#Client.Close` -> `func (c *Client) Close() error`
-- `plan:internal/areaengine#StartRequest` -> `type StartRequest struct`
-- `plan:internal/areaengine_test#TestClient` -> `func TestClient(t *testing.T)`
+- `internal/areaengine#Verb`
+- `internal/areaengine#VerbBoot`
+- `internal/areaengine#VerbAttachScope`
+- `internal/areaengine#VerbCapMemory`
+- `internal/areaengine#VerbKillScope`
+- `internal/areaengine#VerbSlackRelay`
+- `internal/areaengine#Request`
+- `internal/areaengine#Answer`
+- `internal/areaengine#Peer`
+- `internal/areaengine#Serve`
+- `internal/areaengine#Record`
+- `internal/areaengine#ReadRecord`
+- `internal/areaengine#WriteRecord`
+- `internal/areaengine#Client`
+- `internal/areaengine#Dial`
+- `internal/areaengine#DialInside`
+- `internal/areaengine#Client.Call`
+- `internal/areaengine#Client.Close`
+- `internal/areaengine#StartRequest`
+- `internal/areaengine_test#TestClient`
 
 **Extends:**
 - `internal/areaengine/doc.go`

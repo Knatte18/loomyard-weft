@@ -1,7 +1,7 @@
 {
   "runGuid": "e030995b3772f9b8dc1d9bbd600ff300",
   "planRecordsCommit": "c234d8c6422ef1273c768d48c23892bbe958bb18",
-  "planFingerprint": "4a3a5b2c4db3d12d0ceaa66c534a047addd4bf158add274e0166700fbbdc24c8",
+  "planFingerprint": "2c409f47b71f08b805a8b1dff39b3b869800bcb5c2b6b3cd9a3be5a46f59d19f",
   "planFileHashes": {
     "00-overview.md": "35f0275c3139527e6c8793af88976d87afcbc5a42b3944ef9c91801baed3bf8d",
     "01-lymtemp-area-root.md": "087fa2239fd707e4fc2739df6cdda5e2a63ecd9f33d14962579c1add13fbe2eb",
@@ -10,8 +10,8 @@
     "04-area-restrict.md": "9885e0e3d5ce0f8e36ee46773581cc82b1eaf6ed92b2be1fbf41b1eebeef486b",
     "05-open-beneath.md": "eb9e0150f3446879f499f1fd05a2fb38125029a3e57450e664a6bc639368c496",
     "06-area-env.md": "9519e672b384fcc6bb45658d3dee24f3ab76d8e0cb612306708ea47618d688ff",
-    "07-supervisor-protocol.md": "3988abe28e2d6fd442d95f1eb20aa279828908f8f27bc09ae7c2074744427a1a",
-    "08-host-processes.md": "03e85f0bc374bd773245680b62219571d21b8f0bc995d8c6f6348be01cbc6f49",
+    "07-supervisor-protocol.md": "7ba89bee4a12c7c0536f2871c1b31cd698f16b95c9e064f7b4e8f5553d764193",
+    "08-host-processes.md": "944a846a8917946ecc4823bd808bf6a5cd34f5d8ce1bef1df5b1bfdee83b153f",
     "09-proc-area-scopes.md": "fa32963017ea6d23b2f7a43d743dd78f8f33bbdbc34c61d48ad5a4e3ff227058",
     "10-runproc-end-listed.md": "26be9d5f1cefacb2d426f704f7b1ab76dc78211159ba5caada0bcb1bf268013d",
     "11-area-supervisor.md": "bf2b7a5b8ac0cb6e57dd3baf5ca8b43ebc05389d0999450e81415cc5e08f5442",
@@ -227,7 +227,7 @@
         "08-host-processes"
       ],
       "profile": "dag",
-      "estimate": 193282,
+      "estimate": 193450,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -243,13 +243,13 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 5488,
+        "read_union": 5656,
         "cards": [
           {
             "card": 7,
             "card_text": 684,
             "reads": {
-              "file:internal/areaengine/doc.go": 348,
+              "file:internal/areaengine/doc.go": 516,
               "package:internal/areaengine": 2000,
               "tests:internal/areaengine": 2000
             },
@@ -260,7 +260,7 @@
             "card": 8,
             "card_text": 456,
             "reads": {
-              "file:internal/areaengine/doc.go": 348,
+              "file:internal/areaengine/doc.go": 516,
               "package:internal/areaengine": 2000,
               "tests:internal/areaengine": 2000
             },
@@ -276,7 +276,7 @@
         "11-area-supervisor"
       ],
       "profile": "dag",
-      "estimate": 172580,
+      "estimate": 172748,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -292,7 +292,7 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 10712,
+        "read_union": 10880,
         "cards": [
           {
             "card": 9,
@@ -309,7 +309,7 @@
             "card": 11,
             "card_text": 672,
             "reads": {
-              "file:internal/areaengine/doc.go": 348,
+              "file:internal/areaengine/doc.go": 516,
               "package:internal/areaengine": 2000,
               "tests:internal/areaengine": 2000
             },
@@ -417,7 +417,7 @@
         "15-area-memory-caps"
       ],
       "profile": "dag",
-      "estimate": 157048,
+      "estimate": 157216,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -433,13 +433,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 18124,
+        "read_union": 18292,
         "cards": [
           {
             "card": 15,
             "card_text": 708,
             "reads": {
-              "file:internal/areaengine/doc.go": 348,
+              "file:internal/areaengine/doc.go": 516,
               "file:internal/proc/doc.go": 1068,
               "package:cmd/lym": 2000,
               "package:internal/areacli": 2000,
@@ -461,7 +461,7 @@
         "16-area-attach"
       ],
       "profile": "dag",
-      "estimate": 141642,
+      "estimate": 141810,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -477,13 +477,13 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 13692,
+        "read_union": 13860,
         "cards": [
           {
             "card": 16,
             "card_text": 912,
             "reads": {
-              "file:internal/areaengine/doc.go": 348,
+              "file:internal/areaengine/doc.go": 516,
               "file:internal/reedcli/doc.go": 432,
               "package:internal/areacli": 2000,
               "package:internal/areaengine": 2000,
@@ -727,7 +727,7 @@
         "23-area-slack-relay"
       ],
       "profile": "dag",
-      "estimate": 255646,
+      "estimate": 255814,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -743,13 +743,13 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 38152,
+        "read_union": 38320,
         "cards": [
           {
             "card": 23,
             "card_text": 1032,
             "reads": {
-              "file:internal/areaengine/doc.go": 348,
+              "file:internal/areaengine/doc.go": 516,
               "file:internal/beamcli/doc.go": 3288,
               "file:internal/creelcli/doc.go": 960,
               "file:internal/orchengine/doc.go": 3204,
@@ -964,6 +964,44 @@
       "cardShas": [
         "e2fdf3d665b9326f0d97ddc0b25fa3bf65fc83a2"
       ]
+    },
+    "7": {
+      "slug": "supervisor-protocol",
+      "cards": [
+        "07-supervisor-protocol",
+        "08-host-processes"
+      ],
+      "cardHashes": {
+        "07-supervisor-protocol": "7ba89bee4a12c7c0536f2871c1b31cd698f16b95c9e064f7b4e8f5553d764193",
+        "08-host-processes": "944a846a8917946ecc4823bd808bf6a5cd34f5d8ce1bef1df5b1bfdee83b153f"
+      },
+      "startSha": "e2fdf3d665b9326f0d97ddc0b25fa3bf65fc83a2",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T06:26:11Z",
+      "begunAt": "2026-12-04T06:26:11Z",
+      "endedAt": "2026-12-04T06:39:25Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-supervisor-protocol",
+        "status": "done",
+        "head_sha": "9561854087a9275253cb06f7ea8e04c53c189d44",
+        "deviations": [
+          "internal/areaengine/client.go",
+          "internal/areaengine/client_linux_test.go",
+          "internal/areaengine/hostprocesses_linux.go",
+          "internal/areaengine/hostprocesses_linux_test.go",
+          "internal/areaengine/protocol.go",
+          "internal/areaengine/protocol_linux.go",
+          "internal/areaengine/record.go",
+          "internal/testkit/prockit/prockit.go",
+          "internal/testkit/prockit/testdata/SOURCES.md",
+          "internal/testkit/prockit/testdata/locks.txt"
+        ]
+      },
+      "cardShas": [
+        "9561854087a9275253cb06f7ea8e04c53c189d44"
+      ]
     }
   },
   "attempts": [
@@ -996,12 +1034,23 @@
       "strandName": "ly:area-seccomp-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-03T19:59:50Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/07-supervisor-protocol-a1.yaml",
+      "strandGuid": "302979b2a7e5ef0a8a8710684cd23655",
+      "strandName": "ly:area-seccomp-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T06:26:11Z"
     }
   ],
   "batchEnds": {
     "1": "f371552840c98e8bded0bb2cd97578bae06a1872",
     "2": "434cd93e96e7cfdb94885630bfb0bdefb47a2001",
-    "4": "e2fdf3d665b9326f0d97ddc0b25fa3bf65fc83a2"
+    "4": "e2fdf3d665b9326f0d97ddc0b25fa3bf65fc83a2",
+    "7": "9561854087a9275253cb06f7ea8e04c53c189d44"
   },
-  "lastEnd": "e2fdf3d665b9326f0d97ddc0b25fa3bf65fc83a2"
+  "lastEnd": "9561854087a9275253cb06f7ea8e04c53c189d44"
 }
