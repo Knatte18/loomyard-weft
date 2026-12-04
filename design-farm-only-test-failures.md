@@ -1,4 +1,4 @@
-# Four tests fail only on a farm landing tier
+# Every test passes on the farm as it does locally
 
 `farm-only-test-failures` · Task · bug, farm, gate, testkit
 
@@ -23,8 +23,14 @@ The memory-cap failure, a child exiting with status 2 inside its cap, is not dia
 
 Until they pass on the farm, `beam.gate_host` stays `auto`, so the landing gate keeps running on Neve.
 
+## Aim (operator, 2026-12-04)
+
+Everything runs on the farm and passes there, as it does locally.
+
 ## Idea
 
-Find in each case what the farm's run environment sets differently from a local tier run (TMPDIR, the memory cap's cgroup, process reaping),
-and fix the farm's environment where it differs from a local run, or the test where it assumes the local one.
-Prove it with each package's tier run on the farm.
+- Run tier0, tier1 and tier2 whole, over every package, with `--host farm`, and list every test that fails or skips there but passes locally.
+- Find in each case what the farm's run environment sets differently from a local tier run (TMPDIR, the memory cap's cgroup, process reaping, users),
+  and fix the farm's environment where it differs from a local run, or the test where it assumes the local one.
+- A difference the farm cannot remove becomes a skip naming it, never a silent pass.
+- Prove it with the same whole runs on the farm, every failure gone, and put both lists in the change description.
