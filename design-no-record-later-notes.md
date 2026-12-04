@@ -1,6 +1,6 @@
 # Agents file no notes asking to record a case later
 
-`no-record-later-notes` · Task · enhancement, pattern, docs · landing · Finalize
+`no-record-later-notes` · Task · enhancement, pattern, docs · running · Friction-Reflect
 
 ## Seen (2026-12-04)
 
