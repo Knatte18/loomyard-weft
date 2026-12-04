@@ -1,0 +1,9 @@
+verdict: fixed
+
+## Parent changes
+
+## Fixes
+
+- b2618eca9 — fixes `cmd/lym` `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet`: `internal/landingshed/finalize.go` was at 1823 lines, past its ratchet entry of 1819, after the task added a `batchVerify` seam field and its import. The field is gone; `gateChainCommit` now runs the batch gate through the landing gate's own `verify` seam, which production sets to the same real verify, and `TestGateChainCommit_ProbeDecidesWhetherTheWholeGateRuns` fakes that seam instead. `finalize.go` is back to 1819 lines.
+- d54aa5dfe — fixes `internal/loomcli` `TestFinalizeQueue_LandsABatch/AFlakyBatchGateLandsTheBatchWithNoFlakySection`: the test fed a non-Go failure (`Ns.Tests.A`), and under the decision record's rule a failure that cannot be named takes no same-head rerun, so the batch failed. It now feeds a Go failure (`example.com/m/a TestA`), so the rerun runs that test alone through `lym gate test`. That call needs a stand-in `lym` on PATH, and setting PATH rules out a parallel subtest, so the case moved to its own serial test, `TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection`. That test checks that the whole batch gate ran once, that the stand-in got exactly one call running `TestA` alone, that the leader's landing message has no flaky section and that the batch landed. The commit records a `Loosened-Check` line for the detached-run count, which drops from 2 to 1.
+- Gate: `lym gate test --tier 0 --tier 1 --tier 2 ./cmd/lym ./internal/landingshed ./internal/loomcli` ran 3954 tests: 3954 passed, 0 failed. It still exits 1 on a budget finding alone: `internal/loomcli` took 108.7s, then 119.0s on its re-run, against its 100s budget. The overrun was there before this change: the landing verify before these fixes (`.lym/verify/verify-4.log`) took 153.7s on this package, and recent tier2 runs on this machine took 94s to 200s. The moved serial test takes about 3s.

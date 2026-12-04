@@ -1,0 +1,9 @@
+verdict: fixed
+
+## Parent changes
+
+## Fixes
+
+- b2618eca9 — fixes `cmd/lym` `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet`: `internal/landingshed/finalize.go` was at 1823 lines, past its ratchet entry of 1819, after the task added a `batchVerify` seam field and its import. The field is gone; `gateChainCommit` now runs the batch gate through the landing gate's own `verify` seam, which production sets to the same real verify, and `TestGateChainCommit_ProbeDecidesWhetherTheWholeGateRuns` fakes that seam instead. `finalize.go` is back to 1819 lines.
+- d54aa5dfe — fixes `internal/loomcli` `TestFinalizeQueue_LandsABatch/AFlakyBatchGateLandsTheBatchWithNoFlakySection`: the test fed a non-Go failure, and under the decision record's rule a failure that cannot be named takes no same-head rerun, so the batch failed. It now feeds a Go failure, so the rerun runs that test alone through `lym gate test`. That call needs a stand-in `lym` on PATH, and setting PATH rules out a parallel subtest, so the case moved to its own serial test, `TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection`, which pins the one whole batch gate run and the one rerun of the failed test alone.
+- No commit for the gate findings of verify-6 and verify-7, as the parent decided in creel #5575. Their failures came only from the farm host septim, in `internal/proc` `TestRunMemoryCapped`, `internal/gitkit` `TestRunDirectory_HoldsEveryTempFileAndIsGoneAfterTheRun`, `internal/testkit/tmuxkit` `TestSetEnv/temp_directory_lands_under_TMPDIR` and `internal/gaterun` `TestRunAttempt/CallerCancelEndsTheAttempt`. This branch does not touch those packages. They passed in verify-4 on the local host, and all 20 of their tests pass locally on head d54aa5dfe. A separate task owns them; the parent set `beam.gate_host` back to `auto`, so the landing gate can run on the local host again.
