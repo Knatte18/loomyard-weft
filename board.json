@@ -144,9 +144,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (2026-12-01)\n\n`area-creel-identity`'s Code-Review round 1, finding F3: `internal/areaengine/testdata` holds status and cgroup files recorded from the real kernel,\nbut no recording exists of an area scope (`lym-area-\u003ckey\u003e-\u003ckind\u003e-\u003cpid\u003e.scope`),\nof a removed scope under an unreaped process (ending ` (deleted)`), or of a cgroup with no v2 line.\nNo area had booted on the machine to record them from,\nso those cases stay hand-written constants in `internal/areaengine/inside_test.go`,\nand the row for a process in a scope of the key with its file absent is not written.\n\n## Idea\n\nOnce an area boots, record those three cgroup cases into `internal/areaengine/testdata`,\nreplace the hand-written constants with the recordings, and add the missing row.\n",
+      "body": "## Seen (2026-12-01)\n\n`area-creel-identity`'s Code-Review round 1, finding F3: `internal/areaengine/testdata` held status and cgroup files recorded from the real kernel,\nbut no recording existed of an area scope (`lym-area-\u003ckey\u003e-\u003ckind\u003e-\u003cpid\u003e.scope`),\nof a removed scope under an unreaped process (ending ` (deleted)`), or of a cgroup with no v2 line.\n\n## Built (read 2026-12-04, after `area-seccomp-core`, `b0f0b3fdc`)\n\nThe recordings lie in `internal/testkit/prockit/testdata`, listed in its `SOURCES.md`:\narea scopes of the pane, attach and supervisor forms and the ` (deleted)` ones, made with `systemd-run` or `busctl` under area scope names rather than from a booted area.\n`internal/areaengine/inside_test.go` reads them, and the row for a process in a scope of the key with its area file absent is written.\n\n## Left\n\nOnly the cgroup file with no v2 line is unrecorded: `SOURCES.md` states that the host has no v1 hierarchy to record it from.\n",
       "created": "2026-12-01T16:41:39Z",
-      "revised": "2026-12-01T16:41:40Z"
+      "revised": "2026-12-04T10:38:41Z"
     },
     {
       "id": 2207,
