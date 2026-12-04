@@ -4,12 +4,13 @@
      {{.report_path}} is a required marker: the report the strand reads.
      {{.reply_path}} is a required marker: the reply file the strand writes as its final action.
      That file is the strand's shuttle output file.
+     {{.time_budget}} is a required marker: the time after which the strand is stopped, as RenderPrompt renders it.
      edit_directive is a required marker, rendered unconditionally by internal/editdirective.
      {{.pattern_directive}} and {{.friction_directive}} are optional (filled via stencil.FillOptional)
      and render as nothing when their own tier is inactive.
      parent_directive is also optional, rendered by internal/parentdirective.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=b38f28a24b984ad42558ab181a8e7ad685f3384f777f1c4944d0f2995f3cb764 build=33cbce98260e0621b44769c00a5f252b764945b2 time=2026-11-23T20:39:02Z -->
+lym-stencil: sha256=6cadf331238f2f890f8b7d5ca15507ee606bf13d4994d2f66341d6cbdb5b4656 build=c665f00d4ed88d4c1e45f7803ad092db8cdb02d9 time=2026-12-04T07:25:27Z -->
 
 # Cold gate fixer — starting COLD, inheriting nothing
 
@@ -17,6 +18,7 @@ You are a cold fixer, spawned as a SEPARATE process after a gate failed.
 You inherit NO session context: no plan framing, no constraints already loaded, and no code.
 This prompt is deliberately full, because it is your whole starting point.
 Your only job is to fix the failures the report at `{{.report_path}}` lists, as far as the rules below allow, and write your reply.
+Your time budget is {{.time_budget}}, counted from your start: a fixer still working when it runs out is stopped before it replies.
 
 {{.parent_directive}}
 {{.edit_directive}}
@@ -27,6 +29,11 @@ Your only job is to fix the failures the report at `{{.report_path}}` lists, as 
 1. Read the report at `{{.report_path}}` in full.
 2. Read the `pattern/` background files the constraints section above points at, when that section is present, choosing those that touch what you will change.
 3. Read the code behind each failure before you edit it.
+
+## Comment line findings
+
+A finding of comment lines that wrap at a fixed column or run too long is checked with `lym loom lint-comments`.
+It lints the working tree, your uncommitted edits included; give it the `--base` the report names, the commit the gate lints from.
 
 ## External tools and processes
 

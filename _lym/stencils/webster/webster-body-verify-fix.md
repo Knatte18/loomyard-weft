@@ -3,7 +3,7 @@
      both fill it via internal/stencil.
      Its markers are required top-level {{.X}} substitutions ({{.report_path}}, {{.plan_dir}}, {{.worktree_root}}, {{.outcome_path}}, {{.summary_path}}, {{.fix_gate}}), and stencil.FillOptional requires each non-empty.
      It holds no {{if}} or {{range}} conditional.
-lym-stencil: sha256=ab7a2ab2b9d060fd80063bac8633aec94db7521bbf6fa1838845fefcd6a2ddbd build=8e67ce6fcecd9e27aa65c85c1b42c9f406b431ac time=2026-12-02T09:27:23Z -->
+lym-stencil: sha256=ef21cf95865e22c95d6fe5cef7e82499c102426551e3d7585afb97127526e45f build=c665f00d4ed88d4c1e45f7803ad092db8cdb02d9 time=2026-12-04T07:25:27Z -->
 
 ## The findings — read them first
 
@@ -39,7 +39,10 @@ You never run a Bash call in the background, and you end your turn only after yo
 - Never write, create or delete Merriam's contract files `{{.outcome_path}}` and `{{.summary_path}}`.
   A fixer writing either forges the run's terminal judgment and halts the run at its exit audit.
 - Never run the plan-level verify: the gate runs it again once Merriam's turn ends.
-- Before your final action, run `{{.fix_gate}}` as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports.
+- Commit each fix before you run `{{.fix_gate}}`: the gate judges only the committed tree, and a fix left uncommitted when your turn ends or your time runs out is lost to it.
+- Before your final action, run `{{.fix_gate}}` as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports of the failures the report lists.
+- A failure `{{.fix_gate}}` reports that the report does not list, and that your own edits did not cause, is not yours to fix:
+  name it in your reply, with its test or file, and do not chase it: fix the listed failures and any your edits caused, then write your reply.
 - Leave the worktree clean: no uncommitted change may remain when you end your turn.
 
 {{template "gatefix-fragment-stale-allowlist"}}

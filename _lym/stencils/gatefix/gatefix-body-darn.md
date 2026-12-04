@@ -3,7 +3,7 @@
      Its markers are required top-level {{.X}} substitutions ({{.worktree_root}}, {{.decision_record_path}}, {{.fix_gate}}),
      and stencil.FillOptional requires each to be non-empty.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=cd3eb7880bf3d1c6fcdd23ea6c5e7756a4d72e4232d63501efb189783c0dea09 build=00b7499c123cd4e63b517cb7621ec1f3548fcda6 time=2026-12-02T18:37:28Z -->
+lym-stencil: sha256=08fd6ada74c18d4ab04369e73896b034dbb9ce5a451348cb70ab90a856c328f0 build=c665f00d4ed88d4c1e45f7803ad092db8cdb02d9 time=2026-12-04T07:25:27Z -->
 
 ## The failure
 
@@ -26,7 +26,11 @@ You never run a Bash call in the background.
 - A decision recorded in `{{.decision_record_path}}` wins over a finding it forbids fixing: leave that finding.
 - Leave every failure whose fix would add, remove or change a decision, an acceptance criterion, a PATTERN change, a card or a card's scope, or a test's intended assertion, or that needs a choice the record, plan or card does not make.
   Name each one you leave in your reply, with why.
-- Re-run the check that failed first, then run `{{.fix_gate}}` as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports.
+- Re-run the check that failed first, and commit each fix it accepts before you run any wider check:
+  the gate judges only the committed tree, and a fix left uncommitted when your time budget runs out is lost to it.
+- Then run `{{.fix_gate}}` as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports of the failures the report lists.
+- A failure `{{.fix_gate}}` reports that the report does not list, and that your own edits did not cause, is not yours to fix:
+  name it in your reply, with its test or file, and do not chase it: fix the listed failures and any your edits caused, then write your reply.
 - Leave the worktree clean: no uncommitted change may remain when you write your reply.
 
 {{template "gatefix-fragment-stale-allowlist"}}

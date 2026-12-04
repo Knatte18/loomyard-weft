@@ -7,7 +7,7 @@
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      fills the {{.measure_call}} marker with the measuring call the hub's gate config can run,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=4150d0113d5a82b196239ffc61d5a6e1a4d6959dc009196eeeda2a547dc1ab87 build=3e7c123d1d1c5e5246772e0a8c96bc57d81df7c6 time=2026-12-03T15:33:24Z -->
+lym-stencil: sha256=5928bb3b394c526627eb0c434fc0d642903faca81fcc566b54f10d409e77759a build=c665f00d4ed88d4c1e45f7803ad092db8cdb02d9 time=2026-12-04T07:25:27Z -->
 
 1. When the task starts from a reported test failure, run that test once on your base yourself,
    before you diagnose it or make any edit:
@@ -83,6 +83,8 @@ lym-stencil: sha256=4150d0113d5a82b196239ffc61d5a6e1a4d6959dc009196eeeda2a547dc1
    and, when the repository has a `PATTERN.md`, its entry for a cross-cutting invariant the change adds or changes.
 5. Apply each bullet of the record's `## PATTERN changes` section to `PATTERN.md` in your own commits.
 6. Commit on the task branch after each coherent step, as soon as its edits are made, in small commits.
+   Before each commit, check the comments you changed with `lym loom lint-comments --base <the merge base of HEAD with the parent tip>`,
+   which lints the working tree from the commit the verify gate lints comments from.
    Never hold the change uncommitted until the end:
    a stall, a dead session or a reboot then loses at most one step, and your parent sees your progress in the branch's history.
    Never push: the landing steps that follow push the branch.
