@@ -1,6 +1,6 @@
 # A run can require a whole tier2 farm run that no run agent is allowed to make
 
-`run-agent-whole-tmux-tier-proof` · Task · bug, gate, farm, loom, burler · landing · Finalize
+`run-agent-whole-tmux-tier-proof` · Task · bug, gate, farm, loom, burler · running · Friction-Reflect
 
 Imported from [issue #392](https://github.com/Knatte18/loomyard/issues/392).
 
