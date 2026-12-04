@@ -23,6 +23,12 @@ Decision: Run two calls, one at a time in the foreground, from lym-csharp/dotnet
 
 Rationale: The entry asks for this proof, which needs the production binary; a run cannot provide a fixed binary.
 
+### Added after Discussion (parent, 2026-12-04): One more farm call after the farm connects
+
+Decision: The orch checked lym-csharp's farm: septim is connected. Make one more call, tier2 --all --host farm from lym-csharp/dotnet; the local run at 20261204T111417Z stands as the reference.
+
+Rationale: Call (1) fell back to Neve because no farm was connected; the proof needs a farm run.
+
 ## Constraints
 
 ## Auto-mode assumptions
