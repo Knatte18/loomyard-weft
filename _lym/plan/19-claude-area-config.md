@@ -1,7 +1,7 @@
 # Card 19 — claude-area-config
 
 **Create:**
-- `plan:internal/shuttleengine/claudeengine#Claude.areaConfigDir` -> `func (c *Claude) areaConfigDir(number int) (dir string, inside bool, err error)`
+- `internal/shuttleengine/claudeengine#Claude.areaConfigDir`
 
 **Edit:**
 - `internal/shuttleengine/claudeengine#Claude`

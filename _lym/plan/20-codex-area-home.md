@@ -1,7 +1,7 @@
 # Card 20 — codex-area-home
 
 **Create:**
-- `plan:internal/areacli_test#TestAreaEngineSessions` -> `func TestAreaEngineSessions(t *testing.T)`
+- `internal/areacli_test#TestAreaEngineSessions`
 
 **Edit:**
 - `internal/shuttleengine/codexengine#Codex`

@@ -224,3 +224,37 @@ Reads:
 - `internal/machinecli/hubs.go`: lookupHub's area refusal, areaEntry, areaHubNotice and hubsToSweep
 - `cmd/lym/areahubrefusal_integration_test.go`: TestAreaHubRefusal over a built lym with an area file and no area running
 - `internal/areacli/area_test.go` lines 465-560: TestArea's start and its first sequential subtest
+
+## Batch 18-spawn-site-refusals, attempt 1
+
+Cards 18, 19 and 20 are committed and the batch gate is green (tier0). A filtered cmd/lym tier0 run of the LLM-tier,
+tier-tag, tier-purity, test-only-code, spawn-observability, shuttle-stop and removed-verbs guards passed too.
+TestAreaEngineSessions (internal/areacli/area_llm_test.go, tier3) has never run and was only compiled by go vet.
+Treat it as unverified. It skips unless AREACLI_CLAUDE_CREDENTIALS and AREACLI_CODEX_AUTH name login files.
+
+Beyond the card text:
+- claudeengine.NewFromConfig sets areaDir as New does, since production builds the engine through NewForWorktree and never New.
+- UserSetupSource got its own areaDir seam (set by NewUserSetupSource), and rowConfigDir answers the area's default
+  directory for a row with no number.
+- codexengine got a method Codex.homes that readyHome, CheckAfterStartup and SessionUsage all use.
+- hubgeom got the exported RefuseSpawnOutsideArea, shared by DobbyStart and creelcli.spawnDaemon, and areaBoot now
+  shares its inside/outside decision.
+- Package test helpers set areaDir to nil. Other existing tests that call claudeengine.New() would still read the
+  area's directories when run from a pane of an area.
+
+Two gaps no card of this batch covers, found by reading and not by a run, for a reviewer or the parent:
+- Inside an area, account picking still judges a login by os.Stat on the host's ~/.claude-account<n>
+  (claudeengine/accountpick.go loggedIn), not on the area directory where the account is logged in.
+- areaengine.Ruleset grants nothing on the per-user claude-accounts directory (registry, usage records, session ledger),
+  which sits beside the granted hub directory. A launch inside an area likely cannot read the registry.
+  TestAreaEngineSessions adds it to the area file's write list; whether CheckWrites accepts that row is unverified.
+
+The batch 12 daemon-wakeups guard note still stands; that guard was not run here.
+
+Reads:
+- `internal/hubgeom/areaboot.go`: areaBoot, RefuseSpawnOutsideArea and the shared areaStanding decision
+- `internal/shuttleengine/claudeengine/accountenv.go`: accountEnv with its tmpDir, areaConfigDir, accountLaunch and rowConfigDir
+- `internal/shuttleengine/claudeengine/transcriptread.go` lines 35-120: knownConfigDirs and its inside-area branch areaKnownConfigDirs
+- `internal/shuttleengine/codexengine/codexengine.go` lines 360-425: Codex.homes and readyHome
+- `internal/areaengine/ruleset.go` lines 60-140: Geometry and Ruleset, the paths an area grants
+- `internal/areacli/area_llm_test.go`: TestAreaEngineSessions and its login variables
