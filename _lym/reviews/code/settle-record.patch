@@ -1,0 +1,1698 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 2bf7aef7f..8661d8f69 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -139,6 +139,15 @@ until `dotnet restore` fetches it there.
+ For a package that restore does not fetch, `lym gate test --host local` runs the tier on the hub.
+ A .NET project with no lock file and no restore result as new as its project file keeps the run on the hub.
+ For a .NET hub the farm also installs the libraries the .NET runtime loads: `libunwind8`, and `libicu-dev`, which brings the release's ICU.
++A hub whose tests also run another language's toolchain names that language in `gate.farm.toolchains`,
++such as `lym config gate --set farm.toolchains=[dotnet]` for a Go hub whose tests run `dotnet`.
++The farm then gets this machine's toolchain of that language too, as it resolves in the prime,
++and a run's PATH holds it after the hub language's toolchain, with that language's settings and libraries.
++A run also sends the farm the dependencies of that language which the worktree's lock files name, from this machine's cache.
++A language whose toolchain this machine lacks is left out.
++When this machine cannot send every dependency of a language that the farm needs, such as a NuGet package its cache lacks,
++none of that language's is sent.
++The tests that need what is left out skip on the farm, even those whose own dependencies this machine holds.
+ A tier whose tests run only on Windows sets `gate.tiers.<tier>.farm: false`, which keeps its runs on the hub's machine.
+ A vstest tier that asks for a TRX results file, or runs more than one invocation, stays on the hub's machine too.
+ A `shared_build` tier's run goes to the farm and runs the hub's build there first,
+diff --git a/docs/overview.md b/docs/overview.md
+index 58b6a8c2e..b124c0c51 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1076,6 +1076,9 @@ User-facing modules each get one `lym <module>` namespace:
+   it sends its own toolchain distribution when the farm lacks its version, a Go distribution or a .NET SDK,
+   and names the OS packages of `gate.farm.packages`, which the farm installs with `apt-get` before it grants a run,
+   with the libraries the .NET runtime loads for a .NET hub.
++  `gate.farm.toolchains` names languages besides the hub's own, such as `[dotnet]` for a Go hub whose tests run `dotnet`;
++  the farm then also gets this machine's toolchain of each, with its libraries,
++  and a run gets each on PATH and the dependencies the worktree's lock files name in it.
+   A run sends the Go modules or NuGet packages the farm lacks from this machine's own cache, so the farm reaches no feed.
+   `lym gate red-first --gate <key> [--base <rev>]` runs the tests the worktree's diff adds or changes, which `internal/testreach` names, once under the key's tiers,
+   with a Go overlay that puts the base's production files and the non-Go files they embed back, and exits 0 when one of them fails there;
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index 02c1c05b8..e678d8146 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -25,7 +25,9 @@
+ // Every symbolic link in it is resolved, so a link's target content travels under the link's name.
+ // The farm's answer goes to the state record.
+ // A farm that failed to provision is held but given no lease, and its failure is the record's down reason.
+-// Each run the listener relays asks for that toolchain.
++// The Provision also names this machine's toolchains of the other languages the hub's runs need on PATH,
++// and the distribution of each one the Hello lacks follows in turn.
++// Each run the listener relays asks for that toolchain, and for those extra toolchains.
+ // A run whose request names another version of it is refused, so its call runs the tier on its own machine.
+ //
+ // # Update
+@@ -63,7 +65,7 @@
+ // A .NET project with no lock file beside it and no assets file as new as itself makes the read fail.
+ // The packages it needs are unknown.
+ // DependencySource writes the files of the dependencies a grant names as missing, from this machine's dependency cache.
+-// They form the stream that opens the run's data.
++// They form the stream that opens the run's data, one stream per language.
+ // For Go it runs `go mod download` first for those the module cache lacks.
+ // It fails for a module that download does not fetch.
+ // For .NET it reads the global packages folder `dotnet nuget locals global-packages --list` names,
+diff --git a/internal/farmlisten/provision.go b/internal/farmlisten/provision.go
+index 53707946b..dde300c08 100644
+--- a/internal/farmlisten/provision.go
++++ b/internal/farmlisten/provision.go
+@@ -31,6 +31,24 @@ type Provision struct {
+ 	Root string
+ 	// Packages are the OS packages a tier run of the hub needs.
+ 	Packages []string
++	// Extras are this machine's toolchains of other languages, which the hub's runs need on PATH beside Toolchain.
++	Extras []ExtraToolchain
++}
++
++// ExtraToolchain is this machine's toolchain of a language other than the hub's, which the hub's runs need on PATH.
++type ExtraToolchain struct {
++	Toolchain farmwire.Toolchain
++	// Root is the distribution of Toolchain on this machine, which a farm that lacks it is sent.
++	Root string
++}
++
++// extraToolchains returns the toolchains of the provision's extras, in order.
++func (p Provision) extraToolchains() []farmwire.Toolchain {
++	toolchains := make([]farmwire.Toolchain, len(p.Extras))
++	for i, extra := range p.Extras {
++		toolchains[i] = extra.Toolchain
++	}
++	return toolchains
+ }
+ 
+ // CallerToolchain returns this machine's toolchain of language as it resolves in the directory dir.
+@@ -89,8 +107,9 @@ func sendsToolchain(hello farmwire.Hello, toolchain farmwire.Toolchain) bool {
+ // A farm of another build is sent this hub's farm server binary instead.
+ // A farm of another protocol version is sent nothing, since every run on it is refused.
+ // When the farm lacks the toolchain, this machine's distribution of it follows, ended by an end frame.
++// The distribution of each extra toolchain the farm lacks follows in turn, each ended by its own end frame.
+ // A failure is logged.
+-// A failure within the distribution closes the connection and sends no end frame.
++// A failure within a distribution closes the connection and sends no end frame.
+ // A stream cut at an entry boundary would read to the farm as a whole one.
+ func (h *hub) provision(held *heldFarm, hello farmwire.Hello) {
+ 	if h.update(held, hello) || hello.Protocol != farmwire.ProtocolVersion {
+@@ -99,6 +118,17 @@ func (h *hub) provision(held *heldFarm, hello farmwire.Hello) {
+ 	want := h.opts.Provision
+ 	request := farmwire.Provision{
+ 		Toolchain: want.Toolchain, SendsToolchain: sendsToolchain(hello, want.Toolchain), Packages: want.Packages,
++		ExtraToolchains: want.extraToolchains(),
++	}
++	var sent []ExtraToolchain
++	if request.SendsToolchain {
++		sent = append(sent, ExtraToolchain{Toolchain: want.Toolchain, Root: want.Root})
++	}
++	for _, extra := range want.Extras {
++		if sendsToolchain(hello, extra.Toolchain) {
++			request.SendsExtraToolchains = append(request.SendsExtraToolchains, extra.Toolchain)
++			sent = append(sent, extra)
++		}
+ 	}
+ 	body, err := json.Marshal(request)
+ 	if err != nil {
+@@ -108,19 +138,19 @@ func (h *hub) provision(held *heldFarm, hello farmwire.Hello) {
+ 		logger.Debug("farmlisten: a farm's provision request was not sent", "machine", held.farm.Machine, "err", err)
+ 		return
+ 	}
+-	if !request.SendsToolchain {
+-		return
+-	}
+-	logger.Info("farmlisten: sending a farm this machine's toolchain distribution", "machine", held.farm.Machine,
+-		"language", want.Toolchain.Language, "version", want.Toolchain.Version, "root", want.Root)
+-	if err := writeToolchainRoot(farmwire.NewToolchainWriter(held.conn), want.Toolchain, want.Root); err != nil {
+-		logger.Warn("farmlisten: a farm got no whole toolchain distribution, and its connection is closed",
+-			"machine", held.farm.Machine, "err", err)
+-		held.conn.Close()
+-		return
+-	}
+-	if err := held.conn.Send(farmwire.Frame{Type: farmwire.FrameToolchainEnd}); err != nil {
+-		logger.Debug("farmlisten: the end of a toolchain distribution was not sent", "machine", held.farm.Machine, "err", err)
++	for _, distribution := range sent {
++		logger.Info("farmlisten: sending a farm this machine's toolchain distribution", "machine", held.farm.Machine,
++			"language", distribution.Toolchain.Language, "version", distribution.Toolchain.Version, "root", distribution.Root)
++		if err := writeToolchainRoot(farmwire.NewToolchainWriter(held.conn), distribution.Toolchain, distribution.Root); err != nil {
++			logger.Warn("farmlisten: a farm got no whole toolchain distribution, and its connection is closed",
++				"machine", held.farm.Machine, "err", err)
++			held.conn.Close()
++			return
++		}
++		if err := held.conn.Send(farmwire.Frame{Type: farmwire.FrameToolchainEnd}); err != nil {
++			logger.Debug("farmlisten: the end of a toolchain distribution was not sent", "machine", held.farm.Machine, "err", err)
++			return
++		}
+ 	}
+ }
+ 
+diff --git a/internal/farmlisten/provision_frames_test.go b/internal/farmlisten/provision_frames_test.go
+index 3e2794291..1c634e820 100644
+--- a/internal/farmlisten/provision_frames_test.go
++++ b/internal/farmlisten/provision_frames_test.go
+@@ -1,11 +1,16 @@
+-// provision_frames_test.go covers which farms a held farm's provision is sent to, over an in-memory connection.
++// provision_frames_test.go covers which farms a held farm's provision is sent to over an in-memory connection.
++// It also covers which toolchain distributions follow the provision.
+ 
+ package farmlisten
+ 
+ import (
+ 	"context"
+ 	"crypto/rand"
++	"encoding/json"
+ 	"net"
++	"os"
++	"path/filepath"
++	"reflect"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+@@ -26,25 +31,7 @@ func TestProvisionIsSentOnlyToAFarmOfThisProtocol(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			token := make([]byte, 32)
+-			listenerRaw, farmRaw := net.Pipe()
+-			farmEnd := make(chan *farmwire.Conn, 1)
+-			go func() {
+-				conn, err := farmwire.Handshake(context.Background(), farmRaw, farmwire.RoleFarm, token, rand.Reader, farmwire.DefaultTiming())
+-				if err != nil {
+-					conn = nil
+-				}
+-				farmEnd <- conn
+-			}()
+-			listenerEnd, err := farmwire.Handshake(context.Background(), listenerRaw, farmwire.RoleCaller, token, rand.Reader, farmwire.DefaultTiming())
+-			if err != nil {
+-				t.Fatal(err)
+-			}
+-			farm := <-farmEnd
+-			if farm == nil {
+-				t.Fatal("the farm's end of the connection did not handshake")
+-			}
+-			t.Cleanup(func() { farm.Close() })
++			listenerEnd, farm := pipedFarm(t)
+ 			provisions := make(chan int, 1)
+ 			go func() {
+ 				sent := 0
+@@ -71,3 +58,114 @@ func TestProvisionIsSentOnlyToAFarmOfThisProtocol(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestProvisionSendsEachToolchainDistributionTheFarmLacks(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	goToolchain := farmwire.Toolchain{Language: farmwire.LanguageGo, Version: "go1.99.0"}
++	dotnetToolchain := farmwire.Toolchain{Language: farmwire.LanguageDotnet, Version: "10.0.115"}
++	tests := []struct {
++		name string
++		held []farmwire.Toolchain
++		// wantSends and wantSendsExtra are the Provision's fields; wantEnds is how many distributions follow it.
++		wantSends      bool
++		wantSendsExtra []farmwire.Toolchain
++		wantEnds       int
++	}{
++		{"AFarmThatHoldsNeitherGetsBoth", nil, true, []farmwire.Toolchain{dotnetToolchain}, 2},
++		{"AFarmThatHoldsTheHubsGetsTheExtraAlone", []farmwire.Toolchain{goToolchain}, false, []farmwire.Toolchain{dotnetToolchain}, 1},
++		{"AFarmThatHoldsBothGetsNone", []farmwire.Toolchain{goToolchain, dotnetToolchain}, false, nil, 0},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			goRoot := filepath.Join(t.TempDir(), "go")
++			mustWrite(t, filepath.Join(goRoot, "bin", "go"))
++			dotnetRoot := filepath.Join(t.TempDir(), "dotnet")
++			mustWrite(t, filepath.Join(dotnetRoot, "dotnet"))
++			listenerEnd, farm := pipedFarm(t)
++			type received struct {
++				provision farmwire.Provision
++				ends      int
++			}
++			done := make(chan received, 1)
++			go func() {
++				var got received
++				for {
++					frame, err := farm.Receive()
++					if err != nil {
++						done <- got
++						return
++					}
++					switch frame.Type {
++					case farmwire.FrameProvision:
++						if err := json.Unmarshal(frame.Body, &got.provision); err != nil {
++							t.Errorf("decode the provision: %v", err)
++						}
++					case farmwire.FrameToolchainEnd:
++						got.ends++
++					}
++				}
++			}()
++			h := newHub(Options{Provision: Provision{
++				Toolchain: goToolchain, Root: goRoot,
++				Extras: []ExtraToolchain{{Toolchain: dotnetToolchain, Root: dotnetRoot}},
++			}}, State{})
++			held := &heldFarm{farm: Farm{Machine: "septim"}, conn: listenerEnd}
++
++			h.provision(held, farmwire.Hello{Protocol: farmwire.ProtocolVersion, Toolchains: tt.held})
++			listenerEnd.Close()
++
++			got := <-done
++			if got.provision.SendsToolchain != tt.wantSends {
++				t.Errorf("Provision.SendsToolchain = %v; want %v", got.provision.SendsToolchain, tt.wantSends)
++			}
++			if !reflect.DeepEqual(got.provision.ExtraToolchains, []farmwire.Toolchain{dotnetToolchain}) {
++				t.Errorf("Provision.ExtraToolchains = %+v; want %+v", got.provision.ExtraToolchains, dotnetToolchain)
++			}
++			if !reflect.DeepEqual(got.provision.SendsExtraToolchains, tt.wantSendsExtra) {
++				t.Errorf("Provision.SendsExtraToolchains = %+v; want %+v", got.provision.SendsExtraToolchains, tt.wantSendsExtra)
++			}
++			if got.ends != tt.wantEnds {
++				t.Errorf("toolchain end frames = %d; want %d", got.ends, tt.wantEnds)
++			}
++		})
++	}
++}
++
++// pipedFarm returns the listener's and the farm's ends of a handshaken in-memory connection.
++// The farm's end is closed when the test ends.
++func pipedFarm(t *testing.T) (listenerEnd, farm *farmwire.Conn) {
++	t.Helper()
++	token := make([]byte, 32)
++	listenerRaw, farmRaw := net.Pipe()
++	farmEnd := make(chan *farmwire.Conn, 1)
++	go func() {
++		conn, err := farmwire.Handshake(context.Background(), farmRaw, farmwire.RoleFarm, token, rand.Reader, farmwire.DefaultTiming())
++		if err != nil {
++			conn = nil
++		}
++		farmEnd <- conn
++	}()
++	listenerEnd, err := farmwire.Handshake(context.Background(), listenerRaw, farmwire.RoleCaller, token, rand.Reader, farmwire.DefaultTiming())
++	if err != nil {
++		t.Fatal(err)
++	}
++	farm = <-farmEnd
++	if farm == nil {
++		t.Fatal("the farm's end of the connection did not handshake")
++	}
++	t.Cleanup(func() { farm.Close() })
++	return listenerEnd, farm
++}
++
++// mustWrite writes a small executable file at path, making its directory.
++func mustWrite(t *testing.T, path string) {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, []byte("program"), 0o755); err != nil {
++		t.Fatal(err)
++	}
++}
+diff --git a/internal/farmlisten/relay_test.go b/internal/farmlisten/relay_test.go
+index 39a6f6f59..476e0c55a 100644
+--- a/internal/farmlisten/relay_test.go
++++ b/internal/farmlisten/relay_test.go
+@@ -40,7 +40,7 @@ func TestLeaseOfAFarmOfAnotherProtocolIsRefused(t *testing.T) {
+ 	if relay != nil || err == nil {
+ 		t.Fatalf("lease() = %+v, %v; want a refusal", relay, err)
+ 	}
+-	for _, want := range []string{"speaks protocol 1", "this listener protocol 8", "`lym gate farm pair`"} {
++	for _, want := range []string{"speaks protocol 1", "this listener protocol 9", "`lym gate farm pair`"} {
+ 		if !strings.Contains(err.Error(), want) {
+ 			t.Errorf("lease() error = %q; want it to name %q", err, want)
+ 		}
+diff --git a/internal/farmlisten/socket.go b/internal/farmlisten/socket.go
+index 2e007bf7d..b66cddeb1 100644
+--- a/internal/farmlisten/socket.go
++++ b/internal/farmlisten/socket.go
+@@ -221,6 +221,7 @@ func (h *hub) serveClient(ctx context.Context, conn net.Conn) {
+ 			relay.rerun()
+ 		}
+ 		start.RunRequest.Toolchain = provisioned
++		start.RunRequest.ExtraToolchains = h.opts.Provision.extraToolchains()
+ 		err = relay.start(*start.RunRequest, func(tree io.Writer) error {
+ 			return h.relayTree(ctx, client, messages, tree)
+ 		})
+diff --git a/internal/farmlisten/socket_test.go b/internal/farmlisten/socket_test.go
+index e54b5d5de..b0455d534 100644
+--- a/internal/farmlisten/socket_test.go
++++ b/internal/farmlisten/socket_test.go
+@@ -92,8 +92,8 @@ func TestSocket(t *testing.T) {
+ 
+ 		answer := message.LeaseAnswer
+ 		if answer == nil || answer.Granted || !strings.Contains(answer.Refusal, "protocol 1") ||
+-			!strings.Contains(answer.Refusal, "protocol 8") {
+-			t.Errorf("answer = %+v; want a refusal naming protocols 1 and 8", answer)
++			!strings.Contains(answer.Refusal, "protocol 9") {
++			t.Errorf("answer = %+v; want a refusal naming protocols 1 and 9", answer)
+ 		}
+ 	})
+ 
+diff --git a/internal/farmlisten/state_test.go b/internal/farmlisten/state_test.go
+index 04f8ebb48..04e3209c9 100644
+--- a/internal/farmlisten/state_test.go
++++ b/internal/farmlisten/state_test.go
+@@ -31,7 +31,7 @@ func TestDownReason(t *testing.T) {
+ 		{"Draining", farmlisten.State{Farms: connected, Draining: true, DrainCause: "a new binary"}, true,
+ 			"draining: a new binary; way forward: once it has ended, a later `lym gate test` call starts a new listener"},
+ 		{"SocketCause", farmlisten.State{Farms: connected, SocketCause: "no socket"}, true, "no socket"},
+-		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol 8"},
++		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol 9"},
+ 		{"AFailedInstall", farmlisten.State{Farms: down}, true, "the farm on septim takes no run of this hub: the farm could not install jq"},
+ 		{"AnUpdateOfAFarmOfAnotherProtocol", farmlisten.State{Farms: updating}, true, "takes no run of this hub: the farm runs lymfarm build aaaa"},
+ 		{"Up", farmlisten.State{Farms: connected}, true, ""},
+diff --git a/internal/farmserve/apt_integration_linux_test.go b/internal/farmserve/apt_integration_linux_test.go
+index c3e644849..d15397749 100644
+--- a/internal/farmserve/apt_integration_linux_test.go
++++ b/internal/farmserve/apt_integration_linux_test.go
+@@ -223,7 +223,7 @@ func TestProvisionInstallsTheLanguagesPackagesAndRefusesAToolStillBelowTheFloor(
+ 				installer: &installer{program: program, after: clock.after, now: clock.now},
+ 			}
+ 
+-			installed, down := m.provision(context.Background(), tt.request, nil, "")
++			installed, down := m.provision(context.Background(), tt.request, nil)
+ 
+ 			if !slices.Equal(installed, tt.wantInstalled) {
+ 				t.Errorf("provision() installed = %q; want %q", installed, tt.wantInstalled)
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index c3983cc3d..7286c11dc 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -34,10 +34,11 @@ type connection struct {
+ 	// down then says why it failed.
+ 	provisioned chan struct{}
+ 	down        string
+-	// provisionSeen and toolchainStream belong to the goroutine that reads the frames:
+-	// whether the caller's Provision arrived, and the spool its toolchain distribution's stream fills.
++	// provisionSeen and toolchainSpools belong to the goroutine that reads the frames:
++	// whether the caller's Provision arrived, and the spools its toolchain distributions' streams fill, in order.
++	// A spool leaves the list once its stream's end frame arrives.
+ 	provisionSeen   bool
+-	toolchainStream *spool
++	toolchainSpools []*spool
+ 	// updateSeen and incoming belong to the goroutine that reads the frames too:
+ 	// whether the caller asked for an update, and the update it sends, nil while it sends none.
+ 	updateSeen bool
+@@ -126,8 +127,11 @@ func (c *connection) control(frame farmwire.Frame) {
+ 	case farmwire.FrameProvision:
+ 		c.beginProvision(frame.Body)
+ 	case farmwire.FrameToolchainData, farmwire.FrameToolchainEnd:
+-		if c.toolchainStream != nil {
+-			c.toolchainStream.receive(frame)
++		if len(c.toolchainSpools) > 0 {
++			c.toolchainSpools[0].receive(frame)
++			if frame.Type == farmwire.FrameToolchainEnd {
++				c.toolchainSpools = c.toolchainSpools[1:]
++			}
+ 		}
+ 	case farmwire.FrameUpdateRequest:
+ 		c.requestUpdate(frame.Body)
+@@ -206,24 +210,34 @@ func (c *connection) beginProvision(body []byte) {
+ 		return
+ 	}
+ 	c.dialer.rememberPackages(provisionPackages(request))
+-	var staging string
++	var sent []farmwire.Toolchain
+ 	if request.SendsToolchain {
+-		var err error
+-		if staging, c.toolchainStream, err = c.dialer.machine.openToolchainStream(request.Toolchain); err != nil {
++		sent = append(sent, request.Toolchain)
++	}
++	sent = append(sent, request.SendsExtraToolchains...)
++	var streams []toolchainStream
++	for _, toolchain := range sent {
++		staging, spool, err := c.dialer.machine.openToolchainStream(toolchain)
++		if err != nil {
++			discardToolchainStreams(streams)
++			c.toolchainSpools = nil
+ 			c.dialer.running.Go(func() {
+ 				c.finishProvision(nil, fmt.Sprintf("the farm takes no toolchain distribution from the caller: %v", err))
+ 			})
+ 			return
+ 		}
++		streams = append(streams, toolchainStream{toolchain: toolchain, spool: spool, staging: staging})
++		c.toolchainSpools = append(c.toolchainSpools, spool)
+ 	}
+-	stream := c.toolchainStream
+ 	c.dialer.running.Go(func() {
+-		if stream != nil {
+-			// A read of the stream waits for frames, which a lost connection never sends.
+-			stop := context.AfterFunc(c.ctx, func() { _ = stream.Close() })
+-			defer stop()
+-		}
+-		installed, down := c.dialer.machine.provision(c.serverCtx, request, stream, staging)
++		// A read of a stream waits for frames, which a lost connection never sends.
++		stop := context.AfterFunc(c.ctx, func() {
++			for _, stream := range streams {
++				_ = stream.spool.Close()
++			}
++		})
++		defer stop()
++		installed, down := c.dialer.machine.provision(c.serverCtx, request, streams)
+ 		c.finishProvision(installed, down)
+ 	})
+ }
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 58ba233ba..d3b5e533e 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -124,7 +124,8 @@
+ // Bound: an extracted module or package counts as used when it was extracted.
+ // Neither Go nor NuGet marks a later use.
+ // After the trim a root whose free space is still under its floor answers busy; any other is granted.
+-// A grant names the dependencies of the request that the dependency cache of the request's language lacks.
++// A grant names the dependencies of the request that the dependency cache of each one's language lacks:
++// the request's language, or the language a dependency names of its own.
+ // It also names the trees the hub's tree store holds whole, the newest of them first.
+ // A Go module needed whole is lacking without its go.mod or its zip in the module cache's download directory;
+ // any other is lacking without its go.mod.
+@@ -154,6 +155,7 @@
+ // Those include its language's own.
+ // It names the machine's hardware thread count too.
+ // A connection grants no lease until the caller's Provision is met.
++// A Provision may name toolchains of other languages too, and the caller sends the distributions the Hello lacks in turn.
+ // A toolchain distribution the caller sends is spooled and unpacked in a staging directory.
+ // That directory lies under its language's toolchain directory.
+ // The distribution then takes its version's name there.
+@@ -166,7 +168,7 @@
+ // A language the farm does not run is refused, as is a version that is no release of the language.
+ // A start removes the staging directories an earlier server left.
+ // Each package the caller names that the machine lacks is installed.
+-// So is each package of a library the toolchain of the caller's language loads at run time, such as ICU for .NET.
++// So is each package of a library that a toolchain of the caller's languages loads at run time, such as ICU for .NET.
+ // So are git and tmux when a line fails lym's floor.
+ // A package name must match `[a-z0-9][a-z0-9+.-]*`, and a package comes only from the distribution's configured sources.
+ // The install runs `apt-get update` and then `apt-get install` of the packages, both with DEBIAN_FRONTEND=noninteractive.
+@@ -184,6 +186,7 @@
+ // They are spooled to disk, so an unpack that lags never holds back the other runs' frames.
+ // When the request names a dependency stream, that stream comes first, of the length it names.
+ // Its files are kept in the dependency cache of the run's language, and a file the cache holds already stays.
++// The request's dependency streams of other languages follow in order, each kept in its own language's cache.
+ // A file that marks a NuGet package whole is kept after every other file of the stream,
+ // so a run that reads the cache meanwhile never takes a part of a package for the whole.
+ // A file its owner may execute is kept executable by every user.
+@@ -239,7 +242,11 @@
+ // The commands' process reads one run request from its input and runs the request's commands in the run's tree.
+ // The commands run under the guards and the timeout the request sends, with its grace added.
+ // A command's environment starts from a PATH.
+-// It holds the toolchain program's directory and then the distribution's program directories.
++// It holds the toolchain program's directory first.
++// The directory of each extra toolchain's program the request names follows.
++// The distribution's program directories come last.
++// An extra toolchain is one of another language, such as the .NET SDK a Go hub's tests run;
++// the run gets that language's settings too.
+ // It starts with a SHELL of /bin/bash and a LANG of C.UTF-8 too, which tmux needs to start a pane and to write tabs.
+ // Bash replaces itself with a pane's command, so tmux names the command a pane runs.
+ // The toolchain program is that of the toolchain the request names, in its language's toolchain directory;
+@@ -270,7 +277,7 @@
+ // The run's tree is a bare repository in no hub, so a nested gate call there takes no slot,
+ // and the run's own slot on the server bounds it.
+ // The input's end ends the commands' process tree, and a run ended so has no result.
+-// A run whose toolchain its language's toolchain directory lacks is refused before anything runs.
++// A run whose toolchain, or extra toolchain, its language's toolchain directory lacks is refused before anything runs.
+ // So is a run of a language the farm does not run,
+ // and a run that names no version on a machine with no program of its language on its PATH.
+ package farmserve
+diff --git a/internal/farmserve/language.go b/internal/farmserve/language.go
+index 098440e49..262534bea 100644
+--- a/internal/farmserve/language.go
++++ b/internal/farmserve/language.go
+@@ -66,23 +66,26 @@ func languageCacheDirNames() []string {
+ 	return names
+ }
+ 
+-// missingDependencies returns each dependency of wanted that is not in the dependency cache of the language name.
+-// That cache lies in the RAM root at root.
++// missingDependencies returns each dependency of wanted that is not in the dependency cache of its language.
++// A dependency that names no language of its own is of the run's language name.
++// The caches lie in the RAM root at root.
+ // A dependency whose name or version names no file there counts as missing.
+ // So does every dependency of a language the farm does not run.
+ func missingDependencies(name farmwire.Language, root string, wanted []farmwire.Dependency) []farmwire.Dependency {
+-	lang, ok := languageOf(name)
+-	if !ok {
+-		return wanted
+-	}
+-	cache := lang.dependencyCache(root)
+ 	var missing []farmwire.Dependency
+ 	for _, dep := range wanted {
+-		files, ok := name.HeldFiles(dep)
++		depLanguage := dep.LanguageIn(name)
++		lang, ok := languageOf(depLanguage)
++		if !ok {
++			missing = append(missing, dep)
++			continue
++		}
++		files, ok := depLanguage.HeldFiles(dep)
+ 		if !ok {
+ 			missing = append(missing, dep)
+ 			continue
+ 		}
++		cache := lang.dependencyCache(root)
+ 		for _, file := range files {
+ 			if !isRegularFile(filepath.Join(cache, filepath.FromSlash(lang.cachePath(file)))) {
+ 				missing = append(missing, dep)
+diff --git a/internal/farmserve/language_test.go b/internal/farmserve/language_test.go
+index 35a556400..a744ce293 100644
+--- a/internal/farmserve/language_test.go
++++ b/internal/farmserve/language_test.go
+@@ -47,6 +47,13 @@ func TestMissingDependencies(t *testing.T) {
+ 			[]farmwire.Dependency{{Name: "../x", Version: "1.0.0"}}, []farmwire.Dependency{{Name: "../x", Version: "1.0.0"}}},
+ 		{"EveryDependencyOfALanguageTheFarmDoesNotRunIsMissing", "python", []string{goDownloads + "v1.0.0.mod"},
+ 			[]farmwire.Dependency{module, nugetPackage}, []farmwire.Dependency{module, nugetPackage}},
++		{"ADependencyThatNamesItsLanguageIsLookedUpInThatLanguagesCache", farmwire.LanguageGo,
++			[]string{goDownloads + "v1.0.0.mod", goDownloads + "v1.0.0.zip", nugetDir + ".nupkg.metadata"},
++			[]farmwire.Dependency{module, {Name: "Newtonsoft.Json", Version: "13.0.3", Language: farmwire.LanguageDotnet}}, nil},
++		{"ADependencyThatNamesItsLanguageIsMissingWithoutItInThatLanguagesCache", farmwire.LanguageGo,
++			[]string{goDownloads + "v1.0.0.mod", goDownloads + "v1.0.0.zip"},
++			[]farmwire.Dependency{module, {Name: "Newtonsoft.Json", Version: "13.0.3", Language: farmwire.LanguageDotnet}},
++			[]farmwire.Dependency{{Name: "Newtonsoft.Json", Version: "13.0.3", Language: farmwire.LanguageDotnet}}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/farmserve/provision.go b/internal/farmserve/provision.go
+index f0b2d18f5..b4d0c421c 100644
+--- a/internal/farmserve/provision.go
++++ b/internal/farmserve/provision.go
+@@ -65,10 +65,14 @@ func validPackageName(name string) bool {
+ }
+ 
+ // provisionPackages returns the OS packages the farm holds for a caller whose Provision is request:
+-// the packages it names, then those the libraries of its toolchain's language come in.
++// the packages it names, then those the libraries of its toolchains' languages come in.
+ func provisionPackages(request farmwire.Provision) []string {
+ 	named := slices.Clone(request.Packages)
+-	if lang, ok := languageOf(request.Toolchain.Language); ok {
++	for _, toolchain := range slices.Concat([]farmwire.Toolchain{request.Toolchain}, request.ExtraToolchains) {
++		lang, ok := languageOf(toolchain.Language)
++		if !ok {
++			continue
++		}
+ 		for _, name := range lang.systemPackages() {
+ 			if !slices.Contains(named, name) {
+ 				named = append(named, name)
+@@ -78,6 +82,25 @@ func provisionPackages(request farmwire.Provision) []string {
+ 	return named
+ }
+ 
++// toolchainStream is the stream of one toolchain distribution the caller sends, and where it is spooled.
++type toolchainStream struct {
++	toolchain farmwire.Toolchain
++	// spool is the stream's spool.
++	spool *spool
++	// staging is the directory the stream is spooled and unpacked in.
++	staging string
++}
++
++// discardToolchainStreams closes the spool of each of streams and removes its staging directory.
++func discardToolchainStreams(streams []toolchainStream) {
++	for _, stream := range streams {
++		_ = stream.spool.Close()
++		if err := os.RemoveAll(stream.staging); err != nil {
++			logger.Warn("farmserve: a toolchain distribution's staging directory is left behind", "dir", stream.staging, "err", err)
++		}
++	}
++}
++
+ // packagesToInstall returns what the farm whose state hello describes installs for a caller that names named:
+ // each named package hello lacks, then git and tmux when its version line fails lym's floor.
+ // A version line that does not parse is admitted.
+@@ -433,27 +456,23 @@ func readTmuxLine() string {
+ }
+ 
+ // provision brings the machine to what request names and returns the packages it installed.
+-// stream, when not nil, is the distribution of request's toolchain, which is kept in its language's toolchain directory.
+-// staging is the directory the stream is spooled and unpacked in, removed before it returns.
++// streams are the distributions of request's toolchains that the caller sends, in order.
++// Each is kept in its language's toolchain directory.
++// Each stream's staging directory is removed before it returns.
+ // It returns why the farm takes no run of the caller, with the way forward, when a step fails.
+ // It starts nothing while an update is put in place, and that update waits for it to end.
+ // A provision that arrives during an update waits for it, and fails once ctx ends first.
+-func (m *machine) provision(ctx context.Context, request farmwire.Provision, stream *spool, staging string) ([]string, string) {
++func (m *machine) provision(ctx context.Context, request farmwire.Provision, streams []toolchainStream) ([]string, string) {
+ 	if !m.enterProvision(ctx) {
+-		if stream != nil {
+-			_ = stream.Close()
+-		}
+-		if err := os.RemoveAll(staging); err != nil {
+-			logger.Warn("farmserve: a toolchain distribution's staging directory is left behind", "dir", staging, "err", err)
+-		}
++		discardToolchainStreams(streams)
+ 		return nil, "the farm server is restarting into an update; way forward: its next connection to the caller provisions it"
+ 	}
+ 	defer m.leaveProvision()
+-	if stream != nil {
+-		err := m.storeToolchain(request.Toolchain, stream, staging)
+-		if err != nil {
++	for i, stream := range streams {
++		if err := m.storeToolchain(stream.toolchain, stream.spool, stream.staging); err != nil {
++			discardToolchainStreams(streams[i+1:])
+ 			return nil, fmt.Sprintf("the farm could not keep the %s distribution %s the caller sent: %v; "+
+-				"way forward: the next connection sends it again", request.Toolchain.Language, request.Toolchain.Version, err)
++				"way forward: the next connection sends it again", stream.toolchain.Language, stream.toolchain.Version, err)
+ 		}
+ 	}
+ 	named := provisionPackages(request)
+diff --git a/internal/farmserve/provision_test.go b/internal/farmserve/provision_test.go
+index 708a64380..b0fabe96c 100644
+--- a/internal/farmserve/provision_test.go
++++ b/internal/farmserve/provision_test.go
+@@ -65,20 +65,27 @@ func TestProvisionPackages(t *testing.T) {
+ 	tests := []struct {
+ 		name     string
+ 		language farmwire.Language
+-		named    []string
+-		want     []string
++		// extra is the language of the caller's extra toolchain; empty names none.
++		extra farmwire.Language
++		named []string
++		want  []string
+ 	}{
+-		{"AGoCallerGetsTheNamedPackages", farmwire.LanguageGo, named, named},
+-		{"ADotnetCallerGetsTheLibrariesTheRuntimeLoadsToo", farmwire.LanguageDotnet, named,
++		{"AGoCallerGetsTheNamedPackages", farmwire.LanguageGo, "", named, named},
++		{"ADotnetCallerGetsTheLibrariesTheRuntimeLoadsToo", farmwire.LanguageDotnet, "", named,
+ 			[]string{"gcc", "git", "tmux", "jq", "libunwind8", "libicu-dev"}},
+-		{"ADotnetLibraryTheCallerNamesIsNamedOnce", farmwire.LanguageDotnet, []string{"libunwind8"},
++		{"ADotnetLibraryTheCallerNamesIsNamedOnce", farmwire.LanguageDotnet, "", []string{"libunwind8"},
+ 			[]string{"libunwind8", "libicu-dev"}},
+-		{"ACallerOfNoLanguageGetsTheNamedPackages", "", named, named},
++		{"ACallerOfNoLanguageGetsTheNamedPackages", "", "", named, named},
++		{"AGoCallerWithAnExtraDotnetToolchainGetsItsLibrariesToo", farmwire.LanguageGo, farmwire.LanguageDotnet, named,
++			[]string{"gcc", "git", "tmux", "jq", "libunwind8", "libicu-dev"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			request := farmwire.Provision{Toolchain: farmwire.Toolchain{Language: tt.language}, Packages: tt.named}
++			if tt.extra != "" {
++				request.ExtraToolchains = []farmwire.Toolchain{{Language: tt.extra, Version: "10.0.115"}}
++			}
+ 			if got := farmserve.ProvisionPackages(request); !slices.Equal(got, tt.want) {
+ 				t.Errorf("ProvisionPackages(%+v) = %q; want %q", request, got, tt.want)
+ 			}
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index 975ab34f5..aa33994a6 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -94,17 +94,30 @@ func RunRunner(ctx context.Context, opts RunnerOptions) error {
+ }
+ 
+ // runRequest runs request in the run directory of opts, holding the run's one slot.
+-// Each command's environment starts from a PATH of the toolchain's directory and the distribution's.
++// Each command's environment starts from a PATH.
++// It holds the toolchain's directory, each extra toolchain's and the distribution's.
+ // It starts with runShell and runLocale too, then takes the sent entries, and then the command's own.
+ // The attempt's final override set then gives it these:
+-// the run's settings, its language's settings, the run marker and the run's slot.
+-// It also appends its language's flags to its GOFLAGS, so neither a sent entry nor the tier's env undoes any of these.
++// the run's settings, the settings of its language and of each extra toolchain's, the run marker and the run's slot.
++// It also appends those languages' flags to its GOFLAGS, so neither a sent entry nor the tier's env undoes any of these.
+ // A prebuild, which builds lym, runs only for a language that prebuilds.
+ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunRequest) (farmwire.RunResult, error) {
+ 	lang, binary, refusal := findToolchain(opts.ToolchainParent, request.Toolchain)
+ 	if refusal != "" {
+ 		return farmwire.RunResult{Refusal: refusal}, nil
+ 	}
++	type extraToolchain struct {
++		lang   language
++		binary string
++	}
++	var extras []extraToolchain
++	for _, toolchain := range request.ExtraToolchains {
++		extraLang, extraBinary, refusal := findToolchain(opts.ToolchainParent, toolchain)
++		if refusal != "" {
++			return farmwire.RunResult{Refusal: refusal}, nil
++		}
++		extras = append(extras, extraToolchain{lang: extraLang, binary: extraBinary})
++	}
+ 	if request.Prebuild && !lang.prebuilds() {
+ 		return farmwire.RunResult{Refusal: fmt.Sprintf("farm runner: a prebuild builds lym with go, and the run's language is %s; "+
+ 			"way forward: turn the tier's prebuilt lym off", request.Toolchain.Language)}, nil
+@@ -133,19 +146,27 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 	}()
+ 
+ 	root := filepath.Dir(opts.RunDir)
++	pathDirs := []string{filepath.Dir(binary)}
++	languageSettings := lang.runSettings(opts.Home, temp, root, binary)
++	goFlags := lang.goFlags()
++	for _, extra := range extras {
++		pathDirs = append(pathDirs, filepath.Dir(extra.binary))
++		languageSettings = append(languageSettings, extra.lang.runSettings(opts.Home, temp, root, extra.binary)...)
++		goFlags = append(goFlags, extra.lang.goFlags()...)
++	}
+ 	baseEnv := []string{
+-		"PATH=" + filepath.Dir(binary) + string(filepath.ListSeparator) + distroPath,
++		"PATH=" + strings.Join(append(pathDirs, distroPath), string(filepath.ListSeparator)),
+ 		"SHELL=" + runShell,
+ 		"LANG=" + runLocale,
+ 	}
+ 	final := gaterun.FinalEnv{
+-		Set: slices.Concat(homeSettings(opts.Home, temp), lang.runSettings(opts.Home, temp, root, binary),
++		Set: slices.Concat(homeSettings(opts.Home, temp), languageSettings,
+ 			// This process's pid, as its PID namespace numbers it, marks the processes of this run alone for the process cap.
+ 			[]string{gaterun.EnclosingGateEnv + "=" + strconv.Itoa(os.Getpid()), farmwire.RunEnv + "=1"},
+ 			lease.InheritEnv(nil)),
+ 		// A sent GOTMPDIR would win over the run's TMPDIR and could point outside the run.
+ 		Unset:   append(slices.Clone(sessionBusEnv), "GOTMPDIR"),
+-		GoFlags: lang.goFlags(),
++		GoFlags: goFlags,
+ 	}
+ 
+ 	commands := make([]gaterun.Command, len(request.Commands))
+diff --git a/internal/farmserve/runsession.go b/internal/farmserve/runsession.go
+index 391e1d213..033647402 100644
+--- a/internal/farmserve/runsession.go
++++ b/internal/farmserve/runsession.go
+@@ -83,8 +83,9 @@ func (s *runSession) run(ctx context.Context, request farmwire.RunRequest, tree
+ 	return result, ok
+ }
+ 
+-// layOutTree first handles the dependency stream that opens tree, when the request names one.
+-// It keeps those dependencies in the dependency cache of the run's language.
++// layOutTree first handles the dependency streams that open tree, when the request names any.
++// It keeps the dependencies of each in the dependency cache of the stream's language:
++// the run's own language first, then each of the request's extra dependency streams in order.
+ // It then lays the tree out of the rest of tree.
+ // A request that names a base tree is laid out from the hub's tree store, and any other as a whole tree.
+ // It makes the laid-out directory a repository with the request's exclude patterns.
+@@ -93,15 +94,20 @@ func (s *runSession) layOutTree(ctx context.Context, request farmwire.RunRequest
+ 		stop := context.AfterFunc(ctx, func() { _ = closer.Close() })
+ 		defer stop()
+ 	}
+-	if request.DependencyBytes > 0 {
+-		lang, ok := languageOf(request.Toolchain.Language)
++	streams := slices.Concat([]farmwire.DependencyStream{{Language: request.Toolchain.Language, Bytes: request.DependencyBytes}},
++		request.ExtraDependencies)
++	for _, stream := range streams {
++		if stream.Bytes <= 0 {
++			continue
++		}
++		lang, ok := languageOf(stream.Language)
+ 		if !ok {
+-			return fmt.Errorf("keep the dependencies: %q is no language the farm runs", request.Toolchain.Language)
++			return fmt.Errorf("keep the dependencies: %q is no language the farm runs", stream.Language)
+ 		}
+ 		staging := filepath.Join(s.dir.path, lymdirs.FarmRunTmpName, stagedDependenciesName)
+-		err := receiveDependencies(tree, request.DependencyBytes, staging, lang.dependencyCache(s.root), request.Toolchain.Language, s.launch.user)
++		err := receiveDependencies(tree, stream.Bytes, staging, lang.dependencyCache(s.root), stream.Language, s.launch.user)
+ 		if err != nil {
+-			return fmt.Errorf("keep the dependencies: %w", err)
++			return fmt.Errorf("keep the %s dependencies: %w", stream.Language, err)
+ 		}
+ 	}
+ 	dir := filepath.Join(s.dir.path, lymdirs.FarmRunTreeName)
+diff --git a/internal/farmserve/runsession_integration_linux_test.go b/internal/farmserve/runsession_integration_linux_test.go
+index c2cf7135c..454e6c197 100644
+--- a/internal/farmserve/runsession_integration_linux_test.go
++++ b/internal/farmserve/runsession_integration_linux_test.go
+@@ -310,6 +310,62 @@ func TestRunSession(t *testing.T) {
+ 		})
+ 	}
+ 
++	// The streams ahead of the tree are the run language's, when it has one, and then each extra language's.
++	const (
++		moduleFile  = "example.com/m/@v/v1.0.0.mod"
++		packageFile = "newtonsoft.json/13.0.3/lib/x.dll"
++	)
++	moduleKept := filepath.Join(lymdirs.FarmGoModCacheDirName, "cache", "download", moduleFile)
++	packageKept := filepath.Join(lymdirs.FarmNuGetPackagesDirName, packageFile)
++	for _, tt := range []struct {
++		name string
++		// own holds the files of the run language's stream; nil sends no such stream.
++		own map[string]string
++		// want holds the files kept, by path below the RAM root.
++		want map[string]string
++	}{
++		{"EachDependencyStreamIsKeptInItsLanguagesCache", map[string]string{moduleFile: "module m"},
++			map[string]string{moduleKept: "module m", packageKept: "dll"}},
++		{"AnExtraStreamAloneIsReadAheadOfTheTree", nil, map[string]string{packageKept: "dll"}},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			session := newLeasedSession(t, scriptRunner(t, `printf '{"started":true}' >&3`))
++			session.root = t.TempDir()
++			// The run directory is emptied afterwards, so the tree's file is read as the unpack ends.
++			var treeFile []byte
++			session.unpack = func(stream io.Reader, dir string) error {
++				err := unpackTar(stream, dir)
++				content, readErr := os.ReadFile(filepath.Join(dir, "file"))
++				treeFile = content
++				return errors.Join(err, readErr)
++			}
++			request := session.requestOf("true")
++			var own []byte
++			if tt.own != nil {
++				own = dependencyStream(t, tt.own)
++			}
++			extra := dependencyStream(t, map[string]string{packageFile: "dll"})
++			request.DependencyBytes = int64(len(own))
++			request.ExtraDependencies = []farmwire.DependencyStream{{Language: farmwire.LanguageDotnet, Bytes: int64(len(extra))}}
++			sent := io.MultiReader(bytes.NewReader(own), bytes.NewReader(extra),
++				tarOf(t, tar.Header{Typeflag: tar.TypeReg, Name: "file"}))
++
++			got := session.runWithin(t, context.Background(), sessionDeadline, request, sent)
++
++			if !got.ok || string(treeFile) != "new" {
++				t.Errorf("run = %+v, the tree's file %q; want a result and %q", got, treeFile, "new")
++			}
++			for name, want := range tt.want {
++				content, err := os.ReadFile(filepath.Join(session.root, name))
++				if string(content) != want {
++					t.Errorf("the kept file %s = %q, %v; want %q", name, content, err, want)
++				}
++			}
++			session.checkCleanedUp(t)
++		})
++	}
++
+ 	t.Run("ASpoolThatCannotBeWrittenEndsTheRun", func(t *testing.T) {
+ 		t.Parallel()
+ 		started := filepath.Join(t.TempDir(), "started")
+diff --git a/internal/farmserve/update_test.go b/internal/farmserve/update_test.go
+index 15a49c5f8..3fe85883c 100644
+--- a/internal/farmserve/update_test.go
++++ b/internal/farmserve/update_test.go
+@@ -374,7 +374,7 @@ func TestAnUpdateHoldsOffTheMachinesProvisions(t *testing.T) {
+ 			m.holdProvisions()
+ 			done := make(chan provided, 1)
+ 			go func() {
+-				installed, down := m.provision(context.Background(), farmwire.Provision{}, nil, "")
++				installed, down := m.provision(context.Background(), farmwire.Provision{}, nil)
+ 				done <- provided{installed, down}
+ 			}()
+ 			synctest.Wait()
+@@ -402,8 +402,9 @@ func TestAnUpdateHoldsOffTheMachinesProvisions(t *testing.T) {
+ 			defer cancel()
+ 			m.holdProvisions()
+ 			done := make(chan provided, 1)
++			streams := []toolchainStream{{spool: newSpool(filepath.Join(staging, toolchainSpoolName)), staging: staging}}
+ 			go func() {
+-				installed, down := m.provision(ctx, farmwire.Provision{}, nil, staging)
++				installed, down := m.provision(ctx, farmwire.Provision{}, streams)
+ 				done <- provided{installed, down}
+ 			}()
+ 			synctest.Wait()
+diff --git a/internal/farmwire/dependency.go b/internal/farmwire/dependency.go
+index 075cbbc08..0d7004ad7 100644
+--- a/internal/farmwire/dependency.go
++++ b/internal/farmwire/dependency.go
+@@ -41,6 +41,16 @@ type Dependency struct {
+ 	Version string `json:"version"`
+ 	// MetadataOnly says the run needs the version's metadata alone, as a go.sum line of a Go module's go.mod names it.
+ 	MetadataOnly bool `json:"metadata_only"`
++	// Language is the language whose dependency cache holds the dependency; empty for the language of the run that names it.
++	Language Language `json:"language,omitempty"`
++}
++
++// LanguageIn returns the language of the dependency within a run of the language run: its own, or run when it names none.
++func (d Dependency) LanguageIn(run Language) Language {
++	if d.Language == "" {
++		return run
++	}
++	return d.Language
+ }
+ 
+ // The dependency file root of a language is the directory its dependency files lie below, by slash paths both ends share:
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index 983226c52..c03086792 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -82,9 +82,13 @@
+ // An empty FrameToolchainEnd frame ends the stream.
+ // A caller that cannot send the whole distribution closes the connection and sends no end frame,
+ // so an end frame always means a whole stream.
++// A Provision may also name the caller's toolchains of other languages, which its runs need on PATH.
++// The distributions of those the Hello lacks follow the first, in the Provision's order, each with its own end frame.
+ // A caller sends no Provision to a farm whose Hello names another protocol version.
+ // The farm answers with a ProvisionState once it holds what the Provision named, or once it failed to.
+-// A run request names the toolchain its builds and commands use.
++// A run request names the toolchain its builds and commands use, and the toolchains of other languages it also gets.
++// A lease request's dependency of such a language names its language,
++// and the run's data then carries a dependency stream per language that has missing ones, the run's own first.
+ //
+ // # Update
+ //
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index 8cb65e1d5..708863e88 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -3,7 +3,7 @@
+ package farmwire
+ 
+ // ProtocolVersion is the version of the protocol past its frozen part.
+-const ProtocolVersion = 8
++const ProtocolVersion = 9
+ 
+ // HandshakeVersion is the version of the frozen part: the handshake, a stored pairing and a handoff.
+ const HandshakeVersion = 1
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index bf6018d31..ed98b2b83 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -172,7 +172,9 @@ func TestDecodePairing(t *testing.T) {
+ 				"build_id", "protocol_version", "slots", "machine", "go_versions", "git_version", "tmux_version", "packages", "threads",
+ 				"toolchains",
+ 			}},
+-			{farmwire.Provision{}, []string{"toolchain", "sends_toolchain", "packages"}},
++			{farmwire.Provision{}, []string{
++				"toolchain", "sends_toolchain", "extra_toolchains", "sends_extra_toolchains", "packages",
++			}},
+ 			{farmwire.ProvisionState{}, []string{"ready", "installed", "down"}},
+ 			{farmwire.Candidates{}, []string{"addresses"}},
+ 			{farmwire.UpdateRequest{}, []string{"sha256"}},
+@@ -189,8 +191,8 @@ func TestDecodePairing(t *testing.T) {
+ 			{farmwire.RunRequest{}, []string{
+ 				"tier", "commands", "env", "busy_quit_seconds", "memory_quit_bytes", "sample_period_ns", "watching",
+ 				"memory_guarding", "pipe_wait_delay_ns", "timeout_seconds", "grace_seconds", "prebuild",
+-				"prebuild_parallel", "revision", "modified", "info_exclude", "excludes_file", "toolchain", "dependency_bytes",
+-				"base_tree", "pack_bytes", "removed",
++				"prebuild_parallel", "revision", "modified", "info_exclude", "excludes_file", "toolchain", "extra_toolchains",
++				"dependency_bytes", "extra_dependencies", "base_tree", "pack_bytes", "removed",
+ 			}},
+ 			{farmwire.GuardKill{}, []string{"line", "slice_pressure", "binary", "pid", "dir", "filter", "held_mb"}},
+ 			{farmwire.RunResult{}, []string{
+diff --git a/internal/farmwire/provision.go b/internal/farmwire/provision.go
+index 557da9408..d27f6a746 100644
+--- a/internal/farmwire/provision.go
++++ b/internal/farmwire/provision.go
+@@ -11,6 +11,12 @@ type Provision struct {
+ 	// It travels as a tar stream of FrameToolchainData frames ended by FrameToolchainEnd.
+ 	// The caller sends it when the farm's Hello lacks Toolchain.
+ 	SendsToolchain bool `json:"sends_toolchain"`
++	// ExtraToolchains are the caller's toolchains of other languages, which its runs need on PATH beside Toolchain.
++	ExtraToolchains []Toolchain `json:"extra_toolchains"`
++	// SendsExtraToolchains are those of ExtraToolchains whose distributions follow Toolchain's, in this order.
++	// Each travels as Toolchain's does, ended by a FrameToolchainEnd of its own.
++	// The caller sends those the farm's Hello lacks.
++	SendsExtraToolchains []Toolchain `json:"sends_extra_toolchains"`
+ 	// Packages are the OS packages a tier run of the caller's hub needs.
+ 	Packages []string `json:"packages"`
+ }
+diff --git a/internal/farmwire/runmessages.go b/internal/farmwire/runmessages.go
+index f5847a9fc..d3236009e 100644
+--- a/internal/farmwire/runmessages.go
++++ b/internal/farmwire/runmessages.go
+@@ -26,6 +26,7 @@ type LeaseRequest struct {
+ 	Language Language `json:"language"`
+ 	// Dependencies are the dependencies the caller's worktree names, which the run's builds may need:
+ 	// the module versions of its go.sum, or the NuGet packages of its lock and assets files.
++	// A dependency that names its own Language is one of a language whose toolchain the run gets beside its own.
+ 	Dependencies []Dependency `json:"dependencies"`
+ }
+ 
+@@ -98,10 +99,15 @@ type RunRequest struct {
+ 	// Toolchain is the toolchain the run's builds and commands use, from the farm's toolchain directory of its language.
+ 	// An empty version uses the language's toolchain on the farm server's PATH.
+ 	Toolchain Toolchain `json:"toolchain"`
++	// ExtraToolchains are toolchains of other languages, from the farm's toolchain directories of theirs.
++	// The run's PATH holds their programs' directories after Toolchain's, and the run gets their languages' settings too.
++	ExtraToolchains []Toolchain `json:"extra_toolchains"`
+ 	// DependencyBytes is the length of the tar stream of dependency files that opens the run's data, before its tree;
+ 	// 0 when no dependency travels.
+ 	// Its paths lie below the dependency file root of the toolchain's language.
+ 	DependencyBytes int64 `json:"dependency_bytes"`
++	// ExtraDependencies are the dependency streams of other languages, which follow that stream in this order.
++	ExtraDependencies []DependencyStream `json:"extra_dependencies"`
+ 	// BaseTree is the tree of the caller's commit, which the farm checks out of its store of the hub's trees;
+ 	// empty when the run's data carries every file of the tree as a tar stream.
+ 	BaseTree string `json:"base_tree"`
+@@ -112,6 +118,14 @@ type RunRequest struct {
+ 	Removed []string `json:"removed"`
+ }
+ 
++// DependencyStream is one tar stream of dependency files of a run's data.
++// Its paths lie below the dependency file root of its language.
++type DependencyStream struct {
++	Language Language `json:"language"`
++	// Bytes is the stream's length.
++	Bytes int64 `json:"bytes"`
++}
++
+ // GuardKill is one kill by the farm's memory guard.
+ type GuardKill struct {
+ 	// Line is the line the guard printed for the kill.
+diff --git a/internal/gatecli/dotnettestpackages/README.md b/internal/gatecli/dotnettestpackages/README.md
+new file mode 100644
+index 000000000..19d81a07e
+--- /dev/null
++++ b/internal/gatecli/dotnettestpackages/README.md
+@@ -0,0 +1,14 @@
++# NuGet test packages of the .NET fixture tests
++
++`packages.lock.json` names the NuGet packages that the .NET fixture tests of `internal/gatecli` and `cmd/lym` restore
++from the machine's global packages folder:
++`Microsoft.NET.Test.Sdk` 17.14.1, `NUnit` 4.3.2 and `NUnit3TestAdapter` 5.0.0, with every package a restore of them reads.
++No project restores from it.
++A farm run reads lock files in the worktree to learn which packages to send the farm,
++and a walk for them skips `testdata`, so the file lives here.
++
++The `net8.0-lower-bounds` entry names `Microsoft.TestPlatform.ObjectModel` 17.12.0,
++the lowest version `Microsoft.Testing.Extensions.VSTestBridge` admits.
++A restore reads that version while it resolves, though 17.14.1 wins.
++
++Change a version here when `dotnetPackageReferences` in `internal/gatecli/dotnetfixture_integration_test.go` changes.
+diff --git a/internal/gatecli/dotnettestpackages/packages.lock.json b/internal/gatecli/dotnettestpackages/packages.lock.json
+new file mode 100644
+index 000000000..4db656e57
+--- /dev/null
++++ b/internal/gatecli/dotnettestpackages/packages.lock.json
+@@ -0,0 +1,68 @@
++{
++  "version": 1,
++  "dependencies": {
++    "net8.0": {
++      "Microsoft.NET.Test.Sdk": {
++        "type": "Direct",
++        "requested": "[17.14.1, )",
++        "resolved": "17.14.1"
++      },
++      "NUnit": {
++        "type": "Direct",
++        "requested": "[4.3.2, )",
++        "resolved": "4.3.2"
++      },
++      "NUnit3TestAdapter": {
++        "type": "Direct",
++        "requested": "[5.0.0, )",
++        "resolved": "5.0.0"
++      },
++      "Microsoft.ApplicationInsights": {
++        "type": "Transitive",
++        "resolved": "2.22.0"
++      },
++      "Microsoft.CodeCoverage": {
++        "type": "Transitive",
++        "resolved": "17.14.1"
++      },
++      "Microsoft.Testing.Extensions.Telemetry": {
++        "type": "Transitive",
++        "resolved": "1.5.3"
++      },
++      "Microsoft.Testing.Extensions.TrxReport.Abstractions": {
++        "type": "Transitive",
++        "resolved": "1.5.3"
++      },
++      "Microsoft.Testing.Extensions.VSTestBridge": {
++        "type": "Transitive",
++        "resolved": "1.5.3"
++      },
++      "Microsoft.Testing.Platform": {
++        "type": "Transitive",
++        "resolved": "1.5.3"
++      },
++      "Microsoft.Testing.Platform.MSBuild": {
++        "type": "Transitive",
++        "resolved": "1.5.3"
++      },
++      "Microsoft.TestPlatform.ObjectModel": {
++        "type": "Transitive",
++        "resolved": "17.14.1"
++      },
++      "Microsoft.TestPlatform.TestHost": {
++        "type": "Transitive",
++        "resolved": "17.14.1"
++      },
++      "Newtonsoft.Json": {
++        "type": "Transitive",
++        "resolved": "13.0.3"
++      }
++    },
++    "net8.0-lower-bounds": {
++      "Microsoft.TestPlatform.ObjectModel": {
++        "type": "Transitive",
++        "resolved": "17.12.0"
++      }
++    }
++  }
++}
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index b014ed4a3..d65c9eb63 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -147,9 +147,12 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 		logger.Warn("gate farm listen: the farm is not brought up to this build, since the lymfarm beside lym is not found", "err", err)
+ 	}
+ 	err = farmlisten.Run(ctx, farmlisten.Options{
+-		Addr:      cfg.Farm.Listen,
+-		Token:     token,
+-		Provision: farmlisten.Provision{Toolchain: toolchain, Root: toolchainRoot, Packages: cfg.Farm.Packages},
++		Addr:  cfg.Farm.Listen,
++		Token: token,
++		Provision: farmlisten.Provision{
++			Toolchain: toolchain, Root: toolchainRoot, Packages: cfg.Farm.Packages,
++			Extras: farmExtraToolchains(ctx, cfg.Farm.Toolchains, language, location.AnchorPath()),
++		},
+ 		Candidates: func() []string {
+ 			if len(candidates) > 0 {
+ 				return candidates
+@@ -180,6 +183,27 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 	return output.Ok(out, map[string]any{"address": cfg.Farm.Listen})
+ }
+ 
++// farmExtraToolchains returns this machine's toolchain of each language of names, as it resolves in the directory dir.
++// The hub's own language own is left out.
++// So is a language whose toolchain this machine cannot read, such as one with no program on PATH, with a warning.
++func farmExtraToolchains(ctx context.Context, names []string, own farmwire.Language, dir string) []farmlisten.ExtraToolchain {
++	var extras []farmlisten.ExtraToolchain
++	for _, name := range names {
++		language := farmwire.Language(name)
++		if language == own {
++			continue
++		}
++		toolchain, root, err := farmlisten.CallerToolchain(ctx, language, dir)
++		if err != nil {
++			logger.Warn("gate farm listen: the farm's runs get no toolchain of a language the gate config names, since this machine's is unknown",
++				"language", language, "err", err)
++			continue
++		}
++		extras = append(extras, farmlisten.ExtraToolchain{Toolchain: toolchain, Root: root})
++	}
++	return extras
++}
++
+ // emptyGateConfigFile returns the first gate config file under dirs that is empty or whitespace-only.
+ // ok is false when every file that can be read holds content.
+ func emptyGateConfigFile(dirs configengine.Dirs) (file string, ok bool) {
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 490a81c9e..6e32dd922 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -240,7 +240,9 @@ func TestRereadListenerConfig(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	last := gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true, Listen: "0.0.0.0:7"}}
+-	template := gateslot.FarmConfig{Enabled: false, Listen: "", Packages: []string{"gcc", "git", "tmux", "jq"}, TierParallel: map[string]map[string]int{}}
++	template := gateslot.FarmConfig{
++		Enabled: false, Listen: "", Packages: []string{"gcc", "git", "tmux", "jq"}, Toolchains: []string{}, TierParallel: map[string]map[string]int{},
++	}
+ 	tests := []struct {
+ 		name    string
+ 		hubFile string
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index f4cd7e9b4..652020c0c 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -59,10 +59,11 @@ type farmTree interface {
+ 	// Write writes delta to w: its pack and then a tar stream of its changed files,
+ 	// or the worktree's every file as a tar stream for a delta that names no base tree.
+ 	Write(w io.Writer, delta treeDelta) error
+-	// Dependencies returns the stream of the dependency cache files of missing.
+-	// This machine's dependency cache of the run's language holds them, or for Go `go mod download` fetches them into it.
++	// Dependencies returns the stream of the dependency cache files of missing, which are of language;
++	// an empty language is the run's own.
++	// This machine's dependency cache of that language holds them, or for Go `go mod download` fetches them into it.
+ 	// It returns an error when one of them can be neither.
+-	Dependencies(ctx context.Context, missing []farmwire.Dependency) (*farmlisten.DependencyArchive, error)
++	Dependencies(ctx context.Context, language farmwire.Language, missing []farmwire.Dependency) (*farmlisten.DependencyArchive, error)
+ 	// Toolchain returns this machine's toolchain as it resolves for the worktree, which the farm's run must use.
+ 	Toolchain(ctx context.Context) (farmwire.Toolchain, error)
+ }
+@@ -84,9 +85,9 @@ type worktreeTree struct {
+ 	root string
+ 	// language is the language of the hub's runs, whose dependencies the worktree sends.
+ 	language farmwire.Language
+-	// program is the toolchain program that finds and fetches the dependencies; empty means the language's program on PATH.
+-	program string
+-	// env is that program's environment; nil means this process's.
++	// goBinary is the call's own go binary, which finds and fetches Go dependencies.
++	goBinary string
++	// env is the environment of the toolchain program that finds and fetches dependencies; nil means this process's.
+ 	env []string
+ }
+ 
+@@ -144,8 +145,38 @@ func (t worktreeTree) Write(w io.Writer, delta treeDelta) error {
+ }
+ 
+ // Dependencies implements farmTree.
+-func (t worktreeTree) Dependencies(ctx context.Context, missing []farmwire.Dependency) (*farmlisten.DependencyArchive, error) {
+-	return farmlisten.DependencySource{Language: t.language, Program: t.program, Dir: t.root, Env: t.env}.Archive(ctx, missing)
++func (t worktreeTree) Dependencies(ctx context.Context, language farmwire.Language, missing []farmwire.Dependency) (*farmlisten.DependencyArchive, error) {
++	if language == "" {
++		language = t.language
++	}
++	program := farmlisten.DependencyProgram(language, t.goBinary)
++	return farmlisten.DependencySource{Language: language, Program: program, Dir: t.root, Env: t.env}.Archive(ctx, missing)
++}
++
++// dependencyGroup is the missing dependencies of one language other than the run's.
++type dependencyGroup struct {
++	language farmwire.Language
++	missing  []farmwire.Dependency
++}
++
++// splitMissingDependencies returns the dependencies of missing that name no language of their own, which are the run's.
++// It also returns those of each other language, grouped in the order each language first appears.
++func splitMissingDependencies(missing []farmwire.Dependency) ([]farmwire.Dependency, []dependencyGroup) {
++	var own []farmwire.Dependency
++	var groups []dependencyGroup
++	for _, dep := range missing {
++		if dep.Language == "" {
++			own = append(own, dep)
++			continue
++		}
++		at := slices.IndexFunc(groups, func(group dependencyGroup) bool { return group.language == dep.Language })
++		if at < 0 {
++			at = len(groups)
++			groups = append(groups, dependencyGroup{language: dep.Language})
++		}
++		groups[at].missing = append(groups[at].missing, dep)
++	}
++	return own, groups
+ }
+ 
+ // Toolchain implements farmTree.
+@@ -369,6 +400,8 @@ func farmEnv(env, gateSet, session []string, root, treeDir string) []string {
+ // A result with fallback set says nothing ran, so the tier can still run on this machine; it carries no record.
+ // A result with refusal set carries no record either, and the tier runs on neither machine.
+ // A NuGet package that the farm needs and this machine lacks gives such a result.
++// A missing dependency of another language than the run's that this machine cannot send is left out with a warning,
++// so the run goes ahead without it.
+ // A result with noVerdict set judged no code: the run gave no result in time, ran short of free space,
+ // or the farm could not run it.
+ // The caller releases the lease.
+@@ -393,7 +426,8 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	if err != nil {
+ 		return tierResult{fallback: fmt.Sprintf("this machine's toolchain for the worktree is unknown: %v", err)}
+ 	}
+-	dependencies, err := tree.Dependencies(ctx, answer.MissingDependencies)
++	ownMissing, extraGroups := splitMissingDependencies(answer.MissingDependencies)
++	dependencies, err := tree.Dependencies(ctx, "", ownMissing)
+ 	if errors.Is(err, farmlisten.ErrPackagesLacking) {
+ 		// A restore cannot clear every such package, such as one only a deleted project's obj directory still names.
+ 		return tierResult{refusal: fmt.Sprintf("gate test: %s cannot run on the farm: %v; if a restore leaves the refusal standing, pass --%s %s to run the tier on this machine",
+@@ -403,6 +437,20 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 		return tierResult{fallback: fmt.Sprintf("the farm lacks dependencies this machine cannot send it: %v", err)}
+ 	}
+ 	farmRequest.DependencyBytes = dependencies.Size()
++	sentMissing := ownMissing
++	var extraArchives []*farmlisten.DependencyArchive
++	for _, group := range extraGroups {
++		archive, err := tree.Dependencies(ctx, group.language, group.missing)
++		if err != nil {
++			logger.Warn("gate test: the farm is sent no dependency of a language besides the run's, since this machine cannot send them",
++				"tier", tierName(run.number), "language", group.language, "cause", err)
++			continue
++		}
++		extraArchives = append(extraArchives, archive)
++		farmRequest.ExtraDependencies = append(farmRequest.ExtraDependencies,
++			farmwire.DependencyStream{Language: group.language, Bytes: archive.Size()})
++		sentMissing = append(sentMissing, group.missing...)
++	}
+ 	delta, err := tree.Delta(answer.Trees)
+ 	if err != nil {
+ 		logger.Warn("gate test: the worktree is sent to the farm whole", "tier", tierName(run.number), "cause", err)
+@@ -454,8 +502,10 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	dependenciesSent := false
+ 	sendTree := func(w io.Writer) error {
+ 		sending := time.Now()
+-		if err := dependencies.Write(w); err != nil {
+-			return fmt.Errorf("send the dependencies the farm lacks: %w", err)
++		for _, archive := range slices.Concat([]*farmlisten.DependencyArchive{dependencies}, extraArchives) {
++			if err := archive.Write(w); err != nil {
++				return fmt.Errorf("send the dependencies the farm lacks: %w", err)
++			}
+ 		}
+ 		dependenciesSent = true
+ 		if err := tree.Write(w, delta); err != nil {
+@@ -530,7 +580,7 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	farm.record.Host = answer.Machine
+ 	farm.record.TransferSec = transfer.Seconds()
+ 	if dependenciesSent {
+-		for _, dep := range answer.MissingDependencies {
++		for _, dep := range sentMissing {
+ 			farm.record.SentDependencies = append(farm.record.SentDependencies, dep.Name+"@"+dep.Version)
+ 		}
+ 	}
+diff --git a/internal/gatecli/farmattempt_integration_linux_test.go b/internal/gatecli/farmattempt_integration_linux_test.go
+index 771d2aaae..fa300c8c4 100644
+--- a/internal/gatecli/farmattempt_integration_linux_test.go
++++ b/internal/gatecli/farmattempt_integration_linux_test.go
+@@ -1,13 +1,16 @@
+-// farmattempt_integration_linux_test.go covers the result a farm attempt makes of what a real farm sends back.
+-// Each row has a command or a file in the worktree that provokes its outcome on one real listener and farm server.
++// farmattempt_integration_linux_test.go covers the result a farm attempt makes of what a real farm sends back,
++// and the data an attempt sends under its lease.
++// Each result row has a command or a file in the worktree that provokes its outcome on one real listener and farm server.
+ // The rows share that listener and server and run against them in turn.
+ // The attempts sample and wait out a command's pipes at short periods, so no row waits a production duration.
+ 
+ package gatecli
+ 
+ import (
++	"archive/tar"
+ 	"bytes"
+ 	"context"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"os"
+@@ -19,11 +22,144 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/buildvcs"
++	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// sourcedTree is a farm tree whose dependency streams come from a source per language, and whose worktree is one word.
++type sourcedTree struct {
++	// sources holds the source of each language, the run's own under the empty language.
++	sources map[farmwire.Language]farmlisten.DependencySource
++}
++
++// Identity implements farmTree.
++func (sourcedTree) Identity() (buildvcs.Identity, error) { return buildvcs.Identity{}, nil }
++
++// Excludes implements farmTree.
++func (sourcedTree) Excludes() (info, global []string, err error) { return nil, nil, nil }
++
++// Delta implements farmTree.
++func (sourcedTree) Delta([]string) (treeDelta, error) { return treeDelta{}, nil }
++
++// Write implements farmTree.
++func (sourcedTree) Write(w io.Writer, _ treeDelta) error {
++	_, err := io.WriteString(w, "tree")
++	return err
++}
++
++// Dependencies implements farmTree.
++func (s sourcedTree) Dependencies(ctx context.Context, language farmwire.Language, missing []farmwire.Dependency) (*farmlisten.DependencyArchive, error) {
++	return s.sources[language].Archive(ctx, missing)
++}
++
++// Toolchain implements farmTree.
++func (sourcedTree) Toolchain(context.Context) (farmwire.Toolchain, error) {
++	return farmwire.Toolchain{Language: farmwire.LanguageGo}, nil
++}
++
++// keepingLease is a lease of a farm that keeps the request and the data of its run, which ends with no result.
++type keepingLease struct {
++	answer  farmwire.LeaseAnswer
++	request farmwire.RunRequest
++	sent    bytes.Buffer
++}
++
++// Run implements farmLease.
++func (l *keepingLease) Run(_ context.Context, request farmwire.RunRequest, tree func(io.Writer) error, _ io.Writer) (farmwire.RunResult, bool, error) {
++	l.request = request
++	return farmwire.RunResult{}, false, tree(&l.sent)
++}
++
++// Answer implements farmLease.
++func (l *keepingLease) Answer() farmwire.LeaseAnswer { return l.answer }
++
++// Release implements farmLease.
++func (*keepingLease) Release() error { return nil }
++
++// tarNames returns the entry names of the tar stream.
++func tarNames(t *testing.T, stream []byte) []string {
++	t.Helper()
++	var names []string
++	reader := tar.NewReader(bytes.NewReader(stream))
++	for {
++		header, err := reader.Next()
++		if errors.Is(err, io.EOF) {
++			return names
++		}
++		if err != nil {
++			t.Fatalf("read the tar stream: %v", err)
++		}
++		names = append(names, header.Name)
++	}
++}
++
++func TestRunFarmAttemptSendsTheDependencyStreamsAheadOfTheTree(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	const (
++		moduleFile    = "example.com/m/@v/v1.0.0.mod"
++		packageMarker = "fixture.words/1.0.0/.nupkg.metadata"
++	)
++	modules, packages, programs := t.TempDir(), t.TempDir(), t.TempDir()
++	for _, path := range []string{filepath.Join(modules, "cache", "download", moduleFile), filepath.Join(packages, packageMarker)} {
++		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(path, []byte("{}"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++	// The dotnet source's program answers the one question an archive asks it, where the global packages folder is.
++	script := filepath.Join(programs, "script")
++	if err := os.WriteFile(script, []byte("#!/bin/sh\necho 'global-packages: "+packages+"'\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	dotnet := filepath.Join(programs, "dotnet")
++	lymbin.CopyExecutable(t, script, dotnet)
++	tree := sourcedTree{sources: map[farmwire.Language]farmlisten.DependencySource{
++		"":                      {Language: farmwire.LanguageGo, Dir: programs, Env: append(os.Environ(), "GOMODCACHE="+modules)},
++		farmwire.LanguageDotnet: {Language: farmwire.LanguageDotnet, Program: dotnet, Dir: programs},
++	}}
++	// The extra language's dependency is named first, so only the attempt's own ordering puts the run's stream ahead.
++	lease := &keepingLease{answer: farmwire.LeaseAnswer{Tree: "/farm/tree", MissingDependencies: []farmwire.Dependency{
++		{Name: "fixture.words", Version: "1.0.0", Language: farmwire.LanguageDotnet},
++		{Name: "example.com/m", Version: "v1.0.0", MetadataOnly: true},
++	}}}
++	var out, stderr bytes.Buffer
++	run := tierRun{
++		number:      6,
++		tier:        gateslot.Tier{Command: "true; : {targets}", TimeoutMin: 1, Counter: counterGoJSON},
++		invocations: []invocation{{targets: []string{"./pkg"}}},
++	}
++	request := testRequest{
++		root: programs, stderr: &stderr, goBinary: defaultGoBinary,
++		timeoutUnit: time.Minute, farmGrace: time.Minute, farmSetup: time.Minute,
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), farmCallBound)
++	defer cancel()
++
++	got := runFarmAttempt(ctx, &out, run, os.Environ(), request, gateslot.BuildStep{}, lease, tree)
++
++	own, extras := lease.request.DependencyBytes, lease.request.ExtraDependencies
++	if len(extras) != 1 || extras[0].Language != farmwire.LanguageDotnet || int64(lease.sent.Len()) < own+extras[0].Bytes {
++		t.Fatalf("request names %d bytes and %+v of %d sent; result %+v; want one dotnet stream within the data", own, extras, lease.sent.Len(), got)
++	}
++	sent := lease.sent.Bytes()
++	if names := tarNames(t, sent[:own]); !slices.Equal(names, []string{moduleFile}) {
++		t.Errorf("the first stream holds %q; want %q", names, moduleFile)
++	}
++	if names := tarNames(t, sent[own:own+extras[0].Bytes]); !slices.Equal(names, []string{packageMarker}) {
++		t.Errorf("the second stream holds %q; want %q", names, packageMarker)
++	}
++	if rest := string(sent[own+extras[0].Bytes:]); rest != "tree" {
++		t.Errorf("the data after the streams = %q; want the tree", rest)
++	}
++}
++
+ // onFarm returns a shell piece that runs then on the farm alone, whose runs lie under the rig's test root.
+ func (r *farmRig) onFarm(then string) string {
+ 	return fmt.Sprintf(`case "$PWD" in %s/*) %s ;; esac`, r.testRoot, then)
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index 6d9edf327..44c168afb 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -119,6 +119,28 @@ func TestFarmRunRequest(t *testing.T) {
+ 	}
+ }
+ 
++func TestSplitMissingDependencies(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	module := farmwire.Dependency{Name: "example.com/m", Version: "v1.0.0"}
++	nunit := farmwire.Dependency{Name: "NUnit", Version: "4.3.2", Language: farmwire.LanguageDotnet}
++	sdk := farmwire.Dependency{Name: "Microsoft.NET.Test.Sdk", Version: "17.14.1", Language: farmwire.LanguageDotnet}
++	python := farmwire.Dependency{Name: "requests", Version: "2.0.0", Language: "python"}
++
++	own, groups := splitMissingDependencies([]farmwire.Dependency{nunit, module, python, sdk})
++
++	if want := []farmwire.Dependency{module}; !reflect.DeepEqual(own, want) {
++		t.Errorf("splitMissingDependencies() own = %+v; want %+v", own, want)
++	}
++	wantGroups := []dependencyGroup{
++		{language: farmwire.LanguageDotnet, missing: []farmwire.Dependency{nunit, sdk}},
++		{language: "python", missing: []farmwire.Dependency{python}},
++	}
++	if !reflect.DeepEqual(groups, wantGroups) {
++		t.Errorf("splitMissingDependencies() groups = %+v; want %+v", groups, wantGroups)
++	}
++}
++
+ func TestFarmTierRun(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 7a41a9896..141391035 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -234,14 +234,31 @@ func (e *execution) localQueue() (gateslot.LocalQueue, error) {
+ }
+ 
+ // farmDependencies returns the dependencies of the hub's language that the worktree names, which a farm request carries.
+-// A non-empty cause says why the run cannot go to the farm: a file naming them that cannot be read,
++// It adds those of each other language whose toolchain the farm config names, each naming its language.
++// A non-empty cause says why the run cannot go to the farm: a file naming the hub language's that cannot be read,
+ // or a request that would not fit in one frame.
++// Another language's that cannot be read are left out with a warning.
+ func (e *execution) farmDependencies(run tierRun) ([]farmwire.Dependency, string) {
+ 	language := farmLanguage(e.cfg.Scoper)
+ 	dependencies, err := farmlisten.WorktreeDependencies(language, e.request.root)
+ 	if err != nil {
+ 		return nil, err.Error()
+ 	}
++	for _, name := range e.cfg.Farm.Toolchains {
++		extra := farmwire.Language(name)
++		if extra == language {
++			continue
++		}
++		found, err := farmlisten.WorktreeDependencies(extra, e.request.root)
++		if err != nil {
++			logger.Warn("gate test: the farm run gets no dependency of a language besides the hub's", "language", extra, "cause", err)
++			continue
++		}
++		for _, dep := range found {
++			dep.Language = extra
++			dependencies = append(dependencies, dep)
++		}
++	}
+ 	probe := farmwire.LeaseRequest{
+ 		Slots: run.tier.Slots, Worktree: e.request.root, Tier: tierName(run.number), Language: language, Dependencies: dependencies,
+ 	}
+@@ -251,8 +268,8 @@ func (e *execution) farmDependencies(run tierRun) ([]farmwire.Dependency, string
+ 	}
+ 	// The listener relays the request to the farm as one frame.
+ 	if len(encoded) > farmwire.MaxFrameBytes {
+-		return nil, fmt.Sprintf("the lease request naming the %d %s dependencies of the worktree takes %d bytes, over the farm's cap of %d bytes",
+-			len(dependencies), language, len(encoded), farmwire.MaxFrameBytes)
++		return nil, fmt.Sprintf("the lease request naming the %d dependencies of the worktree takes %d bytes, over the farm's cap of %d bytes",
++			len(dependencies), len(encoded), farmwire.MaxFrameBytes)
+ 	}
+ 	return dependencies, ""
+ }
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 82ebff5ea..32ce5b68e 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -136,9 +136,11 @@
+ // A farm that names no thread count runs the tier with this machine's settings, and a rerun here always does.
+ // A farm request names the dependencies of the hub's language that the worktree names:
+ // Go's module versions of its go.sum, or .NET's NuGet packages of its lock and assets files.
++// It also names those the worktree names in each other language of `gate.farm.toolchains`.
++// When this machine cannot read or send such a language's, the run goes without all of that language's, with a warning.
+ // The grant names those the farm lacks, which the run sends from this machine's dependency cache before the tree.
+ // For Go it first runs `go mod download` for the modules the cache lacks.
+-// A .NET package the farm needs and the global packages folder lacks refuses the call, naming the package.
++// A .NET hub's package that the farm needs and the global packages folder lacks refuses the call, naming the package.
+ // The refusal's way forward is `dotnet restore`, or `--host local` for a package that a restore does not fetch.
+ // A .NET project with no lock file and no assets file as new as itself keeps the tier local.
+ // A request whose dependency list passes the farm's frame cap stays local.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index f998eea6b..ed4fc8c8e 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -310,7 +310,7 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	}
+ 	language := farmLanguage(e.cfg.Scoper)
+ 	tree := worktreeTree{
+-		root: e.request.root, language: language, program: farmlisten.DependencyProgram(language, e.request.goBinary), env: e.env,
++		root: e.request.root, language: language, goBinary: e.request.goBinary, env: e.env,
+ 	}
+ 	result := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, machine, threads), e.env, e.request, e.farmBuild(run), lease, tree)
+ 	if result.fallback != "" {
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 33d5f71d3..4af9a6211 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -108,6 +108,9 @@ type FarmConfig struct {
+ 	SSH string `yaml:"ssh"`
+ 	// Packages are the OS packages a tier run of the hub needs on the farm, which the farm installs when it lacks one.
+ 	Packages []string `yaml:"packages"`
++	// Toolchains are the languages, besides the hub's own, whose toolchains a tier run of the hub needs on PATH on the farm.
++	// The farm gets this machine's toolchain of each, and a run gets the dependencies the worktree names in each.
++	Toolchains []string `yaml:"toolchains"`
+ 	// TierParallel holds each farm's parallel for each tier it names: farm machine name to tier name to count.
+ 	// A tier with no entry for the farm a run goes to runs there with that farm machine's thread count.
+ 	TierParallel map[string]map[string]int `yaml:"tier_parallel"`
+@@ -120,6 +123,7 @@ type farmFile struct {
+ 	Listen       string               `yaml:"listen"`
+ 	SSH          string               `yaml:"ssh"`
+ 	Packages     []string             `yaml:"packages"`
++	Toolchains   []string             `yaml:"toolchains"`
+ 	TierParallel map[string]yaml.Node `yaml:"tier_parallel"`
+ }
+ 
+@@ -330,6 +334,7 @@ func ConfigSpec() configengine.Spec {
+ 			FarmListenKey:           configengine.CategoryMachine,
+ 			FarmSSHKey:              configengine.CategoryMachine,
+ 			FarmPackagesKey:         configengine.CategoryGuard,
++			FarmToolchainsKey:       configengine.CategoryGuard,
+ 			FarmTierParallelKey:     configengine.CategoryMachine,
+ 		},
+ 		RetiredKeys: map[string]configengine.Category{
+@@ -543,13 +548,19 @@ func decodeConfig(data []byte, machineLayerApplies bool) (Config, error) {
+ 	if err := CheckFarmSSH(file.Farm.SSH); err != nil {
+ 		return Config{}, err
+ 	}
++	for i, name := range file.Farm.Toolchains {
++		if slices.Contains(file.Farm.Toolchains[:i], name) {
++			return Config{}, fmt.Errorf("config key %q: %q is listed twice; want each language once", keyName(FarmToolchainsKey), name)
++		}
++	}
+ 	farmParallel, err := decodeFarmTierParallel(file.Farm.TierParallel, tiers, machineLayerApplies)
+ 	if err != nil {
+ 		return Config{}, err
+ 	}
+ 	return Config{
+ 		Farm: FarmConfig{
+-			Enabled: file.Farm.Enabled, Listen: file.Farm.Listen, SSH: file.Farm.SSH, Packages: file.Farm.Packages, TierParallel: farmParallel,
++			Enabled: file.Farm.Enabled, Listen: file.Farm.Listen, SSH: file.Farm.SSH, Packages: file.Farm.Packages,
++			Toolchains: file.Farm.Toolchains, TierParallel: farmParallel,
+ 		},
+ 		Slots:               file.Slots,
+ 		BusyQuitSec:         file.BusyQuitSec,
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 5b6e3443b..2ebe62e9b 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -418,6 +418,8 @@ func TestLoadConfig(t *testing.T) {
+ 		{"unknown scoper", baseKeys + "scoper: rust\n", Config{}, `config key "gate.scoper": "rust"; want go, none or dotnet` + fixIt},
+ 		{"scoper dotnet", baseKeys + "scoper: dotnet\n", hubWith(func(c *Config) { c.Scoper = "dotnet" }), ""},
+ 		{"farm enabled", baseKeys + "farm: {enabled: true}\n", hubWith(func(c *Config) { c.Farm.Enabled = true }), ""},
++		{"farm toolchains", baseKeys + "farm: {toolchains: [dotnet]}\n", hubWith(func(c *Config) { c.Farm.Toolchains = []string{"dotnet"} }), ""},
++		{"a farm toolchain listed twice", baseKeys + "farm: {toolchains: [dotnet, dotnet]}\n", Config{}, `config key "gate.farm.toolchains": "dotnet" is listed twice; want each language once` + fixIt},
+ 		{
+ 			"farm tier_parallel loads a count per farm machine, and one a --set writes as a string",
+ 			baseKeys + "tiers: {tier1: {command: x, timeout_min: 5, counter: vstest}, tier2: {command: x, timeout_min: 5, counter: vstest}}\nfarm: {tier_parallel: {septim: {tier1: 16, tier2: \"8\"}, octavia: {tier1: 4}}}\n",
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index c8daaf431..8d7bcdf98 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -28,6 +28,10 @@ const FarmSSHKey = "farm.ssh"
+ // FarmPackagesKey is the gate.yaml key of the OS packages a tier run of the hub needs on the farm.
+ const FarmPackagesKey = "farm.packages"
+ 
++// FarmToolchainsKey is the gate.yaml key of the languages besides the hub's own.
++// A farm run needs their toolchains on PATH.
++const FarmToolchainsKey = "farm.toolchains"
++
+ // FarmTierParallelKey is the gate.yaml mapping of each farm machine's parallel for each tier it names.
+ const FarmTierParallelKey = "farm.tier_parallel"
+ 
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 19bae7ee7..703329c6f 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -83,4 +83,5 @@ farm:
+   listen: ""  # this machine's farm listener address, host:port; lym gate farm pair writes it, and it takes a machine override
+   ssh: ""  # the SSH destination of the farm machine's Linux distribution as root, such as ssh://root@farm.lan:2222; lym gate farm pair --ssh writes it, lym installs and starts the farm's server there, and it takes a machine override
+   packages: [gcc, git, tmux, jq]  # the OS packages a tier run needs on the farm, which installs a missing one from its distribution
++  toolchains: []  # the languages besides the hub's own, go or dotnet, whose toolchains a tier run needs on PATH on the farm, such as [dotnet] for a Go hub whose tests run dotnet; the farm gets this machine's version of each, after the hub's own on PATH, and a run is sent the dependencies the worktree's lock files name in each
+   tier_parallel: {}  # each farm's parallel for a tier, farm machine name to tier name to a count of at least 1, such as farm.tier_parallel.<farm machine>.tier1=8; it renders the tier's {parallel} and replaces a GOMAXPROCS the tier's env sets on that farm; a tier with no entry for its farm takes the farm machine's thread count; it takes a machine override, whose entry for a farm replaces that farm's whole mapping, so it sets every tier it wants for that farm
