@@ -298,7 +298,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Idea\n\nOnce `farm-dotnet-exec-denied` has landed and Septim's farm server runs the fixed build, time the lym-csharp hub's manual `tier2` from its `dotnet` dir:\n`lym gate test --wait --all --no-carry --tier 2 --host farm` twice (cold, then warm), and once with `--host local`.\nAdd the three figures to `docs/research/farm-dotnet-live-trial.md`.\n\n## Why\n\n`farm-dotnet-warm-tree` is built only if the build time dominates a farm run, and no farm run of a .NET tier has run a test yet.\nThe timing was dropped from `farm-dotnet-exec-denied`, whose branch cannot time code the installed lym and the farm do not yet run.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-03T18:01:04Z",
       "revised": "2026-12-03T18:23:10Z",
       "released": "2026-12-03T18:23:13Z",
