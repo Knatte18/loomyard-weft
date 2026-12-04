@@ -1,0 +1,16 @@
+{
+  "slug": "farm-only-test-failures",
+  "handle": "T15",
+  "title": "Every test passes on the farm as it does locally",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4ae167dc7a6b1261f29d5c2d9e97440f956fc62a",
+  "landing_time": "2026-12-04T09:04:23Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
