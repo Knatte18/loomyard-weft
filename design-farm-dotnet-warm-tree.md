@@ -1,6 +1,6 @@
 # Farm keeps a warm .NET working tree per hub
 
-`farm-dotnet-warm-tree` · Task · enhancement, farm, dotnet · running · Friction-Reflect
+`farm-dotnet-warm-tree` · Task · enhancement, farm, dotnet · done
 
 ## Idea
 
