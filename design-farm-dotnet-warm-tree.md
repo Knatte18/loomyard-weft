@@ -1,6 +1,6 @@
 # Farm keeps a warm .NET working tree per hub
 
-`farm-dotnet-warm-tree` · Task · enhancement, farm, dotnet · starting · Worktree-Create
+`farm-dotnet-warm-tree` · Task · enhancement, farm, dotnet · running · Darn-Write
 
 ## Idea
 
