@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-autonomy-table.md)
 
-Depends on: [`board-parked-entry`](design-board-parked-entry.md)
-
 Filed from the Sketch `autonomy-levels-rules`.
 
 Takes: The Sketch's decision record, D1 to D10 with its added decisions, and board-parked-entry once it lands: that task adds a park to board entries and leaves a parked note, or a note under a parked project, out of today's triage listing (dobbyengine's NoteView.Parked) and out of full autonomy's releases in role-autonomy.md; the covered notes of D6 keep that exclusion, and the triage how-to that moves into role-triage.md under D9 keeps its park skips.

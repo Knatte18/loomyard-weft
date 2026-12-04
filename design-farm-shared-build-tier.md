@@ -2,8 +2,6 @@
 
 `farm-shared-build-tier` · Task · enhancement, gate, farm · starting · Worktree-Create
 
-Depends on: [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md)
-
 ## Seen (2026-12-03)
 
 `farm-host-silent-local` (`3a2f0a419`) made a call that asks for the farm print why a `shared_build` tier stays local, but a `shared_build` tier still never runs on the farm.
