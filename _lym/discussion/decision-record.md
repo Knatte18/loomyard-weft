@@ -21,6 +21,12 @@ Show it with an upkeep call whose placement names the farm.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): No live upkeep demonstration
+
+Decision: Do not run a live upkeep gate call and do not build a lym of your own: the placement tests in the tree are the proof, and the change description describes the live upkeep call as a check after production carries the change. Keeping a farm pass whose tests skipped for 'dotnet is not on PATH' on an upkeep call is accepted while farm-dotnet-on-path is in flight.
+
+Rationale: A whole upkeep run costs a long gate on the farm and a branch build of lym is outside a run's tools; the next board tidy after a production update shows the placement for free.
+
 ## Constraints
 
 ## Auto-mode assumptions
