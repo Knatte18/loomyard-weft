@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-04 11:21 UTC; every age below is as of then.
+Rendered 2026-12-04 11:22 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -32,7 +32,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A tier2 farm run on lym-csharp restores offline and passes** | [`farm-csharp-offline-proof`](design-farm-csharp-offline-proof.md) | darn · research | landing · Finalize | neve | `B [2]` | 1h<br>1h | farm, dotnet |
+| T2 | **A tier2 farm run on lym-csharp restores offline and passes** | [`farm-csharp-offline-proof`](design-farm-csharp-offline-proof.md) | darn · research | Friction-Reflect | neve | `B [2]` | 1h<br>1h | farm, dotnet |
 
 ## [P5 Fixes: bug and enhancement notes bundled into darn tasks by package](project-fix-wave.md) (0)
 
@@ -63,7 +63,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Root-mode .NET farm test fails: apt-get install refused the dpkg lock** | [`farm-rootmode-test-apt-lock`](design-farm-rootmode-test-apt-lock.md) | darn | Code-Burler-Review | neve | `B [2]` | 22m<br>22m | farm, gate, dotnet |
+| T1 | **Root-mode .NET farm test fails: apt-get install refused the dpkg lock** | [`farm-rootmode-test-apt-lock`](design-farm-rootmode-test-apt-lock.md) | darn | Code-Burler-Review | neve | `A [1]` | 22m<br>22m | farm, gate, dotnet |
 | T3 | **Autonomy levels off, halts and full decided by one settlement table, and triage cadence per beam** | [`autonomy-table`](design-autonomy-table.md)<br>[Sketch](decision-autonomy-table.md) | jacquard · solid | Plan-Burler-Review | neve | `A [1]` | 2h<br>2h | orch, dobby, config, reconcile, arbiter, loom, shed, cwd, board, reed, slack, batten, testkit, heddle, docs, pattern |
 | T4 | **Missing-program skips of an upkeep farm pass end when the farm carries the program** | [`upkeep-farm-skip-end`](design-upkeep-farm-skip-end.md) | darn | Code-Burler-Review | neve | `B [2]` | 47m<br>47m | gate, farm |
 | T5 | **A run can require a whole tier2 farm run that no run agent is allowed to make** | [`run-agent-whole-tmux-tier-proof`](design-run-agent-whole-tmux-tier-proof.md) | darn | Code-Burler-Review | neve | `A [1]` | 9m<br>9m | gate, farm, loom, burler |
