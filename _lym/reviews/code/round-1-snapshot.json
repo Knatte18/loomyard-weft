@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "cc944c5e3b64ed19cad795f68fef40236686af69",
+  "added_decisions": [
+    {
+      "title": "Measurement calls on the farm",
+      "digest": "256a129ef9d59f63a6670d96e025d8ad4d34f3ba6ae045120243774292a86ee2"
+    },
+    {
+      "title": "Repeat the base call on the farm",
+      "digest": "2bb2801fbb24f3bb7462184de8716eaa4325cde60e43fa0688452d6e4acbd02c"
+    }
+  ]
+}
