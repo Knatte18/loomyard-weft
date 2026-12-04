@@ -331,7 +331,7 @@
       "isolated": false,
       "brief": "Six farm tests cost ~425 s of tier2 test time",
       "body": "## Seen (2026-12-04, a whole tier2 run on Neve)\n\n`internal/gatecli` takes 88 s of a 364 s tier2 run, most of it in farm tests that each start a real listener and server:\n`TestFarmRunMatchesLocalAndSeesTheWorktree` 85 s, `TestFarmRunGetsTheModulesItLacks` 83 s, `TestFarmListenerLifeCycle` 73 s,\n`TestFarmRunSurvivesAStalledClient…` 66 s, `TestFarmListenAuthenticatesTheFarm` 62 s and `TestRunFarmAttempt` 55 s, about 425 s of test time together.\nEvery landing gate and bisection probe pays it.\n\n## Idea\n\nCut these tests' cost the way `fabricengine`'s were cut: share one started listener and farm server across the tests that only need a live farm,\nstart a fresh one only for the tests that judge its start or its loss, and run the farm's dependency fetch once per package.\nKeep every assertion; measure the package before and after on the same machine and put both numbers in the change description.\n",
-      "status": "running · Code-Bouncer",
+      "status": "halted · Code-Bouncer",
       "created": "2026-12-04T07:23:43Z",
       "revised": "2026-12-04T07:23:43Z",
       "released": "2026-12-04T07:23:46Z",
