@@ -1,10 +1,10 @@
 # Card 16 — area-attach
 
 **Create:**
-- `plan:internal/areaengine#supervisor.attachScope` -> `func (s *supervisor) attachScope(peer Peer, req Request) Answer`
-- `plan:internal/areacli#Attach` -> `func Attach(hubPath, canonicalCwd string) (exitCode int, err error)`
-- `plan:internal/areacli#attachClientCmd` -> `func attachClientCmd() *cobra.Command`
-- `plan:internal/areaengine#CheckLegacyTIOCSTI` -> `func CheckLegacyTIOCSTI(value string) error`
+- `internal/areaengine#supervisor.attachScope`
+- `internal/areacli#Attach`
+- `internal/areacli#attachClientCmd`
+- `internal/areaengine#CheckLegacyTIOCSTI`
 
 **Edit:**
 - `internal/areaengine_test#TestCheckKernel`

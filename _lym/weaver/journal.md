@@ -173,3 +173,26 @@ Reads:
 - `internal/proc/processscope.go`: CapScope, LowCPUWeight, StartScope, StopScope and UnitsWithPrefix
 - `cmd/lym/main.go` lines 135-215: installAreaSeams, where card 21 adds the token file's seam, and the root pre-run
 - `internal/areacli/area_test.go`: TestArea's rig, pane and probe helpers, unifiedCgroup and its sequential subtests
+
+## Batch 16-area-attach, attempt 1
+
+Card 16 is committed and the card gate (also the batch gate) is green. Tier1 over areacli, areaengine and reedcli passed with --host local.
+On the farm host septim, areaengine TestClient/OtherPeerIsRefusedBeforeAnythingIsSent failed once with "bind: invalid argument"
+on a socket below the farm's long temp path; it passed locally.
+TestArea has still never executed (the local kernel answers Landlock ABI 8), so the four new subtests and the probe ops
+"filtered", "creel", "creel-inherit" and "creel-inherited" only compile. The attach subtests also skip unless dev.tty.legacy_tiocsti reads 0.
+The hidden attach-client takes --tmux and --state-dir beyond the card's flags: the client environment holds no HOME and no PATH.
+reedcli takes the area branch only on Linux and only outside every area (reedcli/areaattach.go); an attach inside a pane runs as before.
+The supervisor starts watching an attach client at its "enter", not at the parent's "wait", so a killed parent leaves no unwatched client.
+New exports the card did not name: areaengine.AttachEnter, AttachWait, AttachScopeName, NoDeadline (Request.Timeout),
+Proc.ScopeMembers and Proc.AwaitEmptyScope. areacli gained areaTmux, askBoot takes a worktree, and loadAreaFile's way forward
+now names stop, init and start.
+cmd/lym was not run here; the daemon-wakeups guard note of batches 12 and 15 still stands.
+
+Reads:
+- `internal/areacli/attach.go`: Attach, the hidden attach-client verb, and the attach's own end of a scope when the supervisor is gone
+- `internal/areaengine/attach_linux.go`: supervisor.attachScope with enter and wait, the watch that ends an attach scope, and awaitExit over a pidfd
+- `internal/areaengine/attach.go`: AttachEnter, AttachWait, the attachment state and Proc.AwaitEmptyScope
+- `internal/reedcli/cli.go` lines 140-225: the reed group's pre-run, with the area attach branch ahead of lymcwd.Resolve
+- `internal/areaengine/supervisor.go` lines 70-125: supervisor struct and handle's verb routing
+- `internal/areacli/area_test.go`: TestArea's rig, hostTerminals, the attach helpers and the sequential subtests
