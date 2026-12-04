@@ -653,3 +653,4 @@
 {"time":"2026-12-04T09:49:50.809609461Z","id":"d16febc89837606a","machine":"neve","actor":"arbiter","slug":"landing-farm-preverify","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-04T09:49:50.87307665Z","id":"2b1730d2398827f6","machine":"neve","actor":"arbiter","slug":"landing-farm-preverify","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":""}
 {"time":"2026-12-04T09:54:43.436545524Z","id":"7a831d099bb639af","machine":"neve","actor":"arbiter","slug":"gatecli-farm-tests-cost","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
+{"time":"2026-12-04T09:54:43.471680022Z","id":"6b133fd77190f90b","machine":"neve","actor":"parent","slug":"gatecli-farm-tests-cost","kind":"settle","what":"driver hand-back at awaiting of Code-Bouncer: the arbiter handed the stop on","why":""}
