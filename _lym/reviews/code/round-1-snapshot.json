@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "45afbd5aaf231c6e2acbf36ffa1df9131c578bcf",
+  "added_decisions": [
+    {
+      "title": "Scope: make every placement say why, chooser fix later",
+      "digest": "513ab64914d5f0c55f92ec56dd453440fa874ce9bd56ff2d481f721ea239a416"
+    }
+  ]
+}
