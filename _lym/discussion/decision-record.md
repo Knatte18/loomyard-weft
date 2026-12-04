@@ -23,6 +23,12 @@ Make the test skip, or assert the host, correctly when the gate reruns it on thi
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): No test seam
+
+Decision: The failure is a load-dependent rerun of the test farm's own attempt on this machine, which no test reproduces on demand. The run keeps the assertion and makes the test's failure report print the gate call's output and the farm attempt's record, as TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks prints its gate output; it adds no skip for an outer rerun.
+
+Rationale: The changed test passes on the merge base, so no red-first test can show the fault; naming the rerun cause lets the next failure be diagnosed.
+
 ## Constraints
 
 ## Auto-mode assumptions
