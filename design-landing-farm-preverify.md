@@ -1,6 +1,6 @@
 # Waiting runs pre-verify their landing on the farm
 
-`landing-farm-preverify` · Task · enhancement, landing, farm, gate · running · Darn-Write
+`landing-farm-preverify` · Task · enhancement, landing, farm, gate · running · Code-Bouncer
 
 ## Seen (2026-12-03, operator and landing queue on main)
 

@@ -306,7 +306,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, operator and landing queue on main)\n\nEleven runs stood at Finalize, each waiting up to 30 minutes for the parent lock while the holder ran its whole finalize verify, about ten minutes a pass.\nThe farm `septim` was connected meanwhile with two slots and often no active run:\nthe listener showed `active_runs: 0` while runs queued on the lock.\nA waiting run does no gate work until it holds the lock, so every failure it carries is found only under the lock.\nThe operator: the farm can help.\n\n## Idea\n\nWhile a run waits for the parent lock, verify its merge with the parent's current head on the farm,\nso the gate under the lock finds most failures already known and fixed:\n\n- A waiting run merges the parent's head into a scratch tree and runs the finalize gate's tiers there, placed on the farm when it has room,\n  and starts its fixer on a failure before it reaches the lock.\n- Under the lock, a run whose pre-verified head still matches the parent's head lands on that result;\n  otherwise the holder's batch gate runs as now.\n- The farm's slot count, now fixed at two per 16 threads by `farmserve.DefaultSlots`, becomes a setting, so the operator can give the farm more parallel tier runs.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-03T19:22:58Z",
       "revised": "2026-12-04T07:19:16Z",
       "released": "2026-12-03T19:23:00Z",
