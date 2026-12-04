@@ -1,6 +1,6 @@
 # Admission spends a five-hour window from its start
 
-`pacing-front-load-window` · Task · enhancement, claude · running · Friction-Reflect
+`pacing-front-load-window` · Task · enhancement, claude · done
 
 ## Seen (2026-12-03, operator)
 
