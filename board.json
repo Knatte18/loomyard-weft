@@ -551,7 +551,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, landing gates on main)\n\n`internal/loomcli` `TestSmokeStatusStrandAcrossDriverSeeds` failed in tier2 of two landing gates, then passed on a rerun of the same head:\n`farm-dotnet-exec-denied`'s verify at 20:01 UTC+1 and `stays-local-claim-and-test`'s at 20:47 UTC+1.\nEach failure costs a landing a same-head rerun under the parent lock.\n\n## Idea\n\nFind the timing the test or its subtests depend on and make it deterministic.\n",
-      "status": "running · Record-Write",
+      "status": "running · Darn-Write",
       "created": "2026-12-03T19:59:09Z",
       "revised": "2026-12-03T19:59:09Z",
       "released": "2026-12-03T19:59:11Z",
