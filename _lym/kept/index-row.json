@@ -1,0 +1,17 @@
+{
+  "slug": "farm-compiler-crash-as-failure",
+  "handle": "T6",
+  "title": "Farm gate reports a Go compiler segfault on septim as an ordinary tier1 failure",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1a7ccd19b294d8b0ba0b992c41ab65f45f642f53",
+  "landing_time": "2026-12-04T12:47:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
