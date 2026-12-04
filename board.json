@@ -507,7 +507,7 @@
       "isolated": false,
       "brief": "Clone scenarios cost 30–47 s each in tier2",
       "body": "## Seen (2026-12-04, a whole tier2 run on Neve)\n\n`internal/fabriccli` takes 92 s and `internal/hubreconcile` 41 s of a 364 s tier2 run.\nTheir git and clone scenarios take 30–47 s each, such as `TestCommand_CloneAndReconcileOverAClonedHub`, `HubMutationScenario` and the `TestEnsure_*` tests,\neach building a hub from scratch.\n\n## Idea\n\nGive both packages a shared hub fixture built once per package and cloned per test, as `fabricengine` got,\nso each test starts from a copy instead of building its hub.\nKeep every assertion; measure each package before and after on the same machine and put both numbers in the change description.\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-04T07:23:44Z",
       "revised": "2026-12-04T07:23:44Z",
       "released": "2026-12-04T07:23:47Z",
