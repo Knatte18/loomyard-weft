@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-04 08:42 UTC; every age below is as of then.
+Rendered 2026-12-04 08:43 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,9 +14,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Autonomy levels with clear lym-level rules, and triage cadence per beam**<br>• Rename on/full so each says what it allows; one table in lym decides each level; triage immediate or batch per beam | [`autonomy-levels-rules`](design-autonomy-levels-rules.md)<br>[Sketch](decision-autonomy-levels-rules.md) | raddle | Raddle-Write | neve | `B [2]` | 1h<br>28m | orch, dobby, heddle, board, docs |
-| T13 | **A parked entry that lym refuses to release** | [`board-parked-entry`](design-board-parked-entry.md) | darn | landing · Finalize | neve | `A [1]` | 54m<br>54m | board, dobby |
-| T15 | **Every test passes on the farm as it does locally** | [`farm-only-test-failures`](design-farm-only-test-failures.md) | darn | Code-Burler-Review | neve | `B [2]` | 51m<br>39m | farm, gate, testkit |
+| T6 | **Autonomy levels with clear lym-level rules, and triage cadence per beam**<br>• Rename on/full so each says what it allows; one table in lym decides each level; triage immediate or batch per beam | [`autonomy-levels-rules`](design-autonomy-levels-rules.md)<br>[Sketch](decision-autonomy-levels-rules.md) | raddle | Raddle-Write | neve | `B [2]` | 1h<br>29m | orch, dobby, heddle, board, docs |
+| T13 | **A parked entry that lym refuses to release** | [`board-parked-entry`](design-board-parked-entry.md) | darn | landing · Finalize | neve | `A [1]` | 55m<br>55m | board, dobby |
+| T15 | **Every test passes on the farm as it does locally** | [`farm-only-test-failures`](design-farm-only-test-failures.md) | darn | Code-Burler-Review | neve | `B [2]` | 52m<br>40m | farm, gate, testkit |
 
 ## Layer A (1)
 
