@@ -1,6 +1,6 @@
 # Gate shells set only the soft core-file limit
 
-`gate-core-limit-soft` · Task · bug, gate, farm
+`gate-core-limit-soft` · Task · bug, gate, farm · starting · Worktree-Create
 
 ## Seen (2026-12-04, farm-rootmode-userns-test)
 
