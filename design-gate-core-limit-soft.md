@@ -1,6 +1,6 @@
 # Gate shells set only the soft core-file limit
 
-`gate-core-limit-soft` · Task · bug, gate, farm · landing · Finalize
+`gate-core-limit-soft` · Task · bug, gate, farm · running · Friction-Reflect
 
 ## Seen (2026-12-04, farm-rootmode-userns-test)
 
