@@ -1,0 +1,17 @@
+{
+  "slug": "gate-core-limit-soft",
+  "handle": "T4",
+  "title": "Gate shells set only the soft core-file limit",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f653c2ddb5ccc817be34909a7635cd3a5c99a3f7",
+  "landing_time": "2026-12-04T10:11:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
