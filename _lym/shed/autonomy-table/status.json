@@ -1,11 +1,11 @@
 {
-  "current_producer": "Record-Seed",
+  "current_producer": "Ahead-Check",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Record-Seed",
-    "last": "Preflight → done",
+    "now": "Ahead-Check",
+    "last": "Record-Seed → done",
     "wait": ""
   },
   "history": [
@@ -15,6 +15,13 @@
       "output": "",
       "at": "2026-12-04T10:18:27Z",
       "started_at": "2026-12-04T10:18:27Z"
+    },
+    {
+      "producer": "Record-Seed",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/autonomy-table/_lym/discussion/decision-record.md",
+      "at": "2026-12-04T10:18:28Z",
+      "started_at": "2026-12-04T10:18:28Z"
     }
   ],
   "product": {
