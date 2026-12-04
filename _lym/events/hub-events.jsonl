@@ -738,3 +738,4 @@
 {"time":"2026-12-04T11:18:01.29687131Z","id":"fad7226691f02376","machine":"neve","actor":"ly:orch","slug":"upkeep-farm-skip-end","kind":"settle","what":"decision add: Farm proof of the three .NET farm tests","why":"The entry asks for the farm proof; the dpkg-lock bug has its own task."}
 {"time":"2026-12-04T11:23:03.771715878Z","id":"e167b678102f0a9d","machine":"neve","actor":"operator","handle":"T2","slug":"farm-csharp-offline-proof","kind":"board-write","what":"removed T2 farm-csharp-offline-proof","why":""}
 {"time":"2026-12-04T11:23:06.395958994Z","id":"320116dd0cc0b61e","machine":"neve","actor":"ly:DOBBY","slug":"farm-csharp-offline-proof","kind":"landing","what":"farm-csharp-offline-proof: landed as e636dbb192fc","why":""}
+{"time":"2026-12-04T11:43:02.5267459Z","id":"a762e5355a903d69","machine":"neve","actor":"ly:DOBBY","slug":"gatecli-farm-shared-toolchain","kind":"run-start","what":"started the run's first pass","why":""}
