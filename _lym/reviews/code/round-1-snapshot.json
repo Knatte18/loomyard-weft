@@ -15,5 +15,6 @@
       "title": "Close as no-build",
       "digest": "8b7426371f5c6efda8bcd8bffe8ef87f16a207fb4fdf30bec3ea77e2f7e57ec5"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
