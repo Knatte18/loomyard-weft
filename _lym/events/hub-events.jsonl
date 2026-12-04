@@ -796,3 +796,4 @@
 {"time":"2026-12-04T13:12:21.841275232Z","id":"06dd53ad3c94a37c","machine":"neve","actor":"operator","handle":"T2","slug":"landing-batch-misses-waiter","kind":"board-write","what":"removed T2 landing-batch-misses-waiter","why":""}
 {"time":"2026-12-04T13:12:29.073748403Z","id":"3af4f5b6353bf4b9","machine":"neve","actor":"ly:DOBBY","slug":"landing-batch-misses-waiter","kind":"landing","what":"landing-batch-misses-waiter: landed as 6c5160b934d7","why":""}
 {"time":"2026-12-04T13:20:06.756955843Z","id":"9719dcd2caa14c89","machine":"neve","actor":"operator","handle":"T3","slug":"autonomy-table","kind":"board-write","what":"removed T3 autonomy-table","why":""}
+{"time":"2026-12-04T13:20:08.176988076Z","id":"cf824881bf249288","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-table","kind":"landing","what":"autonomy-table: landed as 8564908b9583","why":""}
