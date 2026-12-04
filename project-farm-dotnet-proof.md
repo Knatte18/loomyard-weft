@@ -1,6 +1,6 @@
 # P1 Farm proven on C# code with NuGet packages
 
-Rendered 2026-12-04 08:14 UTC; every age below is as of then.
+Rendered 2026-12-04 08:15 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 18h · Owner `neve`
@@ -43,10 +43,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **A shared_build tier runs on the farm** | [`farm-shared-build-tier`](design-farm-shared-build-tier.md) | darn · solid | T7 |  |  | 13h<br>13h | gate, farm |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T5 | **A test farm in root mode through a user namespace** | [`farm-rootmode-userns-test`](design-farm-rootmode-userns-test.md) |  | 12h<br>12h | farm, testkit, pattern, dotnet |
+| T9 | **A shared_build tier runs on the farm** | [`farm-shared-build-tier`](design-farm-shared-build-tier.md) | darn · solid | T7 |  |  | 14h<br>13h | gate, farm |

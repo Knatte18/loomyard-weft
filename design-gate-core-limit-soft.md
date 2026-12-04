@@ -2,7 +2,7 @@
 
 `gate-core-limit-soft` · Task · bug, gate, farm
 
-Depends on: [`finalize-tiers-off-farm`](design-finalize-tiers-off-farm.md), [`farm-rootmode-userns-test`](design-farm-rootmode-userns-test.md)
+Depends on: [`finalize-tiers-off-farm`](design-finalize-tiers-off-farm.md)
 
 ## Seen (2026-12-04, farm-rootmode-userns-test)
 
