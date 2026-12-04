@@ -1,0 +1,18 @@
+{
+  "slug": "area-seccomp-core",
+  "handle": "T14",
+  "title": "Stage 1 of the closed area: supervisor, Landlock ABI 9 ruleset and socket grants, attach client and the in-area engines, token and relay",
+  "recipe": "tapestry",
+  "parent_branch": "main",
+  "landing_commit": "b0f0b3fdcbf5f777793361a08ebc485b435c1920",
+  "landing_time": "2026-12-04T10:11:23Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
