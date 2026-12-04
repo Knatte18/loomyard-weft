@@ -19,6 +19,12 @@ Then run the three .NET farm tests inside a farm run once: either they pass, or 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): Farm proof of the three .NET farm tests
+
+Decision: Run the named upkeep call on the farm once, and at most once more to confirm an added skip; include tier2 if two of the tests are tier2. The root-mode test's dpkg-lock failure belongs to farm-rootmode-test-apt-lock and is not fixed here.
+
+Rationale: The entry asks for the farm proof; the dpkg-lock bug has its own task.
+
 ## Constraints
 
 ## Auto-mode assumptions
