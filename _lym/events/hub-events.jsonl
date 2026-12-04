@@ -794,3 +794,4 @@
 {"time":"2026-12-04T12:52:14.335886374Z","id":"78b5fb06f45a2b6f","machine":"neve","actor":"operator","handle":"T1","slug":"farm-skip-selftest-fallback","kind":"board-write","what":"removed T1 farm-skip-selftest-fallback","why":""}
 {"time":"2026-12-04T12:52:17.579389158Z","id":"55b6936284ca9999","machine":"neve","actor":"ly:DOBBY","slug":"farm-skip-selftest-fallback","kind":"landing","what":"farm-skip-selftest-fallback: landed as 9b1a9c2baeae","why":""}
 {"time":"2026-12-04T13:12:21.841275232Z","id":"06dd53ad3c94a37c","machine":"neve","actor":"operator","handle":"T2","slug":"landing-batch-misses-waiter","kind":"board-write","what":"removed T2 landing-batch-misses-waiter","why":""}
+{"time":"2026-12-04T13:12:29.073748403Z","id":"3af4f5b6353bf4b9","machine":"neve","actor":"ly:DOBBY","slug":"landing-batch-misses-waiter","kind":"landing","what":"landing-batch-misses-waiter: landed as 6c5160b934d7","why":""}
