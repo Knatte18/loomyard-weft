@@ -1,6 +1,6 @@
 # The farm builds a shared_build hub once per gate call
 
-`farm-build-once-per-call` · Task · enhancement, gate, farm · running · PR-Review
+`farm-build-once-per-call` · Task · enhancement, gate, farm · landing · Finalize
 
 ## Seen (2026-12-04, farm-shared-build-tier Code-Bouncer round 1, F3)
 
