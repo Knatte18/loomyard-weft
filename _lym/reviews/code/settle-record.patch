@@ -1,0 +1,1147 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 1f28d4721..510ef67cd 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -31,7 +31,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/beamcli/dobbydeps.go":           1596,
+ 	"internal/boardcli/cli.go":                1599,
+ 	"internal/boardengine/render.go":          1164,
+-	"internal/boardengine/store.go":           1455,
++	"internal/boardengine/store.go":           1364,
+ 	"internal/burlerengine/cluster.go":        1005,
+ 	"internal/creelengine/fold.go":            1004,
+ 	"internal/creelengine/verbs.go":           1599,
+diff --git a/contracts/orchrole/role-autonomy.md b/contracts/orchrole/role-autonomy.md
+index cbfe49466..de1bb7fe4 100644
+--- a/contracts/orchrole/role-autonomy.md
++++ b/contracts/orchrole/role-autonomy.md
+@@ -144,7 +144,7 @@ and lym posts it as severe one `beam.halt_chase_min` interval after its chase, s
+ - **A defect or hub config stop you settle:** also file it with `lym selfreport create`.
+ 
+ Under `full` you make and release a task from every note you can build on your own, and release every draft task,
+-leaving only a note or draft task that waits on something outside lym, and what the two sections below leave waiting.
++leaving only a note or draft task that waits on something outside lym, a parked entry, and what the two sections below leave waiting.
+ You propose no bundle and wait for no approval: the release is yours, and you report it afterwards.
+ Beyond a merge task and the promotion under A Sketch a motif run left, the two sections below are where you make a task.
+ Making a motif task, a project or a raddle split stays the operator's call.
+@@ -191,11 +191,13 @@ A bug note whose fix needs more than darn `light` or `solid` stays a note here t
+   What you make and release from one reading is one pass.
+ - Read each candidate note with `lym board get <slug>` first.
+   Skip a Sketch, which A Sketch a motif run left covers, and a note that carries `outsider_text`.
++  Skip, too, a note or draft task whose `lym board list` entry carries `parked`:
++  the operator parked it or its project, and only the operator lifts a park.
+ - Leave a note or draft task that waits on something outside lym, such as another machine, a credential,
+   a recording that has not yet occurred, or a trial or spike the operator runs by hand.
+ - A note that waits on another board entry is built all the same: its task's `depends_on` names that entry.
+   The exception is a wait that leads, directly or through further `depends_on`,
+-  to an entry that itself waits on something outside lym:
++  to an entry that itself waits on something outside lym, or to a parked entry:
+   such a note stays a note, and such a draft task stays draft.
+ - Leave a bench, spike or other exploration, note or draft task,
+   whose body does not state an exact cap on runs as `ly:board-policy` asks:
+@@ -226,6 +228,7 @@ A bug note whose fix needs more than darn `light` or `solid` stays a note here t
+   `lym board set-status '{"slug":"<project>","status":null}'` releases all its draft members in one write.
+   Release the project once each of those members qualifies under this section;
+   until then, and while the project has a run status, the whole project waits.
++  A project with a parked draft member waits too, since its release refuses the whole write.
+ - After each release, post one line opening `[operator] released <slug>:` naming the notes the task bundles,
+   or saying a draft task was released.
+   For a project's release, `<slug>` is the project's, and the line names the members released.
+diff --git a/internal/adoptcli/fixloop.go b/internal/adoptcli/fixloop.go
+index 02e7e64d6..2d14f40cf 100644
+--- a/internal/adoptcli/fixloop.go
++++ b/internal/adoptcli/fixloop.go
+@@ -350,7 +350,8 @@ func fixReadError(deps fixDeps, what string, err error) string {
+ }
+ 
+ // fixFilingError words a filing that failed, which files nothing more.
+-// The hold stands meanwhile, and its try count is unchanged.
++// The hold stands meanwhile.
++// A filing that failed at the release leaves its draft entry, and the hold already counts its try.
+ func fixFilingError(deps fixDeps, err error) string {
+ 	return fmt.Sprintf("the fix task of %s was not filed (%v); way forward: fix the cause it names, then re-run %s, which checks again, the hold standing meanwhile", deps.Subject, err, deps.Rerun)
+ }
+diff --git a/internal/battencli/dobbyreading_test.go b/internal/battencli/dobbyreading_test.go
+index 4fc0d84cb..5f2f55fe4 100644
+--- a/internal/battencli/dobbyreading_test.go
++++ b/internal/battencli/dobbyreading_test.go
+@@ -90,7 +90,7 @@ func TestDobbyTasks_ReadsDependenciesAndParent(t *testing.T) {
+ 	t.Parallel()
+ 	boardDir := t.TempDir()
+ 	entries := strings.Join([]string{
+-		`{"id":0,"slug":"released","title":"R","kind":"task","labels":["bug"],"depends_on":["open-dep","done-dep","pruned-dep","beam-dep"]}`,
++		`{"id":0,"slug":"released","title":"R","kind":"task","labels":["bug"],"parked":"waits for a kernel","depends_on":["open-dep","done-dep","pruned-dep","beam-dep"]}`,
+ 		`{"id":1,"slug":"open-dep","title":"O","kind":"task","labels":["bug"],"status":"draft"}`,
+ 		`{"id":2,"slug":"done-dep","title":"D","kind":"task","labels":["bug"],"status":"done"}`,
+ 		`{"id":3,"slug":"beam-dep","title":"B","kind":"project","labels":["bug"],"beam":true,"status":"running · Beam-Await"}`,
+@@ -118,6 +118,9 @@ func TestDobbyTasks_ReadsDependenciesAndParent(t *testing.T) {
+ 	if want := []string{"open-dep", "beam-dep"}; !slices.Equal(released.PendingDependencies, want) {
+ 		t.Errorf("DobbyTasks() released PendingDependencies = %v; want %v", released.PendingDependencies, want)
+ 	}
++	if released.Parked != "waits for a kernel" {
++		t.Errorf("DobbyTasks() released Parked = %q; want the board entry's park", released.Parked)
++	}
+ 	if released.Parent != "beam-a" {
+ 		t.Errorf("DobbyTasks() released Parent = %q; want %q", released.Parent, "beam-a")
+ 	}
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 393c12bc6..3ad0b16ce 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -654,6 +654,7 @@ func laneBeam(tasks []boardengine.Task, project boardengine.Task) string {
+ // Released tasks get their parent worktree and owner read.
+ // The other entries carry neither.
+ // A released task also carries the machine of the adopt hold that holds it, none for the fix task of an adopt-fix hold.
++// It carries the reason of the park it stands under too, its own or its project's.
+ // A parent or owner that does not read fails the whole read.
+ // A released task whose run record under the prime is done carries a start refusal.
+ // The exception is a done motif run of a task whose recipe the board resolves to raddle.
+@@ -681,6 +682,7 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 		return nil, err
+ 	}
+ 	dependencies := boardengine.NewDependencies(tasks)
++	parks := boardengine.NewParks(tasks)
+ 	ahead := &planAheadReader{prime: prime, tasks: tasks, entryOf: make(map[string]boardengine.Task, len(tasks))}
+ 	for _, task := range tasks {
+ 		ahead.entryOf[task.Slug] = task
+@@ -699,6 +701,7 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 				return nil, err
+ 			}
+ 			view.Parent, view.OwnedElsewhere = parent, ownedElsewhere
++			view.Parked, _ = parks.Of(task.Slug)
+ 			if hold, held := owners.HoldOf(task.Slug); held {
+ 				view.HeldBy = hold.Machine
+ 			}
+diff --git a/internal/beamcli/dobbyintake.go b/internal/beamcli/dobbyintake.go
+index 7bc41e427..7be5b30d5 100644
+--- a/internal/beamcli/dobbyintake.go
++++ b/internal/beamcli/dobbyintake.go
+@@ -102,7 +102,7 @@ func unrecordedOpenIssuesOf(repo *hubissues.Repo, boardDir string) ([]intakeagen
+ }
+ 
+ // bugNotes reads every open note labelled bug on the board at boardDir.
+-// Each note carries the beam.autonomy its board chain resolves to.
++// Each note carries the beam.autonomy its board chain resolves to, and whether it stands under a park.
+ // A level that does not read is logged once per episode in levelReads and marks the note LevelUnread.
+ // Such a note is not listed.
+ func bugNotes(prime *lymcwd.Location, boardDir string, levelReads *logger.EpisodeSet) ([]dobbyengine.NoteView, error) {
+@@ -110,6 +110,7 @@ func bugNotes(prime *lymcwd.Location, boardDir string, levelReads *logger.Episod
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	parks := boardengine.NewParks(tasks)
+ 	var notes []dobbyengine.NoteView
+ 	for _, task := range tasks {
+ 		if task.Kind != boardengine.KindNote || boardengine.IsDoneStatus(task.Status) || !slices.Contains(task.Labels, gateslot.BugLabel) {
+@@ -127,6 +128,7 @@ func bugNotes(prime *lymcwd.Location, boardDir string, levelReads *logger.Episod
+ 		} else {
+ 			levelReads.Recover(task.Slug, "beamcli: a bug note's "+autonomyName()+" reads again", "note", task.Slug)
+ 		}
++		_, parkedBy := parks.Of(task.Slug)
+ 		notes = append(notes, dobbyengine.NoteView{
+ 			Slug:         task.Slug,
+ 			Handle:       task.Handle,
+@@ -134,6 +136,7 @@ func bugNotes(prime *lymcwd.Location, boardDir string, levelReads *logger.Episod
+ 			ModuleLabels: slices.DeleteFunc(slices.Clone(task.Labels), func(label string) bool { return label == gateslot.BugLabel }),
+ 			Sketch:       boardengine.IsSketch(task.Kind, task.Labels),
+ 			OutsiderText: task.OutsiderText,
++			Parked:       parkedBy != "",
+ 			Level:        level,
+ 			LevelUnread:  unread,
+ 		})
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 6735b316e..5c29bff87 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -708,7 +708,7 @@ func storeVerbs(board func() *boardengine.Board, checks entrySettingsChecks, rec
+ 	// upsert subcommand: create or update a single task.
+ 	var bodyFile, recordFile string
+ 	upsertCmd := &cobra.Command{
+-		Use:         "upsert {slug, title?, brief?, body?, depends_on?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, why?}",
++		Use:         "upsert {slug, title?, brief?, body?, depends_on?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, why?}",
+ 		Short:       "create or update a single task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Create or update a task identified by its slug.
+@@ -730,8 +730,7 @@ Optional fields:
+   "priority"   string — a note's "high", "normal" or "low"; "normal" clears it
+   "short_name" string — display label; falls back to the slug
+   "issues"     array  — hub issue numbers
+-  "created"    string — RFC 3339 creation
+-  "revised"    string — RFC 3339 scope change
++  "created", "revised" string — RFC 3339 creation and scope change
+   "run_settings" object — module name to config keys; {} clears it;
+     beam.pull_request, beam.land_notice, beam.autonomy, beam.run_watch,
+     beam.window_placement, beam.plan_ahead and beam.gate_host are per task
+@@ -743,6 +742,7 @@ Optional fields:
+   "lane"       string — a project's lane, "fast" to start its tasks first; "" clears it
+   "beam"       bool   — a project's beam flag; only the "lym beam" verbs set it
+   "front", "on_land", "discussed" — lym-only marks
++  "parked"     string — the operator's park reason; "" lifts it
+ 
+ Example:
+   lym board upsert '{"slug":"my-task","title":"My Task","kind":"task","labels":["enhancement"]}'` + slugLimitNote(),
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index e763f8466..2f0731082 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -23,6 +23,8 @@
+ // A payload argument that is a bare handle reads as `{"handle":…}`, and any other bare slug as `{"slug":…}`.
+ // `upsert` takes `front`, `on_land` and `discussed` only as the entry's stored values, since only lym writes them.
+ // They mark a front task, its land action and an approved Discussion.
++// `upsert` takes `parked`, the operator's reason for a park, from the operator alone;
++// `list` carries the park each entry stands under as `parked` and the parked entry as `parked_by`, and `--text` shows it.
+ // `get` and `list` carry an entry's `parent_beam`, `root` when the prime is the parent.
+ // `list` names the machine that owns the hub's prime as `prime_owner`.
+ // `list` carries each released task's place in its parent's release queue as `queue`, and `queue` moves a task in it.
+diff --git a/internal/boardcli/text.go b/internal/boardcli/text.go
+index 6bc319ec6..218edee77 100644
+--- a/internal/boardcli/text.go
++++ b/internal/boardcli/text.go
+@@ -30,6 +30,8 @@ const sketchesHeading = "sketches:"
+ // An entry that has a cell in accounts, by slug, then shows it in an account column after the labels;
+ // the column is left out when accounts holds no cell for any entry, and nil holds none.
+ // Each column is padded to its widest value, and a line ends with "[<status>]" when the entry's status is set.
++// An entry under its own park then ends with "parked:" and the park's reason.
++// An entry under its project's park ends with "parked by" and the project's slug instead.
+ // The Sketches follow every other entry, in the order given, under a sketches: line.
+ // The handle column is left out when no entry has a handle.
+ // The priority column holds high or low and is blank for a normal entry,
+@@ -91,6 +93,13 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 		if t.Status != nil && *t.Status != "" {
+ 			line += columnGap + "[" + *t.Status + "]"
+ 		}
++		switch t.ParkedBy {
++		case "":
++		case t.Slug:
++			line += columnGap + "parked: " + t.Parked
++		default:
++			line += columnGap + "parked by " + t.ParkedBy
++		}
+ 		target := &sb
+ 		if boardengine.IsSketch(t.Kind, t.Labels) {
+ 			target = &sketches
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 5abd3e82b..518bb4117 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -94,6 +94,7 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // It stamps the release of each task the write releases and the entry dates.
+ // It assigns the handles the mutation left missing or of another letter;
+ // it refuses a net change to a run-held entry's scope and a run agent's new task.
++// It refuses an agent session's change to a park, and the release of a task under a park.
+ // It refuses an intake strand's net change its listing does not allow.
+ // It marks what that strand writes when its listing holds outsider text.
+ // It saves board.json and runs afterSave when non-nil.
+@@ -214,6 +215,12 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	if err := checkTaskCreation(b.strandName, loaded, store.Tasks()); err != nil {
+ 		return nil, err
+ 	}
++	if err := checkParkChanges(b.strandName, loaded, store.Tasks()); err != nil {
++		return nil, err
++	}
++	if err := checkParkedReleases(loaded, store.Tasks()); err != nil {
++		return nil, err
++	}
+ 
+ 	// Save before the derived .md view (JSON is authoritative).
+ 	if err := store.Save(); err != nil {
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 3ffa8ec26..6c6f54f2d 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -282,6 +282,19 @@
+ // A write may release the tasks it makes: the draft rule skips the slugs it is told.
+ // The owner write and the replay of a local commit run no draft rule.
+ //
++// # Park
++//
++// The parked field holds the operator's reason for parking an entry, a task, a note or a project; empty means none.
++// Parks answers the park an entry stands under: its own, else that of its nearest parked project.
++// The write critical section refuses an agent session's write that parks an entry or lifts a park.
++// Removing a parked entry that is not done lifts its park.
++// Only the operator, who writes with no strand name, parks an entry or lifts a park.
++// It refuses every write that releases a task standing under a park, the operator's too.
++// The refusal names the park's reason and the upsert that lifts it.
++// A park is no scope change, so a run-held entry takes it, and the replay merges it as a field.
++// A merge that upserts a removed slug again keeps its park unless the payload names `parked`.
++// `lym board list` carries the park each entry stands under as `parked` and the entry carrying it as `parked_by`.
++//
+ // # Release queue
+ //
+ // The released tasks of one parent, a beam or the prime, form its release queue, and its dobby starts them in that order.
+diff --git a/internal/boardengine/merge.go b/internal/boardengine/merge.go
+new file mode 100644
+index 000000000..a7e45513f
+--- /dev/null
++++ b/internal/boardengine/merge.go
+@@ -0,0 +1,115 @@
++// merge.go — what a merge carries from the entries it removes onto the entry it upserts:
++// the outsider mark, the issues, the creation date, the project and each project order naming a removed slug.
++// It also holds the refusal of a merge that removes a project a surviving entry still names.
++
++package boardengine
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++	"time"
++)
++
++// anyOutsiderText reports whether an entry the store holds under one of slugs carries the outsider mark.
++func (s *Store) anyOutsiderText(slugs []string) bool {
++	for _, t := range s.tasks {
++		if t.OutsiderText && slices.Contains(slugs, t.Slug) {
++			return true
++		}
++	}
++	return false
++}
++
++// carriedIssues returns own followed by the issues of each removeSlugs entry, in removeSlugs order.
++// A number already present is not added again,
++// and a slug that matches nothing adds nothing.
++func (s *Store) carriedIssues(own []int, removeSlugs []string) []int {
++	carried := slices.Clone(own)
++	for _, slug := range removeSlugs {
++		for _, t := range s.tasks {
++			if t.Slug != slug {
++				continue
++			}
++			for _, n := range t.Issues {
++				if !slices.Contains(carried, n) {
++					carried = append(carried, n)
++				}
++			}
++		}
++	}
++	return carried
++}
++
++// oldestCreated returns the earliest known creation time among own and the removeSlugs entries, zero when none is known.
++func (s *Store) oldestCreated(own time.Time, removeSlugs []string) time.Time {
++	oldest := own
++	for _, t := range s.tasks {
++		if !slices.Contains(removeSlugs, t.Slug) || t.Created.IsZero() {
++			continue
++		}
++		if oldest.IsZero() || t.Created.Before(oldest) {
++			oldest = t.Created
++		}
++	}
++	return oldest
++}
++
++// firstRemovedProject returns the project of the first entry in removeSlugs that the store holds.
++// It returns "" when that entry names no project, or when the store holds none of them.
++func (s *Store) firstRemovedProject(removeSlugs []string) string {
++	for _, slug := range removeSlugs {
++		if removed, held := s.GetTask(slug); held {
++			return removed.Project
++		}
++	}
++	return ""
++}
++
++// checkRemovedProjectsUnnamed refuses a merge that removes a project while a surviving entry still names it in project.
++// The upserted entry counts as surviving under its own slug,
++// and the error lists the entries that still name the project.
++func (s *Store) checkRemovedProjectsUnnamed(projected []Task, incoming Task, removeSlugs []string) error {
++	for _, slug := range removeSlugs {
++		removed, held := s.GetTask(slug)
++		if !held || removed.Kind != KindProject || slug == incoming.Slug {
++			continue
++		}
++		var members []string
++		for _, t := range projected {
++			if t.Slug != incoming.Slug && t.Project == slug {
++				members = append(members, t.Slug)
++			}
++		}
++		if incoming.Project == slug {
++			members = append(members, incoming.Slug)
++		}
++		if len(members) > 0 {
++			return fmt.Errorf("cannot remove project %q: %s still name it in project: move them to another project, or drop their project, with `lym board upsert` first", slug, strings.Join(members, ", "))
++		}
++	}
++	return nil
++}
++
++// mergeOrders rewrites each order naming a removed slug to name into once, in place of the first removed slug.
++// An upserted slug that also appears in removeSlugs is not removed, so an order naming it keeps it.
++func (s *Store) mergeOrders(removeSlugs []string, into string) {
++	removed := slices.DeleteFunc(slices.Clone(removeSlugs), func(slug string) bool { return slug == into })
++	for i := range s.tasks {
++		if !slices.ContainsFunc(s.tasks[i].Order, func(slug string) bool { return slices.Contains(removed, slug) }) {
++			continue
++		}
++		placed := slices.Contains(s.tasks[i].Order, into)
++		var order []string
++		for _, slug := range s.tasks[i].Order {
++			switch {
++			case !slices.Contains(removed, slug):
++				order = append(order, slug)
++			case !placed:
++				order = append(order, into)
++				placed = true
++			}
++		}
++		s.tasks[i].Order = order
++	}
++}
+diff --git a/internal/boardengine/park.go b/internal/boardengine/park.go
+new file mode 100644
+index 000000000..c10288c22
+--- /dev/null
++++ b/internal/boardengine/park.go
+@@ -0,0 +1,127 @@
++// park.go — the operator's park on a board entry and the park an entry stands under.
++// It holds the refusals of an agent session's change to a park and of a release under a park.
++
++package boardengine
++
++import (
++	"encoding/json"
++	"fmt"
++)
++
++// Parks answers the park each entry of one board reading stands under.
++type Parks struct {
++	bySlug map[string]Task
++}
++
++// NewParks returns the parks of tasks, read as they stand.
++func NewParks(tasks []Task) Parks {
++	bySlug := make(map[string]Task, len(tasks))
++	for _, task := range tasks {
++		bySlug[task.Slug] = task
++	}
++	return Parks{bySlug: bySlug}
++}
++
++// Of returns the park the entry slug stands under: its own, else that of its nearest parked project.
++// parkedBy is the slug of the entry that carries the park, slug itself for its own, and empty when none holds it.
++// A slug the reading does not hold stands under none, and a project chain that loops back stops at the loop.
++func (p Parks) Of(slug string) (reason, parkedBy string) {
++	current, held := p.bySlug[slug]
++	if !held {
++		return "", ""
++	}
++	if current.Parked != "" {
++		return current.Parked, slug
++	}
++	visited := map[string]bool{slug: true}
++	for current.Project != "" && !visited[current.Project] {
++		project, found := p.bySlug[current.Project]
++		if !found {
++			break
++		}
++		if project.Parked != "" {
++			return project.Parked, project.Slug
++		}
++		visited[project.Slug] = true
++		current = project
++	}
++	return "", ""
++}
++
++// checkParkChanges refuses a write from an agent session, named by strandName, that parks an entry or lifts a park.
++// Only the operator, who writes with no strand name, does either.
++// An entry whose park after differs from the one loaded holds under its slug counts, and so does a new parked entry.
++// A write that removes a parked entry lifts its park, unless the entry is done.
++// It returns the first refusal in loaded's order, then after's.
++func checkParkChanges(strandName string, loaded, after []Task) error {
++	if strandName == "" {
++		return nil
++	}
++	afterBySlug := make(map[string]Task, len(after))
++	for _, task := range after {
++		afterBySlug[task.Slug] = task
++	}
++	loadedSlugs := make(map[string]bool, len(loaded))
++	for _, before := range loaded {
++		loadedSlugs[before.Slug] = true
++		now, kept := afterBySlug[before.Slug]
++		if kept && now.Parked == before.Parked {
++			continue
++		}
++		if !kept && (before.Parked == "" || isDone(before)) {
++			continue
++		}
++		return parkChangeRefusal(strandName, before.Slug)
++	}
++	for _, now := range after {
++		if now.Parked != "" && !loadedSlugs[now.Slug] {
++			return parkChangeRefusal(strandName, now.Slug)
++		}
++	}
++	return nil
++}
++
++// parkChangeRefusal is the refusal of the agent session strandName's change to the park of the entry slug.
++func parkChangeRefusal(strandName, slug string) error {
++	return fmt.Errorf("the session %s cannot park entry %q or lift its park: only the operator parks an entry or lifts a park; "+
++		"way forward: leave the entry's \"parked\" field as it stands, and name the change to the operator", strandName, slug)
++}
++
++// checkParkedReleases refuses a write that releases a task standing under a park, as after reads.
++// A write releases a task as stampReleases judges it, so a task back at an empty status from a run is no release.
++// The refusal names the park's reason and the entry carrying it.
++// It returns the first refusal in after's order.
++func checkParkedReleases(loaded, after []Task) error {
++	loadedBySlug := make(map[string]Task, len(loaded))
++	for _, task := range loaded {
++		loadedBySlug[task.Slug] = task
++	}
++	parks := NewParks(after)
++	for _, task := range after {
++		before, existed := loadedBySlug[task.Slug]
++		if !releases(before, existed, task) {
++			continue
++		}
++		reason, parkedBy := parks.Of(task.Slug)
++		if parkedBy == "" {
++			continue
++		}
++		subject := fmt.Sprintf("task %q is parked", task.Slug)
++		if parkedBy != task.Slug {
++			subject = fmt.Sprintf("task %q belongs to project %q, which is parked", task.Slug, parkedBy)
++		}
++		return fmt.Errorf("%s: %s; a parked entry and every member of a parked project stay unreleased until the operator lifts the park; "+
++			"way forward: the operator lifts it with %s, and the task is released again after that", subject, reason, liftParkCommand(parkedBy))
++	}
++	return nil
++}
++
++// liftParkCommand returns the `lym board upsert` command line that lifts the park of the entry slug names.
++// The JSON payload is single-quoted for a shell.
++func liftParkCommand(slug string) string {
++	payload, _ := json.Marshal(map[string]string{"slug": slug, parkedKey: ""})
++	return "lym board upsert '" + string(payload) + "'"
++}
++
++// parkedKey is the board.json key of Task.Parked.
++const parkedKey = "parked"
+diff --git a/internal/boardengine/park_test.go b/internal/boardengine/park_test.go
+new file mode 100644
+index 000000000..40c062264
+--- /dev/null
++++ b/internal/boardengine/park_test.go
+@@ -0,0 +1,182 @@
++// park_test.go covers the park in park.go through the Board facade:
++// which sessions may park an entry or lift a park, the refusal of a release under a park, and the park a listing carries.
++
++package boardengine_test
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// newParkBoard returns a board written by strandName, and its path, over entries with parks.
++// The parked project area holds a draft member and a draft front task.
++// The draft task solo is parked, the draft task plain is not, and the done task gone is parked.
++func newParkBoard(t *testing.T, strandName string) (*boardengine.Board, string) {
++	t.Helper()
++	var boardPath string
++	b := newProjectBoard(t, func(cfg *boardengine.Config) {
++		boardPath = cfg.Path
++		cfg.StrandName = strandName
++	})
++	seedBoardJSON(t, boardPath,
++		`{"id":0,"slug":"area","title":"Area","kind":"project","labels":["bug"],"parked":"waits for a kernel"}`,
++		`{"id":1,"slug":"member","title":"M","kind":"task","labels":["bug"],"project":"area","status":"draft"}`,
++		`{"id":2,"slug":"front-fix","title":"F","kind":"task","labels":["bug"],"project":"area","status":"draft","front":true,"on_land":"rebase"}`,
++		`{"id":3,"slug":"solo","title":"S","kind":"task","labels":["bug"],"status":"draft","parked":"needs a probe"}`,
++		`{"id":4,"slug":"plain","title":"P","kind":"task","labels":["bug"],"status":"draft"}`,
++		`{"id":5,"slug":"gone","title":"G","kind":"task","labels":["bug"],"status":"done","parked":"old"}`,
++	)
++	return b, boardPath
++}
++
++// TestParkGuards pins who may park an entry or lift a park, and that no write releases a task under a park.
++// An agent session may edit a parked entry, carry its park through a merge and prune a done parked entry.
++// A refused row leaves board.json byte-identical.
++func TestParkGuards(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const orch = "ly:orch"
++
++	tests := []struct {
++		name       string
++		strandName string
++		act        func(b *boardengine.Board) error
++		// refusal lists the texts the refusal holds; nil means the write passes.
++		refusal []string
++		// wantParks maps a slug to the park the passing write leaves on it.
++		wantParks map[string]string
++	}{
++		{name: "the orch parks an entry", strandName: orch, refusal: []string{orch, `"plain"`, `"parked"`},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "plain", "parked": "hold"})
++				return err
++			}},
++		{name: "the orch lifts a park", strandName: orch, refusal: []string{orch, `"solo"`},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "solo", "parked": ""})
++				return err
++			}},
++		{name: "the orch removes a parked entry", strandName: orch, refusal: []string{orch, `"solo"`},
++			act: func(b *boardengine.Board) error { return b.RemoveTask("solo") }},
++		{name: "the orch edits a parked entry", strandName: orch, wantParks: map[string]string{"solo": "needs a probe"},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "solo", "body": "more"})
++				return err
++			}},
++		{name: "the orch merges into a parked entry", strandName: orch, wantParks: map[string]string{"solo": "needs a probe"},
++			act: func(b *boardengine.Board) error {
++				_, _, err := b.MergeTasks([]string{"solo", "plain"},
++					map[string]any{"slug": "solo", "title": "S", "kind": "task", "labels": []string{"bug"}, "status": "draft"}, nil)
++				return err
++			}},
++		{name: "the orch prunes a done parked entry", strandName: orch, wantParks: map[string]string{"solo": "needs a probe"},
++			act: func(b *boardengine.Board) error {
++				_, err := b.Prune(true)
++				return err
++			}},
++		{name: "the operator parks an entry", wantParks: map[string]string{"plain": "hold for review"},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "plain", "parked": "  hold for review  "})
++				return err
++			}},
++		{name: "the operator releases a parked task",
++			refusal: []string{`task "solo" is parked: needs a probe`, `lym board upsert '{"parked":"","slug":"solo"}'`},
++			act:     func(b *boardengine.Board) error { return b.SetStatus("solo", nil) }},
++		{name: "the operator releases a parked project's members",
++			refusal: []string{`task "member" belongs to project "area", which is parked: waits for a kernel`, `"slug":"area"`},
++			act: func(b *boardengine.Board) error {
++				_, err := b.SetStatusReleasingProject("area", nil)
++				return err
++			}},
++		{name: "the orch releases a parked task", strandName: orch, refusal: []string{`task "solo" is parked`},
++			act: func(b *boardengine.Board) error { return b.SetStatus("solo", nil) }},
++		{name: "the operator releases a parked project's front task",
++			refusal: []string{`task "front-fix" belongs to project "area", which is parked: waits for a kernel`},
++			act:     func(b *boardengine.Board) error { return b.SetStatus("front-fix", nil) }},
++		{name: "the operator lifts a park and releases in one write", wantParks: map[string]string{"solo": ""},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(map[string]any{"slug": "solo", "parked": "", "status": nil})
++				return err
++			}},
++	}
++
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			b, boardPath := newParkBoard(t, tt.strandName)
++			before, err := os.ReadFile(filepath.Join(boardPath, "board.json"))
++			if err != nil {
++				t.Fatalf("read board.json: %v", err)
++			}
++
++			err = tt.act(b)
++
++			if tt.refusal == nil {
++				if err != nil {
++					t.Fatalf("write refused: %v", err)
++				}
++				for slug, want := range tt.wantParks {
++					task, found, err := b.GetTask(slug)
++					if err != nil || !found {
++						t.Fatalf("GetTask(%s) = found %v, %v; want the entry", slug, found, err)
++					}
++					if task.Parked != want {
++						t.Errorf("park of %s = %q; want %q", slug, task.Parked, want)
++					}
++				}
++				return
++			}
++			if err == nil {
++				t.Fatal("write passed; want it refused")
++			}
++			for _, want := range tt.refusal {
++				if !strings.Contains(err.Error(), want) {
++					t.Errorf("refusal %q lacks %q", err.Error(), want)
++				}
++			}
++			after, readErr := os.ReadFile(filepath.Join(boardPath, "board.json"))
++			if readErr != nil {
++				t.Fatalf("read board.json: %v", readErr)
++			}
++			if string(after) != string(before) {
++				t.Errorf("board.json changed on a refused write:\n%s\nwant:\n%s", after, before)
++			}
++		})
++	}
++}
++
++// TestListTasksBrief_CarriesPark pins the park each listed entry stands under and the entry carrying it.
++// A member of a parked project stands under its park, a front task included.
++func TestListTasksBrief_CarriesPark(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	b, _ := newParkBoard(t, "")
++
++	briefs, err := b.ListTasksBrief(nil)
++	if err != nil {
++		t.Fatalf("ListTasksBrief() error = %v; want nil", err)
++	}
++
++	type park struct{ reason, by string }
++	want := map[string]park{
++		"area":      {"waits for a kernel", "area"},
++		"member":    {"waits for a kernel", "area"},
++		"front-fix": {"waits for a kernel", "area"},
++		"solo":      {"needs a probe", "solo"},
++		"plain":     {},
++		"gone":      {"old", "gone"},
++	}
++	for _, brief := range briefs {
++		if got := (park{brief.Parked, brief.ParkedBy}); got != want[brief.Slug] {
++			t.Errorf("park of %s = %+v; want %+v", brief.Slug, got, want[brief.Slug])
++		}
++	}
++	if len(briefs) != len(want) {
++		t.Errorf("ListTasksBrief() listed %d entries; want %d", len(briefs), len(want))
++	}
++}
+diff --git a/internal/boardengine/queue.go b/internal/boardengine/queue.go
+index fcbbf714b..80535ea84 100644
+--- a/internal/boardengine/queue.go
++++ b/internal/boardengine/queue.go
+@@ -85,16 +85,20 @@ func stampReleases(loaded, after []Task, now time.Time) {
+ 		loadedBySlug[task.Slug] = task
+ 	}
+ 	for i := range after {
+-		if !Queued(after[i]) {
+-			continue
+-		}
+ 		before, existed := loadedBySlug[after[i].Slug]
+-		if !existed || before.Kind != KindTask || isDraft(before) || isDone(before) {
++		if releases(before, existed, after[i]) {
+ 			after[i].Released = now
+ 		}
+ 	}
+ }
+ 
++// releases reports whether a write that leaves the entry task releases it.
++// before is the entry loaded held under its slug, and existed reports whether loaded held one.
++// It releases a task it leaves queued from a draft, from done, from no task or from no entry.
++func releases(before Task, existed bool, task Task) bool {
++	return Queued(task) && (!existed || before.Kind != KindTask || isDraft(before) || isDone(before))
++}
++
+ // QueuePlace says where MoveInQueue puts a task in its parent's release queue.
+ type QueuePlace struct {
+ 	// Anchor selects the queued task the moved one goes next to: a slug, a numeric id or a Handle.
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index 6a1aabf38..21908d03b 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -220,6 +220,7 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: "record_body_sha256", Get: func(t Task) any { return t.RecordBodySHA256 }, Set: func(dst *Task, src Task) { dst.RecordBodySHA256 = src.RecordBodySHA256 }},
+ 		{Name: "beam_color", Get: func(t Task) any { return t.BeamColor }, Set: func(dst *Task, src Task) { dst.BeamColor = src.BeamColor }},
+ 		{Name: "released", Get: func(t Task) any { return t.Released }, Set: func(dst *Task, src Task) { dst.Released = src.Released }},
++		{Name: parkedKey, Get: func(t Task) any { return t.Parked }, Set: func(dst *Task, src Task) { dst.Parked = src.Parked }},
+ 		// The outsider mark is sticky: a side that set it wins, since no write clears it.
+ 		{Name: outsiderTextKey, Get: func(t Task) any { return t.OutsiderText }, Set: func(dst *Task, src Task) { dst.OutsiderText = dst.OutsiderText || src.OutsiderText }},
+ 	},
+diff --git a/internal/boardengine/replay_test.go b/internal/boardengine/replay_test.go
+index b306fb5f8..d28469663 100644
+--- a/internal/boardengine/replay_test.go
++++ b/internal/boardengine/replay_test.go
+@@ -115,6 +115,10 @@ func withBeamColor(color string) func(*Task) {
+ 	return func(task *Task) { task.BeamColor = color }
+ }
+ 
++func withParked(reason string) func(*Task) {
++	return func(task *Task) { task.Parked = reason }
++}
++
+ func withAheadOf(slugs ...string) func(*Task) {
+ 	return func(task *Task) { task.AheadOf = slugs }
+ }
+@@ -649,6 +653,19 @@ func TestFabricReplay(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name:        "ParkOnlyTheCommitChangedLandsOnOrigin",
++			base:        oneEntry,
++			origin:      oneEntry,
++			parent:      oneEntry,
++			commit:      []Task{replayEntry("a", withParked("waits for a kernel"))},
++			wantEntries: map[string]string{"a": "a"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if got["a"].Parked != "waits for a kernel" {
++					t.Errorf("parked = %q; want the commit's park", got["a"].Parked)
++				}
++			},
++		},
+ 		{
+ 			name:        "AReleaseStampOnlyTheCommitChangedLandsOnOrigin",
+ 			base:        oneEntry,
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index 37bdfa396..2baa5f06b 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -222,9 +222,9 @@ func removedDoneSlugs(loaded, after []Task) map[string]bool {
+ // Project, Order and Beam are compared, so a held entry takes no membership or beam change.
+ // Front and OnLand are compared as Kind is: they never change after the filing,
+ // and a run-held entry takes no change to them.
+-// RunSettings, Profile, Account, Lane, OwnerMachine, Discussed, RecordBodySHA256 and AheadOf are never compared:
+-// a run settings, profile, account, lane, owner, discussed-flag, record-stamp or plan-ahead change is not a scope change,
+-// so a run-held entry takes it.
++// RunSettings, Profile, Account, Lane, OwnerMachine and Discussed are never compared.
++// Nor are RecordBodySHA256, AheadOf and Parked.
++// A change to any of these fields is no scope change, so a run-held entry takes it.
+ // Unknown is never compared either, since this binary cannot change a kept key.
+ func scopeChanged(before, now Task, removedDone map[string]bool) bool {
+ 	dependsOn := slices.DeleteFunc(slices.Clone(before.DependsOn), func(slug string) bool {
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index 9b03460f9..e1b01841f 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -67,6 +67,11 @@ type BriefTask struct {
+ 	// ParentBeam is the slug of the beam the entry belongs to, RootSubject for the prime;
+ 	// empty when the beam cannot be resolved.
+ 	ParentBeam string `json:"parent_beam,omitempty"`
++	// Parked is the reason of the park the entry stands under, its own or its nearest parked project's;
++	// empty when no park holds it.
++	Parked string `json:"parked,omitempty"`
++	// ParkedBy is the slug of the entry carrying that park, the entry's own slug for its own park; empty for none.
++	ParkedBy string `json:"parked_by,omitempty"`
+ }
+ 
+ // IsDone reports whether the entry is done, the state that sorts it after every open entry.
+@@ -630,8 +635,9 @@ type MergeStatusUpdate struct {
+ // "released" is output only too: a write that releases a task stamps it, and `lym board queue` moves it.
+ // "ahead_of" is output only as well: only SetAheadOf writes it, and an upsert naming it is refused as an unknown field.
+ // "outsider_text" is output only too: an intake import, an intake strand's write and a merge set it.
++// "parked" is accepted, and the write critical section refuses an agent session's change to it.
+ func UpsertPayloadKeys() (required, optional []string) {
+-	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed"}
++	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey}
+ }
+ 
+ // upsertAllowedKeys is the set of field names every upsert path accepts, enforced at the store boundary.
+@@ -927,6 +933,7 @@ func (s *Store) ListTasksBrief(labels []string) []BriefTask {
+ 	parentOf := parentOfOrPrime(s.parentOf)
+ 	dependencies := NewDependencies(s.tasks)
+ 	queue := QueuePositions(s.tasks)
++	parks := NewParks(s.tasks)
+ 	result := make([]BriefTask, 0, len(s.tasks))
+ 	for _, t := range ordered {
+ 		if !hasAllLabels(t, labels) {
+@@ -973,6 +980,7 @@ func (s *Store) ListTasksBrief(labels []string) []BriefTask {
+ 			OwnerMachine: owner,
+ 			ParentBeam:   parentBeam,
+ 		}
++		brief.Parked, brief.ParkedBy = parks.Of(t.Slug)
+ 		result = append(result, brief)
+ 	}
+ 	return result
+@@ -1210,115 +1218,13 @@ func (s *Store) UpsertTasksBatch(tasks []map[string]any) error {
+ 	return nil
+ }
+ 
+-// anyOutsiderText reports whether an entry the store holds under one of slugs carries the outsider mark.
+-func (s *Store) anyOutsiderText(slugs []string) bool {
+-	for _, t := range s.tasks {
+-		if t.OutsiderText && slices.Contains(slugs, t.Slug) {
+-			return true
+-		}
+-	}
+-	return false
+-}
+-
+-// carriedIssues returns own followed by the issues of each removeSlugs entry, in removeSlugs order.
+-// A number already present is not added again,
+-// and a slug that matches nothing adds nothing.
+-func (s *Store) carriedIssues(own []int, removeSlugs []string) []int {
+-	carried := slices.Clone(own)
+-	for _, slug := range removeSlugs {
+-		for _, t := range s.tasks {
+-			if t.Slug != slug {
+-				continue
+-			}
+-			for _, n := range t.Issues {
+-				if !slices.Contains(carried, n) {
+-					carried = append(carried, n)
+-				}
+-			}
+-		}
+-	}
+-	return carried
+-}
+-
+-// oldestCreated returns the earliest known creation time among own and the removeSlugs entries, zero when none is known.
+-func (s *Store) oldestCreated(own time.Time, removeSlugs []string) time.Time {
+-	oldest := own
+-	for _, t := range s.tasks {
+-		if !slices.Contains(removeSlugs, t.Slug) || t.Created.IsZero() {
+-			continue
+-		}
+-		if oldest.IsZero() || t.Created.Before(oldest) {
+-			oldest = t.Created
+-		}
+-	}
+-	return oldest
+-}
+-
+-// firstRemovedProject returns the project of the first entry in removeSlugs that the store holds.
+-// It returns "" when that entry names no project, or when the store holds none of them.
+-func (s *Store) firstRemovedProject(removeSlugs []string) string {
+-	for _, slug := range removeSlugs {
+-		if removed, held := s.GetTask(slug); held {
+-			return removed.Project
+-		}
+-	}
+-	return ""
+-}
+-
+-// checkRemovedProjectsUnnamed refuses a merge that removes a project while a surviving entry still names it in project.
+-// The upserted entry counts as surviving under its own slug,
+-// and the error lists the entries that still name the project.
+-func (s *Store) checkRemovedProjectsUnnamed(projected []Task, incoming Task, removeSlugs []string) error {
+-	for _, slug := range removeSlugs {
+-		removed, held := s.GetTask(slug)
+-		if !held || removed.Kind != KindProject || slug == incoming.Slug {
+-			continue
+-		}
+-		var members []string
+-		for _, t := range projected {
+-			if t.Slug != incoming.Slug && t.Project == slug {
+-				members = append(members, t.Slug)
+-			}
+-		}
+-		if incoming.Project == slug {
+-			members = append(members, incoming.Slug)
+-		}
+-		if len(members) > 0 {
+-			return fmt.Errorf("cannot remove project %q: %s still name it in project: move them to another project, or drop their project, with `lym board upsert` first", slug, strings.Join(members, ", "))
+-		}
+-	}
+-	return nil
+-}
+-
+-// mergeOrders rewrites each order naming a removed slug to name into once, in place of the first removed slug.
+-// An upserted slug that also appears in removeSlugs is not removed, so an order naming it keeps it.
+-func (s *Store) mergeOrders(removeSlugs []string, into string) {
+-	removed := slices.DeleteFunc(slices.Clone(removeSlugs), func(slug string) bool { return slug == into })
+-	for i := range s.tasks {
+-		if !slices.ContainsFunc(s.tasks[i].Order, func(slug string) bool { return slices.Contains(removed, slug) }) {
+-			continue
+-		}
+-		placed := slices.Contains(s.tasks[i].Order, into)
+-		var order []string
+-		for _, slug := range s.tasks[i].Order {
+-			switch {
+-			case !slices.Contains(removed, slug):
+-				order = append(order, slug)
+-			case !placed:
+-				order = append(order, into)
+-				placed = true
+-			}
+-		}
+-		s.tasks[i].Order = order
+-	}
+-}
+-
+ // MergeTasks removes the removeSlugs entries, upserts one entry, and optionally sets a status.
+ // The upserted entry's issues are its own, then those of each removed entry; a merge never loses a recorded issue.
+ // Its creation time is the oldest known among the upserted and removed entries.
+ // An upserted entry with no project of its own takes the project of the first removed entry the store holds.
+ // Every order that names a removed slug names the upserted slug once, in its place.
+ // A merge that removes a project another surviving entry names in project is refused.
++// A removed entry the merge upserts again keeps its park unless the upsert names parked.
+ // A nil setStatus skips the status update.
+ // If setStatus targets a missing task, MergeTasks returns an error after it has changed the store in memory,
+ // so the caller must not save the store.
+@@ -1409,6 +1315,9 @@ func (s *Store) MergeTasks(removeSlugs []string, upsert map[string]any, setStatu
+ 	removedEntry, upsertedAgain := s.GetTask(slugStr)
+ 	keepDiscussed := upsertedAgain && removedEntry.Discussed && slices.Contains(removeSlugs, slugStr)
+ 	outsider := s.anyOutsiderText(append([]string{slugStr}, removeSlugs...))
++	if _, named := upsert[parkedKey]; !named && upsertedAgain && removedEntry.Parked != "" && slices.Contains(removeSlugs, slugStr) {
++		upsert[parkedKey] = removedEntry.Parked
++	}
+ 
+ 	for _, slug := range removeSlugs {
+ 		s.removeEntry(slug, slug != slugStr)
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index 9ee53bc47..0ca887377 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -89,6 +89,10 @@ type Task struct {
+ 	// Only an intake import, an intake strand's write and a merge set it; no write clears it,
+ 	// and a payload naming it is refused as an unknown field.
+ 	OutsiderText bool `json:"outsider_text,omitempty"`
++	// Parked is the operator's reason for parking the entry, empty when it is not parked.
++	// No write releases a parked task or a task of a parked project, and no run of one starts;
++	// only the operator sets or clears it.
++	Parked string `json:"parked,omitempty"`
+ 
+ 	// Unknown holds the decoded entry's keys this binary does not know, each with its raw JSON value, nil when there are none.
+ 	// Encoding writes them back after the known fields in key order, and no step decodes a value into a Go type.
+@@ -334,6 +338,7 @@ func CheckAccount(value string) error {
+ // normalizeTask puts t into its stored form, or refuses it when its fields do not fit its kind.
+ // A normal priority and empty run settings are stored as the empty value,
+ // and the dates are stored in whole UTC seconds.
++// A park's reason is stored trimmed.
+ // The owner and beam color are cleared unless t is a beam project.
+ // An entry with no run status holds no ahead_of.
+ // Only a project carries order, beam or lane, and a task's recipe is never the project recipe.
+@@ -352,6 +357,7 @@ func normalizeTask(t *Task) error {
+ 	if len(t.RunSettings) == 0 {
+ 		t.RunSettings = nil
+ 	}
++	t.Parked = strings.TrimSpace(t.Parked)
+ 	if t.Kind != KindProject || !t.Beam {
+ 		t.OwnerMachine = ""
+ 		t.BeamColor = ""
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index a230ca37a..de7e704a4 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -92,7 +92,8 @@
+ //     The third failure in a row with one error text posts one notice to the nearest live orch.
+ //   - A task waits on the board as `draft` until released, and dobby starts it from an empty status.
+ //     A task starts only when its dependencies are done or it starts ahead of them, its parent is this dobby's worktree,
+-//     no other machine owns it, no refusal awaits every start of its slug and no pause covers the hub or the slug.
++//     no other machine owns it, no refusal awaits every start of its slug, no pause covers the hub or the slug,
++//     and no park holds it: neither its own nor that of a project it belongs to.
+ //     Starts stop while `beam.max_runs` runs the dobby drives are in flight; `beam.max_runs: 0` starts nothing.
+ //   - Starts also stop while the runs in flight on this machine across the hub fill `beam.hub_max_runs`,
+ //     whose value only the prime's config stack decides; `beam.hub_max_runs: 0` starts nothing in any worktree.
+@@ -562,7 +563,7 @@
+ //     A listing that holds an issue written wholly by the hub's own token starts the intake agent over those alone.
+ //     No listing goes while an agent's record stands, and a listing error is retried at the next interval.
+ //     An issue an agent reported failed is left out until a listing no longer shows it open.
+-//   - A bug note is an open note labelled bug, no Sketch and not marked `outsider_text`,
++//   - A bug note is an open note labelled bug, no Sketch, not marked `outsider_text` and under no park,
+ //     whose `beam.autonomy` resolves to full over its board chain.
+ //     State.Triage keeps the seen and held sets, the first triage's stamp, the full-since and full-left times,
+ //     and every tick's start, end, bug notes and prime level.
+diff --git a/internal/dobbyengine/intake_test.go b/internal/dobbyengine/intake_test.go
+index cbb5f0318..5bb1e1077 100644
+--- a/internal/dobbyengine/intake_test.go
++++ b/internal/dobbyengine/intake_test.go
+@@ -191,7 +191,7 @@ var intakeStart = time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
+ // A report ending done yields one intake line and a triage line listing the new bug note;
+ // the intake line names what the report's lines say, and a failed issue stays out of later listings.
+ // A line that fails to post leaves the record standing and is posted again on the next tick.
+-// A note held at the first triage, a marked note and a note whose chain is below full are never listed,
++// A note held at the first triage, a marked note, a parked note and a note whose chain is below full are never listed,
+ // and a held note never comes due.
+ // A note past beam.triage_wait_h is listed due once.
+ func TestIntakeStep_UnderFull(t *testing.T) {
+@@ -218,7 +218,9 @@ func TestIntakeStep_UnderFull(t *testing.T) {
+ 	marked.OutsiderText = true
+ 	below := bugNoteAt("below-note", "B4", intakeStart.Add(50*time.Second))
+ 	below.Level = AutonomyOn
+-	h.notes = append(h.notes, bugNoteAt("new-bug", "B2", intakeStart.Add(30*time.Second)), marked, below)
++	parked := bugNoteAt("parked-note", "B5", intakeStart.Add(55*time.Second))
++	parked.Parked = true
++	h.notes = append(h.notes, bugNoteAt("new-bug", "B2", intakeStart.Add(30*time.Second)), marked, below, parked)
+ 	h.issues = []intakeagent.ListedIssue{{Number: 2, Untrusted: true}}
+ 
+ 	h.failPosts = 1
+@@ -243,7 +245,7 @@ func TestIntakeStep_UnderFull(t *testing.T) {
+ 	if len(triage) != 1 || !strings.Contains(triage[0].line, "B2 `new-bug` (board)") || !strings.HasSuffix(triage[0].line, "new") || triage[0].level != AutonomyFull {
+ 		t.Fatalf("triage lines = %+v; want one listing new-bug as new, stamped full", triage)
+ 	}
+-	for _, slug := range []string{"old-note", "marked-note", "below-note"} {
++	for _, slug := range []string{"old-note", "marked-note", "below-note", "parked-note"} {
+ 		if strings.Contains(triage[0].line, slug) {
+ 			t.Errorf("triage line %q lists %s; want it left out", triage[0].line, slug)
+ 		}
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index d1e3d29eb..34721dffc 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -52,6 +52,9 @@ type TaskView struct {
+ 	// HeldBy names the machine of the adopt hold that holds the task, empty when none does; read for released tasks.
+ 	// A hold holds every queued task but the fix task of an adopt-fix hold.
+ 	HeldBy string
++	// Parked is the operator's reason for the park the task stands under, its own or its project's;
++	// empty when none holds it, and read for released tasks.
++	Parked string
+ 	// Front reports whether the entry is a front task, filed ahead of its worktree's other starts; read for every entry.
+ 	Front bool
+ 	// Project is the slug of the beam project the entry belongs to, empty for the prime's own; read for every entry.
+@@ -85,9 +88,9 @@ func released(task TaskView, here string) bool {
+ 
+ // heldByEntry reports whether a released task is held.
+ // A task is held while its pending dependencies hold it, another machine owns it, or a refusal awaits its slug's starts.
+-// A pause entry covering the hub or the slug holds it too, and so does an adopt hold on any machine.
++// A pause entry covering the hub or the slug holds it too, and so do an adopt hold on any machine and a park.
+ func heldByEntry(task TaskView, covered bool) bool {
+-	return dependenciesHold(task) || task.OwnedElsewhere || task.StartRefusal != "" || task.HeldBy != "" || covered
++	return dependenciesHold(task) || task.OwnedElsewhere || task.StartRefusal != "" || task.HeldBy != "" || task.Parked != "" || covered
+ }
+ 
+ // dependenciesHold reports whether task's pending dependencies hold its start:
+diff --git a/internal/dobbyengine/starts_test.go b/internal/dobbyengine/starts_test.go
+index 256e1cdc5..de76c07b1 100644
+--- a/internal/dobbyengine/starts_test.go
++++ b/internal/dobbyengine/starts_test.go
+@@ -39,6 +39,7 @@ func TestReadyToStart(t *testing.T) {
+ 		{"OwnedElsewhereDoesNotStart", func(task *TaskView) { task.OwnedElsewhere = true }, false, false},
+ 		{"AStartRefusalDoesNotStart", func(task *TaskView) { task.StartRefusal = "already completed" }, false, false},
+ 		{"AnAdoptHoldDoesNotStart", func(task *TaskView) { task.HeldBy = "oslo" }, false, false},
++		{"AParkDoesNotStart", func(task *TaskView) { task.Parked = "waits for a kernel" }, false, false},
+ 		{"AnotherBeamsTaskDoesNotStart", func(task *TaskView) { task.Parent = "other-beam" }, false, false},
+ 		{"AProjectDoesNotStart", func(task *TaskView) { task.Kind = "project" }, false, false},
+ 	}
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+index 21662d72b..8fe4cd76b 100644
+--- a/internal/dobbyengine/triage.go
++++ b/internal/dobbyengine/triage.go
+@@ -36,15 +36,17 @@ type NoteView struct {
+ 	// Sketch reports whether the note is a Sketch, and OutsiderText whether it holds text an outsider wrote.
+ 	Sketch       bool
+ 	OutsiderText bool
++	// Parked reports whether the note stands under a park, its own or its project's.
++	Parked bool
+ 	// Level is the beam.autonomy the note's board chain resolves to.
+ 	Level AutonomyLevel
+ 	// LevelUnread reports that the note's chain did not read, so Level says nothing about it.
+ 	LevelUnread bool
+ }
+ 
+-// bugNote reports whether the triage lists note: no Sketch, no outsider's text, and a chain at full autonomy.
++// bugNote reports whether the triage lists note: no Sketch, no outsider's text, no park, and a chain at full autonomy.
+ func (note NoteView) bugNote() bool {
+-	return !note.Sketch && !note.OutsiderText && note.Level == AutonomyFull
++	return !note.Sketch && !note.OutsiderText && !note.Parked && note.Level == AutonomyFull
+ }
+ 
+ // bugNoteSlugs returns the slugs of the bug notes among notes.
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index f3a596c1f..a3e86fcd1 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -29,6 +29,9 @@ Every entry carries a `kind`:
+   the slug of the nearest beam above it, `root` when the prime is its parent.
+   `lym board list --text` shows the prime as the root project's `P0` row.
+   A released task also carries `queue`, its place in its parent's release queue.
++`lym board list` also carries `parked`, the reason of the park an entry stands under, its own or its nearest parked project's,
++and `parked_by`, the entry carrying that park.
++Only the operator sets or lifts `parked` with `lym board upsert`.
+ 
+ A new entry without `kind` lands as a note, so claimable work must pass `kind: "task"`.
+ A note stays as written until the operator decides to build it;
+@@ -173,6 +176,7 @@ lym board find --label bug retry
+ List every entry and fetch one in full.
+ `--text` prints one line per entry, opening with its handle and showing its age and time since its last revision.
+ A released task's line also shows `q<n>`, its place in its release queue.
++A line ends with `parked: <reason>` for an entry's own park and `parked by <project>` for its project's.
+ `--text` also shows each entry's project as `project <slug>`, left out when no listed entry has one.
+ `--project <slug>` keeps only that project's members, open and done; `--project root` keeps the entries under no project, or whose project names no project on the board.
+ `get` on a project carries `members`, the open ones apart from the done ones.
