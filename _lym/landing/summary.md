@@ -1,55 +1,44 @@
-# Farm installs .NET's system libraries; report names a farm run's error
+# Farm installs the system libraries .NET loads
 
-A .NET distribution sent to a farm started and then failed one step later:
-`Failed to load .../libcoreclr.so, error: libunwind-x86_64.so.8: cannot open shared object file`.
-The farm installed only the OS packages `gate.farm.packages` names, and none of the system libraries the .NET runtime loads.
-The tier's calls ended with exit 137 and no test run,
-and the gate's failure report said only "no failing test or error line was read from its output; its log holds the cause".
+A farm provisioned for a .NET hub now installs `libunwind8` and `libicu-dev` beside `gate.farm.packages`.
+Without `libunwind8`, `dotnet` starts and then fails to load `libcoreclr.so` (`libunwind-x86_64.so.8: cannot open shared object file`).
+The farm's tier calls then ended with exit 137 and no test run.
+ICU is the other library the runtime loads, for its globalization, so the farm installs it too.
+
+A farm tier run that read no test now names the last error line of its log in the failure report.
+Before, the report read "no failing test or error line was read from its output" although the log held the cause.
 
 ## What changes
 
-**The farm installs the libraries the .NET runtime loads.**
-The farm side's language seam (`internal/farmserve/language.go`) gains `systemPackages`,
-the OS packages of the libraries a language's toolchain loads at run time.
-Go names none; .NET names `libunwind8` and `libicu-dev`.
-`provisionPackages` adds them to the packages a caller's Provision names, once each,
-and the provision installs whatever of that list the farm lacks, as it already did for the named packages.
-The same list is what the next Hello reports on.
-
-**The failure report names a silent farm run's last error line.**
-`tierFailedRun` in `internal/gatecli/failurereport.go` now reads the run's log when a farm run read no test
-and has no failure, cause or output line for the report.
-It lists the log's last line that holds the word `error` as the run's output, under the existing `its output:` line,
-in place of the bare pointer to the log.
-A VSTest counter keeps no unparsed output, so before this change such a .NET run had nothing to show.
-
-Docs: the `farmserve` and `gatecli` package docs, `docs/gate-farm.md` (whose advice to name ICU in `gate.farm.packages` is replaced) and `docs/overview.md`.
+- `internal/farmserve`: the `language` interface gains `systemPackages()`.
+  The .NET language returns `libunwind8` and `libicu-dev`; the Go language returns none.
+- `provisionPackages` joins the packages the caller names with its language's own, without duplicates.
+  `machine.provision` installs from that list, and the connection remembers it, so the next Hello reports on it too.
+- `internal/gatecli`: for a farm run with no discovered test, no read failure and no unparsed output line,
+  `tierFailedRun` lists the log's last line stating an error.
+  A line states one as `error:`, `error <code>:` or a host's `fatal error`; a count line such as `1 Error(s)` does not.
+- The docs (`docs/gate-farm.md`, `docs/overview.md`, the `farmserve`, `farmwire` and `gatecli` package docs)
+  describe the language's packages and the log line.
+  `docs/research` records the live trial that found the failure.
 
 ## Design decisions
 
-- **ICU comes in through `libicu-dev`.**
-  The ICU library's own package carries ICU's version in its name (`libicu74`, `libicu78`), which differs per Debian and Ubuntu release.
-  `libicu-dev` has the same name on every release and depends on that release's library.
-  It costs a one-time install of the headers and `icu-devtools` on the farm,
-  against a resolver that would ask `apt-cache` for the release's name.
-- **Only the unwinder and ICU are named.**
-  The distribution's other runtime dependencies (OpenSSL, zlib, Brotli, libstdc++, Kerberos) come with the git, gcc and curl a farm already holds.
-  LTTng is loaded only when present.
-- **The error line is added for farm runs only**, as the requirement asks.
-  A local run's log sits on the caller's machine and the report already points at it.
-  Placing the line under `its output:` keeps the report's parsers reading no failure name from it, whatever the line ends with.
+- The packages are a property of the language, not new `gate.farm.packages` defaults,
+  so a hub's own package list stays what the hub names and a Go farm installs nothing more.
+- `libicu-dev` stands in for the ICU library itself,
+  whose package name carries the release's ICU version, such as `libicu74` on Ubuntu 24.04, and so differs per release.
+  The development package has the same name on every Debian and Ubuntu release and depends on the matching library.
+  `docs/gate-farm.md` no longer tells a hub to name its ICU package in `gate.farm.packages`.
+- The last error line is read only for a farm run that read no test and has nothing else to list,
+  so a run with failures or output lines reports as before.
 
-## Tests
+## To check by hand
 
-- `TestProvisionPackages` (`internal/farmserve/provision_test.go`) pins the list for a Go caller, a .NET caller, a .NET caller that names `libunwind8` itself, and a caller of no language.
-- `TestTierFailedRun_AFarmRunThatReadNoTestListsItsLogsLastErrorLine` (`internal/gatecli/failurereport_test.go`) uses the load error seen on the farm,
-  and checks that a local run, a farm run that read a test, one with a cause and one with no error line list nothing new.
+- The `apt_integration_linux_test.go` integration test installs packages with `apt-get`; it was not run here.
+  Run it on a Debian or Ubuntu machine that permits the install.
+- Provision a farm for a .NET hub that lacks `libunwind8` and run a tier on it, to confirm `dotnet` starts.
 
 ## Merge danger
 
 **Door:** two-way
 **Blast radius:** farm
-
-A wrong package name fails the provision of every .NET caller of a farm, so that farm takes no .NET run until it is fixed;
-Go callers are not affected.
-Packages already installed on a farm stay after a revert, which harms nothing.
