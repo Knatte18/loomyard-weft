@@ -1,0 +1,16 @@
+{
+  "slug": "farm-skip-selftest-fallback",
+  "handle": "T1",
+  "title": "A deliberate skip in a self-test sends every farm tier2 run back to Neve",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9b1a9c2baeae04e8232e60f24a4c3126a273264b",
+  "landing_time": "2026-12-04T12:51:54Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
