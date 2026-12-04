@@ -1,6 +1,6 @@
 # A run can require a whole tier2 farm run that no run agent is allowed to make
 
-`run-agent-whole-tmux-tier-proof` · Task · bug, gate, farm, loom, burler · running · Code-Burler-Review
+`run-agent-whole-tmux-tier-proof` · Task · bug, gate, farm, loom, burler · running · Code-Burler-Fix
 
 Imported from [issue #392](https://github.com/Knatte18/loomyard/issues/392).
 
