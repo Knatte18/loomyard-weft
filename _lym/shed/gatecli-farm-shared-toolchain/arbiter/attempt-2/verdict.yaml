@@ -1,0 +1,29 @@
+verdict: hand-on
+reason: |-
+  The escalation's cause is `decision` at round 2, at or past the perch's hard cap, so the segment can only be accepted.
+  Its only decision finding is F1 (MEDIUM, carries round 1's F2, ledger key shared-build-store-not-built, class decision, tagged design-wrong).
+  The board entry's Idea asks the farm servers of one test binary to "share one toolchain and build store, made once per binary".
+  The diff shares only the toolchain parent.
+  The Go build and module caches stay in each server's tmpfs RAM root, so every own-farm server still pays the cold build.
+  Neither the board entry nor the decision record settles this narrowing.
+  The record holds only the two parent measurement entries, the support log shows no interview, and the board holds no note for a shared build store.
+  At round 1 the parent ran a bare continue (round-1-circling-decision.md: continue, settled false), with no --in-scope and no board note, so F2 is still unruled.
+  The finding is not wrong, since the entry names the build store, and the code in place does not answer it.
+  Accepting would cut a goal the board entry states, which only the parent can rule on, so I ran no verb.
+  Everything else is clean.
+  Round 1's BLOCKING flag finding and the F3 and F4 lock findings are resolved in the round-2 ledger, and the judge's verdict is CONVERGED.
+  The brief names no refusal, the live gate is not red, every input reads, and no BLOCKING ledger entry is open.
+  So once the parent rules, the accept verb has nothing under `full` to refuse.
+  No arbiter commit was made.
+verbs: []
+question: |-
+  Round 2 of Code-Review is at the hard cap, and its one open finding is the shared build store (round 1's F2, now F1).
+  The board entry asks the farm servers of one test binary to share "one toolchain and build store", but the change shares only the toolchain parent.
+  The Go build and module caches stay per server, because each server's RAM root is a tmpfs in its own mount namespace.
+  The change description says sharing them would need a server mode that mounts no tmpfs, so test servers would run unlike production ones.
+  At round 1 you continued without ruling on this, and no board note records it.
+  Only accept is open now. Which way do you rule?
+  (a) Accept the narrowing: file the shared build store as a board note for a new task with `lym board upsert` (kind note), then run `lym loom circling accept gatecli-farm-shared-toolchain` and `lym loom resume`.
+  Nothing else holds the accept: no BLOCKING entry is open, and the gate is green.
+  (b) Hold the task to the entry's full goal: leave the run awaiting and take the build-store design (a tmpfs-free test server mode, or another way to share the caches) to the operator, since this segment cannot run another round.
+  No arbiter commit was made.
