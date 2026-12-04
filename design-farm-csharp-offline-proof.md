@@ -1,6 +1,6 @@
 # A tier2 farm run on lym-csharp restores offline and passes
 
-`farm-csharp-offline-proof` · Note · enhancement, farm, dotnet
+`farm-csharp-offline-proof` · Task · enhancement, farm, dotnet
 
 ## Seen (2026-12-04, farm-nuget-test-restore Code-Bouncer round 1, F3)
 

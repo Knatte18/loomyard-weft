@@ -1,6 +1,6 @@
 # Missing-program skips of an upkeep farm pass end when the farm carries the program
 
-`upkeep-farm-skip-end` · Note · enhancement, gate, farm
+`upkeep-farm-skip-end` · Task · enhancement, gate, farm · starting · Worktree-Create
 
 ## Seen (2026-12-04, upkeep-on-farm Code-Bouncer round 1, F1 and F4)
 
