@@ -1,14 +1,13 @@
 {
   "current_producer": "Discussion-Bouncer",
-  "state": "awaiting",
-  "error": "bouncer Discussion-Bouncer: round 1 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/autonomy-levels-rules/_lym/reviews/discussion/round-1-escalation.md; record the answer with `lym loom decision add autonomy-levels-rules`, then decide with `lym loom circling accept autonomy-levels-rules` or `lym loom circling continue autonomy-levels-rules`, then run `lym loom resume` in the task worktree to resume",
-  "parent_notice": "Review segment of task `autonomy-levels-rules` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/autonomy-levels-rules/_lym/reviews/discussion/round-1-escalation.md` with a one-shot fork. Way forward: record each answer with \"lym loom decision add autonomy-levels-rules --by parent\", one entry per answered finding, then decide with \"lym loom circling accept autonomy-levels-rules\" or \"lym loom circling continue autonomy-levels-rules\".",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Discussion-Bouncer",
     "last": "Discussion-Bouncer → awaiting",
-    "wait": "bouncer Discussion-Bouncer: round 1 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/autonomy-levels-rules/_lym/reviews/discussion/round-1-escalation.md; record the answer with `lym loom decision add autonomy-levels-rules`, then decide with `lym loom circling accept autonomy-levels-rules` or `lym loom circling continue autonomy-levels-rules`, then run `lym loom resume` in the task worktree to resume"
+    "wait": ""
   },
   "history": [
     {

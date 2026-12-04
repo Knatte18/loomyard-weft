@@ -1,0 +1,15 @@
+{
+  "verdict": "resume",
+  "reason": "Review escalation with cause decision at round 1, refusal none. The board entry answers both decision findings. F12: the entry's Idea gives halts \"the orch settles halts and run-level calls\", so the run-level design calls stay with the orch at halts. F13: point 2 of the entry says full \"builds every buildable note itself, never stopping to ask\", so at full the orch makes a motif task from a note that needs a Discussion, and projects and profile wide stay with the operator. I recorded both answers as arbiter decisions. Accept is closed because BLOCKING findings F1, F2 and F3 are still open in the ledger and the run is at full. Their fixes are in the record but nobody has reviewed them yet. The round is below the hard cap, so I continued with F12 and F13 ruled in scope, and round 2's fixer applies the two decisions to D3, Open risks and Rejected alternatives.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add autonomy-levels-rules --by arbiter --from .scratch/arbiter-decisions.json",
+    "lym loom circling continue autonomy-levels-rules --in-scope F12 --in-scope F13 --why \"Arbiter recorded answers to decision findings F12 and F13 from the board entry; three BLOCKING findings are open, so under full the round continues\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/autonomy-levels-rules/_lym/shed/autonomy-levels-rules/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/autonomy-levels-rules/_lym/shed/autonomy-levels-rules/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step autonomy-levels-rules --until-stop --arbiter-attempt 1"
+}
