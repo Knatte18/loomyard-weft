@@ -1,0 +1,17 @@
+{
+  "slug": "no-record-later-notes",
+  "handle": "T11",
+  "title": "Agents file no notes asking to record a case later",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "818b14c0258ee88e1c1403f3a2cddf0d5b9caa95",
+  "landing_time": "2026-12-04T07:51:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
