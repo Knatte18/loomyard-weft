@@ -1,0 +1,17 @@
+{
+  "slug": "landing-farm-preverify",
+  "handle": "T21",
+  "title": "Waiting runs pre-verify their landing on the farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ee66c5e788a9613ea61913506895e5e5ccae2e01",
+  "landing_time": "2026-12-04T10:29:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
