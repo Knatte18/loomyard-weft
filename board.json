@@ -368,7 +368,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, farm-shared-build-tier Code-Bouncer round 1, F3)\n\nEvery farm run of a `shared_build` tier runs the whole hub build first, a budget re-run on the farm included (`internal/gatecli/farmroute.go`).\nThe farm keeps no build output between runs, so a gate call that sends two such tiers to the farm builds twice there.\n\n## Idea\n\nKeep the shared build on the farm across the runs of one gate call, so the farm builds once per call and later runs reuse it.\nShow it with a call that sends two `shared_build` tiers to the farm and builds once.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-04T09:26:05Z",
       "revised": "2026-12-04T09:26:05Z",
       "released": "2026-12-04T09:26:07Z",
