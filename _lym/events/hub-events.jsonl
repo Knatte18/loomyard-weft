@@ -687,3 +687,4 @@
 {"time":"2026-12-04T10:36:44.70485194Z","id":"394ac52f1d050a49","machine":"neve","actor":"ly:DOBBY","slug":"farm-test-apt-lock-denied","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T10:37:06.869302249Z","id":"4e9f85aeb20117e0","machine":"neve","actor":"operator","kind":"board-write","what":"changed T7 farm-test-apt-lock-denied: depends_on; removed T1 gatecli-farm-tests-cost","why":""}
 {"time":"2026-12-04T10:37:21.831839652Z","id":"bc624981374ed94d","machine":"neve","actor":"ly:DOBBY","slug":"gatecli-farm-tests-cost","kind":"landing","what":"gatecli-farm-tests-cost: landed as efed314ed1fa","why":""}
+{"time":"2026-12-04T10:38:41.311845306Z","id":"a3077326ead7786a","machine":"neve","actor":"ly:board-tidy","handle":"E1","slug":"area-scope-recordings","kind":"board-write","what":"changed E1 area-scope-recordings: body","why":""}
