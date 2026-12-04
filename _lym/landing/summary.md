@@ -1,44 +1,42 @@
 # Agents file no notes asking to record a case later
 
-Agents kept filing notes that ask to replace a rebuilt or hand-made stand-in with a real recording "the next time" a live session shows the case.
+Agents kept filing notes that ask to replace a rebuilt or hand-made stand-in with a real recording the next time a live session shows the case.
 Such a note waits on chance, and the recording it asks for goes stale with the next version of the outside thing.
-This change states the rule in the stand-ins pattern and puts it in every prompt and policy that tells an agent to file notes or issues.
+This change states the opposite rule where agents read it:
+a stand-in rebuilt because no real recording was at hand stays as it is, marked as rebuilt with its source,
+and the contract test of its kind, which can record it again from a live session, is what replaces it.
 
 ## What changes
 
-- **`pattern/PATTERN-test-stand-ins.md`**, The LLM session: a recording rebuilt because no real one was at hand,
-  such as events rebuilt from a transcript, stays as it is, marked as rebuilt beside its source.
-  Its kind's `tier3` contract test is what replaces it, and no note asks for a recording later.
-  The `PATTERN.md` entry carries the same clause.
-- **New stencil `contracts/stencils/loom/loom-fragment-no-record-later.md`**:
-  never file a note or issue whose work is to record a case from a live session, or to replace a rebuilt stand-in with a recording.
-  It is registered in `contracts/stencils/stencils.go` and pinned marker-free in `markers_test.go`.
-- **Prompts that include it**: the darn writer, Plan-Write, the Discussion-Write chair, the sampler,
-  the board-tidy agent and the friction reflection agent.
-- **`internal/heddleengine/board-policy.md`**, Notes: the same rule for the sessions that keep the board,
-  which read the board policy rather than a stencil.
-- **`internal/dobbyengine/tidy.go` and `internal/frictionengine/spec.go`** read their stencils through `stencilstore.ReadForEngine`
-  in place of `stencilstore.Read`, so the fragment's plain include is written in place.
-  Neither stencil has an engine block, so the rest of each rendered prompt is unchanged.
+- `PATTERN-test-stand-ins` and its `PATTERN.md` index line carry the rule.
+  The background doc adds a bullet to the recording discipline, and the index line gets a clause.
+- A new fragment, `contracts/stencils/loom/loom-fragment-no-record-later.md`, states the rule for agents:
+  never file a note or an issue whose work is to record a case from a live session or to replace a rebuilt stand-in with a recording.
+  It is embedded as `LoomFragmentNoRecordLater` and registered in `stencils.go`, with a row in `markers_test.go`.
+- The brief templates that tell an agent to file notes include the fragment:
+  the darn writer, the plan, the discussion chair, the sampler agent, the Friction-Reflect agent and the board-tidy agent.
+  The fixer and implementer friction directives (`friction-directive-review-fix.md`, `friction-directive-implementer.md`) are unchanged:
+  they ask for a friction note only when something went wrong, which is not follow-up work, so the rule has no case there.
+  Reviewers should confirm that reading.
+- `internal/heddleengine/board-policy.md` carries the same rule as a bullet in its note policy, in its own words, since that text is not a stencil.
 
 ## Design decisions
 
-- **One fragment for the spawned prompts, one bullet in the board policy.**
-  The rule is stated once for the prompts and referenced elsewhere.
-  Every stencil gets it through the one fragment;
-  the board policy is a separate channel that the coordinating and board sessions read in place of stencils, so it carries its own bullet.
-- **The Discussion-Write chair includes the fragment, not `loom-template-discussion`.**
-  The interview prompt is itself a block the chair includes, and a block's own plain includes are not read.
-- **Prompts left out.**
-  The cold fixers, the landing describe writer and the retro agent are told to file no notes, so they carry nothing.
-  Raddle tells the operator what to file by hand, and harden hands its follow-ups to the session that spawned it, which reads the board policy.
-  The intake agent turns issues into notes but files none of its own content, and the reflection agent, which files the issues, now carries the rule.
+- The rule is written once, in the fragment, and each brief includes it by name rather than restating it.
+  The pattern doc and the note policy state it separately because neither goes through the stencil store.
+- The board-tidy and Friction-Reflect prompts are now read through `stencilstore.ReadForEngine` instead of `stencilstore.Read`
+  (`internal/dobbyengine/tidy.go`, `internal/frictionengine/spec.go`).
+  `ReadForEngine` writes a stencil's included fragment in place, which these two templates now need.
+  The header comments of both templates and the doc comment in `spec.go` name the reader the code uses.
+- The discussion chair template includes the fragment at its top level, not inside the block it renders,
+  because a block's own plain includes are not read; its header comment says so.
 
 ## To check by hand
 
-- Render a darn writer prompt, a board-tidy prompt and a reflection prompt and confirm the `## Notes that wait on a live session` section appears once.
+- Render the Friction-Reflect and board-tidy prompts for each engine and confirm the fragment text appears once in each.
+- Confirm the discussion chair prompt shows the fragment once, after the interview prompt and seat directive.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** stencils
+**Blast radius:** prompts
