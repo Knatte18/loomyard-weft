@@ -1,6 +1,26 @@
 round: 1
-fan: ""
-fix_fan: ""
+fan: review-discussion
+fix_fan: fix-discussion
+fans_recorded: true
+lenses:
+    - interactions
+    - existing-paths
+    - bound-breaker
+    - walkthrough
+review:
+    engine: claude
+    model: opus
+    effort: medium
+    start: 2026-12-04T07:48:54Z
+    end: 2026-12-04T08:54:48.763447259+01:00
+    wall_seconds: 354.763447259
+    tokens_known: true
+    fresh_tokens: 370501
+    cache_read_tokens: 3451089
+    forks: 4
+    fork_fresh_tokens: 181816
+    fork_cache_read_tokens: 2079391
+    fork_fresh_share: 0.49073011948685696
 seed:
     - engine: claude
       model: sonnet
@@ -11,3 +31,4 @@ seed:
       tokens_known: true
       fresh_tokens: 28776
       cache_read_tokens: 118047
+attempt: "1"
