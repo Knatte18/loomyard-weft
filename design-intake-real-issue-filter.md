@@ -1,6 +1,6 @@
 # Real-GitHub test of the intake filter over a pinned lym-test issue
 
-`intake-real-issue-filter` · Task · enhancement, board · landing · Finalize
+`intake-real-issue-filter` · Task · enhancement, board · running · Friction-Reflect
 
 ## Seen (2026-12-03, intake-github-real-reads)
 
