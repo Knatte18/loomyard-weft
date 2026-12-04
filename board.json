@@ -150,24 +150,6 @@
       "revised": "2026-12-03T18:39:23Z"
     },
     {
-      "id": 2268,
-      "handle": "E4",
-      "slug": "intake-cases-through-run",
-      "title": "Move dobbyengine intake cases onto dobbyengine.Run",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "dobby"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-03, intake-github-real-reads)\n\ndobbyengine's `intakeHarness` keeps its List, Level, Notes, EntriesCreated and Post closures.\nTheir rows in `docs/research/no-fake-other-modules/mail-board.md` say the cases move to beamcli through the exported `dobbyengine.Run`.\n`Run` needs the whole loop's Deps: a case whose tick starts an agent needs a recorded LLM session, and one that reads a posted line needs a live orch.\n\n## Idea\n\nDrive dobbyengine's intake cases through `dobbyengine.Run` over beamcli's `hubIntakeDeps` on a hubforge hub at tier1, once a recorded LLM session and a live-orch seam exist, and delete the matching `intakeHarness` closures.\n",
-      "created": "2026-12-03T18:39:25Z",
-      "revised": "2026-12-03T18:39:25Z"
-    },
-    {
       "id": 2285,
       "handle": "T11",
       "slug": "area-abi9-proof",
