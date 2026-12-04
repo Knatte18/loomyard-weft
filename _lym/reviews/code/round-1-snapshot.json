@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "a17daea2f88c862c58802fe67b8caf03cc7a35e7",
+  "added_decisions": [
+    {
+      "title": "A judged fixer change may lead a batch",
+      "digest": "75ce4ac4ff9602b94cdbebe41db40ca6b10414f4932fa6e63b987944b1e4f6d5"
+    }
+  ]
+}
