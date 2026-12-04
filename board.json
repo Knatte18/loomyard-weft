@@ -274,9 +274,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (2026-12-04, farm-connect-gap-fallback)\n\nThe loomyard hub's farm start log on Neve holds SSH starts to septim that failed with \"No route to host\".\nThe operator says septim may go into a sleep state, which would explain those failures.\nA `--host farm` call then falls back to Neve.\n\n## Idea\n\nWhen an SSH start to a paired farm machine fails with no route to the host, send it a Wake-on-LAN packet and retry the start within a bounded wait.\nThe farm's MAC address is recorded when the machine is paired.\nIt waits on the operator enabling Wake-on-LAN on septim, or on keeping septim from sleeping instead.\n",
+      "body": "## Seen (2026-12-04, farm-connect-gap-fallback)\n\nThe loomyard hub's farm start log on Neve holds SSH starts to septim that failed with \"No route to host\".\nThe operator says septim may go into a sleep state, which would explain those failures.\nA `--host farm` call then falls back to Neve.\n\n## State (2026-12-04)\n\n`farm-connect-gap-fallback` landed (`28433e9de`).\nA call that asks for the farm now waits for a dial after a gate call started the farm's server over SSH less than `farmStartRetry` (one minute) ago and no farm has dialled since.\nA start that fails leaves that wait to run out, and the call then falls back to Neve.\nThe change sends no wake packet.\n\n## Idea\n\nWhen an SSH start to a paired farm machine fails with no route to the host, send it a Wake-on-LAN packet and retry the start within a bounded wait.\nThe farm's MAC address is recorded when the machine is paired.\nIt waits on the operator enabling Wake-on-LAN on septim, or on keeping septim from sleeping instead.\n",
       "created": "2026-12-04T11:56:07Z",
-      "revised": "2026-12-04T11:56:07Z"
+      "revised": "2026-12-04T12:20:25Z"
     }
   ],
   "prime_owner": "neve",
