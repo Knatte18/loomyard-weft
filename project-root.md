@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Autonomy levels off, halts and full decided by one settlement table, and triage cadence per beam** | [`autonomy-table`](design-autonomy-table.md)<br>[Sketch](decision-autonomy-table.md) | jacquard · solid | Plan-Burler-Review | neve | `A [1]` | 2h<br>2h | orch, dobby, config, reconcile, arbiter, loom, shed, cwd, board, reed, slack, batten, testkit, heddle, docs, pattern |
-| T4 | **Missing-program skips of an upkeep farm pass end when the farm carries the program** | [`upkeep-farm-skip-end`](design-upkeep-farm-skip-end.md) | darn | starting · Worktree-Create | neve |  | 38m<br>38m | gate, farm |
+| T4 | **Missing-program skips of an upkeep farm pass end when the farm carries the program** | [`upkeep-farm-skip-end`](design-upkeep-farm-skip-end.md) | darn | starting · Seed-Child | neve |  | 38m<br>38m | gate, farm |
 | T7 | **Farm dotnet tests fail: test farm cannot install libicu-dev, apt lock denied** | [`farm-test-apt-lock-denied`](design-farm-test-apt-lock-denied.md) | darn | landing · Finalize | neve | `A [1]` | 1h<br>1h | farm, gate, dotnet |
 
 ## Layer A (1)
