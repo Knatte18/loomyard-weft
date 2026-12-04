@@ -1,0 +1,20 @@
+verdict: resume
+reason: |-
+  Round 2 (cause decision, refusal none, live_red false, unreadable false) holds no open BLOCKING ledger entry:
+  F8 (finalize.go past its file-length ratchet entry, tagged mechanical) was fixed by 7e2306043, which moves
+  needsGitHubOnDisk into finalize_pr.go and sets the entry to 1722; round-2-verification.md closes it with
+  TestFileLength passing, and the bouncer logged open=[] for BLOCKING entries.
+  The only open entry is the LOW decision finding F9 (carrying F7, which attempt 1 already ruled on): the
+  pre-verify gates the task worktree, not the "scratch tree" the board entry's first Idea bullet names.
+  The board entry settles its substance. mergeUnlocked predates this change (342280e9d^:internal/landingshed/finalize.go:421,
+  "with no lock held, it merges the parent's tip into the task worktree"), so the tree preVerify gates
+  (internal/landingshed/finalize_preverify.go:37) is exactly the task's merge with the parent's current head that the
+  entry asks to verify. Nothing moves on the parent, and the fixer the entry asks for works in the worktree its change
+  must land in. A separate scratch tree would only add a copy the fixer's change would have to be carried back from.
+  The finding's own recommended choice is to keep the task worktree. F9 needs no change, so it is not ruled in scope.
+  The task's scope closed at the first Code-Review round, so lym loom decision add takes only a bug entry's
+  No test seam / No bug fixed entry; the ruling is stated here instead.
+  The answer needs no further fix, so the round is accepted rather than continued.
+verbs:
+  - |-
+    lym loom circling accept landing-farm-preverify

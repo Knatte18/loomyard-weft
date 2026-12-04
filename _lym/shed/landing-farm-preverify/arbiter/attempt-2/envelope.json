@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 (cause decision, refusal none, live_red false, unreadable false) holds no open BLOCKING ledger entry:\nF8 (finalize.go past its file-length ratchet entry, tagged mechanical) was fixed by 7e2306043, which moves\nneedsGitHubOnDisk into finalize_pr.go and sets the entry to 1722; round-2-verification.md closes it with\nTestFileLength passing, and the bouncer logged open=[] for BLOCKING entries.\nThe only open entry is the LOW decision finding F9 (carrying F7, which attempt 1 already ruled on): the\npre-verify gates the task worktree, not the \"scratch tree\" the board entry's first Idea bullet names.\nThe board entry settles its substance. mergeUnlocked predates this change (342280e9d^:internal/landingshed/finalize.go:421,\n\"with no lock held, it merges the parent's tip into the task worktree\"), so the tree preVerify gates\n(internal/landingshed/finalize_preverify.go:37) is exactly the task's merge with the parent's current head that the\nentry asks to verify. Nothing moves on the parent, and the fixer the entry asks for works in the worktree its change\nmust land in. A separate scratch tree would only add a copy the fixer's change would have to be carried back from.\nThe finding's own recommended choice is to keep the task worktree. F9 needs no change, so it is not ruled in scope.\nThe task's scope closed at the first Code-Review round, so lym loom decision add takes only a bug entry's\nNo test seam / No bug fixed entry; the ruling is stated here instead.\nThe answer needs no further fix, so the round is accepted rather than continued.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept landing-farm-preverify"
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/landing-farm-preverify/_lym/shed/landing-farm-preverify/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/landing-farm-preverify/_lym/shed/landing-farm-preverify/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step landing-farm-preverify --until-stop --arbiter-attempt 2"
+}
