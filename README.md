@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-04 08:16 UTC; every age below is as of then.
+Rendered 2026-12-04 08:21 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -24,7 +24,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 Farm proven on C# code with NuGet packages](project-farm-dotnet-proof.md) (4)
 
-[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 18h · Owner `neve`
+[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 19h · Owner `neve`
 
 A .NET hub with NuGet packages runs its gate tiers on the farm with the same results as locally
 
@@ -38,7 +38,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Gate shells set only the soft core-file limit**<br>• ulimit -c 0 sets the hard limit too, which namespace-root farm servers cannot raise | [`gate-core-limit-soft`](design-gate-core-limit-soft.md) | darn | T12 |  |  | 42m<br>42m | gate, farm |
+| T4 | **Gate shells set only the soft core-file limit**<br>• ulimit -c 0 sets the hard limit too, which namespace-root farm servers cannot raise | [`gate-core-limit-soft`](design-gate-core-limit-soft.md) | darn | T12 |  |  | 47m<br>47m | gate, farm |
 | T7 | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | darn · solid | T8 |  |  | 21h<br>1h | farm, dotnet |
 
 ### Layer B (1)
@@ -55,16 +55,16 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing lock: no full rerun on a repeat failure, pattern tests before Finalize** | [`landing-lock-rerun-waste`](design-landing-lock-rerun-waste.md) | darn · solid | landing · Finalize | neve | `B [2]` | 12h<br>12h | landing, gate, pattern |
-| T3 | **fabriccli and hubreconcile tests clone one shared hub**<br>• Clone scenarios cost 30–47 s each in tier2 | [`clone-tests-shared-hub`](design-clone-tests-shared-hub.md) | darn | landing · Finalize | neve | `B [2]` | 52m<br>52m | fabric, testkit |
-| T12 | **Finalize gate tier runs never reach the farm**<br>• farmBar keeps landing verify local with no line; find the bar and log it | [`finalize-tiers-off-farm`](design-finalize-tiers-off-farm.md) | darn | Code-Burler-Fix | neve | `B [2]` | 57m<br>57m | gate, farm, landing |
+| T2 | **Landing lock: no full rerun on a repeat failure, pattern tests before Finalize** | [`landing-lock-rerun-waste`](design-landing-lock-rerun-waste.md) | darn · solid | Friction-Reflect | neve | `B [2]` | 13h<br>13h | landing, gate, pattern |
+| T3 | **fabriccli and hubreconcile tests clone one shared hub**<br>• Clone scenarios cost 30–47 s each in tier2 | [`clone-tests-shared-hub`](design-clone-tests-shared-hub.md) | darn | landing · Finalize | neve | `B [2]` | 58m<br>58m | fabric, testkit |
+| T12 | **Finalize gate tier runs never reach the farm**<br>• farmBar keeps landing verify local with no line; find the bar and log it | [`finalize-tiers-off-farm`](design-finalize-tiers-off-farm.md) | darn | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | gate, farm, landing |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **gatecli farm tests share one started farm**<br>• Six farm tests cost ~425 s of tier2 test time | [`gatecli-farm-tests-cost`](design-gatecli-farm-tests-cost.md) | darn | T12 |  |  | 52m<br>52m | gate, farm, testkit |
-| T21 | **Waiting runs pre-verify their landing on the farm** | [`landing-farm-preverify`](design-landing-farm-preverify.md) | darn · solid | T2<br>T12 |  |  | 12h<br>57m | landing, farm, gate |
+| T1 | **gatecli farm tests share one started farm**<br>• Six farm tests cost ~425 s of tier2 test time | [`gatecli-farm-tests-cost`](design-gatecli-farm-tests-cost.md) | darn | T12 |  |  | 58m<br>58m | gate, farm, testkit |
+| T21 | **Waiting runs pre-verify their landing on the farm** | [`landing-farm-preverify`](design-landing-farm-preverify.md) | darn · solid | T2<br>T12 |  |  | 12h<br>1h | landing, farm, gate |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (4)
 
@@ -80,8 +80,8 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | `draft` **Prove the closed area on a Landlock ABI 9 kernel** | [`area-abi9-proof`](design-area-abi9-proof.md) | darn | T14 |  |  | 22m<br>22m | reed, process, cli, pattern |
-| T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T11 |  |  | 7d<br>22m | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
+| T11 | `draft` **Prove the closed area on a Landlock ABI 9 kernel** | [`area-abi9-proof`](design-area-abi9-proof.md) | darn | T14 |  |  | 27m<br>27m | reed, process, cli, pattern |
+| T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T11 |  |  | 7d<br>27m | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
 
 ### Enhancements (1)
 
@@ -97,20 +97,20 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **A parked entry that lym refuses to release** | [`board-parked-entry`](design-board-parked-entry.md) | darn | Code-Burler-Fix | neve | `A [1]` | 28m<br>28m | board, dobby |
+| T13 | **A parked entry that lym refuses to release** | [`board-parked-entry`](design-board-parked-entry.md) | darn | Code-Burler-Fix | neve | `B [2]` | 33m<br>33m | board, dobby |
 
 ### Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Autonomy levels with clear lym-level rules, and triage cadence per beam**<br>• Rename on/full so each says what it allows; one table in lym decides each level; triage immediate or batch per beam | [`autonomy-levels-rules`](design-autonomy-levels-rules.md)<br>[Sketch](decision-autonomy-levels-rules.md) | raddle |  | 2 |  | 41m<br>2m | orch, dobby, heddle, board, docs |
-| T15 | **Every test passes on the farm as it does locally** | [`farm-only-test-failures`](design-farm-only-test-failures.md) | darn |  | 1 |  | 25m<br>13m | farm, gate, testkit |
+| T6 | **Autonomy levels with clear lym-level rules, and triage cadence per beam**<br>• Rename on/full so each says what it allows; one table in lym decides each level; triage immediate or batch per beam | [`autonomy-levels-rules`](design-autonomy-levels-rules.md)<br>[Sketch](decision-autonomy-levels-rules.md) | raddle |  | 2 |  | 46m<br>7m | orch, dobby, heddle, board, docs |
+| T15 | **Every test passes on the farm as it does locally** | [`farm-only-test-failures`](design-farm-only-test-failures.md) | darn |  | 1 |  | 30m<br>18m | farm, gate, testkit |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Machine choice keeps whole Finalize tier2 runs off the farm**<br>• Read the new placement records to find why ChooseMachine picks this machine, then fix it | [`chooser-finalize-local-pick`](design-chooser-finalize-local-pick.md) | darn | T12 |  |  | 37m<br>37m | gate, farm |
+| T10 | **Machine choice keeps whole Finalize tier2 runs off the farm**<br>• Read the new placement records to find why ChooseMachine picks this machine, then fix it | [`chooser-finalize-local-pick`](design-chooser-finalize-local-pick.md) | darn | T12 |  |  | 42m<br>42m | gate, farm |
 
 ### Research (2)
 

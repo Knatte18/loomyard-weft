@@ -1,9 +1,9 @@
 # P1 Farm proven on C# code with NuGet packages
 
-Rendered 2026-12-04 08:16 UTC; every age below is as of then.
+Rendered 2026-12-04 08:21 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 18h · Owner `neve`
+[`farm-dotnet-proof`](design-farm-dotnet-proof.md) · Age 19h · Owner `neve`
 
 A .NET hub with NuGet packages runs its gate tiers on the farm with the same results as locally
 
@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Gate shells set only the soft core-file limit**<br>• ulimit -c 0 sets the hard limit too, which namespace-root farm servers cannot raise | [`gate-core-limit-soft`](design-gate-core-limit-soft.md) | darn | T12 |  |  | 42m<br>42m | gate, farm |
+| T4 | **Gate shells set only the soft core-file limit**<br>• ulimit -c 0 sets the hard limit too, which namespace-root farm servers cannot raise | [`gate-core-limit-soft`](design-gate-core-limit-soft.md) | darn | T12 |  |  | 47m<br>47m | gate, farm |
 | T7 | **Farm keeps a warm .NET working tree per hub** | [`farm-dotnet-warm-tree`](design-farm-dotnet-warm-tree.md) | darn · solid | T8 |  |  | 21h<br>1h | farm, dotnet |
 
 ## Layer B (1)
