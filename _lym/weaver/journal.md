@@ -18,3 +18,17 @@ Reads:
 - `internal/arbiterstop/budget.go` lines 20-59: RuleBudget, which compares with AutonomyHalts
 - `internal/hubgeom/autonomy.go`: Autonomy, the live read of a worktree's level
 - `internal/orchengine/prompt.go` lines 55-75: autonomyLines and WithLaunchFacts
+
+## Batch 02-autonomy-level-migration, attempt 1
+
+Card 2 is committed and its card gate passed; tier1 of internal/hubreconcile passed too (41 tests).
+The card gate's cold fixer also edited internal/configreg/configreg_test.go (the registration-order lists now hold the two new IDs) and rewrapped comments.
+TestEnsure_StaleWalk no longer holds an `unattended` fixture: the walk moves a hub file's per-task autonomy into the prime's own beam.yaml,
+so the hub base file cannot be asserted after a walk; the test reads the moved `halts` in the prime's beam.yaml instead, and the prime gains two commits (the move, then its reconcile).
+The board's board.json and rendered files stay dirty after a walk that carries run_settings, so that test judges the board by assertConfigDirClean.
+Later cards that touch the hub's fixture hub: its board tracks the two new markers, which the test removes with git rm to make them pending.
+
+Reads:
+- `internal/dobbyengine/reinterpret.go`: renamedValues, renamedAutonomyBooleans, renamedText, carryAutonomyRenames, ReinterpretAutonomyLevels and the profile reinterpretation
+- `internal/hubreconcile/reinterpret.go`: carryAutonomyFull and carryAutonomyLevels, the once-per-machine carries behind carriedMarker
+- `internal/hubreconcile/ensure_integration_test.go` lines 424-640: TestEnsure_StaleWalk, the one walk over a stale hub with every kind of change

@@ -1,11 +1,11 @@
 {
   "runGuid": "ac21fed57993e70d3501b49b5a0d82a3",
   "planRecordsCommit": "aea7c8d5d6b879e485e512ef944ea459361b090c",
-  "planFingerprint": "a8239aad06429d295378b36d02388ddd8f227fb1419f88ffb2d020dddce6a66c",
+  "planFingerprint": "3d38d20c88ebb157b00d62dd493d4bb42dd18c21f613719f89843e13aef96f40",
   "planFileHashes": {
     "00-overview.md": "c5f756b57477adc9b84b19abf1dbd04e3bea830c8f2d5a42a72f6be74ed254e7",
     "01-autonomy-level-names.md": "e821c2e1d4597126647ecdb7cc357fd4bf3e9cd6a9138360575007874b8b31ac",
-    "02-autonomy-level-migration.md": "cee5cd1781c200cb84892c2d469864eb083b6dd7c6697646f0989de3e7c34aa3",
+    "02-autonomy-level-migration.md": "3b982d0cee0df85b6746c3bb634c60742454510761d84dc163bf5ef3492a87c6",
     "03-settlement-action-table.md": "a77eaddf0d3aaa357cba660bdfbf8f4b6ec78322b7f8a217df8e82d5749321d6",
     "04-run-sites-ask-table.md": "dab3dc57f1a9a5c70f2126bc914836e30269e27d54aa82d87691dafd61d4b4ed",
     "05-dobby-sites-ask-table.md": "a20a385867e4c4f422937c13452c906e1c77278761b9310eb46f2d4b41775fe6",
@@ -107,7 +107,7 @@
         "02-autonomy-level-migration"
       ],
       "profile": "dag",
-      "estimate": 187326,
+      "estimate": 187338,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -123,14 +123,14 @@
         },
         "position": 2,
         "startup": 78600,
-        "read_union": 22224,
+        "read_union": 22236,
         "cards": [
           {
             "card": 2,
             "card_text": 804,
             "reads": {
               "file:internal/configreg/doc.go": 552,
-              "file:internal/dobbyengine/doc.go": 7332,
+              "file:internal/dobbyengine/doc.go": 7344,
               "file:internal/hubreconcile/doc.go": 1536,
               "package:internal/configreg": 2000,
               "package:internal/dobbyengine": 2000,
@@ -256,7 +256,7 @@
         "05-dobby-sites-ask-table"
       ],
       "profile": "dag",
-      "estimate": 149762,
+      "estimate": 153774,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -272,18 +272,20 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 22184,
+        "read_union": 26196,
         "cards": [
           {
             "card": 5,
             "card_text": 540,
             "reads": {
               "file:internal/boardengine/doc.go": 6312,
-              "file:internal/dobbyengine/doc.go": 7332,
+              "file:internal/dobbyengine/doc.go": 7344,
               "package:internal/boardengine": 2000,
               "package:internal/dobbyengine": 2000,
+              "package:internal/stopclass": 2000,
               "tests:internal/boardengine": 2000,
-              "tests:internal/dobbyengine": 2000
+              "tests:internal/dobbyengine": 2000,
+              "tests:internal/stopclass": 2000
             },
             "messages": 7.0200000000000005,
             "written": 48978
@@ -296,7 +298,7 @@
         "06-triage-cadence-keys"
       ],
       "profile": "dag",
-      "estimate": 259354,
+      "estimate": 259366,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -312,14 +314,14 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 49360,
+        "read_union": 49372,
         "cards": [
           {
             "card": 6,
             "card_text": 984,
             "reads": {
               "file:internal/boardengine/doc.go": 6312,
-              "file:internal/dobbyengine/doc.go": 7332,
+              "file:internal/dobbyengine/doc.go": 7344,
               "file:internal/dobbyengine/template.yaml": 240,
               "file:internal/hubgeom/doc.go": 1536,
               "file:internal/landingshed/doc.go": 2376,
@@ -412,7 +414,7 @@
         "08-beam-triage"
       ],
       "profile": "dag",
-      "estimate": 343900,
+      "estimate": 343912,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -428,7 +430,7 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 84448,
+        "read_union": 84460,
         "cards": [
           {
             "card": 8,
@@ -439,7 +441,7 @@
               "file:contracts/orchrole/role-autonomy.md": 3576,
               "file:docs/overview.md": 27972,
               "file:internal/beamcli/doc.go": 3528,
-              "file:internal/dobbyengine/doc.go": 7332,
+              "file:internal/dobbyengine/doc.go": 7344,
               "file:internal/heddleengine/board-policy.md": 1320,
               "file:internal/heddleengine/glossary.md": 540,
               "package:.": 2000,
@@ -553,6 +555,33 @@
       "cardShas": [
         "c7a229f8e65755402e71deb5e0dea650aef9b55a"
       ]
+    },
+    "2": {
+      "slug": "autonomy-level-migration",
+      "cards": [
+        "02-autonomy-level-migration"
+      ],
+      "cardHashes": {
+        "02-autonomy-level-migration": "3b982d0cee0df85b6746c3bb634c60742454510761d84dc163bf5ef3492a87c6"
+      },
+      "startSha": "c7a229f8e65755402e71deb5e0dea650aef9b55a",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T11:56:19Z",
+      "begunAt": "2026-12-04T11:56:19Z",
+      "endedAt": "2026-12-04T12:03:17Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-autonomy-level-migration",
+        "status": "done",
+        "head_sha": "9e60933e8bc9fee48f5993e99a345c5552ace6e9",
+        "deviations": [
+          "internal/configreg/configreg_test.go"
+        ]
+      },
+      "cardShas": [
+        "9e60933e8bc9fee48f5993e99a345c5552ace6e9"
+      ]
     }
   },
   "attempts": [
@@ -565,10 +594,21 @@
       "strandName": "ly:autonomy-table:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T11:26:35Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-table/_lym/weaver/reports/02-autonomy-level-migration-a1.yaml",
+      "strandGuid": "e9b19afa6b2fdd8cc2b9f16039c6dcf6",
+      "strandName": "ly:autonomy-table:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T11:56:19Z"
     }
   ],
   "batchEnds": {
-    "1": "c7a229f8e65755402e71deb5e0dea650aef9b55a"
+    "1": "c7a229f8e65755402e71deb5e0dea650aef9b55a",
+    "2": "9e60933e8bc9fee48f5993e99a345c5552ace6e9"
   },
-  "lastEnd": "c7a229f8e65755402e71deb5e0dea650aef9b55a"
+  "lastEnd": "9e60933e8bc9fee48f5993e99a345c5552ace6e9"
 }

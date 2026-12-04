@@ -1,14 +1,14 @@
 # Card 2 — autonomy-level-migration
 
 **Create:**
-- `plan:internal/dobbyengine#AutonomyLevelsReinterpretationID` -> `const AutonomyLevelsReinterpretationID = "beam-autonomy-levels"`
-- `plan:internal/dobbyengine#ReinterpretAutonomyLevels` -> `func ReinterpretAutonomyLevels(existing []byte, worktrees []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error)`
-- `plan:internal/dobbyengine#ProfileAutonomyLevelsReinterpretationID` -> `const ProfileAutonomyLevelsReinterpretationID = "profiles-autonomy-levels"`
-- `plan:internal/dobbyengine#ReinterpretProfileAutonomyLevels` -> `func ReinterpretProfileAutonomyLevels(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error)`
-- `plan:internal/dobbyengine#CarryAutonomyLevels` -> `func CarryAutonomyLevels(worktrees []configengine.HubWorktree) (carried, flagged []string)`
-- `plan:internal/dobbyengine#carryAutonomyRenames` -> `func carryAutonomyRenames(worktrees []configengine.HubWorktree, renames map[string]map[string]string) (carried, flagged []string)`
-- `plan:internal/dobbyengine#renamedText` -> `func renamedText(value any) (string, bool)`
-- `plan:internal/hubreconcile#carryAutonomyLevels` -> `func carryAutonomyLevels(geom Geometry, worktrees []fabriclayout.CodeWorktree, label string)`
+- `internal/dobbyengine#AutonomyLevelsReinterpretationID`
+- `internal/dobbyengine#ReinterpretAutonomyLevels`
+- `internal/dobbyengine#ProfileAutonomyLevelsReinterpretationID`
+- `internal/dobbyengine#ReinterpretProfileAutonomyLevels`
+- `internal/dobbyengine#CarryAutonomyLevels`
+- `internal/dobbyengine#carryAutonomyRenames`
+- `internal/dobbyengine#renamedText`
+- `internal/hubreconcile#carryAutonomyLevels`
 
 **Edit:**
 - `internal/dobbyengine#renamedValues`

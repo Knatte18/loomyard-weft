@@ -1,0 +1,17 @@
+status: OK
+head_sha: 9e60933e8bc9fee48f5993e99a345c5552ace6e9
+journal: |
+  Card 2 is committed and its card gate passed; tier1 of internal/hubreconcile passed too (41 tests).
+  The card gate's cold fixer also edited internal/configreg/configreg_test.go (the registration-order lists now hold the two new IDs) and rewrapped comments.
+  TestEnsure_StaleWalk no longer holds an `unattended` fixture: the walk moves a hub file's per-task autonomy into the prime's own beam.yaml,
+  so the hub base file cannot be asserted after a walk; the test reads the moved `halts` in the prime's beam.yaml instead, and the prime gains two commits (the move, then its reconcile).
+  The board's board.json and rendered files stay dirty after a walk that carries run_settings, so that test judges the board by assertConfigDirClean.
+  Later cards that touch the hub's fixture hub: its board tracks the two new markers, which the test removes with git rm to make them pending.
+reads:
+  - path: internal/dobbyengine/reinterpret.go
+    holds: "renamedValues, renamedAutonomyBooleans, renamedText, carryAutonomyRenames, ReinterpretAutonomyLevels and the profile reinterpretation"
+  - path: internal/hubreconcile/reinterpret.go
+    holds: "carryAutonomyFull and carryAutonomyLevels, the once-per-machine carries behind carriedMarker"
+  - path: internal/hubreconcile/ensure_integration_test.go
+    lines: 424-640
+    holds: "TestEnsure_StaleWalk, the one walk over a stale hub with every kind of change"
