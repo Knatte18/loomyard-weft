@@ -455,3 +455,4 @@
 {"time":"2026-12-04T06:45:41.81277457Z","id":"17dd91d7879bf3ab","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-system-libs","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T06:45:51.765561907Z","id":"7342c5527fa5d168","machine":"neve","actor":"operator","handle":"T17","slug":"full-auto-releases-all-notes","kind":"board-write","what":"removed T17 full-auto-releases-all-notes","why":""}
 {"time":"2026-12-04T06:45:54.542506198Z","id":"f4813253c5307358","machine":"neve","actor":"ly:DOBBY","slug":"full-auto-releases-all-notes","kind":"landing","what":"full-auto-releases-all-notes: landed as 595ba7be6473","why":""}
+{"time":"2026-12-04T06:51:33.08978497Z","id":"b95e7dab9e36788a","machine":"neve","actor":"ly:orch","handle":"E3","slug":"usage-limit-corpus-real","kind":"board-write","what":"removed E3 usage-limit-corpus-real","why":"operator: a recorded replacement adds little and goes stale"}
