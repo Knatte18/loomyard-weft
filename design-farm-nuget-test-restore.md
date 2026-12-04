@@ -1,6 +1,6 @@
 # Farm sends every package the test projects restore
 
-`farm-nuget-test-restore` · Task · bug, farm, dotnet · running · Friction-Reflect
+`farm-nuget-test-restore` · Task · bug, farm, dotnet · done
 
 ## Seen (2026-12-04, farm-dotnet-warm-tree measurement on lym-csharp)
 
