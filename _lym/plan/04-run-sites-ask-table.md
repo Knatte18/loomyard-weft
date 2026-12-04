@@ -1,7 +1,7 @@
 # Card 4 — run-sites-ask-table
 
 **Create:**
-- `plan:internal/sheddriver#goDriver.autonomy` -> `func (d *goDriver) autonomy() (stopclass.Level, bool)`
+- `internal/sheddriver#goDriver.autonomy`
 
 **Edit:**
 - `internal/arbiterstop#RuleBudget`

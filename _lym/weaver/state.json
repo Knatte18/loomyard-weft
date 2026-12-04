@@ -1,13 +1,13 @@
 {
   "runGuid": "ac21fed57993e70d3501b49b5a0d82a3",
   "planRecordsCommit": "aea7c8d5d6b879e485e512ef944ea459361b090c",
-  "planFingerprint": "601f8a979881dbe6095da5f646b533ea08cda92698c52ac6ff49f07756f9e8ae",
+  "planFingerprint": "378afe941f371ec573bbba0898b11025c5b093023fa4d9b7ec038e745976e290",
   "planFileHashes": {
     "00-overview.md": "c5f756b57477adc9b84b19abf1dbd04e3bea830c8f2d5a42a72f6be74ed254e7",
     "01-autonomy-level-names.md": "e821c2e1d4597126647ecdb7cc357fd4bf3e9cd6a9138360575007874b8b31ac",
     "02-autonomy-level-migration.md": "3b982d0cee0df85b6746c3bb634c60742454510761d84dc163bf5ef3492a87c6",
     "03-settlement-action-table.md": "c130bde8a94136eabd64498f376fcf42b3d33002af4e6e370003084c951a8689",
-    "04-run-sites-ask-table.md": "dab3dc57f1a9a5c70f2126bc914836e30269e27d54aa82d87691dafd61d4b4ed",
+    "04-run-sites-ask-table.md": "61d2458d9a91e546b73a8a670913eedaea2aa874ec1b95907787bb357371fb09",
     "05-dobby-sites-ask-table.md": "a20a385867e4c4f422937c13452c906e1c77278761b9310eb46f2d4b41775fe6",
     "06-triage-cadence-keys.md": "45b626136b79978e85427c6771cc6c45dc4075fde0ccd751695309baeef7387c",
     "07-role-renders-table.md": "5bb225ec2e8bd7b3bf74504d4becf79410438d5f43a33315800ccfea7ffc9b32",
@@ -352,7 +352,7 @@
         "07-role-renders-table"
       ],
       "profile": "dag",
-      "estimate": 253122,
+      "estimate": 253170,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -368,7 +368,7 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 87960,
+        "read_union": 88008,
         "cards": [
           {
             "card": 7,
@@ -383,7 +383,7 @@
               "file:internal/heddleengine/board-policy.md": 1320,
               "file:internal/heddleengine/glossary.md": 540,
               "file:internal/orchengine/doc.go": 3264,
-              "file:internal/stopclass/doc.go": 336,
+              "file:internal/stopclass/doc.go": 384,
               "package:.": 2000,
               "package:contracts/orchrole": 2000,
               "package:contracts/stencils": 2000,
@@ -609,6 +609,45 @@
       "cardShas": [
         "15a09cde07914a298c9f7d1e00a548eaaaf7ce65"
       ]
+    },
+    "4": {
+      "slug": "run-sites-ask-table",
+      "cards": [
+        "04-run-sites-ask-table"
+      ],
+      "cardHashes": {
+        "04-run-sites-ask-table": "61d2458d9a91e546b73a8a670913eedaea2aa874ec1b95907787bb357371fb09"
+      },
+      "startSha": "15a09cde07914a298c9f7d1e00a548eaaaf7ce65",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T12:06:14Z",
+      "begunAt": "2026-12-04T12:06:14Z",
+      "endedAt": "2026-12-04T12:21:28Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-run-sites-ask-table",
+        "status": "done",
+        "head_sha": "22bafb5953f6ba26f06de5340be3ea1883471977",
+        "deviations": [
+          "internal/loomcli/circling.go",
+          "internal/sheddriver/driverules.go",
+          "internal/sheddriver/stopidentity.go",
+          "internal/sheddriver/stopidentity_test.go",
+          "internal/slackcli/cli.go"
+        ],
+        "signature_changes": [
+          {
+            "target": "internal/loomcli#circlingDeps.autonomy",
+            "declared": "a field returning the level, whether it read, and the read's refusal",
+            "built": "func() (level stopclass.Level, refusal error, read bool)",
+            "reason": "the order follows hubgeom.AutonomyWithRefusal, so the field is wired by returning its call."
+          }
+        ]
+      },
+      "cardShas": [
+        "22bafb5953f6ba26f06de5340be3ea1883471977"
+      ]
     }
   },
   "attempts": [
@@ -641,12 +680,23 @@
       "strandName": "ly:autonomy-table:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T12:03:22Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-table/_lym/weaver/reports/04-run-sites-ask-table-a1.yaml",
+      "strandGuid": "bd60331beee8f36756a4fbffbd5cfa35",
+      "strandName": "ly:autonomy-table:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T12:06:14Z"
     }
   ],
   "batchEnds": {
     "1": "c7a229f8e65755402e71deb5e0dea650aef9b55a",
     "2": "9e60933e8bc9fee48f5993e99a345c5552ace6e9",
-    "3": "15a09cde07914a298c9f7d1e00a548eaaaf7ce65"
+    "3": "15a09cde07914a298c9f7d1e00a548eaaaf7ce65",
+    "4": "22bafb5953f6ba26f06de5340be3ea1883471977"
   },
-  "lastEnd": "15a09cde07914a298c9f7d1e00a548eaaaf7ce65"
+  "lastEnd": "22bafb5953f6ba26f06de5340be3ea1883471977"
 }

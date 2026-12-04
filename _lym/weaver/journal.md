@@ -47,3 +47,21 @@ Reads:
 - `internal/stopclass/stopclass.go`: Class, Level, Levels, ReadStampedLevel, Verdict and Settle with the stop class table
 - `internal/stopclass/export_test.go`: TableClasses and now TableActions, the test-only views of the tables
 - `internal/stopclass/actions.go`: Action and SettingKey constants, actionRow, actionOrder, actionTable, Actions and Decide
+
+## Batch 04-run-sites-ask-table, attempt 1
+
+Card 4 is committed; the card gate passed (tier0 card and guard), and tier1 passed for TestWireProduction_OrchAutonomousReadsFullAsOn, TestPawlDeps_AutonomousReadsFullAsOn and TestRunAutonomy_ForcesTheRunsKeysOverARealHub.
+autonomySettingLookup moved out of internal/loomcli/wiring.go into the new internal/loomcli/autonomy.go, so wiring.go shrank to 1706 lines and its fileLengthRatchet entry is 1706.
+sheddriver/drive.go and loomengine/config.go keep their line counts, so their entries are unchanged.
+Beyond the card's names, circling.go gained the helper acceptHeld(deps) (held, reading), and goDriver gained acceptHeld() beside goDriver.autonomy() in stopidentity.go, so drive.go does not grow.
+goDriver.level() reads off for an unread level, as the card says. The cold fixer changed it to halts to make an operator settle in my new test row; I reverted that.
+The unread-level row in TestGoDriver_HandBackClassOfAStop therefore expects class operator-step with settle orch, because Settle gives the operator only at halts and full.
+Settle itself still sees off for an unread level: a later card must not assume the driver's unread level reaches the operator.
+The refusal ways forward circlingWayFull and circlingWayFinalizeFull now take the slug and the key by index (%[1]s, %[2]s) and name `lym tender pause <slug> --hold` and an "[operator] held" line.
+
+signature change: internal/loomcli#circlingDeps.autonomy: a field returning the level, whether it read, and the read's refusal -> func() (level stopclass.Level, refusal error, read bool) (the order follows hubgeom.AutonomyWithRefusal, so the field is wired by returning its call.)
+
+Reads:
+- `internal/loomcli/circling.go`: circlingDeps, circlingVerb, finalizeCirclingVerb, fullAutonomyAcceptHold, preRun wiring and the way-forward constants
+- `internal/sheddriver/stopidentity.go` lines 225-310: goDriver.autonomy, level, acceptHeld and recordHalt, which calls Settle
+- `internal/loomcli/autonomy.go`: autonomySettingLookup, which asks the loom raddle, motif Discussion and drift judge rows
