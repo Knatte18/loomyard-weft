@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-04 12:12 UTC; every age below is as of then.
+Rendered 2026-12-04 12:14 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -47,10 +47,10 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A --host farm call falls back while septim reconnects minutes later** | [`farm-connect-gap-fallback`](design-farm-connect-gap-fallback.md) | darn | landing · Finalize | neve | `B [2]` | 24m<br>24m | farm, gate |
-| T2 | **Real-GitHub test of the intake filter over a pinned lym-test issue** | [`intake-real-issue-filter`](design-intake-real-issue-filter.md) | darn | Code-Burler-Review | neve | `B [2]` | 17h<br>6m | board |
+| T1 | **A --host farm call falls back while septim reconnects minutes later** | [`farm-connect-gap-fallback`](design-farm-connect-gap-fallback.md) | darn | landing · Finalize | neve | `B [2]` | 25m<br>25m | farm, gate |
+| T2 | **Real-GitHub test of the intake filter over a pinned lym-test issue** | [`intake-real-issue-filter`](design-intake-real-issue-filter.md) | darn | Code-Burler-Review | neve | `B [2]` | 17h<br>7m | board |
 | T3 | **Autonomy levels off, halts and full decided by one settlement table, and triage cadence per beam** | [`autonomy-table`](design-autonomy-table.md)<br>[Sketch](decision-autonomy-table.md) | jacquard · solid | Weave · Weaver | neve | `B [2]` | 3h<br>3h | orch, dobby, config, reconcile, arbiter, loom, shed, cwd, board, reed, slack, batten, testkit, heddle, docs, pattern |
-| T6 | **Farm gate reports a Go compiler segfault on septim as an ordinary tier1 failure** | [`farm-compiler-crash-as-failure`](design-farm-compiler-crash-as-failure.md) | darn | Code-Burler-Fix | neve | `B [2]` | 1h<br>59m | gate, farm |
+| T6 | **Farm gate reports a Go compiler segfault on septim as an ordinary tier1 failure** | [`farm-compiler-crash-as-failure`](design-farm-compiler-crash-as-failure.md) | darn | Code-Bouncer | neve | `B [2]` | 1h<br>1h | gate, farm |
 | T8 | **Test farm servers share one toolchain per test binary** | [`gatecli-farm-shared-toolchain`](design-gatecli-farm-shared-toolchain.md) | darn | Code-Burler-Review | neve | `B [2]` | 2h<br>1h | gate, farm, testkit |
 
 ### Research (2)
@@ -64,4 +64,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 16m<br>16m | farm, gate |
+| F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 18m<br>18m | farm, gate |
