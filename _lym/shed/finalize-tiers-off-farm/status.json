@@ -1,12 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -44,6 +43,65 @@
       "output": "",
       "at": "2026-12-04T07:20:53Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/finalize-tiers-off-farm/_lym/landing/summary.md",
+      "at": "2026-12-04T08:10:30Z",
+      "started_at": "2026-12-04T07:39:43Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-04T07:39:43.992482192Z",
+          "end": "2026-12-04T07:39:44.031221512Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-04T07:52:57.700309789Z",
+          "end": "2026-12-04T07:52:57.731555128Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-04T07:39:44.081435583Z",
+          "end": "2026-12-04T07:52:08.78781908Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-04T07:52:12.943281131Z",
+          "end": "2026-12-04T07:52:55.694971613Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-04T07:52:57.986646409Z",
+          "end": "2026-12-04T08:04:29.283026596Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-04T08:04:29.489213947Z",
+          "end": "2026-12-04T08:10:27.567902734Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-04T08:10:28.473075021Z",
+          "end": "2026-12-04T08:10:28.637869938Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-04T08:10:28.742112465Z",
+          "end": "2026-12-04T08:10:28.742550845Z"
+        }
+      ],
+      "by": "shed"
     }
   ],
   "product": {
