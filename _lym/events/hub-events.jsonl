@@ -634,3 +634,4 @@
 {"time":"2026-12-04T09:30:10.870369444Z","id":"e56784e0d7703566","machine":"neve","actor":"operator","kind":"board-write","what":"changed E3 farm-csharp-offline-proof: depends_on; removed T2 farm-nuget-test-restore","why":""}
 {"time":"2026-12-04T09:30:11.252657447Z","id":"4783dcf8b994d16d","machine":"neve","actor":"ly:DOBBY","slug":"farm-nuget-test-restore","kind":"landing","what":"farm-nuget-test-restore: landed as 83c515604efc","why":""}
 {"time":"2026-12-04T09:30:25.419612688Z","id":"7c5a01c88b8524e7","machine":"neve","actor":"ly:farm-shared-build-tier:arbiter","slug":"farm-shared-build-tier","kind":"settle","what":"circling accept: Code-Bouncer round 2","why":""}
+{"time":"2026-12-04T09:30:38.365440341Z","id":"463404631138d03d","machine":"neve","actor":"arbiter","slug":"farm-shared-build-tier","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
