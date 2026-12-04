@@ -1,0 +1,18 @@
+{
+  "slug": "autonomy-table",
+  "handle": "T3",
+  "title": "Autonomy levels off, halts and full decided by one settlement table, and triage cadence per beam",
+  "recipe": "jacquard",
+  "parent_branch": "main",
+  "landing_commit": "8564908b9583051bc40408aeaea9a8b56cfabdaf",
+  "landing_time": "2026-12-04T13:18:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
