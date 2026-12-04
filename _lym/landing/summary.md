@@ -1,25 +1,30 @@
-# Show why the umask 077 farm test's run left the farm
+# Print the run records when the umask farm test's host check fails
 
-`TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests` sends a C# fixture's tier to a test farm started under umask 077.
-It then asserts that the run's record shows both tests passed on that farm.
-It failed once under a heavily loaded test run.
-The last record had an empty `Host` and `Rerun:true`.
-This means the test farm's attempt ended in a way the gate reruns on this machine:
-no verdict, low free space, a refusal, a resource shortage, a runner crash or a slice-pressure stop.
-The failure message printed only the rerun's record, so it never said which.
+`TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests` failed once in a `gate test` run with an empty `Host` in its record.
+The farm skipped the run because `dotnet` was not on its `PATH`, and the gate then reran the call on this machine.
+The rerun passed both tests but is recorded without a host, so the assertion that they passed on the farm failed.
 
-The failure now prints every run record of the call, the farm attempt's own record included, and the gate's output, which names the rerun cause.
-The sibling test `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` already prints the gate's output this way.
+The test passes on the merge base, and no test reproduces that rerun on demand.
+The assertion stays as it was; the change makes the next failure diagnosable.
+
+## What changes
+
+- `farmdotnetumask_integration_linux_test.go`: the failure message now prints every run record and the gate call's output,
+  where it printed only the last record.
+  A rerun on this machine then shows next to the farm's own attempt, with the gate's output, which may name why it happened.
+- `farmdotnet_integration_linux_test.go`: the rig's gate-call helper prints the run records when the call exits unexpectedly,
+  as the other dotnet farm test already prints its gate output.
+
+Both changes are in test files; no production code changes.
 
 ## Design decisions
 
-- The assertion stays as it was.
-  A rerun on this machine means the farm did not pass the fixture under the umask, which is what the test pins.
-- No skip is added for the case where the outer test run moved the test to this machine because a farm lacked `dotnet`.
-  That move does not change where the test's own `--host farm` call runs, so it is not the cause of the empty `Host`.
-- No test reproduces the failure on demand.
-  Run alone, the test passes with `Host` naming the farm.
-  The rerun shows up only under load, so this change only makes the next failure name its cause.
+- No skip is added for a farm attempt the gate reruns locally.
+  The assertion that the tests passed on the farm is the test's purpose, and a skip would hide a farm that lost `dotnet`.
+
+## To check by hand
+
+- When the test next fails under load, read the printed records and the gate output to find why the farm attempt was rerun.
 
 ## Merge danger
 
