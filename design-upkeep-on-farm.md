@@ -1,6 +1,6 @@
 # The upkeep gate runs on the farm
 
-`upkeep-on-farm` · Task · enhancement, gate, farm, dobby · landing · Finalize
+`upkeep-on-farm` · Task · enhancement, gate, farm, dobby · running · Friction-Reflect
 
 ## Seen (2026-12-04)
 
