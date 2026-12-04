@@ -19,11 +19,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T6 | **Farm gate reports a Go compiler segfault on septim as an ordinary tier1 failure** | [`farm-compiler-crash-as-failure`](design-farm-compiler-crash-as-failure.md) | darn | Code-Burler-Review | neve | `B [2]` | 53m<br>53m | gate, farm |
 | T8 | **Test farm servers share one toolchain per test binary** | [`gatecli-farm-shared-toolchain`](design-gatecli-farm-shared-toolchain.md) | darn | Code-Burler-Fix | neve | `B [2]` | 2h<br>1h | gate, farm, testkit |
 
-## Draft (1)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Real-GitHub test of the intake filter over a pinned lym-test issue** | [`intake-real-issue-filter`](design-intake-real-issue-filter.md) | darn |  |  |  | 17h<br>0m | board |
+| T2 | **Real-GitHub test of the intake filter over a pinned lym-test issue** | [`intake-real-issue-filter`](design-intake-real-issue-filter.md) | darn |  | 1 |  | 17h<br>0m | board |
 
 ## Research (2)
 
