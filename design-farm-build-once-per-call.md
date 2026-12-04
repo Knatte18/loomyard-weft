@@ -1,6 +1,6 @@
 # The farm builds a shared_build hub once per gate call
 
-`farm-build-once-per-call` · Task · enhancement, gate, farm
+`farm-build-once-per-call` · Task · enhancement, gate, farm · starting · Worktree-Create
 
 ## Seen (2026-12-04, farm-shared-build-tier Code-Bouncer round 1, F3)
 
