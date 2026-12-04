@@ -2,7 +2,7 @@
 
 `landing-farm-preverify` · Task · enhancement, landing, farm, gate
 
-Depends on: [`landing-lock-rerun-waste`](design-landing-lock-rerun-waste.md), [`finalize-tiers-off-farm`](design-finalize-tiers-off-farm.md)
+Depends on: [`finalize-tiers-off-farm`](design-finalize-tiers-off-farm.md)
 
 ## Seen (2026-12-03, operator and landing queue on main)
 
