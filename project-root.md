@@ -16,10 +16,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **A parked entry that lym refuses to release** | [`board-parked-entry`](design-board-parked-entry.md) | darn | Code-Burler-Review | neve | `A [1]` | 26m<br>26m | board, dobby |
 
-## Ready (1)
+## Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T6 | **Autonomy levels with clear lym-level rules, and triage cadence per beam**<br>• Rename on/full so each says what it allows; one table in lym decides each level; triage immediate or batch per beam | [`autonomy-levels-rules`](design-autonomy-levels-rules.md)<br>[Sketch](decision-autonomy-levels-rules.md) | raddle |  | 2 |  | 39m<br>0m | orch, dobby, heddle, board, docs |
 | T15 | **Every test passes on the farm as it does locally** | [`farm-only-test-failures`](design-farm-only-test-failures.md) | darn |  | 1 |  | 23m<br>11m | farm, gate, testkit |
 
 ## Layer A (1)
@@ -27,12 +28,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Machine choice keeps whole Finalize tier2 runs off the farm**<br>• Read the new placement records to find why ChooseMachine picks this machine, then fix it | [`chooser-finalize-local-pick`](design-chooser-finalize-local-pick.md) | darn | T12 |  |  | 35m<br>35m | gate, farm |
-
-## Sketches (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **Autonomy levels with clear lym-level rules, and triage cadence per beam**<br>• Rename on/full so each says what it allows; one table in lym decides each level; triage immediate or batch per beam | [`autonomy-levels-rules`](design-autonomy-levels-rules.md)<br>[Sketch](decision-autonomy-levels-rules.md) |  | 38m<br>0m | orch, dobby, heddle, board, docs |
 
 ## Research (2)
 

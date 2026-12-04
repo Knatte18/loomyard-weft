@@ -1,6 +1,6 @@
 # Autonomy levels with clear lym-level rules, and triage cadence per beam
 
-`autonomy-levels-rules` · Note · sketch, orch, dobby, heddle, board, docs
+`autonomy-levels-rules` · Task · sketch, orch, dobby, heddle, board, docs
 
 Decision record: [Sketch](decision-autonomy-levels-rules.md)
 
