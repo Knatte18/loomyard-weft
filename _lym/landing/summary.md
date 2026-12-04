@@ -1,31 +1,37 @@
-# loomcli: give each driving-surface smoke scenario its own account state
+# loomcli: isolate each status-strand smoke scenario's account state
 
-`TestSmokeStatusStrandAcrossDriverSeeds` failed intermittently in full `internal/loomcli` runs.
-Its `loom step`, `shed step` and `loom start` calls hung until their 60-second timeout,
-each printing `lym: launch held until an account has room; A [1], ... 2 sessions run or are reserved on it, the most an account without one takes`.
-The subtests that ran after a hung call then failed as a consequence, such as the resume that found no driver to wake.
+`TestSmokeStatusStrandAcrossDriverSeeds` in `internal/loomcli` failed intermittently in verification runs, then passed on a rerun of the same commit.
+Each scenario ran its `lym` verbs against the package's shared state directory, with no logged-in home of its own.
+Other loomcli tests' failed launches leave account reservations open in that directory.
+The likely cause is those reservations filling the account's fallback cap,
+so `loom step` and `loom start` wait for account room past the 60s verb timeout.
 
-## Cause
+Each scenario now runs its verbs in a fresh logged-in home with its own `XDG_STATE_HOME`, from `loggedInAccountEnv`.
+Production code is unchanged, and only tests change.
+No test can fail on the old code deterministically, since the failure depends on what the other parallel tests leave behind.
 
-The test's `lym` subprocesses inherited the package-wide `XDG_STATE_HOME` and the operator's own `HOME`.
-So every launch in the package was admitted against one machine-wide session ledger, on account 1, whose login the real home holds.
-Each providerless launch reserves a session there, and the reservation stays open for ten minutes.
-While no rate is measured on the account, it admits at most `claude.pacing.fallback_cap` (2) open reservations and active launches.
-Once other tests' failed launches held two, a fresh launch from this test waited for account room, asking again every 15 to 60 seconds, past the verb's timeout.
-When the test ran alone, or before other tests had reserved, it passed, which is why reruns of the same head passed.
+## What changes
 
-## Change
-
-Each of the four scenarios now runs its verbs with `loggedInAccountEnv`: a fresh home holding a logged-in account 1, and a state directory of its own.
-The ledger that admits a scenario's launches then holds only that scenario's worktree reservation, below the cap.
-`internal/loomcli/smoke_driverstrand_test.go` already isolates its starts the same way.
-No production code changes.
+- `smoke_drivingsurface_test.go`: a `scenarioEnv` helper builds the per-scenario environment from `skipWalkPush` plus `loggedInAccountEnv`.
+  Every `lym` call in the go-driver, resume, start-beside-runs and llm-driver scenarios passes that environment.
+  `requireNoStatusStrandAfter` takes it as a parameter.
+  The test's doc comment states why the isolation is needed.
+- `smoke_driverstrand_test.go` and `smoke_recordseedresume_test.go`: the account environment is created before `registerBootstrapTeardown`.
+  Cleanup runs last-in first-out, so the temp directories are now removed after the teardown stops the processes writing there.
 
 ## Design decisions
 
-- The fix isolates the test's state rather than turning `claude.pacing` off in the fixture config.
-  Turning pacing off would still leave the test's launches reading the operator's home and the package's shared ledger.
-- The changed test passes on the merge base's production code by construction, since the defect lived in the test's environment.
+- The fix isolates state per scenario instead of raising the timeout or serialising the tests, so the scenarios keep running in parallel.
+- The two sibling tests only get the reordering, because they already ran in a logged-in home.
+
+## To check by hand
+
+- The ordering of `loggedInAccountEnv` before `registerBootstrapTeardown` in `smoke_drivingsurface_test.go`:
+  each scenario's environment is created after its fixture is built and before the teardown is registered.
+  Creating it after the teardown would remove the temp directories before the processes stop; the diff orders it the other way everywhere.
+- Run `TestSmokeStatusStrandAcrossDriverSeeds` a number of times alongside the rest of `internal/loomcli`
+  to confirm the flake is gone.
+  Nothing here measured the flake rate before or after.
 
 ## Merge danger
 
