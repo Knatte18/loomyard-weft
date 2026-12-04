@@ -629,3 +629,4 @@
 {"time":"2026-12-04T09:26:10.65583663Z","id":"54138906723279fc","machine":"neve","actor":"ly:orch","slug":"farm-shared-build-tier","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-04T09:26:10.749744504Z","id":"f4a66f917228a38b","machine":"neve","actor":"ly:orch","slug":"farm-build-once-per-call","kind":"slack-post","what":"[operator] released farm-build-once-per-call: the farm keeps one shared build per gate call instead of building per tier run","why":""}
 {"time":"2026-12-04T09:26:21.279195061Z","id":"c7dd5b39f0a31bd6","machine":"neve","actor":"arbiter","slug":"landing-farm-preverify","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
+{"time":"2026-12-04T09:26:21.314018623Z","id":"ab3ad7dff276f586","machine":"neve","actor":"arbiter","slug":"landing-farm-preverify","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":""}
