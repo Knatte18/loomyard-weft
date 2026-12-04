@@ -1,6 +1,6 @@
 # A parked entry that lym refuses to release
 
-`board-parked-entry` · Task · enhancement, board, dobby · running · Code-Burler-Review
+`board-parked-entry` · Task · enhancement, board, dobby · running · Code-Burler-Fix
 
 ## Seen (2026-12-04, closed-area)
 
