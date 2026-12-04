@@ -1,0 +1,15 @@
+status: OK
+head_sha: 3c997aaf05690f160ac9d86b32d5383262557b78
+journal: |
+  Card 9 is committed and its card gate passed (tier0 card and guard); the scan found no level comparison outside internal/stopclass on the first run.
+  The scan lives in internal/stopclass/levelscan_enforcement_test.go: levelComparisons returns the three forms (constant, literal, list), and a Detector subtest holds the snippet table.
+  The scan matches an operand by its last name, in parentheses or under a one-argument conversion; a switch with no tag is skipped, since its cases are compared by the BinaryExpr walk.
+  The cold fixer shortened the doc comment of isLevelListSearch to one line.
+reads:
+  - path: internal/configreg/keynames_enforcement_test.go
+    holds: "the scankit.Walk enforcement test pattern with RequireFloor, followed here"
+  - path: internal/testkit/scankit/scankit.go
+    lines: 20-200
+    holds: "Options, File.AST and FileSet, and Walk, which skips testdata and records directories"
+  - path: pattern/PATTERN-run-fsm.md
+    holds: "the layout of a PATTERN background file, with Rule lines and a Held by line"

@@ -2,7 +2,7 @@
 
 **Create:**
 - `pattern/PATTERN-autonomy-table.md`
-- `plan:internal/stopclass_test#TestAutonomyLevels_ComparedOnlyInStopclass` -> `func TestAutonomyLevels_ComparedOnlyInStopclass(t *testing.T)`
+- `internal/stopclass_test#TestAutonomyLevels_ComparedOnlyInStopclass`
 
 **Extends:**
 - `PATTERN.md`

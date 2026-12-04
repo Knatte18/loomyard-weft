@@ -139,3 +139,15 @@ Reads:
 - `internal/dobbyengine/loop.go` lines 880-895: daemon.tick's intake block and the one deferred runTriage call
 - `internal/beamcli/dobbytriage.go`: hubTriageDeps and triageNotes
 - `internal/dobbyengine/intake_test.go`: intakeHarness with its triage seams, and TestTriageStep_ListsCoveredNotesByCadenceAndLevel
+
+## Batch 09-autonomy-table-pattern, attempt 1
+
+Card 9 is committed and its card gate passed (tier0 card and guard); the scan found no level comparison outside internal/stopclass on the first run.
+The scan lives in internal/stopclass/levelscan_enforcement_test.go: levelComparisons returns the three forms (constant, literal, list), and a Detector subtest holds the snippet table.
+The scan matches an operand by its last name, in parentheses or under a one-argument conversion; a switch with no tag is skipped, since its cases are compared by the BinaryExpr walk.
+The cold fixer shortened the doc comment of isLevelListSearch to one line.
+
+Reads:
+- `internal/configreg/keynames_enforcement_test.go`: the scankit.Walk enforcement test pattern with RequireFloor, followed here
+- `internal/testkit/scankit/scankit.go` lines 20-200: Options, File.AST and FileSet, and Walk, which skips testdata and records directories
+- `pattern/PATTERN-run-fsm.md`: the layout of a PATTERN background file, with Rule lines and a Held by line

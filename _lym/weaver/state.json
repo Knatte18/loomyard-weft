@@ -1,7 +1,7 @@
 {
   "runGuid": "ac21fed57993e70d3501b49b5a0d82a3",
   "planRecordsCommit": "aea7c8d5d6b879e485e512ef944ea459361b090c",
-  "planFingerprint": "d7659a2a13bfec0775f833a906fa4a77a066666ed58147e2bb03b8cd89a23873",
+  "planFingerprint": "429f5159e6c849d33dd35442be5af641fc90915a211dec8e4202d83783cee948",
   "planFileHashes": {
     "00-overview.md": "c5f756b57477adc9b84b19abf1dbd04e3bea830c8f2d5a42a72f6be74ed254e7",
     "01-autonomy-level-names.md": "e821c2e1d4597126647ecdb7cc357fd4bf3e9cd6a9138360575007874b8b31ac",
@@ -12,7 +12,7 @@
     "06-triage-cadence-keys.md": "338e9cc003095a37b0f24c928c9fc6fdee98feea80fc71b03ff5c8e5d8eae722",
     "07-role-renders-table.md": "240a4809826f1b0fd92ce2053c42659c84b425b2e156f636d6c7b3001ae94bf2",
     "08-beam-triage.md": "475c418d0fe5f3f406c0b7464c4a50a2c946983e87bcaa6b18033d2b3965d7ac",
-    "09-autonomy-table-pattern.md": "506552a041389d958032ec92d8892471a3cb3274a23a9e86dfd6c8fe0814d74f"
+    "09-autonomy-table-pattern.md": "03db84c8efa60684df2926e993555993f904c96c91b529cfeaea7f9c3673e84a"
   },
   "planOverviewFrameHash": "98f2446f586e79b430024b86713977c1986fe0ac58b66af613a88a61665be1d7",
   "partition": [
@@ -764,6 +764,33 @@
       "cardShas": [
         "565f09a6111eb9689cf9df5259baf0f862ddc910"
       ]
+    },
+    "9": {
+      "slug": "autonomy-table-pattern",
+      "cards": [
+        "09-autonomy-table-pattern"
+      ],
+      "cardHashes": {
+        "09-autonomy-table-pattern": "03db84c8efa60684df2926e993555993f904c96c91b529cfeaea7f9c3673e84a"
+      },
+      "startSha": "565f09a6111eb9689cf9df5259baf0f862ddc910",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T12:55:35Z",
+      "begunAt": "2026-12-04T12:55:35Z",
+      "endedAt": "2026-12-04T12:57:46Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-autonomy-table-pattern",
+        "status": "done",
+        "head_sha": "3c997aaf05690f160ac9d86b32d5383262557b78",
+        "deviations": [
+          "internal/stopclass/levelscan_enforcement_test.go"
+        ]
+      },
+      "cardShas": [
+        "3c997aaf05690f160ac9d86b32d5383262557b78"
+      ]
     }
   },
   "attempts": [
@@ -846,6 +873,16 @@
       "strandName": "ly:autonomy-table:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T12:41:58Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-table/_lym/weaver/reports/09-autonomy-table-pattern-a1.yaml",
+      "strandGuid": "87e613bffc9eff45bb9d5045736b92a1",
+      "strandName": "ly:autonomy-table:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T12:55:35Z"
     }
   ],
   "batchEnds": {
@@ -856,7 +893,8 @@
     "5": "7cb5b0450b504f1dd291a28892ffbaadcafc5fef",
     "6": "d8a9e49dfe953e568f6f1e0bb53d00d0158e986e",
     "7": "60891890a62a9d6792d4472cc9cf124694b2e27b",
-    "8": "565f09a6111eb9689cf9df5259baf0f862ddc910"
+    "8": "565f09a6111eb9689cf9df5259baf0f862ddc910",
+    "9": "3c997aaf05690f160ac9d86b32d5383262557b78"
   },
-  "lastEnd": "565f09a6111eb9689cf9df5259baf0f862ddc910"
+  "lastEnd": "3c997aaf05690f160ac9d86b32d5383262557b78"
 }
