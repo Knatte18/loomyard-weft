@@ -17,6 +17,12 @@ Record the run in a report, and fix whatever package the hub still leaves out.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-04): Proof calls on lym-csharp
+
+Decision: Run two calls, one at a time in the foreground, from lym-csharp/dotnet at 93bbb45: tier2 --all --host farm, then tier2 --all --host local as the reference. A package fix in this branch gets no further farm call from the run; the orch runs the proof again after the landing reaches production.
+
+Rationale: The entry asks for this proof, which needs the production binary; a run cannot provide a fixed binary.
+
 ## Constraints
 
 ## Auto-mode assumptions
