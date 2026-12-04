@@ -385,7 +385,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, farm-rootmode-dotnet-test)\n\nNo gate tier can run a root-mode farm on the gate host, so no test catches a fault such as the umask-077 toolchain modes `farm-dotnet-exec-denied` fixed:\ntiers run as uid 1000, sudo needs a password, and no `lymfarm-run` user exists.\nRoot mode needs real root for `useradd`, a chown to another uid, and the fixed paths `/var/lib/lymfarm`, `/var/lib` and `/srv/lf`.\n`lymbin.StartFarm` maps only the test's own uid into its user namespace, so a test farm cannot drop to a second uid.\nThe host has a subuid range for its user and setuid `newuidmap` and `newgidmap`.\n\n## Idea\n\n- Give `lymbin` a farm start that maps the user's subuid range, so the server is namespace root and the run user a second mapped uid.\n- Its start script puts tmpfs over `/srv` and the farm's `/var/lib` directories and binds an `/etc/passwd` holding `lymfarm-run`.\n- A tier2 upkeep-only test runs the dotnet fixture under umask 077 through that server, and skips with a stated reason on a host with no subuid range.\n- Widen `lymbin`'s os/exec exemption in `PATTERN-test-isolation` to cover `newuidmap` and `newgidmap`.\n- A root-mode step that fails inside a user namespace is reported in the run's change description, not worked around.\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-03T19:57:06Z",
       "revised": "2026-12-03T19:57:06Z",
       "released": "2026-12-03T19:57:08Z",

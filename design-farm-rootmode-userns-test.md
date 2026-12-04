@@ -1,6 +1,6 @@
 # A test farm in root mode through a user namespace
 
-`farm-rootmode-userns-test` · Task · enhancement, farm, testkit, pattern, dotnet · running · Describe
+`farm-rootmode-userns-test` · Task · enhancement, farm, testkit, pattern, dotnet · running · PR-Review
 
 ## Seen (2026-12-03, farm-rootmode-dotnet-test)
 
