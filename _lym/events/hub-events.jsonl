@@ -690,3 +690,4 @@
 {"time":"2026-12-04T10:38:41.311845306Z","id":"a3077326ead7786a","machine":"neve","actor":"ly:board-tidy","handle":"E1","slug":"area-scope-recordings","kind":"board-write","what":"changed E1 area-scope-recordings: body","why":""}
 {"time":"2026-12-04T10:38:42.860915682Z","id":"b782a1a3997a0ad6","machine":"neve","actor":"ly:board-tidy","handle":"E17","slug":"machinecost-landlock-cost","kind":"board-write","what":"changed E17 machinecost-landlock-cost: body","why":""}
 {"time":"2026-12-04T10:40:30.141785592Z","id":"0c265447c4d9073b","machine":"neve","actor":"ly:DOBBY","slug":"chooser-finalize-local-pick","kind":"landing","what":"chooser-finalize-local-pick: landed as 5b68e04d2760","why":""}
+{"time":"2026-12-04T10:45:51.000890912Z","id":"71c271ba0491ef54","machine":"neve","actor":"operator","kind":"board-write","what":"changed E5 upkeep-farm-skip-end: depends_on; removed T2 upkeep-on-farm","why":""}
