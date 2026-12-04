@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "9dab51c76d9a70d13737274d8d5b089f3f125723",
+  "added_decisions": [
+    {
+      "title": "Measurement calls",
+      "digest": "b75e60a986e158bd4ac9716747596ca915a22848bb61d59c0a56af199c0af639"
+    }
+  ]
+}
