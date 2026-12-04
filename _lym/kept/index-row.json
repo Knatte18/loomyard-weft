@@ -1,0 +1,16 @@
+{
+  "slug": "farm-connect-gap-fallback",
+  "handle": "T1",
+  "title": "A --host farm call falls back while septim reconnects minutes later",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "28433e9de9dbb2c8888db88dd2aa10589b85ada2",
+  "landing_time": "2026-12-04T12:17:56Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
