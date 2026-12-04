@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  Review escalation, cause decision, round 2. The brief names no refusal, no BLOCKING finding, no red live gate
+  and no unreadable input. The judge's verdict is CONVERGED, and ten of round 1's eleven ledger keys are resolved.
+  The one open finding, F1 (MEDIUM, class decision, carried from round 1's F3), asks whether running the build
+  once per farm run meets the board entry's "build once on the farm host", or whether a build kept on the farm
+  across the runs of one call is needed.
+  The board now settles this. After attempt 1 handed F3 on, the run's parent filed option (b), the build kept across
+  the runs of one call, as its own task: T5 farm-build-once-per-call, released 2026-12-04T09:26. It depends on this
+  task, and its body cites this review's F3. This task therefore ships option (a), one build per farm run.
+  doc.go, docs/dotnet-hub.md, docs/gate-farm.md, the template and the PATTERN entry already state that behaviour,
+  and round 2's review found them consistent with the code. No fix remains, so no further round is needed.
+  The task's scope is closed, so no decision entry was recorded. I made no commit.
+verbs:
+  - |-
+    lym loom circling accept farm-shared-build-tier
