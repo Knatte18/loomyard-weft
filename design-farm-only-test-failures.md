@@ -21,7 +21,8 @@ farmserve's `goLanguage.runSettings` sets `GOTMPDIR` to the run's temp directory
 and Go 1.26's `t.TempDir` prefers `GOTMPDIR` over `TMPDIR`, so a test that sets `TMPDIR` to steer `t.TempDir` is ignored on the farm.
 The memory-cap failure, a child exiting with status 2 inside its cap, is not diagnosed.
 
-Until they pass on the farm, `beam.gate_host` stays `auto`, so the landing gate keeps running on Neve.
+Until they pass on the farm, the hub's gate config holds tier2 at `farm: false`, so the landing gate's tier2 runs on Neve;
+the orch sets it back once this task lands.
 
 ## Aim (operator, 2026-12-04)
 

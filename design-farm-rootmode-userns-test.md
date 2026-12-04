@@ -1,6 +1,6 @@
 # A test farm in root mode through a user namespace
 
-`farm-rootmode-userns-test` · Task · enhancement, farm, testkit, pattern, dotnet · running · Code-Burler-Fix
+`farm-rootmode-userns-test` · Task · enhancement, farm, testkit, pattern, dotnet · running · Describe
 
 ## Seen (2026-12-03, farm-rootmode-dotnet-test)
 
