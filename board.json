@@ -332,7 +332,7 @@
       "isolated": false,
       "brief": "farmBar keeps landing verify local with no line; find the bar and log it",
       "body": "## Seen (2026-12-04, landing gates on main)\n\n`lym gate report` shows every `finalize` gate tier run on Neve and none on Septim, while `darn-write` and `code-burler-fix` tier runs reach the farm.\ntier2 has no `farm: false`, `memory_mb` or `shared_build`, and `beam.gate_host` is unset (auto).\nIn the trace of a whole finalize tier2 run the toolchain probe that `placeTier` runs before the weighing is missing,\nwhile the targeted same-head reruns probe and go to Septim; so `farmBar` (`internal/gatecli/farmroute.go`) bars the whole run.\nNo stays-local line is printed, because the line prints only when `asksForFarm()` is true.\nRuled out: plain worktree, `-overlay`, the tier's config, `gate_host`.\nLeft suspected: `e.inherited`, a gate slot inherited through Finalize's environment.\nEach whole tier2 run takes 4–6 minutes on Neve under the parent lock, once per verify and once per bisection probe.\n\n## Idea\n\n- Find the `farmBar` branch that keeps a Finalize gate's tier runs local, and let them reach the farm when nothing outside the tier bars them.\n- Log the bar's cause at every placement, also under auto, so a stay-local is visible in the gate's trace.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-04T07:19:16Z",
       "revised": "2026-12-04T07:19:16Z",
       "released": "2026-12-03T18:10:12Z",
