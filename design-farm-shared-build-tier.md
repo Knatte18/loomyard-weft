@@ -1,6 +1,6 @@
 # A shared_build tier runs on the farm
 
-`farm-shared-build-tier` · Task · enhancement, gate, farm · running · PR-Review
+`farm-shared-build-tier` · Task · enhancement, gate, farm · landing · Finalize
 
 ## Seen (2026-12-03)
 
