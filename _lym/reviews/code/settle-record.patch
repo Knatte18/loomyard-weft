@@ -1,0 +1,31 @@
+diff --git a/internal/gatecli/farmdotnet_integration_linux_test.go b/internal/gatecli/farmdotnet_integration_linux_test.go
+index bc9aa513d..12c886fb1 100644
+--- a/internal/gatecli/farmdotnet_integration_linux_test.go
++++ b/internal/gatecli/farmdotnet_integration_linux_test.go
+@@ -201,7 +201,7 @@ func newDotnetFarmRig(t *testing.T) *dotnetFarmRig {
+ 			t.Helper()
+ 			out, code, err := rig.gate(callEnv(dotnetCallEnv...), append([]string{"--tier", "0"}, args...)...)
+ 			if err != nil || code != want {
+-				t.Fatalf("gate test %q = exit %d, %v, %s; want exit %d", args, code, err, out, want)
++				t.Fatalf("gate test %q = exit %d, %v, %s; want exit %d; the run records are %+v", args, code, err, out, want, rig.records(t))
+ 			}
+ 			records := rig.records(t)
+ 			return out, records[len(records)-1]
+diff --git a/internal/gatecli/farmdotnetumask_integration_linux_test.go b/internal/gatecli/farmdotnetumask_integration_linux_test.go
+index 6ff58e0b9..2ac3b6ab6 100644
+--- a/internal/gatecli/farmdotnetumask_integration_linux_test.go
++++ b/internal/gatecli/farmdotnetumask_integration_linux_test.go
+@@ -25,9 +25,11 @@ func TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests(t *testing.T) {
+ 	t.Cleanup(func() { syscall.Umask(previous) })
+ 	rig.startFarm(t)
+ 
+-	_, record := rig.gate(t, 0, "--host", beamsetting.GateHostFarm)
++	out, record := rig.gate(t, 0, "--host", beamsetting.GateHostFarm)
+ 
++	// A farm attempt the gate reruns on this machine keeps its own record, and the gate's output names the cause.
+ 	if record.Host != rig.machine || record.Passed != 2 || record.Failed != 0 {
+-		t.Errorf("record = %+v; want both tests passed on the farm %s", record, rig.machine)
++		t.Errorf("records = %+v; want the last to show both tests passed on the farm %s; the gate call printed:\n%s",
++			rig.records(t), rig.machine, out)
+ 	}
+ }
