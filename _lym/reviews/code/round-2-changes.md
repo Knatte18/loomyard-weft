@@ -1,0 +1,10 @@
+internal/gatecli/doc.go
+internal/gatecli/farmchoice.go
+internal/gatecli/farmchoice_test.go
+internal/gatecli/farmroute.go
+internal/gatecli/farmroute_integration_linux_test.go
+internal/gatecli/run.go
+internal/gateslot/chooser.go
+internal/gateslot/chooser_test.go
+internal/gateslot/doc.go
+internal/gateslot/runlog.go
