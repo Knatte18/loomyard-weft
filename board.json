@@ -525,7 +525,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, closed-area)\n\nThe project `closed-area` says in its body that it is parked: no member is released or worked until the operator boots a Landlock ABI 9 kernel and the probe passes.\nOn 2026-12-03 at 17:52Z the orch released its member `area-seccomp-core` all the same, with no reason in the event, and the run started.\nThe park lived only in prose, so nothing in lym stopped the release.\n\n## Idea\n\nA board entry, a project or a task, carries a `parked` field with the operator's reason, set and cleared only by the operator.\n`set-status` refuses to release a parked entry or a member of a parked project, naming the reason;\ndobby starts no run for one, and full auto's release of buildable notes skips them.\n`lym board list --text` shows the park on the row.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-04T07:48:01Z",
       "revised": "2026-12-04T07:48:01Z",
       "released": "2026-12-04T07:48:09Z"
