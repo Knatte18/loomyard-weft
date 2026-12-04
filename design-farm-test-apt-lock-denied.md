@@ -19,6 +19,12 @@ The gate call then runs tier0 on this machine instead of the farm.
 
 Logs: `_bolt/.lym/gate/runs/20261204T091211Z-tier1-3228949.log` and `20261204T091730Z-tier2-3228949.log`.
 
+## Seen (issue #391, farm-nuget-test-restore burler round 1)
+
+The same refusal in a run's code round: the first subtest of `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` ran into its 5 minute command timeout.
+The provisioning error is known at the start, yet the test neither fails fast nor skips with that reason, so the agent got a timeout instead of the cause.
+
 ## Idea
 
 Find why a non-root test farm runs `apt-get update` against the host's `/var/lib/apt/lists`, and make the test farm skip the install or fake the package check, so the two tests reach the farm as they did before the landing.
+When a test farm still cannot provision, the fixture test fails at once naming the provisioning error, never by its command timeout.
