@@ -1,11 +1,13 @@
 <!-- This is the board-tidy prompt's upkeep step for the prime's agent, whose worktree is on the main branch.
      internal/dobbyengine's TidyPrompt fills upkeep_call, the agent's call of the upkeep gate key rendered from the hub's gate config,
      and puts the step in the board-tidy stencil's upkeep marker.
-lym-stencil: sha256=d73ede9ac473155bb858c099887ab3bf7fd665fa1fed6b43581ec8f13ec38c58 build=2326ef4da0640800959a1d7b2bc9c3444f708748 time=2026-11-27T13:07:11Z -->
+lym-stencil: sha256=d792d13e22984663aa61af362b150e9a9a264021c278877dad3bd82ccde6ceb1 build=ca3938339278b5e8b093a1d2eb4402ad2061245d time=2026-12-04T10:44:41Z -->
 
 3. Run the upkeep checks, the tests that need not stop a task, on this worktree:
    `{{.upkeep_call}}`.
    When the call answers `done: false`, run the same command again in a turn that does nothing else.
+   A line naming tests skipped for a program not on the farm's PATH is no failure:
+   file no note for it and do not run the call again with another `--host`.
    File a board note for each failure it reports, through `lym board upsert` with `kind` `note`, after you search the board with `lym board find`:
    a failure that an open note already names gets no second note.
    - A test that names dead code, such as a production function no `main` reaches, gets one note per function it names.
