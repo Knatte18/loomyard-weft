@@ -79,8 +79,8 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | `draft` **Prove the closed area on a Landlock ABI 9 kernel** | [`area-abi9-proof`](design-area-abi9-proof.md) | darn | T14 |  |  | 53m<br>53m | reed, process, cli, pattern |
-| T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T11 |  |  | 7d<br>53m | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
+| T11 | `draft` **Prove the closed area on a Landlock ABI 9 kernel** | [`area-abi9-proof`](design-area-abi9-proof.md) | darn | T14 |  |  | 54m<br>54m | reed, process, cli, pattern |
+| T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T11 |  |  | 7d<br>54m | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
 
 ### Enhancements (1)
 
@@ -129,5 +129,5 @@ Owner `neve`
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| T6 | **Autonomy levels with clear lym-level rules, and triage cadence per beam**<br>• Rename on/full so each says what it allows; one table in lym decides each level; triage immediate or batch per beam | [`autonomy-levels-rules`](design-autonomy-levels-rules.md)<br>[Sketch](decision-autonomy-levels-rules.md) |  | 1h<br>33m | orch, dobby, heddle, board, docs |
+| T6 | **Autonomy levels with clear lym-level rules, and triage cadence per beam**<br>• Rename on/full so each says what it allows; one table in lym decides each level; triage immediate or batch per beam | [`autonomy-levels-rules`](design-autonomy-levels-rules.md)<br>[Sketch](decision-autonomy-levels-rules.md) |  | 1h<br>34m | orch, dobby, heddle, board, docs |
 | T13 | **A parked entry that lym refuses to release** | [`board-parked-entry`](design-board-parked-entry.md) |  | 1h<br>1h | board, dobby |
