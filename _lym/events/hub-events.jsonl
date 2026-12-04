@@ -774,3 +774,4 @@
 {"time":"2026-12-04T12:16:55.872908912Z","id":"2a30f77aa2ac3fb7","machine":"neve","actor":"ly:orch","slug":"gatecli-farm-shared-toolchain","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-04T12:18:29.825769408Z","id":"34b5093f5eb22d1b","machine":"neve","actor":"operator","handle":"T1","slug":"farm-connect-gap-fallback","kind":"board-write","what":"removed T1 farm-connect-gap-fallback","why":""}
 {"time":"2026-12-04T12:18:35.107337303Z","id":"420a1c56f23ebc9b","machine":"neve","actor":"ly:DOBBY","slug":"farm-connect-gap-fallback","kind":"landing","what":"farm-connect-gap-fallback: landed as 28433e9de9db","why":""}
+{"time":"2026-12-04T12:20:25.590636Z","id":"69ed0c17c09e7378","machine":"neve","actor":"ly:board-tidy","handle":"F1","slug":"farm-wake-on-lan","kind":"board-write","what":"changed F1 farm-wake-on-lan: body","why":""}
