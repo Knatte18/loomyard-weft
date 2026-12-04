@@ -1,7 +1,7 @@
 {
   "runGuid": "e030995b3772f9b8dc1d9bbd600ff300",
   "planRecordsCommit": "c234d8c6422ef1273c768d48c23892bbe958bb18",
-  "planFingerprint": "2c409f47b71f08b805a8b1dff39b3b869800bcb5c2b6b3cd9a3be5a46f59d19f",
+  "planFingerprint": "d9c7ec8406db428dd9025ed45badc13e66a58d5564270225673e089b37b4d5fe",
   "planFileHashes": {
     "00-overview.md": "35f0275c3139527e6c8793af88976d87afcbc5a42b3944ef9c91801baed3bf8d",
     "01-lymtemp-area-root.md": "087fa2239fd707e4fc2739df6cdda5e2a63ecd9f33d14962579c1add13fbe2eb",
@@ -12,21 +12,21 @@
     "06-area-env.md": "9519e672b384fcc6bb45658d3dee24f3ab76d8e0cb612306708ea47618d688ff",
     "07-supervisor-protocol.md": "7ba89bee4a12c7c0536f2871c1b31cd698f16b95c9e064f7b4e8f5553d764193",
     "08-host-processes.md": "944a846a8917946ecc4823bd808bf6a5cd34f5d8ce1bef1df5b1bfdee83b153f",
-    "09-proc-area-scopes.md": "fa32963017ea6d23b2f7a43d743dd78f8f33bbdbc34c61d48ad5a4e3ff227058",
+    "09-proc-area-scopes.md": "4b8cb24db5499bcd5d97a162f778b845ef7ff626594cf43bf17aca37eb86b58f",
     "10-runproc-end-listed.md": "26be9d5f1cefacb2d426f704f7b1ab76dc78211159ba5caada0bcb1bf268013d",
-    "11-area-supervisor.md": "bf2b7a5b8ac0cb6e57dd3baf5ca8b43ebc05389d0999450e81415cc5e08f5442",
+    "11-area-supervisor.md": "435234716b3d03a48d0e31ae69c9ba0db0eadab52d92fe4289b6b8d84a33d648",
     "12-area-cli-start.md": "667a389a1b641c831a051d60dc533f2ac95262abc65438a40fc6d8c8d31177b9",
     "13-area-stop-and-flow.md": "c2ea0f7ce2ceda381d60246c3765ff560fbfe3ef1da925209bbf8ac16b5fae21",
     "14-reed-area-boot.md": "7a066eebf38fa8cbe633aa6b72b07a11af6ea1bccf25bd535f1210300e3ca0b3",
-    "15-area-memory-caps.md": "9e23d67f52cbd2f3dd065e416eda93d56038fafa00a3cb19c33433209bed7714",
-    "16-area-attach.md": "0797290ee101e64153c23d1704c021094203bbe53e247a444bb1ce16d9aabf76",
+    "15-area-memory-caps.md": "09a2975038d2df49e7f972b77884156dda81ab72dce7bf3d35454a6818fe39b3",
+    "16-area-attach.md": "7b8a7a2a6d75a69977c7c88b8a5323afa569f90c348db2bd32e48fc933d41da7",
     "17-host-refusal.md": "c34c1e104089942eb3464b7a0689947d235039f7938e433bf360e5e88684b115",
     "18-spawn-site-refusals.md": "0db823281ceadab533f904409b3639e3748e9023e4c582f1080082d179e360d8",
     "19-claude-area-config.md": "c849cf0fd51ba71bf31d1f0520b0c987d6659b0cfd5c9fe3f1fe230afaabc27a",
     "20-codex-area-home.md": "3d4a1929d6b8826d763ccb4c7d6afa7c39e8d9ee505fc7f26c4533f999f7b1bd",
     "21-area-github-token.md": "079d31d5f626be7a92063dd54dabaaabaf0d61cb1302adcc15df62d5b3c70cd1",
     "22-area-slack-records.md": "c83ad64e2a643bb796b87331b58796d7c130e7a6f8aa1d817e6a853bd4731d47",
-    "23-area-slack-relay.md": "7ee7b31033df4c3c65954c529d516f124f1423514b75fd31f2219e91afa04ae8",
+    "23-area-slack-relay.md": "2b2475cc095047a01c38321bec8138c30ff54465dda0ae22c9f2baf977a754a4",
     "24-land-deploy-skip.md": "776fdea2bcdfb64a34d07e3235c8f2fcff390902c63f585f12d4d252c0b9b79f",
     "25-area-docs.md": "2ccd9950fbdd7fc1e4e5208ae2f2be3e7e5b90510a9da3167df247348327d9f1",
     "26-area-pattern.md": "3a8e959edde4b4e1e266750f8171b08e5b68111691dd66f759bb2a7ab2036546"
@@ -276,7 +276,7 @@
         "11-area-supervisor"
       ],
       "profile": "dag",
-      "estimate": 172748,
+      "estimate": 172916,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -292,7 +292,7 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 10880,
+        "read_union": 11048,
         "cards": [
           {
             "card": 9,
@@ -309,7 +309,7 @@
             "card": 11,
             "card_text": 672,
             "reads": {
-              "file:internal/areaengine/doc.go": 516,
+              "file:internal/areaengine/doc.go": 684,
               "package:internal/areaengine": 2000,
               "tests:internal/areaengine": 2000
             },
@@ -417,7 +417,7 @@
         "15-area-memory-caps"
       ],
       "profile": "dag",
-      "estimate": 157216,
+      "estimate": 157384,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -433,13 +433,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 18292,
+        "read_union": 18460,
         "cards": [
           {
             "card": 15,
             "card_text": 708,
             "reads": {
-              "file:internal/areaengine/doc.go": 516,
+              "file:internal/areaengine/doc.go": 684,
               "file:internal/proc/doc.go": 1068,
               "package:cmd/lym": 2000,
               "package:internal/areacli": 2000,
@@ -461,7 +461,7 @@
         "16-area-attach"
       ],
       "profile": "dag",
-      "estimate": 141810,
+      "estimate": 141978,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -477,13 +477,13 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 13860,
+        "read_union": 14028,
         "cards": [
           {
             "card": 16,
             "card_text": 912,
             "reads": {
-              "file:internal/areaengine/doc.go": 516,
+              "file:internal/areaengine/doc.go": 684,
               "file:internal/reedcli/doc.go": 432,
               "package:internal/areacli": 2000,
               "package:internal/areaengine": 2000,
@@ -727,7 +727,7 @@
         "23-area-slack-relay"
       ],
       "profile": "dag",
-      "estimate": 255814,
+      "estimate": 255982,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -743,13 +743,13 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 38320,
+        "read_union": 38488,
         "cards": [
           {
             "card": 23,
             "card_text": 1032,
             "reads": {
-              "file:internal/areaengine/doc.go": 516,
+              "file:internal/areaengine/doc.go": 684,
               "file:internal/beamcli/doc.go": 3288,
               "file:internal/creelcli/doc.go": 960,
               "file:internal/orchengine/doc.go": 3204,
@@ -1002,6 +1002,47 @@
       "cardShas": [
         "9561854087a9275253cb06f7ea8e04c53c189d44"
       ]
+    },
+    "9": {
+      "slug": "proc-area-scopes",
+      "cards": [
+        "09-proc-area-scopes",
+        "11-area-supervisor"
+      ],
+      "cardHashes": {
+        "09-proc-area-scopes": "4b8cb24db5499bcd5d97a162f778b845ef7ff626594cf43bf17aca37eb86b58f",
+        "11-area-supervisor": "435234716b3d03a48d0e31ae69c9ba0db0eadab52d92fe4289b6b8d84a33d648"
+      },
+      "startSha": "9561854087a9275253cb06f7ea8e04c53c189d44",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T06:39:31Z",
+      "begunAt": "2026-12-04T06:39:31Z",
+      "endedAt": "2026-12-04T06:52:29Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-proc-area-scopes",
+        "status": "done",
+        "head_sha": "ddca7971c485b9174553140c95093160e2720519",
+        "deviations": [
+          "internal/areaengine/export_test.go",
+          "internal/areaengine/launcher_linux.go",
+          "internal/areaengine/protocol.go",
+          "internal/areaengine/supervisor.go",
+          "internal/areaengine/supervisor_linux.go",
+          "internal/areaengine/supervisor_test.go",
+          "internal/proc/areacapper.go",
+          "internal/proc/areacapper_linux_test.go",
+          "internal/proc/export_linux_test.go",
+          "internal/proc/memorycap_area_linux.go",
+          "internal/proc/memorycap_linux.go",
+          "internal/proc/processscope_linux.go",
+          "internal/proc/processscope_parse_linux_test.go"
+        ]
+      },
+      "cardShas": [
+        "ddca7971c485b9174553140c95093160e2720519"
+      ]
     }
   },
   "attempts": [
@@ -1044,13 +1085,24 @@
       "strandName": "ly:area-seccomp-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-04T06:26:11Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/09-proc-area-scopes-a1.yaml",
+      "strandGuid": "6f9a49a3bb351a4f4d74e37f0c7fbe07",
+      "strandName": "ly:area-seccomp-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T06:39:31Z"
     }
   ],
   "batchEnds": {
     "1": "f371552840c98e8bded0bb2cd97578bae06a1872",
     "2": "434cd93e96e7cfdb94885630bfb0bdefb47a2001",
     "4": "e2fdf3d665b9326f0d97ddc0b25fa3bf65fc83a2",
-    "7": "9561854087a9275253cb06f7ea8e04c53c189d44"
+    "7": "9561854087a9275253cb06f7ea8e04c53c189d44",
+    "9": "ddca7971c485b9174553140c95093160e2720519"
   },
-  "lastEnd": "9561854087a9275253cb06f7ea8e04c53c189d44"
+  "lastEnd": "ddca7971c485b9174553140c95093160e2720519"
 }

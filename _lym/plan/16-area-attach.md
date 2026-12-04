@@ -8,7 +8,7 @@
 
 **Edit:**
 - `internal/areaengine_test#TestCheckKernel`
-- `plan:internal/areaengine#supervisor.handle`
+- `internal/areaengine#supervisor.handle`
 - `plan:internal/areacli#Command`
 - `internal/reedcli#Command`
 - `internal/reedcli#reedCLI.attachCmd`

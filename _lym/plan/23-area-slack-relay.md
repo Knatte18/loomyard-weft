@@ -6,8 +6,8 @@
 - `plan:internal/slackengine#StarterWithArea` -> `func StarterWithArea(s Starter, inside func() (bool, error), relay func(action string) error) Starter`
 
 **Edit:**
-- `plan:internal/areaengine#supervisor.handle`
-- `plan:internal/areaengine#SuperviseConfig`
+- `internal/areaengine#supervisor.handle`
+- `internal/areaengine#SuperviseConfig`
 - `plan:internal/areacli#superviseCmd`
 - `internal/slackengine#starter`
 - `internal/slackengine#productionStarter`

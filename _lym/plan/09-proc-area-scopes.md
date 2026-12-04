@@ -1,13 +1,13 @@
 # Card 9 — proc-area-scopes
 
 **Create:**
-- `plan:internal/proc#StartScope` -> `func StartScope(pid int, unit string) (cgroup string, err error)`
-- `plan:internal/proc#StopScope` -> `func StopScope(unit string) error`
-- `plan:internal/proc#UnitsWithPrefix` -> `func UnitsWithPrefix(prefix string) ([]string, error)`
-- `plan:internal/proc#AreaCapper` -> `type AreaCapper interface`
-- `plan:internal/proc#InstallAreaCapper` -> `func InstallAreaCapper(capper AreaCapper)`
-- `plan:internal/proc#runAreaCapped` -> `func runAreaCapped(capper AreaCapper, cmd *exec.Cmd, limit int64, kind string, start StartFunc) (killed, treeKilled bool, err error)`
-- `plan:internal/proc_test#TestAreaCapper` -> `func TestAreaCapper(t *testing.T)`
+- `internal/proc#StartScope`
+- `internal/proc#StopScope`
+- `internal/proc#UnitsWithPrefix`
+- `internal/proc#AreaCapper`
+- `internal/proc#InstallAreaCapper`
+- `internal/proc#runAreaCapped`
+- `internal/proc_test#TestAreaCapper`
 
 **Edit:**
 - `internal/proc#capProcessMemoryPlatform`

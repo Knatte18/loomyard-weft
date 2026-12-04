@@ -13,7 +13,7 @@
 - `plan:cmd/lym#installAreaSeams` -> `func installAreaSeams()`
 
 **Edit:**
-- `plan:internal/areaengine#supervisor.handle`
+- `internal/areaengine#supervisor.handle`
 - `cmd/lym#newRoot`
 - `cmd/lym#TestPersistentPreRunE_InstallsSeams`
 - `plan:internal/areacli_test#TestArea`

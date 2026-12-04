@@ -1,16 +1,16 @@
 # Card 11 — area-supervisor
 
 **Create:**
-- `plan:internal/areaengine#SuperviseConfig` -> `type SuperviseConfig struct`
-- `plan:internal/areaengine#Supervise` -> `func Supervise(ctx context.Context, cfg SuperviseConfig) error`
-- `plan:internal/areaengine#supervisor` -> `type supervisor struct`
-- `plan:internal/areaengine#supervisor.handle` -> `func (s *supervisor) handle(peer Peer, req Request) Answer`
-- `plan:internal/areaengine#supervisor.boot` -> `func (s *supervisor) boot(peer Peer, req Request) Answer`
-- `plan:internal/areaengine#supervisor.refreshTimes` -> `func (s *supervisor) refreshTimes(now time.Time) error`
-- `plan:internal/areaengine#Launcher` -> `type Launcher struct`
-- `plan:internal/areaengine#Launcher.Start` -> `func (l *Launcher) Start(req StartRequest) (int, error)`
-- `plan:internal/areaengine#ServeLauncher` -> `func ServeLauncher(conn *net.UnixConn, supervisorPID int) error`
-- `plan:internal/areaengine#TestRefreshTimes` -> `func TestRefreshTimes(t *testing.T)`
+- `internal/areaengine#SuperviseConfig`
+- `internal/areaengine#Supervise`
+- `internal/areaengine#supervisor`
+- `internal/areaengine#supervisor.handle`
+- `internal/areaengine#supervisor.boot`
+- `internal/areaengine#supervisor.refreshTimes`
+- `internal/areaengine#Launcher`
+- `internal/areaengine#Launcher.Start`
+- `internal/areaengine#ServeLauncher`
+- `internal/areaengine_test#TestRefreshTimes`
 
 **Extends:**
 - `internal/areaengine/doc.go`

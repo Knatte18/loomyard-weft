@@ -64,3 +64,28 @@ Reads:
 - `internal/areaengine/record.go`: Record, MadeScope, AttachClient, ReadRecord and WriteRecord
 - `internal/areaengine/hostprocesses.go`: LymMainPackage, IsLymBinary and Proc.HostProcesses
 - `internal/areaengine/hostprocesses_linux.go`: Proc.LockHolder and HostTmuxServer
+
+## Batch 09-proc-area-scopes, attempt 1
+
+Card 9: `AreaCapper`, `InstallAreaCapper` and the exported kinds `AreaKindPane` and `AreaKindRun` are in `internal/proc/areacapper.go`.
+`runAreaCapped` is in `memorycap_area_linux.go`: it runs `/bin/sh -c` a script that reads one line from fd 3 and then `exec`s the command, so the cap precedes the release.
+`startScopeArgs` now omits the memory properties for a limit of 0, and `startScopeOverBus` is shared by `StartScope` and `capProcessMemoryPlatform`.
+`UnitsWithPrefix` parses busctl's default text answer to `ListUnitsByPatterns` (`parseUnitNames`); no run against a real user manager checked that format.
+A tier1 run on the farm host septim, which has no user manager that caps a scope, failed two `TestRunMemoryCapped` rows (`exit status 2` of the 16 MB hog under `RLIMIT_DATA`);
+those rows use no capper and go through the unchanged data-limit path, so they are not caused by this batch.
+`TestAreaCapper` passed there.
+Card 11: `SuperviseConfig` omits the card's area file and run directory fields, which the supervisor has no use for: the caller resolves `Tmux` and holds the run directory.
+`ServeLauncher` reads two preamble messages from its socket pair: the ruleset, then the hub root as a JSON string, since `os.Getwd` is banned outside `lymcwd`.
+The caller (card 12) derives `conn` from fd 3 with `net.FileConn` and refuses a descriptor that is no unix socket.
+The supervisor starts the launcher as `<lym> area exec --supervisor <pid>`, and runs `<lym> area boot-session <worktree>` for a session; card 12 must name both hidden verbs so.
+`Supervise` reaps with `wait4(-1)` and never waits on a child through `exec.Cmd`, so a handler of cards 15, 16 and 23 that starts a process through `exec.Cmd` loses its wait to the reaper.
+`Launcher.Start` serialises requests, so a waiting request such as `boot-session` holds later boots; `Serve` answers one request per connection.
+`handle` refuses every verb but `boot` until cards 15, 16 and 23 add theirs.
+
+Reads:
+- `internal/proc/memorycap_linux.go` lines 160-200: runMemoryCappedPlatform and runScopedPlatform, the two functions the area branch hooks into, and ownMemoryLimits.
+- `internal/proc/processscope_linux.go` lines 47-130: capProcessMemoryPlatform, startScopeArgs and waitForScope over busctl.
+- `internal/areaengine/protocol.go` lines 19-188: Verb, Request, Answer, Serve and the StartRequest and StartAnswer of the launcher's socket pair.
+- `internal/areaengine/restrict_linux.go` lines 38-64: Restrict, the sequence the launcher applies.
+- `internal/areaengine/openbeneath_linux.go`: OpenBeneath, DialBeneath and ChdirBeneath, which boot and the launcher use.
+- `internal/areaengine/inside.go` lines 133-150: Proc.scope, which reads the last element of a process's cgroup v2 path.
