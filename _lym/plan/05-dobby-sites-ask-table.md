@@ -1,7 +1,7 @@
 # Card 5 — dobby-sites-ask-table
 
 **Delete:**
-- `internal/dobbyengine#AutonomyLevel.On`
+- `internal/stopclass#Level.On`
 - `internal/boardengine#AutonomyFullText`
 
 **Edit:**

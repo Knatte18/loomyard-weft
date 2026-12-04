@@ -1,0 +1,574 @@
+{
+  "runGuid": "ac21fed57993e70d3501b49b5a0d82a3",
+  "planRecordsCommit": "aea7c8d5d6b879e485e512ef944ea459361b090c",
+  "planFingerprint": "a8239aad06429d295378b36d02388ddd8f227fb1419f88ffb2d020dddce6a66c",
+  "planFileHashes": {
+    "00-overview.md": "c5f756b57477adc9b84b19abf1dbd04e3bea830c8f2d5a42a72f6be74ed254e7",
+    "01-autonomy-level-names.md": "e821c2e1d4597126647ecdb7cc357fd4bf3e9cd6a9138360575007874b8b31ac",
+    "02-autonomy-level-migration.md": "cee5cd1781c200cb84892c2d469864eb083b6dd7c6697646f0989de3e7c34aa3",
+    "03-settlement-action-table.md": "a77eaddf0d3aaa357cba660bdfbf8f4b6ec78322b7f8a217df8e82d5749321d6",
+    "04-run-sites-ask-table.md": "dab3dc57f1a9a5c70f2126bc914836e30269e27d54aa82d87691dafd61d4b4ed",
+    "05-dobby-sites-ask-table.md": "a20a385867e4c4f422937c13452c906e1c77278761b9310eb46f2d4b41775fe6",
+    "06-triage-cadence-keys.md": "45b626136b79978e85427c6771cc6c45dc4075fde0ccd751695309baeef7387c",
+    "07-role-renders-table.md": "5bb225ec2e8bd7b3bf74504d4becf79410438d5f43a33315800ccfea7ffc9b32",
+    "08-beam-triage.md": "1c1c19cda74d31802344edcef82424a31575be87ff07c3836fe9aa3be2b792fc",
+    "09-autonomy-table-pattern.md": "506552a041389d958032ec92d8892471a3cb3274a23a9e86dfd6c8fe0814d74f"
+  },
+  "planOverviewFrameHash": "98f2446f586e79b430024b86713977c1986fe0ac58b66af613a88a61665be1d7",
+  "partition": [
+    {
+      "cards": [
+        "01-autonomy-level-names"
+      ],
+      "profile": "dag",
+      "estimate": 675156,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 109788,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 2388,
+            "reads": {
+              "file:contracts/stencils/loom/loom-template-arbiter.md": 2028,
+              "file:internal/arbiterstop/doc.go": 384,
+              "file:internal/beamcli/doc.go": 3528,
+              "file:internal/dobbyengine/doc.go": 7332,
+              "file:internal/dobbyengine/template.yaml": 240,
+              "file:internal/hubgeom/doc.go": 1536,
+              "file:internal/orchcli/doc.go": 1644,
+              "file:internal/orchengine/doc.go": 3264,
+              "file:internal/reedengine/doc.go": 3108,
+              "file:internal/stopclass/doc.go": 336,
+              "package:contracts/stencils/loom": 2000,
+              "package:internal/arbiterstop": 2000,
+              "package:internal/battencli": 2000,
+              "package:internal/beamcli": 2000,
+              "package:internal/beamsetting": 2000,
+              "package:internal/boardcli": 2000,
+              "package:internal/boardengine": 2000,
+              "package:internal/configcli": 2000,
+              "package:internal/configreg": 2000,
+              "package:internal/configsync": 2000,
+              "package:internal/dobbyengine": 2000,
+              "package:internal/hubgeom": 2000,
+              "package:internal/hubreconcile": 2000,
+              "package:internal/landingshed": 2000,
+              "package:internal/loomcli": 2000,
+              "package:internal/orchcli": 2000,
+              "package:internal/orchengine": 2000,
+              "package:internal/reedengine": 2000,
+              "package:internal/shedarbiter": 2000,
+              "package:internal/sheddriver": 2000,
+              "package:internal/stopclass": 2000,
+              "tests:contracts/stencils/loom": 2000,
+              "tests:internal/arbiterstop": 2000,
+              "tests:internal/battencli": 2000,
+              "tests:internal/beamcli": 2000,
+              "tests:internal/beamsetting": 2000,
+              "tests:internal/boardcli": 2000,
+              "tests:internal/boardengine": 2000,
+              "tests:internal/configcli": 2000,
+              "tests:internal/configreg": 2000,
+              "tests:internal/configsync": 2000,
+              "tests:internal/dobbyengine": 2000,
+              "tests:internal/hubgeom": 2000,
+              "tests:internal/hubreconcile": 2000,
+              "tests:internal/landingshed": 2000,
+              "tests:internal/loomcli": 2000,
+              "tests:internal/orchcli": 2000,
+              "tests:internal/orchengine": 2000,
+              "tests:internal/reedengine": 2000,
+              "tests:internal/shedarbiter": 2000,
+              "tests:internal/sheddriver": 2000,
+              "tests:internal/stopclass": 2000
+            },
+            "messages": 70.2,
+            "written": 486768
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-autonomy-level-migration"
+      ],
+      "profile": "dag",
+      "estimate": 187326,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 22224,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 804,
+            "reads": {
+              "file:internal/configreg/doc.go": 552,
+              "file:internal/dobbyengine/doc.go": 7332,
+              "file:internal/hubreconcile/doc.go": 1536,
+              "package:internal/configreg": 2000,
+              "package:internal/dobbyengine": 2000,
+              "package:internal/hubreconcile": 2000,
+              "tests:internal/configreg": 2000,
+              "tests:internal/dobbyengine": 2000,
+              "tests:internal/hubreconcile": 2000
+            },
+            "messages": 12.420000000000002,
+            "written": 86502.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-settlement-action-table"
+      ],
+      "profile": "dag",
+      "estimate": 292664,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 11708,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 1152,
+            "reads": {
+              "file:internal/stopclass/doc.go": 336,
+              "file:pattern/PATTERN-leaf-packages.md": 2220,
+              "package:internal/stopclass": 2000,
+              "package:pattern": 2000,
+              "tests:internal/stopclass": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 29.160000000000004,
+            "written": 202356.00000000003
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-run-sites-ask-table"
+      ],
+      "profile": "dag",
+      "estimate": 322316,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 63524,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 1344,
+            "reads": {
+              "file:contracts/specs/shed-recipe-spec.md": 3468,
+              "file:contracts/stencils/bouncer/bouncer-fragment-decide-operator.md": 84,
+              "file:contracts/stencils/bouncer/bouncer-fragment-decision.md": 384,
+              "file:contracts/stencils/bouncer/bouncer-template-verify.md": 744,
+              "file:contracts/stencils/loom/loom-template-arbiter.md": 2028,
+              "file:internal/arbiterstop/doc.go": 384,
+              "file:internal/driftengine/doc.go": 3600,
+              "file:internal/loomcli/doc.go": 4788,
+              "file:internal/sheddriver/doc.go": 1980,
+              "file:internal/slackcli/doc.go": 720,
+              "package:cmd/lym": 2000,
+              "package:contracts/specs": 2000,
+              "package:contracts/stencils/bouncer": 2000,
+              "package:contracts/stencils/loom": 2000,
+              "package:internal/arbiterstop": 2000,
+              "package:internal/battencli": 2000,
+              "package:internal/driftengine": 2000,
+              "package:internal/loomcli": 2000,
+              "package:internal/loomengine": 2000,
+              "package:internal/sheddriver": 2000,
+              "package:internal/slackcli": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:contracts/specs": 2000,
+              "tests:contracts/stencils/bouncer": 2000,
+              "tests:contracts/stencils/loom": 2000,
+              "tests:internal/arbiterstop": 2000,
+              "tests:internal/battencli": 2000,
+              "tests:internal/driftengine": 2000,
+              "tests:internal/loomcli": 2000,
+              "tests:internal/loomengine": 2000,
+              "tests:internal/sheddriver": 2000,
+              "tests:internal/slackcli": 2000
+            },
+            "messages": 25.92,
+            "written": 180192
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-dobby-sites-ask-table"
+      ],
+      "profile": "dag",
+      "estimate": 149762,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 22184,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 540,
+            "reads": {
+              "file:internal/boardengine/doc.go": 6312,
+              "file:internal/dobbyengine/doc.go": 7332,
+              "package:internal/boardengine": 2000,
+              "package:internal/dobbyengine": 2000,
+              "tests:internal/boardengine": 2000,
+              "tests:internal/dobbyengine": 2000
+            },
+            "messages": 7.0200000000000005,
+            "written": 48978
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-triage-cadence-keys"
+      ],
+      "profile": "dag",
+      "estimate": 259354,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 49360,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 984,
+            "reads": {
+              "file:internal/boardengine/doc.go": 6312,
+              "file:internal/dobbyengine/doc.go": 7332,
+              "file:internal/dobbyengine/template.yaml": 240,
+              "file:internal/hubgeom/doc.go": 1536,
+              "file:internal/landingshed/doc.go": 2376,
+              "file:pattern/PATTERN-config-layers.md": 2580,
+              "package:cmd/lym": 2000,
+              "package:internal/beamsetting": 2000,
+              "package:internal/boardengine": 2000,
+              "package:internal/dobbyengine": 2000,
+              "package:internal/hubgeom": 2000,
+              "package:internal/landingshed": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/beamsetting": 2000,
+              "tests:internal/boardengine": 2000,
+              "tests:internal/dobbyengine": 2000,
+              "tests:internal/hubgeom": 2000,
+              "tests:internal/landingshed": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 18.900000000000002,
+            "written": 131394
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-role-renders-table"
+      ],
+      "profile": "dag",
+      "estimate": 253122,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 87960,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 864,
+            "reads": {
+              "file:README.md": 2952,
+              "file:contracts/orchrole/orch-role.md": 7224,
+              "file:contracts/orchrole/role-autonomy.md": 3576,
+              "file:contracts/orchrole/role-slack.md": 312,
+              "file:docs/overview.md": 27972,
+              "file:internal/driftengine/doc.go": 3600,
+              "file:internal/heddleengine/board-policy.md": 1320,
+              "file:internal/heddleengine/glossary.md": 540,
+              "file:internal/orchengine/doc.go": 3264,
+              "file:internal/stopclass/doc.go": 336,
+              "package:.": 2000,
+              "package:contracts/orchrole": 2000,
+              "package:contracts/stencils": 2000,
+              "package:docs": 2000,
+              "package:internal/driftengine": 2000,
+              "package:internal/heddleengine": 2000,
+              "package:internal/loomengine": 2000,
+              "package:internal/orchengine": 2000,
+              "package:internal/stopclass": 2000,
+              "tests:.": 2000,
+              "tests:contracts/orchrole": 2000,
+              "tests:contracts/stencils": 2000,
+              "tests:docs": 2000,
+              "tests:internal/driftengine": 2000,
+              "tests:internal/heddleengine": 2000,
+              "tests:internal/loomengine": 2000,
+              "tests:internal/orchengine": 2000,
+              "tests:internal/stopclass": 2000
+            },
+            "messages": 12.420000000000002,
+            "written": 86562.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-beam-triage"
+      ],
+      "profile": "dag",
+      "estimate": 343900,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 84448,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 2004,
+            "reads": {
+              "file:README.md": 2952,
+              "file:contracts/orchrole/orch-role.md": 7224,
+              "file:contracts/orchrole/role-autonomy.md": 3576,
+              "file:docs/overview.md": 27972,
+              "file:internal/beamcli/doc.go": 3528,
+              "file:internal/dobbyengine/doc.go": 7332,
+              "file:internal/heddleengine/board-policy.md": 1320,
+              "file:internal/heddleengine/glossary.md": 540,
+              "package:.": 2000,
+              "package:cmd/lym": 2000,
+              "package:contracts/orchrole": 2000,
+              "package:docs": 2000,
+              "package:internal/beamcli": 2000,
+              "package:internal/dobbyengine": 2000,
+              "package:internal/heddleengine": 2000,
+              "tests:.": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:contracts/orchrole": 2000,
+              "tests:docs": 2000,
+              "tests:internal/beamcli": 2000,
+              "tests:internal/dobbyengine": 2000,
+              "tests:internal/heddleengine": 2000
+            },
+            "messages": 25.92,
+            "written": 180852
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-autonomy-table-pattern"
+      ],
+      "profile": "dag",
+      "estimate": 103674,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 13368,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 528,
+            "reads": {
+              "file:PATTERN.md": 840,
+              "package:.": 2000,
+              "package:internal/stopclass": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:internal/stopclass": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 1.62,
+            "written": 11706
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "autonomy-level-names",
+      "cards": [
+        "01-autonomy-level-names"
+      ],
+      "cardHashes": {
+        "01-autonomy-level-names": "e821c2e1d4597126647ecdb7cc357fd4bf3e9cd6a9138360575007874b8b31ac"
+      },
+      "startSha": "5b68e04d27609d6992c0e50f5a81e76815fa799a",
+      "kind": "strand",
+      "spawnedAt": "2026-12-04T11:26:35Z",
+      "begunAt": "2026-12-04T11:26:35Z",
+      "endedAt": "2026-12-04T11:56:11Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-autonomy-level-names",
+        "status": "done",
+        "head_sha": "c7a229f8e65755402e71deb5e0dea650aef9b55a",
+        "deviations": [
+          "internal/boardengine/beammodes.go",
+          "internal/dobbyengine/severe_test.go",
+          "internal/dobbyengine/tasksetting_test.go",
+          "internal/hubgeom/autonomy.go",
+          "internal/loomcli/notifystamp_integration_test.go",
+          "internal/loomcli/wiring.go",
+          "internal/reedengine/bar.go",
+          "internal/shedarbiter/prompt_test.go",
+          "internal/sheddriver/stopidentity_test.go",
+          "internal/stopclass/stopclass.go",
+          "internal/stopclass/stopclass_test.go",
+          "internal/testkit/tmuxrec/testdata/session-ends.json",
+          "internal/testkit/tmuxrec/testdata/session-not-started.json",
+          "internal/testkit/tmuxrec/testdata/session-paste.json",
+          "internal/testkit/tmuxrec/testdata/session-start-stop.json"
+        ],
+        "renames": [
+          {
+            "old": "internal/dobbyengine#AutonomyLevel.On",
+            "new": "internal/stopclass#Level.On",
+            "reason": "AutonomyLevel is now an alias of a type in another package, and Go declares no method on such an alias"
+          }
+        ]
+      },
+      "cardShas": [
+        "c7a229f8e65755402e71deb5e0dea650aef9b55a"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-table/_lym/weaver/reports/01-autonomy-level-names-a1.yaml",
+      "strandGuid": "65c906c5c7fcc98266ee987f2dcfac43",
+      "strandName": "ly:autonomy-table:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-04T11:26:35Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "c7a229f8e65755402e71deb5e0dea650aef9b55a"
+  },
+  "lastEnd": "c7a229f8e65755402e71deb5e0dea650aef9b55a"
+}

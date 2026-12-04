@@ -1,14 +1,14 @@
 # Card 1 — autonomy-level-names
 
 **Create:**
-- `plan:internal/stopclass#LevelHalts` -> `const LevelHalts Level = "halts"`
-- `plan:internal/stopclass#Levels` -> `func Levels() []Level`
-- `plan:internal/stopclass#ReadStampedLevel` -> `func ReadStampedLevel(stamp string) (Level, bool)`
-- `plan:internal/stopclass_test#TestReadStampedLevel` -> `func TestReadStampedLevel(t *testing.T)`
-- `plan:internal/beamsetting#AutonomyHalts` -> `const AutonomyHalts = string(stopclass.LevelHalts)`
-- `plan:internal/dobbyengine#AutonomyHalts` -> `const AutonomyHalts AutonomyLevel = stopclass.LevelHalts`
-- `plan:internal/dobbyengine#renamedAutonomyBooleans` -> `func renamedAutonomyBooleans() map[string]map[string]string`
-- `plan:internal/orchengine#autonomyLines` -> `var autonomyLines map[stopclass.Level]string`
+- `internal/stopclass#LevelHalts`
+- `internal/stopclass#Levels`
+- `internal/stopclass#ReadStampedLevel`
+- `internal/stopclass_test#TestReadStampedLevel`
+- `internal/beamsetting#AutonomyHalts`
+- `internal/dobbyengine#AutonomyHalts`
+- `internal/dobbyengine#renamedAutonomyBooleans`
+- `internal/orchengine#autonomyLines`
 
 **Delete:**
 - `internal/stopclass#LevelOn`
@@ -44,7 +44,7 @@
 - `internal/dobbyengine#AutonomyLevel`
 - `internal/dobbyengine#AutonomyOff`
 - `internal/dobbyengine#AutonomyFull`
-- `internal/dobbyengine#AutonomyLevel.On`
+- `internal/stopclass#Level.On`
 - `internal/dobbyengine#checkTaskSetting`
 - `internal/dobbyengine#LoadConfig`
 - `internal/dobbyengine#LookupAutonomy`
