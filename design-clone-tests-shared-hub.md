@@ -1,6 +1,6 @@
 # fabriccli and hubreconcile tests clone one shared hub
 
-`clone-tests-shared-hub` · Task · enhancement, fabric, testkit · starting · Open-IDE
+`clone-tests-shared-hub` · Task · enhancement, fabric, testkit · running · Record-Write
 
 ## Seen (2026-12-04, a whole tier2 run on Neve)
 
