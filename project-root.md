@@ -14,10 +14,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A --host farm call falls back while septim reconnects minutes later** | [`farm-connect-gap-fallback`](design-farm-connect-gap-fallback.md) | darn | Code-Burler-Review | neve | `B [2]` | 10m<br>10m | farm, gate |
+| T1 | **A --host farm call falls back while septim reconnects minutes later** | [`farm-connect-gap-fallback`](design-farm-connect-gap-fallback.md) | darn | Code-Burler-Review | neve | `B [2]` | 11m<br>11m | farm, gate |
 | T3 | **Autonomy levels off, halts and full decided by one settlement table, and triage cadence per beam** | [`autonomy-table`](design-autonomy-table.md)<br>[Sketch](decision-autonomy-table.md) | jacquard · solid | Weave · Weaver | neve | `B [2]` | 3h<br>3h | orch, dobby, config, reconcile, arbiter, loom, shed, cwd, board, reed, slack, batten, testkit, heddle, docs, pattern |
-| T6 | **Farm gate reports a Go compiler segfault on septim as an ordinary tier1 failure** | [`farm-compiler-crash-as-failure`](design-farm-compiler-crash-as-failure.md) | darn | Darn-Write | neve | `B [2]` | 46m<br>46m | gate, farm |
-| T8 | **Test farm servers share one toolchain per test binary** | [`gatecli-farm-shared-toolchain`](design-gatecli-farm-shared-toolchain.md) | darn | Code-Bouncer | neve | `B [2]` | 2h<br>59m | gate, farm, testkit |
+| T6 | **Farm gate reports a Go compiler segfault on septim as an ordinary tier1 failure** | [`farm-compiler-crash-as-failure`](design-farm-compiler-crash-as-failure.md) | darn | Darn-Write | neve | `B [2]` | 47m<br>46m | gate, farm |
+| T8 | **Test farm servers share one toolchain per test binary** | [`gatecli-farm-shared-toolchain`](design-gatecli-farm-shared-toolchain.md) | darn | Code-Burler-Review | neve | `B [2]` | 2h<br>59m | gate, farm, testkit |
 
 ## Research (2)
 
