@@ -1,6 +1,6 @@
 # Machine choice keeps whole Finalize tier2 runs off the farm
 
-`chooser-finalize-local-pick` · Task · bug, gate, farm · running · Darn-Write
+`chooser-finalize-local-pick` · Task · bug, gate, farm · running · Code-Bouncer
 
 ## Seen (2026-12-04, Finalize verify on main)
 
