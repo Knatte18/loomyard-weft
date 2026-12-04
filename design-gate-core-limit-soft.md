@@ -2,8 +2,6 @@
 
 `gate-core-limit-soft` · Task · bug, gate, farm
 
-Depends on: [`finalize-tiers-off-farm`](design-finalize-tiers-off-farm.md)
-
 ## Seen (2026-12-04, farm-rootmode-userns-test)
 
 Every gate tier shell opens with `ulimit -c 0` (`internal/gaterun/child_unix.go`, `coreDumpsOffPrelude`), which sets the hard core-file limit to 0 as well as the soft one.

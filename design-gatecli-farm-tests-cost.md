@@ -2,8 +2,6 @@
 
 `gatecli-farm-tests-cost` · Task · enhancement, gate, farm, testkit
 
-Depends on: [`finalize-tiers-off-farm`](design-finalize-tiers-off-farm.md)
-
 ## Seen (2026-12-04, a whole tier2 run on Neve)
 
 `internal/gatecli` takes 88 s of a 364 s tier2 run, most of it in farm tests that each start a real listener and server:

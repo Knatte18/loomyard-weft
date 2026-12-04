@@ -2,8 +2,6 @@
 
 `chooser-finalize-local-pick` · Task · bug, gate, farm
 
-Depends on: [`finalize-tiers-off-farm`](design-finalize-tiers-off-farm.md)
-
 ## Seen (2026-12-04, Finalize verify on main)
 
 Every whole `finalize` tier2 run went through `placeTier` (0.65–1.5 s between `wait_start` and `slots_held`, against 3–7 ms for a barred tier4) and `gateslot.ChooseMachine` placed it on Neve.

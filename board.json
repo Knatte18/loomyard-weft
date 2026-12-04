@@ -302,9 +302,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "finalize-tiers-off-farm"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-03, operator and landing queue on main)\n\nEleven runs stood at Finalize, each waiting up to 30 minutes for the parent lock while the holder ran its whole finalize verify, about ten minutes a pass.\nThe farm `septim` was connected meanwhile with two slots and often no active run:\nthe listener showed `active_runs: 0` while runs queued on the lock.\nA waiting run does no gate work until it holds the lock, so every failure it carries is found only under the lock.\nThe operator: the farm can help.\n\n## Idea\n\nWhile a run waits for the parent lock, verify its merge with the parent's current head on the farm,\nso the gate under the lock finds most failures already known and fixed:\n\n- A waiting run merges the parent's head into a scratch tree and runs the finalize gate's tiers there, placed on the farm when it has room,\n  and starts its fixer on a failure before it reaches the lock.\n- Under the lock, a run whose pre-verified head still matches the parent's head lands on that result;\n  otherwise the holder's batch gate runs as now.\n- The farm's slot count, now fixed at two per 16 threads by `farmserve.DefaultSlots`, becomes a setting, so the operator can give the farm more parallel tier runs.\n",
@@ -313,30 +311,6 @@
       "revised": "2026-12-04T07:19:16Z",
       "released": "2026-12-03T19:23:00Z",
       "profile": "solid",
-      "project": "fix-wave"
-    },
-    {
-      "id": 2277,
-      "handle": "T12",
-      "slug": "finalize-tiers-off-farm",
-      "title": "Finalize gate tier runs never reach the farm",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "farm",
-        "landing"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "farmBar keeps landing verify local with no line; find the bar and log it",
-      "body": "## Seen (2026-12-04, landing gates on main)\n\n`lym gate report` shows every `finalize` gate tier run on Neve and none on Septim, while `darn-write` and `code-burler-fix` tier runs reach the farm.\ntier2 has no `farm: false`, `memory_mb` or `shared_build`, and `beam.gate_host` is unset (auto).\nIn the trace of a whole finalize tier2 run the toolchain probe that `placeTier` runs before the weighing is missing,\nwhile the targeted same-head reruns probe and go to Septim; so `farmBar` (`internal/gatecli/farmroute.go`) bars the whole run.\nNo stays-local line is printed, because the line prints only when `asksForFarm()` is true.\nRuled out: plain worktree, `-overlay`, the tier's config, `gate_host`.\nLeft suspected: `e.inherited`, a gate slot inherited through Finalize's environment.\nEach whole tier2 run takes 4–6 minutes on Neve under the parent lock, once per verify and once per bisection probe.\n\n## Idea\n\n- Find the `farmBar` branch that keeps a Finalize gate's tier runs local, and let them reach the farm when nothing outside the tier bars them.\n- Log the bar's cause at every placement, also under auto, so a stay-local is visible in the gate's trace.\n",
-      "status": "done",
-      "created": "2026-12-04T07:19:16Z",
-      "revised": "2026-12-04T07:19:16Z",
-      "released": "2026-12-03T18:10:12Z",
       "project": "fix-wave"
     },
     {
@@ -353,9 +327,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "finalize-tiers-off-farm"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Six farm tests cost ~425 s of tier2 test time",
       "body": "## Seen (2026-12-04, a whole tier2 run on Neve)\n\n`internal/gatecli` takes 88 s of a 364 s tier2 run, most of it in farm tests that each start a real listener and server:\n`TestFarmRunMatchesLocalAndSeesTheWorktree` 85 s, `TestFarmRunGetsTheModulesItLacks` 83 s, `TestFarmListenerLifeCycle` 73 s,\n`TestFarmRunSurvivesAStalledClient…` 66 s, `TestFarmListenAuthenticatesTheFarm` 62 s and `TestRunFarmAttempt` 55 s, about 425 s of test time together.\nEvery landing gate and bisection probe pays it.\n\n## Idea\n\nCut these tests' cost the way `fabricengine`'s were cut: share one started listener and farm server across the tests that only need a live farm,\nstart a fresh one only for the tests that judge its start or its loss, and run the farm's dependency fetch once per package.\nKeep every assertion; measure the package before and after on the same machine and put both numbers in the change description.\n",
@@ -377,9 +349,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "finalize-tiers-off-farm"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "ulimit -c 0 sets the hard limit too, which namespace-root farm servers cannot raise",
       "body": "## Seen (2026-12-04, farm-rootmode-userns-test)\n\nEvery gate tier shell opens with `ulimit -c 0` (`internal/gaterun/child_unix.go`, `coreDumpsOffPrelude`), which sets the hard core-file limit to 0 as well as the soft one.\nA root-mode farm server started under a gate as user-namespace root then fails its first root-mode step,\n`farmserve: set the core file size to 1: operation not permitted`,\nsince raising a hard rlimit needs CAP_SYS_RESOURCE in the initial user namespace.\nThe user-namespace root-mode test therefore skips under every gate run.\n\n## Idea\n\nThe prelude sets only the soft limit, `ulimit -S -c 0`, so no process the shell starts writes a core dump by default and a child may still raise its own soft limit up to the hard one.\nUpdate the prelude's docs in `gaterun` and `gatecli`, and check that `farmserve`'s `LimitCoreDumps` pipe-helper guard still holds.\n",
@@ -400,9 +370,7 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [
-        "finalize-tiers-off-farm"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Read the new placement records to find why ChooseMachine picks this machine, then fix it",
       "body": "## Seen (2026-12-04, Finalize verify on main)\n\nEvery whole `finalize` tier2 run went through `placeTier` (0.65–1.5 s between `wait_start` and `slots_held`, against 3–7 ms for a barred tier4) and `gateslot.ChooseMachine` placed it on Neve.\nBy the run records the farm's tier2 figure is about 7 s (Septim's targeted runs) against about 350 s here, so the pick should be the farm unless the farm's queue report showed a wait over five minutes.\nThat report was recorded nowhere, so the cause is unknown.\n\n`finalize-tiers-off-farm` now writes each run's placement into its run record (`placement.choice`: both finishes, run times, waits, both queues) and logs it to the trace as `gate test: tier run placed`.\n\n## Idea\n\n- Read the `placement` of the next whole Finalize tier2 records that stayed local, and find what made the farm's finish the later one.\n- Fix the chooser at that cause, with a `ChooseMachine` row for it.\n",
@@ -495,7 +463,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-04, farm-dotnet-warm-tree measurement on lym-csharp)\n\nA farm .NET run that failed with `NU1301` (api.nuget.org unreachable, \"Resource temporarily unavailable\") was read by the gate as a resource shortage and rerun locally.\nThe words match the shortage pattern, but the cause is an offline restore that misses a package, which a rerun cannot fix.\n\n## Idea\n\nThe gate's shortage classifier recognises `NU1301` and other NuGet restore errors as a restore failure, not a shortage, and reports it as such without a rerun.\nAdd a row for `NU1301` with that text to the classifier's tests.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-04T08:39:06Z",
       "revised": "2026-12-04T08:39:06Z",
       "released": "2026-12-04T08:39:11Z",

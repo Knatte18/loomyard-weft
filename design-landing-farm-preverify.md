@@ -2,8 +2,6 @@
 
 `landing-farm-preverify` · Task · enhancement, landing, farm, gate · running · Darn-Write
 
-Depends on: [`finalize-tiers-off-farm`](design-finalize-tiers-off-farm.md)
-
 ## Seen (2026-12-03, operator and landing queue on main)
 
 Eleven runs stood at Finalize, each waiting up to 30 minutes for the parent lock while the holder ran its whole finalize verify, about ten minutes a pass.
