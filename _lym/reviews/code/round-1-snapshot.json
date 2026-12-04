@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "2031aabaa8d31910ad0346a2ced233f3705597d7",
+  "added_decisions": [
+    {
+      "title": "Proof calls on lym-csharp",
+      "digest": "9c757e41ba943307044cb6f83808d841a30d520c841b6053a91670d91972d8c5"
+    },
+    {
+      "title": "One more farm call after the farm connects",
+      "digest": "304c1e703ffca21ce58f7070e148f6c4abe0130c0d1b84e47bb23ec1d2c4f89f"
+    }
+  ]
+}
