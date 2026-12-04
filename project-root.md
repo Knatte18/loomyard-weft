@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **A parked entry that lym refuses to release** | [`board-parked-entry`](design-board-parked-entry.md) | darn | Code-Burler-Fix | neve | `B [2]` | 34m<br>34m | board, dobby |
-| T15 | **Every test passes on the farm as it does locally** | [`farm-only-test-failures`](design-farm-only-test-failures.md) | darn | starting · Seed-IDE | neve |  | 31m<br>19m | farm, gate, testkit |
+| T15 | **Every test passes on the farm as it does locally** | [`farm-only-test-failures`](design-farm-only-test-failures.md) | darn | Record-Write | neve |  | 31m<br>19m | farm, gate, testkit |
 
 ## Ready (1)
 
