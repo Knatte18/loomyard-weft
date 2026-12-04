@@ -61,7 +61,7 @@ A .NET hub with NuGet packages runs its gate tiers on the farm with the same res
 | T3 | **TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests fails on the upkeep gate**<br>• Test wants the run on farm neve but the gate reran it locally after a dotnet-missing skip | [`umask077-farm-test-host-check`](design-umask077-farm-test-host-check.md) | darn · light | landing · Finalize | neve | `B [2]` | 11h<br>11h | farm, gate, dotnet |
 | T4 | **Verify gate comment lint: dirty-tree check first, fixer told the lint verb** | [`cold-fixer-comment-lint-blind`](design-cold-fixer-comment-lint-blind.md) | darn · solid | landing · Finalize | neve | `A [1]` | 13h<br>12h | loom, lint, gate |
 | T10 | **Flaky: loomcli smoke status strand across driver seeds** | [`flake-loomcli-smoke-status`](design-flake-loomcli-smoke-status.md) | darn · light | landing · Finalize | neve | `B [2]` | 11h<br>11h | loom |
-| T11 | **Agents file no notes asking to record a case later**<br>• A rebuilt stand-in stays; no note waits on a live session to record it | [`no-record-later-notes`](design-no-record-later-notes.md) | darn · light | PR-Review | neve | `B [2]` | 16m<br>16m | pattern, docs |
+| T11 | **Agents file no notes asking to record a case later**<br>• A rebuilt stand-in stays; no note waits on a live session to record it | [`no-record-later-notes`](design-no-record-later-notes.md) | darn · light | landing · Finalize | neve | `B [2]` | 16m<br>16m | pattern, docs |
 
 ### Layer A (1)
 

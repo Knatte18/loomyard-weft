@@ -1,6 +1,6 @@
 # Agents file no notes asking to record a case later
 
-`no-record-later-notes` · Task · enhancement, pattern, docs · running · PR-Review
+`no-record-later-notes` · Task · enhancement, pattern, docs · landing · Finalize
 
 ## Seen (2026-12-04)
 
