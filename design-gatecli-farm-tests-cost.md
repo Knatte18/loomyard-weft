@@ -1,6 +1,6 @@
 # gatecli farm tests share one started farm
 
-`gatecli-farm-tests-cost` · Task · enhancement, gate, farm, testkit · draft
+`gatecli-farm-tests-cost` · Task · enhancement, gate, farm, testkit
 
 Depends on: [`finalize-tiers-off-farm`](design-finalize-tiers-off-farm.md)
 
