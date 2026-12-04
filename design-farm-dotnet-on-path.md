@@ -1,6 +1,6 @@
 # The farm runs the Go tests that need dotnet on PATH
 
-`farm-dotnet-on-path` · Task · enhancement, farm, dotnet
+`farm-dotnet-on-path` · Task · enhancement, farm, dotnet · starting · Worktree-Create
 
 ## Seen (2026-12-04, farm-only-test-failures whole tier runs on farm:septim)
 
