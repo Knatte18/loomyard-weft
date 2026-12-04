@@ -1,12 +1,12 @@
 {
   "current_producer": "Weave",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "the plan-level verify stopped: gatefixer: read the fixer frame: stencilstore: stencil \"gatefix-frame-cold\" was written by lym build c665f00d4ed88d4c1e45f7803ad092db8cdb02d9, which is newer than the running build 7164ad350492d701233f00b9a732641903dc1259, and this process may not render it; way forward: restart the run's driver on the current lym binary, and update that binary first if it is older than the board; plan directory /home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/25-area-docs-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row",
   "pause_requested": false,
   "activity": {
     "now": "Weave",
-    "last": "Drift-Expect → skipped",
-    "wait": ""
+    "last": "Weave → stuck",
+    "wait": "the plan-level verify stopped: gatefixer: read the fixer frame: stencilstore: stencil \"gatefix-frame-cold\" was written by lym build c665f00d4ed88d4c1e45f7803ad092db8cdb02d9, which is newer than the running build 7164ad350492d701233f00b9a732641903dc1259, and this process may not render it; way forward: restart the run's driver on the current lym binary, and update that binary first if it is older than the board; plan directory /home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/reports/25-area-docs-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/area-seccomp-core/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row"
   },
   "history": [
     {
@@ -304,6 +304,29 @@
       "output": "",
       "at": "2026-12-03T19:45:09Z",
       "reason": "drift.enabled = false",
+      "block": "Jacquard"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-04T09:35:10Z",
+      "started_at": "2026-12-03T19:45:09Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-04T09:25:15.515532905Z",
+          "end": "2026-12-04T09:26:51.348130013Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-04T09:26:51.357839731Z",
+          "end": "2026-12-04T09:35:09.371470846Z"
+        }
+      ],
+      "budget_exempt": true,
       "block": "Jacquard"
     }
   ],
