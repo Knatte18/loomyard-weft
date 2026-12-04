@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "internal/farmserve/connection.go and provision.go: with several toolchain distribution streams, do frames reach the right spool in every path (open failure, store failure partway, refused provision, update restart, lost connection, a second Provision), can the frame reader block on a spool nobody reads yet, and is every spool and staging directory released?"
+  - "internal/farmlisten/provision.go and socket.go: every relayed run names every extra toolchain. Settle what happens to a run when the farm failed to keep, was never sent, or has since lost one of them, and when an extra language's system packages fail to install, against what the decision entry, docs/gate-farm.md and the change description say such a failure does."
+  - "Extra-language failure handling in internal/gatecli/farm.go, farmchoice.go and farmattempt.go: trace a missing program, an unknown or repeated language name in gate.farm.toolchains, unreadable lock files, a lease request pushed past one frame by extra dependencies, and a cache lacking only some packages. Does each end as the config comment, docs and change description state, including how much is left out?"
+  - "Dependency routing end to end: does Dependency.Language survive the lease request, the farm's missing-dependency answer and any merging or deduplication on the way, and do the order and lengths of the dependency streams written by runFarmAttempt match what layOutTree reads, including an empty or omitted own-language stream and the cache each stream lands in?"
+  - "internal/farmserve/runner.go: when two languages' run settings, GOFLAGS and PATH directories are combined, can one override or leak into the other, or shadow a program of the hub's own toolchain? Check that environment, mounts or ownership set up only for the run's language elsewhere in farmserve also cover each extra one."
+  - "internal/gatecli/dotnettestpackages/packages.lock.json: does the farm send every package the restores of the dotnet-needing tests in internal/gatecli and cmd/lym read, and is the second framework key read correctly by every consumer of lock files? Judge the location, which differs from the testdata path in the decision entry, and whether any local walk or restore is affected by it."
+  - "Proof and change description: the decision entry asks for specific proof runs and what to report if they exercise the installed lym. Check _lym/landing/summary.md against that and against the diff, including its account of which in-tree tests prove the behavior, its Merge danger door and blast radius (protocol bump, new config key read by other builds), and any wording that names the authoring tooling."
+  - "Test coverage of the critical paths: would an existing or new test catch a break in multi-distribution spooling on the farm, extra dependency stream ordering, or the run environment for an extra toolchain?"
+---
+
+Seed pass over `git diff a127d1b6475cfa3ab0e74988c1fbf02d649d4291..HEAD`.
+The entries name the places where the change turns single-toolchain and single-stream assumptions into lists, and the claims that rest on them.
