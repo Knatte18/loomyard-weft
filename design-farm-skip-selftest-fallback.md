@@ -1,6 +1,6 @@
 # A deliberate skip in a self-test sends every farm tier2 run back to Neve
 
-`farm-skip-selftest-fallback` · Task · bug, gate, farm · running · Code-Bouncer
+`farm-skip-selftest-fallback` · Task · bug, gate, farm · running · Describe
 
 ## Seen
 
