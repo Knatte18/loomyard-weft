@@ -159,7 +159,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/farm-nuget-test-restore/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-04T09:22:21Z",
-      "started_at": "2026-12-04T09:19:09Z"
+      "started_at": "2026-12-04T09:19:09Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261204T092221.862288575Z-1"
     }
   ],
   "product": {
