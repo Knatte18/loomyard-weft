@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 (cause decision) holds no BLOCKING finding, the live gate is not red and every input reads.\nThe judge's verdict is CONTINUE over the gating MEDIUM design findings F1 and F3; the round's fixer\ncommitted fixes for F1-F6 (f1da98e91, 41c864273, 2fdf89645, 855cb9894, 0ba09365c) that no review has\nyet seen, so an accept would end the segment over unreviewed fixes. Round 1 is below the hard cap, so\nanother round re-reviews them; round-2-focus.md already targets those fixes.\nThe one decision finding, F7 (LOW), asks whether gating the task worktree in place of the \"scratch tree\"\nin the board entry's first Idea bullet is acceptable. The board entry settles the substance: the lock-free\nmerge (mergeUnlocked, present before this change at 342280e9d^:internal/landingshed/finalize.go:409)\nalready merges the parent's tip into the task worktree with no lock held, so the gated tree is exactly\nthe merge of the task with the parent's head that the entry asks to verify, nothing moves on the parent,\nand the fixer the entry asks for works where its change must land. The finding's own fix and the scope\nlens both recommend keeping the code. F7 therefore needs no change and is not ruled in scope. The task's\nscope closed at the first Code-Review round, so this ruling cannot be recorded with lym loom decision add\n(it takes only a bug entry's No test seam / No bug fixed entry there); it is stated here instead. If a\nlater round raises F7 again, the parent may keep the task worktree on this ground.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue landing-farm-preverify"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/landing-farm-preverify/_lym/shed/landing-farm-preverify/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/landing-farm-preverify/_lym/shed/landing-farm-preverify/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step landing-farm-preverify --until-stop --arbiter-attempt 1"
+}
