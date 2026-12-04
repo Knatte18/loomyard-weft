@@ -619,3 +619,4 @@
 {"time":"2026-12-04T09:24:41.070123743Z","id":"25eed44449fa0227","machine":"neve","actor":"ly:DOBBY","slug":"gate-core-limit-soft","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-04T09:25:12.102692948Z","id":"8d61be185e641465","machine":"neve","actor":"operator","handle":"T5","slug":"nu1301-not-shortage","kind":"board-write","what":"removed T5 nu1301-not-shortage","why":""}
 {"time":"2026-12-04T09:25:13.415124001Z","id":"01ef7188048debf4","machine":"neve","actor":"ly:DOBBY","slug":"nu1301-not-shortage","kind":"landing","what":"nu1301-not-shortage: landed as db4385355d38","why":""}
+{"time":"2026-12-04T09:25:55.427431096Z","id":"8d06f9aa2fef53ce","machine":"neve","actor":"arbiter","slug":"farm-shared-build-tier","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
