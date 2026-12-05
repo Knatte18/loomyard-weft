@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-05T14:21:05Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/shellguard-rm-rf-vs-rm-r/_lym/landing/summary.md",
+      "at": "2026-12-05T14:22:51Z",
+      "started_at": "2026-12-05T14:21:05Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T14:22:49.388710303Z",
+          "end": "2026-12-05T14:22:49.642714728Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T14:22:49.700635577Z",
+          "end": "2026-12-05T14:22:49.914953651Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T14:22:49.960082199Z",
+          "end": "2026-12-05T14:22:49.963500922Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-05T14:22:50.116975201Z",
+          "end": "2026-12-05T14:22:50.263696071Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T14:22:50.308218877Z",
+          "end": "2026-12-05T14:22:50.308328492Z"
+        }
+      ]
     }
   ],
   "product": {
