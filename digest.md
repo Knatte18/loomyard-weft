@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T21:05:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T21:05:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B1 areafile-dead-code
+## T1 areafile-dead-code
 
+- 12-05 21:05 board-write by ly:orch: changed T1 areafile-dead-code: depends_on, handle B1 → T1, kind note → task, status none → draft
 - 12-05 21:05 board-write by ly:orch: created B1 areafile-dead-code (note)
 
 ## area-enabled-switch
