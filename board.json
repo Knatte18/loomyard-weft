@@ -738,7 +738,7 @@
       "id": 2364,
       "handle": "F4",
       "slug": "notebook-strip-outputs",
-      "title": "A run strips every output from a Jupyter notebook it changes",
+      "title": "A run strips the outputs of a Jupyter notebook the operator asked it to edit",
       "kind": "note",
       "labels": [
         "feature",
@@ -749,9 +749,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Operator decision (2026-12-05)\n\nEvery Jupyter notebook a run works on is kept lean: its outputs are deleted, figures, printed results and execution counts alike.\nOutputs checked into git are clutter, and in the operator's Python repository they run to gigabytes of figures.\n\n## Idea\n\nWhen a run's change touches an `.ipynb` file, lym clears that notebook's outputs before the change lands,\nthe way `jupyter nbconvert --clear-output` or `nbstripout` does, and a gate refuses a changed notebook that still holds outputs.\nA notebook the run does not touch stays as it is.\nAgents and reviewers read a notebook's code cells, never its outputs.",
+      "body": "## Operator decision (2026-12-05)\n\nA Jupyter notebook is made lean only when the operator asks for that notebook to be edited:\nthen its outputs are deleted, figures, printed results and execution counts alike.\nEvery other notebook stays untouched, other people's above all, even when a run reads it.\nOutputs checked into git are clutter, and in the operator's Python repository they run to gigabytes of figures.\n\n## Idea\n\nWhen a task asks to edit a notebook, lym clears that notebook's outputs before the change lands,\nthe way `jupyter nbconvert --clear-output` or `nbstripout` does, and a gate refuses that notebook if it still holds outputs.\nA run never changes a notebook its task does not name for editing.\nAgents and reviewers read a notebook's code cells, never its outputs.",
       "created": "2026-12-05T15:46:35Z",
-      "revised": "2026-12-05T15:46:35Z",
+      "revised": "2026-12-05T15:47:20Z",
       "project": "python"
     }
   ],

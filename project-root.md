@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-05 15:46 UTC; every age below is as of then.
+Rendered 2026-12-05 15:47 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **lym report landed --slug and --extract still take tens of seconds for older derived slugs** | [`report-landed-older-slugs-slow`](design-report-landed-older-slugs-slow.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | report |
-| T2 | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) | darn · light | landing · Finalize | neve | `B [2]` | 5h<br>48m | farm, gate, testkit, dotnet |
+| T2 | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) | darn · light | landing · Finalize | neve | `B [2]` | 5h<br>49m | farm, gate, testkit, dotnet |
 | T3 | **Farm: a refused build rerun turns void after the build, and two hubs replace each other's farm server** | [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md) | darn · solid | landing · Finalize | neve | `B [2]` | 3h<br>2h | farm, gate |
 
 ## Layer A (1)
@@ -41,8 +41,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) |  | 17m<br>17m | farm, gate |
-| E2 |  | **Cap the piecer session's context at its launch** | [`piecer-context-cap`](design-piecer-context-cap.md) |  | 13m<br>13m | dobby, shuttle |
+| E1 |  | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) |  | 18m<br>18m | farm, gate |
+| E2 |  | **Cap the piecer session's context at its launch** | [`piecer-context-cap`](design-piecer-context-cap.md) |  | 14m<br>14m | dobby, shuttle |
 | E3 |  | **Decision for full-piecer: Keep the haiku default as built. The stencil's reading limit, the cold one-stop prompt and beam.piecer_timeout_min are the record's under-100k bound, and no context cap is built.** | [`full-piecer-ruling-3cea67`](design-full-piecer-ruling-3cea67.md) |  | 13m<br>13m |  |
 
 ## Features (3)
