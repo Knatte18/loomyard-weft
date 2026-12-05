@@ -325,6 +325,12 @@ Decision: At full, a writer row blocked with class unnamed goes first to the tac
 
 Rationale: Operator in chat, 2026-12-05: the arbiter belongs between the tackler and the orch here; the parent-lock-grant-order stop that reached the orch today was a call within the entry the arbiter could have taken.
 
+### Added after Discussion (operator, 2026-12-05): D7 stands as written
+
+Decision: The operator approved D7 as written.
+
+Rationale: Operator in chat, 2026-12-05, going through D1-D10.
+
 ## Constraints
 
 - PATTERN-autonomy-table: every new lym action asks `stopclass.Decide` on its D2 row; no Go outside `internal/stopclass` compares a level.
