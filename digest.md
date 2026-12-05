@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T21:42:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T21:43:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## language-literal-sweep
 
+- 12-05 21:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 21:42 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap. The goal's go-kind bullet is a check with a report; the change description reports the four sites reached outside their kind and board note go-kind-literal-reach carries their gating. Each site gives a conservative or no-op answer on a python or C# hub (no _test.go or .go files there), so none lands a wrong result. The fixer fixed F1 and F3-F7, the round holds no BLOCKING finding and its live gate is green.
 - 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
 - 12-05 20:10 board-write by ly:orch: changed T14 language-literal-sweep: run_settings
