@@ -620,42 +620,6 @@
       "profile": "light"
     },
     {
-      "id": 2402,
-      "handle": "E11",
-      "slug": "area-enabled-swi-ruling-da9cef",
-      "title": "Decision for area-enabled-switch: Accepted, option (a): with the switch on, the hub's tmux server boots only through the supervisor inside its area; from a host shell lym beam start keeps refusing and names lym area start and lym reed attach, which meets the entry's \"boots inside its area through the supervisor\".",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run area-enabled-switch ruled finding F2 of round 2 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accepted, option (a): with the switch on, the hub's tmux server boots only through the supervisor inside its area; from a host shell lym beam start keeps refusing and names lym area start and lym reed attach, which meets the entry's \"boots inside its area through the supervisor\".\n\nFollow-up, which the run does not wait on: A later task may make lym beam start from a host shell start the area as lym area start does, for a hub whose switch is on.\n\nTidy 2026-12-05: task `area-switch-ease` now holds this follow-up.\n",
-      "created": "2026-12-05T20:22:43Z",
-      "revised": "2026-12-05T20:27:51Z",
-      "triage_skip": "triage agent 2026-12-05: ruling record repeating area-enabled-swi-ruling-98bf44; its follow-up is tracked by note beam-start-boots-area"
-    },
-    {
-      "id": 2404,
-      "handle": "E13",
-      "slug": "area-enabled-swi-ruling-e9c548",
-      "title": "Decision for area-enabled-switch: Accepted, option (a): the guard keeps host-shell lym writes out of an area hub's tree, and the area can still be turned off by removing the area file from a host shell or by a write from a pane of the hub's server, as the change description records.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run area-enabled-switch ruled finding F4 of round 2 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accepted, option (a): the guard keeps host-shell lym writes out of an area hub's tree, and the area can still be turned off by removing the area file from a host shell or by a write from a pane of the hub's server, as the change description records.\n\nFollow-up, which the run does not wait on: A later task may exempt lym config area from the guard over a stopped area hub from a host shell.\n\nTidy 2026-12-05: task `area-switch-ease` now holds this follow-up.\n",
-      "created": "2026-12-05T20:22:44Z",
-      "revised": "2026-12-05T20:27:52Z",
-      "triage_skip": "triage agent 2026-12-05: ruling record; its follow-up is tracked by note area-config-from-host"
-    },
-    {
       "id": 2405,
       "handle": "T2",
       "slug": "area-switch-ease",
