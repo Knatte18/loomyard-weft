@@ -26,4 +26,15 @@ on, the hub boots inside its area through the supervisor; off, it runs as it doe
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F1 (class consistency, severity BLOCKING, open in rounds 2)
+  - F2 (class decision, severity MEDIUM, open in rounds 2)
+  - F3 (class decision, severity MEDIUM, open in rounds 2)
+  - F4 (class decision, severity LOW, open in rounds 2)
+  - beam-start-does-not-boot-through-supervisor (class decision, severity MEDIUM, open in rounds 1, 2)
+  - existing-area-hubs-silently-lose-area (class decision, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
