@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **farmserve TestUpdate active-run case fails now and then in a landing gate** | [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md) | darn · light | Darn-Write | neve | `B [2]` | 2h<br>1h | farm |
-| T3 | **The orch prompt carries a short core glossary; the full glossary is read on demand**<br>• one defining clause per term, rarely used terms out, about half the size | [`glossary-trim`](design-glossary-trim.md) | darn · light | Code-Bouncer | neve | `B [2]` | 5m<br>4m | heddle, docs |
+| T3 | **The orch prompt carries a short core glossary; the full glossary is read on demand**<br>• one defining clause per term, rarely used terms out, about half the size | [`glossary-trim`](design-glossary-trim.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 5m<br>5m | heddle, docs |
 | T5 | **langtable ToolchainKinds and DependencyKinds are reached by no main package, so tier1 fails on main**<br>• the dead-code test fails on main since language-table-farm | [`langtable-kinds-unreached`](design-langtable-kinds-unreached.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 5m<br>4m | farm |
 
 ## Layer A (2)
@@ -29,8 +29,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The farm skips the dotnet packages test when dotnet errors on its shared-memory folder**<br>• dotnet nuget locals fails with ENOENT on the farm, and the test skips instead of failing | [`farm-dotnet-shm-skip`](design-farm-dotnet-shm-skip.md) | darn · light | T15 |  |  | 40m<br>40m | farm, dotnet |
-| T7 | **A lost restart line can drop an orch role change**<br>• the reread notice lives only in file times against LaunchedAt; keep it owed until handed | [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md) | darn · light | T1 |  |  | 40m<br>40m | orch |
+| T4 | **The farm skips the dotnet packages test when dotnet errors on its shared-memory folder**<br>• dotnet nuget locals fails with ENOENT on the farm, and the test skips instead of failing | [`farm-dotnet-shm-skip`](design-farm-dotnet-shm-skip.md) | darn · light | T15 |  |  | 41m<br>40m | farm, dotnet |
+| T7 | **A lost restart line can drop an orch role change**<br>• the reread notice lives only in file times against LaunchedAt; keep it owed until handed | [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md) | darn · light | T1 |  |  | 41m<br>40m | orch |
 
 ## Research (2)
 
