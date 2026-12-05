@@ -1,0 +1,76 @@
+diff --git a/internal/configcli/configcli.go b/internal/configcli/configcli.go
+index 8be009d74..984abdf65 100644
+--- a/internal/configcli/configcli.go
++++ b/internal/configcli/configcli.go
+@@ -210,14 +210,19 @@ func editOne(dirs configDirs, out io.Writer, module string, edit configengine.Ed
+ // Each entry is split on the first '=' only, so a value may itself contain '=' characters without being truncated.
+ // An entry with no '=' at all is malformed;
+ // it returns a descriptive error rather than silently treating the whole string as a key with an empty value.
++// A value of two double quotes or two single quotes is the empty string, the same as `key=`.
++// A shell passes the quotes of a single-quoted 'key=""' through as text.
+ func parseSetFlags(raw []string) ([]yamlengine.KV, error) {
+ 	pairs := make([]yamlengine.KV, 0, len(raw))
+ 	for _, entry := range raw {
+-		parts := strings.SplitN(entry, "=", 2)
+-		if len(parts) < 2 {
++		key, value, found := strings.Cut(entry, "=")
++		if !found {
+ 			return nil, fmt.Errorf("invalid --set value %q: expected key=value", entry)
+ 		}
+-		pairs = append(pairs, yamlengine.KV{Key: parts[0], Value: parts[1]})
++		if value == `""` || value == `''` {
++			value = ""
++		}
++		pairs = append(pairs, yamlengine.KV{Key: key, Value: value})
+ 	}
+ 	return pairs, nil
+ }
+@@ -613,6 +618,7 @@ func buildConfigLong() string {
+ 		"--print prints the on-disk YAML.\n\n" +
+ 		"Use --set key=value (repeatable) to write config values with no editor, e.g.\n" +
+ 		"  lym config board --set design_prefix=foo- --set readme=Home.md\n" +
++		"key=, key=\"\" and key='' each set the empty string.\n" +
+ 		"A list key takes a YAML flow list, replaced whole, e.g.\n" +
+ 		"  lym config landing --set 'deploy_branches=[]'\n" +
+ 		"An open map's keys are the repo's own; --set adds or rewrites one entry\n" +
+diff --git a/internal/configcli/configcli_test.go b/internal/configcli/configcli_test.go
+index 8b505cc68..c7a312b8a 100644
+--- a/internal/configcli/configcli_test.go
++++ b/internal/configcli/configcli_test.go
+@@ -1396,6 +1396,7 @@ func assertDarnSaveWritten(t *testing.T, fx hubFixture, hubFile, saved string) {
+ // A JSON object adds a profile or replaces one whole, leaving the others,
+ // and an absent hub file starts from the template's profiles.
+ // A value that is not an object, or a profile no module takes, is refused with the file left as it was.
++// A dotted key set to a pair of quotes holds the empty string.
+ //
+ //testtiming:keep pins the profiles module's written bytes and its profile validation refusals, which TestDispatchLayers does not assert
+ func TestDispatchSetProfiles(t *testing.T) {
+@@ -1464,6 +1465,16 @@ func TestDispatchSetProfiles(t *testing.T) {
+ 			setFlag:  `light.tapestry.jacquard.plan.max_bounces=2`,
+ 			wantFile: "# operator notes\nlight:\n    tapestry:\n        jacquard: {plan: {max_bounces: 2}}\n",
+ 		},
++		{
++			name:        "a dotted key set to two double quotes holds the empty string",
++			setFlag:     `light.tapestry.jacquard.plan.lenses=""`,
++			wantContain: []string{`lenses: ""`},
++		},
++		{
++			name:        "a dotted key set to two single quotes holds the empty string",
++			setFlag:     `light.tapestry.jacquard.plan.lenses=''`,
++			wantContain: []string{`lenses: ""`},
++		},
+ 		{
+ 			name:     "a dotted key naming an old cross-module module is refused with the new key and the file restored",
+ 			setFlag:  `light.tapestry.tapestry.implementer=weaver`,
+diff --git a/internal/configcli/doc.go b/internal/configcli/doc.go
+index e1fac8f7d..ad8f47ed1 100644
+--- a/internal/configcli/doc.go
++++ b/internal/configcli/doc.go
+@@ -51,6 +51,7 @@
+ // The refusal names `--print` and `--set` as the way forward, which need no terminal.
+ //
+ // `--set key=value` (repeatable) writes values through `configengine.Set` with no editor and syncs once.
++// A value of two double quotes or two single quotes is the empty string, the same as `key=`.
+ // Keys under a declared open map (`configreg.Module.OpenMaps`) add or rewrite one entry.
+ // A value whose first non-blank character is `{` or `[` writes the entry as a YAML flow mapping or list.
+ // Any other key must exist in the template; pre-existing keys the template lacks are preserved and reported.
