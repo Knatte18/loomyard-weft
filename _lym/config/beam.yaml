@@ -1,5 +1,5 @@
 max_runs: 6
-autonomy: full
+autonomy: off
 pull_request: off
 land_notice: on
 account: A
