@@ -346,27 +346,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2371,
-      "handle": "F4",
-      "slug": "area-net-proxy-exit",
-      "title": "An area's only way to the network is one logging local proxy",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "cwd",
-        "process"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-12-05)\n\nBlocking an area's network by site is too strict: research needs the web, and much of what it needs sits where nobody knows in advance.\nThe `closed-area` record leaves TCP and UDP open (D16), so nothing records or steers what an agent reaches.\nA gateway agents must call as tools of their own would cost tokens and time on every lookup, so the agents keep their usual tools.\n\n## Idea\n\nAn area process connects only to the port of one local proxy outside the area:\nLandlock's TCP rules (ABI 4 and later) filter by port, not by address, so they can allow that one port alone,\nand the area's seccomp filter refuses UDP and raw sockets, so DNS and other traffic outside TCP stays shut.\nThe proxy is the one way out: it logs the host of every connection, git, package downloads and shell `curl` alike, and adds only milliseconds.\nIt blocks no site by default.\nAn operator strict about network access narrows it in config to a list of sites, such as GitHub, Wikipedia and the Linux docs,\nand the proxy then refuses and logs every other connection.\nHelpers for one kind of access, such as the prowler plugin's skills, stay helpers an agent may use, never the only way out.\n\n## Probed (area-access-probes, 2026-12-05)\n\n`docs/research/platform/area-access-probes-2026-12.md` tried these mechanisms on Neve; nothing is built.\n\n- The port rule holds for plain TCP, loopback included, but not for Multipath TCP:\n  an `IPPROTO_MPTCP` socket connects past it, and the UDP and raw filter probed does not refuse such a socket.\n  As drawn above, the port rule and that filter therefore do not make the proxy the only way out.\n- The filter breaks `ping`, Go's own resolver and every name lookup over UDP.\n  Given the proxy in their environment, `curl`, `git ls-remote` over HTTPS and `go mod download` succeed.\n- The proxy sees host and port, never the path. Its own cost on loopback was 44 to 110 µs per connection.\n- Read in Claude Code's docs, not tested: Claude Code honors `HTTPS_PROXY` for its own traffic, SOCKS excepted.\n\n## Open points\n\n- The Multipath TCP gap: whether refusing `socket` with `IPPROTO_MPTCP` closes it, and whether lym's own Go code ever connects over it.\n- io_uring: whether the filter should refuse `io_uring_setup`, since an io_uring socket operation makes a socket past a filter on `socket`.\n- The gap a port rule leaves: any other host that listens on the proxy's port.\n- Claude's own API: through the proxy or as a fixed exit.\n- With HTTPS the proxy sees the host, not the path: whether that is enough beside the hooks' log, without opening the TLS.\n",
-      "created": "2026-12-05T16:46:02Z",
-      "revised": "2026-12-05T17:56:28Z",
-      "project": "closed-area",
-      "triage_skip": "operator 2026-12-05: the closed area's access is designed in full first; waits on area-access-probes' report and the operator's design calls"
-    },
-    {
       "id": 2372,
       "handle": "F5",
       "slug": "area-web-hook-log",
@@ -422,11 +401,10 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (operator, 2026-12-05)\n\nTo pitch the closed area to people outside lym, its interface must be extremely clear:\nwhat a lym process can do inside, a given set of folders,\nand, strictly but plainly, what it can reach outside.\nToday that contract is spread over the `closed-area` record's D1 to D17 and the area's ruleset file.\n\n## Idea\n\nOne contract, printed by one verb such as `lym area show`, lists for a hub and for one session:\n\n- **Inside:** each folder the process may read, and each it may write.\n- **Outside:** each host exit by name, each socket it may connect to, and the network's proxy and site list.\n\nThe list is read from the ruleset the area enforces, never written by hand beside it,\nand a doc page states it for a reader who has never used lym.\n",
+      "body": "## Seen (operator, 2026-12-05)\n\nTo pitch the closed area to people outside lym, its interface must be extremely clear:\nwhat a lym process can do inside, a given set of folders,\nand, strictly but plainly, what it can reach outside.\nToday that contract is spread over the `closed-area` record's D1 to D17 and the area's ruleset file.\n\n## Idea\n\nOne contract, printed by one verb such as `lym area show`, lists for a hub and for one session:\n\n- **Inside:** each folder the process may read, and each it may write, per session as `area-session-folders` narrows it.\n- **Outside:** each host exit by name, each socket it may connect to, and the network, which stays open.\n\nThe list is read from the ruleset the area enforces, never written by hand beside it,\nand a doc page states it for a reader who has never used lym.\n",
       "created": "2026-12-05T16:46:05Z",
-      "revised": "2026-12-05T16:46:05Z",
-      "project": "closed-area",
-      "triage_skip": "operator 2026-12-05: the closed area's access is designed in full first; waits on area-access-probes' report and the operator's design calls"
+      "revised": "2026-12-05T19:33:01Z",
+      "project": "closed-area"
     },
     {
       "id": 2375,
