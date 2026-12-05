@@ -2,7 +2,7 @@
 
 `readme-shows-parked` · Task · bug, board
 
-Depends on: [`orch-can-park`](design-orch-can-park.md), [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
+Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
 
 ## Seen (operator, 2026-12-05)
 
