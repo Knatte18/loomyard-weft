@@ -2,6 +2,8 @@
 
 `area-contract-show` · Task · feature, cwd, docs · draft
 
+Depends on: [`area-session-folders`](design-area-session-folders.md), [`area-enabled-switch`](design-area-enabled-switch.md)
+
 ## Seen (operator, 2026-12-05)
 
 To pitch the closed area to people outside lym, its interface must be extremely clear:
