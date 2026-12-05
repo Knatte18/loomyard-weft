@@ -1,8 +1,8 @@
-<!-- lym-stencil: sha256=6fd2f11ae52ef1e14790191996d6a955befdd29b1e6995c74c6911957a82f065 build=f7465bd86b31478590683d0377771fca4647c425 time=2026-11-07T11:35:39Z -->
+<!-- lym-stencil: sha256=08f232fa7997fa7e092305a33f6319654d5f1c09664d0cfaef179736fa6ac9d0 build=4b13afef9a2b9244a32293802c49461881237e5d time=2026-12-05T19:45:18Z -->
 
 # Loom plan C# spec — a plan under `language: csharp`
 
-> **Status: Contract — pinned.** This doc pins what **plan-format**, defined in `loom-plan-spec.md`, adds for a plan whose overview sets `language: csharp`. The writer sets it when the code the cards change is C#.
+> **Status: Contract — pinned.** This doc pins what **plan-format**, defined in `loom-plan-spec.md`, adds for a plan whose overview sets `language: csharp`, the glyph alphabet of the `dotnet` language row, or `language: dotnet`, the row's name. The writer sets it when the code the cards change is C#.
 
 ## The alphabet
 

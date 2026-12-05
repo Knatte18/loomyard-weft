@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=9c0909bb7ea1fb8c12e199fa9f06c7be25f4220802b23533c0d2aeda978a6440 build=baec05fb562cc09f952218cfcb7d19d7c237c5d8 time=2026-12-05T10:47:41Z -->
+<!-- lym-stencil: sha256=4810f603ffd8c2b551e8222eba694fc38f8b076609ff5ace834b89513513ceba build=4b13afef9a2b9244a32293802c49461881237e5d time=2026-12-05T19:45:18Z -->
 
 # Loom plan-spec — flat card list
 
@@ -61,7 +61,7 @@ _lym/plan/
 format: 5
 approved: true
 root: <optional worktree-relative dir>   # see Card path resolution below
-language: go                             # optional; "go" (default), "csharp" or "none"
+language: go                             # optional; a language row's name or its glyph alphabet's name; "go" by default
 first_card: 1                            # optional positive integer, default 1; see Numbering below
 ```
 
@@ -180,10 +180,11 @@ A card's target, `Uses` and `Rename` entries are classified by shape alone, in t
 4. Otherwise a ref with no `.` and no `/` is a **path**: an extensionless repository-root file such as `Makefile`.
 5. Otherwise it is a **bare symbol** (`shedrecipe.Lookup`).
 
-`language:` sets the glyph alphabet:
+`language:` names a language row (`docs/languages.md`) by the row's name or by its glyph alphabet's name.
+The row's glyph alphabet sets the plan's:
 `go`, the default, reads refs in Go's glyph grammar;
-`csharp` in C#'s, per `loom-plan-csharp-spec.md`;
-`none` opts out of the alphabet and skips every glyph check.
+`csharp`, the glyph alphabet of the `dotnet` row, which `dotnet` names too, reads them in C#'s, per `loom-plan-csharp-spec.md`;
+`none`, like any row with no glyph alphabet, opts out of the alphabet and skips every glyph check.
 The writer sets `csharp` when the code the cards change is C#.
 
 Two hard rules hold under `go` and `csharp`:
