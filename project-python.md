@@ -3,7 +3,7 @@
 Rendered 2026-12-05 12:24 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`python`](design-python.md) · Age 1h · Owner `neve`
+[`python`](design-python.md) · Age 2h · Owner `neve`
 
 ## Aim (operator, 2026-12-05)
 
@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **One scoper table with a python row, the python impact derivation and .py in the shell guard** | [`python-scoper`](design-python-scoper.md)<br>[Sketch](decision-python-scoper.md) | darn · light | starting · Seed-Child | neve |  | 1m<br>1m | gate, dobby, process |
+| T14 | **One scoper table with a python row, the python impact derivation and .py in the shell guard** | [`python-scoper`](design-python-scoper.md)<br>[Sketch](decision-python-scoper.md) | darn · light | Darn-Write | neve |  | 1m<br>1m | gate, dobby, process |
 
 ## Layer A (1)
 
