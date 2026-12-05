@@ -38,11 +38,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm from Neve over Tailscale, home Wi-Fi and phone hotspot, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 2d<br>2h | farm |
 
-## Enhancements (4)
+## Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) | T9 |  | 1h<br>31m | shed, loom, config, heddle, docs |
 | E2 |  | **Raddle-Write gets one review seat, as Describe has**<br>• raddle alone is not good enough; tune it with one review seat, not a perch | [`raddle-review-seat`](design-raddle-review-seat.md) | T9 |  | 26m<br>26m | loom, shed, burler |
-| E5 |  | **Decision for language-table-plan: CardCSharpSeeds stays ungated by plan kind: only the dotnet-projects scope kind calls it, and gating it would change a go or none plan's seeds on a dotnet hub against the goal's unchanged behaviour.** | [`language-table-p-ruling-ec18bf`](design-language-table-p-ruling-ec18bf.md) |  |  | 11m<br>11m |  |
 | E6 |  | **A gate pass recorded by tree hash spares a repeat run of the same gate** | [`gate-pass-reuse`](design-gate-pass-reuse.md) |  |  | 0m<br>0m | gate, landing |
