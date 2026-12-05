@@ -1,43 +1,38 @@
-# The orch prompt carries a core glossary; the full one prints on demand
+# Orch prompt carries a short core glossary; the full one is on demand
 
-Every orch session's system prompt carried the whole glossary, `internal/heddleengine/glossary.md`.
-It had grown long, and many of its terms come up only now and then.
-The prompt now carries a short core, and the full glossary is read when a session needs it.
+The shipped `lym-glossary` heddle entry put all of `internal/heddleengine/glossary.md` into every orch prompt.
+Many of its lines run to several clauses, and many terms come up only now and then.
+The orch prompt now carries a short core, and the full glossary is printed on demand.
 
 ## What changes
 
-- `internal/heddleengine/glossary-core.md` is new.
-  It holds the terms in everyday use (board, entry, task, note, project, run, recipe, row, gate, card, decision record,
-  Sketch, change description, landing, autonomy and knock-off), one defining clause each with its banned words.
-  Its opening keeps the rules that a ruled-out word is named and that a settled term is added to the glossary.
+- New `internal/heddleengine/glossary-core.md` holds the terms in everyday use, one defining clause each, with their banned words.
+  The `lym-glossary` entry is now embedded from it, so every orch prompt carries the core instead of the full text.
+- The core keeps the rule that a word a line rules out is named, and that a settled term the glossary lacks is added to it.
   It also says where the full glossary is and when to read it: before naming a term the core lacks, and when someone uses one.
-- The shipped `lym-glossary` heddle entry, aimed at `orch-prompt`, now embeds the core in place of the full glossary.
-  The orch prompt's glossary passage shrinks from 6078 to 2015 bytes.
-- `glossary.md` stays the one full glossary with every term, unchanged bar a line pointing at the core.
-  `heddleengine.Glossary()` still returns it, so the Discussion prompt keeps the full glossary.
-- `lym heddle glossary` is a new verb that prints the full glossary.
-  It needs no hub, so the heddle pre-run skips hub resolution for it as it does for the bare group.
+- `glossary.md` stays the one file with every term.
+  A short note at its top says a change to a term with a core line changes that line too.
+  `Glossary()` still returns it, and is no longer an entry.
+- New verb `lym heddle glossary` prints the full glossary.
+  It needs no hub and writes nothing, so `resolvePersistentPreRun` skips hub resolution for it, and for it alone.
+- The Discussion template's comment, the package docs and `pattern/PATTERN-heddle-instructions.md` name the split.
 
 ## Design decisions
 
-- The full glossary is reached through a verb rather than a file path or a skill.
-  A hub's worktree need not be the repository that ships the glossary, so a path would not resolve there.
-  A project skill would need a new file target, an exclude-list reinterpretation and a skill-scope exception,
-  since a project skill a session does not preload is switched off.
-- The core repeats its terms from the full glossary rather than the full glossary being built from the core,
-  so the full glossary stays one file that reads whole.
-  The core folds full autonomy's banned words into the autonomy line, so no halts or full-autonomy line is needed in the core.
+- The core is a second hand-kept file rather than a generated extract.
+  Which terms are everyday is a judgment, and a core line is a rewritten clause, not a cut of the full line.
+  The two-way notes in both files are what keeps them in step.
+- The hub-resolution skip tests the verb's name and that its parent is the `heddle` group,
+  so another command named `glossary` elsewhere is not affected.
+- `render_test.go` now expects the core text in the orch passages.
+  No test asserts on the glossary's prose.
 
-## Tests
+## To check by hand
 
-- `TestCoreGlossaryTermsAreInTheFullGlossary` requires every term the core defines to have a line in the full glossary.
-- The heddle render tests expect the core as the orch prompt's glossary passage.
-- The heddle CLI hub-resolution test runs `glossary` outside any hub and expects exit 0 and the full glossary.
-
-## Docs
-
-The `heddleengine` and `heddlecli` package docs, `PATTERN-heddle-instructions` and the Discussion stencil's marker note
-name the core and the full glossary apart.
+- Read `glossary-core.md` against `glossary.md`: each core line should agree with its full line,
+  and no term the orch uses with the operator in most turns should be missing.
+- Run `lym heddle glossary` outside any hub and confirm it prints the full glossary.
+  `TestHeddleCLI` covers this, but it was not run as a built binary.
 
 ## Merge danger
 
