@@ -1,6 +1,6 @@
 # lym report landed --slug and --extract still take tens of seconds for older derived slugs
 
-`report-landed-older-slugs-slow` · Task · enhancement, report · running · Code-Bouncer
+`report-landed-older-slugs-slow` · Task · enhancement, report · running · Describe
 
 Follow-up the arbiter of `report-landed-extract-hangs` left open when it accepted that run's fix (`c5686f971`).
 
