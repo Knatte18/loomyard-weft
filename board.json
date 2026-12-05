@@ -717,7 +717,8 @@
       "body": "## Seen (operator, 2026-12-05)\n\nEverything an agent searches for and fetches on the web is to be logged: what was searched, which page, by which session and run.\nClaude's WebSearch runs on Anthropic's side, so no proxy on this machine sees its queries.\n\n## Idea\n\nA tool hook logs each WebSearch query and each WebFetch URL with its session and run before the tool runs, at no cost in tokens,\nand the log sits beside the event record.\nA hook is a log, never a barrier: an agent can reach the web through the shell, which the proxy exit covers.\n",
       "created": "2026-12-05T16:46:03Z",
       "revised": "2026-12-05T16:46:03Z",
-      "project": "closed-area"
+      "project": "closed-area",
+      "triage_skip": "operator 2026-12-05: the closed area's access is designed in full first; waits on area-access-probes' report and the operator's design calls"
     },
     {
       "id": 2373,
@@ -737,7 +738,8 @@
       "body": "## Seen (operator, 2026-12-05)\n\nNot every role needs the web; the operator asked whether only darn research runs should be allowed to search.\n\n## Idea\n\nlym launches each role with its own settings, so WebSearch and WebFetch can be left out for the roles that do not need them,\nand the proxy exit enforces the same at the network.\nOptions for the operator:\n\n1. Research runs, Discussion and the orch get the web, and every other role none (orch's recommendation).\n2. Only darn research runs get the web.\n3. Every role gets the web, and all of it is logged.\n",
       "created": "2026-12-05T16:46:04Z",
       "revised": "2026-12-05T16:46:04Z",
-      "project": "closed-area"
+      "project": "closed-area",
+      "triage_skip": "operator 2026-12-05: the closed area's access is designed in full first; waits on area-access-probes' report and the operator's design calls"
     },
     {
       "id": 2374,
