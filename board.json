@@ -615,7 +615,7 @@
       "isolated": false,
       "brief": "the board refuses the orch a park the operator asked for, which defeats parked",
       "body": "## Seen (operator, 2026-12-05)\n\nThe operator told the orch to park the five python tasks until lym is language-agnostic enough.\nThe board refused: \"the session ly:orch cannot park entry ... only the operator parks an entry or lifts a park\" (`internal/boardengine/park.go`).\nSo the operator had to type the board writes by hand, which takes away much of the point of `parked`:\nthe operator decides in chat, and the orch is the one who writes the board.\n\n## Idea\n\nLet the orch strands, `orch` and the numbered orch roles, set and lift `parked`, on the operator's word, as they write every other board field.\nKeep the refusal for every other session: run agents, the triage agent, the intake agent and the dobby.\nThe full-autonomy release pass still skips a parked entry, so a park the orch sets holds against its own later releases.\nThe orch's texts and the board skills say the orch parks and lifts only on the operator's word.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-05T19:28:19Z",
       "revised": "2026-12-05T19:28:19Z",
       "released": "2026-12-05T19:28:20Z",
