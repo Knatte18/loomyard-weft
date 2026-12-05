@@ -1,0 +1,402 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 0318eb4ad..ac3ed4cb6 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -30,7 +30,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battenshed/innerrun.go":         1275,
+ 	"internal/beamcli/dobbydeps.go":           1481,
+ 	"internal/boardcli/cli.go":                1599,
+-	"internal/boardengine/render.go":          1164,
++	"internal/boardengine/render.go":          1110,
+ 	"internal/boardengine/store.go":           1298,
+ 	"internal/burlerengine/cluster.go":        1005,
+ 	"internal/creelengine/fold.go":            1004,
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 33b77fe83..848bc42d0 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -176,6 +176,8 @@
+ // board.html shows the same account in each entry's head, from the view projection's account.
+ // An open plain project has no row, so its facts line names its own account.
+ // A project's facts line also names its lane when it has one.
++// An open entry under a park, as Parks answers it, shows the park in its entry cell, and a project in its facts line:
++// its own park as Parked with the reason, and its project's park as Parked by with a link to that project's board file.
+ //
+ // RenderToDisk reads the beam modes through the BeamModeReader its Outputs carry.
+ // Config.Outputs takes that reader from InstallBeamModeReader;
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index e5c5dbc76..2ccf1802c 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -397,6 +397,8 @@ type boardView struct {
+ 	ordered      []TaskWithLayer
+ 	bySlug       map[string]TaskWithLayer
+ 	dependencies Dependencies
++	// parks answers the park each entry stands under.
++	parks Parks
+ 	// queue is each released task's place in its parent's release queue, by slug.
+ 	queue map[string]int
+ 	// startPlaces is, by slug, a released task's place in start order, set only for the board files.
+@@ -419,17 +421,17 @@ func newBoardView(ordered []TaskWithLayer, primeOwner string, out Outputs, now t
+ 		bySlug[twl.Slug] = twl
+ 		entries = append(entries, twl.Task)
+ 	}
+-	board := boardView{
++	return boardView{
+ 		ordered:      ordered,
+ 		bySlug:       bySlug,
+ 		dependencies: NewDependencies(entries),
++		parks:        NewParks(entries),
+ 		queue:        QueuePositions(entries),
+ 		primeOwner:   primeOwner,
+ 		ownerOf:      readmeOwners(ordered, primeOwner),
+ 		out:          out,
+ 		now:          now,
+ 	}
+-	return board
+ }
+ 
+ // startOrder judges each released task of entries as its parent's next start would.
+@@ -516,92 +518,11 @@ func (b boardView) fileHeader(project Task) []string {
+ 	return append(append(lines, projectBodyLines(project.Body)...), "")
+ }
+ 
+-// bodyTopHeadingLevel is the level the shallowest heading of a project's body renders at in its board file.
+-// It sits one below the file's own heading.
+-const bodyTopHeadingLevel = 2
+-
+-// projectBodyLines is a project's body as lines of its board file, trailing newlines dropped.
+-// Its ATX headings shift down together until the shallowest sits at `bodyTopHeadingLevel`.
+-// The shift stops at `maxHeadingLevel`, so the body never adds a heading beside the file's own.
+-// A body whose headings already sit that deep keeps them.
+-// A line inside a fenced code block is never read as a heading.
+-func projectBodyLines(body string) []string {
+-	lines := strings.Split(strings.TrimRight(body, "\r\n"), "\n")
+-	shallowest := maxHeadingLevel
+-	forEachBodyHeading(lines, func(_, level int, _ string) {
+-		shallowest = min(shallowest, level)
+-	})
+-	shift := max(0, bodyTopHeadingLevel-shallowest)
+-	if shift == 0 {
+-		return lines
+-	}
+-	forEachBodyHeading(lines, func(index, level int, rest string) {
+-		lines[index] = strings.Repeat("#", min(level+shift, maxHeadingLevel)) + rest
+-	})
+-	return lines
+-}
+-
+-// forEachBodyHeading calls visit for every ATX heading line of lines outside a fenced code block.
+-// It passes the line's index, its level and the text after its hashes.
+-func forEachBodyHeading(lines []string, visit func(index, level int, rest string)) {
+-	openFence := ""
+-	for index, line := range lines {
+-		fence, info := codeFence(line)
+-		if openFence != "" {
+-			// A closing fence repeats the opening character at least as many times and carries no info string.
+-			if fence != "" && fence[0] == openFence[0] && len(fence) >= len(openFence) && strings.TrimSpace(info) == "" {
+-				openFence = ""
+-			}
+-			continue
+-		}
+-		if fence != "" {
+-			openFence = fence
+-			continue
+-		}
+-		if level, rest := atxHeading(line); level > 0 {
+-			visit(index, level, rest)
+-		}
+-	}
+-}
+-
+-// markdownMaxIndent is the deepest indent, in spaces, at which a heading or code fence still starts a line.
+-// A deeper line is an indented code block.
+-const markdownMaxIndent = 3
+-
+-// codeFence reports the run of three or more backticks or tildes that opens line as a code fence.
+-// It also returns the text after the run, and both results are empty when line is no fence.
+-func codeFence(line string) (fence, info string) {
+-	trimmed := strings.TrimLeft(line, " ")
+-	if len(line)-len(trimmed) > markdownMaxIndent || trimmed == "" || (trimmed[0] != '`' && trimmed[0] != '~') {
+-		return "", ""
+-	}
+-	info = strings.TrimLeft(trimmed, trimmed[:1])
+-	fence = trimmed[:len(trimmed)-len(info)]
+-	if len(fence) < 3 || (fence[0] == '`' && strings.Contains(info, "`")) {
+-		return "", ""
+-	}
+-	return fence, info
+-}
+-
+-// atxHeading is the level of line as an ATX heading and the text after its hashes, or level 0 when line is no heading.
+-func atxHeading(line string) (level int, rest string) {
+-	trimmed := strings.TrimLeft(line, " ")
+-	if len(line)-len(trimmed) > markdownMaxIndent {
+-		return 0, ""
+-	}
+-	rest = strings.TrimLeft(trimmed, "#")
+-	level = len(trimmed) - len(rest)
+-	if level == 0 || level > maxHeadingLevel || (rest != "" && rest[0] != ' ' && rest[0] != '\t') {
+-		return 0, ""
+-	}
+-	return level, rest
+-}
+-
+ // projectFacts is the line naming project's slug, its age as of the render time and its effective owner.
+ // The slug links to its design doc when the project has a body.
+ // The age is left out when the created date is unknown.
+ // A plain project's own account follows the age when it sets one; a beam keeps its account in its beam.yaml.
+-// The project's lane follows when it has one.
++// The project's lane follows when it has one, and then the park it stands under when one holds it.
+ // The root's line names only the prime owner, since the root has no board entry to give it a slug or an age.
+ func (b boardView) projectFacts(project Task) string {
+ 	if project.Slug == "" {
+@@ -617,6 +538,9 @@ func (b boardView) projectFacts(project Task) string {
+ 	if project.Lane != "" {
+ 		parts = append(parts, laneLabel+" "+codeSpan(project.Lane))
+ 	}
++	if park := b.parkText(project); park != "" {
++		parts = append(parts, park)
++	}
+ 	return strings.Join(append(parts, "Owner "+primeOwnerText(b.ownerOf(project.Slug))), " · ")
+ }
+ 
+@@ -758,10 +682,10 @@ func (b boardView) entrySections(project Task, level int) []string {
+ 		return entries
+ 	}
+ 	waitTable := readmeTable{columns: []string{columnTask, columnRecipe, columnAfter, columnQueue}, cells: func(t Task) []string {
+-		return []string{entryCell(t), recipeCell(t, b.out), b.afterCell(t), b.queueCell(t)}
++		return []string{b.entryCell(t), recipeCell(t, b.out), b.afterCell(t), b.queueCell(t)}
+ 	}}
+ 	section(runningHeading, byLayer(runningLayer), readmeTable{columns: []string{columnTask, columnRecipe, columnAt, columnOwner}, cells: func(t Task) []string {
+-		return []string{entryCell(t), recipeCell(t, b.out), atCell(t), cellText(b.ownerOf(t.Slug))}
++		return []string{b.entryCell(t), recipeCell(t, b.out), atCell(t), cellText(b.ownerOf(t.Slug))}
+ 	}})
+ 	section(readyHeading, byLayer(readyLayer), waitTable)
+ 	// Tasks are ordered by layer, so each dependency layer, Independent and Draft, is one contiguous run.
+@@ -798,7 +722,7 @@ func (b boardView) entrySections(project Task, level int) []string {
+ 		if t.Kind == KindProject {
+ 			return []string{"**[" + cellText(t.Title) + "](" + projectFileName(t.Slug) + ")**" + beamSuffix(t)}
+ 		}
+-		return []string{entryCell(t)}
++		return []string{b.entryCell(t)}
+ 	}})
+ 	return lines
+ }
+@@ -808,10 +732,10 @@ func (b boardView) entrySections(project Task, level int) []string {
+ func (b boardView) noteTable(notes []TaskWithLayer) readmeTable {
+ 	waits := slices.ContainsFunc(notes, func(twl TaskWithLayer) bool { return len(b.unmetDependencies(twl.Task)) > 0 })
+ 	if !waits {
+-		return readmeTable{columns: []string{columnNote}, cells: func(t Task) []string { return []string{entryCell(t)} }, priority: true}
++		return readmeTable{columns: []string{columnNote}, cells: func(t Task) []string { return []string{b.entryCell(t)} }, priority: true}
+ 	}
+ 	return readmeTable{columns: []string{columnNote, columnAfter}, cells: func(t Task) []string {
+-		return []string{entryCell(t), b.afterCell(t)}
++		return []string{b.entryCell(t), b.afterCell(t)}
+ 	}, priority: true}
+ }
+ 
+@@ -971,13 +895,16 @@ func ageCell(t Task, now time.Time) string {
+ }
+ 
+ // entryCell is the bold title, led by a `draft` code span for a draft task.
+-// The brief follows as one bullet when there is one.
++// The park t stands under follows as one bullet when one holds it, and the brief as one bullet when there is one.
+ // Then come one code-span bullet per run field the entry sets and one per run setting.
+-func entryCell(t Task) string {
++func (b boardView) entryCell(t Task) string {
+ 	cell := "**" + cellText(t.Title) + "**"
+ 	if isDraft(t) {
+ 		cell = codeSpan(StatusDraft) + " " + cell
+ 	}
++	if park := b.parkText(t); park != "" {
++		cell += cellBullet + park
++	}
+ 	if t.Brief != "" {
+ 		cell += cellBullet + cellText(t.Brief)
+ 	}
+@@ -987,6 +914,25 @@ func entryCell(t Task) string {
+ 	return cell
+ }
+ 
++// parkedLabel opens a board file's statement of a park.
++const parkedLabel = "**Parked**"
++
++// parkText states the park t stands under, empty when none holds it or t is done, since a park only holds a release.
++// Its own park shows with its reason, and its project's park with a link to that project's board file.
++func (b boardView) parkText(t Task) string {
++	if isDone(t) {
++		return ""
++	}
++	reason, parkedBy := b.parks.Of(t.Slug)
++	switch parkedBy {
++	case "":
++		return ""
++	case t.Slug:
++		return parkedLabel + ": " + cellText(reason)
++	}
++	return parkedLabel + " by " + projectLink(b.bySlug[parkedBy].Task)
++}
++
+ // runFieldLines is one `<key>: <value>` line per field of t that changes how its run goes, in a fixed order.
+ // It leaves out the run settings and the Recipe cell.
+ // on_land names the action that runs once the task lands.
+diff --git a/internal/boardengine/render_test.go b/internal/boardengine/render_test.go
+index 16754d937..de9646aaa 100644
+--- a/internal/boardengine/render_test.go
++++ b/internal/boardengine/render_test.go
+@@ -366,6 +366,61 @@ func TestRender_AheadOfMark(t *testing.T) {
+ 	}
+ }
+ 
++// TestRender_ParkMark pins that the README shows the park each open entry stands under.
++// An entry's cell shows its own park with the reason, and a member's cell links the parked project.
++// A project's facts line shows its own park.
++func TestRender_ParkMark(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tasks := []boardengine.Task{
++		{ID: 0, Handle: "P1", Slug: "group", Title: "Group", Kind: boardengine.KindProject, Parked: "waits for a budget"},
++		{ID: 1, Handle: "T1", Slug: "member", Title: "Member", Kind: boardengine.KindTask, Labels: []string{"enhancement"}, Project: "group"},
++		{ID: 2, Handle: "T2", Slug: "own", Title: "Own", Kind: boardengine.KindTask, Labels: []string{"enhancement"}, Parked: "waits for a kernel"},
++		{ID: 3, Handle: "T3", Slug: "free", Title: "Free", Kind: boardengine.KindTask, Labels: []string{"enhancement"}},
++	}
++	files, err := boardengine.Render(tasks, "", nil, boardengine.Outputs{Readme: "Home.md", DesignPrefix: "d-"}, renderTime)
++	if err != nil {
++		t.Fatalf("Render: %v", err)
++	}
++	lines := strings.Split(files["Home.md"], "\n")
++	lineStarting := func(prefix string) string {
++		for _, line := range lines {
++			if strings.HasPrefix(line, prefix) {
++				return line
++			}
++		}
++		return ""
++	}
++	tests := []struct {
++		name     string
++		prefix   string
++		wantPark string
++	}{
++		{"OwnParkShowsItsReason", "| T2 |", "**Parked**: waits for a kernel"},
++		{"ProjectParkLinksTheProject", "| T1 |", "**Parked** by [P1 Group](project-group.md)"},
++		{"ProjectFactsShowItsOwnPark", "`group` · ", "**Parked**: waits for a budget"},
++		{"UnparkedShowsNone", "| T3 |", ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			line := lineStarting(tt.prefix)
++			if line == "" {
++				t.Fatalf("README has no line starting %q:\n%s", tt.prefix, files["Home.md"])
++			}
++			if tt.wantPark == "" {
++				if strings.Contains(line, "Parked") {
++					t.Errorf("README line = %q; want no park", line)
++				}
++				return
++			}
++			if !strings.Contains(line, tt.wantPark) {
++				t.Errorf("README line = %q; want it to show %q", line, tt.wantPark)
++			}
++		})
++	}
++}
++
+ // TestStartPlaces pins which released tasks get a start number, that a task behind a held one moves up,
+ // and that the adopt holds given to a render reach the files it writes.
+ func TestStartPlaces(t *testing.T) {
+diff --git a/internal/boardengine/renderbody.go b/internal/boardengine/renderbody.go
+new file mode 100644
+index 000000000..908a32d20
+--- /dev/null
++++ b/internal/boardengine/renderbody.go
+@@ -0,0 +1,87 @@
++// renderbody.go shifts the headings of a project's body to sit under its board file's own heading.
++// It reads the body's markdown for ATX headings outside fenced code blocks.
++
++package boardengine
++
++import "strings"
++
++// bodyTopHeadingLevel is the level the shallowest heading of a project's body renders at in its board file.
++// It sits one below the file's own heading.
++const bodyTopHeadingLevel = 2
++
++// projectBodyLines is a project's body as lines of its board file, trailing newlines dropped.
++// Its ATX headings shift down together until the shallowest sits at `bodyTopHeadingLevel`.
++// The shift stops at `maxHeadingLevel`, so the body never adds a heading beside the file's own.
++// A body whose headings already sit that deep keeps them.
++// A line inside a fenced code block is never read as a heading.
++func projectBodyLines(body string) []string {
++	lines := strings.Split(strings.TrimRight(body, "\r\n"), "\n")
++	shallowest := maxHeadingLevel
++	forEachBodyHeading(lines, func(_, level int, _ string) {
++		shallowest = min(shallowest, level)
++	})
++	shift := max(0, bodyTopHeadingLevel-shallowest)
++	if shift == 0 {
++		return lines
++	}
++	forEachBodyHeading(lines, func(index, level int, rest string) {
++		lines[index] = strings.Repeat("#", min(level+shift, maxHeadingLevel)) + rest
++	})
++	return lines
++}
++
++// forEachBodyHeading calls visit for every ATX heading line of lines outside a fenced code block.
++// It passes the line's index, its level and the text after its hashes.
++func forEachBodyHeading(lines []string, visit func(index, level int, rest string)) {
++	openFence := ""
++	for index, line := range lines {
++		fence, info := codeFence(line)
++		if openFence != "" {
++			// A closing fence repeats the opening character at least as many times and carries no info string.
++			if fence != "" && fence[0] == openFence[0] && len(fence) >= len(openFence) && strings.TrimSpace(info) == "" {
++				openFence = ""
++			}
++			continue
++		}
++		if fence != "" {
++			openFence = fence
++			continue
++		}
++		if level, rest := atxHeading(line); level > 0 {
++			visit(index, level, rest)
++		}
++	}
++}
++
++// markdownMaxIndent is the deepest indent, in spaces, at which a heading or code fence still starts a line.
++// A deeper line is an indented code block.
++const markdownMaxIndent = 3
++
++// codeFence reports the run of three or more backticks or tildes that opens line as a code fence.
++// It also returns the text after the run, and both results are empty when line is no fence.
++func codeFence(line string) (fence, info string) {
++	trimmed := strings.TrimLeft(line, " ")
++	if len(line)-len(trimmed) > markdownMaxIndent || trimmed == "" || (trimmed[0] != '`' && trimmed[0] != '~') {
++		return "", ""
++	}
++	info = strings.TrimLeft(trimmed, trimmed[:1])
++	fence = trimmed[:len(trimmed)-len(info)]
++	if len(fence) < 3 || (fence[0] == '`' && strings.Contains(info, "`")) {
++		return "", ""
++	}
++	return fence, info
++}
++
++// atxHeading is the level of line as an ATX heading and the text after its hashes, or level 0 when line is no heading.
++func atxHeading(line string) (level int, rest string) {
++	trimmed := strings.TrimLeft(line, " ")
++	if len(line)-len(trimmed) > markdownMaxIndent {
++		return 0, ""
++	}
++	rest = strings.TrimLeft(trimmed, "#")
++	level = len(trimmed) - len(rest)
++	if level == 0 || level > maxHeadingLevel || (rest != "" && rest[0] != ' ' && rest[0] != '\t') {
++		return 0, ""
++	}
++	return level, rest
++}
