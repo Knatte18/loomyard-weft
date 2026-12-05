@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:52:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:55:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-test-refuses-without-tier0
+
+- 12-05 14:55 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:20 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: body, issues, labels; merged B3 fix-step-gate-no-tier0-fallback into gate-test-refuses-without-tier0
+- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: released, status draft → none
+- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: profile none → light
+- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: depends_on, handle B9 → T24, kind note → task, status none → draft
 
 ## farm-build-store-timing
 
@@ -190,13 +198,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B3 reed-agent-misses-creel-mail
 
 - 12-05 14:22 board-write by ly:orch: created B3 reed-agent-misses-creel-mail (note)
-
-## T24 gate-test-refuses-without-tier0
-
-- 12-05 14:20 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: body, issues, labels; merged B3 fix-step-gate-no-tier0-fallback into gate-test-refuses-without-tier0
-- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: released, status draft → none
-- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: profile none → light
-- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: depends_on, handle B9 → T24, kind note → task, status none → draft
 
 ## config-set-empty-string-quotes
 
