@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:30:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:30:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T28 machinecost-landlock-cost
+
+- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: handle E17 → T28, kind note → task, status none → draft
+- 12-05 10:11 board-write by ly:orch: changed E17 machinecost-landlock-cost: body, because Bring the State section up to date: Neve now reports Landlock ABI 11 (kernel 7.3, 2026-12-05); the OSL-1046 half still waits outside lym, so the note stays a note.
 
 ## T9 area-restrict-hygiene
 
@@ -564,10 +569,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## P7 closed-area
 
 - 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
-
-## E17 machinecost-landlock-cost
-
-- 12-05 10:11 board-write by ly:orch: changed E17 machinecost-landlock-cost: body, because Bring the State section up to date: Neve now reports Landlock ABI 11 (kernel 7.3, 2026-12-05); the OSL-1046 half still waits outside lym, so the note stays a note.
 
 ## Events with no entry
 
