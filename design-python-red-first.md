@@ -4,6 +4,8 @@
 
 Decision record: [Sketch](decision-python-red-first.md)
 
+Depends on: [`language-table-plan`](design-language-table-plan.md)
+
 Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).
 
 Takes: D4 whole: a red-first kind `python-checkout` (new) declared in `internal/langtable`, registered in gatecli's `redFirstKinds` and named in the python row of `internal/langtable/languages.yaml`, with `docs/languages.md`'s kinds table;

@@ -2,49 +2,44 @@
 
 Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope
 
-Takes: D9 whole, built only once quarry tags v0.5.0 with the Python alphabet: go.mod takes quarry v0.5.0; plan language python and .py evidence in planparser's language-mismatch check; planglyph's method check for func ( limited to Go; loomshed's citation check testing .py paths and Python glyphs; Python card seeds; scope card under the python scoper deriving from the seeds with pythonimpact's closure in place of python-scoper's diff fallback; every .go- or .cs-keyed plan check it touches (planglyph's plangate, languagemismatch and resign, planparser's glyphref and validate, batcher's boundary, runplan's postbatch) reading a language table row. The record's D9 criterion describes the Sketch's run; this task's acceptance criteria are the ones D9's text names: a tier0 plan-validation test accepting a python plan whose cards cite .py files and Python glyphs and flagging a .py card under a go plan as a language mismatch; tests that the record citation check resolves a Python glyph and that card scope under the python scoper derives from the card seeds; a test that no Go func ( check fires on a Python method.
+Takes: D9 whole, on the plan checks language-table-plan moves onto the language table: go.mod takes quarry v0.5.0, which ships the Python alphabet; the python row's plan group in internal/langtable/languages.yaml gains its glyph alphabet name as quarry spells it, its test-file patterns and a plan kind `python` (new); the `python` plan kind, declared in internal/langtable and registered in the plan kind registry, gives a Python plan its card seeds; the python row's card_as_diff turns false, and the python-test-files scope kind derives scope card from those seeds with pythonimpact's closure.
 Delivers: A python plan's cards cite Python code by quarry's glyphs, pass the plan gate, and scope their gate runs by card.
-Exports: the plan language table row for python
+Exports: the python row's plan group, the `python` plan kind and its registry entry, the python-test-files scope kind's card derivation
 
 ## Scope
 
 The part changes these packages:
 
 - go.mod (about 5 changed lines)
-- internal/planglyph (about 250 changed lines)
-- internal/planparser (about 250 changed lines)
-- internal/loomshed (about 40 changed lines)
-- internal/batcher (about 20 changed lines)
-- internal/runplan (about 20 changed lines)
+- internal/langtable (about 20 changed lines, languages.yaml's python row among them)
+- the plan kind registry's package, internal/planparser or internal/planglyph as language-table-plan leaves it (about 150 changed lines)
 - internal/gatecli (about 150 changed lines)
+- docs (about 5 changed lines, docs/languages.md's plan kinds)
 
 ## Decisions
 
-### D9 — The plan-glyph part, waiting on quarry v0.5.0
+### D9 — Python plans on the language table, with quarry v0.5.0
 
-This part is designed here and built as its own task, filed by raddle, which waits on quarry tagging `v0.5.0` with the Python alphabet and on lym's `go.mod` taking it.
-Nothing in D1 to D8 or D10 depends on it.
-It takes quarry's Python glyphs as the quarry repository's glyph document, docs/glyph.md there, states them at `v0.5.0`.
+quarry has tagged `v0.5.0`, whose glyph document, docs/glyph.md in the quarry repository, states its Python glyphs; lym's `go.mod` takes it.
+`language-table-plan` moved every plan check, the citation check, the card seeds and the fixer cap's test files onto the language table's rows,
+so a plan names a row, a check keyed by language reads the plan's row, and a row with no glyph alphabet has its glyph checks off.
+This part fills in the python row's plan group and adds the one kind no existing kind covers:
 
-- A plan's language may be `python`, and `.py` files count as Python evidence in the plan's language-mismatch check.
-- The plan gate's `method` check for a missing `func (` applies to Go alone; a Python `method` is checked by quarry's kind.
-- The citation check of a loom record tests `.py` paths and Python glyphs as it does `.go` and `.cs`.
-- A Python plan's card seeds are the cards' target files and the files whose unit a glyph target names;
-  scope `card` under the python scoper then derives from those seeds with D2's closure, in place of D1's fallback to `diff`.
-- Every `.go`- or `.cs`-keyed plan check this part touches reads a language table row, per D1's rule.
-
-Its task's acceptance criteria will hold a tier0 plan-validation test that accepts a `python` plan whose cards cite `.py` files and Python glyphs
-and flags a `.py` card under a `go` plan as a language mismatch;
-tests that the record citation check resolves a Python glyph and that card scope under the python scoper derives from the card seeds;
-and a test that no Go `func (` check fires on a Python method.
+- The python row names its glyph alphabet as quarry v0.5.0 spells it, so a `python` plan's glyph checks run, `.py` files count as Python evidence in the language-mismatch check,
+  and the citation check tests `.py` paths and Python glyphs as it does `.go` and `.cs`.
+- The python row names its test-file patterns, the files `internal/pythonimpact` reads as test files, so the plan checks and the fixer cap tell Python tests from source.
+- A plan kind `python` (new), declared in `internal/langtable` beside `none`, `go` and `csharp` and registered in the plan kind registry, gives a Python plan its card seeds:
+  the cards' target files and the files whose unit a glyph target names.
+  It holds no Go toolchain or `func (` method check, so a Python `method` is checked by quarry's kind alone.
+- The python row's `card_as_diff` turns false, and the `python-test-files` scope kind derives scope `card` from the card seeds with `internal/pythonimpact`'s closure, in place of the fallback to `diff`.
 
 Bound: a re-sign compares heads only, since quarry predicts kind `method` for a def under a def where extraction says `function`.
 
-Rationale: the parent's answer (ly:orch, creel #5873) keeps this part separate, waiting on quarry, and quarry owns the grammar.
+Rationale: quarry owns the Python grammar and lym takes it as quarry exposes it; the language table holds what differs by language, so this part adds data and one kind.
 
 ## Constraints
 
-- `PATTERN-code-conventions`: no new branch on a language literal; D1's table holds every scoper-dependent choice, and D9's plan checks read a language row.
+- `PATTERN-code-conventions` and `PATTERN-language-table`: no new branch on a language literal; the language table (`internal/langtable`, `docs/languages.md`) holds every language-dependent choice, and code sits only behind a kind a row names, one registry per concern.
 - `PATTERN-gate-farm`: only the tree, builds, toolchain and dependencies travel, and a run stays off the network (D6, D7).
 - `PATTERN-lym-files`: the checkout's `.venv` link goes through `fslink` (D4).
 - `PATTERN-test-stand-ins`: pytest, uv and CPython are outside the repository.
@@ -86,10 +81,14 @@ Rationale: the parent's answer (ly:orch, creel #5873) keeps this part separate, 
 - The project stays out of `.venv` (D5).
 - A uv-managed CPython or no farm (D6).
 - A uv-managed CPython runs from the farm's toolchain directory, a risk accepted with its cost (D6, Open risks).
-- Card scope as diff until D9 (D1).
+- quarry's Python glyph grammar is taken as v0.5.0 states it, never worked around in lym (D9).
 
 ## Open risks
 
 ## Acceptance criteria
 
-- `Review:` this run builds none of D9's plan checks; D9's text names the criteria its own task will hold (D9).
+- A tier0 plan-validation test accepts a `python` plan whose cards cite `.py` files and Python glyphs, and flags a `.py` card under a `go` plan as a language mismatch.
+- A tier0 test that the record citation check resolves a Python glyph.
+- A tier0 test that card scope under the python scoper derives from the card seeds.
+- A tier0 test that no Go `func (` check fires on a Python method.
+- The plan kind registry's test covers `python`, and language-table-plan's test that every row's glyph alphabet name is one quarry implements passes with the python row's (D9).

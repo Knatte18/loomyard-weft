@@ -6,18 +6,23 @@ Decision record: [Sketch](decision-python-plan-glyphs.md)
 
 Depends on: [`python-farm-deps`](design-python-farm-deps.md)
 
-Filed from the Sketch `python-support`.
+Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).
 
-Takes: D9 whole, built only once quarry tags v0.5.0 with the Python alphabet: go.mod takes quarry v0.5.0; plan language python and .py evidence in planparser's language-mismatch check; planglyph's method check for func ( limited to Go; loomshed's citation check testing .py paths and Python glyphs; Python card seeds; scope card under the python scoper deriving from the seeds with pythonimpact's closure in place of python-scoper's diff fallback; every .go- or .cs-keyed plan check it touches (planglyph's plangate, languagemismatch and resign, planparser's glyphref and validate, batcher's boundary, runplan's postbatch) reading a language table row. The record's D9 criterion describes the Sketch's run; this task's acceptance criteria are the ones D9's text names: a tier0 plan-validation test accepting a python plan whose cards cite .py files and Python glyphs and flagging a .py card under a go plan as a language mismatch; tests that the record citation check resolves a Python glyph and that card scope under the python scoper derives from the card seeds; a test that no Go func ( check fires on a Python method.
+Takes: D9 whole, on the plan checks `language-table-plan` moves onto the language table:
+go.mod takes quarry v0.5.0, which ships the Python alphabet;
+the python row's plan group in `internal/langtable/languages.yaml` gains its glyph alphabet name as quarry spells it, its test-file patterns and a plan kind `python` (new);
+the `python` plan kind, declared in `internal/langtable` and registered in the plan kind registry, gives a Python plan its card seeds;
+the python row's `card_as_diff` turns false, and the `python-test-files` scope kind derives scope card from those seeds with pythonimpact's closure.
+The table-driven plan checks themselves are language-table-plan's, not this task's.
+
 Delivers: A python plan's cards cite Python code by quarry's glyphs, pass the plan gate, and scope their gate runs by card.
-Exports: the plan language table row for python
+
+Exports: the python row's plan group, the `python` plan kind and its registry entry, the `python-test-files` scope kind's card derivation.
 
 The part changes these packages:
 
 - go.mod (about 5 changed lines)
-- internal/planglyph (about 250 changed lines)
-- internal/planparser (about 250 changed lines)
-- internal/loomshed (about 40 changed lines)
-- internal/batcher (about 20 changed lines)
-- internal/runplan (about 20 changed lines)
+- internal/langtable (about 20 changed lines)
+- the plan kind registry's package, internal/planparser or internal/planglyph as language-table-plan leaves it (about 150 changed lines)
 - internal/gatecli (about 150 changed lines)
+- docs (about 5 changed lines)
