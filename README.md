@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **A run strips the outputs of a Jupyter notebook the operator asked it to edit** | [`notebook-strip-outputs`](design-notebook-strip-outputs.md) | darn · solid | Darn-Write | neve | `B [2]` | 51m<br>30m | gate, landing |
+| T9 | **A run strips the outputs of a Jupyter notebook the operator asked it to edit** | [`notebook-strip-outputs`](design-notebook-strip-outputs.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 52m<br>31m | gate, landing |
 
 ### Layer B (1)
 
@@ -101,7 +101,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Cap the piecer session's context at its launch** | [`piecer-context-cap`](design-piecer-context-cap.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>44m | dobby, shuttle |
+| T6 | **Cap the piecer session's context at its launch** | [`piecer-context-cap`](design-piecer-context-cap.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>45m | dobby, shuttle |
 | T10 | **A window placed inside an area does not move** | [`area-window-placement-off`](design-area-window-placement-off.md) | darn · light | landing · Finalize | neve | `B [2]` | 44m<br>44m | termwindow |
 | T13 | **Leaving the orch with Ctrl+C twice ends only the orch, and bringing it back is awkward** | [`orch-exit-stops-or-relaunches`](design-orch-exit-stops-or-relaunches.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 3h<br>29m | orch, reed |
 | T22 | **Eleven TestArea subtests in internal/areacli failed a landing gate and passed on a second run** | [`areacli-testarea-landing-flake`](design-areacli-testarea-landing-flake.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 5h<br>3h | gate |
@@ -110,7 +110,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **A resumed orch session gets the role and note injection again** | [`orch-resume-skips-role-inject`](design-orch-resume-skips-role-inject.md) | darn · light | T13 |  |  | 24m<br>24m | orch, shuttle |
+| T14 | **A resumed orch session gets the role and note injection again** | [`orch-resume-skips-role-inject`](design-orch-resume-skips-role-inject.md) | darn · light | T13 |  |  | 25m<br>24m | orch, shuttle |
 | T23 | **TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld and TestAcquireWithin failed a landing gate and passed on a second run** | [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md) | darn · light | T22 |  |  | 5h<br>3h | gate |
 
 ### Research (2)
@@ -125,7 +125,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **farmserve TestUpdate active-run case fails now and then in a landing gate** | [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md) |  | 5m<br>5m | farm |
-| B2 |  | **TestConfigOverRealHub board --set case fails now and then in a landing gate** | [`configcli-board-set-flake`](design-configcli-board-set-flake.md) |  | 4m<br>4m | config |
+| B2 |  | **TestConfigOverRealHub board --set case fails now and then in a landing gate** | [`configcli-board-set-flake`](design-configcli-board-set-flake.md) |  | 5m<br>5m | config |
 
 ### Enhancements (1)
 
