@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  Cause decision at round 1, no BLOCKING finding, live gate not red, no refusal, inputs read.
+  The one decision finding F5 (beam landings never mark a trim due) is settled by the board entry's design:
+  the prime's dobby trims once a day and after a landing batch, so option (a) holds, a note in the
+  build cache trim bullets of internal/dobbyengine/doc.go that only landings into the prime mark a trim
+  due and the daily trim covers a beam's landings within a day. Option (b) needs a new cross-beam seam
+  that does not exist and would widen the closed scope. The scope closed at the first Code-Review round,
+  so no decision can be recorded; F5 is ruled in scope for the round-2 fixer instead, with the ruling
+  in the verb's --why. Round 1 is below the hard cap and the round-1 fixer's F1-F4 commits still need
+  a re-review, so continue rather than accept. No commit was made.
+verbs:
+  - |-
+    lym loom circling continue gocache-trim-auto --in-scope F5 --why "F5 is settled by the board entry's design, which names the prime's dobby trimming once a day and after a landing batch: take option (a), noting in the build cache trim bullets of internal/dobbyengine/doc.go that only landings into the prime mark a trim due and the daily trim covers a beam's landings; option (b) needs a new cross-beam seam and widens the closed scope. Round 1 is below the hard cap, and round 2 re-reviews the F1-F4 fixes."
