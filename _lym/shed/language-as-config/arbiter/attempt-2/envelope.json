@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Review escalation at round 2 with cause circling. The returned key is d6-exempt-set-misses-kind-packages (round-2 F2, MEDIUM design-wrong, carrying round-1 F4). The fix is converging. Round 1 had a bare list. Round 2 has a rule, and the round-2 fixer applied it to every file the review named. In D3, cardtiers.go now sits under scope kind go-packages and gomodule.go under red-first kind go-overlay. D5 gives budget.go's owningPackageDir and holdsGoFile a reading. modulePathOf is now Go tooling. The planparser and planglyph files sit under plan kind go. D6 now states that every non-test file holding a scanned literal is either exempt or a D5 reading. I checked the code claims behind those kinds: tagTiers is called in scope.go's go-packages branch, and goModuleOf in redfirst.go's overlay mode.\nThe verifier confirmed round-2 BLOCKING F1 (shell guard importing internal/langtable) closed, so the ledger holds no open BLOCKING entry, and no live gate is red. Round 2 is below the hard cap, and the continue verb took it. Round 3 re-reviews the amended D3, D5 and D6 against its focus file. The record already settles the finding, so I recorded no new decision.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue language-as-config --why \"Circling on d6-exempt-set-misses-kind-packages (round-2 F2, carrying round-1 F4) is converging: the round-2 fixer placed each file the review named under the kind whose code reaches it (cardtiers.go under go-packages via tagTiers in scope.go; gomodule.go under go-overlay via goModuleOf in redfirst.go; budget.go's owningPackageDir and holdsGoFile as a D5 reading; modulePathOf as Go tooling; the planparser and planglyph files under plan kind go), and D6 now states every literal-holding file is exempt or a D5 reading. Arbiter spot-checked the call sites. BLOCKING F1 is closed by the verifier. Round 2 is below the hard cap; round 3 re-reviews the amended D3, D5 and D6.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/language-as-config/_lym/shed/language-as-config/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/language-as-config/_lym/shed/language-as-config/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step language-as-config --until-stop --arbiter-attempt 2"
+}

@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Discussion-Bouncer",
+    "history_length": 10,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-05T14:51:28.626589664+01:00",
+  "deadline": "2026-12-05T15:21:28.626589664+01:00",
+  "strand_guid": "36827dddae5e3d78196fda3f0c370093",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/language-as-config/_lym/shed/language-as-config/drive-reports/drive-envelope-20261205-145128-acaf.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/language-as-config/_lym/shed/language-as-config/drive-reports/drive-report-20261205-145128-d26c.md",
+  "snapshot": {
+    "head": "07a2b723b0475265d394b78c6c0c211cfa79773b",
+    "branch": "language-as-config",
+    "dirty": {}
+  }
+}

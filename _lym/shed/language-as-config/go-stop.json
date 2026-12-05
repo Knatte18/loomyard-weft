@@ -1,15 +1,15 @@
 {
   "stop": {
-    "id": "20261205T133957.320650951Z-2",
+    "id": "20261205T135128.423066756Z-3",
     "stop_key": {
       "current_producer": "Discussion-Bouncer",
-      "history_length": 6,
+      "history_length": 10,
       "state": "awaiting"
     },
-    "history_index": 5,
+    "history_index": 9,
     "class": "review-escalation",
     "facts": {}
   },
   "open": true,
-  "opened": 2
+  "opened": 3
 }
