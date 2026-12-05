@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:01:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:01:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 area-restrict-hygiene
+
+- 12-05 15:01 board-write by operator: removed T9 area-restrict-hygiene
+- 12-05 14:36 settle by ly:orch: decision add: Drop the Go telemetry half, because The writer found that cmd/go reads the telemetry mode only from its mode file; TEST_TELEMETRY_DIR leans on a test hook and 'go telemetry off' rewrites the operator's host file, so neither fits.
+- 12-05 14:32 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:30 board-write by ly:orch: changed T9 area-restrict-hygiene: released, status draft → none
+- 12-05 14:30 board-write by ly:orch: created T9 area-restrict-hygiene (task); merged B1 area-open-fds-at-restrict into area-restrict-hygiene; merged E1 area-go-telemetry into area-restrict-hygiene
 
 ## report-landed-older-slugs-slow
 
@@ -142,13 +150,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:39 board-write by ly:orch: changed P1 python: body
 - 12-05 13:16 board-write by ly:orch: changed P1 python: body, because operator 2026-12-05: python work stops until a language-as-config design exists
 - 12-05 10:24 board-write by ly:orch: created P1 python (project), because Operator 2026-12-05: make a project for Python support, coordinated with the quarry orch, which builds a Python glyph alphabet.
-
-## area-restrict-hygiene
-
-- 12-05 14:36 settle by ly:orch: decision add: Drop the Go telemetry half, because The writer found that cmd/go reads the telemetry mode only from its mode file; TEST_TELEMETRY_DIR leans on a test hook and 'go telemetry off' rewrites the operator's host file, so neither fits.
-- 12-05 14:32 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:30 board-write by ly:orch: changed T9 area-restrict-hygiene: released, status draft → none
-- 12-05 14:30 board-write by ly:orch: created T9 area-restrict-hygiene (task); merged B1 area-open-fds-at-restrict into area-restrict-hygiene; merged E1 area-go-telemetry into area-restrict-hygiene
 
 ## shellguard-rm-rf-vs-rm-r
 
