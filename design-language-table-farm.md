@@ -2,6 +2,8 @@
 
 `language-table-farm` · Task · enhancement, farm, docs · draft
 
+Depends on: [`language-table-gate`](design-language-table-gate.md)
+
 Part 2 of 3 of the language table, split from the Sketch `language-as-config` on the operator's word (2026-12-05).
 It builds on part 1, which made `internal/langtable` and moved the gate onto it.
 
