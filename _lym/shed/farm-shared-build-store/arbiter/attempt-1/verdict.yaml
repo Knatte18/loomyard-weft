@@ -1,0 +1,11 @@
+verdict: resume
+reason: |-
+  Cause decision, round 1, no BLOCKING finding, live gate not red, no unreadable input, no refusal named.
+  The one decision finding, F2, asks whether to accept the Timing section as it stands or allow a third farm call of lym gate test --tier 2 --host farm ./internal/gatecli to show the shared-cache path.
+  The decision record's entry "Two farm measurement calls" settles it: it allows two calls, one on the base and one after the change, says two calls bound the cost, and says to make no further call. A third call is outside the record, so the answer is choice one, accept the Timing section as it stands; the section already claims no improvement and names the open question under To check.
+  The task's scope is closed, so the answer cannot be recorded as a decision; F2 is not a finding the record asks for, so it is not ruled in scope.
+  F1 (scope, MEDIUM) is already fixed by commits aa22f22d9, 4f1c5f9c7 and dc2ffa908, which revert the production lymtemp change and open read-only directories in the test kit's Main; the run's later gates check those commits.
+  The accept verb succeeded.
+verbs:
+  - |-
+    lym loom circling accept farm-shared-build-store
