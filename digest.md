@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:37:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:42:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 tmuxrec-session-ends-flake
+
+- 12-05 18:42 board-write by operator: removed T3 tmuxrec-session-ends-flake
+- 12-05 18:34 settle by ly:orch: decision add: No test seam: the race lives in the test scenario's own poll, because The bug is in the test file itself, so a red-first run on the base would run the fixed scenario and pass; showing the race needs real tmux timing, and a hand-made recording would be a rebuilt stand-in.
+- 12-05 18:32 run-start by ly:DOBBY: started the run's first pass
+- 12-05 18:32 board-write by ly:orch: changed T3 tmuxrec-session-ends-flake: released, status draft → none
+- 12-05 18:32 board-write by ly:orch: changed T3 tmuxrec-session-ends-flake: profile none → light
+- 12-05 18:32 board-write by ly:orch: changed T3 tmuxrec-session-ends-flake: handle B1 → T3, kind note → task, status none → draft
+- 12-05 18:32 board-write by ly:orch: created B1 tmuxrec-session-ends-flake (note)
 
 ## spawn-fits-window
 
@@ -11,15 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:51 board-write by ly:orch: changed T11 spawn-fits-window: profile none → solid, because operator go-ahead 2026-12-05: F2 to be built now; after the running shuttle tasks
 - 12-05 16:50 board-write by ly:orch: changed T11 spawn-fits-window: depends_on, handle F2 → T11, kind note → task, status none → draft
 - 12-05 12:49 board-write by ly:orch: created F2 spawn-fits-window (note), because Operator idea in chat 2026-12-05: admit per spawned agent on its expected usage, so agents do not stop mid-work at a usage limit.
-
-## tmuxrec-session-ends-flake
-
-- 12-05 18:34 settle by ly:orch: decision add: No test seam: the race lives in the test scenario's own poll, because The bug is in the test file itself, so a red-first run on the base would run the fixed scenario and pass; showing the race needs real tmux timing, and a hand-made recording would be a rebuilt stand-in.
-- 12-05 18:32 run-start by ly:DOBBY: started the run's first pass
-- 12-05 18:32 board-write by ly:orch: changed T3 tmuxrec-session-ends-flake: released, status draft → none
-- 12-05 18:32 board-write by ly:orch: changed T3 tmuxrec-session-ends-flake: profile none → light
-- 12-05 18:32 board-write by ly:orch: changed T3 tmuxrec-session-ends-flake: handle B1 → T3, kind note → task, status none → draft
-- 12-05 18:32 board-write by ly:orch: created B1 tmuxrec-session-ends-flake (note)
 
 ## T18 python-farm-toolchain
 
