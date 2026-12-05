@@ -1,6 +1,6 @@
 # Raddle-Write gets one review seat, as Describe has
 
-`raddle-review-seat` · Task · enhancement, loom, shed, burler · running · Record-Write
+`raddle-review-seat` · Task · enhancement, loom, shed, burler · running · Drift-Baseline
 
 ## Seen (operator, 2026-12-05)
 
