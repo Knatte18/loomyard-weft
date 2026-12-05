@@ -1,0 +1,17 @@
+{
+  "slug": "orch-resume-skips-role-inject",
+  "handle": "T14",
+  "title": "A resumed orch session gets the role and note injection again",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0312ee037d089a07ebf87999ad08446dde60613f",
+  "landing_time": "2026-12-05T17:57:02Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
