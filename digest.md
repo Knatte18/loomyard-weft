@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:38:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:40:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F4 area-net-gateway
+
+- 12-05 16:40 board-write by ly:orch: created F4 area-net-gateway (note)
 
 ## F3 area-contract-show
 
