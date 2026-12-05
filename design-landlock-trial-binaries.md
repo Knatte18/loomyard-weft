@@ -1,6 +1,6 @@
 # Try Landlock in small standalone binaries before more area code goes into lym
 
-`landlock-trial-binaries` · Task · research, process, tools · running · Describe
+`landlock-trial-binaries` · Task · research, process, tools · landing · Finalize
 
 ## Seen (operator, 2026-12-05)
 

@@ -1,9 +1,9 @@
 # P1 Python support in lym, with a Python glyph alphabet from quarry
 
-Rendered 2026-12-05 11:23 UTC; every age below is as of then.
+Rendered 2026-12-05 11:24 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`python`](design-python.md) · Age 59m · Owner `neve`
+[`python`](design-python.md) · Age 1h · Owner `neve`
 
 ## Aim (operator, 2026-12-05)
 
@@ -29,4 +29,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md) | motif | Discussion-Write | neve | `B [2]` | 1h<br>1m | gate, loom, farm |
+| T4 | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md) | motif | Discussion-Write | neve | `B [2]` | 1h<br>3m | gate, loom, farm |
