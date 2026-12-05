@@ -1,9 +1,9 @@
 # P1 Python support in lym, with a Python glyph alphabet from quarry
 
-Rendered 2026-12-05 16:23 UTC; every age below is as of then.
+Rendered 2026-12-05 16:26 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`python`](design-python.md) · Age 5h · Owner `neve`
+[`python`](design-python.md) · Age 6h · Owner `neve`
 
 ## Aim (operator, 2026-12-05)
 
@@ -42,7 +42,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **A run strips the outputs of a Jupyter notebook the operator asked it to edit** | [`notebook-strip-outputs`](design-notebook-strip-outputs.md) | darn · solid | T15 |  |  | 36m<br>15m | gate, landing |
+| T9 | **A run strips the outputs of a Jupyter notebook the operator asked it to edit** | [`notebook-strip-outputs`](design-notebook-strip-outputs.md) | darn · solid | T15 |  |  | 39m<br>18m | gate, landing |
 
 ## Layer B (1)
 
