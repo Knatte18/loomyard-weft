@@ -1615,3 +1615,4 @@
 {"time":"2026-12-05T19:33:06.126959267Z","id":"77b3328d9650ff1f","machine":"neve","actor":"ly:orch","handle":"F6","slug":"area-web-per-role","kind":"board-write","what":"removed F6 area-web-per-role","why":""}
 {"time":"2026-12-05T19:33:07.974383457Z","id":"1db4388ba9d61dd8","machine":"neve","actor":"ly:orch","handle":"F1","slug":"area-enabled-switch","kind":"board-write","what":"created F1 area-enabled-switch (note)","why":""}
 {"time":"2026-12-05T19:33:10.666866433Z","id":"65e679cfa0dfc7dd","machine":"neve","actor":"ly:orch","handle":"T5","slug":"area-session-folders","kind":"board-write","what":"changed T5 area-session-folders: handle F3 → T5, kind note → task, status none → draft","why":""}
+{"time":"2026-12-05T19:33:12.737083814Z","id":"c0b5f627d5bf10fd","machine":"neve","actor":"ly:orch","handle":"T10","slug":"area-web-hook-log","kind":"board-write","what":"changed T10 area-web-hook-log: handle F5 → T10, kind note → task, status none → draft","why":""}
