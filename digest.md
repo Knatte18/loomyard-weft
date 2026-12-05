@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:22:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:22:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E13 area-enabled-swi-ruling-e9c548
+
+- 12-05 20:22 board-write by operator: created E13 area-enabled-swi-ruling-e9c548 (note)
 
 ## E12 area-enabled-swi-ruling-e75a71
 
