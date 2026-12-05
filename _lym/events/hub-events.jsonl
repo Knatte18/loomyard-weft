@@ -1862,3 +1862,4 @@
 {"time":"2026-12-05T21:43:18.628647852Z","id":"0e7b7289de46a9e9","machine":"neve","actor":"arbiter","slug":"language-literal-sweep","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-05T21:43:18.817948761Z","id":"d010c9fdd8c860a3","machine":"neve","actor":"operator","handle":"E3","slug":"language-literal-ruling-939346","kind":"board-write","what":"created E3 language-literal-ruling-939346 (note)","why":""}
 {"time":"2026-12-05T21:43:18.930989704Z","id":"d17721afda60dcbc","machine":"neve","actor":"arbiter","slug":"language-literal-sweep","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-05T21:45:22.018292328Z","id":"bc277f60059cf4e6","machine":"neve","actor":"operator","handle":"T13","slug":"gate-pass-reuse","kind":"board-write","what":"removed T13 gate-pass-reuse","why":""}

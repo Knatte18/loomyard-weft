@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T21:43:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T21:45:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 gate-pass-reuse
+
+- 12-05 21:45 board-write by operator: removed T13 gate-pass-reuse
+- 12-05 21:11 settle by tackler: driver restep at blocked of Worktree-Create: tackler resume, to Worktree-Create
+- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
+- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: released, status draft → none
+- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: profile none → solid
+- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: depends_on, handle E6 → T13, kind note → task, status none → draft
+- 12-05 19:46 board-write by ly:orch: created E6 gate-pass-reuse (note)
 
 ## language-literal-sweep
 
@@ -49,15 +59,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 21:05 board-write by ly:orch: changed T1 areafile-dead-code: profile none → speed
 - 12-05 21:05 board-write by ly:orch: changed T1 areafile-dead-code: depends_on, handle B1 → T1, kind note → task, status none → draft
 - 12-05 21:05 board-write by ly:orch: created B1 areafile-dead-code (note)
-
-## gate-pass-reuse
-
-- 12-05 21:11 settle by tackler: driver restep at blocked of Worktree-Create: tackler resume, to Worktree-Create
-- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: released, status draft → none
-- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: profile none → solid
-- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: depends_on, handle E6 → T13, kind note → task, status none → draft
-- 12-05 19:46 board-write by ly:orch: created E6 gate-pass-reuse (note)
 
 ## E5 area-enabled-swi-ruling-ced822
 
