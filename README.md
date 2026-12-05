@@ -112,6 +112,12 @@ Owner `neve`
 | T2 | **Reading a long gate target list still costs the second symptom of issue #394** | [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md) | darn · light | halted · Finalize | neve | `B [2]` | 2h<br>1h | gate |
 | T5 | **lym report landed --extract spins at full CPU and writes nothing** | [`report-landed-extract-hangs`](design-report-landed-extract-hangs.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 2h<br>2h | report |
 
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Shell guard denies rm -rf of a tmp path whole but allows rm -r** | [`shellguard-rm-rf-vs-rm-r`](design-shellguard-rm-rf-vs-rm-r.md) | darn · light |  | 1 |  | 12m<br>12m | process |
+
 ### Layer A (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
@@ -142,7 +148,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Shell guard denies rm -rf of a tmp path whole but allows rm -r** | [`shellguard-rm-rf-vs-rm-r`](design-shellguard-rm-rf-vs-rm-r.md) | darn |  |  |  | 12m<br>12m | process |
+| T6 | `draft` **Research entry leaves unclear who runs trial programs and from where** | [`research-entry-who-runs-trials`](design-research-entry-who-runs-trials.md) | darn |  |  |  | 12m<br>12m | stencil, shuttle, process |
 
 ### Research (2)
 
@@ -157,12 +163,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B2 |  | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) |  | 3h<br>21m | farm, gate, testkit, dotnet |
 
-### Enhancements (2)
+### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **Wait: quarry tags v0.5.0 with its Python glyph alphabet** | [`quarry-v050-tagged`](design-quarry-v050-tagged.md) |  | 1h<br>1h | quarry |
-| E3 |  | **Research entry leaves unclear who runs trial programs and from where** | [`research-entry-who-runs-trials`](design-research-entry-who-runs-trials.md) |  | 12m<br>12m | stencil, shuttle, process |
 
 ### Features (3)
 
