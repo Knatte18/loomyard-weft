@@ -20,4 +20,14 @@ fix:
     model: opus
     effort: medium
     tokens_known: false
+judge:
+    - engine: claude
+      model: sonnet
+      effort: medium
+      start: 2026-12-05T13:53:40Z
+      end: 2026-12-05T14:53:59.525806362+01:00
+      wall_seconds: 19.525806362
+      tokens_known: true
+      fresh_tokens: 27829
+      cache_read_tokens: 128280
 attempt: "3"
