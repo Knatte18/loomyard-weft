@@ -605,7 +605,7 @@
       "isolated": false,
       "brief": "flaky tier2 case in internal/testkit/tmuxrec",
       "body": "## Seen (board tidy 20261205T182936Z)\n\n`TestRecordings_RealTmux/session-ends` (tier2, `internal/testkit/tmuxrec`) failed in the landing gate of `orch-resume-skips-role-inject` (`0312ee037`), and passed on a second run of the same head.\n\n## Idea\n\nFind what the case races with and make it hold, or say why it cannot.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-05T18:32:19Z",
       "revised": "2026-12-05T18:32:19Z",
       "released": "2026-12-05T18:32:32Z",
