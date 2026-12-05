@@ -1,0 +1,16 @@
+{
+  "slug": "farmserve-update-grant-flake",
+  "handle": "T2",
+  "title": "farmserve TestUpdate active-run case fails now and then in a landing gate",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5c9df50804d421c9ca53a638229d126b70c947df",
+  "landing_time": "2026-12-05T19:21:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
