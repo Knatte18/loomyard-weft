@@ -22,6 +22,7 @@ The log `20261204T131533Z-tier2-546919.log` holds the same two `newuidmap` lines
 - `20261204T114948Z-tier2-1672587.log` shows a farm run skipping it because `newuidmap` was not on `PATH`.
 - `20261205T112859Z-tier2-1468289.log` shows it passing on Neve, in an upkeep run whose guard tier2 stayed local because no farm listener was running.
   That run does not retest septim.
+- `20261205T120436Z-tier2-1937175.log` shows it failing again on septim with the same `newuidmap` refusal, in a board tidy upkeep run.
 
 ## To find out
 
