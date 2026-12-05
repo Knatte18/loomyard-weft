@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:13:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:13:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 orch-resume-skips-role-inject
+## T14 orch-resume-skips-role-inject
 
+- 12-05 16:13 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: depends_on, handle E2 → T14, kind note → task, status none → draft
 - 12-05 16:13 board-write by ly:orch: created E2 orch-resume-skips-role-inject (note)
 
 ## orch-exit-stops-or-relaunches
