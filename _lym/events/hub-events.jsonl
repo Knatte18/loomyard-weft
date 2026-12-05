@@ -1602,3 +1602,4 @@
 {"time":"2026-12-05T19:28:22.652454054Z","id":"5300f160576c3353","machine":"neve","actor":"ly:DOBBY","slug":"orch-can-park","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T19:29:04.105133455Z","id":"bd16bd3f61239caf","machine":"neve","actor":"operator","handle":"T17","slug":"python-red-first","kind":"board-write","what":"changed T17 python-red-first: parked","why":""}
 {"time":"2026-12-05T19:29:06.898398834Z","id":"f5390576d47b308e","machine":"neve","actor":"operator","handle":"T18","slug":"python-farm-toolchain","kind":"board-write","what":"changed T18 python-farm-toolchain: parked","why":""}
+{"time":"2026-12-05T19:29:08.935075924Z","id":"bb3b784212673fb2","machine":"neve","actor":"operator","handle":"T19","slug":"python-farm-deps","kind":"board-write","what":"changed T19 python-farm-deps: parked","why":""}
