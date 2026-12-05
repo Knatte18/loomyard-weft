@@ -591,27 +591,6 @@
       "record_body_sha256": "b35e5318b9a1952431ac94e08c87ec319b0a5c4f448d9f6ca555ab20a9fff6f1"
     },
     {
-      "id": 2379,
-      "handle": "T3",
-      "slug": "tmuxrec-session-ends-flake",
-      "title": "tmuxrec RealTmux session-ends case fails now and then in a landing gate",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "testkit"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "flaky tier2 case in internal/testkit/tmuxrec",
-      "body": "## Seen (board tidy 20261205T182936Z)\n\n`TestRecordings_RealTmux/session-ends` (tier2, `internal/testkit/tmuxrec`) failed in the landing gate of `orch-resume-skips-role-inject` (`0312ee037`), and passed on a second run of the same head.\n\n## Idea\n\nFind what the case races with and make it hold, or say why it cannot.\n",
-      "status": "done",
-      "created": "2026-12-05T18:32:19Z",
-      "revised": "2026-12-05T18:32:19Z",
-      "released": "2026-12-05T18:32:32Z",
-      "profile": "light"
-    },
-    {
       "id": 2380,
       "handle": "T4",
       "slug": "farm-dotnet-shm-skip",
