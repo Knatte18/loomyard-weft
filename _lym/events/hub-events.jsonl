@@ -1762,3 +1762,4 @@
 {"time":"2026-12-05T21:09:36.10975989Z","id":"3fab25e1896154f7","machine":"neve","actor":"ly:DOBBY","slug":"farm-dotnet-shm-skip","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T21:09:36.457439549Z","id":"a7086874e4dcd58c","machine":"neve","actor":"ly:DOBBY","slug":"orch-restart-reread-owed","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T21:09:36.832980341Z","id":"4d89a1c357596b19","machine":"neve","actor":"ly:DOBBY","slug":"area-session-folders","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T21:09:37.179063586Z","id":"15bdd7fffaf3427c","machine":"neve","actor":"ly:DOBBY","slug":"language-literal-sweep","kind":"run-start","what":"started the run's first pass","why":""}
