@@ -30,13 +30,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T26 | **Language table, part 2: the farm's toolchain and dependency seams read the rows** | [`language-table-farm`](design-language-table-farm.md) | darn · solid | Darn-Write | neve | `B [2]` | 3h<br>3h | farm, docs |
+| T26 | **Language table, part 2: the farm's toolchain and dependency seams read the rows** | [`language-table-farm`](design-language-table-farm.md) | darn · solid | Darn-Write | neve | `B [2]` | 4h<br>4h | farm, docs |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan** | [`language-table-plan`](design-language-table-plan.md) | darn · solid | T26 |  |  | 3h<br>3h | parsers, loom, webster, stencil, docs, quarry |
+| T27 | **Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan** | [`language-table-plan`](design-language-table-plan.md) | darn · solid | T26 |  |  | 4h<br>4h | parsers, loom, webster, stencil, docs, quarry |
 
 ### Layer B (1)
 
@@ -76,13 +76,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **The board guard of the triage strand, its record reader and the triage role name** | [`triage-strand-guard`](design-triage-strand-guard.md)<br>[Sketch](decision-triage-strand-guard.md) | darn · solid | Darn-Write | neve |  | 1m<br>1m | board, cwd, reed |
+| T5 | **The board guard of the triage strand, its record reader and the triage role name** | [`triage-strand-guard`](design-triage-strand-guard.md)<br>[Sketch](decision-triage-strand-guard.md) | darn · solid | Darn-Write | neve | `B [2]` | 1m<br>1m | board, cwd, reed |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **The dobby starts, concludes and hands on a cold triage agent at full autonomy** | [`triage-agent-dobby`](design-triage-agent-dobby.md)<br>[Sketch](decision-triage-agent-dobby.md) | darn · light | T5<br>T11 |  |  | 1m<br>0m | dobby, orch, config, shuttle, stencil, heddle, docs, landing |
+| T6 | **The dobby starts, concludes and hands on a cold triage agent at full autonomy** | [`triage-agent-dobby`](design-triage-agent-dobby.md)<br>[Sketch](decision-triage-agent-dobby.md) | darn · light | T5<br>T11 |  |  | 1m<br>1m | dobby, orch, config, shuttle, stencil, heddle, docs, landing |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (6)
 
@@ -112,7 +112,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **TestConfigOverRealHub board --set case fails now and then in a landing gate** | [`configcli-board-set-flake`](design-configcli-board-set-flake.md) | darn · light | Describe | neve | `B [2]` | 1h<br>30m | config |
+| T3 | **TestConfigOverRealHub board --set case fails now and then in a landing gate** | [`configcli-board-set-flake`](design-configcli-board-set-flake.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>30m | config |
 | T11 | **Spawn an agent only when its expected usage fits the account window before the limit** | [`spawn-fits-window`](design-spawn-fits-window.md) | darn · solid | landing · Finalize | neve | `B [2]` | 5h<br>1h | claude, shuttle |
 
 ### Layer A (1)

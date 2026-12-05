@@ -416,7 +416,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T162940Z)\n\n`TestConfigOverRealHub/hub-wide_board_--set_commits_in_the_Bolt_checkout` (tier2, `internal/configcli`) failed in the landing gate of `farm-rootmode-uidmap-refused` (`b2c5896f0`), and the landing went through on a rerun.\n\n## Seen (board tidy 20261205T175408Z)\n\n`TestConfigOverRealHub/hub-wide_fabric_--set_commits_in_the_Bolt_checkout` (`internal/configcli`) failed in the landing gate of `full-knock-off` (`335cd71f2`), and passed on a second run of the same head.\nThe later `area-access-probes` landing changed `internal/configcli/configcli_integration_test.go`.\n\n## Idea\n\nFind what the hub-wide `--set` cases race with and make them hold, or say why they cannot.\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-05T16:33:13Z",
       "revised": "2026-12-05T17:59:06Z",
       "released": "2026-12-05T16:51:05Z",
