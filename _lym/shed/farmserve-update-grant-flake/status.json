@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-05T19:05:41Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farmserve-update-grant-flake/_lym/landing/summary.md",
+      "at": "2026-12-05T19:15:21Z",
+      "started_at": "2026-12-05T19:05:41Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T19:13:50.274947135Z",
+          "end": "2026-12-05T19:13:50.296789792Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T19:13:50.366018635Z",
+          "end": "2026-12-05T19:15:20.510387271Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T19:15:20.729000275Z",
+          "end": "2026-12-05T19:15:20.734577497Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-05T19:15:20.789861593Z",
+          "end": "2026-12-05T19:15:20.893384057Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T19:15:20.938255557Z",
+          "end": "2026-12-05T19:15:20.938404255Z"
+        }
+      ]
     }
   ],
   "product": {
