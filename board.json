@@ -663,7 +663,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-05, board tidy after area-host-exits landed as 9f6480156)\n\n`area-host-exits` places windows with the built-in `window_placement`, which is `off`,\nso `lym area place-window` records the window without moving it,\nwhile the `closed-area` decision record's D13 says the placement child places the window.\nThe checks that need a live Konsole and KDE session are not automated.\n\n## Idea\n\nTurn placement on for a window placed through the area, or state in D13's place that it stays off, and say how the live check is run.",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-05T15:53:43Z",
       "revised": "2026-12-05T15:53:43Z",
       "released": "2026-12-05T16:07:35Z",

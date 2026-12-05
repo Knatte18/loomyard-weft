@@ -1,6 +1,6 @@
 # A window placed inside an area does not move
 
-`area-window-placement-off` · Task · bug, termwindow · running · Describe
+`area-window-placement-off` · Task · bug, termwindow · running · PR-Review
 
 ## Seen (2026-12-05, board tidy after area-host-exits landed as 9f6480156)
 
