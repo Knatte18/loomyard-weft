@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:24:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:24:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## readme-shows-parked
+
+- 12-05 20:24 landing by ly:DOBBY: readme-shows-parked: landed as 5bdcb9b269d6
+- 12-05 20:11 board-write by ly:orch: changed T3 readme-shows-parked: released
+- 12-05 20:11 run-start by ly:DOBBY: started the run's first pass
+- 12-05 20:11 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
+- 12-05 19:51 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
+- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: released, status draft → none
+- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
+- 12-05 19:29 board-write by ly:orch: created T3 readme-shows-parked (task)
 
 ## T16 orch-role-cut-further
 
@@ -123,16 +134,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:15 board-write by ly:orch: changed E1 rename-jacquard-to-arras: depends_on
 - 12-05 19:07 board-write by ly:orch: changed E1 rename-jacquard-to-arras: triage_skip
 - 12-05 18:21 board-write by ly:orch: created E1 rename-jacquard-to-arras (note)
-
-## T3 readme-shows-parked
-
-- 12-05 20:11 board-write by ly:orch: changed T3 readme-shows-parked: released
-- 12-05 20:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:11 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
-- 12-05 19:51 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
-- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: released, status draft → none
-- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
-- 12-05 19:29 board-write by ly:orch: created T3 readme-shows-parked (task)
 
 ## T21 python-plan-glyphs
 
