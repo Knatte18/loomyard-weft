@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:07:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:07:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## csharp-seeds-by-plan-kind
+
+- 12-05 20:07 landing by ly:DOBBY: csharp-seeds-by-plan-kind: landed as 7e73b20f1481
+- 12-05 19:47 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:47 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: released, status draft → none
+- 12-05 19:46 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: handle E4 → T13, kind note → task, status none → draft
+- 12-05 19:46 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: profile none → light
+- 12-05 19:35 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: depends_on
+- 12-05 19:35 board-write by ly:orch: created E4 csharp-seeds-by-plan-kind (note)
 
 ## orch-can-park
 
@@ -80,15 +90,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 19:47 board-write by ly:orch: removed E5 language-table-p-ruling-ec18bf
 - 12-05 19:35 board-write by operator: created E5 language-table-p-ruling-ec18bf (note)
-
-## csharp-seeds-by-plan-kind
-
-- 12-05 19:47 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:47 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: released, status draft → none
-- 12-05 19:46 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: handle E4 → T13, kind note → task, status none → draft
-- 12-05 19:46 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: profile none → light
-- 12-05 19:35 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: depends_on
-- 12-05 19:35 board-write by ly:orch: created E4 csharp-seeds-by-plan-kind (note)
 
 ## E6 gate-pass-reuse
 
