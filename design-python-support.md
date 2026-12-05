@@ -1,6 +1,6 @@
 # Python support: a python scoper and the gate, plan and farm parts that hang on it
 
-`python-support` · Task · feature, gate, loom, farm · running · Discussion-Burler-Review
+`python-support` · Task · feature, gate, loom, farm · running · Discussion-Burler-Fix
 
 ## Seen (operator, 2026-12-05)
 
