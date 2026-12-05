@@ -1,6 +1,6 @@
 # Python support: a python scoper and the gate, plan and farm parts that hang on it
 
-`python-support` · Task · sketch, gate, loom, farm
+`python-support` · Task · sketch, gate, loom, farm · starting · Worktree-Create
 
 Decision record: [Sketch](decision-python-support.md)
 
