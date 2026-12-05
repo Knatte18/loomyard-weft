@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "internal/gatecli/farmroute.go `rerunOnFarm` and `rerunOnLocalSlots`: settle whether a farm lease refusal during a budget re-run always ends in a local measurement or an explicit unmeasured cause, so `checkBudget` never lets the unconfirmed farm time stand. Check the `release` call order (`OnceFunc` against the later `release()` in `runFarm`), the slot acquire, the phase report, the build step and `buildDone` handling, and that `acquireSlot` returning a nil lease on every failure path is handled."
+  - "The local re-run's result (`rerunInSlots` with `lease.InheritEnv`): settle whether it is judged with the same budget, test-skip and log handling as an ordinary local re-run, and whether the prepended log line and the stderr line are consistent with how other re-run paths report."
+  - "internal/farmserve/handoff.go `answerHandoff`, `handOff` and `drain`, with `Options.NamedSlots` in serve.go and cmd/lymfarm/main.go: settle whether a start naming another slot count drains the running server exactly once its active runs end, a start naming none (`Slots` 0) still joins, and the drained server's replacement serves the new count. Look for a livelock where two starts with different counts drain each other, and for where `NamedSlots` is set against `Slots`."
+  - "internal/farmwire/messages.go and pairing_test.go: settle whether the new optional `Slots` field on the frozen `Handoff` message is compatible both ways (an earlier server ignores it, an earlier start omits it), and whether the omit-when-zero encoding holds."
+  - "internal/gatecli/farmssh.go `startFarmOverSSH` and `offersSlots`: settle whether the start is skipped only when the connected farm offers the count `gate.farm.slots` names, whether a 0 config count and the first-farm choice (`record.Farms[0]`) are right for a listener with several farms, and whether a repeated background start every minute cannot churn a server that cannot reach the count."
+  - "Answer key coverage: the board entry asks for a test where the lease is refused during a re-run and the gate reports no budget finding, and a test where the count changes while a server runs and the next run sees the new count. Settle whether the diff's tests in farm_test.go, farmroute_integration_linux_test.go and handoff_integration_linux_test.go actually exercise those paths, assert independent values, and keep every assertion of the existing tests they edit."
+  - "Docs and doc comments the diff touches (internal/farmserve/doc.go, internal/farmwire/doc.go, internal/gatecli/doc.go, farmdoc.go, the `farm start` Long text): settle whether each states what the code now does, with no tooling names, and whether any doc naming handshake-version-only draining was missed."
+---
+
+Seed focus for round 1, drawn from the diff `3bef79e21..HEAD` against the board entry under `## Goal`.
+The record's other sections are empty, so the entry is the measuring stick.
