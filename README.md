@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 18:06 UTC; every age below is as of then.
+Rendered 2026-12-05 18:07 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -62,7 +62,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A cold triage agent turns a batch of covered notes into darn tasks under full autonomy**<br>• Under full autonomy, the dobby starts a cold one-shot agent with a fitted model, such as Sonnet for bug notes, to bundle a triage batch into darn tasks, instead of waking the orch. | [`full-triage-agent`](design-full-triage-agent.md) | motif | Discussion-Burler-Review | neve | `B [2]` | 6h<br>4h | dobby, board, orch |
+| T7 | **A cold triage agent turns a batch of covered notes into darn tasks under full autonomy**<br>• Under full autonomy, the dobby starts a cold one-shot agent with a fitted model, such as Sonnet for bug notes, to bundle a triage batch into darn tasks, instead of waking the orch. | [`full-triage-agent`](design-full-triage-agent.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 6h<br>4h | dobby, board, orch |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (6)
 
@@ -98,14 +98,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Render the orch role per worktree with only the sections its config has active**<br>• role.md and role-autonomy.md render from the resolved config: request-mail sections on demand, one autonomy column, duplicates out | [`orch-role-render-active`](design-orch-role-render-active.md) | darn · solid | T7 |  |  | 16m<br>16m | orch, config |
-| T3 | **TestConfigOverRealHub board --set case fails now and then in a landing gate** | [`configcli-board-set-flake`](design-configcli-board-set-flake.md) | darn · light | T5 |  |  | 1h<br>7m | config |
+| T1 | **Render the orch role per worktree with only the sections its config has active**<br>• role.md and role-autonomy.md render from the resolved config: request-mail sections on demand, one autonomy column, duplicates out | [`orch-role-render-active`](design-orch-role-render-active.md) | darn · solid | T7 |  |  | 17m<br>17m | orch, config |
+| T3 | **TestConfigOverRealHub board --set case fails now and then in a landing gate** | [`configcli-board-set-flake`](design-configcli-board-set-flake.md) | darn · light | T5 |  |  | 1h<br>8m | config |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **farmserve TestUpdate active-run case fails now and then in a landing gate** | [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md) | darn · light | T26 |  |  | 1h<br>7m | farm |
+| T2 | **farmserve TestUpdate active-run case fails now and then in a landing gate** | [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md) | darn · light | T26 |  |  | 1h<br>8m | farm |
 
 ### Layer C (1)
 
@@ -124,4 +124,4 @@ Owner `neve`
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| T4 | **termwindow TestAttachLine exit-0 case fails now and then in a landing gate**<br>• Make the a_stub_exiting_0 case of TestAttachLine_EndsOrKeepsTheShellByAttachStatus hold | [`termwindow-attachline-flake`](design-termwindow-attachline-flake.md) |  | 7m<br>7m | termwindow |
+| T4 | **termwindow TestAttachLine exit-0 case fails now and then in a landing gate**<br>• Make the a_stub_exiting_0 case of TestAttachLine_EndsOrKeepsTheShellByAttachStatus hold | [`termwindow-attachline-flake`](design-termwindow-attachline-flake.md) |  | 8m<br>8m | termwindow |
