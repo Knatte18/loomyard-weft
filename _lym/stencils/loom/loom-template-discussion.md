@@ -24,7 +24,7 @@
      The subagent_model marker is declared by the Claude engine block the stencil includes, and filled from loom.subagent_model.
      The literal `{` / `}` characters around {{.slug}} in the board-read example below are ordinary JSON punctuation, not template syntax;
      only `{{` begins a template action.
-lym-stencil: sha256=4aa7293c8c9404f956f7d306dcef5bdcbfc393d9c999fde44b295a938e4f0d62 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
+lym-stencil: sha256=d6a5ceebf3bdecf50aa2e8aa43701ae1f1ae65136cbb534c6515aaacd1009c90 build=3229d5a47bd513b0d434e5c7fdc8aaadc69a2035 time=2026-12-05T13:27:01Z -->
 
 # Discussion — interview, then write the decision record
 
@@ -59,6 +59,8 @@ The design must fit it without duplicating or contradicting it.
 
 A board note titled `Decision for {{.slug}}:` for this task is a parent decision, which wins over the entry body.
 Read each such note `lym board list` shows.
+A note whose body, read with `lym board get`, opens `The arbiter of run` is the arbiter's ruling for one review segment, not a parent decision:
+it records how that segment closed, and it never wins over the entry body.
 
 ## Step 2 — Explore before asking
 

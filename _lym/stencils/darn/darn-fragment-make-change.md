@@ -5,7 +5,7 @@
      internal/darnengine's DarnTable reads it for the writer's engine,
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=408c4d336e6b6aa25b8bd78f89ebe14077abdb76431fcc990900a8ffe4adfbb3 build=c665f00d4ed88d4c1e45f7803ad092db8cdb02d9 time=2026-12-04T07:25:27Z -->
+lym-stencil: sha256=69d8fe1177e462b7c418fcba738458ecabde11c51398da65620baae32cc1f6fb build=3229d5a47bd513b0d434e5c7fdc8aaadc69a2035 time=2026-12-05T13:27:01Z -->
 
 1. Edit the repository to make the change.
    Follow the existing patterns, and the PATTERN entries in this prompt.
@@ -38,7 +38,8 @@ lym-stencil: sha256=408c4d336e6b6aa25b8bd78f89ebe14077abdb76431fcc990900a8ffe4ad
    within its limits, one at a time in the foreground.
    With no such entry, on a task a Code-Review round has run on,
    a `Decision for <slug>:` board note, `<slug>` being this task's, that says the scope is closed
-   and files the measurements for a new task settles the point:
+   and files the measurements for a new task settles the point
+   (a note whose body opens `The arbiter of run` records an arbiter's ruling for one review segment and never does):
    run none of them, do not stop, make what the record asks without them,
    and name the note in the change description's design decisions.
    With no such entry or note, run none of them and stop.

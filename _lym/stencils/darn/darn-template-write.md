@@ -16,7 +16,7 @@
      or with darn-fragment-make-change-gated when a cold fixer clears the row's verify gate.
      report_directive holds darn-fragment-report, led by a blank line, when darn.report_dir is set.
      It shares make_change's line, so an empty value leaves the prompt's bytes unchanged.
-lym-stencil: sha256=0ae90a17f50504c35e097ca0d6ea74319f66ef9f08e186e63dd825788f6226f9 build=818b14c0258ee88e1c1403f3a2cddf0d5b9caa95 time=2026-12-04T07:51:59Z -->
+lym-stencil: sha256=6888fbb67d72af01960bb49bcd2c0790e9d706afb723d9f96e8451640103db99 build=3229d5a47bd513b0d434e5c7fdc8aaadc69a2035 time=2026-12-05T13:27:01Z -->
 
 # Darn — make the change a board entry asks for, in one session
 
@@ -49,6 +49,8 @@ When it is `(none)`, this is the first spawn and the branch holds no work of you
 Check whether landed work, another board entry or another run overtook or contradicts the record:
 
 - Read `lym board list`, every entry that touches the task and every board note titled `Decision for {{.slug}}:` for it, and `lym loom peers` for the runs in flight and the parent's commits since the fork.
+- A `Decision for {{.slug}}:` note whose body, read with `lym board get`, opens `The arbiter of run` is the arbiter's ruling for one review segment, not a parent decision:
+  it records how that segment closed, and it never settles a point below.
 - An ordinary misalignment you settle yourself.
 - When the entry is plainly outdated, and no `Added after Discussion` entry in the record answers it, you stop:
   - The exception: once a Code-Review round has run on this task, its scope is closed and the record takes no correction of the entry.

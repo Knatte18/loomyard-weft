@@ -4,7 +4,7 @@
      and the Discussion-Burler-Review row interpolates it the same way into internal/burlerengine's review prompt.
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=41e0d5645053183b8b8f6f29b5d887fa098968fef8597ba75b9a6b81e3d60ed6 build=6b4f705f9e7a3f4ed06b60cfd828e48ad8f1f196 time=2026-12-03T20:02:06Z -->
+lym-stencil: sha256=d8964ec07c4700cd00e1bd8958bc55957c355c2d557d646bb9610a9973ce23eb build=3229d5a47bd513b0d434e5c7fdc8aaadc69a2035 time=2026-12-05T13:27:01Z -->
 
 # Discussion-Review rubric
 
@@ -99,4 +99,5 @@ the board entry plainly outdated by landed work or contradicted by another entry
 A choice the writer can make is never `decision`.
 Neither is a question an `Added after Discussion` entry or a board note titled `Decision for <slug>:` already answers;
 a writer's `## Open risks` line that such an answer settles is a `consistency` finding whose fix drops the line.
+A note whose body opens `The arbiter of run` is an arbiter's ruling for one review segment and answers no question.
 Every class is fixed by the fixer except `decision`, which goes to the run's parent and never to the fixer.

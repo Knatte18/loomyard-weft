@@ -7,7 +7,7 @@
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      fills the {{.measure_call}} marker with the measuring call the hub's gate config can run,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=5928bb3b394c526627eb0c434fc0d642903faca81fcc566b54f10d409e77759a build=c665f00d4ed88d4c1e45f7803ad092db8cdb02d9 time=2026-12-04T07:25:27Z -->
+lym-stencil: sha256=e18fd8c5f79e645f71391bf1af22e7e611408e8110d614a330a73d829f7cfeb4 build=3229d5a47bd513b0d434e5c7fdc8aaadc69a2035 time=2026-12-05T13:27:01Z -->
 
 1. When the task starts from a reported test failure, run that test once on your base yourself,
    before you diagnose it or make any edit:
@@ -65,7 +65,8 @@ lym-stencil: sha256=5928bb3b394c526627eb0c434fc0d642903faca81fcc566b54f10d409e77
    within its limits, one at a time in the foreground.
    With no such entry, on a task a Code-Review round has run on,
    a `Decision for <slug>:` board note, `<slug>` being this task's, that says the scope is closed
-   and files the measurements for a new task settles the point:
+   and files the measurements for a new task settles the point
+   (a note whose body opens `The arbiter of run` records an arbiter's ruling for one review segment and never does):
    run none of them, do not stop, make what the record asks without them,
    and name the note in the change description's design decisions.
    With no such entry or note, run none of them and stop.
