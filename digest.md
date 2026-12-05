@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:24:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:25:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## configcli-board-set-flake
 
+- 12-05 18:25 settle by ly:orch: decision add: No bug fixed: overtaken by bbfccc5a6, no code or test change, because Under the close-as-overtaken call the diff changes no code.
 - 12-05 18:24 settle by ly:orch: decision add: Close as overtaken by bbfccc5a6, because Every archived failure is the digest.md assertion that landed work already fixed; the cause is the digest header's per-second time, not a race, so nothing is left to change.
 - 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
 - 12-05 17:59 board-write by ly:orch: changed T3 configcli-board-set-flake: body, because board tidy 20261205T175408Z: the fabric --set case of the same test folded in
