@@ -907,6 +907,26 @@
       "body": "Imported from [issue #398](https://github.com/Knatte18/loomyard/issues/398).\n\nA burler code-round-1 fix agent ran `lym gate test` and the gate refused every tier, because the hub declares no tier0.\n\nThis is abnormal: the fix instructions tell the agent to run the gate, yet the run was started on a hub whose config makes every gate call fail. The agent was blocked from running a trial of candidate heads against tree-sitter-python and from every red-check. The instructions give no route for finding an answer by experiment when the gate is unavailable.\n\nWhat to do: validate at run start that the hub declares the tier the gate needs, and fail early with a clear message; or give fix agents a documented fallback when the gate is unavailable.\n\nProvenance: task py-enclose-name, note burler-code-r1.md.",
       "created": "2026-12-05T14:07:14Z",
       "revised": "2026-12-05T14:07:14Z"
+    },
+    {
+      "id": 2352,
+      "handle": "B4",
+      "slug": "shellguard-rm-rf-vs-rm-r",
+      "title": "Shell guard denies rm -rf of a tmp path whole but allows rm -r",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "process"
+      ],
+      "issues": [
+        397
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #397](https://github.com/Knatte18/loomyard/issues/397).\n\nThe shell guard denied a whole Bash command because it contained `rm -rf` of a directory under `/tmp` or under `~/.cache`.\nThe unrelated parts of the same command were denied with it.\n`rm -r` of the same path was allowed.\n\nThis is abnormal because the two forms remove the same thing, so the guard's verdict depends on a flag and not on the target,\nand a compound command loses its harmless parts to one refused part.\nMake the guard treat `rm -rf` and `rm -r` of the same literal path alike,\nand name the refused part in its refusal so the writer can resend the rest.\n\nProvenance: task `area-account-dir-trial`, note `Darn-Write.md`.\n",
+      "created": "2026-12-05T14:07:24Z",
+      "revised": "2026-12-05T14:07:24Z"
     }
   ],
   "prime_owner": "neve",
