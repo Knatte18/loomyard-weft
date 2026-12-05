@@ -84,7 +84,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | F6 |  | **Only the roles that need it get web search and fetch** | [`area-web-per-role`](design-area-web-per-role.md) |  | 1h<br>2m | shuttle, claude |
 | F7 |  | **An area states its inside folders and outside reach in one plain contract** | [`area-contract-show`](design-area-contract-show.md) |  | 1h<br>1h | cwd, docs |
 
-## [P0 Root: entries under no project](project-root.md) (7)
+## [P0 Root: entries under no project](project-root.md) (8)
 
 Owner `neve`
 
@@ -99,7 +99,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Render the orch role per worktree with only the sections its config has active**<br>• role.md and role-autonomy.md render from the resolved config: request-mail sections on demand, one autonomy column, duplicates out | [`orch-role-render-active`](design-orch-role-render-active.md) | darn · solid | T7 |  |  | 8m<br>8m | orch, config |
-| T3 | **TestConfigOverRealHub board --set case fails now and then in a landing gate** | [`configcli-board-set-flake`](design-configcli-board-set-flake.md) | darn · light | T5 |  |  | 1h<br>1h | config |
+| T3 | **TestConfigOverRealHub board --set case fails now and then in a landing gate** | [`configcli-board-set-flake`](design-configcli-board-set-flake.md) | darn · light | T5 |  |  | 1h<br>0m | config |
 
 ### Layer B (1)
 
@@ -112,6 +112,12 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T15 | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) | darn · solid | T2<br>T26<br>T5 |  |  | 2h<br>1h | farm, gate |
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | `draft` **termwindow TestAttachLine exit-0 case fails now and then in a landing gate**<br>• Make the a_stub_exiting_0 case of TestAttachLine_EndsOrKeepsTheShellByAttachStatus hold | [`termwindow-attachline-flake`](design-termwindow-attachline-flake.md) | darn · light |  |  |  | 0m<br>0m | termwindow |
 
 ### Research (2)
 
