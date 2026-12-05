@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:07:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:15:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 config-set-empty-string-quotes
+
+- 12-05 14:15 board-write by operator: removed T6 config-set-empty-string-quotes
+- 12-05 13:58 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: released, status draft → none
+- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: profile none → light
+- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: handle B8 → T6, kind note → task, status none → draft
+- 12-05 12:34 board-write by ly:orch: created B8 config-set-empty-string-quotes (note), because lym bug met while setting the lean profile; worked around with key= .
 
 ## language-as-config
 
@@ -31,14 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T9 language-table
 
 - 12-05 14:04 board-write by operator: created T9 language-table (task)
-
-## config-set-empty-string-quotes
-
-- 12-05 13:58 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: released, status draft → none
-- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: profile none → light
-- 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: handle B8 → T6, kind note → task, status none → draft
-- 12-05 12:34 board-write by ly:orch: created B8 config-set-empty-string-quotes (note), because lym bug met while setting the lean profile; worked around with key= .
 
 ## window-spawns-on-active-desktop
 
