@@ -17,6 +17,9 @@ an accept over an open BLOCKING finding or a red gate, a cancel, a project or pr
 
 Concrete rules for `full`, to be settled with the operator in this note's Discussion:
 
+0. The orch never asks the operator about a call the table gives it at `full`, such as moving a note out of a project to release it alone.
+   It takes the call and reports it afterwards. On 2026-12-05 the orch asked about `landlock-trial-binaries` instead; the operator called that the weakness of `full`.
+
 1. The arbiter takes every round it rules at `full`, as it already does for some: it runs the circling verb and the resume itself.
    It hands the stop on only when the table holds it or it finds no ruling; first find from the verdicts what made it hand on the others.
 2. At a review's hard cap with an open BLOCKING finding, `full` raises the cap by one round once, then makes the stop a severe halt, instead of holding it at once.
