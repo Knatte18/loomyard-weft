@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:42:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:42:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 tmuxrec-session-ends-flake
+## tmuxrec-session-ends-flake
 
+- 12-05 18:42 landing by ly:DOBBY: tmuxrec-session-ends-flake: landed as 37e8864aa524
 - 12-05 18:42 board-write by operator: removed T3 tmuxrec-session-ends-flake
 - 12-05 18:34 settle by ly:orch: decision add: No test seam: the race lives in the test scenario's own poll, because The bug is in the test file itself, so a red-first run on the base would run the fixed scenario and pass; showing the race needs real tmux timing, and a hand-made recording would be a rebuilt stand-in.
 - 12-05 18:32 run-start by ly:DOBBY: started the run's first pass
