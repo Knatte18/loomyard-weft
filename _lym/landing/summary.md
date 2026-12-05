@@ -1,29 +1,40 @@
-# Research tasks say who runs trial programs and which rules they lift
+# Research entries state who runs trial programs and which rules they lift
 
-A research task can ask its writer for things the writer's standing instructions forbid:
-trial programs run from a shell, working directories under a system temp directory, or a program that refuses while `TMUX` is set.
-Nothing said which side wins, so the writer had to decide on its own and spend time doing so.
+A research entry could ask its writer for trial programs run outside every hub, under `strace`, from `/tmp`.
+The writer's standing instructions say the opposite on three points:
+scratch files stay under `.scratch/`, a tool's behaviour is never learned from shell-started processes, and no operator is present to run a host script.
+Nothing said which side wins, so the writer spent time deciding, then ran each program from its own pane with `TMUX` removed from the environment.
+
+Closes #396
 
 ## What changes
 
-- `internal/heddleengine/board-policy.md`, the shipped board policy: the body of a `research` task now also states who runs each trial program and from which directory.
-  The runner is the task's writer from its own pane, or the operator from a host shell.
-  The body names each of the writer's standing rules it lifts for those programs, such as where scratch files go and the ban on processes started from the shell, and says when a program runs with `TMUX` removed from its environment.
-- `contracts/stencils/darn/darn-fragment-report.md`, the report passage a darn writer gets when `darn.report_dir` is set, as the `research` profile sets it: the writer follows the body's runner and directory.
-  A standing rule is lifted only when the body names it; every other rule and every shell guard still holds.
-  When a run breaks a rule the body does not lift, or the body names no runner, the writer asks its parent which wins and waits.
-  With no parent, the standing rule wins, and the report and the change description name each run it changed or left out.
-  When the body names the operator as runner, the writer commits the program with its command and asks its parent for the operator's run and output.
-- `internal/darnengine/doc.go` states the passage's new rule.
+- `contracts/stencils/darn/darn-fragment-report.md` tells the report writer to follow the entry body on who runs each trial program and from which directory.
+  A body lifts a standing rule only by naming it, such as scratch location, the shell-process ban, or running with `TMUX` removed.
+  Every rule it does not name still holds, and no body lifts a shell guard.
+- The fragment also covers the three cases where the body falls short:
+  - A requested run breaks a rule the body does not lift: the writer asks its parent which wins, naming the rule.
+    With no parent the standing rule wins, and the report and change description name each run changed or left out.
+  - The body names no runner for a program: the writer asks its parent who runs it and from where.
+    With no parent it runs the program itself from its own pane under every standing rule, and says so in the report and description.
+  - The body names the operator as runner: the writer commits the program with the command that runs it, and asks its parent for the operator's run and output.
+    With no parent the report names those runs as not yet made.
+- `internal/heddleengine/board-policy.md` adds the matching requirement to the policy for research entries:
+  the body states who runs each program and from where, names each standing rule it lifts, and says so when a program runs with `TMUX` removed.
+- `internal/darnengine/doc.go` records the new passage in the package overview.
 
 ## Design decisions
 
-- The rule lives in the report passage because only a run with a report directory, which is what the `research` profile sets, gets that passage; other darn writers see no change.
-- A body cannot lift a shell guard: a guard refuses the command whatever the prompt says, so naming it as liftable would send the writer into a refusal.
-- The unresolved case asks the parent rather than letting the task's body win by default, because the standing rules protect memory caps and scratch isolation that the task's author may not have weighed.
-- No test was added: the change is prompt and policy wording only, and the existing `TestDarnSpec` row already checks that the passage renders after Step 4.
+- Lifting is opt-in by name, so an omission never relaxes a rule.
+- Shell guards are never liftable: the fragment states that no body lifts one, so a body's naming of a guard changes nothing.
+- Without a parent to ask, the standing rules win, which keeps an unattended run inside its normal limits.
+
+## To check
+
+The diff is prose in a stencil, a policy file and a package comment; no Go code or test changed, and nothing was run by hand.
+Read the new fragment passage once for the order of the three fallback cases.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** stencils
+**Blast radius:** research
