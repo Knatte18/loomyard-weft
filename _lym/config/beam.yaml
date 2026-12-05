@@ -1,4 +1,4 @@
-max_runs: 6
+max_runs: 7
 autonomy: full
 pull_request: off
 land_notice: on
