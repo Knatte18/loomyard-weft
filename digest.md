@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:01:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:01:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## termwindow-attachline-flake
+
+- 12-05 18:01 settle by ly:orch: decision add: No test seam: the ETXTBSY race needs a concurrent fork during the stub write, because The flake is ETXTBSY: a sibling subtest's fork inherits the open write and the stub's exec fails with status 126 (gate logs 20261205T172758Z-tier2-1858383 and 20261205T174808Z-tier2-2266752). It needs another goroutine forking during the write, so no test fails deterministically on the merge base.
+- 12-05 17:59 run-start by ly:DOBBY: started the run's first pass
+- 12-05 17:59 board-write by ly:orch: changed T4 termwindow-attachline-flake: released, status draft → none, because full autonomy: a bug task built alone, no running termwindow task
+- 12-05 17:59 board-write by ly:orch: created T4 termwindow-attachline-flake (task), because board tidy 20261205T175408Z: landing-gate flake, full autonomy files and releases it
 
 ## full-triage-agent
 
@@ -22,12 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:38 board-write by ly:orch: changed P7 closed-area: body
 - 12-05 16:37 board-write by ly:orch: changed P7 closed-area: body
 - 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
-
-## termwindow-attachline-flake
-
-- 12-05 17:59 run-start by ly:DOBBY: started the run's first pass
-- 12-05 17:59 board-write by ly:orch: changed T4 termwindow-attachline-flake: released, status draft → none, because full autonomy: a bug task built alone, no running termwindow task
-- 12-05 17:59 board-write by ly:orch: created T4 termwindow-attachline-flake (task), because board tidy 20261205T175408Z: landing-gate flake, full autonomy files and releases it
 
 ## T3 configcli-board-set-flake
 
