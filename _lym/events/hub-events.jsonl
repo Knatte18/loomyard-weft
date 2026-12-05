@@ -1262,3 +1262,4 @@
 {"time":"2026-12-05T14:30:52.506575094Z","id":"d18887ee5de7072a","machine":"neve","actor":"ly:orch","handle":"T9","slug":"area-restrict-hygiene","kind":"board-write","what":"changed T9 area-restrict-hygiene: released, status draft → none","why":""}
 {"time":"2026-12-05T14:30:53.997233929Z","id":"b47c690c36f02731","machine":"neve","actor":"ly:orch","handle":"T28","slug":"machinecost-landlock-cost","kind":"board-write","what":"changed T28 machinecost-landlock-cost: released, status draft → none","why":""}
 {"time":"2026-12-05T14:31:40.838389821Z","id":"eac87eaf903577a4","machine":"neve","actor":"ly:DOBBY","slug":"pytest-counter","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T14:31:42.885113498Z","id":"37f9d43d81749493","machine":"neve","actor":"ly:DOBBY","slug":"finalize-uncommitted-leftover","kind":"run-start","what":"started the run's first pass","why":""}

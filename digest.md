@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:31:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:31:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-uncommitted-leftover
+
+- 12-05 14:31 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: released, status draft → none
+- 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: profile none → solid
+- 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: depends_on, handle B3 → T25, kind note → task, status none → draft
+- 12-05 13:30 board-write by ly:orch: created B3 finalize-uncommitted-leftover (note), because lym bug seen while settling a Finalize block at full autonomy
 
 ## pytest-counter
 
@@ -155,13 +163,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:22 board-write by ly:orch: changed T10 full-landing-rerun: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 - 12-05 11:56 board-write by ly:orch: changed T10 full-landing-rerun: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
-
-## T25 finalize-uncommitted-leftover
-
-- 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: released, status draft → none
-- 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: profile none → solid
-- 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: depends_on, handle B3 → T25, kind note → task, status none → draft
-- 12-05 13:30 board-write by ly:orch: created B3 finalize-uncommitted-leftover (note), because lym bug seen while settling a Finalize block at full autonomy
 
 ## full-tackler-arbiter
 
