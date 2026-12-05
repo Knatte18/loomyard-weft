@@ -48,13 +48,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T19 | **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | jacquard · lean | T18 |  |  | 6h<br>42m | farm, gate, docs |
+| T19 | **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | jacquard · lean | T18 |  |  | 6h<br>43m | farm, gate, docs |
 
 ### Layer E (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **docs/python-hub.md and the python lines of docs/gate-farm.md** | [`python-hub-docs`](design-python-hub-docs.md)<br>[Sketch](decision-python-hub-docs.md) | darn · docs | T19 |  |  | 6h<br>42m | docs |
+| T20 | **docs/python-hub.md and the python lines of docs/gate-farm.md** | [`python-hub-docs`](design-python-hub-docs.md)<br>[Sketch](decision-python-hub-docs.md) | darn · docs | T19 |  |  | 6h<br>43m | docs |
 
 ### Layer F (1)
 
@@ -102,7 +102,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **farmserve TestUpdate active-run case fails now and then in a landing gate** | [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md) | darn · light | Darn-Write | neve | `B [2]` | 2h<br>1h | farm |
 | T3 | **The orch prompt carries a short core glossary; the full glossary is read on demand**<br>• one defining clause per term, rarely used terms out, about half the size | [`glossary-trim`](design-glossary-trim.md) | darn · light | Darn-Write | neve | `B [2]` | 1m<br>0m | heddle, docs |
-| T5 | **langtable ToolchainKinds and DependencyKinds are reached by no main package, so tier1 fails on main**<br>• the dead-code test fails on main since language-table-farm | [`langtable-kinds-unreached`](design-langtable-kinds-unreached.md) | darn · light | starting · Open-IDE | neve |  | 1m<br>0m | farm |
+| T5 | **langtable ToolchainKinds and DependencyKinds are reached by no main package, so tier1 fails on main**<br>• the dead-code test fails on main since language-table-farm | [`langtable-kinds-unreached`](design-langtable-kinds-unreached.md) | darn · light | Record-Write | neve |  | 1m<br>0m | farm |
 
 ### Layer A (2)
 
