@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Language table, part 1: the table, and the gate, build cache, shell guard and landing reading it** | [`language-table-gate`](design-language-table-gate.md) | darn · solid | T2<br>T15<br>T24<br>T23 |  |  | 36m<br>10m | gate, config, landing, process, pattern, heddle, docs |
+| T5 | **Language table, part 1: the table, and the gate, build cache, shell guard and landing reading it** | [`language-table-gate`](design-language-table-gate.md) | darn · solid | T2<br>T15<br>T24<br>T23 |  |  | 36m<br>11m | gate, config, landing, process, pattern, heddle, docs |
 
 ### Layer F (1)
 
@@ -91,7 +91,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **The area closes descriptors it does not pass in before it restricts itself, and turns Go telemetry off** | [`area-restrict-hygiene`](design-area-restrict-hygiene.md) | darn · light | Darn-Write | neve | `B [2]` | 3h<br>10m | process, shuttle |
+| T9 | **The area closes descriptors it does not pass in before it restricts itself, and turns Go telemetry off** | [`area-restrict-hygiene`](design-area-restrict-hygiene.md) | darn · light | Code-Bouncer | neve | `B [2]` | 3h<br>10m | process, shuttle |
 | T16 | **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | Darn-Write | neve | `B [2]` | 9d<br>4h | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
 
 ### Ready (1)
@@ -115,22 +115,22 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Reading a long gate target list still costs the second symptom of issue #394** | [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md) | darn · light | halted · Finalize | neve | `B [2]` | 3h<br>1h | gate |
-| T6 | **Research entry leaves unclear who runs trial programs and from where** | [`research-entry-who-runs-trials`](design-research-entry-who-runs-trials.md) | darn · light | landing · Finalize | neve | `B [2]` | 33m<br>33m | stencil, shuttle, process |
+| T6 | **Research entry leaves unclear who runs trial programs and from where** | [`research-entry-who-runs-trials`](design-research-entry-who-runs-trials.md) | darn · light | landing · Finalize | neve | `B [2]` | 34m<br>34m | stencil, shuttle, process |
 | T14 | **lym beam start relaunching the orch from the orch's own pane leaves the hub with no orch** | [`beam-start-kills-own-orch`](design-beam-start-kills-own-orch.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 19m<br>16m | orch, reed |
-| T25 | **Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it** | [`finalize-uncommitted-leftover`](design-finalize-uncommitted-leftover.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 1h<br>48m | landing, shed, burler |
+| T25 | **Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it** | [`finalize-uncommitted-leftover`](design-finalize-uncommitted-leftover.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 1h<br>49m | landing, shed, burler |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **lym report landed --slug and --extract still take tens of seconds for older derived slugs** | [`report-landed-older-slugs-slow`](design-report-landed-older-slugs-slow.md) | darn · light |  | 3 |  | 15m<br>1m | report |
+| T1 | **lym report landed --slug and --extract still take tens of seconds for older derived slugs** | [`report-landed-older-slugs-slow`](design-report-landed-older-slugs-slow.md) | darn · light |  | 3 |  | 16m<br>1m | report |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Measure farm run time before and after the shared build store** | [`farm-build-store-timing`](design-farm-build-store-timing.md) | darn · research | T2 |  |  | 3h<br>1h | farm, gate |
-| T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | T2 |  |  | 1h<br>20m | gate, burler |
+| T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | T2 |  |  | 1h<br>21m | gate, burler |
 
 ### Layer B (1)
 
@@ -161,7 +161,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) |  | 4h<br>2m | farm, gate, testkit, dotnet |
+| B2 |  | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) |  | 4h<br>3m | farm, gate, testkit, dotnet |
 
 ### Enhancements (1)
 
