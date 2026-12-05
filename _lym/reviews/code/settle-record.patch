@@ -1,0 +1,450 @@
+diff --git a/internal/reportengine/boardhistory.go b/internal/reportengine/boardhistory.go
+index 8b3ff89e8..122e9a577 100644
+--- a/internal/reportengine/boardhistory.go
++++ b/internal/reportengine/boardhistory.go
+@@ -33,7 +33,10 @@ type labelSpan struct {
+ // and the spans at which it carries one set of labels.
+ // It holds no parsed board, so it grows with the entries' changes and not with the board's size.
+ //
+-// Commits older than the oldest one read stay reachable through before.
++// The commits are listed up front and read oldest first, each once, only as far as a question needs:
++// unread holds the listed commits not read yet, newest first.
++//
++// Commits older than the oldest one listed stay reachable through before.
+ // It is the first parent of that commit, empty when it has none.
+ // readOlderLabels reads them, and olderLabels holds the labels it found per slug.
+ type boardHistory struct {
+@@ -42,16 +45,16 @@ type boardHistory struct {
+ 	labels map[string][]labelSpan
+ 
+ 	board       Reader
++	unread      []gitrepo.LogCommit
+ 	before      string
+ 	olderLabels map[string][]string
+ }
+ 
+-// readBoardHistory reads the board once at each commit of its first-parent line committed at or after floor.
+-// The commits come oldest first.
+-// It also reads the board in effect at floor, the first commit of that line older than it.
+-// A zero floor reads the whole history.
+-// A commit holding no board, or one that does not parse, holds no entry.
+-func readBoardHistory(board Reader, tip string, floor time.Time) (*boardHistory, error) {
++// listBoardHistory lists the commits of the board's first-parent line committed at or after floor, and reads none.
++// It also lists the board in effect at floor, the first commit of that line older than it.
++// A zero floor lists the whole history.
++// A commit holding no board, or one that does not parse, holds no entry once read.
++func listBoardHistory(board Reader, tip string, floor time.Time) (*boardHistory, error) {
+ 	newestFirst, err := board.Log(tip, gitrepo.LogQuery{FirstParent: true, Since: floor})
+ 	if err != nil {
+ 		return nil, fmt.Errorf("reportengine: walk the board branch: %w", err)
+@@ -73,22 +76,41 @@ func readBoardHistory(board Reader, tip string, floor time.Time) (*boardHistory,
+ 		}
+ 	}
+ 
+-	history := &boardHistory{board: board, done: map[string][]commitSpan{}, labels: map[string][]labelSpan{}, olderLabels: map[string][]string{}}
+-	for k := len(newestFirst) - 1; k >= 0; k-- {
+-		tasks, err := boardTasksAt(board, newestFirst[k].SHA)
+-		if err != nil {
+-			return nil, err
+-		}
+-		history.add(newestFirst[k].Committed, tasks)
+-	}
++	history := &boardHistory{board: board, unread: newestFirst, done: map[string][]commitSpan{}, labels: map[string][]labelSpan{}, olderLabels: map[string][]string{}}
+ 	if n := len(newestFirst); n > 0 && len(newestFirst[n-1].Parents) > 0 {
+ 		history.before = newestFirst[n-1].Parents[0]
+ 	}
+ 	return history, nil
+ }
+ 
++// readNext reads the oldest unread commit and reports false when every listed commit was already read.
++func (h *boardHistory) readNext() (bool, error) {
++	n := len(h.unread)
++	if n == 0 {
++		return false, nil
++	}
++	commit := h.unread[n-1]
++	tasks, err := boardTasksAt(h.board, commit.SHA)
++	if err != nil {
++		return false, err
++	}
++	h.unread = h.unread[:n-1]
++	h.add(commit.Committed, tasks)
++	return true, nil
++}
++
++// readRest reads every listed commit not read yet.
++func (h *boardHistory) readRest() error {
++	for {
++		more, err := h.readNext()
++		if err != nil || !more {
++			return err
++		}
++	}
++}
++
+ // readOlderLabels finds the labels of each of slugs in the newest older board commit that holds it.
+-// Older means older than every commit read.
++// Older means older than every commit listed.
+ // It reads those commits newest first, once each, and stops when every slug has its labels or the history ends.
+ // A slug whose entry no older commit holds gets no labels.
+ // Only the labels are kept.
+@@ -186,18 +208,31 @@ func extendSpans(spans []commitSpan, index int) []commitSpan {
+ }
+ 
+ // doneAfter returns the time of the first board commit after open at which slug's entry reads done.
+-func (h *boardHistory) doneAfter(slug string, open time.Time) (time.Time, bool) {
++// It reads further commits only until it finds that commit,
++// so the read ends soon after open for a slug marked done soon after it.
++func (h *boardHistory) doneAfter(slug string, open time.Time) (time.Time, bool, error) {
+ 	for _, span := range h.done[slug] {
+ 		for k := span.first; k <= span.last; k++ {
+ 			if h.times[k].After(open) {
+-				return h.times[k], true
++				return h.times[k], true, nil
+ 			}
+ 		}
+ 	}
+-	return time.Time{}, false
++	for {
++		more, err := h.readNext()
++		if err != nil || !more {
++			return time.Time{}, false, err
++		}
++		newest := len(h.times) - 1
++		spans := h.done[slug]
++		if n := len(spans); n > 0 && spans[n-1].last == newest && h.times[newest].After(open) {
++			return h.times[newest], true, nil
++		}
++	}
+ }
+ 
+ // labelsAt returns the labels of slug's entry in the newest board commit at or before at that holds it.
++// It answers from the commits read, so every listed commit must be read first.
+ // A slug no commit read holds at that time takes the labels readOlderLabels found, when it found any.
+ func (h *boardHistory) labelsAt(slug string, at time.Time) ([]string, bool) {
+ 	spans := h.labels[slug]
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index d00c49a53..3e2a5587d 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -97,9 +97,10 @@
+ // Any other takes its kind from the slug's labels on the board: bug is fix, feature and enhancement are feature.
+ // A full run landed by hand counts one landing LLM step.
+ //
+-// The board's history is read once, together with the board in effect at its start.
++// The board's history is listed once, together with the board in effect at its start.
+ // It starts at the parent walk's start or the oldest time-join window's opening, whichever is older.
+-// Each board commit is read at most once.
++// Each board commit is read at most once, oldest first, and only as far as needed:
++// a time-join window holding an unclaimed commit reads on until its slug reads done, and the landing kinds read the rest.
+ // A landing's slug that the board in effect at the start lacks takes its labels from older commits.
+ // Those are read newest first until its entry is found.
+ // Only each slug's done spans and labels are kept from it, never a parsed board.
+@@ -208,7 +209,10 @@
+ // A listing of one slug reads only that slug's index rows and kept records;
+ // the landing join of a derived run of that slug also reads the seed and status of every tag committed from its floor on,
+ // and that join reads the history only from the earliest commit it can map to one of that slug's derived runs.
+-// The join reads no run's records past its seed and status, and no board labels from before its walk.
++// The join reads no run's records past its seed and status, and no board labels.
++// For one slug it maps another slug's time-join window only when that window may claim the slug's own landing.
++// Deciding that reads no board, so the board is read only until the mapped windows close.
++// Bounding the board read changes none of the slug's landings over that span.
+ // ExtractLanded writes one run's records into a new or empty directory.
+ // They are its decision record, plan, reviews, landing, drift and kept records.
+ // It writes through a sibling directory renamed onto the target, creates no symlink or submodule, and writes no ref.
+diff --git a/internal/reportengine/landed.go b/internal/reportengine/landed.go
+index c38c0db4b..d50123c9e 100644
+--- a/internal/reportengine/landed.go
++++ b/internal/reportengine/landed.go
+@@ -64,6 +64,8 @@ type LandedRun struct {
+ // A tag with no row is derived when its history holds a Finalize entry that ended Done, and not landed otherwise.
+ // The landing join of the derived runs of one slug reads the history only from the earliest commit it can map to them,
+ // so a listing of one slug costs what that slug's span of history costs, not what the whole history costs.
++// Within that span it reads the board only as far as the slug's time-join windows and those that may clash with them,
++// and that bound changes no landing the join maps over the slug's span.
+ func ListLanded(src Sources, only string) ([]LandedRun, error) {
+ 	var runs []LandedRun
+ 	var deriving []int
+@@ -105,7 +107,7 @@ func ListLanded(src Sources, only string) ([]LandedRun, error) {
+ 
+ 	if len(deriving) > 0 {
+ 		// The listing reads only which commit landed each run, so no landing is blamed for its freshness.
+-		opts := Options{FreshDays: 1, joinOnly: true}
++		opts := Options{FreshDays: 1, joinOnly: true, joinSlug: only}
+ 		if only != "" {
+ 			for _, index := range deriving {
+ 				floor, err := earliestLanding(src, runs[index])
+diff --git a/internal/reportengine/landed_test.go b/internal/reportengine/landed_test.go
+index 10db828e0..c2aabeb3e 100644
+--- a/internal/reportengine/landed_test.go
++++ b/internal/reportengine/landed_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -48,9 +49,10 @@ func TestListLanded(t *testing.T) {
+ 		setup func(w *world)
+ 		// slug is the slug the listing is limited to, empty for every slug.
+ 		slug string
+-		// unread names the tag commits the listing must not read.
+-		unread []string
+-		want   []wantListed
++		// unread names the tag commits the listing must not read, and unreadBoard the board commits.
++		unread      []string
++		unreadBoard []string
++		want        []wantListed
+ 	}{
+ 		{
+ 			name: "a run with an index row and a derived landed run are both listed, the row first, and no landing is blamed",
+@@ -125,6 +127,43 @@ func TestListLanded(t *testing.T) {
+ 			slug: "derived",
+ 			want: []wantListed{{tag: tagName("derived", "td"), derived: true, commit: "L1"}},
+ 		},
++		{
++			name: "a time-joined run of the listed slug reads the board only until its entry reads done, past another slug's window that cannot claim its landing",
++			setup: func(w *world) {
++				w.boardCommit("bd1", 1, boardTask("derived", "", "feature"), boardTask("other", "", "feature"))
++				w.pairOpening("open-o", 5, "other")
++				w.checkpoint("cp-o", 10, "other")
++				w.parentCommit("O1", 15, "other's landing")
++				w.pairOpening("open-d", 20, "derived")
++				w.checkpoint("cp-d", 40, "derived")
++				w.parentCommit("L1", 50, "derived's landing")
++				w.boardCommit("bd2", 60, boardTask("derived", "done", "feature"), boardTask("other", "", "feature"))
++				w.boardCommit("late", 180, boardTask("derived", "done", "feature"), boardTask("other", "done", "feature"))
++				status := statusJSON(w.t, shedengine.Status{State: shedengine.StateDone, History: finalizeDone})
++				w.tagOver("derived", "td", "cp-d", at(100), seedText("darn"), status, nil)
++				w.tagOver("other", "to", "cp-o", at(190), seedText("darn"), status, nil)
++			},
++			slug:        "derived",
++			unreadBoard: []string{"late"},
++			want:        []wantListed{{tag: tagName("derived", "td"), derived: true, commit: "L1"}},
++		},
++		{
++			name: "a time-joined run of the listed slug stays unmapped when another slug's window also claims its landing",
++			setup: func(w *world) {
++				w.boardCommit("bd1", 1, boardTask("derived", "", "feature"), boardTask("other", "", "feature"))
++				w.pairOpening("open-d", 20, "derived")
++				w.pairOpening("open-o", 30, "other")
++				w.checkpoint("cp-d", 40, "derived")
++				w.checkpoint("cp-o", 45, "other")
++				w.parentCommit("L1", 50, "one landing both windows reach")
++				w.boardCommit("bd2", 60, boardTask("derived", "done", "feature"), boardTask("other", "done", "feature"))
++				status := statusJSON(w.t, shedengine.Status{State: shedengine.StateDone, History: finalizeDone})
++				w.tagOver("derived", "td", "cp-d", at(100), seedText("darn"), status, nil)
++				w.tagOver("other", "to", "cp-o", at(190), seedText("darn"), status, nil)
++			},
++			slug: "derived",
++			want: []wantListed{{tag: tagName("derived", "td"), derived: true, reasonPrefix: "no landing commit joins the tag"}},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -145,6 +184,11 @@ func TestListLanded(t *testing.T) {
+ 					t.Errorf("ListLanded(%q) read %d files of the tag commit %s; want none", tt.slug, reads, commit)
+ 				}
+ 			}
++			for _, commit := range tt.unreadBoard {
++				if reads := w.board.fileReads[commit]; reads != 0 {
++					t.Errorf("ListLanded(%q) read the board commit %s %d times; want none", tt.slug, commit, reads)
++				}
++			}
+ 			if tt.slug != "" {
+ 				for name, repo := range map[string]*fakeRepo{"parent branch": w.code, "board": w.board} {
+ 					for _, query := range repo.logQueries {
+diff --git a/internal/reportengine/landings.go b/internal/reportengine/landings.go
+index 486804273..b92f65445 100644
+--- a/internal/reportengine/landings.go
++++ b/internal/reportengine/landings.go
+@@ -125,10 +125,11 @@ func landingWalkStart(opts Options) time.Time {
+ }
+ 
+ // readLandings fills Report.Landings and each run's Landing and landing LLM step.
+-// It reads the board's history once.
++// It reads each board commit at most once, oldest first.
+ // The read starts at the parent walk's start or the oldest time-join window's opening, whichever is older.
+ // A landing's slug that the board in effect at that start lacks takes its labels from older board commits.
+-// Under Options.joinOnly it takes none.
++// Under Options.joinOnly no landing takes labels,
++// and the read ends once each time-join window that holds an unclaimed commit has found its close.
+ func readLandings(src Sources, opts Options, report *Report) error {
+ 	j := &landingJoiner{
+ 		src:        src,
+@@ -168,11 +169,16 @@ func readLandings(src Sources, opts Options, report *Report) error {
+ 			floor = owner.open
+ 		}
+ 	}
+-	if j.board, err = readBoardHistory(src.Board, src.BoardTip, floor); err != nil {
++	if j.board, err = listBoardHistory(src.Board, src.BoardTip, floor); err != nil {
++		return err
++	}
++	if err := j.joinTime(owners); err != nil {
+ 		return err
+ 	}
+-	j.joinTime(owners)
+ 	if !opts.joinOnly {
++		if err := j.board.readRest(); err != nil {
++			return err
++		}
+ 		if err := j.board.readOlderLabels(j.slugsLackingLabels()); err != nil {
+ 			return err
+ 		}
+@@ -439,25 +445,43 @@ func (j *landingJoiner) timeJoinOwners(attempted map[int]bool) []windowOwner {
+ // The window opens at the owner's opening.
+ // It closes at the first board commit after it that shows the slug's entry done.
+ // Two runs claiming one commit are both left unmapped, and the clash is a finding.
+-func (j *landingJoiner) joinTime(owners []windowOwner) {
++// Under Options.joinSlug another slug's window is mapped only when it may claim a commit that slug's windows claim,
++// so a landing only such a window would claim is left unmapped.
++func (j *landingJoiner) joinTime(owners []windowOwner) error {
+ 	claims := map[int][]windowOwner{}
+-	var order []int
++	claim := func(owner windowOwner) error {
++		index, err := j.windowCommit(owner)
++		if err != nil || index < 0 {
++			return err
++		}
++		claims[index] = append(claims[index], owner)
++		return nil
++	}
+ 	for _, owner := range owners {
+-		closed, found := j.board.doneAfter(owner.slug, owner.open)
+-		if !found {
+-			continue
++		if j.opts.joinSlug == "" || owner.slug == j.opts.joinSlug {
++			if err := claim(owner); err != nil {
++				return err
++			}
++		}
++	}
++	if j.opts.joinSlug != "" {
++		var focus []int
++		for index := range claims {
++			focus = append(focus, index)
+ 		}
+-		for index, commit := range j.chain {
+-			if j.absorbed[index] || len(j.claimed[index]) > 0 || commit.Committed.Before(owner.open) || commit.Committed.After(closed) {
++		for _, owner := range owners {
++			if owner.slug == j.opts.joinSlug || !slices.ContainsFunc(focus, func(index int) bool { return j.mayClaim(owner, index) }) {
+ 				continue
+ 			}
+-			if len(claims[index]) == 0 {
+-				order = append(order, index)
++			if err := claim(owner); err != nil {
++				return err
+ 			}
+-			claims[index] = append(claims[index], owner)
+-			break
+ 		}
+ 	}
++	order := make([]int, 0, len(claims))
++	for index := range claims {
++		order = append(order, index)
++	}
+ 	sort.Ints(order)
+ 	for _, index := range order {
+ 		holders := claims[index]
+@@ -472,6 +496,52 @@ func (j *landingJoiner) joinTime(owners []windowOwner) {
+ 		holder := holders[0]
+ 		j.claimed[index] = append(j.claimed[index], landingClaim{slug: holder.slug, tag: holder.tag, selected: holder.selected, join: JoinTime})
+ 	}
++	return nil
++}
++
++// windowCommit returns the chain index of the first commit in owner's window that no exact join claimed.
++// It returns -1 when the window holds none.
++// It asks the board for the window's close only once an unclaimed commit at or after the opening exists,
++// so a window with no such commit reads no board commit.
++func (j *landingJoiner) windowCommit(owner windowOwner) (int, error) {
++	var closed *time.Time
++	for index, commit := range j.chain {
++		if j.absorbed[index] || len(j.claimed[index]) > 0 || commit.Committed.Before(owner.open) {
++			continue
++		}
++		if closed == nil {
++			at, found, err := j.board.doneAfter(owner.slug, owner.open)
++			if err != nil || !found {
++				return -1, err
++			}
++			closed = &at
++		}
++		if !commit.Committed.After(*closed) {
++			return index, nil
++		}
++	}
++	return -1, nil
++}
++
++// mayClaim reports whether owner's window can claim the chain commit at target, whatever close the board gives it.
++// It cannot when target lies before the opening.
++// Nor can it when an earlier unclaimed commit at or after the opening is no newer than target.
++// Any close that lets the window reach target also lets it reach that earlier commit first.
++// It reads no board commit.
++func (j *landingJoiner) mayClaim(owner windowOwner, target int) bool {
++	targetTime := j.chain[target].Committed
++	if targetTime.Before(owner.open) {
++		return false
++	}
++	for index, commit := range j.chain[:target] {
++		if j.absorbed[index] || len(j.claimed[index]) > 0 || commit.Committed.Before(owner.open) {
++			continue
++		}
++		if !commit.Committed.After(targetTime) {
++			return false
++		}
++	}
++	return true
+ }
+ 
+ // kindOfLabels maps board labels to a landing kind.
+@@ -486,6 +556,7 @@ func kindOfLabels(labels []string) string {
+ }
+ 
+ // assemble builds Report.Landings from the walk and the claims, and points each mapped full run at its landing.
++// Under Options.joinOnly a mapped landing takes the kind of no labels and reads no board.
+ func (j *landingJoiner) assemble() {
+ 	for index, commit := range j.chain {
+ 		if j.absorbed[index] || commit.Committed.Before(j.opts.Since) {
+@@ -497,10 +568,13 @@ func (j *landingJoiner) assemble() {
+ 		if len(held) == 1 {
+ 			claim := held[0]
+ 			landing.Slug, landing.Tag, landing.Join = claim.slug, claim.tag, claim.join
+-			labels, found := j.board.labelsAt(claim.slug, commit.Committed)
+-			landing.Kind = kindOfLabels(labels)
+-			if !found {
+-				j.report.Findings = append(j.report.Findings, Finding{Tag: claim.tag, Error: fmt.Sprintf("no board commit holds an entry for the slug %q", claim.slug)})
++			landing.Kind = kindOfLabels(nil)
++			if !j.opts.joinOnly {
++				labels, found := j.board.labelsAt(claim.slug, commit.Committed)
++				landing.Kind = kindOfLabels(labels)
++				if !found {
++					j.report.Findings = append(j.report.Findings, Finding{Tag: claim.tag, Error: fmt.Sprintf("no board commit holds an entry for the slug %q", claim.slug)})
++				}
+ 			}
+ 			j.applyRun(&landing, claim)
+ 		}
+diff --git a/internal/reportengine/report.go b/internal/reportengine/report.go
+index 88e1c6f1c..5f67865f7 100644
+--- a/internal/reportengine/report.go
++++ b/internal/reportengine/report.go
+@@ -18,9 +18,15 @@ type Options struct {
+ 
+ 	// joinOnly leaves every landing's freshness unjudged, so no landing is blamed.
+ 	// It also leaves each run's own records unread past its seed and status.
+-	// A landing whose slug the board in effect at the walk's start lacks keeps the kind of no labels.
++	// Every mapped landing keeps the kind of no labels,
++	// and the board is read only until each time-join window that holds an unclaimed commit has found its close.
+ 	// It serves a caller that reads only which commit landed each run.
+ 	joinOnly bool
++
++	// joinSlug, when set, is the one slug whose landings the caller reads.
++	// The time join then maps another slug's window only when it may claim a commit one of that slug's windows claims,
++	// so that bound changes none of that slug's landings over its span, and other slugs' landings may be left unmapped.
++	joinSlug string
+ }
+ 
+ // Selection records which branches, tips and window a report was computed over.
