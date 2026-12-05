@@ -1253,3 +1253,4 @@
 {"time":"2026-12-05T14:29:58.862013598Z","id":"3be2f98120d21dd5","machine":"neve","actor":"ly:orch","handle":"T27","slug":"language-table-plan","kind":"board-write","what":"changed T27 language-table-plan: depends_on","why":""}
 {"time":"2026-12-05T14:30:07.390137525Z","id":"abfebe2cb93d89c2","machine":"neve","actor":"ly:orch","handle":"T5","slug":"language-table-gate","kind":"board-write","what":"changed T5 language-table-gate: depends_on","why":""}
 {"time":"2026-12-05T14:30:09.270349814Z","id":"44e824383c38a619","machine":"neve","actor":"ly:orch","handle":"T5","slug":"language-table-gate","kind":"board-write","what":"merged T9 language-table into language-table-gate","why":""}
+{"time":"2026-12-05T14:30:11.168199845Z","id":"14b06dc1092dfd2b","machine":"neve","actor":"ly:orch","handle":"T5","slug":"language-table-gate","kind":"board-write","what":"changed T5 language-table-gate: released, status draft → none","why":""}
