@@ -1345,3 +1345,4 @@
 {"time":"2026-12-05T15:44:22.001524103Z","id":"cbda267b4b54de3a","machine":"neve","actor":"operator","handle":"T6","slug":"describe-undo-gate-test","kind":"board-write","what":"removed T6 describe-undo-gate-test","why":""}
 {"time":"2026-12-05T15:44:27.295041782Z","id":"b53bcbb1cf10728a","machine":"neve","actor":"ly:DOBBY","slug":"describe-undo-gate-test","kind":"landing","what":"describe-undo-gate-test: landed as 1ea65bffea81","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T15:46:35.164311951Z","id":"b4142cc231803b03","machine":"neve","actor":"ly:orch","handle":"F4","slug":"notebook-strip-outputs","kind":"board-write","what":"created F4 notebook-strip-outputs (note)","why":""}
+{"time":"2026-12-05T15:47:20.963171405Z","id":"250d94cf0f1705f6","machine":"neve","actor":"ly:orch","handle":"F4","slug":"notebook-strip-outputs","kind":"board-write","what":"changed F4 notebook-strip-outputs: body, title","why":""}
