@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:13:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:13:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 full-knock-off
+
+- 12-05 13:13 board-write by ly:orch: changed T12 full-knock-off: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
+- 12-05 11:56 board-write by ly:orch: changed T12 full-knock-off: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## T13 farm-build-store-timing
 
@@ -239,10 +244,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:45 board-write by ly:orch: changed E2 full-autonomy-real-rules: body, because operator 2026-12-05: the orch asking about its own calls is the weakness of full
 - 12-05 10:40 board-write by ly:orch: changed E2 full-autonomy-real-rules: body, because correction: the arbiter already settles some rounds itself (gocache-trim-auto, card-gate-tier0-only)
 - 12-05 10:38 board-write by ly:orch: created E2 full-autonomy-real-rules (note), because operator 2026-12-05: full auto is not full auto, too much halting; make real rules
-
-## T12 full-knock-off
-
-- 12-05 11:56 board-write by ly:orch: changed T12 full-knock-off: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## T10 full-landing-rerun
 
