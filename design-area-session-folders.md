@@ -13,3 +13,12 @@ The `closed-area` record has one domain per hub (D1), so every agent of a hub ca
 Narrow each session below the hub's domain to the folders its role needs:
 its own pair, the Bolt checkout parts it reads, its account directory, and the toolchains.
 The design names each folder per role, and how a narrower domain per session sits with D1's one domain per hub.
+
+## Probed (area-access-probes, 2026-12-05)
+
+`docs/research/platform/area-access-probes-2026-12.md`, question 5, shows on Neve that a process in a hub-wide domain
+can nest a domain granting only its own worktree, with no privilege beyond `no_new_privs`.
+It can then neither read nor write a sibling worktree nor list the hub root,
+the hub-wide process beside it keeps its access, its children inherit the narrowing, and no later domain widens it.
+Not tried: what a session's domain must also grant (the git directory under the prime's `.git`, the account directory,
+the Bolt checkout parts it reads, the toolchains, and the module and build caches).
