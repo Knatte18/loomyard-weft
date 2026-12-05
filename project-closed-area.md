@@ -1,6 +1,6 @@
 # P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside
 
-Rendered 2026-12-05 21:11 UTC; every age below is as of then.
+Rendered 2026-12-05 21:12 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 9d · Owner `neve`
@@ -57,7 +57,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **areaengine.AreaFile is reached by no main and fails the dead-code guard** | [`areafile-dead-code`](design-areafile-dead-code.md) | darn · speed | Darn-Write | neve | `B [2]` | 6m<br>6m | config |
+| T1 | **areaengine.AreaFile is reached by no main and fails the dead-code guard** | [`areafile-dead-code`](design-areafile-dead-code.md) | darn · speed | Darn-Write | neve | `B [2]` | 7m<br>6m | config |
 | T5 | **Each session reads and writes only the folders its role needs** | [`area-session-folders`](design-area-session-folders.md) | darn · solid | Darn-Write | neve | `B [2]` | 4h<br>1h | cwd, shuttle |
 
 ## Layer A (4)
