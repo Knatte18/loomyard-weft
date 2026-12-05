@@ -1,6 +1,8 @@
 # Python support: a python scoper and the gate, plan and farm parts that hang on it
 
-`python-support` · Task · feature, gate, loom, farm · running · Discussion-Bouncer
+`python-support` · Note · sketch, gate, loom, farm
+
+Decision record: [Sketch](decision-python-support.md)
 
 ## Seen (operator, 2026-12-05)
 
