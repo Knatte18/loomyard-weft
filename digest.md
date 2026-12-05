@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:37:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:37:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tmuxrec-session-ends-flake
@@ -916,6 +916,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-05 18:37 board-write by operator: changed T6 triage-agent-dobby: depends_on; removed T11 spawn-fits-window
 - 12-05 18:28 board-write by operator: changed T1 orch-role-render-active: depends_on; created T5 triage-strand-guard (task); created T6 triage-agent-dobby (task)
 - 12-05 18:22 board-write by operator: changed T26 language-table-farm: depends_on; changed T15 farm-ssh-without-root: depends_on; changed T3 configcli-board-set-flake: depends_on; removed T5 language-table-gate
 - 12-05 17:57 board-write by operator: changed T11 spawn-fits-window: depends_on; changed T1 orch-role-render-active: depends_on; removed T14 orch-resume-skips-role-inject
