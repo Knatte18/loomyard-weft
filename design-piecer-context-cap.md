@@ -1,6 +1,6 @@
 # Cap the piecer session's context at its launch
 
-`piecer-context-cap` · Task · enhancement, dobby, shuttle · running · Darn-Write
+`piecer-context-cap` · Task · enhancement, dobby, shuttle · running · Code-Bouncer
 
 ## Seen (2026-12-05, full-piecer Code-Review F8)
 
