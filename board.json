@@ -161,7 +161,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T111428Z)\n\nIn the `area-abi9-proof` landing, `internal/gateslot TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld` and `internal/kwinplace TestAcquireWithin` (tier2) failed the landing gate and passed on a second run of the same head.\n\n## Idea\n\nFind the timing either test depends on under load and make it hold on the first run.",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-05T11:34:20Z",
       "revised": "2026-12-05T13:13:53Z",
       "released": "2026-12-05T13:07:53Z",
