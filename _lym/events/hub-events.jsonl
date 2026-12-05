@@ -1597,3 +1597,4 @@
 {"time":"2026-12-05T19:27:21.344411397Z","id":"01cf4e5b026678e8","machine":"neve","actor":"ly:DOBBY","slug":"farm-ssh-without-root","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T19:27:52.480956842Z","id":"0293b5d3e4498802","machine":"neve","actor":"operator","kind":"board-write","what":"changed T15 farm-ssh-without-root: depends_on; removed T2 farmserve-update-grant-flake; removed T3 glossary-trim","why":""}
 {"time":"2026-12-05T19:27:54.735482887Z","id":"b5cfeac92f7e4e3c","machine":"neve","actor":"ly:DOBBY","slug":"glossary-trim","kind":"landing","what":"glossary-trim: landed as 14ea57ea778c","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-05T19:28:19.404484544Z","id":"29da875b91b66187","machine":"neve","actor":"ly:orch","handle":"T2","slug":"orch-can-park","kind":"board-write","what":"created T2 orch-can-park (task)","why":""}
