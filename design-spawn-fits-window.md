@@ -1,6 +1,6 @@
 # Spawn an agent only when its expected usage fits the account window before the limit
 
-`spawn-fits-window` · Task · feature, claude, shuttle · starting · Worktree-Create
+`spawn-fits-window` · Task · feature, claude, shuttle · starting · Seed-Child
 
 ## Seen (operator, 2026-12-05)
 
