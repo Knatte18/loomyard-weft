@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:45:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:46:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 area-relay-daemon-start
+
+- 12-05 16:46 board-write by ly:orch: changed T8 area-relay-daemon-start: status none → draft
+- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: released, status draft → none, because full autonomy: release closed-area draft member area-relay-daemon-start (from note E1)
+- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: profile none → light, because small single-fix enhancement
+- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on, handle E1 → T8, kind note → task, status none → draft, because full autonomy: enhancement note E1 builds on its own; waits on full-autonomy-real-rules for the shared orch label
+- 12-05 10:33 board-write by ly:orch: created E1 area-relay-daemon-start (note), because area-abi9-proof review F4, accepted as a gap 2026-12-05: the three other relay starts are left for a task of their own.
 
 ## full-piecer
 
@@ -684,13 +692,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:27 board-write by ly:orch: changed T4 farm-shared-build-store: profile none → solid, because Full autonomy release: note farm-shared-build-store alone (enhancement, farm/gate), not covered by triage; waits on card-gate-tier0-only, which shares the gate label. Profile solid: a farm-wide change to build caching.
 - 12-05 10:27 board-write by ly:orch: changed T4 farm-shared-build-store: depends_on, handle E1 → T4, kind note → task, status none → draft, because Full autonomy release: note farm-shared-build-store alone (enhancement, farm/gate), not covered by triage; waits on card-gate-tier0-only, which shares the gate label.
 - 12-05 10:26 board-write by ly:orch: created E1 farm-shared-build-store (note), because Board tidy 2026-12-05: the landed run left its shared build store unbuilt, and no note covered it.
-
-## T8 area-relay-daemon-start
-
-- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: released, status draft → none, because full autonomy: release closed-area draft member area-relay-daemon-start (from note E1)
-- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: profile none → light, because small single-fix enhancement
-- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on, handle E1 → T8, kind note → task, status none → draft, because full autonomy: enhancement note E1 builds on its own; waits on full-autonomy-real-rules for the shared orch label
-- 12-05 10:33 board-write by ly:orch: created E1 area-relay-daemon-start (note), because area-abi9-proof review F4, accepted as a gap 2026-12-05: the three other relay starts are left for a task of their own.
 
 ## E2 farm-slots-reach-running-server
 
