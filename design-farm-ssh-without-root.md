@@ -1,6 +1,8 @@
 # Pair and start the farm without root SSH on the farm machine
 
-`farm-ssh-without-root` · Note · enhancement, farm, gate
+`farm-ssh-without-root` · Task · enhancement, farm, gate · draft
+
+Depends on: [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md), [`language-table-farm`](design-language-table-farm.md), [`language-table-gate`](design-language-table-gate.md), [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md), [`areacli-testarea-landing-flake`](design-areacli-testarea-landing-flake.md)
 
 ## Seen (2026-12-05, on septim)
 
