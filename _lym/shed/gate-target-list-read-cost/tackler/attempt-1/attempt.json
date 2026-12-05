@@ -1,0 +1,22 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Finalize",
+    "history_length": 16,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "27dd384e8d2a4fdbac09c6620e025fc7e28a55b4",
+    "branch": "gate-target-list-read-cost",
+    "dirty": {
+      "/home/knatte/Code/loomyard-LYMHUB/gate-target-list-read-cost/internal/gatecli/doc.go": "55817b6a6389564759e7fb8fd35878a8550011071d967d294ef99be680b6176d"
+    }
+  },
+  "spawned_at": "2026-12-05T14:30:00.391522123+01:00",
+  "deadline": "2026-12-05T14:40:00.391522123+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/gate-target-list-read-cost/_lym/shed/gate-target-list-read-cost/drive-reports/drive-envelope-20261205-143000-b61d.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/gate-target-list-read-cost/_lym/shed/gate-target-list-read-cost/drive-reports/drive-report-20261205-143000-a42c.md",
+  "strand_guid": "4e7321c6ae346d494ee61d703b38e56b"
+}

@@ -1,0 +1,20 @@
+verdict: hand-back
+reason: >-
+  Finalize is blocked by a dirty task worktree: internal/gatecli/doc.go has one
+  uncommitted line (git status shows " M internal/gatecli/doc.go", a 1-insertion,
+  1-deletion diff against HEAD 27dd384e8). The stop's own reason says to commit or
+  remove it on the task branch, then resume. Neither is a plain re-launch: a resume
+  would hit the same dirty tree again, and a goto to Finalize does not clear it.
+  Committing or discarding that edit changes work in progress that belongs to the
+  run's writer or the operator, so the choice is the run's parent to make. This
+  stop also follows an earlier arbiter resume (arbiter attempt 1, verdict resume) that
+  returned to the same reason, so a second resume is not allowed.
+  Trace: 1f4cd3e18b88badb (steps/1f4cd3e18b88badb.trace.log, lines 4 and 8);
+  envelope drive-envelope-20261205-143000-b61d.json.
+question: >-
+  The Finalize step of run gate-target-list-read-cost is blocked because the task
+  worktree has one uncommitted edit in internal/gatecli/doc.go (1 line changed,
+  against HEAD 27dd384e8). Should that edit be committed on the task branch
+  (gate-target-list-read-cost) so Finalize can merge in, or discarded? Once the
+  tree is clean, the run can resume at Finalize. Please decide and tell the shed
+  driver which.
