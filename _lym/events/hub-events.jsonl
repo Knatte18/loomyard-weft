@@ -1603,3 +1603,4 @@
 {"time":"2026-12-05T19:29:04.105133455Z","id":"bd16bd3f61239caf","machine":"neve","actor":"operator","handle":"T17","slug":"python-red-first","kind":"board-write","what":"changed T17 python-red-first: parked","why":""}
 {"time":"2026-12-05T19:29:06.898398834Z","id":"f5390576d47b308e","machine":"neve","actor":"operator","handle":"T18","slug":"python-farm-toolchain","kind":"board-write","what":"changed T18 python-farm-toolchain: parked","why":""}
 {"time":"2026-12-05T19:29:08.935075924Z","id":"bb3b784212673fb2","machine":"neve","actor":"operator","handle":"T19","slug":"python-farm-deps","kind":"board-write","what":"changed T19 python-farm-deps: parked","why":""}
+{"time":"2026-12-05T19:29:10.677814577Z","id":"c1254b27a12fafba","machine":"neve","actor":"operator","handle":"T20","slug":"python-hub-docs","kind":"board-write","what":"changed T20 python-hub-docs: parked","why":""}
