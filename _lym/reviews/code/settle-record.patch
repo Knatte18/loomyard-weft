@@ -1,0 +1,840 @@
+diff --git a/internal/agentname/agentname.go b/internal/agentname/agentname.go
+index 98b370d9f..89055c8aa 100644
+--- a/internal/agentname/agentname.go
++++ b/internal/agentname/agentname.go
+@@ -58,6 +58,8 @@ const (
+ 	RoleTackler = "tackler"
+ 	// RolePiecer is the role of a piecer strand, which settles an operational stop from outside a run's drive.
+ 	RolePiecer = "piecer"
++	// RoleTriage is the role of a triage strand, which bundles a dobby's listed notes into draft tasks.
++	RoleTriage = "triage"
+ 
+ 	// CallerOperator is the caller label of a process with no strand, the operator at a terminal.
+ 	CallerOperator = "operator"
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index c9c46b163..efc4eaa0b 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -210,6 +210,18 @@ requiring a git repo.
+ 				return intakeagent.BoardListing(places.recordPath)()
+ 			}
+ 		}
++		if slug, isTriage := triageStrandSlug(cfg.StrandName); isTriage {
++			cfg.TriageListing = func() (boardengine.TriageRecord, bool, error) {
++				if location == nil {
++					return boardengine.TriageRecord{}, false, fmt.Errorf("the triage record is resolved only from a hub worktree, not under --board-path: run the verb from a worktree of the hub")
++				}
++				recordPath, err := hubgeom.TriageRecordPath(location, slug)
++				if err != nil {
++					return boardengine.TriageRecord{}, false, err
++				}
++				return boardengine.ReadTriageRecord(recordPath)
++			}
++		}
+ 		config = cfg
+ 		b = boardengine.New(cfg)
+ 		return nil
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index c1d4e6606..63ea931cb 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -90,6 +90,9 @@
+ // `intake start` starts the intake agent through `internal/intakeagent` over every open issue no entry records.
+ // It starts only on the prime's owner machine and never beside a live intake strand.
+ // A session of the intake agent's role gets a board that reads the intake record as `boardengine.Config.IntakeListing`.
++// A session of the triage agent's role gets a board that reads the triage record as `boardengine.Config.TriageListing`.
++// The record lies in the `.lym/beam/` directory of the worktree its name's slug names, or the prime's.
++// Such a session's profile change passes the run-settings check, since the board's triage guard judges it.
+ // Its `intake list`, `import` and `close` take only issues of its listing,
+ // and its reads write their trust verdicts into the record before any issue text prints or the board is written.
+ package boardcli
+diff --git a/internal/boardcli/runsettings.go b/internal/boardcli/runsettings.go
+index ce6dd80d3..901c4c280 100644
+--- a/internal/boardcli/runsettings.go
++++ b/internal/boardcli/runsettings.go
+@@ -169,6 +169,7 @@ func checkAccountValue(b *boardengine.Board, fields map[string]any, stored board
+ // when the payload names none, the stored project counts.
+ // The beam's orch may set the profile of the tasks it files under its beam, but it moves no change past the beam's edge.
+ // Its refusal names the orch of the beam's parent as the way forward, since that orch decides where the work goes.
++// A triage-role session may too, since the board's triage guard judges its profile and refuses other changes.
+ // Every other session whose strand name carries a slug is refused.
+ // stored is the zero entry when the board does not yet hold the entry.
+ func refuseRunSettingsCaller(b *boardengine.Board, strandName string, fields map[string]any, stored boardengine.Task) error {
+@@ -176,6 +177,10 @@ func refuseRunSettingsCaller(b *boardengine.Board, strandName string, fields map
+ 	if err != nil || name.Slug == "" {
+ 		return nil
+ 	}
++	// The board's triage guard judges the profile a triage strand's create write names, and refuses the rest.
++	if _, isTriage := triageStrandSlug(strandName); isTriage {
++		return nil
++	}
+ 	refusal := fmt.Errorf("a run_settings, profile or account change is refused from the session %s, which is no orch of the entry's beam; way forward: the operator, the hub orch or the orch of the entry's beam makes the change", strandName)
+ 	if !agentname.MatchesRole(name.Role, agentname.RoleOrch) {
+ 		return refusal
+@@ -257,3 +262,13 @@ func sameRunSettings(stored, requested map[string]any) (bool, error) {
+ func strandNameFromEnv() string {
+ 	return os.Getenv(agentname.StrandNameEnv)
+ }
++
++// triageStrandSlug reports whether strandName is a session of the triage agent's role.
++// It returns the slug of the worktree whose dobby started the strand, empty for the prime's.
++func triageStrandSlug(strandName string) (string, bool) {
++	name, err := agentname.Parse(strandName)
++	if err != nil || !agentname.MatchesRole(name.Role, agentname.RoleTriage) {
++		return "", false
++	}
++	return name.Slug, true
++}
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 518bb4117..eda00c84d 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -37,6 +37,8 @@ type Board struct {
+ 	strandName string
+ 	// intakeListing reads the intake agent's record for an intake strand's board, nil for every other board.
+ 	intakeListing func() (IntakeListing, bool, error)
++	// triageListing reads the triage agent's record for a triage strand's board, nil for every other board.
++	triageListing func() (TriageRecord, bool, error)
+ 	// expected is the entry revision the write section checks, nil for a board that expects none; Expecting sets it.
+ 	expected *expectedRevision
+ 	// why is the reason the hub's event record keeps beside each write; WithWhy sets it.
+@@ -66,6 +68,7 @@ func New(cfg Config) *Board {
+ 		validateSlug:  cfg.ValidateSlug,
+ 		strandName:    cfg.StrandName,
+ 		intakeListing: cfg.IntakeListing,
++		triageListing: cfg.TriageListing,
+ 	}
+ }
+ 
+@@ -97,6 +100,8 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // It refuses an agent session's change to a park, and the release of a task under a park.
+ // It refuses an intake strand's net change its listing does not allow.
+ // It marks what that strand writes when its listing holds outsider text.
++// It refuses a triage strand's net change its record does not allow.
++// The strand its record names may then make the one task of its create write.
+ // It saves board.json and runs afterSave when non-nil.
+ // It then moves or removes the decision record files of the entries the write renamed or removed,
+ // and it renders the outputs.
+@@ -185,6 +190,10 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	if err := b.checkIntakeStrand(loaded, store, importedIssue, renamedFrom); err != nil {
+ 		return nil, err
+ 	}
++	triageStrand, err := b.checkTriageStrand(loaded, store.tasks, renamedFrom)
++	if err != nil {
++		return nil, err
++	}
+ 	// A returned entry was copied before the stamp, so it is read again to carry its dates and handle.
+ 	switch r := result.(type) {
+ 	case Task:
+@@ -212,7 +221,7 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	if err := checkNewSlugs(loaded, store.Tasks(), renamedTo, b.validateSlug, raddleStore, raddleStoreErr); err != nil {
+ 		return nil, err
+ 	}
+-	if err := checkTaskCreation(b.strandName, loaded, store.Tasks()); err != nil {
++	if err := checkTaskCreation(b.strandName, triageStrand, loaded, store.Tasks()); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := checkParkChanges(b.strandName, loaded, store.Tasks()); err != nil {
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index 5fee3b5c9..8a404a9c2 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -64,6 +64,10 @@ type Config struct {
+ 	// The caller sets it for a session of the intake agent's role and leaves it nil for every other session.
+ 	// A board with it set judges every write against the strand's listing and refuses what the listing does not allow.
+ 	IntakeListing func() (IntakeListing, bool, error) `yaml:"-"`
++	// TriageListing reads the triage agent's record, reporting false when none stands.
++	// The caller sets it for a session of the triage agent's role and leaves it nil for every other session.
++	// A board with it set judges every write against the strand's record and refuses what the record does not allow.
++	TriageListing func() (TriageRecord, bool, error) `yaml:"-"`
+ }
+ 
+ // Label is one configured label with its description, which is empty when board.yaml gives none.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 94653bf95..1513f112b 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -331,6 +331,7 @@
+ // Only the operator decides what becomes a task, so a run's agent may file a follow-up as a note and never as a task.
+ // Config.StrandName names the writing session.
+ // A name carrying a task slug under any role but the orch's is a run agent's; every other name is unrestricted.
++// The triage strand a triage record names is the one run agent that creates tasks, within its guard below.
+ // The write critical section refuses a run agent's net change that leaves a task whose slug held no task before.
+ // The refusal names the session, the entry and the way forward, a note with "kind":"note".
+ // The guard trusts the name its caller passes, so it stops a mistaken write, not a determined one.
+@@ -356,6 +357,20 @@
+ // No write clears it, and a payload naming it is refused as an unknown field.
+ // The replay merges it as sticky: a side that set it wins.
+ //
++// # The triage strand
++//
++// The triage agent's strand writes the board only within the two writes of its record, a TriageRecord.
++// Config.TriageListing reads that record for such a session,
++// and the write critical section judges the write's net change against it, after the draft rule has run.
++// A create write makes one note of the listing a draft task of recipe darn and profile light or solid.
++// That note is not parked and carries no outsider text.
++// It may change the task's body and labels, clear its priority, and keep its project or take a removed note's.
++// It may remove other notes of the listing without outsider text, folding them in as a merge does:
++// their issues join the task's, and a project order naming one of them names the task in its place.
++// A skip write sets triage_skip on a note of the listing that carries none, and changes nothing else.
++// Every other change is refused naming its way forward, and so is every write once the record no longer names the strand.
++// A listed note the board no longer holds as a note is refused with the way forward to report it gone.
++//
+ // # Rename
+ //
+ // Rename changes one entry's slug in one write, and the entry keeps its id, its handle and every other field.
+diff --git a/internal/boardengine/merge.go b/internal/boardengine/merge.go
+index a7e45513f..6c01d9acb 100644
+--- a/internal/boardengine/merge.go
++++ b/internal/boardengine/merge.go
+@@ -94,22 +94,30 @@ func (s *Store) checkRemovedProjectsUnnamed(projected []Task, incoming Task, rem
+ // mergeOrders rewrites each order naming a removed slug to name into once, in place of the first removed slug.
+ // An upserted slug that also appears in removeSlugs is not removed, so an order naming it keeps it.
+ func (s *Store) mergeOrders(removeSlugs []string, into string) {
+-	removed := slices.DeleteFunc(slices.Clone(removeSlugs), func(slug string) bool { return slug == into })
+ 	for i := range s.tasks {
+-		if !slices.ContainsFunc(s.tasks[i].Order, func(slug string) bool { return slices.Contains(removed, slug) }) {
+-			continue
+-		}
+-		placed := slices.Contains(s.tasks[i].Order, into)
+-		var order []string
+-		for _, slug := range s.tasks[i].Order {
+-			switch {
+-			case !slices.Contains(removed, slug):
+-				order = append(order, slug)
+-			case !placed:
+-				order = append(order, into)
+-				placed = true
+-			}
++		s.tasks[i].Order = mergedOrder(s.tasks[i].Order, removeSlugs, into)
++	}
++}
++
++// mergedOrder returns the order a merge that removes removeSlugs and keeps into leaves of order.
++// An order naming a removed slug names into once, in place of the first removed slug;
++// an order naming none is returned as it is.
++// A slug of removeSlugs equal to into is not removed.
++func mergedOrder(order, removeSlugs []string, into string) []string {
++	removed := slices.DeleteFunc(slices.Clone(removeSlugs), func(slug string) bool { return slug == into })
++	if !slices.ContainsFunc(order, func(slug string) bool { return slices.Contains(removed, slug) }) {
++		return order
++	}
++	placed := slices.Contains(order, into)
++	var merged []string
++	for _, slug := range order {
++		switch {
++		case !slices.Contains(removed, slug):
++			merged = append(merged, slug)
++		case !placed:
++			merged = append(merged, into)
++			placed = true
+ 		}
+-		s.tasks[i].Order = order
+ 	}
++	return merged
+ }
+diff --git a/internal/boardengine/taskguard.go b/internal/boardengine/taskguard.go
+index 20ee84525..a00af6e97 100644
+--- a/internal/boardengine/taskguard.go
++++ b/internal/boardengine/taskguard.go
+@@ -27,12 +27,14 @@ func isOperatorOrOrchSession(strandName string) bool {
+ }
+ 
+ // checkTaskCreation refuses a net change that creates a task, for a run agent's strandName.
++// triageStrand is the triage strand a triage record names and whose write passed its guard, "" for none;
++// that strand creates tasks as its record allows.
+ // A task is created when after holds one whose slug loaded holds no task for.
+ // A promote, a note upserted to kind task and a merge upserting a new task count;
+ // a note write and an edit of an existing task do not.
+ // It returns the first refusal in after's order.
+-func checkTaskCreation(strandName string, loaded, after []Task) error {
+-	if !IsRunAgentSession(strandName) {
++func checkTaskCreation(strandName, triageStrand string, loaded, after []Task) error {
++	if !IsRunAgentSession(strandName) || (triageStrand != "" && strandName == triageStrand) {
+ 		return nil
+ 	}
+ 	wasTask := make(map[string]bool, len(loaded))
+diff --git a/internal/boardengine/taskguard_test.go b/internal/boardengine/taskguard_test.go
+index 375a267fb..aec07dd6d 100644
+--- a/internal/boardengine/taskguard_test.go
++++ b/internal/boardengine/taskguard_test.go
+@@ -52,6 +52,11 @@ func TestTaskCreationGuard(t *testing.T) {
+ 			_, _, err := b.MergeTasks([]string{"existing"}, newTask, nil)
+ 			return err
+ 		}},
++		{name: "a triage session with no triage record reader upserts a new task", strandName: "ly:some-beam:triage", refused: "follow-up",
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTask(newTask)
++				return err
++			}},
+ 
+ 		{name: "a run agent files a note", strandName: runAgent, act: func(b *boardengine.Board) error {
+ 			_, err := b.UpsertTask(map[string]any{"slug": "finding", "title": "Finding", "kind": "note", "labels": []string{"bug"}})
+diff --git a/internal/boardengine/triageguard.go b/internal/boardengine/triageguard.go
+new file mode 100644
+index 000000000..fc48f6e1d
+--- /dev/null
++++ b/internal/boardengine/triageguard.go
+@@ -0,0 +1,242 @@
++// triageguard.go bounds the board writes of the triage agent's strand to its record's two writes.
++// It holds the triage record the board reads, and the judgment of the strand's net change against it.
++
++package boardengine
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++
++	flock "github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// TriageRecord is the triage agent's record, which the board judges the triage strand's writes by.
++// It stands only while the agent works its listing.
++type TriageRecord struct {
++	// Strand is the full agent name of the triage strand the record names.
++	Strand string `json:"strand"`
++	// Listing holds the slugs of the notes the strand works.
++	Listing []string `json:"listing"`
++}
++
++// ReadTriageRecord reads the triage record at path under its lock, reporting false when none stands.
++func ReadTriageRecord(path string) (TriageRecord, bool, error) {
++	return state.ReadJSON[TriageRecord](path, flock.TrackedFileLockPath(path, triageRecordLockSuffix))
++}
++
++// triageRecordLockSuffix is appended to the triage record's path to name the lock that guards it.
++const triageRecordLockSuffix = ".lock"
++
++// triageProfiles are the run profiles a task the triage strand creates may name.
++var triageProfiles = []string{"light", "solid"}
++
++// triageWrites is the way forward of a triage strand's refusal that names no narrower one.
++const triageWrites = "way forward: make only the triage strand's two writes: " +
++	"a create write that makes one note of the listing a draft darn task with profile light or solid, " +
++	"with `lym board merge` folding in other notes of the listing or with `lym board upsert`, " +
++	"or a skip write that sets \"triage_skip\" on a note of the listing that carries none"
++
++// checkTriageStrand refuses a net change from the triage strand that its record does not allow.
++// A board with no triage record reader judges nothing and returns "", which is every board but a triage strand's.
++// On a pass it returns the strand the record names, which may create the task its create write makes.
++// The strand passes only while the record names it, and then only with two writes.
++// A create write makes one note of the listing a draft darn task, and may remove other notes of the listing it folds in.
++// A skip write sets the triage skip of a note of the listing that carries none.
++// A project order a merge rewrites to name the created task in place of a removed note passes with the create write.
++// renamedFrom is the slug a rename moved, empty for a write that renames none.
++// The net change runs from loaded to after, judged once the draft rule has run,
++// so the created task's status reads as the write stores it.
++func (b *Board) checkTriageStrand(loaded, after []Task, renamedFrom string) (string, error) {
++	if b.triageListing == nil {
++		return "", nil
++	}
++	record, found, err := b.triageListing()
++	if err != nil {
++		return "", fmt.Errorf("the triage strand %s's write cannot be judged, since the triage record does not read: %w; way forward: retry the write", b.strandName, err)
++	}
++	if !found || record.Strand != b.strandName {
++		return "", fmt.Errorf("the triage record does not name the triage strand %s, so it writes nothing to the board; "+
++			"way forward: end this strand, since its triage has been concluded", b.strandName)
++	}
++	if renamedFrom != "" {
++		return "", fmt.Errorf("the triage strand %s cannot rename %q; %s", b.strandName, renamedFrom, triageWrites)
++	}
++	if err := b.judgeTriageChange(record, loaded, after); err != nil {
++		return "", err
++	}
++	return record.Strand, nil
++}
++
++// judgeTriageChange refuses the first entry of the net change from loaded to after that the triage record does not allow.
++func (b *Board) judgeTriageChange(record TriageRecord, loaded, after []Task) error {
++	before := make(map[string]Task, len(loaded))
++	for _, task := range loaded {
++		before[task.Slug] = task
++	}
++	afterSlugs := make(map[string]bool, len(after))
++	var created []string
++	for _, task := range after {
++		afterSlugs[task.Slug] = true
++		if prior, existed := before[task.Slug]; task.Kind == KindTask && (!existed || prior.Kind != KindTask) {
++			created = append(created, task.Slug)
++		}
++	}
++	if len(created) > 1 {
++		return fmt.Errorf("the triage strand %s's write makes the tasks %s, and a create write makes one; %s",
++			b.strandName, strings.Join(created, ", "), triageWrites)
++	}
++	createdSlug := ""
++	if len(created) == 1 {
++		createdSlug = created[0]
++	}
++
++	var removed []Task
++	var removedSlugs []string
++	for _, task := range loaded {
++		if afterSlugs[task.Slug] {
++			continue
++		}
++		if err := b.judgeTriageRemove(record, task, createdSlug); err != nil {
++			return err
++		}
++		removed = append(removed, task)
++		removedSlugs = append(removedSlugs, task.Slug)
++	}
++
++	for _, task := range after {
++		prior, existed := before[task.Slug]
++		if existed && len(changedFields(prior, task)) == 0 && prior.OutsiderText == task.OutsiderText {
++			continue
++		}
++		if existed && isMergeOrderRewrite(prior, task, removedSlugs, createdSlug) {
++			continue
++		}
++		if !slices.Contains(record.Listing, task.Slug) {
++			return b.triageOutsideRefusal(record, task.Slug)
++		}
++		if !existed || prior.Kind != KindNote {
++			return b.triageGoneRefusal(task.Slug)
++		}
++		var err error
++		switch task.Kind {
++		case KindTask:
++			err = b.judgeTriageCreate(prior, task, removed)
++		case KindNote:
++			err = b.judgeTriageSkip(prior, task)
++		default:
++			err = fmt.Errorf("the triage strand %s cannot make %q a %s; %s", b.strandName, task.Slug, task.Kind, triageWrites)
++		}
++		if err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// judgeTriageRemove refuses the removal of task unless it is a note of the listing without outsider text.
++// The write must create the task the note folds into, createdSlug, which is empty for a write that creates none.
++func (b *Board) judgeTriageRemove(record TriageRecord, task Task, createdSlug string) error {
++	switch {
++	case !slices.Contains(record.Listing, task.Slug):
++		return b.triageOutsideRefusal(record, task.Slug)
++	case task.Kind != KindNote:
++		return b.triageGoneRefusal(task.Slug)
++	case task.OutsiderText:
++		return b.triageWaitsRefusal(task.Slug, "carries outsider_text")
++	case createdSlug == "":
++		return fmt.Errorf("the triage strand %s cannot remove %q with no task made in the same write; %s", b.strandName, task.Slug, triageWrites)
++	}
++	return nil
++}
++
++// judgeTriageCreate refuses the create write that makes the listed note prior the task task and folds in removed.
++// It passes a draft darn task of an allowed profile that changes only what a create write may,
++// and it keeps out a note that already carries depends_on, since the task would carry it on.
++// Its body, labels, kind, recipe, profile and status may change.
++// Its issues may grow by the removed notes' issues, its priority may be cleared,
++// and its project may stay or take the project of a removed note.
++func (b *Board) judgeTriageCreate(prior, task Task, removed []Task) error {
++	if prior.Parked != "" {
++		return b.triageWaitsRefusal(task.Slug, "is parked")
++	}
++	if task.OutsiderText {
++		return b.triageWaitsRefusal(task.Slug, "carries outsider_text")
++	}
++	if len(prior.DependsOn) > 0 {
++		return b.triageWaitsRefusal(task.Slug, "carries depends_on")
++	}
++	if task.Recipe != shedrun.RecipeDarn || !slices.Contains(triageProfiles, task.Profile) {
++		return fmt.Errorf("the triage strand %s's task %q must take recipe %s and profile %s, not recipe %q and profile %q; %s",
++			b.strandName, task.Slug, shedrun.RecipeDarn, strings.Join(triageProfiles, " or "), task.Recipe, task.Profile, triageWrites)
++	}
++	if !isDraft(task) {
++		return fmt.Errorf("the triage strand %s's task %q must read %s, not %q; way forward: leave the status unset, so the board drafts the task",
++			b.strandName, task.Slug, StatusDraft, statusText(task.Status))
++	}
++	carried := slices.Clone(prior.Issues)
++	projects := []string{prior.Project}
++	for _, note := range removed {
++		carried = append(carried, note.Issues...)
++		if note.Project != "" {
++			projects = append(projects, note.Project)
++		}
++	}
++	for _, field := range changedFields(prior, task) {
++		switch {
++		case slices.Contains([]string{"kind", "body", "labels", "recipe", "profile", "status"}, field):
++		case field == "issues" && sameIssues(task.Issues, carried):
++		case field == "priority" && task.Priority == "":
++		case field == "project" && slices.Contains(projects, task.Project):
++		default:
++			return fmt.Errorf("the triage strand %s cannot change the %s of %q in a create write; %s", b.strandName, field, task.Slug, triageWrites)
++		}
++	}
++	return nil
++}
++
++// judgeTriageSkip refuses a change to the listed note prior unless it only sets a triage skip.
++// The note must carry none before the write.
++func (b *Board) judgeTriageSkip(prior, task Task) error {
++	fields := changedFields(prior, task)
++	if !slices.Equal(fields, []string{TriageSkipKey}) {
++		return fmt.Errorf("the triage strand %s cannot change the %s of the note %q; %s", b.strandName, strings.Join(fields, ", "), task.Slug, triageWrites)
++	}
++	if prior.TriageSkip != "" {
++		return fmt.Errorf("the triage strand %s cannot change the triage_skip %q the note %q already carries; "+
++			"way forward: leave a note that already carries a triage_skip as it stands", b.strandName, prior.TriageSkip, task.Slug)
++	}
++	return nil
++}
++
++// isMergeOrderRewrite reports whether the only change from prior to task is the order a merge writes.
++// That merge removes removedSlugs and keeps createdSlug.
++func isMergeOrderRewrite(prior, task Task, removedSlugs []string, createdSlug string) bool {
++	return createdSlug != "" && slices.Equal(changedFields(prior, task), []string{"order"}) &&
++		slices.Equal(task.Order, mergedOrder(prior.Order, removedSlugs, createdSlug))
++}
++
++// sameIssues reports whether got and want hold the same issue numbers, in any order and counting each once.
++func sameIssues(got, want []int) bool {
++	return slices.Equal(slices.Compact(slices.Sorted(slices.Values(got))), slices.Compact(slices.Sorted(slices.Values(want))))
++}
++
++// triageOutsideRefusal is the refusal of a triage strand's write to slug, which is no note of the record's listing.
++func (b *Board) triageOutsideRefusal(record TriageRecord, slug string) error {
++	return fmt.Errorf("the triage strand %s cannot write %q, which is no note of its listing (%s); %s",
++		b.strandName, slug, strings.Join(record.Listing, ", "), triageWrites)
++}
++
++// triageGoneRefusal is the refusal of a triage strand's write to the listed slug, no longer a note on the board.
++func (b *Board) triageGoneRefusal(slug string) error {
++	return fmt.Errorf("the triage strand %s's listed note %q is no longer a note on the board; "+
++		"way forward: leave it out of the write and report it `gone`", b.strandName, slug)
++}
++
++// triageWaitsRefusal is the refusal of a create write bundling the listed note slug, which reason keeps out.
++func (b *Board) triageWaitsRefusal(slug, reason string) error {
++	return fmt.Errorf("the triage strand %s cannot bundle the note %q into a task, since it %s; "+
++		"way forward: leave the note out of the bundle and report it `waits`", b.strandName, slug, reason)
++}
+diff --git a/internal/boardengine/triageguard_test.go b/internal/boardengine/triageguard_test.go
+new file mode 100644
+index 000000000..09fe39865
+--- /dev/null
++++ b/internal/boardengine/triageguard_test.go
+@@ -0,0 +1,221 @@
++// triageguard_test.go covers the triage strand's board guard, driven through the Board facade.
++// The triage record is read through Config.TriageListing, which each test answers from a fixed record.
++
++package boardengine_test
++
++import (
++	"maps"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// triageStrand is the agent name the triage strand writes under in these tests.
++// It carries a slug, so the task-creation guard reads it as a run agent's.
++const triageStrand = "ly:some-beam:triage"
++
++// newTriageBoard seeds a board as the operator and returns a config that writes as the triage strand reading record.
++// A nil record reads as no record standing.
++// The board holds the project proj, whose order names the listed note folded.
++// The listed notes are plain, kept, urgent with priority high, folded with issue 7 in proj, and member in proj.
++// So are outsider with outsider text, the parked parked-note, and skipped with a triage skip.
++// So is dependent, with depends_on naming the task waiting.
++// The unlisted entries are the note unlisted, the draft task waiting and the draft task proj-task in proj.
++func newTriageBoard(t *testing.T, record *boardengine.TriageRecord) (boardengine.Config, string) {
++	t.Helper()
++	boardPath := t.TempDir()
++	config := boardengine.Config{Path: boardPath, Readme: "Home.md", DesignPrefix: "proposal-", Types: testTypes, Labels: testLabels, SkipGit: true}
++	seeder := boardengine.New(config)
++	note := func(slug string, extra map[string]any) map[string]any {
++		fields := map[string]any{"slug": slug, "title": slug, "kind": "note", "labels": []string{"bug"}}
++		maps.Copy(fields, extra)
++		return fields
++	}
++	for _, seed := range []map[string]any{
++		{"slug": "proj", "title": "Proj", "kind": "project", "labels": []string{"bug"}},
++		note("plain", nil),
++		note("kept", nil),
++		note("urgent", map[string]any{"priority": "high"}),
++		note("folded", map[string]any{"issues": []int{7}, "project": "proj"}),
++		note("member", map[string]any{"project": "proj"}),
++		note("parked-note", map[string]any{"parked": "the operator holds it"}),
++		note("skipped", map[string]any{"triage_skip": "waits on a design call"}),
++		note("unlisted", nil),
++		{"slug": "waiting", "title": "Waiting", "kind": "task", "labels": []string{"bug"}},
++		note("dependent", map[string]any{"depends_on": []string{"waiting"}}),
++		{"slug": "proj-task", "title": "Proj task", "kind": "task", "labels": []string{"bug"}, "project": "proj"},
++		{"slug": "proj", "order": []string{"folded"}},
++	} {
++		if _, err := seeder.UpsertTask(seed); err != nil {
++			t.Fatalf("seed %v: %v", seed["slug"], err)
++		}
++	}
++	issue := boardengine.InboxIssue{Number: 5, Title: "Issue", Body: "Body.", URL: "https://example.test/issues/5", Labels: []string{"bug"}, Open: true}
++	mustImport(t, seeder, boardengine.ImportRequest{Issue: issue, Slug: "outsider", Untrusted: true})
++
++	config.StrandName = triageStrand
++	config.TriageListing = func() (boardengine.TriageRecord, bool, error) {
++		if record == nil {
++			return boardengine.TriageRecord{}, false, nil
++		}
++		return *record, true, nil
++	}
++	return config, filepath.Join(boardPath, "board.json")
++}
++
++// TestTriageStrandGuard pins which writes the triage strand may make while its record names it.
++// It also pins that the strand makes none after, and that the strand the record names may create a task.
++// A passing row reads the entries the write leaves.
++// A refused row leaves board.json byte-identical and names its way forward.
++func TestTriageStrandGuard(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	listed := &boardengine.TriageRecord{Strand: triageStrand,
++		Listing: []string{"plain", "kept", "urgent", "folded", "member", "outsider", "parked-note", "skipped", "dependent", "vanished"}}
++	darn := func(slug string, extra map[string]any) map[string]any {
++		fields := map[string]any{"slug": slug, "kind": "task", "recipe": "darn", "profile": "light"}
++		maps.Copy(fields, extra)
++		return fields
++	}
++	upsert := func(fields map[string]any) func(b *boardengine.Board) error {
++		return func(b *boardengine.Board) error {
++			_, err := b.UpsertTask(fields)
++			return err
++		}
++	}
++	merge := func(remove []string, fields map[string]any) func(b *boardengine.Board) error {
++		return func(b *boardengine.Board) error {
++			_, _, err := b.MergeTasks(remove, fields, nil)
++			return err
++		}
++	}
++
++	tests := []struct {
++		name string
++		// record is the triage record; nil reads the record listing the seeded notes and naming the strand.
++		record *boardengine.TriageRecord
++		// noRecord reads as no record standing.
++		noRecord bool
++		act      func(b *boardengine.Board) error
++		// wayForward is a fragment the refusal must hold; empty means the write passes.
++		wayForward string
++		// want checks the entries a passing write leaves, by slug.
++		want func(t *testing.T, entries map[string]boardengine.Task)
++	}{
++		{name: "MergeIntoADarnTaskInNoProject", act: merge([]string{"plain"}, darn("kept", map[string]any{"body": "edited"})),
++			want: func(t *testing.T, entries map[string]boardengine.Task) {
++				wantDraftTask(t, entries, "kept", "")
++				if _, held := entries["plain"]; held {
++					t.Error("the folded note plain is still on the board")
++				}
++			}},
++		{name: "MergeKeepingAPrioritisedNoteFoldingAnOrderedNoteWithIssues",
++			act: merge([]string{"folded"}, darn("urgent", map[string]any{"profile": "solid", "priority": ""})),
++			want: func(t *testing.T, entries map[string]boardengine.Task) {
++				wantDraftTask(t, entries, "urgent", "proj")
++				if got := entries["urgent"].Issues; !slices.Equal(got, []int{7}) {
++					t.Errorf("urgent issues = %v; want [7]", got)
++				}
++				if got := entries["proj"].Order; !slices.Equal(got, []string{"urgent"}) {
++					t.Errorf("proj order = %v; want [urgent]", got)
++				}
++			}},
++		{name: "UpsertWithANullStatusInALiveProject", act: upsert(darn("member", map[string]any{"status": nil})),
++			want: func(t *testing.T, entries map[string]boardengine.Task) { wantDraftTask(t, entries, "member", "proj") }},
++		{name: "SkipOfAListedNote", act: upsert(map[string]any{"slug": "kept", "triage_skip": "waits on the operator"}),
++			want: func(t *testing.T, entries map[string]boardengine.Task) {
++				if got := entries["kept"].TriageSkip; got != "waits on the operator" {
++					t.Errorf("kept triage_skip = %q; want %q", got, "waits on the operator")
++				}
++			}},
++
++		{name: "UnlistedNote", act: upsert(map[string]any{"slug": "unlisted", "body": "edited"}), wayForward: "lym board merge"},
++		{name: "BareRemove", act: func(b *boardengine.Board) error { return b.RemoveTask("plain") }, wayForward: "with no task made in the same write"},
++		{name: "StatusOtherThanDraft", act: upsert(darn("member", map[string]any{"status": "review"})), wayForward: "leave the status unset"},
++		{name: "DependsOnSet", act: upsert(darn("member", map[string]any{"depends_on": []string{"waiting"}})), wayForward: "the depends_on of"},
++		{name: "MergeRemovingAnOutsiderNote", act: merge([]string{"outsider"}, darn("kept", nil)), wayForward: "report it `waits`"},
++		{name: "ReleaseOfATaskTheWriteDidNotCreate", act: func(b *boardengine.Board) error { return b.SetStatus("waiting", nil) },
++			wayForward: "lym board merge"},
++		{name: "ProjectRelease", act: func(b *boardengine.Board) error {
++			_, err := b.SetStatusReleasingProject("proj", nil)
++			return err
++		}, wayForward: "lym board merge"},
++		{name: "ClearedProject", act: upsert(darn("member", map[string]any{"project": ""})), wayForward: "the project of"},
++		{name: "RecipeMotif", act: upsert(darn("kept", map[string]any{"recipe": "motif"})), wayForward: `recipe "motif"`},
++		{name: "ProfileWide", act: upsert(darn("kept", map[string]any{"profile": "wide"})), wayForward: `profile "wide"`},
++		{name: "PromoteOfAnOutsiderNote", act: upsert(darn("outsider", nil)), wayForward: "report it `waits`"},
++		{name: "PromoteOfANoteCarryingDependsOn", act: upsert(darn("dependent", nil)), wayForward: "report it `waits`"},
++		{name: "PromoteOfAParkedNote", act: upsert(darn("parked-note", nil)), wayForward: "report it `waits`"},
++		{name: "SkipOverASetReason", act: upsert(map[string]any{"slug": "skipped", "triage_skip": "another reason"}), wayForward: "as it stands"},
++		{name: "ListedNoteGone", act: upsert(darn("vanished", map[string]any{"title": "Vanished", "labels": []string{"bug"}})),
++			wayForward: "report it `gone`"},
++		{name: "RecordGone", noRecord: true, act: upsert(map[string]any{"slug": "kept", "triage_skip": "waits"}), wayForward: "end this strand"},
++		{name: "RecordNamesAnotherStrand", record: &boardengine.TriageRecord{Strand: "ly:other-beam:triage", Listing: listed.Listing},
++			act: upsert(darn("kept", nil)), wayForward: "end this strand"},
++	}
++
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			record := tt.record
++			if record == nil && !tt.noRecord {
++				record = listed
++			}
++			config, boardFile := newTriageBoard(t, record)
++			before, err := os.ReadFile(boardFile)
++			if err != nil {
++				t.Fatalf("read board.json: %v", err)
++			}
++			b := boardengine.New(config)
++
++			err = tt.act(b)
++
++			if tt.wayForward == "" {
++				if err != nil {
++					t.Fatalf("write refused: %v", err)
++				}
++				tasks, err := b.ListTasksFull()
++				if err != nil {
++					t.Fatalf("ListTasksFull: %v", err)
++				}
++				entries := make(map[string]boardengine.Task, len(tasks))
++				for _, task := range tasks {
++					entries[task.Slug] = task
++				}
++				tt.want(t, entries)
++				return
++			}
++			if err == nil || !strings.Contains(err.Error(), tt.wayForward) {
++				t.Fatalf("write error = %v; want a refusal naming %q", err, tt.wayForward)
++			}
++			after, err := os.ReadFile(boardFile)
++			if err != nil {
++				t.Fatalf("read board.json: %v", err)
++			}
++			if string(after) != string(before) {
++				t.Error("board.json changed on a refused write")
++			}
++		})
++	}
++}
++
++// wantDraftTask fails t unless entries holds slug as a draft darn task in project.
++func wantDraftTask(t *testing.T, entries map[string]boardengine.Task, slug, project string) {
++	t.Helper()
++	task, held := entries[slug]
++	if !held {
++		t.Fatalf("entry %q is not on the board", slug)
++	}
++	if task.Kind != boardengine.KindTask || task.Recipe != "darn" || task.Project != project {
++		t.Errorf("entry %q = kind %q, recipe %q, project %q; want kind task, recipe darn, project %q", slug, task.Kind, task.Recipe, task.Project, project)
++	}
++	if task.Status == nil || *task.Status != boardengine.StatusDraft {
++		t.Errorf("entry %q status = %v; want %q", slug, task.Status, boardengine.StatusDraft)
++	}
++}
+diff --git a/internal/hubgeom/dobbygeom.go b/internal/hubgeom/dobbygeom.go
+index ec7542753..1bf05ef67 100644
+--- a/internal/hubgeom/dobbygeom.go
++++ b/internal/hubgeom/dobbygeom.go
+@@ -93,6 +93,25 @@ func IntakeRecordPath(location *lymcwd.Location) (string, error) {
+ 	return filepath.Join(DobbyBeamDir(prime), lymdirs.IntakeRecordName), nil
+ }
+ 
++// TriageRecordPath returns the path of the triage agent's record that the dobby of one worktree of location's hub writes.
++// slug names that worktree, a beam's slug, or is empty for the prime.
++// The record lies in the worktree's own `.lym/beam/` directory, beside the dobby's other files.
++// The board reads it to bound the writes of the triage agent's strand.
++func TriageRecordPath(location *lymcwd.Location, slug string) (string, error) {
++	prime, err := PrimeWithoutGit(location)
++	if err != nil {
++		return "", err
++	}
++	if slug == "" {
++		return filepath.Join(DobbyBeamDir(prime), lymdirs.TriageRecordName), nil
++	}
++	worktree, err := lymcwd.NamedWorktree(prime.HubPath, slug)
++	if err != nil {
++		return "", fmt.Errorf("hubgeom: read the anchor of the worktree %q: %w", slug, err)
++	}
++	return filepath.Join(DobbyBeamDir(worktree), lymdirs.TriageRecordName), nil
++}
++
+ // IntakeReportDir returns the directory of the intake agent's reports, in the `.lym/beam/` directory of prime.
+ func IntakeReportDir(prime *lymcwd.Location) string {
+ 	return filepath.Join(DobbyBeamDir(prime), lymdirs.IntakeReportDirName)
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 2185bc797..ebdff9f89 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -123,6 +123,10 @@ const ReportMarkName = "report-mark.json"
+ // It names the agent's strand and the issues it works, and stands only while the agent does.
+ const IntakeRecordName = "intake.json"
+ 
++// TriageRecordName is the triage agent's record in the `.lym/beam/` directory of the worktree whose dobby starts it.
++// It names the agent's strand and the notes it works, and stands only while the agent does.
++const TriageRecordName = "triage.json"
++
+ // IntakeReportDirName is the directory in the prime's `.lym/beam/` directory that holds the intake agent's reports.
+ const IntakeReportDirName = "intake"
+ 
+diff --git a/internal/retrocli/cli.go b/internal/retrocli/cli.go
+index 359c4fab7..c8c1031bf 100644
+--- a/internal/retrocli/cli.go
++++ b/internal/retrocli/cli.go
+@@ -7,6 +7,7 @@
+ // It runs from the hub's prime worktree only, in a repository that holds the retro's scripts.
+ // The board write carries the caller's strand name, so a run's agent is refused a new task as on `lym board`.
+ // The intake agent's strand is bounded to its listing, so it files no task through the verb.
++// The triage agent's strand is bounded to its record's two writes, so it files none either.
+ package retrocli
+ 
+ import (
+@@ -246,6 +247,7 @@ func landedRuns(location *lymcwd.Location, since time.Time) ([]retroengine.Run,
+ // openBoard opens the hub's board with the caller's strand name,
+ // so the board's guard judges a new task as it does on `lym board`.
+ // An intake agent's strand also carries its listing, so the board bounds its writes as it does on `lym board`.
++// A triage agent's strand carries its record too, so the board bounds its writes the same way.
+ func openBoard(location *lymcwd.Location) (*boardengine.Board, error) {
+ 	cfg, err := boardengine.LoadConfig(fabricengine.ConfigDirs(location), "board")
+ 	if err != nil {
+@@ -261,5 +263,14 @@ func openBoard(location *lymcwd.Location) (*boardengine.Board, error) {
+ 		}
+ 		cfg.IntakeListing = intakeagent.BoardListing(recordPath)
+ 	}
++	if name, err := agentname.Parse(cfg.StrandName); err == nil && agentname.MatchesRole(name.Role, agentname.RoleTriage) {
++		recordPath, err := hubgeom.TriageRecordPath(location, name.Slug)
++		if err != nil {
++			return nil, err
++		}
++		cfg.TriageListing = func() (boardengine.TriageRecord, bool, error) {
++			return boardengine.ReadTriageRecord(recordPath)
++		}
++	}
+ 	return boardengine.New(cfg), nil
+ }
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 92230cf9d..08f6ebc73 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -21,7 +21,7 @@ Every never-tracked file lives under `.lym`, at the mirrored subpath of the `_ly
+   The cancel and pause intents live in the batten record, and the pull-request record and the fixer attempt counts live in the pair's tracked records.
+   Everything else run-related under `.lym` is a cache:
+   the merge record, the driver park marker and resume report, batten's per-row marks, the dobby's `beam/state.json` and `beam/listing.json`,
+-  the intake agent's `beam/intake.json` and its reports,
++  the intake agent's `beam/intake.json` and its reports, the triage agent's `beam/triage.json`,
+   shuttle run directories, reed state, loom scratch, gate and verify records, the parent lock, the run process registry,
+   the creel journal, adopt check views, failed-push records, the hibernate request, the pause record,
+   the push ledger, the Go driver's network wait record, the merge-in base file,
