@@ -1,0 +1,16 @@
+{
+  "slug": "area-abi9-proof",
+  "handle": "T11",
+  "title": "Prove the closed area on a Landlock ABI 9 kernel",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6c352c9ffa08bda6d7b81c2afc92472fc9e1e873",
+  "landing_time": "2026-12-05T10:41:02Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
