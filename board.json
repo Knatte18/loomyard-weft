@@ -606,6 +606,28 @@
       "revised": "2026-12-05T17:50:11Z",
       "released": "2026-12-05T17:50:12Z",
       "profile": "solid"
+    },
+    {
+      "id": 2376,
+      "handle": "E1",
+      "slug": "rename-jacquard-to-arras",
+      "title": "Rename the jacquard recipe to arras",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shed",
+        "loom",
+        "config",
+        "heddle",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "jacquard is heavy to type; arras is retired and free",
+      "body": "## Seen (operator, 2026-12-05)\n\nThe recipe name `jacquard` is heavy to type, in chat, on the board and in verbs.\nThe name `arras` is free: that recipe is retired.\n\n## Idea\n\nRename the `jacquard` recipe to `arras`: the recipe name, its config keys such as `jacquard.implementer`,\nits code identifiers, files, specs, docs, the heddle glossary and the nickname \"jacq\".\nFind first whether anything still reads `arras` for the retired recipe, such as old run records or config,\nand how a stored `recipe: jacquard` on a board entry carries over.\n\nAs board-policy says, the rename runs as a task of its own: mechanical, by script, nothing else in it,\nand alone, with no other run in flight.\n",
+      "created": "2026-12-05T18:21:32Z",
+      "revised": "2026-12-05T18:21:32Z"
     }
   ],
   "prime_owner": "neve",
