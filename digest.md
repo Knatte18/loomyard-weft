@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:01:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:02:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T9 area-restrict-hygiene
+## area-restrict-hygiene
 
+- 12-05 15:02 landing by ly:DOBBY: area-restrict-hygiene: landed as f5da785ec7dd
 - 12-05 15:01 board-write by operator: removed T9 area-restrict-hygiene
 - 12-05 14:36 settle by ly:orch: decision add: Drop the Go telemetry half, because The writer found that cmd/go reads the telemetry mode only from its mode file; TEST_TELEMETRY_DIR leans on a test hook and 'go telemetry off' rewrites the operator's host file, so neither fits.
 - 12-05 14:32 run-start by ly:DOBBY: started the run's first pass
