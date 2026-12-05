@@ -18,6 +18,10 @@
 - `internal/gatecli#runAttemptRows`
 - `internal/gatecli/farmdoc.go`
 
+**Extends:**
+- `internal/gatecli/doc.go`
+- `docs/gate-farm.md`
+
 **Uses:**
 - `internal/farmwire#JUnitFileEnv`
 - `internal/farmwire#ResultsChunk`
@@ -27,7 +31,6 @@
 - `internal/gatecli#pytestCounter.readInvocation`
 - `internal/gatecli#noVerdictResult`
 - `internal/gatecli/testdata/junit/passed.xml`
-- `internal/gatecli/doc.go`
 
 **Intent:** Run a `results: junit` tier on the farm and count it from the file the farm sends back, as a local run's (D3).
 
@@ -44,7 +47,10 @@ Only the tier's command takes the word, never the build's line.
 the counter for the run's output, and a `farmResultsFile` as its `gateslot.FarmResultsReceiver`.
 `farmResultsFile.ReceiveResults` writes each chunk at its offset into the file:
 `run.junitFile` when the caller set one, else `gate.xml` in a fresh `lymtemp.MkdirTemp("gate-pytest-")` directory, removed after counting.
-It refuses a chunk whose offset is not the bytes written so far or that passes `farmwire.MaxResultsFileBytes`, and the file is then incomplete.
+A chunk whose offset is not the bytes written so far, or that passes `farmwire.MaxResultsFileBytes`, marks the file incomplete,
+and it and every later chunk are dropped;
+`ReceiveResults` returns nil for them, so the run still finishes with its result.
+It returns an error only when writing the file fails, which ends the run as an output error does.
 Once the run finished with a result, an incomplete file, one never ended by a `Last` chunk, has no verdict:
 `noVerdictResult` with the cause `the farm sent back no JUnit XML file of at most 32 MiB`, the size derived from the constant,
 so the tier runs again on this machine as any no-verdict attempt does.
@@ -57,8 +63,13 @@ as it does a vstest tier, since one file would hold every invocation's runs;
 its doc comment, and `farmdoc.go`'s list of the tiers that may go to the farm, name the pytest counter with that bound.
 A vstest tier with a results file stays local, unchanged.
 
+`doc.go`'s pytest paragraph gains that on the farm the file comes back in results chunks,
+and a farm attempt whose file is missing or over 32 MiB has no verdict and the tier runs again on this machine.
+`docs/gate-farm.md`'s line on the vstest tiers that stay on the hub's machine gains a `results: junit` tier with more than one invocation.
+
 `TestFarmResultsFile` is tier0: chunks in order join into the file; an empty last chunk ends an empty file;
-a gap, a chunk past the cap and chunks with no last one each leave it incomplete.
+a gap, a chunk past the cap and chunks with no last one each leave it incomplete,
+and `ReceiveResults` returns nil for the gap and the over-cap chunk.
 It adds about 0.1 seconds to one `tier0` run.
 `TestFarmRunRequest` gains a row: a junit tier with a build sends a command line holding `--junit-xml="$LYM_JUNIT_FILE"` ahead of its quoted args,
 a build line without it, and `JUnitResults` set.

@@ -1,12 +1,10 @@
 # Card 6 — farm-results-send
 
-**Create:**
-- `plan:internal/farmserve#junitFileName` -> `const junitFileName = "junit.xml"`
-- `plan:internal/farmserve#junitFilePath` -> `func junitFilePath(runDir string) string`
-- `plan:internal/farmserve#resultsFileChunks` -> `func resultsFileChunks(runDir string, limit int64) ([]farmwire.ResultsChunk, error)`
-- `plan:internal/farmserve#TestResultsFileChunks` -> `func TestResultsFileChunks(t *testing.T)`
-
 **Edit:**
+- `internal/farmserve#junitFileName`
+- `internal/farmserve#junitFilePath`
+- `internal/farmserve#resultsFileChunks`
+- `internal/farmserve#TestResultsFileChunks`
 - `internal/farmserve#runRequest`
 - `internal/farmserve#runSession`
 - `internal/farmserve#runSession.run`
@@ -25,6 +23,8 @@
 - `internal/farmserve#connection.send`
 
 **Intent:** Make the farm write a `JUnitResults` run's file outside its tree and send it back ahead of the run's result (D3).
+Batch 5 built this card's farm side to this spec, as the decision record's added entry asks,
+so this card checks the built code against the spec below and changes only what departs from it.
 
 `junitFilePath` is `junit.xml` in the run directory's `lymdirs.FarmRunTmpName` directory,
 the run's temporary directory, which `cmd/lymfarm` names as the runner's `Tmp` and the run's `TMPDIR`.
@@ -36,7 +36,7 @@ so neither a sent entry nor the tier's env changes it; a request that does not a
 refuses anything but a regular file, and refuses a file over limit.
 It splits the file into `ResultsChunk` values of at most `farmwire.MaxChunkBytes`, the last one marked `Last`;
 an empty file gives one chunk with no data.
-`runSession` gains `sendResults func([]farmwire.ResultsChunk)`, nil to send none.
+`runSession` has `sendResults func([]farmwire.ResultsChunk)`, nil to send none.
 `runSession.run` calls it once the runner gave a result for a request that asks for the file,
 with `resultsFileChunks(s.dir.path, farmwire.MaxResultsFileBytes)`, before its deferred empty of the run directory.
 A missing, linked or oversized file sends nothing and is logged, and the caller reads the missing file as no verdict (card 8).
@@ -48,11 +48,11 @@ A chunk the caller does not take is the caller's to drop; the farm learns nothin
 a file of two chunks and a bit splits at `MaxChunkBytes` with the right offsets and `Last` on the third;
 an empty file gives one empty last chunk;
 a missing file, a symlink to a file outside the run directory and a file over a small limit each return an error.
-It adds about 0.1 seconds to one `tier0` run.
-`TestRunnerMode` (tier1) widens its `ACommandGetsTheRunsEnvironmentOverTheSentOne` subtest:
+It takes about 0.1 seconds of one `tier0` run, already in the tree.
+`TestRunnerMode` (tier1) has its `ACommandGetsTheRunsEnvironmentOverTheSentOne` subtest widened:
 a request that sets `JUnitResults` gets `LYM_JUNIT_FILE` at `junitFilePath` of the run directory, over a sent entry of that name.
-`TestSocketWithAFarm` covers the send end to end once card 7 relays it.
+`TestSocketWithAFarm` covers the send end to end through card 7's relay.
 `doc.go`'s Runs section says a run that asks for its JUnit file sends it in results chunks ahead of its end frame, at most 32 MiB,
 and its runner section names the variable.
 
-**ImpactSummary:** The farm server's run path gains one env entry and an optional send before the run's end; runs that do not ask for the file behave as before.
+**ImpactSummary:** The farm server's run path has one env entry and an optional send before the run's end; runs that do not ask for the file behave as before.
