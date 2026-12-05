@@ -26,9 +26,17 @@ The log `20261204T131533Z-tier2-546919.log` holds the same two `newuidmap` lines
 - `20261205T135802Z-tier2-3297540.log` shows it failing again on septim with the same `newuidmap` refusal, in a later board tidy upkeep run.
 - `20261205T143702Z-tier2-3893252.log` shows it failing again on septim with the same `newuidmap` refusal, in the board tidy upkeep run of `20261205T143201Z`.
 
-## To find out
+## Cause (orch, 2026-12-05, read on septim)
+
+Septim's setup is right: `lymfarm-run` (uid 999) holds `100000:65536` in `/etc/subuid` and `/etc/subgid`,
+`newuidmap` and `newgidmap` are setuid root, and the WSL2 kernel has no AppArmor user-namespace restriction.
+The farm's own `lymfarm run` sets `no_new_privs` and a seccomp filter before the test process starts
+(`/proc/<pid>/status` of every `lymfarm run` shows `NoNewPrivs: 1`, `Seccomp: 2`).
+Under `no_new_privs` the kernel ignores `newuidmap`'s setuid bit, so its write to `uid_map` gets `EPERM`.
+A root-mode farm test can therefore never pass inside a farm run, whatever the farm machine's settings.
+
+## Work
 
 `lymbin.StartRootFarm` (`internal/testkit/lymbin/farm_linux.go`) skips the test on a host that lacks `newuidmap` or grants no subordinate range.
-It does not skip when `newuidmap` is there and the kernel refuses the write.
-Why septim refuses it was not investigated.
-Either the machine needs a setting, or the helper should detect such a host and skip with a reason.
+Make it also skip, with that reason, when its own process runs under `no_new_privs` (`NoNewPrivs: 1` in `/proc/self/status`),
+so the test runs where setuid helpers work, such as a local run on Neve, and skips inside a farm run.
