@@ -279,39 +279,64 @@
     },
     {
       "id": 2317,
-      "handle": "B3",
+      "handle": "T22",
       "slug": "areacli-testarea-landing-flake",
       "title": "Eleven TestArea subtests in internal/areacli failed a landing gate and passed on a second run",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "python-scoper",
+        "pytest-counter",
+        "python-red-first",
+        "python-farm-toolchain",
+        "python-farm-deps",
+        "python-plan-glyphs",
+        "gate-target-list-read-cost",
+        "farm-build-store-timing",
+        "farm-rerun-void-skips-build"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T111428Z)\n\nIn the `gocache-trim-auto` landing, eleven `TestArea` subtests in `internal/areacli` (tier2) failed the landing gate and passed on a second run of the same head, so no fixer ran.\n\n## Idea\n\nFind what makes them fail under the landing gate's load, such as a timeout, a shared resource or a race, and make them hold on the first run.",
       "created": "2026-12-05T11:34:19Z",
-      "revised": "2026-12-05T11:34:19Z"
+      "revised": "2026-12-05T13:07:43Z",
+      "released": "2026-12-05T13:07:52Z",
+      "profile": "light"
     },
     {
       "id": 2318,
-      "handle": "B4",
+      "handle": "T23",
       "slug": "gateslot-kwinplace-landing-flake",
       "title": "TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld and TestAcquireWithin failed a landing gate and passed on a second run",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "python-scoper",
+        "pytest-counter",
+        "python-red-first",
+        "python-farm-toolchain",
+        "python-farm-deps",
+        "python-plan-glyphs",
+        "gate-target-list-read-cost",
+        "farm-build-store-timing",
+        "farm-rerun-void-skips-build",
+        "areacli-testarea-landing-flake"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T111428Z)\n\nIn the `area-abi9-proof` landing, `internal/gateslot TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld` and `internal/kwinplace TestAcquireWithin` (tier2) failed the landing gate and passed on a second run of the same head.\n\n## Idea\n\nFind the timing either test depends on under load and make it hold on the first run.",
       "created": "2026-12-05T11:34:20Z",
-      "revised": "2026-12-05T11:34:20Z"
+      "revised": "2026-12-05T13:07:44Z",
+      "released": "2026-12-05T13:07:53Z",
+      "profile": "light"
     },
     {
       "id": 2319,
@@ -542,41 +567,33 @@
     },
     {
       "id": 2328,
-      "handle": "B5",
+      "handle": "T3",
       "slug": "farm-rerun-void-skips-build",
-      "title": "A build refusal rerun on local slots turns void after buildDone, so a later SharedBuild tier runs without its build",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (budget-finding-farm-draining, Code-Review round 2, seen but not raised)\n\n`rerunOnLocalSlots` turns a build refusal into a void cause after `runBuild` has set `buildDone`.\nA later `SharedBuild` tier would then run without the build instead of being reported blocked.\nThe reviewer's reading, not re-checked.\n\n## Idea\n\nConfirm the path with a test; when it holds, keep `buildDone` unset on a refused build, or report the later tier blocked.",
-      "created": "2026-12-05T12:08:14Z",
-      "revised": "2026-12-05T12:08:14Z"
-    },
-    {
-      "id": 2329,
-      "handle": "B6",
-      "slug": "farm-hubs-slots-replace-server",
-      "title": "Two hubs paired with one farm under different gate.farm.slots replace each other's server",
-      "kind": "note",
+      "title": "Farm: a refused build rerun turns void after the build, and two hubs replace each other's farm server",
+      "kind": "task",
       "labels": [
         "bug",
         "farm",
         "gate"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "python-scoper",
+        "pytest-counter",
+        "python-red-first",
+        "python-farm-toolchain",
+        "python-farm-deps",
+        "python-plan-glyphs",
+        "gate-target-list-read-cost",
+        "farm-build-store-timing"
+      ],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (budget-finding-farm-draining, Code-Review round 2, seen but not raised)\n\nTwo hubs paired with one farm machine under different `gate.farm.slots` values replace each other's farm server on each explicit `lym gate farm start` or `pair`.\n\n## Idea\n\nKeep one server per farm machine whose slot count does not flip between hubs, such as the machine layer's value or the larger one, and say in `pair` output which value holds.",
-      "created": "2026-12-05T12:08:15Z",
-      "revised": "2026-12-05T12:08:15Z"
+      "body": "## Seen (budget-finding-farm-draining, Code-Review round 2, seen but not raised)\n\n### A build refusal rerun turns void after the build\n\n`rerunOnLocalSlots` turns a build refusal into a void cause after `runBuild` has set `buildDone`.\nA later `SharedBuild` tier would then run without the build instead of being reported blocked.\nThe reviewer's reading, not re-checked.\n\n### Two hubs replace each other's farm server\n\nTwo hubs paired with one farm machine under different `gate.farm.slots` values replace each other's farm server on each explicit `lym gate farm start` or `pair`.\n\n## Idea\n\n- Confirm the rerun path with a test; when it holds, keep `buildDone` unset on a refused build, or report the later tier blocked.\n- Keep one server per farm machine whose slot count does not flip between hubs, such as the machine layer's value or the larger one, and say in `pair` output which value holds.\n",
+      "created": "2026-12-05T12:08:14Z",
+      "revised": "2026-12-05T13:07:43Z",
+      "released": "2026-12-05T13:07:52Z",
+      "profile": "solid"
     },
     {
       "id": 2330,
