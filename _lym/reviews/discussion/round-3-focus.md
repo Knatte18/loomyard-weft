@@ -1,0 +1,10 @@
+---
+round: 3
+focus:
+  - "D3's farm route for a pytest tier: settle how a JUnit file path reaches the farm run's command line, given that the hub renders every command line (`internal/gatecli/farmattempt.go:255`, sent finished at `:260`) and the farm runs each line as sent (`internal/farmserve/runner.go:173-179`), making its temp directory only at run start (`runner.go:126`). Check that a named carrier exists, that the build command never carries it, and that a multi-invocation pytest tier cannot write one file over several runs (compare `internal/gatecli/farmroute.go:182` for vstest)."
+  - "D4's red-first rule for a node id whose module fails to import: settle the exit code pytest 9.1.1 gives (see `_pytest/main.py` around the node-id collect-failure and `UsageError` paths) and whether D4's red rule, its failure rule, its Constraints fact and its tier1 acceptance row agree with it. Also settle the channel by which red-first's python judge reads the verdict, given the dotnet judge gets only the call's exit code and captured output (`internal/gatecli/redfirstdotnet.go:126`, `:131`), the local results directory is removed after counting (`internal/gatecli/tierrun.go:836-839`), and D3 maps pytest exit 5 to 0."
+  - "D6's provisioning of the python toolchain to a farm: settle where the hub-side toolchain is resolved (`internal/gatecli/farm.go:139-144`, once at listener start, in the anchor), what happens when a task worktree's `.venv` names another version (`internal/farmserve/runner.go:233-236` refuses it; `internal/gatecli/farmattempt.go:551-552` reads that as no verdict), and whether D6 states that path and tests it."
+  - "Constraints on uv and venv behavior: settle whether each fact the farm design rests on is pinned by a documentation sentence or an observed recorded result, namely where uv installs managed Pythons, whether a managed CPython and a `.venv` made from it run after being copied to another directory, and that an offline `uv pip install` reads `UV_FIND_LINKS`, and whether Open risks still defers any of them to the implementer."
+---
+
+Focus targets the four design questions left open after round 2.
