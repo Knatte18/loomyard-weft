@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:59:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:00:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## beam-start-kills-own-orch
+
+- 12-05 15:00 landing by ly:DOBBY: beam-start-kills-own-orch: landed as 6b055ee6d682
+- 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: released, status draft → none
+- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: profile none → solid
+- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: handle B3 → T14, kind note → task, status none → draft
+- 12-05 14:24 board-write by ly:orch: changed B3 beam-start-kills-own-orch: body, title
+- 12-05 14:22 board-write by ly:orch: created B3 beam-start-kills-own-orch (note); merged B3 reed-agent-misses-creel-mail into beam-start-kills-own-orch
 
 ## finalize-uncommitted-leftover
 
@@ -188,15 +198,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: profile none → light
 - 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: handle B7 → T5, kind note → task, status none → draft
 - 12-05 12:08 board-write by ly:orch: created B7 report-landed-extract-hangs (note), because Board tidy 20261205T120105Z item 6: lym report landed --extract hang
-
-## beam-start-kills-own-orch
-
-- 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: released, status draft → none
-- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: profile none → solid
-- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: handle B3 → T14, kind note → task, status none → draft
-- 12-05 14:24 board-write by ly:orch: changed B3 beam-start-kills-own-orch: body, title
-- 12-05 14:22 board-write by ly:orch: created B3 beam-start-kills-own-orch (note); merged B3 reed-agent-misses-creel-mail into beam-start-kills-own-orch
 
 ## T9 language-table
 
