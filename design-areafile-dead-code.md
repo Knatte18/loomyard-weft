@@ -1,6 +1,6 @@
 # areaengine.AreaFile is reached by no main and fails the dead-code guard
 
-`areafile-dead-code` · Task · bug, config · running · Darn-Write
+`areafile-dead-code` · Task · bug, config · running · Drift-Recheck
 
 ## Seen (rename-jacquard-to-arras merge fixer, 2026-12-05)
 
