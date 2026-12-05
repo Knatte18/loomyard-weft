@@ -1,0 +1,281 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index 8defa8cc1..0f8d630fd 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -61,7 +61,8 @@ The `plan` group, each key absent for a language whose plans have none:
+   and `dir_suffixes`, suffixes of a directory a source file of the language sits under.
+   The landing's fixer cap reads the plan's row's patterns, or every row's on a run with no plan.
+   A row without patterns reads every path as a test file, and adds nothing to every row's.
+-- `kind` is the plan kind: the checks a plan of the language runs beside the checks every glyph alphabet shares.
++- `kind` is the plan kind: the code a plan of the language turns on,
++  its checks beside the checks every glyph alphabet shares and the card-target seeds a test scoper starts from.
+ - `formatter` is the formatter kind: the code `lym loom fmt` rewrites a source file of the language with.
+   `lym loom fmt` picks the row whose source extensions hold a file's extension.
+ 
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 82c73b7ca..5d03e87d9 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -212,6 +212,7 @@
+ // A narrowed share runs each selected test project once in the tier's `dir`.
+ // The project path is `{targets}` and its class terms render into `{filter}`.
+ // A derivation that falls back gives its tiers a whole share and prints the reason.
++// A `--card` call whose plan's language seeds no C# targets, such as a Go plan, runs whole and prints that reason.
+ // When no run of the call reaches a selected project, the call closes with a stderr line per project.
+ // The line says the pass is not green for that project; it is output only and changes no exit code or record.
+ // An empty scope is no invocation when nothing testable changed,
+diff --git a/internal/gatecli/scopekind.go b/internal/gatecli/scopekind.go
+index dd040fd6b..489b9dedb 100644
+--- a/internal/gatecli/scopekind.go
++++ b/internal/gatecli/scopekind.go
+@@ -4,6 +4,7 @@ package gatecli
+ 
+ import (
+ 	"context"
++	"fmt"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+@@ -81,6 +82,8 @@ func deriveGoPackagesScope(ctx context.Context, call scopeCall) (scope, error) {
+ }
+ 
+ // deriveDotnetScope returns the scope over the .NET test projects and classes a change, or a --card call's cards, reach.
++// A --card call whose plan's language seeds no C# targets runs whole and names the reason.
++// An empty seed list would run no test.
+ func deriveDotnetScope(ctx context.Context, call scopeCall) (scope, error) {
+ 	var seeds []planparser.CSharpSeed
+ 	if call.form == scopeCard {
+@@ -88,11 +91,24 @@ func deriveDotnetScope(ctx context.Context, call scopeCall) (scope, error) {
+ 		if err != nil {
+ 			return scope{}, err
+ 		}
+-		seeds = planparser.CardCSharpSeeds(plan, cards)
++		var seeded bool
++		if seeds, seeded = planparser.CardCSharpSeeds(plan, cards); !seeded {
++			printLine(call.request.stderr, fmt.Sprintf("gate test: the scope falls back to whole: the plan's language %q seeds no C# targets from its cards", planLanguageName(plan)))
++			return scope{form: call.form, whole: true}, nil
++		}
+ 	}
+ 	return dotnetScope(ctx, call.cfg, call.location, call.root, call.request, call.form, seeds, call.green)
+ }
+ 
++// planLanguageName returns the name of the language row the plan resolves to,
++// so a plan with no language names its absent-language row; a language that names no row is returned as written.
++func planLanguageName(plan *planparser.Plan) string {
++	if row, ok := plan.Row(); ok {
++		return row.Name
++	}
++	return plan.Language
++}
++
+ // derivePythonScope returns the scope over the pytest test files a change's imports reach.
+ func derivePythonScope(ctx context.Context, call scopeCall) (scope, error) {
+ 	return pythonScope(ctx, call.cfg, call.location, call.root, call.request, call.form, call.green)
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index bae204c7b..054c18dee 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -230,11 +230,11 @@ func (f *scopesHub) writeInert(t *testing.T, scoper string, mutate func(cfg map[
+ 	})
+ }
+ 
+-// writeCsharpCardPlan replaces the pair's plan with a C# one whose one card targets the member Lib#Circle.Area.
+-func (f *scopesHub) writeCsharpCardPlan(t *testing.T) {
++// writeCardPlan replaces the pair's plan with one of language whose one card targets the member Lib#Circle.Area.
++func (f *scopesHub) writeCardPlan(t *testing.T, language string) {
+ 	t.Helper()
+ 	plan := f.plan
+-	plan.Language = "csharp"
++	plan.Language = language
+ 	plan.Cards = []plankit.Card{{Number: 1, Slug: "span", Groups: []plankit.Group{{Label: "Edit", Targets: []string{"Lib#Circle.Area"}}}}}
+ 	plankit.Write(t, planparser.PlanDir(f.pair), plan)
+ }
+@@ -655,7 +655,7 @@ func TestGateTest_DotnetScopes(t *testing.T) {
+ 
+ 	f.step(t, "--card under dotnet runs the project of the test class naming a card's member glyph target, and --main-packages adds nothing", func(t *testing.T) {
+ 		f.writeDotnet(t, nil)
+-		f.writeCsharpCardPlan(t)
++		f.writeCardPlan(t, "csharp")
+ 		g := f.gate(t, f.pair, nil, "--card", "1")
+ 		f.wantArgs(t, g, scopesCircleTestsArgs)
+ 		if run, _ := runRecordOf(t, g.stdout.String(), 0); run.ScopeForm != "card" {
+@@ -669,7 +669,7 @@ func TestGateTest_DotnetScopes(t *testing.T) {
+ 			tiers := cfg["tiers"].(map[string]any)
+ 			tiers["tier0"].(map[string]any)["command"] = "'" + os.Args[0] + "' cs/Other/Other.csproj {filter}"
+ 		})
+-		f.writeCsharpCardPlan(t)
++		f.writeCardPlan(t, "csharp")
+ 		g := f.gate(t, f.pair, nil, "--card", "1")
+ 		if g.exit != 0 {
+ 			t.Errorf("exit code = %d, stdout %q; want 0, since the line is output only", g.exit, g.stdout.String())
+@@ -680,6 +680,17 @@ func TestGateTest_DotnetScopes(t *testing.T) {
+ 		}
+ 	})
+ 
++	f.step(t, "--card under dotnet with a go plan runs whole, naming the reason", func(t *testing.T) {
++		f.writeDotnet(t, nil)
++		f.writeCardPlan(t, "go")
++		g := f.gate(t, f.pair, nil, "--card", "1")
++		f.wantArgs(t, g, []string{"./..."})
++		want := `gate test: the scope falls back to whole: the plan's language "go" seeds no C# targets from its cards`
++		if !strings.Contains(g.stdout.String(), want) {
++			t.Errorf("stdout = %q; want it to hold %q", g.stdout.String(), want)
++		}
++	})
++
+ 	f.step(t, "a narrowed dotnet pass records nothing, a --all run records the tier whole, and two vstest tiers then carry", func(t *testing.T) {
+ 		const project = "cs/Lib.Tests/Lib.Tests.csproj"
+ 		f.writeDotnet(t, func(cfg map[string]any) {
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index 3ded99f6c..3bea02dbf 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -120,7 +120,8 @@ const (
+ // dependencyKindNames are the dependency kinds' names in the table file, indexed by kind.
+ var dependencyKindNames = []string{"none", "go-sum", "nuget-lock"}
+ 
+-// PlanKind names the plan-check code a language's plans run beside the checks every glyph alphabet shares.
++// PlanKind names the plan-language code a language's plans turn on:
++// its plan checks, beside the checks every glyph alphabet shares, and the card-target seeding a test scoper reads.
+ type PlanKind int
+ 
+ // The plan kinds a row may name.
+@@ -358,7 +359,7 @@ type Plan struct {
+ 	GlyphAlphabet string
+ 	// TestFiles name the language's test files.
+ 	TestFiles TestFiles
+-	// Kind is the plan-check code a plan of the language runs.
++	// Kind is the plan-language code a plan of the language turns on.
+ 	Kind PlanKind
+ 	// Formatter is the code that rewrites a source file of the language to its canonical formatting.
+ 	Formatter FormatterKind
+diff --git a/internal/planparser/csharpseed.go b/internal/planparser/csharpseed.go
+index 9ca51aa49..e0a427537 100644
+--- a/internal/planparser/csharpseed.go
++++ b/internal/planparser/csharpseed.go
+@@ -18,17 +18,18 @@ type CSharpSeed struct {
+ }
+ 
+ // CardCSharpSeeds returns one seed per target ref of every target group of cards, in card and body order.
++// seeded reports whether the plan's language seeds C# targets at all.
++// A plan whose language row's plan kind seeds none yields nil and false, since its refs name no C# file or type.
+ // Every group type counts, a Rename group contributing both sides of each pair, and Uses is left out, since it is read rather than written.
+ // A ref that names a file seeds that File.
+ // A member glyph or `plan:` handle seeds each name of its owner chain, and a glyph with no owner seeds its own name as a type, since C# has no namespace-level members.
+ // A seeded name drops its generic or arity suffix from the first `<` and a leading `@`.
+ // Any other ref, such as a directory path or a namespace-only self glyph, yields a seed with neither File nor Types.
+ // It reads no disk: existence and the file extension are the caller's to judge.
+-func CardCSharpSeeds(plan *Plan, cards []Card) []CSharpSeed {
+-	if plan == nil {
+-		plan = &Plan{}
++func CardCSharpSeeds(plan *Plan, cards []Card) (seeds []CSharpSeed, seeded bool) {
++	if !plan.kind().seedsCSharp {
++		return nil, false
+ 	}
+-	var seeds []CSharpSeed
+ 	for _, card := range cards {
+ 		for _, group := range card.TargetGroups {
+ 			for _, ref := range group.Refs {
+@@ -36,7 +37,7 @@ func CardCSharpSeeds(plan *Plan, cards []Card) []CSharpSeed {
+ 			}
+ 		}
+ 	}
+-	return seeds
++	return seeds, true
+ }
+ 
+ // cSharpSeed maps one target ref to its seed.
+diff --git a/internal/planparser/csharpseed_test.go b/internal/planparser/csharpseed_test.go
+index 3b1668e6b..4a02007c6 100644
+--- a/internal/planparser/csharpseed_test.go
++++ b/internal/planparser/csharpseed_test.go
+@@ -25,10 +25,25 @@ func TestCardCSharpSeeds(t *testing.T) {
+ 	}
+ 
+ 	tests := []struct {
+-		name  string
+-		cards []planparser.Card
+-		want  []planparser.CSharpSeed
++		name string
++		// plan is the plan the cards belong to; nil means the C# plan.
++		plan     *planparser.Plan
++		cards    []planparser.Card
++		want     []planparser.CSharpSeed
++		unseeded bool
+ 	}{
++		{
++			name:     "a go plan seeds nothing",
++			plan:     &planparser.Plan{Language: "go"},
++			cards:    []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "internal/x/x.go", "internal/x#Foo.Bar")}}},
++			unseeded: true,
++		},
++		{
++			name:     "a plan with no language seeds nothing",
++			plan:     &planparser.Plan{},
++			cards:    []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "NORCE.Models#Foo.Bar")}}},
++			unseeded: true,
++		},
+ 		{
+ 			name:  "a .cs path seeds that file",
+ 			cards: []planparser.Card{{Number: 1, TargetGroups: []planparser.TargetGroup{group(planparser.CardTypeEdit, "src/Models/Circle.cs")}}},
+@@ -110,8 +125,13 @@ func TestCardCSharpSeeds(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			if got := planparser.CardCSharpSeeds(plan, tt.cards); !reflect.DeepEqual(got, tt.want) {
+-				t.Errorf("CardCSharpSeeds() = %+v; want %+v", got, tt.want)
++			cardPlan := plan
++			if tt.plan != nil {
++				cardPlan = tt.plan
++			}
++			got, seeded := planparser.CardCSharpSeeds(cardPlan, tt.cards)
++			if !reflect.DeepEqual(got, tt.want) || seeded == tt.unseeded {
++				t.Errorf("CardCSharpSeeds() = %+v, %t; want %+v, %t", got, seeded, tt.want, !tt.unseeded)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/planparser/glyphref.go b/internal/planparser/glyphref.go
+index 3ca97763b..b4189928c 100644
+--- a/internal/planparser/glyphref.go
++++ b/internal/planparser/glyphref.go
+@@ -76,7 +76,7 @@ func (p *Plan) Row() (langtable.Row, bool) {
+ 	return p.Languages().PlanRow(p.Language)
+ }
+ 
+-// kind returns the plan-check code of the plan's row; a language that names no row runs none.
++// kind returns the plan-language code of the plan's row; a language that names no row turns on none.
+ func (p *Plan) kind() planKind {
+ 	row, ok := p.Row()
+ 	if !ok {
+diff --git a/internal/planparser/plankind.go b/internal/planparser/plankind.go
+index 47cb36352..0874dcd4e 100644
+--- a/internal/planparser/plankind.go
++++ b/internal/planparser/plankind.go
+@@ -1,20 +1,24 @@
+-// plankind.go holds the registry of the plan-check code behind each plan kind a language row names.
++// plankind.go holds the registry of the plan-language code behind each plan kind a language row names:
++// its plan checks and the card-target seeding a test scoper reads.
+ 
+ package planparser
+ 
+ import "github.com/Knatte18/loomyard/internal/langtable"
+ 
+-// planKind is the plan-check code one plan kind turns on, beside the checks every glyph alphabet shares.
++// planKind is the plan-language code one plan kind turns on:
++// its plan checks, beside the checks every glyph alphabet shares, and the card-target seeding a test scoper reads.
+ type planKind struct {
+ 	// goToolchain turns on the checks that read Go source or the Go toolchain, the method signature check among them.
+ 	goToolchain bool
+ 	// resignsMembers turns on the rebinding of a re-signed member to its minted glyph and the batch boundary a re-sign draws.
+ 	resignsMembers bool
++	// seedsCSharp turns on the mapping of card targets to the C# files and type names a test scoper starts from.
++	seedsCSharp bool
+ }
+ 
+ // planKinds maps each plan kind to its code.
+ var planKinds = map[langtable.PlanKind]planKind{
+ 	langtable.PlanNone:   {},
+ 	langtable.PlanGo:     {goToolchain: true},
+-	langtable.PlanCSharp: {resignsMembers: true},
++	langtable.PlanCSharp: {resignsMembers: true, seedsCSharp: true},
+ }
