@@ -1,6 +1,6 @@
 # The area closes descriptors it does not pass in before it restricts itself, and turns Go telemetry off
 
-`area-restrict-hygiene` · Task · bug, process, shuttle · running · PR-Review
+`area-restrict-hygiene` · Task · bug, process, shuttle · landing · Finalize
 
 Two findings of the Landlock trials (`docs/research/platform/landlock-trials-2026-12.md`) about what the area's process carries in and what its tools try to reach.
 
