@@ -481,9 +481,9 @@
       "isolated": false,
       "brief": "raddle alone is not good enough; tune it with one review seat, not a perch",
       "body": "## Seen (operator, 2026-12-05)\n\nRaddle is not good enough today to run alone after a motif: Raddle-Write's proposal passes only the mechanical raddle gate,\nand Raddle-File files it with no review.\nThe split perch that reviewed a split lived only in the retired arras recipe, which `arras-remove` takes out.\n\n## Idea\n\nThis is tuning, not a perch: give Raddle-Write one extra review seat, as Describe has its Describe-Review seat.\nThe seat reads the proposal against the stored decision record and the code, and its findings go back to the writer\nbefore Raddle-File files the entries.\n",
-      "status": "draft",
       "created": "2026-12-05T19:20:53Z",
       "revised": "2026-12-05T20:24:13Z",
+      "released": "2026-12-05T20:24:22Z",
       "profile": "light"
     },
     {
@@ -582,9 +582,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nA run often runs the same gate twice on the same code.\nGitHub issue #401 is one case: a beam's landing runs the parent's finalize gate on a tree that its last member's landing had just passed.\nThe operator knows of several such repeats.\nOn a hub whose gates take half an hour, as the Models hub on OSL-1046, each repeat costs that half hour.\n\n## Idea\n\nA gate pass is recorded against the tree hash it tested, the gate key and the tiers it ran.\nBefore any row runs a gate, it looks for a pass of the same tree, key and tiers and records that pass in place of a new run.\nAny change of the tree, such as a parent commit the beam lacks, or any change of the tiers still runs the gate.\n\nThe task first lists every place in darn, jacquard and a beam's landing that runs a gate:\nthe writer's own run, Code-Review's fixer, Parent-Align, Finalize and the beam landing.\nFor each place it states whether the tree can equal one already gated, and the reuse covers each such place.\n",
-      "status": "draft",
       "created": "2026-12-05T19:46:28Z",
       "revised": "2026-12-05T20:24:15Z",
+      "released": "2026-12-05T20:24:24Z",
       "profile": "solid"
     },
     {
@@ -679,10 +679,10 @@
     },
     {
       "id": 2400,
-      "handle": "E9",
+      "handle": "T16",
       "slug": "orch-role-cut-further",
       "title": "The orch role reaches half its start bytes: request pointers only where a run sets the key",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "orch",
@@ -690,13 +690,17 @@
       ],
       "issues": [],
       "depends_on": [
-        "orch-role-render-active"
+        "orch-role-render-active",
+        "orch-restart-reread-owed",
+        "rename-jacquard-to-arras"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-05)\n\n`orch-role-render-active` aimed at about half the bytes an orch on a loomyard-like hub reads at start, and reached about 18% less: `orch-role.md` from 44,672 to 36,553 bytes, `role-autonomy.md` from 22,472 to 20,545.\nEvery request pointer (discussion-review, code-review, drift-judge, row reached) still renders on every hub, since each request key may be set per task.\n\n## Idea\n\nRender a request pointer only when the hub or a released task sets its key, read from the hub config and the board, so an orch reads only the request sections it can receive.\nThen look for the next largest sections an orch at start rarely needs and move them to files read on demand.",
       "created": "2026-12-05T20:19:10Z",
-      "revised": "2026-12-05T20:19:11Z"
+      "revised": "2026-12-05T20:24:18Z",
+      "released": "2026-12-05T20:24:25Z",
+      "profile": "light"
     },
     {
       "id": 2401,
@@ -772,9 +776,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (orch, 2026-12-05)\n\nThe operator's aim for `area.enabled` is that choosing area or no area is easy.\n`area-enabled-switch`'s Code-Review left three places where it is not:\n\n- With the switch on, `lym beam start` from a host shell refuses and names `lym area start` and `lym reed attach`,\n  so starting an area hub takes other verbs than starting a hub without one.\n- On a stopped area hub with the switch on, the area guard refuses `lym config area` from a host shell.\n  Turning the area off then takes `lym area start`, a write from a pane and `lym area stop`, or removing the area file by hand.\n- A hub that ran with an area file runs with no area from its next start while the switch is off, the default,\n  and nothing tells the operator that the confinement is gone.\n\n## Decision (orch under full autonomy, 2026-12-05)\n\n- `lym beam start` from a host shell over a hub whose switch is on starts the area as `lym area start` does\n  and boots the hub through the supervisor, so one verb starts a hub with or without an area.\n- `lym config area` is exempt from the area guard from a host shell (`IsExemptCommand` in `internal/areacli/guard.go`),\n  so the switch can be flipped while the hub is stopped.\n- When `areaBoot` (`internal/hubgeom/areaboot.go`) finds an area file with the switch off,\n  it logs a warning through `internal/logger` naming the area file and `lym config area --set enabled=true`.\n",
-      "status": "draft",
       "created": "2026-12-05T20:16:42Z",
       "revised": "2026-12-05T20:24:12Z",
+      "released": "2026-12-05T20:24:21Z",
       "profile": "solid",
       "project": "closed-area"
     }

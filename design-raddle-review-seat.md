@@ -1,6 +1,6 @@
 # Raddle-Write gets one review seat, as Describe has
 
-`raddle-review-seat` · Task · enhancement, loom, shed, burler · draft
+`raddle-review-seat` · Task · enhancement, loom, shed, burler
 
 Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
 

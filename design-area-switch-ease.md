@@ -1,6 +1,6 @@
 # Choosing area or no area is easy: one start verb, a host-shell switch and a warning
 
-`area-switch-ease` · Task · feature, reed, config · draft
+`area-switch-ease` · Task · feature, reed, config
 
 Depends on: [`area-enabled-switch`](design-area-enabled-switch.md), [`area-session-folders`](design-area-session-folders.md), [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
 
