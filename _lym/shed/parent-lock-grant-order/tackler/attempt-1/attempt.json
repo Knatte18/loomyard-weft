@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Darn-Write",
+    "history_length": 6,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "85bfd4c7d176ee33a69b60056c54f17cea7a06ed",
+    "branch": "parent-lock-grant-order",
+    "dirty": {}
+  },
+  "spawned_at": "2026-12-05T12:11:43.332685054+01:00",
+  "deadline": "2026-12-05T12:21:43.332685054+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/parent-lock-grant-order/_lym/shed/parent-lock-grant-order/drive-reports/drive-envelope-20261205-121143-1d69.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/parent-lock-grant-order/_lym/shed/parent-lock-grant-order/drive-reports/drive-report-20261205-121143-624f.md",
+  "strand_guid": "c10771e5da889647432dc9828616bc79"
+}

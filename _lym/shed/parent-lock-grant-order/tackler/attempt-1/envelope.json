@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "The Darn-Write step stopped as blocked. Its own report says the change is empty: the parent lock already grants in queue order, so the reported fault is not a code bug. The stop is a scope choice, not a fault the run can fix by re-running. Whether this task closes with no code change, and how the \"no bug\" call is recorded, is for the run's parent. I checked the evidence the writer cites. The test TestTryAcquire_GrantsWaitersInTicketOrderSkippingDeadOnes exists at internal/parentlock/store_test.go:98. Commit 6c5160b93 is present in the repository. The 2026-12-04 timeline in the writer's report comes from archived logs under _bolt/.lym/log-archive, which I did not read myself. A resume would only re-run Darn-Write, which would reach the same stop. Trace 982d16f72332bdcf (.lym/logs/trace-20261205T110718Z-982d16f72332bdcf-992699.log, lines 19-23) shows the writer's turn ended with output files missing and the loomshed gates ran nothing, so the step ended on the writer's stuck report.",
+  "question": "The Darn-Write writer found no code change needed: the parent lock grants in queue order, and the existing test TestTryAcquire_GrantsWaitersInTicketOrderSkippingDeadOnes at internal/parentlock/store_test.go:98 already covers the case. Do you want this task closed with no code change, with the \"no bug fixed\" decision recorded through lym loom decision add and then lym loom resume, or should the writer be given a different deliverable? If the scope is closed, the writer's alternative is a board note for a new task (lym board upsert, kind note).",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/parent-lock-grant-order/_lym/shed/parent-lock-grant-order/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/parent-lock-grant-order/_lym/shed/parent-lock-grant-order/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}

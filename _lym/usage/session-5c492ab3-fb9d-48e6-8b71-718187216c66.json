@@ -1,0 +1,14 @@
+{
+  "session_id": "5c492ab3-fb9d-48e6-8b71-718187216c66",
+  "row": "Darn-Write",
+  "role": "tackler",
+  "model": "claude-haiku-5-5",
+  "engine": "claude",
+  "input_tokens": 12,
+  "cache_write_tokens": 31921,
+  "cache_read_tokens": 123272,
+  "output_tokens": 3645,
+  "cost_usd": 0.007046545,
+  "started": "2026-12-05T11:11:43Z",
+  "ended": "2026-12-05T11:12:04Z"
+}
