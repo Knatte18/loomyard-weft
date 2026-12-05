@@ -2,6 +2,8 @@
 
 `area-web-hook-log` · Task · feature, shuttle, claude · draft
 
+Depends on: [`area-session-folders`](design-area-session-folders.md)
+
 ## Seen (operator, 2026-12-05)
 
 Everything an agent searches for and fetches on the web is to be logged: what was searched, which page, by which session and run.

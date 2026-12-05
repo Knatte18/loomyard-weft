@@ -2,6 +2,8 @@
 
 `area-session-folders` · Task · feature, cwd, shuttle · draft
 
+Depends on: [`area-enabled-switch`](design-area-enabled-switch.md)
+
 ## Seen (operator, 2026-12-05)
 
 In time every lym session runs inside Landlock.
