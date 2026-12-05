@@ -1,0 +1,422 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 3ba3eeeac..10871e720 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1066,6 +1066,15 @@ User-facing modules each get one `lym <module>` namespace:
+   Its keys `read`, `write`, `exec` and `connect` list the paths the area is granted beyond the ones lym derives.
+   `tmux` names the tmux binary, `shortname` and `repository` name the hub,
+   and `deploy` and `deploy_branch` hold its deploy setting and the branch a deploy takes.
++  `window_placement` is `off`, `same` or `next`, `same` when absent, and places the windows the supervisor opens;
++  the supervisor reads it when it starts.
++  Such a window has no parent window,
++  so `same` and `next` both place it on its remembered home or else the current desktop.
++  The placement needs a live KDE Plasma 6 Wayland session, so it is checked by hand:
++  with the area started from a host Konsole, run `lym reed window <worktree-dir>` from a pane of the hub's server.
++  The window opens on the planned desktop and moves into its first free tile.
++  The placement's log, in the `logs` directory of the area state directory,
++  names the mode, the area file as its source and the desktop chosen.
+   The supervisor runs outside the area and starts one launcher, which restricts itself
+   and starts every process of the area.
+   Before a process restricts itself it closes every descriptor it inherited above standard error,
+diff --git a/internal/areacli/doc.go b/internal/areacli/doc.go
+index 1d6613459..2428c95a7 100644
+--- a/internal/areacli/doc.go
++++ b/internal/areacli/doc.go
+@@ -52,9 +52,10 @@
+ // supervise also hands the supervisor the functions behind its window and hibernate verbs, which run on the host.
+ // The window function starts Konsole in a process of its own, with `--separate`.
+ // Konsole runs the host's `lym reed attach` for the worktree directly, with no shell after it.
+-// The function then starts the hidden place-window child.
++// The function then starts the hidden place-window child, handing it the area file's window placement mode.
++// That mode is read when the supervisor starts, and is same when the area file names none.
+ // place-window takes its state directory from its working directory and reads nothing under the hub root.
+-// It places with lym's built-in desktop defaults and registers its run-process record in the area state directory.
++// It places with that mode and registers its run-process record in the area state directory.
+ // No hub config key applies to it, the window command included.
+ // The hibernate function runs `systemctl hibernate` and nothing else.
+ //
+diff --git a/internal/areacli/export_test.go b/internal/areacli/export_test.go
+index 9bb8dedb0..a8d70df94 100644
+--- a/internal/areacli/export_test.go
++++ b/internal/areacli/export_test.go
+@@ -5,5 +5,13 @@ package areacli
+ // OpenHostWindow is openHostWindow, which the supervisor's window verb runs.
+ var OpenHostWindow = openHostWindow
+ 
++// HostPlacementRequest is hostPlacementRequest, which builds the placement of a window the supervisor opened.
++var HostPlacementRequest = hostPlacementRequest
++
++// PlacedWindow builds the window the place-window verb's flags describe.
++func PlacedWindow(pid int, worktree, title, mode string) placedWindow {
++	return placedWindow{pid: pid, worktree: worktree, title: title, mode: mode}
++}
++
+ // EnvironmentWithoutHubPaths is environmentWithoutHubPaths, which filters the environment of the deploy command.
+ var EnvironmentWithoutHubPaths = environmentWithoutHubPaths
+diff --git a/internal/areacli/hostexits.go b/internal/areacli/hostexits.go
+index ca206b19a..f86089fbd 100644
+--- a/internal/areacli/hostexits.go
++++ b/internal/areacli/hostexits.go
+@@ -37,17 +37,18 @@ const (
+ )
+ 
+ // wireHostExits fills the window and hibernate functions of cfg, whose hub, state directory and lym binary are set.
+-func wireHostExits(cfg *areaengine.SuperviseConfig) {
+-	cfg.OpenWindow = func(name, title string) error { return openHostWindow(*cfg, name, title) }
++// placement is the mode the area file places the area's windows with.
++func wireHostExits(cfg *areaengine.SuperviseConfig, placement string) {
++	cfg.OpenWindow = func(name, title string) error { return openHostWindow(*cfg, placement, name, title) }
+ 	cfg.Hibernate = hibernateMachine
+ }
+ 
+ // openHostWindow opens a Konsole window in a process of its own, titled title.
+ // The window runs the host's `lym reed attach` for the worktree name, with no shell after it.
+-// It then starts the placement child for that window.
++// It then starts the placement child for that window, which places it with the mode placement.
+ // Neither process is waited on: the supervisor, a child subreaper, collects them when they exit.
+ // A failure to start the placement child is logged and not returned, since the window is open and attaching.
+-func openHostWindow(cfg areaengine.SuperviseConfig, name, title string) error {
++func openHostWindow(cfg areaengine.SuperviseConfig, placement, name, title string) error {
+ 	konsole, err := exec.LookPath(konsoleName)
+ 	if err != nil {
+ 		return fmt.Errorf("find %s on PATH: %w", konsoleName, err)
+@@ -62,7 +63,7 @@ func openHostWindow(cfg areaengine.SuperviseConfig, name, title string) error {
+ 	}
+ 	place := []string{
+ 		cfg.LymBinary, groupName, placeWindowVerb,
+-		"--" + pidFlag, strconv.Itoa(window), "--" + worktreeFlag, name, "--" + titleFlag, title,
++		"--" + pidFlag, strconv.Itoa(window), "--" + worktreeFlag, name, "--" + titleFlag, title, "--" + placementFlag, placement,
+ 	}
+ 	if _, err := startHostProcess(place, cfg.StateDir); err != nil {
+ 		logger.Warn("area: the window is open but its placement child did not start", "worktree", name, "konsolePid", window, "err", err)
+diff --git a/internal/areacli/hostexits_test.go b/internal/areacli/hostexits_test.go
+index 7d4fab100..20841c972 100644
+--- a/internal/areacli/hostexits_test.go
++++ b/internal/areacli/hostexits_test.go
+@@ -57,7 +57,7 @@ func TestHostWindow(t *testing.T) {
+ 		placeRecord := filepath.Join(bin, "place.arguments")
+ 		lym := filepath.Join(bin, "lym")
+ 		recordingProgram(t, lym, placeRecord)
+-		if err := areacli.OpenHostWindow(config(lym), name, title); err != nil {
++		if err := areacli.OpenHostWindow(config(lym), "next", name, title); err != nil {
+ 			t.Fatal(err)
+ 		}
+ 
+@@ -70,22 +70,33 @@ func TestHostWindow(t *testing.T) {
+ 			t.Errorf("Konsole's arguments = %q; want %q", got, wantKonsole)
+ 		}
+ 		got := recordedArguments(t, placeRecord)
+-		if len(got) != 8 || got[2] != "--pid" {
+-			t.Fatalf("the placement child's arguments = %q; want area place-window --pid <pid> --worktree <name> --title <title>", got)
++		if len(got) != 10 || got[2] != "--pid" {
++			t.Fatalf("the placement child's arguments = %q; want area place-window --pid <pid> --worktree <name> --title <title> --placement <mode>", got)
+ 		}
+ 		got[3] = "<pid>"
+-		wantPlace := []string{"area", "place-window", "--pid", "<pid>", "--worktree", name, "--title", "abc"}
++		wantPlace := []string{"area", "place-window", "--pid", "<pid>", "--worktree", name, "--title", "abc", "--placement", "next"}
+ 		if !slices.Equal(got, wantPlace) {
+ 			t.Errorf("the placement child's arguments = %q; want %q", got, wantPlace)
+ 		}
+ 	})
+ 
++	t.Run("PlacementRequestTakesItsModeFromTheFlag", func(t *testing.T) {
++		request := areacli.HostPlacementRequest(t.TempDir(), areacli.PlacedWindow(1, "w", "t", "next"))
++		if request.Mode != "next" {
++			t.Errorf("request.Mode = %q; want %q", request.Mode, "next")
++		}
++		mode, err := request.ModeOf("other")
++		if mode != "next" || err != nil {
++			t.Errorf("request.ModeOf(\"other\") = %q, %v; want %q, nil", mode, err, "next")
++		}
++	})
++
+ 	t.Run("WindowStaysOpenWhenThePlacementChildDoesNotStart", func(t *testing.T) {
+ 		missing := filepath.Join(bin, "no-such-lym")
+ 		if err := os.Remove(konsoleRecord); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		if err := areacli.OpenHostWindow(config(missing), name, title); err != nil {
++		if err := areacli.OpenHostWindow(config(missing), "next", name, title); err != nil {
+ 			t.Errorf("OpenHostWindow() = %v; want nil, since Konsole started", err)
+ 		}
+ 		recordedArguments(t, konsoleRecord)
+diff --git a/internal/areacli/inside.go b/internal/areacli/inside.go
+index d24087e75..649d27663 100644
+--- a/internal/areacli/inside.go
++++ b/internal/areacli/inside.go
+@@ -150,7 +150,7 @@ func supervise(ctx context.Context, hubPath string) error {
+ 		Now:         time.Now,
+ 	}
+ 	wireSlackRelay(&cfg, binary, file.Shortname)
+-	wireHostExits(&cfg)
++	wireHostExits(&cfg, file.PlacementMode())
+ 	return areaengine.Supervise(ctx, cfg)
+ }
+ 
+diff --git a/internal/areacli/placewindow.go b/internal/areacli/placewindow.go
+index 88dfb51f7..be2f70c13 100644
+--- a/internal/areacli/placewindow.go
++++ b/internal/areacli/placewindow.go
+@@ -17,12 +17,9 @@ import (
+ 	"time"
+ 
+ 	"github.com/spf13/cobra"
+-	"gopkg.in/yaml.v3"
+ 
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
+-	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+-	"github.com/Knatte18/loomyard/internal/desktophook"
+ 	"github.com/Knatte18/loomyard/internal/kwinplace"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -35,6 +32,7 @@ const (
+ 	placeWindowVerb = "place-window"
+ 	pidFlag         = "pid"
+ 	titleFlag       = "title"
++	placementFlag   = "placement"
+ )
+ 
+ // placementRecordsDirName is the directory in the area state directory that holds the run-process records of a placement.
+@@ -45,6 +43,8 @@ type placedWindow struct {
+ 	pid      int
+ 	worktree string
+ 	title    string
++	// mode is the window placement mode the area file sets: off, same or next.
++	mode string
+ }
+ 
+ // placeWindowCmd returns the hidden `lym area place-window`.
+@@ -52,10 +52,11 @@ type placedWindow struct {
+ func placeWindowCmd() *cobra.Command {
+ 	var window placedWindow
+ 	cmd := verb(&cobra.Command{
+-		Use:   fmt.Sprintf("%s --%s <n> --%s <name> --%s <title>", placeWindowVerb, pidFlag, worktreeFlag, titleFlag),
++		Use: fmt.Sprintf("%s --%s <n> --%s <name> --%s <title> [--%s <mode>]",
++			placeWindowVerb, pidFlag, worktreeFlag, titleFlag, placementFlag),
+ 		Short: "place a window the area's supervisor opened",
+-		Long: `Places the window of the given process as lym reed place-window does, with lym's
+-built-in desktop defaults. It takes its state directory from its working
++		Long: `Places the window of the given process as lym reed place-window does, with the
++placement mode the area file sets. It takes its state directory from its working
+ directory, reads nothing under the hub, and applies no hub config.`,
+ 		Args: cobra.NoArgs,
+ 	}, clihelp.AudienceInternal, func(ctx context.Context, out io.Writer, _ []string) int {
+@@ -72,6 +73,8 @@ directory, reads nothing under the hub, and applies no hub config.`,
+ 	cmd.Flags().IntVar(&window.pid, pidFlag, 0, "process id of the window")
+ 	cmd.Flags().StringVar(&window.worktree, worktreeFlag, "", "name of the window's worktree")
+ 	cmd.Flags().StringVar(&window.title, titleFlag, "", "title the window was opened with")
++	cmd.Flags().StringVar(&window.mode, placementFlag, areaengine.File{}.PlacementMode(),
++		"window placement mode: off, same or next")
+ 	for _, name := range []string{pidFlag, worktreeFlag, titleFlag} {
+ 		_ = cmd.MarkFlagRequired(name)
+ 	}
+@@ -91,11 +94,7 @@ func placeHostWindow(ctx context.Context, stateDir string, window placedWindow)
+ 		logger.Warn("area place-window: the placement is not registered", "worktree", window.worktree, "err", err)
+ 	}
+ 
+-	request, err := hostPlacementRequest(stateDir, window)
+-	var runner *kwinplace.Runner
+-	if err == nil {
+-		runner, err = kwinplace.NewRunner()
+-	}
++	runner, err := kwinplace.NewRunner()
+ 	if err != nil {
+ 		recordUnplacedHostWindow(stateDir, window)
+ 		logger.Warn("area place-window: the window is left where it opened", "worktree", window.worktree, "err", err)
+@@ -103,19 +102,14 @@ func placeHostWindow(ctx context.Context, stateDir string, window placedWindow)
+ 	}
+ 	// The hub's window command is agent-written config, so no command runs after the placement.
+ 	flow := kwinplace.NewFlow(runner, func(context.Context) error { return nil })
+-	if err := flow.Place(ctx, request); err != nil {
++	if err := flow.Place(ctx, hostPlacementRequest(stateDir, window)); err != nil {
+ 		logger.Warn("area place-window: placement failed; the window is open", "worktree", window.worktree, "err", err)
+ 	}
+ }
+ 
+-// hostPlacementRequest builds the placement of window from lym's built-in desktop defaults and the state directory alone.
++// hostPlacementRequest builds the placement of window from its flags and the state directory alone.
+ // The window is placed as the prime's own: it has no parent whose place it waits for, and no other window of the hub.
+-func hostPlacementRequest(stateDir string, window placedWindow) (kwinplace.Request, error) {
+-	var defaults desktophook.Config
+-	if err := yaml.Unmarshal([]byte(desktophook.ConfigTemplate()), &defaults); err != nil {
+-		return kwinplace.Request{}, fmt.Errorf("read the built-in desktop defaults: %w", err)
+-	}
+-	mode := kwinplace.Mode(beamsetting.WindowPlacementInherit, defaults.WindowPlacement)
++func hostPlacementRequest(stateDir string, window placedWindow) kwinplace.Request {
+ 	placesPath := kwinplace.PlacesPath(stateDir)
+ 	return kwinplace.Request{
+ 		BoltDir:       stateDir,
+@@ -124,14 +118,14 @@ func hostPlacementRequest(stateDir string, window placedWindow) (kwinplace.Reque
+ 		PID:           window.pid,
+ 		Prime:         true,
+ 		PrimeWorktree: window.worktree,
+-		Mode:          mode,
+-		ModeFrom:      "the built-in default of desktop." + desktophook.WindowPlacementKey,
+-		ModeOf:        func(string) (string, error) { return mode, nil },
++		Mode:          window.mode,
++		ModeFrom:      "the area file's " + areaengine.WindowPlacementKey,
++		ModeOf:        func(string) (string, error) { return window.mode, nil },
+ 		// Every remembered window is kept, since no hub lists the worktrees that still exist.
+ 		Worktrees: func() ([]string, error) {
+ 			return append(slices.Collect(maps.Keys(kwinplace.ReadPlaces(placesPath))), window.worktree), nil
+ 		},
+-	}, nil
++	}
+ }
+ 
+ // recordUnplacedHostWindow records the window in the remembered places of stateDir and settles its entry.
+diff --git a/internal/areaengine/doc.go b/internal/areaengine/doc.go
+index adabf15ea..07c6c13c1 100644
+--- a/internal/areaengine/doc.go
++++ b/internal/areaengine/doc.go
+@@ -18,6 +18,7 @@
+ // creel applies it to a peer that connects to a hub's daemon.
+ //
+ // The package owns the area file's one reader, LoadFile, and its one writer, WriteFile.
++// The area file's window_placement sets how the windows of the area's supervisor are placed, same when it is empty.
+ // It names the area's directories:
+ // the state directory, the supervisor's socket, the token file and the hub's area directory.
+ // A hub is an area hub while its area file exists or a scope of its area holds a process.
+diff --git a/internal/areaengine/file.go b/internal/areaengine/file.go
+index 3ee14ee63..b4999433b 100644
+--- a/internal/areaengine/file.go
++++ b/internal/areaengine/file.go
+@@ -5,14 +5,17 @@ package areaengine
+ 
+ import (
+ 	"bytes"
++	"cmp"
+ 	"errors"
+ 	"fmt"
+ 	"io"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 
+ 	"gopkg.in/yaml.v3"
+ 
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+@@ -27,6 +30,13 @@ const (
+ 	keyShortname = "shortname"
+ )
+ 
++// WindowPlacementKey is the area file's key for how the windows the area's supervisor opens are placed.
++const WindowPlacementKey = "window_placement"
++
++// defaultWindowPlacement places an area's window when the area file names no mode.
++// An area's window has no parent window, so it goes to its remembered home or else to the current desktop.
++const defaultWindowPlacement = beamsetting.WindowPlacementSame
++
+ // Names of the files and directories the area keeps outside the hub.
+ const (
+ 	supervisorSocketName = "supervisor.sock"
+@@ -57,6 +67,14 @@ type File struct {
+ 	Deploy string `yaml:"deploy,omitempty"`
+ 	// DeployBranch is the branch a deploy takes.
+ 	DeployBranch string `yaml:"deploy_branch,omitempty"`
++	// WindowPlacement is how the windows the area's supervisor opens are placed: off, same or next, or empty for same.
++	WindowPlacement string `yaml:"window_placement,omitempty"`
++}
++
++// PlacementMode returns the mode the area's windows are placed with:
++// the file's window_placement, or same when it is empty.
++func (file File) PlacementMode() string {
++	return cmp.Or(file.WindowPlacement, defaultWindowPlacement)
+ }
+ 
+ // pathLists answers each path list of file under its key.
+@@ -77,6 +95,7 @@ func (file File) pathLists() []struct {
+ 
+ // LoadFile reads and validates the area file at path.
+ // It refuses a key File lacks, a path-list entry that is not an absolute clean path, and an empty shortname.
++// It also refuses a window_placement other than off, same or next.
+ // The error names the file and the key; correct the file by hand, or remove it and run `lym area init`.
+ func LoadFile(path string) (File, error) {
+ 	data, err := os.ReadFile(path)
+@@ -95,8 +114,11 @@ func LoadFile(path string) (File, error) {
+ 	return file, nil
+ }
+ 
+-// validate refuses a path that is not absolute and clean, and an empty shortname.
++// validate refuses a path that is not absolute and clean, an empty shortname and an unknown window placement.
+ func (file File) validate() error {
++	if modes := beamsetting.WindowPlacementModes(); file.WindowPlacement != "" && !slices.Contains(modes, file.WindowPlacement) {
++		return fmt.Errorf("key %q holds %q; must be one of %s", WindowPlacementKey, file.WindowPlacement, modes)
++	}
+ 	for _, list := range file.pathLists() {
+ 		for _, entry := range list.paths {
+ 			if err := checkPath(list.key, entry); err != nil {
+diff --git a/internal/areaengine/file_test.go b/internal/areaengine/file_test.go
+index 5ce32436c..d8c2a931e 100644
+--- a/internal/areaengine/file_test.go
++++ b/internal/areaengine/file_test.go
+@@ -24,15 +24,16 @@ func TestFile(t *testing.T) {
+ 		t.Parallel()
+ 		path := filepath.Join(t.TempDir(), "area.yaml")
+ 		want := areaengine.File{
+-			Read:         []string{"/usr", "/opt/go"},
+-			Write:        []string{"/srv/scratch"},
+-			Exec:         []string{"/usr/bin"},
+-			Connect:      []string{"/run/sock"},
+-			Tmux:         "/usr/bin/tmux",
+-			Shortname:    "hub",
+-			Repository:   "github.com/o/r",
+-			Deploy:       "make deploy",
+-			DeployBranch: "main",
++			Read:            []string{"/usr", "/opt/go"},
++			Write:           []string{"/srv/scratch"},
++			Exec:            []string{"/usr/bin"},
++			Connect:         []string{"/run/sock"},
++			Tmux:            "/usr/bin/tmux",
++			Shortname:       "hub",
++			Repository:      "github.com/o/r",
++			Deploy:          "make deploy",
++			DeployBranch:    "main",
++			WindowPlacement: "next",
+ 		}
+ 		if err := areaengine.WriteFile(path, want); err != nil {
+ 			t.Fatalf("WriteFile() error = %v; want nil", err)
+@@ -63,6 +64,7 @@ func TestFile(t *testing.T) {
+ 		{"UncleanWriteEntry", "shortname: hub\nwrite:\n  - /a/../b\n", "/a/../b"},
+ 		{"RelativeTmux", "shortname: hub\ntmux: tmux\n", "tmux"},
+ 		{"NoShortname", "read:\n  - /usr\n", "shortname"},
++		{"UnknownWindowPlacement", "shortname: hub\nwindow_placement: sideways\n", "sideways"},
+ 	}
+ 	for _, tt := range refused {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -78,6 +80,31 @@ func TestFile(t *testing.T) {
+ 		})
+ 	}
+ 
++	placements := []struct {
++		name    string
++		content string
++		want    string
++	}{
++		{"NoWindowPlacementPlacesFromTheSameDesktop", "shortname: hub\n", "same"},
++		{"WindowPlacementOffIsKept", "shortname: hub\nwindow_placement: \"off\"\n", "off"},
++	}
++	for _, tt := range placements {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			path := filepath.Join(t.TempDir(), "area.yaml")
++			if err := os.WriteFile(path, []byte(tt.content), 0o600); err != nil {
++				t.Fatal(err)
++			}
++			file, err := areaengine.LoadFile(path)
++			if err != nil {
++				t.Fatalf("LoadFile() error = %v; want nil", err)
++			}
++			if got := file.PlacementMode(); got != tt.want {
++				t.Errorf("PlacementMode() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++
+ 	t.Run("MissingFile", func(t *testing.T) {
+ 		t.Parallel()
+ 		if _, err := areaengine.LoadFile(filepath.Join(t.TempDir(), "absent.yaml")); err == nil {
