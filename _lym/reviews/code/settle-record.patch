@@ -1,0 +1,450 @@
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index ad753b9de..3c1e11409 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -240,8 +240,12 @@
+ // an undeclared tier; a hub with no `tier0`, naming `gate.tiers.tier0` in full;
+ // a `--filter` after `--` for a command that holds a `--filter` of its own and no `{filter}`;
+ // a `covers` entry naming an undeclared tier; and a guard group whose tier the hub does not declare.
+-// Every such refusal closes with a clause for a session that is not the prime:
++// Every such refusal but the `tier0` one closes with a clause for a session that is not the prime:
+ // it takes none of the steps, reports status: FAILED and leaves them to the orch.
++// A hub with no tier at all meets the `tier0` refusal too.
++// That refusal names the `lym config gate --set` command that declares the tier.
++// It sends a session that is not the prime to its parent, reporting status: FAILED and naming `gate.tiers.tier0`.
++// Such a session runs no test any other way.
+ //
+ // # Inert paths
+ //
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index 6bc85c486..d5313a6ff 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -2234,7 +2234,7 @@ func TestGateTest_RefusalsExitOneRunNothingAndNameTheWayForward(t *testing.T) {
+ 				return func() { f.writeConfig(t, f.defaultConfig) }
+ 			},
+ 			wantError: func(*scenarioHub) []string {
+-				return []string{"declares no tier0", `"lym config gate"`, "reports status: FAILED"}
++				return []string{"declares no tier0", `"lym config gate --set 'tiers.tier0=`, "reports status: FAILED naming gate.tiers.tier0 to its parent"}
+ 			},
+ 		},
+ 		{
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index b749ac210..7dc831f9b 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -115,7 +115,7 @@ func tierName(number int) string {
+ // no config change gives such a hub the guard tests.
+ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun, error) {
+ 	if _, declared := cfg.Tiers[tierName(0)]; !declared {
+-		return nil, configRefusal("the hub declares no tier0, and no call of lym gate test runs a tier until it does; declare %s, the tier every call without --tier, --upto or --gate runs", tierKey(tierName(0)))
++		return nil, noTier0Refusal()
+ 	}
+ 	if len(request.args) > 0 && request.args[len(request.args)-1] == vstestFilterFlag {
+ 		return nil, fmt.Errorf("gate test: the words after \"--\" end in %s with no expression; way forward: give the expression after %s, then re-run the same command", vstestFilterFlag, vstestFilterFlag)
+@@ -361,6 +361,18 @@ func vetStepRun(cfg gateslot.Config, number int, goBinary string, modules []modu
+ 	}, nil
+ }
+ 
++// noTier0Refusal returns the refusal of a call on a hub that declares no tier0, which runs no tier at all.
++// It names the command that declares the tier.
++// A session that is not the prime cannot run that command and has no other sanctioned way to run tests,
++// so the refusal sends it to its parent with the missing key instead.
++func noTier0Refusal() error {
++	key := tierKey(tierName(0))
++	return fmt.Errorf("gate test: the hub declares no tier0, and no call of lym gate test runs a tier until it does, since tier0 is the tier every call without --tier, --upto or --gate runs; "+
++		"way forward: declare %s from the prime with %q, then re-run the same command; "+
++		"a session that is not the prime cannot declare it, so it reports status: FAILED naming %s to its parent and runs no test any other way",
++		key, gateslot.Tier0SetCommand(), key)
++}
++
+ // configRefusal returns a refusal that sends the caller to `lym config gate` and closes with the role clause.
+ func configRefusal(format string, args ...any) error {
+ 	return fmt.Errorf("gate test: %s; way forward: fix it with \"lym config gate\" from the prime%s", fmt.Sprintf(format, args...), roleClause)
+diff --git a/internal/gatecli/tiers_test.go b/internal/gatecli/tiers_test.go
+index 40bd7c901..da0f1e019 100644
+--- a/internal/gatecli/tiers_test.go
++++ b/internal/gatecli/tiers_test.go
+@@ -587,8 +587,9 @@ func TestPlanTierRuns(t *testing.T) {
+ 		{
+ 			name:   "a hub with no tier0",
+ 			mutate: func(cfg *gateslot.Config) { delete(cfg.Tiers, "tier0") },
+-			exact: `gate test: the hub declares no tier0, and no call of lym gate test runs a tier until it does; declare gate.tiers.tier0, the tier every call without --tier, --upto or --gate runs; ` +
+-				`way forward: fix it with "lym config gate" from the prime` + roleClause,
++			exact: `gate test: the hub declares no tier0, and no call of lym gate test runs a tier until it does, since tier0 is the tier every call without --tier, --upto or --gate runs; ` +
++				`way forward: declare gate.tiers.tier0 from the prime with "lym config gate --set 'tiers.tier0={command: ..., all_targets: ..., timeout_min: ..., counter: ...}'", then re-run the same command; ` +
++				`a session that is not the prime cannot declare it, so it reports status: FAILED naming gate.tiers.tier0 to its parent and runs no test any other way`,
+ 		},
+ 		{
+ 			name:    "a covers entry naming an undeclared tier",
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 5a691cb7c..b00128e83 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -1041,7 +1041,7 @@ func TestConfig_TierUse(t *testing.T) {
+ 			{name: "a hub that declares no tier keeps the key with no target", cfg: Config{Gates: cfg.Gates}, key: "darn-write", want: "lym gate test --gate darn-write -- <args>"},
+ 			{name: "a key the config does not hold is refused", cfg: cfg, key: "nope", wantErr: `gates holds no key "nope"`},
+ 			{name: "a key naming an undeclared tier is refused", cfg: cfg, key: "dangling", wantErr: "gates.dangling lists tier3, which the hub does not declare"},
+-			{name: "a hub that declares tiers but no tier0 is refused", cfg: withoutTier0, key: "darn-write", wantErr: `gate config: the hub declares no tier0, so no gate has a tier to run; declare gate.tiers.tier0; fix it with "lym config gate" from the prime` + roleClause},
++			{name: "a hub that declares tiers but no tier0 is refused", cfg: withoutTier0, key: "darn-write", wantErr: "the hub declares tiers but no tier0"},
+ 			{name: "a key of scope card is refused", cfg: cfg, key: "cardkey", wantErr: "gates.cardkey has scope card"},
+ 			{name: "a key whose tier takes no {args} is refused", cfg: cfg, key: "noargs", wantErr: "gates.noargs lists tier2, whose command holds no {args}"},
+ 		}
+@@ -1076,7 +1076,7 @@ func TestConfig_TierUse(t *testing.T) {
+ 			{"a list naming an undeclared tier", twoTier, "dangling", nil, "gates.dangling lists tier2, which the hub does not declare"},
+ 			{"an empty list for any gate", twoTier, "empty", nil, "gates.empty is empty, and every gate verifies at least one tier"},
+ 			{"an empty list for a gate lym reads", Config{Tiers: twoTier.Tiers, Gates: map[string]GateKey{"webster-fix": {Scope: "diff"}}}, "webster-fix", nil, "gates.webster-fix is empty, and every gate verifies at least one tier"},
+-			{"a hub with no tier0", Config{Tiers: map[string]Tier{"tier1": {}}, Gates: twoTier.Gates}, "batch", nil, `gate config: the hub declares no tier0, so no gate has a tier to run; declare gate.tiers.tier0; fix it with "lym config gate" from the prime` + roleClause},
++			{"a hub with no tier0", Config{Tiers: map[string]Tier{"tier1": {}}, Gates: twoTier.Gates}, "batch", nil, "the hub declares tiers but no tier0"},
+ 			{"a hub that declares no tier", Config{Gates: twoTier.Gates}, "batch", nil, ""},
+ 			{"a hub that declares no tier and a gate the config holds no list for", Config{Gates: twoTier.Gates}, "nope", nil, `gates holds no key "nope"`},
+ 		}
+@@ -1112,6 +1112,37 @@ func TestConfig_TierUse(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("RequireTier0", func(t *testing.T) {
++		t.Parallel()
++		refusal := `gate config: the hub declares tiers but no tier0, so no gate and no call of lym gate test has a tier to run; ` +
++			`declare gate.tiers.tier0 with "lym config gate --set 'tiers.tier0={command: ..., all_targets: ..., timeout_min: ..., counter: ...}'"; ` +
++			`fix it with "lym config gate" from the prime` + roleClause
++		tests := []struct {
++			name    string
++			cfg     Config
++			wantErr string
++		}{
++			{name: "a hub that declares tier0 passes", cfg: twoTier},
++			{name: "a hub that declares no tier passes", cfg: Config{Gates: twoTier.Gates}},
++			{name: "a hub that declares tiers but no tier0 is refused", cfg: Config{Tiers: map[string]Tier{"tier1": {}}, Gates: twoTier.Gates}, wantErr: refusal},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				err := tt.cfg.RequireTier0()
++				if tt.wantErr == "" {
++					if err != nil {
++						t.Errorf("RequireTier0() = %v; want nil", err)
++					}
++					return
++				}
++				if err == nil || err.Error() != tt.wantErr {
++					t.Errorf("RequireTier0() = %v; want %q", err, tt.wantErr)
++				}
++			})
++		}
++	})
++
+ 	t.Run("GateCall", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 946549b67..e4fea72e1 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -184,6 +184,8 @@
+ // The template and a hub whose gate keys name an undeclared tier therefore both load.
+ // Config.Gate refuses a key the config does not hold and an empty tier list.
+ // It also refuses a hub that declares tiers but no `tier0`, and a listed tier the hub does not declare.
++// Config.RequireTier0 is that `tier0` refusal alone, naming the `lym config gate --set` command that declares the tier,
++// so a run can refuse such a hub before any agent's test call meets it.
+ // A hub that declares no tier at all gets the key with no tiers and no refusal,
+ // so a fresh hub with no tests yet runs the key's lints and no tier.
+ // Each refusal names `lym config gate`.
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 5ed7cd00d..103cfa73d 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -432,6 +432,21 @@ func (c Config) Tier(number int) (Tier, error) {
+ 	return tier, nil
+ }
+ 
++// RequireTier0 refuses a config that declares tiers but no tier0, naming the command that declares it.
++// Every gate key and every lym gate test call without a tier flag runs tier0, so such a hub runs no test at all.
++// A config that declares no tier passes, since a fresh hub with no tests yet runs its gates with lints alone.
++func (c Config) RequireTier0() error {
++	if _, declared := c.Tiers[tierKey(0)]; declared || len(c.Tiers) == 0 {
++		return nil
++	}
++	return useRefusal("the hub declares tiers but no tier0, so no gate and no call of lym gate test has a tier to run; declare %s with %q", tierKeyName(tierKey(0)), Tier0SetCommand())
++}
++
++// Tier0SetCommand returns the command that declares tier0 whole, its values left for the hub to fill.
++func Tier0SetCommand() string {
++	return "lym config gate --set '" + tiersKey + "." + tierKey(0) + "={command: ..., all_targets: ..., timeout_min: ..., counter: ...}'"
++}
++
+ // Gate returns the named gate key's tiers and scope.
+ // A hub that declares no tier at all gets the key with no tiers.
+ // A fresh hub with no tests yet then runs its gates with the key's lints and no tier.
+@@ -453,8 +468,8 @@ func (c Config) Gate(key string) (GateKey, error) {
+ 	if len(c.Tiers) == 0 {
+ 		return GateKey{Scope: gate.Scope, Lints: slices.Clone(gate.Lints)}, nil
+ 	}
+-	if _, declared := c.Tiers[tierKey(0)]; !declared {
+-		return GateKey{}, useRefusal("the hub declares no tier0, so no gate has a tier to run; declare %s", tierKeyName(tierKey(0)))
++	if err := c.RequireTier0(); err != nil {
++		return GateKey{}, err
+ 	}
+ 	for _, number := range gate.Tiers {
+ 		if _, declared := c.Tiers[tierKey(number)]; !declared {
+diff --git a/internal/loomcli/preflightgate.go b/internal/loomcli/preflightgate.go
+new file mode 100644
+index 000000000..891df180b
+--- /dev/null
++++ b/internal/loomcli/preflightgate.go
+@@ -0,0 +1,30 @@
++// preflightgate.go holds the gate config check every loom run's Preflight row runs before any agent row.
++
++package loomcli
++
++import (
++	"errors"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// preflightGate returns the Preflight check of the gate config under the hub's config dirs, read at each call.
++// It refuses a hub that declares gate tiers but no tier0, on which every agent's lym gate test call is refused,
++// so the run stops before an agent row spends tokens on work it cannot test.
++// A hub that declares no tier passes, since a fresh hub with no tests yet runs its gates with lints alone.
++// An absent gate.yaml passes too: every gate call refuses it with its own way forward.
++// Any other load failure is returned, since every gate call of the run would meet it as well.
++func preflightGate(location *lymcwd.Location) func() error {
++	return func() error {
++		cfg, err := gateslot.LoadConfig(fabricengine.ConfigDirs(location))
++		if errors.Is(err, gateslot.ErrConfigAbsent) {
++			return nil
++		}
++		if err != nil {
++			return err
++		}
++		return cfg.RequireTier0()
++	}
++}
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index 0a756163d..342707777 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -877,8 +877,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		return err
+ 	}
+ 	if holdsDrift {
+-		configDirs := fabricengine.ConfigDirs(location)
+-		preflightDrift = func() error { return driftengine.CheckRetiredPlaceholders(configDirs) }
++		preflightDrift = func() error { return driftengine.CheckRetiredPlaceholders(fabricengine.ConfigDirs(location)) }
+ 	}
+ 
+ 	recordEngine, err := loomrecipe.RecordEngine(c.recipe)
+@@ -967,6 +966,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 	c.env = shedrecipe.Env{
+ 		PreflightBatcher: preflightBatcher,
+ 		PreflightDrift:   preflightDrift,
++		PreflightGate:    preflightGate(location),
+ 		Cwd:              cwd,
+ 		AnchorPath:       anchorPath,
+ 		FullAutonomy: func() bool {
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index 8678ffb0e..51fc4f73d 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/driftengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+@@ -644,6 +645,25 @@ func TestWire_DefaultConfig(t *testing.T) {
+ 		}
+ 	})
+ 
++	// A hub that declares tiers but no tier0 refuses every agent's lym gate test call.
++	// Preflight therefore stops a run on it first.
++	// A hub that declares no tier keeps starting runs.
++	t.Run("Preflight is told the gate check, which refuses tiers without tier0", func(t *testing.T) {
++		if c.env.PreflightGate == nil {
++			t.Fatal("c.env.PreflightGate = nil; want the gate config check")
++		}
++		writeHubGateConfig(t, loc.HubPath, gateslot.ConfigTemplate())
++		if err := c.env.PreflightGate(); err != nil {
++			t.Errorf("c.env.PreflightGate() = %v; want nil over a hub that declares no tier", err)
++		}
++		writeHubGateConfig(t, loc.HubPath, strings.Replace(gateslot.ConfigTemplate(), "tiers: {}", `tiers:
++  tier1: {command: "go test -json {targets} {args}", all_targets: ./..., timeout_min: 60, counter: go-json}`, 1))
++		const want = "the hub declares tiers but no tier0"
++		if err := c.env.PreflightGate(); err == nil || !strings.Contains(err.Error(), want) {
++			t.Errorf("c.env.PreflightGate() = %v; want an error containing %q", err, want)
++		}
++	})
++
+ 	// The fix rows' verify gate reads the command of the key its row names.
+ 	t.Run("the verify gate's told command is read per key", func(t *testing.T) {
+ 		writeHubGateConfig(t, loc.HubPath, gateConfigWithTwoTiers())
+diff --git a/internal/preflightshed/doc.go b/internal/preflightshed/doc.go
+index 61e2d9e1c..a731a15ac 100644
+--- a/internal/preflightshed/doc.go
++++ b/internal/preflightshed/doc.go
+@@ -22,6 +22,8 @@
+ // A stale file in any layer stops the run, and a retired key names the way forward its layer file calls for.
+ // A recipe whose writer row runs a seat table gets a stencils check, which refuses a stencil marker no value fills.
+ // A recipe that holds a Drift-Baseline row gets a drift check, which refuses a command a Drift row would refuse.
++// Every loom recipe gets a gate check, which refuses a hub that declares gate tiers but no `gate.tiers.tier0`.
++// Every agent's `lym gate test` call on such a hub is refused.
+ // A recipe that holds a HardenFix row gets a hardener check, which refuses a campaign that cannot start.
+ // It runs last.
+ // Each reason carries its own way forward.
+diff --git a/internal/preflightshed/preflight.go b/internal/preflightshed/preflight.go
+index 6f6700cd2..9ffcda85b 100644
+--- a/internal/preflightshed/preflight.go
++++ b/internal/preflightshed/preflight.go
+@@ -75,6 +75,9 @@ type Checks struct {
+ 	// Drift loads drift.yaml and refuses a command a run would be refused at a Drift row.
+ 	// A failure makes the row stuck, with the drift reason and the way forward its error carries.
+ 	Drift func() error
++	// Gate loads the gate config and refuses a hub on which no agent's test call can run a tier.
++	// A failure makes the row stuck, with the gate reason and the way forward its error carries.
++	Gate func() error
+ 	// Harden checks a hardener campaign: its packages, the hub's live gate keys and its reviewer list.
+ 	// A failure makes the row stuck, with the campaign reason and the way forward its error carries.
+ 	Harden func() error
+@@ -112,6 +115,10 @@ const stencilsReasonPrefix = "seat stencils check failed: "
+ // the error text, which carries its own way forward, follows.
+ const driftReasonPrefix = "drift config check failed: "
+ 
++// gateReasonPrefix leads the stuck reason of a failed gate config check;
++// the error text, which carries its own way forward, follows.
++const gateReasonPrefix = "gate config check failed: "
++
+ // hardenReasonPrefix leads the stuck reason of a failed hardener check;
+ // the error text, which carries its own way forward, follows.
+ const hardenReasonPrefix = "hardener campaign check failed: "
+@@ -121,7 +128,7 @@ const hardenReasonPrefix = "hardener campaign check failed: "
+ // The checks run after the hub reconcile and before preflight.Check,
+ // so a failure stops the run before any agent spends tokens.
+ // They catch a broken batcher.yaml and a stencil the running binary cannot fill.
+-// They also catch a drift command that a Drift row would refuse.
++// They also catch a drift command that a Drift row would refuse, and a gate config no agent's test call can run.
+ //
+ // name is told rather than hardcoded, because other products name this row independently.
+ // The name is used only as a log field and in error text, never compared, parsed, or used for control flow.
+@@ -167,6 +174,13 @@ func (p *preflightProducer) driftFailure(ctx context.Context) (string, error) {
+ 	return p.prefixedFailure(ctx, p.checks.Drift, driftReasonPrefix)
+ }
+ 
++// gateFailure runs the told gate config check and returns the stuck reason for its failure.
++// It returns "" when the check passed or none is told.
++// A cancelled context wins over the failure and comes back as the error.
++func (p *preflightProducer) gateFailure(ctx context.Context) (string, error) {
++	return p.prefixedFailure(ctx, p.checks.Gate, gateReasonPrefix)
++}
++
+ // hardenFailure runs the told hardener check and returns the stuck reason for its failure.
+ // It returns "" when the check passed or none is told.
+ // A cancelled context wins over the failure and comes back as the error.
+@@ -227,7 +241,7 @@ func (p *preflightProducer) Call(ctx context.Context) (shedengine.Outcome, shede
+ 		return "", shedengine.OutputPointer{}, cerr
+ 	}
+ 
+-	for _, check := range []func(context.Context) (string, error){p.batcherFailure, p.stencilsFailure, p.driftFailure, p.hardenFailure} {
++	for _, check := range []func(context.Context) (string, error){p.batcherFailure, p.stencilsFailure, p.driftFailure, p.gateFailure, p.hardenFailure} {
+ 		reason, err := check(ctx)
+ 		if err != nil {
+ 			return "", shedengine.OutputPointer{}, err
+diff --git a/internal/preflightshed/preflight_test.go b/internal/preflightshed/preflight_test.go
+index 1d8893569..b0d374562 100644
+--- a/internal/preflightshed/preflight_test.go
++++ b/internal/preflightshed/preflight_test.go
+@@ -206,11 +206,12 @@ func TestPreflight_HardenCheck(t *testing.T) {
+ 	}
+ }
+ 
+-// TestPreflight_StencilsCheck covers the optional stencils and drift checks of NewPreflightWithChecks.
++// TestPreflight_StencilsCheck covers the optional stencils, drift and gate checks of NewPreflightWithChecks.
+ // It runs over a temporary cwd that is not a repository.
+ // A failing check is Stuck with its reason followed by the error's own text.
+ // It is logged with the row's name and the error.
+ // A failing batcher check runs first and wins over a failing stencils check, which wins over a failing drift check.
++// A failing drift check wins over a failing gate check.
+ // A check that cancels the context before failing yields the cancellation error and no verdict.
+ // A passing check never yields the stencils reason.
+ // The test does not call t.Parallel: logcapture.Capture redirects the process-global logger output.
+@@ -219,6 +220,7 @@ func TestPreflight_StencilsCheck(t *testing.T) {
+ 	stencilsErr := errors.New("stencil darn-template-write has marker(s) subagent_model that no value fills")
+ 	batcherErr := errors.New("unknown batchifier bogus")
+ 	driftErr := errors.New("drift: the drift capture command holds {skip_file}")
++	gateErr := errors.New("gate config: the hub declares tiers but no tier0")
+ 	failWith := func(err error) func() error { return func() error { return err } }
+ 
+ 	tests := []struct {
+@@ -250,6 +252,20 @@ func TestPreflight_StencilsCheck(t *testing.T) {
+ 			failure:    driftErr,
+ 			wantReason: driftReasonPrefix + driftErr.Error(),
+ 		},
++		{
++			name:       "FailingGateCheckIsStuckWithTheGateReason",
++			checks:     func(context.CancelFunc) Checks { return Checks{Gate: failWith(gateErr)} },
++			failure:    gateErr,
++			wantReason: gateReasonPrefix + gateErr.Error(),
++		},
++		{
++			name: "FailingDriftCheckWinsOverTheGateCheck",
++			checks: func(context.CancelFunc) Checks {
++				return Checks{Drift: failWith(driftErr), Gate: failWith(gateErr)}
++			},
++			failure:    driftErr,
++			wantReason: driftReasonPrefix + driftErr.Error(),
++		},
+ 		{
+ 			name: "FailingStencilsCheckWinsOverTheDriftCheck",
+ 			checks: func(context.CancelFunc) Checks {
+diff --git a/internal/shedrecipe/entries_simple.go b/internal/shedrecipe/entries_simple.go
+index 72b0dfe26..5e187590a 100644
+--- a/internal/shedrecipe/entries_simple.go
++++ b/internal/shedrecipe/entries_simple.go
+@@ -16,7 +16,7 @@ import (
+ 
+ // preflightEntry is the Constructor for the "Preflight" registry row.
+ // It validates Env.Cwd and returns preflightshed.NewPreflightWithChecks(name, env.Cwd, checks);
+-// its checks are env.PreflightBatcher, env.PreflightStencils, env.PreflightDrift and env.PreflightHarden.
++// its checks are the Env fields named Preflight<check>, one per field of preflightshed.Checks.
+ func preflightEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer, error) {
+ 	if err := configRejectUnknown(cfg); err != nil {
+ 		return nil, err
+@@ -24,7 +24,8 @@ func preflightEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProduc
+ 	if err := requireAbsRoot("Preflight", "Cwd", env.Cwd); err != nil {
+ 		return nil, err
+ 	}
+-	return preflightshed.NewPreflightWithChecks(row.Name, env.Cwd, preflightshed.Checks{Batcher: env.PreflightBatcher, Stencils: env.PreflightStencils, Drift: env.PreflightDrift, Harden: env.PreflightHarden}), nil
++	checks := preflightshed.Checks{Batcher: env.PreflightBatcher, Stencils: env.PreflightStencils, Drift: env.PreflightDrift, Gate: env.PreflightGate, Harden: env.PreflightHarden}
++	return preflightshed.NewPreflightWithChecks(row.Name, env.Cwd, checks), nil
+ }
+ 
+ // landingRowDeps returns a copy of env.Landing whose GateKey is the key the row's optional "gate_key" string names.
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index e79c2fb3d..0c823c2d2 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -86,6 +86,8 @@ type Env struct {
+ 	PreflightStencils func() error
+ 	// PreflightDrift is the drift config check Preflight runs, set for a recipe with a Drift-Baseline row; nil otherwise.
+ 	PreflightDrift func() error
++	// PreflightGate is the gate config check Preflight runs, which refuses a hub declaring tiers but no tier0; nil runs none.
++	PreflightGate func() error
+ 	// PreflightHarden is the hardener campaign check Preflight runs, set for a recipe with a HardenFix row; nil otherwise.
+ 	PreflightHarden func() error
+ 	// AnchorPath is the told anchor path, read by Webster, Bouncer and the gate resolver's "plan" gate.
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 853501362..10fd7866b 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -74,6 +74,7 @@ var nilLegal = map[string]bool{
+ 	"PreflightBatcher":             true,
+ 	"PreflightStencils":            true,
+ 	"PreflightDrift":               true,
++	"PreflightGate":                true,
+ 	"PreflightHarden":              true,
+ 	"Pawl.Watch":                   true,
+ 	"Sampler.Watch":                true,
