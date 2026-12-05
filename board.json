@@ -501,7 +501,8 @@
       "brief": "jacquard is heavy to type; arras is retired and free",
       "body": "## Seen (operator, 2026-12-05)\n\nThe recipe name `jacquard` is heavy to type, in chat, on the board and in verbs.\nThe name `arras` is free: that recipe is retired.\n\n## Idea\n\nRename the `jacquard` recipe to `arras`: the recipe name, its config keys such as `jacquard.implementer`,\nits code identifiers, files, specs, docs, the heddle glossary and the nickname \"jacq\".\nFind first whether anything still reads `arras` for the retired recipe, such as old run records or config,\nand how a stored `recipe: jacquard` on a board entry carries over.\n\nAs board-policy says, the rename runs as a task of its own: mechanical, by script, nothing else in it,\nand alone, with no other run in flight.\n",
       "created": "2026-12-05T18:21:32Z",
-      "revised": "2026-12-05T18:21:32Z"
+      "revised": "2026-12-05T18:21:32Z",
+      "triage_skip": "operator 2026-12-05: the rename runs alone with no run in flight, and its direction (jacquard to arras) waits for the operator to confirm and pick the time"
     },
     {
       "id": 2378,
@@ -597,7 +598,8 @@
       "brief": "one defining clause per term, rarely used terms out, about half the size",
       "body": "## Seen (operator, 2026-12-05)\n\nThe glossary, `internal/heddleengine/glossary.md`, has grown long, and the shipped heddle entry `lym-glossary` puts all of it into every orch prompt.\nSeveral lines run to three or four clauses, such as parked run, full autonomy and halts,\nand some terms rarely come up in the orch's talk with the operator, such as pusher, support log and triage cadence.\n\n## Idea\n\nShorten every line to its one defining clause and its banned words, leaving the details to the docs that own them.\nKeep the glossary to the terms an agent and the operator use; move the rest to the reference docs.\nAim at about half its present size, keeping the rule that a used word a line rules out is named.\n",
       "created": "2026-12-05T19:07:27Z",
-      "revised": "2026-12-05T19:07:27Z"
+      "revised": "2026-12-05T19:07:27Z",
+      "triage_skip": "operator 2026-12-05: asked whether to see the list of terms to drop before release"
     }
   ],
   "prime_owner": "neve",
