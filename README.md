@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 19:33 UTC; every age below is as of then.
+Rendered 2026-12-05 19:34 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,23 +30,23 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan** | [`language-table-plan`](design-language-table-plan.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 5h<br>5h | parsers, loom, webster, stencil, docs, quarry |
+| T27 | **Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan** | [`language-table-plan`](design-language-table-plan.md) | darn · solid | halted · Code-Bouncer | neve | `B [2]` | 5h<br>5h | parsers, loom, webster, stencil, docs, quarry |
 
 ### Draft (5)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | jacquard · lean | T27<br>E3 |  |  | 7h<br>9m | gate |
+| T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | jacquard · lean | T27<br>E3 |  |  | 7h<br>10m | gate |
 | T18 | `draft` **The python farm toolchain, and a local run for any worktree toolchain the farm does not hold** | [`python-farm-toolchain`](design-python-farm-toolchain.md)<br>[Sketch](decision-python-farm-toolchain.md) | jacquard · lean | T17<br>T15<br>T4 |  |  | 7h<br>1h | farm, gate |
 | T19 | `draft` **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | jacquard · lean | T18 |  |  | 7h<br>1h | farm, gate, docs |
 | T20 | `draft` **docs/python-hub.md and the python lines of docs/gate-farm.md** | [`python-hub-docs`](design-python-hub-docs.md)<br>[Sketch](decision-python-hub-docs.md) | darn · docs | T19 |  |  | 7h<br>1h | docs |
-| T21 | `draft` **Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope** | [`python-plan-glyphs`](design-python-plan-glyphs.md)<br>[Sketch](decision-python-plan-glyphs.md) | jacquard · lean | T20<br>T27<br>T9 |  |  | 7h<br>18m | quarry, parsers, loom, webster, gate |
+| T21 | `draft` **Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope** | [`python-plan-glyphs`](design-python-plan-glyphs.md)<br>[Sketch](decision-python-plan-glyphs.md) | jacquard · lean | T20<br>T27<br>T9 |  |  | 7h<br>19m | quarry, parsers, loom, webster, gate |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Sweep the Go literals left outside the language table**<br>• webster, weaver, gatecli, failuretrace and testcover still assume go.mod | [`language-literal-sweep`](design-language-literal-sweep.md) | T27 |  | 9m<br>9m | gate, webster, weaver, friction |
+| E3 |  | **Sweep the Go literals left outside the language table**<br>• webster, weaver, gatecli, failuretrace and testcover still assume go.mod | [`language-literal-sweep`](design-language-literal-sweep.md) | T27 |  | 10m<br>10m | gate, webster, weaver, friction |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (1)
 
@@ -66,26 +66,26 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **One per-hub switch, area.enabled, chooses area or no area**<br>• off by default now, on once the area is ready | [`area-enabled-switch`](design-area-enabled-switch.md) | darn · light | starting · Worktree-Create | neve |  | 0m<br>0m | config, reed, cwd |
+| T12 | **One per-hub switch, area.enabled, chooses area or no area**<br>• off by default now, on once the area is ready | [`area-enabled-switch`](design-area-enabled-switch.md) | darn · light | Darn-Write | neve | `B [2]` | 1m<br>1m | config, reed, cwd |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Each session reads and writes only the folders its role needs** | [`area-session-folders`](design-area-session-folders.md) | darn · solid | T12 |  |  | 2h<br>0m | cwd, shuttle |
+| T5 | **Each session reads and writes only the folders its role needs** | [`area-session-folders`](design-area-session-folders.md) | darn · solid | T12 |  |  | 2h<br>1m | cwd, shuttle |
 
 ### Layer B (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Hooks log every web search and fetch with its session and run** | [`area-web-hook-log`](design-area-web-hook-log.md) | darn · light | T5 |  |  | 2h<br>0m | shuttle, claude |
-| T11 | **An area states its inside folders and outside reach in one plain contract** | [`area-contract-show`](design-area-contract-show.md) | darn · light | T5<br>T12 |  |  | 2h<br>0m | cwd, docs |
+| T10 | **Hooks log every web search and fetch with its session and run** | [`area-web-hook-log`](design-area-web-hook-log.md) | darn · light | T5 |  |  | 2h<br>1m | shuttle, claude |
+| T11 | **An area states its inside folders and outside reach in one plain contract** | [`area-contract-show`](design-area-contract-show.md) | darn · light | T5<br>T12 |  |  | 2h<br>1m | cwd, docs |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) | darn · light | T7 |  |  | 9h<br>0m | slack, creel, orch, dobby |
+| T8 | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) | darn · light | T7 |  |  | 9h<br>1m | slack, creel, orch, dobby |
 
 ## [P0 Root: entries under no project](project-root.md) (10)
 
@@ -95,8 +95,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **The orch sets and lifts parked on the operator's word**<br>• the board refuses the orch a park the operator asked for, which defeats parked | [`orch-can-park`](design-orch-can-park.md) | darn · light | Code-Bouncer | neve | `B [2]` | 5m<br>5m | board, orch |
-| T9 | **Remove the retired arras recipe from the whole repository**<br>• arras is retired yet still in use, hidden; remove it before jacquard takes its name | [`arras-remove`](design-arras-remove.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 18m<br>18m | shed, loom, board, profiles, config, docs |
+| T2 | **The orch sets and lifts parked on the operator's word**<br>• the board refuses the orch a park the operator asked for, which defeats parked | [`orch-can-park`](design-orch-can-park.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 6m<br>6m | board, orch |
+| T9 | **Remove the retired arras recipe from the whole repository**<br>• arras is retired yet still in use, hidden; remove it before jacquard takes its name | [`arras-remove`](design-arras-remove.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 19m<br>19m | shed, loom, board, profiles, config, docs |
 | T15 | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) | darn · solid | Darn-Write | neve | `B [2]` | 4h<br>2h | farm, gate |
 
 ### Layer A (3)
@@ -123,5 +123,5 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) | T9 |  | 1h<br>18m | shed, loom, config, heddle, docs |
+| E1 |  | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) | T9 |  | 1h<br>19m | shed, loom, config, heddle, docs |
 | E2 |  | **Raddle-Write gets one review seat, as Describe has**<br>• raddle alone is not good enough; tune it with one review seat, not a perch | [`raddle-review-seat`](design-raddle-review-seat.md) | T9 |  | 13m<br>13m | loom, shed, burler |
