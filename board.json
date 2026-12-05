@@ -730,45 +730,26 @@
     },
     {
       "id": 2369,
-      "handle": "F3",
-      "slug": "area-contract-show",
-      "title": "An area states its inside folders and outside reach in one plain contract",
-      "kind": "note",
+      "handle": "T1",
+      "slug": "area-access-design",
+      "title": "Design the area's access in full: folders, network, the web per role, and one plain contract",
+      "kind": "task",
       "labels": [
         "feature",
         "cwd",
+        "shuttle",
         "docs"
       ],
       "issues": [],
-      "depends_on": [
-        "closed-area"
-      ],
+      "recipe": "motif",
+      "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (operator, 2026-12-05)\n\nTo pitch the closed area to people outside lym, its interface must be extremely clear:\nwhat a lym process can do inside, a given set of folders,\nand, strictly but plainly, what it can reach outside.\nToday that contract is spread over the `closed-area` decision record's D1 to D17 and the area's ruleset file.\n\n## Idea\n\nOne contract, kept in one place and printed by one verb such as `lym area show`, lists for a hub and for one session:\n\n- **Inside:** each folder the process may read, and each it may write.\n- **Outside:** each host exit by name, each socket it may connect to, and the network, stated as open.\n\nThe same list is what the area enforces, read from the ruleset itself and never written by hand beside it,\nand a doc page states it for a reader who has never used lym.\n",
+      "body": "## Aim (operator, 2026-12-05)\n\nGet the area's access under real control, thought through in full before anything is built,\nso the work does not turn into many tasks that rewrite each other.\nThe area is to be pitched to people outside lym, so its interface must be extremely clear:\nwhat a lym process may do inside, a given set of folders,\nand, strictly but plainly, what it can reach outside.\nlym keeps running with and without an area.\n\n## What the design settles\n\nThe Discussion settles all of these together, on the `closed-area` record (P7) and the Landlock trial reports under `docs/research/platform/`:\n\n- **Folders.** In time every session runs in Landlock, and an agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.\n  The record has one domain per hub, so an agent can read every worktree of its hub; the design says whether and how a session is narrowed below that.\n- **Network, the exit.** No site is blocked by default, since research needs the web.\n  Preferred: an area process connects only to the port of one local proxy outside the area, through Landlock's TCP port rules,\n  and the area's seccomp filter refuses UDP and raw sockets, so DNS and other traffic outside TCP stays shut.\n  The proxy logs the host of every connection and adds only milliseconds.\n  An operator strict about network access narrows the proxy in config to a list of sites, such as GitHub, Wikipedia and the Linux docs.\n  The gap a port rule leaves is any other host that listens on the same port.\n  The design also settles Claude's own API, and whether the host alone is enough with HTTPS, without opening the TLS.\n- **Network, the log.** Tool hooks log each WebSearch query and each WebFetch URL with its session and run, at no cost in tokens;\n  Claude's WebSearch runs on Anthropic's side, where no proxy here sees it.\n  Hooks are a log, never a barrier, since an agent can reach the web through the shell.\n- **Who may use the web.** Which roles get WebSearch and WebFetch at all, and the proxy enforcing the same.\n  Options put to the operator: research runs, Discussion and the orch get the web and every other role none;\n  or only research runs; or every role, logged.\n- **Helpers.** Modules for a kind of access, such as the prowler plugin's skills, stay helpers an agent may use, never the only way out:\n  a gateway agents must call as tools of their own would cost tokens and time on every lookup.\n- **The contract.** One contract, printed by one verb such as `lym area show`, lists for a hub and for one session\n  each folder it may read and write, each host exit by name, each socket, and the network's proxy and site list.\n  It is read from the ruleset the area enforces, never written by hand beside it,\n  and a doc page states it for a reader who has never used lym.\n",
       "created": "2026-12-05T16:38:45Z",
-      "revised": "2026-12-05T16:38:45Z"
-    },
-    {
-      "id": 2370,
-      "handle": "F4",
-      "slug": "area-net-gateway",
-      "title": "An area logs and steers the web through hooks and one local proxy, never through tools of its own",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "creel",
-        "cwd"
-      ],
-      "issues": [],
-      "depends_on": [
-        "closed-area"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-12-05)\n\nBlocking an area's network by site is too strict: much of what research needs sits where nobody knows in advance.\nThe closed area's design leaves TCP and UDP open (D16), so nothing records what an agent reached.\nA gateway agents must call as tools of its own would cost tokens and time on every lookup, so the agents keep their usual tools.\n\n## Idea\n\nThe agents keep their usual tools, and lym sees and steers the traffic in two cheap layers:\n\n- **The log, from hooks.** A tool hook already sees each WebSearch query and each WebFetch URL before it runs,\n  and lym logs them with the session and run, at no cost in tokens.\n  Claude's WebSearch runs on Anthropic's side, so no proxy on this machine would see it; the hook does.\n- **The exit, a proxy.** An area process has no network of its own but one local proxy outside the area,\n  which logs the host of every connection, git, package downloads and shell `curl` alike, and adds only milliseconds.\n  It blocks no site by default.\n  An operator strict about network access can narrow it in config to a list of sites, such as GitHub, Wikipedia and the Linux docs;\n  the proxy then refuses and logs every other connection, and the area contract names that list.\n\nModules for a kind of access, such as the prowler plugin's skills for GitHub and Reddit, stay helpers an agent may use, never the only way out.\n\nQuestions the design answers:\n\n- Claude's own API: through the proxy or as a fixed exit.\n- HTTPS shows the proxy only the host, not the path: whether that is enough beside the hooks' log, without opening the TLS.\n- How the area keeps every other connection out.\n  Preferred, with no network namespace: Landlock's TCP rules, which filter by port and not by address,\n  let an area process connect to the proxy's port alone,\n  and the area's seccomp filter refuses UDP and raw sockets, so DNS and other traffic outside TCP stays shut.\n  The gap left is any other host that listens on that same port.\n- How the log is read and kept, beside the event record.\n",
-      "created": "2026-12-05T16:40:52Z",
-      "revised": "2026-12-05T16:42:18Z"
+      "revised": "2026-12-05T16:44:00Z",
+      "released": "2026-12-05T16:44:01Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
