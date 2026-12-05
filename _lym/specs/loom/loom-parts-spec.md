@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=b42962a59c5d48485a1172a8e225f65269f111f478ed68e0f7190e404223779c build=aabc7b09d7173bd1a2891e87b60619d1a1f67149 time=2026-12-02T20:39:22Z -->
+<!-- lym-stencil: sha256=f31a16c796d543ba364ecfd9f38324b3902352e36324be836eb35910e4b579c1 build=92a35f33aeae249de04434bdb9407a8a99f1601c time=2026-12-05T21:09:27Z -->
 
 # Loom parts-spec — the task split into parts
 
@@ -89,7 +89,7 @@ Each finding names the part, or the shared spot's path, and ends in its way forw
 | `parts-missing` | the parts file does not exist | write it |
 | `parts-malformed` | `Parse` refuses the file | correct the line the error names |
 | `parts-none` | the file holds no part | write at least one part, a single part covering the whole task when it does not split |
-| `parts-over-max` | more parts than `jacquard.parts.max` | merge parts until at most the maximum remain |
+| `parts-over-max` | more parts than `arras.parts.max` | merge parts until at most the maximum remain |
 | `part-name-invalid` | a name `seatengine.ValidateSeatName` refuses | rename the part to a lower-case name that starts with a letter |
 | `part-name-repeated` | a name an earlier part holds | rename one of them |
 | `part-name-archive` | a name beginning with `archive-`, whose directory the preparations would skip as an earlier archive | rename the part |
