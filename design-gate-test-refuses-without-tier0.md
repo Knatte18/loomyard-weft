@@ -2,8 +2,6 @@
 
 `gate-test-refuses-without-tier0` · Task · bug, gate, burler
 
-Depends on: [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md)
-
 Imported from [issue #395](https://github.com/Knatte18/loomyard/issues/395) and [issue #398](https://github.com/Knatte18/loomyard/issues/398).
 
 ## Seen

@@ -255,7 +255,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "gate-target-list-read-cost",
         "farm-build-store-timing",
         "farm-rerun-void-skips-build"
       ],
@@ -279,7 +278,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "gate-target-list-read-cost",
         "farm-build-store-timing",
         "farm-rerun-void-skips-build",
         "areacli-testarea-landing-flake"
@@ -290,27 +288,6 @@
       "created": "2026-12-05T11:34:20Z",
       "revised": "2026-12-05T13:13:53Z",
       "released": "2026-12-05T13:07:53Z",
-      "profile": "light"
-    },
-    {
-      "id": 2319,
-      "handle": "T2",
-      "slug": "gate-target-list-read-cost",
-      "title": "Reading a long gate target list still costs the second symptom of issue #394",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (board tidy 20261205T111428Z)\n\n`card-gate-tier0-only` (`baec05fb5`) closed issue #394, but the issue's second symptom, the cost of reading a long target list, is not addressed.\n\n## Idea\n\nCut what an agent reads when a gate run names a long list of targets, such as a summary line per package instead of every target.",
-      "status": "done",
-      "created": "2026-12-05T11:34:21Z",
-      "revised": "2026-12-05T13:13:49Z",
-      "released": "2026-12-05T11:59:00Z",
       "profile": "light"
     },
     {
@@ -325,13 +302,11 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "gate-target-list-read-cost"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T111428Z)\n\n`farm-shared-build-store` (`3bef79e21`) landed without the before and after farm timing its record's added entry asked for, and without a check that the cache trim leaves linked caches alone.\n\n## Idea\n\nTime one tier2 run of one package set on septim at the commit before `3bef79e21` and at `3bef79e21`, two repeats each, from `_bolt/.lym/gate/runs/*.json` (host, placement, wall_seconds), and check once that the trim leaves a linked cache in place.\nCap: one input, one farm host, two commits, two repeats each.",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-05T11:34:22Z",
       "revised": "2026-12-05T13:13:49Z",
       "released": "2026-12-05T11:59:01Z",
@@ -415,7 +390,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "gate-target-list-read-cost",
         "farm-build-store-timing"
       ],
       "isolated": false,
@@ -672,9 +646,7 @@
         395,
         398
       ],
-      "depends_on": [
-        "gate-target-list-read-cost"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #395](https://github.com/Knatte18/loomyard/issues/395) and [issue #398](https://github.com/Knatte18/loomyard/issues/398).\n\n## Seen\n\nTwo agents in one task (a write step and code-review round 1 fixes) could not run any test through `lym gate test`.\nEach call, including `lym gate test --gate darn-write ./internal/engine -- -run TestPython`, answered that the hub declares no tier (`gate.tiers.tier0`) and ran no test.\nRaw `go test` is refused in these sessions, so the only remaining check was `go vet`.\nThe change landed with its tests compiled but never run, and no changed test was red-checked.\nProvenance: task py-extract; notes Darn-Write.md, burler-code-r1.md.\n\nA burler code-round-1 fix agent hit the same refusal on every tier.\nIt could neither run a trial of candidate heads against tree-sitter-python nor red-check anything,\nand its instructions give no route for an experiment when the gate is unavailable.\nProvenance: task py-enclose-name, note burler-code-r1.md.\n\n## Idea\n\nValidate at run start that the hub declares the tiers the gate needs, and fail early with a clear message naming the config key,\ninstead of failing at each agent's first test call.\nWhere a run still meets the refusal, it names the config key to add and the way forward for an agent that cannot edit hub config.\n",
@@ -808,7 +780,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "gate-target-list-read-cost",
         "pytest-counter",
         "gate-test-refuses-without-tier0",
         "gateslot-kwinplace-landing-flake"
@@ -892,7 +863,7 @@
       "isolated": false,
       "brief": "",
       "body": "Two findings of the Landlock trials (`docs/research/platform/landlock-trials-2026-12.md`) about what the area's process carries in and what its tools try to reach.\n\n## Open descriptors keep their rights (trial 7)\n\nA descriptor opened for write before `landlock_restrict_self` keeps its rights: a new open gets `EACCES`, but a write and a truncate through the old descriptor succeed.\nThe closed area's design does not state that nothing opened before the restriction carries rights into the area.\n\nBefore the area's process restricts itself, close or mark close-on-exec every descriptor it does not mean to pass into the area, and state the rule in the design.\nA test opens a writable file outside the allow list before the area starts and checks that no process in the area can write through it.\n\n## Go telemetry is denied inside the area (trial 4)\n\nUnder the area's allow list, `go version`, `go env` and `go build` succeed with the baseline's output, but `openat ~/.config/go/telemetry/local/weekends` is denied; Go goes on without it.\n\nSet `GOTELEMETRY=off` in the area's environment so Go makes no denied access, rather than leaving a denied open in every Go call.\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-05T11:27:44Z",
       "revised": "2026-12-05T14:30:46Z",
       "released": "2026-12-05T14:30:52Z",
