@@ -1,0 +1,27 @@
+## Goal
+
+```markdown
+## Seen (board tidy, 2026-12-05)
+
+`gatecli-farm-shared-toolchain` (`d300ca2e2`) landed a shared toolchain parent only.
+The shared build store its goal asked for is not built: its Code-Review left the finding `shared-build-store-not-built` open,
+and the run took no timing before and after.
+`lym report landed --slug gatecli-farm-shared-toolchain --extract` prints its record and landing summary.
+
+## Idea
+
+Build the shared build store on the farm, so farm tier runs of different tasks reuse one another's build output,
+and record the before and after time of one farm tier run beside it.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
