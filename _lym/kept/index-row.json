@@ -1,0 +1,17 @@
+{
+  "slug": "full-digest-skip",
+  "handle": "T5",
+  "title": "A rendered digest.md of important events, report counts of wakes and slow settles, and a skip flag on notes",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0aed03fdf0d92dcaf4b55564425daeba5a0f28fb",
+  "landing_time": "2026-12-05T13:08:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
