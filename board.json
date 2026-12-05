@@ -341,7 +341,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T111428Z)\n\n`card-gate-tier0-only` (`baec05fb5`) closed issue #394, but the issue's second symptom, the cost of reading a long target list, is not addressed.\n\n## Idea\n\nCut what an agent reads when a gate run names a long list of targets, such as a summary line per package instead of every target.",
-      "status": "running · Record-Write",
+      "status": "running · Darn-Write",
       "created": "2026-12-05T11:34:21Z",
       "revised": "2026-12-05T13:13:49Z",
       "released": "2026-12-05T11:59:00Z",

@@ -1,6 +1,6 @@
 # Reading a long gate target list still costs the second symptom of issue #394
 
-`gate-target-list-read-cost` · Task · enhancement, gate · running · Record-Write
+`gate-target-list-read-cost` · Task · enhancement, gate · running · Darn-Write
 
 ## Seen (board tidy 20261205T111428Z)
 
