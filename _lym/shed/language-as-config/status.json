@@ -1,12 +1,11 @@
 {
-  "current_producer": "Discussion-Bouncer",
+  "current_producer": "Discussion-Burler-Review",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Bouncer",
-    "last": "Discussion-Bouncer → awaiting",
+    "now": "Discussion-Burler-Review",
+    "last": "Discussion-Bouncer → bounced to Discussion-Burler-Review",
     "wait": ""
   },
   "history": [
@@ -110,6 +109,15 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/language-as-config/_lym/reviews/discussion/round-1-bouncer-ledger.md",
       "at": "2026-12-05T13:39:57Z",
       "started_at": "2026-12-05T13:39:57Z",
+      "by": "shed"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/language-as-config/_lym/reviews/discussion/round-1-bouncer-ledger.md",
+      "at": "2026-12-05T13:41:21Z",
+      "started_at": "2026-12-05T13:41:21Z",
+      "routed_to": "Discussion-Burler-Review",
       "by": "shed"
     }
   ],
