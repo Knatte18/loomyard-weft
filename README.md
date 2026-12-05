@@ -71,7 +71,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Farm: budget re-runs without a lease, and slot changes on a running server** | [`budget-finding-farm-draining`](design-budget-finding-farm-draining.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 55m<br>29m | farm, gate |
 | T2 | **Full autonomy stops too often: concrete rules for what full settles** | [`full-autonomy-real-rules`](design-full-autonomy-real-rules.md)<br>[Sketch](decision-full-autonomy-real-rules.md) | raddle | Raddle-Write | neve | `B [2]` | 57m<br>8m | arbiter, loom, orch, heddle |
-| T3 | **An old-layout hub gets a wrong way forward, and clone --reset refuses rewritten tags** | [`old-layout-hub-way-forward`](design-old-layout-hub-way-forward.md) | darn · solid | Drift-Recheck | neve | `B [2]` | 1h<br>1h | config, fabric |
+| T3 | **An old-layout hub gets a wrong way forward, and clone --reset refuses rewritten tags** | [`old-layout-hub-way-forward`](design-old-layout-hub-way-forward.md) | darn · solid | Describe | neve | `B [2]` | 1h<br>1h | config, fabric |
 
 ### Layer A (1)
 
