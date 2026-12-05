@@ -318,7 +318,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy, 2026-12-05)\n\n`gatecli-farm-shared-toolchain` (`d300ca2e2`) landed a shared toolchain parent only.\nThe shared build store its goal asked for is not built: its Code-Review left the finding `shared-build-store-not-built` open,\nand the run took no timing before and after.\n`lym report landed --slug gatecli-farm-shared-toolchain --extract` prints its record and landing summary.\n\n## Idea\n\nBuild the shared build store on the farm, so farm tier runs of different tasks reuse one another's build output,\nand record the before and after time of one farm tier run beside it.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-05T10:26:13Z",
       "revised": "2026-12-05T10:27:21Z",
       "released": "2026-12-05T10:27:23Z",
