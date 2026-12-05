@@ -272,7 +272,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy, 2026-12-05)\n\n`gatecli-farm-shared-toolchain` (`d300ca2e2`) landed a shared toolchain parent only.\nThe shared build store its goal asked for is not built: its Code-Review left the finding `shared-build-store-not-built` open,\nand the run took no timing before and after.\n`lym report landed --slug gatecli-farm-shared-toolchain --extract` prints its record and landing summary.\n\n## Idea\n\nBuild the shared build store on the farm, so farm tier runs of different tasks reuse one another's build output,\nand record the before and after time of one farm tier run beside it.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-05T10:26:13Z",
       "revised": "2026-12-05T10:27:21Z",
       "released": "2026-12-05T10:27:23Z",
@@ -294,7 +294,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy, 2026-12-05)\n\n`landing-batch-misses-waiter` (`6c5160b93`) let a run with a verified fixer change lead a landing batch.\nThe incident's cause is not confirmed, and the parent lock's grant order is unchanged:\na waiter queued first got the lock second.\n`lym report landed --slug landing-batch-misses-waiter --extract` prints its record and landing summary.\n\n## Idea\n\nGrant the parent lock in queue order, so the first waiter gets it first, with a test that queues two waiters and shows the order.\nConfirm the incident's cause from its logs before the fix, and name it in the change.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-05T10:26:14Z",
       "revised": "2026-12-05T10:26:14Z",
       "released": "2026-12-05T11:06:37Z",
@@ -368,6 +368,26 @@
       "revised": "2026-12-05T11:06:35Z",
       "released": "2026-12-05T11:06:35Z",
       "profile": "solid"
+    },
+    {
+      "id": 2314,
+      "handle": "F3",
+      "slug": "full-triage-agent",
+      "title": "A cold triage agent turns a batch of covered notes into darn tasks under full autonomy",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "dobby",
+        "board",
+        "orch"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Under full autonomy, the dobby starts a cold one-shot agent with a fitted model, such as Sonnet for bug notes, to bundle a triage batch into darn tasks, instead of waking the orch.",
+      "body": "## What was seen\n\nThe Discussion of `full-autonomy-real-rules` drafted D9: a cold agent the dobby starts at `full` to turn a batch of notes into darn tasks, with a board guard, a `triage-agent` row in the settlement table and glossary lines.\nThat task was ruled to keep only D9's seating table, since its entry is about stops at `full`.\n\n## Idea\n\nThe operator asked (creel #5825) that cold one-shot agents with a fitted model may replace waking the orch for events such as bug triage.\nBuild that agent: the dobby starts it on a `[dobby triage]` batch at `full`, it bundles and releases darn tasks by the board policy's rules, and a board guard keeps it to its batch's notes.\nIt seats in the table `full-autonomy-real-rules` lands.",
+      "created": "2026-12-05T11:13:18Z",
+      "revised": "2026-12-05T11:13:18Z"
     }
   ],
   "prime_owner": "neve",
