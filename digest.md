@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:33:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:33:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 configcli-board-set-flake
+
+- 12-05 16:33 board-write by ly:orch: created B2 configcli-board-set-flake (note)
 
 ## B1 farmserve-update-grant-flake
 
