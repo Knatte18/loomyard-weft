@@ -1,6 +1,6 @@
 # Language table, part 1: the table, and the gate, build cache, shell guard and landing reading it
 
-`language-table-gate` · Task · enhancement, gate, config, landing, process, pattern, heddle, docs · draft
+`language-table-gate` · Task · enhancement, gate, config, landing, process, pattern, heddle, docs
 
 Depends on: [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md), [`pytest-counter`](design-pytest-counter.md), [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md), [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md)
 
