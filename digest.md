@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:20:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:22:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R4 antigravity-engine-spike
+
+- 12-05 19:22 board-write by ly:orch: removed R4 antigravity-engine-spike
 
 ## E2 raddle-review-seat
 

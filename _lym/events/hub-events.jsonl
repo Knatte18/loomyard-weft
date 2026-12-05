@@ -1585,3 +1585,4 @@
 {"time":"2026-12-05T19:19:13.547384893Z","id":"d927062bd7aed36b","machine":"neve","actor":"ly:DOBBY","slug":"langtable-kinds-unreached","kind":"landing","what":"langtable-kinds-unreached: landed as 296ff95fb974","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T19:20:53.87782335Z","id":"c6c7cbe1b57b11da","machine":"neve","actor":"ly:orch","handle":"E2","slug":"raddle-review-seat","kind":"board-write","what":"created E2 raddle-review-seat (note)","why":""}
 {"time":"2026-12-05T19:20:55.013060804Z","id":"c95df1dbae9f4bdb","machine":"neve","actor":"ly:orch","handle":"E2","slug":"raddle-review-seat","kind":"board-write","what":"changed E2 raddle-review-seat: depends_on","why":""}
+{"time":"2026-12-05T19:22:53.829898409Z","id":"7e1140cab057a2b4","machine":"neve","actor":"ly:orch","handle":"R4","slug":"antigravity-engine-spike","kind":"board-write","what":"removed R4 antigravity-engine-spike","why":""}
