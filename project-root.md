@@ -14,22 +14,22 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) | darn · speed | T12 |  |  | 2h<br>2m | shed, loom, config, heddle, docs |
+| T6 | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) | darn · speed | T12 |  |  | 2h<br>3m | shed, loom, config, heddle, docs |
 
 ## Layer B (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The farm skips the dotnet packages test when dotnet errors on its shared-memory folder**<br>• dotnet nuget locals fails with ENOENT on the farm, and the test skips instead of failing | [`farm-dotnet-shm-skip`](design-farm-dotnet-shm-skip.md) | darn · light | T6 |  |  | 1h<br>39m | farm, dotnet |
-| T7 | **A lost restart line can drop an orch role change**<br>• the reread notice lives only in file times against LaunchedAt; keep it owed until handed | [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md) | darn · light | T6 |  |  | 1h<br>2m | orch |
-| T9 | **Raddle-Write gets one review seat, as Describe has**<br>• raddle alone is not good enough; tune it with one review seat, not a perch | [`raddle-review-seat`](design-raddle-review-seat.md) | darn · light | T6 |  |  | 1h<br>6m | loom, shed, burler |
-| T13 | **A gate pass recorded by tree hash spares a repeat run of the same gate** | [`gate-pass-reuse`](design-gate-pass-reuse.md) | darn · solid | T6 |  |  | 44m<br>6m | gate, landing |
+| T4 | **The farm skips the dotnet packages test when dotnet errors on its shared-memory folder**<br>• dotnet nuget locals fails with ENOENT on the farm, and the test skips instead of failing | [`farm-dotnet-shm-skip`](design-farm-dotnet-shm-skip.md) | darn · light | T6 |  |  | 1h<br>40m | farm, dotnet |
+| T7 | **A lost restart line can drop an orch role change**<br>• the reread notice lives only in file times against LaunchedAt; keep it owed until handed | [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md) | darn · light | T6 |  |  | 1h<br>3m | orch |
+| T9 | **Raddle-Write gets one review seat, as Describe has**<br>• raddle alone is not good enough; tune it with one review seat, not a perch | [`raddle-review-seat`](design-raddle-review-seat.md) | darn · light | T6 |  |  | 1h<br>7m | loom, shed, burler |
+| T13 | **A gate pass recorded by tree hash spares a repeat run of the same gate** | [`gate-pass-reuse`](design-gate-pass-reuse.md) | darn · solid | T6 |  |  | 45m<br>7m | gate, landing |
 
 ## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) | darn · light | T7<br>T6 |  |  | 11m<br>6m | orch, heddle |
+| T16 | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) | darn · light | T7<br>T6 |  |  | 12m<br>7m | orch, heddle |
 
 ## Research (1)
 
@@ -41,12 +41,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Decision for area-enabled-switch: In scope, option (a): rewrite the `Local files` bullet at pattern/PATTERN-config-layers.md:66-67 so that it keeps the area file outside every layer, read only by internal/areaengine from outside the area, and says the hub-wide `area.enabled` switch is the one hub-layer area setting, which internal/areaengine reads with no symbolic link followed. Land that text in this diff, since the board entry asks for the switch in the hub's config.** | [`area-enabled-swi-ruling-4737cf`](design-area-enabled-swi-ruling-4737cf.md) |  | 14m<br>14m |  |
-| E4 |  | **Decision for area-enabled-switch: Accepted, option (a), under the operator decision "off by default now": a hub with an area file runs with no area after its next start until its switch is on, and lym area start refuses until then and names the switch.** | [`area-enabled-swi-ruling-1237b4`](design-area-enabled-swi-ruling-1237b4.md) |  | 14m<br>14m |  |
-| E5 |  | **Decision for area-enabled-switch: Accepted, option (a): the guard keeps host-shell lym writes out of an area hub's tree, which agents write. The area stays off-switchable by removing the area file from a host shell, or by a write from a pane of the hub's server, as the change description records.** | [`area-enabled-swi-ruling-ced822`](design-area-enabled-swi-ruling-ced822.md) |  | 14m<br>14m |  |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T15 | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) |  | 5h<br>3h | farm, gate |
+| E1 |  | **Decision for area-enabled-switch: In scope, option (a): rewrite the `Local files` bullet at pattern/PATTERN-config-layers.md:66-67 so that it keeps the area file outside every layer, read only by internal/areaengine from outside the area, and says the hub-wide `area.enabled` switch is the one hub-layer area setting, which internal/areaengine reads with no symbolic link followed. Land that text in this diff, since the board entry asks for the switch in the hub's config.** | [`area-enabled-swi-ruling-4737cf`](design-area-enabled-swi-ruling-4737cf.md) |  | 15m<br>15m |  |
+| E4 |  | **Decision for area-enabled-switch: Accepted, option (a), under the operator decision "off by default now": a hub with an area file runs with no area after its next start until its switch is on, and lym area start refuses until then and names the switch.** | [`area-enabled-swi-ruling-1237b4`](design-area-enabled-swi-ruling-1237b4.md) |  | 15m<br>15m |  |
+| E5 |  | **Decision for area-enabled-switch: Accepted, option (a): the guard keeps host-shell lym writes out of an area hub's tree, which agents write. The area stays off-switchable by removing the area file from a host shell, or by a write from a pane of the hub's server, as the change description records.** | [`area-enabled-swi-ruling-ced822`](design-area-enabled-swi-ruling-ced822.md) |  | 15m<br>15m |  |

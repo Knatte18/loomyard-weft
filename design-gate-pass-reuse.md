@@ -2,7 +2,7 @@
 
 `gate-pass-reuse` · Task · enhancement, gate, landing
 
-Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md), [`farm-ssh-without-root`](design-farm-ssh-without-root.md)
+Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
 
 ## Seen (operator, 2026-12-05)
 
