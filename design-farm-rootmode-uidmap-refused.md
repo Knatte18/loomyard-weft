@@ -24,6 +24,7 @@ The log `20261204T131533Z-tier2-546919.log` holds the same two `newuidmap` lines
   That run does not retest septim.
 - `20261205T120436Z-tier2-1937175.log` shows it failing again on septim with the same `newuidmap` refusal, in a board tidy upkeep run.
 - `20261205T135802Z-tier2-3297540.log` shows it failing again on septim with the same `newuidmap` refusal, in a later board tidy upkeep run.
+- `20261205T143702Z-tier2-3893252.log` shows it failing again on septim with the same `newuidmap` refusal, in the board tidy upkeep run of `20261205T143201Z`.
 
 ## To find out
 
