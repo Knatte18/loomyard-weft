@@ -1,0 +1,16 @@
+{
+  "slug": "machinecost-landlock-cost",
+  "handle": "T28",
+  "title": "machinecost: measure the cost of a Landlock ruleset per process start and file access",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bbf0676138ff89b3a6722191923acecbe5b0abf2",
+  "landing_time": "2026-12-05T15:06:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
