@@ -1,6 +1,6 @@
 # TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld and TestAcquireWithin failed a landing gate and passed on a second run
 
-`gateslot-kwinplace-landing-flake` · Task · bug, gate
+`gateslot-kwinplace-landing-flake` · Task · bug, gate · starting · Worktree-Create
 
 Depends on: [`areacli-testarea-landing-flake`](design-areacli-testarea-landing-flake.md)
 
