@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:37:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:38:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## P7 closed-area
 
+- 12-05 16:38 board-write by ly:orch: changed P7 closed-area: body
 - 12-05 16:37 board-write by ly:orch: changed P7 closed-area: body
 - 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
 
