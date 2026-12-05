@@ -1,0 +1,1 @@
+Review segment of task `language-as-config` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/language-as-config/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept language-as-config" or "lym loom circling continue language-as-config".
