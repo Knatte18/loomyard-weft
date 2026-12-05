@@ -1,8 +1,9 @@
 <!-- This is the loom-block-plan-overview plan-format block: the 00-overview.md format, glyph targets and plan: handles.
-     loom-template-plan, loom-template-part-writer and loom-template-parts-chair pull it in with the bare {{template "loom-block-plan-overview"}}, with no pipeline.
+     The loom stencils that write plans pull it in with the bare {{template "loom-block-plan-overview"}}, with no pipeline.
      The fill hands it the including seat's value map, so it declares one required marker: {{.specs_dir}}.
-     It names no step of the stencil around it; each including stencil states its own rule for the lines this block leaves out.
-lym-stencil: sha256=3e7691432d1caa773e7e085e4eedd0f743522c7faa2d4e7ac29d00828e47433f build=7999007f5d7f20b4b81bff698790313feaa68d25 time=2026-11-01T19:18:14Z -->
+     It names no step of the stencil around it;
+     each including stencil states its own rule for the lines this block leaves out.
+lym-stencil: sha256=51fb2e589bf4b1100297c45ea618b9e7eb893405f3d0f2c115024763c3d2db29 build=4b13afef9a2b9244a32293802c49461881237e5d time=2026-12-05T19:45:18Z -->
 
 ### `00-overview.md`
 
@@ -19,7 +20,8 @@ language: go
 Omit `root:` when there is no shared prefix.
 Card paths are always worktree-relative and clean: never absolute, never containing `..`.
 
-`language:` is `"go"` (the default — you may omit the key entirely), `"csharp"` or `"none"`.
+`language:` names a language row, by the row's name or by its glyph alphabet's name.
+It is `"go"` (the default — you may omit the key), `"csharp"`, the `dotnet` row's glyph alphabet, or `"none"`.
 Set `"csharp"` when the code the cards change is C#, read from the files' extension; `{{.specs_dir}}/loom/loom-plan-csharp-spec.md` holds the C# rules.
 Otherwise leave it at `"go"` unless the task is explicitly non-Go.
 
