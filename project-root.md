@@ -37,7 +37,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | **Trial: farm run time over the guest network against the home LAN**<br>• Two tier runs on the Septim farm from Neve over Tailscale, home Wi-Fi and phone hotspot, comparing transfer and wall time | [`septim-farm-trial`](design-septim-farm-trial.md) |  | 2d<br>3h | farm |
 
-## Enhancements (9)
+## Enhancements (12)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -50,3 +50,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E8 |  | **Decision for orch-role-render-active: Accept the reached size (orch-role.md 44,672 to 36,553 bytes, plus the autonomy column cut) as the board entry's own per-task pointer rule makes it; the half-the-bytes figure is an aim, not a requirement.** | [`orch-role-render-ruling-066a9e`](design-orch-role-render-ruling-066a9e.md) |  |  | 5m<br>5m |  |
 | E9 |  | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) | T1 |  | 3m<br>3m | orch, heddle |
 | E10 |  | **Decision for orch-role-render-active: Accept the reached size (orch-role.md 44,672 to 36,553 bytes, role-autonomy.md 22,472 to 20,545 bytes before rows are left out), which the board entry's own per-task pointer rule caps; the half-the-bytes figure is an aim, not a requirement.** | [`orch-role-render-ruling-0594ea`](design-orch-role-render-ruling-0594ea.md) |  |  | 3m<br>3m |  |
+| E11 |  | **Decision for area-enabled-switch: Accepted, option (a): with the switch on, the hub's tmux server boots only through the supervisor inside its area; from a host shell lym beam start keeps refusing and names lym area start and lym reed attach, which meets the entry's "boots inside its area through the supervisor".** | [`area-enabled-swi-ruling-da9cef`](design-area-enabled-swi-ruling-da9cef.md) |  |  | 0m<br>0m |  |
+| E12 |  | **Decision for area-enabled-switch: Accepted, option (a), under the operator decision "off by default now": a hub with an area file runs with no area from its next start until its switch is on.** | [`area-enabled-swi-ruling-e75a71`](design-area-enabled-swi-ruling-e75a71.md) |  |  | 0m<br>0m |  |
+| E13 |  | **Decision for area-enabled-switch: Accepted, option (a): the guard keeps host-shell lym writes out of an area hub's tree, and the area can still be turned off by removing the area file from a host shell or by a write from a pane of the hub's server, as the change description records.** | [`area-enabled-swi-ruling-e9c548`](design-area-enabled-swi-ruling-e9c548.md) |  |  | 0m<br>0m |  |
