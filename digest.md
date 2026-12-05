@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:33:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:33:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F6 area-web-per-role
+
+- 12-05 19:33 board-write by ly:orch: removed F6 area-web-per-role
+- 12-05 17:07 board-write by ly:orch: changed F6 area-web-per-role: triage_skip, because triage line #6049: closed-area design notes stay notes
+- 12-05 16:46 board-write by ly:orch: created F6 area-web-per-role (note)
 
 ## F4 area-net-proxy-exit
 
@@ -389,11 +395,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: handle F3 → T13, kind note → task, status none → draft
 - 12-05 16:09 board-write by ly:orch: changed F3 orch-exit-stops-or-relaunches: body
 - 12-05 13:36 board-write by ly:orch: created F3 orch-exit-stops-or-relaunches (note), because operator request 2026-12-05
-
-## F6 area-web-per-role
-
-- 12-05 17:07 board-write by ly:orch: changed F6 area-web-per-role: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F6 area-web-per-role (note)
 
 ## R2 septim-farm-trial
 
