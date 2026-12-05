@@ -804,6 +804,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nPython support took seven tasks across the scoper, the test counter, red-first, the farm toolchain, farm dependencies, plan glyphs and docs.\nGo and C#/.NET are each written into several of these places by hand, so every new language touches all of them.\n\n## Operator decision (2026-12-05)\n\nAdding a language is about one config entry, plus the glyph alphabet quarry supplies for it.\nNo further Python work runs until this design exists.\n\n## Idea\n\nOne language descriptor, data and not code, that every language-aware part of lym reads:\nfile extensions, the test command, the result format (JUnit XML or another named parser), the impact rule the scoper applies,\nhow red-first runs the base's code under the head's tests, the toolchain and dependency spec the farm installs from,\nand the quarry alphabet for plan glyphs.\nGo, C#/.NET and Python become three entries of it; code stays only for what no descriptor field can say, behind one adapter seam.\n\n## Open\n\n- Which parts can be pure data, and which need a small per-language adapter in code.\n- Where the descriptor lives: shipped with lym, in the hub's config, or both with a hub override.\n- How the drafted python tasks are rewritten against it.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-05T13:16:35Z",
       "revised": "2026-12-05T13:55:03Z",
       "released": "2026-12-05T11:14:04Z",
@@ -832,27 +833,6 @@
       "body": "## Aim (operator, 2026-12-05)\n\nGroup the work that makes full autonomy hold: the arbiter, tackler and piecer settling stops, landing reruns, knock-offs, triage at full and what reaches the operator on Slack.",
       "created": "2026-12-05T13:22:33Z",
       "revised": "2026-12-05T13:22:33Z"
-    },
-    {
-      "id": 2347,
-      "handle": "T14",
-      "slug": "window-spawns-on-active-desktop",
-      "title": "A run window still opens on the active desktop and only later moves, if at all, to its own desktop and tile",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "termwindow"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-12-05)\n\nA run's terminal window opens on the active virtual desktop, and only afterwards is it sometimes moved to the desktop and KWin tile it belongs on; sometimes it stays.\n`internal/kwinplace` says the desktop is chosen before launch and an arm script on KWin's `windowAdded` sets the desktop as KWin adds the window, so it never shows on the active desktop first.\nThat does not hold on the operator's machine.\n\n## Idea\n\nFind why the pre-launch path does not take: the arm script missing the window (title match, timing, the script lock), a plan that falls back to moving after the window shows (parent with no place yet, failed plan), or the pre-launch checks failing so the window opens unplaced.\nThe window must open on its target desktop from the start, every time; when the arm fails, the run's log names why.",
-      "status": "done",
-      "created": "2026-12-05T13:24:54Z",
-      "revised": "2026-12-05T13:24:54Z",
-      "released": "2026-12-05T13:25:42Z",
-      "profile": "solid"
     },
     {
       "id": 2348,
