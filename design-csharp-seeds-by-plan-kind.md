@@ -1,6 +1,6 @@
 # C# card seeds follow the csharp plan kind
 
-`csharp-seeds-by-plan-kind` · Note · enhancement, parsers, dotnet, gate
+`csharp-seeds-by-plan-kind` · Task · enhancement, parsers, dotnet, gate · draft
 
 ## Seen (language-table-plan, Code-Review round 1, F1)
 
