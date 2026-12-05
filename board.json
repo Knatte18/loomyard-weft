@@ -186,14 +186,15 @@
       "issues": [],
       "recipe": "jacquard",
       "depends_on": [
-        "python-red-first"
+        "python-red-first",
+        "farm-ssh-without-root"
       ],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).\n\nTakes: D6 whole, on the farm block and kinds `language-table-farm` adds:\nthe python row's farm block written as data in `internal/langtable/languages.yaml`, with the program list `python3` and `uv`, the version form `\u003cCPython\u003e+uv\u003cuv\u003e`,\nthe run settings `UV_OFFLINE`, `UV_PYTHON` and `UV_CACHE_DIR`, and the dependency kind `none` until python-farm-deps;\na toolchain kind `uv-python` (new) declared in `internal/langtable` and registered on both farm sides,\nthe hub side resolving `uv python find` through `uv python dir` and carrying uv into the distribution's `bin` as an extra file, the server side deriving the settings the row cannot state.\nFor every language: the listener's state record of provisioned and farm-held toolchains rewritten on each hello,\nthe local run before sending when the worktree toolchain is none of them with both versions and the way forward, the missing `.venv` line, and the listener drain on a changed anchor toolchain.\n\nDelivers: python is a farm language, which `gate.farm.toolchains` may name; any language's worktree toolchain that the farm neither holds nor is provisioned runs on this machine with a named way forward; a rebuilt anchor toolchain drains the listener.\n\nExports: the python row's farm block, the `uv-python` toolchain kind and its registry entries, the provisioned-toolchain fields of `farmlisten.State`.\n\nThe part changes these packages:\n\n- internal/langtable (about 40 changed lines)\n- internal/farmwire (about 30 changed lines)\n- internal/farmlisten (about 450 changed lines)\n- internal/farmserve (about 150 changed lines)\n- internal/gatecli (about 400 changed lines)\n- docs (about 5 changed lines)\n",
       "status": "draft",
       "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T18:26:13Z",
+      "revised": "2026-12-05T18:26:35Z",
       "released": "2026-12-05T12:24:07Z",
       "profile": "lean",
       "project": "python",
@@ -445,7 +446,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T162940Z)\n\n`TestConfigOverRealHub/hub-wide_board_--set_commits_in_the_Bolt_checkout` (tier2, `internal/configcli`) failed in the landing gate of `farm-rootmode-uidmap-refused` (`b2c5896f0`), and the landing went through on a rerun.\n\n## Seen (board tidy 20261205T175408Z)\n\n`TestConfigOverRealHub/hub-wide_fabric_--set_commits_in_the_Bolt_checkout` (`internal/configcli`) failed in the landing gate of `full-knock-off` (`335cd71f2`), and passed on a second run of the same head.\nThe later `area-access-probes` landing changed `internal/configcli/configcli_integration_test.go`.\n\n## Idea\n\nFind what the hub-wide `--set` cases race with and make them hold, or say why they cannot.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-05T16:33:13Z",
       "revised": "2026-12-05T17:59:06Z",
       "released": "2026-12-05T16:51:05Z",
