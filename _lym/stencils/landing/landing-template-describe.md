@@ -7,7 +7,7 @@
      Every marker below is a top-level {{.X}} substitution, and stencil.FillWith requires each to be non-empty.
      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive unconditionally.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=2749def4b89ed34c9bb6b7c0ff25329a0ea048e8784c5ce8516d4bb1fd9e443e build=d51900fb264f4423409439bc74805c8a92b0ab77 time=2026-11-27T09:14:38Z -->
+lym-stencil: sha256=c9f39d5f905c90854bf2fc379283d231aff858666874e0141d168d92c4a7d165 build=ecab34baeeb8afefa99785aaf780a02beb615a29 time=2026-12-05T14:54:26Z -->
 
 # Change description — write the one description this task lands under
 
@@ -83,5 +83,8 @@ When its end marker reads anything other than `done`, or its report approves, yo
 
 - Write no `Co-Authored-By` line and no credit lines — the landing step appends the configured credit block itself.
 - Never commit, and never run any git command that changes the repository.
+- Change no file but the description, even a code comment the diff shows to be wrong: name such a defect in the description instead.
+  When lym holds your turn end over uncommitted or untracked paths of the worktree, you changed them:
+  put each changed file back as the task branch holds it with your edit tool, delete each file you created, and end your turn again.
 - Before ending your turn, run `lym loom validate-description` and fix every finding it reports.
   A clean `validate-description` run is the last thing you do in this session.
