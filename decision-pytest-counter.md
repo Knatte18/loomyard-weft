@@ -48,6 +48,12 @@ A suite whose JUnit file passes 32 MiB runs on this machine after each farm atte
 
 Rationale: pytest's console output changes with plugins and verbosity, while its JUnit XML file is part of pytest itself.
 
+### Added after Discussion (parent, 2026-12-05): Batch 05 builds card 6's farm side, since card 7's test needs it
+
+Decision: Card 7 (07-farm-results-relay)'s tier1 subtest TestSocketWithAFarm/AResultsFileReachesTheOutputAsChunksBeforeTheResult needs card 6 (06-farm-results-send): internal/farmserve setting LYM_JUNIT_FILE and sending results chunks. The weaver implements card 6's farm side now, in batch 05, to card 6's own spec, so batch 05's verify can go green. Batch 06 finds card 6 built, checks it against its card, and does only what is left of it and card 8.
+
+Rationale: A plan ordering slip; building card 6 early to its own spec costs less than a re-plan.
+
 ## Constraints
 
 - `PATTERN-code-conventions`: no new branch on a language literal; D1's table holds every scoper-dependent choice, and D9's plan checks read a language row.
