@@ -1,6 +1,6 @@
 # A cold triage agent turns a batch of covered notes into darn tasks under full autonomy
 
-`full-triage-agent` · Task · sketch, dobby, board, orch · starting · Worktree-Create
+`full-triage-agent` · Task · sketch, dobby, board, orch · running · Raddle-Write
 
 Decision record: [Sketch](decision-full-triage-agent.md)
 

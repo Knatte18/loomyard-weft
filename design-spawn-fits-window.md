@@ -1,6 +1,6 @@
 # Spawn an agent only when its expected usage fits the account window before the limit
 
-`spawn-fits-window` · Task · feature, claude, shuttle · running · Code-Burler-Review
+`spawn-fits-window` · Task · feature, claude, shuttle · running · Describe
 
 ## Seen (operator, 2026-12-05)
 
