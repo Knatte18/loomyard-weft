@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-05T15:33:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E3 full-piecer-ruling-3cea67
-
-- 12-05 15:33 board-write by operator: created E3 full-piecer-ruling-3cea67 (note)
-
 ## full-piecer
 
+- 12-05 15:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 15:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 15:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F8: the decision record's 'default Haiku 5.5 kept under 100k context' is met by the haiku default, the cold one-stop prompt, the stencil's read-at-most-a-few-files limit and beam.piecer_timeout_min; no context cap is built, since no model-spec parameter offers one and building it widens the task's scope. No fixer work is left: F1-F7 and F9 were fixed this round with a green gate, and no BLOCKING finding is open.
 - 12-05 14:58 run-start by ly:DOBBY: started the run's first pass
@@ -16,6 +13,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: released, status draft → none
 - 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: body
 - 12-05 13:22 board-write by ly:orch: changed T11 full-piecer: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
+
+## E3 full-piecer-ruling-3cea67
+
+- 12-05 15:33 board-write by operator: created E3 full-piecer-ruling-3cea67 (note)
 
 ## E2 piecer-context-cap
 
