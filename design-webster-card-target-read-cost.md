@@ -1,6 +1,6 @@
 # An implementer reads every file a long card target list names
 
-`webster-card-target-read-cost` · Task · enhancement, weaver, webster, stencil · draft
+`webster-card-target-read-cost` · Task · enhancement, weaver, webster, stencil
 
 ## Seen (gate-target-list-read-cost, Darn-Write)
 
