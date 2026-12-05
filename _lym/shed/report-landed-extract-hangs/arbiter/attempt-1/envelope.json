@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision on one finding, F1 (MEDIUM, decision): whether the 12.2 s and 41.6 s an older derived slug still costs meets the board entry's idea of \"finish in seconds on a landed slug\".\nThe board entry and the decision record do not settle it (the record holds only the goal, no decisions or interview), so I ruled it under open rulings.\nThe board entry's Seen names two slugs, landlock-trial-binaries and old-layout-hub-way-forward, both indexed; the change takes the named listing from 154.5 s to 0.22 s and its extract to 0.31 s, which meets the idea for the case reported.\nBuilding more now means either bounding the time join's board read, which the change description shows can make a one-slug listing disagree with the listing of every slug, or skipping the landing join on --extract, which changes the extract's reported run line. Both are design choices the entry leaves open, so I accept the gap and name the remaining cost as a follow-up.\nF2, F3 and F4 (LOW, consistency) are already fixed on the branch in fa3a72157 and 65d61e596.\nThe round's review is APPROVED, the judge's verdict is CONVERGED, no BLOCKING finding is open, and the brief reads live_red false and unreadable false, so the accept is not held. The accept verb returned ok.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept report-landed-extract-hangs --why \"Arbiter ruling F1: accept the gap. Both slugs the board entry names are indexed and now list in 0.22 s and extract in 0.31 s, down from over two minutes; the tens of seconds an older derived slug still costs in the time join's board parse goes to a follow-up task. F2, F3 and F4 are fixed in fa3a72157 and 65d61e596; no BLOCKING finding is open and the live gate is green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/report-landed-extract-hangs/_lym/shed/report-landed-extract-hangs/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/report-landed-extract-hangs/_lym/shed/report-landed-extract-hangs/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step report-landed-extract-hangs --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Accept the gap; the indexed slugs the board entry names now list and extract in under a second, and the tens of seconds left on older derived slugs is out of this task's fix.",
+      "follow_up": "New task — make `lym report landed --slug \u003cderived slug\u003e` and its --extract finish in seconds for older derived slugs (12.2 s for agent-builds-trimpath, 41.6 s for drift-child-error-in-halt), whose cost is parsing each board commit in the slug's span for the time join in readLandings (internal/reportengine/landings.go). Candidates are to skip the derived landing join on the --extract path, since ExtractLanded reads only LandedRun.TagCommit, or to bound the time join's board read while keeping the one-slug listing in agreement with the listing of every slug."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-05T15:24:19.113038706+01:00",
+  "deadline": "2026-12-05T15:54:19.113038706+01:00",
+  "strand_guid": "83ba50154fd89757dfa19c249acd38d2",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/report-landed-extract-hangs/_lym/shed/report-landed-extract-hangs/drive-reports/drive-envelope-20261205-152418-b996.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/report-landed-extract-hangs/_lym/shed/report-landed-extract-hangs/drive-reports/drive-report-20261205-152418-810b.md",
+  "snapshot": {
+    "head": "65d61e596fe7bcbd373623551b84a0618166f310",
+    "branch": "report-landed-extract-hangs",
+    "dirty": {}
+  }
+}
