@@ -115,7 +115,6 @@
       "issues": [],
       "recipe": "jacquard",
       "depends_on": [
-        "language-table-plan",
         "language-literal-sweep",
         "csharp-seeds-by-plan-kind"
       ],
@@ -239,7 +238,6 @@
       "recipe": "jacquard",
       "depends_on": [
         "python-hub-docs",
-        "language-table-plan",
         "arras-remove"
       ],
       "isolated": false,
@@ -276,34 +274,6 @@
       "body": "## Aim (operator, 2026-12-05)\n\nGroup the work that makes full autonomy hold: the arbiter, tackler and piecer settling stops, landing reruns, knock-offs, triage at full and what reaches the operator on Slack.",
       "created": "2026-12-05T13:22:33Z",
       "revised": "2026-12-05T13:22:33Z"
-    },
-    {
-      "id": 2358,
-      "handle": "T27",
-      "slug": "language-table-plan",
-      "title": "Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "parsers",
-        "loom",
-        "webster",
-        "stencil",
-        "docs",
-        "quarry"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Part 3 of 3 of the language table, split from the Sketch `language-as-config` on the operator's word (2026-12-05).\nIt builds on parts 1 and 2, which made `internal/langtable` and moved the gate, landing, shell guard and farm onto it.\n\n## Goal\n\nThe plan checks, citations, card seeds and `lym loom fmt` read the language table's rows,\nand a tier0 scan keeps language literals inside the table and its adapters, so the next language cannot be added by an extension branch.\nlym's behaviour for `go`, `none`, `dotnet` and `python` stays what it is today, bar plans naming `dotnet` or `python` being accepted.\n\n## Operator decision (2026-12-05)\n\nAdding a language is about one config entry, plus the glyph alphabet quarry supplies for it.\nThe design below was approved as the Sketch `language-as-config` and split into three darn tasks on the operator's word.\n\n## Design\n\n### A plan names a row (D1)\n\nA plan's front matter `language` names a row by its name or by its glyph alphabet's name,\nso the `csharp` of today's plans names the `dotnet` row, and an absent language reads as `go`.\nEvery reader compares the resolved row, never the raw front matter string, so joined parts written `csharp` and `dotnet` count as one language.\nThe table's parser refuses a glyph alphabet name that equals another row's name or that two rows share.\n\n### The plan group of a row (D2)\n\nIts glyph alphabet name as quarry spells it, its test-file patterns, its plan kind and its formatter kind,\neach absent for a language whose plans have none.\nThe python row carries no test-file patterns until `python-plan-glyphs` sets them.\n\n### Kinds and registries (D3)\n\n- plan kind (`none`, `go`, `csharp`) in the plan checks, covering Go's toolchain checks and method signature check and C#'s seeds and resign targets;\n  `go` also covers nested Go modules (`internal/planparser/nestedmodules.go`), the verify-package check (`internal/planparser/verifypackage.go`),\n  the export-name and target-directory Go unit reads (`internal/planparser/exportname.go`, `internal/planparser/targetdirs.go`)\n  and the reference checks of `internal/planglyph` (`buildenv.go`, `callercoverage.go`, `deleteorder.go`, `typesload.go`);\n- formatter kind (`none`, `go-format`) in `lym loom fmt` (`internal/loomcli/fmtverb.go`).\n\n`lym loom fmt` refuses a file of a row whose formatter kind is `none`, or of an extension no row holds,\nnaming the language or extension and that lym ships no formatter for it.\n\n### The sites (D5)\n\n- the plan checks and card seeds read the plan's row, through its front matter\n  (`internal/planparser/`, `internal/planglyph/`, `internal/batcher/boundary.go`, `internal/runplan`);\n- `lym loom fmt` reads the row whose source extensions hold a file's extension;\n- the landing's fixer cap reads, for its test files, the plan's row's patterns for a recipe with a plan\n  and the union of every row's patterns otherwise (`fixerTestFileMatcher` in `internal/loomcli/landingdeps.go`);\n  a plan's row with no test-file patterns reads every path as a test file, as a `none` plan and a plan that does not parse do today,\n  and adds nothing to the union;\n- the citation check (`internal/loomshed/citations.go`) accepts as a glyph unit a file whose extension is a source extension of any row with a glyph alphabet,\n  and keeps its Go package walk behind the go row's source extension and fixture directory, so a dotnet hub's record citations resolve as today;\n- the doc-go-unlisted check of `internal/loomshed/docgo.go` reads the go-packages rows' source extensions.\n\n### quarry stays as it is (D8)\n\nA row's glyph alphabet name is quarry's own name for the alphabet, and lym parses a plan's glyphs with the row's alphabet.\nquarry v0.4.0's glyph package implements `go` and `csharp` and refuses any other name; its extension map is internal and not exported,\nso lym's rows carry their own source extensions.\n\n### The literal scan (D6)\n\nA tier0 test scans every non-test Go file under `internal/` and `cmd/` for a string literal equal to a row's source extension,\nshell guard extension, or build-config base name or extension, such as `\".go\"`, `\".cs\"`, `\".py\"`, `\"go.mod\"` or `\".csproj\"`.\nIts exempt set is `internal/langtable`, each file that holds a registry entry or implements a kind,\nthe packages that implement a scope kind (`internal/dotnetimpact`, `internal/pythonimpact`, `internal/impactset`), `internal/testkit/`,\nand lym's own Go tooling (`internal/commentlint/`, `internal/testcover/`, `internal/failuretrace/`,\nthe go.mod reads of `internal/weaverengine/verify.go`, `internal/websterengine/verifygate.go` and `modulePathOf` in `internal/gatecli/tierrun.go`),\neach listed by package-qualified path in the test.\nRow names are not scanned. The scan matches whole literals only.\nIt can follow the AST scans `internal/testkit/scankit` already serves.\n\n### Plan texts\n\n`contracts/specs/loom-plan-spec.md`, `contracts/specs/loom-plan-csharp-spec.md`, `contracts/stencils/loom/loom-block-plan-overview.md`\nand the plan parser's unrecognized-language message say a plan's language is a language row's name or its glyph alphabet's name.\n`docs/languages.md` gains the plan group and its kinds.\n\n## Out of scope\n\n- Python's glyph name, test-file patterns and plan kind, and the quarry bump: `python-plan-glyphs` does those once quarry tags v0.5.0.\n- Any change to quarry, and any board entry.\n\n## Acceptance criteria\n\n- A tier0 test that a plan naming `csharp`, `dotnet`, `go` or no language resolves to the row it names,\n  that a plan naming `python` resolves with glyph checks off, that a name no row carries is refused,\n  and that joining parts written `csharp` and `dotnet` succeeds.\n- In each package that holds a plan or formatter kind registry, a tier0 test fails when a declared kind has no entry there.\n- A tier0 test hands the plan checks a parsed table with an extra row naming only `none` kinds and no glyph alphabet, and its glyph checks are off.\n- A tier0 test that `lym loom fmt` refuses a file of a row whose formatter kind is `none` and a file of an extension no row holds, naming each.\n- A tier0 test that every row's glyph alphabet name is one quarry's glyph parse implements.\n- The D6 scan fails on an added non-test file outside its exempt set that holds such a literal, and passes on the tree this task leaves.\n- The existing plan, citation and landing tests pass with their expectations unchanged, bar the constructors and lookups they reach the table through.\n- Review: the plan texts above name a plan's language as a row's name or its glyph alphabet's name.\n",
-      "status": "done",
-      "created": "2026-12-05T14:29:54Z",
-      "revised": "2026-12-05T14:29:58Z",
-      "released": "2026-12-05T14:30:18Z",
-      "profile": "solid",
-      "project": "python"
     },
     {
       "id": 2361,
@@ -541,9 +511,7 @@
         "docs"
       ],
       "issues": [],
-      "depends_on": [
-        "language-table-plan"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "arras is retired yet still in use, hidden; remove it before jacquard takes its name",
       "body": "## Seen (operator, 2026-12-05)\n\nThe `arras` recipe is retired, yet it is still in use, only not visible.\nOutside the research reports, `arras` still appears in `internal/loomrecipe`, `internal/boardengine`, `internal/battencli`,\n`internal/runprofile`, `internal/shedcli`, `internal/loomcli`, `internal/shedrun`, `internal/configsync`, `internal/configreg`,\n`internal/loomshed`, `internal/beamcli`, `contracts/recipes`, `docs/reference` and `docs/overview.md`.\n\n## Idea\n\nRemove the `arras` recipe from the whole repository: its recipe file, its registration, its profiles,\nevery code path that reads or names it, its config keys, and its lines in the docs and contracts.\nFind what still selects it today, and say in the change description what took its place.\nA board entry or stored record that names `recipe: arras` is refused or read as an unknown recipe, as any other unknown name is.\nResearch reports under `docs/research` stay as they are: they record past runs.\n\nThis frees the name for the rename of `jacquard`, which waits on this task.\n",
@@ -589,9 +557,7 @@
         "friction"
       ],
       "issues": [],
-      "depends_on": [
-        "language-table-plan"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "webster, weaver, gatecli, failuretrace and testcover still assume go.mod",
       "body": "## Seen (orch, 2026-12-05)\n\nThe language table (`language-table-gate` and `language-table-farm` landed, `language-table-plan` running) moves the gate, shell guard, landing,\nfarm and plan checks onto table rows.\nProduction code outside the table and outside the per-language adapters still assumes Go by literal `go.mod` or `\"go\"`:\n\n- `internal/websterengine/verifygate.go` and `internal/weaverengine/verify.go` open `go.mod` in the worktree;\n- `internal/gatecli/only.go` and `internal/gatecli/tierrun.go` stat or read `go.mod`;\n- `internal/failuretrace/trace.go` reads `go.mod`;\n- `internal/testcover/spawnscan.go` compares a value to `\"go\"`.\n\nThe adapters themselves, such as `internal/dotnetimpact`, `internal/gatecli/redfirstdotnet.go` and the go scoper in `internal/impactset`, are meant to be language-specific.\n\n## Idea\n\nOnce `language-table-plan` lands, sweep production code for language literals outside the table and its adapters,\nand route each through the language table's row, or say why it is Go-only by design, such as lym's own tooling.\nExtend the tier0 literal scan `language-table-plan` adds so a new one is caught.\n",
@@ -680,9 +646,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "language-table-plan"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "CardCSharpSeeds stays ungated after language-table-plan; D3 asked for it behind the plan kind",
       "body": "## Seen (language-table-plan, Code-Review round 1, F1)\n\nThe `language-table-plan` record's D3 puts C#'s card seeds behind the csharp plan kind,\nbut `CardCSharpSeeds` stays ungated and `planKind` (`internal/planparser/plankind.go`) has no field for seeds.\nOnly the dotnet-projects scope kind calls it (`internal/gatecli/scopekind.go`), so behaviour is unchanged today.\nThe run accepted the gap to keep its goal of unchanged behaviour.\n\n## Idea\n\nGive `planKind` a seeds field set for the csharp plan kind, and have `CardCSharpSeeds` return nothing for another kind,\nafter checking how `dotnetScope` treats an empty seed list on a `--card` call, so a go or none plan on a dotnet hub still scopes its cards.\n",

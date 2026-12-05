@@ -2,8 +2,6 @@
 
 `language-literal-sweep` · Note · enhancement, gate, webster, weaver, friction
 
-Depends on: [`language-table-plan`](design-language-table-plan.md)
-
 ## Seen (orch, 2026-12-05)
 
 The language table (`language-table-gate` and `language-table-farm` landed, `language-table-plan` running) moves the gate, shell guard, landing,

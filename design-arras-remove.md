@@ -2,8 +2,6 @@
 
 `arras-remove` · Task · enhancement, shed, loom, board, profiles, config, docs · running · Code-Burler-Fix
 
-Depends on: [`language-table-plan`](design-language-table-plan.md)
-
 ## Seen (operator, 2026-12-05)
 
 The `arras` recipe is retired, yet it is still in use, only not visible.

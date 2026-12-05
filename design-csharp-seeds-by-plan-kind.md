@@ -2,8 +2,6 @@
 
 `csharp-seeds-by-plan-kind` · Note · enhancement, parsers, dotnet, gate
 
-Depends on: [`language-table-plan`](design-language-table-plan.md)
-
 ## Seen (language-table-plan, Code-Review round 1, F1)
 
 The `language-table-plan` record's D3 puts C#'s card seeds behind the csharp plan kind,
