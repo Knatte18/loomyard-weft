@@ -10,5 +10,6 @@
       "title": "pytest-counter is a running peer; neither run waits on the other",
       "digest": "d7539b4108e8faee4284069c9890c3b12beaf37e999607b5879c0c4225aafd60"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
