@@ -919,21 +919,21 @@
     {
       "id": 2354,
       "handle": "B3",
-      "slug": "reed-agent-misses-creel-mail",
-      "title": "An agent started from Reed's agent button gets no creel mail while it waits",
+      "slug": "beam-start-kills-own-orch",
+      "title": "lym beam start run from the orch's own pane kills that pane when it relaunches the orch on another account",
       "kind": "note",
       "labels": [
         "bug",
-        "creel",
+        "orch",
         "reed"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (orch, 2026-12-05)\n\nThe operator started `ly:temp` with the agent button in Reed. Its launch carries the creel hooks, and a `lym creel hook-wait claude` waiter ran under it from 14:18:32Z.\nThe orch posted #5977 to `ly:temp` at 14:19:48Z with `--expect-reply`. `lym creel log --id 5977` showed only `posted`: no delivery and no read, minutes later.\n`lym tender status` meanwhile showed `ly:temp` as busy since 14:19:02Z while its waiter was live.\n\n## Idea\n\nFind why the waiter of a Reed-button agent does not take mail addressed to the strand name it was launched with, and deliver it as to any other strand, with a test that posts to such a strand and sees it delivered.",
+      "body": "## Seen (2026-12-05)\n\nThe orch ran `lym beam start` from its own pane while `beam.account` named B and the orch ran on account A.\n`lym beam start` relaunched the orch on account B and removed the old orch strand first.\nThat killed the pane and the `lym beam start` inside it (exit 137) before the new session launched; the watcher saw the strand gone and exited, so no orch was left.\nThe operator restarted the orch by hand from a terminal outside tmux.\n\n## Idea\n\nWhen the caller is the orch strand it would replace, `lym beam start` launches the new orch before it removes the old strand, or it refuses and names the way forward;\neither way a hub never ends up with no orch.",
       "created": "2026-12-05T14:22:00Z",
-      "revised": "2026-12-05T14:22:00Z"
+      "revised": "2026-12-05T14:22:17Z"
     }
   ],
   "prime_owner": "neve",
