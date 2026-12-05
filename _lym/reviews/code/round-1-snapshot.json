@@ -19,5 +19,6 @@
       "title": "Path (c) stands: the arbiter's one-write release is withdrawn",
       "digest": "9cc7912da7263ac480df97b8384f0c47575c2ec007c5e8f596560820fcf4c959"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
