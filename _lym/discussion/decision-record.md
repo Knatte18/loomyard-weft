@@ -19,6 +19,12 @@ Find what the hub-wide `--set` cases race with and make them hold, or say why th
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-05): Close as overtaken by bbfccc5a6
+
+Decision: The entry is overtaken: bbfccc5a6 made the hub-wide --set asserts accept the event record alone or with digest.md (isEventRecordCommit), and no archived failure follows it. Write the stop summary saying so and change no code.
+
+Rationale: Every archived failure is the digest.md assertion that landed work already fixed; the cause is the digest header's per-second time, not a race, so nothing is left to change.
+
 ## Constraints
 
 ## Auto-mode assumptions
