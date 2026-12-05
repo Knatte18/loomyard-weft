@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:55:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:55:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T15 farm-ssh-without-root
 
+- 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: released, status draft → none
 - 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: profile none → solid, because wide farm change; after the tasks carrying farm and gate
 - 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: depends_on, handle E1 → T15, kind note → task, status none → draft
 - 12-05 16:55 board-write by ly:orch: changed E1 farm-ssh-without-root: body, because operator decision 2026-12-05: the farm must not need a root login from the hub
