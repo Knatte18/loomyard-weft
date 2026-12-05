@@ -336,32 +336,6 @@
       "profile": "research"
     },
     {
-      "id": 2325,
-      "handle": "T10",
-      "slug": "full-landing-rerun",
-      "title": "At full lym re-runs once a landing halted on a transient kind",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "landing",
-        "shed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: D5 whole: a typed landing-halt kind set at every halt landingshed.HandsBack admits, persisted beside the run's status; the two transient kinds; the driver's landing hand-back rule asking the landing-rerun row and re-running once per Finalize visit, kept across a driver restart; the re-run as a lym-settle event with actor lym. The D4 and D5 criterion stands as the later entries amend it: the grant follows the arbiter's yes (added entry on the arbiter's extra-round judgement), and the raised cap's stop is the orch's knock-off, written as the code's current severe halt until full-knock-off renames it.\nDelivers: A landing halted only by test packages over budget under load, or by memory pressure, lands on its one re-run without waking the orch.\nExports: the landing-halt kind type in landingshed and its field on shedengine.Status\n\nThe part changes these packages:\n\n- internal/landingshed (about 450 changed lines)\n- internal/shedengine (about 50 changed lines)\n- internal/shedrun (about 60 changed lines)\n- internal/sheddriver (about 300 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-05T11:56:36Z",
-      "revised": "2026-12-05T13:22:35Z",
-      "released": "2026-12-05T11:56:57Z",
-      "profile": "light",
-      "project": "autonomy",
-      "discussed": true,
-      "record_body_sha256": "389959f6ecd5d485cb45658246e1f082b85b550d2dd8d83e28221407cc69ef07"
-    },
-    {
       "id": 2326,
       "handle": "T11",
       "slug": "full-piecer",
@@ -412,7 +386,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "full-landing-rerun",
         "full-piecer",
         "area-host-exits"
       ],
@@ -742,12 +715,11 @@
         "burler"
       ],
       "issues": [],
-      "depends_on": [
-        "full-landing-rerun"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (gate-target-list-read-cost, 2026-12-05)\n\nAfter the arbiter settled Code-Review round 1, Finalize blocked: `internal/gatecli/doc.go` held one uncommitted line on top of the fixer's commit `27dd384e8`.\nThe tackler handed it back, since its role runs no git command that changes anything; the orch may not edit or commit in a task pair either.\nThe only route left was asking the shed driver to commit it.\n\n## Idea\n\nThe row that made the edit commits it before it ends, enforced by its gate, or Finalize commits a leftover edit of the run's own agents as a fix commit and names it in the change description, instead of blocking.",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-05T13:30:41Z",
       "revised": "2026-12-05T13:52:23Z",
       "released": "2026-12-05T13:52:34Z",
@@ -771,29 +743,6 @@
       "body": "## Seen (operator, 2026-12-05)\n\nTo end a hub the operator typically leaves the orch session with Ctrl+C twice.\nThat ends the orch alone: the tmux server, dobby and every other strand of the hub keep running, and getting the orch going again is awkward.\n\n## Idea\n\nThe orch watcher sees the orch session end and acts on it, one of:\n\n1. Ending the orch ends the whole hub, as `lym area stop` does: tmux server, dobby, runs and every other process.\n2. Ending the orch is refused or undone: lym cannot block Claude Code's own Ctrl+C, so the watcher relaunches the orch at once from its last handoff and tells the operator how to stop the hub.\n\nThe operator chooses which.",
       "created": "2026-12-05T13:36:39Z",
       "revised": "2026-12-05T13:36:39Z"
-    },
-    {
-      "id": 2352,
-      "handle": "T1",
-      "slug": "shellguard-rm-rf-vs-rm-r",
-      "title": "Shell guard denies rm -rf of a tmp path whole but allows rm -r",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "process"
-      ],
-      "issues": [
-        397
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #397](https://github.com/Knatte18/loomyard/issues/397).\n\nThe shell guard denied a whole Bash command because it contained `rm -rf` of a directory under `/tmp` or under `~/.cache`.\nThe unrelated parts of the same command were denied with it.\n`rm -r` of the same path was allowed.\n\nThis is abnormal because the two forms remove the same thing, so the guard's verdict depends on a flag and not on the target,\nand a compound command loses its harmless parts to one refused part.\nMake the guard treat `rm -rf` and `rm -r` of the same literal path alike,\nand name the refused part in its refusal so the writer can resend the rest.\n\nProvenance: task `area-account-dir-trial`, note `Darn-Write.md`.\n",
-      "status": "done",
-      "created": "2026-12-05T14:07:24Z",
-      "revised": "2026-12-05T14:07:24Z",
-      "released": "2026-12-05T14:20:06Z",
-      "profile": "light"
     },
     {
       "id": 2353,
