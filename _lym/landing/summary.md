@@ -1,83 +1,61 @@
-# Read the gate's language choices from one shipped language table
+# Add a language table the gate, shell guard and landing read
 
-Adding a language to lym should be one row of data, not a new branch in each caller.
-This change adds that table and moves the gate, the build cache trim, the shell guard and the landing onto it.
-Go, C#/.NET, Python and `none` are now rows of the table, and lym behaves for each of them as it did before.
+Every choice that differs by language now reads a row of a new language table instead of a table or literal held in its own site.
+The rows are `go`, `none`, `dotnet` and `python`, and each behaves as it did before.
+Adding a language becomes one row in `internal/langtable/languages.yaml`, plus the glyph alphabet quarry ships for it;
+code stays only behind the adapter kinds a row names.
 
 ## What changes
 
-- **`internal/langtable` (new).**
-  It parses `languages.yaml`, a YAML file embedded in the binary, into one row per language.
-  A row holds files facts (source extensions, fixture directories, tool paths, shell guard extensions, build configuration files)
-  and gate facts (own and card as diff, test unit, red-first shared build, narrowing source).
-  It also names one adapter kind for each concern: scope, red-first, gate extras and build cache.
-  The package declares each concern's closed set of kinds.
-  `Parse` refuses an unknown key, a duplicate row name, an undeclared or missing kind, a source extension two rows share,
-  and any extension that is not a dot followed by lowercase letters and digits.
+- `internal/langtable` (new) is the sole parser of `languages.yaml`, which is embedded in the binary.
+  It imports the standard library and the YAML library alone.
+  It refuses an unknown key, a duplicate row name, a kind its concern does not declare, a source extension two rows share,
+  and an extension that is not lowercase letters and digits after its dot, because the shell guard joins extensions into a regular expression.
   A row key naming a test command, counter or result format is an unknown key: those stay `gate.tiers.<tier>` keys.
-  `Shipped` parses the embedded file once.
-- **The scoper table in `internal/gateslot/scoper.go` is removed.**
-  `gateslot.Config` now carries the language table it checked `gate.scoper` against, in `Languages`.
-  `Language()` returns the hub's row, and `RedFirstMode`, `GoExtras` and `NarrowingTrusted` read that row.
-  `gate.scoper` keeps its key, its category and its values, so no config is reinterpreted or moved.
-- **One registry per concern, keyed by kind:**
-  - `scopeKinds` in `internal/gatecli/scopekind.go`.
-    Each entry holds the kind's scope derivation, whether `--tier0-base` and `diff_only` narrow from the Go import graph,
-    how the `--guards` refusal reads, and the closing lines (dotnet's unrun-project lines).
-    `computeScope` now hands the call to the kind's `derive`, and the Go derivation moved unchanged into `goPackagesScope`.
-  - `redFirstKinds` in `internal/gatecli/redfirst.go`.
-    The overlay and checkout runs split into `runGoOverlayRedFirst` and `runDotnetCheckoutRedFirst`.
-    The `none` kind exits unjudged, as before.
-  - `goExtrasByKind` in `internal/gateslot/language.go`.
-  - `trims` in `internal/buildcache/buildcache.go`.
-    `buildcache.Trim` now takes the row instead of the scoper name.
-- **Sites that read every row, in every hub:**
-  - The shell guard's refused extensions are the rows' shell guard extensions plus the fixed language-neutral ones.
-  - The landing's fixer cap refuses the rows' build configuration files plus `Makefile` and `gate.yaml`.
-  - The merge record's package overlap and the package time budget count package directories
-    by the source extensions of the rows whose scope kind is `go-packages`.
-  `.fsproj` and `.vbproj` stay out of both lists, so neither refusal set changes.
-- **Docs.**
-  `docs/languages.md` (new) describes the row schema, lists the kinds and their registries, and explains how to add a language or a kind.
-  `docs/overview.md` gains the module line, the glossary gains **language row**,
-  and the PATTERN overview gains `PATTERN-language-table`.
-  The leaf-package, sole-parser and code-convention backgrounds now name the table.
+- A row holds files facts (source extensions, fixture directories, tool paths, the shell guard extensions, the build-config base names and extensions)
+  and gate facts (scope kind, whether scope `own` and `--card` run as the diff scope, test unit noun, red-first kind, whether red-first runs the shared build,
+  farm language, build cache kind, gate extras kind, and the narrowing source).
+  `docs/languages.md` (new) describes the row, the kinds, how to add a language with shared kinds alone, and where a new kind's registry lives.
+- `gate.scoper` keeps its key; its values are now the row names.
+  `gateslot.LoadConfig` checks it against the shipped table, `gateslot.Config` carries the table (`Languages`),
+  and its `Language()` method reads the hub's row.
+  The scoper table and its row type in `internal/gateslot/scoper.go` are gone.
+- Each concern has one registry keyed by the kind a row names, in the package that owns the concern:
+  scope kind in `internal/gatecli/scopekind.go`, red-first kind in `internal/gatecli/redfirst.go`,
+  gate extras kind (`goExtrasByKind`) in `internal/gateslot/language.go`, and build cache kind in `internal/buildcache`.
+  A registry test fails when a kind its concern declares has no entry.
+- The consumers that load a hub's config receive the table or row as a value; none reads a package-level table.
+  A test hands the gate a parsed table with an extra row of `none` and `whole` kinds, and the gate treats it as the row says.
+- Sites moved onto the table, with no change of behaviour for the four rows:
+  - the shell guard builds `sourceFilePattern` from every row's shell guard extensions plus the language-neutral `md`, `yaml`, `toml`, `sh` and `ps1`;
+  - the landing's fixer cap refuses the build-config base names and extensions of every row, beside `Makefile`, `gate.yaml` and `Directory.Build.*`;
+  - `computeOverlap` in `internal/landingshed/mergerecord.go` and `owningPackageDir` in `internal/gatecli/budget.go`
+    count packages by the source extensions of the rows whose scope kind is `go-packages`;
+  - `gateslot.Config.NarrowingTrusted` reads the row's narrowing source, which only `go` sets (`.go`, `testdata`);
+  - the Go gate extras in `internal/beamcli/dobbyprime.go` and the farm language in `internal/gatecli/farmroute.go` read the hub's row.
+- Docs and patterns: `docs/overview.md` gains the `internal/langtable` module line, and `internal/heddleengine/glossary.md` gains **language row**.
+  `PATTERN-language-table` is new; `PATTERN-leaf-packages` admits `internal/langtable` to `internal/shellguard`;
+  `PATTERN-sole-parsers` and `PATTERN-code-conventions` name the table.
 
 ## Design decisions
 
-- Kinds are integer enums whose zero values are `whole`, `none`, `none` and `none`.
-  A gate config built in code that names no row therefore gets the zero row, which narrows nothing, as the old zero scoper row did.
-  The parser still requires every row to name each kind, so the file never leans on a default.
-- No decision site reads a package-level table.
-  A site that loads the hub's gate config reads the row through that config.
-  The shell guard and the landing call sites pass `langtable.Shipped()` into functions that take the table as a value,
-  so a test can hand any site a table it parsed itself.
-- The farm's language per row stays a small map in `internal/gatecli/farmroute.go`, keyed by row name.
-  Moving the farm's toolchain and dependency choices onto the table is a separate change, and that change replaces this map.
-- Under the `whole` scope kind, a `--card` call still reads the plan and refuses an unknown card id or a missing plan, as before.
-  It no longer computes the cards' Go packages, which that kind never used.
-- The shell guard now builds its source-file pattern from the rows, so the order of its alternatives changed
-  from `go|mod|sum|md|ya?ml|toml|sh|ps1|cs|csproj|sln|props|targets|py`
-  to `go|mod|sum|cs|csproj|sln|props|targets|py|md|ya?ml|toml|sh|ps1`.
-  The set is the same.
-  `internal/shuttleengine/claudeengine/testdata/settings-golden.json` was re-rendered with its `-update` flag,
-  and differs from the old golden only in that order.
-- No code reads the `fixture_dirs`, `tool_paths` and `red_first_shared_build` facts yet;
-  the shared build flag was likewise unread in the old scoper table.
-  The table holds them so the sites that need them read a row instead of a literal.
+- No hub override and no hub-defined language: a hub chooses its language by naming a row, and only a release changes a row.
+- A row adds refusals to the shell guard and the fixer cap and never removes one a site holds fixed.
+  `.fsproj` and `.vbproj` stay in the code of the dotnet scope kind and join neither list, so today's refused sets are unchanged.
+- The shell guard loads no hub config, so it reads the embedded table through `langtable.Shipped()`, once, at package initialisation.
+- `sourceFilePattern` and `redirectWritePattern` in `internal/shellguard/rows.go` change from constants to variables, as they are now computed from the table.
+  The regenerated `settings-golden.json` differs only in the order of the extension alternation inside that pattern; the set of extensions is the same.
+- The row holds a `farm_language` because the gate's farm routing (`farmLanguage` in `internal/gatecli/farmroute.go`, and its callers in
+  `farm.go` and `farmchoice.go`) took its language from the old scoper table, which this change removes.
+  That is the only farm fact moved; the rest of the farm is untouched, as are the plan, citation and `lym loom fmt` sites.
+- lym's own Go tooling is untouched: `internal/commentlint/`, `internal/testcover/`, `internal/failuretrace/`,
+  and the go.mod reads in the verify gates.
 
-## Tests
+## To check by hand
 
-- `internal/langtable`:
-  - the shipped rows' gate facts equal the old scoper table's values for `go`, `none`, `dotnet` and `python`;
-  - the files facts the every-row sites read;
-  - each parser refusal;
-  - a leaf import check.
-- `internal/gatecli`: the scope and red-first registries cover every declared kind.
-  A parsed table with an extra `whole`/`none` row runs its computed scope whole, leaves red-first unjudged and takes no Go extras.
-- `internal/gateslot` and `internal/buildcache`: their registries cover every declared kind.
-- The existing gate, landing, build cache and shell guard tests keep their expectations.
-  Only the constructors and lookups they reach the table through change, and `internal/shellguard/rows_test.go` admits `internal/langtable`.
+- Run the gate, landing, shell guard, build cache and language table package tests before merging, for example `go test ./internal/langtable/... ./internal/gateslot/... ./internal/gatecli/... ./internal/landingshed/... ./internal/shellguard/... ./internal/buildcache/...`.
+- The `settings-golden.json` diff should be the alternation order alone: confirm no extension was added or dropped.
+- The `farm_language` of the `none` row is `go` and of `python` is empty, carried over from the old scoper table; confirm they match the farm's expectations.
 
 ## Merge danger
 
