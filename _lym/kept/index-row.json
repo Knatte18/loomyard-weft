@@ -1,0 +1,17 @@
+{
+  "slug": "language-table-plan",
+  "handle": "T27",
+  "title": "Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4b13afef9a2b9244a32293802c49461881237e5d",
+  "landing_time": "2026-12-05T19:45:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
