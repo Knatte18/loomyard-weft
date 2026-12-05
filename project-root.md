@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-05 16:01 UTC; every age below is as of then.
+Rendered 2026-12-05 16:02 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -41,14 +41,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A window placed inside an area does not move** | [`area-window-placement-off`](design-area-window-placement-off.md) |  | 7m<br>7m | termwindow |
+| B1 |  | **A window placed inside an area does not move** | [`area-window-placement-off`](design-area-window-placement-off.md) |  | 9m<br>9m | termwindow |
 
 ## Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) |  | 32m<br>32m | farm, gate |
-| E2 |  | **Cap the piecer session's context at its launch** | [`piecer-context-cap`](design-piecer-context-cap.md) |  | 28m<br>7m | dobby, shuttle |
+| E1 |  | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) |  | 34m<br>34m | farm, gate |
+| E2 |  | **Cap the piecer session's context at its launch** | [`piecer-context-cap`](design-piecer-context-cap.md) |  | 30m<br>9m | dobby, shuttle |
 
 ## Features (3)
 

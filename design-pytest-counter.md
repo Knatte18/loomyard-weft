@@ -1,6 +1,6 @@
 # The pytest counter reads JUnit XML results, on this machine and returned from the farm
 
-`pytest-counter` · Task · feature, gate, farm · running · Describe
+`pytest-counter` · Task · feature, gate, farm · landing · Finalize
 
 Decision record: [Sketch](decision-pytest-counter.md)
 
