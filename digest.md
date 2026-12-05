@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:28:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:28:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## beam-start-kills-own-orch
+
+- 12-05 14:28 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: released, status draft → none
+- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: profile none → solid
+- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: handle B3 → T14, kind note → task, status none → draft
+- 12-05 14:24 board-write by ly:orch: changed B3 beam-start-kills-own-orch: body, title
+- 12-05 14:22 board-write by ly:orch: created B3 beam-start-kills-own-orch (note); merged B3 reed-agent-misses-creel-mail into beam-start-kills-own-orch
 
 ## pytest-counter
 
@@ -32,14 +41,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 report-landed-ex-ruling-d9ca91
 
 - 12-05 14:25 board-write by operator: created E3 report-landed-ex-ruling-d9ca91 (note)
-
-## T14 beam-start-kills-own-orch
-
-- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: released, status draft → none
-- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: profile none → solid
-- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: handle B3 → T14, kind note → task, status none → draft
-- 12-05 14:24 board-write by ly:orch: changed B3 beam-start-kills-own-orch: body, title
-- 12-05 14:22 board-write by ly:orch: created B3 beam-start-kills-own-orch (note); merged B3 reed-agent-misses-creel-mail into beam-start-kills-own-orch
 
 ## shellguard-rm-rf-vs-rm-r
 
