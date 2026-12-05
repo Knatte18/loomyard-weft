@@ -92,12 +92,12 @@
     },
     {
       "id": 2057,
-      "handle": "E17",
+      "handle": "T28",
       "slug": "machinecost-landlock-cost",
       "title": "machinecost: measure the cost of a Landlock ruleset per process start and file access",
-      "kind": "note",
+      "kind": "task",
       "labels": [
-        "enhancement",
+        "research",
         "tools"
       ],
       "issues": [
@@ -106,9 +106,11 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #357](https://github.com/Knatte18/loomyard/issues/357).\n\n## Seen\n\nTier runs on OSL-1046 pay about 3 ms per process start that Neve does not (`tools/machinecost` and the measurements in the interim findings to IT), and the machine's kernel runs eBPF programs on exec, open and mmap that Neve's does not.\nLandlock adds a check on every file access of a restricted process: the kernel walks the rules of the domain on each path lookup, and a nested role domain (the per-role rulesets of issue #355, not built) adds a second walk.\nThe Landlock research measured whether the rules work, not what they cost, and a test run opens and starts thousands of files and processes.\n\n## State (2026-12-05)\n\nStage 1 of the area landed (`area-seccomp-core`, `b0f0b3fdc`), with its ruleset in `internal/areaengine`; its cost is still unmeasured.\nThe area refuses below Landlock ABI 9.\nNeve now runs kernel 7.3.0-1007-oem with Landlock ABI 11, so its half can run.\nOSL-1046 moves to Ubuntu 26.04 with the 7.0 kernel on 2026-12-07; whether it gets an ABI 9 kernel waits on the operator's question to IT.\n\n## Idea\n\n- Add a `--landlock` mode to `tools/machinecost` that applies the area's real ruleset to the tool's own process, then runs the same process-start, file-operation and git workloads, so one report shows the unrestricted and restricted figures side by side.\n- Run it on both machines, as the report compares them anyway, so the cost of the area on a machine with endpoint security is a measured number.\n- Record the result beside `gate-test-xdr.md` under `docs/benchmarks/`.\n",
+      "body": "Imported from [issue #357](https://github.com/Knatte18/loomyard/issues/357).\n\n## Seen\n\nTier runs on OSL-1046 pay about 3 ms per process start that Neve does not (`tools/machinecost` and the measurements in the interim findings to IT),\nand the machine's kernel runs eBPF programs on exec, open and mmap that Neve's does not.\nLandlock adds a check on every file access of a restricted process: the kernel walks the rules of the domain on each path lookup,\nand a nested role domain would add a second walk.\nThe Landlock research measured whether the rules work, not what they cost, and a test run opens and starts thousands of files and processes.\nStage 1 of the area landed (`area-seccomp-core`, `b0f0b3fdc`), with its ruleset in `internal/areaengine`; its cost is unmeasured.\nNeve runs kernel 7.3.0-1007-oem with Landlock ABI 11, so this machine's half can run now.\n\n## Operator decision (2026-12-05)\n\nRun the Neve half now; the OSL-1046 half waits on that machine's kernel and is not part of this task.\n\n## Work\n\n- Add a `--landlock` mode to `tools/machinecost` that applies the area's real ruleset from `internal/areaengine` to the tool's own process,\n  then runs the same process-start, file-operation and git workloads, so one report shows the unrestricted and restricted figures side by side.\n- Run cap: on this machine only, 2 modes (unrestricted and `--landlock`) × 3 repeats each of the tool's standard workloads, no other runs.\n- Record the result beside `gate-test-xdr.md` under `docs/benchmarks/`, stating the machine, kernel and Landlock ABI.\n",
       "created": "2026-12-01T14:56:30Z",
-      "revised": "2026-12-05T10:11:07Z",
+      "revised": "2026-12-05T14:30:50Z",
+      "released": "2026-12-05T14:30:53Z",
+      "profile": "research",
       "project": "closed-area"
     },
     {
@@ -241,44 +243,6 @@
       "project": "autonomy"
     },
     {
-      "id": 2315,
-      "handle": "B1",
-      "slug": "area-open-fds-at-restrict",
-      "title": "A writable descriptor open when the area restricts itself keeps its rights inside the area",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "process"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The Landlock trial showed that a descriptor opened before the restriction keeps write and truncate rights after it; the area start must hold no writable descriptor it does not mean to pass in.",
-      "body": "## Seen (docs/research/platform/landlock-trials-2026-12.md, trial 7)\n\nA descriptor opened for write before `landlock_restrict_self` keeps its rights: a new open gets `EACCES`, but a write and a truncate through the old descriptor succeed.\nThe closed area's design does not state that nothing opened before the restriction carries rights into the area.\n\n## Idea\n\nBefore the area's process restricts itself, close or mark close-on-exec every descriptor it does not mean to pass into the area, and state the rule in the design.\nA test opens a writable file outside the allow list before the area starts and checks that no process in the area can write through it.",
-      "created": "2026-12-05T11:27:44Z",
-      "revised": "2026-12-05T11:27:44Z",
-      "project": "closed-area"
-    },
-    {
-      "id": 2316,
-      "handle": "E1",
-      "slug": "area-go-telemetry",
-      "title": "Inside the area Go is denied its telemetry file under ~/.config/go",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Set GOTELEMETRY=off in the area environment, or grant nothing and let the denial stand.",
-      "body": "## Seen (docs/research/platform/landlock-trials-2026-12.md, trial 4)\n\nUnder the area's allow list, `go version`, `go env` and `go build` succeed with the baseline's output, but `openat ~/.config/go/telemetry/local/weekends` is denied; Go goes on without it.\n\n## Idea\n\nSet `GOTELEMETRY=off` in the area's environment so Go makes no denied access, rather than leaving a denied open in every Go call.",
-      "created": "2026-12-05T11:27:45Z",
-      "revised": "2026-12-05T11:27:45Z",
-      "project": "closed-area"
-    },
-    {
       "id": 2317,
       "handle": "T22",
       "slug": "areacli-testarea-landing-flake",
@@ -388,7 +352,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: D5 whole: a typed landing-halt kind set at every halt landingshed.HandsBack admits, persisted beside the run's status; the two transient kinds; the driver's landing hand-back rule asking the landing-rerun row and re-running once per Finalize visit, kept across a driver restart; the re-run as a lym-settle event with actor lym. The D4 and D5 criterion stands as the later entries amend it: the grant follows the arbiter's yes (added entry on the arbiter's extra-round judgement), and the raised cap's stop is the orch's knock-off, written as the code's current severe halt until full-knock-off renames it.\nDelivers: A landing halted only by test packages over budget under load, or by memory pressure, lands on its one re-run without waking the orch.\nExports: the landing-halt kind type in landingshed and its field on shedengine.Status\n\nThe part changes these packages:\n\n- internal/landingshed (about 450 changed lines)\n- internal/shedengine (about 50 changed lines)\n- internal/shedrun (about 60 changed lines)\n- internal/sheddriver (about 300 changed lines)\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-05T11:56:36Z",
       "revised": "2026-12-05T13:22:35Z",
       "released": "2026-12-05T11:56:57Z",
@@ -947,9 +911,9 @@
       "isolated": false,
       "brief": "",
       "body": "Part 2 of 3 of the language table, split from the Sketch `language-as-config` on the operator's word (2026-12-05).\nIt builds on part 1, which made `internal/langtable` and moved the gate onto it.\n\n## Goal\n\nThe farm's language seams read the language table's rows, so a farm language is a row's farm block plus,\nwhen no existing kind fits, one toolchain kind and one dependency kind.\nlym's farm behaviour for `go`, `none`, `dotnet` and `python` stays what it is today.\n\n## Operator decision (2026-12-05)\n\nAdding a language is about one config entry, plus the glyph alphabet quarry supplies for it.\nThe design below was approved as the Sketch `language-as-config` and split into three darn tasks on the operator's word.\n\n## Design\n\n### The farm group of a row (D2)\n\nA row has either a farm block of its own, or the name of the row whose farm block its runs use, or nothing for a language no farm runs.\nA farm block holds its toolchain kind, its program list, its toolchain version pattern, its program's path inside a distribution,\nits run settings with placeholders for the run's home, temp, RAM root and toolchain, its added flags, whether it prebuilds,\nits system packages, and its dependency kind.\nThe farm languages are the rows that own a farm block; the `none` row names `go`'s block, as its farm language is Go today.\n`gate.farm.toolchains` names farm languages, as it does today.\nThe table's parser refuses a farm reference to a row that owns no farm block.\n\n### Kinds and registries (D3)\n\n- toolchain kind (`go-env`, `dotnet-sdk`) on both farm sides: the hub's probe and distribution filter,\n  and the server's settings derived at run time, such as .NET's symlink-resolved `DOTNET_ROOT`;\n  the kind's server registry entry names its cache directories by `lymdirs` constants, as `internal/farmserve`'s Go and .NET languages do today;\n- dependency kind (`none`, `go-sum`, `nuget-lock`): the held-file layout in `internal/farmwire/dependency.go`,\n  the hub's reader and archive, and the server's cache walker; `.fsproj` and `.vbproj` stay in the `nuget-lock` kind's code.\n\nA row with a farm block always names a toolchain kind.\nThe sites are `internal/farmwire/dependency.go`, `internal/farmlisten/language.go` and `internal/farmserve/language.go`,\nand the farm route reads the hub's row through `gate.scoper`.\nThe farm server loads no hub config and reads the embedded table through the one load of it in `internal/langtable`.\n\n### The farm server reads the same table from its own build (D7)\n\nThe farm server runs exactly the rows of its own embedded table that own a farm block, and the wire gains no field for a row.\nA held farm takes no run of a hub until it runs the `lymfarm` build installed beside that hub's `lym` (`internal/farmlisten/update.go`),\nso the two tables match while `lym` and `lymfarm` come from one deploy.\nA `lymfarm` older than its `lym` refuses a language its table lacks with today's provisioning error naming the language.\nA row with no farm language keeps its tiers on this machine through the farm route's existing reason for a language no farm runs.\n\n### No change of behaviour (D5)\n\nFor `go`, `none`, `dotnet` and `python`, every farm result stays what it is today.\n`docs/languages.md` gains the farm group, the farm kinds, and that a farm language needs a toolchain kind unless an existing one fits.\n\n## Out of scope\n\n- The plan, citation and `lym loom fmt` sites and the tier0 literal scan (part 3).\n- `pytest-counter`'s JUnit wire, counter and results lines, which are tier-keyed and language-neutral and stay as they are.\n- Any Python farm feature: `python-farm-toolchain` and `python-farm-deps` build python's block and kinds on this.\n- Any board entry.\n\n## Acceptance criteria\n\n- A tier0 test in the farm server that the languages it runs are exactly the shipped table's rows that own a farm block.\n- In each farm package that holds a kind registry, a tier0 test fails when a kind its concern declares has no entry there.\n- A tier0 test hands the farm route a parsed table with an extra row with no farm language, and the run stays local with its reason.\n- The table parser refuses a farm reference to a row without a block.\n- The existing farm tests pass with their expectations unchanged, bar the constructors and lookups they reach the table through.\n",
-      "status": "draft",
       "created": "2026-12-05T14:29:53Z",
       "revised": "2026-12-05T14:29:57Z",
+      "released": "2026-12-05T14:30:16Z",
       "profile": "solid",
       "project": "python"
     },
@@ -976,11 +940,33 @@
       "isolated": false,
       "brief": "",
       "body": "Part 3 of 3 of the language table, split from the Sketch `language-as-config` on the operator's word (2026-12-05).\nIt builds on parts 1 and 2, which made `internal/langtable` and moved the gate, landing, shell guard and farm onto it.\n\n## Goal\n\nThe plan checks, citations, card seeds and `lym loom fmt` read the language table's rows,\nand a tier0 scan keeps language literals inside the table and its adapters, so the next language cannot be added by an extension branch.\nlym's behaviour for `go`, `none`, `dotnet` and `python` stays what it is today, bar plans naming `dotnet` or `python` being accepted.\n\n## Operator decision (2026-12-05)\n\nAdding a language is about one config entry, plus the glyph alphabet quarry supplies for it.\nThe design below was approved as the Sketch `language-as-config` and split into three darn tasks on the operator's word.\n\n## Design\n\n### A plan names a row (D1)\n\nA plan's front matter `language` names a row by its name or by its glyph alphabet's name,\nso the `csharp` of today's plans names the `dotnet` row, and an absent language reads as `go`.\nEvery reader compares the resolved row, never the raw front matter string, so joined parts written `csharp` and `dotnet` count as one language.\nThe table's parser refuses a glyph alphabet name that equals another row's name or that two rows share.\n\n### The plan group of a row (D2)\n\nIts glyph alphabet name as quarry spells it, its test-file patterns, its plan kind and its formatter kind,\neach absent for a language whose plans have none.\nThe python row carries no test-file patterns until `python-plan-glyphs` sets them.\n\n### Kinds and registries (D3)\n\n- plan kind (`none`, `go`, `csharp`) in the plan checks, covering Go's toolchain checks and method signature check and C#'s seeds and resign targets;\n  `go` also covers nested Go modules (`internal/planparser/nestedmodules.go`), the verify-package check (`internal/planparser/verifypackage.go`),\n  the export-name and target-directory Go unit reads (`internal/planparser/exportname.go`, `internal/planparser/targetdirs.go`)\n  and the reference checks of `internal/planglyph` (`buildenv.go`, `callercoverage.go`, `deleteorder.go`, `typesload.go`);\n- formatter kind (`none`, `go-format`) in `lym loom fmt` (`internal/loomcli/fmtverb.go`).\n\n`lym loom fmt` refuses a file of a row whose formatter kind is `none`, or of an extension no row holds,\nnaming the language or extension and that lym ships no formatter for it.\n\n### The sites (D5)\n\n- the plan checks and card seeds read the plan's row, through its front matter\n  (`internal/planparser/`, `internal/planglyph/`, `internal/batcher/boundary.go`, `internal/runplan`);\n- `lym loom fmt` reads the row whose source extensions hold a file's extension;\n- the landing's fixer cap reads, for its test files, the plan's row's patterns for a recipe with a plan\n  and the union of every row's patterns otherwise (`fixerTestFileMatcher` in `internal/loomcli/landingdeps.go`);\n  a plan's row with no test-file patterns reads every path as a test file, as a `none` plan and a plan that does not parse do today,\n  and adds nothing to the union;\n- the citation check (`internal/loomshed/citations.go`) accepts as a glyph unit a file whose extension is a source extension of any row with a glyph alphabet,\n  and keeps its Go package walk behind the go row's source extension and fixture directory, so a dotnet hub's record citations resolve as today;\n- the doc-go-unlisted check of `internal/loomshed/docgo.go` reads the go-packages rows' source extensions.\n\n### quarry stays as it is (D8)\n\nA row's glyph alphabet name is quarry's own name for the alphabet, and lym parses a plan's glyphs with the row's alphabet.\nquarry v0.4.0's glyph package implements `go` and `csharp` and refuses any other name; its extension map is internal and not exported,\nso lym's rows carry their own source extensions.\n\n### The literal scan (D6)\n\nA tier0 test scans every non-test Go file under `internal/` and `cmd/` for a string literal equal to a row's source extension,\nshell guard extension, or build-config base name or extension, such as `\".go\"`, `\".cs\"`, `\".py\"`, `\"go.mod\"` or `\".csproj\"`.\nIts exempt set is `internal/langtable`, each file that holds a registry entry or implements a kind,\nthe packages that implement a scope kind (`internal/dotnetimpact`, `internal/pythonimpact`, `internal/impactset`), `internal/testkit/`,\nand lym's own Go tooling (`internal/commentlint/`, `internal/testcover/`, `internal/failuretrace/`,\nthe go.mod reads of `internal/weaverengine/verify.go`, `internal/websterengine/verifygate.go` and `modulePathOf` in `internal/gatecli/tierrun.go`),\neach listed by package-qualified path in the test.\nRow names are not scanned. The scan matches whole literals only.\nIt can follow the AST scans `internal/testkit/scankit` already serves.\n\n### Plan texts\n\n`contracts/specs/loom-plan-spec.md`, `contracts/specs/loom-plan-csharp-spec.md`, `contracts/stencils/loom/loom-block-plan-overview.md`\nand the plan parser's unrecognized-language message say a plan's language is a language row's name or its glyph alphabet's name.\n`docs/languages.md` gains the plan group and its kinds.\n\n## Out of scope\n\n- Python's glyph name, test-file patterns and plan kind, and the quarry bump: `python-plan-glyphs` does those once quarry tags v0.5.0.\n- Any change to quarry, and any board entry.\n\n## Acceptance criteria\n\n- A tier0 test that a plan naming `csharp`, `dotnet`, `go` or no language resolves to the row it names,\n  that a plan naming `python` resolves with glyph checks off, that a name no row carries is refused,\n  and that joining parts written `csharp` and `dotnet` succeeds.\n- In each package that holds a plan or formatter kind registry, a tier0 test fails when a declared kind has no entry there.\n- A tier0 test hands the plan checks a parsed table with an extra row naming only `none` kinds and no glyph alphabet, and its glyph checks are off.\n- A tier0 test that `lym loom fmt` refuses a file of a row whose formatter kind is `none` and a file of an extension no row holds, naming each.\n- A tier0 test that every row's glyph alphabet name is one quarry's glyph parse implements.\n- The D6 scan fails on an added non-test file outside its exempt set that holds such a literal, and passes on the tree this task leaves.\n- The existing plan, citation and landing tests pass with their expectations unchanged, bar the constructors and lookups they reach the table through.\n- Review: the plan texts above name a plan's language as a row's name or its glyph alphabet's name.\n",
-      "status": "draft",
       "created": "2026-12-05T14:29:54Z",
       "revised": "2026-12-05T14:29:58Z",
+      "released": "2026-12-05T14:30:18Z",
       "profile": "solid",
       "project": "python"
+    },
+    {
+      "id": 2359,
+      "handle": "T9",
+      "slug": "area-restrict-hygiene",
+      "title": "The area closes descriptors it does not pass in before it restricts itself, and turns Go telemetry off",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "process",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Two findings of the Landlock trials (`docs/research/platform/landlock-trials-2026-12.md`) about what the area's process carries in and what its tools try to reach.\n\n## Open descriptors keep their rights (trial 7)\n\nA descriptor opened for write before `landlock_restrict_self` keeps its rights: a new open gets `EACCES`, but a write and a truncate through the old descriptor succeed.\nThe closed area's design does not state that nothing opened before the restriction carries rights into the area.\n\nBefore the area's process restricts itself, close or mark close-on-exec every descriptor it does not mean to pass into the area, and state the rule in the design.\nA test opens a writable file outside the allow list before the area starts and checks that no process in the area can write through it.\n\n## Go telemetry is denied inside the area (trial 4)\n\nUnder the area's allow list, `go version`, `go env` and `go build` succeed with the baseline's output, but `openat ~/.config/go/telemetry/local/weekends` is denied; Go goes on without it.\n\nSet `GOTELEMETRY=off` in the area's environment so Go makes no denied access, rather than leaving a denied open in every Go call.\n",
+      "created": "2026-12-05T11:27:44Z",
+      "revised": "2026-12-05T14:30:46Z",
+      "released": "2026-12-05T14:30:52Z",
+      "profile": "light",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",

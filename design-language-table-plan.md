@@ -1,6 +1,6 @@
 # Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan
 
-`language-table-plan` · Task · enhancement, parsers, loom, webster, stencil, docs, quarry · draft
+`language-table-plan` · Task · enhancement, parsers, loom, webster, stencil, docs, quarry
 
 Depends on: [`language-table-farm`](design-language-table-farm.md)
 
