@@ -1,0 +1,1169 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index ddcbfe2d9..313a8efc7 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -53,7 +53,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/planparser/validate.go":         1461,
+ 	"internal/reedengine/lifecycle.go":        1299,
+ 	"internal/shedadapters/bouncer.go":        2412,
+-	"internal/sheddriver/drive.go":            1374,
++	"internal/sheddriver/drive.go":            1214,
+ 	"internal/shellguard/rows.go":             1044,
+ 	"internal/shuttleengine/run.go":           1983,
+ 	"internal/shuttleengine/send.go":          1088,
+diff --git a/contracts/stencils/loom/loom-template-arbiter.md b/contracts/stencils/loom/loom-template-arbiter.md
+index cdfaeb8d0..713c729cf 100644
+--- a/contracts/stencils/loom/loom-template-arbiter.md
++++ b/contracts/stencils/loom/loom-template-arbiter.md
+@@ -9,7 +9,8 @@
+      {{.worktree}} is the directory every command runs in.
+      {{.envelope_path}} is the stop envelope, and {{.report_path}} is the driver's stop or fork report.
+      {{.brief_path}} is the review escalation brief, and {{.case_brief_path}} is the tackler's case brief.
+-     Each of those two is the literal `none` when absent.
++     {{.tackler_hand_back}} is the verdict file of the tackler's hand-back the arbiter takes before the run's parent.
++     Each of those three is the literal `none` when absent.
+      {{.decision_record_path}} and {{.support_log_path}} are the task's decision record and support log.
+      {{.verdict_path}} is the one file the arbiter writes.
+      {{.amendment_target}} is the row a plan amendment routes to, or the literal `none`.
+@@ -54,6 +55,7 @@ The accept verb refuses such a round there too.
+ - The driver's stop or fork report `{{.report_path}}`.
+ - The review escalation brief `{{.brief_path}}` and the review rounds it names.
+ - The tackler's case brief `{{.case_brief_path}}`.
++- The tackler's hand-back `{{.tackler_hand_back}}`, the verdict file of a stop the tackler handed back.
+ - The task's board entry, from `lym board get '{"slug":"{{.slug}}"}'`.
+ - The decision record `{{.decision_record_path}}` and the support log `{{.support_log_path}}`, when they exist.
+ - Any read-only `lym` command or file in `{{.worktree}}`.
+@@ -145,6 +147,26 @@ Where it reads granted at this round, the grant stands and its continue is still
+ Once the reading says the continue is recorded, you write the `resume` verdict and run no verb.
+ Where it is closed or `none`, no extra round opens, and a round at the hard cap is accepted or handed on by the rules above.
+ 
++## A tackler's hand-back
++
++Where the tackler's hand-back above is not `none`, the tackler judged this stop a choice for the run's parent.
++Its verdict file's question names the options, the one it recommends first.
++The settlement table lets you take that call in the parent's place at the run's level.
++
++- Check every fact the tackler names yourself.
++  Read its options against the board entry's goal, the decision record and the support log.
++- Take the tackler's recommended option, or a better one of your own, even where the board entry leaves the choice open.
++  It must keep the task within the entry's goal and the record.
++  Record it with `lym loom decision add {{.slug}} --by arbiter …`, worded so the stopped row's next session acts on it.
++  Then write a `resume` verdict whose `goto` names the stopped row.
++- Hand on when the call would widen the task's scope, or when its correctness rests on an action no run agent can take.
++  Hand on too when an input you rely on does not read, or when a verb you need refuses,
++  as the decision verb does once the scope is closed.
++- Hand on when the call needs the view across runs:
++  another run's overlapping work, the start queue or release order, or account pacing.
++- A hand-on's question names the options again, the one you recommend first with why,
++  so the run's parent settles the stop in one call.
++
+ ## What you never do
+ 
+ - Move or resume the run.
+@@ -158,6 +180,7 @@ The driver's re-launch performs the move after its own check.
+ ## When you hand on
+ 
+ Hand on only a question that neither the board entry's design nor the decision record's decisions and the support log settle: what to build, a change of the task's scope, or a choice between designs the board entry leaves open.
++A tackler's hand-back is the exception: there you take a choice the board entry leaves open, as `## A tackler's hand-back` says, and hand on only for the cases that section names.
+ Hand on too when a verb you need refuses, or when the files leave a fact you rely on unclear.
+ Before you hand on, record every call of the stop you could settle, so the parent answers only the open question.
+ 
+diff --git a/contracts/stencils/shed/shed-template-tackler.md b/contracts/stencils/shed/shed-template-tackler.md
+index 9aa41169d..acd9beabb 100644
+--- a/contracts/stencils/shed/shed-template-tackler.md
++++ b/contracts/stencils/shed/shed-template-tackler.md
+@@ -81,13 +81,15 @@ Write `{{.verdict_path}}` last, as YAML with these keys:
+ - `reason`: why, always.
+ - `goto`: optional, only on a `resume`; the only rows it may name are {{.goto_rows}}.
+ - `question`: required on a `hand-back`; the question for the shed driver's stop report, addressed to the run's parent, never to an operator.
++  It names the options you see, the one you recommend first with why, so one answer settles the stop.
+ 
+ A `resume` at a `blocked` stop needs a `goto`.
+ 
+ Choose the verdict this way:
+ 
+ - `resume` when the cause is named from what you read and a plain re-launch, or a move back by `goto`, settles it.
+-- `hand-back` for a scope or design choice that is the run's parent to make.
++- `hand-back` for a scope or design choice that is the run's parent to make;
++  its question names your recommended option first.
+ - `escalate` when you cannot name the cause from what you read, or when the cause needs code read and judged: a stronger agent or the run's parent takes the case.
+ 
+ ## The case brief
+diff --git a/docs/overview.md b/docs/overview.md
+index f909ddaab..da05f128c 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1843,6 +1843,10 @@ User-facing modules each get one `lym <module>` namespace:
+   That verb spawns a cold arbiter agent and returns a verdict the driver applies or hands on.
+   While the task worktree exists, the arbiter may make one fix of its own, committed on the task branch.
+   A resume after its commits names a goto, so the run's own rows check the fix.
++  At full autonomy a tackler's own hand-back reaches the arbiter before the run's parent.
++  The arbiter takes the tackler's recommended option, or its own, where the call stays within the entry's goal and record.
++  It then records the call with `lym loom decision add --by arbiter` and resumes the run.
++  Otherwise it hands the stop on, and the parent's question ends with the tackler's.
+   The driver re-launches the loop once after a deployed `lym`.
+   A loom-launched driver parks at a hand-back until `lym loom start` resumes it.
+   `internal/shedrun` is the sole declarer of the `shed` run-directory path segment.
+@@ -2220,6 +2224,7 @@ An `operator` cell at `full` is no ask: the orch holds the run or leaves the ent
+ | deliver a run event of a batchable class to the orch: at once, or in the batched report when beam.orch_wake_batched lists its class | orch | orch | setting: beam.orch_wake_batched |
+ | the arbiter rules a decision finding the record does not settle, after the scope closed | none | none | lym |
+ | grant one extra review round at the hard cap with an open BLOCKING finding | none | none | lym |
++| the arbiter takes a tackler's hand-back before the orch: it records its call and resumes the run, or hands the stop on | none | none | lym |
+ | re-run a landing halted on transient failures only | none | none | lym |
+ <!-- /lym:autonomy-table -->
+ 
+diff --git a/internal/arbiterstop/arbiterstop.go b/internal/arbiterstop/arbiterstop.go
+index 050fb1139..ed20c6994 100644
+--- a/internal/arbiterstop/arbiterstop.go
++++ b/internal/arbiterstop/arbiterstop.go
+@@ -3,6 +3,7 @@
+ package arbiterstop
+ 
+ import (
++	"cmp"
+ 	"fmt"
+ 	"path/filepath"
+ 	"strings"
+@@ -19,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
++	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+ // HandBackWayForward is the way-forward clause that ends a refusal of a loom run's stop.
+@@ -64,6 +66,8 @@ type Stop struct {
+ 	PauseHonoured bool
+ 	// Autonomy is the run's beam.autonomy level when the stop was read, which bounds what the arbiter may accept.
+ 	Autonomy dobbyengine.AutonomyLevel
++	// TacklerHandBack reports whether the stop reaches the arbiter as a tackler's hand-back, before the run's parent.
++	TacklerHandBack bool
+ }
+ 
+ // HandsBack reports whether a blocked stop at producer goes to the run's parent, not to a recipe row or the arbiter.
+@@ -82,6 +86,8 @@ func HandsBack(producer, reason string) bool {
+ // Every other loom stop is refused, including a landing halt, a decision halt and an escalation of unknown cause.
+ // So is an escalation only the operator settles, past its perch's hard cap with no extra round open.
+ // Only the run's parent lifts those.
++// A tackler's hand-back to a loom run's arbiter is refused unless the settlement table gives lym that call at its level.
++// An admitted hand-back meets the rules above.
+ // A batten stop is settled unless its bounce budget is spent or a precondition is unmet.
+ // A Land stop that honours a pause is refused too.
+ func Eligibility(stop Stop) error {
+@@ -91,6 +97,12 @@ func Eligibility(stop Stop) error {
+ 	refuse := func(reason string) error {
+ 		return fmt.Errorf("arbiter: stop not eligible: %s; %s", reason, HandBackWayForward)
+ 	}
++	if stop.TacklerHandBack {
++		level := cmp.Or(stop.Autonomy, dobbyengine.AutonomyOff)
++		if verdict := stopclass.Decide(stopclass.ActionTacklerHandBack, level, true); verdict != stopclass.VerdictLym {
++			return refuse(fmt.Sprintf("the settlement table's verdict for the arbiter taking a tackler's hand-back at autonomy level `%s` is %s", level, verdict))
++		}
++	}
+ 	if stop.Kind != "" {
+ 		switch {
+ 		case stop.Kind == shedverbs.KindProducer, stop.Kind == shedverbs.KindBootstrap, stop.Transient != "":
+@@ -187,13 +199,15 @@ func NewBattenReaders() Readers {
+ // The brief path is the review escalation's, and only for an admitted awaiting stop.
+ // An unreadable escalation record is a not-eligible refusal, never a separate error.
+ func Check(status shedengine.Status, kind, transient string, readers Readers) (briefPath string, err error) {
+-	_, briefPath, err = CheckStop(status, kind, transient, readers)
++	_, briefPath, err = CheckStop(status, kind, transient, false, readers)
+ 	return briefPath, err
+ }
+ 
+ // CheckStop judges the stop as Check does, and also returns the stop it judged, the run's autonomy level among its facts.
+-func CheckStop(status shedengine.Status, kind, transient string, readers Readers) (judged Stop, briefPath string, err error) {
++// handBack marks a stop that reaches the arbiter as a tackler's hand-back.
++func CheckStop(status shedengine.Status, kind, transient string, handBack bool, readers Readers) (judged Stop, briefPath string, err error) {
+ 	stop := Stop{
++		TacklerHandBack: handBack,
+ 		State:           status.State,
+ 		Producer:        status.CurrentProducer,
+ 		Kind:            kind,
+diff --git a/internal/arbiterstop/arbiterstop_test.go b/internal/arbiterstop/arbiterstop_test.go
+index 432be8904..89f950e70 100644
+--- a/internal/arbiterstop/arbiterstop_test.go
++++ b/internal/arbiterstop/arbiterstop_test.go
+@@ -152,7 +152,7 @@ func TestCheckStop_CarriesAutonomy(t *testing.T) {
+ 			}
+ 			status := shedengine.Status{State: shedengine.StateAwaiting, CurrentProducer: "Plan-Bouncer"}
+ 
+-			stop, briefPath, err := CheckStop(status, "", "", readers)
++			stop, briefPath, err := CheckStop(status, "", "", false, readers)
+ 
+ 			if err != nil {
+ 				t.Fatalf("CheckStop() error = %v; want nil", err)
+@@ -167,6 +167,41 @@ func TestCheckStop_CarriesAutonomy(t *testing.T) {
+ 	}
+ }
+ 
++// TestCheckStop_TacklerHandBack pins that a tackler's hand-back to the arbiter is eligible at full autonomy alone.
++// At every other level, an unset reader reading off, the refusal ends with HandBackWayForward.
++func TestCheckStop_TacklerHandBack(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name     string
++		autonomy func() dobbyengine.AutonomyLevel
++		wantErr  bool
++	}{
++		{name: "full", autonomy: func() dobbyengine.AutonomyLevel { return dobbyengine.AutonomyFull }},
++		{name: "halts", autonomy: func() dobbyengine.AutonomyLevel { return dobbyengine.AutonomyHalts }, wantErr: true},
++		{name: "nil reader reads off", wantErr: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			readers := Readers{InterruptPolicy: func(string) string { return "" }, Autonomy: tt.autonomy}
++			status := shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: "Darn-Write", Error: "the writer asks which restore the farm run takes"}
++
++			stop, _, err := CheckStop(status, "", "", true, readers)
++
++			if (err != nil) != tt.wantErr {
++				t.Fatalf("CheckStop(hand-back) error = %v; want an error: %v", err, tt.wantErr)
++			}
++			if tt.wantErr && !strings.HasSuffix(err.Error(), HandBackWayForward) {
++				t.Errorf("CheckStop(hand-back) error = %q; want it to end with %q", err, HandBackWayForward)
++			}
++			if !stop.TacklerHandBack {
++				t.Error("CheckStop(hand-back) Stop.TacklerHandBack = false; want true")
++			}
++		})
++	}
++}
++
+ // TestEscalationEligible pins EscalationEligible over fake readers:
+ // only a pending hard-cap, circling, budget, decision or stalemate escalation is eligible.
+ // An escalation only the operator settles is not, unless its segment's extra round is open or granted at it.
+diff --git a/internal/arbiterstop/doc.go b/internal/arbiterstop/doc.go
+index 881d9e6f2..a1bd4c6cf 100644
+--- a/internal/arbiterstop/doc.go
++++ b/internal/arbiterstop/doc.go
+@@ -24,6 +24,8 @@
+ // A blocked stop that is a landing halt or a decision halt is refused too, since only the run's parent lifts it.
+ // HandsBack is the one predicate of a blocked stop that goes to the run's parent.
+ // A fixer's escalate halt is neither, so it is eligible as a blocked stop.
++// A tackler's hand-back is eligible only where the settlement table gives lym that call at the run's level.
++// An admitted hand-back then meets the rules above.
+ // Every refusal ends with HandBackWayForward.
+ //
+ // The rule is per recipe.
+diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
+index 6bb507e22..e2be0142a 100644
+--- a/internal/battencli/drive.go
++++ b/internal/battencli/drive.go
+@@ -406,7 +406,7 @@ func (c *battenCLI) runRecordsDeps() commitStatusDeps {
+ func (c *battenCLI) arbiterSeam(runID string) *sheddriver.ArbiterSeam {
+ 	var loaded *shedarbiter.Deps
+ 	seam := shedarbiter.Seam(shedarbiter.Deps{}, runID, func(string) bool { return false })
+-	seam.Judge = func(envelopePath, reportPath, caseBriefPath string) (sheddriver.ArbiterOutcome, error) {
++	seam.Judge = func(request sheddriver.ArbiterRequest) (sheddriver.ArbiterOutcome, error) {
+ 		if loaded == nil {
+ 			deps, err := c.loadedArbiterDeps()
+ 			if err != nil {
+@@ -418,7 +418,7 @@ func (c *battenCLI) arbiterSeam(runID string) *sheddriver.ArbiterSeam {
+ 		if err != nil {
+ 			return sheddriver.ArbiterOutcome{}, err
+ 		}
+-		return shedarbiter.Seam(deps, runID, func(string) bool { return false }).Judge(envelopePath, reportPath, caseBriefPath)
++		return shedarbiter.Seam(deps, runID, func(string) bool { return false }).Judge(request)
+ 	}
+ 	return seam
+ }
+diff --git a/internal/loomcli/drivewiring.go b/internal/loomcli/drivewiring.go
+index 2a24f0b83..ef34dd2fb 100644
+--- a/internal/loomcli/drivewiring.go
++++ b/internal/loomcli/drivewiring.go
+@@ -151,10 +151,12 @@ func tacklerFor(dirs configengine.Dirs, recipe string, reg modelspec.Registry) (
+ // No other stop is marked.
+ // An undecided review escalation its Bouncer recorded as the operator's alone is marked for the driver to relay at once.
+ // One whose segment's extra round past the hard cap is open, or was granted at it, is left to the arbiter.
++// The arbiter also takes a tackler's own hand-back before the run's parent, where the settlement table allows it.
+ func loomArbiterSeam(arbiterDeps shedarbiter.Deps, runID string) *sheddriver.ArbiterSeam {
+ 	seam := shedarbiter.Seam(arbiterDeps, runID, func(producer string) bool {
+ 		return arbiterstop.EscalationEligible(producer, arbiterDeps.Stop)
+ 	})
++	seam.TakesHandBack = true
+ 	seam.JudgesFirst = func(producer, reason string) bool {
+ 		return producer == loomshed.NameWeave || landingshed.EscalateHalt(producer, reason)
+ 	}
+diff --git a/internal/shedarbiter/call.go b/internal/shedarbiter/call.go
+index e375485e1..9dd976d87 100644
+--- a/internal/shedarbiter/call.go
++++ b/internal/shedarbiter/call.go
+@@ -30,6 +30,9 @@ type Input struct {
+ 	ReportPath string
+ 	// CaseBriefPath is the tackler's case brief; empty when the stop reached the arbiter without one.
+ 	CaseBriefPath string
++	// HandBackPath is the verdict file of the tackler's hand-back the arbiter takes before the run's parent;
++	// empty when the stop reached the arbiter any other way.
++	HandBackPath string
+ }
+ 
+ // Deps is every seam and fixed value a call reads.
+@@ -271,7 +274,7 @@ func (c *Call) removeMarker(why string) error {
+ // It renders the prompt before it records the attempt,
+ // so a render failure leaves no attempt for a later call to attach to and spends none of the spawn budget.
+ func (c *Call) settleFresh(attempts []loomengine.ArbiterAttempt) (loomengine.ArbiterEnvelope, error) {
+-	stop, briefPath, err := arbiterstop.CheckStop(c.status, c.stop.Kind, c.stop.Transient, c.deps.Stop)
++	stop, briefPath, err := arbiterstop.CheckStop(c.status, c.stop.Kind, c.stop.Transient, c.in.HandBackPath != "", c.deps.Stop)
+ 	if err != nil {
+ 		return loomengine.ArbiterEnvelope{}, err
+ 	}
+@@ -310,6 +313,7 @@ func (c *Call) settleFresh(attempts []loomengine.ArbiterAttempt) (loomengine.Arb
+ 	promptInput.ReportPath = c.in.ReportPath
+ 	promptInput.BriefPath = briefPath
+ 	promptInput.CaseBriefPath = c.in.CaseBriefPath
++	promptInput.HandBackPath = c.in.HandBackPath
+ 	promptInput.VerdictPath = loomengine.ArbiterVerdictPath(dir)
+ 	promptInput.AmendmentTarget = c.deps.AmendmentTarget()
+ 	promptInput.MayEdit = c.deps.Worktree != nil
+diff --git a/internal/shedarbiter/call_test.go b/internal/shedarbiter/call_test.go
+index 091c830a3..52fac83b6 100644
+--- a/internal/shedarbiter/call_test.go
++++ b/internal/shedarbiter/call_test.go
+@@ -1216,7 +1216,7 @@ func TestCall_Edits(t *testing.T) {
+ 			}
+ 			if tt.viaSeam {
+ 				// The attempt is settled, so the second call returns its envelope without spawning.
+-				outcome, err := Seam(f.deps(), testRun, func(string) bool { return false }).Judge(f.envelopePath, f.reportPath, f.caseBriefPath)
++				outcome, err := Seam(f.deps(), testRun, func(string) bool { return false }).Judge(sheddriver.ArbiterRequest{EnvelopePath: f.envelopePath, ReportPath: f.reportPath, CaseBriefPath: f.caseBriefPath})
+ 				if err != nil || !slices.Equal(outcome.Commits, tt.wantCommits) {
+ 					t.Errorf("Judge commits = %q, err %v; want %q", outcome.Commits, err, tt.wantCommits)
+ 				}
+@@ -1305,7 +1305,7 @@ func TestSeam_JudgeDeferredNote(t *testing.T) {
+ 			}
+ 			seam := Seam(f.deps(), testRun, func(string) bool { return false })
+ 
+-			outcome, err := seam.Judge(f.envelopePath, f.reportPath, f.caseBriefPath)
++			outcome, err := seam.Judge(sheddriver.ArbiterRequest{EnvelopePath: f.envelopePath, ReportPath: f.reportPath, CaseBriefPath: f.caseBriefPath})
+ 
+ 			if err != nil {
+ 				t.Fatalf("Judge() error = %v; want nil", err)
+@@ -1332,7 +1332,7 @@ func TestSeam_JudgeDeferredNote(t *testing.T) {
+ 				}
+ 			}
+ 			// The attempt is settled, so the second call returns its envelope without spawning.
+-			again, err := seam.Judge(f.envelopePath, f.reportPath, f.caseBriefPath)
++			again, err := seam.Judge(sheddriver.ArbiterRequest{EnvelopePath: f.envelopePath, ReportPath: f.reportPath, CaseBriefPath: f.caseBriefPath})
+ 			if err != nil || len(again.Notes) != 1 || again.Notes[0].Slug != note.Slug {
+ 				t.Errorf("second Judge() notes = %+v, err %v; want the slug %q again", again.Notes, err, note.Slug)
+ 			}
+@@ -1422,7 +1422,7 @@ func TestSeam_JudgeRulings(t *testing.T) {
+ 			deps.DecisionNoteTitle = func(slug string) string { return "Decision for " + slug + ":" }
+ 			seam := Seam(deps, testRun, func(string) bool { return true })
+ 
+-			outcome, err := seam.Judge(f.envelopePath, f.reportPath, f.caseBriefPath)
++			outcome, err := seam.Judge(sheddriver.ArbiterRequest{EnvelopePath: f.envelopePath, ReportPath: f.reportPath, CaseBriefPath: f.caseBriefPath})
+ 
+ 			if err != nil {
+ 				t.Fatalf("Judge() error = %v; want nil", err)
+@@ -1462,7 +1462,7 @@ func TestSeam_JudgeRulings(t *testing.T) {
+ 				}
+ 			}
+ 			// A relaunched arbiter's call over the same attempt rewrites the same notes.
+-			again, err := seam.Judge(f.envelopePath, f.reportPath, f.caseBriefPath)
++			again, err := seam.Judge(sheddriver.ArbiterRequest{EnvelopePath: f.envelopePath, ReportPath: f.reportPath, CaseBriefPath: f.caseBriefPath})
+ 			if err != nil || len(again.Notes) != 2 || again.Notes[0].Slug != note.Slug || again.Notes[1].Slug != outcome.Notes[1].Slug {
+ 				t.Errorf("second Judge() notes = %+v, err %v; want the slugs %q and %q again", again.Notes, err, note.Slug, outcome.Notes[1].Slug)
+ 			}
+diff --git a/internal/shedarbiter/doc.go b/internal/shedarbiter/doc.go
+index ceefacc76..f3b99c58f 100644
+--- a/internal/shedarbiter/doc.go
++++ b/internal/shedarbiter/doc.go
+@@ -67,6 +67,14 @@
+ // Each ruling leaves a board note titled as a decision for the task, which the driver files before the run goes on.
+ // The prompt also names whether the segment's one extra round past the hard cap is open, which the arbiter grants itself.
+ //
++// # A tackler's hand-back
++//
++// A driver may hand the arbiter a tackler's hand-back before the run's parent.
++// Input then names the tackler's verdict file, and so does the prompt.
++// The arbiter takes the tackler's recommended option, or its own, where the call stays within the task's goal and record:
++// it records the call through the recipe's repair verbs and resumes the run, and hands the stop on otherwise.
++// The stop is eligible only where the settlement table gives lym that call at the run's level.
++//
+ // # The resume
+ //
+ // ConsumeAttempt applies a resume verdict when the driver re-launches the loop naming its attempt:
+diff --git a/internal/shedarbiter/prompt.go b/internal/shedarbiter/prompt.go
+index fe891b029..b12091460 100644
+--- a/internal/shedarbiter/prompt.go
++++ b/internal/shedarbiter/prompt.go
+@@ -42,7 +42,7 @@ const (
+ const editScopeMarker = "edit_scope"
+ 
+ // PromptInput carries what the arbiter stencil's markers are filled from.
+-// Recipe, ParentName, ReportPath, BriefPath and CaseBriefPath may be empty.
++// Recipe, ParentName, ReportPath, BriefPath, CaseBriefPath and HandBackPath may be empty.
+ // DecisionRecordPath, SupportLogPath and AmendmentTarget may be empty too.
+ // Every other field is required.
+ // Recipe is the description of the run's recipe, including the repair verbs the arbiter may run.
+@@ -60,14 +60,16 @@ type PromptInput struct {
+ 	ExtraRound  string
+ 	Recipe      string
+ 	// ParentName is the run's parent orch, empty for a run with no parent.
+-	ParentName         string
+-	RunID              string
+-	Slug               string
+-	Worktree           string
+-	EnvelopePath       string
+-	ReportPath         string
+-	BriefPath          string
+-	CaseBriefPath      string
++	ParentName    string
++	RunID         string
++	Slug          string
++	Worktree      string
++	EnvelopePath  string
++	ReportPath    string
++	BriefPath     string
++	CaseBriefPath string
++	// HandBackPath is the verdict file of the tackler's hand-back the arbiter takes before the run's parent.
++	HandBackPath       string
+ 	DecisionRecordPath string
+ 	SupportLogPath     string
+ 	VerdictPath        string
+@@ -80,7 +82,7 @@ type PromptInput struct {
+ // It also renders the edit directive of engine.
+ // Its edit rules are the one-shot fix fragment when in.MayEdit is set, and the no-fix fragment otherwise.
+ // Some inputs are filled as the literal "none" when empty.
+-// They are the recipe description, report, brief and case brief.
++// They are the recipe description, report, brief, case brief and tackler's hand-back.
+ // They are also the decision record, support log, amendment target, budget facts, rulings and extra round.
+ // It returns the read or fill error wrapped with the stencil's name.
+ func Prompt(stencilsDir, engine string, in PromptInput) (string, error) {
+@@ -109,6 +111,7 @@ func Prompt(stencilsDir, engine string, in PromptInput) (string, error) {
+ 		"report_path":              pathOrNone(in.ReportPath),
+ 		"brief_path":               pathOrNone(in.BriefPath),
+ 		"case_brief_path":          pathOrNone(in.CaseBriefPath),
++		"tackler_hand_back":        pathOrNone(in.HandBackPath),
+ 		"decision_record_path":     pathOrNone(in.DecisionRecordPath),
+ 		"support_log_path":         pathOrNone(in.SupportLogPath),
+ 		"verdict_path":             in.VerdictPath,
+diff --git a/internal/shedarbiter/prompt_test.go b/internal/shedarbiter/prompt_test.go
+index 535097c84..72296e277 100644
+--- a/internal/shedarbiter/prompt_test.go
++++ b/internal/shedarbiter/prompt_test.go
+@@ -49,6 +49,7 @@ func TestPrompt(t *testing.T) {
+ 		ReportPath:         "/hub/wt/.lym/report.md",
+ 		BriefPath:          "/hub/wt/.lym/brief.md",
+ 		CaseBriefPath:      "/hub/wt/.lym/tackler/attempt-1/case-brief.md",
++		HandBackPath:       "/hub/wt/.lym/tackler/attempt-1/verdict.yaml",
+ 		DecisionRecordPath: "/hub/wt/_lym/discussion/decision-record.md",
+ 		SupportLogPath:     "/hub/wt/_lym/discussion/support-log.md",
+ 		VerdictPath:        "/hub/wt/.lym/arbiter/attempt-1/verdict.yaml",
+@@ -79,7 +80,7 @@ func TestPrompt(t *testing.T) {
+ 			name: "every marker value, with the fix rules naming the worktree and the run's commit trailer",
+ 			in:   in,
+ 			want: []string{
+-				in.Recipe, in.RunID, in.Slug, in.Worktree, in.EnvelopePath, in.ReportPath, in.BriefPath, in.CaseBriefPath, in.DecisionRecordPath, in.SupportLogPath, in.VerdictPath,
++				in.Recipe, in.RunID, in.Slug, in.Worktree, in.EnvelopePath, in.ReportPath, in.BriefPath, in.CaseBriefPath, in.HandBackPath, in.DecisionRecordPath, in.SupportLogPath, in.VerdictPath,
+ 				"amendment target `" + in.AmendmentTarget + "`", fixHeading, "committed in `" + in.Worktree + "`", "`Arbiter-Attempt: " + in.RunID + "`",
+ 				"Your run's parent is `" + in.ParentName + "`", "autonomy level is `full`", "## Budget facts\n\n" + in.BudgetFacts + "\n",
+ 				"Your rulings are " + in.Rulings + ".", "The segment's extra round is " + in.ExtraRound + ".",
+@@ -97,7 +98,7 @@ func TestPrompt(t *testing.T) {
+ 			in:   absent,
+ 			want: []string{"## The run\n\nnone\n", "No parent is recorded for this run."},
+ 			absent: []string{
+-				"driver's stop or fork report `none`", "escalation brief `none`", "case brief `none`", "amendment target `none`",
++				"driver's stop or fork report `none`", "escalation brief `none`", "case brief `none`", "tackler's hand-back `none`", "amendment target `none`",
+ 				"decision record `none`", "support log `none`", "autonomy level is `off`", "## Budget facts\n\nnone\n",
+ 				"Your rulings are none.", "The segment's extra round is none.",
+ 			},
+diff --git a/internal/shedarbiter/seam.go b/internal/shedarbiter/seam.go
+index 728012f86..4e01df642 100644
+--- a/internal/shedarbiter/seam.go
++++ b/internal/shedarbiter/seam.go
+@@ -9,7 +9,7 @@ import (
+ 
+ // Seam builds the arbiter seam a recipe's driver takes, over deps, for the run runID.
+ // EscalationPending reports whether escalationEligible, the recipe's own reading, admits an awaiting stop at a producer.
+-// Judge runs the arbiter call on the stop envelope it is given;
++// Judge runs the arbiter call on the stop the driver's request names, with its case brief or tackler's hand-back;
+ // it maps the settled envelope onto the outcome the driver reads, with role loomengine.ArbiterRole.
+ // A resume carries the call's deferred-findings note, when the call leaves one, then the note of each of its rulings.
+ // AttemptEnvelope reads the stop envelope path an attempt directory recorded.
+@@ -18,8 +18,11 @@ func Seam(deps Deps, runID string, escalationEligible func(producer string) bool
+ 		EscalationPending: func(producer string) (bool, error) {
+ 			return escalationEligible(producer), nil
+ 		},
+-		Judge: func(envelopePath, reportPath, caseBriefPath string) (sheddriver.ArbiterOutcome, error) {
+-			call, err := NewCall(deps, Input{RunID: runID, EnvelopePath: envelopePath, ReportPath: reportPath, CaseBriefPath: caseBriefPath})
++		Judge: func(request sheddriver.ArbiterRequest) (sheddriver.ArbiterOutcome, error) {
++			call, err := NewCall(deps, Input{
++				RunID: runID, EnvelopePath: request.EnvelopePath, ReportPath: request.ReportPath,
++				CaseBriefPath: request.CaseBriefPath, HandBackPath: request.HandBackPath,
++			})
+ 			if err != nil {
+ 				return sheddriver.ArbiterOutcome{}, err
+ 			}
+diff --git a/internal/sheddriver/arbitrate.go b/internal/sheddriver/arbitrate.go
+new file mode 100644
+index 000000000..e69028d59
+--- /dev/null
++++ b/internal/sheddriver/arbitrate.go
+@@ -0,0 +1,238 @@
++// arbitrate.go holds the shed driver's side of the arbiter:
++// the seam a recipe wires, the request the driver hands it, the call that acts on its verdict,
++// and the outcome line the run's parent hears once a resume is consumed.
++
++package sheddriver
++
++import (
++	"context"
++	"fmt"
++	"strconv"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// ArbiterSeam is the stronger agent a tackler escalation, or a stop only it may judge, goes to.
++type ArbiterSeam struct {
++	// EscalationPending reports whether the arbiter admits the awaiting stop at producer: its eligibility, not pendency.
++	EscalationPending func(producer string) (bool, error)
++	// Judge spawns the arbiter for the stop request names, or returns the verdict of an earlier attempt.
++	Judge func(request ArbiterRequest) (ArbiterOutcome, error)
++	// AttemptEnvelope returns the stop envelope the arbiter attempt in attemptDir recorded.
++	// A restarted driver reads it for an attempt it finds open.
++	AttemptEnvelope func(attemptDir string) (envelopePath string, err error)
++	// JudgesFirst reports whether a blocked stop goes to the arbiter before the tackler judges it; nil marks no stop.
++	JudgesFirst func(producer, reason string) bool
++	// BudgetEscalation reports whether the awaiting stop at producer is a review escalation of cause budget.
++	// The stop's class names such an escalation; nil marks none.
++	BudgetEscalation func(producer string) (bool, error)
++	// AwaitsOperator reports whether the awaiting stop at producer is a review escalation recorded as the operator's alone.
++	// Such a round is past its perch's hard cap with no extra round open, and holds what no accept passes at full.
++	// The driver reads it only at full autonomy, and nil marks none.
++	AwaitsOperator func(producer string) (bool, error)
++	// FileNote files note on the board, creating it or rewriting the entry of the same slug.
++	// The driver calls it for each note an arbiter resume's outcome carries, before the run goes on.
++	FileNote func(note ArbiterNote) error
++	// TakesHandBack is whether this arbiter takes a tackler's own hand-back before the run's parent.
++	// The driver sends it one only where the settlement table also gives lym that call at the run's level.
++	TakesHandBack bool
++}
++
++// ArbiterRequest is what the driver hands the arbiter about one stop.
++type ArbiterRequest struct {
++	// EnvelopePath is the stop envelope the driver saved.
++	EnvelopePath string
++	// ReportPath is the driver's stop report so far.
++	ReportPath string
++	// CaseBriefPath is the case brief of the tackler's escalate; empty when the tackler did not escalate the stop.
++	CaseBriefPath string
++	// HandBackPath is the verdict file of the tackler's hand-back, whose question names the tackler's options;
++	// empty when the stop reached the arbiter any other way.
++	HandBackPath string
++}
++
++// ArbiterOutcome is what the driver reads off the arbiter's verdict envelope.
++type ArbiterOutcome struct {
++	// Resume is true when the arbiter's verdict is to resume the run.
++	Resume   bool
++	Reason   string
++	Question string
++	Goto     string
++	// Cause is empty for the agent's own verdict, else why the call itself handed the stop on.
++	Cause       string
++	Attempt     int
++	AttemptDir  string
++	VerdictPath string
++	// Verdict is the verdict word the stop report's attempt line quotes.
++	Verdict string
++	// Role is the role name the stop report's attempt line quotes.
++	Role string
++	// Commits lists the commits the arbiter made on the task branch, each a short SHA and its subject.
++	// It is empty when the arbiter made none.
++	Commits []string
++	// Notes are the board notes a resume leaves for the driver to file, in filing order; empty when it leaves none.
++	Notes []ArbiterNote
++}
++
++// arbiterSettledNotice is what the parent hears once the arbiter's resume is consumed:
++// the awaiting stop the arbiter settled and the path of its verdict.
++type arbiterSettledNotice struct {
++	stop        Stop
++	verdictPath string
++}
++
++// arbiterTakesHandBack reports whether a tackler's own hand-back goes to the arbiter before the run's parent.
++// It does when the recipe's arbiter takes one and the settlement table gives lym that call at the run's level.
++func (d *goDriver) arbiterTakesHandBack() bool {
++	if d.deps.Arbiter == nil || !d.deps.Arbiter.TakesHandBack {
++		return false
++	}
++	level, read := d.autonomy()
++	return stopclass.Decide(stopclass.ActionTacklerHandBack, level, read) == stopclass.VerdictLym
++}
++
++// withoutHandBackClause returns text without its clause that sends the reader to the run's parent.
++// The clause runs to the next semicolon, and whatever follows is kept.
++func withoutHandBackClause(text string) string {
++	before, after, found := strings.Cut(text, "; "+HandBackWayForward)
++	if !found {
++		return text
++	}
++	if next := strings.Index(after, ";"); next >= 0 {
++		return before + after[next:]
++	}
++	return before
++}
++
++// withTacklerQuestion returns question followed by the question of a tackler's hand-back the arbiter did not settle,
++// so the run's parent still reads the options the tackler named.
++// An empty tackler question leaves question as it is.
++func withTacklerQuestion(question, tacklerQuestion string) string {
++	if tacklerQuestion == "" {
++		return question
++	}
++	line := "The tackler's hand-back, which the arbiter did not settle, asked: " + tacklerQuestion
++	if question == "" {
++		return line
++	}
++	return question + " " + line
++}
++
++// arbitrate asks the arbiter to judge stop and acts on its verdict, holding any pause first.
++// from is the tackler verdict that sent the stop on, the zero envelope when no tackler verdict did:
++// an escalate hands the arbiter its case brief, and a hand-back its verdict file.
++// A resume leaves the attempt the next step consumes;
++// at an awaiting stop it also leaves the outcome notice that step sends once it has consumed the attempt.
++// A refusal or a hand-on hands back, and at an awaiting stop relays its parent notice.
++// A refusal, a failed spawn among them, also asks the parent to decide the stop.
++// The question names why the arbiter did not judge it, so the parent learns of the failure at once.
++// It leaves out the error's way forward that sends its reader to that parent, and keeps the rest of the error.
++// After a tackler's hand-back, the question of a refusal or a hand-on ends with the tackler's own.
++// With no arbiter wired it hands back at once, relaying the same notice.
++// The moved-run and spawn-record rules are the tackler's.
++func (d *goDriver) arbitrate(ctx context.Context, stop Stop, from TacklerEnvelope) (next Stop, exit bool, err error) {
++	relay := ""
++	if stop.Key().State == string(shedengine.StateAwaiting) {
++		relay = stop.ParentNotice
++	}
++	if d.deps.Arbiter == nil {
++		return Stop{}, true, d.handBackAs(stop, driveHandBack{Relay: relay, Rules: []string{"no arbiter is wired: hand back"}}, "no arbiter is wired")
++	}
++	request := ArbiterRequest{EnvelopePath: stop.EnvelopePath}
++	tacklerQuestion := ""
++	switch from.Verdict {
++	case TacklerVerdictEscalate:
++		request.CaseBriefPath = from.CaseBriefPath
++	case TacklerVerdictHandBack:
++		request.HandBackPath = from.VerdictPath
++		tacklerQuestion = from.Question
++	}
++	if err := d.holdPause(ctx); err != nil {
++		return Stop{}, true, err
++	}
++	reportPath, err := d.startReport(stop)
++	if err != nil {
++		return Stop{}, true, d.handBackAs(stop, driveHandBack{Relay: relay, Rules: []string{err.Error()}}, "the stop report could not be written")
++	}
++	request.ReportPath = reportPath
++	_, before, _, err := d.deps.OpenAttempts(stop.Key())
++	if err != nil {
++		return Stop{}, true, d.handBackAs(stop, driveHandBack{Relay: relay, Rules: []string{"listing the stop's attempts: " + err.Error()}}, "the stop's attempts could not be listed")
++	}
++
++	outcome, err := d.deps.Arbiter.Judge(request)
++	if err != nil {
++		if settled, handOverErr := d.handOverOnNewerBoardCopy(ctx, stop, "arbiter", err); settled {
++			return Stop{}, true, handOverErr
++		}
++		h := driveHandBack{
++			Relay:    relay,
++			Question: withTacklerQuestion(fmt.Sprintf("The arbiter did not judge this stop (%s); decide it yourself and report the choice in the stop report.", withoutHandBackClause(err.Error())), tacklerQuestion),
++			Rules:    []string{"the arbiter refused the stop: " + err.Error()},
++		}
++		return Stop{}, true, d.handBackAs(stop, h, "the arbiter refused the stop")
++	}
++	if outcome.AttemptDir != before {
++		d.settle(stop, shedrun.SettlerArbiter, shedrun.SettleSpawn, "arbiter spawned", fmt.Sprintf("attempt-%d", outcome.Attempt))
++	}
++	d.attempts = append(d.attempts, driveAttemptNote{Role: outcome.Role, Number: outcome.Attempt, Verdict: outcome.Verdict, Cause: outcome.Cause, VerdictPath: outcome.VerdictPath, Commits: outcome.Commits})
++
++	if moved, movedExit, err := d.recheckAfterVerdict(stop, reportPath, "arbiter"); err != nil || movedExit || moved.Key() != stop.Key() || moved.Restep {
++		if err != nil {
++			return Stop{}, true, d.handBackAs(stop, driveHandBack{Relay: relay, Rules: []string{"the driver could not act: " + err.Error()}}, "the run could not be rechecked")
++		}
++		return moved, movedExit, nil
++	}
++
++	if outcome.Resume {
++		for _, note := range outcome.Notes {
++			if err := d.deps.Arbiter.FileNote(note); err != nil {
++				h := driveHandBack{Relay: relay, Rules: note.FilingFailure(err)}
++				return Stop{}, true, d.handBackAs(stop, h, "the arbiter's board note could not be filed")
++			}
++		}
++		settled := "arbiter resume"
++		if request.HandBackPath != "" {
++			settled = "arbiter resume of the tackler's hand-back"
++		}
++		d.appendSettle(SettleRecord{
++			StopKey: stop.Key(), Settler: shedrun.SettlerArbiter, Action: shedrun.SettleRestep, Outcome: settled,
++			At: d.deps.Now(), Target: outcome.Goto, Commits: outcome.Commits,
++		})
++		if stop.Key().State == string(shedengine.StateAwaiting) {
++			d.pendingNotice = &arbiterSettledNotice{stop: stop, verdictPath: outcome.VerdictPath}
++		}
++		d.pendingAttempt = strconv.Itoa(outcome.Attempt)
++		stop.Restep = true
++		return stop, false, nil
++	}
++	h := driveHandBack{Question: withTacklerQuestion(outcome.Question, tacklerQuestion), Relay: relay, Rules: []string{"the arbiter handed the stop on: " + outcome.Reason}}
++	return Stop{}, true, d.handBackAs(stop, h, "the arbiter handed the stop on")
++}
++
++// noticeArbiterSettled tells the run's parent that the arbiter settled the review escalation and resumed the run,
++// so the parent hears the outcome and is asked nothing.
++// It is called once a step has consumed the arbiter's resume, and does nothing when no outcome is pending;
++// a refused resume hands back and sends no outcome line.
++// With no orch strand recorded the line is logged and posted nowhere;
++// a failed send is logged, and neither stops the driver.
++func (d *goDriver) noticeArbiterSettled() {
++	pending := d.pendingNotice
++	if pending == nil {
++		return
++	}
++	d.pendingNotice = nil
++	line := fmt.Sprintf("Run %s: the arbiter settled the review escalation at %s and resumed the run; verdict %s. Nothing to answer.", d.deps.RunID, pending.stop.CurrentProducer, pending.verdictPath)
++	recorded, err := d.deps.HandBack.OrchRecorded()
++	if err != nil || !recorded {
++		logger.Info("sheddriver: drive: no orch strand recorded; outcome notice posted nowhere", "run", d.deps.RunID, "notice", line, "error", err)
++		return
++	}
++	if _, err := d.deps.HandBack.Notify(pending.stop, line); err != nil {
++		logger.Warn("sheddriver: drive: outcome notice send failed", "run", d.deps.RunID, "error", err)
++	}
++}
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index dfae1b49d..500dcf5cd 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -152,6 +152,10 @@
+ // so a render failure records no attempt and spends no spawn.
+ // Its verdict is `resume`, `hand-back` or `escalate`; a resume is checked against the status and the goto rules.
+ // The stop is handed back with the cause when the agent timed out, died, or left no verdict or an unreadable one.
++// The tackler's own hand-back goes to the arbiter before the run's parent where `ArbiterSeam.TakesHandBack` is set.
++// The settlement table must also give lym that call at the run's level.
++// The arbiter is handed the tackler's verdict file, and the question of its hand-on or refusal ends with the tackler's.
++// A hand-back the call made itself, as on a timeout, goes to the parent.
+ // A tackler switched off, or a spawn budget spent, hands the stop back without a spawn.
+ // A recipe that sets `TacklerDeps.Snapshot` has the driver refuse a verdict over a tampered tree.
+ //
+diff --git a/internal/sheddriver/drive.go b/internal/sheddriver/drive.go
+index 7596e28ca..e75f9d5ba 100644
+--- a/internal/sheddriver/drive.go
++++ b/internal/sheddriver/drive.go
+@@ -16,8 +16,6 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+-	"strconv"
+-	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/buildvcs"
+@@ -192,51 +190,6 @@ type Deps struct {
+ 	BoardSync func() error
+ }
+ 
+-// ArbiterSeam is the stronger agent a tackler escalation, or a stop only it may judge, goes to.
+-type ArbiterSeam struct {
+-	// EscalationPending reports whether the arbiter admits the awaiting stop at producer: its eligibility, not pendency.
+-	EscalationPending func(producer string) (bool, error)
+-	// Judge spawns the arbiter for the stop envelope at envelopePath, or returns the verdict of an earlier attempt.
+-	Judge func(envelopePath, reportPath, caseBriefPath string) (ArbiterOutcome, error)
+-	// AttemptEnvelope returns the stop envelope the arbiter attempt in attemptDir recorded, for the restart read of an open attempt.
+-	AttemptEnvelope func(attemptDir string) (envelopePath string, err error)
+-	// JudgesFirst reports whether a blocked stop goes to the arbiter before the tackler judges it; nil marks no stop.
+-	JudgesFirst func(producer, reason string) bool
+-	// BudgetEscalation reports whether the awaiting stop at producer is a review escalation of cause budget.
+-	// The stop's class names such an escalation; nil marks none.
+-	BudgetEscalation func(producer string) (bool, error)
+-	// AwaitsOperator reports whether the awaiting stop at producer is a review escalation recorded as the operator's alone.
+-	// Such a round is past its perch's hard cap with no extra round open, and holds what no accept passes at full.
+-	// The driver reads it only at full autonomy, and nil marks none.
+-	AwaitsOperator func(producer string) (bool, error)
+-	// FileNote files note on the board, creating it or rewriting the entry of the same slug.
+-	// The driver calls it for each note an arbiter resume's outcome carries, before the run goes on.
+-	FileNote func(note ArbiterNote) error
+-}
+-
+-// ArbiterOutcome is what the driver reads off the arbiter's verdict envelope.
+-type ArbiterOutcome struct {
+-	// Resume is true when the arbiter's verdict is to resume the run.
+-	Resume   bool
+-	Reason   string
+-	Question string
+-	Goto     string
+-	// Cause is empty for the agent's own verdict, else why the call itself handed the stop on.
+-	Cause       string
+-	Attempt     int
+-	AttemptDir  string
+-	VerdictPath string
+-	// Verdict is the verdict word the stop report's attempt line quotes.
+-	Verdict string
+-	// Role is the role name the stop report's attempt line quotes.
+-	Role string
+-	// Commits lists the commits the arbiter made on the task branch, each a short SHA and its subject.
+-	// It is empty when the arbiter made none.
+-	Commits []string
+-	// Notes are the board notes a resume leaves for the driver to file, in filing order; empty when it leaves none.
+-	Notes []ArbiterNote
+-}
+-
+ // HandOverSeam hands the run to a fresh driver of a newer build.
+ type HandOverSeam struct {
+ 	// OnDiskBuild reads the build identity of the lym executable now on disk.
+@@ -287,13 +240,6 @@ type goDriver struct {
+ 	exit            Exit
+ }
+ 
+-// arbiterSettledNotice is what the parent hears once the arbiter's resume is consumed:
+-// the awaiting stop the arbiter settled and the path of its verdict.
+-type arbiterSettledNotice struct {
+-	stop        Stop
+-	verdictPath string
+-}
+-
+ // Run steps the run and settles each stop until the run is done or another holder has it.
+ // A hand-back also ends the driver, and Run returns how it ended.
+ // A failure the driver cannot act on is handed back;
+@@ -478,7 +424,7 @@ func (d *goDriver) settleStop(ctx context.Context, stop Stop) (attempt string, e
+ 			if decision.Action == driveActionTackler {
+ 				moved, exit, err = d.tackle(ctx, stop)
+ 			} else {
+-				moved, exit, err = d.arbitrate(ctx, stop, "")
++				moved, exit, err = d.arbitrate(ctx, stop, TacklerEnvelope{})
+ 			}
+ 			switch {
+ 			case err != nil || exit:
+@@ -683,6 +629,7 @@ func (d *goDriver) takePendingAttempt() string {
+ // A verdict is acted on only when the run is where the tackler found it:
+ // a moved run discards the verdict and acts on the fresh state as a new stop,
+ // and a worktree the tackler changed hands back as tampered.
++// A hand-back of the tackler's own goes to the arbiter first where arbiterTakesHandBack says so.
+ // It returns the stop to go on with, marked Restep when the run is to be stepped;
+ // or exit true when the driver is finished.
+ func (d *goDriver) tackle(ctx context.Context, stop Stop) (next Stop, exit bool, err error) {
+@@ -701,7 +648,7 @@ func (d *goDriver) tackle(ctx context.Context, stop Stop) (next Stop, exit bool,
+ 	envelope, err := d.deps.Tackler(stop, reportPath)
+ 	switch {
+ 	case errors.Is(err, ErrTacklerResumeReturned):
+-		return d.arbitrate(ctx, stop, "")
++		return d.arbitrate(ctx, stop, TacklerEnvelope{})
+ 	case err != nil:
+ 		if settled, handOverErr := d.handOverOnNewerBoardCopy(ctx, stop, "tackler", err); settled {
+ 			return Stop{}, true, handOverErr
+@@ -762,123 +709,16 @@ func (d *goDriver) tackle(ctx context.Context, stop Stop) (next Stop, exit bool,
+ 			}
+ 			return Stop{}, true, d.handBackAs(stop, h, "the tackler escalated and no arbiter is wired")
+ 		}
+-		return d.arbitrate(ctx, stop, envelope.CaseBriefPath)
++		return d.arbitrate(ctx, stop, envelope)
++	}
++	if envelope.Cause == "" && d.arbiterTakesHandBack() {
++		d.rules = append(d.rules, "the tackler handed the stop back, and the settlement table gives the arbiter a tackler's hand-back at the run's level: the arbiter decides")
++		return d.arbitrate(ctx, stop, envelope)
+ 	}
+ 	h := driveHandBack{Question: envelope.Question, Rules: []string{"the tackler handed the stop back: " + envelope.Reason}}
+ 	return Stop{}, true, d.handBackAs(stop, h, "the tackler handed the stop back")
+ }
+ 
+-// withoutHandBackClause returns text without its clause that sends the reader to the run's parent.
+-// The clause runs to the next semicolon, and whatever follows is kept.
+-func withoutHandBackClause(text string) string {
+-	before, after, found := strings.Cut(text, "; "+HandBackWayForward)
+-	if !found {
+-		return text
+-	}
+-	if next := strings.Index(after, ";"); next >= 0 {
+-		return before + after[next:]
+-	}
+-	return before
+-}
+-
+-// arbitrate asks the arbiter to judge stop and acts on its verdict, holding any pause first.
+-// A resume leaves the attempt the next step consumes;
+-// at an awaiting stop it also leaves the outcome notice that step sends once it has consumed the attempt.
+-// A refusal or a hand-on hands back, and at an awaiting stop relays its parent notice.
+-// A refusal, a failed spawn among them, also asks the parent to decide the stop.
+-// The question names why the arbiter did not judge it, so the parent learns of the failure at once.
+-// It leaves out the error's way forward that sends its reader to that parent, and keeps the rest of the error.
+-// With no arbiter wired it hands back at once, relaying the same notice.
+-// The moved-run and spawn-record rules are the tackler's.
+-func (d *goDriver) arbitrate(ctx context.Context, stop Stop, caseBriefPath string) (next Stop, exit bool, err error) {
+-	relay := ""
+-	if stop.Key().State == string(shedengine.StateAwaiting) {
+-		relay = stop.ParentNotice
+-	}
+-	if d.deps.Arbiter == nil {
+-		return Stop{}, true, d.handBackAs(stop, driveHandBack{Relay: relay, Rules: []string{"no arbiter is wired: hand back"}}, "no arbiter is wired")
+-	}
+-	if err := d.holdPause(ctx); err != nil {
+-		return Stop{}, true, err
+-	}
+-	reportPath, err := d.startReport(stop)
+-	if err != nil {
+-		return Stop{}, true, d.handBackAs(stop, driveHandBack{Relay: relay, Rules: []string{err.Error()}}, "the stop report could not be written")
+-	}
+-	_, before, _, err := d.deps.OpenAttempts(stop.Key())
+-	if err != nil {
+-		return Stop{}, true, d.handBackAs(stop, driveHandBack{Relay: relay, Rules: []string{"listing the stop's attempts: " + err.Error()}}, "the stop's attempts could not be listed")
+-	}
+-
+-	outcome, err := d.deps.Arbiter.Judge(stop.EnvelopePath, reportPath, caseBriefPath)
+-	if err != nil {
+-		if settled, handOverErr := d.handOverOnNewerBoardCopy(ctx, stop, "arbiter", err); settled {
+-			return Stop{}, true, handOverErr
+-		}
+-		h := driveHandBack{
+-			Relay:    relay,
+-			Question: fmt.Sprintf("The arbiter did not judge this stop (%s); decide it yourself and report the choice in the stop report.", withoutHandBackClause(err.Error())),
+-			Rules:    []string{"the arbiter refused the stop: " + err.Error()},
+-		}
+-		return Stop{}, true, d.handBackAs(stop, h, "the arbiter refused the stop")
+-	}
+-	if outcome.AttemptDir != before {
+-		d.settle(stop, shedrun.SettlerArbiter, shedrun.SettleSpawn, "arbiter spawned", fmt.Sprintf("attempt-%d", outcome.Attempt))
+-	}
+-	d.attempts = append(d.attempts, driveAttemptNote{Role: outcome.Role, Number: outcome.Attempt, Verdict: outcome.Verdict, Cause: outcome.Cause, VerdictPath: outcome.VerdictPath, Commits: outcome.Commits})
+-
+-	if moved, movedExit, err := d.recheckAfterVerdict(stop, reportPath, "arbiter"); err != nil || movedExit || moved.Key() != stop.Key() || moved.Restep {
+-		if err != nil {
+-			return Stop{}, true, d.handBackAs(stop, driveHandBack{Relay: relay, Rules: []string{"the driver could not act: " + err.Error()}}, "the run could not be rechecked")
+-		}
+-		return moved, movedExit, nil
+-	}
+-
+-	if outcome.Resume {
+-		for _, note := range outcome.Notes {
+-			if err := d.deps.Arbiter.FileNote(note); err != nil {
+-				h := driveHandBack{Relay: relay, Rules: note.FilingFailure(err)}
+-				return Stop{}, true, d.handBackAs(stop, h, "the arbiter's board note could not be filed")
+-			}
+-		}
+-		d.appendSettle(SettleRecord{
+-			StopKey: stop.Key(), Settler: shedrun.SettlerArbiter, Action: shedrun.SettleRestep, Outcome: "arbiter resume",
+-			At: d.deps.Now(), Target: outcome.Goto, Commits: outcome.Commits,
+-		})
+-		if stop.Key().State == string(shedengine.StateAwaiting) {
+-			d.pendingNotice = &arbiterSettledNotice{stop: stop, verdictPath: outcome.VerdictPath}
+-		}
+-		d.pendingAttempt = strconv.Itoa(outcome.Attempt)
+-		stop.Restep = true
+-		return stop, false, nil
+-	}
+-	h := driveHandBack{Question: outcome.Question, Relay: relay, Rules: []string{"the arbiter handed the stop on: " + outcome.Reason}}
+-	return Stop{}, true, d.handBackAs(stop, h, "the arbiter handed the stop on")
+-}
+-
+-// noticeArbiterSettled tells the run's parent that the arbiter settled the review escalation and resumed the run,
+-// so the parent hears the outcome and is asked nothing.
+-// It is called once a step has consumed the arbiter's resume, and does nothing when no outcome is pending;
+-// a refused resume hands back and sends no outcome line.
+-// With no orch strand recorded the line is logged and posted nowhere;
+-// a failed send is logged, and neither stops the driver.
+-func (d *goDriver) noticeArbiterSettled() {
+-	pending := d.pendingNotice
+-	if pending == nil {
+-		return
+-	}
+-	d.pendingNotice = nil
+-	line := fmt.Sprintf("Run %s: the arbiter settled the review escalation at %s and resumed the run; verdict %s. Nothing to answer.", d.deps.RunID, pending.stop.CurrentProducer, pending.verdictPath)
+-	recorded, err := d.deps.HandBack.OrchRecorded()
+-	if err != nil || !recorded {
+-		logger.Info("sheddriver: drive: no orch strand recorded; outcome notice posted nowhere", "run", d.deps.RunID, "notice", line, "error", err)
+-		return
+-	}
+-	if _, err := d.deps.HandBack.Notify(pending.stop, line); err != nil {
+-		logger.Warn("sheddriver: drive: outcome notice send failed", "run", d.deps.RunID, "error", err)
+-	}
+-}
+-
+ // recheckAfterVerdict re-reads the run after an agent's verdict.
+ // When the run moved while the agent worked, it notes the discarded verdict in the stop report at reportPath.
+ // It returns the stop itself for an unmoved run.
+diff --git a/internal/sheddriver/drive_test.go b/internal/sheddriver/drive_test.go
+index 1ae9e54ae..6b269a116 100644
+--- a/internal/sheddriver/drive_test.go
++++ b/internal/sheddriver/drive_test.go
+@@ -260,6 +260,9 @@ func TestGoDriver_Settle(t *testing.T) {
+ 
+ 		// Each no-group field leaves that optional group nil for the row.
+ 		noArbiter, noHandOver, noTamper, noCommit bool
++		// autonomy, when set, is the run's level the Autonomy seam reads; takesHandBack sets the arbiter seam's TakesHandBack.
++		autonomy      stopclass.Level
++		takesHandBack bool
+ 
+ 		// startCheck wires the start check, which answers startRefusal and startErr.
+ 		startCheck   bool
+@@ -454,6 +457,65 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			wantSettlers: []string{shedrun.SettlerTackler, shedrun.SettlerParent}, wantReports: 3, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
+ 			wantReportHas: map[int][]string{3: {"the arbiter refused the stop: arbiter: the stop is not eligible"}},
+ 		},
++		{
++			name:  "at full a tackler's own hand-back goes to the arbiter with its verdict file, and the arbiter's resume steps with its attempt",
++			steps: []func(*testing.T) []byte{blocked, done}, autonomy: stopclass.LevelFull, takesHandBack: true,
++			tacklerReturns: tacklerOutcome(TacklerVerdictHandBack, 1), arbiterReturns: arbiterOutcome("resume", 1),
++			wantCalls:    []string{"step", "tackler", "snapshot", "snapshot", "arbiter: hand-back:tackler/1/verdict.yaml", "step:1", "commit-records"},
++			wantActions:  []string{shedrun.SettleSpawn, shedrun.SettleSpawn, shedrun.SettleRestep},
++			wantSettlers: []string{shedrun.SettlerTackler, shedrun.SettlerArbiter, shedrun.SettlerArbiter}, wantReports: 2, wantExit: ExitDone,
++		},
++		{
++			name:  "at full an arbiter's hand-on of a tackler's hand-back asks the parent its own question, then the tackler's",
++			steps: []func(*testing.T) []byte{blocked}, autonomy: stopclass.LevelFull, takesHandBack: true,
++			tacklerReturns: tacklerOutcome(TacklerVerdictHandBack, 1), arbiterReturns: arbiterOutcome("hand-on", 1),
++			wantCalls:    []string{"step", "tackler", "snapshot", "snapshot", "arbiter: hand-back:tackler/1/verdict.yaml"},
++			wantActions:  []string{shedrun.SettleSpawn, shedrun.SettleSpawn, shedrun.SettleHandBack},
++			wantSettlers: []string{shedrun.SettlerTackler, shedrun.SettlerArbiter, shedrun.SettlerParent},
++			wantReports:  3, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
++			wantReportHas: map[int][]string{3: {"which way? The tackler's hand-back, which the arbiter did not settle, asked: what now?"}},
++		},
++		{
++			name:  "at full an arbiter refusing a tackler's hand-back asks the parent the tackler's question after the refusal",
++			steps: []func(*testing.T) []byte{blocked}, autonomy: stopclass.LevelFull, takesHandBack: true,
++			tacklerReturns: tacklerOutcome(TacklerVerdictHandBack, 1), arbiterErr: errors.New("arbiter: the stop is not eligible"),
++			wantCalls:    []string{"step", "tackler", "snapshot", "snapshot", "arbiter: hand-back:tackler/1/verdict.yaml"},
++			wantActions:  []string{shedrun.SettleSpawn, shedrun.SettleHandBack},
++			wantSettlers: []string{shedrun.SettlerTackler, shedrun.SettlerParent},
++			wantReports:  3, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
++			wantReportHas: map[int][]string{3: {"The arbiter did not judge this stop (arbiter: the stop is not eligible)", "The tackler's hand-back, which the arbiter did not settle, asked: what now?"}},
++		},
++		{
++			name:  "at full a hand-back the tackler call made itself goes to the parent with no arbiter call",
++			steps: []func(*testing.T) []byte{blocked}, autonomy: stopclass.LevelFull, takesHandBack: true,
++			tacklerReturns: func() TacklerEnvelope {
++				envelope := tacklerOutcome(TacklerVerdictHandBack, 1)
++				envelope.Cause = CauseTimeout
++				return envelope
++			}(),
++			wantCalls:    []string{"step", "tackler", "snapshot", "snapshot"},
++			wantActions:  []string{shedrun.SettleSpawn, shedrun.SettleHandBack},
++			wantSettlers: []string{shedrun.SettlerTackler, shedrun.SettlerParent},
++			wantReports:  2, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
++		},
++		{
++			name:  "at halts a tackler's own hand-back goes to the parent with no arbiter call",
++			steps: []func(*testing.T) []byte{blocked}, autonomy: stopclass.LevelHalts, takesHandBack: true,
++			tacklerReturns: tacklerOutcome(TacklerVerdictHandBack, 1),
++			wantCalls:      []string{"step", "tackler", "snapshot", "snapshot"},
++			wantActions:    []string{shedrun.SettleSpawn, shedrun.SettleHandBack},
++			wantSettlers:   []string{shedrun.SettlerTackler, shedrun.SettlerParent},
++			wantReports:    2, wantParked: true, wantHandBack: true, wantExit: ExitHandBack, wantReportHas: map[int][]string{2: {"what now?"}},
++		},
++		{
++			name:  "at full a seam that does not take hand-backs keeps a tackler's own hand-back with the parent and makes no arbiter call",
++			steps: []func(*testing.T) []byte{blocked}, autonomy: stopclass.LevelFull, takesHandBack: false,
++			tacklerReturns: tacklerOutcome(TacklerVerdictHandBack, 1),
++			wantCalls:      []string{"step", "tackler", "snapshot", "snapshot"},
++			wantActions:    []string{shedrun.SettleSpawn, shedrun.SettleHandBack},
++			wantSettlers:   []string{shedrun.SettlerTackler, shedrun.SettlerParent},
++			wantReports:    2, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
++		},
+ 		{
+ 			name:  "tackler_max_spawns 0 hands back with no agent started and no spawn record",
+ 			steps: []func(*testing.T) []byte{transientFailure}, tacklerErr: fmt.Errorf("%w: tackler_max_spawns: 0 turns the tackler off", ErrTacklerUnavailable),
+@@ -1112,9 +1174,13 @@ func TestGoDriver_Settle(t *testing.T) {
+ 				},
+ 				Arbiter: &ArbiterSeam{
+ 					EscalationPending: func(string) (bool, error) { return tt.escalation, nil },
+-					Judge: func(envelopePath, reportPath, caseBriefPath string) (ArbiterOutcome, error) {
+-						calls = append(calls, "arbiter:"+caseBriefPath)
+-						if _, err := os.ReadFile(envelopePath); err != nil {
++					Judge: func(request ArbiterRequest) (ArbiterOutcome, error) {
++						label := "arbiter:" + request.CaseBriefPath
++						if request.HandBackPath != "" {
++							label += " hand-back:" + request.HandBackPath
++						}
++						calls = append(calls, label)
++						if _, err := os.ReadFile(request.EnvelopePath); err != nil {
+ 							t.Errorf("the arbiter was handed an unreadable stop envelope: %v", err)
+ 						}
+ 						if tt.onJudge != nil {
+@@ -1175,6 +1241,10 @@ func TestGoDriver_Settle(t *testing.T) {
+ 					return producer == tt.judgesFirst && strings.HasPrefix(reason, tt.judgesFirstReason)
+ 				}
+ 			}
++			deps.Arbiter.TakesHandBack = tt.takesHandBack
++			if tt.autonomy != "" {
++				deps.Autonomy = func() (stopclass.Level, bool) { return tt.autonomy, true }
++			}
+ 			if tt.watched {
+ 				deps.Watched = func() bool { return true }
+ 			}
+diff --git a/internal/sheddriver/stopidentity_test.go b/internal/sheddriver/stopidentity_test.go
+index 1f59e11a7..e4dc3ba7d 100644
+--- a/internal/sheddriver/stopidentity_test.go
++++ b/internal/sheddriver/stopidentity_test.go
+@@ -285,7 +285,7 @@ func handsOnArbiter(pending, budget bool, budgetErr error) *ArbiterSeam {
+ 	return &ArbiterSeam{
+ 		EscalationPending: func(string) (bool, error) { return pending, nil },
+ 		BudgetEscalation:  func(string) (bool, error) { return budget, budgetErr },
+-		Judge: func(string, string, string) (ArbiterOutcome, error) {
++		Judge: func(ArbiterRequest) (ArbiterOutcome, error) {
+ 			return ArbiterOutcome{Verdict: "hand-on", Role: arbiterTestRole, Reason: "because", Attempt: 1, AttemptDir: "arbiter/1", VerdictPath: "arbiter/1/verdict.yaml"}, nil
+ 		},
+ 	}
+@@ -473,7 +473,7 @@ func TestGoDriver_FailedArbiterAttemptKeepsTheEscalation(t *testing.T) {
+ 	refusal := driveEnvelopeJSON(t, map[string]any{"ok": false, "kind": "bootstrap", "error": "the attempt is not this run's", "arbiter_attempt": "1"}, nil)
+ 	arbiter := &ArbiterSeam{
+ 		EscalationPending: func(string) (bool, error) { return true, nil },
+-		Judge: func(string, string, string) (ArbiterOutcome, error) {
++		Judge: func(ArbiterRequest) (ArbiterOutcome, error) {
+ 			return ArbiterOutcome{Resume: true, Verdict: "resume", Role: arbiterTestRole, Attempt: 1, AttemptDir: "arbiter/1", VerdictPath: "arbiter/1/verdict.yaml"}, nil
+ 		},
+ 	}
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index f17e7f2ce..b4d13be45 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -86,6 +86,8 @@ const (
+ 	ActionArbiterRuling Action = "arbiter-ruling"
+ 	// ActionHardCapExtend is one extra review round at the hard cap with an open BLOCKING finding.
+ 	ActionHardCapExtend Action = "hard-cap-extend"
++	// ActionTacklerHandBack is the arbiter taking a tackler's hand-back before the orch.
++	ActionTacklerHandBack Action = "tackler-hand-back"
+ 	// ActionLandingRerun is lym re-running a landing halted on transient failures only.
+ 	ActionLandingRerun Action = "landing-rerun"
+ )
+@@ -138,7 +140,7 @@ var actionOrder = []Action{
+ 	ActionMotifFromNote, ActionProjectOrWide, ActionProfileOrProject, ActionSetAutonomy, ActionSetTriageKeys,
+ 	ActionSetOtherKey, ActionSetHubWideKey, ActionEndReview, ActionChase, ActionSeverePost, ActionIntake,
+ 	ActionDriftJudge, ActionBeamDrained, ActionSlackOperatorOnly, ActionOrchWake, ActionArbiterRuling, ActionHardCapExtend,
+-	ActionLandingRerun,
++	ActionTacklerHandBack, ActionLandingRerun,
+ }
+ 
+ // actionTable is the action rows of the settlement table, one per action.
+@@ -287,6 +289,10 @@ var actionTable = map[Action]actionRow{
+ 		text: "grant one extra review round at the hard cap with an open BLOCKING finding",
+ 		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
+ 	},
++	ActionTacklerHandBack: {
++		text: "the arbiter takes a tackler's hand-back before the orch: it records its call and resumes the run, or hands the stop on",
++		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
++	},
+ 	ActionLandingRerun: {
+ 		text: "re-run a landing halted on transient failures only",
+ 		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: LevelOff,
+diff --git a/internal/stopclass/stopclass_test.go b/internal/stopclass/stopclass_test.go
+index be557a892..1c8a7791c 100644
+--- a/internal/stopclass/stopclass_test.go
++++ b/internal/stopclass/stopclass_test.go
+@@ -167,6 +167,7 @@ func TestDecide_ActionRows(t *testing.T) {
+ 		{stopclass.ActionOrchWake, orch, orch, setting, orch},
+ 		{stopclass.ActionArbiterRuling, none, none, lym, none},
+ 		{stopclass.ActionHardCapExtend, none, none, lym, none},
++		{stopclass.ActionTacklerHandBack, none, none, lym, none},
+ 		{stopclass.ActionLandingRerun, none, none, lym, none},
+ 	}
+ 	for _, tt := range tests {
