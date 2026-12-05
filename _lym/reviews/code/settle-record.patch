@@ -1,0 +1,796 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 973dc680b..2f85248a1 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -48,7 +48,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/loomcli/wiring.go":              1706,
+ 	"internal/loomengine/config.go":           1012,
+ 	"internal/orchcli/start.go":               1054,
+-	"internal/orchengine/watcher.go":          1463,
++	"internal/orchengine/watcher.go":          1462,
+ 	"internal/pairteardown/teardown.go":       1109,
+ 	"internal/planparser/validate.go":         1461,
+ 	"internal/reedengine/lifecycle.go":        1299,
+diff --git a/contracts/stencils/orch/orch-template-exit-relaunch.md b/contracts/stencils/orch/orch-template-exit-relaunch.md
+new file mode 100644
+index 000000000..d887b994f
+--- /dev/null
++++ b/contracts/stencils/orch/orch-template-exit-relaunch.md
+@@ -0,0 +1,5 @@
++<!-- This is the note the `lym orch` watcher adds to the launch prompt when it relaunches an orch whose session was ended from its pane.
++     RenderExitRelaunchNote (internal/orchengine/prompt.go) renders it.
++     It must render to ONE line.
++     Its one marker is {{.beam}}, the slug of the beam the orch serves; it is empty for the prime's orch. -->
++[lym orch watcher] Your previous session was ended from its pane, so lym relaunched you from your last handoff. In your first reply, tell the operator that leaving the orch relaunches it, {{if .beam}}that the stop button on the status bar of the beam {{.beam}}, which runs `lym beam stop {{.beam}}`, ends that beam, {{end}}and that `lym area stop`, run from a host shell, ends the whole hub, or, for a hub that runs in no area, the stop button on the prime's status bar.
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index b57dbe99b..bb691b317 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -533,6 +533,12 @@ var OrchTemplateReload []byte
+ //go:embed orch/orch-template-usage-limit-wake.md
+ var OrchTemplateUsageLimitWake []byte
+ 
++// OrchTemplateExitRelaunch is orch's shipped-default one-line note:
++// it joins the launch prompt of an orch relaunched after its session was ended from its pane.
++//
++//go:embed orch/orch-template-exit-relaunch.md
++var OrchTemplateExitRelaunch []byte
++
+ // PatternDirectiveImplementer is the shipped-default PATTERN directive for the implementer role.
+ //
+ //go:embed pattern/pattern-directive-implementer.md
+@@ -1090,6 +1096,7 @@ var entries = []registryEntry{
+ 	{"orch-template-note", &OrchTemplateNote},
+ 	{"orch-template-reload", &OrchTemplateReload},
+ 	{"orch-template-usage-limit-wake", &OrchTemplateUsageLimitWake},
++	{"orch-template-exit-relaunch", &OrchTemplateExitRelaunch},
+ 	{"pattern-directive-implementer", &PatternDirectiveImplementer},
+ 	{"pattern-directive-review-fix", &PatternDirectiveReviewFix},
+ 	{"pattern-directive-orchestrator", &PatternDirectiveOrchestrator},
+diff --git a/internal/orchcli/doc.go b/internal/orchcli/doc.go
+index c5f17388e..321f8598e 100644
+--- a/internal/orchcli/doc.go
++++ b/internal/orchcli/doc.go
+@@ -74,6 +74,13 @@
+ // The watcher ends every process this machine runs for the subject, except the dobby.
+ // It removes the strand even when that end failed; a failing end never keeps the orch up.
+ //
++// # The watcher relaunches an orch that was left
++//
++// An orch session ended in its pane, as with Ctrl+C twice, is relaunched by its watcher, in the prime and in a beam.
++// The relaunch takes `start.lock` and launches fresh from the last note.
++// Its prompt has the orch tell the operator that the beam's stop button, `lym beam stop <slug>`, ends a beam,
++// and that `lym area stop` ends the whole hub.
++//
+ // # Status restarts a dead watcher
+ //
+ // `status` is what the orch and the operator run when the orch goes quiet,
+diff --git a/internal/orchcli/session.go b/internal/orchcli/session.go
+index 9aa1d3886..a298c63bb 100644
+--- a/internal/orchcli/session.go
++++ b/internal/orchcli/session.go
+@@ -9,6 +9,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
++	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+@@ -20,15 +21,33 @@ type runnerSession struct {
+ 
+ var _ orchengine.Session = runnerSession{}
+ 
+-// StrandAlive reports whether reed tracks guid with a live pane.
+-func (s runnerSession) StrandAlive(guid string) (bool, error) {
++// StrandPresence reports what reed shows of the strand guid.
++func (s runnerSession) StrandPresence(guid string) (orchengine.StrandPresence, error) {
+ 	logger.Debug("orch: strand liveness probe", "strandGUID", guid)
+ 	strands, err := s.strands.Strands()
+ 	if err != nil {
+-		return false, err
++		return orchengine.StrandDown, err
+ 	}
+ 	strand, tracked := trackedStrand(strands, guid)
+-	return tracked && strand.Live, nil
++	return strandPresence(strand, tracked), nil
++}
++
++// strandPresence classifies the reed status of the orch strand, tracked false for a strand reed does not track.
++// A strand reads exited only when its pane is present here and its session ended in it:
++// the pane is dead, or back at the shell it started with.
++// A strand a caller holds for its own relaunch, or asked to remove, reads down.
++func strandPresence(strand reedengine.StrandStatus, tracked bool) orchengine.StrandPresence {
++	switch {
++	case !tracked:
++		return orchengine.StrandDown
++	case strand.Live:
++		return orchengine.StrandLive
++	case strand.Held || strand.Retiring:
++		return orchengine.StrandDown
++	case strand.Down == reedengine.DownPaneDead || strand.Down == reedengine.DownStartShell:
++		return orchengine.StrandExited
++	}
++	return orchengine.StrandDown
+ }
+ 
+ // ReadEvents returns the events of the strand guid from offset on, and the offset to read from next.
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index 885152f12..3c1f833d0 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -829,8 +829,8 @@ func soleOrchStrand(strands []reedengine.StrandStatus) (strand reedengine.Strand
+ // It runs directly, deciding nothing about whether the orch is already running and waiting for no watcher to go.
+ // The live strand and the watcher calling it would read as a running orch.
+ // The session st records is resumed; with fresh set the recorded session id is cleared and the launch starts fresh.
+-// It spawns no watcher.
+-func (c *orchCLI) relaunchOrch(st orchengine.State, fresh bool) (string, error) {
++// note joins the prompt of a fresh launch, and no watcher is spawned.
++func (c *orchCLI) relaunchOrch(st orchengine.State, fresh bool, note string) (string, error) {
+ 	strands, err := c.strands.Strands()
+ 	if err != nil {
+ 		return "", err
+@@ -840,7 +840,7 @@ func (c *orchCLI) relaunchOrch(st orchengine.State, fresh bool) (string, error)
+ 		return "", err
+ 	}
+ 	var report BeamUpReport
+-	guid, _, err := c.relaunchStrand(st, strand, hasStrand, "", fresh, &report)
++	guid, _, err := c.relaunchStrand(st, strand, hasStrand, note, fresh, &report)
+ 	for _, warning := range report.Warnings {
+ 		logger.Warn("orch: the restart's launch reported a warning", "strandGUID", guid, "warning", warning)
+ 	}
+diff --git a/internal/orchcli/start_test.go b/internal/orchcli/start_test.go
+index 790479cf4..76b618ddd 100644
+--- a/internal/orchcli/start_test.go
++++ b/internal/orchcli/start_test.go
+@@ -855,11 +855,14 @@ func TestRelaunchOrch_RestartsOverTheLiveLimitedStrand(t *testing.T) {
+ 	tests := []struct {
+ 		name  string
+ 		fresh bool
++		// note is the note the relaunch joins to a fresh launch's prompt.
++		note string
+ 		// wantSession is the session id the launch resumed and the saved state records afterwards.
+ 		wantResume, wantSaved string
+ 	}{
+ 		{name: "ResumesTheRecordedSession", wantResume: recordedTestSessionID, wantSaved: recordedTestSessionID},
+ 		{name: "FreshLaunchesWithNoSessionId", fresh: true, wantSaved: "minted-id"},
++		{name: "FreshLaunchCarriesTheNote", fresh: true, note: "the exit note", wantSaved: "minted-id"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -874,7 +877,7 @@ func TestRelaunchOrch_RestartsOverTheLiveLimitedStrand(t *testing.T) {
+ 			}
+ 			saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "limited", SessionID: recordedTestSessionID, UsageLimitAt: time.Now()})
+ 
+-			guid, err := h.cli.relaunchOrch(h.state(t), tt.fresh)
++			guid, err := h.cli.relaunchOrch(h.state(t), tt.fresh, tt.note)
+ 			if err != nil || guid != "new-guid" {
+ 				t.Fatalf("relaunchOrch = %q, %v; want new-guid and no error", guid, err)
+ 			}
+@@ -885,7 +888,10 @@ func TestRelaunchOrch_RestartsOverTheLiveLimitedStrand(t *testing.T) {
+ 				t.Errorf("state = %+v; want strand new-guid, session %q and no usage limit", st, tt.wantSaved)
+ 			}
+ 			if len(h.starter.specs) != 1 || h.starter.specs[0].ResumeSessionID != tt.wantResume {
+-				t.Errorf("started specs = %+v; want one launch resuming %q", h.starter.specs, tt.wantResume)
++				t.Fatalf("started specs = %+v; want one launch resuming %q", h.starter.specs, tt.wantResume)
++			}
++			if tt.note != "" && !strings.HasSuffix(h.starter.specs[0].Prompt, "\n\n"+tt.note) {
++				t.Errorf("launch prompt = %q; want it to end with the note %q", h.starter.specs[0].Prompt, tt.note)
+ 			}
+ 			if !slices.Equal(registered, []int{777}) {
+ 				t.Errorf("registered orch processes = %v; want the new process 777", registered)
+diff --git a/internal/orchcli/watch.go b/internal/orchcli/watch.go
+index 53c049a7c..109b54900 100644
+--- a/internal/orchcli/watch.go
++++ b/internal/orchcli/watch.go
+@@ -44,15 +44,23 @@ func (c *orchCLI) orchAgentName() (string, error) {
+ 	if !found {
+ 		return "", nil
+ 	}
++	slug, err := c.beamSlug()
++	if err != nil {
++		return "", err
++	}
++	return agentname.Format(shortname, slug, agentname.RoleOrch)
++}
++
++// beamSlug returns the slug of the beam this receiver's worktree is, empty for the prime.
++func (c *orchCLI) beamSlug() (string, error) {
+ 	primeName, err := fabricengine.PrimeName(c.location)
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	slug := c.location.WorktreeName
+-	if slug == primeName {
+-		slug = ""
++	if c.location.WorktreeName == primeName {
++		return "", nil
+ 	}
+-	return agentname.Format(shortname, slug, agentname.RoleOrch)
++	return c.location.WorktreeName, nil
+ }
+ 
+ // beamOwnerElsewhere reads the owner of the worktree location on the hub's local board:
+@@ -181,11 +189,26 @@ func reapInheritedChildren() {
+ 	}
+ }
+ 
++// relaunchAfterExit relaunches, for the watcher, the orch whose session asked records ended in its pane.
++// The launch is fresh, from the last handoff, and its prompt carries the note naming how to end the beam and the hub.
++func (c *orchCLI) relaunchAfterExit(asked orchengine.State) (orchengine.State, error) {
++	slug, err := c.beamSlug()
++	if err != nil {
++		return asked, err
++	}
++	note, err := orchengine.RenderExitRelaunchNote(c.stencilsDir, slug)
++	if err != nil {
++		return asked, err
++	}
++	return c.restartForWatcher(asked, true, note)
++}
++
+ // restartForWatcher runs the watcher's restart of the orch session asked records, under start.lock.
++// note joins the prompt of a fresh launch.
+ // It returns the state the watcher goes on with.
+ // Whoever held the lock first may have replaced or removed the strand of asked;
+ // then nothing is relaunched, and the persisted state is returned.
+-func (c *orchCLI) restartForWatcher(asked orchengine.State, fresh bool) (orchengine.State, error) {
++func (c *orchCLI) restartForWatcher(asked orchengine.State, fresh bool, note string) (orchengine.State, error) {
+ 	startLock, err := lock.AcquireWriteLock(c.paths.StartLockPath)
+ 	if err != nil {
+ 		return asked, err
+@@ -204,7 +227,7 @@ func (c *orchCLI) restartForWatcher(asked orchengine.State, fresh bool) (orcheng
+ 		logger.Info("orch: the watcher's restart is dropped, since its strand was replaced or removed", "strandGUID", asked.Strand, "persistedStrandGUID", persisted.Strand)
+ 		return persisted, nil
+ 	}
+-	if _, err := c.relaunchOrch(asked, fresh); err != nil {
++	if _, err := c.relaunchOrch(asked, fresh, note); err != nil {
+ 		return asked, err
+ 	}
+ 	return orchengine.LoadState(c.paths)
+@@ -281,9 +304,9 @@ A second watcher finding the first alive reports already_running and exits.`,
+ 				},
+ 			})
+ 			relaunch := func(fresh bool) func(orchengine.State) (orchengine.State, error) {
+-				return func(st orchengine.State) (orchengine.State, error) { return c.restartForWatcher(st, fresh) }
++				return func(st orchengine.State) (orchengine.State, error) { return c.restartForWatcher(st, fresh, "") }
+ 			}
+-			watcher.WatchRestart(orchengine.OrchRestart{Resume: relaunch(false), Fresh: relaunch(true)})
++			watcher.WatchRestart(orchengine.OrchRestart{Resume: relaunch(false), Fresh: relaunch(true), Exited: c.relaunchAfterExit})
+ 			watcher.WatchBinary(selfexec.New().Check)
+ 			runErr := watcher.Run(ctx, time.Sleep)
+ 
+diff --git a/internal/orchcli/watch_test.go b/internal/orchcli/watch_test.go
+index 0134ce6e2..bb492c187 100644
+--- a/internal/orchcli/watch_test.go
++++ b/internal/orchcli/watch_test.go
+@@ -15,26 +15,40 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestRunnerSession_StrandAlive(t *testing.T) {
++func TestRunnerSession_StrandPresence(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	fake := &fakeStrands{strands: []reedengine.StrandStatus{
+ 		{GUID: "live", Name: "ly:orch", Live: true},
+-		{GUID: "dead", Live: false},
++		{GUID: "dead", Down: reedengine.DownPaneDead},
++		{GUID: "shell", Down: reedengine.DownStartShell},
++		{GUID: "held", Down: reedengine.DownPaneDead, Held: true},
++		{GUID: "retiring", Down: reedengine.DownPaneDead, Retiring: true},
++		{GUID: "elsewhere", Down: reedengine.DownPaneElsewhere},
++		{GUID: "unlisted", Down: reedengine.DownPaneUnlisted},
+ 	}}
+ 	s := runnerSession{strands: fake}
+ 
+ 	for _, tc := range []struct {
+ 		guid string
+-		want bool
+-	}{{"live", true}, {"dead", false}, {"absent", false}} {
+-		got, err := s.StrandAlive(tc.guid)
++		want orchengine.StrandPresence
++	}{
++		{"live", orchengine.StrandLive},
++		{"dead", orchengine.StrandExited},
++		{"shell", orchengine.StrandExited},
++		{"held", orchengine.StrandDown},
++		{"retiring", orchengine.StrandDown},
++		{"elsewhere", orchengine.StrandDown},
++		{"unlisted", orchengine.StrandDown},
++		{"absent", orchengine.StrandDown},
++	} {
++		got, err := s.StrandPresence(tc.guid)
+ 		if err != nil {
+-			t.Fatalf("StrandAlive(%q): %v", tc.guid, err)
++			t.Fatalf("StrandPresence(%q): %v", tc.guid, err)
+ 		}
+ 		if got != tc.want {
+-			t.Errorf("StrandAlive(%q) = %v; want %v", tc.guid, got, tc.want)
++			t.Errorf("StrandPresence(%q) = %v; want %v", tc.guid, got, tc.want)
+ 		}
+ 	}
+ 
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index a510c5aea..a27b6851d 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -242,6 +242,17 @@
+ // A refused resume calls OrchRestart.Fresh; a failed restart ends the watcher.
+ // A restart whose strand was replaced or removed meanwhile launches nothing.
+ //
++// # A session ended in its pane
++//
++// Leaving the orch session, as with Ctrl+C twice, ends it in its pane and leaves the strand tracked: StrandExited.
++// A watcher told a `WatchRestart` then relaunches the orch, the prime's and a beam's alike, through OrchRestart.Exited.
++// The relaunch launches fresh from State.LastHandoff, with RenderExitRelaunchNote joined to its prompt,
++// so the relaunched orch tells the operator how to end the beam and the whole hub.
++// A beam's owner check runs first, so a beam another machine owns is stopped instead.
++// A session that ended within a minute of its launch is not relaunched, so a session that cannot stay up never loops;
++// the watcher ends then, as it does after a failed relaunch.
++// A strand reed shows down, as after `lym orch stop` or `lym beam stop`, ends the watcher.
++//
+ // # Binary re-exec
+ //
+ // A watcher told a `WatchBinary` check re-execs onto a replaced binary, only at a restart-safe tick:
+diff --git a/internal/orchengine/prompt.go b/internal/orchengine/prompt.go
+index a02d23b6a..cd20601e9 100644
+--- a/internal/orchengine/prompt.go
++++ b/internal/orchengine/prompt.go
+@@ -86,8 +86,12 @@ const (
+ 	compactStencilName     = "orch-template-compact"
+ 	reloadStencilName      = "orch-template-reload"
+ 	usageLimitWakeStencil  = "orch-template-usage-limit-wake"
++	exitRelaunchStencil    = "orch-template-exit-relaunch"
+ )
+ 
++// exitRelaunchBeamMarker is the exit-relaunch note's marker for the beam's slug, empty for the prime.
++const exitRelaunchBeamMarker = "beam"
++
+ // autonomyRoleFile names the on-demand file that carries the settlement table.
+ const autonomyRoleFile = "role-autonomy.md"
+ 
+@@ -177,6 +181,17 @@ func RenderCompactFocus(stencilsDir string) (string, error) {
+ 	return render(stencilsDir, compactStencilName, nil, true)
+ }
+ 
++// RenderExitRelaunchNote renders the one-line note an orch relaunched after its session was ended from its pane gets.
++// The note has the orch tell the operator how to end the beam and the whole hub.
++// beamSlug is the slug of the beam the orch serves, empty for the prime's orch, whose note names no beam.
++func RenderExitRelaunchNote(stencilsDir, beamSlug string) (string, error) {
++	template, err := stencilstore.Read(stencilsDir, exitRelaunchStencil)
++	if err != nil {
++		return "", fmt.Errorf("orch: read %s: %w", exitRelaunchStencil, err)
++	}
++	return fill(exitRelaunchStencil, template, map[string]string{exitRelaunchBeamMarker: beamSlug}, []string{exitRelaunchBeamMarker}, true)
++}
++
+ // renderFile reads one stencil, fills it with values and writes it to path.
+ func renderFile(stencilsDir, name, path string, values map[string]string) error {
+ 	template, err := stencilstore.Read(stencilsDir, name)
+@@ -188,7 +203,7 @@ func renderFile(stencilsDir, name, path string, values map[string]string) error
+ 
+ // writeFilled fills template, named name in errors, with values and writes it to path, creating the directory.
+ func writeFilled(name string, template []byte, path string, values map[string]string) error {
+-	out, err := fill(name, template, values, false)
++	out, err := fill(name, template, values, nil, false)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -208,13 +223,14 @@ func render(stencilsDir, name string, values map[string]string, singleLine bool)
+ 	if err != nil {
+ 		return "", fmt.Errorf("orch: read %s: %w", name, err)
+ 	}
+-	return fill(name, template, values, singleLine)
++	return fill(name, template, values, nil, singleLine)
+ }
+ 
+ // fill fills template, named name in errors, with values.
++// A marker named in optional may be blank; every other marker must be filled.
+ // singleLine trims surrounding whitespace and errors when a newline remains.
+-func fill(name string, template []byte, values map[string]string, singleLine bool) (string, error) {
+-	filled, err := stencil.Fill(template, values)
++func fill(name string, template []byte, values map[string]string, optional []string, singleLine bool) (string, error) {
++	filled, err := stencil.FillOptional(template, values, optional)
+ 	if err != nil {
+ 		return "", fmt.Errorf("orch: fill %s: %w", name, err)
+ 	}
+diff --git a/internal/orchengine/prompt_test.go b/internal/orchengine/prompt_test.go
+index 985daf3cf..96d01b59b 100644
+--- a/internal/orchengine/prompt_test.go
++++ b/internal/orchengine/prompt_test.go
+@@ -163,6 +163,8 @@ func TestRenderPointers_OneLineNamingTheirPaths(t *testing.T) {
+ 			return RenderUsageLimitWake(dir, time.Date(2026, 10, 28, 14, 0, 0, 0, time.FixedZone("CET", 3600)))
+ 		}, []string{"reset at 2026-10-28 14:00 +01:00", "lym tender revive"}},
+ 		{"usage-limit wake with no reset time", func() (string, error) { return RenderUsageLimitWake(dir, time.Time{}) }, []string{"could not be read", "lym tender revive"}},
++		{"exit relaunch of a beam's orch", func() (string, error) { return RenderExitRelaunchNote(dir, "payments") }, []string{"`lym beam stop payments`"}},
++		{"exit relaunch of the prime's orch", func() (string, error) { return RenderExitRelaunchNote(dir, "") }, nil},
+ 	}
+ 	for _, c := range cases {
+ 		got, err := c.render()
+@@ -178,6 +180,9 @@ func TestRenderPointers_OneLineNamingTheirPaths(t *testing.T) {
+ 			}
+ 		}
+ 	}
++	if got, err := RenderExitRelaunchNote(dir, ""); err != nil || strings.Contains(got, "lym beam stop") {
++		t.Errorf("RenderExitRelaunchNote(prime) = %q, %v; want a note naming no beam stop", got, err)
++	}
+ }
+ 
+ //testtiming:keep pins the refusal of a multi-line stencil override naming the stencil, a guard its covering tests do not reach
+@@ -192,6 +197,7 @@ func TestRenderPointers_MultiLineOverrideFails(t *testing.T) {
+ 		{resumeStencilName, func(dir string) (string, error) { return RenderResumePrompt(dir, testRolePath, "/tmp/h/one.md") }},
+ 		{reloadStencilName, func(dir string) (string, error) { return RenderReloadPrompt(dir, testRolePath) }},
+ 		{usageLimitWakeStencil, func(dir string) (string, error) { return RenderUsageLimitWake(dir, time.Time{}) }},
++		{exitRelaunchStencil, func(dir string) (string, error) { return RenderExitRelaunchNote(dir, "") }},
+ 	}
+ 	for _, c := range cases {
+ 		dir := seedStencils(t)
+diff --git a/internal/orchengine/restart.go b/internal/orchengine/restart.go
+index 69aa4ee85..653c78db0 100644
+--- a/internal/orchengine/restart.go
++++ b/internal/orchengine/restart.go
+@@ -1,16 +1,35 @@
+-// restart.go holds the watcher's restart of the orch's session:
+-// onto another account when a usage limit stops it, and fresh when a resume was refused.
++// restart.go holds the watcher's restarts of the orch's session.
++// A usage limit moves it onto another account, and a refused resume starts it fresh.
++// A session ended in its pane relaunches from the last handoff.
+ 
+ package orchengine
+ 
+ import (
+ 	"fmt"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+-// OrchRestart holds the two restarts a watcher may run over the orch's session.
++// StrandPresence is what reed shows of the orch strand.
++type StrandPresence int
++
++const (
++	// StrandDown means reed shows no live strand that a relaunch may replace:
++	// the strand was removed, a caller is removing or relaunching it, or its pane left the session.
++	StrandDown StrandPresence = iota
++	// StrandExited means the strand's pane is present but its session ended in it, as when the operator leaves the session.
++	StrandExited
++	// StrandLive means the strand's pane runs its session.
++	StrandLive
++)
++
++// exitRelaunchMinUptime is how long a session must have run before its end in its pane relaunches it.
++// A session that ends sooner ends the watcher instead, so a session that cannot stay up never relaunches in a loop.
++const exitRelaunchMinUptime = time.Minute
++
++// OrchRestart holds the restarts a watcher may run over the orch's session.
+ // Each is given the watcher's current state and returns the state the watcher goes on with.
+ // That is the state it saved on the new strand.
+ // A restart whose strand was replaced or removed meanwhile launches nothing and returns the persisted state.
+@@ -20,10 +39,13 @@ type OrchRestart struct {
+ 	Resume func(State) (State, error)
+ 	// Fresh launches the orch fresh, with no recorded session to resume.
+ 	Fresh func(State) (State, error)
++	// Exited relaunches the orch from its last handoff after its session ended in its pane.
++	// Its launch prompt tells the orch to tell the operator how to end the beam and the whole hub.
++	Exited func(State) (State, error)
+ }
+ 
+ // WatchRestart tells the watcher the restarts it may run.
+-// A watcher never told one keeps the usage-limit wait and ignores a refused resume.
++// A watcher never told one keeps the usage-limit wait, ignores a refused resume and ends when the session ends.
+ func (w *Watcher) WatchRestart(restart OrchRestart) {
+ 	w.restart = &restart
+ }
+@@ -63,6 +85,45 @@ func (w *Watcher) restartOnTurnEnd(st State, limit shuttleengine.UsageLimit, tur
+ 		st.WatcherExit = fmt.Sprintf("restart failed: %v", err)
+ 		return true, true, w.save(st)
+ 	}
+-	logger.Info("orch: the restart of the orch's session is done", "mode", mode, "previousStrandGUID", st.Strand, "strandGUID", next.Strand)
++	if next.Strand == st.Strand {
++		logger.Info("orch: the restart of the orch's session was dropped since its strand was replaced or removed", "mode", mode, "strandGUID", st.Strand)
++		return true, false, nil
++	}
++	logger.Info("orch: the watcher follows the orch's strand after the restart", "mode", mode, "previousStrandGUID", st.Strand, "strandGUID", next.Strand)
+ 	return true, false, nil
+ }
++
++// strandNotLive handles a tick whose strand is not live, and reports whether the watcher ends.
++// A strand that is down ends the watcher, as does an exited one when the watcher was told no Exited restart.
++// An exited strand first gets the owner check, which stops a beam another machine now owns instead.
++// It is then relaunched through OrchRestart.Exited, and the next tick follows the new strand.
++// A session that ended within exitRelaunchMinUptime of its launch, or a failed relaunch, ends the watcher.
++// Either records the exit reason in st, which it saves.
++func (w *Watcher) strandNotLive(st State, presence StrandPresence) (done bool, err error) {
++	if presence == StrandDown || w.restart == nil || w.restart.Exited == nil {
++		st.WatcherExit = "strand gone"
++		return true, w.save(st)
++	}
++	if done, err := w.ownerTick(st); done || err != nil {
++		return done, err
++	}
++	if uptime := w.clock.Now().Sub(st.LaunchedAt); !st.LaunchedAt.IsZero() && uptime < exitRelaunchMinUptime {
++		logger.Warn("orch: the orch's session ended too soon after its launch to relaunch it; the watcher ends; way forward: run `lym beam start`",
++			"strandGUID", st.Strand, "uptime", uptime, "minUptime", exitRelaunchMinUptime)
++		st.WatcherExit = fmt.Sprintf("session ended %s after its launch, too soon to relaunch", uptime.Round(time.Second))
++		return true, w.save(st)
++	}
++	next, err := w.restart.Exited(st)
++	if err != nil {
++		logger.Warn("orch: relaunching the orch after its session ended failed; the watcher ends; way forward: run `lym beam start`",
++			"strandGUID", st.Strand, "cause", err)
++		st.WatcherExit = fmt.Sprintf("relaunch after the session ended failed: %v", err)
++		return true, w.save(st)
++	}
++	if next.Strand == st.Strand {
++		logger.Info("orch: the relaunch of the orch's session was dropped since its strand was replaced or removed", "strandGUID", st.Strand)
++		return false, nil
++	}
++	logger.Info("orch: the watcher follows the orch's strand after its session ended in its pane", "previousStrandGUID", st.Strand, "strandGUID", next.Strand)
++	return false, nil
++}
+diff --git a/internal/orchengine/restart_test.go b/internal/orchengine/restart_test.go
+index 355b3f2ae..f782ce289 100644
+--- a/internal/orchengine/restart_test.go
++++ b/internal/orchengine/restart_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+@@ -20,7 +21,7 @@ const restartStrand = "s2"
+ // restartEnv is a watchEnv whose watcher is told restarts that record their calls and move the state onto restartStrand.
+ type restartEnv struct {
+ 	*watchEnv
+-	// calls lists the restarts the watcher ran, "resume" or "fresh".
++	// calls lists the restarts the watcher ran, "resume", "fresh" or "exited".
+ 	calls []string
+ 	// failWith, when set, is what every restart returns instead of moving the state.
+ 	failWith error
+@@ -42,7 +43,7 @@ func newRestartEnv(t *testing.T) *restartEnv {
+ 			return next, nil
+ 		}
+ 	}
+-	e.w.WatchRestart(OrchRestart{Resume: restart("resume"), Fresh: restart("fresh")})
++	e.w.WatchRestart(OrchRestart{Resume: restart("resume"), Fresh: restart("fresh"), Exited: restart("exited")})
+ 	return e
+ }
+ 
+@@ -130,6 +131,80 @@ func TestWatcher_UsageLimitSwitchRestartsTheOrch(t *testing.T) {
+ 	})
+ }
+ 
++func TestWatcher_ExitedSessionRelaunchesTheOrch(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// down makes the strand read down instead of exited.
++		down bool
++		// uptime is how long the session ran before it ended.
++		uptime time.Duration
++		// exitedErr is what the exit relaunch fails with.
++		exitedErr error
++		// ownedElsewhere makes the beam's owner read name another machine.
++		ownedElsewhere bool
++		wantEnded      bool
++		wantCalls      []string
++		// wantExit is the start of the exit reason a watcher that ends records.
++		wantExit string
++	}{
++		{name: "AnExitedSessionIsRelaunchedOnce", uptime: time.Hour, wantCalls: []string{"exited"}},
++		{
++			name: "AnExitedStrandOfABeamOwnedElsewhereIsStoppedNotRelaunched", uptime: time.Hour, ownedElsewhere: true,
++			wantEnded: true, wantExit: "owned by machine there",
++		},
++		{name: "ADownStrandEndsTheWatcher", down: true, uptime: time.Hour, wantEnded: true, wantExit: "strand gone"},
++		{name: "ASessionEndedSoonAfterItsLaunchEndsTheWatcher", uptime: 10 * time.Second, wantEnded: true, wantExit: "session ended 10s after its launch"},
++		{
++			name: "AFailedRelaunchEndsTheWatcher", uptime: time.Hour, exitedErr: errBoom,
++			wantEnded: true, wantCalls: []string{"exited"}, wantExit: "relaunch after the session ended failed",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			e := newRestartEnv(t)
++			e.failWith = tt.exitedErr
++			e.tick()
++			st := e.state()
++			st.LaunchedAt = e.clock.now.Add(-tt.uptime)
++			if err := SaveState(e.paths, st); err != nil {
++				t.Fatal(err)
++			}
++			e.s.alive, e.s.exited = false, !tt.down
++			var stops []string
++			if tt.ownedElsewhere {
++				e.w.WatchOwner(OwnerWatch{
++					Read: func() (string, bool, error) { return "there", true, nil },
++					Stop: func(guid string) error {
++						stops = append(stops, guid)
++						return nil
++					},
++				})
++			}
++
++			done, err := e.w.Tick()
++			if err != nil || done != tt.wantEnded {
++				t.Fatalf("Tick = %v, %v; want done %v and no error", done, err, tt.wantEnded)
++			}
++			if !slices.Equal(e.calls, tt.wantCalls) {
++				t.Errorf("restarts = %v; want %v", e.calls, tt.wantCalls)
++			}
++			if tt.ownedElsewhere && !slices.Equal(stops, []string{st.Strand}) {
++				t.Errorf("strand stops = %v; want the launched strand %q stopped once", stops, st.Strand)
++			}
++			st = e.state()
++			if tt.wantEnded && !strings.HasPrefix(st.WatcherExit, tt.wantExit) {
++				t.Errorf("WatcherExit = %q; want it to start with %q", st.WatcherExit, tt.wantExit)
++			}
++			if !tt.wantEnded && st.Strand != restartStrand {
++				t.Errorf("state strand = %q; want the relaunch's %q", st.Strand, restartStrand)
++			}
++		})
++	}
++}
++
+ //testtiming:keep pins the fresh restart and the refused-resume-only ask, which the usage-limit test never drives directly
+ func TestWatcher_RefusedResumeStartsTheOrchFresh(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/orchengine/watcher.go b/internal/orchengine/watcher.go
+index 4e3347b32..e20b91a89 100644
+--- a/internal/orchengine/watcher.go
++++ b/internal/orchengine/watcher.go
+@@ -79,8 +79,8 @@ var errResetPending = errors.New("orch: resetting a phase of another strand is h
+ // Session is the seam between the cycle machine and the live orchestrator session.
+ // Production satisfies it with an adapter over shuttleengine.Runner and reed.
+ type Session interface {
+-	// StrandAlive reports whether the strand exists and its pane is alive.
+-	StrandAlive(guid string) (bool, error)
++	// StrandPresence reports what reed shows of the strand guid: live, exited in its pane, or down.
++	StrandPresence(guid string) (StrandPresence, error)
+ 	// ReadEvents returns the events past offset and the offset read through.
+ 	ReadEvents(guid string, offset int64) ([]shuttleengine.Event, int64, error)
+ 	// ContextTokens returns the context reading of the run identified by guid as of turnEnd;
+@@ -220,7 +220,7 @@ func isTurnEnd(ev shuttleengine.Event) bool {
+ }
+ 
+ // Tick runs one poll.
+-// done is true when the watcher should exit because the strand is gone.
++// done is true when the watcher should exit, as when the strand is gone.
+ // An error leaves the persisted phase as it was for the next tick or watcher.
+ // A tick whose state is bound to another strand while it runs saves nothing and returns no error,
+ // and the next tick follows the new strand.
+@@ -267,13 +267,12 @@ func (w *Watcher) tick() (done bool, err error) {
+ 		st.Phase = PhaseIdle
+ 	}
+ 
+-	alive, err := w.session.StrandAlive(st.Strand)
++	presence, err := w.session.StrandPresence(st.Strand)
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	if !alive {
+-		st.WatcherExit = "strand gone"
+-		return true, w.save(st)
++	if presence != StrandLive {
++		return w.strandNotLive(st, presence)
+ 	}
+ 
+ 	if done, err := w.ownerTick(st); done || err != nil {
+diff --git a/internal/orchengine/watcher_test.go b/internal/orchengine/watcher_test.go
+index bff0693f5..121261e64 100644
+--- a/internal/orchengine/watcher_test.go
++++ b/internal/orchengine/watcher_test.go
+@@ -26,7 +26,9 @@ func (c *fakeClock) advance(d time.Duration) { c.now = c.now.Add(d) }
+ 
+ // fakeSession scripts the Session seam; event offsets are indexes into events.
+ type fakeSession struct {
+-	alive   bool
++	alive bool
++	// exited makes a strand that is not alive read as exited in its pane instead of down.
++	exited  bool
+ 	events  []shuttleengine.Event
+ 	usage   map[string]int // Turn-end message to tokens; a missing message is unknown.
+ 	idle    bool           // Answered by SessionIdle, which only the hub pause reads.
+@@ -123,11 +125,17 @@ func (f *fakeSession) RefusedResume(guid string, turnEnd shuttleengine.Event) (b
+ 	return f.refusals[turnEnd.Message], f.refusedErr
+ }
+ 
+-func (f *fakeSession) StrandAlive(string) (bool, error) {
++func (f *fakeSession) StrandPresence(string) (StrandPresence, error) {
+ 	if f.onAlive != nil {
+ 		f.onAlive()
+ 	}
+-	return f.alive, nil
++	switch {
++	case f.alive:
++		return StrandLive, nil
++	case f.exited:
++		return StrandExited, nil
++	}
++	return StrandDown, nil
+ }
+ 
+ func (f *fakeSession) ReadEvents(guid string, offset int64) ([]shuttleengine.Event, int64, error) {
+diff --git a/internal/orchengine/watchloop_test.go b/internal/orchengine/watchloop_test.go
+index f3872af87..d5c0b4717 100644
+--- a/internal/orchengine/watchloop_test.go
++++ b/internal/orchengine/watchloop_test.go
+@@ -15,24 +15,24 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// flakySession fails StrandAlive per a script, then defers to the embedded fake.
++// flakySession fails StrandPresence per a script, then defers to the embedded fake.
+ type flakySession struct {
+ 	*fakeSession
+-	errs  []bool // true means the tick errors; consumed one per StrandAlive call.
++	errs  []bool // true means the tick errors; consumed one per StrandPresence call.
+ 	calls int
+ }
+ 
+-func (f *flakySession) StrandAlive(g string) (bool, error) {
++func (f *flakySession) StrandPresence(g string) (StrandPresence, error) {
+ 	f.calls++
+ 	if len(f.errs) > 0 {
+ 		fail := f.errs[0]
+ 		f.errs = f.errs[1:]
+ 		if fail {
+-			return false, errBoom
++			return StrandDown, errBoom
+ 		}
+-		return true, nil
++		return StrandLive, nil
+ 	}
+-	return f.fakeSession.StrandAlive(g)
++	return f.fakeSession.StrandPresence(g)
+ }
+ 
+ func noSleep(time.Duration) {}
+diff --git a/internal/reedengine/config_test.go b/internal/reedengine/config_test.go
+index 2a21467b4..37b8ebcb4 100644
+--- a/internal/reedengine/config_test.go
++++ b/internal/reedengine/config_test.go
+@@ -109,6 +109,7 @@ func TestLoadConfig_TemplateDefaultsResolve(t *testing.T) {
+ 		{Label: "refresh", Run: "lym orch refresh", Confirm: "Refresh the orch?"},
+ 		{Label: "merge-in", Run: "lym beam merge-parent {slug}", Confirm: "Merge the parent into {slug}?"},
+ 		{Label: "land", Run: "lym beam land {slug}", Confirm: "Land {slug}?"},
++		{Label: "stop", Run: "lym beam stop {slug}", Confirm: "Stop the orch and dobby of {slug} on this machine?"},
+ 	}
+ 	// The prime alone carries the board button:
+ 	// a board agent opened in a beam carries the beam's slug,
+diff --git a/internal/reedengine/template_posix.yaml b/internal/reedengine/template_posix.yaml
+index 6f3c3c5fa..291b097e1 100644
+--- a/internal/reedengine/template_posix.yaml
++++ b/internal/reedengine/template_posix.yaml
+@@ -56,6 +56,9 @@ buttons:  # status-bar buttons in the groups reed.buttons.task, reed.buttons.bea
+     - label: land
+       run: lym beam land {slug}
+       confirm: Land {slug}?
++    - label: stop
++      run: lym beam stop {slug}
++      confirm: Stop the orch and dobby of {slug} on this machine?
+   prime:
+     - label: code
+       run: lym ide spawn {slug}
+diff --git a/internal/reedengine/template_windows.yaml b/internal/reedengine/template_windows.yaml
+index 26d2db29d..ec238a2c9 100644
+--- a/internal/reedengine/template_windows.yaml
++++ b/internal/reedengine/template_windows.yaml
+@@ -56,6 +56,9 @@ buttons:  # status-bar buttons in the groups reed.buttons.task, reed.buttons.bea
+     - label: land
+       run: lym beam land {slug}
+       confirm: Land {slug}?
++    - label: stop
++      run: lym beam stop {slug}
++      confirm: Stop the orch and dobby of {slug} on this machine?
+   prime:
+     - label: code
+       run: lym ide spawn {slug}
