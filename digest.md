@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:11:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:11:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-exit-stops-or-relaunches
+
+- 12-05 17:11 landing by ly:DOBBY: orch-exit-stops-or-relaunches: landed as bb45fc229a30
+- 12-05 16:10 settle by ly:orch: decision add: Ctrl+C twice relaunches every orch; the stop button ends a beam, because Ctrl+C twice is too easy to hit for an act that stops a beam's dobby and runs.
+- 12-05 16:09 run-start by ly:DOBBY: started the run's first pass
+- 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: released, status draft → none
+- 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: profile none → solid
+- 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: handle F3 → T13, kind note → task, status none → draft
+- 12-05 16:09 board-write by ly:orch: changed F3 orch-exit-stops-or-relaunches: body
+- 12-05 13:36 board-write by ly:orch: created F3 orch-exit-stops-or-relaunches (note), because operator request 2026-12-05
 
 ## orch-resume-skips-role-inject
 
@@ -221,16 +232,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:58 board-write by ly:orch: changed T2 farm-rootmode-uidmap-refused: profile none → light
 - 12-05 14:58 board-write by ly:orch: changed T2 farm-rootmode-uidmap-refused: handle B2 → T2, kind note → task, status none → draft
 - 12-05 14:57 board-write by ly:orch: changed B2 farm-rootmode-uidmap-refused: body
-
-## orch-exit-stops-or-relaunches
-
-- 12-05 16:10 settle by ly:orch: decision add: Ctrl+C twice relaunches every orch; the stop button ends a beam, because Ctrl+C twice is too easy to hit for an act that stops a beam's dobby and runs.
-- 12-05 16:09 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: released, status draft → none
-- 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: profile none → solid
-- 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: handle F3 → T13, kind note → task, status none → draft
-- 12-05 16:09 board-write by ly:orch: changed F3 orch-exit-stops-or-relaunches: body
-- 12-05 13:36 board-write by ly:orch: created F3 orch-exit-stops-or-relaunches (note), because operator request 2026-12-05
 
 ## piecer-context-cap
 
