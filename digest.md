@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T21:11:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T21:11:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 area-enabled-swi-ruling-ced822
+
+- 12-05 21:11 board-write by ly:orch: removed E5 area-enabled-swi-ruling-ced822
+- 12-05 20:23 board-write by ly:triage: changed E5 area-enabled-swi-ruling-ced822: triage_skip, because triage agent: note area-enabled-swi-ruling-ced822 is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
+- 12-05 20:16 board-write by operator: created E5 area-enabled-swi-ruling-ced822 (note)
 
 ## E4 area-enabled-swi-ruling-1237b4
 
@@ -190,11 +196,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 20:24 board-write by ly:orch: changed T2 area-switch-ease: released, status draft → none
 - 12-05 20:24 board-write by ly:orch: created T2 area-switch-ease (task); merged F1 beam-start-boots-area into area-switch-ease; merged E7 area-config-from-host into area-switch-ease; merged E12 area-enabled-swi-ruling-e75a71 into area-switch-ease
-
-## E5 area-enabled-swi-ruling-ced822
-
-- 12-05 20:23 board-write by ly:triage: changed E5 area-enabled-swi-ruling-ced822: triage_skip, because triage agent: note area-enabled-swi-ruling-ced822 is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
-- 12-05 20:16 board-write by operator: created E5 area-enabled-swi-ruling-ced822 (note)
 
 ## E12 area-enabled-swi-ruling-e75a71
 
