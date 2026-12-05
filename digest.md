@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:22:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:22:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 full-tackler-arbiter
+
+- 12-05 13:22 board-write by ly:orch: changed T9 full-tackler-arbiter: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
+- 12-05 11:56 board-write by ly:orch: changed T9 full-tackler-arbiter: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## P2 autonomy
 
@@ -273,10 +278,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T10 full-landing-rerun
 
 - 12-05 11:56 board-write by ly:orch: changed T10 full-landing-rerun: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
-
-## T9 full-tackler-arbiter
-
-- 12-05 11:56 board-write by ly:orch: changed T9 full-tackler-arbiter: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## old-layout-hub-way-forward
 
