@@ -665,6 +665,29 @@
       "released": "2026-12-05T19:33:39Z",
       "profile": "light",
       "project": "closed-area"
+    },
+    {
+      "id": 2390,
+      "handle": "E4",
+      "slug": "csharp-seeds-by-plan-kind",
+      "title": "C# card seeds follow the csharp plan kind",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "parsers",
+        "dotnet",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [
+        "language-table-plan"
+      ],
+      "isolated": false,
+      "brief": "CardCSharpSeeds stays ungated after language-table-plan; D3 asked for it behind the plan kind",
+      "body": "## Seen (language-table-plan, Code-Review round 1, F1)\n\nThe `language-table-plan` record's D3 puts C#'s card seeds behind the csharp plan kind,\nbut `CardCSharpSeeds` stays ungated and `planKind` (`internal/planparser/plankind.go`) has no field for seeds.\nOnly the dotnet-projects scope kind calls it (`internal/gatecli/scopekind.go`), so behaviour is unchanged today.\nThe run accepted the gap to keep its goal of unchanged behaviour.\n\n## Idea\n\nGive `planKind` a seeds field set for the csharp plan kind, and have `CardCSharpSeeds` return nothing for another kind,\nafter checking how `dotnetScope` treats an empty seed list on a `--card` call, so a go or none plan on a dotnet hub still scopes its cards.\n",
+      "created": "2026-12-05T19:35:07Z",
+      "revised": "2026-12-05T19:35:09Z",
+      "project": "python"
     }
   ],
   "prime_owner": "neve",
