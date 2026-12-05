@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:37:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:37:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## window-spawns-on-active-desktop
+
+- 12-05 13:37 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:36 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: released, status draft → none, because operator 2026-12-05: release the window placement bug
+- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: profile none → solid, because cause unknown across the KWin script, the planner and the launch checks: profile solid
+- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: handle B3 → T14, kind note → task, status none → draft, because operator 2026-12-05: release the window placement bug
+- 12-05 13:24 board-write by ly:orch: created B3 window-spawns-on-active-desktop (note), because operator report 2026-12-05: windows spawn on the active desktop
 
 ## webster-card-target-read-cost
 
@@ -13,14 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:23 board-write by ly:orch: changed T5 webster-card-target-read-cost: handle E3 → T5, kind note → task, status none → draft, because operator 2026-12-05: release E3
 - 12-05 13:23 board-write by ly:orch: changed E3 webster-card-target-read-cost: body, labels, title, because operator asked whether E3 is about webster, which the hub no longer uses: weaver holds the same rule, so the note now names weaver first
 - 12-05 13:15 board-write by ly:orch: created E3 webster-card-target-read-cost (note), because scope split at full autonomy: the darn agent of gate-target-list-read-cost raised (A), the plan card read rule, outside its entry; filed as its own note
-
-## window-spawns-on-active-desktop
-
-- 12-05 13:36 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: released, status draft → none, because operator 2026-12-05: release the window placement bug
-- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: profile none → solid, because cause unknown across the KWin script, the planner and the launch checks: profile solid
-- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: handle B3 → T14, kind note → task, status none → draft, because operator 2026-12-05: release the window placement bug
-- 12-05 13:24 board-write by ly:orch: created B3 window-spawns-on-active-desktop (note), because operator report 2026-12-05: windows spawn on the active desktop
 
 ## F3 orch-exit-stops-or-relaunches
 
