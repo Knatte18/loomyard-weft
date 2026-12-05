@@ -2,8 +2,6 @@
 
 `farm-shared-build-store` · Task · enhancement, farm, gate · running · Darn-Write
 
-Depends on: [`card-gate-tier0-only`](design-card-gate-tier0-only.md)
-
 ## Seen (board tidy, 2026-12-05)
 
 `gatecli-farm-shared-toolchain` (`d300ca2e2`) landed a shared toolchain parent only.
