@@ -1319,3 +1319,4 @@
 {"time":"2026-12-05T15:05:35.370586708Z","id":"0ce178c615e693a6","machine":"neve","actor":"ly:orch","handle":"T6","slug":"describe-undo-gate-test","kind":"board-write","what":"changed T6 describe-undo-gate-test: profile none → light","why":""}
 {"time":"2026-12-05T15:05:36.265964534Z","id":"2e8c1d91e1d1f5fd","machine":"neve","actor":"ly:orch","handle":"T6","slug":"describe-undo-gate-test","kind":"board-write","what":"changed T6 describe-undo-gate-test: released, status draft → none","why":""}
 {"time":"2026-12-05T15:06:59.002439739Z","id":"9aa418ea4bf33743","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #399","why":""}
+{"time":"2026-12-05T15:07:03.214855208Z","id":"7ac9a74e24db4b6c","machine":"neve","actor":"ly:DOBBY","slug":"farm-rootmode-uidmap-refused","kind":"run-start","what":"started the run's first pass","why":""}
