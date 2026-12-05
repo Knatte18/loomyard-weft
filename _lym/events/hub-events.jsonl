@@ -1604,3 +1604,4 @@
 {"time":"2026-12-05T19:29:06.898398834Z","id":"f5390576d47b308e","machine":"neve","actor":"operator","handle":"T18","slug":"python-farm-toolchain","kind":"board-write","what":"changed T18 python-farm-toolchain: parked","why":""}
 {"time":"2026-12-05T19:29:08.935075924Z","id":"bb3b784212673fb2","machine":"neve","actor":"operator","handle":"T19","slug":"python-farm-deps","kind":"board-write","what":"changed T19 python-farm-deps: parked","why":""}
 {"time":"2026-12-05T19:29:10.677814577Z","id":"c1254b27a12fafba","machine":"neve","actor":"operator","handle":"T20","slug":"python-hub-docs","kind":"board-write","what":"changed T20 python-hub-docs: parked","why":""}
+{"time":"2026-12-05T19:29:12.593773289Z","id":"487d6bd23ae0512f","machine":"neve","actor":"operator","handle":"T21","slug":"python-plan-glyphs","kind":"board-write","what":"changed T21 python-plan-glyphs: parked","why":""}
