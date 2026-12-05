@@ -1387,3 +1387,4 @@
 {"time":"2026-12-05T16:36:57.201958385Z","id":"28d8c5d702c633f9","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 5 batched events to the orch: b53bcbb1cf10728a, d305879b2954c954, b83bf9d6727986f3, 75d61e499781ad0f, 1db1605b278404f9","why":""}
 {"time":"2026-12-05T16:37:29.208192878Z","id":"9d7c05c1933435c7","machine":"neve","actor":"ly:orch","handle":"P7","slug":"closed-area","kind":"board-write","what":"changed P7 closed-area: body","why":""}
 {"time":"2026-12-05T16:38:44.106963482Z","id":"bd3d66ed591193fa","machine":"neve","actor":"ly:orch","handle":"P7","slug":"closed-area","kind":"board-write","what":"changed P7 closed-area: body","why":""}
+{"time":"2026-12-05T16:38:46.06016763Z","id":"afbdcc815d1f3106","machine":"neve","actor":"ly:orch","handle":"F3","slug":"area-contract-show","kind":"board-write","what":"created F3 area-contract-show (note)","why":""}
