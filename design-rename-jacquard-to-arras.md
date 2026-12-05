@@ -24,3 +24,6 @@ The name `arras` is free: the retired arras recipe is removed from the repositor
 Find whether anything still reads `arras` for the retired recipe, such as old run records or config,
 and how a stored `recipe: jacquard` on a board entry or in a hub's config carries over;
 a stored value is read under both names until the next release, or migrated by the same change.
+`arras-remove` landed the reinterpretation `profiles-arras-dropped`, which drops every `arras` profile block and `defaults.arras`,
+and a hub records it as applied once:
+check that a hub that has not applied it yet cannot drop the profile blocks the rename puts under `arras`.
