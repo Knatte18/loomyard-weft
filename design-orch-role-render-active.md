@@ -1,6 +1,6 @@
 # Render the orch role per worktree with only the sections its config has active
 
-`orch-role-render-active` · Task · enhancement, orch, config · starting · Open-IDE
+`orch-role-render-active` · Task · enhancement, orch, config · running · Record-Write
 
 ## What was seen
 
