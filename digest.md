@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:16:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:16:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 language-as-config
 
+- 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: recipe none → motif, because operator chose option 1: an open design across gate, farm, parsers and loom needs a Discussion
 - 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: handle F3 → T1, kind note → task, status none → draft, because operator chose option 1: the language-as-config design runs as a motif
 - 12-05 13:16 board-write by ly:orch: created F3 language-as-config (note), because operator 2026-12-05: design languages as config before more python work
 
