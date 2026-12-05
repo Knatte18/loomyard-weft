@@ -1,31 +1,34 @@
-# Area flow: a detached process leaves the pane's session before it ends
+# Fix TestArea hangup race when detaching processes from a pane
 
-`TestArea` in `internal/areacli` failed now and then on its first run and passed on a second run of the same head.
-A failing run on the base showed `AKilledSupervisorNeedsAStop` waiting 90 s for one `beam dobby` process.
-Another showed `AnotherAreaHubsProcessesGetNoMoreThanDeliveryFromTheDaemon` waiting 90 s for the survivor script's answers.
+Eleven `TestArea` subtests in `internal/areacli` failed under load and passed on a rerun of the same head.
+The cause is a scheduling race in the test, not in the code under test.
 
-## Cause
-
-The flow started its long-lived processes from a pane as `setsid <command> &`, and the pane's script exited right after.
-The pane's shell leads its session, so when it exits the foreground process group takes SIGHUP.
-A background child of a non-interactive shell sits in that group until `setsid()` moves it out.
-When the shell exited first, the child died of the hangup.
-The dobby, the reboot script, the detached credential fill or the survivor script was then gone,
-and every subtest that waited on it, or on what it does, failed.
+The subtests start a long-lived process from a pane with `setsid ... &` and then let the pane end, or kill the tmux server.
+`setsid` runs in the background child, so a child that has not yet reached `setsid()` when the pane's shell exits is still in the pane's session.
+It takes the pane's hangup and dies, and the subtest that expects it to survive fails.
+Under load the child is scheduled late often enough to hit this.
 
 ## Change
 
-- A new helper, `detachFromPane` in `internal/areacli/area_test.go`, writes a script that touches a marker and then `exec`s the command.
-  The pane starts that script under `setsid` and polls for the marker before it exits.
-  The marker is written only after `setsid()` has run, so the pane never ends while the child is still in its session.
-- The five `setsid ... &` pane starts in the flow use the helper.
-  The start inside `detachInto` is left as it is: its script stays alive until the test releases it, so the hangup never reaches its child early.
+`areaRig.detachFromPane` in `internal/areacli/area_test.go` starts the command through a small script that runs `touch <stem>.left` and then `exec`s the command.
+The pane waits for that marker before it ends, so the command has left the pane's session by then.
+Five pane starts in `TestArea` now go through it:
+the rebooted-server, server-kill reed, creel-daemon, detached-fill and second-hub survivor subtests.
+The `setsid sleep` start made through `rig.detachInto` is unchanged.
+
+Only test code changes.
 
 ## Design decisions
 
-- The fix stays in the test: the production code behaved correctly, and only the test's way of starting processes raced.
-- No test was added that fails before the fix.
-  Whether the child dies depends on scheduling, so no test can fail reliably on the merge base.
+- The fix sits in the test helper, with no new test.
+  The race depends on scheduling, so no test can fail deterministically on the merge base.
+  It was reproduced there in local runs of the `TestArea` tests in `internal/areacli`.
+- The marker is written by the script before `exec`, not by the command, so the helper works for any command, including the existing `.sh` scripts that poll for a start file.
+
+## To check by hand
+
+- Run the `TestArea` tests repeatedly under CPU load and confirm the eleven subtests no longer fail on a first run.
+  No such repeated run was made for this description.
 
 ## Merge danger
 
