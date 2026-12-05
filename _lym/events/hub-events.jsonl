@@ -1613,3 +1613,4 @@
 {"time":"2026-12-05T19:33:02.039053552Z","id":"90c8267d4c8b2b9d","machine":"neve","actor":"ly:orch","handle":"F7","slug":"area-contract-show","kind":"board-write","what":"changed F7 area-contract-show: body, triage_skip","why":""}
 {"time":"2026-12-05T19:33:03.908467441Z","id":"154b47af027a5db4","machine":"neve","actor":"ly:orch","handle":"F4","slug":"area-net-proxy-exit","kind":"board-write","what":"removed F4 area-net-proxy-exit","why":""}
 {"time":"2026-12-05T19:33:06.126959267Z","id":"77b3328d9650ff1f","machine":"neve","actor":"ly:orch","handle":"F6","slug":"area-web-per-role","kind":"board-write","what":"removed F6 area-web-per-role","why":""}
+{"time":"2026-12-05T19:33:07.974383457Z","id":"1db4388ba9d61dd8","machine":"neve","actor":"ly:orch","handle":"F1","slug":"area-enabled-switch","kind":"board-write","what":"created F1 area-enabled-switch (note)","why":""}

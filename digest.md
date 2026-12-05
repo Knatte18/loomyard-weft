@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:33:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:33:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 area-enabled-switch
+
+- 12-05 19:33 board-write by ly:orch: created F1 area-enabled-switch (note)
 
 ## F6 area-web-per-role
 
