@@ -293,9 +293,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy, 2026-12-05)\n\n`landing-batch-misses-waiter` (`6c5160b93`) let a run with a verified fixer change lead a landing batch.\nThe incident's cause is not confirmed, and the parent lock's grant order is unchanged:\na waiter queued first got the lock second.\n`lym report landed --slug landing-batch-misses-waiter --extract` prints its record and landing summary.\n\n## Idea\n\nGrant the parent lock in queue order, so the first waiter gets it first, with a test that queues two waiters and shows the order.\nConfirm the incident's cause from its logs before the fix, and name it in the change.\n",
-      "status": "draft",
       "created": "2026-12-05T10:26:14Z",
       "revised": "2026-12-05T10:26:14Z",
+      "released": "2026-12-05T11:06:37Z",
       "profile": "solid"
     },
     {
