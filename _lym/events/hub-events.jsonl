@@ -1566,3 +1566,4 @@
 {"time":"2026-12-05T19:07:48.400581376Z","id":"a3de4b39c6a47208","machine":"neve","actor":"ly:board-tidy","handle":"E4","slug":"langtable-dependencykinds-dead","kind":"board-write","what":"created E4 langtable-dependencykinds-dead (note)","why":""}
 {"time":"2026-12-05T19:08:21.83857876Z","id":"26e0ffb92facc4b4","machine":"neve","actor":"ly:orch","handle":"E2","slug":"glossary-trim","kind":"board-write","what":"changed E2 glossary-trim: body, title, triage_skip","why":""}
 {"time":"2026-12-05T19:08:22.904213236Z","id":"da6bdfba90b3d598","machine":"neve","actor":"ly:orch","handle":"T3","slug":"glossary-trim","kind":"board-write","what":"changed T3 glossary-trim: handle E2 → T3, kind note → task, status none → draft","why":""}
+{"time":"2026-12-05T19:08:24.159580618Z","id":"42215331902fce74","machine":"neve","actor":"ly:orch","handle":"T3","slug":"glossary-trim","kind":"board-write","what":"changed T3 glossary-trim: profile none → light","why":""}

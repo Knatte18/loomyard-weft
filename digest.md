@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:08:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:08:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 glossary-trim
 
+- 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: profile none → light
 - 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: handle E2 → T3, kind note → task, status none → draft
 - 12-05 19:08 board-write by ly:orch: changed E2 glossary-trim: body, title, triage_skip
 - 12-05 19:07 board-write by ly:orch: changed E2 glossary-trim: triage_skip
