@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 15:31 UTC; every age below is as of then.
+Rendered 2026-12-05 15:32 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -68,7 +68,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **The piecer: a cold agent per run notice or chase at full, and the orch's seating of calls** | [`full-piecer`](design-full-piecer.md)<br>[Sketch](decision-full-piecer.md) | darn · light | Code-Bouncer | neve | `B [2]` | 3h<br>58m | dobby, orch, stencil, shuttle, docs |
+| T11 | **The piecer: a cold agent per run notice or chase at full, and the orch's seating of calls** | [`full-piecer`](design-full-piecer.md)<br>[Sketch](decision-full-piecer.md) | darn · light | Code-Bouncer | neve | `B [2]` | 3h<br>59m | dobby, orch, stencil, shuttle, docs |
 
 ### Layer A (1)
 
@@ -92,12 +92,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) | darn · light | T12 |  |  | 4h<br>3h | slack, creel, orch, dobby |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T16 | **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) |  | 9d<br>5h | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
 
 ## [P0 Root: entries under no project](project-root.md) (12)
 

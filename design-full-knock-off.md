@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-full-knock-off.md)
 
-Depends on: [`full-piecer`](design-full-piecer.md), [`area-host-exits`](design-area-host-exits.md)
+Depends on: [`full-piecer`](design-full-piecer.md)
 
 Filed from the Sketch `full-autonomy-real-rules`.
 
