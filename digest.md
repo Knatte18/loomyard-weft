@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:07:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:09:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F3 orch-exit-stops-or-relaunches
+
+- 12-05 16:09 board-write by ly:orch: changed F3 orch-exit-stops-or-relaunches: body
+- 12-05 13:36 board-write by ly:orch: created F3 orch-exit-stops-or-relaunches (note), because operator request 2026-12-05
 
 ## area-window-placement-off
 
@@ -347,10 +352,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:23 board-write by ly:orch: changed T5 webster-card-target-read-cost: handle E3 → T5, kind note → task, status none → draft, because operator 2026-12-05: release E3
 - 12-05 13:23 board-write by ly:orch: changed E3 webster-card-target-read-cost: body, labels, title, because operator asked whether E3 is about webster, which the hub no longer uses: weaver holds the same rule, so the note now names weaver first
 - 12-05 13:15 board-write by ly:orch: created E3 webster-card-target-read-cost (note), because scope split at full autonomy: the darn agent of gate-target-list-read-cost raised (A), the plan card read rule, outside its entry; filed as its own note
-
-## F3 orch-exit-stops-or-relaunches
-
-- 12-05 13:36 board-write by ly:orch: created F3 orch-exit-stops-or-relaunches (note), because operator request 2026-12-05
 
 ## full-arbiter-rulings
 
