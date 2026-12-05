@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## gate-target-list-read-cost
 
+- 12-05 13:28 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 13:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 13:28 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 settled: main's 3229d5a47 already carries the same account-dir-trials allowlist entries in both guard tests, so the split F1 offers has happened and keeping 677b97b22 on this branch lands nothing beyond main; removing it would turn the branch's guard tests red, since its base 07a2b723b lacks the entries. F2 and F3 are fixed in 27dd384e8; no BLOCKING finding, live gate green.
 - 12-05 13:15 settle by ly:orch: decision add: Build (B): one shared renderer for gate lines that join every target, because The entry's Idea names gate run output; (A) changes webster's plan card read rule, another package, and goes to a board note of its own (narrower reading at full autonomy).
