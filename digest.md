@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:24:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:24:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 area-switch-ease
+
+- 12-05 20:24 board-write by ly:orch: changed T2 area-switch-ease: released, status draft → none
+- 12-05 20:24 board-write by ly:orch: created T2 area-switch-ease (task); merged F1 beam-start-boots-area into area-switch-ease; merged E7 area-config-from-host into area-switch-ease; merged E12 area-enabled-swi-ruling-e75a71 into area-switch-ease
 
 ## T16 orch-role-cut-further
 
@@ -22,10 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: depends_on, handle E2 → T9, kind note → task, status none → draft
 - 12-05 19:20 board-write by ly:orch: changed E2 raddle-review-seat: depends_on
 - 12-05 19:20 board-write by ly:orch: created E2 raddle-review-seat (note)
-
-## T2 area-switch-ease
-
-- 12-05 20:24 board-write by ly:orch: created T2 area-switch-ease (task); merged F1 beam-start-boots-area into area-switch-ease; merged E7 area-config-from-host into area-switch-ease; merged E12 area-enabled-swi-ruling-e75a71 into area-switch-ease
 
 ## E10 orch-role-render-ruling-0594ea
 
