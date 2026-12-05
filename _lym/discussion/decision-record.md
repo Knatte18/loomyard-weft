@@ -4,7 +4,7 @@
 
 Under full autonomy, a `[dobby triage]` line no longer wakes the orch.
 The dobby starts a cold one-shot agent, the triage agent, on the line's notes.
-The agent bundles them into darn tasks and releases them by the orch's triage rules, or sets `triage_skip` with its reason on a note that is not for now.
+The agent bundles them into darn tasks by the orch's triage rules and releases each task that waits on nothing, or sets `triage_skip` with its reason on a note that is not for now.
 A board guard keeps it to its line's notes and to darn tasks.
 What it cannot settle, and every failure to start or finish it, goes on to the orch as the line it took.
 Its calls reach the event record with their why, and the orch reads them in the digest and may override them.
@@ -39,7 +39,7 @@ Where `postTriage` would post a line at a level whose triage-agent-start row rea
 The line's listed notes, with their new and due marks, are the agent's listing, and the dobby records the line as a `triage` hub event at the start, as it does for a posted line.
 A dobby runs at most one triage agent at a time, counting an agent whose hand-on line is still owed.
 While one is in flight, a line at `full` does not go: its notes stay fresh, and an owed line keeps `LineOwed`, so the first tick after the conclusion sends it.
-The notes the line marks new enter the seen set, and the due ones the due-listed set, only once the agent settles or its hand-on line posts,
+The notes the line marks new enter the seen set and leave the held set, and the due ones enter the due-listed set, only once the agent settles or its hand-on line posts,
 the notes the agent skipped included.
 When the start fails, or a seam is missing, the dobby posts the line to the orch as today, so no line is lost.
 Lines at `off` and `halts` go to the orch unchanged.
@@ -51,7 +51,7 @@ The orch's Releasing notes sweep may still take a listed note past `beam.triage_
 The board's write lock orders the two writes.
 When the orch writes first, D5 refuses the agent's later write, since its note no longer loads as a note, and the agent reports that note `gone`.
 When the agent writes first, the orch's sweep, which reads each candidate with `lym board get`, finds a task or no entry where the note was:
-it releases a draft task the agent left in a live project through that project, as it does any draft task, and passes over a released one.
+it sets the `depends_on` of a draft task the agent left and releases it, a task in a live project through that project, as it does any draft task, and passes over a released one.
 
 Rationale: the operator asked (creel #5825) that cold one-shot agents with a fitted model replace waking the orch for triage, and the piecer already set that shape for run notices.
 
@@ -69,7 +69,7 @@ Rationale: a batch of bug, enhancement and feature notes asks for grouping by pa
 `internal/stopclass` gains three action rows, `none` at `off` and `halts` and `lym` at `full`, answering at `off` when the level does not read, like the piecer rows:
 
 - `triage-agent-start`: start a cold triage agent for a `[dobby triage]` line in place of the orch; what it cannot settle goes on to the orch.
-- `triage-agent-darn`: a triage agent makes darn tasks from its line's notes and releases each one that is in no project or in a done project.
+- `triage-agent-darn`: a triage agent makes darn tasks from its line's notes and releases each one that is in no project or in a done project and waits on nothing.
 - `triage-agent-skip`: a triage agent sets `triage_skip` with its reason on a note of its line.
 
 `darn-from-triage` keeps `orch` at `full`: the orch still takes a line the agent hands on, and the line's ask keeps reading from that row.
@@ -85,11 +85,16 @@ It follows the full-stamped rules of `contracts/orchrole/role-triage.md`:
 - read each listed note with `lym board get`, and skip one that is no longer a note, carries `outsider_text` or is parked;
 - group the notes by the package their work touches, one group per note;
 - a group of two or more notes, or one holding a note the line marks due, becomes one task, made in one write:
-  `lym board merge` keeping one note, its `upsert` turning the kept note into kind `task` with recipe `darn`, profile `light` for one note or `solid` for a bundle, priority `normal`, `depends_on`, body, labels and project,
-  and its `set_status` releasing it when the release rule below allows, which the board honours for this write as D5 states;
-- set `depends_on` by the `depends_on` rule of Releasing notes in `contracts/orchrole/role-autonomy.md`, read from `lym board list`;
+  `lym board merge` keeping one note, its `upsert` turning the kept note into kind `task` with recipe `darn`, profile `light` for one note or `solid` for a bundle, priority `normal`, body, labels and project,
+  and naming the task's status: null to release it when the release rule below allows, which the board honours for this write as D5 states, and `""` to leave it draft;
+  a create write that names no status reads as a release, so the board refuses it for a task in a live project;
+- set no `depends_on`: the orch's Releasing notes pass sets it on every task the agent leaves draft;
+- test each task for release by the `depends_on` rule of Releasing notes in `contracts/orchrole/role-autonomy.md`, read from `lym board list`:
+  the task waits on nothing when no running or released task carries one of its module labels and none of its notes waits on another board entry;
 - keep the task in the kept note's project or a merged note's project;
-- release a task in no project or in a done project in that same write; leave a task in any other project draft, for the orch's Releasing notes pass to release through its project;
+- release, in that same write, a task that waits on nothing and is in no project or in a done project;
+  leave every other task draft with status `""`, a task in a live project included, also one a merge moves into a live project through a removed note's project (`Store.MergeTasks`, `internal/boardengine/store.go`),
+  for the orch's Releasing notes pass to set its `depends_on` and release it;
 - give every write a `why` naming the notes and the rule;
 - set `triage_skip` on a note it leaves out because it needs much manual input from the operator or is not for now, the reason opening `triage agent <date>:`;
 - leave any other note to wait for a later line.
@@ -103,10 +108,11 @@ It ends by writing its report, YAML, then ends its turn:
 - `notes`: each listed note with its outcome, `task <slug>`, `skipped`, `waits` or `gone`;
 - `question`: on `escalate`, the question for the orch, options listed, the recommended one first.
 
-It escalates when it doubts a note's grouping or whether a darn run can build it, when a note needs a Discussion, a project or the view across runs beyond `depends_on`, or when a write it needs is refused.
-Two refusals it settles itself, by the way forward each names:
+It escalates when it doubts a note's grouping or whether a darn run can build it, when a note needs a Discussion, a project or the view across runs beyond the release test, or when a write it needs is refused.
+Three refusals it settles itself, by the way forward each names:
 a listed note that no longer loads as a note, which it reports `gone`,
-and a note that carries `outsider_text`, which it leaves out of the bundle and reports `waits`.
+a note that carries `outsider_text`, which it leaves out of the bundle and reports `waits`,
+and a release of a task in a live project, which it writes again with status `""`.
 Tasks it already made stay as they are on an escalate; the report names them.
 
 Rationale: the triage rules are the orch's today and stay one set; the agent applies them to one line, and what needs the orch's view goes back to it.
@@ -118,7 +124,7 @@ A board opened by a session of the `triage` role reads that record, as the intak
 The guard judges the net change from the loaded board under the write lock, and the triage strand may make only two kinds of write:
 
 - A create write turns exactly one note of its listing, loaded as a note, not parked and without `outsider_text`, into a task, in a `merge` or an `upsert`.
-  The task has recipe `darn` and profile `light` or `solid`; its `depends_on`, body, labels and status may change, and its project may stay or take the project of a note the write removes.
+  The task has recipe `darn` and profile `light` or `solid`; its body, labels and status may change, and its project may stay or take the project of a note the write removes.
   The write may remove other notes of the listing, each loaded as a note without `outsider_text`, as the merge folds them in.
   A write whose created task carries `outsider_text` is refused, with the way forward to leave the marked note out of the bundle and report it `waits`.
   A write that names a listed note no longer loaded as a note is refused, with the way forward to report that note `gone`.
@@ -130,15 +136,20 @@ The guard judges the net change from the loaded board under the write lock, and 
   The guard's field diff does not compare `created`, which a merge may move, since `replayFields` holds no such field.
   It may release the task it creates, by a null status, only when that task is in no project or in a done project.
   The board passes that task's slug to `applyDraftRule` as released, as it does for a raddle promote in the `Board` write path (`internal/boardengine/board.go`),
-  for the triage strand's create write alone; the guard then refuses the write if the task sits in a live project.
+  for the triage strand's create write alone, and only when the task's status after the write is nil.
+  A status the write sets to `""` or to `draft` keeps the task draft: `ApplyPatch` stores `""` as a set empty status, not nil, and `applyDraftRule` drafts it.
+  A note's loaded status is nil, so a create write that names no status leaves it nil and reads as a release.
+  The guard then refuses the write if the task it releases sits in a live project, with the way forward to name status `""` and leave the task draft.
+  That the released task waits on nothing, D4's release test, is a prompt rule the guard does not check; the orch overrides a release it disagrees with through the digest.
 - A skip write sets `triage_skip` on a note of its listing whose loaded `triage_skip` is empty, and changes nothing else.
 
 Every other change is refused with a way forward naming the two writes:
-an entry outside the listing, bar the project `order` a merge rewrites, a remove with no task created in the same write, a removed note carrying `outsider_text`, a release of a task the write did not create, a project release, a project cleared or set to one no removed note had, another recipe or profile, `run_settings`, `account`, a `priority` set rather than cleared, `front`, `lane`, an `order` change beyond the merge's own rewrite, and a rename.
+an entry outside the listing, bar the project `order` a merge rewrites, a remove with no task created in the same write, a removed note carrying `outsider_text`, a release of a task the write did not create, a project release, a project cleared or set to one no removed note had, a `depends_on` set, another recipe or profile, `run_settings`, `account`, a `priority` set rather than cleared, `front`, `lane`, an `order` change beyond the merge's own rewrite, and a rename.
 A strand the record does not name writes nothing, with the way forward to end the strand.
 `checkTaskCreation` lets the strand the record names create tasks; every other run agent stays refused.
 
-Bound: the guard lets through only darn tasks made from notes the dobby listed, each released only in the write that made it and only outside a live project.
+Bound: the guard lets through only darn tasks made from notes the dobby listed, with no `depends_on`, each released only in the write that made it and only outside a live project.
+That a released task waits on nothing is the prompt's rule, which the orch overrides through the digest.
 No task the triage strand creates carries `outsider_text`, so none it releases does.
 A note the orch took first is gone or a task when the agent's write lands, so that write is refused, never doubled, and a draft the orch made is never released by the agent.
 
@@ -151,12 +162,14 @@ The dobby concludes the agent on the tick its report reads, or at its deadline, 
 
 - `settled`: the dobby records one `lym-settle` event, actor the triage agent, whose text names each task made with its notes, each note skipped and each note waiting.
   It reaches the orch in the `[dobby report]` mail while `beam.orch_wake_batched` lists `lym-settle`, and otherwise at once as a line opening `[dobby triage-agent]`.
-  The settle has no run slug, so its delivery is judged at the line's level, which the dobby read with `Triage.Level` at the start and keeps in the in-flight state:
-  the delivery decision asks `stopclass.Decide(stopclass.ActionOrchWake, ...)` with that level, in place of the `Report.Level(slug)` read `deliversBatched` makes (`internal/dobbyengine/reportflush.go`).
+  The settle has no run slug, so its delivery is judged at the line's level, which the dobby keeps in the in-flight state:
+  the level `postTriage`'s per-level loop holds for the line it would have posted (`internal/dobbyengine/triage.go`), which D1's start condition makes `full`.
+  `Triage.Level`, the dobby's own worktree level, is not that level, since `postTriage` groups notes by each note's chain level.
+  The delivery decision asks `stopclass.Decide(stopclass.ActionOrchWake, ...)` with that level, in place of the `Report.Level(slug)` read `deliversBatched` makes (`internal/dobbyengine/reportflush.go`).
   The settle event carries no slug and names the dobby's worktree as its beam, so the report flush holds it in scope, as it holds every slug-less event whose beam names the worktree.
 - `escalate`, an unreadable report, or the deadline: the dobby owes the orch the line it took, re-rendered over the listed notes `covered()` still selects.
-  When the hand-on posts, every note the line marked new enters the seen set, the notes the agent skipped included, as on a settle.
-  So a skip the orch clears later finds the note seen and not held, and `postTriage` lists it on the next line that goes;
+  When the hand-on posts, every note the line marked new enters the seen set and leaves the held set, the notes the agent skipped included, as on a settle.
+  So a skip the orch clears, while the agent is in flight or later, finds the note seen and not held, and `postTriage` lists it on the next line that goes;
   `advanceTriage` would otherwise hold a covered note outside the seen set that the last tick read uncovered (`internal/dobbyengine/triage.go`), and `postTriage` lists no held note.
   The line ends with the tasks the strand made and the notes it removed, read from the board against the listing, and with the agent's question or reason.
   It is posted on each tick until it posts, a failure logged once per episode, as today's lines are while the orch is not live.
@@ -184,7 +197,7 @@ Rationale: the seating table already says "you, until a triage agent takes it"; 
 
 `internal/heddleengine/glossary.md` gains:
 
-- **triage agent**: the cold agent the dobby starts under full autonomy for a `[dobby triage]` line, which bundles the line's notes into darn tasks and releases them, or marks a note `triage_skip`, and hands the rest to the orch. Never: triage fork, triage bot.
+- **triage agent**: the cold agent the dobby starts under full autonomy for a `[dobby triage]` line, which bundles the line's notes into darn tasks and releases each that waits on nothing, or marks a note `triage_skip`, and hands the rest to the orch. Never: triage fork, triage bot.
 
 Rationale: the term is new and names a role the orch and the operator talk about.
 
@@ -206,6 +219,12 @@ Decision: Settles F6 and the Open risks question by the board entry's Operator d
 
 Rationale: The entry's dated operator decision names overlap and depends_on as the orch's, so the agent setting them under the orch's later override contradicts it; the Idea, which is not an operator decision but is the entry's design, has the agent release. Releasing only tasks the depends_on rule leaves empty keeps both: the agent makes no depends_on call, the orch's existing pass releases every draft task with its depends_on, and a line of independent notes still settles without waking the orch. This narrows D4 and widens nothing.
 
+### Added after Discussion (parent, 2026-12-05): Path (c) stands: the arbiter's one-write release is withdrawn
+
+Decision: Settles F12 by its choice (2). The entry 'The triage agent leaves its tasks draft; the orch sets depends_on and releases' stands. The entry 'The orch keeps depends_on; the triage agent releases only a task that needs none' is withdrawn: the triage agent releases no task and sets no depends_on, and every task it makes stays draft for the orch's Releasing notes pass. The writer drops the release from the Goal, D3, D4, D5, the Constraints bullet and the boardengine acceptance pass row, folds the outsider_text entry into D5, and F10 lapses.
+
+Rationale: Two added entries conflict and only the parent withdraws one. Path (c) is the narrower reading at full autonomy, needs no board status signal for a release, and keeps depends_on and release with the orch as the entry's operator decisions (2026-12-05) say.
+
 ## Constraints
 
 - `PATTERN-autonomy-table`: every branch on who takes triage asks `stopclass`; no Go code tests the level itself.
@@ -223,7 +242,6 @@ Rationale: The entry's dated operator decision names overlap and depends_on as t
 
 ## Auto-mode assumptions
 
-- The agent sets `depends_on` itself by the mechanical module-label rule, in the write that makes the task, so a released task waits on the tasks it overlaps.
 - Placing a no-project task in the hub's bundled-fixes project is left to the orch, since that project is named only in heddle rules the guard cannot read.
 - No context cap on the agent's launch: the 100k cap was set for Haiku workers.
   Commit `a90c39829` ("Cap the piecer session's context at its launch") states that "Haiku workers are to stay under 100k tokens of context",
@@ -231,10 +249,7 @@ Rationale: The entry's dated operator decision names overlap and depends_on as t
 
 ## Open risks
 
-- For the parent: the entry's operator decisions say the orch keeps "overlap and `depends_on`", and its Idea says the agent "bundles and releases darn tasks".
-  D4 has the agent set `depends_on` by the module-label rule and release in the same write, the orch overriding through the digest.
-  The other reading leaves draft every task whose `depends_on` would name a running or released task, for the orch to set and release.
-  Recommended: keep D4, since the rule is mechanical and the release waits on the tasks it names.
+None.
 
 ## Acceptance criteria
 
@@ -245,6 +260,7 @@ Rationale: The entry's dated operator decision names overlap and depends_on as t
   a `settled` report while `beam.orch_wake_batched` lists `lym-settle` records a batched event and posts no line;
   an `escalate`, an unreadable report and the deadline each owe the orch the line, ending with the tasks made and the reason, leaving out a note now skipped;
   after an escalate whose agent skipped a note, a cleared skip lists that note on the next line;
+  a skip cleared while the agent is in flight lists the note on the next line after the conclusion;
   a hand-on post that fails is retried on the next tick and the notes stay unseen until it posts;
   a failed start posts the line as today;
   a line at `halts` goes to the orch unchanged;
@@ -252,13 +268,13 @@ Rationale: The entry's dated operator decision names overlap and depends_on as t
 - tier0, `internal/boardengine`, one broad table test of the triage strand's guard (D5):
   a merge that edits the kept listed note in no project into a darn task with a null status passes and leaves the task released, not draft;
   a merge that keeps a prioritised listed note and removes a listed note that holds issues and is named in a project's order passes;
-  a single-note upsert to a draft darn task in a live project, and a `triage_skip` on a listed note pass;
-  refused with a way forward: an unlisted note, a bare remove, a merge that removes a listed note carrying `outsider_text`, a release of a task the write did not create, a project release, a cleared project, recipe `motif`, profile `wide`, a promote of an `outsider_text` or parked note, a skip over a set reason, and a strand the record does not name;
+  a single-note upsert to a darn task in a live project with status `""` passes and reads draft, and a `triage_skip` on a listed note passes;
+  refused with a way forward: an unlisted note, a bare remove, a create write in a live project that names no status, a create write that sets `depends_on`, a merge that removes a listed note carrying `outsider_text`, a release of a task the write did not create, a project release, a cleared project, recipe `motif`, profile `wide`, a promote of an `outsider_text` or parked note, a skip over a set reason, and a strand the record does not name;
   `checkTaskCreation` passes the named strand and still refuses a run agent.
 - tier0, `internal/stopclass`: the three rows read `none`, `none`, `lym` and render in the table (D3).
 - tier0, `internal/hubevents`: an event whose actor is a `triage` strand is important (D6).
 - tier0, the dobby's config test: `beam.triage_agent` defaults to `sonnet` and `beam.triage_agent_timeout_min` to 20 with floor 1 (D2).
-- Review: `contracts/stencils/beam/beam-template-triage-agent.md` (new) states D4's steps, the one-write create and release, the never-list, the escalation cases and the report keys (D4).
+- Review: `contracts/stencils/beam/beam-template-triage-agent.md` (new) states D4's steps, the one-write create and release, the status every create write names, the release test, the never-list, the escalation cases and the report keys (D4).
 - Review: `contracts/orchrole/role-autonomy.md` seats triage on the triage agent with `beam.triage_agent` and names `[dobby triage-agent]`, and its Releasing notes sweep leaves a skipped note, and `contracts/orchrole/role-triage.md` says a line at `full` arrives only as a hand-on and how the orch overrides (D7).
 - Review: `docs/overview.md` describes the triage agent's keys, rows, guard and hand-on (D7).
 - Review: `internal/heddleengine/glossary.md` holds D8's line (D8).
