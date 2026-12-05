@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-05 10:13 UTC; every age below is as of then.
+Rendered 2026-12-05 10:14 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,9 +14,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Dobby trims the Go build cache by itself** | [`gocache-trim-auto`](design-gocache-trim-auto.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 6m<br>6m | dobby, cleanup |
-| T2 | **An interrupted compact leaves the orch watcher stuck in compacting** | [`orch-compact-interrupt-stuck`](design-orch-compact-interrupt-stuck.md) | darn · light | Darn-Write | neve | `A [1]` | 4m<br>4m | orch |
-| T3 | **Card gate runs tier0 only and passes over a broken integration test** | [`card-gate-tier0-only`](design-card-gate-tier0-only.md) | darn · light | Darn-Write | neve | `A [1]` | 6m<br>6m | webster, gate, loom |
+| T1 | **Dobby trims the Go build cache by itself** | [`gocache-trim-auto`](design-gocache-trim-auto.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 7m<br>7m | dobby, cleanup |
+| T2 | **An interrupted compact leaves the orch watcher stuck in compacting** | [`orch-compact-interrupt-stuck`](design-orch-compact-interrupt-stuck.md) | darn · light | Darn-Write | neve | `A [1]` | 5m<br>5m | orch |
+| T3 | **Card gate runs tier0 only and passes over a broken integration test** | [`card-gate-tier0-only`](design-card-gate-tier0-only.md) | darn · light | Darn-Write | neve | `A [1]` | 7m<br>7m | webster, gate, loom |
 
 ## Research (2)
 
