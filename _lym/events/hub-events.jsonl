@@ -1287,3 +1287,4 @@
 {"time":"2026-12-05T14:42:15.320206915Z","id":"861c54405b8b3321","machine":"neve","actor":"ly:orch","slug":"area-host-exits","kind":"settle","what":"hold lift","why":""}
 {"time":"2026-12-05T14:44:28.455592677Z","id":"59207d19cfdfe907","machine":"neve","actor":"ly:DOBBY","slug":"machinecost-landlock-cost","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T14:44:43.600220817Z","id":"18fa981f3c4ceda5","machine":"neve","actor":"operator","handle":"T6","slug":"research-entry-who-runs-trials","kind":"board-write","what":"removed T6 research-entry-who-runs-trials","why":""}
+{"time":"2026-12-05T14:44:45.791404067Z","id":"b59b84c43fc7611b","machine":"neve","actor":"ly:DOBBY","slug":"research-entry-who-runs-trials","kind":"landing","what":"research-entry-who-runs-trials: landed as d6e8432b9b81","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
