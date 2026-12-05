@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-05 16:02 UTC; every age below is as of then.
+Rendered 2026-12-05 16:07 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -30,6 +30,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T23 | **TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld and TestAcquireWithin failed a landing gate and passed on a second run** | [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md) | darn · light | T3<br>T22 |  |  | 4h<br>2h | gate |
 
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T6 | `draft` **Cap the piecer session's context at its launch** | [`piecer-context-cap`](design-piecer-context-cap.md) | darn |  |  |  | 34m<br>13m | dobby, shuttle |
+
 ## Research (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
@@ -41,14 +47,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A window placed inside an area does not move** | [`area-window-placement-off`](design-area-window-placement-off.md) |  | 9m<br>9m | termwindow |
+| B1 |  | **A window placed inside an area does not move** | [`area-window-placement-off`](design-area-window-placement-off.md) |  | 13m<br>13m | termwindow |
 
-## Enhancements (2)
+## Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) |  | 34m<br>34m | farm, gate |
-| E2 |  | **Cap the piecer session's context at its launch** | [`piecer-context-cap`](design-piecer-context-cap.md) |  | 30m<br>9m | dobby, shuttle |
+| E1 |  | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) |  | 38m<br>38m | farm, gate |
 
 ## Features (3)
 
