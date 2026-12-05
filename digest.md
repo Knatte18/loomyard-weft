@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T21:45:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T21:45:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T13 gate-pass-reuse
+## gate-pass-reuse
 
+- 12-05 21:45 landing by ly:DOBBY: gate-pass-reuse: landed as 62de674f06ca
 - 12-05 21:45 board-write by operator: removed T13 gate-pass-reuse
 - 12-05 21:11 settle by tackler: driver restep at blocked of Worktree-Create: tackler resume, to Worktree-Create
 - 12-05 21:09 run-start by ly:DOBBY: started the run's first pass

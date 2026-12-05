@@ -1863,3 +1863,4 @@
 {"time":"2026-12-05T21:43:18.817948761Z","id":"d010c9fdd8c860a3","machine":"neve","actor":"operator","handle":"E3","slug":"language-literal-ruling-939346","kind":"board-write","what":"created E3 language-literal-ruling-939346 (note)","why":""}
 {"time":"2026-12-05T21:43:18.930989704Z","id":"d17721afda60dcbc","machine":"neve","actor":"arbiter","slug":"language-literal-sweep","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-05T21:45:22.018292328Z","id":"bc277f60059cf4e6","machine":"neve","actor":"operator","handle":"T13","slug":"gate-pass-reuse","kind":"board-write","what":"removed T13 gate-pass-reuse","why":""}
+{"time":"2026-12-05T21:45:34.756959175Z","id":"3f062c4e0505083d","machine":"neve","actor":"ly:DOBBY","slug":"gate-pass-reuse","kind":"landing","what":"gate-pass-reuse: landed as 62de674f06ca","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
