@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:20:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:26:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## notebook-strip-outputs
+
+- 12-05 16:26 run-start by ly:DOBBY: started the run's first pass
+- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: released, status draft → none
+- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: depends_on
+- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: profile none → solid
+- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: handle F4 → T9, kind note → task, status none → draft
+- 12-05 15:47 board-write by ly:orch: changed F4 notebook-strip-outputs: body, title
+- 12-05 15:46 board-write by ly:orch: created F4 notebook-strip-outputs (note)
 
 ## farm-rerun-void-skips-build
 
@@ -67,15 +77,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:07 board-write by ly:orch: changed T10 area-window-placement-off: profile none → light
 - 12-05 16:07 board-write by ly:orch: changed T10 area-window-placement-off: handle B1 → T10, kind note → task, status none → draft
 - 12-05 15:53 board-write by ly:orch: created B1 area-window-placement-off (note)
-
-## T9 notebook-strip-outputs
-
-- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: released, status draft → none
-- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: depends_on
-- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: profile none → solid
-- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: handle F4 → T9, kind note → task, status none → draft
-- 12-05 15:47 board-write by ly:orch: changed F4 notebook-strip-outputs: body, title
-- 12-05 15:46 board-write by ly:orch: created F4 notebook-strip-outputs (note)
 
 ## describe-undo-gate-test
 
