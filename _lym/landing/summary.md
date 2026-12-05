@@ -1,47 +1,45 @@
-# Close inherited descriptors before the area's restriction
+# Close inherited descriptors before the area restricts itself
 
-A descriptor opened for write before `landlock_restrict_self` keeps its write and truncate rights after it;
-only a new open is refused.
-The Landlock trials showed this in trial 7 of `docs/research/platform/landlock-trials-2026-12.md`.
-Go's `os/exec` closes only descriptors marked close-on-exec in a child,
-so a writable descriptor without the flag held by the shell that ran `lym area start` passed to the supervisor,
-then to the launcher, and on to every process the launcher started inside the area.
+A descriptor opened for write before `landlock_restrict_self` keeps its rights: a new open gets `EACCES`, but a write or truncate through the old descriptor succeeds (trial 7 of `docs/research/platform/landlock-trials-2026-12.md`).
+The closed area's design did not say that nothing opened outside the area carries rights into it, and the code did not enforce it.
 
 ## What changes
 
-- `areaengine.Restrict` first closes every open descriptor above standard error that is not close-on-exec.
-  It lists them from `/proc/self/fd` and checks each one's `FD_CLOEXEC` flag.
-  Go opens every descriptor of its own close-on-exec, so a descriptor without the flag came in through an exec;
-  every descriptor left is close-on-exec and reaches no program the process starts or becomes.
-  The step covers both callers of `Restrict`: the launcher and the attach client.
-  Standard input, output and error still pass in: `/dev/null` for the launcher, the operator's terminal for the attach client.
-- The `areaengine` package doc and the area entry of `docs/overview.md` state the rule.
-- `TestArea` starts the area with a descriptor open for write on a file in the user's home, outside the area's grants.
-  The descriptor is handed to `lym area start` at a number above the one the start hands its supervisor.
-  The test then checks that no process inside the area holds that file open.
-  Before the change, the launcher held it.
-- `TestRestrictLeavesNoInheritedDescriptorWritable` covers `Restrict` alone in a child of the test binary.
-  The child is handed a descriptor open for write without close-on-exec, restricts itself and writes through it.
-  The write must answer `EBADF`; before the change it succeeded.
-- The trials report's preamble and its index entry record what was done about trial 7, and the decision on trial 4.
+`areaengine.Restrict` now closes every inherited descriptor above standard error before it sets `no_new_privs`, applies the Landlock ruleset and installs the seccomp filter.
+This covers the launcher and the attach client, which share that sequence.
+The only descriptors that cross into the area are standard input, output and error, and the launcher's socket to its supervisor.
 
-## Design decisions
+`closeInheritedDescriptors` lists the descriptors under `HostProcRoot`'s `self/fd` and closes each one above standard error that is not close-on-exec.
+Go opens its own descriptors close-on-exec, so one without the flag came in through an exec.
+Every descriptor left above standard error is close-on-exec, so no program the process starts or becomes receives one.
+The listing's own descriptor is already closed when the loop reaches it, and an `EBADF` there is skipped.
+Any other failure, to list the directory, read a descriptor's flags or close one, is returned and `Restrict` fails rather than restricting with a descriptor open.
 
-- The step closes the inherited descriptors rather than only marking them close-on-exec.
-  A close-on-exec mark keeps the descriptor out of children, but the launcher runs inside the area itself and would still hold it.
-- Go telemetry is left alone.
-  Trial 4 found `openat ~/.config/go/telemetry/local/weekends` denied inside the area.
-  The plan was to set `GOTELEMETRY=off` in the area's environment, but Go 1.26 reads `GOTELEMETRY` from no environment variable.
-  `go env` only reports it, and the go command reads the telemetry mode from `<user config dir>/go/telemetry/mode` alone.
-  The other ways to turn telemetry off were rejected:
-  `TEST_TELEMETRY_DIR` relies on a test hook of the go command,
-  and running `go telemetry off` would rewrite the operator's own host mode file.
-  The denied open is harmless, since Go goes on without the file,
-  and the trials report's preamble and index entry now say so.
-- The body of trial 4 in the trials report is unchanged:
-  the rule for research reports leaves a report's text as it was and records what became of it in its preamble and index entry.
+The rule is stated in `internal/areaengine/doc.go` and in the area section of `docs/overview.md`.
+
+## Go telemetry is left as it is
+
+Trial 4 found that `openat ~/.config/go/telemetry/local/weekends` is denied under the area's allow list, and Go goes on without it.
+The change sets no `GOTELEMETRY` value for the area.
+On Go 1.26, `cmd/go` reads its telemetry mode only from its mode file, and `GOTELEMETRY` is a report-only `go env` value, so no environment value turns the open off.
+The two other ways fail too: `TEST_TELEMETRY_DIR` leans on a test hook, and `go telemetry off` rewrites the operator's host file.
+The denied open is harmless, and the finding is recorded in the trials report's outcome and in `docs/research/README.md`.
+
+## Tests
+
+- `internal/areaengine/restrict_linux_test.go` runs a restricted child that inherits a descriptor opened for write on a file outside the allow list, and checks that the descriptor is closed and no write through it succeeds.
+  `testmain_test.go` lets the test binary run a named child body when `AREAENGINE_CHILD` is set.
+- `internal/areacli/area_test.go` is the end-to-end check.
+  It opens a writable file outside the allow list before the area starts, scans `/proc/<pid>/fd` of every process inside the area,
+  and fails when one holds the file open for write.
+  It also proves that the launcher's carried descriptor reaches the supervisor, and reports descriptor link errors.
+
+## To check by hand
+
+- The tests need a Landlock ABI 9 kernel.
+  They were not run on another kernel, and on one below ABI 9 the area refuses to start in any case.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** area
+**Blast radius:** areaengine
