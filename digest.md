@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:33:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:33:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## full-piecer
 
+- 12-05 15:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 15:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F8: the decision record's 'default Haiku 5.5 kept under 100k context' is met by the haiku default, the cold one-stop prompt, the stencil's read-at-most-a-few-files limit and beam.piecer_timeout_min; no context cap is built, since no model-spec parameter offers one and building it widens the task's scope. No fixer work is left: F1-F7 and F9 were fixed this round with a green gate, and no BLOCKING finding is open.
 - 12-05 14:58 run-start by ly:DOBBY: started the run's first pass
 - 12-05 14:33 board-write by ly:orch: changed T11 full-piecer: record_body_sha256; replaced the decision record of T11 full-piecer
