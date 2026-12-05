@@ -1,6 +1,6 @@
 # TestConfigOverRealHub board --set case fails now and then in a landing gate
 
-`configcli-board-set-flake` · Task · bug, config · running · Code-Burler-Review
+`configcli-board-set-flake` · Task · bug, config · running · Code-Burler-Fix
 
 ## Seen (board tidy 20261205T162940Z)
 
