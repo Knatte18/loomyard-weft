@@ -1,0 +1,275 @@
+diff --git a/contracts/stencils/loom/loom-template-discussion.md b/contracts/stencils/loom/loom-template-discussion.md
+index 84a0dab6f..6edfd8117 100644
+--- a/contracts/stencils/loom/loom-template-discussion.md
++++ b/contracts/stencils/loom/loom-template-discussion.md
+@@ -17,7 +17,7 @@
+      twill_directive is an optional marker rendered by internal/twilldirective through internal/loomengine;
+      it sits on the line that would otherwise be blank, so an empty value leaves the prompt's bytes unchanged.
+      edit_directive is a required marker, rendered unconditionally by internal/editdirective.
+-     glossary is a required marker: lym's glossary, which internal/heddleengine holds and the orch's prompt carries too.
++     glossary is a required marker: lym's full glossary, which internal/heddleengine holds and whose core the orch's prompt carries.
+      self_check is a required marker: the body of Step 6 up to its closing two lines.
+      DiscussionTable fills it with the fragment that has the writer run the validator or,
+      when the gate has a cold fixer, the one that has it run none.
+diff --git a/internal/heddlecli/cli.go b/internal/heddlecli/cli.go
+index 7b781d2b8..86a8fdc53 100644
+--- a/internal/heddlecli/cli.go
++++ b/internal/heddlecli/cli.go
+@@ -46,7 +46,7 @@ func Command() *cobra.Command {
+ func commandOf(c *heddleCLI) *cobra.Command {
+ 	heddle := &cobra.Command{
+ 		Use:   groupName,
+-		Short: "list, set, remove, show and render the instruction entries heddle stores for the hub",
++		Short: "list, set, remove, show and render the instruction entries heddle stores for the hub, and print lym's glossary",
+ 		Long: `heddle delivers the instruction text agents get from two layers: the entries
+ lym ships in its binary, read-only, and the repository's own in heddle.json in
+ the hub's Bolt checkout. It renders file targets into git-excluded files at a
+@@ -61,19 +61,20 @@ live worktree of the hub unless given --no-render, and start the board's
+ detached Bolt sync, which commits and pushes the store and HEDDLE.md. A
+ worktree also takes a change when lym makes it, at a take-in render and at a
+ hand render; a Claude session takes it at its launch or adoption, or at its
+-next compaction after a file render. Every verb runs from a code worktree of a
+-hub.`,
++next compaction after a file render. Every verb but glossary runs from a code
++worktree of a hub.`,
+ 		RunE:              clihelp.GroupRunE,
+ 		PersistentPreRunE: c.resolvePersistentPreRun,
+ 	}
+-	heddle.AddCommand(c.listCmd(), c.getCmd(), c.setCmd(), c.removeCmd(), c.showCmd(), c.renderCmd())
++	heddle.AddCommand(c.listCmd(), c.getCmd(), c.setCmd(), c.removeCmd(), c.showCmd(), c.renderCmd(), glossaryCmd())
+ 	return heddle
+ }
+ 
+ // resolvePersistentPreRun resolves the hub for a verb and stores it on c.
+-// The group itself resolves nothing, so a bare listing or an unknown-subcommand error needs no hub.
++// The group itself and the glossary verb resolve nothing.
++// So a bare listing, an unknown-subcommand error or the glossary needs no hub.
+ func (c *heddleCLI) resolvePersistentPreRun(cmd *cobra.Command, args []string) error {
+-	if cmd.Name() == groupName {
++	if cmd.Name() == groupName || (cmd.Name() == glossaryVerb && cmd.HasParent() && cmd.Parent().Name() == groupName) {
+ 		return nil
+ 	}
+ 	ctx := cmd.Context()
+diff --git a/internal/heddlecli/cli_integration_test.go b/internal/heddlecli/cli_integration_test.go
+index 8b42ec010..0a29aa58d 100644
+--- a/internal/heddlecli/cli_integration_test.go
++++ b/internal/heddlecli/cli_integration_test.go
+@@ -575,6 +575,9 @@ func TestHeddleCLI(t *testing.T) {
+ 		boltDir := fabriclayout.BoltDir(h.Path)
+ 
+ 		requireRefusal(t, runVerb(c, t.TempDir(), "", "list"), "run lym heddle from a code worktree of a hub")
++		if run := runVerb(c, t.TempDir(), "", "glossary"); run.code != 0 || run.out != heddleengine.Glossary() {
++			t.Errorf("glossary outside a hub: exit %d, output %q; want exit 0 and the full glossary", run.code, run.out)
++		}
+ 
+ 		for name, cwd := range map[string]string{"the Bolt checkout": boltDir, "the prime's records sibling": h.PrimeRecords()} {
+ 			location, err := lymcwd.Resolve(cwd)
+diff --git a/internal/heddlecli/doc.go b/internal/heddlecli/doc.go
+index f1964237d..81da1bcf9 100644
+--- a/internal/heddlecli/doc.go
++++ b/internal/heddlecli/doc.go
+@@ -1,9 +1,12 @@
+-// Package heddlecli is the heddle module: `lym heddle list`, `get`, `set`, `remove`, `show` and `render`.
++// Package heddlecli is the heddle module: `lym heddle list`, `get`, `set`, `remove`, `show`, `render` and `glossary`.
+ // They are the only way an operator writes or renders heddle's instruction entries.
+ // The entries live in `heddle.json` in the hub's Bolt checkout.
+-// Every verb runs from a code worktree of a hub and resolves the hub through lymcwd.
++// Every verb but `glossary` runs from a code worktree of a hub and resolves the hub through lymcwd.
+ // Heddle has no standalone mode.
+ //
++// `glossary` prints lym's full glossary, which lym ships in its binary, and needs no hub.
++// An orch session's prompt carries only the glossary's core, so the session reads the rest through this verb.
++//
+ // # The verbs
+ //
+ // `list` prints every entry in render order with its slug, layer, order and targets, without its text.
+diff --git a/internal/heddlecli/verbs.go b/internal/heddlecli/verbs.go
+index c6b0bd6ef..be98a0f53 100644
+--- a/internal/heddlecli/verbs.go
++++ b/internal/heddlecli/verbs.go
+@@ -1,4 +1,4 @@
+-// verbs.go holds the heddle verbs: list, get, set, remove, show and render.
++// verbs.go holds the heddle verbs: list, get, set, remove, show, render and glossary.
+ // It also holds the locked write set and remove share and their render into every live worktree of the hub.
+ 
+ package heddlecli
+@@ -418,6 +418,30 @@ Example:
+ 	}
+ }
+ 
++// glossaryVerb is the name of the verb that prints lym's full glossary, the one verb that needs no hub.
++const glossaryVerb = "glossary"
++
++// glossaryCmd returns the `heddle glossary` verb.
++func glossaryCmd() *cobra.Command {
++	return &cobra.Command{
++		Use:         glossaryVerb,
++		Short:       "print lym's full glossary",
++		Annotations: operatorAnnotation,
++		Long: `Prints lym's full glossary, which lym ships in its binary: one line per lym
++term, with its meaning and the words never to use for it. An orch session's
++prompt carries only the core of the glossary, the terms in everyday use, so a
++session reads the rest here. It needs no hub and writes nothing.
++
++Example:
++  lym heddle glossary`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, args []string) error {
++			_, _ = io.WriteString(cmd.OutOrStdout(), heddleengine.Glossary())
++			return nil
++		},
++	}
++}
++
+ // storeFile is a Bolt file a write changes: how it is loaded and saved, and its name.
+ type storeFile struct {
+ 	name string
+diff --git a/internal/heddleengine/doc.go b/internal/heddleengine/doc.go
+index c99a360cd..fb8e94220 100644
+--- a/internal/heddleengine/doc.go
++++ b/internal/heddleengine/doc.go
+@@ -2,7 +2,9 @@
+ // Two layers hold entries of instruction text, each aimed at targets of a table that is this package's code.
+ // The shipped layer is lym's own: shipped.json, embedded in the binary, read-only and changed only by a lym release.
+ // Two shipped entries come from markdown files instead, so their text is edited as markdown:
+-// `lym-glossary` from glossary.md, and `lym-board-policy` from board-policy.md.
++// `lym-glossary` from glossary-core.md, and `lym-board-policy` from board-policy.md.
++// glossary-core.md holds the glossary's everyday terms, which every orch prompt carries;
++// glossary.md holds the full glossary, which is read on demand and is no entry.
+ // The repository layer is heddle.json at the Bolt checkout's root, which the `lym heddle` verbs write.
+ // The file targets are the one place a per-worktree file lym seeds is declared, so a new such file is a new target.
+ // heddle.json carries a format version, which a save writes and a read keeps.
+diff --git a/internal/heddleengine/glossary-core.md b/internal/heddleengine/glossary-core.md
+new file mode 100644
+index 000000000..9da136c15
+--- /dev/null
++++ b/internal/heddleengine/glossary-core.md
+@@ -0,0 +1,27 @@
++## lym's core glossary
++
++Each line names a lym term in everyday use, its meaning, and the words never to use for it.
++Use these terms with the operator, on the board and in records.
++When someone uses a word a line rules out, or a term in another sense than its line gives, name the term and its line.
++The full glossary holds every lym term and its full meaning; `lym heddle glossary` prints it.
++Read it before you name a term this list lacks, and when someone uses one.
++A term settled that the full glossary lacks is added to it, in lym's repository at `internal/heddleengine/glossary.md`,
++and to this list too when it is in everyday use.
++
++- **board**: the hub's list of entries. Never: backlog, tracker.
++- **entry**: one item on the board, a task, a note or a project. Never: card, kort, ticket, issue.
++- **task**: an entry a run works. Never: card, job.
++- **note**: an entry that is not work yet, such as an idea, a finding or a Sketch. Never: card, draft.
++- **project**: an entry that groups tasks under one aim. Never: epic.
++- **run**: one recipe walked for one task in the task's worktree. Never: job, build.
++- **recipe**: the rows a run walks in order, such as tapestry, darn or sampler. Never: profile, profil, pipeline.
++- **row**: one step of a recipe. Never: stage.
++- **gate**: a mechanical check a row's output passes before the run moves on. Never: review.
++- **card**: one unit of a plan. Never for an entry.
++- **decision record**: what a run's change must do, from Discussion or the entry. Never: log, logg.
++- **Sketch**: a decision record kept on the board as a note, for an entry discussed before it runs.
++- **change description**: the title and body a run lands under. Never: summary, log.
++- **landing**: the merge of a run's task branch into its parent branch. Never: deploy, release.
++- **autonomy**: how far the orch settles halts and run-level calls without the operator, `off`, `halts` or `full`.
++  Never: autopilot; for `full`, never unattended mode or overnight mode.
++- **knock-off**: a stop that waits for the operator. Never: severe halt, critical halt, blocker.
+diff --git a/internal/heddleengine/glossary.md b/internal/heddleengine/glossary.md
+index 71393d86f..16dfccd1d 100644
+--- a/internal/heddleengine/glossary.md
++++ b/internal/heddleengine/glossary.md
+@@ -1,6 +1,9 @@
+ ## lym's glossary
+ 
+ Each line names a lym term, its meaning, and the words never to use for it.
++A term in everyday use also has a one-clause line in the core glossary every orch prompt carries,
++in lym's repository at `internal/heddleengine/glossary-core.md`.
++A change to a term that has a core line changes that line too, and a settled term in everyday use also gets a core line.
+ Use these terms with the operator, on the board and in records.
+ When someone uses a word a line rules out, or a term in another sense than its line gives, name the term and its line.
+ A term settled that this list lacks is added here, in lym's repository at `internal/heddleengine/glossary.md`.
+diff --git a/internal/heddleengine/render_test.go b/internal/heddleengine/render_test.go
+index 06c8fc8e6..84188839f 100644
+--- a/internal/heddleengine/render_test.go
++++ b/internal/heddleengine/render_test.go
+@@ -782,7 +782,7 @@ func TestRender(t *testing.T) {
+ 			t.Errorf("Passages(claude) = %v, %v", claude, err)
+ 		}
+ 		claudeOrch, err := r.Passages(f.bolt, "claude", "orch")
+-		glossary := strings.TrimRight(Glossary(), "\n")
++		glossary := strings.TrimRight(glossaryCoreText, "\n")
+ 		if err != nil || !slices.Equal(passageTexts(claudeOrch), []string{glossary, "prompt one", "prompt two", "shared text", "shared and orch text"}) {
+ 			t.Errorf("Passages(claude, orch) = %v, %v; want each text once", claudeOrch, err)
+ 		}
+@@ -803,7 +803,7 @@ func TestRender(t *testing.T) {
+ 			entryFor("house", "house rule", 1, "claude-prompt"),
+ 		}})
+ 		r := Renderer{}
+-		glossary := strings.TrimRight(Glossary(), "\n")
++		glossary := strings.TrimRight(glossaryCoreText, "\n")
+ 		tests := []struct {
+ 			name   string
+ 			engine string
+@@ -825,7 +825,7 @@ func TestRender(t *testing.T) {
+ 		}
+ 		shown, err := r.Show(f.bolt, "orch-prompt", f.anchor)
+ 		if err != nil || shown != glossary+"\n\norch rule\n\nshared rule" {
+-			t.Errorf("Show(orch-prompt) = %q, %v; want the glossary then the two orch passages", shown, err)
++			t.Errorf("Show(orch-prompt) = %q, %v; want the core glossary then the two orch passages", shown, err)
+ 		}
+ 	})
+ }
+diff --git a/internal/heddleengine/shipped.go b/internal/heddleengine/shipped.go
+index 019cd862f..62d5f2b58 100644
+--- a/internal/heddleengine/shipped.go
++++ b/internal/heddleengine/shipped.go
+@@ -37,11 +37,17 @@ var shippedJSON []byte
+ //go:embed glossary.md
+ var glossaryText string
+ 
++// glossaryCoreText is the core of lym's glossary: the terms in everyday use, one defining clause each.
++// It tells the reader how to print the full glossary.
++//
++//go:embed glossary-core.md
++var glossaryCoreText string
++
+ //go:embed board-policy.md
+ var boardPolicyText string
+ 
+ const (
+-	// GlossarySlug is the slug of the shipped entry that carries lym's glossary to every orch session.
++	// GlossarySlug is the slug of the shipped entry that carries the core of lym's glossary to every orch session.
+ 	GlossarySlug = "lym-glossary"
+ 	// glossaryOrder places the glossary after every entry of shipped.json.
+ 	glossaryOrder = 300
+@@ -54,15 +60,16 @@ const (
+ // markdownEntries are the shipped entries whose text is embedded from a markdown file beside shipped.json,
+ // so their text is edited as markdown.
+ var markdownEntries = []Entry{
+-	{Slug: GlossarySlug, Text: strings.TrimRight(glossaryText, "\n"), Order: glossaryOrder, Targets: []string{OrchPromptTarget}},
++	{Slug: GlossarySlug, Text: strings.TrimRight(glossaryCoreText, "\n"), Order: glossaryOrder, Targets: []string{OrchPromptTarget}},
+ 	{Slug: BoardPolicySlug, Text: strings.TrimRight(boardPolicyText, "\n"), Order: boardPolicyOrder, Targets: []string{boardPolicySkillTarget}},
+ }
+ 
+ // shippedStore is the shipped layer, decoded and checked once at package load.
+ var shippedStore = withMarkdownEntries(decodeShipped(shippedJSON), markdownEntries)
+ 
+-// Glossary returns lym's glossary: one line per lym term, with its meaning and the words never to use for it.
++// Glossary returns lym's full glossary: one line per lym term, with its meaning and the words never to use for it.
+ // It is kept apart from shipped.json so a term is edited as markdown.
++// It is read on demand, since an orch session's prompt carries only the glossary's core.
+ func Glossary() string {
+ 	return glossaryText
+ }
+diff --git a/pattern/PATTERN-heddle-instructions.md b/pattern/PATTERN-heddle-instructions.md
+index bd62d3a84..fa2cdd10f 100644
+--- a/pattern/PATTERN-heddle-instructions.md
++++ b/pattern/PATTERN-heddle-instructions.md
+@@ -10,7 +10,8 @@ Heddle's instruction text is stored once per layer and rendered from those store
+ 
+ - The shipped layer is `shipped.json`, embedded in `internal/heddleengine`.
+   It holds lym's own entries and changes only with a lym release.
+-  Its glossary entry, `lym-glossary`, is embedded from `glossary.md` beside it, the one copy of lym's glossary.
++  Its glossary entry, `lym-glossary`, is embedded from `glossary-core.md` beside it, the glossary's everyday terms.
++  `glossary.md` beside it is the one copy of the full glossary, which `lym heddle glossary` prints on demand.
+ - The repository layer is `heddle.json` at the Bolt checkout's root.
+ - A hub's lym overrides sit in `heddle-lym-override.json` beside it.
+   A render reads them only while the hub sets `heddle.lym_override`.
