@@ -1,0 +1,30 @@
+# Relevant files
+
+- `internal/stopclass/actions.go` `ActionAcceptHeld`, `ActionBudgetAccept`, `ActionScopeNote`, `ActionProfileOrProject`, `RenderActions` — the settlement table the four new rows join
+- `internal/stopclass/stopclass.go` `VerdictLym`, `VerdictNone`, `Decide`, `Settle` — verdicts and the severe-halt class table
+- `internal/sheddriver/driverules.go` `decideDrive`, `lymClassOf` — hard-cap relay and landing-halt hand-back routing
+- `internal/sheddriver/drive.go` — acts on the arbiter's resume or hand-on outcome
+- `internal/sheddriver/stopidentity.go` `classOf` — where class unnamed is assigned
+- `internal/sheddriver/stopcount.go` `CountAtRow` — counts halts at a row for the third-halt severe class
+- `internal/sheddriver/tackler.go` — the tackler that takes an unnamed stop first
+- `internal/shedarbiter/call.go` `resumePrecondition` — a resume needs a recorded circling decision
+- `internal/loomcli/circling.go` `settlerRefusal` — admits the arbiter or the orch as one settler
+- `internal/loomcli/decision.go` `scopeClosedRefusal` — the closed-scope refusal and its board-note way forward
+- `internal/shedadapters/circling.go` `RecordInScopeContinue` — what `--in-scope` checks in code
+- `internal/dobbyengine/landnotice.go` — the per-run landing notice D1 batches at full
+- `internal/dobbyengine/triage.go` — the cadence batching model for the report flush
+- `internal/dobbyengine/severe.go` — chases and severe posts, read with `beam.halt_chase_min`
+- `internal/dobbyengine/config.go` `HaltChaseMin` — where the new key's neighbour is defined
+- `internal/hubevents/event.go` `KindSettle`, `KindLanding` — the event kinds the flush reads
+- `internal/reportengine/timingstops.go` `runStops`, `settlerOf` — stop-to-settle timing for convergence
+- `internal/reportengine/digest.go` `ComputeDigest` — digest grouping that gains wake counts
+- `internal/sheddriver/config.go` `Config` — the arbiter's and tackler's model keys and defaults
+- `internal/intakeagent/doc.go` — the cold-agent model the triage agent follows
+- `internal/intakeagent/agent.go` `ModelSpec` — the intake agent's model spec, the triage agent's default
+- `internal/boardcli/intakestart.go` — resolves a cold agent's model through `NewModelChoice`
+- `internal/heddleengine/glossary.md` — gains the task line change and the triage agent line
+- `internal/landingshed/doc.go` — the list of landing halt causes
+- `contracts/stencils/loom/loom-template-arbiter.md` — the arbiter's hand-on rules
+- `contracts/stencils/shed/shed-template-tackler.md` — the tackler's hand-back question
+- `contracts/orchrole/role-autonomy.md` — the orch's autonomy text and the rendered table
+- `pattern/PATTERN-autonomy-table.md` — one table answers per action and level
