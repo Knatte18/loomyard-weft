@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:22:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:23:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 webster-card-target-read-cost
+
+- 12-05 13:23 board-write by ly:orch: changed E3 webster-card-target-read-cost: body, labels, title, because operator asked whether E3 is about webster, which the hub no longer uses: weaver holds the same rule, so the note now names weaver first
+- 12-05 13:15 board-write by ly:orch: created E3 webster-card-target-read-cost (note), because scope split at full autonomy: the darn agent of gate-target-list-read-cost raised (A), the plan card read rule, outside its entry; filed as its own note
 
 ## T11 full-piecer
 
@@ -57,10 +62,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 13:16 board-write by ly:orch: changed P1 python: body, because operator 2026-12-05: python work stops until a language-as-config design exists
 - 12-05 10:24 board-write by ly:orch: created P1 python (project), because Operator 2026-12-05: make a project for Python support, coordinated with the quarry orch, which builds a Python glyph alphabet.
-
-## E3 webster-card-target-read-cost
-
-- 12-05 13:15 board-write by ly:orch: created E3 webster-card-target-read-cost (note), because scope split at full autonomy: the darn agent of gate-target-list-read-cost raised (A), the plan card read rule, outside its entry; filed as its own note
 
 ## gate-target-list-read-cost
 
