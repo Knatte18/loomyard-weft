@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:23:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:23:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 area-enabled-swi-ruling-1237b4
+
+- 12-05 20:23 board-write by ly:triage: changed E4 area-enabled-swi-ruling-1237b4: triage_skip, because triage agent: note area-enabled-swi-ruling-1237b4 is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
+- 12-05 20:16 board-write by operator: created E4 area-enabled-swi-ruling-1237b4 (note)
 
 ## E11 area-enabled-swi-ruling-da9cef
 
@@ -80,10 +85,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E5 area-enabled-swi-ruling-ced822
 
 - 12-05 20:16 board-write by operator: created E5 area-enabled-swi-ruling-ced822 (note)
-
-## E4 area-enabled-swi-ruling-1237b4
-
-- 12-05 20:16 board-write by operator: created E4 area-enabled-swi-ruling-1237b4 (note)
 
 ## T6 rename-jacquard-to-arras
 
