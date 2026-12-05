@@ -761,6 +761,23 @@
       "released": "2026-12-05T16:46:18Z",
       "profile": "research",
       "project": "closed-area"
+    },
+    {
+      "id": 2376,
+      "handle": "E1",
+      "slug": "gateslot-kwinpla-ruling-207d86",
+      "title": "Decision for gateslot-kwinplace-landing-flake: Accept the test gap: the recreated-ticket removal in heldTickets gets a recorded No test seam entry, not a test-only seam between the listing stat and the lock.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run gateslot-kwinplace-landing-flake ruled finding F3 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the test gap: the recreated-ticket removal in heldTickets gets a recorded No test seam entry, not a test-only seam between the listing stat and the lock.\n",
+      "created": "2026-12-05T17:24:36Z",
+      "revised": "2026-12-05T17:24:36Z"
     }
   ],
   "prime_owner": "neve",
