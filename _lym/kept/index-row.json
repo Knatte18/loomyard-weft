@@ -1,0 +1,18 @@
+{
+  "slug": "full-knock-off",
+  "handle": "T12",
+  "title": "A stop that waits for a human is a knock-off, and the orch takes the calls full gives it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "335cd71f25d8504035394813c6893a6bd04e7575",
+  "landing_time": "2026-12-05T17:34:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
