@@ -1852,3 +1852,4 @@
 {"time":"2026-12-05T21:19:29.84130746Z","id":"4a95e84e7e7831fa","machine":"neve","actor":"operator","handle":"T1","slug":"areafile-dead-code","kind":"board-write","what":"removed T1 areafile-dead-code","why":""}
 {"time":"2026-12-05T21:19:42.292458827Z","id":"6a369e8003f4253b","machine":"neve","actor":"ly:DOBBY","slug":"areafile-dead-code","kind":"landing","what":"areafile-dead-code: landed as 5329c196f286","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T21:21:16.969269008Z","id":"f1b702807dec5c7d","machine":"neve","actor":"operator","handle":"T9","slug":"raddle-review-seat","kind":"board-write","what":"changed T9 raddle-review-seat: status running · Darn-Write → draft","why":""}
+{"time":"2026-12-05T21:21:29.358574501Z","id":"3a784c8ad30c3f64","machine":"neve","actor":"ly:orch","slug":"raddle-review-seat","kind":"settle","what":"cancel --remove","why":""}
