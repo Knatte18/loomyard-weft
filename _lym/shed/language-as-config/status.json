@@ -99,7 +99,10 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/language-as-config/_lym/reviews/discussion/round-1-bouncer-ledger.md",
       "at": "2026-12-05T13:39:54Z",
-      "started_at": "2026-12-05T13:39:22Z"
+      "started_at": "2026-12-05T13:39:22Z",
+      "class": "stale-build",
+      "settle": "orch",
+      "halt": "Discussion-Bouncer/20261205T133954.836650732Z-1"
     }
   ],
   "product": {
