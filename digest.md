@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:52:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:52:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## language-as-config
 
+- 12-05 13:52 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-05 13:52 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 - 12-05 13:52 settle by arbiter: circling continue: Discussion-Bouncer round 2, because Circling on d6-exempt-set-misses-kind-packages (round-2 F2, carrying round-1 F4) is converging: the round-2 fixer placed each file the review named under the kind whose code reaches it (cardtiers.go under go-packages via tagTiers in scope.go; gomodule.go under go-overlay via goModuleOf in redfirst.go; budget.go's owningPackageDir and holdsGoFile as a D5 reading; modulePathOf as Go tooling; the planparser and planglyph files under plan kind go), and D6 now states every literal-holding file is exempt or a D5 reading. Arbiter spot-checked the call sites. BLOCKING F1 is closed by the verifier. Round 2 is below the hard cap; round 3 re-reviews the amended D3, D5 and D6.
 - 12-05 13:41 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
