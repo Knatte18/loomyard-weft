@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:07:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:07:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 finalize-halts-leftover-file
+
+- 12-05 15:07 board-write by ly:orch: removed B1 finalize-halts-leftover-file
 
 ## farm-rootmode-uidmap-refused
 
