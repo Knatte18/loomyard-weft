@@ -1,6 +1,6 @@
 # Slack carries only lines that ask the operator to act, never release or other status lines
 
-`slack-action-lines-only` · Task · enhancement, orch, slack, stencil · running · Code-Burler-Review
+`slack-action-lines-only` · Task · enhancement, orch, slack, stencil · running · Code-Burler-Fix
 
 ## Seen (operator, 2026-12-05)
 
