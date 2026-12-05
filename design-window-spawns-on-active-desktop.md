@@ -1,6 +1,6 @@
 # A run window still opens on the active desktop and only later moves, if at all, to its own desktop and tile
 
-`window-spawns-on-active-desktop` · Task · bug, termwindow · running · Darn-Write
+`window-spawns-on-active-desktop` · Task · bug, termwindow · running · Code-Bouncer
 
 ## Seen (operator, 2026-12-05)
 
