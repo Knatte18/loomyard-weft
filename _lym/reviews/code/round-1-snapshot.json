@@ -7,5 +7,6 @@
       "title": "Drop the Go telemetry half",
       "digest": "14eedd458d7319d9573787ee23402b29609e2014b7246acefcdaf6a6d085e0ff"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
