@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:52:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:52:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T24 gate-test-refuses-without-tier0
+
+- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: released, status draft → none
+- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: profile none → light
+- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: depends_on, handle B9 → T24, kind note → task, status none → draft
 
 ## T6 config-set-empty-string-quotes
 
@@ -44,11 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: recipe none → motif, because operator chose option 1: an open design across gate, farm, parsers and loom needs a Discussion
 - 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: handle F3 → T1, kind note → task, status none → draft, because operator chose option 1: the language-as-config design runs as a motif
 - 12-05 13:16 board-write by ly:orch: created F3 language-as-config (note), because operator 2026-12-05: design languages as config before more python work
-
-## T24 gate-test-refuses-without-tier0
-
-- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: profile none → light
-- 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: depends_on, handle B9 → T24, kind note → task, status none → draft
 
 ## full-landing-rerun
 
