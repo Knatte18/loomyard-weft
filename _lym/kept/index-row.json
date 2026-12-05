@@ -1,0 +1,17 @@
+{
+  "slug": "triage-agent-dobby",
+  "handle": "T6",
+  "title": "The dobby starts, concludes and hands on a cold triage agent at full autonomy",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bca1e64bf34a9142e4c3d72dcdb6ccce51589866",
+  "landing_time": "2026-12-05T19:49:35Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
