@@ -1,20 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:28:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:29:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## triage-strand-guard
-
-- 12-05 18:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 18:28 board-write by ly:orch: changed T5 triage-strand-guard: released, status draft → none
-
-## T6 triage-agent-dobby
-
-- 12-05 18:28 board-write by ly:orch: changed T6 triage-agent-dobby: released, status draft → none
-- 12-05 18:28 board-write by ly:orch: changed T6 triage-agent-dobby: depends_on
 
 ## T4 full-triage-agent
 
+- 12-05 18:29 board-write by operator: removed T4 full-triage-agent
 - 12-05 18:28 board-write by operator: changed T4 full-triage-agent: status running · Raddle-File → done
 - 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
 - 12-05 18:21 board-write by ly:orch: changed T4 full-triage-agent: handle S1 → T4, kind note → task, recipe none → raddle, released
@@ -38,6 +29,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
 - 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
 - 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
+
+## triage-strand-guard
+
+- 12-05 18:28 run-start by ly:DOBBY: started the run's first pass
+- 12-05 18:28 board-write by ly:orch: changed T5 triage-strand-guard: released, status draft → none
+
+## T6 triage-agent-dobby
+
+- 12-05 18:28 board-write by ly:orch: changed T6 triage-agent-dobby: released, status draft → none
+- 12-05 18:28 board-write by ly:orch: changed T6 triage-agent-dobby: depends_on
 
 ## T21 python-plan-glyphs
 
