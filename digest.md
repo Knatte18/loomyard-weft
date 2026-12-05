@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:42:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:42:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## area-host-exits
+## T16 area-host-exits
 
+- 12-05 14:42 board-write by operator: changed T16 area-host-exits: record_body_sha256; replaced the decision record of T16 area-host-exits
 - 12-05 14:42 settle by ly:orch: decision add: Account links an agent can replace stay inside the area, because Operator go-ahead (2026-12-05, 'fiks det') on the recommended ruling; the open-descriptor result is handled by area-restrict-hygiene.
 - 12-05 11:34 settle by ly:orch: hold: closed-area's body: a difference the Landlock trial report shows from the decision record goes to the operator first; two results (account links replaceable, open descriptors keep rights) await the operator, because operator rule in project closed-area's body
 - 12-05 11:27 run-start by ly:DOBBY: started the run's first pass
