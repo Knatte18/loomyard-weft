@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:54:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:54:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## report-landed-extract-hangs
+
+- 12-05 13:54 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: released, status draft → none
+- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: profile none → light
+- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: handle B7 → T5, kind note → task, status none → draft
+- 12-05 12:08 board-write by ly:orch: created B7 report-landed-extract-hangs (note), because Board tidy 20261205T120105Z item 6: lym report landed --extract hang
 
 ## language-as-config
 
@@ -47,13 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: profile none → light
 - 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: handle B8 → T6, kind note → task, status none → draft
 - 12-05 12:34 board-write by ly:orch: created B8 config-set-empty-string-quotes (note), because lym bug met while setting the lean profile; worked around with key= .
-
-## T5 report-landed-extract-hangs
-
-- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: released, status draft → none
-- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: profile none → light
-- 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: handle B7 → T5, kind note → task, status none → draft
-- 12-05 12:08 board-write by ly:orch: created B7 report-landed-extract-hangs (note), because Board tidy 20261205T120105Z item 6: lym report landed --extract hang
 
 ## full-tackler-arbiter
 
