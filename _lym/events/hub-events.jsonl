@@ -1087,3 +1087,4 @@
 {"time":"2026-12-05T13:03:24.719118871Z","id":"3f0db9f96836f954","machine":"neve","actor":"ly:orch","slug":"area-account-dir-trial","kind":"settle","what":"resume","why":"round 2 fixes F1 in scope; F4 settled by keeping f721560"}
 {"time":"2026-12-05T13:06:34.390768001Z","id":"da4ea59257d9b707","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #395","why":""}
 {"time":"2026-12-05T13:06:44.529016252Z","id":"608819536a61b576","machine":"neve","actor":"ly:intake","handle":"B9","slug":"gate-test-refuses-without-tier0","kind":"intake-import","what":"imported issue #395 as note B9 gate-test-refuses-without-tier0","why":""}
+{"time":"2026-12-05T13:06:53.495626178Z","id":"de2a73763d9fa7c0","machine":"neve","actor":"ly:DOBBY","kind":"intake-conclusion","what":"the intake agent ly:intake took in #395: notes filed: `gate-test-refuses-without-tier0`; folded into: none; issues closed: none","why":""}
