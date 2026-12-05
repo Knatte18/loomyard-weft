@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at Code-Review round 1, below the hard cap; the task's scope is closed, so I rule F2 rather than record a decision.\nF2 asks whether the goal's go-kind bullet (\"Check that each exemption for a go kind ... is reached only when that kind is chosen\") asks for the gating to be built or ends at the check and its report.\nI read it as a check with a report: the bullet says \"Check\", and the goal's last bullet asks for a report in the change description, which `_lym/landing/summary.md` gives under \"Go-kind exemptions reached outside their kind\".\nBuilding the gating at four sites across planparser, partsparser, batcher, planglyph and impactset would widen the diff past what the record settles.\nI checked the code. On a python or C# hub none of the four sites gives a wrong answer:\n`unitDir` marks NamesGo only for a `.go` unit;\n`TestsUseLymBinary` and `HoldsTierTest` find no `_test.go` there, which only skips the lym prebuild or keeps the conservative path in `soleCachedTier`, and `tierTestTargets` runs only on the go-packages path through `expandPackages`;\n`classifyAmbiguity` falls back to not-partitioned;\n`CheckExportName` checks a handle name.\nBoard note go-kind-literal-reach (E1) already carries the gating work.\nSo the ruling leaves the fixer nothing to do.\nThe fixer reports F1 and F3 to F7 fixed (commits 9275205f5, bdd563462, 174125db4, 16114df96, 9e944d651 and f349e2738), and the gate over the changed packages passed.\nThe round's review is APPROVED with no BLOCKING finding, and the escalation shows live_red false and unreadable false.\nSo I accepted the round, as the rulings rule says for a round whose rulings leave no fixer work. The verb succeeded.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept language-literal-sweep --why \"Arbiter ruling F2: accept the gap. The goal's go-kind bullet is a check with a report; the change description reports the four sites reached outside their kind and board note go-kind-literal-reach carries their gating. Each site gives a conservative or no-op answer on a python or C# hub (no _test.go or .go files there), so none lands a wrong result. The fixer fixed F1 and F3-F7, the round holds no BLOCKING finding and its live gate is green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/language-literal-sweep/_lym/shed/language-literal-sweep/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/language-literal-sweep/_lym/shed/language-literal-sweep/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step language-literal-sweep --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept the deferral: the goal's go-kind bullet ends at the check and its report in the change description, and the four sites reached outside their kind stay exempt in this change.",
+      "follow_up": "Board note go-kind-literal-reach (E1) carries the gating of planparser.CheckExportName, planparser unitDir via CardTargetDirs, planglyph classifyAmbiguity, and impactset.HoldsTierTest and TestsUseLymBinary, for a later task."
+    }
+  ]
+}
