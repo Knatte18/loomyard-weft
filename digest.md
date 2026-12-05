@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:18:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:19:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## describe-undo-gate-test
@@ -648,6 +648,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-05 15:19 board-write by operator: changed T5 language-table-gate: depends_on; removed T24 gate-test-refuses-without-tier0
 - 12-05 15:13 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; removed T13 farm-build-store-timing
 - 12-05 14:59 board-write by operator: changed T21 python-plan-glyphs: depends_on; removed E2 quarry-v050-tagged; removed T25 finalize-uncommitted-leftover; removed T14 beam-start-kills-own-orch
 - 12-05 14:49 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T13 farm-build-store-timing: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; changed T24 gate-test-refuses-without-tier0: depends_on; changed T5 language-table-gate: depends_on; removed T2 gate-target-list-read-cost
