@@ -1,6 +1,6 @@
 # A cold triage agent turns a batch of covered notes into darn tasks under full autonomy
 
-`full-triage-agent` · Task · feature, dobby, board, orch · draft
+`full-triage-agent` · Task · feature, dobby, board, orch
 
 Depends on: [`full-autonomy-real-rules`](design-full-autonomy-real-rules.md)
 
