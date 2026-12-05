@@ -18,5 +18,6 @@
       "title": "F10 (1): D9's triage agent is out of scope",
       "digest": "a880f9105dc0b48b56e26f690a7d18f440abe8280364df6aad2b933564a01e24"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
