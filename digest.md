@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:22:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:22:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## language-table-gate
+
+- 12-05 18:22 landing by ly:DOBBY: language-table-gate: landed as 396fd1e3e54e
+- 12-05 17:34 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: released, status draft → none
+- 12-05 14:30 board-write by ly:orch: merged T9 language-table into language-table-gate
+- 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: depends_on
+- 12-05 14:29 board-write by ly:orch: changed T5 language-table-gate: depends_on
+- 12-05 14:29 board-write by ly:orch: created T5 language-table-gate (task)
 
 ## full-triage-agent
 
@@ -146,15 +156,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: handle E2 → T6, kind note → task, status none → draft
 - 12-05 15:53 board-write by ly:orch: changed E2 piecer-context-cap: body; merged E3 full-piecer-ruling-3cea67 into piecer-context-cap
 - 12-05 15:32 board-write by ly:orch: created E2 piecer-context-cap (note)
-
-## language-table-gate
-
-- 12-05 17:34 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: released, status draft → none
-- 12-05 14:30 board-write by ly:orch: merged T9 language-table into language-table-gate
-- 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: depends_on
-- 12-05 14:29 board-write by ly:orch: changed T5 language-table-gate: depends_on
-- 12-05 14:29 board-write by ly:orch: created T5 language-table-gate (task)
 
 ## E1 gateslot-kwinpla-ruling-207d86
 
