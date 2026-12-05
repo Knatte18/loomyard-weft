@@ -61,7 +61,9 @@ Duplicates merged; each line names its lenses.
 
 ## Review rounds
 
-_No rounds yet._
+- Round 1: F1 fixed by having the board pass the triage strand's created slug as released (path a), which keeps D4's one-write release;
+  F2, F3, F4, F5, F7, F8 and F9 fixed as proposed, F3 without a `created` allowance since `replayFields` does not compare it;
+  F6 (who sets `depends_on` and releases) held for the parent.
 
 ## Question ledger
 
