@@ -19,11 +19,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>37m | gate, burler |
 | T25 | **Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it** | [`finalize-uncommitted-leftover`](design-finalize-uncommitted-leftover.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>1h | landing, shed, burler |
 
-## Ready (1)
+## Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **lym report landed --slug and --extract still take tens of seconds for older derived slugs** | [`report-landed-older-slugs-slow`](design-report-landed-older-slugs-slow.md) | darn · light |  | 2 |  | 32m<br>18m | report |
+| T2 | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) | darn · light |  | 3 |  | 4h<br>0m | farm, gate, testkit, dotnet |
 
 ## Layer A (1)
 
@@ -42,12 +43,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T23 | **TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld and TestAcquireWithin failed a landing gate and passed on a second run** | [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md) | darn · light | T13<br>T3<br>T22 |  |  | 3h<br>1h | gate |
-
-## Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) | darn · light |  |  |  | 4h<br>0m | farm, gate, testkit, dotnet |
 
 ## Research (2)
 
