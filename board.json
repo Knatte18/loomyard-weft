@@ -419,9 +419,9 @@
       "isolated": false,
       "brief": "jacquard is heavy to type; arras is retired and free",
       "body": "## Seen (operator, 2026-12-05)\n\nThe recipe name `jacquard` is heavy to type, in chat, on the board and in verbs.\nThe name `arras` is free: the retired arras recipe is removed from the repository.\n\n## Decision (operator, 2026-12-05)\n\n- Rename the `jacquard` recipe to `arras`: the recipe name, its config keys such as `jacquard.implementer`,\n  its code identifiers, files, specs, stencils, skills, docs and the heddle glossary.\n- The rename is mechanical and nothing else: identifiers through `gopls rename`, files through `git mv`,\n  and text through a plain replace of the whole word in each file.\n  No logic changes, no rewording beyond the name, no cleanup on the way.\n- The tests pass after the rename: run `lym gate test --upto 2` before the change is done.\n- It runs alone: it waits on every run in flight, and every task released after it waits on it.\n\n## Before the rename\n\nFind whether anything still reads `arras` for the retired recipe, such as old run records or config,\nand how a stored `recipe: jacquard` on a board entry or in a hub's config carries over;\na stored value is read under both names until the next release, or migrated by the same change.\n",
-      "status": "draft",
       "created": "2026-12-05T18:21:32Z",
       "revised": "2026-12-05T19:51:24Z",
+      "released": "2026-12-05T19:51:44Z",
       "profile": "speed"
     },
     {
