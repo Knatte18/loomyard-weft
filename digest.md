@@ -3,6 +3,16 @@
 The important events of the 24 hours up to 2026-12-05T21:10:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## raddle-review-seat
+
+- 12-05 21:10 run-start by ly:DOBBY: started the run's first pass
+- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
+- 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: released, status draft → none
+- 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: profile none → light
+- 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: depends_on, handle E2 → T9, kind note → task, status none → draft
+- 12-05 19:20 board-write by ly:orch: changed E2 raddle-review-seat: depends_on
+- 12-05 19:20 board-write by ly:orch: created E2 raddle-review-seat (note)
+
 ## orch-restart-reread-owed
 
 - 12-05 21:10 run-start by ly:DOBBY: started the run's first pass
@@ -43,15 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: profile none → solid
 - 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: depends_on, handle E6 → T13, kind note → task, status none → draft
 - 12-05 19:46 board-write by ly:orch: created E6 gate-pass-reuse (note)
-
-## raddle-review-seat
-
-- 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
-- 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: released, status draft → none
-- 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: profile none → light
-- 12-05 20:24 board-write by ly:orch: changed T9 raddle-review-seat: depends_on, handle E2 → T9, kind note → task, status none → draft
-- 12-05 19:20 board-write by ly:orch: changed E2 raddle-review-seat: depends_on
-- 12-05 19:20 board-write by ly:orch: created E2 raddle-review-seat (note)
 
 ## language-literal-sweep
 
