@@ -1397,3 +1397,4 @@
 {"time":"2026-12-05T16:44:01.626830305Z","id":"46dd9bfff781041c","machine":"neve","actor":"ly:DOBBY","slug":"area-access-design","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T16:45:00.962359154Z","id":"b1eafb108082403c","machine":"neve","actor":"ly:DOBBY","slug":"full-knock-off","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T16:45:01.819905133Z","id":"855a2708087c9ded","machine":"neve","actor":"operator","handle":"T1","slug":"area-access-design","kind":"board-write","what":"changed T1 area-access-design: status running · Discussion-Write → draft","why":""}
+{"time":"2026-12-05T16:45:16.410218095Z","id":"139870215d677d8a","machine":"neve","actor":"ly:orch","slug":"area-access-design","kind":"settle","what":"cancel --remove","why":""}

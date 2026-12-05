@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:45:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:45:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 area-access-design
+## area-access-design
 
+- 12-05 16:45 settle by ly:orch: cancel --remove
 - 12-05 16:45 board-write by operator: changed T1 area-access-design: status running · Discussion-Write → draft
 - 12-05 16:44 run-start by ly:DOBBY: started the run's first pass
 - 12-05 16:44 board-write by ly:orch: changed T1 area-access-design: released, status draft → none
