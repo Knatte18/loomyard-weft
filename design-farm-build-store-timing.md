@@ -1,6 +1,6 @@
 # Measure farm run time before and after the shared build store
 
-`farm-build-store-timing` · Task · research, farm, gate · running · Record-Write
+`farm-build-store-timing` · Task · research, farm, gate · running · Darn-Write
 
 ## Seen (board tidy 20261205T111428Z)
 
