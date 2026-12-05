@@ -1,6 +1,6 @@
 # Slack carries only lines that ask the operator to act, never release or other status lines
 
-`slack-action-lines-only` · Task · enhancement, orch, slack, stencil · starting · Worktree-Create
+`slack-action-lines-only` · Task · enhancement, orch, slack, stencil · running · Darn-Write
 
 Depends on: [`full-knock-off`](design-full-knock-off.md)
 
