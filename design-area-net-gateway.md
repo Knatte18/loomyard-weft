@@ -17,6 +17,8 @@ which has a module per kind of access: web search, fetching a page, reading a Gi
 The prowler plugin's skills are a model for those modules.
 The gateway logs every request: what was searched, which page was fetched, by which session and run.
 It blocks no site by default.
+An operator strict about network access can narrow it in config to a list of sites, such as GitHub, Wikipedia and the Linux docs;
+the gateway then refuses and logs every other request, and the area contract names that list.
 
 Questions the design answers:
 
