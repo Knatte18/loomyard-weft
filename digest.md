@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:27:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:28:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 rename-jacquard-to-arras
+
+- 12-05 20:28 board-write by ly:orch: changed T6 rename-jacquard-to-arras: body
+- 12-05 20:11 board-write by ly:orch: changed T6 rename-jacquard-to-arras: depends_on
+- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: released, status draft → none
+- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: profile none → speed, triage_skip
+- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: depends_on, handle E1 → T6, kind note → task, status none → draft
+- 12-05 19:51 board-write by ly:orch: changed E1 rename-jacquard-to-arras: body
+- 12-05 19:15 board-write by ly:orch: changed E1 rename-jacquard-to-arras: depends_on
+- 12-05 19:07 board-write by ly:orch: changed E1 rename-jacquard-to-arras: triage_skip
+- 12-05 18:21 board-write by ly:orch: created E1 rename-jacquard-to-arras (note)
 
 ## orch-role-render-active
 
@@ -124,17 +136,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:16 board-write by ly:orch: changed F1 beam-start-boots-area: project none → closed-area
 - 12-05 20:16 board-write by ly:orch: changed F1 beam-start-boots-area: depends_on
 - 12-05 20:16 board-write by ly:orch: created F1 beam-start-boots-area (note)
-
-## T6 rename-jacquard-to-arras
-
-- 12-05 20:11 board-write by ly:orch: changed T6 rename-jacquard-to-arras: depends_on
-- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: released, status draft → none
-- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: profile none → speed, triage_skip
-- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: depends_on, handle E1 → T6, kind note → task, status none → draft
-- 12-05 19:51 board-write by ly:orch: changed E1 rename-jacquard-to-arras: body
-- 12-05 19:15 board-write by ly:orch: changed E1 rename-jacquard-to-arras: depends_on
-- 12-05 19:07 board-write by ly:orch: changed E1 rename-jacquard-to-arras: triage_skip
-- 12-05 18:21 board-write by ly:orch: created E1 rename-jacquard-to-arras (note)
 
 ## T21 python-plan-glyphs
 
