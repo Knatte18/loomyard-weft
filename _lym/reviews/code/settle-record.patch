@@ -1,0 +1,401 @@
+diff --git a/contracts/stencils/orch/orch-template-restart.md b/contracts/stencils/orch/orch-template-restart.md
+new file mode 100644
+index 000000000..5c19b6beb
+--- /dev/null
++++ b/contracts/stencils/orch/orch-template-restart.md
+@@ -0,0 +1,6 @@
++<!-- This is the restart pointer a start types when it resumes the orch's recorded session after a reboot, a stop or a dead strand.
++     RenderRestartPrompt (internal/orchengine/prompt.go) renders it.
++     The resumed session keeps its context, role and skills, so the pointer asks for no reread unless its reread marker is set, and no skills are loaded before it.
++     It must render to ONE line: shuttle's Send refuses multi-line text.
++     Its markers are {{.role_path}}, the role file, and {{.role_reread}}, set only when a role file was modified after the session's launch or the session may have lost the role from its context. -->
++[lym orch] Your session was resumed after a restart and keeps its context, role and skills, so continue the work you were doing.{{if .role_reread}} Read {{.role_path}} in full again first: the orch role changed, or left your context, since you last read it.{{end}}
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index b972b1164..f9faad336 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -527,6 +527,11 @@ var OrchTemplateNote []byte
+ //go:embed orch/orch-template-reload.md
+ var OrchTemplateReload []byte
+ 
++// OrchTemplateRestart is orch's shipped-default one-line restart pointer typed into a resumed orch session.
++//
++//go:embed orch/orch-template-restart.md
++var OrchTemplateRestart []byte
++
+ // OrchTemplateUsageLimitWake is orch's shipped-default one-line wake line:
+ // it is typed once a usage limit that stopped the orch should have reset.
+ //
+@@ -1103,6 +1108,7 @@ var entries = []registryEntry{
+ 	{"orch-template-compact", &OrchTemplateCompact},
+ 	{"orch-template-note", &OrchTemplateNote},
+ 	{"orch-template-reload", &OrchTemplateReload},
++	{"orch-template-restart", &OrchTemplateRestart},
+ 	{"orch-template-usage-limit-wake", &OrchTemplateUsageLimitWake},
+ 	{"orch-template-exit-relaunch", &OrchTemplateExitRelaunch},
+ 	{"pattern-directive-implementer", &PatternDirectiveImplementer},
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index 3c1f833d0..486bced59 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -216,7 +216,7 @@ func (s runnerSessionStarter) StartSession(spec shuttleengine.Spec) (startedSess
+ // Its one output file is a sentinel that is never written, so the run never finishes on its own.
+ // It carries the configured permission mode verbatim and authorizes forks,
+ // so the hosted hub can spawn forks beside typed subagents.
+-// Its skills come from the orch role in agents.yaml, which shuttle loads before the prompt pointer on every launch path.
++// Its skills come from the orch role in agents.yaml, which shuttle loads before the prompt pointer of a fresh launch.
+ // Its turn hook is the Slack hook.
+ // It switches the presence back on the operator's typed line.
+ // While away, it forwards each turn's final reply to the orch's channel.
+@@ -877,9 +877,13 @@ func (c *orchCLI) relaunchStrand(st orchengine.State, strand reedengine.StrandSt
+ 	if err := orchengine.RenderRoleFile(c.paths.RolePath); err != nil {
+ 		return "", "", err
+ 	}
++	roleChanged, err := orchengine.RoleFilesChangedSince(c.paths.RolePath, st.LaunchedAt)
++	if err != nil {
++		return "", "", err
++	}
+ 	remoteControlName := c.launchRemoteControlName(strand, hasStrand)
+ 	checkpoint, checkpointRead := c.launchRemoteControlCheckpoint(st.SessionID, remoteControlName)
+-	started, source, abandoned, err := c.launchOrch(st, note, remoteControlName)
++	started, source, abandoned, err := c.launchOrch(st, note, remoteControlName, roleChanged)
+ 	report.AbandonedSession = abandoned
+ 	if err != nil {
+ 		return "", "", err
+@@ -909,14 +913,19 @@ func (c *orchCLI) relaunchStrand(st orchengine.State, strand reedengine.StrandSt
+ 	return started.GUID, source, nil
+ }
+ 
+-// launchOrch starts the orch session: the session st records, resumed with the reload pointer, else a fresh launch.
++// launchOrch starts the orch session: the session st records, resumed with the restart pointer, else a fresh launch.
++// roleChanged says a role file was modified after the recorded session's launch,
++// so the restart pointer asks for a reread.
++// A recorded phase inside a clear, resume or compaction cycle asks for one too, since the session may have lost the role.
+ // A resume refused because this machine holds no transcript of the session launches fresh,
+ // and the session it gave up is named as abandoned; every other failed resume fails the start.
+ // A fresh launch takes the last completed handoff, else the start stencil, and note joins its prompt.
+ // Either launch starts with remote control on under remoteControlName when it is non-empty.
+-func (c *orchCLI) launchOrch(st orchengine.State, note, remoteControlName string) (started startedSession, source, abandoned string, err error) {
++func (c *orchCLI) launchOrch(st orchengine.State, note, remoteControlName string, roleChanged bool) (started startedSession, source, abandoned string, err error) {
+ 	if st.SessionID != "" {
+-		started, err := c.resumeOrch(st.SessionID, st.RunDir, remoteControlName)
++		// A handoff request precedes /clear, so the role is still in the context then; a phase after /clear may have lost it.
++		inCycle := st.Phase == orchengine.PhaseClearing || st.Phase == orchengine.PhaseResuming || st.Phase == orchengine.PhaseCompacting
++		started, err := c.resumeOrch(st.SessionID, st.RunDir, remoteControlName, roleChanged || inCycle)
+ 		if err == nil {
+ 			return started, orchengine.SourceResume, "", nil
+ 		}
+@@ -938,20 +947,22 @@ func (c *orchCLI) launchOrch(st orchengine.State, note, remoteControlName string
+ 	return started, source, abandoned, err
+ }
+ 
+-// resumeOrch resumes the orch session sessionID with the reload pointer.
++// resumeOrch resumes the orch session sessionID with the restart pointer and no skill-load turn.
++// The resumed session still holds the role and skills it read before.
++// reread makes the pointer ask the session to read the role again.
+ // runDir is the run directory of the launch that ran the session, empty when unknown;
+ // the resume stays on the account its record names.
+ // Remote control is on under remoteControlName when it is non-empty.
+ // A resume refused for a live holder ends that holder when it is this worktree's registered orch.
+ // It then resumes once more.
+ // Any other holder refuses, naming its pid.
+-func (c *orchCLI) resumeOrch(sessionID, runDir, remoteControlName string) (startedSession, error) {
+-	reload, err := orchengine.RenderReloadPrompt(c.stencilsDir, c.paths.RolePath)
++func (c *orchCLI) resumeOrch(sessionID, runDir, remoteControlName string, reread bool) (startedSession, error) {
++	restart, err := orchengine.RenderRestartPrompt(c.stencilsDir, c.paths.RolePath, reread)
+ 	if err != nil {
+ 		return startedSession{}, err
+ 	}
+-	spec := c.orchSpec(orchengine.WithLaunchFacts(c.paths, reload), time.Now(), remoteControlName)
+-	spec.ResumeSessionID, spec.ResumeRunDir = sessionID, runDir
++	spec := c.orchSpec(orchengine.WithLaunchFacts(c.paths, restart), time.Now(), remoteControlName)
++	spec.ResumeSessionID, spec.ResumeRunDir, spec.SkipSkillLoadTurn = sessionID, runDir, true
+ 	started, err := c.starter.StartSession(spec)
+ 	var held *shuttleengine.SessionHeldError
+ 	if !errors.As(err, &held) {
+diff --git a/internal/orchcli/start_test.go b/internal/orchcli/start_test.go
+index 76b618ddd..ebf9a6dd9 100644
+--- a/internal/orchcli/start_test.go
++++ b/internal/orchcli/start_test.go
+@@ -1533,6 +1533,11 @@ func TestStart_ResumesTheRecordedSession(t *testing.T) {
+ 		autonomous bool
+ 		// carried is the count of operator instructions the starter reports a launch carried over.
+ 		carried int
++		// roleCurrent renders the role files and records the session as launched after them,
++		// so no role file is newer than the launch.
++		roleCurrent bool
++		// phase is the phase the seeded state holds; empty seeds idle.
++		phase orchengine.Phase
+ 		// wantWarning is the warning the start adds beside the starter's own.
+ 		wantWarning string
+ 
+@@ -1545,17 +1550,21 @@ func TestStart_ResumesTheRecordedSession(t *testing.T) {
+ 		wantSessionID string
+ 	}{
+ 		{
+-			name: "a recorded id is resumed with the reload pointer", strands: corpse, recorded: recordedTestSessionID,
++			name: "a recorded id is resumed with the restart pointer, naming no unchanged role", strands: corpse, recorded: recordedTestSessionID, roleCurrent: true,
+ 			wantStarts: 1, wantResumeID: recordedTestSessionID, wantSource: orchengine.SourceResume, wantSaved: recordedTestSessionID, wantSessionID: recordedTestSessionID,
+ 		},
+ 		{
+-			name: "no strand listed resumes the recorded id too", recorded: recordedTestSessionID,
++			name: "no strand listed resumes the recorded id too, naming the role its render changed", recorded: recordedTestSessionID,
+ 			wantStarts: 1, wantResumeID: recordedTestSessionID, wantSource: orchengine.SourceResume, wantSaved: recordedTestSessionID, wantSessionID: recordedTestSessionID,
+ 		},
+ 		{
+ 			name: "a starter warning reaches the report", warning: "registry unreadable", recorded: recordedTestSessionID,
+ 			wantStarts: 1, wantResumeID: recordedTestSessionID, wantSource: orchengine.SourceResume, wantSaved: recordedTestSessionID, wantSessionID: recordedTestSessionID,
+ 		},
++		{
++			name: "a recorded id left partway through a clear cycle is resumed with the restart pointer naming the role", strands: corpse, recorded: recordedTestSessionID, roleCurrent: true, phase: orchengine.PhaseResuming,
++			wantStarts: 1, wantResumeID: recordedTestSessionID, wantSource: orchengine.SourceResume, wantSaved: recordedTestSessionID, wantSessionID: recordedTestSessionID,
++		},
+ 		{
+ 			name:    "a stop leaves the id and the next start resumes it",
+ 			strands: []reedengine.StrandStatus{{GUID: "g1", Name: "orch", Live: true}}, recorded: recordedTestSessionID, seedStrand: "g1", stopFirst: true,
+@@ -1570,7 +1579,7 @@ func TestStart_ResumesTheRecordedSession(t *testing.T) {
+ 			wantStarts: 2, wantResumeID: "old-id", wantSource: orchengine.SourceFresh, wantSaved: "minted-id", wantAbandoned: "old-id", wantWarning: freshLaunchNote("old-id", 0),
+ 		},
+ 		{
+-			name: "presence slack: a recorded id is resumed with the reload pointer and the presence line", strands: corpse, recorded: recordedTestSessionID, presence: true,
++			name: "presence slack: a recorded id is resumed with the restart pointer and the presence line", strands: corpse, recorded: recordedTestSessionID, presence: true,
+ 			wantStarts: 1, wantResumeID: recordedTestSessionID, wantSource: orchengine.SourceResume, wantSaved: recordedTestSessionID, wantSessionID: recordedTestSessionID,
+ 		},
+ 		{
+@@ -1578,7 +1587,7 @@ func TestStart_ResumesTheRecordedSession(t *testing.T) {
+ 			wantStarts: 1, wantSource: orchengine.SourceLastHandoff, wantSaved: "minted-id",
+ 		},
+ 		{
+-			name: "autonomy halts: a recorded id is resumed with the reload pointer and the halts line", strands: corpse, recorded: recordedTestSessionID, autonomous: true,
++			name: "autonomy halts: a recorded id is resumed with the restart pointer and the halts line", strands: corpse, recorded: recordedTestSessionID, autonomous: true,
+ 			wantStarts: 1, wantResumeID: recordedTestSessionID, wantSource: orchengine.SourceResume, wantSaved: recordedTestSessionID, wantSessionID: recordedTestSessionID,
+ 		},
+ 		{
+@@ -1623,6 +1632,15 @@ func TestStart_ResumesTheRecordedSession(t *testing.T) {
+ 					t.Fatal(err)
+ 				}
+ 			}
++			if c.phase != "" {
++				seed.Phase = c.phase
++			}
++			if c.roleCurrent {
++				if err := orchengine.RenderRoleFile(h.cli.paths.RolePath); err != nil {
++					t.Fatal(err)
++				}
++				seed.LaunchedAt = time.Now()
++			}
+ 			saveSeedState(t, h, seed)
+ 			if c.stopping {
+ 				l, err := lock.AcquireWriteLock(h.cli.paths.WatchLockPath)
+@@ -1668,13 +1686,17 @@ func TestStart_ResumesTheRecordedSession(t *testing.T) {
+ 			launched := h.starter.specs[len(h.starter.specs)-1]
+ 			switch c.wantSource {
+ 			case orchengine.SourceResume:
+-				reload, err := orchengine.RenderReloadPrompt(h.cli.stencilsDir, h.cli.paths.RolePath)
++				wantReread := !c.roleCurrent || c.phase != ""
++				restart, err := orchengine.RenderRestartPrompt(h.cli.stencilsDir, h.cli.paths.RolePath, wantReread)
+ 				if err != nil {
+ 					t.Fatal(err)
+ 				}
+-				wantPrompt := orchengine.WithPresence(h.cli.paths, reload)
+-				if !strings.HasPrefix(launched.Prompt, wantPrompt) || (c.presence && wantPrompt == reload) {
+-					t.Errorf("prompt = %q; want the reload pointer %q, with the presence line when presence is slack", launched.Prompt, wantPrompt)
++				wantPrompt := orchengine.WithPresence(h.cli.paths, restart)
++				if !strings.HasPrefix(launched.Prompt, wantPrompt) || (c.presence && wantPrompt == restart) || !launched.SkipSkillLoadTurn {
++					t.Errorf("resume spec = %+v; want the restart pointer %q, with the presence line when presence is slack, and no skill-load turn", launched, wantPrompt)
++				}
++				if names := strings.Contains(launched.Prompt, h.cli.paths.RolePath); names != wantReread {
++					t.Errorf("prompt = %q names the role file %v; want it named only when a role file is newer than the launch or the phase is inside a cycle", launched.Prompt, names)
+ 				}
+ 			case orchengine.SourceLastHandoff:
+ 				resume, err := orchengine.RenderResumePrompt(h.cli.stencilsDir, h.cli.paths.RolePath, seed.LastHandoff)
+@@ -1682,16 +1704,16 @@ func TestStart_ResumesTheRecordedSession(t *testing.T) {
+ 					t.Fatal(err)
+ 				}
+ 				wantPrompt := orchengine.WithPresence(h.cli.paths, resume)
+-				if !strings.HasPrefix(launched.Prompt, wantPrompt) || (c.presence && wantPrompt == resume) || launched.ResumeSessionID != "" {
+-					t.Errorf("fresh spec = %+v; want the note %s named by %q, with the presence line when presence is slack, and no resume id", launched, seed.LastHandoff, wantPrompt)
++				if !strings.HasPrefix(launched.Prompt, wantPrompt) || (c.presence && wantPrompt == resume) || launched.ResumeSessionID != "" || launched.SkipSkillLoadTurn {
++					t.Errorf("fresh spec = %+v; want the note %s named by %q, with the presence line when presence is slack, no resume id and a skill-load turn", launched, seed.LastHandoff, wantPrompt)
+ 				}
+ 			case orchengine.SourceFresh:
+ 				wantPrompt, err := orchengine.RenderStartPrompt(h.cli.stencilsDir, h.cli.paths.RolePath)
+ 				if err != nil {
+ 					t.Fatal(err)
+ 				}
+-				if !strings.HasPrefix(launched.Prompt, wantPrompt) || launched.ResumeSessionID != "" {
+-					t.Errorf("fresh spec = %+v; want the start stencil %q and no resume id", launched, wantPrompt)
++				if !strings.HasPrefix(launched.Prompt, wantPrompt) || launched.ResumeSessionID != "" || launched.SkipSkillLoadTurn {
++					t.Errorf("fresh spec = %+v; want the start stencil %q, no resume id and a skill-load turn", launched, wantPrompt)
+ 				}
+ 			}
+ 			// The literal fragments of the autonomy line the pointer ends with, one per value.
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index a27b6851d..2d0becd9b 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -30,12 +30,14 @@
+ //
+ // # Start prompt order
+ //
+-// A start resumes the session State.SessionID records, with the reload pointer.
++// A start resumes the session State.SessionID records, with the restart pointer and no skill-load turn.
++// The resumed session still holds the role and skills it read, so the pointer only says it was resumed;
++// it names the role file only when the start's render changed a role file.
+ // Only a launch with no session recorded, or whose resume failed to start, picks a fresh prompt (ChooseStartPrompt):
+ // the resume stencil pointed at State.LastHandoff when that file exists, else the start stencil.
+ // A PendingHandoff is never chosen, since an aborted cycle may have left it partial.
+ //
+-// Every launch prompt is a one-line pointer to the orch role file, which RenderRoleFile renders to Paths.RolePath.
++// Every fresh launch prompt is a one-line pointer to the orch role file, which RenderRoleFile renders to Paths.RolePath.
+ // The role is one fixed text built into the binary (`contracts/orchrole`); no board copy exists, so no hub can edit it.
+ // AutonomyTable renders the settlement table's action rows through `stopclass.RenderActions`.
+ // Each config key is named in full by its engine's key-name helper.
+@@ -263,7 +265,7 @@
+ //
+ // # Continuing after a reboot
+ //
+-// After a reboot, a `lym orch stop` or a dead strand, a start resumes State.SessionID's session with the reload pointer.
++// After a reboot, a `lym orch stop` or a dead strand, a start resumes State.SessionID's session with the restart pointer.
+ // A start records the id of every launch and the watcher keeps it current across `/clear`.
+ // A start also records the run directory of every launch, State.RunDir, and the resume names it,
+ // so the resumed session stays on the account that directory records.
+diff --git a/internal/orchengine/prompt.go b/internal/orchengine/prompt.go
+index cd20601e9..c6968fe63 100644
+--- a/internal/orchengine/prompt.go
++++ b/internal/orchengine/prompt.go
+@@ -85,6 +85,7 @@ const (
+ 	softHandoffStencilName = "orch-template-handoff-soft"
+ 	compactStencilName     = "orch-template-compact"
+ 	reloadStencilName      = "orch-template-reload"
++	restartStencilName     = "orch-template-restart"
+ 	usageLimitWakeStencil  = "orch-template-usage-limit-wake"
+ 	exitRelaunchStencil    = "orch-template-exit-relaunch"
+ )
+@@ -105,17 +106,42 @@ const decisionNoteTitleMarker = "decision_note_title"
+ // The autonomy file's one marker is filled with AutonomyTable; every other on-demand file renders with no values.
+ // The on-demand files are written first, so a role a session reads never names a file not yet there.
+ // Each write is a temporary file and a rename, so a reader never sees a partial file when two renders overlap.
++// A file that already holds its text is left untouched, so a file's modification time moves only when its text changes.
+ func RenderRoleFile(path string) error {
+ 	for name, text := range orchrole.OnDemand {
+ 		var values map[string]string
+ 		if name == autonomyRoleFile {
+ 			values = map[string]string{autonomyTableMarker: AutonomyTable()}
+ 		}
+-		if err := writeFilled(name, text, filepath.Join(filepath.Dir(path), name), values); err != nil {
++		if _, err := writeFilled(name, text, filepath.Join(filepath.Dir(path), name), values); err != nil {
+ 			return err
+ 		}
+ 	}
+-	return writeFilled(roleName, orchrole.Role, path, map[string]string{decisionNoteTitleMarker: DecisionNoteTitle("<slug>")})
++	_, err := writeFilled(roleName, orchrole.Role, path, map[string]string{decisionNoteTitleMarker: DecisionNoteTitle("<slug>")})
++	return err
++}
++
++// RoleFilesChangedSince reports whether the role at path or any on-demand file beside it was modified after since.
++// A zero since reports true, since no launch is known to have read the files.
++// It answers for a session launched at since, which read the files as they stood then.
++func RoleFilesChangedSince(path string, since time.Time) (bool, error) {
++	if since.IsZero() {
++		return true, nil
++	}
++	files := []string{path}
++	for name := range orchrole.OnDemand {
++		files = append(files, filepath.Join(filepath.Dir(path), name))
++	}
++	for _, file := range files {
++		info, err := os.Stat(file)
++		if err != nil {
++			return false, fmt.Errorf("orch: stat %s: %w", file, err)
++		}
++		if info.ModTime().After(since) {
++			return true, nil
++		}
++	}
++	return false, nil
+ }
+ 
+ // DecisionNoteTitle returns the title prefix a decision note for the held task slug starts with: "Decision for <slug>:".
+@@ -166,6 +192,26 @@ func RenderReloadPrompt(stencilsDir, rolePath string) (string, error) {
+ 	return render(stencilsDir, reloadStencilName, map[string]string{"role_path": rolePath}, true)
+ }
+ 
++// restartRoleRereadMarker is the restart pointer's marker that is set when the session must read the role again.
++const restartRoleRereadMarker = "role_reread"
++
++// RenderRestartPrompt renders the one-line pointer typed into an orch session resumed after a restart.
++// The resumed session keeps its context, so the pointer asks for no reread of the role;
++// with reread set it names rolePath and asks the session to read the role again.
++// Reread is for a role changed after the session's launch, or one the session may no longer hold.
++func RenderRestartPrompt(stencilsDir, rolePath string, reread bool) (string, error) {
++	template, err := stencilstore.Read(stencilsDir, restartStencilName)
++	if err != nil {
++		return "", fmt.Errorf("orch: read %s: %w", restartStencilName, err)
++	}
++	marker := ""
++	if reread {
++		marker = "true"
++	}
++	values := map[string]string{"role_path": rolePath, restartRoleRereadMarker: marker}
++	return fill(restartStencilName, template, values, []string{restartRoleRereadMarker}, true)
++}
++
+ // RenderUsageLimitWake renders the one-line wake line typed once a usage limit that stopped the orch should have reset.
+ // A zero resetsAt renders that the reset time could not be read; any other renders it in its own zone.
+ func RenderUsageLimitWake(stencilsDir string, resetsAt time.Time) (string, error) {
+@@ -198,22 +244,27 @@ func renderFile(stencilsDir, name, path string, values map[string]string) error
+ 	if err != nil {
+ 		return fmt.Errorf("orch: read %s: %w", name, err)
+ 	}
+-	return writeFilled(name, template, path, values)
++	_, err = writeFilled(name, template, path, values)
++	return err
+ }
+ 
+ // writeFilled fills template, named name in errors, with values and writes it to path, creating the directory.
+-func writeFilled(name string, template []byte, path string, values map[string]string) error {
++// A file that already holds the filled text is left as it is, and written reports whether the file was written.
++func writeFilled(name string, template []byte, path string, values map[string]string) (written bool, err error) {
+ 	out, err := fill(name, template, values, nil, false)
+ 	if err != nil {
+-		return err
++		return false, err
++	}
++	if current, err := os.ReadFile(path); err == nil && string(current) == out {
++		return false, nil
+ 	}
+ 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+-		return fmt.Errorf("orch: create dir for %s: %w", name, err)
++		return false, fmt.Errorf("orch: create dir for %s: %w", name, err)
+ 	}
+ 	if err := fsx.AtomicWriteBytes(path, []byte(out)); err != nil {
+-		return fmt.Errorf("orch: write %s: %w", name, err)
++		return false, fmt.Errorf("orch: write %s: %w", name, err)
+ 	}
+-	return nil
++	return true, nil
+ }
+ 
+ // render reads and fills one stencil.
+diff --git a/internal/orchengine/prompt_test.go b/internal/orchengine/prompt_test.go
+index 96d01b59b..cc165960c 100644
+--- a/internal/orchengine/prompt_test.go
++++ b/internal/orchengine/prompt_test.go
+@@ -158,6 +158,8 @@ func TestRenderPointers_OneLineNamingTheirPaths(t *testing.T) {
+ 		{"start", func() (string, error) { return RenderStartPrompt(dir, testRolePath) }, []string{testRolePath}},
+ 		{"resume", func() (string, error) { return RenderResumePrompt(dir, testRolePath, "/tmp/h/one.md") }, []string{testRolePath, "/tmp/h/one.md"}},
+ 		{"reload", func() (string, error) { return RenderReloadPrompt(dir, testRolePath) }, []string{testRolePath}},
++		{"restart asking for a role reread", func() (string, error) { return RenderRestartPrompt(dir, testRolePath, true) }, []string{testRolePath}},
++		{"restart", func() (string, error) { return RenderRestartPrompt(dir, testRolePath, false) }, nil},
+ 		{"compact focus", func() (string, error) { return RenderCompactFocus(dir) }, nil},
+ 		{"usage-limit wake", func() (string, error) {
+ 			return RenderUsageLimitWake(dir, time.Date(2026, 10, 28, 14, 0, 0, 0, time.FixedZone("CET", 3600)))
+@@ -196,6 +198,7 @@ func TestRenderPointers_MultiLineOverrideFails(t *testing.T) {
+ 		{startStencilName, func(dir string) (string, error) { return RenderStartPrompt(dir, testRolePath) }},
+ 		{resumeStencilName, func(dir string) (string, error) { return RenderResumePrompt(dir, testRolePath, "/tmp/h/one.md") }},
+ 		{reloadStencilName, func(dir string) (string, error) { return RenderReloadPrompt(dir, testRolePath) }},
++		{restartStencilName, func(dir string) (string, error) { return RenderRestartPrompt(dir, testRolePath, true) }},
+ 		{usageLimitWakeStencil, func(dir string) (string, error) { return RenderUsageLimitWake(dir, time.Time{}) }},
+ 		{exitRelaunchStencil, func(dir string) (string, error) { return RenderExitRelaunchNote(dir, "") }},
+ 	}
