@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:57:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:58:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-rootmode-uidmap-refused
+
+- 12-05 14:58 board-write by ly:orch: changed T2 farm-rootmode-uidmap-refused: handle B2 → T2, kind note → task, status none → draft
+- 12-05 14:57 board-write by ly:orch: changed B2 farm-rootmode-uidmap-refused: body
 
 ## gate-test-refuses-without-tier0
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: released, status draft → none
 - 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: profile none → light
 - 12-05 13:52 board-write by ly:orch: changed T24 gate-test-refuses-without-tier0: depends_on, handle B9 → T24, kind note → task, status none → draft
-
-## B2 farm-rootmode-uidmap-refused
-
-- 12-05 14:57 board-write by ly:orch: changed B2 farm-rootmode-uidmap-refused: body
 
 ## farm-build-store-timing
 
