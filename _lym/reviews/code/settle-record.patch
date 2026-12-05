@@ -1,0 +1,291 @@
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index e09cd4670..8b1481c76 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -296,7 +296,11 @@ producers:
+     entry_gate: budget.Code-Review
+     on_done: PR-Review
+     config:
++      # The clean gate goes first, so a session that changed a file of the worktree undoes the change
++      # before its session ends: Finalize refuses an uncommitted path, and no later row may commit or drop it.
+       gates:
++        - name: clean
++          attempts: 3
+         - name: description
+           attempts: 3
+ 
+diff --git a/contracts/recipes/hardener-recipe.yaml b/contracts/recipes/hardener-recipe.yaml
+index 3c5e9d092..aba406b65 100644
+--- a/contracts/recipes/hardener-recipe.yaml
++++ b/contracts/recipes/hardener-recipe.yaml
+@@ -165,7 +165,11 @@ producers:
+     engine: Describe
+     on_done: PR-Review
+     config:
++      # The clean gate goes first, so a session that changed a file of the worktree undoes the change
++      # before its session ends: Finalize refuses an uncommitted path, and no later row may commit or drop it.
+       gates:
++        - name: clean
++          attempts: 3
+         - name: description
+           attempts: 3
+ 
+diff --git a/contracts/recipes/jacquard-recipe.yaml b/contracts/recipes/jacquard-recipe.yaml
+index c4986c267..0b668451a 100644
+--- a/contracts/recipes/jacquard-recipe.yaml
++++ b/contracts/recipes/jacquard-recipe.yaml
+@@ -563,7 +563,11 @@ producers:
+       # gates holds this row's handoff until the artifact is mechanically valid: each entry names a
+       # validator and re-prompts the live session up to its attempts times, so a failure never
+       # reaches the row below.
++      # The clean gate goes first, so a session that changed a file of the worktree undoes the change
++      # before its session ends: Finalize refuses an uncommitted path, and no later row may commit or drop it.
+       gates:
++        - name: clean
++          attempts: 3
+         - name: description
+           attempts: 3
+ 
+diff --git a/contracts/recipes/sampler-recipe.yaml b/contracts/recipes/sampler-recipe.yaml
+index 79be5ecb5..60de1ed4f 100644
+--- a/contracts/recipes/sampler-recipe.yaml
++++ b/contracts/recipes/sampler-recipe.yaml
+@@ -250,7 +250,11 @@ producers:
+     engine: Describe
+     on_done: PR-Review
+     config:
++      # The clean gate goes first, so a session that changed a file of the worktree undoes the change
++      # before its session ends: Finalize refuses an uncommitted path, and no later row may commit or drop it.
+       gates:
++        - name: clean
++          attempts: 3
+         - name: description
+           attempts: 3
+ 
+diff --git a/contracts/stencils/landing/landing-template-describe.md b/contracts/stencils/landing/landing-template-describe.md
+index 1e7df212e..38a6000d7 100644
+--- a/contracts/stencils/landing/landing-template-describe.md
++++ b/contracts/stencils/landing/landing-template-describe.md
+@@ -82,5 +82,8 @@ When its end marker reads anything other than `done`, or its report approves, yo
+ 
+ - Write no `Co-Authored-By` line and no credit lines — the landing step appends the configured credit block itself.
+ - Never commit, and never run any git command that changes the repository.
++- Change no file but the description, even a code comment the diff shows to be wrong: name such a defect in the description instead.
++  When lym holds your turn end over uncommitted or untracked paths of the worktree, you changed them:
++  put each changed file back as the task branch holds it with your edit tool, delete each file you created, and end your turn again.
+ - Before ending your turn, run `lym loom validate-description` and fix every finding it reports.
+   A clean `validate-description` run is the last thing you do in this session.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index b624f0339..fa3895b8b 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -205,7 +205,9 @@
+ // DescribeTable builds the Describe session: the lead writes the change description and an assistant reviews it.
+ // The reviewer checks the text for the tooling's terms and for missing deliverables.
+ // It also checks for claims the diff does not bear out.
+-// The table's gate runs behind the row's own description gate.
++// The table's gate runs behind the row's own gates: the clean gate, then the description gate.
++// The clean gate holds a lead that changed a file of the worktree until it undoes the change.
++// Finalize refuses an uncommitted path, and no later row may commit or drop it.
+ // Its first call releases the reviewer, which waits for it before it reads the description.
+ // It holds the lead's turn end until the reviewer's end marker exists or the review's time runs out.
+ // It then hands the lead a review with findings once.
+diff --git a/internal/loomrecipe/darnrecipe_test.go b/internal/loomrecipe/darnrecipe_test.go
+index 2dc0d16b4..025b9306f 100644
+--- a/internal/loomrecipe/darnrecipe_test.go
++++ b/internal/loomrecipe/darnrecipe_test.go
+@@ -307,7 +307,7 @@ func TestDarnVerifyBudget(t *testing.T) {
+ 		want := map[string]map[any]any{
+ 			loomshed.NameDarnWrite:     {"clean": 3, "verify": 7, "red-first": 3, "drift": 3, "description": 3},
+ 			loomshed.NameCodeBurlerFix: {"clean": 3, "verify": 7},
+-			loomshed.NameDescribe:      {"description": 3},
++			loomshed.NameDescribe:      {"clean": 3, "description": 3},
+ 		}
+ 		for _, row := range recipe.Producers {
+ 			gates, _ := row.Config["gates"].([]any)
+@@ -338,7 +338,7 @@ func TestDarnVerifyBudget(t *testing.T) {
+ 		}
+ 		want := map[string]map[any]any{
+ 			loomshed.NameCodeBurlerFix: {"clean": 3, "verify": 7},
+-			loomshed.NameDescribe:      {"description": 3},
++			loomshed.NameDescribe:      {"clean": 3, "description": 3},
+ 		}
+ 		for _, row := range recipe.Producers {
+ 			gates, _ := row.Config["gates"].([]any)
+@@ -373,6 +373,33 @@ func TestDarnVerifyBudget(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("every recipe's Describe row runs the clean gate before the description gate", func(t *testing.T) {
++		describeRows := 0
++		for _, name := range shedrun.RecipeNames() {
++			recipe, err := parseEmbeddedRecipe(name)
++			if err != nil {
++				t.Fatalf("parseEmbeddedRecipe(%q) error = %v; want nil", name, err)
++			}
++			for _, row := range recipe.Producers {
++				if row.Engine != "Describe" {
++					continue
++				}
++				describeRows++
++				gates, _ := row.Config["gates"].([]any)
++				var names []any
++				for _, g := range gates {
++					names = append(names, g.(map[string]any)["name"])
++				}
++				if want := []any{"clean", "description"}; !reflect.DeepEqual(names, want) {
++					t.Errorf("%s recipe %s gate names = %v; want %v", name, row.Name, names, want)
++				}
++			}
++		}
++		if describeRows == 0 {
++			t.Error("no recipe has a Describe row; want at least one")
++		}
++	})
++
+ 	t.Run("a missing row or gate entry is an error", func(t *testing.T) {
+ 		recipe, err := shedbuild.Parse(recipes.DarnRecipe)
+ 		if err != nil {
+diff --git a/internal/loomrecipe/escalation_test.go b/internal/loomrecipe/escalation_test.go
+index 2b009aebc..84ae3c3a6 100644
+--- a/internal/loomrecipe/escalation_test.go
++++ b/internal/loomrecipe/escalation_test.go
+@@ -325,7 +325,8 @@ func TestEscalation_PerchBudgetOneWithAutoAccept(t *testing.T) {
+ 			setRowProducer(t, shed, loomshed.NamePreflight, fakeAlwaysDoneProducer{})
+ 			for i := range shed.Producers {
+ 				switch shed.Producers[i].Name {
+-				case loomshed.NameParentAlign:
++				case loomshed.NameParentAlign, loomshed.NameDescribe:
++					// Describe's clean gate reads git status in the fixture root, which holds the run's own untracked files.
+ 					shed.Producers[i].Producer = fakeAlwaysDoneProducer{}
+ 				case loomshed.NamePRReview:
+ 					shed.Producers[i].Producer = &haltingProducer{}
+diff --git a/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml b/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml
+index cac2b4501..d646144f4 100644
+--- a/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml
++++ b/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml
+@@ -624,7 +624,11 @@ producers:
+       # gates holds this row's handoff until the artifact is mechanically valid: each entry names a
+       # validator and re-prompts the live session up to its attempts times, so a failure never
+       # reaches the row below.
++      # The clean gate goes first, so a session that changed a file of the worktree undoes the change
++      # before its session ends: Finalize refuses an uncommitted path, and no later row may commit or drop it.
+       gates:
++        - name: clean
++          attempts: 3
+         - name: description
+           attempts: 3
+ 
+diff --git a/internal/loomshed/cleangate.go b/internal/loomshed/cleangate.go
+index c21c8eadf..168e2eca7 100644
+--- a/internal/loomshed/cleangate.go
++++ b/internal/loomshed/cleangate.go
+@@ -5,6 +5,7 @@ package loomshed
+ 
+ import (
+ 	"fmt"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+@@ -28,3 +29,24 @@ func NewCleanGate(worktreeRoot string) shuttleengine.Gate {
+ 		return shuttleengine.GateResult{Findings: verifytree.UncommittedFindings(dirty)}, nil
+ 	}
+ }
++
++// NewUndoCleanGate returns a must-pass shuttleengine.Gate that fails on the same paths as NewCleanGate.
++// It serves a session that must never commit, such as the Describe lead, whose edit would land after code review.
++// The findings name every path.
++// They ask the session to put each changed file back as the task branch holds it.
++// They also ask it to delete each file it created, and never to commit.
++func NewUndoCleanGate(worktreeRoot string) shuttleengine.Gate {
++	clean := NewCleanGate(worktreeRoot)
++	return func() (shuttleengine.GateResult, error) {
++		result, err := clean()
++		if err != nil || result.Passed {
++			return result, err
++		}
++		dirty, err := verifytree.DirtyPaths(worktreeRoot)
++		if err != nil {
++			return shuttleengine.GateResult{}, fmt.Errorf("loomshed: undo clean gate: %w", err)
++		}
++		result.Findings = fmt.Sprintf("Your turn ended with uncommitted or untracked paths in the worktree: %s.\nNever commit: put each changed file back as the task branch holds it, delete each file you created, and end your turn again.", strings.Join(dirty, ", "))
++		return result, nil
++	}
++}
+diff --git a/internal/loomshed/cleangate_integration_test.go b/internal/loomshed/cleangate_integration_test.go
+index 6c86cb4ea..097cc6973 100644
+--- a/internal/loomshed/cleangate_integration_test.go
++++ b/internal/loomshed/cleangate_integration_test.go
+@@ -74,6 +74,34 @@ func TestCleanGate(t *testing.T) {
+ 	}
+ }
+ 
++func TestUndoCleanGate(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	worktree := t.TempDir()
++	gitkit.Git(t, worktree, "init", "-b", "main")
++	gitkit.Git(t, worktree, "config", "user.email", "test@test.com")
++	gitkit.Git(t, worktree, "config", "user.name", "Test")
++	gitkit.CommitFile(t, worktree, "a.txt", "a\n", "init")
++	writeTestFile(t, filepath.Join(worktree, "a.txt"), "changed\n")
++
++	got, err := NewUndoCleanGate(worktree)()
++	if err != nil {
++		t.Fatalf("NewUndoCleanGate()() error = %v; want nil", err)
++	}
++	if got.Passed {
++		t.Errorf("NewUndoCleanGate()() Passed = true; want false")
++	}
++	for _, want := range []string{"a.txt", "Never commit", "put each changed file back"} {
++		if !strings.Contains(got.Findings, want) {
++			t.Errorf("NewUndoCleanGate()() Findings = %q; want it to contain %q", got.Findings, want)
++		}
++	}
++	if strings.Contains(got.Findings, "Commit each one") {
++		t.Errorf("NewUndoCleanGate()() Findings = %q; want no instruction to commit", got.Findings)
++	}
++}
++
+ // writeTestFile writes content at path, creating its directory.
+ func writeTestFile(t *testing.T, path, content string) {
+ 	t.Helper()
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index eac2ac6dd..d4131ffd6 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -51,6 +51,7 @@
+ // The clean gate (NewCleanGate) fails while the worktree holds any uncommitted path, untracked and not ignored included.
+ // It asks the session to commit what belongs to its change and delete the rest.
+ // The run is not halted at a later row.
++// NewUndoCleanGate fails on the same paths for a session that must never commit, and asks it to undo each change instead.
+ //
+ // The verify gate (NewVerifyGate) is told its verify command by the recipe's wiring and never parses the plan itself.
+ // The command is the row's own `lym gate test --wait --gate <key>` call,
+diff --git a/internal/shedrecipe/entries_describe.go b/internal/shedrecipe/entries_describe.go
+index b837288f5..e4a1f39fc 100644
+--- a/internal/shedrecipe/entries_describe.go
++++ b/internal/shedrecipe/entries_describe.go
+@@ -29,12 +29,20 @@ import (
+ // The Shed Recipe Registry Invariant bars this package from deriving that geometry.
+ // The resolved gate is put ahead of the gate entries each table the source returns carries,
+ // so the row's "gates" key guards the lead before the table's own entries are consulted.
++// A "clean" entry of the key runs loomshed.NewUndoCleanGate, since the lead never commits.
+ // A fresh spawn first resets what an earlier session recorded about its review.
+ func describeEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer, error) {
+ 	gate, err := resolveGateSpec("Describe", cfg, env)
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	// The Describe lead never commits, so its clean entry tells it to undo a stray edit instead.
++	gate = slices.Clone(gate)
++	for i := range gate {
++		if gate[i].Name == "clean" {
++			gate[i].Gate = loomshed.NewUndoCleanGate(env.WorktreeRoot)
++		}
++	}
+ 	if err := configRejectUnknown(cfg, "gates"); err != nil {
+ 		return nil, err
+ 	}
