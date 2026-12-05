@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 10:11 UTC; every age below is as of then.
+Rendered 2026-12-05 10:12 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -48,18 +48,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Owner `neve`
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Dobby trims the Go build cache by itself** | [`gocache-trim-auto`](design-gocache-trim-auto.md) | darn · light | Darn-Write | neve | `B [2]` | 5m<br>5m | dobby, cleanup |
 | T2 | **An interrupted compact leaves the orch watcher stuck in compacting** | [`orch-compact-interrupt-stuck`](design-orch-compact-interrupt-stuck.md) | darn · light | starting · Worktree-Create | neve |  | 3m<br>3m | orch |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Card gate runs tier0 only and passes over a broken integration test** | [`card-gate-tier0-only`](design-card-gate-tier0-only.md) | darn · light |  | 1 |  | 5m<br>5m | webster, gate, loom |
+| T3 | **Card gate runs tier0 only and passes over a broken integration test** | [`card-gate-tier0-only`](design-card-gate-tier0-only.md) | darn · light | starting · Worktree-Create | neve |  | 5m<br>5m | webster, gate, loom |
 
 ### Research (2)
 
