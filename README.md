@@ -115,7 +115,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **The farm skips the dotnet packages test when dotnet errors on its shared-memory folder**<br>• dotnet nuget locals fails with ENOENT on the farm, and the test skips instead of failing | [`farm-dotnet-shm-skip`](design-farm-dotnet-shm-skip.md) | darn · light | T15 |  |  | 36m<br>36m | farm, dotnet |
-| T7 | **A lost restart line can drop an orch role change**<br>• the reread notice lives only in file times against LaunchedAt; keep it owed until handed | [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md) | darn · light | T1 |  |  | 36m<br>35m | orch |
+| T7 | **A lost restart line can drop an orch role change**<br>• the reread notice lives only in file times against LaunchedAt; keep it owed until handed | [`orch-restart-reread-owed`](design-orch-restart-reread-owed.md) | darn · light | T1 |  |  | 36m<br>36m | orch |
 
 ### Research (2)
 
@@ -128,6 +128,6 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) |  | 46m<br>46m | shed, loom, config, heddle, docs |
+| E1 |  | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) |  | 47m<br>47m | shed, loom, config, heddle, docs |
 | E3 |  | **langtable.ToolchainKinds is reached by no main package**<br>• Upkeep dead-code check: remove ToolchainKinds or give it a production caller | [`langtable-toolchainkinds-dead`](design-langtable-toolchainkinds-dead.md) |  | 0m<br>0m | farm |
 | E4 |  | **langtable.DependencyKinds is reached by no main package**<br>• Upkeep dead-code check: remove DependencyKinds or give it a production caller | [`langtable-dependencykinds-dead`](design-langtable-dependencykinds-dead.md) |  | 0m<br>0m | farm |
