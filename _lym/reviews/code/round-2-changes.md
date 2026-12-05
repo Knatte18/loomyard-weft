@@ -1,0 +1,14 @@
+cmd/lym/gitrepoboundary_test.go
+contracts/specs/shed-recipe-spec.md
+internal/gitrepo/treereads.go
+internal/heddleengine/store_test.go
+internal/loomcli/stripnotebooks.go
+internal/loomshed/verifygate.go
+internal/notebooklint/changed.go
+internal/notebooklint/changed_integration_test.go
+internal/notebooklint/doc.go
+internal/notebooklint/notebook.go
+internal/notebooklint/notebook_test.go
+internal/shedrecipe/entries_gate.go
+internal/shedrecipe/recipe.go
+pattern/PATTERN-gate-slot.md
