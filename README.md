@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 11:22 UTC; every age below is as of then.
+Rendered 2026-12-05 11:23 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -40,7 +40,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) | darn · light | T5 |  |  | 49m<br>8m | slack, creel, orch, dobby |
+| T8 | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) | darn · light | T5 |  |  | 49m<br>9m | slack, creel, orch, dobby |
 | T16 | **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T2 |  |  | 8d<br>1h | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
 
 ### Enhancements (1)
@@ -58,9 +58,9 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Farm: budget re-runs without a lease, and slot changes on a running server** | [`budget-finding-farm-draining`](design-budget-finding-farm-draining.md) | darn · solid | Darn-Write | neve | `B [2]` | 42m<br>16m | farm, gate |
-| T2 | **Try Landlock in small standalone binaries before more area code goes into lym** | [`landlock-trial-binaries`](design-landlock-trial-binaries.md) | darn · research | Code-Bouncer | neve | `A [1]` | 1h<br>37m | process, tools |
-| T3 | **An old-layout hub gets a wrong way forward, and clone --reset refuses rewritten tags** | [`old-layout-hub-way-forward`](design-old-layout-hub-way-forward.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>1h | config, fabric |
-| T5 | **Full autonomy stops too often: concrete rules for what full settles** | [`full-autonomy-real-rules`](design-full-autonomy-real-rules.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 44m<br>36m | arbiter, loom, orch, heddle |
+| T2 | **Try Landlock in small standalone binaries before more area code goes into lym** | [`landlock-trial-binaries`](design-landlock-trial-binaries.md) | darn · research | Code-Bouncer | neve | `B [2]` | 1h<br>37m | process, tools |
+| T3 | **An old-layout hub gets a wrong way forward, and clone --reset refuses rewritten tags** | [`old-layout-hub-way-forward`](design-old-layout-hub-way-forward.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 1h<br>1h | config, fabric |
+| T5 | **Full autonomy stops too often: concrete rules for what full settles** | [`full-autonomy-real-rules`](design-full-autonomy-real-rules.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 44m<br>37m | arbiter, loom, orch, heddle |
 
 ### Layer A (1)
 
