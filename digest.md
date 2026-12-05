@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:33:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:34:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## language-table-gate
+
+- 12-05 17:34 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: released, status draft → none
+- 12-05 14:30 board-write by ly:orch: merged T9 language-table into language-table-gate
+- 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: depends_on
+- 12-05 14:29 board-write by ly:orch: changed T5 language-table-gate: depends_on
+- 12-05 14:29 board-write by ly:orch: created T5 language-table-gate (task)
 
 ## E1 gateslot-kwinpla-ruling-207d86
 
@@ -413,14 +422,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:30 board-write by ly:orch: changed T26 language-table-farm: released, status draft → none
 - 12-05 14:29 board-write by ly:orch: changed T26 language-table-farm: depends_on
 - 12-05 14:29 board-write by ly:orch: created T26 language-table-farm (task)
-
-## T5 language-table-gate
-
-- 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: released, status draft → none
-- 12-05 14:30 board-write by ly:orch: merged T9 language-table into language-table-gate
-- 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: depends_on
-- 12-05 14:29 board-write by ly:orch: changed T5 language-table-gate: depends_on
-- 12-05 14:29 board-write by ly:orch: created T5 language-table-gate (task)
 
 ## report-landed-extract-hangs
 
