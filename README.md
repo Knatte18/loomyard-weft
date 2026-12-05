@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 10:34 UTC; every age below is as of then.
+Rendered 2026-12-05 10:35 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md) |  | 13m<br>10m | gate, loom, farm |
+| F2 |  | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md) |  | 14m<br>10m | gate, loom, farm |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (5)
 
@@ -98,9 +98,3 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 22h<br>22h | farm, gate |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T2 | **An interrupted compact leaves the orch watcher stuck in compacting** | [`orch-compact-interrupt-stuck`](design-orch-compact-interrupt-stuck.md) |  | 26m<br>26m | orch |
