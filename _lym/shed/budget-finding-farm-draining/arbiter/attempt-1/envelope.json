@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision at round 1, with no BLOCKING finding, no red live gate and no unreadable input; the brief names no refusal.\nThe one decision finding, F7, asks whether a budget re-run voided after a farm refusal (no local slots, or the local build fails) may still file the unconfirmed farm time as a budget finding.\nThe board entry settles it: \"Never let an unconfirmed farm time stand as a budget finding.\"\nToday judgeBudget in internal/gatecli/budget.go appends a finding with RerunVoid set when the re-run is void, which goes against that.\nSo F7 is already asked for by the task's record. It is ruled in scope for the next round's fixer: a re-run voided after a farm refusal gives a budget notice instead of a finding, with a test row in farmroute_integration_linux_test.go.\nThe scope is closed, so no decision was recorded; the in-scope ruling carries the call. Round 1 is below the hard cap, and the continue verb accepted it.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue budget-finding-farm-draining --in-scope F7 --why \"The board entry says never to let an unconfirmed farm time stand as a budget finding, so a re-run voided after a farm refusal must give a budget notice, not a finding.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/budget-finding-farm-draining/_lym/shed/budget-finding-farm-draining/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/budget-finding-farm-draining/_lym/shed/budget-finding-farm-draining/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step budget-finding-farm-draining --until-stop --arbiter-attempt 1"
+}
