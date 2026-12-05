@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:08:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:09:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T14 language-literal-sweep
@@ -1064,6 +1064,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-05 20:09 board-write by operator: changed T21 python-plan-glyphs: depends_on; changed T6 rename-jacquard-to-arras: depends_on; changed E2 raddle-review-seat: depends_on; removed T9 arras-remove
 - 12-05 20:07 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `raddle-review-seat`, `gate-pass-reuse`; notes gone: none, because raddle-review-seat (loom raddle recipe) and gate-pass-reuse (gate) fall in different groups of one note each, and neither is marked due, so both wait for a later line and no board write was made.
 - 12-05 20:07 board-write by operator: changed T17 python-red-first: depends_on; changed T6 rename-jacquard-to-arras: depends_on; changed T14 language-literal-sweep: depends_on; removed T13 csharp-seeds-by-plan-kind
 - 12-05 20:00 board-write by operator: changed T6 rename-jacquard-to-arras: depends_on; changed T3 readme-shows-parked: depends_on; removed T2 orch-can-park
