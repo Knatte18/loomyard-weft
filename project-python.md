@@ -1,26 +1,27 @@
 # P1 Python support in lym, with a Python glyph alphabet from quarry
 
-Rendered 2026-12-05 14:38 UTC; every age below is as of then.
+Rendered 2026-12-05 14:39 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`python`](design-python.md) · Age 4h · Owner `neve`
-
-## Operator decision (2026-12-05): stopped until languages are config
-
-No more Python work until a design lands under which adding a language is about one config entry plus quarry's glyph alphabet for it.
-The remaining members are back to draft and are not released until that design exists; they are rewritten against it, or replaced by it.
-`python-scoper` and `python-support` had already landed.
 
 ## Aim (operator, 2026-12-05)
 
 lym supports Python repositories as it supports Go and C#/.NET: a Python hub gets gated runs, plans whose cards cite Python code by glyph, and farm runs.
 
+## Languages as config (operator, 2026-12-05)
+
+Adding a language is about one config entry plus quarry's glyph alphabet for it.
+The approved `language-as-config` design is built by `language-table-gate`, `language-table-farm` and `language-table-plan`, in that order.
+Every other Python member waits on `pytest-counter`.
+The remaining python drafts stay draft until the table lands; they are rewritten against its record's D9 and only then released.
+`python-scoper` and `python-support` had already landed.
+
 ## Parts
 
 - **Quarry's Python glyph alphabet**: built in the quarry repository by the quarry hub's orch (`qry:orch`), beside its Go and C# alphabets (quarry `7fb89f3`, "Add a C# glyph alphabet beside Go, chosen by extension").
   It ships as a quarry release; lym depends on quarry through `go.mod` (`github.com/Knatte18/quarry`).
-- **lym's side**: python-support holds it: a `python` scoper, the red-first gate, plan glyphs and card seeds for Python files, the hub setup docs and a `python` farm toolchain.
-  Its plan-glyph part takes the quarry release with the Python alphabet.
+- **lym's side**: the language table's python row, the red-first kind, the farm block and toolchain kind, the dependency kind, the hub docs, and the python row's glyph name, test-file patterns and plan kind with the quarry bump.
 
 ## Coordination with quarry
 
@@ -41,19 +42,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Language table, part 1: the table, and the gate, build cache, shell guard and landing reading it** | [`language-table-gate`](design-language-table-gate.md) | darn · solid | T2<br>T15<br>T24<br>T23 |  |  | 33m<br>8m | gate, config, landing, process, pattern, heddle, docs |
+| T5 | **Language table, part 1: the table, and the gate, build cache, shell guard and landing reading it** | [`language-table-gate`](design-language-table-gate.md) | darn · solid | T2<br>T15<br>T24<br>T23 |  |  | 34m<br>9m | gate, config, landing, process, pattern, heddle, docs |
 
 ## Layer F (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T26 | **Language table, part 2: the farm's toolchain and dependency seams read the rows** | [`language-table-farm`](design-language-table-farm.md) | darn · solid | T5 |  |  | 8m<br>8m | farm, docs |
+| T26 | **Language table, part 2: the farm's toolchain and dependency seams read the rows** | [`language-table-farm`](design-language-table-farm.md) | darn · solid | T5 |  |  | 9m<br>9m | farm, docs |
 
 ## Layer G (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan** | [`language-table-plan`](design-language-table-plan.md) | darn · solid | T26 |  |  | 8m<br>8m | parsers, loom, webster, stencil, docs, quarry |
+| T27 | **Language table, part 3: plan checks, citations and loom fmt read the rows, and a literal scan** | [`language-table-plan`](design-language-table-plan.md) | darn · solid | T26 |  |  | 9m<br>9m | parsers, loom, webster, stencil, docs, quarry |
 
 ## Draft (5)
 

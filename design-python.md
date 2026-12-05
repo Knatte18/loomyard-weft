@@ -2,22 +2,23 @@
 
 `python` · Project · feature, gate, loom, farm
 
-## Operator decision (2026-12-05): stopped until languages are config
-
-No more Python work until a design lands under which adding a language is about one config entry plus quarry's glyph alphabet for it.
-The remaining members are back to draft and are not released until that design exists; they are rewritten against it, or replaced by it.
-`python-scoper` and `python-support` had already landed.
-
 ## Aim (operator, 2026-12-05)
 
 lym supports Python repositories as it supports Go and C#/.NET: a Python hub gets gated runs, plans whose cards cite Python code by glyph, and farm runs.
+
+## Languages as config (operator, 2026-12-05)
+
+Adding a language is about one config entry plus quarry's glyph alphabet for it.
+The approved `language-as-config` design is built by `language-table-gate`, `language-table-farm` and `language-table-plan`, in that order.
+Every other Python member waits on `pytest-counter`.
+The remaining python drafts stay draft until the table lands; they are rewritten against its record's D9 and only then released.
+`python-scoper` and `python-support` had already landed.
 
 ## Parts
 
 - **Quarry's Python glyph alphabet**: built in the quarry repository by the quarry hub's orch (`qry:orch`), beside its Go and C# alphabets (quarry `7fb89f3`, "Add a C# glyph alphabet beside Go, chosen by extension").
   It ships as a quarry release; lym depends on quarry through `go.mod` (`github.com/Knatte18/quarry`).
-- **lym's side**: python-support holds it: a `python` scoper, the red-first gate, plan glyphs and card seeds for Python files, the hub setup docs and a `python` farm toolchain.
-  Its plan-glyph part takes the quarry release with the Python alphabet.
+- **lym's side**: the language table's python row, the red-first kind, the farm block and toolchain kind, the dependency kind, the hub docs, and the python row's glyph name, test-file patterns and plan kind with the quarry bump.
 
 ## Coordination with quarry
 
