@@ -739,7 +739,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-05)\n\nThe orch ran `lym beam start` from its own pane while `beam.account` named B and the orch ran on account A.\n`lym beam start` relaunched the orch on account B and removed the old orch strand first.\nThat killed the pane and the `lym beam start` inside it (exit 137) before the new session launched; the watcher saw the strand gone and exited, so no orch was left.\nThe operator restarted the orch by hand from a terminal outside tmux.\n\n## Operator decision (2026-12-05)\n\nThe relaunch on the account `beam.account` names, and the old orch being ended for it, are fine.\nThe fault is that no new orch was started: a relaunch always ends with an orch running, whoever called it and from where.\n\n## Idea\n\nThe relaunch runs where its caller's death does not stop it, such as in the supervisor or a detached process, or it launches the new orch before it removes the old strand;\nthe watcher does not exit while a relaunch it belongs to is under way.",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-05T14:22:00Z",
       "revised": "2026-12-05T14:24:40Z",
       "released": "2026-12-05T14:24:46Z",
