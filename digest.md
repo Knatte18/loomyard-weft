@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:44:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:49:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-build-store-timing
+
+- 12-05 14:49 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:13 board-write by ly:orch: changed T13 farm-build-store-timing: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
+- 12-05 11:59 board-write by ly:orch: changed T13 farm-build-store-timing: released, status draft → none, because Full autonomy release of the research task built from note farm-build-store-timing, capped in its body (Releasing notes).
+- 12-05 11:58 board-write by ly:orch: changed T13 farm-build-store-timing: profile none → research, because Full autonomy: note farm-build-store-timing (R1) is a research note with an exact cap (one input, one farm host, two commits, two repeats); darn research task, waits on running farm/gate tasks.
+- 12-05 11:58 board-write by ly:orch: changed T13 farm-build-store-timing: depends_on, handle R1 → T13, kind note → task, status none → draft, because Full autonomy: note farm-build-store-timing (R1) is a research note with an exact cap (one input, one farm host, two commits, two repeats); darn research task, waits on running farm/gate tasks.
+- 12-05 11:34 board-write by ly:orch: created R1 farm-build-store-timing (note), because board tidy report item 1
 
 ## research-entry-who-runs-trials
 
@@ -300,14 +309,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: depends_on, handle B5 → T3, kind note → task, status none → draft, because dobby triage at full: bundle of B5 and B6 becomes a darn task; depends_on names the running and released gate and farm tasks
 - 12-05 13:07 board-write by ly:orch: changed B5 farm-rerun-void-skips-build: body, labels, title; merged B6 farm-hubs-slots-replace-server into farm-rerun-void-skips-build, because dobby triage at full: bundle B5 farm-rerun-void-skips-build and B6 farm-hubs-slots-replace-server, both in the gate farm code (role-triage, full)
 - 12-05 12:08 board-write by ly:orch: created B5 farm-rerun-void-skips-build (note), because Board tidy 20261205T120105Z item 3: unfiled review observation from budget-finding-farm-draining
-
-## T13 farm-build-store-timing
-
-- 12-05 13:13 board-write by ly:orch: changed T13 farm-build-store-timing: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
-- 12-05 11:59 board-write by ly:orch: changed T13 farm-build-store-timing: released, status draft → none, because Full autonomy release of the research task built from note farm-build-store-timing, capped in its body (Releasing notes).
-- 12-05 11:58 board-write by ly:orch: changed T13 farm-build-store-timing: profile none → research, because Full autonomy: note farm-build-store-timing (R1) is a research note with an exact cap (one input, one farm host, two commits, two repeats); darn research task, waits on running farm/gate tasks.
-- 12-05 11:58 board-write by ly:orch: changed T13 farm-build-store-timing: depends_on, handle R1 → T13, kind note → task, status none → draft, because Full autonomy: note farm-build-store-timing (R1) is a research note with an exact cap (one input, one farm host, two commits, two repeats); darn research task, waits on running farm/gate tasks.
-- 12-05 11:34 board-write by ly:orch: created R1 farm-build-store-timing (note), because board tidy report item 1
 
 ## T21 python-plan-glyphs
 
