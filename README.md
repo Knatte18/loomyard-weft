@@ -45,7 +45,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (5)
 
-[`autonomy`](design-autonomy.md) · Age 35m · Owner `neve`
+[`autonomy`](design-autonomy.md) · Age 36m · Owner `neve`
 
 ### Running (1)
 

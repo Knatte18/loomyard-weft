@@ -3,7 +3,7 @@
 Rendered 2026-12-05 13:58 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`autonomy`](design-autonomy.md) · Age 35m · Owner `neve`
+[`autonomy`](design-autonomy.md) · Age 36m · Owner `neve`
 
 ## Aim (operator, 2026-12-05)
 
