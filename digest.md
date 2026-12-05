@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:46:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:46:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 csharp-seeds-by-plan-kind
+
+- 12-05 19:46 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: profile none → light
+- 12-05 19:35 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: depends_on
+- 12-05 19:35 board-write by ly:orch: created E4 csharp-seeds-by-plan-kind (note)
 
 ## E6 gate-pass-reuse
 
@@ -33,11 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E5 language-table-p-ruling-ec18bf
 
 - 12-05 19:35 board-write by operator: created E5 language-table-p-ruling-ec18bf (note)
-
-## E4 csharp-seeds-by-plan-kind
-
-- 12-05 19:35 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: depends_on
-- 12-05 19:35 board-write by ly:orch: created E4 csharp-seeds-by-plan-kind (note)
 
 ## P7 closed-area
 
