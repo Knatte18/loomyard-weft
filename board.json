@@ -927,6 +927,28 @@
       "body": "Imported from [issue #397](https://github.com/Knatte18/loomyard/issues/397).\n\nThe shell guard denied a whole Bash command because it contained `rm -rf` of a directory under `/tmp` or under `~/.cache`.\nThe unrelated parts of the same command were denied with it.\n`rm -r` of the same path was allowed.\n\nThis is abnormal because the two forms remove the same thing, so the guard's verdict depends on a flag and not on the target,\nand a compound command loses its harmless parts to one refused part.\nMake the guard treat `rm -rf` and `rm -r` of the same literal path alike,\nand name the refused part in its refusal so the writer can resend the rest.\n\nProvenance: task `area-account-dir-trial`, note `Darn-Write.md`.\n",
       "created": "2026-12-05T14:07:24Z",
       "revised": "2026-12-05T14:07:24Z"
+    },
+    {
+      "id": 2353,
+      "handle": "E3",
+      "slug": "research-entry-who-runs-trials",
+      "title": "Research entry leaves unclear who runs trial programs and from where",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "stencil",
+        "shuttle",
+        "process"
+      ],
+      "issues": [
+        396
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #396](https://github.com/Knatte18/loomyard/issues/396).\n\nA research task asked its writer for standalone trial programs run outside every hub, real Claude Code sessions under `strace`, and working directories under `/tmp`.\nThe writer's standing lym instructions say the opposite on three points:\nscratch files go under `.scratch/` and never a system temp directory,\na tool's behaviour is never learned from processes started in the shell,\nand no operator is present to run a script from a host shell.\n\nThe writer followed the task, ran each program in the foreground from its own pane with `TMUX` removed from the environment, and said so in its report.\nDeciding that cost time, and the earlier study's `run.sh` refuses outright when `TMUX` is set.\n\nThis is abnormal because a task and the standing instructions contradict each other and nothing in the research entry says which wins.\nMake a research entry of this kind state who runs the programs and from where,\nand say which standing rules the entry lifts (scratch location, shell-started processes, `TMUX` in the environment).\n\nProvenance: task `area-account-dir-trial`, note `Darn-Write.md`.\n",
+      "created": "2026-12-05T14:07:28Z",
+      "revised": "2026-12-05T14:07:28Z"
     }
   ],
   "prime_owner": "neve",
