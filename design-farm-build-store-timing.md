@@ -1,6 +1,6 @@
 # Measure farm run time before and after the shared build store
 
-`farm-build-store-timing` · Task · research, farm, gate · landing · Finalize
+`farm-build-store-timing` · Task · research, farm, gate · running · Friction-Reflect
 
 ## Seen (board tidy 20261205T111428Z)
 
