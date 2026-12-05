@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:09:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:09:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 orch-exit-stops-or-relaunches
+
+- 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: handle F3 → T13, kind note → task, status none → draft
+- 12-05 16:09 board-write by ly:orch: changed F3 orch-exit-stops-or-relaunches: body
+- 12-05 13:36 board-write by ly:orch: created F3 orch-exit-stops-or-relaunches (note), because operator request 2026-12-05
 
 ## piecer-context-cap
 
@@ -12,11 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: handle E2 → T6, kind note → task, status none → draft
 - 12-05 15:53 board-write by ly:orch: changed E2 piecer-context-cap: body; merged E3 full-piecer-ruling-3cea67 into piecer-context-cap
 - 12-05 15:32 board-write by ly:orch: created E2 piecer-context-cap (note)
-
-## F3 orch-exit-stops-or-relaunches
-
-- 12-05 16:09 board-write by ly:orch: changed F3 orch-exit-stops-or-relaunches: body
-- 12-05 13:36 board-write by ly:orch: created F3 orch-exit-stops-or-relaunches (note), because operator request 2026-12-05
 
 ## area-window-placement-off
 
