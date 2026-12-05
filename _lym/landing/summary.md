@@ -1,49 +1,51 @@
-# Farm: keep a refused build undone; the larger farm slot count holds
+# Farm: keep a refused build undone; the larger slot count holds
 
-This change fixes two defects in the gate farm.
+Two fixes in the farm path.
 
-## A refused build no longer counts as run
+## A refused build no longer counts as done
 
-`runBuild` set `buildDone` before its refusal checks.
-On most paths a refused build halts the call, so nothing came after it.
-A budget re-run on local slots after a farm attempt is different: `rerunOnLocalSlots` turns the refusal into a void cause and the call goes on.
-A later `shared_build` tier then found `buildDone` set and ran its command without the build, instead of building first.
+`runBuild` set `buildDone` before it started the build's shell.
+When the shell could not start, `rerunOnLocalSlots` turned the refusal into a void cause after that flag was set.
+A later `shared_build` tier on the same call then ran without the build, where it should have run the build or been reported blocked.
 
-`runBuild` now marks the build done only once its shell has started.
-A build whose shell could not start, or that the memory cap refused at its start, leaves the build undone, so the next opted-in tier runs it before its command.
-A build that started and failed still blocks later opted-in tiers as before.
-
-`TestBudgetRerunOnLocalSlots_ARefusedBuildLeavesTheBuildToTheNextSharedBuildTier` drives a budget re-run whose build directory is missing,
-then a second `shared_build` tier.
-Before the fix, the second tier ran its command with no build.
-After it, the second tier runs the build, which is refused again and halts the call.
+`runBuild` now sets `buildDone` only once the shell has started.
+A refusal leaves the build undone, so the next tier that opts into it runs it and meets the same refusal, which halts that tier with exit 1.
+A new test, `TestBudgetRerunOnLocalSlots_ARefusedBuildLeavesTheBuildToTheNextSharedBuildTier`, covers the sequence:
+a budget re-run whose build refuses, then a second `shared_build` tier.
 
 ## Two hubs no longer replace each other's farm server
 
-One farm server runs per farm machine and serves every paired hub.
-A start that found it running handed it the pairing, and the server drained for any handoff that named a slot count other than its own.
-`offersSlots` on the hub side also required an exact match.
-Two hubs paired with one farm machine under different `gate.farm.slots` values therefore drained each other's server on every explicit `lym gate farm start` or `lym gate farm pair`.
+Two hubs paired with one farm machine under different `gate.farm.slots` values replaced each other's farm server on every explicit `lym gate farm start` or `pair`, because any differing count made the running server drain.
 
-Now the larger count holds:
+A running farm server now keeps the larger of its own slot count and the one a start names:
 
-- `answerHandoff` drains the running server only for a handoff that names more slots than it offers.
-  A handoff that names fewer slots, or none, joins the server and leaves its count as it is.
-- `offersSlots` counts a connected farm that offers at least the configured count, so `lym gate farm start` starts nothing for a hub whose count is the smaller one.
-- `lym gate farm pair` prints, and returns as `farm_slots`, a line naming the hub's `gate.farm.slots` and saying that the running server keeps the larger count.
+- `answerHandoff` in `internal/farmserve` drains only when the handoff names more slots than the server offers (`handoff.Slots > s.opts.Slots`).
+  A handoff naming fewer, equal or no slots joins the running server.
+- `offersSlots` in `internal/gatecli` reports a connected farm as offering enough when it offers at least the configured count.
+  `lym gate farm start` therefore starts nothing for a farm that offers more.
+  A configured count of 0 is still satisfied, since every farm offers at least 0.
+- `lym gate farm pair` prints a line, and returns it as `farm_slots`, saying which count holds.
+  With `gate.farm.slots` at 0 it says a running server keeps its own count.
+  Otherwise it says the running server keeps the larger count, and how to get a lower one.
 
-The changed `TestOffersSlots` row and the join case of `TestHandoff` cover this.
-In the join case, a second start that names fewer slots now joins the running server, whose count stays the same.
-The drain case now names a larger count than the server offers.
+A lower count takes effect only once the running server is stopped with `kill <pid>` as root on the farm machine and started again with `lym gate farm start`.
 
-### Design decisions
+The comments, the help text of `lym gate farm start` and `pair`, the `gate.farm.slots` template comment, `docs/gate-farm.md` and `docs/overview.md` now state the larger-count rule in place of "another count".
+In `internal/farmserve/handoff_integration_linux_test.go`, the join row now starts the first server with 2 slots and the second with 1, and checks the joined listener reports 2.
+The drain row is renamed to name a handoff of more slots.
+In `TestOffersSlots`, the `AnotherCount` row is renamed `FewerSlots`, and a new row covers a farm that offers more slots.
 
-- The rule is "the larger count holds", not "the machine layer's count holds".
-  The farm server cannot see a hub's config layers, and the larger count gives the same result whichever hub starts first.
-- A lower count no longer takes effect through a start alone.
-  It holds once the running server is stopped as root on the farm machine and started again.
-  The `pair` line, the `start` help and `docs/gate-farm.md` all say so.
-  Without this, a smaller count would drain the server again and the two hubs would keep replacing it.
+## Design decisions
+
+- The larger count wins, not the machine layer's value, so no hub's start can shrink a server another hub sized up.
+  The cost is that lowering a count needs a manual stop of the server.
+- A start naming a count above the running server's still drains it and restarts at the larger count, as an explicit raise did before.
+
+## To check by hand
+
+- Not run: a two-hub pairing against a real farm machine.
+  Pair two hubs with one farm under `gate.farm.slots` of 2 and 4 and confirm that the server offers 4 whichever hub starts last, and that `pair` prints the matching line.
+- The build-refusal test skips on Windows, since its tier command is a POSIX shell command.
 
 ## Merge danger
 
