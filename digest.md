@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:23:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:23:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 webster-card-target-read-cost
 
+- 12-05 13:23 board-write by ly:orch: changed T5 webster-card-target-read-cost: profile none → light, because one stencil rule change: profile light
 - 12-05 13:23 board-write by ly:orch: changed T5 webster-card-target-read-cost: handle E3 → T5, kind note → task, status none → draft, because operator 2026-12-05: release E3
 - 12-05 13:23 board-write by ly:orch: changed E3 webster-card-target-read-cost: body, labels, title, because operator asked whether E3 is about webster, which the hub no longer uses: weaver holds the same rule, so the note now names weaver first
 - 12-05 13:15 board-write by ly:orch: created E3 webster-card-target-read-cost (note), because scope split at full autonomy: the darn agent of gate-target-list-read-cost raised (A), the plan card read rule, outside its entry; filed as its own note
