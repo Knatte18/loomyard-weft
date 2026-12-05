@@ -1,0 +1,2208 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index c095fc697..e904a860a 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -439,6 +439,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/testcover/          the per-test coverage engine of `cmd/testtiming -redundancy`: runs each test of a package alone under a coverage binary and judges contained and removable tests
+ ├── internal/testreach/          the tests a diff adds or changes, found from the file contents of both sides; runs no git
+ ├── internal/dotnetimpact/       the `dotnet` scoper's derivation: the test projects and test classes a C# diff or a card's targets reach, by type-name closure over the source, or a fallback reason to run the tier whole
++├── internal/pythonimpact/       the `python` scoper's derivation: the pytest test files a Python diff reaches, by import closure over the source with its own lexer, or a fallback reason to run the tier whole
+ ├── internal/runplan/            the run-plan state and batch machinery an implementer embeds and calls: plan fingerprint and file hashes, recorded partition, batch records, the batch report contract, dispatch re-resolution and plan-conflict record, post-batch checks, suspect-path checks, digest, card gates, report await and verify-failure record, told its paths and each refusal's way forward by the implementer
+ ├── internal/weaverengine/       Weaver, the cold-start implementer with model escalation
+ ├── internal/weavercli/          Weaver's cobra module, mounted on the root: `lym weaver reset`
+@@ -1113,7 +1114,7 @@ User-facing modules each get one `lym <module>` namespace:
+   with a Go overlay that puts the base's production files and the non-Go files they embed back, and exits 0 when one of them fails there;
+   under the `dotnet` scoper it runs the changed C# test methods, which `internal/dotnetimpact` names, by fully qualified name in a checkout of the base
+   where the changed files of their test projects keep their working-tree text, and a test that does not build there counts as failing;
+-  a run in which every one passes, a diff with no test, and a run the check cannot judge (a hub whose scoper is neither `go` nor `dotnet`, C# tests no filter or tier can reach, a C# test file whose project cannot be told, or a C# run that discovered no test) each exit with their own code from `internal/gateslot`.
++  a run in which every one passes, a diff with no test, and a run the check cannot judge (a hub whose scoper has no red-first mode, C# tests no filter or tier can reach, a C# test file whose project cannot be told, or a C# run that discovered no test) each exit with their own code from `internal/gateslot`.
+   A run inside a slot an enclosing gate run holds takes no second one,
+   and a git worktree outside every hub runs unslotted under its own `gate.yaml`.
+   A Go test binary that keeps a core busy past `gate.busy_quit_sec` gets one SIGQUIT,
+@@ -1121,7 +1122,9 @@ User-facing modules each get one `lym <module>` namespace:
+   A memory guard kills a Go test binary whose process tree holds more than `gate.memory_quit_mb`,
+   or the largest one once the memory limit lym sits under runs short, and names its package;
+   a tier's `memory_mb` runs its whole command under a kernel memory cap.
++  Each `gate.scoper` value is a row of one table in `internal/gateslot`, which every choice that differs by the hub's language reads.
+   The `dotnet` scoper narrows a C# hub's computed, `--base` and `--card` scopes to the test projects and classes that name a changed type, rendered into the tier's `{filter}` placeholder (`internal/dotnetimpact`),
++  the `python` scoper narrows a computed or `--base` scope to the pytest test files the diff's imports reach (`internal/pythonimpact`),
+   and a hub's `build` step runs once per call inside the slots of the first tier that sets `shared_build`, with its own summary line and run record,
+   and once per call on the farm, as the first command of the call's first such tier run sent there, whose built tree the farm keeps for the call's later runs.
+   `gate.inert_paths` makes a diff of files no test reads run no tier,
+diff --git a/internal/beamcli/dobbyprime.go b/internal/beamcli/dobbyprime.go
+index c580a33ed..aa445b279 100644
+--- a/internal/beamcli/dobbyprime.go
++++ b/internal/beamcli/dobbyprime.go
+@@ -15,14 +15,14 @@ import (
+ )
+ 
+ // hubUpkeepCall renders the gate call of the upkeep checks the prime's board-tidy agent runs, from prime's gate config.
+-// Under a scoper other than go it renders none, since only the go scoper finds the marked tests.
++// Under a scoper without Go's extras it renders none, since only those find the marked tests.
+ func hubUpkeepCall(prime *lymcwd.Location) func() (string, error) {
+ 	return func() (string, error) {
+ 		cfg, err := gateslot.LoadConfig(fabricengine.ConfigDirs(prime))
+ 		if err != nil {
+ 			return "", fmt.Errorf("load the gate config: %w", err)
+ 		}
+-		if cfg.Scoper != gateslot.ScoperGo {
++		if !cfg.ScoperRow().GoExtras {
+ 			return "", nil
+ 		}
+ 		return cfg.AgentGateCall(gateslot.UpkeepGateKey)
+diff --git a/internal/buildcache/buildcache.go b/internal/buildcache/buildcache.go
+index 340d5a24f..76ac2abcd 100644
+--- a/internal/buildcache/buildcache.go
++++ b/internal/buildcache/buildcache.go
+@@ -1,6 +1,6 @@
+ // Package buildcache trims the shared build cache of the hub's language of the entries no build used for a set age.
+-// The language is the gate's scoper:
+-// a table keyed by scoper name holds each language's trim, and a scoper with no row keeps no cache this package trims.
++// The language is the build cache the row of the gate's scoper names:
++// a table keyed by that cache holds each language's trim, and a scoper naming no cache keeps none this package trims.
+ //
+ // The go row reads the cache directory from `go env GOCACHE`.
+ // The go command refreshes an entry's modification time when a build uses it, but only once that time is an hour old,
+@@ -68,19 +68,21 @@ type languageTrim struct {
+ 	trim   func(dir string, cutoff time.Time, apply bool) (files int, bytes int64, err error)
+ }
+ 
+-// trims holds each language's build cache trim, keyed by scoper name.
+-var trims = map[string]languageTrim{
+-	gateslot.ScoperGo: {locate: locateGoCache, trim: trimGoCache},
++// trims holds each language's build cache trim, keyed by the build cache a scoper row names.
++var trims = map[gateslot.BuildCache]languageTrim{
++	gateslot.GoBuildCache: {locate: locateGoCache, trim: trimGoCache},
+ }
+ 
+-// Trim finds the build cache of the language scoper names and counts its entries unused for MaxUnused before now.
++// Trim counts the entries of a build cache unused for MaxUnused before now.
++// The cache is the one the row of the scoper named scoper names.
+ // It removes them only when apply is true, so a dry run and an apply count the same entries.
+-// A scoper with no row reports Skipped and no error.
++// A scoper with no row, or whose row names no cache, reports Skipped and no error.
+ // So does the go row on a host with no go command or with its build cache disabled.
+ // A failed removal is returned once every other entry has been tried, beside the counts of the entries removed.
+ func Trim(ctx context.Context, scoper string, now time.Time, apply bool) (Report, error) {
+ 	report := Report{Scoper: scoper}
+-	row, ok := trims[scoper]
++	scoperRow, _ := gateslot.LookupScoper(scoper)
++	row, ok := trims[scoperRow.BuildCache]
+ 	if !ok {
+ 		report.Skipped = fmt.Sprintf("the %q scoper has no build cache to trim", scoper)
+ 		return report, nil
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 3d4fc6fdd..93351402b 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -181,7 +181,7 @@
+ // A change whose every file a `gate.risk.low_paths` pattern matches narrows a `--gate` key of scope `diff`.
+ // That key then takes `impactset.DeriveChangedTargets`, and the call says so on stderr.
+ // That change is the diff from the merge base with the parent branch to the working tree, untracked files included.
+-// Under the `dotnet` and `none` scopers scope `own` is scope `diff`.
++// Under the `dotnet`, `python` and `none` scopers scope `own` is scope `diff`.
+ // A `--card` scope is the cards' packages and, per module, every package whose build or tests reach one of them.
+ // So a test outside the cards that asserts on what they change runs in the same call;
+ // a module `go list` cannot list keeps the cards' packages alone, which the call names on stderr.
+@@ -219,6 +219,17 @@
+ // the gates that run whole, such as `parent-align` and `finalize`, catch those.
+ // A landing gate a `--diff` call narrows is not one of them.
+ //
++// Under the `python` scoper the computed and `--base` forms are derived through `pythonimpact` over pytest test files.
++// A narrowed share runs each tier once in its `dir`.
++// Its `{targets}` are the selected test files' paths relative to that `dir`.
++// A derivation that falls back gives its tiers a whole share and prints the reason.
++// A change that selects no test file runs a tier with `shared_build` only its build, and any other tier whole.
++// A `--card` call runs the diff scope and says so on stderr, since the derivation reads no plan cards.
++// The scope plans no guard step and no vet step, and `--guards` is refused, naming the scoper.
++// The scoper names no farm language, so every tier run stays on this machine.
++//
++// Each scoper is a row of the `gateslot` scoper table, and every choice above that differs by scoper reads that row.
++//
+ // Once the config is loaded, planning refuses these before any slot, naming `lym config gate`:
+ // words after `--` for a tier whose command lacks `{args}`;
+ // explicit targets no listed tier's command takes, bar beside a `--gate` key of scope `marked`;
+@@ -234,7 +245,7 @@
+ // Under the `go` and `none` scopers a computed or `--base` scope gets the empty scope when its diff is inert-only.
+ // A diff is inert-only when it matches only inert paths, untracked files included;
+ // an empty diff is not inert-only, and a read error holds the diff not inert.
+-// Under `dotnet` the derivation drops inert paths itself.
++// Under `dotnet` and `python` the derivation drops inert paths itself.
+ // Under every scoper a `--gate` key of scope `all` checks the diff from the merge base with the parent branch,
+ // so the Finalize gate of an inert-only change runs no tier.
+ // A `--card` scope is not narrowed by `gate.inert_paths`.
+@@ -343,7 +354,7 @@
+ // A group is refused before any slot when its tier is undeclared.
+ // It is also refused when its command lacks `{args}`, or lacks both `{targets}` and `{test_targets}`.
+ // A scan error refuses the call before any slot, naming the file, the line when there is one and a way forward.
+-// `--guards` under the `none` or `dotnet` scoper is refused, since the scan is Go's.
++// `--guards` under any scoper but `go` is refused, since the scan is Go's.
+ // A module with no marked test runs no guard step and logs so.
+ //
+ // # Watched tests
+@@ -464,7 +475,7 @@
+ // A dirty worktree, judged by `verifytree.DirtyPaths`, neither reads nor writes the record.
+ // On a clean worktree each listed tier subtracts what the record holds green for the current tree:
+ // a whole entry covers every target, and under the `go` scoper a package entry covers its packages.
+-// Under the `none` and `dotnet` scopers only a whole entry carries.
++// Under every other scoper only a whole entry carries.
+ // An entry with empty args covers a request with empty args, the guard step's own `-run` filter and the watch skip;
+ // any other args need an exact match, so `-- -count=1` reruns.
+ // An entry records the held tests apart from its args.
+@@ -608,7 +619,8 @@
+ // `--gate` is required, and its refusal comes before hub resolution.
+ // A diff with no added or changed test is refused with exit `gateslot.RedFirstNoTestExit`,
+ // whose way forward is a recorded decision whose title opens `gateslot.NoTestSeamTitle`.
+-// A hub whose scoper is neither `go` nor `dotnet` exits `gateslot.RedFirstUnjudgedExit`, which a red-first gate passes.
++// A hub whose scoper's red-first mode is `gateslot.RedFirstUnsupported` exits `gateslot.RedFirstUnjudgedExit`.
++// A red-first gate passes that exit.
+ //
+ // Under the go scoper the verb puts the base's production code back with a Go build overlay.
+ // It runs the key's tiers once in this process, once per package that holds a changed test.
+@@ -643,7 +655,7 @@
+ //     Under the dotnet scoper it lists them as `<Class>.<Method>`.
+ //   - `gateslot.RedFirstGreenExit` when every changed test passed on the base, which does not show the bug.
+ //   - `gateslot.RedFirstNoTestExit` when the diff adds or changes no test.
+-//   - `gateslot.RedFirstUnjudgedExit` when the hub's scoper is neither `go` nor `dotnet`,
++//   - `gateslot.RedFirstUnjudgedExit` when the hub's scoper's red-first mode is `gateslot.RedFirstUnsupported`,
+ //     or when a C# change's tests cannot be selected or run.
+ //   - 1 for a refusal, and for a run that ran tests and judged none of them, such as a timeout or a crash.
+ //   - 128 plus the signal number after a terminating signal.
+diff --git a/internal/gatecli/dotnetscope.go b/internal/gatecli/dotnetscope.go
+index 1e9894aa9..2c650f28f 100644
+--- a/internal/gatecli/dotnetscope.go
++++ b/internal/gatecli/dotnetscope.go
+@@ -1,5 +1,6 @@
+ // dotnetscope.go computes the scope of a call under the dotnet scoper: the test projects and class filter terms each listed tier narrows to.
+ // It also names the selected test projects that no run of the call reaches.
++// It holds the per-directory diff derivation that every language scoper's scope shares.
+ 
+ package gatecli
+ 
+@@ -40,17 +41,54 @@ func dotnetScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loca
+ 			if err != nil {
+ 				return scope{}, fmt.Errorf("gate test: cannot derive the test projects of the cards: %w; way forward: re-run the same command", err)
+ 			}
+-			assignShare(shares, group, derived, request)
++			assignShare(shares, group, dotnetShare(group.dir, derived), request)
+ 		}
+ 		return scope{form: form, tiers: shares}, nil
+ 	}
++	return diffScopeByDir(ctx, cfg, location, root, request, form, green, func(ctx context.Context, dir, base string) (derivedShare, error) {
++		derived, err := dotnetimpact.DeriveDiff(ctx, root, dir, base, cfg.Inert)
++		return dotnetShare(dir, derived), err
++	})
++}
++
++// dotnetShare returns the share of the tiers that run in dir, from a dotnet derivation.
++// A narrowed share holds one module target per selected project, with its class filter terms.
++func dotnetShare(dir string, derived dotnetimpact.Scope) derivedShare {
++	switch {
++	case derived.Whole:
++		return derivedShare{share: tierScope{whole: true}, fallback: derived.Fallback}
++	case derived.NoTestClass:
++		return derivedShare{share: tierScope{noTests: true}}
++	}
++	share := tierScope{}
++	for _, project := range derived.Projects {
++		share.modules = append(share.modules, moduleTargets{dir: dir, targets: []string{project.Path}, terms: project.Terms})
++	}
++	return derivedShare{share: share}
++}
+ 
++// derivedShare is one derivation's share for the tiers of one directory, and the reason of a whole share.
++type derivedShare struct {
++	share    tierScope
++	fallback string
++}
++
++// diffScopeByDir returns the computed or --base scope of a scoper that derives one share per tier directory.
++// It groups the listed tiers by base, then by directory, and derives each group's share once.
++// A tier with no base runs whole.
++// It names each derivation on request.stderr, and the reason of each share that falls back to whole.
++// The scope plans no guard step and no vet step.
++// A derive error, a cancelled ctx, is returned.
++func diffScopeByDir(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, form string, green *greenRun,
++	derive func(ctx context.Context, dir, base string) (derivedShare, error),
++) (scope, error) {
++	shares := map[int]tierScope{}
+ 	groups, wholeTiers := diffBaseGroups(cfg, location, root, request, form, green)
+ 	for _, baseGroup := range groups {
+ 		for _, group := range groupByDir(cfg, baseGroup.tiers) {
+-			derived, err := dotnetimpact.DeriveDiff(ctx, root, group.dir, baseGroup.base, cfg.Inert)
++			derived, err := derive(ctx, group.dir, baseGroup.base)
+ 			if err != nil {
+-				return scope{}, fmt.Errorf("gate test: cannot derive the test projects of the diff from %s: %w; way forward: re-run the same command", baseGroup.base, err)
++				return scope{}, fmt.Errorf("gate test: cannot derive the scope of the diff from %s: %w; way forward: re-run the same command", baseGroup.base, err)
+ 			}
+ 			printLine(request.stderr, fmt.Sprintf("gate test: diff scope from %s for %s", baseGroup.base, tierNames(group.tiers)))
+ 			assignShare(shares, group, derived, request)
+@@ -85,23 +123,14 @@ func groupByDir(cfg gateslot.Config, numbers []int) []dirGroup {
+ 	return groups
+ }
+ 
+-// assignShare gives every tier of group the share that derived describes.
++// assignShare gives every tier of group the share derived holds.
+ // On a fallback to whole, it prints the reason on request.stderr.
+-func assignShare(shares map[int]tierScope, group dirGroup, derived dotnetimpact.Scope, request testRequest) {
+-	share := tierScope{}
+-	switch {
+-	case derived.Whole:
+-		share.whole = true
+-		printLine(request.stderr, "gate test: the scope falls back to whole: "+derived.Fallback)
+-	case derived.NoTestClass:
+-		share.noTests = true
+-	default:
+-		for _, project := range derived.Projects {
+-			share.modules = append(share.modules, moduleTargets{dir: group.dir, targets: []string{project.Path}, terms: project.Terms})
+-		}
++func assignShare(shares map[int]tierScope, group dirGroup, derived derivedShare, request testRequest) {
++	if derived.share.whole {
++		printLine(request.stderr, "gate test: the scope falls back to whole: "+derived.fallback)
+ 	}
+ 	for _, number := range group.tiers {
+-		shares[number] = share
++		shares[number] = derived.share
+ 	}
+ }
+ 
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index d65c9eb63..2ec3877e5 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -137,10 +137,13 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 		return listenerDrainCause(binary.Replaced(), latest, cfg.Farm.Listen, boundDigest, latestDigest)
+ 	}
+ 	language := farmLanguage(cfg.Scoper)
+-	toolchain, toolchainRoot, err := farmlisten.CallerToolchain(ctx, language, location.AnchorPath())
+-	if err != nil {
++	toolchain, toolchainRoot := farmwire.Toolchain{Language: language}, ""
++	if language == "" {
++		logger.Info("gate farm listen: the hub's scoper names no farm language, so the farm runs none of its tiers", "scoper", cfg.Scoper)
++	} else if own, root, err := farmlisten.CallerToolchain(ctx, language, location.AnchorPath()); err != nil {
+ 		logger.Warn("gate farm listen: the farm's runs use the farm's own toolchain, since this machine's is unknown", "err", err)
+-		toolchain = farmwire.Toolchain{Language: language}
++	} else {
++		toolchain, toolchainRoot = own, root
+ 	}
+ 	farmBinary, err := selfexec.FarmBinary()
+ 	if err != nil {
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index c3d548cf1..91b517efe 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -133,22 +133,20 @@ func readListener(paths farmlisten.Paths) (farmlisten.State, bool, error) {
+ 	return record, live, err
+ }
+ 
+-// scoperLanguages maps each scoper whose hub's farm runs are not Go to the language of those runs.
+-var scoperLanguages = map[string]farmwire.Language{
+-	gateslot.ScoperDotnet: farmwire.LanguageDotnet,
+-}
+-
+-// farmLanguage returns the language of the hub's farm runs, which its scoper names:
+-// .NET under the dotnet scoper, and Go under any other.
++// farmLanguage returns the language of the hub's farm runs, which the row of its scoper names.
++// It is empty for a scoper whose row names none.
++// A config built in code with no scoper names no row and takes Go's.
+ func farmLanguage(scoper string) farmwire.Language {
+-	if language, ok := scoperLanguages[scoper]; ok {
+-		return language
++	row, ok := gateslot.LookupScoper(scoper)
++	if !ok {
++		return farmwire.LanguageGo
+ 	}
+-	return farmwire.LanguageGo
++	return row.FarmLanguage
+ }
+ 
+ // farmBar returns why run may not go to the farm under cfg, or "" when it may.
+-// Both farm keys must be set, and the call must take slots of its own in a hub and run no copies.
++// Both farm keys must be set, and the hub's scoper must name a farm language.
++// The call must take slots of its own in a hub and run no copies.
+ // The tier must count with `go-json`, or with `vstest`.
+ // A vstest tier must ask for no TRX results file, which the farm would keep.
+ // It must also run at most one invocation, since the farm counts the output of every invocation together.
+@@ -165,6 +163,8 @@ func farmBar(cfg gateslot.Config, run tierRun, e *execution) string {
+ 		return keyName(gateslot.FarmEnabledKey) + " is false"
+ 	case cfg.Farm.Listen == "":
+ 		return keyName(gateslot.FarmListenKey) + " is empty"
++	case farmLanguage(cfg.Scoper) == "":
++		return fmt.Sprintf("the %s scoper names no farm language, so its tier runs stay on this machine", cfg.Scoper)
+ 	case e.placeOn == beamsetting.GateHostLocal:
+ 		return "the call's host is local"
+ 	case slices.ContainsFunc(e.request.args, func(arg string) bool { return testFlagName(arg) == "overlay" }):
+diff --git a/internal/gatecli/green.go b/internal/gatecli/green.go
+index ae274962d..9047e0cbc 100644
+--- a/internal/gatecli/green.go
++++ b/internal/gatecli/green.go
+@@ -308,11 +308,12 @@ func unionSorted(a, b []string) []string {
+ // greenRun is one call's use of the green record: the clean tree it started on and the record read for it.
+ // A call on a dirty tree, or one whose HEAD cannot be read, holds none.
+ type greenRun struct {
+-	path     string
+-	root     string
+-	tree     string
+-	commit   string
+-	record   greenRecord
++	path   string
++	root   string
++	tree   string
++	commit string
++	record greenRecord
++	// scoperGo means the hub's scoper takes Go's extras, so a package entry carries its packages.
+ 	scoperGo bool
+ 	goBinary string
+ 	// cfg is the call's gate config.
+@@ -364,7 +365,7 @@ func openGreen(gateDir, root, goBinary string, cfg gateslot.Config, gate string)
+ 	recordPath := filepath.Join(gateDir, greenFileName)
+ 	noReuse := gate != "" && !cfg.Gates[gate].Reuses()
+ 	return &greenRun{
+-		path: recordPath, root: root, tree: tree, commit: commit, record: readGreen(recordPath), scoperGo: cfg.Scoper == gateslot.ScoperGo, goBinary: goBinary, cfg: cfg,
++		path: recordPath, root: root, tree: tree, commit: commit, record: readGreen(recordPath), scoperGo: cfg.ScoperRow().GoExtras, goBinary: goBinary, cfg: cfg,
+ 		noReuse: noReuse, exactTreeOnly: gate == gateslot.FinalizeGateKey,
+ 	}
+ }
+diff --git a/internal/gatecli/only.go b/internal/gatecli/only.go
+index d9708df4a..eaf912d95 100644
+--- a/internal/gatecli/only.go
++++ b/internal/gatecli/only.go
+@@ -26,14 +26,14 @@ const scopeMarked = "marked"
+ 
+ // withOnlyTests returns request with held and marked filled from the `//lym:only` tests of the module the call scans.
+ // That module is the -C directory of explicit targets, else tier0's dir.
+-// A call without --gate, a call under another scoper than go and a directory with no go.mod hold nothing back.
++// A call without --gate, a call under a scoper without Go's extras and a directory with no go.mod hold nothing back.
+ // Neither does a call whose words after `--` carry a filter flag.
+ // A marker naming a key the config does not hold refuses the call, as does a marker the scan rejects.
+ // A module whose packages cannot be listed holds nothing back, naming why on stderr, so the tiers report the break;
+ // a key of scope marked, which would then run nothing, is refused instead.
+ // ctx bounds the package listing.
+ func withOnlyTests(ctx context.Context, cfg gateslot.Config, request testRequest) (testRequest, error) {
+-	if request.gate == "" || cfg.Scoper != gateslot.ScoperGo {
++	if request.gate == "" || !cfg.ScoperRow().GoExtras {
+ 		return request, nil
+ 	}
+ 	dir, err := guardScanDir(cfg, request, scope{})
+@@ -89,9 +89,9 @@ func withOnlyTests(ctx context.Context, cfg gateslot.Config, request testRequest
+ // every other marked test runs whatever the key lists, so a hub never sets them to reach a higher tier.
+ // It refuses a marked test of a manual tier that the key neither lists nor covers through a listed tier.
+ // It also refuses a module with no test marked for the key, and targets that name no package holding one.
+-// Any scoper but go is refused, since the scan is Go's.
++// A scoper without Go's extras is refused, since the scan is Go's.
+ func markedScope(cfg gateslot.Config, request testRequest) (scope, error) {
+-	if cfg.Scoper != gateslot.ScoperGo {
++	if !cfg.ScoperRow().GoExtras {
+ 		return scope{}, configRefusal("--gate %q has scope %s, which needs the go scoper to find the //lym:only tests, but %s is %q; set the key's scope to diff or all, or set the scoper to go", request.gate, gateslot.ScopeMarked, keyName(scoperKey), cfg.Scoper)
+ 	}
+ 	dir, err := guardScanDir(cfg, request, scope{})
+diff --git a/internal/gatecli/pythonscope.go b/internal/gatecli/pythonscope.go
+new file mode 100644
+index 000000000..2b0c072a6
+--- /dev/null
++++ b/internal/gatecli/pythonscope.go
+@@ -0,0 +1,30 @@
++// pythonscope.go computes the scope of a call under the python scoper: the pytest test files each listed tier narrows to.
++
++package gatecli
++
++import (
++	"context"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/pythonimpact"
++)
++
++// pythonScope returns the scope of the computed or --base form under the python scoper.
++// It derives once per base and tier directory; a --card call reaches it as the diff scope.
++// A narrowed share runs the tier once in its directory, over the selected test files relative to it.
++// A derivation that selects no test file gives its tiers a share with no test.
++func pythonScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, form string, green *greenRun) (scope, error) {
++	return diffScopeByDir(ctx, cfg, location, root, request, form, green, func(ctx context.Context, dir, base string) (derivedShare, error) {
++		derived, err := pythonimpact.DeriveDiff(ctx, root, dir, base, cfg.Inert)
++		switch {
++		case derived.Whole:
++			return derivedShare{share: tierScope{whole: true}, fallback: derived.Fallback}, err
++		case derived.NoTestFile:
++			return derivedShare{share: tierScope{noTests: true}}, err
++		case len(derived.Files) == 0:
++			return derivedShare{}, err
++		}
++		return derivedShare{share: tierScope{modules: []moduleTargets{{dir: dir, targets: derived.Files}}}}, err
++	})
++}
+diff --git a/internal/gatecli/redfirst.go b/internal/gatecli/redfirst.go
+index 0bbf7c00d..240593118 100644
+--- a/internal/gatecli/redfirst.go
++++ b/internal/gatecli/redfirst.go
+@@ -39,7 +39,7 @@ const redFirstVerb = "gate red-first"
+ 
+ // noteScoper is the format of the note for a hub whose scoper leaves red-first nothing to judge.
+ // Its one %s takes the scoper's name.
+-var noteScoper = "the hub's " + keyName(scoperKey) + " is %s, neither go nor dotnet, so red-first judged nothing"
++var noteScoper = "the hub's " + keyName(scoperKey) + " is %s, whose changed tests red-first cannot run on the base, so red-first judged nothing"
+ 
+ // verbDiffBase returns the commit a verb diffs from, or a refusal when there is none.
+ // requested is the verb's --base value.
+@@ -100,7 +100,7 @@ It exits 0 when a changed test failed on the base, and prints the red tests.
+ It exits ` + fmt.Sprint(gateslot.RedFirstGreenExit) + ` when every changed test passed on the base, since such a test does not show the bug.
+ It exits ` + fmt.Sprint(gateslot.RedFirstNoTestExit) + ` when the diff adds or changes no test.
+ It exits ` + fmt.Sprint(gateslot.RedFirstUnjudgedExit) + ` when the run cannot judge the tests on the base:
+-on a hub whose scoper is neither go nor dotnet,
++on a hub whose scoper's changed tests it cannot run on the base, such as none or python,
+ or on a C# hub whose changed tests no filter selects, no tier of the key can run, or whose run ends before any test runs.
+ It exits 1 for a refusal, or when tests ran and the run judged none of them.
+ 
+@@ -134,7 +134,7 @@ Examples:
+ // The code is 0 when a changed test failed on the base.
+ // It is gateslot.RedFirstGreenExit when all passed.
+ // It is gateslot.RedFirstNoTestExit when the diff holds no changed test.
+-// It is gateslot.RedFirstUnjudgedExit when the hub's scoper is neither go nor dotnet.
++// It is gateslot.RedFirstUnjudgedExit when the hub's scoper's red-first mode is gateslot.RedFirstUnsupported.
+ // It is the same when a C# hub's changed tests cannot be selected or run.
+ // It is 1 for a refusal or a run that ran tests and judged none of them.
+ // After a terminating signal the code is 128 plus the signal number.
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 2ce22a5b4..d30e5a5f7 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -145,7 +145,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	}
+ 
+ 	// The guard groups come from the scan's tiers, so the scan runs before the plan.
+-	if (request.guards || sc.guardStep) && cfg.Scoper == gateslot.ScoperGo && sc.guards == nil {
++	if (request.guards || sc.guardStep) && cfg.ScoperRow().GoExtras && sc.guards == nil {
+ 		if sc.guardDir, err = guardScanDir(cfg, request, sc); err != nil {
+ 			return output.Err(out, err.Error())
+ 		}
+@@ -274,7 +274,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	if code == 0 && sc.form == scopeCard {
+ 		printNotRunTiers(request.stderr, notRunTiers(cfg, plan))
+ 	}
+-	if cfg.Scoper == gateslot.ScoperDotnet {
++	if cfg.ScoperRow().Scope == gateslot.ScopeDotnetProjects {
+ 		for _, line := range unrunProjectLines(cfg, plan, sc) {
+ 			printLine(request.stderr, line)
+ 		}
+@@ -389,7 +389,7 @@ func flagShapeRefusal(request testRequest) string {
+ 
+ // tmuxTierRefusal returns the refusal for a run agent's call that would start every tmux test of its scope.
+ // It returns "" for any other call.
+-// Only a hub under the go scoper has a tmux tier, gateslot.TmuxTier.
++// Only a hub whose scoper takes Go's extras has a tmux tier, gateslot.TmuxTier.
+ // A call that lists it and names no package is refused when the tier's command takes targets,
+ // so that naming one package narrows the call.
+ // A call that asks for the farm is refused too: a farm tier run falls back to this machine when the farm cannot take it.
+@@ -397,7 +397,7 @@ func flagShapeRefusal(request testRequest) string {
+ // so an agent that needs one hands it on instead of stalling.
+ // A tier the hub does not declare is left to planning's refusal.
+ func tmuxTierRefusal(cfg gateslot.Config, request testRequest) string {
+-	if !request.runAgent || cfg.Scoper != gateslot.ScoperGo || !runsTmuxTier(request) || namesPackage(request) {
++	if !request.runAgent || !cfg.ScoperRow().GoExtras || !runsTmuxTier(request) || namesPackage(request) {
+ 		return ""
+ 	}
+ 	tier, err := cfg.Tier(gateslot.TmuxTier)
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 96c8c62a5..1f032e2f9 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -37,11 +37,12 @@ const (
+ )
+ 
+ // moduleTargets holds the targets one module runs in a narrower scope.
+-// They are its Go package arguments, or the test project of a dotnet share.
++// They are its Go package arguments, or what a derivation that selects tests names.
++// That is the test project of a dotnet share, or the test files of a python share.
+ type moduleTargets struct {
+ 	// dir is the module directory relative to the worktree root, "." for the root module.
+ 	dir string
+-	// targets are the module-relative package arguments, or the one project path of a dotnet share.
++	// targets are relative to dir: package arguments, a dotnet share's one project path, or a python share's test files.
+ 	targets []string
+ 	// terms are the class filter terms of a dotnet share's project; nil under every other scoper.
+ 	terms []string
+@@ -53,7 +54,7 @@ type tierScope struct {
+ 	whole bool
+ 	// modules are the tier's per-module targets; empty for the empty set.
+ 	modules []moduleTargets
+-	// noTests means the dotnet scoper found changes but no test class naming them.
++	// noTests means the derivation found changes but selected no test for them.
+ 	noTests bool
+ 	// skip names the `//lym:watch` tests of modules that the tier's diff leaves alone, sorted.
+ 	skip []string
+@@ -67,7 +68,7 @@ type scope struct {
+ 	whole bool
+ 	// modules are the per-module targets of a narrower scope; empty with whole and for the empty set, which runs nothing.
+ 	modules []moduleTargets
+-	// noTests means the dotnet scoper found changes but no test class naming them; set from the tier's share.
++	// noTests means the derivation found changes but selected no test for them; set from the tier's share.
+ 	noTests bool
+ 	// tiers holds the share of each listed tier of a diff scope, which derives one impacted set per base.
+ 	// A tier it does not name takes whole and modules.
+@@ -174,12 +175,12 @@ func runTiers(cfg gateslot.Config, numbers []int) []int {
+ // A tier with neither runs whole.
+ // A call of Finalize's gate key takes no green-ancestor base.
+ // green is nil for a dirty worktree, which takes the merge base.
+-// A --card is read from the plan first, under either scoper.
++// A --card is read from the plan first, unless the scoper runs it as the diff scope.
+ // An unknown id, or a worktree with no plan, is refused before any slot.
+ // Under the none scoper each of the three forms is whole, except for a hub with gate.inert_paths.
+ // There, the tiers of a computed or --base group whose diff is inert-only get the empty share.
+ // That share plans no guard step.
+-// Under the dotnet scoper dotnetScope derives them.
++// Under the dotnet scoper dotnetScope derives them, and under the python scoper pythonScope does.
+ // Under the go scoper a computed or --base scope is the impacted set of the diff from its base.
+ // The set is derived once per base and shared by the tiers that land on it.
+ // Under a --gate key of scope own the set is the changed packages alone, and request.stderr says so;
+@@ -230,17 +231,22 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 		}
+ 		return narrowDiffOnlyTiers(ctx, cfg, location, root, request, sc)
+ 	}
++	row := cfg.ScoperRow()
+ 	form := scopeComputed
+ 	if request.base != "" {
+ 		form = scopeBase
+ 	}
++	if len(request.cards) > 0 && row.CardAsDiff {
++		printLine(request.stderr, fmt.Sprintf("gate test: the %s scoper derives no scope from plan cards, so --card runs the diff scope", cfg.Scoper))
++		request.cards = nil
++	}
+ 	var (
+ 		cardModules []planparser.ModulePackages
+ 		cardSeeds   []planparser.CSharpSeed
+ 	)
+ 	if len(request.cards) > 0 {
+ 		form = scopeCard
+-		if cfg.Scoper == gateslot.ScoperDotnet {
++		if row.Scope == gateslot.ScopeDotnetProjects {
+ 			plan, cards, err := readCards(location, request.cards)
+ 			if err != nil {
+ 				return scope{}, err
+@@ -253,13 +259,15 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 			}
+ 		}
+ 	}
+-	if cfg.Scoper == gateslot.ScoperDotnet {
++	switch row.Scope {
++	case gateslot.ScopeDotnetProjects:
+ 		return dotnetScope(ctx, cfg, location, root, request, form, cardSeeds, green)
+-	}
+-	if cfg.Scoper == gateslot.ScoperNone && form != scopeCard && len(cfg.InertPaths) > 0 {
+-		return noneScope(ctx, cfg, location, root, request, form, green), nil
+-	}
+-	if cfg.Scoper != gateslot.ScoperGo {
++	case gateslot.ScopePythonTestFiles:
++		return pythonScope(ctx, cfg, location, root, request, form, green)
++	case gateslot.ScopeWhole:
++		if form != scopeCard && len(cfg.InertPaths) > 0 {
++			return noneScope(ctx, cfg, location, root, request, form, green), nil
++		}
+ 		return scope{form: form, whole: true}, nil
+ 	}
+ 
+@@ -326,7 +334,7 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 
+ 	groups, wholeTiers := diffBaseGroups(cfg, location, root, request, form, green)
+ 	derive := impactset.DeriveTargets
+-	ownScope := request.gate != "" && cfg.Gates[request.gate].Scope == gateslot.ScopeOwn && !highRiskChange(ctx, cfg, location, root, request)
++	ownScope := request.gate != "" && cfg.Gates[request.gate].Scope == gateslot.ScopeOwn && !row.OwnAsDiff && !highRiskChange(ctx, cfg, location, root, request)
+ 	if ownScope || lowRiskChange(ctx, cfg, location, root, request) {
+ 		derive = impactset.DeriveChangedTargets
+ 	}
+@@ -614,7 +622,7 @@ func allScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Locatio
+ func tier0BaseScope(ctx context.Context, cfg gateslot.Config, root string, request testRequest) (scope, error) {
+ 	whole := scope{form: scopeAll, whole: true}
+ 	numbers := keptTiers(cfg, request)
+-	if cfg.Scoper != gateslot.ScoperGo || !slices.Contains(numbers, 0) {
++	if cfg.ScoperRow().Scope != gateslot.ScopeGoPackages || !slices.Contains(numbers, 0) {
+ 		return whole, nil
+ 	}
+ 	tier0, err := cfg.Tier(0)
+@@ -663,7 +671,7 @@ func tier0BaseScope(ctx context.Context, cfg gateslot.Config, root string, reque
+ // Each of those cases prints its reason on request.stderr.
+ // A guard or watch scan error refuses with its file, line and way forward.
+ func narrowDiffOnlyTiers(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, sc scope) (scope, error) {
+-	if request.gate == "" || request.noCarry || cfg.Scoper != gateslot.ScoperGo {
++	if request.gate == "" || request.noCarry || cfg.ScoperRow().Scope != gateslot.ScopeGoPackages {
+ 		return sc, nil
+ 	}
+ 	var numbers []int
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index e3e4c2257..f6a98c4d4 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -54,7 +54,7 @@ type tierRun struct {
+ 	guardStep bool
+ 	// vetStep marks the run of `go vet` under a tier's build tag over a --card scope's packages.
+ 	vetStep bool
+-	// buildOnly marks a shared_build tier whose share selected no test class: it runs only the build step.
++	// buildOnly marks a shared_build tier whose share selected no test: it runs only the build step.
+ 	buildOnly bool
+ 	// skip names the `//lym:watch` and held tests whose `-skip` filter args carries, so the empty-tier check discounts them.
+ 	skip []string
+@@ -101,7 +101,7 @@ func tierName(number int) string {
+ // A line on request.stderr names the watched tests, and another the held ones.
+ // A guard run is a placeholder whose packages and names the run fills from sc.guards.
+ // A covered tier is named on request.stderr when it has one.
+-// A tier a no-test-class scope runs whole is named on request.stderr when it has one.
++// A tier that a scope selecting no test runs whole is named on request.stderr when it has one.
+ // So is a tier whose command holds neither {targets} nor {test_targets}, which runs whole over any scope;
+ // that line prints only once no refusal can follow.
+ // It refuses explicit targets that no kept tier's command takes, since such a call runs none of the tests named.
+@@ -111,8 +111,8 @@ func tierName(number int) string {
+ // a caller `--filter` for a command that holds a `--filter` of its own and no {filter};
+ // a guard group whose tier is undeclared or whose command lacks {targets} and {test_targets}, or lacks {args};
+ // and --guards under the none scoper.
+-// It refuses --guards under the dotnet scoper too, naming only dropping --guards:
+-// no config change gives a C# hub the guard tests.
++// It refuses --guards under any other scoper that derives a scope but not Go's, naming only dropping --guards:
++// no config change gives such a hub the guard tests.
+ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun, error) {
+ 	if _, declared := cfg.Tiers[tierName(0)]; !declared {
+ 		return nil, configRefusal("the hub declares no tier0, and no call of lym gate test runs a tier until it does; declare %s, the tier every call without --tier, --upto or --gate runs", tierKey(tierName(0)))
+@@ -162,7 +162,7 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 		}
+ 		share := sc.forTier(number)
+ 		if share.noTests && !tier.SharedBuild {
+-			printLine(request.stderr, fmt.Sprintf("gate test: the scope selected no test class, so %s runs whole", tierName(number)))
++			printLine(request.stderr, fmt.Sprintf("gate test: the scope selected no %s, so %s runs whole", cfg.ScoperRow().TestUnit, tierName(number)))
+ 		}
+ 		invocations, ignoresTargets := scopeInvocations(tier, request, share)
+ 		if ignoresTargets {
+@@ -204,7 +204,7 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 		return nil, fmt.Errorf("gate test: no command of %s holds {targets} or {test_targets}, so the targets %s reach no tier this call runs; way forward: drop the targets to run %s whole, or name with --tier a tier whose command takes targets, then re-run the same command; to add {targets} to a tier's command, run \"lym config gate\" from the prime%s", names, strings.Join(request.targets, " "), names, roleClause)
+ 	}
+ 
+-	if sc.form == scopeCard && cfg.Scoper == gateslot.ScoperGo {
++	if sc.form == scopeCard && cfg.ScoperRow().Scope == gateslot.ScopeGoPackages {
+ 		for _, number := range sc.tagTiers {
+ 			if slices.Contains(numbers, number) || slices.ContainsFunc(kept, func(listed int) bool { return slices.Contains(tiers[listed].Covers, number) }) {
+ 				continue
+@@ -221,10 +221,10 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 		printRunWholeNotices(request, wholeTiers)
+ 		return withOtherTiers(cfg, runs), nil
+ 	}
+-	if cfg.Scoper == gateslot.ScoperDotnet {
+-		return nil, errors.New("gate test: --guards needs the go scoper to find the guard tests, but " + keyName(scoperKey) + " is \"" + gateslot.ScoperDotnet + "\"; way forward: drop --guards, then re-run the same command")
+-	}
+-	if cfg.Scoper != gateslot.ScoperGo {
++	if row := cfg.ScoperRow(); !row.GoExtras {
++		if row.Scope != gateslot.ScopeWhole {
++			return nil, errors.New("gate test: --guards needs the go scoper to find the guard tests, but " + keyName(scoperKey) + " is \"" + cfg.Scoper + "\"; way forward: drop --guards, then re-run the same command")
++		}
+ 		return nil, configRefusal("--guards needs the go scoper to find the guard tests, but %s is %q; drop --guards, or set it to go", keyName(scoperKey), cfg.Scoper)
+ 	}
+ 
+@@ -294,7 +294,8 @@ func watchSkipArgs(names []string) []string {
+ // A whole scope runs the tier's all_targets, split at spaces, in the tier's dir.
+ // A narrower scope runs the tier once per module in that module's directory, and the empty scope makes none.
+ // A dotnet share's module is a selected project, whose invocation carries its class filter terms and is partial.
+-// A scope that selected no test class makes no invocation for a tier with shared_build, and runs any other tier whole.
++// A python share's module is the tier's directory with the selected test files as its targets.
++// A scope that selected no test makes no invocation for a tier with shared_build, and runs any other tier whole.
+ // A tier with carry: false runs whole under every scope form but explicit targets, the empty scope included.
+ // A command holding neither {targets} nor {test_targets} runs once, whole.
+ // It does so under explicit targets and under a non-empty narrower scope.
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index ee5924b67..a9d0a5db0 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -56,7 +56,7 @@ type Config struct {
+ 	Tiers map[string]Tier `yaml:"tiers"`
+ 	// Gates maps a gate key to the tiers and scope that site runs.
+ 	Gates map[string]GateKey `yaml:"gates"`
+-	// Scoper is how a computed, base or card scope maps to targets: go, none or dotnet.
++	// Scoper names the row of the scoper table that decides how a computed, base or card scope maps to targets.
+ 	Scoper string `yaml:"scoper"`
+ 	// RefuseRaw lists the command prefixes the shell guard refuses.
+ 	RefuseRaw []string `yaml:"refuse_raw"`
+@@ -156,75 +156,6 @@ const (
+ 	RiskHigh RiskLevel = "high"
+ )
+ 
+-// The scoper names the gate.scoper key takes.
+-const (
+-	// ScoperGo maps a scope to Go packages.
+-	ScoperGo = "go"
+-	// ScoperNone maps no scope to targets, for a repository with no language of its own to scope by.
+-	ScoperNone = "none"
+-	// ScoperDotnet maps a scope to .NET projects.
+-	ScoperDotnet = "dotnet"
+-)
+-
+-// RedFirstMode is how `lym gate red-first` runs the changed tests of a scoper on the diff's base.
+-type RedFirstMode int
+-
+-// The ways a scoper's changed tests run on the diff's base.
+-const (
+-	// RedFirstUnsupported is a scoper the check cannot judge tests for.
+-	RedFirstUnsupported RedFirstMode = iota
+-	// RedFirstOverlay runs the tests in the worktree, under a build overlay of the base's production files.
+-	RedFirstOverlay
+-	// RedFirstCheckout runs the tests in a checkout of the base, where the changed test files keep their working-tree text.
+-	RedFirstCheckout
+-)
+-
+-// scoperRedFirstMode says, per scoper, how the red-first check runs its changed tests.
+-// Its keys are the values gate.scoper accepts.
+-var scoperRedFirstMode = map[string]RedFirstMode{ScoperGo: RedFirstOverlay, ScoperNone: RedFirstUnsupported, ScoperDotnet: RedFirstCheckout}
+-
+-// RedFirstMode returns how the red-first check runs the config's scoper's changed tests on the diff's base.
+-func (c Config) RedFirstMode() RedFirstMode {
+-	return scoperRedFirstMode[c.Scoper]
+-}
+-
+-// docsDir is the worktree-relative directory of prose that no test reads.
+-const docsDir = "docs/"
+-
+-// scoperSource names the source files whose tests a scoper's import graph reaches.
+-type scoperSource struct {
+-	// extension is the file extension of the scoper's source files.
+-	extension string
+-	// fixtureDir is the name of a directory whose files tests read by path, outside the import graph.
+-	fixtureDir string
+-}
+-
+-// scoperSources holds, per scoper, the source files a gate narrowed to its import graph is trusted over.
+-// A scoper with no row is trusted over no change.
+-var scoperSources = map[string]scoperSource{ScoperGo: {extension: ".go", fixtureDir: "testdata"}}
+-
+-// NarrowingTrusted reports whether a gate narrowed to the scoper's import graph may judge a change of paths.
+-// The paths are worktree-relative with forward slashes.
+-// It holds when every path lies under docs/ or is a source file of the scoper outside a fixture directory.
+-// Any other file may be read by a test the import graph does not reach from the change.
+-// Such a file is a template, a skill, a config file or a module file, and a narrowed gate could miss it.
+-// A scoper with no source row is never trusted.
+-func (c Config) NarrowingTrusted(paths []string) bool {
+-	source, ok := scoperSources[c.Scoper]
+-	if !ok {
+-		return false
+-	}
+-	for _, changed := range paths {
+-		if strings.HasPrefix(changed, docsDir) {
+-			continue
+-		}
+-		if path.Ext(changed) != source.extension || slices.Contains(strings.Split(path.Dir(changed), "/"), source.fixtureDir) {
+-			return false
+-		}
+-	}
+-	return true
+-}
+-
+ // BuildStep is the build a gate call runs once for every tier that sets shared_build.
+ type BuildStep struct {
+ 	// About is one line saying what the build produces.
+@@ -528,8 +459,8 @@ func decodeConfig(data []byte, machineLayerApplies bool) (Config, error) {
+ 	if err != nil {
+ 		return Config{}, err
+ 	}
+-	if _, known := scoperRedFirstMode[file.Scoper]; !known {
+-		return Config{}, fmt.Errorf("config key %q: %q; want %s, %s or %s", keyName("scoper"), file.Scoper, ScoperGo, ScoperNone, ScoperDotnet)
++	if _, known := LookupScoper(file.Scoper); !known {
++		return Config{}, fmt.Errorf("config key %q: %q; want %s", keyName("scoper"), file.Scoper, scoperNameList())
+ 	}
+ 	build, err := decodeBuild(file.Build)
+ 	if err != nil {
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 2ce23739a..5a691cb7c 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -148,24 +148,40 @@ func seedGateConfig(t *testing.T, contents string) string {
+ 	return baseDir
+ }
+ 
+-// TestConfig_RedFirstMode pins how each scoper's changed tests run on the base.
+-// Go runs them by overlay, dotnet by checkout, and none not at all.
+-func TestConfig_RedFirstMode(t *testing.T) {
++// TestScoperRows pins each scoper's row: its derivation and its own and card mapping.
++// It also pins the row's red-first mode and shared build, its farm language, its build cache and its Go extras.
++// Go runs its changed tests by overlay, dotnet by checkout, and none and python not at all.
++// The python row narrows to test files, runs scope own and --card as diff, and keeps its tier runs on this machine.
++func TestScoperRows(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tests := []struct {
+ 		scoper string
+-		want   RedFirstMode
++		want   ScoperRow
+ 	}{
+-		{"go", RedFirstOverlay},
+-		{"none", RedFirstUnsupported},
+-		{"dotnet", RedFirstCheckout},
++		{"go", ScoperRow{Name: "go", Scope: ScopeGoPackages, RedFirst: RedFirstOverlay, FarmLanguage: "go", BuildCache: GoBuildCache, GoExtras: true}},
++		{"none", ScoperRow{Name: "none", Scope: ScopeWhole, OwnAsDiff: true, RedFirst: RedFirstUnsupported, FarmLanguage: "go"}},
++		{"dotnet", ScoperRow{
++			Name: "dotnet", Scope: ScopeDotnetProjects, OwnAsDiff: true, TestUnit: "test class",
++			RedFirst: RedFirstCheckout, RedFirstSharedBuild: true, FarmLanguage: "dotnet",
++		}},
++		{"python", ScoperRow{
++			Name: "python", Scope: ScopePythonTestFiles, OwnAsDiff: true, CardAsDiff: true, TestUnit: "test file",
++			RedFirst: RedFirstUnsupported,
++		}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.scoper, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := (Config{Scoper: tt.scoper}).RedFirstMode(); got != tt.want {
+-				t.Errorf("Config{Scoper: %q}.RedFirstMode() = %v; want %v", tt.scoper, got, tt.want)
++			got, ok := LookupScoper(tt.scoper)
++			if !ok {
++				t.Fatalf("LookupScoper(%q) found no row; want one", tt.scoper)
++			}
++			if diff := cmp.Diff(tt.want, got, cmpopts.IgnoreUnexported(ScoperRow{})); diff != "" {
++				t.Errorf("LookupScoper(%q) mismatch (-want +got):\n%s", tt.scoper, diff)
++			}
++			if mode := (Config{Scoper: tt.scoper}).RedFirstMode(); mode != tt.want.RedFirst {
++				t.Errorf("Config{Scoper: %q}.RedFirstMode() = %v; want %v", tt.scoper, mode, tt.want.RedFirst)
+ 			}
+ 		})
+ 	}
+@@ -415,8 +431,9 @@ func TestLoadConfig(t *testing.T) {
+ 		{"tier key whose number overflows int", baseKeys + `tiers: {tier99999999999999999999: {command: x, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier99999999999999999999": want a tier number that fits an int, such as tier0` + fixIt},
+ 		{"covers a tier that is not lower", baseKeys + `tiers: {tier1: {command: x, timeout_min: 5, counter: vstest, covers: [1]}}`, Config{}, `config key "gate.tiers.tier1.covers": 1; want tier numbers lower than 1` + fixIt},
+ 		{"tier key not spelled tier<N>", baseKeys + `tiers: {fast: {command: x, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.fast": want a name spelled tier<N>, such as tier0` + fixIt},
+-		{"unknown scoper", baseKeys + "scoper: rust\n", Config{}, `config key "gate.scoper": "rust"; want go, none or dotnet` + fixIt},
++		{"unknown scoper", baseKeys + "scoper: rust\n", Config{}, `config key "gate.scoper": "rust"; want go, none, dotnet or python` + fixIt},
+ 		{"scoper dotnet", baseKeys + "scoper: dotnet\n", hubWith(func(c *Config) { c.Scoper = "dotnet" }), ""},
++		{"scoper python", baseKeys + "scoper: python\n", hubWith(func(c *Config) { c.Scoper = "python" }), ""},
+ 		{"farm enabled", baseKeys + "farm: {enabled: true}\n", hubWith(func(c *Config) { c.Farm.Enabled = true }), ""},
+ 		{"farm toolchains", baseKeys + "farm: {toolchains: [dotnet]}\n", hubWith(func(c *Config) { c.Farm.Toolchains = []string{"dotnet"} }), ""},
+ 		{"a farm toolchain listed twice", baseKeys + "farm: {toolchains: [dotnet, dotnet]}\n", Config{}, `config key "gate.farm.toolchains": "dotnet" is listed twice; want each language once` + fixIt},
+diff --git a/internal/gateslot/redfirst.go b/internal/gateslot/redfirst.go
+index 610e540ba..a19f49ba9 100644
+--- a/internal/gateslot/redfirst.go
++++ b/internal/gateslot/redfirst.go
+@@ -14,7 +14,7 @@ const RedFirstGreenExit = 3
+ const RedFirstNoTestExit = 4
+ 
+ // RedFirstUnjudgedExit is the exit code of a `lym gate red-first` call that cannot judge the diff's tests on the base.
+-// The cause is a hub scoper that is neither go nor dotnet,
++// The cause is a hub scoper whose red-first mode is RedFirstUnsupported,
+ // or a C# change whose tests no filter selects by name or no tier of the gate key can run.
+ // It is also a C# change whose tier run discovered no test.
+ // The site passes it, since no check can show the test red there and the writer cannot change that.
+diff --git a/internal/gateslot/scoper.go b/internal/gateslot/scoper.go
+new file mode 100644
+index 000000000..9eeaf99f3
+--- /dev/null
++++ b/internal/gateslot/scoper.go
+@@ -0,0 +1,172 @@
++// scoper.go holds the scoper table: one row per gate.scoper value, with every choice that differs by language.
++
++package gateslot
++
++import (
++	"path"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++)
++
++// The scoper names the gate.scoper key takes.
++const (
++	// ScoperGo maps a scope to Go packages.
++	ScoperGo = "go"
++	// ScoperNone maps no scope to targets, for a repository with no language of its own to scope by.
++	ScoperNone = "none"
++	// ScoperDotnet maps a scope to .NET projects.
++	ScoperDotnet = "dotnet"
++	// ScoperPython maps a scope to pytest test files.
++	ScoperPython = "python"
++)
++
++// ScopeDerivation is how a scoper turns a diff or a plan's cards into the targets a narrowed tier runs.
++type ScopeDerivation int
++
++// The derivations a scoper row names.
++const (
++	// ScopeWhole narrows nothing: every scoped form runs whole, bar a diff of inert paths alone, which runs nothing.
++	ScopeWhole ScopeDerivation = iota
++	// ScopeGoPackages narrows to the Go packages a change's import graph reaches.
++	ScopeGoPackages
++	// ScopeDotnetProjects narrows to the .NET test projects and test classes a change reaches.
++	ScopeDotnetProjects
++	// ScopePythonTestFiles narrows to the pytest test files a change's imports reach.
++	ScopePythonTestFiles
++)
++
++// RedFirstMode is how `lym gate red-first` runs the changed tests of a scoper on the diff's base.
++type RedFirstMode int
++
++// The ways a scoper's changed tests run on the diff's base.
++const (
++	// RedFirstUnsupported is a scoper the check cannot judge tests for.
++	RedFirstUnsupported RedFirstMode = iota
++	// RedFirstOverlay runs the tests in the worktree, under a build overlay of the base's production files.
++	RedFirstOverlay
++	// RedFirstCheckout runs the tests in a checkout of the base, where the changed test files keep their working-tree text.
++	RedFirstCheckout
++)
++
++// BuildCache names a language's shared build cache, which the hub's upkeep trims.
++type BuildCache string
++
++// The build caches a scoper row names.
++const (
++	// NoBuildCache is a scoper whose language keeps no build cache to trim.
++	NoBuildCache BuildCache = ""
++	// GoBuildCache is the go command's build cache.
++	GoBuildCache BuildCache = "go"
++)
++
++// ScoperRow is one gate.scoper value and every choice that depends on it.
++// A site that differs by the hub's language reads the row and never compares scoper names.
++type ScoperRow struct {
++	// Name is the gate.scoper value.
++	Name string
++	// Scope is how a computed, base or card scope narrows its tiers.
++	Scope ScopeDerivation
++	// OwnAsDiff makes a gate key of scope own run as scope diff.
++	// It is set for a derivation that cannot narrow to the changed units alone.
++	OwnAsDiff bool
++	// CardAsDiff makes a --card call run the diff scope and say so on stderr.
++	// It is set for a derivation that reads no plan cards.
++	CardAsDiff bool
++	// TestUnit names what a narrowed share selects, as in "the scope selected no test class".
++	// It is empty for a derivation that never reports a share with no test.
++	TestUnit string
++	// RedFirst is how `lym gate red-first` reads, runs and judges the changed tests on the diff's base.
++	RedFirst RedFirstMode
++	// RedFirstSharedBuild means the red-first check runs the hub's shared build before the changed tests.
++	// A language whose tests run from built output sets it.
++	RedFirstSharedBuild bool
++	// FarmLanguage is the language of the hub's farm runs; empty keeps every tier run on this machine.
++	FarmLanguage farmwire.Language
++	// BuildCache is the build cache the hub's upkeep trims.
++	BuildCache BuildCache
++	// GoExtras means the scoper takes Go's extras:
++	// the guard step, the `//lym:only` markers, the carry-over of a green package entry and the tmux tier's prebuild.
++	GoExtras bool
++	// narrowingSource names the source files a gate narrowed to the scoper's import graph is trusted over;
++	// nil trusts it over no change.
++	narrowingSource *narrowingSource
++}
++
++// narrowingSource names the source files whose tests a scoper's import graph reaches.
++type narrowingSource struct {
++	// extension is the file extension of the scoper's source files.
++	extension string
++	// fixtureDir is the name of a directory whose files tests read by path, outside the import graph.
++	fixtureDir string
++}
++
++// scoperRows is the scoper table, in the order a refusal lists the names.
++var scoperRows = []ScoperRow{
++	{
++		Name: ScoperGo, Scope: ScopeGoPackages, RedFirst: RedFirstOverlay, FarmLanguage: farmwire.LanguageGo,
++		BuildCache: GoBuildCache, GoExtras: true, narrowingSource: &narrowingSource{extension: ".go", fixtureDir: "testdata"},
++	},
++	{Name: ScoperNone, Scope: ScopeWhole, OwnAsDiff: true, RedFirst: RedFirstUnsupported, FarmLanguage: farmwire.LanguageGo},
++	{
++		Name: ScoperDotnet, Scope: ScopeDotnetProjects, OwnAsDiff: true, TestUnit: "test class",
++		RedFirst: RedFirstCheckout, RedFirstSharedBuild: true, FarmLanguage: farmwire.LanguageDotnet,
++	},
++	{Name: ScoperPython, Scope: ScopePythonTestFiles, OwnAsDiff: true, CardAsDiff: true, TestUnit: "test file", RedFirst: RedFirstUnsupported},
++}
++
++// LookupScoper returns the row of the scoper named name, and whether the table holds one.
++func LookupScoper(name string) (ScoperRow, bool) {
++	index := slices.IndexFunc(scoperRows, func(row ScoperRow) bool { return row.Name == name })
++	if index < 0 {
++		return ScoperRow{}, false
++	}
++	return scoperRows[index], true
++}
++
++// scoperNameList returns the table's names as one English list, such as "go, none or dotnet".
++func scoperNameList() string {
++	names := make([]string, len(scoperRows))
++	for i, row := range scoperRows {
++		names[i] = row.Name
++	}
++	return strings.Join(names[:len(names)-1], ", ") + " or " + names[len(names)-1]
++}
++
++// ScoperRow returns the row of the config's scoper.
++// A loaded config always names a row; a hand-built config naming none gets the zero row, which narrows nothing.
++func (c Config) ScoperRow() ScoperRow {
++	row, _ := LookupScoper(c.Scoper)
++	return row
++}
++
++// RedFirstMode returns how the red-first check runs the config's scoper's changed tests on the diff's base.
++func (c Config) RedFirstMode() RedFirstMode {
++	return c.ScoperRow().RedFirst
++}
++
++// docsDir is the worktree-relative directory of prose that no test reads.
++const docsDir = "docs/"
++
++// NarrowingTrusted reports whether a gate narrowed to the scoper's import graph may judge a change of paths.
++// The paths are worktree-relative with forward slashes.
++// It holds when every path lies under docs/ or is a source file of the scoper outside a fixture directory.
++// Any other file may be read by a test the import graph does not reach from the change.
++// Such a file is a template, a skill, a config file or a module file, and a narrowed gate could miss it.
++// A scoper with no narrowing source is never trusted.
++func (c Config) NarrowingTrusted(paths []string) bool {
++	source := c.ScoperRow().narrowingSource
++	if source == nil {
++		return false
++	}
++	for _, changed := range paths {
++		if strings.HasPrefix(changed, docsDir) {
++			continue
++		}
++		if path.Ext(changed) != source.extension || slices.Contains(strings.Split(path.Dir(changed), "/"), source.fixtureDir) {
++			return false
++		}
++	}
++	return true
++}
+diff --git a/internal/pythonimpact/derive.go b/internal/pythonimpact/derive.go
+new file mode 100644
+index 000000000..dd92db1a9
+--- /dev/null
++++ b/internal/pythonimpact/derive.go
+@@ -0,0 +1,156 @@
++// derive.go declares DeriveDiff, which reads a diff from git, and the derivation over the worktree's files.
++
++package pythonimpact
++
++import (
++	"context"
++	"fmt"
++	"io/fs"
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/impactset"
++)
++
++// toolOutputDirs are the names of the directories a Python tool writes; no test reads them and the scan skips them.
++var toolOutputDirs = []string{".venv", "__pycache__", ".pytest_cache"}
++
++// skippedDirs are the directory names the tree scan never enters.
++var skippedDirs = append(slices.Clone(toolOutputDirs), ".git", "_lym", ".lym", ".scratch")
++
++// venvMarker is the file whose presence makes a directory a virtual environment.
++const venvMarker = "pyvenv.cfg"
++
++// compiledExtension is the extension of a compiled Python module, which the interpreter writes.
++const compiledExtension = ".pyc"
++
++// DeriveDiff derives the Scope of the diff between base and the working tree in worktree, untracked files included.
++// dir is the tier's directory, relative to worktree.
++// inert reports whether a worktree-relative path is inert.
++// A fallback is the Whole Scope with its reason and is no error;
++// the one error is a cancelled context, checked before each git read.
++func DeriveDiff(ctx context.Context, worktree, dir, base string, inert func(rel string) bool) (Scope, error) {
++	if base == "" {
++		return wholeScope("no base commit to diff from"), nil
++	}
++	if err := ctx.Err(); err != nil {
++		return Scope{}, err
++	}
++	resolved, ancestor := impactset.AncestorBase(worktree, base)
++	if !ancestor {
++		return wholeScope(fmt.Sprintf("base %s is not an ancestor of HEAD", base)), nil
++	}
++	changed, err := impactset.ChangedPaths(ctx, worktree, resolved)
++	if err != nil {
++		if ctxErr := ctx.Err(); ctxErr != nil {
++			return Scope{}, ctxErr
++		}
++		return wholeScope(fmt.Sprintf("read failed: %v", err)), nil
++	}
++	return deriveChanges(worktree, dir, changed, inert), nil
++}
++
++// deriveChanges derives the Scope of the changed worktree-relative paths over the files of worktree.
++// A path that holds a deleted or renamed-away file is a change like any other.
++// It drops the paths a Python tool writes, then the inert paths.
++// A change left empty is the empty scope, read before the scan.
++// It returns the Whole Scope, naming the reason, in three cases.
++// A path left is not a `.py` file, a `.py` file lies outside dir, or the scan of dir fails.
++func deriveChanges(worktree, dir string, changed []string, inert func(rel string) bool) Scope {
++	dir = path.Clean(filepath.ToSlash(dir))
++	var seeds []string
++	for _, changedPath := range changed {
++		if isToolOutput(worktree, changedPath) || inert(changedPath) {
++			continue
++		}
++		if path.Ext(changedPath) != ".py" {
++			return wholeScope(fmt.Sprintf("%s is neither inert nor a .py file", changedPath))
++		}
++		rel, inside := relativeToDir(dir, changedPath)
++		if !inside {
++			return wholeScope(fmt.Sprintf("%s lies outside %s", changedPath, dir))
++		}
++		seeds = append(seeds, rel)
++	}
++	if len(seeds) == 0 {
++		return Scope{}
++	}
++	slices.Sort(seeds)
++	sources, err := scanTree(filepath.Join(worktree, filepath.FromSlash(dir)))
++	if err != nil {
++		return wholeScope(fmt.Sprintf("scan failed: %v", err))
++	}
++	return narrow(dir, sources, slices.Compact(seeds))
++}
++
++// isToolOutput reports whether the worktree-relative path is a file a Python tool writes.
++// Such a file is a compiled module or lies below a tool output directory or a virtual environment of worktree.
++func isToolOutput(worktree, rel string) bool {
++	if path.Ext(rel) == compiledExtension {
++		return true
++	}
++	parts := strings.Split(rel, "/")
++	for i, part := range parts[:len(parts)-1] {
++		if slices.Contains(toolOutputDirs, part) {
++			return true
++		}
++		if _, err := os.Stat(filepath.Join(worktree, filepath.FromSlash(strings.Join(parts[:i+1], "/")), venvMarker)); err == nil {
++			return true
++		}
++	}
++	return false
++}
++
++// relativeToDir returns the path relative to the tier's dir, and whether the path lies inside it.
++func relativeToDir(dir, rel string) (string, bool) {
++	if dir == "." {
++		return rel, true
++	}
++	return strings.CutPrefix(rel, dir+"/")
++}
++
++// wholeScope returns the Whole Scope with its reason.
++func wholeScope(reason string) Scope {
++	return Scope{Whole: true, Fallback: reason}
++}
++
++// scanTree reads every `.py` file under dir, keyed by its slash-separated path relative to dir.
++// It skips the directories named in skippedDirs and every directory below dir that holds a virtual environment's marker;
++// an unreadable file or directory is returned as the error.
++func scanTree(dir string) (map[string][]byte, error) {
++	sources := map[string][]byte{}
++	err := filepath.WalkDir(dir, func(p string, entry fs.DirEntry, walkErr error) error {
++		if walkErr != nil {
++			return walkErr
++		}
++		if entry.IsDir() {
++			if p == dir {
++				return nil
++			}
++			if slices.Contains(skippedDirs, entry.Name()) {
++				return filepath.SkipDir
++			}
++			if _, err := os.Stat(filepath.Join(p, venvMarker)); err == nil {
++				return filepath.SkipDir
++			}
++			return nil
++		}
++		if filepath.Ext(p) != ".py" {
++			return nil
++		}
++		rel, err := filepath.Rel(dir, p)
++		if err != nil {
++			return err
++		}
++		data, err := os.ReadFile(p)
++		if err != nil {
++			return err
++		}
++		sources[filepath.ToSlash(rel)] = data
++		return nil
++	})
++	return sources, err
++}
+diff --git a/internal/pythonimpact/derive_integration_test.go b/internal/pythonimpact/derive_integration_test.go
+new file mode 100644
+index 000000000..0669efaa2
+--- /dev/null
++++ b/internal/pythonimpact/derive_integration_test.go
+@@ -0,0 +1,99 @@
++// derive_integration_test.go drives DeriveDiff over real git repositories holding the shared Python tree.
++
++package pythonimpact
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestDeriveDiff(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	const unknownBase = "0123456789abcdef0123456789abcdef01234567"
++	tests := []struct {
++		name string
++		// edit changes the repository after its base commit.
++		edit func(t *testing.T, worktree string)
++		// base overrides the base commit; "" takes the repository's first commit, and noBase takes none.
++		base string
++		want Scope
++	}{
++		{
++			name: "ChangedModuleAndUntrackedToolOutput_SelectsImporters",
++			edit: func(t *testing.T, worktree string) {
++				plankit.WriteTree(t, worktree, map[string]string{
++					"app/src/shapes/circle.py":                      "class Circle:\n    r = 1\n",
++					"app/.venv/lib/new.py":                          "import shapes.circle\n",
++					"app/src/shapes/__pycache__/circle.cpython.pyc": "x",
++				})
++			},
++			want: Scope{Files: circleTests},
++		},
++		{
++			name: "RenamedModule_SelectsTestsImportingTheOldPath",
++			edit: func(t *testing.T, worktree string) {
++				gitkit.Git(t, worktree, "mv", "app/src/shapes/square.py", "app/src/shapes/block.py")
++			},
++			want: Scope{Files: []string{"tests/test_square.py"}},
++		},
++		{
++			name: "DeletedModule_SelectsTestsStillImportingIt",
++			edit: func(t *testing.T, worktree string) {
++				if err := os.Remove(filepath.Join(worktree, "app/src/shapes/circle.py")); err != nil {
++					t.Fatalf("Remove failed: %v", err)
++				}
++			},
++			want: Scope{Files: circleTests},
++		},
++		{
++			name: "EmptyBase_Whole",
++			edit: func(*testing.T, string) {},
++			base: noBase,
++			want: Scope{Whole: true, Fallback: "no base commit to diff from"},
++		},
++		{
++			name: "NonAncestorBase_Whole",
++			edit: func(*testing.T, string) {},
++			base: unknownBase,
++			want: Scope{Whole: true, Fallback: "base " + unknownBase + " is not an ancestor of HEAD"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			worktree := plankit.Repo(t, pyTree())
++			gitkit.Git(t, worktree, "init", "-q")
++			gitkit.Git(t, worktree, "add", "-A")
++			gitkit.Git(t, worktree, "commit", "-q", "-m", "base")
++			base := gitkit.Git(t, worktree, "rev-parse", "HEAD")
++			tt.edit(t, worktree)
++			switch tt.base {
++			case "":
++			case noBase:
++				base = ""
++			default:
++				base = tt.base
++			}
++
++			got, err := DeriveDiff(context.Background(), worktree, treeDir, base, isMarkdown)
++			if err != nil {
++				t.Fatalf("DeriveDiff() error = %v; want nil", err)
++			}
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("DeriveDiff() mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
++
++// noBase marks a row that diffs from the empty base.
++const noBase = "<none>"
+diff --git a/internal/pythonimpact/derive_test.go b/internal/pythonimpact/derive_test.go
+new file mode 100644
+index 000000000..457405c2a
+--- /dev/null
++++ b/internal/pythonimpact/derive_test.go
+@@ -0,0 +1,123 @@
++// derive_test.go covers the derivation of a change's test files over fixture trees on disk.
++
++package pythonimpact
++
++import (
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestDeriveChanges(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// changed are the worktree-relative paths the diff lists, deleted ones included.
++		changed []string
++		want    Scope
++	}{
++		{
++			name:    "ChangedModule_SelectsDirectAndTypeCheckingImporters",
++			changed: []string{"app/src/shapes/circle.py"},
++			want:    Scope{Files: circleTests},
++		},
++		{
++			name:    "RelativeImportInFunction_AndTransitiveImporters",
++			changed: []string{"app/src/shapes/util.py"},
++			want:    Scope{Files: []string{"tests/test_area.py", "tests/test_circle.py", "tests/test_square.py"}},
++		},
++		{
++			name:    "FromImportReachesSubmodule",
++			changed: []string{"app/src/shapes/square.py"},
++			want:    Scope{Files: []string{"tests/test_square.py"}},
++		},
++		{
++			name:    "FlatLayout_ResolvesShortAndWorktreeDottedNames",
++			changed: []string{"app/flat/calc.py"},
++			want:    Scope{Files: []string{"flat/test_calc.py", "flat/test_dotted.py"}},
++		},
++		{
++			name:    "TierDirPackage_SelectsTestsImportingItByNameOrRelatively",
++			changed: []string{"app/__init__.py"},
++			// test_square reaches it through a relative import in the module it imports.
++			want: Scope{Files: []string{"flat/test_dotted.py", "test_star.py", "tests/test_square.py"}},
++		},
++		{
++			name:    "ChangedConftest_SelectsTestsBelowIt",
++			changed: []string{"app/tests/conftest.py"},
++			want:    Scope{Files: conftestTests},
++		},
++		{
++			name:    "PytestPluginsModule_SelectsTestsBelowItsConftest",
++			changed: []string{"app/fixtures/db.py"},
++			want:    Scope{Files: conftestTests},
++		},
++		{
++			name:    "DeletedModule_SelectsTestsStillImportingIt",
++			changed: []string{"app/src/shapes/gone.py"},
++			want:    Scope{Files: []string{"tests/test_gone.py"}},
++		},
++		{
++			name:    "ChangedTestFile_SelectsItself",
++			changed: []string{"app/tests/unit/plain_test.py"},
++			want:    Scope{Files: []string{"tests/unit/plain_test.py"}},
++		},
++		{
++			name:    "NoTestReaches_NoTestFile",
++			changed: []string{"app/src/shapes/lonely.py"},
++			want:    Scope{NoTestFile: true},
++		},
++		{
++			name: "ToolOutput_LeavesScopeAsItWas",
++			changed: []string{
++				"app/src/shapes/circle.py",
++				"app/.venv/lib/test_venv.py",
++				"app/env/pyvenv.cfg",
++				"app/env/lib/test_env.py",
++				"app/src/shapes/__pycache__/circle.cpython-312.pyc",
++				"app/.pytest_cache/v/cache/lastfailed",
++				"app/src/shapes/stale.pyc",
++			},
++			want: Scope{Files: circleTests},
++		},
++		{
++			name:    "InertOnly_EmptyScope",
++			changed: []string{"docs/readme.md"},
++			want:    Scope{},
++		},
++		{
++			name:    "NoChange_EmptyScope",
++			changed: nil,
++			want:    Scope{},
++		},
++		{
++			name:    "PyprojectChange_Whole",
++			changed: []string{"app/src/shapes/circle.py", "app/pyproject.toml"},
++			want:    Scope{Whole: true, Fallback: "app/pyproject.toml is neither inert nor a .py file"},
++		},
++		{
++			name:    "UvLockChange_Whole",
++			changed: []string{"app/uv.lock"},
++			want:    Scope{Whole: true, Fallback: "app/uv.lock is neither inert nor a .py file"},
++		},
++		{
++			name:    "PyFileOutsideDir_Whole",
++			changed: []string{"outside.py"},
++			want:    Scope{Whole: true, Fallback: "outside.py lies outside app"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			worktree := plankit.Repo(t, pyTree())
++			got := deriveChanges(worktree, treeDir, tt.changed, isMarkdown)
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("deriveChanges(%q) mismatch (-want +got):\n%s", tt.changed, diff)
++			}
++		})
++	}
++}
+diff --git a/internal/pythonimpact/doc.go b/internal/pythonimpact/doc.go
+new file mode 100644
+index 000000000..3bda07d38
+--- /dev/null
++++ b/internal/pythonimpact/doc.go
+@@ -0,0 +1,45 @@
++// Package pythonimpact derives the pytest test files that a `lym gate test` run over a Python tier must cover.
++// It serves the `python` scoper, is told absolute paths and resolves no cwd.
++//
++// It reads Python source itself, with no interpreter, and reads no pytest configuration.
++// The lexer drops comments and the text of every string literal, the nested literals of f-strings included.
++// It follows line continuations and bracketed lines.
++// It reads every `import a.b` and `from a.b import c` statement anywhere in a file, nested blocks included.
++// It also reads the string items of a `pytest_plugins` assignment, each split at commas.
++// A relative import resolves against the importing file's directory.
++//
++// An imported module `a.b.c` names every file whose worktree-relative path ends in `a/b/c.py` or `a/b/c/__init__.py`.
++// Its parents `a.b` and `a` name their files too, since importing a submodule runs its packages' `__init__.py`.
++// A relative import also names the `__init__.py` of the tier's `dir`.
++// `from a.b import c` also names `a.b.c`, in case c is a submodule.
++// A path suffix that several files spell names them all.
++// So the rule needs no source root, and it holds for src and flat layouts.
++// The files matched are the scanned ones and the changed `.py` paths the working tree no longer holds.
++// So a file that still imports a deleted or renamed module names its old path.
++//
++// The closure starts from the changed `.py` files.
++// It adds every scanned file that imports a file in it, until nothing changes.
++// A test file is a `.py` file named `test_*.py` or `*_test.py`, pytest's default.
++// A test file in the closure is selected.
++// A `conftest.py` in the closure selects every test file in its directory and below.
++//
++// DeriveDiff diffs a base to the working tree, untracked files included.
++// It first drops the paths a Python tool writes.
++// Those are a `.pyc` file and a path under a `.venv`, `__pycache__` or `.pytest_cache` directory.
++// A path under a directory holding `pyvenv.cfg` is one too.
++// It drops the inert paths next, and a change left empty is the empty scope.
++// A non-empty change that selects no test file sets NoTestFile.
++// It returns the Whole scope, with the reason, when:
++// the base is empty or is not an ancestor of HEAD;
++// a changed path is neither inert nor a `.py` file, such as `pyproject.toml` or `uv.lock`;
++// a changed `.py` file lies outside the tier's `dir`;
++// or a git read, the scan or a source read fails.
++// The scan reads the tier's `dir` and skips the tool output directories, `.git`, `_lym`, `.lym` and `.scratch`.
++// Git runs through `impactset` only, and the package spawns nothing else.
++// A cancelled ctx is the one error, checked before each git read.
++//
++// Bound: the closure misses a module named only in a computed string, such as one `importlib.import_module` takes.
++// It also misses a plugin entry point, a file a test reads by path, and a test file outside pytest's default names.
++// The whole gates catch those.
++// Two source roots that hold a module of one dotted name both match, which costs time and misses no test.
++package pythonimpact
+diff --git a/internal/pythonimpact/fixture_test.go b/internal/pythonimpact/fixture_test.go
+new file mode 100644
+index 000000000..f3152a3f3
+--- /dev/null
++++ b/internal/pythonimpact/fixture_test.go
+@@ -0,0 +1,57 @@
++// fixture_test.go holds the Python tree and expectations the derivation tests of every tier share.
++// It serves every tier's tests, since the package's one test binary holds them all.
++
++package pythonimpact
++
++import "strings"
++
++// treeDir is the tier directory the shared tree sits under.
++const treeDir = "app"
++
++// pyTree is a small Python project under treeDir, with a src-layout package, a flat-layout pair and a tests tree.
++// It also holds tool output the derivation must ignore, and files outside the tier directory.
++func pyTree() map[string]string {
++	return map[string]string{
++		"app/pyproject.toml":                        "[project]\nname = \"shapes\"\n",
++		"app/uv.lock":                               "version = 1\n",
++		"app/__init__.py":                           "",
++		"app/test_star.py":                          "from . import *\n",
++		"app/src/shapes/__init__.py":                "",
++		"app/src/shapes/util.py":                    "X = 1\n",
++		"app/src/shapes/circle.py":                  "import math\nfrom shapes import util\n\nclass Circle:\n    pass\n",
++		"app/src/shapes/square.py":                  "def side():\n    from .util import X\n    return X\n",
++		"app/src/shapes/area.py":                    "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    from shapes.circle import Circle\n",
++		"app/src/shapes/lonely.py":                  "Y = 2\n",
++		"app/fixtures/db.py":                        "def db():\n    pass\n",
++		"app/tests/conftest.py":                     "pytest_plugins = [\n    \"fixtures.db\",\n]\n",
++		"app/tests/test_circle.py":                  "from shapes.circle import Circle\n",
++		"app/tests/test_area.py":                    "import shapes.area as area\n",
++		"app/tests/test_square.py":                  "from shapes import square\n",
++		"app/tests/test_gone.py":                    "from shapes.gone import G\n",
++		"app/tests/test_strings.py":                 "s = 'import shapes.util'\n# from shapes import util\nt = f\"{'import shapes.util'}\"\n\"\"\"\nimport shapes.util\n\"\"\"\n",
++		"app/tests/unit/plain_test.py":              "def test_plain():\n    pass\n",
++		"app/flat/calc.py":                          "def add(a, b):\n    return a + b\n",
++		"app/flat/test_calc.py":                     "import calc\n",
++		"app/flat/test_dotted.py":                   "from app.flat.calc import add\n",
++		"app/.venv/lib/test_venv.py":                "import shapes.circle\n",
++		"app/env/pyvenv.cfg":                        "home = /usr/bin\n",
++		"app/env/lib/test_env.py":                   "import shapes.circle\n",
++		"app/src/shapes/__pycache__/test_cached.py": "import shapes.circle\n",
++		"outside.py":                                "import shapes\n",
++		"docs/readme.md":                            "docs\n",
++	}
++}
++
++// circleTests are the test files a change to the circle module selects:
++// test_circle imports it, and test_area imports a module that imports it under TYPE_CHECKING.
++var circleTests = []string{"tests/test_area.py", "tests/test_circle.py"}
++
++// conftestTests are the test files a change reaching tests/conftest.py selects: every test file below tests/.
++var conftestTests = []string{
++	"tests/test_area.py", "tests/test_circle.py", "tests/test_gone.py", "tests/test_square.py", "tests/test_strings.py", "tests/unit/plain_test.py",
++}
++
++// isMarkdown is the inert predicate of the tests: a Markdown file is inert.
++func isMarkdown(rel string) bool {
++	return strings.HasSuffix(rel, ".md")
++}
+diff --git a/internal/pythonimpact/lex.go b/internal/pythonimpact/lex.go
+new file mode 100644
+index 000000000..9f352c7e7
+--- /dev/null
++++ b/internal/pythonimpact/lex.go
+@@ -0,0 +1,371 @@
++// lex.go reads the modules a Python source file imports, with a tokenizer of its own.
++
++package pythonimpact
++
++import (
++	"bytes"
++	"path"
++	"strings"
++)
++
++// Import is one module a Python file imports, as a slash-separated module path without the `.py` extension.
++type Import struct {
++	// Module is the module's dotted name with its dots as slashes, such as `a/b/c` for `a.b.c`.
++	// It is empty for a relative import of the scanned tree's root package.
++	Module string
++	// Anchored means Module is a path from the root of the scanned tree, resolved from a relative import;
++	// an absolute import names every file whose worktree-relative path ends in Module.
++	Anchored bool
++}
++
++// pytestPluginsName is the module-level variable whose string items name the plugin modules pytest imports.
++const pytestPluginsName = "pytest_plugins"
++
++// Imports returns the modules the Python source of file imports, in source order.
++// file is the file's slash-separated path from the root of the scanned tree, which a relative import resolves against.
++// It reads every `import a.b` and `from a.b import c` statement anywhere in the file, nested blocks included,
++// and the string items of a `pytest_plugins` assignment.
++// `from a.b import c` gives both `a/b` and `a/b/c`, since c may be a submodule.
++// A relative import that climbs above the tree's root is left out.
++func Imports(file string, source []byte) []Import {
++	tokens := tokenize(source)
++	var imports []Import
++	start := true
++	for i := 0; i < len(tokens); {
++		tok := tokens[i]
++		if start && tok.kind == tokenName {
++			var found []Import
++			switch tok.text {
++			case "import":
++				found, i = readImport(tokens, i+1)
++			case "from":
++				found, i = readFromImport(file, tokens, i+1)
++			case pytestPluginsName:
++				found, i = readPytestPlugins(tokens, i+1)
++			default:
++				i++
++			}
++			imports = append(imports, found...)
++			start = false
++			continue
++		}
++		start = tok.kind == tokenNewline || tok.isOp(";") || tok.isOp(":")
++		i++
++	}
++	return imports
++}
++
++// readImport reads the names of an `import` statement from tokens[i].
++// It returns them and the index after the statement's last name.
++func readImport(tokens []token, i int) ([]Import, int) {
++	var imports []Import
++	for {
++		var dotted []string
++		dotted, i = readDotted(tokens, i)
++		if len(dotted) == 0 {
++			return imports, i
++		}
++		imports = append(imports, Import{Module: strings.Join(dotted, "/")})
++		i = skipAlias(tokens, i)
++		if i >= len(tokens) || !tokens[i].isOp(",") {
++			return imports, i
++		}
++		i++
++	}
++}
++
++// readFromImport reads a `from` statement from tokens[i], the token after `from`.
++// A relative module resolves against file.
++// It returns the modules and the index after the statement.
++func readFromImport(file string, tokens []token, i int) ([]Import, int) {
++	level := 0
++	for i < len(tokens) && tokens[i].isOp(".") {
++		level++
++		i++
++	}
++	var dotted []string
++	dotted, i = readDotted(tokens, i)
++	if i >= len(tokens) || tokens[i].kind != tokenName || tokens[i].text != "import" {
++		return nil, i
++	}
++	i++
++	module, anchored := strings.Join(dotted, "/"), false
++	if level > 0 {
++		base, ok := relativeBase(file, level)
++		if !ok {
++			return nil, i
++		}
++		module, anchored = path.Join(base, module), true
++		if module == "." {
++			module = ""
++		}
++	}
++	var imports []Import
++	if module != "" || anchored {
++		imports = append(imports, Import{Module: module, Anchored: anchored})
++	}
++	if i < len(tokens) && tokens[i].isOp("(") {
++		i++
++	}
++	for i < len(tokens) && tokens[i].kind == tokenName {
++		imports = append(imports, Import{Module: strings.TrimPrefix(module+"/"+tokens[i].text, "/"), Anchored: anchored})
++		i = skipAlias(tokens, i+1)
++		if i >= len(tokens) || !tokens[i].isOp(",") {
++			break
++		}
++		i++
++	}
++	return imports, i
++}
++
++// relativeBase returns the directory that a relative import of level leading dots in file resolves against.
++// The directory is "." for the tree's root; the bool is false when it would lie above the root.
++func relativeBase(file string, level int) (string, bool) {
++	base := path.Dir(file)
++	for range level - 1 {
++		if base == "." {
++			return "", false
++		}
++		base = path.Dir(base)
++	}
++	return base, true
++}
++
++// readPytestPlugins reads the string items of a `pytest_plugins` assignment from tokens[i], the token after the name.
++// Each string is split at commas, since pytest reads a string value as a comma-separated list.
++// It returns the modules and the index of the logical line's end.
++func readPytestPlugins(tokens []token, i int) ([]Import, int) {
++	var imports []Import
++	assigned := false
++	for ; i < len(tokens) && tokens[i].kind != tokenNewline && !tokens[i].isOp(";"); i++ {
++		switch {
++		case tokens[i].isOp("="):
++			assigned = true
++		case assigned && tokens[i].kind == tokenString:
++			for _, item := range strings.Split(tokens[i].text, ",") {
++				if module := strings.TrimSpace(item); module != "" {
++					imports = append(imports, Import{Module: strings.ReplaceAll(module, ".", "/")})
++				}
++			}
++		}
++	}
++	return imports, i
++}
++
++// readDotted reads a dotted name `a.b.c` from tokens[i], and returns its parts and the index after it.
++func readDotted(tokens []token, i int) ([]string, int) {
++	var parts []string
++	for i < len(tokens) && tokens[i].kind == tokenName && tokens[i].text != "import" {
++		parts = append(parts, tokens[i].text)
++		i++
++		if i+1 >= len(tokens) || !tokens[i].isOp(".") || tokens[i+1].kind != tokenName {
++			break
++		}
++		i++
++	}
++	return parts, i
++}
++
++// skipAlias returns the index after an `as name` clause at tokens[i], or i when none is there.
++func skipAlias(tokens []token, i int) int {
++	if i+1 < len(tokens) && tokens[i].kind == tokenName && tokens[i].text == "as" {
++		return i + 2
++	}
++	return i
++}
++
++// tokenKind is the class of a token.
++type tokenKind int
++
++const (
++	// tokenName is an identifier or keyword.
++	tokenName tokenKind = iota
++	// tokenOp is an operator or delimiter.
++	tokenOp
++	// tokenString is a string literal; its text is the literal's body between the quotes.
++	tokenString
++	// tokenNewline ends a logical line.
++	tokenNewline
++	// tokenOther is a number, which only separates the tokens around it.
++	tokenOther
++)
++
++// token is one token of Python source.
++type token struct {
++	kind tokenKind
++	text string
++}
++
++// isOp reports whether the token is the operator op.
++func (t token) isOp(op string) bool {
++	return t.kind == tokenOp && t.text == op
++}
++
++// stringPrefixes are the string prefixes Python accepts, lowercased.
++var stringPrefixes = map[string]bool{"r": true, "u": true, "b": true, "f": true, "t": true, "br": true, "rb": true, "fr": true, "rf": true, "tr": true, "rt": true}
++
++// byteOrderMark is the UTF-8 byte order mark a source file may open with.
++const byteOrderMark = "\xef\xbb\xbf"
++
++// isLineBreak reports whether c is a byte that breaks a line, alone or as part of a CRLF pair.
++func isLineBreak(c byte) bool {
++	return c == '\n' || c == '\r'
++}
++
++// tokenize splits Python source into tokens.
++// It drops a leading byte order mark, comments and whitespace, and joins lines a backslash or an open bracket continues.
++// A line ends at LF, CRLF or a lone CR, and a newline token ends each non-empty logical line.
++func tokenize(src []byte) []token {
++	src = bytes.TrimPrefix(src, []byte(byteOrderMark))
++	var tokens []token
++	depth := 0
++	emit := func(kind tokenKind, text string) {
++		if kind == tokenNewline && (len(tokens) == 0 || tokens[len(tokens)-1].kind == tokenNewline) {
++			return
++		}
++		tokens = append(tokens, token{kind: kind, text: text})
++	}
++	for i := 0; i < len(src); {
++		c := src[i]
++		switch {
++		case c == '#':
++			for i < len(src) && !isLineBreak(src[i]) {
++				i++
++			}
++		case c == '\\' && i+1 < len(src) && isLineBreak(src[i+1]):
++			i += 2
++			if i < len(src) && src[i-1] == '\r' && src[i] == '\n' {
++				i++
++			}
++		// The CR of a CRLF pair is left to the whitespace case, so the pair ends one line.
++		case c == '\n' || (c == '\r' && (i+1 >= len(src) || src[i+1] != '\n')):
++			if depth == 0 {
++				emit(tokenNewline, "")
++			}
++			i++
++		case c == ' ' || c == '\t' || c == '\r' || c == '\f':
++			i++
++		case c == '"' || c == '\'':
++			var body string
++			i, body = scanString(src, i, "")
++			emit(tokenString, body)
++		case isIdentifierStart(c):
++			end := i
++			for end < len(src) && isIdentifierPart(src[end]) {
++				end++
++			}
++			word := string(src[i:end])
++			if end < len(src) && (src[end] == '"' || src[end] == '\'') && stringPrefixes[strings.ToLower(word)] {
++				var body string
++				i, body = scanString(src, end, strings.ToLower(word))
++				emit(tokenString, body)
++				continue
++			}
++			emit(tokenName, word)
++			i = end
++		case c >= '0' && c <= '9':
++			for i < len(src) && (isIdentifierPart(src[i]) || src[i] == '.') {
++				i++
++			}
++			emit(tokenOther, "")
++		case c == '(' || c == '[' || c == '{':
++			depth++
++			emit(tokenOp, string(c))
++			i++
++		case c == ')' || c == ']' || c == '}':
++			depth = max(depth-1, 0)
++			emit(tokenOp, string(c))
++			i++
++		case strings.IndexByte("=<>!:", c) >= 0 && i+1 < len(src) && src[i+1] == '=':
++			emit(tokenOp, string(src[i:i+2]))
++			i += 2
++		default:
++			emit(tokenOp, string(c))
++			i++
++		}
++	}
++	return tokens
++}
++
++// scanString reads the string literal whose opening quote is at src[start], with the lowercased prefix.
++// It returns the index after the closing quote and the literal's body.
++// A backslash always keeps the character after it inside the literal, as it does in a raw string.
++// The replacement fields of an f-string or t-string are skipped, nested string literals included.
++// A single-quoted literal left open at a line end, and any literal left open at the end of src, end there.
++func scanString(src []byte, start int, prefix string) (int, string) {
++	quote := src[start]
++	triple := start+2 < len(src) && src[start+1] == quote && src[start+2] == quote
++	open := 1
++	if triple {
++		open = 3
++	}
++	formatted := strings.ContainsAny(prefix, "ft")
++	bodyStart := start + open
++	for i := bodyStart; i < len(src); {
++		c := src[i]
++		switch {
++		case c == '\\':
++			i += 2
++		case formatted && c == '{' && i+1 < len(src) && src[i+1] == '{':
++			i += 2
++		case formatted && c == '{':
++			i = skipReplacementField(src, i+1)
++		case triple && c == quote && i+2 < len(src) && src[i+1] == quote && src[i+2] == quote:
++			return i + 3, string(src[bodyStart:i])
++		case !triple && c == quote:
++			return i + 1, string(src[bodyStart:i])
++		case !triple && isLineBreak(c):
++			return i, string(src[bodyStart:i])
++		default:
++			i++
++		}
++	}
++	return len(src), string(src[min(bodyStart, len(src)):])
++}
++
++// skipReplacementField skips the f-string replacement field whose code starts at src[i].
++// It returns the index after the `}` that closes the field.
++// Brackets nest, and a string literal inside the field is skipped whole.
++func skipReplacementField(src []byte, i int) int {
++	depth := 0
++	for i < len(src) {
++		c := src[i]
++		switch {
++		case c == '"' || c == '\'':
++			i, _ = scanString(src, i, fieldStringPrefix(src, i))
++			continue
++		case c == '(' || c == '[' || c == '{':
++			depth++
++		case c == '}' && depth == 0:
++			return i + 1
++		case c == ')' || c == ']' || c == '}':
++			depth--
++		}
++		i++
++	}
++	return i
++}
++
++// fieldStringPrefix returns the lowercased string prefix that ends just before the quote at src[quote].
++// It returns "" when no prefix ends there.
++func fieldStringPrefix(src []byte, quote int) string {
++	start := quote
++	for start > 0 && quote-start < 2 && isIdentifierPart(src[start-1]) {
++		start--
++	}
++	prefix := strings.ToLower(string(src[start:quote]))
++	if (start > 0 && isIdentifierPart(src[start-1])) || !stringPrefixes[prefix] {
++		return ""
++	}
++	return prefix
++}
++
++// isIdentifierStart reports whether c may open an identifier; every non-ASCII byte counts, so a Unicode name reads whole.
++func isIdentifierStart(c byte) bool {
++	return c == '_' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c >= 0x80
++}
++
++// isIdentifierPart reports whether c may continue an identifier.
++func isIdentifierPart(c byte) bool {
++	return isIdentifierStart(c) || (c >= '0' && c <= '9')
++}
+diff --git a/internal/pythonimpact/narrow.go b/internal/pythonimpact/narrow.go
+new file mode 100644
+index 000000000..aca675c6e
+--- /dev/null
++++ b/internal/pythonimpact/narrow.go
+@@ -0,0 +1,147 @@
++// narrow.go declares the import closure, which selects the test files a narrowed run takes from the scanned sources.
++
++package pythonimpact
++
++import (
++	"maps"
++	"path"
++	"slices"
++	"strings"
++)
++
++// Scope is the answer of a derivation.
++type Scope struct {
++	// Whole is set when the derivation cannot narrow the run, and Fallback says why.
++	Whole    bool
++	Fallback string
++	// Files are the selected test files, relative to the tier's dir, sorted.
++	Files []string
++	// NoTestFile is set when a non-empty change selected no test file.
++	NoTestFile bool
++}
++
++// conftestName is the base name of the pytest file whose fixtures reach every test file in its directory and below.
++const conftestName = "conftest.py"
++
++// isTestFile reports whether the slash-separated path names a file pytest collects under its default `python_files`.
++func isTestFile(file string) bool {
++	base := path.Base(file)
++	return path.Ext(base) == ".py" && (strings.HasPrefix(base, "test_") || strings.HasSuffix(base, "_test.py"))
++}
++
++// moduleIndex finds the files an imported module names, by the module path each file's path spells.
++type moduleIndex struct {
++	// bySuffix maps each trailing part, cut at a slash, of a file's worktree-relative module path to such files.
++	bySuffix map[string][]string
++	// byPath maps a file's module path from the root of the scanned tree to the files that spell it.
++	byPath map[string][]string
++}
++
++// newModuleIndex indexes files, slash-separated `.py` paths from the root of the scanned tree.
++// dir is that root's slash-separated path relative to the worktree, "." for the worktree itself.
++// A file `a/b.py` spells module path `a/b`, and `a/b/__init__.py` spells `a/b`.
++// The `__init__.py` of the tree's root spells module path "." from that root, and the trailing parts of dir.
++// The indexed files are named as files names them.
++func newModuleIndex(dir string, files []string) moduleIndex {
++	index := moduleIndex{bySuffix: map[string][]string{}, byPath: map[string][]string{}}
++	for _, file := range files {
++		module := strings.TrimSuffix(file, ".py")
++		if path.Base(file) == "__init__.py" {
++			module = path.Dir(file)
++		}
++		index.byPath[module] = append(index.byPath[module], file)
++		fromWorktree := path.Join(dir, module)
++		if fromWorktree == "." {
++			continue
++		}
++		for suffix := fromWorktree; ; {
++			index.bySuffix[suffix] = append(index.bySuffix[suffix], file)
++			_, rest, found := strings.Cut(suffix, "/")
++			if !found {
++				break
++			}
++			suffix = rest
++		}
++	}
++	return index
++}
++
++// filesOf returns the files that imported names: the module's own file and those of each package above it.
++// Importing a submodule runs every enclosing package's `__init__.py`.
++func (index moduleIndex) filesOf(imported Import) []string {
++	var files []string
++	for module := imported.Module; module != "." && module != ""; module = path.Dir(module) {
++		if imported.Anchored {
++			files = append(files, index.byPath[module]...)
++		} else {
++			files = append(files, index.bySuffix[module]...)
++		}
++	}
++	// A relative import runs the `__init__.py` of the tree's root too.
++	if imported.Anchored {
++		files = append(files, index.byPath["."]...)
++	}
++	return files
++}
++
++// narrow returns the Scope of seeds over sources.
++// dir is the tier's directory, slash-separated and relative to the worktree.
++// sources maps each scanned `.py` file, relative to the tier's dir, to its text.
++// seeds are the changed `.py` files relative to the tier's dir, deleted and renamed-away paths included.
++// The closure starts from the seeds and adds every source file that imports a file already in it, until nothing changes.
++// A seed absent from sources still names its module, so a file that imports it joins the closure.
++// A test file of sources in the closure is selected.
++// So is every test file of sources in the directory, or below it, of a `conftest.py` in the closure.
++func narrow(dir string, sources map[string][]byte, seeds []string) Scope {
++	files := slices.Sorted(maps.Keys(sources))
++	known := slices.Clone(files)
++	for _, seed := range seeds {
++		if _, scanned := sources[seed]; !scanned {
++			known = append(known, seed)
++		}
++	}
++	index := newModuleIndex(dir, known)
++	importers := map[string][]string{}
++	for _, file := range files {
++		for _, imported := range Imports(file, sources[file]) {
++			for _, target := range index.filesOf(imported) {
++				importers[target] = append(importers[target], file)
++			}
++		}
++	}
++
++	closure := map[string]bool{}
++	queue := slices.Clone(seeds)
++	for len(queue) > 0 {
++		file := queue[0]
++		queue = queue[1:]
++		if closure[file] {
++			continue
++		}
++		closure[file] = true
++		queue = append(queue, importers[file]...)
++	}
++
++	var selected []string
++	for _, file := range files {
++		if isTestFile(file) && (closure[file] || underClosedConftest(file, closure)) {
++			selected = append(selected, file)
++		}
++	}
++	if len(selected) == 0 {
++		return Scope{NoTestFile: true}
++	}
++	return Scope{Files: selected}
++}
++
++// underClosedConftest reports whether a `conftest.py` of closure lies in the directory of file or a directory above it.
++func underClosedConftest(file string, closure map[string]bool) bool {
++	for dir := path.Dir(file); ; dir = path.Dir(dir) {
++		if closure[path.Join(dir, conftestName)] {
++			return true
++		}
++		if dir == "." {
++			return false
++		}
++	}
++}
+diff --git a/internal/pythonimpact/testmain_test.go b/internal/pythonimpact/testmain_test.go
+new file mode 100644
+index 000000000..358cb36f0
+--- /dev/null
++++ b/internal/pythonimpact/testmain_test.go
+@@ -0,0 +1,18 @@
++// testmain_test.go runs the test binary under the hermetic git environment and tmux isolation.
++// It carries no build tag, so it compiles into every tag set.
++
++package pythonimpact
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++// TestMain installs the hermetic git environment and runs the tests under tmuxkit.Main.
++func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/shellguard/rows.go b/internal/shellguard/rows.go
+index c6b61474b..25ad4e59d 100644
+--- a/internal/shellguard/rows.go
++++ b/internal/shellguard/rows.go
+@@ -306,9 +306,10 @@ const steerComputedRmDeny = "rm on a computed path, one built from a variable or
+ const noticeComputedRmDeny = steerComputedRmDeny + "."
+ 
+ // sourceFilePattern matches a file path word ending in a source file's extension, followed by a word end.
+-// It names Go, markdown, YAML, TOML, shell and .NET sources; a .json, .txt or .log target passes, so command output captured into a scratch file with one of those three extensions is not refused.
++// It names Go, markdown, YAML, TOML, shell, .NET and Python sources.
++// A .json, .txt or .log target passes, so command output captured into a scratch file of such a type is not refused.
+ // A scratch file with a listed extension is written with Write.
+-const sourceFilePattern = `[^[:space:]"\\;&|()<>'` + "`" + `]*\.(go|mod|sum|md|ya?ml|toml|sh|ps1|cs|csproj|sln|props|targets)([^A-Za-z0-9_./-]|$)`
++const sourceFilePattern = `[^[:space:]"\\;&|()<>'` + "`" + `]*\.(go|mod|sum|md|ya?ml|toml|sh|ps1|cs|csproj|sln|props|targets|py)([^A-Za-z0-9_./-]|$)`
+ 
+ // heredocBodyLinePattern matches one line of a heredoc body as JSON encodes it, through its JSON-escaped newline.
+ // The line holds any characters but the JSON string's closing quote, so the match stays inside the command.
+diff --git a/internal/shellguard/rows_integration_test.go b/internal/shellguard/rows_integration_test.go
+index 690a09644..daea2e347 100644
+--- a/internal/shellguard/rows_integration_test.go
++++ b/internal/shellguard/rows_integration_test.go
+@@ -178,6 +178,7 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 		{"shell-edit", "redirect_into_a_mod_file", "echo x > go.mod", true},
+ 		{"shell-edit", "redirect_into_a_sum_file", "echo x > go.sum", true},
+ 		{"shell-edit", "redirect_into_a_csharp_file", "echo x > f.cs", true},
++		{"shell-edit", "redirect_into_a_python_file", "echo x > f.py", true},
+ 		{"shell-edit", "redirect_into_a_csproj_file", "echo x > f.csproj", true},
+ 		{"shell-edit", "redirect_into_a_sln_file", "echo x > f.sln", true},
+ 		{"shell-edit", "redirect_into_a_props_file", "echo x > f.props", true},
+diff --git a/internal/shellguard/rows_test.go b/internal/shellguard/rows_test.go
+index 95682fefc..33e217f72 100644
+--- a/internal/shellguard/rows_test.go
++++ b/internal/shellguard/rows_test.go
+@@ -4,6 +4,9 @@
+ package shellguard
+ 
+ import (
++	"bytes"
++	"encoding/json"
++	"regexp"
+ 	"strings"
+ 	"testing"
+ 
+@@ -112,6 +115,38 @@ func TestCheckTexts(t *testing.T) {
+ 	}
+ }
+ 
++// TestShellEditPattern_PythonSources pins that the shell-edit deny refuses a write into a .py file.
++// It lets a .pyc target through.
++// Go's regexp matches the POSIX pattern wherever grep -E does: which match is chosen differs, not whether one exists.
++func TestShellEditPattern_PythonSources(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	pattern := regexp.MustCompile(shellEditPattern)
++	tests := []struct {
++		name    string
++		command string
++		want    bool
++	}{
++		{"RedirectIntoAPythonFile", "echo x > f.py", true},
++		{"HeredocIntoAPythonFile", "cat > pkg/m.py <<EOF\nx = 1\nEOF", true},
++		{"RedirectIntoACompiledModule", "echo x > f.pyc", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var payload bytes.Buffer
++			encoder := json.NewEncoder(&payload)
++			encoder.SetEscapeHTML(false)
++			if err := encoder.Encode(map[string]any{"tool_name": "Bash", "tool_input": map[string]any{"command": tt.command}}); err != nil {
++				t.Fatalf("encode payload: %v", err)
++			}
++			if got := pattern.Match(payload.Bytes()); got != tt.want {
++				t.Errorf("shellEditPattern matches %q = %t; want %t", tt.command, got, tt.want)
++			}
++		})
++	}
++}
++
+ // TestRows_EngineTexts pins the per-engine texts.
+ // On Codex no row's steer or notice names a Claude tool, the python and shell-edit steers carry the Codex edit rule, and one notice states it.
+ // An engine without its own text, Claude's included, gets the plain steer and notice.
