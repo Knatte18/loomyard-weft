@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:15:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:16:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P1 python
+
+- 12-05 13:16 board-write by ly:orch: changed P1 python: body, because operator 2026-12-05: python work stops until a language-as-config design exists
+- 12-05 10:24 board-write by ly:orch: created P1 python (project), because Operator 2026-12-05: make a project for Python support, coordinated with the quarry orch, which builds a Python glyph alphabet.
 
 ## E3 webster-card-target-read-cost
 
@@ -391,10 +396,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:08 board-write by ly:orch: changed T2 orch-compact-interrupt-stuck: profile none → light, because full autonomy: darn profile
 - 12-05 10:08 board-write by ly:orch: changed T2 orch-compact-interrupt-stuck: handle B2 → T2, kind note → task, status none → draft, because full autonomy: buildable bug
 - 12-05 10:08 board-write by ly:orch: created B2 orch-compact-interrupt-stuck (note), because seen 2026-12-05: the operator interrupted a compact and the queued refresh never ran
-
-## P1 python
-
-- 12-05 10:24 board-write by ly:orch: created P1 python (project), because Operator 2026-12-05: make a project for Python support, coordinated with the quarry orch, which builds a Python glyph alphabet.
 
 ## P7 closed-area
 
