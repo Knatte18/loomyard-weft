@@ -1,6 +1,8 @@
 # TestConfigOverRealHub board --set case fails now and then in a landing gate
 
-`configcli-board-set-flake` · Note · bug, config
+`configcli-board-set-flake` · Task · bug, config · draft
+
+Depends on: [`language-table-gate`](design-language-table-gate.md)
 
 ## Seen (board tidy 20261205T162940Z)
 

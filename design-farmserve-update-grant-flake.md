@@ -1,6 +1,8 @@
 # farmserve TestUpdate active-run case fails now and then in a landing gate
 
-`farmserve-update-grant-flake` · Note · bug, farm
+`farmserve-update-grant-flake` · Task · bug, farm · draft
+
+Depends on: [`language-table-farm`](design-language-table-farm.md)
 
 ## Seen (board tidy 20261205T162940Z)
 
