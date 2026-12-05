@@ -1,48 +1,52 @@
-# Farm: local budget re-run on refusal, slot change replaces the server
+# Farm: unleased budget re-runs run locally, slot changes drain the server
 
-Two fixes to how the test farm behaves when it changes under a running call or server.
+Two farm defects, both in the farm's start and run paths.
 
-## A budget re-run the farm refuses runs on this machine
+## A budget re-run the farm cannot lease no longer leaves a finding
 
-A tier run on the farm whose touched package is over its time budget re-runs that package on the farm, under the attempt's own lease.
-When the farm could not start that follow-up run, such as when the farm listener began to drain after the attempt because the `lym` binary was replaced, the re-run judged no time.
-The first farm time then stood as a budget finding that no second measurement had confirmed, and the call failed on it.
+A farm run whose package went over its time budget is run once more on the farm under the same lease.
+When a draining listener refused that lease, the re-run judged no time, and the first farm time stood as a budget finding.
+It failed the gate call although nothing had measured the package again.
 
-`rerunOnFarm` in `internal/gatecli/farmroute.go` now treats a follow-up run the farm cannot start as a fallback, not a void re-run.
-It releases the farm lease, prints a line naming why the farm refused, and runs the narrowed re-run on local slots of its own through the new `rerunOnLocalSlots`.
-That runs the call's shared build first when the tier opts into it and the call has not built yet, as the tier's local rerun after a farm attempt does.
-The local time then judges the package as any re-run's does: within the budget it passes with a notice, and over it the finding names both measured times.
-Only a re-run that can run on neither machine still leaves the first time standing, and its void names both causes.
+Now a re-run the farm cannot start, or one that ends with no verdict there, gives the lease up and runs on this machine in slots of its own.
+A run that opts into the hub's build runs it there first, unless the call already did.
+The time of the local re-run is judged as any re-run's is.
 
-## A farm start with another slot count replaces the running server
+When the re-run cannot run on this machine either, the farm time is unconfirmed.
+The package gets a `rerun-void` notice (`gateslot.BudgetNoticeRerunVoid`) naming both causes, and no finding.
+A pass with such a notice is not recorded as green, so a later call measures the package again.
+A build that fails on this machine for the re-run still fails the run, with the build's exit code.
 
-A running farm server kept the slot count it started with.
-`lym gate farm start` started nothing while a farm was connected, and a later server start only joined the running server's pairings,
-so a `gate.farm.slots` change reached the farm only once its server ended some other way.
+Changes are in `internal/gatecli` (`farmroute.go`, `budget.go`, `run.go`) and `internal/gateslot/budgetrecord.go`.
 
-- `farmwire.Handoff` gains an optional `slots` field: the slot count the starting server would offer. It is omitted when zero, so a server that predates it decodes it as before.
-  The frozen part's rule in `internal/farmwire/doc.go`, and the field-name pin in `pairing_test.go`, now allow appended `Handoff` fields as they already did for `Hello`.
-- `answerHandoff` in `internal/farmserve/handoff.go` drains the running server for a handoff that names another slot count, as it already did for another handshake version.
-  The running server grants nothing new, ends once its active runs have, and the waiting start takes the lock and serves with the new count.
-  A handoff that names no slot count joins on the version alone.
-- `startFarmOverSSH` in `internal/gatecli/farmssh.go` now starts the farm's server while the connected farm offers another slot count than a `gate.farm.slots` above 0 names (`offersSlots`).
-  A count of 0 keeps the farm's own count, so it never triggers a start.
-- The start's notice now reads that the running server "speaks another handshake version or offers another slot count, so it drains".
+## A changed `gate.farm.slots` reaches the running farm server
 
-### Design decisions
+A running farm server kept the slot count it started with, and `lym gate farm start` started nothing while a farm was connected.
+A new count took effect only once the farm machine restarted.
 
-- The slot change applies through a drain and a fresh server rather than live over the pairing.
-  The drain path already exists for a version change and is tested, while a live change would need a new message from the farm to every listener it serves.
-- Going back from an explicit `gate.farm.slots` to 0 does not restart a connected farm, since the hub cannot know the count a farm picks for itself.
-- A start's slot count is the one its server resolved, its default included, so a server started without `-slots` drains a running one that was started with another explicit count.
+Now `lym gate farm start` starts the farm's server when the connected farm offers another count than a `gate.farm.slots` above 0 names.
+The start's handoff carries the named count, and the running server drains on a mismatch, ending once its active runs have.
+The new server then serves with the new count.
+A `gate.farm.slots` of 0 keeps the farm's own count, and every farm offers it.
 
-## Tests
+Changes are in `internal/farmserve` (`handoff.go`, `serve.go`, `scheduler.go`), `internal/farmwire`, `internal/gatecli/farmssh.go` and `cmd/lymfarm`.
+`docs/gate-farm.md` and the package docs describe both behaviours.
 
-- `farmroute_integration_linux_test.go` gains a row in which the farm refuses the budget re-run's follow-up run with the draining listener's reason.
-  The package takes 5 s on the farm and 0.5 s in the prime, and the row requires one local attempt, no budget finding, and a re-run-under notice of 5 s first and 0.5 s in the re-run.
-- `TestHandoff`'s drain case is now a table: one row for another handshake version, and one for another slot count.
-  The slot row starts a server with 1 slot, starts a second with `-slots 2`, and requires the first to drain once its lease is released and the second listener's farm to offer 2 slots.
-- `TestOffersSlots` covers the start's slot comparison.
+## Design decisions
+
+- The count rides the handoff as a new `slots` field on `farmwire.Handoff`, appended and `omitempty`.
+  A server that predates the field ignores it, and a handoff without it reads as naming no count, so it joins on the version alone.
+- `farmserve.Options.NamedSlots` holds the count the start named, apart from `Slots`, the count the server offers.
+  A start that names no count, such as the restart after an update, joins a running server whatever count it offers.
+- The refusal text and the drain log name a slot count as a second cause beside another handshake version.
+- The re-run runs locally and does not wait for the listener to come back.
+  It still takes local slots through `acquireSlot`, which may wait for them.
+
+## To check by hand
+
+- Neither behaviour ran against a real farm machine.
+  Raise `gate.farm.slots` while a farm server runs, run `lym gate farm start`, and confirm the next run sees the new count.
+- Run a tier on the farm and replace the `lym` binary mid-run, so the re-run lease is refused, and confirm the over-budget package is re-run locally.
 
 ## Merge danger
 
