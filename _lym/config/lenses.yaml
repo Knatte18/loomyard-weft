@@ -1,0 +1,44 @@
+# lenses.yaml — the lens/fan library that burler's reviewers and fixers, loom's
+# twill writers and fan keys and darn's fan keys read.
+#
+# This file holds only the lenses and fans the repo tuned or added.
+# Resolution falls back per name to the embedded template: a lens or fan name this file defines is used verbatim and wins,
+# and a name it lacks resolves from the template, so a later template edit to that name reaches this repo.
+# Reconcile never copies a template lens or fan into this file,
+# and it drops an entry whose prose or ordered fan list equals the template's current value, reporting each drop, which leaves the loaded value unchanged.
+# Any other entry is kept as written; a lens or fan the template lacks is kept and reported, never pruned.
+#
+# A template lens or fan cannot be removed: a deleted one resolves to the template's value at the next load.
+# A fan is turned off at the loom or darn fan key entry that names it, by pointing the entry at another fan or setting it to "".
+#
+# lenses: maps a lens name to emphasis-steering review prose for one fork of a
+# cluster round. Add a repo-local lens by adding a block like this:
+#
+# my-lens: |
+#   Pay extra attention to <your concrete focus area>. Report anything else
+#   you notice too — emphasis, never exclusion.
+#
+# fans: maps a fan name to an ordered list of lens names — the fan's length is
+# the fork count a cluster round spawns for it, and a lens name may repeat
+# (each repeat runs as its own fork). Add a repo-local fan the same way:
+#
+# my-fan: [generic, my-lens, my-lens]
+#
+# The dormant lenses are phrased as EMPHASIS, never exclusion. The procedure
+# lenses of the production fans (each review-* and fix-* fan) are each a
+# procedure that ends in its own list instead, and a fixer lens may end with
+# no list. The no-"ignore" rule holds
+# for every lens: none tells a fork to ignore anything, because hard "ignore
+# everything else" lenses measurably suppressed cross-category coverage in the
+# spike behind this design (docs/research/session-fork-spike.md, Q2). A fork
+# keeps full tool access and its inherited context regardless of which lens it
+# carries.
+
+lenses:
+    docs-consistency: |
+        Focus on documentation drift: comments or docs that no longer match the
+        code they describe, module docs or CONSTRAINTS.md entries a behavior
+        change should have updated but didn't, stale references to removed or
+        renamed symbols, and examples that would no longer compile or run as
+        written. Report anything else you notice too — emphasis, never exclusion.
+fans: {}

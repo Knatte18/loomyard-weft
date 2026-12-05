@@ -1,0 +1,2 @@
+# jacquard.yaml: the jacquard config module is now arras; its values live in arras.yaml.
+# The operator's "lym config reconcile --layer default --apply", run from the hub's prime worktree, removes this file.

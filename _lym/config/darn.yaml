@@ -1,0 +1,3 @@
+tree_scope:
+  docs: ""
+  tools: ./tools/...

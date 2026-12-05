@@ -1,0 +1,104 @@
+# lym's template for the file beside this one, as the hub reconcile last carried it in.
+# Reconcile reads it to tell a template change from a value the operator set; never edit it by hand.
+# profiles.yaml — the hub's named run profiles, and the profile each recipe takes by default.
+# Each top-level key but defaults is a profile name, and its value holds one block per recipe it configures;
+# a raddle block sets loom.raddle.auto_approve, which tells a raddle run to file its proposal without waiting for the operator's approval;
+# a block has the shape of a board task's run_settings: module name to that module's config keys;
+# a tapestry block sets the plan perch's keys under the arras module, the discussion perch's keys under the motif module and the other perches' keys under loom;
+# an arras block holds its profile's tapestry block but the motif module, since an arras run has no Discussion.
+# A task names a profile in its board entry's profile field, or takes its recipe's entry under defaults when it names none;
+# batten's Seed-Child writes the block of the recipe the task runs into the pair's local config, with the task's own run_settings layered on top.
+# Each perch's hard cap is its rounds plus one, so `lym loom circling continue` can grant one more round.
+# Every darn block sets loom.code.reviewer_model to an Opus model-spec:
+# a darn run's Code-Review perch is its only review,
+# so it judges the entry's work items, decisions and acceptance steps as well as the diff.
+#
+# Seeded once when this file is absent; after that it is operator-owned.
+# The hub reconcile after a lym upgrade carries a template change into it only where it still holds lym's earlier value, kept in profiles.template-base beside it:
+# a value you set, added or removed stays yours, and one the new template holds otherwise is reported under differs.
+# Add or replace a profile, or the defaults, with: lym config profiles --set <name>='<json object>'
+# Remove one by deleting its block in the editor: lym config profiles
+
+defaults:
+  tapestry: solid
+  motif: solid
+  arras: solid
+  darn: light
+  raddle: light
+speed:
+  tapestry:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: ""}}
+    motif: {discussion: {max_bounces: 0, hard_max_bounces: 1}}
+    arras: {plan: {max_bounces: 0, hard_max_bounces: 1}}
+  arras:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: ""}}
+    arras: {plan: {max_bounces: 0, hard_max_bounces: 1}}
+  motif:
+    motif: {discussion: {max_bounces: 0, hard_max_bounces: 1}}
+  darn:
+    loom: {code: {max_bounces: 0, hard_max_bounces: 1, reviewer_model: "opus[medium]"}}
+  sampler:
+    loom: {code: {max_bounces: 0, hard_max_bounces: 1}}
+  raddle:
+    loom: {raddle: {auto_approve: false}}
+light:
+  tapestry:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+    motif: {discussion: {max_bounces: 1, hard_max_bounces: 2}}
+    arras: {plan: {max_bounces: 1, hard_max_bounces: 2}}
+  arras:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+    arras: {plan: {max_bounces: 1, hard_max_bounces: 2}}
+  motif:
+    motif: {discussion: {max_bounces: 1, hard_max_bounces: 2}}
+  darn:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_model: "opus[medium]"}}
+  sampler:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+    sampler: {code_review: true}
+  raddle:
+    loom: {raddle: {auto_approve: false}}
+solid:
+  tapestry:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+    motif: {discussion: {max_bounces: 2, hard_max_bounces: 3}}
+    arras: {plan: {max_bounces: 2, hard_max_bounces: 3}}
+  arras:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+    arras: {plan: {max_bounces: 2, hard_max_bounces: 3}}
+  motif:
+    motif: {discussion: {max_bounces: 2, hard_max_bounces: 3}}
+  darn:
+    loom: {code: {max_bounces: 2, hard_max_bounces: 3, reviewer_model: "opus[medium]"}}
+  sampler:
+    loom: {code: {max_bounces: 2, hard_max_bounces: 3}}
+    sampler: {code_review: true}
+  raddle:
+    loom: {raddle: {auto_approve: false}}
+wide:
+  tapestry:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+    motif: {discussion: {max_bounces: 3, hard_max_bounces: 4}}
+    arras: {plan: {max_bounces: 2, hard_max_bounces: 3}}
+  arras:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+    arras: {plan: {max_bounces: 2, hard_max_bounces: 3}}
+  motif:
+    motif: {discussion: {max_bounces: 3, hard_max_bounces: 4}}
+  darn:
+    loom: {code: {max_bounces: 3, hard_max_bounces: 4, reviewer_model: "opus[medium]"}}
+  sampler:
+    loom: {code: {max_bounces: 3, hard_max_bounces: 4}}
+    sampler: {code_review: true}
+  raddle:
+    loom: {raddle: {auto_approve: false}}
+docs:
+  darn:
+    darn: {writer: "sonnet[medium]"}
+    drift: {scope: "off"}
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: "", reviewer_model: "opus[medium]"}}
+research:
+  darn:
+    darn: {writer: "opus[medium]", report_dir: "docs/research"}
+    drift: {scope: "off"}
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: "", reviewer_model: "opus[medium]"}}

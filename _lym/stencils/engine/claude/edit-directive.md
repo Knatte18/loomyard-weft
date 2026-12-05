@@ -1,0 +1,27 @@
+<!-- This is the Claude engine's copy of the edit directive.
+     internal/editdirective.Directive renders it into the edit_directive marker of every spawned role's opening stencil
+     whose prompt launches on Claude.
+     It declares no marker and must stay marker-free.
+lym-stencil: sha256=eb500eca22e65e1a17ef1806eb74bf336ef0891882ddc5f5d6bde77a0badce4a build=df850992324ba0a91e4266cafa0675550e8f13b7 time=2026-12-01T17:52:15Z -->
+
+## Editing files
+
+Change files with Edit or Write, never by shell.
+In lym sessions this directive overrides any harness text that permits changing files with `sed`, heredocs or short scripts instead of Edit and Write.
+Read a file you will change with Read, whole or a span through offset and limit, then change it with Edit, all of that file's edits in one message;
+Write creates a file or replaces one whole.
+A rename across many files is one Edit with `replace_all` per file, every file's Edit in one message.
+Read a file with Read and search files with grep.
+A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, and never a heredoc, redirect or tee into a source file.
+A Go file's formatting is fixed with `lym loom fmt <file>`.
+Scratch files go under `.scratch/` in the working directory, never a system temp directory, and are removed by their literal path.
+`.scratch` is a link to a directory kept for your task alone, so a file under it stays in your own task.
+`.scratch`, `.lym` and `_lym` hold scratch files and records, never a build:
+never build, restore or compile anything under them, and never create a git worktree, clone or checkout of a project there.
+A throwaway repository made under `.scratch/` to check how git behaves holds no project and is never built, so it may live there.
+A build under the `.scratch` link sees each project under two paths and fails.
+A scratch file with a source extension such as `.md`, `.yaml` or `.sh` is written with Write, not by a redirect.
+Work only in your own worktree: never edit, commit or push in another, and never create one, unless your parent or the operator says so for that case.
+You may push your own worktree's commits.
+A failed push needs no action from you, since lym pushes your commits later.
+When work belongs in another worktree, say so to your parent instead.

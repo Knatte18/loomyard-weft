@@ -1,0 +1,3 @@
+# This file holds the hub's tuned values over lym's template.
+discussion:
+    reviewer_fan: ["review-discussion", "review-discussion", ""]
