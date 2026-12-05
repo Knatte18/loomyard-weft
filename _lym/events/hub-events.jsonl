@@ -1656,3 +1656,4 @@
 {"time":"2026-12-05T19:49:52.752594648Z","id":"6b81d7ec23d7ee46","machine":"neve","actor":"ly:DOBBY","slug":"orch-role-render-active","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T19:50:27.635729221Z","id":"404354a45e013f08","machine":"neve","actor":"operator","kind":"board-write","what":"changed T1 orch-role-render-active: depends_on; removed T6 triage-agent-dobby","why":""}
 {"time":"2026-12-05T19:50:39.266855641Z","id":"c31888ccb33e0e8e","machine":"neve","actor":"ly:DOBBY","slug":"triage-agent-dobby","kind":"landing","what":"triage-agent-dobby: landed as bca1e64bf34a","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-05T19:51:21.792909896Z","id":"b2c21d9d1ff60867","machine":"neve","actor":"ly:orch","handle":"E1","slug":"rename-jacquard-to-arras","kind":"board-write","what":"changed E1 rename-jacquard-to-arras: body","why":""}
