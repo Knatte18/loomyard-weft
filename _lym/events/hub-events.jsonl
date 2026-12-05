@@ -1527,3 +1527,4 @@
 {"time":"2026-12-05T18:28:58.410134225Z","id":"abd29e75924f6e6d","machine":"neve","actor":"ly:DOBBY","slug":"triage-strand-guard","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T18:29:35.697829228Z","id":"e11114a5f886dcb3","machine":"neve","actor":"operator","handle":"T4","slug":"full-triage-agent","kind":"board-write","what":"removed T4 full-triage-agent","why":""}
 {"time":"2026-12-05T18:29:38.835650224Z","id":"18460f04d417acab","machine":"neve","actor":"ly:DOBBY","slug":"full-triage-agent","kind":"landing","what":"full-triage-agent: landed, commit unknown","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-05T18:31:53.813943591Z","id":"ce01eeffaceeb1ac","machine":"neve","actor":"operator","handle":"T3","slug":"configcli-board-set-flake","kind":"board-write","what":"removed T3 configcli-board-set-flake","why":""}

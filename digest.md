@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:29:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:31:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 configcli-board-set-flake
+
+- 12-05 18:31 board-write by operator: removed T3 configcli-board-set-flake
+- 12-05 18:25 settle by ly:orch: decision add: No bug fixed: overtaken by bbfccc5a6, no code or test change, because Under the close-as-overtaken call the diff changes no code.
+- 12-05 18:24 settle by ly:orch: decision add: Close as overtaken by bbfccc5a6, because Every archived failure is the digest.md assertion that landed work already fixed; the cause is the digest header's per-second time, not a race, so nothing is left to change.
+- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
+- 12-05 17:59 board-write by ly:orch: changed T3 configcli-board-set-flake: body, because board tidy 20261205T175408Z: the fabric --set case of the same test folded in
+- 12-05 16:51 board-write by ly:orch: changed T3 configcli-board-set-flake: released, status draft → none
+- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: profile none → light, because triage on operator request: B2 alone in the config group, after language-table-gate which carries config
+- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: depends_on, handle B2 → T3, kind note → task, status none → draft
+- 12-05 16:33 board-write by ly:orch: created B2 configcli-board-set-flake (note)
 
 ## full-triage-agent
 
@@ -78,17 +90,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:26 board-write by ly:orch: changed T17 python-red-first: body, record_body_sha256; replaced the decision record of T17 python-red-first
 - 12-05 13:13 board-write by ly:orch: changed T17 python-red-first: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 - 12-05 12:33 board-write by ly:orch: changed T17 python-red-first: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
-
-## configcli-board-set-flake
-
-- 12-05 18:25 settle by ly:orch: decision add: No bug fixed: overtaken by bbfccc5a6, no code or test change, because Under the close-as-overtaken call the diff changes no code.
-- 12-05 18:24 settle by ly:orch: decision add: Close as overtaken by bbfccc5a6, because Every archived failure is the digest.md assertion that landed work already fixed; the cause is the digest header's per-second time, not a race, so nothing is left to change.
-- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
-- 12-05 17:59 board-write by ly:orch: changed T3 configcli-board-set-flake: body, because board tidy 20261205T175408Z: the fabric --set case of the same test folded in
-- 12-05 16:51 board-write by ly:orch: changed T3 configcli-board-set-flake: released, status draft → none
-- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: profile none → light, because triage on operator request: B2 alone in the config group, after language-table-gate which carries config
-- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: depends_on, handle B2 → T3, kind note → task, status none → draft
-- 12-05 16:33 board-write by ly:orch: created B2 configcli-board-set-flake (note)
 
 ## language-table-gate
 
