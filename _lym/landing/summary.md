@@ -1,49 +1,54 @@
-# Plan a window's desktop before launch when its parent has no place
+# kwinplace: arm the desktop before launch when the parent has no place
 
-A terminal window counted from its parent's desktop opened on the active desktop.
-It moved to its own desktop and tile only about ten seconds later, and stayed there if that later placement failed.
+A run's terminal window could still open on the active virtual desktop and move afterwards, or never move.
+`internal/kwinplace` plans the desktop before the launch and loads a script that sets it as KWin adds the window.
+That path was skipped whenever the window counted from a parent whose place was not yet in the places file:
+`ArmDesktop` returned without arming, and the window was placed only once it showed.
+A failed pre-launch query and a script that never saw its window left no clear trace in the log either.
 
-## Cause
+## What changes
 
-`Flow.ArmDesktop` plans a window's desktop before launch and loads the KWin script that puts the window there as KWin adds it.
-When the parent's entry in the places file was absent or not yet settled, it logged "planned once it shows" and returned without loading the script.
-The window then opened wherever KWin put it, on the active desktop.
-The placement that follows the launch waited up to ten seconds for the parent, fell back to a stand-in anchor and only then moved the window.
+- A window that counts from its parent now waits before the launch for the parent's place.
+  The wait is bounded by 3 seconds, by 1 second when the parent has no entry in the places file at all,
+  and by the time left in the launch's own deadline, so it never holds the launch back past the arm budget.
+- KWin is queried again after that wait, whether the place settled or the wait gave up, since the parent's window may have shown or moved meanwhile.
+  The re-query is bounded by 1 second.
+  When it fails while the launch's deadline holds, the plan reads the snapshot from before the wait and logs a warning.
+- When the parent's place is still unknown, the window counts from the stand-in anchor the placement after the launch falls back to,
+  and the plan carries that anchor's counted and fallback state.
+  The window is armed for that desktop instead of opening unplaced.
+- These pre-launch failures now name their cause:
+  the first query's error is wrapped as a query before the launch,
+  a wait that gives up or has no time left logs the reason,
+  and the planning log line carries the anchor desktop beside where it came from.
+  The error of the script load itself is returned as before.
+- A script armed before the launch that is still loaded when it is disarmed has not moved its window.
+  `Runner.Disarm` now reads `isScriptLoaded` twice, one poll apart, so a script unloading itself can finish,
+  and returns `ErrScriptMissedWindow` when the script is still loaded, joined with the unload's own error if that failed.
+  The placement after the launch logs a warning for it.
+  The disarm of a script armed for a window that never launched treats it as expected and stays quiet.
 
-A parent whose window was never placed, such as a prime window opened by hand, never gets an entry.
-Every window counted from such a parent therefore missed the pre-launch path.
-The machine's own logs show this for each recent run window:
-the arm verb ended with no script loaded, and the placement then gave up on the parent ("the places file holds no entry of \"loomyard\"") and moved the window.
-
-## Change
-
-When the parent's place is not known, `ArmDesktop` now waits for it within bounds that hold the launch back only briefly:
-three seconds for an entry that is not settled yet, and one second for a parent with no entry.
-Once the parent's entry settles, it queries KWin again, since the parent's window may have moved, and anchors on the parent's place.
-When the place is still not known, it counts from the same stand-in anchor the placement falls back to:
-the parent's window found by its entry or its title, the parent's home, the first desktop that is home to a counted window of the hub, or the current desktop.
-The plan carries the stand-in's counted and fallback flags, as the placement's own plan does,
-and the log line before launch now names the anchor and where it came from.
-A wait that gives up is logged with its reason.
-
-The package doc states the new rule.
+The placement after the launch still plans again under the placement lock and moves the window should the armed desktop differ.
+Only the pre-launch plan changes.
 
 ## Design decisions
 
-- The pre-launch path reuses `awaitParent` and `StandInAnchor` with shorter bounds rather than a second rule for choosing a fallback desktop.
-  The placement after launch therefore plans the same desktop in the usual case and only snaps the window into its tile.
-  When the plans differ, for instance because the operator switched desktops meanwhile, the placement moves the window as before.
-- The bounds fit inside the time the arm verb gives its plan and load.
-  A wait that outlasts the budget fails the arm, which is logged, and the window is placed once it shows as before.
-- Arm failures were already logged by the arm verb and its caller.
-  No log was added for a loaded script that misses the window, since the logs showed the script was never loaded in the reported cases.
+- The wait reuses the placement's own parent wait with tighter bounds, so the pre-launch and post-launch paths agree on what "settled" means.
+- A parent with no entry in the places file gets the short bound, since a parent never placed never gets an entry.
+  Waiting the full 3 seconds there would delay the launch for nothing.
+- A stand-in anchor was chosen over arming nothing:
+  a possibly imperfect desktop from the start is better than the active desktop, and the placement after the launch corrects a wrong guess.
+- The stale-script check polls twice because a script that has moved its window unloads itself a moment later.
+  A single read would report a false miss.
+  An error from the read counts as "not loaded", so a KWin hiccup never produces the warning.
 
-## Tests
+## To check by hand
 
-`TestFlow_ArmDesktop` replaces the row that pinned "a parent whose place is not known arms nothing" with three rows:
-a parent that settles during the wait anchors where its window now stands, which also shows that KWin is queried again;
-a parent that never settles counts from the stand-in;
-and a parent with no entry is found by its window's title.
+Not run against a live KWin session:
+
+- Launch a run window whose parent has no entry in the places file yet, with the active desktop not the target.
+  The window should open on its target desktop and never show on the active one.
+- Look for the new log lines when the wait gives up, when the re-query fails and when a script is disarmed while still loaded.
 
 ## Merge danger
 
