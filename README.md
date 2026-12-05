@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 18:37 UTC; every age below is as of then.
+Rendered 2026-12-05 18:38 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -48,7 +48,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **The python farm toolchain, and a local run for any worktree toolchain the farm does not hold** | [`python-farm-toolchain`](design-python-farm-toolchain.md)<br>[Sketch](decision-python-farm-toolchain.md) | jacquard · lean | T17<br>T15<br>T4 |  |  | 6h<br>4m | farm, gate |
+| T18 | **The python farm toolchain, and a local run for any worktree toolchain the farm does not hold** | [`python-farm-toolchain`](design-python-farm-toolchain.md)<br>[Sketch](decision-python-farm-toolchain.md) | jacquard · lean | T17<br>T15<br>T4 |  |  | 6h<br>5m | farm, gate |
 
 ### Layer E (1)
 
@@ -66,7 +66,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope** | [`python-plan-glyphs`](design-python-plan-glyphs.md)<br>[Sketch](decision-python-plan-glyphs.md) | jacquard · lean | T20<br>T27 |  |  | 6h<br>10m | quarry, parsers, loom, webster, gate |
+| T21 | **Python plans: quarry v0.5.0's Python glyphs in plan checks, citations and card scope** | [`python-plan-glyphs`](design-python-plan-glyphs.md)<br>[Sketch](decision-python-plan-glyphs.md) | jacquard · lean | T20<br>T27 |  |  | 6h<br>11m | quarry, parsers, loom, webster, gate |
 
 ## [P2 Full autonomy: lym and the orch settle stops without the operator](project-autonomy.md) (2)
 
@@ -76,13 +76,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **The board guard of the triage strand, its record reader and the triage role name** | [`triage-strand-guard`](design-triage-strand-guard.md)<br>[Sketch](decision-triage-strand-guard.md) | darn · solid | Darn-Write | neve | `B [2]` | 9m<br>9m | board, cwd, reed |
+| T5 | **The board guard of the triage strand, its record reader and the triage role name** | [`triage-strand-guard`](design-triage-strand-guard.md)<br>[Sketch](decision-triage-strand-guard.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 9m<br>9m | board, cwd, reed |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **The dobby starts, concludes and hands on a cold triage agent at full autonomy** | [`triage-agent-dobby`](design-triage-agent-dobby.md)<br>[Sketch](decision-triage-agent-dobby.md) | darn · light | T5 |  |  | 9m<br>8m | dobby, orch, config, shuttle, stencil, heddle, docs, landing |
+| T6 | **The dobby starts, concludes and hands on a cold triage agent at full autonomy** | [`triage-agent-dobby`](design-triage-agent-dobby.md)<br>[Sketch](decision-triage-agent-dobby.md) | darn · light | T5 |  |  | 9m<br>9m | dobby, orch, config, shuttle, stencil, heddle, docs, landing |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (6)
 
@@ -118,7 +118,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **farmserve TestUpdate active-run case fails now and then in a landing gate** | [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md) | darn · light | T26 |  |  | 2h<br>38m | farm |
+| T2 | **farmserve TestUpdate active-run case fails now and then in a landing gate** | [`farmserve-update-grant-flake`](design-farmserve-update-grant-flake.md) | darn · light | T26 |  |  | 2h<br>39m | farm |
 
 ### Layer B (2)
 

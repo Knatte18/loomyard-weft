@@ -1,6 +1,6 @@
 # The board guard of the triage strand, its record reader and the triage role name
 
-`triage-strand-guard` · Task · feature, board, cwd, reed · running · Darn-Write
+`triage-strand-guard` · Task · feature, board, cwd, reed · running · Code-Bouncer
 
 Decision record: [Sketch](decision-triage-strand-guard.md)
 
