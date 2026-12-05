@@ -1,6 +1,6 @@
 # A resumed orch session gets the role and note injection again
 
-`orch-resume-skips-role-inject` · Task · enhancement, orch, shuttle · running · Friction-Reflect
+`orch-resume-skips-role-inject` · Task · enhancement, orch, shuttle · done
 
 ## Seen (operator, 2026-12-05)
 
