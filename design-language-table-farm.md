@@ -1,6 +1,6 @@
 # Language table, part 2: the farm's toolchain and dependency seams read the rows
 
-`language-table-farm` · Task · enhancement, farm, docs · starting · Worktree-Create
+`language-table-farm` · Task · enhancement, farm, docs · starting · Seed-Child
 
 Depends on: [`language-table-gate`](design-language-table-gate.md)
 
