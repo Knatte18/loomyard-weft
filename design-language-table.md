@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-language-table.md)
 
-Depends on: [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md)
+Depends on: [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md), [`pytest-counter`](design-pytest-counter.md)
 
 Filed from the Sketch `language-as-config`.
 

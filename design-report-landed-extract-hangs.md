@@ -1,6 +1,6 @@
 # lym report landed --extract spins at full CPU and writes nothing
 
-`report-landed-extract-hangs` · Task · bug, report · landing · Finalize
+`report-landed-extract-hangs` · Task · bug, report · done
 
 ## Seen (board tidy 20261205T120105Z)
 
