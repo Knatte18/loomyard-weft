@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:46:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:46:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F7 area-contract-show
+
+- 12-05 16:46 board-write by ly:orch: created F7 area-contract-show (note)
+- 12-05 16:38 board-write by ly:orch: created F3 area-contract-show (note)
 
 ## F6 area-web-per-role
 
@@ -60,10 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:41 board-write by ly:orch: changed F4 area-net-gateway: body, title
 - 12-05 16:41 board-write by ly:orch: changed F4 area-net-gateway: body
 - 12-05 16:40 board-write by ly:orch: created F4 area-net-gateway (note)
-
-## F3 area-contract-show
-
-- 12-05 16:38 board-write by ly:orch: created F3 area-contract-show (note)
 
 ## P7 closed-area
 
