@@ -1,0 +1,322 @@
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index 17beca39c..f803963a5 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -50,6 +50,7 @@
+ // `-test-root <dir>` selects that mode, puts the RAM root at `<dir>/ram` and the toolchain parent at `<dir>/toolchains`.
+ // The mode makes no run user, and starts each runner in a user namespace of its own when the kernel allows one.
+ // Beside it `-test-toolchains <dir>` puts the toolchain parent at `<dir>`, which test servers of one test binary share.
++// `-test-caches <dir>` keeps every language's caches in `<dir>` in the same way, and the RAM root links to each.
+ // `-test-size <size>` replaces the root's size.
+ // `-test-bound <MB>` replaces the bound on what the root's caches hold.
+ // `-test-mask <path>`, repeatable, replaces the runners' masked paths, which are none without it.
+@@ -206,6 +207,7 @@ func serveOptions(args []string) (farmserve.Options, string) {
+ 	slots := flags.Int(strings.TrimPrefix(farmwire.SlotsFlag, "-"), 0, "")
+ 	testRoot := flags.String("test-root", "", "")
+ 	testToolchains := flags.String(strings.TrimPrefix(farmwire.TestToolchainsFlag, "-"), "", "")
++	testCaches := flags.String(strings.TrimPrefix(farmwire.TestCachesFlag, "-"), "", "")
+ 	testSize := flags.String("test-size", "", "")
+ 	testBound := flags.Int64("test-bound", 0, "")
+ 	var testSteps farmserve.MountSteps
+@@ -262,6 +264,7 @@ func serveOptions(args []string) (farmserve.Options, string) {
+ 		if *testToolchains != "" {
+ 			opts.ToolchainParent = *testToolchains
+ 		}
++		opts.SharedCaches = *testCaches
+ 		if *testSize != "" {
+ 			opts.RAMRootSize = *testSize
+ 		}
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index b18b02389..1365b9c70 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -68,6 +68,9 @@
+ // The files of a run live in a tmpfs the server mounts, once it holds its lock.
+ // A tmpfs a killed server left mounted there is resized and reused.
+ // Everything in it but the prebuilt binaries and every language's caches is removed.
++// In the non-root mode a server may keep every language's caches in a directory outside the root.
++// The root then links to each cache there, so the test servers that name one such directory share their caches.
++// A trim follows no such link, so no server removes a cache file another server's run may read.
+ // A resize below what it holds is refused by the kernel and leaves the old size.
+ // Each lease has a directory of its own in the root, emptied when a run under it ends and deleted when the lease ends.
+ // A server that cannot mount the root, such as one not run as root, serves without it.
+diff --git a/internal/farmserve/ramroot.go b/internal/farmserve/ramroot.go
+index a0e2632b6..cc6069cd9 100644
+--- a/internal/farmserve/ramroot.go
++++ b/internal/farmserve/ramroot.go
+@@ -12,6 +12,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/fslink"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+@@ -100,6 +101,25 @@ func (r *ramRoot) sweep() error {
+ 	return errors.Join(failures...)
+ }
+ 
++// linkSharedCaches replaces each language's cache directory in the root with a link to its namesake in shared.
++// It creates that directory when missing.
++// Every server that links to one shared directory so shares its caches with the others.
++func (r *ramRoot) linkSharedCaches(shared string) error {
++	var failures []error
++	for _, name := range languageCacheDirNames() {
++		target, link := filepath.Join(shared, name), filepath.Join(r.dir, name)
++		err := os.MkdirAll(target, 0o755)
++		if err == nil {
++			err = os.RemoveAll(link)
++		}
++		if err == nil {
++			err = fslink.CreateDirLink(link, target)
++		}
++		failures = append(failures, err)
++	}
++	return errors.Join(failures...)
++}
++
+ // ownSharedDirs creates the directories every run shares, and gives them and everything in them to the root's owner,
+ // so the runs' commands can write them.
+ // What an earlier server left in them is given over too.
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index ba5652ea5..0d3669b4b 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -78,6 +78,11 @@ type Options struct {
+ 	// Each of those holds the distributions callers send, one directory per version.
+ 	// Empty means the farm's toolchain parent.
+ 	ToolchainParent string
++	// SharedCaches, in the non-root mode, holds every language's caches in place of the RAM root.
++	// The root links to each of them, so servers that name one directory share their caches.
++	// A trim follows no such link and leaves the shared caches as they are.
++	// Empty keeps the caches in the root.
++	SharedCaches string
+ 	// DpkgStatus is the dpkg status file the installed packages are read from; empty means the distribution's own.
+ 	DpkgStatus string
+ 	// AptGet is the package tool the server installs packages with; empty means apt-get on the server's PATH.
+@@ -389,8 +394,10 @@ func (s *server) join(pairing farmwire.Pairing) error {
+ }
+ 
+ // prepareRAMRoot mounts the RAM root opts names and removes what an earlier server left in it.
+-// Outside the non-root mode it then makes the run user and gives it the root's shared directories.
++// In the non-root mode it then links the root's caches to the shared caches opts names, if any.
++// Outside that mode it makes the run user and gives it the root's shared directories.
+ // A mount or a run user that fails is warned about and yields nil, so the server still serves, granting no run.
++// A link that fails is warned about, and that cache stays in the root.
+ func prepareRAMRoot(opts Options) *ramRoot {
+ 	root, err := openRAMRoot(opts.RAMRoot, opts.RAMRootSize, opts.CacheBoundMB)
+ 	if err != nil {
+@@ -402,6 +409,11 @@ func prepareRAMRoot(opts Options) *ramRoot {
+ 		logger.Warn("farmserve: the RAM root keeps leftovers of an earlier server", "err", err)
+ 	}
+ 	if opts.NonRoot {
++		if opts.SharedCaches != "" {
++			if err := root.linkSharedCaches(opts.SharedCaches); err != nil {
++				logger.Warn("farmserve: a cache stays in the RAM root, unshared", "dir", opts.SharedCaches, "err", err)
++			}
++		}
+ 		return withLog(root)
+ 	}
+ 	owner, err := ensureRunUser()
+diff --git a/internal/farmwire/pairing.go b/internal/farmwire/pairing.go
+index 72eddbf94..22b2cb774 100644
+--- a/internal/farmwire/pairing.go
++++ b/internal/farmwire/pairing.go
+@@ -41,6 +41,12 @@ const SlotsFlag = "-slots"
+ // It takes effect only beside the test root flag.
+ const TestToolchainsFlag = "-test-toolchains"
+ 
++// TestCachesFlag is the serve mode's test flag.
++// It names a directory that holds a test server's language caches in place of its RAM root.
++// Test servers that name one directory share their caches.
++// It takes effect only beside the test root flag.
++const TestCachesFlag = "-test-caches"
++
+ // BootstrapRequest opens the one line a start script sends the listener's address to fetch a farm server binary.
+ // The binary's SHA-256 in hex and a newline follow it.
+ // The listener answers with the binary's bytes and then closes the connection.
+diff --git a/internal/gatecli/farm_integration_linux_test.go b/internal/gatecli/farm_integration_linux_test.go
+index 3b89171b0..2afe628fc 100644
+--- a/internal/gatecli/farm_integration_linux_test.go
++++ b/internal/gatecli/farm_integration_linux_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 	"sync/atomic"
+@@ -271,9 +272,10 @@ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 		pairing := farmkit.Pairing(t, key, filepath.Dir(binary), loopback)
+ 		stderr, read := captureStderr(t)
+ 		root := t.TempDir()
+-		argv := append([]string{
+-			binary, "serve", "-test-root", root, farmwire.TestToolchainsFlag, sharedFarmToolchains(t), "-test-backoff", farmTestWait,
+-		}, farmkit.ProbeFlags(t)...)
++		argv := slices.Concat(
++			[]string{binary, "serve", "-test-root", root, "-test-backoff", farmTestWait},
++			sharedFarmFlags(t, false), farmkit.ProbeFlags(t),
++		)
+ 		server := lymbin.StartFarm(t, argv, pairing, stderr)
+ 		// The tmpfs of the RAM root is mounted in the server's mount namespace alone, which its root link reaches.
+ 		// Once the root is ready the server logs there, and the file is absent until then.
+diff --git a/internal/gatecli/farmdotnet_integration_linux_test.go b/internal/gatecli/farmdotnet_integration_linux_test.go
+index c767d3c01..34b26efe4 100644
+--- a/internal/gatecli/farmdotnet_integration_linux_test.go
++++ b/internal/gatecli/farmdotnet_integration_linux_test.go
+@@ -243,6 +243,8 @@ func TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	rig := newDotnetFarmRig(t)
++	// The test reads what the farm lacks, which packages another server's run left in shared caches would hide.
++	rig.ownCaches = true
+ 	hubCache, restore, gate := rig.hubCache, rig.restore, rig.gate
+ 	restore(t)
+ 	_, local := gate(t, 0)
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 1917b29ec..e8208fde2 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -63,23 +63,43 @@ const farmTestWait = "1s"
+ // farmWaitEnv is the environment entry that gives a listener a call starts, and a pair's wait for a drain, farmTestWait.
+ var farmWaitEnv = farmlisten.TestWaitEnv + "=" + farmTestWait
+ 
+-// farmToolchains is the toolchain parent every farm server of this test binary shares, made on first use.
+-var farmToolchains struct {
+-	once sync.Once
+-	dir  string
+-	err  error
++// farmSharedDir is a directory the non-root farm servers of this test binary share, made on first use.
++// It lies in the binary's run directory, which is removed after the run.
++type farmSharedDir struct {
++	// pattern is the directory's name pattern, as lymtemp.MkdirTemp takes it.
++	pattern string
++	once    sync.Once
++	dir     string
++	err     error
+ }
+ 
+-// sharedFarmToolchains returns the toolchain parent the non-root farm servers of this test binary share.
+-// The toolchain a listener sends a new farm is then sent and unpacked once per binary, not once per server.
+-// It lies in the binary's run directory, which is removed after the run.
+-func sharedFarmToolchains(t testing.TB) string {
++// path returns the directory, which the first call makes.
++func (d *farmSharedDir) path(t testing.TB) string {
++	t.Helper()
++	d.once.Do(func() { d.dir, d.err = lymtemp.MkdirTemp(d.pattern) })
++	if d.err != nil {
++		t.Fatalf("make the farm servers' shared directory %s: %v", d.pattern, d.err)
++	}
++	return d.dir
++}
++
++// farmToolchains is the toolchain parent the farm servers of this test binary share,
++// so the toolchain a listener sends a new farm is sent and unpacked once per binary, not once per server.
++var farmToolchains = &farmSharedDir{pattern: "tc-"}
++
++// farmCaches holds every language's caches for the farm servers of this test binary,
++// so a server's run finds the builds and the modules or packages an earlier server's runs left.
++var farmCaches = &farmSharedDir{pattern: "cc-"}
++
++// sharedFarmFlags returns the serve flags that give a test server the toolchain parent this test binary's servers share.
++// Unless ownCaches is set, they give it the binary's shared caches too.
++func sharedFarmFlags(t testing.TB, ownCaches bool) []string {
+ 	t.Helper()
+-	farmToolchains.once.Do(func() { farmToolchains.dir, farmToolchains.err = lymtemp.MkdirTemp("tc-") })
+-	if farmToolchains.err != nil {
+-		t.Fatalf("make the farm servers' shared toolchain parent: %v", farmToolchains.err)
++	flags := []string{farmwire.TestToolchainsFlag, farmToolchains.path(t)}
++	if !ownCaches {
++		flags = append(flags, farmwire.TestCachesFlag, farmCaches.path(t))
+ 	}
+-	return farmToolchains.dir
++	return flags
+ }
+ 
+ // farmFixtureModule is the module file of the fixture, whose path is the one a linked build identity names.
+@@ -103,6 +123,9 @@ type farmRig struct {
+ 	server *exec.Cmd
+ 	// port is the port of the paired listener that server dials.
+ 	port int
++	// ownCaches keeps the caches of the rig's farm servers unshared in their RAM roots.
++	// A test that reads what a farm with empty caches lacks sets it.
++	ownCaches bool
+ }
+ 
+ // shortDirTB is a testing.TB whose TempDir is dir.
+@@ -224,14 +247,16 @@ func (r *farmRig) pair(t *testing.T) int {
+ }
+ 
+ // startServer starts a farm server that dials the listener on port, with flags beside the test root testRoot.
+-// The server keeps its toolchains in the toolchain parent the test binary's servers share.
++// The server keeps its toolchains where the test binary's servers share them.
++// It keeps its caches there too, unless the rig keeps its own.
+ func (r *farmRig) startServer(t *testing.T, binary, testRoot string, port int, flags ...string) *exec.Cmd {
+ 	t.Helper()
+ 	pairing, stderr := r.serverInput(t, binary, port)
+-	argv := append([]string{
+-		binary, "serve", "-test-root", testRoot, farmwire.TestToolchainsFlag, sharedFarmToolchains(t), "-test-backoff", farmTestWait,
+-	}, farmkit.ProbeFlags(t)...)
+-	return lymbin.StartFarm(t, append(argv, flags...), pairing, stderr)
++	argv := slices.Concat(
++		[]string{binary, "serve", "-test-root", testRoot, "-test-backoff", farmTestWait},
++		sharedFarmFlags(t, r.ownCaches), farmkit.ProbeFlags(t), flags,
++	)
++	return lymbin.StartFarm(t, argv, pairing, stderr)
+ }
+ 
+ // serverInput returns the pairing a farm server installed at binary reads to dial the listener on port,
+diff --git a/internal/testkit/tmuxkit/tmuxkit.go b/internal/testkit/tmuxkit/tmuxkit.go
+index d04cf41b8..e3aaa65a3 100644
+--- a/internal/testkit/tmuxkit/tmuxkit.go
++++ b/internal/testkit/tmuxkit/tmuxkit.go
+@@ -36,6 +36,7 @@
+ // Such a process belongs to an earlier binary whose run directory had the same name.
+ // That binary was killed before its own sweep, and a later start's sweep removed its directory.
+ // On every platform it then removes the directory, Windows included.
++// It first gives every directory in it owner write permission, so a test's read-only directories do not bar the removal.
+ // A removal that fails is reported without changing the exit code,
+ // and a binary killed before it removes its directory leaves it for the next start's sweep.
+ // Main also checks for a `.git` that appears during its run directly in a shared temp directory:
+@@ -78,6 +79,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io"
++	"io/fs"
+ 	"net"
+ 	"os"
+ 	"os/exec"
+@@ -140,7 +142,7 @@ func Main(m *testing.M) int {
+ 	if runtime.GOOS == "windows" {
+ 		setTempEnv(dir)
+ 		code := runCheckingGitEntries(os.Stderr, shared, snapshotProcesses, m.Run)
+-		return afterRun(os.Stderr, dir, code, runStart, leftoverGrace, func() {}, lymtemp.Remove)
++		return afterRun(os.Stderr, dir, code, runStart, leftoverGrace, func() {}, removeRunDirectory)
+ 	}
+ 
+ 	if err := checkSocketPath(dir, os.Getuid()); err != nil {
+@@ -152,7 +154,22 @@ func Main(m *testing.M) int {
+ 
+ 	code := runCheckingGitEntries(os.Stderr, shared, snapshotProcesses, m.Run)
+ 
+-	return afterRun(os.Stderr, dir, code, runStart, leftoverGrace, func() { sweep(dir, os.Getuid()) }, lymtemp.Remove)
++	return afterRun(os.Stderr, dir, code, runStart, leftoverGrace, func() { sweep(dir, os.Getuid()) }, removeRunDirectory)
++}
++
++// removeRunDirectory removes the process run directory.
++// It first gives every directory in it owner write permission, ignoring failures.
++// A test's read-only directories, such as an extracted Go module's, would otherwise bar the removal of their entries.
++func removeRunDirectory() error {
++	if dir, err := lymtemp.Dir(); err == nil {
++		_ = filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
++			if err == nil && entry.IsDir() {
++				_ = os.Chmod(path, 0o755)
++			}
++			return nil
++		})
++	}
++	return lymtemp.Remove()
+ }
+ 
+ // afterRun finishes a package's run: it checks the sockets under dir, then sweeps the servers.
