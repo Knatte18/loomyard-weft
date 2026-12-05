@@ -1266,3 +1266,4 @@
 {"time":"2026-12-05T14:32:00.19260752Z","id":"107614af887fee44","machine":"neve","actor":"ly:DOBBY","slug":"area-restrict-hygiene","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T14:32:01.241072996Z","id":"ee04bae70878410d","machine":"neve","actor":"operator","kind":"board-write","what":"changed T12 full-knock-off: depends_on; changed T25 finalize-uncommitted-leftover: depends_on; removed T10 full-landing-rerun; removed T1 shellguard-rm-rf-vs-rm-r","why":""}
 {"time":"2026-12-05T14:32:04.268070554Z","id":"676c6f0c53269edb","machine":"neve","actor":"ly:DOBBY","slug":"full-landing-rerun","kind":"landing","what":"full-landing-rerun: landed as 8406f56d1eb3","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-05T14:32:56.891251432Z","id":"b3685f18190508a0","machine":"neve","actor":"ly:orch","handle":"T11","slug":"full-piecer","kind":"board-write","what":"changed T11 full-piecer: body","why":""}

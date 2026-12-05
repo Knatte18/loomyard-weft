@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:32:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:32:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 full-piecer
+
+- 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: body
+- 12-05 13:22 board-write by ly:orch: changed T11 full-piecer: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 
 ## full-landing-rerun
 
@@ -208,10 +213,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:28 landing by ly:DOBBY: full-arbiter-rulings: landed as 3229d5a47bd5
 - 12-05 12:34 run-start by ly:DOBBY: started the run's first pass
 - 12-05 11:56 board-write by ly:orch: changed T6 full-arbiter-rulings: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
-
-## T11 full-piecer
-
-- 12-05 13:22 board-write by ly:orch: changed T11 full-piecer: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 
 ## T4 slack-action-lines-only
 
