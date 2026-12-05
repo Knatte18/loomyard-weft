@@ -464,10 +464,10 @@
     },
     {
       "id": 2385,
-      "handle": "E2",
+      "handle": "T9",
       "slug": "raddle-review-seat",
       "title": "Raddle-Write gets one review seat, as Describe has",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "loom",
@@ -475,12 +475,15 @@
         "burler"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "rename-jacquard-to-arras"
+      ],
       "isolated": false,
       "brief": "raddle alone is not good enough; tune it with one review seat, not a perch",
       "body": "## Seen (operator, 2026-12-05)\n\nRaddle is not good enough today to run alone after a motif: Raddle-Write's proposal passes only the mechanical raddle gate,\nand Raddle-File files it with no review.\nThe split perch that reviewed a split lived only in the retired arras recipe, which `arras-remove` takes out.\n\n## Idea\n\nThis is tuning, not a perch: give Raddle-Write one extra review seat, as Describe has its Describe-Review seat.\nThe seat reads the proposal against the stored decision record and the code, and its findings go back to the writer\nbefore Raddle-File files the entries.\n",
+      "status": "draft",
       "created": "2026-12-05T19:20:53Z",
-      "revised": "2026-12-05T19:20:54Z"
+      "revised": "2026-12-05T20:24:13Z"
     },
     {
       "id": 2386,
@@ -651,49 +654,6 @@
       "triage_skip": "triage agent 2026-12-05: ruling record with no follow-up"
     },
     {
-      "id": 2397,
-      "handle": "F1",
-      "slug": "beam-start-boots-area",
-      "title": "lym beam start from a host shell boots an area hub through the supervisor",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "reed",
-        "config"
-      ],
-      "issues": [],
-      "depends_on": [
-        "area-enabled-switch"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (orch, 2026-12-05)\n\n`area-enabled-switch` Code-Review F7: with `area.enabled` on, `lym beam start` from a host shell refuses and names `lym area start` and `lym reed attach`, so starting an area hub takes two verbs and a different one than a hub without an area.\n\n## Idea\n\n`lym beam start` from a host shell over a hub whose switch is on starts the area as `lym area start` does and boots the hub through the supervisor, so one verb starts a hub with or without an area.",
-      "created": "2026-12-05T20:16:42Z",
-      "revised": "2026-12-05T20:16:49Z",
-      "project": "closed-area"
-    },
-    {
-      "id": 2398,
-      "handle": "E7",
-      "slug": "area-config-from-host",
-      "title": "lym config area works from a host shell on a stopped area hub",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "config"
-      ],
-      "issues": [],
-      "depends_on": [
-        "area-enabled-switch"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (orch, 2026-12-05)\n\n`area-enabled-switch` Code-Review F14: on a stopped area hub with the switch on, the area guard refuses `lym config area` from a host shell.\nTurning the area off then takes `lym area start`, a write from a pane and `lym area stop`, or removing the area file by hand, against the operator's aim that choosing area or no area is easy.\n\n## Idea\n\nExempt `lym config area` from the guard over an area hub from a host shell, in `IsExemptCommand` (`internal/areacli/guard.go`), so the switch can be flipped while the hub is stopped.",
-      "created": "2026-12-05T20:16:43Z",
-      "revised": "2026-12-05T20:16:50Z",
-      "project": "closed-area"
-    },
-    {
       "id": 2399,
       "handle": "E8",
       "slug": "orch-role-render-ruling-066a9e",
@@ -769,23 +729,6 @@
       "triage_skip": "triage agent 2026-12-05: ruling record repeating area-enabled-swi-ruling-98bf44; its follow-up is tracked by note beam-start-boots-area"
     },
     {
-      "id": 2403,
-      "handle": "E12",
-      "slug": "area-enabled-swi-ruling-e75a71",
-      "title": "Decision for area-enabled-switch: Accepted, option (a), under the operator decision \"off by default now\": a hub with an area file runs with no area from its next start until its switch is on.",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The arbiter of run area-enabled-switch ruled finding F3 of round 2 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accepted, option (a), under the operator decision \"off by default now\": a hub with an area file runs with no area from its next start until its switch is on.\n\nFollow-up, which the run does not wait on: The operator turns area.enabled on with lym config area --set enabled=true for each hub that already has an area file and should keep it; a later task may add a warning in areaBoot when an area file is found with the switch off.\n",
-      "created": "2026-12-05T20:22:43Z",
-      "revised": "2026-12-05T20:22:43Z"
-    },
-    {
       "id": 2404,
       "handle": "E13",
       "slug": "area-enabled-swi-ruling-e9c548",
@@ -802,6 +745,32 @@
       "created": "2026-12-05T20:22:44Z",
       "revised": "2026-12-05T20:22:44Z",
       "triage_skip": "triage agent 2026-12-05: ruling record; its follow-up is tracked by note area-config-from-host"
+    },
+    {
+      "id": 2405,
+      "handle": "T2",
+      "slug": "area-switch-ease",
+      "title": "Choosing area or no area is easy: one start verb, a host-shell switch and a warning",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "reed",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [
+        "area-enabled-switch",
+        "area-session-folders",
+        "rename-jacquard-to-arras"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (orch, 2026-12-05)\n\nThe operator's aim for `area.enabled` is that choosing area or no area is easy.\n`area-enabled-switch`'s Code-Review left three places where it is not:\n\n- With the switch on, `lym beam start` from a host shell refuses and names `lym area start` and `lym reed attach`,\n  so starting an area hub takes other verbs than starting a hub without one.\n- On a stopped area hub with the switch on, the area guard refuses `lym config area` from a host shell.\n  Turning the area off then takes `lym area start`, a write from a pane and `lym area stop`, or removing the area file by hand.\n- A hub that ran with an area file runs with no area from its next start while the switch is off, the default,\n  and nothing tells the operator that the confinement is gone.\n\n## Decision (orch under full autonomy, 2026-12-05)\n\n- `lym beam start` from a host shell over a hub whose switch is on starts the area as `lym area start` does\n  and boots the hub through the supervisor, so one verb starts a hub with or without an area.\n- `lym config area` is exempt from the area guard from a host shell (`IsExemptCommand` in `internal/areacli/guard.go`),\n  so the switch can be flipped while the hub is stopped.\n- When `areaBoot` (`internal/hubgeom/areaboot.go`) finds an area file with the switch off,\n  it logs a warning through `internal/logger` naming the area file and `lym config area --set enabled=true`.\n",
+      "status": "draft",
+      "created": "2026-12-05T20:16:42Z",
+      "revised": "2026-12-05T20:24:12Z",
+      "profile": "solid",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
