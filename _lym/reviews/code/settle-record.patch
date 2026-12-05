@@ -1,0 +1,2364 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index c095fc697..20977edc8 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1056,8 +1056,8 @@ User-facing modules each get one `lym <module>` namespace:
+   ✅ Implemented. See the `internal/slackengine` and `internal/slackcli` package documentation.
+ - **area** — a hub's closed area:
+   one Landlock domain around its tmux server and every process under it, its supervisor outside
+-  (`internal/areacli` + `internal/areaengine`; `lym area init`, `show`, `start`, `stop` and `slack-setup`,
+-  and the hidden `lym area supervise`, `exec`, `boot-session`, `attach-client` and `git-credential`).
++  (`internal/areacli` + `internal/areaengine`; `lym area init`, `show`, `start`, `stop`, `deploy` and `slack-setup`,
++  and the hidden `lym area supervise`, `exec`, `boot-session`, `attach-client`, `git-credential` and `place-window`).
+   An area needs Linux 7.1 or later, for Landlock ABI 9.
+   The area is on while the hub's area file, `area-<hub key>.yaml` in the user's lym config directory, exists.
+   Its keys `read`, `write`, `exec` and `connect` list the paths the area is granted beyond the ones lym derives.
+@@ -1065,9 +1065,9 @@ User-facing modules each get one `lym <module>` namespace:
+   and `deploy` and `deploy_branch` hold its deploy setting and the branch a deploy takes.
+   The supervisor runs outside the area and starts one launcher, which restricts itself
+   and starts every process of the area.
+-  It serves the verbs `boot`, `attach-scope`, `cap-memory`, `kill-scope` and `slack-relay` over its unix socket.
+-  Inside an area, batten's Land row skips a due `landing.deploy`
+-  and posts a notice that the deploy is made by hand from a host shell.
++  It serves the verbs `boot`, `attach-scope`, `cap-memory`, `kill-scope`, `slack-relay`, `window`, `hibernate` and `deploy` over its unix socket.
++  Inside an area, batten's Land row records the landed commit as a pending deploy through the supervisor
++  and posts a notice naming `lym area deploy`, which the operator runs from a host shell.
+   ✅ Implemented. See the `internal/areaengine` and `internal/areacli` package documentation.
+ - **gate** — the tier runner:
+   `lym gate test` runs the numbered tiers the hub declares in `gate.tiers` over explicit targets or `--all`, each tier taking the hub-wide gate slots it asks for, bounded by its `gate.tiers.<tier>.timeout_min`, counted by its `go-json` or `vstest` counter, and logged with a summary line and a run record under the board;
+diff --git a/internal/areacli/area_test.go b/internal/areacli/area_test.go
+index 16fc45429..218abf2db 100644
+--- a/internal/areacli/area_test.go
++++ b/internal/areacli/area_test.go
+@@ -5,7 +5,10 @@
+ package areacli_test
+ 
+ import (
++	"bytes"
++	"context"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"io/fs"
+@@ -25,6 +28,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -471,6 +475,68 @@ func refusedByDaemon(t *testing.T, caller, answers string, lines int) {
+ 	}
+ }
+ 
++// deploySource holds the commits of a bare repository a deploy takes from.
++type deploySource struct {
++	// deployed and pending are commits of the branch main, pending the later one.
++	deployed, pending string
++	// offBranch is a commit of the branch side alone.
++	offBranch string
++}
++
++// newDeploySource builds the bare repository bare with the branches main and side, from a working clone at work.
++func newDeploySource(t *testing.T, bare, work string) deploySource {
++	t.Helper()
++	git := func(dir string, args ...string) string {
++		t.Helper()
++		out, err := gitexec.Run(args, dir)
++		if err != nil {
++			t.Fatal(err)
++		}
++		return strings.TrimSpace(out)
++	}
++	commit := func(file, subject string) string {
++		writeFile(t, filepath.Join(work, file), subject+"\n")
++		git(work, "add", file)
++		git(work, "commit", "--quiet", "-m", subject)
++		return git(work, "rev-parse", "HEAD")
++	}
++	mkdirAll(t, bare)
++	mkdirAll(t, work)
++	git(bare, "init", "--bare", "--quiet", "--initial-branch=main")
++	git(work, "init", "--quiet", "--initial-branch=main")
++	git(work, "remote", "add", "origin", bare)
++	var source deploySource
++	source.deployed = commit("base.txt", "base")
++	git(work, "push", "--quiet", "origin", "HEAD:refs/heads/main")
++	source.pending = commit("change.txt", "pending change")
++	git(work, "push", "--quiet", "origin", "HEAD:refs/heads/main")
++	git(work, "checkout", "--quiet", "-b", "side", source.deployed)
++	source.offBranch = commit("side.txt", "off branch")
++	git(work, "push", "--quiet", "origin", "HEAD:refs/heads/side")
++	return source
++}
++
++// hostDeploy runs `lym area deploy` with args from a host shell in the prime, answering stdin to its question.
++// Git reads the global config at gitconfig, and two variables are set that name paths under the hub:
++// one whose whole value is such a path, and one path list with such an element between two host elements.
++func (r *areaRig) hostDeploy(t *testing.T, gitconfig, stdin string, args ...string) (stdout, stderr string, code int) {
++	t.Helper()
++	ctx, cancel := context.WithTimeout(context.Background(), lymTimeout)
++	defer cancel()
++	cmd := exec.CommandContext(ctx, r.lym, append([]string{"area", "deploy"}, args...)...)
++	cmd.Dir = r.hub.PrimeWorktree()
++	cmd.Env = append(append(os.Environ(), r.env...), "GIT_CONFIG_GLOBAL="+gitconfig, "AREA_PROBE_VAR="+filepath.Join(r.hub.Path, "x"),
++		"AREA_PROBE_LIST=/usr/bin"+string(os.PathListSeparator)+filepath.Join(r.hub.Path, "x", "bin")+string(os.PathListSeparator)+"/usr/local/bin")
++	cmd.Stdin = strings.NewReader(stdin)
++	var out, errs bytes.Buffer
++	cmd.Stdout, cmd.Stderr = &out, &errs
++	var exit *exec.ExitError
++	if err := cmd.Run(); err != nil && !errors.As(err, &exit) {
++		t.Fatal(err)
++	}
++	return out.String(), errs.String(), cmd.ProcessState.ExitCode()
++}
++
+ // The subtests run in sequence over one area, and each leaves it started for the next.
+ func TestArea(t *testing.T) {
+ 	tiergate.Require(t, 2)
+@@ -979,6 +1045,121 @@ func TestArea(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("HostExitsTakeNoCommandFromTheArea", func(t *testing.T) {
++		realSystemctl, err := exec.LookPath("systemctl")
++		if err != nil {
++			t.Skip("systemctl is not on PATH")
++		}
++		// A fake systemctl on the supervisor's PATH records the filters of the process that runs it.
++		bin := filepath.Join(base, "fakebin")
++		recorded := filepath.Join(base, "hibernate.seccomp")
++		fake := filepath.Join(bin, "systemctl")
++		writeFile(t, fake, "#!/bin/sh\nif [ \"$1\" = hibernate ]; then\n"+
++			"  sed -n 's/^Seccomp_filters:[[:space:]]*//p' /proc/$$/status > '"+recorded+"'\n  exit 0\nfi\n"+
++			"exec '"+realSystemctl+"' \"$@\"\n")
++		if err := os.Chmod(fake, 0o700); err != nil {
++			t.Fatal(err)
++		}
++		onFakePath := *rig.areaHub
++		onFakePath.env = append(slices.Clone(rig.env), "PATH="+bin+":"+os.Getenv("PATH"))
++		rig.mustRun(t, prime, "area", "stop")
++		onFakePath.mustRun(t, prime, "area", "start")
++
++		// The name x/wt would resolve to a worktree of a hub at x, whose reed config names a script to run.
++		script, ran := filepath.Join(hub, "probe", "window-tmux.sh"), filepath.Join(hub, "probe", "window-tmux-ran")
++		writeFile(t, script, "#!/bin/sh\necho ran >> '"+ran+"'\n")
++		if err := os.Chmod(script, 0o700); err != nil {
++			t.Fatal(err)
++		}
++		inner := filepath.Join(hub, "x")
++		writeFile(t, filepath.Join(inner, "wt", ".git"), "gitdir: elsewhere\n")
++		writeFile(t, filepath.Join(fabriclayout.BoltDir(inner), lymdirs.LymDirName, "config", "reed.yaml"), "tmux: "+script+"\n")
++		if got := rig.probes(t, "window", "x/wt"); !strings.Contains(got, "x/wt") || !strings.Contains(got, "way forward") {
++			t.Errorf("window x/wt answered %q; want a refusal naming the worktree and the way forward", got)
++		}
++		if data, err := os.ReadFile(ran); !os.IsNotExist(err) {
++			t.Errorf("the script of the reed config ran: %q, %v", data, err)
++		}
++
++		if got, code := rig.pane(t, "'"+rig.lym+"' ide menu"); code == 0 || !strings.Contains(got, "VS Code") || !strings.Contains(got, "repositories the area writes") {
++			t.Errorf("lym ide inside the area = %d, %s; want a refusal that names VS Code and the repositories the area writes", code, got)
++		}
++
++		rig.wantProbe(t, probeOK, "hibernate")
++		if got, err := os.ReadFile(recorded); err != nil || strings.TrimSpace(string(got)) != "0" {
++			t.Errorf("the supervisor's systemctl ran with %q seccomp filters, %v; want 0, outside the area", got, err)
++		}
++	})
++
++	t.Run("DeployRunsTheOperatorsCommandFromItsOwnClone", func(t *testing.T) {
++		remote := filepath.Join(base, "remote")
++		source := newDeploySource(t, filepath.Join(remote, "acme", "widget.git"), filepath.Join(base, "deploy-work"))
++		// Git on the host maps GitHub to the local bare repository, which the prime's own origin is not.
++		gitconfig := filepath.Join(rig.home, ".gitconfig")
++		before, err := os.ReadFile(gitconfig)
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Cleanup(func() { writeFile(t, gitconfig, string(before)) })
++		writeFile(t, gitconfig, string(before)+"[url \"file://"+remote+"/\"]\n\tinsteadOf = https://github.com/\n")
++		marker := filepath.Join(base, "deploy-marker")
++		file := rig.areaFile(t)
++		file.Repository, file.DeployBranch = "acme/widget", "main"
++		// The command also records source.offBranch as pending, as a landing does while a deploy runs.
++		file.Deploy = "{ git rev-parse HEAD; echo \"${AREA_PROBE_VAR-unset}\"; echo \"${AREA_PROBE_LIST-unset}\"; } > '" + marker + "'; " +
++			"printf '{\"pending\":\"" + source.offBranch + "\"}' > '" + filepath.Join(rig.areaStateDir(), "deploy.json") + "'"
++		rig.writeAreaFile(t, file)
++		deploy := func(stdin string, args ...string) (string, string, int) {
++			t.Helper()
++			return rig.hostDeploy(t, gitconfig, stdin, args...)
++		}
++		pending := func() string {
++			t.Helper()
++			record, err := areaengine.ReadDeployRecord(rig.areaStateDir())
++			if err != nil {
++				t.Fatal(err)
++			}
++			return record.Pending
++		}
++
++		rig.wantProbe(t, probeOK, "deploy", source.offBranch)
++		if stdout, _, code := deploy(""); code == 0 || !strings.Contains(stdout, "lym area deploy --drop") || !strings.Contains(stdout, "wait for the landing's push") {
++			t.Errorf("deploy of a commit off the branch = %d, %s; want a refusal naming both ways forward", code, stdout)
++		}
++		if stdout, _, code := deploy("", "--drop"); code != 0 || pending() != "" {
++			t.Errorf("deploy --drop = %d, %s; want the pending deploy dropped, left %q", code, stdout, pending())
++		}
++		if stdout, _, code := deploy(""); code != 0 || !strings.Contains(stdout, "no deploy waits") {
++			t.Errorf("deploy with none pending = %d, %s; want an ok answer that none waits", code, stdout)
++		}
++
++		rig.wantProbe(t, probeOK, "deploy", source.pending)
++		if stdout, _, code := deploy(""); code == 0 || !strings.Contains(stdout, "lym area deploy --since") {
++			t.Errorf("deploy with none deployed = %d, %s; want a refusal naming --since", code, stdout)
++		}
++		if stdout, _, code := deploy("n\n", "--since", source.deployed); code == 0 || !strings.Contains(stdout, "not confirmed") {
++			t.Errorf("deploy answered n = %d, %s; want a refusal that names the way forward", code, stdout)
++		}
++		if record, err := areaengine.ReadDeployRecord(rig.areaStateDir()); err != nil || record.Deployed != source.deployed || record.Pending != source.pending {
++			t.Errorf("the record after the refusal = %+v, %v; want the since commit deployed and the pending one kept", record, err)
++		}
++
++		stdout, stderr, code := deploy("y\n", "--since", source.deployed)
++		if code != 0 || !strings.Contains(stderr, "pending change") || !strings.Contains(stderr, "file changed") {
++			t.Errorf("deploy answered y = %d, %s; want the commits and the diff stat of the clone on stderr: %s", code, stdout, stderr)
++		}
++		wantMarker := source.pending + "\nunset\n/usr/bin" + string(os.PathListSeparator) + "/usr/local/bin\n"
++		if got, err := os.ReadFile(marker); err != nil || string(got) != wantMarker {
++			t.Errorf("the deploy command wrote %q, %v; want %q: the pending commit checked out, the hub variable dropped and the hub element of the list removed", got, err, wantMarker)
++		}
++		if record, err := areaengine.ReadDeployRecord(rig.areaStateDir()); err != nil || record.Deployed != source.pending || record.Pending != source.offBranch {
++			t.Errorf("the record after the deploy = %+v, %v; want the pending commit deployed and the commit recorded meanwhile still pending", record, err)
++		}
++		if stdout, _, code := deploy("", "--drop"); code != 0 {
++			t.Errorf("deploy --drop = %d, %s; want the pending deploy dropped", code, stdout)
++		}
++	})
++
+ 	terminals := newHostTerminals(t, rig, filepath.Join(base, "host.sock"))
+ 	attach := "'" + rig.lym + "' reed attach"
+ 	skipOnTerminalInput := func(t *testing.T) {
+diff --git a/internal/areacli/cli.go b/internal/areacli/cli.go
+index 44d24223e..e5e9825e1 100644
+--- a/internal/areacli/cli.go
++++ b/internal/areacli/cli.go
+@@ -29,11 +29,12 @@ func Command() *cobra.Command {
+ 		Long: `area runs a hub's tmux server and every process under it inside one Landlock
+ ruleset, so an agent reaches only the files and sockets the ruleset grants.
+ A hub's area is on while its area file in the user's lym config directory exists.
+-init writes the file, show prints the ruleset, start boots the area and stop
+-ends every process of the hub.`,
++init writes the file, show prints the ruleset, start boots the area, stop
++ends every process of the hub and deploy runs the deploy of a landed commit.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+-	parent.AddCommand(initCmd(), showCmd(), startCmd(), stopCmd(), superviseCmd(), execCmd(), bootSessionCmd(), attachClientCmd(), gitCredentialCmd())
++	parent.AddCommand(initCmd(), showCmd(), startCmd(), stopCmd(), deployCmd(), superviseCmd(), execCmd(), bootSessionCmd(),
++		attachClientCmd(), gitCredentialCmd(), placeWindowCmd())
+ 	return parent
+ }
+ 
+diff --git a/internal/areacli/deploy.go b/internal/areacli/deploy.go
+new file mode 100644
+index 000000000..145de92bc
+--- /dev/null
++++ b/internal/areacli/deploy.go
+@@ -0,0 +1,178 @@
++// deploy.go is `lym area deploy`: the operator's deploy of the commit a landing recorded as pending.
++// It reads the commit from the deploy record and everything else from the area file and its own clone.
++// It reads nothing from the hub's records, config or git config.
++
++package areacli
++
++import (
++	"bufio"
++	"context"
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"strings"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/output"
++)
++
++// The flags of the deploy verb.
++const (
++	sinceFlag = "since"
++	dropFlag  = "drop"
++)
++
++// The ways past a refused deploy.
++const (
++	notOnBranchWayForward = "way forward: wait for the landing's push and run `lym area deploy` again, " +
++		"or drop the pending deploy with `lym area deploy --drop`"
++	noDeployedWayForward  = "way forward: run `lym area deploy --since <commit>`, <commit> being the commit you last deployed"
++	unconfirmedWayForward = "way forward: run `lym area deploy` again and answer y"
++)
++
++// deployOptions are the flags of one deploy.
++type deployOptions struct {
++	// since is the full commit id the operator last deployed, empty when none is told.
++	since string
++	// drop asks to clear the pending deploy and do nothing else.
++	drop bool
++}
++
++// deployCmd returns `lym area deploy`.
++func deployCmd() *cobra.Command {
++	var options deployOptions
++	cmd := verb(&cobra.Command{
++		Use:   "deploy [--" + sinceFlag + " <commit> | --" + dropFlag + "]",
++		Short: "deploy the commit a landing recorded, from a clone of the repository",
++		Long: `Clones the area file's repository from GitHub into a clone of its own in the area
++state directory and fetches the area file's deploy branch. It refuses a pending
++commit that is not on that branch. It shows the commits and the diff stat from the
++last deployed commit to the pending one, asks for confirmation on stdin, then runs
++the area file's deploy command in the clone with the host's own toolchain and caches.
++It refuses when the area file lacks repository, deploy or deploy_branch.
++--since names the commit you last deployed, which a first deploy needs.
++--drop clears the pending deploy.`,
++		Args: cobra.NoArgs,
++	}, clihelp.AudienceOperator, func(ctx context.Context, out io.Writer, _ []string) int {
++		return runDeploy(ctx, out, options, os.Stdin, os.Stderr)
++	})
++	cmd.Flags().StringVar(&options.since, sinceFlag, "", "the full commit id you last deployed")
++	cmd.Flags().BoolVar(&options.drop, dropFlag, false, "clear the pending deploy")
++	cmd.MarkFlagsMutuallyExclusive(sinceFlag, dropFlag)
++	return cmd
++}
++
++// runDeploy deploys for the area hub of the working directory, reading the answer from stdin and showing stderr the diff.
++func runDeploy(ctx context.Context, out io.Writer, options deployOptions, stdin io.Reader, stderr io.Writer) int {
++	hubPath, ok := outsideAreaHub(ctx, out)
++	if !ok {
++		return 1
++	}
++	p, err := placesOf(hubPath)
++	if err != nil {
++		return output.Err(out, err.Error())
++	}
++	fields, err := deploy(hubPath, p, options, stdin, stderr)
++	if err != nil {
++		return output.Err(out, err.Error())
++	}
++	return output.Ok(out, fields)
++}
++
++// deploy runs one deploy of the area hub at hubPath, a canonical path, and answers the fields of its envelope.
++// A refusal names the way forward.
++func deploy(hubPath string, p places, options deployOptions, stdin io.Reader, stderr io.Writer) (map[string]any, error) {
++	if err := os.MkdirAll(p.stateDir, privateDirMode); err != nil {
++		return nil, fmt.Errorf("area: create the area state directory %s: %w", p.stateDir, err)
++	}
++	if options.drop {
++		err := areaengine.UpdateDeployRecord(p.stateDir, func(record *areaengine.DeployRecord) { record.Pending = "" })
++		return map[string]any{"pending": ""}, err
++	}
++	file, err := loadAreaFile(p)
++	if err != nil {
++		return nil, err
++	}
++	target, err := deployTargetOf(file, p)
++	if err != nil {
++		return nil, err
++	}
++	record, err := areaengine.ReadDeployRecord(p.stateDir)
++	if err != nil {
++		return nil, err
++	}
++	if record.Pending == "" && options.since == "" {
++		return noDeployWaits(record), nil
++	}
++
++	clone := filepath.Join(p.stateDir, deployCloneDirName)
++	if err := fetchDeployBranch(p.stateDir, clone, target); err != nil {
++		return nil, err
++	}
++	if options.since != "" {
++		if err := recordDeployedSince(p.stateDir, clone, options.since); err != nil {
++			return nil, err
++		}
++		if record, err = areaengine.ReadDeployRecord(p.stateDir); err != nil {
++			return nil, err
++		}
++	}
++	if record.Pending == "" {
++		return noDeployWaits(record), nil
++	}
++	return deployPending(hubPath, p.stateDir, clone, target, record, stdin, stderr)
++}
++
++// noDeployWaits answers the envelope fields of a deploy with nothing pending.
++func noDeployWaits(record areaengine.DeployRecord) map[string]any {
++	return map[string]any{"pending": "", "deployed": record.Deployed, "message": "no deploy waits; a landing records one"}
++}
++
++// deployPending checks the pending commit of record, shows what it changes, and deploys it once the operator confirms.
++func deployPending(hubPath, stateDir, clone string, target deployTarget, record areaengine.DeployRecord, stdin io.Reader, stderr io.Writer) (map[string]any, error) {
++	pending := record.Pending
++	if !areaengine.IsCommitID(pending) {
++		return nil, fmt.Errorf("area: the pending deploy %q is no full commit id; %s", pending, notOnBranchWayForward)
++	}
++	onBranch, err := commitOnDeployBranch(clone, pending)
++	if err != nil {
++		return nil, err
++	}
++	if !onBranch {
++		return nil, fmt.Errorf("area: the pending commit %s is not on the fetched branch %s of %s; %s",
++			pending, target.branch, target.repository, notOnBranchWayForward)
++	}
++	if !areaengine.IsCommitID(record.Deployed) {
++		return nil, fmt.Errorf("area: no last deployed commit is recorded; %s", noDeployedWayForward)
++	}
++	if err := showDeployChanges(clone, record.Deployed, pending, stderr); err != nil {
++		return nil, err
++	}
++	fmt.Fprintf(stderr, "Deploy %s over %s? [y/N] ", pending, record.Deployed)
++	answer, _ := bufio.NewReader(stdin).ReadString('\n')
++	if answer = strings.ToLower(strings.TrimSpace(answer)); answer != "y" && answer != "yes" {
++		return nil, fmt.Errorf("area: the deploy of %s was not confirmed; %s", pending, unconfirmedWayForward)
++	}
++
++	if err := checkoutDetached(clone, pending); err != nil {
++		return nil, err
++	}
++	if err := runDeployCommand(clone, target.command, hubPath, stderr); err != nil {
++		return nil, err
++	}
++	err = areaengine.UpdateDeployRecord(stateDir, func(record *areaengine.DeployRecord) {
++		record.Deployed = pending
++		// A landing may have recorded a newer commit while the deploy ran.
++		if record.Pending == pending {
++			record.Pending = ""
++		}
++	})
++	if err != nil {
++		return nil, err
++	}
++	return map[string]any{"deployed": pending, "from": record.Deployed}, nil
++}
+diff --git a/internal/areacli/deploygit.go b/internal/areacli/deploygit.go
+new file mode 100644
+index 000000000..23f153d0d
+--- /dev/null
++++ b/internal/areacli/deploygit.go
+@@ -0,0 +1,215 @@
++// deploygit.go holds the git calls and the checks of `lym area deploy`, and the run of the area file's deploy command.
++// Git runs only in the deploy clone, and only against the URL built from the area file.
++
++package areacli
++
++import (
++	"errors"
++	"fmt"
++	"io"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++const (
++	// deployCloneDirName is the directory in the area state directory that holds the deploy clone.
++	deployCloneDirName = "deploy-clone"
++	// deployFetchedRef is the ref of the deploy clone that takes the fetched deploy branch.
++	deployFetchedRef = "refs/lym/deploy-fetched"
++	// githubURLPrefix and githubURLSuffix frame the repository of the area file into the URL the deploy clones.
++	githubURLPrefix = "https://github.com/"
++	githubURLSuffix = ".git"
++)
++
++var (
++	// repositoryPattern is an owner and a name, neither opening with a hyphen.
++	repositoryPattern = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]*/[A-Za-z0-9_.][A-Za-z0-9_.-]*$`)
++	// branchPattern is a branch name of the characters git takes in a ref, none opening with a hyphen.
++	branchPattern = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_./-]*$`)
++)
++
++// deployTarget is what the area file says to deploy and how.
++type deployTarget struct {
++	repository string
++	url        string
++	branch     string
++	command    string
++}
++
++// deployTargetOf reads the deploy target from file, and refuses a missing or malformed setting.
++// It makes no git call, so a malformed value never reaches git.
++func deployTargetOf(file areaengine.File, p places) (deployTarget, error) {
++	wayForward := fmt.Sprintf("way forward: write repository, deploy and deploy_branch into the area file %s from a host shell", p.areaFile())
++	var missing []string
++	for _, setting := range []struct{ key, value string }{
++		{"repository", file.Repository}, {"deploy", file.Deploy}, {"deploy_branch", file.DeployBranch},
++	} {
++		if setting.value == "" {
++			missing = append(missing, setting.key)
++		}
++	}
++	if len(missing) != 0 {
++		return deployTarget{}, fmt.Errorf("area: the area file %s lacks %s; %s", p.areaFile(), strings.Join(missing, ", "), wayForward)
++	}
++	if !validRepository(file.Repository) {
++		return deployTarget{}, fmt.Errorf("area: the repository %q of the area file is not <owner>/<name>; %s", file.Repository, wayForward)
++	}
++	if !validBranch(file.DeployBranch) {
++		return deployTarget{}, fmt.Errorf("area: the deploy_branch %q of the area file is no branch name; %s", file.DeployBranch, wayForward)
++	}
++	return deployTarget{
++		repository: file.Repository,
++		url:        githubURLPrefix + file.Repository + githubURLSuffix,
++		branch:     file.DeployBranch,
++		command:    file.Deploy,
++	}, nil
++}
++
++// validRepository reports whether repository is an owner and a name that open with no hyphen and hold no "..".
++func validRepository(repository string) bool {
++	return repositoryPattern.MatchString(repository) && !strings.Contains(repository, "..") && !strings.HasSuffix(repository, "/.")
++}
++
++// validBranch reports whether branch is a valid ref name that opens with no hyphen.
++func validBranch(branch string) bool {
++	return branchPattern.MatchString(branch) &&
++		!strings.Contains(branch, "..") && !strings.Contains(branch, "//") && !strings.Contains(branch, "/.") &&
++		!strings.HasSuffix(branch, "/") && !strings.HasSuffix(branch, ".") && !strings.HasSuffix(branch, ".lock")
++}
++
++// gitIn runs git with args in dir.
++func gitIn(dir string, args ...string) (string, error) {
++	out, err := gitexec.Run(args, dir)
++	return out, wrapGitFailure(err)
++}
++
++// wrapGitFailure adds the way forward for a failed git call in the deploy clone, and keeps nil as nil.
++func wrapGitFailure(err error) error {
++	if err == nil {
++		return nil
++	}
++	return fmt.Errorf("area: %w; way forward: run `lym area deploy` again, and if git keeps failing remove the %s directory "+
++		"in the area state directory so the next run clones afresh", err, deployCloneDirName)
++}
++
++// exitedWithOne reports whether err is a git call that ended with exit status 1, which the calls below use for "no".
++func exitedWithOne(err error) bool {
++	var gitErr *gitexec.GitError
++	return errors.As(err, &gitErr) && gitErr.ExitCode == 1
++}
++
++// fetchDeployBranch clones the target's repository into clone when no clone is there, and fetches the deploy branch.
++// The fetch names the URL and the refspec itself, so it never trusts a remote the clone's config names.
++func fetchDeployBranch(stateDir, clone string, target deployTarget) error {
++	if _, err := os.Stat(filepath.Join(clone, ".git")); errors.Is(err, os.ErrNotExist) {
++		if _, err := gitIn(stateDir, "clone", "--quiet", "--no-checkout", "--", target.url, clone); err != nil {
++			return err
++		}
++	}
++	_, err := gitIn(clone, "fetch", "--quiet", "--no-tags", "--", target.url, "+refs/heads/"+target.branch+":"+deployFetchedRef)
++	return err
++}
++
++// holdsCommit reports whether the clone holds the commit with the full id commit.
++// Only git's answer that it has no such commit reads as false; a broken clone is an error.
++func holdsCommit(clone, commit string) (bool, error) {
++	_, err := gitexec.Run([]string{"rev-parse", "--verify", "--quiet", commit + "^{commit}"}, clone)
++	if exitedWithOne(err) {
++		return false, nil
++	}
++	return err == nil, wrapGitFailure(err)
++}
++
++// commitOnDeployBranch reports whether the commit with the full id commit is on the fetched deploy branch.
++func commitOnDeployBranch(clone, commit string) (bool, error) {
++	if held, err := holdsCommit(clone, commit); !held || err != nil {
++		return false, err
++	}
++	_, err := gitexec.Run([]string{"merge-base", "--is-ancestor", commit, deployFetchedRef}, clone)
++	if exitedWithOne(err) {
++		return false, nil
++	}
++	return err == nil, wrapGitFailure(err)
++}
++
++// recordDeployedSince records commit as the last deployed one, which the clone must hold after its fetch.
++func recordDeployedSince(stateDir, clone, commit string) error {
++	const wayForward = "way forward: run `lym area deploy --since <commit>` with a full commit id the deploy branch holds"
++	if !areaengine.IsCommitID(commit) {
++		return fmt.Errorf("area: --since %q is no full commit id; %s", commit, wayForward)
++	}
++	held, err := holdsCommit(clone, commit)
++	if err != nil {
++		return err
++	}
++	if !held {
++		return fmt.Errorf("area: the fetched clone holds no commit %s; %s", commit, wayForward)
++	}
++	return areaengine.UpdateDeployRecord(stateDir, func(record *areaengine.DeployRecord) { record.Deployed = commit })
++}
++
++// showDeployChanges writes the commits and the diff stat from deployed to pending, read from the clone, to w.
++func showDeployChanges(clone, deployed, pending string, w io.Writer) error {
++	commits, err := gitIn(clone, "log", "--oneline", "--no-decorate", deployed+".."+pending)
++	if err != nil {
++		return err
++	}
++	stat, err := gitIn(clone, "diff", "--stat", deployed, pending)
++	if err != nil {
++		return err
++	}
++	_, err = fmt.Fprintf(w, "Commits %s..%s:\n%s\n%s\n", deployed, pending, commits, stat)
++	return err
++}
++
++// checkoutDetached checks the commit out in the clone with no branch.
++func checkoutDetached(clone, commit string) error {
++	_, err := gitIn(clone, "checkout", "--quiet", "--force", "--detach", commit)
++	return err
++}
++
++// environmentWithoutHubPaths answers the NAME=value entries of environment.
++// Every absolute path under hubPath is removed from them.
++// A value is read as a path list; an entry that holds no such path is kept as it was.
++func environmentWithoutHubPaths(environment []string, hubPath string) []string {
++	kept := make([]string, 0, len(environment))
++	for _, entry := range environment {
++		name, value, _ := strings.Cut(entry, "=")
++		elements := filepath.SplitList(value)
++		remaining := slices.DeleteFunc(slices.Clone(elements), func(element string) bool {
++			return filepath.IsAbs(element) && isWithin(element, hubPath)
++		})
++		switch {
++		case len(remaining) == len(elements):
++			kept = append(kept, entry)
++		case len(remaining) != 0:
++			kept = append(kept, name+"="+strings.Join(remaining, string(os.PathListSeparator)))
++		}
++	}
++	return kept
++}
++
++// runDeployCommand runs command through sh in the clone with the host's environment, its output going to w.
++// Each element of a variable's value, split as a path list, that lies under the hub root is left out,
++// and a variable with no element left is dropped, so no cache or tool path of the area is used.
++func runDeployCommand(clone, command, hubPath string, w io.Writer) error {
++	cmd := exec.Command("sh", "-c", command)
++	cmd.Dir = clone
++	cmd.Env = environmentWithoutHubPaths(os.Environ(), hubPath)
++	cmd.Stdout, cmd.Stderr = w, w
++	logger.Info("area: run the deploy command", "dir", clone, "command", command)
++	err := cmd.Run()
++	logger.Info("area: the deploy command ended", "err", err)
++	if err != nil {
++		return fmt.Errorf("area: the deploy command failed: %w; way forward: fix the command in the area file or the failure above, then run `lym area deploy` again", err)
++	}
++	return nil
++}
+diff --git a/internal/areacli/deploygit_test.go b/internal/areacli/deploygit_test.go
+new file mode 100644
+index 000000000..b31235f9c
+--- /dev/null
++++ b/internal/areacli/deploygit_test.go
+@@ -0,0 +1,43 @@
++//go:build linux
++
++// deploygit_test.go pins which entries of the host's environment the deploy command keeps.
++
++package areacli_test
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/areacli"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestEnvironmentWithoutHubPaths(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	const hub = "/work/hub"
++	tests := []struct {
++		name        string
++		environment []string
++		want        []string
++	}{
++		{"KeepsHostEntries", []string{"HOME=/home/operator", "LANG=C", "EMPTY="}, []string{"HOME=/home/operator", "LANG=C", "EMPTY="}},
++		{"DropsAPathUnderTheHub", []string{"CACHE=/work/hub/cache", "HOME=/home/operator"}, []string{"HOME=/home/operator"}},
++		{"DropsTheHubRootItself", []string{"ROOT=/work/hub/", "HOME=/home/operator"}, []string{"HOME=/home/operator"}},
++		{"KeepsTheHubRootsSibling", []string{"CACHE=/work/hub-other/cache"}, []string{"CACHE=/work/hub-other/cache"}},
++		{"DropsTheHubElementAfterAHostElement", []string{"PATH=/usr/bin:/work/hub/bin"}, []string{"PATH=/usr/bin"}},
++		{"KeepsTheHostElementsAfterAHubElement", []string{"PATH=/work/hub/bin:/usr/bin"}, []string{"PATH=/usr/bin"}},
++		{"DropsTheHubElementBetweenHostElements", []string{"PATH=/usr/bin:/work/hub/bin:/usr/local/bin"}, []string{"PATH=/usr/bin:/usr/local/bin"}},
++		{"DropsAListOfHubElementsAlone", []string{"PATH=/work/hub/a:/work/hub/b"}, nil},
++		{"KeepsARelativeElement", []string{"PATH=bin:/usr/bin"}, []string{"PATH=bin:/usr/bin"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got := areacli.EnvironmentWithoutHubPaths(tt.environment, hub)
++			if !slices.Equal(got, tt.want) {
++				t.Errorf("EnvironmentWithoutHubPaths(%q) = %q; want %q", tt.environment, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/areacli/doc.go b/internal/areacli/doc.go
+index 5345b60db..f40628eda 100644
+--- a/internal/areacli/doc.go
++++ b/internal/areacli/doc.go
+@@ -6,7 +6,7 @@
+ // Every verb but init takes its hub from the nearest ancestor of the working directory that is an area hub.
+ // It reads nothing under it.
+ // init also resolves a hub with no area yet from the working directory.
+-// init, show, start and stop run from a shell outside every area, and refuse inside one.
++// init, show, start, stop and deploy run from a shell outside every area, and refuse inside one.
+ // An area reaches neither the supervisor's state nor the user bus.
+ //
+ // init writes a hub's area file once, and nothing else.
+@@ -27,6 +27,20 @@
+ // It then ends the hub's lym processes, its creel daemon and its tmux server outside the area.
+ // It reads the records without following a link, sends the supervisor no verb and leaves the area file.
+ //
++// deploy runs from a host shell, and refuses inside an area.
++// It clones `https://github.com/<repository>.git`, the area file's repository.
++// The clone is its own, in the area state directory, and it fetches the area file's deploy_branch.
++// It takes neither the URL nor the branch from the hub's git config, config or records.
++// It refuses a pending commit that is not on the fetched branch.
++// It refuses a first deploy until `--since <commit>` names the commit last deployed.
++// From the clone it shows the commits and the diff stat from the last deployed commit to the pending one.
++// It then asks for confirmation on stdin.
++// Only then does it run the area file's deploy command in the clone and record the commit as deployed.
++// The command runs with the host's environment, read as path lists, but for every path under the hub root.
++// A variable left with no path is dropped.
++// `--drop` clears the pending deploy.
++// It refuses when the area file lacks repository, deploy or deploy_branch.
++//
+ // supervise and exec are the supervisor and its launcher.
+ // Each acts only with the pipe or socket pair its starter hands it.
+ // boot-session brings up one worktree's session and the hub's watchdog, only inside an area.
+@@ -35,6 +49,15 @@
+ // supervise hands the supervisor the command and functions of the hub's Slack relay, which runs outside the area.
+ // SupervisedRelay tells that relay from any other process that claims to be it.
+ //
++// supervise also hands the supervisor the functions behind its window and hibernate verbs, which run on the host.
++// The window function starts Konsole in a process of its own, with `--separate`.
++// Konsole runs the host's `lym reed attach` for the worktree directly, with no shell after it.
++// The function then starts the hidden place-window child.
++// place-window takes its state directory from its working directory and reads nothing under the hub root.
++// It places with lym's built-in desktop defaults and registers its run-process record in the area state directory.
++// No hub config key applies to it, the window command included.
++// The hibernate function runs `systemctl hibernate` and nothing else.
++//
+ // git-credential is the git credential helper of an area, and runs only inside one.
+ // It answers git's get for GitHub over HTTPS with the token in the area's token file, and answers nothing else.
+ //
+diff --git a/internal/areacli/export_test.go b/internal/areacli/export_test.go
+new file mode 100644
+index 000000000..9bb8dedb0
+--- /dev/null
++++ b/internal/areacli/export_test.go
+@@ -0,0 +1,9 @@
++// export_test.go exposes the host exit functions to the package's external tests.
++
++package areacli
++
++// OpenHostWindow is openHostWindow, which the supervisor's window verb runs.
++var OpenHostWindow = openHostWindow
++
++// EnvironmentWithoutHubPaths is environmentWithoutHubPaths, which filters the environment of the deploy command.
++var EnvironmentWithoutHubPaths = environmentWithoutHubPaths
+diff --git a/internal/areacli/hostexits.go b/internal/areacli/hostexits.go
+new file mode 100644
+index 000000000..ca206b19a
+--- /dev/null
++++ b/internal/areacli/hostexits.go
+@@ -0,0 +1,97 @@
++// hostexits.go gives the area's supervisor the functions behind its window and hibernate verbs.
++// Each runs on the host, outside the area, and takes no command line from the area.
++
++package areacli
++
++import (
++	"fmt"
++	"os/exec"
++	"strconv"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/termwindow"
++)
++
++// The host programs a host exit runs, found on the supervisor's PATH.
++const (
++	konsoleName   = "konsole"
++	systemctlName = "systemctl"
++)
++
++// The names of the host form of the reed attach verb a window runs, and of the flags it takes.
++// The reed module parses the verb by these names, so each is declared once, here.
++const (
++	// HostAttachCommand is the command group of the attach verb.
++	HostAttachCommand = "reed"
++	// HostAttachVerb is the attach verb.
++	HostAttachVerb = "attach"
++	// HostAttachHubFlag names the flag that tells the attach its hub root.
++	HostAttachHubFlag = "hub"
++	// HostAttachHubKeyFlag names the flag that tells the attach its hub's key.
++	HostAttachHubKeyFlag = "hub-key"
++	// HostAttachWorktreeFlag names the flag that tells the attach its worktree.
++	HostAttachWorktreeFlag = "worktree"
++)
++
++// wireHostExits fills the window and hibernate functions of cfg, whose hub, state directory and lym binary are set.
++func wireHostExits(cfg *areaengine.SuperviseConfig) {
++	cfg.OpenWindow = func(name, title string) error { return openHostWindow(*cfg, name, title) }
++	cfg.Hibernate = hibernateMachine
++}
++
++// openHostWindow opens a Konsole window in a process of its own, titled title.
++// The window runs the host's `lym reed attach` for the worktree name, with no shell after it.
++// It then starts the placement child for that window.
++// Neither process is waited on: the supervisor, a child subreaper, collects them when they exit.
++// A failure to start the placement child is logged and not returned, since the window is open and attaching.
++func openHostWindow(cfg areaengine.SuperviseConfig, name, title string) error {
++	konsole, err := exec.LookPath(konsoleName)
++	if err != nil {
++		return fmt.Errorf("find %s on PATH: %w", konsoleName, err)
++	}
++	attach := []string{
++		cfg.LymBinary, HostAttachCommand, HostAttachVerb,
++		"--" + HostAttachHubFlag, cfg.HubRoot, "--" + HostAttachHubKeyFlag, cfg.HubKey, "--" + HostAttachWorktreeFlag, name,
++	}
++	window, err := startHostProcess(append([]string{konsole}, termwindow.KonsoleSeparateArguments(title, attach)...), cfg.StateDir)
++	if err != nil {
++		return err
++	}
++	place := []string{
++		cfg.LymBinary, groupName, placeWindowVerb,
++		"--" + pidFlag, strconv.Itoa(window), "--" + worktreeFlag, name, "--" + titleFlag, title,
++	}
++	if _, err := startHostProcess(place, cfg.StateDir); err != nil {
++		logger.Warn("area: the window is open but its placement child did not start", "worktree", name, "konsolePid", window, "err", err)
++	}
++	return nil
++}
++
++// startHostProcess starts argv detached in dir and answers its pid, without waiting for it.
++func startHostProcess(argv []string, dir string) (int, error) {
++	cmd := exec.Command(argv[0], argv[1:]...)
++	cmd.Dir = dir
++	proc.Detach(cmd)
++	logger.Info("area: start a host process", "argv", cmd.Args, "dir", dir)
++	if err := cmd.Start(); err != nil {
++		return 0, fmt.Errorf("start %s: %w", argv[0], err)
++	}
++	return cmd.Process.Pid, nil
++}
++
++// hibernateMachine runs `systemctl hibernate`, which returns once the job is queued.
++// A failure carries the exit and the last line of the output.
++func hibernateMachine() error {
++	cmd := exec.Command(systemctlName, "hibernate")
++	logger.Info("area: run systemctl hibernate")
++	output, err := cmd.CombinedOutput()
++	logger.Info("area: systemctl hibernate returned", "err", err)
++	if err == nil {
++		return nil
++	}
++	lines := strings.Split(strings.TrimSpace(string(output)), "\n")
++	return fmt.Errorf("systemctl hibernate: %w: %s", err, lines[len(lines)-1])
++}
+diff --git a/internal/areacli/hostexits_test.go b/internal/areacli/hostexits_test.go
+new file mode 100644
+index 000000000..7d4fab100
+--- /dev/null
++++ b/internal/areacli/hostexits_test.go
+@@ -0,0 +1,93 @@
++//go:build linux
++
++// hostexits_test.go drives the window the supervisor opens on the host.
++// Stand-ins for Konsole and lym record their arguments.
++// The tests set PATH, a process-global variable, so none of them runs in parallel.
++
++package areacli_test
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/areacli"
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// recordingProgram writes an executable at path that writes its arguments, one per line, to the file record.
++func recordingProgram(t *testing.T, path, record string) {
++	t.Helper()
++	writeFile(t, path, "#!/bin/sh\nfor argument in \"$@\"; do printf '%s\\n' \"$argument\" >> '"+record+".tmp'; done\nmv '"+record+".tmp' '"+record+"'\n")
++	if err := os.Chmod(path, 0o700); err != nil {
++		t.Fatal(err)
++	}
++}
++
++// recordedArguments waits for the record file of a recordingProgram and answers its arguments.
++func recordedArguments(t *testing.T, record string) []string {
++	t.Helper()
++	var data []byte
++	eventually(t, "the program to record its arguments in "+record, func() bool {
++		var err error
++		data, err = os.ReadFile(record)
++		return err == nil
++	})
++	return strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
++}
++
++func TestHostWindow(t *testing.T) {
++	tiergate.Require(t, 1)
++	bin := t.TempDir()
++	konsoleRecord := filepath.Join(bin, "konsole.arguments")
++	recordingProgram(t, filepath.Join(bin, "konsole"), konsoleRecord)
++	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
++	hub := t.TempDir()
++	// A name with ";" and "=", which Konsole reads as syntax in a profile setting.
++	const name = "a;b=c"
++	title := areaengine.WindowTitle(name)
++	config := func(lym string) areaengine.SuperviseConfig {
++		return areaengine.SuperviseConfig{HubRoot: hub, HubKey: "hubkey", StateDir: t.TempDir(), LymBinary: lym}
++	}
++
++	t.Run("KonsoleAndThePlacementChildTakeTheTitleAndTheName", func(t *testing.T) {
++		placeRecord := filepath.Join(bin, "place.arguments")
++		lym := filepath.Join(bin, "lym")
++		recordingProgram(t, lym, placeRecord)
++		if err := areacli.OpenHostWindow(config(lym), name, title); err != nil {
++			t.Fatal(err)
++		}
++
++		wantKonsole := []string{
++			"--separate", "-p", "tabtitle=abc", "-e", lym,
++			areacli.HostAttachCommand, areacli.HostAttachVerb,
++			"--" + areacli.HostAttachHubFlag, hub, "--" + areacli.HostAttachHubKeyFlag, "hubkey", "--" + areacli.HostAttachWorktreeFlag, name,
++		}
++		if got := recordedArguments(t, konsoleRecord); !slices.Equal(got, wantKonsole) {
++			t.Errorf("Konsole's arguments = %q; want %q", got, wantKonsole)
++		}
++		got := recordedArguments(t, placeRecord)
++		if len(got) != 8 || got[2] != "--pid" {
++			t.Fatalf("the placement child's arguments = %q; want area place-window --pid <pid> --worktree <name> --title <title>", got)
++		}
++		got[3] = "<pid>"
++		wantPlace := []string{"area", "place-window", "--pid", "<pid>", "--worktree", name, "--title", "abc"}
++		if !slices.Equal(got, wantPlace) {
++			t.Errorf("the placement child's arguments = %q; want %q", got, wantPlace)
++		}
++	})
++
++	t.Run("WindowStaysOpenWhenThePlacementChildDoesNotStart", func(t *testing.T) {
++		missing := filepath.Join(bin, "no-such-lym")
++		if err := os.Remove(konsoleRecord); err != nil {
++			t.Fatal(err)
++		}
++		if err := areacli.OpenHostWindow(config(missing), name, title); err != nil {
++			t.Errorf("OpenHostWindow() = %v; want nil, since Konsole started", err)
++		}
++		recordedArguments(t, konsoleRecord)
++	})
++}
+diff --git a/internal/areacli/inside.go b/internal/areacli/inside.go
+index be9679385..d24087e75 100644
+--- a/internal/areacli/inside.go
++++ b/internal/areacli/inside.go
+@@ -150,6 +150,7 @@ func supervise(ctx context.Context, hubPath string) error {
+ 		Now:         time.Now,
+ 	}
+ 	wireSlackRelay(&cfg, binary, file.Shortname)
++	wireHostExits(&cfg)
+ 	return areaengine.Supervise(ctx, cfg)
+ }
+ 
+diff --git a/internal/areacli/placewindow.go b/internal/areacli/placewindow.go
+new file mode 100644
+index 000000000..88dfb51f7
+--- /dev/null
++++ b/internal/areacli/placewindow.go
+@@ -0,0 +1,148 @@
++// placewindow.go is the hidden `lym area place-window`, the child that places a window the area's supervisor opened.
++// It reads nothing under the hub root and takes nothing from the hub's config.
++
++package areacli
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"maps"
++	"os"
++	"os/signal"
++	"path/filepath"
++	"slices"
++	"syscall"
++	"time"
++
++	"github.com/spf13/cobra"
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/desktophook"
++	"github.com/Knatte18/loomyard/internal/kwinplace"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/runproc"
++)
++
++// The verb's name and the flags only it takes.
++const (
++	placeWindowVerb = "place-window"
++	pidFlag         = "pid"
++	titleFlag       = "title"
++)
++
++// placementRecordsDirName is the directory in the area state directory that holds the run-process records of a placement.
++const placementRecordsDirName = "placement-records"
++
++// placedWindow is the window the verb's flags tell it to place.
++type placedWindow struct {
++	pid      int
++	worktree string
++	title    string
++}
++
++// placeWindowCmd returns the hidden `lym area place-window`.
++// It always exits zero: whatever keeps a window from being placed is logged, and the window stays open.
++func placeWindowCmd() *cobra.Command {
++	var window placedWindow
++	cmd := verb(&cobra.Command{
++		Use:   fmt.Sprintf("%s --%s <n> --%s <name> --%s <title>", placeWindowVerb, pidFlag, worktreeFlag, titleFlag),
++		Short: "place a window the area's supervisor opened",
++		Long: `Places the window of the given process as lym reed place-window does, with lym's
++built-in desktop defaults. It takes its state directory from its working
++directory, reads nothing under the hub, and applies no hub config.`,
++		Args: cobra.NoArgs,
++	}, clihelp.AudienceInternal, func(ctx context.Context, out io.Writer, _ []string) int {
++		ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
++		defer stop()
++		stateDir, err := lymcwd.CwdFrom(ctx)
++		if err != nil {
++			logger.Warn("area place-window: the working directory is unknown; the window is left where it opened", "err", err)
++		} else {
++			placeHostWindow(ctx, stateDir, window)
++		}
++		return output.Ok(out, map[string]any{"worktree": window.worktree})
++	})
++	cmd.Flags().IntVar(&window.pid, pidFlag, 0, "process id of the window")
++	cmd.Flags().StringVar(&window.worktree, worktreeFlag, "", "name of the window's worktree")
++	cmd.Flags().StringVar(&window.title, titleFlag, "", "title the window was opened with")
++	for _, name := range []string{pidFlag, worktreeFlag, titleFlag} {
++		_ = cmd.MarkFlagRequired(name)
++	}
++	return cmd
++}
++
++// placeHostWindow places window, with the area state directory stateDir holding its logs, records and remembered places.
++// A window that cannot be placed is still recorded and settled, and the reason is logged.
++func placeHostWindow(ctx context.Context, stateDir string, window placedWindow) {
++	logger.SetDurableSinkDir(filepath.Join(stateDir, logDirName))
++	if err := errors.Join(refuseInside(), areaengine.CheckWorktreeName(window.worktree)); err != nil {
++		logger.Warn("area place-window: the window is left where it opened", "worktree", window.worktree, "err", err)
++		return
++	}
++	records := filepath.Join(stateDir, placementRecordsDirName)
++	if err := runproc.Register(records, window.worktree, runproc.SelfRecord(runproc.RolePlacement)); err != nil {
++		logger.Warn("area place-window: the placement is not registered", "worktree", window.worktree, "err", err)
++	}
++
++	request, err := hostPlacementRequest(stateDir, window)
++	var runner *kwinplace.Runner
++	if err == nil {
++		runner, err = kwinplace.NewRunner()
++	}
++	if err != nil {
++		recordUnplacedHostWindow(stateDir, window)
++		logger.Warn("area place-window: the window is left where it opened", "worktree", window.worktree, "err", err)
++		return
++	}
++	// The hub's window command is agent-written config, so no command runs after the placement.
++	flow := kwinplace.NewFlow(runner, func(context.Context) error { return nil })
++	if err := flow.Place(ctx, request); err != nil {
++		logger.Warn("area place-window: placement failed; the window is open", "worktree", window.worktree, "err", err)
++	}
++}
++
++// hostPlacementRequest builds the placement of window from lym's built-in desktop defaults and the state directory alone.
++// The window is placed as the prime's own: it has no parent whose place it waits for, and no other window of the hub.
++func hostPlacementRequest(stateDir string, window placedWindow) (kwinplace.Request, error) {
++	var defaults desktophook.Config
++	if err := yaml.Unmarshal([]byte(desktophook.ConfigTemplate()), &defaults); err != nil {
++		return kwinplace.Request{}, fmt.Errorf("read the built-in desktop defaults: %w", err)
++	}
++	mode := kwinplace.Mode(beamsetting.WindowPlacementInherit, defaults.WindowPlacement)
++	placesPath := kwinplace.PlacesPath(stateDir)
++	return kwinplace.Request{
++		BoltDir:       stateDir,
++		Worktree:      window.worktree,
++		Title:         window.title,
++		PID:           window.pid,
++		Prime:         true,
++		PrimeWorktree: window.worktree,
++		Mode:          mode,
++		ModeFrom:      "the built-in default of desktop." + desktophook.WindowPlacementKey,
++		ModeOf:        func(string) (string, error) { return mode, nil },
++		// Every remembered window is kept, since no hub lists the worktrees that still exist.
++		Worktrees: func() ([]string, error) {
++			return append(slices.Collect(maps.Keys(kwinplace.ReadPlaces(placesPath))), window.worktree), nil
++		},
++	}, nil
++}
++
++// recordUnplacedHostWindow records the window in the remembered places of stateDir and settles its entry.
++func recordUnplacedHostWindow(stateDir string, window placedWindow) {
++	path := kwinplace.PlacesPath(stateDir)
++	now := time.Now()
++	err := errors.Join(
++		kwinplace.RecordOpen(path, window.worktree, window.pid, window.title, now),
++		kwinplace.Settle(path, window.worktree, window.pid, "", now),
++	)
++	if err != nil {
++		logger.Warn("area place-window: the window is not recorded", "worktree", window.worktree, "err", err)
++	}
++}
+diff --git a/internal/areacli/probe_linux_test.go b/internal/areacli/probe_linux_test.go
+index 062c357bb..a4ab60551 100644
+--- a/internal/areacli/probe_linux_test.go
++++ b/internal/areacli/probe_linux_test.go
+@@ -186,6 +186,25 @@ func runProbe(args []string) int {
+ 			fmt.Printf("%v %s\n", inside, key)
+ 			return 0
+ 		}
++	case "window", "hibernate", "deploy":
++		// The probe asks the area's supervisor for a host exit, which answers a refusal or nothing.
++		var key string
++		var inside bool
++		if key, inside, err = areaengine.HostProc().Self(); err != nil {
++			break
++		}
++		if !inside {
++			err = errors.New("the probe runs outside every area")
++			break
++		}
++		switch op {
++		case "window":
++			err = areaengine.OpenWindowFromInside(key, args[1])
++		case "hibernate":
++			err = areaengine.HibernateFromInside(key)
++		default:
++			err = areaengine.RecordDeployFromInside(key, args[1])
++		}
+ 	default:
+ 		err = fmt.Errorf("no probe %q", op)
+ 	}
+diff --git a/internal/areaengine/client_linux_test.go b/internal/areaengine/client_linux_test.go
+index 58c5901a5..13ad78786 100644
+--- a/internal/areaengine/client_linux_test.go
++++ b/internal/areaengine/client_linux_test.go
+@@ -131,14 +131,14 @@ func TestClient(t *testing.T) {
+ 		t.Parallel()
+ 		area := serveArea(t)
+ 		area.record(t, os.Getpid())
+-		answer := area.call(t, areaengine.Request{Verb: "window"})
++		answer := area.call(t, areaengine.Request{Verb: "no-such-verb"})
+ 		area.stop()
+ 		if answer.OK || len(area.peers) != 0 {
+-			t.Errorf("Call(window) = %+v with %d handler calls; want a refusal and none", answer, len(area.peers))
++			t.Errorf("Call(no-such-verb) = %+v with %d handler calls; want a refusal and none", answer, len(area.peers))
+ 		}
+ 		for _, want := range []string{"boot", "attach-scope", "cap-memory", "kill-scope", "slack-relay", "lym area stop", "lym area start"} {
+ 			if !strings.Contains(answer.Refusal, want) {
+-				t.Errorf("Call(window) refusal = %q; want it to name %q", answer.Refusal, want)
++				t.Errorf("Call(no-such-verb) refusal = %q; want it to name %q", answer.Refusal, want)
+ 			}
+ 		}
+ 	})
+diff --git a/internal/areaengine/doc.go b/internal/areaengine/doc.go
+index f59a2a964..44d1ed651 100644
+--- a/internal/areaengine/doc.go
++++ b/internal/areaengine/doc.go
+@@ -82,6 +82,17 @@
+ // The verb also sets the machine's presence and answers the relay's status.
+ // Every read and write of Slack's records is a function the caller hands Supervise.
+ //
++// The host exits are verbs that take no command line from the area, and any process inside may ask them.
++// The window verb takes only the name of a worktree directly under the hub root.
++// It opens that worktree from a descriptor on the hub root with no symbolic link followed.
++// It builds the window's title from the name, keeping ASCII letters, digits, dot, underscore and hyphen.
++// It hands name and title to the window function the caller gives Supervise.
++// The hibernate verb calls the hibernate function the caller gives Supervise, and nothing else.
++// The deploy verb records a full commit id as the pending deploy in the deploy record of the area state directory.
++// Only the operator's deploy from a host shell runs it.
++// OpenWindowFromInside, HibernateFromInside and RecordDeployFromInside are the clients inside the area.
++// OpenWorktree and ChdirWorktree open such a worktree outside the area the way the window verb does.
++//
+ // Bound: the package starts an area only through Supervise.
+-// It reads and writes the area file and the supervisor record, and reads `/proc`.
++// It reads and writes the area file, the supervisor record and the deploy record, and reads `/proc`.
+ package areaengine
+diff --git a/internal/areaengine/hostexits.go b/internal/areaengine/hostexits.go
+new file mode 100644
+index 000000000..8087dd561
+--- /dev/null
++++ b/internal/areaengine/hostexits.go
+@@ -0,0 +1,191 @@
++// hostexits.go serves the supervisor's host exits, the window, hibernate and deploy verbs, and holds their clients.
++// No host exit takes a command line from the area.
++
++package areaengine
++
++import (
++	"errors"
++	"fmt"
++	"path/filepath"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// The ways past a refused host exit.
++const (
++	windowWayForward = "way forward: run `lym reed window` on a worktree directly under the hub root"
++	deployWayForward = "way forward: let the prime's Land row record the deploy of the commit it landed"
++)
++
++// Names of the deploy record and the lock beside it, inside the area state directory.
++const (
++	deployRecordName     = "deploy.json"
++	deployRecordLockName = "deploy.json.lock"
++)
++
++// The lengths of a full commit id in hex: SHA-1 and SHA-256.
++const (
++	sha1CommitLength   = 40
++	sha256CommitLength = 64
++)
++
++// DeployRecord is the area state directory's record of the hub's deploys.
++// Only the supervisor's deploy verb and `lym area deploy` write it, and no process inside the area reads it.
++type DeployRecord struct {
++	// Pending is the landed commit that waits for the operator's deploy, empty when none waits.
++	Pending string `json:"pending,omitempty"`
++	// Deployed is the commit the operator last deployed, empty when none is recorded.
++	Deployed string `json:"deployed,omitempty"`
++}
++
++// ReadDeployRecord reads the deploy record in the area state directory stateDir, empty when there is none.
++func ReadDeployRecord(stateDir string) (DeployRecord, error) {
++	record, _, err := state.ReadJSON[DeployRecord](deployRecordPath(stateDir), deployRecordLockPath(stateDir))
++	if err != nil {
++		return DeployRecord{}, fmt.Errorf("area: read the deploy record in %s: %w", stateDir, err)
++	}
++	return record, nil
++}
++
++// UpdateDeployRecord rewrites the deploy record in the area state directory stateDir with change applied to it.
++// It holds the record's lock from the read to the write, so two writers never lose each other's change.
++func UpdateDeployRecord(stateDir string, change func(record *DeployRecord)) error {
++	err := state.UpdateJSON(deployRecordPath(stateDir), deployRecordLockPath(stateDir), func(record DeployRecord, _ bool) (DeployRecord, error) {
++		change(&record)
++		return record, nil
++	})
++	if err != nil {
++		return fmt.Errorf("area: write the deploy record in %s: %w", stateDir, err)
++	}
++	return nil
++}
++
++// deployRecordPath answers the path of the deploy record in the area state directory stateDir.
++func deployRecordPath(stateDir string) string {
++	return filepath.Join(stateDir, deployRecordName)
++}
++
++// deployRecordLockPath answers the path of the deploy record's lock in the area state directory stateDir.
++func deployRecordLockPath(stateDir string) string {
++	return filepath.Join(stateDir, deployRecordLockName)
++}
++
++// IsCommitID reports whether text is a full commit id: 40 or 64 lowercase hex digits.
++func IsCommitID(text string) bool {
++	if len(text) != sha1CommitLength && len(text) != sha256CommitLength {
++		return false
++	}
++	for _, r := range text {
++		if (r < '0' || r > '9') && (r < 'a' || r > 'f') {
++			return false
++		}
++	}
++	return true
++}
++
++// CheckWorktreeName refuses a name that is not one path element, and so names no direct child of the hub root.
++func CheckWorktreeName(name string) error {
++	if name == "" || name == "." || name == ".." || strings.ContainsAny(name, "/\x00") {
++		return fmt.Errorf("area: %q names no worktree directly under the hub root; %s", name, windowWayForward)
++	}
++	return nil
++}
++
++// WindowTitle answers the title of a window on the worktree named name.
++// The title is name with every character dropped but ASCII letters and digits, dot, underscore and hyphen.
++// No title so carries a character a terminal program or a shell reads as syntax.
++func WindowTitle(name string) string {
++	return strings.Map(func(r rune) rune {
++		switch {
++		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '.', r == '_', r == '-':
++			return r
++		default:
++			return -1
++		}
++	}, name)
++}
++
++// window opens a terminal window attached to the worktree req names, and starts the window's placement child.
++// The name must be one path element that opens as a directory under the hub root with no symbolic link followed.
++// The title is built from the name alone.
++// A refusal names the way forward.
++func (s *supervisor) window(_ Peer, req Request) Answer {
++	worktree, err := OpenWorktree(s.cfg.HubRoot, req.Worktree)
++	if err != nil {
++		return refusal(fmt.Sprintf("%v; %s", err, windowWayForward))
++	}
++	_ = worktree.Close()
++	title := WindowTitle(req.Worktree)
++	if title == "" {
++		return refusal(fmt.Sprintf("area: the worktree name %q keeps no character a window title may carry; %s", req.Worktree, windowWayForward))
++	}
++	s.runOwnChild(func() { err = s.cfg.OpenWindow(req.Worktree, title) })
++	if err != nil {
++		return refusal(fmt.Sprintf("area: open a window on the worktree %s: %v; way forward: run `lym reed attach` there from a host shell", req.Worktree, err))
++	}
++	return Answer{OK: true}
++}
++
++// hibernate hibernates the machine, and does nothing else.
++func (s *supervisor) hibernate(_ Peer, _ Request) Answer {
++	var err error
++	s.runOwnChild(func() { err = s.cfg.Hibernate() })
++	if err != nil {
++		return refusal(fmt.Sprintf("area: hibernate the machine: %v; way forward: hibernate it from a host shell", err))
++	}
++	return Answer{OK: true}
++}
++
++// recordDeploy records the commit req names as the pending deploy, which only the operator's `lym area deploy` runs.
++// It refuses a request that names no full commit id.
++func (s *supervisor) recordDeploy(_ Peer, req Request) Answer {
++	if !IsCommitID(req.Commit) {
++		return refusal(fmt.Sprintf("area: %q is no full commit id; %s", req.Commit, deployWayForward))
++	}
++	if err := UpdateDeployRecord(s.cfg.StateDir, func(record *DeployRecord) { record.Pending = req.Commit }); err != nil {
++		return refusal(fmt.Sprintf("%v; %s", err, restartWayForward))
++	}
++	return Answer{OK: true}
++}
++
++// OpenWindowFromInside asks the supervisor of the area keyed hubKey to open a window on the worktree named name.
++// It runs inside that area.
++func OpenWindowFromInside(hubKey, name string) error {
++	return askFromInside(hubKey, Request{Verb: VerbWindow, Worktree: name})
++}
++
++// HibernateFromInside asks the supervisor of the area keyed hubKey to hibernate the machine.
++// It runs inside that area.
++func HibernateFromInside(hubKey string) error {
++	return askFromInside(hubKey, Request{Verb: VerbHibernate})
++}
++
++// RecordDeployFromInside asks the supervisor of the area keyed hubKey to record commit as the pending deploy.
++// It runs inside that area.
++func RecordDeployFromInside(hubKey, commit string) error {
++	return askFromInside(hubKey, Request{Verb: VerbDeploy, Commit: commit})
++}
++
++// askFromInside sends req to the supervisor of the area keyed hubKey over a connection of its own.
++// It fails on a refusal.
++func askFromInside(hubKey string, req Request) error {
++	userStateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return fmt.Errorf("area: the per-user lym state directory does not resolve: %w; way forward: set HOME to an absolute path", err)
++	}
++	client, err := DialInside(StateDir(userStateDir, hubKey))
++	if err != nil {
++		return err
++	}
++	defer client.Close()
++	answer, err := client.Call(req)
++	if err != nil {
++		return err
++	}
++	if !answer.OK {
++		return errors.New(answer.Refusal)
++	}
++	return nil
++}
+diff --git a/internal/areaengine/hostexits_test.go b/internal/areaengine/hostexits_test.go
+new file mode 100644
+index 000000000..3ef1b1280
+--- /dev/null
++++ b/internal/areaengine/hostexits_test.go
+@@ -0,0 +1,64 @@
++// hostexits_test.go covers what the host exits judge from the area's own words: worktree names, titles and commit ids.
++
++package areaengine_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestHostExitInputs covers which worktree names a window takes and the title built from each.
++// It also covers which commit ids a deploy takes.
++func TestHostExitInputs(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	names := []struct {
++		name      string
++		worktree  string
++		accepted  bool
++		wantTitle string
++	}{
++		{"PlainName", "my-task", true, "my-task"},
++		{"Punctuation", "a;b=c d.e_f", true, "abcd.e_f"},
++		{"NonASCII", "tåsk", true, "tsk"},
++		{"Nested", "x/wt", false, "xwt"},
++		{"Parent", "..", false, ".."},
++		{"Self", ".", false, "."},
++		{"Empty", "", false, ""},
++		{"NUL", "a\x00b", false, "ab"},
++	}
++	for _, tt := range names {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if err := areaengine.CheckWorktreeName(tt.worktree); (err == nil) != tt.accepted {
++				t.Errorf("CheckWorktreeName(%q) = %v; want accepted %v", tt.worktree, err, tt.accepted)
++			}
++			if got := areaengine.WindowTitle(tt.worktree); got != tt.wantTitle {
++				t.Errorf("WindowTitle(%q) = %q; want %q", tt.worktree, got, tt.wantTitle)
++			}
++		})
++	}
++
++	commits := []struct {
++		name   string
++		commit string
++		want   bool
++	}{
++		{"SHA1", "0123456789abcdef0123456789abcdef01234567", true},
++		{"SHA256", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", true},
++		{"Short", "0123456", false},
++		{"Upper", "0123456789ABCDEF0123456789ABCDEF01234567", false},
++		{"Option", "--upload-pack=xxxxxxxxxxxxxxxxxxxxxxxxx", false},
++	}
++	for _, tt := range commits {
++		t.Run("Commit_"+tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := areaengine.IsCommitID(tt.commit); got != tt.want {
++				t.Errorf("IsCommitID(%q) = %v; want %v", tt.commit, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/areaengine/openbeneath_linux.go b/internal/areaengine/openbeneath_linux.go
+index bc046ce10..7d6d3e6df 100644
+--- a/internal/areaengine/openbeneath_linux.go
++++ b/internal/areaengine/openbeneath_linux.go
+@@ -52,6 +52,37 @@ func DialBeneath(root, rel string) (*net.UnixConn, error) {
+ 	return conn, nil
+ }
+ 
++// OpenWorktree opens the worktree named name directly under hubRoot as a directory, and follows no symbolic link.
++// It refuses a name CheckWorktreeName refuses.
++func OpenWorktree(hubRoot, name string) (*os.File, error) {
++	if err := CheckWorktreeName(name); err != nil {
++		return nil, err
++	}
++	return OpenBeneath(hubRoot, name, unix.O_RDONLY|unix.O_DIRECTORY, 0)
++}
++
++// ChdirWorktree changes the working directory to the worktree named name directly under hubRoot, and answers its path.
++// It opens the worktree as OpenWorktree does and enters it through the descriptor.
++// It refuses a descriptor whose directory, as the kernel names it, has a parent other than hubRoot, a canonical path.
++func ChdirWorktree(hubRoot, name string) (string, error) {
++	worktree, err := OpenWorktree(hubRoot, name)
++	if err != nil {
++		return "", err
++	}
++	defer worktree.Close()
++	cwd, err := os.Readlink("/proc/self/fd/" + strconv.Itoa(int(worktree.Fd())))
++	if err != nil {
++		return "", fmt.Errorf("area: read the path of the worktree %s: %w", name, err)
++	}
++	if filepath.Dir(cwd) != hubRoot {
++		return "", fmt.Errorf("area: the worktree %s opened as %s, whose parent is not the hub root %s", name, cwd, hubRoot)
++	}
++	if err := unix.Fchdir(int(worktree.Fd())); err != nil {
++		return "", fmt.Errorf("area: change to the worktree %s beneath %s: %w", name, hubRoot, err)
++	}
++	return cwd, nil
++}
++
+ // ChdirBeneath changes the working directory to the directory rel under root, and follows no symbolic link on the way.
+ func ChdirBeneath(root, rel string) error {
+ 	directory, err := OpenBeneath(root, rel, unix.O_RDONLY|unix.O_DIRECTORY, 0)
+diff --git a/internal/areaengine/openbeneath_other.go b/internal/areaengine/openbeneath_other.go
+index 7497f4078..38b1f9025 100644
+--- a/internal/areaengine/openbeneath_other.go
++++ b/internal/areaengine/openbeneath_other.go
+@@ -20,6 +20,16 @@ func DialBeneath(root, rel string) (*net.UnixConn, error) {
+ 	return nil, errors.ErrUnsupported
+ }
+ 
++// OpenWorktree refuses with errors.ErrUnsupported, since no area runs on this platform.
++func OpenWorktree(hubRoot, name string) (*os.File, error) {
++	return nil, errors.ErrUnsupported
++}
++
++// ChdirWorktree refuses with errors.ErrUnsupported, since no area runs on this platform.
++func ChdirWorktree(hubRoot, name string) (string, error) {
++	return "", errors.ErrUnsupported
++}
++
+ // ChdirBeneath refuses with errors.ErrUnsupported, since no area runs on this platform.
+ func ChdirBeneath(root, rel string) error {
+ 	return errors.ErrUnsupported
+diff --git a/internal/areaengine/protocol.go b/internal/areaengine/protocol.go
+index b7c087815..45f38bfb2 100644
+--- a/internal/areaengine/protocol.go
++++ b/internal/areaengine/protocol.go
+@@ -35,10 +35,16 @@ const (
+ 	VerbKillScope Verb = "kill-scope"
+ 	// VerbSlackRelay asks the supervisor to act on the area's Slack relay.
+ 	VerbSlackRelay Verb = "slack-relay"
++	// VerbWindow asks for a terminal window on the host attached to a worktree's session.
++	VerbWindow Verb = "window"
++	// VerbHibernate asks the supervisor to hibernate the machine.
++	VerbHibernate Verb = "hibernate"
++	// VerbDeploy asks the supervisor to record a landed commit as the pending deploy.
++	VerbDeploy Verb = "deploy"
+ )
+ 
+ // servedVerbs is every Verb a request may carry.
+-var servedVerbs = []Verb{VerbBoot, VerbAttachScope, VerbCapMemory, VerbKillScope, VerbSlackRelay}
++var servedVerbs = []Verb{VerbBoot, VerbAttachScope, VerbCapMemory, VerbKillScope, VerbSlackRelay, VerbWindow, VerbHibernate, VerbDeploy}
+ 
+ // restartWayForward is the way past a supervisor that is gone or answers for another one.
+ const restartWayForward = "way forward: run `lym area stop`, then `lym area start`, from a host shell"
+@@ -52,7 +58,10 @@ type Request struct {
+ 	// Verb is what the request asks for.
+ 	Verb Verb `json:"verb"`
+ 	// Worktree is the path of the worktree whose session a boot brings up, or empty for the server alone.
++	// For a window it is the name of a worktree directly under the hub root.
+ 	Worktree string `json:"worktree,omitempty"`
++	// Commit is the full id of the landed commit a deploy request records.
++	Commit string `json:"commit,omitempty"`
+ 	// PID is the process a memory cap moves, or the attach client a wait names.
+ 	PID int `json:"pid,omitempty"`
+ 	// Limit is the memory cap in bytes.
+diff --git a/internal/areaengine/supervisor.go b/internal/areaengine/supervisor.go
+index 42e651a53..77c6891c4 100644
+--- a/internal/areaengine/supervisor.go
++++ b/internal/areaengine/supervisor.go
+@@ -77,6 +77,11 @@ type SuperviseConfig struct {
+ 	SetPresence func(presence string) (bool, error)
+ 	// RelayConfigured fails when the machine or the hub lacks what the relay needs, naming the way forward.
+ 	RelayConfigured func() error
++	// OpenWindow opens a host terminal window titled title, attached to the worktree named name, and its placement child.
++	// It starts them without waiting on them, since the supervisor's reaping collects them.
++	OpenWindow func(name, title string) error
++	// Hibernate hibernates the machine, and returns once the hibernate is queued.
++	Hibernate func() error
+ }
+ 
+ // supervisor is the state of one running supervisor.
+@@ -127,6 +132,12 @@ func (s *supervisor) handle(peer Peer, req Request) Answer {
+ 		return s.killScope(peer, req)
+ 	case VerbSlackRelay:
+ 		return s.slackRelay(peer, req)
++	case VerbWindow:
++		return s.window(peer, req)
++	case VerbHibernate:
++		return s.hibernate(peer, req)
++	case VerbDeploy:
++		return s.recordDeploy(peer, req)
+ 	default:
+ 		return refusal(fmt.Sprintf("area: this supervisor does not serve the verb %q; %s, so the supervisor runs the installed binary",
+ 			req.Verb, restartWayForward))
+diff --git a/internal/battencli/land.go b/internal/battencli/land.go
+index a997edd34..a67e9ab7f 100644
+--- a/internal/battencli/land.go
++++ b/internal/battencli/land.go
+@@ -1,5 +1,6 @@
+ // land.go wires the Land row's seams.
+ // They are the prime pull, the landing config, the push of the landed tip, the deploy command and the board prune.
++// Inside an area they also record the pending deploy through the area's supervisor.
+ // Every seam resolves what it touches when it runs, never at wiring time.
+ 
+ package battencli
+@@ -127,6 +128,24 @@ func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd
+ 			_, inside, err := areaengine.HostProc().Self()
+ 			return inside, err
+ 		},
++		RecordAreaDeploy: func() (string, error) {
++			hubKey, inside, err := areaengine.HostProc().Self()
++			if err != nil {
++				return "", err
++			}
++			if !inside {
++				return "", errors.New("the row runs outside an area, which has no supervisor to record the deploy")
++			}
++			fab, err := fabricengine.Open(location)
++			if err != nil {
++				return "", err
++			}
++			commit, err := fab.HeadSHA()
++			if err != nil {
++				return "", err
++			}
++			return commit, areaengine.RecordDeployFromInside(hubKey, commit)
++		},
+ 		// LandedOnOrigin reads held with git or pushes off, since nothing then pushes the tip.
+ 		LandedOnOrigin: func(parent string) (bool, error) {
+ 			if options := fabricengine.EnvSyncOptions(); options.SkipGit || options.SkipPush {
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index 36218a901..b6c0f6fc9 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -142,9 +142,10 @@
+ // It then waits for a fixed bound until origin's parent branch holds the landed tip.
+ // A deploy refuses unpushed work.
+ // A deploy that fails while origin still lacks the tip runs once more after the push.
+-// Inside a closed area a due deploy is skipped before that push and wait, and the row lands.
+-// It then posts a notice that the deploy is made by hand from a host shell, never from the prime.
+-// The notice names a clone outside the hub, of the repository the area file names, as the place to deploy from.
++// Inside a closed area a due deploy is never run; it comes after the deploy-branch and empty-deploy checks.
++// The row records the landed commit as a pending deploy through the area's supervisor, asks for the push, and lands.
++// It then posts a notice naming the commit and `lym area deploy`, which the operator runs in the hub from a host shell.
++// A failed record is Stuck naming the step.
+ // A stop on the pull's records side posts a notice too; any other clean landing posts none.
+ // A failed step is Stuck naming it.
+ // A pause seen during the land-lock, dirty-prime or push wait halts the row blocked, with no notice;
+diff --git a/internal/battenshed/land.go b/internal/battenshed/land.go
+index 0bd6df11e..7a0446f92 100644
+--- a/internal/battenshed/land.go
++++ b/internal/battenshed/land.go
+@@ -1,7 +1,7 @@
+ // land.go implements the land row, which lands a finished child run into the prime.
+ // It pulls the prime, runs the hub-wide deploy command once origin holds the landed tip, and prunes the board.
+-// Inside an area it skips the deploy.
+-// When the pull's records side stopped, or the deploy was skipped inside an area, the row tells the orch.
++// Inside an area it records the landed commit as a pending deploy, which the operator runs with `lym area deploy`.
++// When the pull's records side stopped, or a deploy was recorded inside an area, the row tells the orch.
+ // A child run that landed no code only prunes the board.
+ 
+ package battenshed
+@@ -80,9 +80,12 @@ type LandDeps struct {
+ 	// RunDeploy runs command in the prime with its output to logPath, ending it after timeout.
+ 	// An error means the shell could not start.
+ 	RunDeploy func(ctx context.Context, command, logPath string, timeout time.Duration) (DeployResult, error)
+-	// InsideArea reports whether this process runs inside a closed area, where a due deploy is skipped with a notice.
++	// InsideArea reports whether this process runs inside a closed area, where a due deploy is recorded, not run.
+ 	// A nil InsideArea reads as outside.
+ 	InsideArea func() (bool, error)
++	// RecordAreaDeploy records the prime's HEAD commit as the pending deploy through the area's supervisor.
++	// It answers that commit, and runs only inside an area.
++	RecordAreaDeploy func() (commit string, err error)
+ 	// LandedOnOrigin reports whether origin's branch parent holds the prime's HEAD, the tip the pull landed.
+ 	// The deploy refuses a tip origin lacks.
+ 	LandedOnOrigin func(parent string) (bool, error)
+@@ -118,7 +121,7 @@ var _ shedengine.ShedProducer = (*landProducer)(nil)
+ // NewLand returns a shedengine.ShedProducer that lands the task worktree identified by slug.
+ // Under the land lock it pulls the prime, runs the deploy command and prunes the board.
+ // The deploy waits until origin holds the landed tip, which the row asks the landing pusher to push at once.
+-// Inside an area a due deploy is skipped, with a notice naming how to deploy by hand.
++// Inside an area a due deploy is recorded as pending, with a notice naming `lym area deploy`.
+ // The row's only other notice is posted when the pull's records side stopped.
+ // A child that landed no code only prunes the board.
+ // A failed step ends the row as Stuck naming the step, except a pull that failed transiently, which is its error.
+@@ -308,7 +311,7 @@ func (p *landProducer) pull(ctx context.Context) (reason, recordsStop string, er
+ 
+ // deploy runs the deploy command outside the prime lock.
+ // It runs only when the landing config names one and lists parent in landing.deploy_branches.
+-// Inside an area it skips such a deploy and posts a notice instead.
++// Inside an area it records the landed commit as a pending deploy and posts a notice instead.
+ // It first waits until origin's parent holds the landed tip, since the deploy refuses a tip origin lacks.
+ // A deploy that fails while origin's parent still lacks the tip waits for it again and runs once more.
+ // A non-empty reason is the Stuck reason of the failed step; paused tells a pause honoured in a wait from the failures.
+@@ -330,9 +333,7 @@ func (p *landProducer) deploy(ctx context.Context, parent string) (reason string
+ 		return "deploy failed: find out whether the row runs inside an area: " + err.Error(), false, nil
+ 	}
+ 	if inside {
+-		logger.Info("battenshed: the row runs inside an area; skipping deploy", "producer", p.name, "slug", p.slug, "parent", parent)
+-		p.notifier.deploySkipped(ctx, parent)
+-		return "", false, nil
++		return p.recordAreaDeploy(ctx, parent), false, nil
+ 	}
+ 
+ 	logPath := filepath.Join(p.scratchDir, p.name+deployLogFileSuffix)
+@@ -372,6 +373,22 @@ func (p *landProducer) deploy(ctx context.Context, parent string) (reason string
+ 	return "", false, nil
+ }
+ 
++// recordAreaDeploy records the landed commit as a pending deploy, asks for the push of the tip, and posts the notice.
++// The deploy itself runs on the host, by the operator's `lym area deploy`.
++// A non-empty reason is the Stuck reason of a failed record or push request.
++func (p *landProducer) recordAreaDeploy(ctx context.Context, parent string) (reason string) {
++	commit, err := p.deps.RecordAreaDeploy()
++	if err != nil {
++		return fmt.Sprintf("deploy failed: record the pending deploy of the landed commit through the area's supervisor: %s; way forward: run \"lym batten run %s\" from the prime once the area's supervisor runs", err.Error(), p.slug)
++	}
++	if err := p.deps.PushLanded(); err != nil {
++		return fmt.Sprintf("deploy held: ask for the push of the landed tip: %s; way forward: run \"lym batten run %s\" from the prime", err.Error(), p.slug)
++	}
++	logger.Info("battenshed: the row runs inside an area; recorded the pending deploy for the operator", "producer", p.name, "slug", p.slug, "parent", parent, "commit", commit)
++	p.notifier.deployRecorded(ctx, parent, commit)
++	return ""
++}
++
+ // waitLandedOnOrigin waits, for at most a fixed time bound, until origin's branch parent holds the landed tip.
+ // A tip origin lacks is first handed to the landing pusher, marked to push at once.
+ // A non-empty stuckReason is a pause honoured, a failed read or push request, or the bound spent.
+@@ -494,14 +511,15 @@ func (p *landProducer) waitCleanPrime(ctx context.Context) (stuckReason string,
+ 	}
+ }
+ 
+-// deploySkipped posts the notice that the deploy of the parent branch was skipped inside the area.
+-// The line names the landed slug and how to deploy by hand.
++// deployRecorded posts the notice that the deploy of the parent branch waits for the operator.
++// The deploy is recorded as pending for commit.
++// The line names the landed slug, the commit and the way forward, `lym area deploy` from a host shell.
+ // A notice that could not be posted is held back or dropped with a Warn.
+-func (n rowNotifier) deploySkipped(ctx context.Context, parent string) {
++func (n rowNotifier) deployRecorded(ctx context.Context, parent, commit string) {
+ 	if n.deps.Notify == nil || ctx.Err() != nil {
+ 		return
+ 	}
+-	n.send(ctx, fmt.Sprintf("%s %s: the deploy of %s was skipped inside the area; way forward: deploy by hand from a host shell in a clone, outside the hub, of the repository the area file names, never from the prime", noticePrefix, n.slug, parent))
++	n.send(ctx, fmt.Sprintf("%s %s: the deploy of %s is not run inside the area; commit %s is recorded as pending; way forward: run `lym area deploy` in the hub from a host shell", noticePrefix, n.slug, parent, commit))
+ }
+ 
+ // recordsStopped posts the notice of a records side that did not pull in a landing, once per batten run.
+diff --git a/internal/battenshed/land_test.go b/internal/battenshed/land_test.go
+index 6c58eb8ed..0cecd742c 100644
+--- a/internal/battenshed/land_test.go
++++ b/internal/battenshed/land_test.go
+@@ -38,6 +38,8 @@ type landFixture struct {
+ 	deployResults []DeployResult
+ 	// insideArea is the inside-an-area seam; nil leaves the seam unset.
+ 	insideArea func() (bool, error)
++	// recordErr is the error the record-pending-deploy seam answers; the seam answers the commit "abc123" otherwise.
++	recordErr error
+ 	// onOrigin answers the reads of whether origin holds the landed tip, in order; empty reads held.
+ 	onOrigin         []bool
+ 	onOriginErr      error
+@@ -115,6 +117,10 @@ func (f *landFixture) deps() LandDeps {
+ 			return f.deployResult, f.deployErr
+ 		},
+ 		InsideArea: f.insideArea,
++		RecordAreaDeploy: func() (string, error) {
++			f.calls = append(f.calls, "record")
++			return "abc123", f.recordErr
++		},
+ 		LandedOnOrigin: func(parent string) (bool, error) {
+ 			if parent != f.parent {
+ 				return false, errors.New("origin read told the wrong branch")
+@@ -368,7 +374,9 @@ func TestLand_DirtyPrimeWait(t *testing.T) {
+ // A deploy that fails while origin lacks the tip runs again once origin holds it.
+ // A deploy that fails with the tip there runs once.
+ // A failed read or push request is Stuck naming it, and a pause during the wait is Stuck naming the goto.
+-// Inside an area the row lands with no deploy and no wait, and posts the notice naming the hand route.
++// Inside an area the row records the pending deploy, asks for the push and runs no deploy.
++// It posts the notice naming `lym area deploy`.
++// A failed record is Stuck naming the step.
+ func TestLand_DeployWaitsForThePush(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -384,13 +392,22 @@ func TestLand_DeployWaitsForThePush(t *testing.T) {
+ 		wantNotices []string
+ 	}{
+ 		{
+-			name: "InsideAnAreaSkipsTheDeployWithTheHandRoute",
++			name: "InsideAnAreaRecordsThePendingDeployWithTheOperatorRoute",
+ 			configure: func(f *landFixture) {
+ 				f.insideArea = func() (bool, error) { return true, nil }
+ 				f.onOrigin = []bool{false}
+ 			},
+-			wantOutcome: shedengine.Done, wantCalls: []string{"dirty", "pull", "prune"},
+-			wantNotices: []string{"[batten notice] myslug: the deploy of main was skipped inside the area; way forward: deploy by hand from a host shell in a clone, outside the hub, of the repository the area file names, never from the prime"},
++			wantOutcome: shedengine.Done, wantCalls: []string{"dirty", "pull", "record", "push", "prune"},
++			wantNotices: []string{"[batten notice] myslug: the deploy of main is not run inside the area; commit abc123 is recorded as pending; way forward: run `lym area deploy` in the hub from a host shell"},
++		},
++		{
++			name: "InsideAnAreaFailedRecordIsStuckNamingTheStep",
++			configure: func(f *landFixture) {
++				f.insideArea = func() (bool, error) { return true, nil }
++				f.recordErr = boom
++			},
++			wantOutcome: shedengine.Stuck, wantCalls: []string{"dirty", "pull", "record"},
++			wantReason: "deploy failed: record the pending deploy of the landed commit through the area's supervisor: boom; way forward: run \"lym batten run myslug\"",
+ 		},
+ 		{
+ 			name:        "TipOffOriginIsPushedAndWaitedFor",
+diff --git a/internal/hibernatecli/deps.go b/internal/hibernatecli/deps.go
+index 3e9f45833..5cdc54769 100644
+--- a/internal/hibernatecli/deps.go
++++ b/internal/hibernatecli/deps.go
+@@ -145,7 +145,7 @@ func hubDeps(location *lymcwd.Location) (hibernateengine.Deps, error) {
+ 		ExemptNetwork: func(ref tenderengine.EntryRef) func() {
+ 			return pauserecord.SetGateExempt(ref.Scope, ref.PausedAt)
+ 		},
+-		Hibernate: runHibernate,
++		Hibernate: hibernateMachine,
+ 		Notify: func(line string) error {
+ 			posted, err := orchcli.NotifyPrime(location, hibernateProgram, line)
+ 			if err == nil && !posted {
+diff --git a/internal/hibernatecli/doc.go b/internal/hibernatecli/doc.go
+index ed88539da..b284b91e3 100644
+--- a/internal/hibernatecli/doc.go
++++ b/internal/hibernatecli/doc.go
+@@ -44,6 +44,9 @@
+ //
+ // The machine's hibernate is `systemctl hibernate`, which returns once the job is queued;
+ // a non-zero exit returns the exit and the last line of its output.
++// Inside a closed area the Hibernate seam asks the area's supervisor on the host for the hibernate instead.
++// The supervisor's hibernate verb runs `systemctl hibernate` and nothing else.
++// The pause of every session runs inside the area as before, ahead of that request.
+ //
+ // # Bounds
+ //
+diff --git a/internal/hibernatecli/spawn.go b/internal/hibernatecli/spawn.go
+index 0a65cb2d2..d642fc096 100644
+--- a/internal/hibernatecli/spawn.go
++++ b/internal/hibernatecli/spawn.go
+@@ -1,4 +1,5 @@
+ // spawn.go starts the one OS process the hibernate module owns: the machine's hibernate command.
++// Inside a closed area the command runs on the host through the area's supervisor instead.
+ 
+ package hibernatecli
+ 
+@@ -7,9 +8,24 @@ import (
+ 	"os/exec"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
++// hibernateMachine hibernates the machine.
++// Inside a closed area it asks the area's supervisor on the host to hibernate, since the area's own processes may not.
++// Outside an area it runs the hibernate command itself.
++func hibernateMachine() error {
++	hubKey, inside, err := areaengine.HostProc().Self()
++	if err != nil {
++		return fmt.Errorf("find out whether hibernate runs inside an area: %w", err)
++	}
++	if inside {
++		return areaengine.HibernateFromInside(hubKey)
++	}
++	return runHibernate()
++}
++
+ // runHibernate runs `systemctl hibernate`, which returns once the job is queued.
+ // A non-zero exit returns an error carrying the exit and the last line of the output.
+ func runHibernate() error {
+diff --git a/internal/idecli/cli.go b/internal/idecli/cli.go
+index 510805b49..7a7158c03 100644
+--- a/internal/idecli/cli.go
++++ b/internal/idecli/cli.go
+@@ -6,6 +6,7 @@
+ // The setup is the .vscode/ config, the window title and colours, and the workspace files for the prime or a beam.
+ // With no slug it seeds the worktree it runs in, the prime included.
+ // open starts VS Code on a pair's folder and takes a slug.
++// Every subcommand refuses inside a closed area, before it resolves anything.
+ // Layout resolution happens once in a PersistentPreRunE.
+ // That keeps the no-arg "lym ide" listing from requiring a git repo.
+ 
+@@ -17,6 +18,7 @@ import (
+ 	"os"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/ideengine"
+@@ -25,6 +27,10 @@ import (
+ 	"github.com/spf13/cobra"
+ )
+ 
++// insideAreaRefusal is the refusal of every ide subcommand run inside a closed area.
++const insideAreaRefusal = "lym ide does not run inside an area: VS Code on the host runs git over repositories the area writes; " +
++	"way forward: work in the area's panes, and open the hub in VS Code only while no area runs it"
++
+ // Command returns the cobra command tree for the ide module.
+ func Command() *cobra.Command {
+ 	var l *lymcwd.Location
+@@ -40,6 +46,16 @@ func Command() *cobra.Command {
+ 
+ 			ctx := cmd.Context()
+ 
++			if _, inside, err := areaengine.HostProc().Self(); err != nil {
++				output.Err(cmd.OutOrStdout(), fmt.Sprintf("find out whether ide runs inside an area: %v", err))
++				clihelp.Abort(ctx, 1)
++				return nil
++			} else if inside {
++				output.Err(cmd.OutOrStdout(), insideAreaRefusal)
++				clihelp.Abort(ctx, 1)
++				return nil
++			}
++
+ 			cwd, err := lymcwd.CwdFrom(ctx)
+ 			if err != nil {
+ 				output.Err(cmd.OutOrStdout(), fmt.Sprintf("failed to get working directory: %v", err))
+diff --git a/internal/reedcli/areaattach.go b/internal/reedcli/areaattach.go
+index ade4afd60..e72ffacf7 100644
+--- a/internal/reedcli/areaattach.go
++++ b/internal/reedcli/areaattach.go
+@@ -1,4 +1,6 @@
+ // areaattach.go tells whether an attach is of an area hub, which the area module then carries out.
++// It also holds the host form of attach, which a window opened for an area's worktree runs,
++// and the window verb's route to the area's supervisor from inside an area.
+ 
+ package reedcli
+ 
+@@ -9,8 +11,81 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/areacli"
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/spf13/cobra"
+ )
+ 
++// The flags that tell an attach its hub and worktree, so it reads neither from its working directory.
++const (
++	hubFlag      = areacli.HostAttachHubFlag
++	hubKeyFlag   = areacli.HostAttachHubKeyFlag
++	worktreeFlag = areacli.HostAttachWorktreeFlag
++)
++
++// attachFlagNames lists the flags of the host form of attach.
++var attachFlagNames = []string{hubFlag, hubKeyFlag, worktreeFlag}
++
++// attachNamesHub reports whether any flag of the host form of attach is set on cmd.
++func attachNamesHub(cmd *cobra.Command) bool {
++	for _, name := range attachFlagNames {
++		if cmd.Flags().Changed(name) {
++			return true
++		}
++	}
++	return false
++}
++
++// attachFromHost runs the host form of attach on the worktree named worktree, directly under the hub root hub.
++// The hub is told on a flag and never read from the working directory.
++// The window's launcher leaves that directory outside the hub.
++// It refuses a partial set of flags, a process inside an area, a hub that is no absolute clean path,
++// and a hubKey that is not the hub's.
++// It then enters the worktree without following a link, before it reads anything, and attaches there.
++// It answers the client's exit code.
++func attachFromHost(cmd *cobra.Command, hub, hubKey, worktree string) (int, error) {
++	for _, name := range attachFlagNames {
++		if !cmd.Flags().Changed(name) {
++			return 1, fmt.Errorf("reed: attach takes --%s, --%s and --%s together, and --%s is missing; way forward: give all three or none", hubFlag, hubKeyFlag, worktreeFlag, name)
++		}
++	}
++	_, inside, err := areaengine.HostProc().Self()
++	if err != nil {
++		return 1, fmt.Errorf("reed: tell whether this process runs inside an area: %w", err)
++	}
++	if inside {
++		return 1, fmt.Errorf("reed: attach with --%s runs on the host, and this process runs inside an area; way forward: run it from a host shell", hubFlag)
++	}
++	if !filepath.IsAbs(hub) || filepath.Clean(hub) != hub {
++		return 1, fmt.Errorf("reed: --%s %q is not an absolute clean path; way forward: give the hub root as a canonical absolute path", hubFlag, hub)
++	}
++	if areaengine.HubKey(hub) != hubKey {
++		return 1, fmt.Errorf("reed: --%s %q is not the key of the hub %s; way forward: run `lym reed window` on the worktree to open its window", hubKeyFlag, hubKey, hub)
++	}
++	cwd, err := areaengine.ChdirWorktree(hub, worktree)
++	if err != nil {
++		return 1, fmt.Errorf("reed: %w", err)
++	}
++	return areacli.Attach(hub, cwd)
++}
++
++// windowFromInside asks the supervisor of the area this process runs inside, keyed hubKey, to open a window on dir.
++// dir must lie in a worktree directly under the root of the hub the area serves.
++// It answers the title the window takes, and opens no terminal itself.
++func windowFromInside(hubKey, dir string) (string, error) {
++	const wayForward = "way forward: run `lym reed window` on a worktree directory directly under the hub root"
++	location, err := lymcwd.ResolveWorktree(dir)
++	if err != nil {
++		return "", fmt.Errorf("window: %s lies in no worktree; %s", dir, wayForward)
++	}
++	if areaengine.HubKey(location.HubPath) != hubKey {
++		return "", fmt.Errorf("window: %s lies in no worktree of this area's hub; %s", dir, wayForward)
++	}
++	if err := areaengine.OpenWindowFromInside(hubKey, location.WorktreeName); err != nil {
++		return "", fmt.Errorf("window: %w", err)
++	}
++	return areaengine.WindowTitle(location.WorktreeName), nil
++}
++
+ // areaAttachment is an attach of an area hub from outside every area.
+ type areaAttachment struct {
+ 	hubPath      string
+diff --git a/internal/reedcli/attach.go b/internal/reedcli/attach.go
+index 8471be395..533be14da 100644
+--- a/internal/reedcli/attach.go
++++ b/internal/reedcli/attach.go
+@@ -21,8 +21,10 @@ import (
+ 
+ // attachCmd builds the `attach` subcommand, handing the operator's terminal to tmux attach-session.
+ func (c *reedCLI) attachCmd() *cobra.Command {
+-	return &cobra.Command{
+-		Use:         "attach",
++	var hub, hubKey, worktree string
++
++	cmd := &cobra.Command{
++		Use:         areacli.HostAttachVerb,
+ 		Short:       "attach the operator's terminal to the reed session in place",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `attach hands the operator's own terminal over to tmux attach-session, in
+@@ -48,6 +50,13 @@ runs the tmux client as a child under the area's restriction, with only the
+ terminal's own variables. It needs the kernel setting dev.tty.legacy_tiocsti
+ at 0, and a shell that carries no seccomp filter.
+ 
++The window that the area's supervisor opens runs the host form,
++with --hub, --hub-key and --worktree, all three or none.
++It takes the hub from them and never from the working directory, which lies outside the hub.
++It refuses inside any area, a hub that is no absolute clean path, and a hub key that is not the hub's.
++Before it reads anything, it opens the worktree directly under the hub root
++with no symbolic link followed, enters it, and then attaches as above.
++
+ Example:
+   lym reed attach`,
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+@@ -56,6 +65,18 @@ Example:
+ 			}
+ 			out := cmd.OutOrStdout()
+ 
++			if attachNamesHub(cmd) {
++				exitCode, err := attachFromHost(cmd, hub, hubKey, worktree)
++				if err != nil {
++					clihelp.SetExit(cmd.Context(), output.Err(out, err.Error()))
++					return nil
++				}
++				if exitCode != 0 {
++					clihelp.SetExit(cmd.Context(), exitCode)
++				}
++				return nil
++			}
++
+ 			if c.area != nil {
+ 				exitCode, err := areacli.Attach(c.area.hubPath, c.area.canonicalCwd)
+ 				if err != nil {
+@@ -125,6 +146,12 @@ Example:
+ 			return nil
+ 		},
+ 	}
++
++	cmd.Flags().StringVar(&hub, hubFlag, "", "the hub root, an absolute clean path (host form, with --hub-key and --worktree)")
++	cmd.Flags().StringVar(&hubKey, hubKeyFlag, "", "the hub's key, which must be the hub root's own (host form)")
++	cmd.Flags().StringVar(&worktree, worktreeFlag, "", "the name of a worktree directly under the hub root (host form)")
++
++	return cmd
+ }
+ 
+ // runAttachChild runs tmux with args as a child that inherits the operator's stdio and returns the child's exit code.
+diff --git a/internal/reedcli/attachhost_test.go b/internal/reedcli/attachhost_test.go
+new file mode 100644
+index 000000000..b7c67d578
+--- /dev/null
++++ b/internal/reedcli/attachhost_test.go
+@@ -0,0 +1,79 @@
++// attachhost_test.go pins the host form of the `attach` reed verb against a hub that is an area hub.
++// Every case is refused before the worktree is entered, so no test changes the working directory.
++
++package reedcli
++
++import (
++	"bytes"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/testkit/envelope"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestAttachHostForm_RefusesBeforeReadingAnythingUnderTheHub(t *testing.T) {
++	tiergate.Require(t, 0)
++	// t.Setenv places the user's lym config directory, which holds the hub's area file.
++
++	base, err := filepath.EvalSymlinks(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	hub := filepath.Join(base, "hub-LYMHUB")
++	linked := filepath.Join(base, "linked")
++	stateDir := filepath.Join(base, "state")
++	configHome := filepath.Join(base, "config")
++	marker := filepath.Join(base, "tmux-ran")
++	script := filepath.Join(base, "tmux.sh")
++	for _, dir := range []string{hub, linked, stateDir, filepath.Dir(configengine.ConfigFile(linked, "reed")), filepath.Join(configHome, "lym")} {
++		if err := os.MkdirAll(dir, 0o755); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if err := os.WriteFile(script, []byte("#!/bin/sh\ntouch '"+marker+"'\n"), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(configengine.ConfigFile(linked, "reed"), []byte("tmux: "+script+"\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Symlink(linked, filepath.Join(hub, "wt")); err != nil {
++		t.Fatal(err)
++	}
++	t.Setenv("XDG_CONFIG_HOME", configHome)
++	areaFile := areaengine.AreaFilePath(filepath.Join(configHome, "lym"), areaengine.HubKey(hub))
++	if err := areaengine.WriteFile(areaFile, areaengine.File{Shortname: "hub"}); err != nil {
++		t.Fatal(err)
++	}
++
++	tests := []struct {
++		name string
++		args []string
++		want string
++	}{
++		{"HubKeyOfAnotherHub", []string{"--hub", hub, "--hub-key", areaengine.HubKey(base), "--worktree", "wt"}, "is not the key of the hub"},
++		{"WorktreeThatIsASymbolicLink", []string{"--hub", hub, "--hub-key", areaengine.HubKey(hub), "--worktree", "wt"}, "wt"},
++		{"HubThatIsNotCleanOrAbsolute", []string{"--hub", "hub/../hub", "--hub-key", areaengine.HubKey(hub), "--worktree", "wt"}, "absolute clean path"},
++		{"PartialFlags", []string{"--hub", hub}, "together"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			var out bytes.Buffer
++			exitCode := clihelp.ExecuteIn(Command(), stateDir, &out, append([]string{"attach"}, tt.args...))
++			if exitCode == 0 {
++				t.Fatalf("attach %v exited 0; want a refusal, output: %s", tt.args, out.String())
++			}
++			if got := envelope.Decode(t, out.String()).Error; !strings.Contains(got, tt.want) {
++				t.Errorf("attach %v error = %q; want it to hold %q", tt.args, got, tt.want)
++			}
++			if _, err := os.Stat(marker); !os.IsNotExist(err) {
++				t.Errorf("stat the tmux script's marker = %v; want it absent, since the script must never run", err)
++			}
++		})
++	}
++}
+diff --git a/internal/reedcli/cli.go b/internal/reedcli/cli.go
+index ac7a28db8..c21f0045e 100644
+--- a/internal/reedcli/cli.go
++++ b/internal/reedcli/cli.go
+@@ -3,6 +3,7 @@
+ // These verbs skip it: watchdog, switch, follow, button, window, arm-window, place-window and retile.
+ // None of them but retile resolves anything from the cwd;
+ // arm-window and place-window resolve their worktrees from their flags.
++// So does the host form of attach, which skips it by its flags.
+ 
+ package reedcli
+ 
+@@ -13,6 +14,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/areacli"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+@@ -145,7 +147,7 @@ func Command() *cobra.Command {
+ 	c := &reedCLI{suppressWatchdogSpawn: testing.Testing()}
+ 
+ 	parent := &cobra.Command{
+-		Use:   "reed",
++		Use:   areacli.HostAttachCommand,
+ 		Short: "manage the tmux strand overlay for this worktree",
+ 		Long: `reed drives a per-hub tmux server that lays out one strand per pane for
+ this worktree's session: adding, removing, resuming, and attaching to
+@@ -169,7 +171,13 @@ rather than booting substrate it cannot reach.`,
+ 			// They load no config, so a reed.yaml that fails to load cannot abort a click.
+ 			// window is told a worktree directory that may lie outside the hub's worktrees, so a location lookup would refuse it.
+ 			// retile resolves its own location and moves windows only, so a reed.yaml that fails to load cannot stop it.
+-			if cmd.Name() == "reed" || cmd.Name() == "watchdog" || cmd.Name() == "switch" || cmd.Name() == "follow" || cmd.Name() == "button" || cmd.Name() == "window" || cmd.Name() == kwinplace.ArmVerbName || cmd.Name() == kwinplace.ChildVerbName || cmd.Name() == retileVerbName {
++			if cmd.Name() == areacli.HostAttachCommand || cmd.Name() == "watchdog" || cmd.Name() == "switch" || cmd.Name() == "follow" || cmd.Name() == "button" || cmd.Name() == "window" || cmd.Name() == kwinplace.ArmVerbName || cmd.Name() == kwinplace.ChildVerbName || cmd.Name() == retileVerbName {
++				return nil
++			}
++
++			// The host form of attach is told its hub and worktree on flags, and its cwd lies outside the hub.
++			// It reads no cwd, location or config before it opens the worktree beneath the told hub.
++			if cmd.Name() == areacli.HostAttachVerb && attachNamesHub(cmd) {
+ 				return nil
+ 			}
+ 
+@@ -184,7 +192,7 @@ rather than booting substrate it cannot reach.`,
+ 			}
+ 
+ 			// An area hub's agents write its config and state, so attach over one resolves nothing in it.
+-			if cmd.Name() == "attach" {
++			if cmd.Name() == areacli.HostAttachVerb {
+ 				area, err := findAreaAttachment(cwd)
+ 				if err != nil {
+ 					output.Err(out, err.Error())
+@@ -208,7 +216,7 @@ rather than booting substrate it cannot reach.`,
+ 
+ 			// attach and up boot a session, so they refuse fabric's own checkouts, the Bolt checkout and a records sibling.
+ 			// A session booted there sits on the hub's server under a name no reed listing of the hub's worktrees shows.
+-			if cmd.Name() == "attach" || cmd.Name() == "up" {
++			if cmd.Name() == areacli.HostAttachVerb || cmd.Name() == "up" {
+ 				if err := fabricengine.RequireDrivableWorktree(location); err != nil {
+ 					output.Err(out, fmt.Sprintf("reed: lym reed %s boots a session only in a worktree of the hub: %v; way forward: run it from the hub's prime or a task worktree under %s", cmd.Name(), err, location.HubPath))
+ 					clihelp.Abort(ctx, 1)
+diff --git a/internal/reedcli/doc.go b/internal/reedcli/doc.go
+index 94ac03409..e04ee9bc7 100644
+--- a/internal/reedcli/doc.go
++++ b/internal/reedcli/doc.go
+@@ -24,8 +24,16 @@
+ // `attach` execs tmux over the lym process on Unix, so a shortcut that runs it runs it as its last argv.
+ // In an area hub, `attach` run outside the area instead hands the whole verb to `areacli.Attach`.
+ // It does so before it resolves a location or reads a config, and waits on the client that runs.
++// `attach` also has a host form, run by the window the area's supervisor opens.
++// It takes `--hub`, `--hub-key` and `--worktree`.
++// It takes the hub from them and never from its working directory, so the pre-run resolves nothing for it.
++// It refuses inside an area, a hub that is no absolute clean path, and a key that is not the hub's.
++// It enters the worktree through `areaengine.ChdirWorktree` before it reads anything, then runs `areacli.Attach`.
+ // `window` and `watchdog` take their directory as an argument.
+ // Each refuses one on or under an area hub from outside its area before it reads anything there.
++// Inside an area, `window` opens no terminal and runs no window command.
++// It asks the area's supervisor for a window on the worktree holding the directory.
++// That worktree must lie directly under the hub root.
+ //
+ // `window`, `follow` and `button` are run by launchers and tmux bindings, not by hand.
+ // The verbs that open a window run the hidden `arm-window` before the launch and wait for it:
+diff --git a/internal/reedcli/window.go b/internal/reedcli/window.go
+index a8e2ebe6a..5e3d42b5d 100644
+--- a/internal/reedcli/window.go
++++ b/internal/reedcli/window.go
+@@ -17,6 +17,7 @@ import (
+ 	"path/filepath"
+ 
+ 	"github.com/Knatte18/loomyard/internal/areacli"
++	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/desktophook"
+@@ -146,6 +147,13 @@ takes its base name. A directory that does not exist is refused before
+ any launcher runs, and a machine with no terminal launcher reports why
+ on the envelope.
+ 
++Inside a closed area the verb opens no terminal itself. It asks the area's
++supervisor to open the window on the worktree holding the directory, which
++must lie directly under the hub root, and answers the directory and the
++title the supervisor gives the window, formed from the worktree's name
++alone. No hub config key applies there, the window command included, and
++--title is ignored.
++
+ Example:
+   lym reed window /path/to/hub/my-task`,
+ 		Args: cobra.ExactArgs(1),
+@@ -167,6 +175,22 @@ Example:
+ 				clihelp.SetExit(cmd.Context(), output.Err(out, fmt.Sprintf("window: make the directory absolute: %v", err)))
+ 				return nil
+ 			}
++			// Inside an area the supervisor opens the window.
++			// No hub config key, the window command included, applies to it.
++			hubKey, inside, err := areaengine.HostProc().Self()
++			if err != nil {
++				clihelp.SetExit(cmd.Context(), output.Err(out, fmt.Sprintf("window: tell whether this process runs inside an area: %v", err)))
++				return nil
++			}
++			if inside {
++				title, err := windowFromInside(hubKey, dir)
++				if err != nil {
++					clihelp.SetExit(cmd.Context(), output.Err(out, err.Error()))
++					return nil
++				}
++				clihelp.SetExit(cmd.Context(), output.Ok(out, map[string]any{"dir": dir, "title": title}))
++				return nil
++			}
+ 			// The window's title and command come from files under the directory, which an area hub's agents write.
+ 			if err := areacli.GuardPath(dir); err != nil {
+ 				clihelp.SetExit(cmd.Context(), output.Err(out, fmt.Sprintf("window: %v", err)))
+@@ -227,7 +251,7 @@ Example:
+ 		},
+ 	}
+ 
+-	cmd.Flags().StringVar(&title, "title", "", "window title (default: the worktree's console title, or the directory's base name outside a worktree)")
++	cmd.Flags().StringVar(&title, "title", "", "window title (default: the worktree's console title, or the directory's base name outside a worktree; ignored inside an area)")
+ 
+ 	return cmd
+ }
+diff --git a/internal/termwindow/termwindow.go b/internal/termwindow/termwindow.go
+index 9ab498320..30f35fbf1 100644
+--- a/internal/termwindow/termwindow.go
++++ b/internal/termwindow/termwindow.go
+@@ -10,6 +10,8 @@
+ // Otherwise it keeps an interactive shell and the attach's output.
+ // On native Windows the window runs the attach itself,
+ // so the Windows Terminal profile's closeOnExit decides whether it closes when the attach exits.
++// Inside a closed area no process opens a window itself:
++// the area's supervisor opens it, with KonsoleSeparateArguments, running a command directly with no shell.
+ package termwindow
+ 
+ import (
+@@ -137,6 +139,13 @@ func separateKonsoleArguments(dir, title, lymPath string) []string {
+ 	return append([]string{"--separate"}, konsoleArguments(dir, title, lymPath)...)
+ }
+ 
++// KonsoleSeparateArguments returns Konsole's arguments for a new window whose tab is titled title.
++// The window opens in a Konsole process of its own, which the operator's single-process setting does not change.
++// The window runs argv directly, with no shell before or after it, and closes when argv exits.
++func KonsoleSeparateArguments(title string, argv []string) []string {
++	return append([]string{"--separate", "-p", "tabtitle=" + title, "-e"}, argv...)
++}
++
+ // windowsTerminalArguments opens a new Windows Terminal window running wsl.exe in dir.
+ // Its login shell runs the attach line.
+ func windowsTerminalArguments(dir, title, lymPath string) []string {
+diff --git a/internal/termwindow/termwindow_test.go b/internal/termwindow/termwindow_test.go
+index 33b58671b..16074c057 100644
+--- a/internal/termwindow/termwindow_test.go
++++ b/internal/termwindow/termwindow_test.go
+@@ -117,4 +117,9 @@ func TestLauncher_ArgumentsOpenTitledWindowRunningAttach(t *testing.T) {
+ 			}
+ 		})
+ 	}
++
++	wantDirect := []string{"--separate", "-p", "tabtitle=slug", "-e", "/opt/lym", "reed", "attach", "--hub", "/hub"}
++	if got := KonsoleSeparateArguments("slug", []string{"/opt/lym", "reed", "attach", "--hub", "/hub"}); !slices.Equal(got, wantDirect) {
++		t.Errorf("KonsoleSeparateArguments = %q; want %q", got, wantDirect)
++	}
+ }
