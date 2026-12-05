@@ -11,7 +11,7 @@
      return_note is the one optional marker:
      empty on a first session, and after a return the reason of the returned filing with the path to start from.
      There are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=ea836a54503d3ab90a14e2f95b096b24b4ed83cce9021802acf7669885efcdf2 build=28130794a10ff0f8e85ee5fac05d2c5f38b8869f time=2026-12-05T20:08:26Z -->
+lym-stencil: sha256=d4f249c321e4f8ecbade7f7a30cccd8dc040d9eb56120619ffc0ca36b8e39fd3 build=92a35f33aeae249de04434bdb9407a8a99f1601c time=2026-12-05T21:09:27Z -->
 
 # Raddle — split a Sketch into the entries that get approved
 
@@ -56,10 +56,10 @@ Put no design question to the operator before the proposal passes the spec's che
   a `darn` part past about 1,500 changed lines, deleted lines left out, or past about eight packages,
   cut into chained darns wherever a seam holds.
   Weigh each part's fixed run cost against its size, and say in each part's `cost_line` why its split stands.
-- Keep work in one `jacquard` part only when it shares one interface or data shape that a single plan must fix,
+- Keep work in one `arras` part only when it shares one interface or data shape that a single plan must fix,
   and name that interface in the part's `cost_line`.
-  A part is filed with its decision record, so a part that needs a plan names `jacquard`, never `tapestry`.
-- A split with more than two `jacquard` parts is expensive.
+  A part is filed with its decision record, so a part that needs a plan names `arras`, never `tapestry`.
+- A split with more than two `arras` parts is expensive.
   For each, say why it needs its own plan and cannot run as darns,
   and put the cheaper split and its price in `next_best`.
 - `darn` is the default recipe.
