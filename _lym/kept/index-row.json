@@ -1,0 +1,17 @@
+{
+  "slug": "triage-strand-guard",
+  "handle": "T5",
+  "title": "The board guard of the triage strand, its record reader and the triage role name",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "45541eb6a8450d384d4fa8331dde6dde70be1132",
+  "landing_time": "2026-12-05T18:57:11Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
