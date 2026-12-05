@@ -1,0 +1,322 @@
+diff --git a/internal/fslink/linkcalls_enforcement_test.go b/internal/fslink/linkcalls_enforcement_test.go
+index c3037f9b6..27d6231d5 100644
+--- a/internal/fslink/linkcalls_enforcement_test.go
++++ b/internal/fslink/linkcalls_enforcement_test.go
+@@ -25,6 +25,7 @@ var allowedLinkCalls = []scankit.Entry{
+ 	{Key: "docs/research/platform/seccomp-connect-probe/main.go:os.Symlink", Why: "a //go:build ignore research probe that records one measured run links to Unix sockets in its scratch directory to measure a connect through a symlink; it makes no lym link"},
+ 	{Key: "tools/deploy/main.go:os.Symlink", Why: "copies a plugin-tree symlink verbatim, keeping its raw target without reading whether it names a file or a directory, which fslink's primitives each need to know"},
+ 	{Key: "docs/research/platform/seccomp-connect-probe/main.go:os.Symlink", Why: "a study's standalone probe, built only by go run, links to Unix sockets, which fslink's directory links cannot name"},
++	{Key: "docs/research/platform/account-dir-trials/", Why: "the account-directory trials are //go:build ignore binaries built only by their run.sh; they link a stand-in account directory's files and a shared directory in their scratch directory to measure a session's and a restricted child's file access, and make no lym link"},
+ 	{Key: "docs/research/platform/landlock-trials/", Why: "the Landlock trials are //go:build ignore binaries built only by their run.sh; they link to Unix sockets and to a stand-in account directory's files in their scratch directory to measure Landlock through a symlink, and make no lym link"},
+ }
+ 
+diff --git a/internal/gatecli/budget.go b/internal/gatecli/budget.go
+index dddd19a71..66081aea4 100644
+--- a/internal/gatecli/budget.go
++++ b/internal/gatecli/budget.go
+@@ -261,10 +261,9 @@ func (e *execution) budgetRerun(run tierRun, packages []string, rerunner budgetR
+ 	if !ok {
+ 		return measurement{void: "the tier's command takes no package targets, so the package could not run alone"}
+ 	}
+-	line := fmt.Sprintf("gate test: %s ran %s over its time budget, and the change touches it; running it once more alone with the test cache off",
+-		runLabel(run), strings.Join(packages, ", "))
+-	printLine(e.request.stderr, line)
+-	result.log = append(result.log, line+"\n"...)
++	const rerunLine = "gate test: %s ran %s over its time budget, and the change touches it; running it once more alone with the test cache off"
++	printLine(e.request.stderr, fmt.Sprintf(rerunLine, runLabel(run), renderTargetList(packages, ", ", "packages")))
++	result.log = append(result.log, fmt.Sprintf(rerunLine, runLabel(run), strings.Join(packages, ", "))+"\n"...)
+ 	again, cause := rerunner(narrowed)
+ 	if cause != "" {
+ 		if again.buildFailed {
+@@ -290,7 +289,7 @@ func (e *execution) budgetRerun(run tierRun, packages []string, rerunner budgetR
+ 		result.failures = append(result.failures, again.failures...)
+ 		result.record.Failures = append(result.record.Failures, again.record.Failures...)
+ 		result.record.Failed += again.record.Failed
+-		result.causes = append(result.causes, fmt.Sprintf("gate test: %s's budget re-run of %s failed with exit %d", runLabel(run), strings.Join(packages, ", "), again.record.ExitCode))
++		result.causes = append(result.causes, fmt.Sprintf("gate test: %s's budget re-run of %s failed with exit %d", runLabel(run), renderTargetList(packages, ", ", "packages"), again.record.ExitCode))
+ 		result.causes = append(result.causes, again.causes...)
+ 		if result.record.ExitCode == 0 {
+ 			result.record.ExitCode, result.record.Outcome = again.record.ExitCode, "failed"
+diff --git a/internal/gatecli/cardtiers.go b/internal/gatecli/cardtiers.go
+index 10ca15537..1106546b8 100644
+--- a/internal/gatecli/cardtiers.go
++++ b/internal/gatecli/cardtiers.go
+@@ -145,7 +145,7 @@ func withEditedTiers(cfg gateslot.Config, request testRequest, root string, sc s
+ 	}
+ 	sc.tiers[editedTier] = share
+ 	sc.editedTiers = append(sc.editedTiers, editedTier)
+-	printLine(request.stderr, fmt.Sprintf("gate test: the change edits test files in %s, so %s runs over those packages too", strings.Join(dirs, ", "), tierName(editedTier)))
++	printLine(request.stderr, fmt.Sprintf("gate test: the change edits test files in %s, so %s runs over those packages too", renderTargetList(dirs, ", ", "packages"), tierName(editedTier)))
+ 	return sc
+ }
+ 
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 93351402b..b44a07a17 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -145,6 +145,10 @@
+ // A command holding neither `{targets}` nor `{test_targets}` runs once, whole, under any scope, and says so on stderr.
+ // Explicit targets that no listed tier's command takes are refused before any slot.
+ // Beside a `--gate` key of scope `marked`, explicit targets instead narrow its guard step, as Held tests below says.
++// A stderr line or slot label that names a list of targets or packages names a short list whole.
++// A longer one reads as its count and, per directory below the list's common directory, how many lie there,
++// so an agent reading the line over a wide scope pays for a few words, not every target.
++// The run log and the run record keep every target.
+ // Flag-shape refusals need no config and run before hub resolution:
+ // `--tags`; a negative `--upto`; `-C` without explicit targets; `--gate` beside `--tier`, `--upto`, `--all` or `--base`;
+ // more than one scope form; and `--main-packages` without `--card`.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index ac4bc4653..cfcbf6874 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -248,7 +248,7 @@ func farmRunRequest(ctx context.Context, run tierRun, env []string, request test
+ 		if strings.Contains(run.tier.Command, gateslot.TestTargetsPlaceholder) {
+ 			testTargets = tierTestTargets(ctx, request.goBinary, dir, run, invocation.targets, commandEnv)
+ 			if len(testTargets) == 0 {
+-				printLine(request.stderr, fmt.Sprintf("gate test: no package of %s in %s holds a %s test, so the command of %s does not run there", strings.Join(invocation.targets, " "), dir, tierName(run.number), tierName(run.number)))
++				printLine(request.stderr, fmt.Sprintf("gate test: no package of %s in %s holds a %s test, so the command of %s does not run there", renderTargetList(invocation.targets, " ", "targets"), dir, tierName(run.number), tierName(run.number)))
+ 				continue
+ 			}
+ 		}
+diff --git a/internal/gatecli/only.go b/internal/gatecli/only.go
+index eaf912d95..e5003033f 100644
+--- a/internal/gatecli/only.go
++++ b/internal/gatecli/only.go
+@@ -114,7 +114,7 @@ func markedScope(cfg gateslot.Config, request testRequest) (scope, error) {
+ 				"way forward: name as targets the packages that hold such a test, or drop the targets to run all of them, then re-run the same command; "+
+ 				"a target names a package only by its path relative to the module, such as ./internal/x or ./internal/x/..., so name the package that way; "+
+ 				"a test not marked for the key runs through %s, which holds no test back",
+-				request.gate, gateslot.ScopeMarked, strings.Join(request.targets, " "), resolveRunDir(request.root, dir), request.gate, oneTestCall)
++				request.gate, gateslot.ScopeMarked, renderTargetList(request.targets, " ", "targets"), resolveRunDir(request.root, dir), request.gate, oneTestCall)
+ 		}
+ 	}
+ 	// A manual tier runs only when named, such as one that spends tokens, so a marker alone never starts it.
+@@ -158,7 +158,7 @@ func narrowedLine(request testRequest) string {
+ 		return slices.ContainsFunc(dirs, func(dir string) bool { return targetNamesDir(target, dir) })
+ 	})
+ 	if len(unmatched) > 0 {
+-		line += fmt.Sprintf("; no package that %s names holds a test marked //lym:only %s", strings.Join(unmatched, " "), request.gate)
++		line += fmt.Sprintf("; no package that %s names holds a test marked //lym:only %s", renderTargetList(unmatched, " ", "targets"), request.gate)
+ 	}
+ 	if slices.ContainsFunc(request.args, func(arg string) bool { return testFlagName(arg) == "run" }) {
+ 		line += "; the guard step's -run over those names replaces the caller's -run; way forward for any other test: " + oneTestCall
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index d30e5a5f7..5873caa83 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -883,7 +883,7 @@ func acquireSlot(ctx context.Context, out io.Writer, pool *gateslot.Pool, locati
+ 
+ // tierSite returns the site label that a wait for tier's slots and its holder record name.
+ func tierSite(request testRequest, tier string) string {
+-	return strings.TrimSpace(siteLabelPrefix + " " + tier + " " + strings.Join(request.targets, " "))
++	return strings.TrimSpace(siteLabelPrefix + " " + tier + " " + renderTargetList(request.targets, " ", "targets"))
+ }
+ 
+ // tierHolder returns the holder record of a tier run of request that waits with priority.
+diff --git a/internal/gatecli/targetlist.go b/internal/gatecli/targetlist.go
+new file mode 100644
+index 000000000..3a245c1a8
+--- /dev/null
++++ b/internal/gatecli/targetlist.go
+@@ -0,0 +1,58 @@
++// targetlist.go renders a list of targets for a stderr line or slot label.
++// A short list stays whole, and a long one is counted by directory.
++
++package gatecli
++
++import (
++	"fmt"
++	"maps"
++	"slices"
++	"strings"
++)
++
++// targetListWholeLimit is the most targets a stderr line or slot label names one by one,
++// and the most directories a longer list's summary names.
++const targetListWholeLimit = 8
++
++// renderTargetList returns targets as a stderr line or slot label names them,
++// so an agent reading the line over a wide scope reads a few words, not every target.
++// Up to targetListWholeLimit targets are joined whole by separator.
++// A longer list reads as its count and noun, such as `47 targets (6 under ./cmd, 41 under ./internal)`:
++// each directory one level below the targets' common directory, sorted, with how many targets lie in it.
++// A target that names the common directory counts under that directory itself.
++// When those directories exceed the limit too, it reads `47 targets under ./internal`.
++// When those directories exceed the limit and the targets share no directory, it reads as the count and noun alone.
++// A target is a slash-separated path such as `./internal/x`, `./internal/...` or an import path.
++func renderTargetList(targets []string, separator, noun string) string {
++	if len(targets) <= targetListWholeLimit {
++		return strings.Join(targets, separator)
++	}
++	split := make([][]string, len(targets))
++	for i, target := range targets {
++		split[i] = strings.Split(target, "/")
++	}
++	common := split[0]
++	for _, elements := range split[1:] {
++		shared := 0
++		for shared < len(common) && shared < len(elements) && common[shared] == elements[shared] {
++			shared++
++		}
++		common = common[:shared]
++	}
++	counts := map[string]int{}
++	for _, elements := range split {
++		counts[strings.Join(elements[:min(len(common)+1, len(elements))], "/")]++
++	}
++	if len(counts) > targetListWholeLimit {
++		commonDir := strings.Join(common, "/")
++		if commonDir == "" {
++			return fmt.Sprintf("%d %s", len(targets), noun)
++		}
++		return fmt.Sprintf("%d %s under %s", len(targets), noun, commonDir)
++	}
++	groups := make([]string, 0, len(counts))
++	for _, dir := range slices.Sorted(maps.Keys(counts)) {
++		groups = append(groups, fmt.Sprintf("%d under %s", counts[dir], dir))
++	}
++	return fmt.Sprintf("%d %s (%s)", len(targets), noun, strings.Join(groups, ", "))
++}
+diff --git a/internal/gatecli/targetlist_test.go b/internal/gatecli/targetlist_test.go
+new file mode 100644
+index 000000000..5f170f64b
+--- /dev/null
++++ b/internal/gatecli/targetlist_test.go
+@@ -0,0 +1,83 @@
++// targetlist_test.go covers how a stderr line names a list of targets: whole when short, counted by directory when long.
++
++package gatecli
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRenderTargetList(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name      string
++		targets   []string
++		separator string
++		want      string
++	}{
++		{
++			name:      "ShortList_JoinedWhole",
++			targets:   []string{"./a", "./b/..."},
++			separator: ", ",
++			want:      "./a, ./b/...",
++		},
++		{
++			name:      "LimitReached_JoinedWhole",
++			targets:   []string{"./a", "./b", "./c", "./d", "./e", "./f", "./g", "./h"},
++			separator: " ",
++			want:      "./a ./b ./c ./d ./e ./f ./g ./h",
++		},
++		{
++			name: "LongList_CountedPerDirectoryBelowTheCommonOne",
++			targets: []string{
++				"./internal/a", "./internal/b/...", "./cmd/lym", "./internal/c", "./internal/d",
++				"./internal/e/f", "./cmd/lymfarm", "./internal/g", "./internal/h",
++			},
++			separator: " ",
++			want:      "9 targets (2 under ./cmd, 7 under ./internal)",
++		},
++		{
++			name: "ImportPaths_CountedBelowTheirModule",
++			targets: []string{
++				"example.com/m/internal/a", "example.com/m/internal/b", "example.com/m/internal/c",
++				"example.com/m/internal/d", "example.com/m/internal/e", "example.com/m/internal/f",
++				"example.com/m/internal/g", "example.com/m/cmd/x", "example.com/m",
++			},
++			separator: ", ",
++			want:      "9 targets (1 under example.com/m, 1 under example.com/m/cmd, 7 under example.com/m/internal)",
++		},
++		{
++			name: "TooManyDirectories_CountedUnderTheCommonOne",
++			targets: []string{
++				"./internal/a", "./internal/b", "./internal/c", "./internal/d", "./internal/e",
++				"./internal/f", "./internal/g", "./internal/h", "./internal/i",
++			},
++			separator: " ",
++			want:      "9 targets under ./internal",
++		},
++		{
++			name:      "NoCommonDirectory_CountAlone",
++			targets:   []string{"a", "b", "c", "d", "e", "f", "g", "h", "i"},
++			separator: " ",
++			want:      "9 targets",
++		},
++		{
++			name: "AbsoluteTargetsInManyTopDirectories_CountAlone",
++			targets: []string{
++				"/a/x", "/b/x", "/c/x", "/d/x", "/e/x", "/f/x", "/g/x", "/h/x", "/i/x",
++			},
++			separator: " ",
++			want:      "9 targets",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := renderTargetList(tt.targets, tt.separator, "targets"); got != tt.want {
++				t.Errorf("renderTargetList(%q, %q) = %q; want %q", tt.targets, tt.separator, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index ac9ba16bf..daea0a379 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -364,7 +364,7 @@ func narrowedSteps(ctx context.Context, run tierRun, inv invocation, dir string,
+ 		tier := run.coveredTiers[share.number]
+ 		steps = append(steps, commandStep{number: share.number, tier: tier, targets: share.packages, testTargets: share.packages, env: numberedTierEnv(share.number, tier, env, request)})
+ 	}
+-	targets, own := strings.Join(inv.targets, " "), tierName(run.number)
++	targets, own := renderTargetList(inv.targets, " ", "targets"), tierName(run.number)
+ 	switch {
+ 	case len(rest) > 0:
+ 		return append(steps, commandStep{number: run.number, tier: run.tier, targets: inv.targets, testTargets: rest, env: commandEnv}), ""
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index f6a98c4d4..b749ac210 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -201,7 +201,7 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 	}
+ 	if sc.form == scopeTargets && len(wholeTiers) == len(kept) {
+ 		names := tierNames(kept)
+-		return nil, fmt.Errorf("gate test: no command of %s holds {targets} or {test_targets}, so the targets %s reach no tier this call runs; way forward: drop the targets to run %s whole, or name with --tier a tier whose command takes targets, then re-run the same command; to add {targets} to a tier's command, run \"lym config gate\" from the prime%s", names, strings.Join(request.targets, " "), names, roleClause)
++		return nil, fmt.Errorf("gate test: no command of %s holds {targets} or {test_targets}, so its targets, %s, reach no tier this call runs; way forward: drop the targets to run %s whole, or name with --tier a tier whose command takes targets, then re-run the same command; to add {targets} to a tier's command, run \"lym config gate\" from the prime%s", names, renderTargetList(request.targets, " ", "targets"), names, roleClause)
+ 	}
+ 
+ 	if sc.form == scopeCard && cfg.ScoperRow().Scope == gateslot.ScopeGoPackages {
+diff --git a/internal/gatecli/tiers_test.go b/internal/gatecli/tiers_test.go
+index 0b91c5616..40bd7c901 100644
+--- a/internal/gatecli/tiers_test.go
++++ b/internal/gatecli/tiers_test.go
+@@ -581,7 +581,7 @@ func TestPlanTierRuns(t *testing.T) {
+ 			name:    "explicit targets that no listed tier's command takes",
+ 			mutate:  wholeTier0,
+ 			request: testRequest{targets: []string{"./a", "./b"}},
+-			exact:   `gate test: no command of tier0 holds {targets} or {test_targets}, so the targets ./a ./b reach no tier this call runs; way forward: drop the targets to run tier0 whole, or name with --tier a tier whose command takes targets, then re-run the same command; to add {targets} to a tier's command, run "lym config gate" from the prime` + roleClause,
++			exact:   `gate test: no command of tier0 holds {targets} or {test_targets}, so its targets, ./a ./b, reach no tier this call runs; way forward: drop the targets to run tier0 whole, or name with --tier a tier whose command takes targets, then re-run the same command; to add {targets} to a tier's command, run "lym config gate" from the prime` + roleClause,
+ 		},
+ 		{name: "an undeclared tier", request: testRequest{tiers: []int{5}}, want: "declares no tier5"},
+ 		{
+diff --git a/internal/lymcwd/enforcement_test.go b/internal/lymcwd/enforcement_test.go
+index 50fda65ab..f8990c9ef 100644
+--- a/internal/lymcwd/enforcement_test.go
++++ b/internal/lymcwd/enforcement_test.go
+@@ -119,6 +119,10 @@ var enforcementAllowlist = []scankit.Entry{
+ 		Key: "docs/research/platform/seccomp-connect-probe/main.go",
+ 		Why: "a study's standalone probe, built only by go run, restores its own working directory after a relative connect and resolves no root",
+ 	},
++	{
++		Key: "docs/research/platform/account-dir-trials/",
++		Why: "the account-directory trials are //go:build ignore binaries built only by their run.sh; each takes the scratch directory it runs in as its working directory and resolves no lym root",
++	},
+ 	{
+ 		Key: "docs/research/platform/landlock-trials/",
+ 		Why: "the Landlock trials are //go:build ignore binaries built only by their run.sh; each takes the scratch directory it runs in as its working directory and resolves no lym root",
