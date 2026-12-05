@@ -1,0 +1,14 @@
+cmd/lym/configstrictness_test.go
+internal/areacli/cli_test.go
+internal/areacli/doc.go
+internal/areacli/hub.go
+internal/areaengine/config.go
+internal/areaengine/file.go
+internal/areaengine/inside_test.go
+internal/creelcli/cli_test.go
+internal/hubgeom/areaboot.go
+internal/hubgeom/areaboot_linux_test.go
+internal/hubregistry/area_test.go
+internal/hubregistry/doc.go
+internal/hubregistry/hubregistry.go
+pattern/PATTERN-config-layers.md
