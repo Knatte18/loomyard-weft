@@ -1,0 +1,11 @@
+docs/languages.md
+docs/overview.md
+internal/gatecli/farm.go
+internal/gatecli/farmchoice.go
+internal/gatecli/farmchoice_test.go
+internal/gatecli/farmroute.go
+internal/gatecli/farmroute_test.go
+internal/gateslot/config_test.go
+internal/langtable/langtable.go
+internal/langtable/langtable_test.go
+internal/langtable/languages.yaml
