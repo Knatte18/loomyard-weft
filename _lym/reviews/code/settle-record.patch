@@ -1,0 +1,741 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index dc6e44ea0..13b76d487 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -39,7 +39,6 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/fabriccli/fabric.go":            1128,
+ 	"internal/fabricengine/destroy.go":        2971,
+ 	"internal/fabricengine/pushclassified.go": 1098,
+-	"internal/gatecli/scope.go":               1029,
+ 	"internal/gatecli/tierrun.go":             1138,
+ 	"internal/gateslot/runlog.go":             1038,
+ 	"internal/landingshed/finalize.go":        1716,
+diff --git a/contracts/specs/loom-plan-spec.md b/contracts/specs/loom-plan-spec.md
+index 562a2db3b..2358ee825 100644
+--- a/contracts/specs/loom-plan-spec.md
++++ b/contracts/specs/loom-plan-spec.md
+@@ -338,9 +338,11 @@ so a plan names no gate, tier list or target list.
+ 
+ - **Per card.** The fork runs `lym gate test --gate card --card <card id>`.
+   The call computes the card's packages from the plan and runs every tier the key lists over them alone.
++  It also runs tier1 over the packages where the change edits a test file and that hold tier1 tests, unless the key lists tier1 or a tier that covers it.
+   It then runs the `//lym:guard` tests of the tiers the key lists, and the lints the key lists.
+   A higher tier's `//lym:guard` tests wait for the batch gate.
+-  It does not test the rest of the module or the tiers the key leaves out,
++  It does not test the rest of the module,
++  or the tiers the key leaves out, tier1 aside over those packages,
+   and a passing call names the declared tiers it did not run.
+ - **Per batch.** The fork runs `lym gate test --gate batch` after its last card.
+   The call carries one `--card <card id>` per card of the batch.
+diff --git a/internal/gatecli/cardtiers.go b/internal/gatecli/cardtiers.go
+new file mode 100644
+index 000000000..10ca15537
+--- /dev/null
++++ b/internal/gatecli/cardtiers.go
+@@ -0,0 +1,191 @@
++// cardtiers.go picks the tiers a --card scope's files bring into a call beyond its listed tiers.
++// One kind is the tiers whose build tag adds a file to a scope package, which the vet step compiles.
++// The other is tier1, which runs over the scope packages that hold tier1 tests where the change edits a test file.
++
++package gatecli
++
++import (
++	"fmt"
++	"go/ast"
++	"go/build"
++	"go/parser"
++	"go/token"
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/impactset"
++)
++
++// tagTiers returns the tiers cfg declares, ascending, whose build tag `tierN` alone adds a `.go` file to a package.
++// A file counts only if a build without tags leaves it out,
++// and the match uses the host's GOOS and GOARCH.
++// Package directories resolve against root.
++// A directory or file that cannot be read or matched is left out, since the listed tiers' own compiles report it.
++func tagTiers(cfg gateslot.Config, root string, modules []moduleTargets) []int {
++	var dirs []string
++	for _, module := range modules {
++		for _, target := range module.targets {
++			dirs = append(dirs, filepath.Join(root, filepath.FromSlash(module.dir), filepath.FromSlash(target)))
++		}
++	}
++	var numbers []int
++	for key := range cfg.Tiers {
++		number, err := strconv.Atoi(strings.TrimPrefix(key, "tier"))
++		if err != nil {
++			continue
++		}
++		tagged := build.Default
++		tagged.BuildTags = []string{tierName(number)}
++		if slices.ContainsFunc(dirs, func(dir string) bool { return tagAddsFile(tagged, dir) }) {
++			numbers = append(numbers, number)
++		}
++	}
++	slices.Sort(numbers)
++	return numbers
++}
++
++// tagAddsFile reports whether dir directly holds a `.go` file that matches the build tags of tagged.
++// Only a file that a build without tags leaves out counts.
++func tagAddsFile(tagged build.Context, dir string) bool {
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		return false
++	}
++	plain := build.Default
++	for _, entry := range entries {
++		name := entry.Name()
++		if entry.IsDir() || !strings.HasSuffix(name, ".go") {
++			continue
++		}
++		withTag, err := tagged.MatchFile(dir, name)
++		if err != nil || !withTag {
++			continue
++		}
++		if withoutTag, err := plain.MatchFile(dir, name); err == nil && !withoutTag {
++			return true
++		}
++	}
++	return false
++}
++
++// scopePackage is one package of a narrower scope: the index of its module and its module-relative target.
++type scopePackage struct {
++	module int
++	target string
++}
++
++// editedTier is the integration tier that a --card scope runs over the packages where the change edits a test file.
++const editedTier = 1
++
++// withEditedTiers returns the --card scope sc with a share for tier1 over the packages that hold tier1 tests.
++// Only a package where the change edits a test file counts.
++// So a card that edits a package's tests, support files included, runs the package's tier1 tests.
++// A test of theirs it breaks then fails there.
++// Tier1 must be declared, not manual, and neither listed by request nor covered by a listed tier.
++// Its run must narrow to packages: its command takes targets, it sets no `carry: false`, the call has no --no-carry,
++// and its command holds {args} when the call has words after `--`.
++// Its share is those packages in scope order, with the watch skip of sc.
++// A line on request.stderr names tier1 and its packages.
++// sc is returned as it is when its changes were not read.
++func withEditedTiers(cfg gateslot.Config, request testRequest, root string, sc scope) scope {
++	if !sc.changesRead {
++		return sc
++	}
++	listed := runTiers(cfg, keptTiers(cfg, request))
++	tier, declared := cfg.Tiers[tierName(editedTier)]
++	eligible := declared && !slices.Contains(listed, editedTier) && !tier.Manual && !tier.NoCarry && !request.noCarry &&
++		gateslot.HoldsTargets(tier.Command) && (len(request.args) == 0 || strings.Contains(tier.Command, "{args}"))
++	if !eligible {
++		return sc
++	}
++
++	packages := map[string]scopePackage{}
++	for i, module := range sc.modules {
++		for _, target := range module.targets {
++			packages[path.Join(module.dir, strings.TrimPrefix(target, "./"))] = scopePackage{module: i, target: target}
++		}
++	}
++	edited := map[scopePackage]bool{}
++	visited := map[scopePackage]bool{}
++	for _, changed := range sc.changed {
++		pkg, inScope := packages[path.Dir(changed)]
++		if !inScope || visited[pkg] || !strings.HasSuffix(changed, "_test.go") {
++			continue
++		}
++		visited[pkg] = true
++		if slices.Contains(packageTestTiers(filepath.Join(root, filepath.FromSlash(path.Dir(changed)))), editedTier) {
++			edited[pkg] = true
++		}
++	}
++	if len(edited) == 0 {
++		return sc
++	}
++
++	share := tierScope{skip: sc.skip}
++	var dirs []string
++	for i, module := range sc.modules {
++		var targets []string
++		for _, target := range module.targets {
++			if edited[scopePackage{module: i, target: target}] {
++				targets = append(targets, target)
++				dirs = append(dirs, path.Join(module.dir, strings.TrimPrefix(target, "./")))
++			}
++		}
++		if len(targets) > 0 {
++			share.modules = append(share.modules, moduleTargets{dir: module.dir, targets: targets})
++		}
++	}
++	if sc.tiers == nil {
++		sc.tiers = map[int]tierScope{}
++	}
++	sc.tiers[editedTier] = share
++	sc.editedTiers = append(sc.editedTiers, editedTier)
++	printLine(request.stderr, fmt.Sprintf("gate test: the change edits test files in %s, so %s runs over those packages too", strings.Join(dirs, ", "), tierName(editedTier)))
++	return sc
++}
++
++// packageTestTiers returns the tiers, ascending, of the `_test.go` files directly in dir.
++// A directory that cannot be read has none.
++func packageTestTiers(dir string) []int {
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		return nil
++	}
++	var tiers []int
++	for _, entry := range entries {
++		if !entry.IsDir() && strings.HasSuffix(entry.Name(), "_test.go") {
++			tiers = append(tiers, testFileTiers(filepath.Join(dir, entry.Name()))...)
++		}
++	}
++	slices.Sort(tiers)
++	return slices.Compact(tiers)
++}
++
++// testFileTiers returns the tiers of the test file at file, ascending.
++// They are the tiers its functions name in an opening `tiergate.Require` call.
++// A file with no such call has the one tier its build constraint names, 0 when it names none.
++// A file that is gone or does not parse has none, since the listed tiers' compile reports it.
++func testFileTiers(file string) []int {
++	parsed, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.ParseComments)
++	if err != nil {
++		return nil
++	}
++	var tiers []int
++	for _, decl := range parsed.Decls {
++		if fn, ok := decl.(*ast.FuncDecl); ok {
++			if tier, ok := impactset.RequiredTier(parsed, fn); ok {
++				tiers = append(tiers, tier)
++			}
++		}
++	}
++	if len(tiers) == 0 {
++		return []int{impactset.FileTier(parsed)}
++	}
++	slices.Sort(tiers)
++	return slices.Compact(tiers)
++}
+diff --git a/internal/gatecli/cardtiers_test.go b/internal/gatecli/cardtiers_test.go
+new file mode 100644
+index 000000000..d359d1f87
+--- /dev/null
++++ b/internal/gatecli/cardtiers_test.go
+@@ -0,0 +1,183 @@
++// cardtiers_test.go covers which tiers a --card scope runs beside its listed tiers for the test files its change edits.
++
++package gatecli
++
++import (
++	"bytes"
++	"fmt"
++	"maps"
++	"reflect"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/impactset"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// requireFile returns a test file of package a whose one test opens with `tiergate.Require` naming each tier of tiers.
++func requireFile(tiers ...int) string {
++	var tests strings.Builder
++	for _, tier := range tiers {
++		fmt.Fprintf(&tests, "\nfunc TestTier%d(t *testing.T) {\n\ttiergate.Require(t, %d)\n}\n", tier, tier)
++	}
++	return fmt.Sprintf("package a\n\nimport (\n\t\"testing\"\n\n\t%q\n)\n%s", impactset.RequireImportPath, tests.String())
++}
++
++// taggedFile returns a test file of package a whose build constraint names the tag of tier.
++func taggedFile(tier int) string {
++	return fmt.Sprintf("//go:build tier%d\n\npackage a\n\nimport \"testing\"\n\nfunc TestTagged(t *testing.T) {}\n", tier)
++}
++
++func TestWithEditedTiers(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tier := func(command string, covers ...int) gateslot.Tier {
++		return gateslot.Tier{Command: command, Dir: ".", AllTargets: "./...", TimeoutMin: 1, Counter: "go-json", Parallel: 1, Slots: 1, Covers: covers}
++	}
++	manual := tier("go test {targets} {args}")
++	manual.Manual = true
++	cfg := gateslot.Config{
++		Scoper: "go",
++		Tiers: map[string]gateslot.Tier{
++			"tier0": tier("go test {targets} {args}"),
++			"tier1": tier("go test {targets} {args}", 0),
++			"tier2": tier("go test {targets} {args}", 0, 1),
++			"tier3": manual,
++			"tier6": tier("go test {targets} {args}", 2),
++		},
++	}
++	noArgsCfg := gateslot.Config{Scoper: cfg.Scoper, Tiers: maps.Clone(cfg.Tiers)}
++	noArgsCfg.Tiers["tier1"] = tier("go test {targets}", 0)
++	modules := []moduleTargets{{dir: ".", targets: []string{"./a", "./b", "./c"}}, {dir: "nested", targets: []string{"."}}}
++	rootA := func(targets ...string) []moduleTargets { return []moduleTargets{{dir: ".", targets: targets}} }
++
++	tests := []struct {
++		name    string
++		files   map[string]string
++		changed []string
++		request testRequest
++		// unread marks a scope whose changes could not be read.
++		unread bool
++		// noArgsTier1 swaps in a config whose tier1 command holds no {args}.
++		noArgsTier1 bool
++		want        map[int][]moduleTargets
++		// wantStderr is a line the call must print; empty leaves stderr unchecked.
++		wantStderr string
++	}{
++		{
++			name: "a tier1 test file adds tier1 over its package and over each module's packages in scope order",
++			files: map[string]string{
++				"a/x_test.go": requireFile(1), "nested/n_test.go": requireFile(1),
++			},
++			changed:    []string{"nested/n_test.go", "a/x_test.go"},
++			want:       map[int][]moduleTargets{1: {{dir: ".", targets: []string{"./a"}}, {dir: "nested", targets: []string{"."}}}},
++			wantStderr: "gate test: the change edits test files in a, nested, so tier1 runs over those packages too\n",
++		},
++		{
++			name:    "a test file naming tier1 by its build tag alone adds tier1",
++			files:   map[string]string{"b/y_test.go": taggedFile(1)},
++			changed: []string{"b/y_test.go"},
++			want:    map[int][]moduleTargets{1: rootA("./b")},
++		},
++		{
++			name:    "a test file whose tests name tier1 and a higher tier adds tier1 alone",
++			files:   map[string]string{"a/two_test.go": requireFile(6, 1)},
++			changed: []string{"a/two_test.go"},
++			want:    map[int][]moduleTargets{1: rootA("./a")},
++		},
++		{
++			name:    "a higher non-manual targetable tier adds nothing",
++			files:   map[string]string{"a/x_test.go": requireFile(2, 6)},
++			changed: []string{"a/x_test.go"},
++			want:    map[int][]moduleTargets{},
++		},
++		{
++			name: "a support test file with no test function adds the tier of the package's other test files",
++			files: map[string]string{
++				"a/tier1_test.go":   requireFile(1),
++				"a/support_test.go": "package a\n\nvar fixture = 1\n",
++			},
++			changed: []string{"a/support_test.go"},
++			want:    map[int][]moduleTargets{1: rootA("./a")},
++		},
++		{
++			name:    "a tier0 test file, a file that is no test and a test file outside the scope add nothing",
++			files:   map[string]string{"a/z_test.go": requireFile(0), "a/a.go": "package a\n", "other/o_test.go": requireFile(1)},
++			changed: []string{"a/z_test.go", "a/a.go", "other/o_test.go"},
++			want:    map[int][]moduleTargets{},
++		},
++		{
++			name:    "tier1 covered by a listed tier adds nothing",
++			files:   map[string]string{"a/x_test.go": requireFile(1)},
++			changed: []string{"a/x_test.go"},
++			request: testRequest{tiers: []int{2}},
++			want:    map[int][]moduleTargets{},
++		},
++		{
++			name:        "words after -- leave out tier1 when its command holds no {args}",
++			files:       map[string]string{"b/y_test.go": requireFile(1)},
++			changed:     []string{"b/y_test.go"},
++			request:     testRequest{args: []string{"-v"}},
++			noArgsTier1: true,
++			want:        map[int][]moduleTargets{},
++		},
++		{
++			name:    "a --no-carry call adds nothing, since its tiers run whole",
++			files:   map[string]string{"a/x_test.go": requireFile(1)},
++			changed: []string{"a/x_test.go"},
++			request: testRequest{noCarry: true},
++			want:    map[int][]moduleTargets{},
++		},
++		{
++			name:    "a deleted test file and one that does not parse add nothing",
++			files:   map[string]string{"a/bad_test.go": "package a\n\nfunc (\n"},
++			changed: []string{"a/gone_test.go", "a/bad_test.go"},
++			want:    map[int][]moduleTargets{},
++		},
++		{
++			name:    "a scope whose changes were not read adds nothing",
++			files:   map[string]string{"a/x_test.go": requireFile(1)},
++			changed: []string{"a/x_test.go"},
++			unread:  true,
++			want:    map[int][]moduleTargets{},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			plankit.WriteTree(t, root, tt.files)
++			var stderr bytes.Buffer
++			request := tt.request
++			request.stderr = &stderr
++			skip := []string{"TestWatched"}
++			config := cfg
++			if tt.noArgsTier1 {
++				config = noArgsCfg
++			}
++			sc := withEditedTiers(config, request, root, scope{form: scopeCard, modules: modules, changed: tt.changed, changesRead: !tt.unread, skip: skip})
++
++			got := map[int][]moduleTargets{}
++			for _, number := range sc.editedTiers {
++				share := sc.tiers[number]
++				got[number] = share.modules
++				if !slices.Equal(share.skip, skip) {
++					t.Errorf("tier%d share skip = %q; want the scope's watch skip %q", number, share.skip, skip)
++				}
++			}
++			if !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("edited tier shares = %+v; want %+v", got, tt.want)
++			}
++			if !slices.IsSorted(sc.editedTiers) {
++				t.Errorf("editedTiers = %v; want them ascending", sc.editedTiers)
++			}
++			if tt.wantStderr != "" && !strings.Contains(stderr.String(), tt.wantStderr) {
++				t.Errorf("stderr = %q; want it to hold %q", stderr.String(), tt.wantStderr)
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 002280779..1daad3620 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -69,9 +69,9 @@
+ // `gateslot.ParseStartedLines` is its sole parser.
+ //
+ // Under the `--card` scope form, when no run failed, the verb closes with a stderr line.
+-// The line names each declared tier that no listed tier is or covers, manual tiers included;
++// The line names each declared tier that no tier run of the call is or covers, manual tiers included;
+ // a card gate that runs tier0 is therefore never read as fully green.
+-// A vet or guard run does not count as running a tier.
++// A vet or guard run does not count as running a tier, and an edited tier's run does.
+ // The line is output only and changes no exit code or record.
+ //
+ // A tier run that fails without timing out is rerun once after a delay in three cases.
+@@ -302,6 +302,24 @@
+ // Nor does it vet one visible only under a tag that adds no file to a package of the card scope;
+ // the batch gate finds both.
+ //
++// # Edited tiers
++//
++// Under the `go` scoper a `--card` scope also runs tier1 over the packages that hold tier1 tests.
++// Only a package where the change edits a test file counts.
++// So a card that edits a package's tests, support files included, runs the package's tier1 tests at its gate.
++// That holds though the gate lists only tier0, and a tier1 test the card breaks in the package fails there.
++// The change is the diff from the merge base with the parent branch, untracked files included.
++// A call that cannot read it adds no such run.
++// A test file's tiers are those its functions name in an opening `tiergate.Require` call.
++// A file with no such call has the one `tierN` tag its build constraint names.
++// Tier1 is not manual, and no listed tier is or covers it.
++// Its run must narrow to packages, so it is left out when its command takes no targets or it sets `carry: false`.
++// It is also left out under `--no-carry`, and when the call has words after `--` and its command holds no `{args}`.
++// It runs after the listed tiers and before the vet runs.
++// Its packages are those of the scope where the change edits a test file and some test file holds a tier1 test.
++// A stderr line names tier1 and its packages.
++// Bound: a tier1 test in a package where the change edits no test file waits for the batch gate.
++//
+ // # Guard step
+ //
+ // The verb runs the guard step after the listed tiers when given `--guards`.
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 5f3f282cc..96c8c62a5 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -9,7 +9,6 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
+-	"go/build"
+ 	"io"
+ 	"io/fs"
+ 	"maps"
+@@ -87,12 +86,15 @@ type scope struct {
+ 	// The directories are relative to guardDir; nil when no scan has run.
+ 	guards map[int]map[string][]string
+ 	// listedPackages maps a tier number to the guard module's packages in which a --card scope's listed runs run its tests.
+-	// Each kept listed tier adds its share's packages under its own number and under every tier it covers.
++	// Each kept listed tier and the edited tier add their share's packages under their own number and every tier they cover.
+ 	// A guard test outside the packages of its tier is left to the guard step, even in a package of the scope.
+ 	listedPackages map[int]map[string]bool
+ 	// tagTiers are the declared tiers, ascending, whose build tag adds a file to a --card scope's package.
+ 	// A build without tags leaves that file out, so the vet step is planned over these tiers.
+ 	tagTiers []int
++	// editedTiers holds tier1 when a --card scope runs it beside its listed tiers, over its share in tiers:
++	// no listed tier is or covers tier1, and a package of the scope holds tier1 tests where the change edits a test file.
++	editedTiers []int
+ 	// skip names the `//lym:watch` tests of modules that the scope's changed files leave alone, sorted.
+ 	// Each listed tier's run skips them.
+ 	skip []string
+@@ -199,6 +201,7 @@ func runTiers(cfg gateslot.Config, numbers []int) []int {
+ // A tier that runs whole is not narrowed.
+ // That narrower set holds the main packages when asked, and request.stderr names the narrowed tiers.
+ // It adds the declared tiers whose build tag brings a file into one of those packages.
++// It also runs tier1 over the packages that hold tier1 tests where the change edits a test file.
+ // A narrowed share, and a --card scope, skip the `//lym:watch` tests of their packages that no changed file concerns.
+ // A --card scope reads its changed files as the diff from the merge base with the parent branch.
+ // With no parent branch or an unreadable diff it skips none.
+@@ -316,6 +319,7 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 			}
+ 			printLine(request.stderr, fmt.Sprintf("gate test: --gate %s runs %s over the cards' packages alone, not the packages that depend on them", request.gate, tierNames(ownTiers)))
+ 		}
++		sc = withEditedTiers(cfg, request, root, sc)
+ 		sc.listedPackages = listedPackages(cfg, request, sc)
+ 		return sc, nil
+ 	}
+@@ -478,11 +482,12 @@ func ownPackageTiers(cfg gateslot.Config, request testRequest) []int {
+ }
+ 
+ // listedPackages returns, per tier number, the guard module's packages in which the listed runs of sc run its tests.
+-// A kept listed tier runs its own tests and those of every tier it covers, over its share of sc.
++// A kept listed tier and the edited tier of sc each run their own tests and those of every tier they cover.
++// They run them over their share of sc.
+ // The packages are module-relative directories.
+ func listedPackages(cfg gateslot.Config, request testRequest, sc scope) map[int]map[string]bool {
+ 	byTier := map[int]map[string]bool{}
+-	for _, number := range keptTiers(cfg, request) {
++	for _, number := range slices.Concat(keptTiers(cfg, request), sc.editedTiers) {
+ 		run := []int{number}
+ 		if tier, err := cfg.Tier(number); err == nil {
+ 			run = append(run, tier.Covers...)
+@@ -954,58 +959,6 @@ func cardMatches(card planparser.Card, id string) bool {
+ 	return !hasSlug || slug == card.Slug
+ }
+ 
+-// tagTiers returns the tiers cfg declares, ascending, whose build tag `tierN` alone adds a `.go` file to a package.
+-// A file counts only if a build without tags leaves it out,
+-// and the match uses the host's GOOS and GOARCH.
+-// Package directories resolve against root.
+-// A directory or file that cannot be read or matched is left out, since the listed tiers' own compiles report it.
+-func tagTiers(cfg gateslot.Config, root string, modules []moduleTargets) []int {
+-	var dirs []string
+-	for _, module := range modules {
+-		for _, target := range module.targets {
+-			dirs = append(dirs, filepath.Join(root, filepath.FromSlash(module.dir), filepath.FromSlash(target)))
+-		}
+-	}
+-	var numbers []int
+-	for key := range cfg.Tiers {
+-		number, err := strconv.Atoi(strings.TrimPrefix(key, "tier"))
+-		if err != nil {
+-			continue
+-		}
+-		tagged := build.Default
+-		tagged.BuildTags = []string{tierName(number)}
+-		if slices.ContainsFunc(dirs, func(dir string) bool { return tagAddsFile(tagged, dir) }) {
+-			numbers = append(numbers, number)
+-		}
+-	}
+-	slices.Sort(numbers)
+-	return numbers
+-}
+-
+-// tagAddsFile reports whether dir directly holds a `.go` file that matches the build tags of tagged.
+-// Only a file that a build without tags leaves out counts.
+-func tagAddsFile(tagged build.Context, dir string) bool {
+-	entries, err := os.ReadDir(dir)
+-	if err != nil {
+-		return false
+-	}
+-	plain := build.Default
+-	for _, entry := range entries {
+-		name := entry.Name()
+-		if entry.IsDir() || !strings.HasSuffix(name, ".go") {
+-			continue
+-		}
+-		withTag, err := tagged.MatchFile(dir, name)
+-		if err != nil || !withTag {
+-			continue
+-		}
+-		if withoutTag, err := plain.MatchFile(dir, name); err == nil && !withoutTag {
+-			return true
+-		}
+-	}
+-	return false
+-}
+-
+ // parentMergeBase returns the merge base of HEAD with the parent branch the pair's fabric origin record names.
+ // A worktree with no origin record or no parent branch, such as the prime on main, reports false.
+ func parentMergeBase(location *lymcwd.Location) (string, bool, error) {
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index 663c7587f..bae204c7b 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -982,10 +982,11 @@ func TestGateTest_CardScope(t *testing.T) {
+ 		})
+ 		scoped := []string{"./lib", "./consumer", "./user"}
+ 
++		// The change edits the consumer's tier1 test file, so tier1 runs over the consumer beside the listed tier0.
+ 		f.wantArgs(t, f.gate(t, f.pair, nil, "--card", "1"),
+-			scoped, []string{"."},
++			scoped, []string{"."}, []string{"./consumer"},
+ 			append([]string{"vet", "-tags", "tier1"}, scoped...), []string{"vet", "-tags", "tier1", "."},
+-			scopesGuardInvocation, []string{"./consumer", "-run", "^(TestConsumerGuard)$"})
++			scopesGuardInvocation)
+ 		f.wantArgs(t, f.gate(t, f.pair, nil, "--card", "1", "--tier", "1"), scoped, []string{"."}, scopesGuardInvocation)
+ 	})
+ 
+@@ -1046,17 +1047,22 @@ func TestGateTest_CardScope(t *testing.T) {
+ 		f.wantArgs(t, f.gate(t, f.prime, nil, "--card", "1"), []string{"./watched"}, scopesGuardInvocation)
+ 	})
+ 
+-	f.step(t, "--card vets a card's packages per module under the tag of a tier that adds a file to one, between the listed tier and the guard step, and under --gate card too", func(t *testing.T) {
++	f.step(t, "--card runs tier1 over a card's package whose tier1 test file the change edits, then vets the card's packages per module under tier1's tag, before the guard step, and under --gate card too", func(t *testing.T) {
+ 		f.edit(t, "lib/use_test.go", fmt.Sprintf(scopesTier1File, "One"))
+ 		g := f.gate(t, f.pair, nil, "--card", "1")
+-		f.wantArgs(t, g, []string{"./lib", "./user"}, []string{"."}, []string{"vet", "-tags", "tier1", "./lib", "./user"}, []string{"vet", "-tags", "tier1", "."}, scopesGuardInvocation)
++		f.wantArgs(t, g, []string{"./lib", "./user"}, []string{"."}, []string{"./lib"}, []string{"vet", "-tags", "tier1", "./lib", "./user"}, []string{"vet", "-tags", "tier1", "."}, scopesGuardInvocation)
+ 		if line := vetSummary(t, g.stdout.String()); !strings.Contains(line, " exit 0 ") {
+ 			t.Errorf("vet summary line = %q; want exit 0", line)
+ 		}
+-		if want := "gate test: tier1, tier2, tier3, tier5, tier6, tier7" + notRunSuffix + "\n"; !strings.Contains(g.stdout.String(), want) {
+-			t.Errorf("stdout = %q; want the line %q, which names tier1 since its vet run does not run the tier", g.stdout.String(), want)
++		for _, want := range []string{
++			"gate test: the change edits test files in lib, so tier1 runs over those packages too\n",
++			"gate test: tier2, tier3, tier5, tier6, tier7" + notRunSuffix + "\n",
++		} {
++			if !strings.Contains(g.stdout.String(), want) {
++				t.Errorf("stdout = %q; want the line %q", g.stdout.String(), want)
++			}
+ 		}
+-		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "card", "--card", "1"), []string{"./lib"}, []string{"."}, []string{"vet", "-tags", "tier1", "./lib"}, []string{"vet", "-tags", "tier1", "."}, scopesGuardInvocation)
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "card", "--card", "1"), []string{"./lib"}, []string{"."}, []string{"./lib"}, []string{"vet", "-tags", "tier1", "./lib"}, []string{"vet", "-tags", "tier1", "."}, scopesGuardInvocation)
+ 		f.requireFree(t)
+ 	})
+ 
+@@ -1396,8 +1402,8 @@ func TestGateTest_GreenCarry(t *testing.T) {
+ 
+ 		second := f.real(t, "--card", "1")
+ 		// A --card call never prints the all scope form, so this call counts carried lines instead of using wantCarried.
+-		if got := second.tierArgs(t); second.exit != 0 || len(got) != 0 || strings.Count(second.stdout.String(), " carried ") != 3 {
+-			t.Errorf("second call = exit %d, tier invocations %q, stdout %q; want the listed tier, the vet run and the guard step carried", second.exit, got, second.stdout.String())
++		if got := second.tierArgs(t); second.exit != 0 || len(got) != 0 || strings.Count(second.stdout.String(), " carried ") != 4 {
++			t.Errorf("second call = exit %d, tier invocations %q, stdout %q; want the listed tier, the edited tier1, the vet run and the guard step carried", second.exit, got, second.stdout.String())
+ 		}
+ 		if line := vetSummary(t, second.stdout.String()); !strings.Contains(line, " carried ") {
+ 			t.Errorf("second call vet summary line = %q; want it marked carried", line)
+@@ -1591,8 +1597,8 @@ func TestGateTest_VetFailureNamesTheVetRun(t *testing.T) {
+ 		t.Errorf("stdout = %q; want no line naming the tiers a pass did not run, since the call failed", output)
+ 	}
+ 	_, logPath, _ := strings.Cut(vetSummary(t, output), " log ")
+-	if vet, _ := runRecordAt(t, logPath, 1); !slices.Equal(vet.TierList, []int{0}) {
+-		t.Errorf("vet run record tier list = %v; want [0], the listed tiers alone", vet.TierList)
++	if vet, _ := runRecordAt(t, logPath, 1); !slices.Equal(vet.TierList, []int{0, 1}) {
++		t.Errorf("vet run record tier list = %v; want [0 1], the listed tier0 and the tier1 the edited test file brings in, without the vet run", vet.TierList)
+ 	}
+ 	if guard, _ := guardRunRecordOf(t, output, 0); !guard.GuardStep {
+ 		t.Errorf("guard run record = %+v; want the guard step to have run after the failed vet", guard)
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index 4df8a8449..e3e4c2257 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -90,6 +90,7 @@ func tierName(number int) string {
+ // planTierRuns builds the run list of request over cfg and the scope sc without touching the disk.
+ // It lists the tiers ascending, with the tiers another listed tier covers dropped;
+ // each runs over its own share of the scope, which a diff scope derives per base.
++// The edited tier of sc.editedTiers follows them, over its own share.
+ // For a --card scope under the go scoper, it adds one vet run per tier of sc.tagTiers that no listed tier is or covers.
+ // It adds the guard step when --guards or the scope's form asks for it:
+ // one guard run per tier that sc.guards holds guard tests for, ascending.
+@@ -122,7 +123,7 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 	numbers := listedTiers(cfg, request)
+ 	tiers := make(map[int]gateslot.Tier, len(numbers))
+ 	coveredTiers := make(map[int]map[int]gateslot.Tier, len(numbers))
+-	for _, number := range numbers {
++	for _, number := range slices.Concat(numbers, sc.editedTiers) {
+ 		tier, err := cfg.Tier(number)
+ 		if err != nil {
+ 			return nil, fmt.Errorf("gate test: %w", err)
+@@ -143,10 +144,10 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 
+ 	kept := dropCovered(numbers, tiers, request)
+ 
+-	runs := make([]tierRun, 0, len(kept)+1)
++	runs := make([]tierRun, 0, len(kept)+len(sc.editedTiers)+1)
+ 	// wholeTiers are the kept tiers whose command ignores the scope's targets.
+ 	var wholeTiers []int
+-	for _, number := range kept {
++	for _, number := range slices.Concat(kept, sc.editedTiers) {
+ 		tier := tiers[number]
+ 		if len(request.args) > 0 && !strings.Contains(tier.Command, "{args}") {
+ 			return nil, configRefusal("words after \"--\" were given, but the command of %s holds no {args}", tierName(number))
+@@ -596,7 +597,7 @@ func trimpathLine(tier string, env []string) string {
+ 	return fmt.Sprintf("gate test: %s builds with GOFLAGS=%q, and -trimpath makes runtime.Caller report module-relative file paths; a test locates its repository from its working directory or go.mod, never from a runtime.Caller path alone", tier, goFlags)
+ }
+ 
+-// notRunTiers returns the tiers cfg declares that no listed run of plan is or covers, ascending.
++// notRunTiers returns the tiers cfg declares that no tier run of plan is or covers, ascending.
+ // A guard or vet run does not count, since it runs a tier's guard tests or compiles its files without running the tier.
+ func notRunTiers(cfg gateslot.Config, plan []tierRun) []int {
+ 	var numbers []int
+diff --git a/internal/gatecli/tiers_test.go b/internal/gatecli/tiers_test.go
+index ecf91cf9f..0b91c5616 100644
+--- a/internal/gatecli/tiers_test.go
++++ b/internal/gatecli/tiers_test.go
+@@ -102,6 +102,9 @@ func TestPlanTierRuns(t *testing.T) {
+ 	card.tagTiers = []int{0, 1, 3}
+ 	cardOfTier0And1 := card
+ 	cardOfTier0And1.tagTiers = []int{0, 1}
++	edited := cardOfTier0And1
++	edited.editedTiers = []int{1}
++	edited.tiers = map[int]tierScope{1: {modules: []moduleTargets{{dir: ".", targets: []string{"./a"}}}}}
+ 	dotnet := func(cfg *gateslot.Config) {
+ 		cfg.Scoper = "dotnet"
+ 		t1 := cfg.Tiers["tier1"]
+@@ -335,10 +338,11 @@ func TestPlanTierRuns(t *testing.T) {
+ 			want:    []string{"tier1 computed dir=. ./a ./b | dir=nested .", "tier1 guard dir=. guard"},
+ 		},
+ 		{
+-			name:   "a --card scope vets each tag tier no listed tier runs, after the listed tiers and before the guard group",
+-			mutate: withManualTier3,
+-			scope:  card,
+-			want:   []string{"tier0 card dir=. ./a ./b | dir=nested .", "tier1 vet dir=. ./a ./b | dir=nested .", "tier3 vet dir=. ./a ./b | dir=nested .", "tier1 guard dir=. guard"},
++			name:           "a --card scope vets each tag tier no listed tier runs, after the listed tiers and before the guard group",
++			mutate:         withManualTier3,
++			scope:          card,
++			want:           []string{"tier0 card dir=. ./a ./b | dir=nested .", "tier1 vet dir=. ./a ./b | dir=nested .", "tier3 vet dir=. ./a ./b | dir=nested .", "tier1 guard dir=. guard"},
++			wantOtherTiers: []int{1, 3},
+ 		},
+ 		{
+ 			name:    "a --card scope vets no tier a listed tier covers",
+@@ -346,6 +350,11 @@ func TestPlanTierRuns(t *testing.T) {
+ 			scope:   cardOfTier0And1,
+ 			want:    []string{"tier1 card dir=. ./a ./b | dir=nested .", "tier1 guard dir=. guard"},
+ 		},
++		{
++			name:  "a --card scope runs an edited tier over its share after the listed tiers and before the vet runs",
++			scope: edited,
++			want:  []string{"tier0 card dir=. ./a ./b | dir=nested .", "tier1 card dir=. ./a", "tier1 vet dir=. ./a ./b | dir=nested .", "tier1 guard dir=. guard"},
++		},
+ 		{
+ 			name:   "a --card scope under the none scoper plans no vet run",
+ 			mutate: func(cfg *gateslot.Config) { cfg.Scoper = "none" },
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index fc647f04a..71dcddd7b 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -10,7 +10,7 @@ The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier4`, and
+ | Tier | Needs | Costs |
+ |---|---|---|
+ | `tier0` | nothing: offline, no spawn | seconds, runs on every card gate |
+-| `tier1` | git, a built `lym`, subprocesses; no tmux server and no LLM, which `tmuxkit.Main` checks at the end of the package | tens of seconds, runs in the keys that list it |
++| `tier1` | git, a built `lym`, subprocesses; no tmux server and no LLM, which `tmuxkit.Main` checks at the end of the package | tens of seconds, runs in the keys that list it and at a card gate over the packages that hold tier1 tests and where the card edits a test file |
+ | `tier2` | a real tmux server, no LLM | slower, runs in the keys that list it and by hand |
+ | `tier3` | a real LLM session or a real desktop session | billed for an LLM, compiled by every gate and run by hand only |
+ | `tier4` | the network and a real GitHub repository, no LLM | run by Finalize over the packages a landing's change reaches, as `gate.tiers.tier4.diff_only` sets |
