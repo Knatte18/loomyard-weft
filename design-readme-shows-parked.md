@@ -2,8 +2,6 @@
 
 `readme-shows-parked` · Task · bug, board
 
-Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
-
 ## Seen (operator, 2026-12-05)
 
 Five python tasks carry `parked`, and `lym board list --text` shows it on each row, yet the board README rendered in Bolt shows nothing of it.
