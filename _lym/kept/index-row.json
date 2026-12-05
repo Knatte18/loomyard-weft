@@ -1,0 +1,17 @@
+{
+  "slug": "full-wake-flush",
+  "handle": "T3",
+  "title": "At full the dobby batches landings and lym settles into one report mail to the orch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8a1198f70f9cfbd5a8c89abc7eea0562ba83e74e",
+  "landing_time": "2026-12-05T12:34:32Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
