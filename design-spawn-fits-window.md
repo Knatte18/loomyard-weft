@@ -1,6 +1,6 @@
 # Spawn an agent only when its expected usage fits the account window before the limit
 
-`spawn-fits-window` · Task · feature, claude, shuttle
+`spawn-fits-window` · Task · feature, claude, shuttle · starting · Worktree-Create
 
 Depends on: [`orch-resume-skips-role-inject`](design-orch-resume-skips-role-inject.md)
 
