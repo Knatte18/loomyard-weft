@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:00:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:01:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## report-landed-older-slugs-slow
+
+- 12-05 15:01 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: released, status draft → none
+- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: profile none → light
+- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: handle E3 → T1, kind note → task, status none → draft
+- 12-05 14:39 board-write by ly:orch: changed E3 report-landed-older-slugs-slow: body, labels, title
+- 12-05 14:39 board-write by ly:orch: renamed report-landed-ex-ruling-d9ca91 to report-landed-older-slugs-slow
 
 ## beam-start-kills-own-orch
 
@@ -127,14 +136,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 10:17 board-write by ly:orch: changed T16 area-host-exits: depends_on, because Operator 2026-12-05: no more area code into lym before the Landlock trial binaries give a full overview.
 - 12-05 10:14 board-write by ly:orch: changed T16 area-host-exits: status none → draft, because Operator word in chat 2026-12-05: Landlock is new on Neve; test it in a closed area with a small binary before more area code goes into lym. Back to draft so it does not start when area-abi9-proof lands.
 - 12-05 10:06 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: releases after area-abi9-proof, which it depends on
-
-## T1 report-landed-older-slugs-slow
-
-- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: released, status draft → none
-- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: profile none → light
-- 12-05 14:39 board-write by ly:orch: changed T1 report-landed-older-slugs-slow: handle E3 → T1, kind note → task, status none → draft
-- 12-05 14:39 board-write by ly:orch: changed E3 report-landed-older-slugs-slow: body, labels, title
-- 12-05 14:39 board-write by ly:orch: renamed report-landed-ex-ruling-d9ca91 to report-landed-older-slugs-slow
 
 ## P1 python
 
