@@ -54,7 +54,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **areaengine.AreaFile is reached by no main and fails the dead-code guard** | [`areafile-dead-code`](design-areafile-dead-code.md) | darn · speed |  | 6 |  | 5m<br>4m | config |
+| T1 | **areaengine.AreaFile is reached by no main and fails the dead-code guard** | [`areafile-dead-code`](design-areafile-dead-code.md) | darn · speed |  | 6 |  | 5m<br>5m | config |
 | T5 | **Each session reads and writes only the folders its role needs** | [`area-session-folders`](design-area-session-folders.md) | darn · solid |  | 3 |  | 4h<br>1h | cwd, shuttle |
 
 ### Layer A (4)
