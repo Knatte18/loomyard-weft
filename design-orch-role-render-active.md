@@ -1,6 +1,6 @@
 # Render the orch role per worktree with only the sections its config has active
 
-`orch-role-render-active` · Task · enhancement, orch, config
+`orch-role-render-active` · Task · enhancement, orch, config · starting · Worktree-Create
 
 Depends on: [`triage-agent-dobby`](design-triage-agent-dobby.md)
 
