@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:29:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:32:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F3 area-session-folders
+
+- 12-05 19:32 board-write by ly:orch: changed F3 area-session-folders: body, triage_skip
+- 12-05 17:07 board-write by ly:orch: changed F3 area-session-folders: triage_skip, because triage line #6049: closed-area design notes stay notes
+- 12-05 16:46 board-write by ly:orch: created F3 area-session-folders (note)
 
 ## T3 readme-shows-parked
 
@@ -385,11 +391,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 17:07 board-write by ly:orch: changed F4 area-net-proxy-exit: triage_skip, because triage line #6049: closed-area design notes stay notes
 - 12-05 16:46 board-write by ly:orch: created F4 area-net-proxy-exit (note)
-
-## F3 area-session-folders
-
-- 12-05 17:07 board-write by ly:orch: changed F3 area-session-folders: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F3 area-session-folders (note)
 
 ## R2 septim-farm-trial
 

@@ -1608,3 +1608,4 @@
 {"time":"2026-12-05T19:29:47.021909084Z","id":"2d2dc483310194ce","machine":"neve","actor":"ly:orch","handle":"T3","slug":"readme-shows-parked","kind":"board-write","what":"created T3 readme-shows-parked (task)","why":""}
 {"time":"2026-12-05T19:29:48.746378846Z","id":"e0bf69499e1b66c3","machine":"neve","actor":"ly:orch","handle":"T3","slug":"readme-shows-parked","kind":"board-write","what":"changed T3 readme-shows-parked: depends_on","why":""}
 {"time":"2026-12-05T19:29:50.369584669Z","id":"ddce5746cc7accc8","machine":"neve","actor":"ly:orch","handle":"T3","slug":"readme-shows-parked","kind":"board-write","what":"changed T3 readme-shows-parked: released, status draft → none","why":""}
+{"time":"2026-12-05T19:32:57.742027209Z","id":"64427e5ce3b6dd46","machine":"neve","actor":"ly:orch","handle":"F3","slug":"area-session-folders","kind":"board-write","what":"changed F3 area-session-folders: body, triage_skip","why":""}
