@@ -1,0 +1,34 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Review escalated with cause decision on F2, F7, F8 and F14, with the scope closed and the round below the hard cap (the continue verb took it).\nThe decision record holds only the board entry, whose operator decision is one switch per hub, area.enabled, off by default now, and whose idea reads it from the hub's config, shown and set by lym config like any hub key.\nF2 (BLOCKING) is a consequence the entry asks for: PATTERN-config-layers' Local files bullet says no hub layer holds an area setting, while the entry puts area.enabled in the hub's config. Option (b) would depart from the entry, so F2 is ruled in scope as option (a) for the next round's fixer.\nF7, F8 and F14 are accepted as the diff stands, which leaves them no fixer work and keeps the task inside the entry's goal.\nF1 and F3, the other BLOCKING findings, are closed by the verifier, and the round's live gate is not red.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue area-enabled-switch --in-scope F2 --why \"Arbiter rulings at round 1 (cause decision): F2 in scope, option (a) ... F7, F8 and F14 accepted, option (a) ...\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/area-enabled-switch/_lym/shed/area-enabled-switch/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/area-enabled-switch/_lym/shed/area-enabled-switch/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step area-enabled-switch --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "In scope, option (a): rewrite the `Local files` bullet at pattern/PATTERN-config-layers.md:66-67 so that it keeps the area file outside every layer, read only by internal/areaengine from outside the area, and says the hub-wide `area.enabled` switch is the one hub-layer area setting, which internal/areaengine reads with no symbolic link followed. Land that text in this diff, since the board entry asks for the switch in the hub's config."
+    },
+    {
+      "finding": "F7",
+      "call": "Accepted, option (a): with the switch on, the hub's tmux server boots only through the supervisor inside its area. From a host shell, lym beam start keeps refusing and names lym area start and lym reed attach. That meets the entry's \"boots inside its area through the supervisor\".",
+      "follow_up": "A later task may make lym beam start from a host shell start the area as lym area start does, for a hub whose switch is on."
+    },
+    {
+      "finding": "F8",
+      "call": "Accepted, option (a), under the operator decision \"off by default now\": a hub with an area file runs with no area after its next start until its switch is on, and lym area start refuses until then and names the switch.",
+      "follow_up": "The operator turns area.enabled on, with lym config area --set enabled=true, for each hub that already has an area file and should keep it."
+    },
+    {
+      "finding": "F14",
+      "call": "Accepted, option (a): the guard keeps host-shell lym writes out of an area hub's tree, which agents write. The area stays off-switchable by removing the area file from a host shell, or by a write from a pane of the hub's server, as the change description records."
+    }
+  ]
+}
