@@ -45,10 +45,12 @@ Each now goes through a fixed verb of the area's supervisor that takes no comman
   So it records the window but does not move it until that default changes.
   No window-watch process exists in the placement flow, so the only run-process record is the placement child's own.
 - Inside an area, `lym reed window` also refuses a worktree whose hub key is not the area's.
+- A commit on `deploy_branch` is any commit the area's token could push, so the on-branch check proves only that the commit reached the branch.
+  The operator's confirmation after seeing the commits and diff stat is what gates the deploy; nothing deploys without the operator's command.
 - An area process with a write grant on an area account directory can swap its settings link or remove its plugins link, but reaches no link target.
   Those directories belong to the area, so the swap stays inside it, and no guard is built against it.
-- The acceptance checks that need a live Konsole and KDE session are not automated: the title stripping of `;` and `=`, the refusal of a nested worktree, and placement without the hub's desktop script.
-  The name and title rules are pinned by `TestHostExitInputs`, and the refusal of `x/wt` is checked from a pane in `TestArea`.
+- Issue #356 (the Landlock allow list for per-account Claude config directories) stays open:
+  this change only settles the link-swap question above and builds no allow list, so it carries no `Closes` line.
 
 ## Tests
 
@@ -59,6 +61,15 @@ Each now goes through a fixed verb of the area's supervisor that takes no comman
     The area file's repository is mapped by `insteadOf` to a local bare repository, and the prime's origin points at another.
 - `reedcli.TestAttachHostForm_RefusesBeforeReadingAnythingUnderTheHub`: a wrong hub key, a symlinked worktree, an unclean hub path and a partial flag set all refuse, and the linked tmux script never runs.
 - `battenshed` Land rows: inside an area the pending deploy is recorded, `RunDeploy` never runs and the notice names `lym area deploy`; a failed record is Stuck.
+
+## To check by hand
+
+- Landlock ABI 9 has never run on either machine, and tests that need it skip on a lower kernel, naming the missing ABI.
+- The checks that need a live Konsole and KDE session are not automated:
+  the title stripping of `;` and `=` in the window's Konsole and placement-child arguments,
+  the refusal of a worktree that is no direct child of the hub root,
+  and placement that never runs a script the hub's desktop config names and writes nothing under the hub root.
+  The name and title rules are pinned by `TestHostExitInputs`, and the refusal of `x/wt` is checked from a pane in `TestArea`.
 
 ## Merge danger
 
