@@ -1420,3 +1420,4 @@
 {"time":"2026-12-05T16:51:03.230493911Z","id":"103f72c6b9bd48a0","machine":"neve","actor":"ly:orch","handle":"T2","slug":"farmserve-update-grant-flake","kind":"board-write","what":"changed T2 farmserve-update-grant-flake: released, status draft → none","why":""}
 {"time":"2026-12-05T16:51:05.244515184Z","id":"efa2534017598cd1","machine":"neve","actor":"ly:orch","handle":"T3","slug":"configcli-board-set-flake","kind":"board-write","what":"changed T3 configcli-board-set-flake: released, status draft → none","why":""}
 {"time":"2026-12-05T16:51:07.413903651Z","id":"234e64f5ab9634fd","machine":"neve","actor":"ly:orch","handle":"T11","slug":"spawn-fits-window","kind":"board-write","what":"changed T11 spawn-fits-window: released, status draft → none","why":""}
+{"time":"2026-12-05T16:53:12.932919468Z","id":"73fb79f0eecc3c4d","machine":"neve","actor":"ly:orch","kind":"slack-post","what":"Prompt for an agent on septim (paste as is):","why":""}
