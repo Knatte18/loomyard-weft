@@ -1,6 +1,6 @@
 # Spawn an agent only when its expected usage fits the account window before the limit
 
-`spawn-fits-window` · Task · feature, claude, shuttle · landing · Finalize
+`spawn-fits-window` · Task · feature, claude, shuttle · running · Friction-Reflect
 
 ## Seen (operator, 2026-12-05)
 
