@@ -1,11 +1,11 @@
 {
   "current_producer": "Friction-Reflect",
-  "state": "running",
+  "state": "done",
   "error": "",
   "pause_requested": false,
   "activity": {
     "now": "Friction-Reflect",
-    "last": "Finalize → done",
+    "last": "Friction-Reflect → done",
     "wait": ""
   },
   "history": [
@@ -297,6 +297,13 @@
       "output": "",
       "at": "2026-12-05T17:30:47Z",
       "started_at": "2026-12-05T17:04:50Z"
+    },
+    {
+      "producer": "Friction-Reflect",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-05T17:30:48Z",
+      "started_at": "2026-12-05T17:30:48Z"
     }
   ],
   "product": {
