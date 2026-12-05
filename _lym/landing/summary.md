@@ -1,44 +1,42 @@
-# Farm run homes hold .NET's shared-memory folder; dotnet errors fail
+# farmserve: create dotnet's shared-memory dir; skip only a missing dotnet
 
-A farm run of tier1 skipped `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks`.
-Its `dotnet nuget locals` probe exited 1 while it created NuGet's `NuGet-Migrations` mutex:
-`mkdirat` of `$HOME/.dotnet/corefx/Runtime/SharedMemory/.dotnet/shm/session0` returned `ENOENT`.
-The probe treated every dotnet error as a missing SDK and skipped the test, so the run reported no failure.
+On the farm, `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` skipped when `dotnet` ran and failed, so the run reported no failure.
+`dotnet nuget locals` exited 1 with `ENOENT` from `mkdirat` on the runtime's shared-memory directory under the run's home.
+The likely cause is a race: two runtimes that start at once in a fresh home both try to create that directory,
+and one's cleanup of a failed create can remove the directory the other has opened.
+The race is the diagnosis the new doc comments state; no measurement confirms it.
 
-## Cause
+## What changes
 
-A .NET runtime on Linux keeps a user-scoped named mutex's files under `XDG_RUNTIME_DIR`.
-When that variable is unset, it uses `$HOME/.dotnet/corefx/Runtime/SharedMemory/.dotnet/shm` instead.
-A farm run unsets `XDG_RUNTIME_DIR`, and its home starts empty, so each `dotnet` process creates the `shm` directory itself.
-In the runtime's code, `shm` is created before the creation lock is taken.
-When a create fails after the directory is made, its cleanup removes the directory, even if another process has already opened it.
-That other process's `mkdirat` of `session0` then fails with `ENOENT`.
-In the failing run, the gate package's three .NET tests started `dotnet` at the same moment in one fresh home, and one lost.
-
-## Changes
-
-- The farm's toolchain kinds (`serverToolchain` in `internal/farmserve/language.go`) now also name the directories their program needs in a run's home.
-  The .NET SDK kind names the runtime's shared-memory directory; the Go kind names none.
-- A new or emptied run directory creates those directories for every served language, mode 0700, before the run's commands start.
-  Every language's directories go into every run's home, because a run of one language may start another language's program.
-  The failing tier was a Go run that started `dotnet`.
-- `requireDotnetTestPackages` in the gate package's .NET fixture tests now skips only when `dotnet` is missing from PATH, and its callers check that.
-  A `dotnet --version` that fails, a failed `nuget locals` and a failed restore of the test packages now fail the test.
-  The doc comments of the tests that use it now say the same.
+- A run's home now holds `.dotnet/corefx/Runtime/SharedMemory/.dotnet/shm`, mode 0700, from the moment the run directory is made or emptied.
+  The runtime then finds the directory and does not create it.
+- `serverToolchain` gains `homeDirs()`: the directories, by slash path under a run's home, that the kind's program needs before it starts.
+  The .NET toolchain returns the shared-memory directory and the Go toolchain returns none.
+- `makeWorkDirs` creates the directories of every served language, whatever the run's own language, since a run of one language may start another's program.
+- Two helpers no longer skip when `dotnet` runs and errors, and fail the test instead:
+  - `dotnetTargetFramework` in `cmd/lym` fails on a `dotnet --version` error.
+  - `requireDotnetTestPackages` in `internal/gatecli` fails on an error from `dotnet --version`, `dotnet nuget locals` or the probe restore.
+  
+  Their doc comments say so, and so does the doc comment of `TestGateRedFirst_Dotnet`, whose code the change leaves as it was.
 
 ## Design decisions
 
-- The directory is created ahead of the runtime instead of setting `XDG_RUNTIME_DIR` for a run.
-  The farm unsets `XDG_RUNTIME_DIR` on purpose, because it is one of the variables that reach a user session bus, which no farm run gets.
-- The path is the runtime's own layout, kept as one constant in `internal/farmserve/dotnet.go` with a note that a newer runtime may move it.
-- A machine with a `dotnet` host but no SDK, or without the test packages, now fails the .NET fixture tests instead of skipping them.
-  That follows the rule that a skip covers only a missing program.
+- The directory is created in the farm's code, not set through an environment variable such as `XDG_RUNTIME_DIR`.
+  The path is the runtime's own layout, so a newer runtime may move it. `dotnetSharedMemoryDir` says so beside its value.
+- The fix is in every run's home rather than the .NET runs' alone, for the reason above.
 
 ## Tests
 
-`TestRunDirectory_HomeHoldsTheDotnetSharedMemoryDirectory` in `internal/farmserve/ramroot_test.go` checks that a new run directory's home holds the shared-memory directory with mode 0700.
-It checks the same for an emptied run directory whose home had lost it.
-It fails on the code before this change.
+- `TestRunDirectory_HomeHoldsTheDotnetSharedMemoryDirectory` covers a new run and an emptied run: the directory is present with mode 0700.
+- `checkCleanedUp` in the farm's run-session integration test now expects the home to hold exactly the toolchains' directories and no file.
+
+## To check by hand
+
+- The farm run was not repeated, and no measurement shows the fix removes the failure.
+  Run `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` on the farm to confirm it no longer skips.
+- `dotnetTargetFramework` in `cmd/lym/csharpfixtures_integration_test.go`:
+  an earlier version skipped when `dotnet --version` errored.
+  It now fails the test; check that no other path in that file or in `TestGateRedFirst_Dotnet` still skips on a `dotnet` that runs and errors.
 
 ## Merge danger
 
