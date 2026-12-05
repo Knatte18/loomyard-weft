@@ -80,7 +80,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **lym beam start from a host shell boots an area hub through the supervisor** | [`beam-start-boots-area`](design-beam-start-boots-area.md) | T12 |  | 6m<br>6m | reed, config |
+| F1 |  | **lym beam start from a host shell boots an area hub through the supervisor** | [`beam-start-boots-area`](design-beam-start-boots-area.md) | T12 |  | 7m<br>6m | reed, config |
 
 ## [P0 Root: entries under no project](project-root.md) (19)
 
