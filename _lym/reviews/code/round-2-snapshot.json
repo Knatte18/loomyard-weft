@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "99406f1853593417804789614d53479c9027fc4f",
+  "added_decisions": [
+    {
+      "title": "Remove arras whole, with every path reached only through it",
+      "digest": "425eed624938e98b5bbd336b9f8588776d5bcf5eb0f0b71bf16cb45b5c6faa84"
+    }
+  ]
+}
