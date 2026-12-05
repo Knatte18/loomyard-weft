@@ -1,88 +1,71 @@
-# Gate go.mod reads and the comment lint on the hub's language row
+# Read the language row where code runs on any hub's worktree
 
-The literal scan in `internal/langtable/literalscan_enforcement_test.go` exempted six places as "lym's own Go tooling".
-Four of them run on any hub's worktree, so a python or .NET hub hit a Go assumption the scan let through.
-They now read the hub's language row, and their exemptions go.
+Code that runs on any hub's worktree no longer assumes `go.mod` or `.go` files.
+The literal scan's exemption for "lym's own Go tooling" now covers only code that runs on lym's own repository.
 
 ## What changes
 
-**Module path reads.**
-Four copies of the go.mod module-path read become one, `impactset.ModulePath`.
-`impactset.HubModulePath(row, dir)` reads it only when the row's scope kind is `go-packages`, and reads no file otherwise.
-These callers read through `HubModulePath`:
+Each place the scan exempted as "lym's own Go tooling" was checked for where it runs.
+Five of them run on any hub's worktree, so they now read the hub's language row and lose their exemption:
 
-- the webster verify gate's card hint (`websterengine.NewVerifyGate`), and the weaver verify's card hint (`weaverengine` `cardHint`).
-  Both read the hub's row from the geometry's existing `GateConfig` reader.
-- the landing's failure trace.
-  `failuretrace.NewTracer` takes the gate config reader, and the landing wiring hands it the webster geometry's.
-  A gate config that does not read is now an error of the trace.
-- the gate's failure report (`gatecli.tierFailedRun`), which takes the call's row.
+- The comment lint (`internal/commentlint`) takes the extensions of the source files to read.
+  It scans their text as Go source, so only a hub whose row takes Go's gate extras hands it any.
+  A hub on any other row lints no file.
+  `Lint` and `LintCommitRange` gain an `extensions` parameter.
+  The new `Config.CommentLintExtensions` in `internal/gateslot` returns the row's source extensions for a Go-extras row and none otherwise.
+- The verify gate (`internal/loomshed`) reads those extensions at each lint, through a new `shedrecipe.Env.CommentLintExtensions`.
+  `NewVerifyGate` takes the reader, and a nil reader lints no comments.
+- `lym loom lint-comments` and a `--gate` key's `comments` lint read the same extensions.
+  A clean answer that read no file says so: the command's envelope carries a `linted` field, and the gate prints a line.
+  A hub with no gate config reads none.
+  An unreadable gate config is an error.
+- The module path read for the card hint (`internal/weaverengine/verify.go`) and the verify gate's failure hint (`internal/websterengine/verifygate.go`)
+  goes through `impactset.HubModulePath`.
+  It reads `go.mod` only when the row narrows its gate to Go packages.
+  Both files' own `readModulePath` copies, which read `go.mod` unconditionally, are gone.
+- The failure trace (`internal/failuretrace`) does the same.
+  `NewTracer` takes the gate config source and no longer reads `go.mod` unconditionally.
+- `tierFailedRun` in `internal/gatecli` takes the hub's row and reads the module path through `HubModulePath`.
 
-`modulePathOf` leaves `internal/gatecli/tierrun.go`.
-Its Go-only callers call `impactset.ModulePath` directly.
-These are the go-overlay module read in `gomodule.go`, the budget re-run's package narrowing, and the empty-tier check.
-No other go.mod read is left in `tierrun.go`.
+`internal/impactset` gains `ModulePath`, which reads a directory's `go.mod`, and `HubModulePath`, which gates that read on the row.
+`modulePathOf` in `internal/gatecli/tierrun.go` is removed.
+Its remaining callers sit on the Go tier path and call `impactset.ModulePath` directly.
 
-**Comment lint.**
-`commentlint.Lint` and `LintCommitRange` take the extensions of the files they read, in place of a hard-coded `.go`.
-They still scan each file as Go source.
-`gateslot.Config.CommentLintExtensions` returns the row's source extensions when the row takes Go's gate extras, and none otherwise.
-The comment lint joins the list of steps the `go` extras kind adds.
-Every caller hands over that list:
+The scan's `internal/impactset/` exemption now also covers the `go.mod` reads of the go kinds.
+`docs/languages.md`, `docs/overview.md`, `internal/gateslot/template.yaml` and `pattern/PATTERN-language-table.md` state the narrower exemption and the comment lint's reach.
 
-- the verify gate, through a new `shedrecipe.Env.CommentLintExtensions` reader, read at each lint;
-- the gate's `comments` lint step;
-- `lym loom lint-comments`.
+## Exemptions that stay
 
-A hub with no gate config names no language, so its comment lint reads nothing.
+- `internal/testcover/` stays.
+  Its only caller is `cmd/testtiming`, which measures lym's own per-test coverage and runs only on lym's own repository.
+  Its `Why` now says so.
+- `internal/impactset/` stays, as the package that implements the go-packages scope kind and holds the go kinds' `go.mod` reads.
+- The scope kinds' packages and `internal/testkit/` stay unchanged.
 
-## Which exemptions stay and why
-
-| Exemption | Outcome |
-|---|---|
-| `internal/commentlint/` | Removed: the lint runs in every hub's verify gate and now takes its extensions from the row. |
-| `internal/failuretrace/` | Removed: the landing's trace runs on every hub and reads go.mod only for a go-packages row. |
-| `internal/weaverengine/verify.go` | Removed: the plan-level verify runs on every hub. |
-| `internal/websterengine/verifygate.go` | Removed: the webster verify gate runs on every hub. |
-| `internal/gatecli/tierrun.go#modulePathOf` | Removed: the function is gone, and its read lives in `internal/impactset/`. |
-| `internal/testcover/` | Stays. It serves only `cmd/testtiming`, which times lym's own Go suite and never runs on a hub. Its `Why` now says so. |
-
-`internal/impactset/`'s `Why` now names the go.mod read too.
-PATTERN-language-table and `docs/languages.md` now say that the Go tooling exemption covers only tooling that runs on lym's own repository.
-
-## Go-kind exemptions reached outside their kind
-
-The go-kind exemptions for scope, red-first and gate extras were checked for paths that reach them on another kind.
-`gatecli/redfirst.go`, `gomodule.go`, `cardtiers.go` and `only.go` are reached only under their kind.
-So are `planparser/nestedmodules.go` and `verifypackage.go`, and `planglyph/callercoverage.go`, `typesload.go` and `deleteorder.go`.
-Four sites are reached without their kind chosen, and they keep their exemptions in this change:
-
-- `planparser.CheckExportName`, through the parts check, which judges a `.go` unit under the absent plan language;
-- `unitDir` in `planparser/targetdirs.go`, through `CardTargetDirs` from the batcher;
-- `classifyAmbiguity` in `planglyph/buildenv.go`, which runs ahead of the plan-kind check and falls back safely on non-Go files;
-- `impactset.HoldsTierTest` and `TestsUseLymBinary`, reached through tier-command config rather than the go-packages kind.
-
-They are recorded as follow-up note `go-kind-literal-reach`.
+The rest of `internal/gatecli/tierrun.go` holds no other `go.mod` read.
+The remaining `go.mod` reads there (`runModules`, `narrowToPackages`, `goModuleOf`) are reached only by the Go-packages scope and the Go-only tier paths,
+so a python or C# hub never reaches them.
 
 ## Design decisions
 
-- `HubModulePath` checks the scope kind inside `internal/impactset`, the package that implements `go-packages`.
-  So the four callers ask one function rather than branching on a kind each.
-- The comment lint belongs to the `go` gate extras kind rather than a new kind.
-  It scans comments as Go source, so it can read only Go files.
-- `gateTierTags` moves from `internal/loomcli/wiring.go` to `roundgate.go`, beside the new extension source.
-  That keeps the ratcheted wiring file shrinking.
-  The ratchet entries for `wiring.go` and `tierrun.go` drop to their new counts.
+- The comment lint scans `//` comments, so it is tied to Go's gate extras rather than to a new row field.
+  A python row's comments are not read until a lint for them exists.
+- `HubModulePath` returns `""` for a non-Go row rather than an error, so callers that map import paths to directories degrade to "no module" as they did with no `go.mod`.
+- Where a gate config cannot be read, the card hint and the verify gate's module path fall back to `""`, which only loses the hint.
+  The trace and the comment lint report the error instead.
 
-## Tests
+## To check by hand
 
-- `impactset` `TestHubModulePath`: the module path is read for the go row, and not for dotnet or python.
-- `TestTierFailedRun`: a new row shows that a dotnet run reads no go.mod.
-- `TestLint_OverARepository`: a new step shows that a file whose extension the lint is not handed is never read.
-- The existing comment lint, verify gate, failure trace and failure report tests are updated to the new signatures.
-- webster's `TestReadModulePath` is replaced by the `impactset` table.
+- The `lym loom lint-comments` envelope on a hub with no gate config answers clean with a `linted` note.
+  A reviewer may prefer an error there.
+- A `--gate` key that lists `comments` on a non-Go row prints a "read no file" line, and its comments step reports no finding.
+  Whether that should fail instead is open.
+- The Go kinds' sites (scope, red-first, plan and gate extras) are reached only when that kind is chosen.
+  No test pins that a python or C# hub never reaches the go kinds' `go.mod` reads.
 
 ## Merge danger
+
+The change reinterprets no stored config and deletes no data, so a revert undoes it.
 
 **Door:** two-way
 **Blast radius:** gate
