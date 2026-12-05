@@ -18,10 +18,12 @@ Sources:
 | `CLAUDE.local.md` | lym | `lym-batching` | Batch your calls |
 | `CLAUDE.local.md` | lym | `lym-plan-edits-before-gate` | Make every round of edits in this order |
 | `CLAUDE.local.md` | lym | `lym-shell-directory` | Keep the shell where it started |
+| `CLAUDE.local.md` | lym | `lym-notebooks` | Edit a Jupyter notebook only when your task names it |
 | `CLAUDE.local.md` | **repo** | `nicknames` | Nicknames |
 | `AGENTS.override.md` | lym | `lym-batching` | Batch your calls |
 | `AGENTS.override.md` | lym | `lym-plan-edits-before-gate` | Make every round of edits in this order |
 | `AGENTS.override.md` | lym | `lym-shell-directory` | Keep the shell where it started |
+| `AGENTS.override.md` | lym | `lym-notebooks` | Edit a Jupyter notebook only when your task names it |
 | `.claude/settings.local.json` | lym | `lym-no-attribution` | `attribution` |
 | `.claude/settings.local.json` | lym | `lym-plugins` | `enabledPlugins`, `extraKnownMarketplaces` |
 | `.claude/settings.local.json` | lym | `lym-tool-deny` | `permissions` |
@@ -114,6 +116,19 @@ Rendered at every worktree's anchor.
 
 </details>
 
+<details>
+<summary><code>lym-notebooks</code> — Edit a Jupyter notebook only when your task names it</summary>
+
+```markdown
+## Edit a Jupyter notebook only when your task names it
+
+- Change a Jupyter notebook (`.ipynb`) only when your task names that notebook for editing; leave every other notebook as it is, even one you read, and above all one someone else owns.
+- Read a notebook's code and markdown cells, never its outputs: its figures, printed results and execution counts are no part of the change.
+- Before you commit a notebook you changed, clear its outputs and execution counts with `lym loom strip-notebooks --base <the merge base of HEAD with the parent tip>`, which clears only the notebooks the change touches; the verify gate refuses a changed notebook that still holds them.
+```
+
+</details>
+
 ## `AGENTS.override.md`
 
 Rendered at every worktree's anchor.
@@ -175,6 +190,19 @@ Rendered at every worktree's anchor.
 
 - The shell keeps the directory a `cd` moves it to for every later command, so a `lym` verb run after the `cd` may be refused, far from the `cd` that caused it.
 - Reach another directory through an absolute path, `git -C <dir>` or `env -C <dir>` instead of `cd`.
+```
+
+</details>
+
+<details>
+<summary><code>lym-notebooks</code> — Edit a Jupyter notebook only when your task names it</summary>
+
+```markdown
+## Edit a Jupyter notebook only when your task names it
+
+- Change a Jupyter notebook (`.ipynb`) only when your task names that notebook for editing; leave every other notebook as it is, even one you read, and above all one someone else owns.
+- Read a notebook's code and markdown cells, never its outputs: its figures, printed results and execution counts are no part of the change.
+- Before you commit a notebook you changed, clear its outputs and execution counts with `lym loom strip-notebooks --base <the merge base of HEAD with the parent tip>`, which clears only the notebooks the change touches; the verify gate refuses a changed notebook that still holds them.
 ```
 
 </details>
