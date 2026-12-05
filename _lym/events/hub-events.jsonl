@@ -798,3 +798,4 @@
 {"time":"2026-12-04T13:20:06.756955843Z","id":"9719dcd2caa14c89","machine":"neve","actor":"operator","handle":"T3","slug":"autonomy-table","kind":"board-write","what":"removed T3 autonomy-table","why":""}
 {"time":"2026-12-04T13:20:08.176988076Z","id":"cf824881bf249288","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-table","kind":"landing","what":"autonomy-table: landed as 8564908b9583","why":""}
 {"time":"2026-12-05T10:05:57.677695638Z","id":"f8d1d4b892cc00fc","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #394","why":""}
+{"time":"2026-12-05T10:06:14.617003014Z","id":"79158ab3191c561f","machine":"neve","actor":"ly:orch","handle":"T11","slug":"area-abi9-proof","kind":"board-write","what":"changed T11 area-abi9-proof: released, status draft → none","why":"Neve now runs 7.3.0-1007-oem with Landlock ABI 11 (operator upgraded 2026-12-05); the kernel wait is over"}
