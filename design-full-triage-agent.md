@@ -2,6 +2,8 @@
 
 `full-triage-agent` · Note · feature, dobby, board, orch
 
+Depends on: [`full-autonomy-real-rules`](design-full-autonomy-real-rules.md)
+
 ## What was seen
 
 The Discussion of `full-autonomy-real-rules` drafted D9: a cold agent the dobby starts at `full` to turn a batch of notes into darn tasks, with a board guard, a `triage-agent` row in the settlement table and glossary lines.

@@ -341,7 +341,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05: \"full auto is not full auto today\")\n\nThe event record for 2026-12-03 to 2026-12-05 shows most stops at `full` are review rounds at Code-Bouncer.\nThe arbiter settles some rounds and resumes the run itself, as for `gocache-trim-auto` and `card-gate-tier0-only` on 2026-12-05.\nFor others it rules the round and then hands the stop on, and the orch must still run `circling accept` or `continue` and `lym loom resume`.\nUntil the hand-on, the circling verbs refuse the orch, so the run waits on two sessions in turn.\n`lym report digest --since 48h` lists ten such hand-backs, among them `fabric-slug-and-broad-tests`, `gatecli-farm-shared-toolchain` (twice), `finalize-tiers-off-farm` and `area-abi9-proof`.\nThe other stops are a blocked writer row (`farm-dotnet-warm-tree`, Darn-Write, class unnamed) and a landing halt at Finalize (`landing-lock-rerun-waste`).\nThe settlement table in `.lym/orch/role-autonomy.md` also leaves rows to the operator at `full`, or holds them:\nan accept over an open BLOCKING finding or a red gate, a cancel, a project or profile `wide`, a queue move and a hub-wide config key.\n\n## Idea\n\nConcrete rules for `full`, to be settled with the operator in this note's Discussion:\n\n0. The orch never asks the operator about a call the table gives it at `full`, such as moving a note out of a project to release it alone.\n   It takes the call and reports it afterwards. On 2026-12-05 the orch asked about `landlock-trial-binaries` instead; the operator called that the weakness of `full`.\n\n1. The arbiter takes every round it rules at `full`, as it already does for some: it runs the circling verb and the resume itself.\n   It hands the stop on only when the table holds it or it finds no ruling; first find from the verdicts what made it hand on the others.\n2. At a review's hard cap with an open BLOCKING finding, `full` raises the cap by one round once, then makes the stop a severe halt, instead of holding it at once.\n3. A writer row blocked with class unnamed gets one fresh-agent retry from lym before it reaches the orch.\n4. A landing halt at Finalize is retried by lym once the parent lock frees, before it reaches the orch.\n5. At `full`, a run whose entry landed work has overtaken is held and reported, as today; every other operator-only row stays the operator's.\n6. A stop the orch takes longer than `beam.halt_chase_min` to settle is measured in `lym report convergence`, so the operator sees where `full` still stops.\n",
-      "status": "halted · Discussion-Bouncer",
+      "status": "running · Discussion-Burler-Review",
       "created": "2026-12-05T10:38:40Z",
       "revised": "2026-12-05T10:46:07Z",
       "released": "2026-12-05T10:46:08Z"
@@ -364,6 +364,7 @@
       "isolated": false,
       "brief": "",
       "body": "Two farm findings from 2026-12-05, bundled because both change the farm's gate and server code.\n\n## A budget finding stands when its farm re-run cannot get a lease\n\n### Seen (gocache-trim-auto, Finalize)\n\nThe landing gate's tier2 ran on septim, and two packages took over their time budget there: `cmd/lym` (72.1 s over 60) and `internal/battencli` (84.7 s).\nTheir re-runs judged no time because the farm lease was refused: \"the farm listener is draining: the lym binary was replaced\".\nThe gate then let the first times stand and halted the landing, though no re-run had measured them.\nThe orch had to resume the run by hand.\nLog: `_bolt/.lym/gate/runs/20261205T103948Z-tier2-383076.log`.\n\n### Idea\n\nWhen a budget re-run cannot get a farm lease, run it on the local host or wait for the listener to come back.\nNever let an unconfirmed farm time stand as a budget finding.\nAdd a test where the lease is refused during a re-run and the gate does not report a budget finding.\n\n## A farm.slots change does not reach the running farm server\n\n### Seen\n\nThe orch raised `gate.farm.slots` to 3 for septim in the machine layer.\nA running farm server keeps the slot count it started with:\n`lym gate farm start` starts nothing while a farm is connected, and a later start only joins the running server's pairings.\nThe server drains only for a start of another handshake version or an update put in place (`internal/farmserve/handoff.go`).\nThe new count took effect only after the operator restarted WSL on septim.\n\n### Idea\n\nLet a start whose `gate.farm.slots` differs from the running server's count make the server drain once its active runs end, so the next start offers the new count.\nOr apply the count live over the pairing.\nAdd a test: change the count while a server runs, and the next run sees the new slot count.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-05T10:40:40Z",
       "revised": "2026-12-05T11:06:35Z",
       "released": "2026-12-05T11:06:35Z",
@@ -382,12 +383,14 @@
         "orch"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "full-autonomy-real-rules"
+      ],
       "isolated": false,
       "brief": "Under full autonomy, the dobby starts a cold one-shot agent with a fitted model, such as Sonnet for bug notes, to bundle a triage batch into darn tasks, instead of waking the orch.",
       "body": "## What was seen\n\nThe Discussion of `full-autonomy-real-rules` drafted D9: a cold agent the dobby starts at `full` to turn a batch of notes into darn tasks, with a board guard, a `triage-agent` row in the settlement table and glossary lines.\nThat task was ruled to keep only D9's seating table, since its entry is about stops at `full`.\n\n## Idea\n\nThe operator asked (creel #5825) that cold one-shot agents with a fitted model may replace waking the orch for events such as bug triage.\nBuild that agent: the dobby starts it on a `[dobby triage]` batch at `full`, it bundles and releases darn tasks by the board policy's rules, and a board guard keeps it to its batch's notes.\nIt seats in the table `full-autonomy-real-rules` lands.",
       "created": "2026-12-05T11:13:18Z",
-      "revised": "2026-12-05T11:13:18Z"
+      "revised": "2026-12-05T11:13:19Z"
     }
   ],
   "prime_owner": "neve",
