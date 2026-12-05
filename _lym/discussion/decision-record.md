@@ -160,6 +160,12 @@ Rationale: Operator in chat, 2026-12-05: the D4 judgement weighs review findings
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - halt-kind-persistence-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D4 and D5: one broad driver-rule test at `full` covers: the hard cap with an open BLOCKING finding grants one round,
