@@ -2,8 +2,6 @@
 
 `gate-target-list-read-cost` · Task · enhancement, gate
 
-Depends on: [`python-hub-docs`](design-python-hub-docs.md), [`python-plan-glyphs`](design-python-plan-glyphs.md)
-
 ## Seen (board tidy 20261205T111428Z)
 
 `card-gate-tier0-only` (`baec05fb5`) closed issue #394, but the issue's second symptom, the cost of reading a long target list, is not addressed.

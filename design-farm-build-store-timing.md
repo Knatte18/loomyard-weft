@@ -2,7 +2,7 @@
 
 `farm-build-store-timing` · Task · research, farm, gate
 
-Depends on: [`python-hub-docs`](design-python-hub-docs.md), [`python-plan-glyphs`](design-python-plan-glyphs.md), [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md)
+Depends on: [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md)
 
 ## Seen (board tidy 20261205T111428Z)
 
