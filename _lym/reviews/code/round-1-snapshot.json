@@ -7,5 +7,6 @@
       "title": "Remove arras whole, with every path reached only through it",
       "digest": "425eed624938e98b5bbd336b9f8588776d5bcf5eb0f0b71bf16cb45b5c6faa84"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
