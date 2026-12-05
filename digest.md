@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:42:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:44:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## machinecost-landlock-cost
+
+- 12-05 14:44 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: released, status draft → none
+- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: body, labels, profile none → research
+- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: handle E17 → T28, kind note → task, status none → draft
+- 12-05 10:11 board-write by ly:orch: changed E17 machinecost-landlock-cost: body, because Bring the State section up to date: Neve now reports Landlock ABI 11 (kernel 7.3, 2026-12-05); the OSL-1046 half still waits outside lym, so the note stays a note.
 
 ## area-host-exits
 
@@ -94,13 +102,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 - 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
 - 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
-
-## T28 machinecost-landlock-cost
-
-- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: released, status draft → none
-- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: body, labels, profile none → research
-- 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: handle E17 → T28, kind note → task, status none → draft
-- 12-05 10:11 board-write by ly:orch: changed E17 machinecost-landlock-cost: body, because Bring the State section up to date: Neve now reports Landlock ABI 11 (kernel 7.3, 2026-12-05); the OSL-1046 half still waits outside lym, so the note stays a note.
 
 ## T27 language-table-plan
 
