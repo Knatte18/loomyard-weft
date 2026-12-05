@@ -1,0 +1,16 @@
+{
+  "slug": "landlock-trial-binaries",
+  "handle": "T2",
+  "title": "Try Landlock in small standalone binaries before more area code goes into lym",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "97b5317737ccf394c54b4e96fcf222b869b364e7",
+  "landing_time": "2026-12-05T11:26:56Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
