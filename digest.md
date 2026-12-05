@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:58:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:58:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## full-piecer
+
+- 12-05 14:58 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:33 board-write by ly:orch: changed T11 full-piecer: record_body_sha256; replaced the decision record of T11 full-piecer
+- 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: released, status draft → none
+- 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: body
+- 12-05 13:22 board-write by ly:orch: changed T11 full-piecer: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 
 ## T15 pytest-counter
 
@@ -129,13 +137,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:32 run-start by ly:DOBBY: started the run's first pass
 - 12-05 14:30 board-write by ly:orch: changed T9 area-restrict-hygiene: released, status draft → none
 - 12-05 14:30 board-write by ly:orch: created T9 area-restrict-hygiene (task); merged B1 area-open-fds-at-restrict into area-restrict-hygiene; merged E1 area-go-telemetry into area-restrict-hygiene
-
-## T11 full-piecer
-
-- 12-05 14:33 board-write by ly:orch: changed T11 full-piecer: record_body_sha256; replaced the decision record of T11 full-piecer
-- 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: released, status draft → none
-- 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: body
-- 12-05 13:22 board-write by ly:orch: changed T11 full-piecer: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
 
 ## shellguard-rm-rf-vs-rm-r
 
