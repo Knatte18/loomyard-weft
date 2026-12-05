@@ -17,6 +17,12 @@ Give a cold agent's launch a hard context cap, which the piecer sets below 100k,
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-05): Wait for full-piecer, then build the whole entry
+
+Decision: Option (a): wait until full-piecer lands on main (it is in Finalize), bring this branch up to main, then build the launch cap and the piecer's setting in this run.
+
+Rationale: The two halves land as one change; full-piecer lands within the hour.
+
 ## Constraints
 
 ## Auto-mode assumptions
