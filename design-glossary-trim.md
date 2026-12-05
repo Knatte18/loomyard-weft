@@ -1,6 +1,6 @@
 # The orch prompt carries a short core glossary; the full glossary is read on demand
 
-`glossary-trim` · Task · enhancement, heddle, docs · running · Code-Burler-Review
+`glossary-trim` · Task · enhancement, heddle, docs · running · Code-Burler-Fix
 
 ## Seen (operator, 2026-12-05)
 
