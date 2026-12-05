@@ -1,0 +1,16 @@
+{
+  "slug": "window-spawns-on-active-desktop",
+  "handle": "T14",
+  "title": "A run window still opens on the active desktop and only later moves, if at all, to its own desktop and tile",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "db283643e6e09ad0bc567cb52dc91804bf0365a3",
+  "landing_time": "2026-12-05T13:58:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
