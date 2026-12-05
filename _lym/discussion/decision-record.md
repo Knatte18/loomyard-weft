@@ -18,6 +18,12 @@ so the dead-code test passes on main again.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-05): No test seam: the regression test is the existing reachability guard, changed through its allowlist only
+
+Decision: No new test is added. TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (cmd/lym, tier1) fails on the merge base and passes with 1a545fd3f, where the parser resolves kind names through the langtable kind lists; the change touches that test's file only in its allowlist testOnlyCodeAllowed.
+
+Rationale: Reachability from a main is observable only through that whole-module guard, so a new test would duplicate it, and editing the guard's body to trip the red-first gate would game it.
+
 ## Constraints
 
 ## Auto-mode assumptions
