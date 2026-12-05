@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:46:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:46:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 area-access-probes
 
+- 12-05 16:46 board-write by ly:orch: changed T1 area-access-probes: released, status draft → none
 - 12-05 16:46 board-write by ly:orch: created T1 area-access-probes (task)
 
 ## P7 closed-area
