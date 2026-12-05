@@ -1,0 +1,16 @@
+{
+  "slug": "farm-build-store-timing",
+  "handle": "T13",
+  "title": "Measure farm run time before and after the shared build store",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c8858dca6c643797904c1e809eca2193330da6cd",
+  "landing_time": "2026-12-05T15:12:33Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
