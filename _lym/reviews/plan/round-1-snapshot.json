@@ -1,0 +1,13 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "ec1cef01a505734f88984cc31edc7083afea4718de577b000b4579cf355f729c",
+  "added_decisions": [
+    {
+      "title": "Batch 05 builds card 6's farm side, since card 7's test needs it",
+      "digest": "919c9b7fa0e176a7d8b77097a704b6f4fbd4433b5094ff2ddf97e6d178b6571a"
+    }
+  ]
+}
