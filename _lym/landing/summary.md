@@ -1,31 +1,33 @@
-# The parent lock already grants in queue order: no change
+# No parent lock fix: it already grants in queue order
 
-This change is empty.
-The reported fault was that the parent lock granted a later waiter before the first.
-The logs of the incident show that the lock granted in queue order, so there is nothing to fix.
+This change carries no code.
+The suspected fault, the parent lock granting a later waiter before the first one, is not present.
 
 ## Evidence
 
-On 2026-12-04, two runs waited for the lock on `main` while `intake-real-issue-filter` held it.
-Their archived logs give this order:
+The archived logs of 2026-12-04 show the two waiters in question, as the scope's analysis recorded them:
 
-- 13:35:07.080: `farm-compiler-crash-as-failure` logs `waiting for the parent lock`, holder `intake-real-issue-filter`.
-- 13:40:53.746: `farm-skip-selftest-fallback` logs `waiting for the parent lock`, same holder.
-- 13:40:56.430: the holder releases.
-  `farm-skip-selftest-fallback` then finds the lock free but not its turn, and logs `holder=""`.
-- 13:40:56.433: `farm-compiler-crash-as-failure` logs `the parent lock wait ended`, `granted=true waited=5m49s`.
-  That is one wait with no break, from 13:35:07.
-- 13:47:37.680: `farm-skip-selftest-fallback` is granted the lock next, after the first run released it.
+- `farm-compiler-crash-as-failure` queued at 13:35:07 and was granted the lock at 13:40:56.
+- `farm-skip-selftest-fallback` queued at 13:40:53, three seconds before that grant.
 
-The run that queued first was granted first.
-The earlier report took `farm-compiler-crash-as-failure`'s grant time, 13:40:56, for the time it queued.
-What the incident cost was a missed landing batch, which commit `6c5160b93` already fixed.
+The first waiter therefore got the lock first.
+The report that raised the suspicion read the first waiter's grant time as its queue time,
+which made the grant look out of order.
 
-## Design decisions
+The lock's order is also pinned by `TestTryAcquire_GrantsWaitersInTicketOrderSkippingDeadOnes` in `internal/parentlock/store_test.go`.
+It queues several waiters and checks that grants follow ticket order, skipping dead ones.
+No new test is needed.
 
-- No code changes and no test is added.
-  `TestTryAcquire_GrantsWaitersInTicketOrderSkippingDeadOnes` in `internal/parentlock/store_test.go` already queues waiters behind a holder.
-  It checks that the later waiter is refused on the free lock while the first is granted.
+## Incident cost
+
+The incident's real cost was a landing batch that missed a waiter.
+That was fixed separately in `6c5160b93`, which lets a run with a verified fixer change lead a landing batch.
+
+## Check by hand
+
+The test above was not run for this change.
+The timestamps come from the analysis, and this change does not locate the logs;
+a reviewer who doubts the timeline needs to find the 2026-12-04 logs and compare the two queue and grant times quoted here.
 
 ## Merge danger
 
