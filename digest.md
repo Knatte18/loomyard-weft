@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:13:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:13:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 farm-rerun-void-skips-build
+
+- 12-05 13:13 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
+- 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
+- 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: profile none → solid, because role-triage full: a bundle of two notes takes profile solid
+- 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: depends_on, handle B5 → T3, kind note → task, status none → draft, because dobby triage at full: bundle of B5 and B6 becomes a darn task; depends_on names the running and released gate and farm tasks
+- 12-05 13:07 board-write by ly:orch: changed B5 farm-rerun-void-skips-build: body, labels, title; merged B6 farm-hubs-slots-replace-server into farm-rerun-void-skips-build, because dobby triage at full: bundle B5 farm-rerun-void-skips-build and B6 farm-hubs-slots-replace-server, both in the gate farm code (role-triage, full)
+- 12-05 12:08 board-write by ly:orch: created B5 farm-rerun-void-skips-build (note), because Board tidy 20261205T120105Z item 3: unfiled review observation from budget-finding-farm-draining
 
 ## T12 full-knock-off
 
@@ -93,14 +102,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: profile none → light, because role-triage full: a single-note task takes profile light
 - 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: depends_on, handle B3 → T22, kind note → task, status none → draft, because dobby triage at full: due note B3 becomes a darn task; depends_on names the running and released gate tasks
 - 12-05 11:34 board-write by ly:orch: created B3 areacli-testarea-landing-flake (note), because board tidy report item 3; one finding per note
-
-## T3 farm-rerun-void-skips-build
-
-- 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
-- 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: profile none → solid, because role-triage full: a bundle of two notes takes profile solid
-- 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: depends_on, handle B5 → T3, kind note → task, status none → draft, because dobby triage at full: bundle of B5 and B6 becomes a darn task; depends_on names the running and released gate and farm tasks
-- 12-05 13:07 board-write by ly:orch: changed B5 farm-rerun-void-skips-build: body, labels, title; merged B6 farm-hubs-slots-replace-server into farm-rerun-void-skips-build, because dobby triage at full: bundle B5 farm-rerun-void-skips-build and B6 farm-hubs-slots-replace-server, both in the gate farm code (role-triage, full)
-- 12-05 12:08 board-write by ly:orch: created B5 farm-rerun-void-skips-build (note), because Board tidy 20261205T120105Z item 3: unfiled review observation from budget-finding-farm-draining
 
 ## F2 spawn-fits-window
 
