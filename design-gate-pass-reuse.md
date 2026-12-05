@@ -1,6 +1,6 @@
 # A gate pass recorded by tree hash spares a repeat run of the same gate
 
-`gate-pass-reuse` · Task · enhancement, gate, landing
+`gate-pass-reuse` · Task · enhancement, gate, landing · starting · Worktree-Create
 
 Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
 
