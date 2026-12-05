@@ -1,0 +1,16 @@
+{
+  "slug": "orch-role-render-active",
+  "handle": "T1",
+  "title": "Render the orch role per worktree with only the sections its config has active",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a0a6413e723fbaf220508ec00beb876d837bdf7b",
+  "landing_time": "2026-12-05T20:21:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
