@@ -1,6 +1,6 @@
 # lym gate test refuses every call when the hub declares no gate.tiers.tier0
 
-`gate-test-refuses-without-tier0` · Task · bug, gate, burler · landing · Finalize
+`gate-test-refuses-without-tier0` · Task · bug, gate, burler · running · Friction-Reflect
 
 Imported from [issue #395](https://github.com/Knatte18/loomyard/issues/395) and [issue #398](https://github.com/Knatte18/loomyard/issues/398).
 
