@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:44:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:44:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 research-entry-who-runs-trials
+
+- 12-05 14:44 board-write by operator: removed T6 research-entry-who-runs-trials
+- 12-05 14:20 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: released, status draft → none
+- 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: profile none → light
+- 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: handle E3 → T6, kind note → task, status none → draft
 
 ## machinecost-landlock-cost
 
@@ -157,13 +165,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B3 reed-agent-misses-creel-mail
 
 - 12-05 14:22 board-write by ly:orch: created B3 reed-agent-misses-creel-mail (note)
-
-## research-entry-who-runs-trials
-
-- 12-05 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: released, status draft → none
-- 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: profile none → light
-- 12-05 14:20 board-write by ly:orch: changed T6 research-entry-who-runs-trials: handle E3 → T6, kind note → task, status none → draft
 
 ## T24 gate-test-refuses-without-tier0
 

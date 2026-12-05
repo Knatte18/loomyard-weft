@@ -1286,3 +1286,4 @@
 {"time":"2026-12-05T14:42:03.157628723Z","id":"f2c7a4b90ee522a0","machine":"neve","actor":"operator","handle":"T16","slug":"area-host-exits","kind":"board-write","what":"changed T16 area-host-exits: record_body_sha256; replaced the decision record of T16 area-host-exits","why":""}
 {"time":"2026-12-05T14:42:15.320206915Z","id":"861c54405b8b3321","machine":"neve","actor":"ly:orch","slug":"area-host-exits","kind":"settle","what":"hold lift","why":""}
 {"time":"2026-12-05T14:44:28.455592677Z","id":"59207d19cfdfe907","machine":"neve","actor":"ly:DOBBY","slug":"machinecost-landlock-cost","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T14:44:43.600220817Z","id":"18fa981f3c4ceda5","machine":"neve","actor":"operator","handle":"T6","slug":"research-entry-who-runs-trials","kind":"board-write","what":"removed T6 research-entry-who-runs-trials","why":""}
