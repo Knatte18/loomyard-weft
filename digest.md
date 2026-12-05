@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:07:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:07:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F7 area-contract-show
+
+- 12-05 17:07 board-write by ly:orch: changed F7 area-contract-show: triage_skip, because triage line #6049: closed-area design notes stay notes
+- 12-05 16:46 board-write by ly:orch: created F7 area-contract-show (note)
+- 12-05 16:38 board-write by ly:orch: created F3 area-contract-show (note)
 
 ## F6 area-web-per-role
 
@@ -111,11 +117,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:44 run-start by ly:DOBBY: started the run's first pass
 - 12-05 16:44 board-write by ly:orch: changed T1 area-access-design: released, status draft → none
 - 12-05 16:44 board-write by ly:orch: created T1 area-access-design (task); merged F3 area-contract-show into area-access-design; merged F4 area-net-gateway into area-access-design
-
-## F7 area-contract-show
-
-- 12-05 16:46 board-write by ly:orch: created F7 area-contract-show (note)
-- 12-05 16:38 board-write by ly:orch: created F3 area-contract-show (note)
 
 ## T8 area-relay-daemon-start
 
