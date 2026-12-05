@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:11:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:11:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 rename-jacquard-to-arras
+
+- 12-05 20:11 board-write by ly:orch: changed T6 rename-jacquard-to-arras: depends_on
+- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: released, status draft → none
+- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: profile none → speed, triage_skip
+- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: depends_on, handle E1 → T6, kind note → task, status none → draft
+- 12-05 19:51 board-write by ly:orch: changed E1 rename-jacquard-to-arras: body
+- 12-05 19:15 board-write by ly:orch: changed E1 rename-jacquard-to-arras: depends_on
+- 12-05 19:07 board-write by ly:orch: changed E1 rename-jacquard-to-arras: triage_skip
+- 12-05 18:21 board-write by ly:orch: created E1 rename-jacquard-to-arras (note)
 
 ## T3 readme-shows-parked
 
@@ -106,16 +117,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:28 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:28 board-write by ly:orch: changed T2 orch-can-park: released, status draft → none
 - 12-05 19:28 board-write by ly:orch: created T2 orch-can-park (task)
-
-## T6 rename-jacquard-to-arras
-
-- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: released, status draft → none
-- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: profile none → speed, triage_skip
-- 12-05 19:51 board-write by ly:orch: changed T6 rename-jacquard-to-arras: depends_on, handle E1 → T6, kind note → task, status none → draft
-- 12-05 19:51 board-write by ly:orch: changed E1 rename-jacquard-to-arras: body
-- 12-05 19:15 board-write by ly:orch: changed E1 rename-jacquard-to-arras: depends_on
-- 12-05 19:07 board-write by ly:orch: changed E1 rename-jacquard-to-arras: triage_skip
-- 12-05 18:21 board-write by ly:orch: created E1 rename-jacquard-to-arras (note)
 
 ## T7 orch-restart-reread-owed
 
