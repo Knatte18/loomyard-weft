@@ -1,6 +1,6 @@
 # langtable ToolchainKinds and DependencyKinds are reached by no main package, so tier1 fails on main
 
-`langtable-kinds-unreached` · Task · bug, farm
+`langtable-kinds-unreached` · Task · bug, farm · starting · Worktree-Create
 
 ## Seen (board tidy 20261205T190407Z)
 
