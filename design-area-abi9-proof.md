@@ -1,6 +1,6 @@
 # Prove the closed area on a Landlock ABI 9 kernel
 
-`area-abi9-proof` · Task · feature, reed, process, cli, pattern · halted · Code-Bouncer
+`area-abi9-proof` · Task · feature, reed, process, cli, pattern · running · Describe
 
 ## Why
 
