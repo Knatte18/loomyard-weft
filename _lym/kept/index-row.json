@@ -1,0 +1,17 @@
+{
+  "slug": "area-access-probes",
+  "handle": "T1",
+  "title": "Prove on Neve the Landlock port rule, the UDP refusal, a logging proxy and per-session folders",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bbfccc5a610b3c12654cde6b836342fff778baef",
+  "landing_time": "2026-12-05T17:41:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
