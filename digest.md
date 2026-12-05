@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:24:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:24:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B3 beam-start-kills-own-orch
+## T14 beam-start-kills-own-orch
 
+- 12-05 14:24 board-write by ly:orch: changed T14 beam-start-kills-own-orch: handle B3 → T14, kind note → task, status none → draft
 - 12-05 14:24 board-write by ly:orch: changed B3 beam-start-kills-own-orch: body, title
 - 12-05 14:22 board-write by ly:orch: created B3 beam-start-kills-own-orch (note); merged B3 reed-agent-misses-creel-mail into beam-start-kills-own-orch
 
