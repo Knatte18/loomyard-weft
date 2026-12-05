@@ -1,6 +1,6 @@
 # Card gate runs tier0 only and passes over a broken integration test
 
-`card-gate-tier0-only` · Task · bug, webster, gate, loom · running · Code-Burler-Review
+`card-gate-tier0-only` · Task · bug, webster, gate, loom · running · Code-Burler-Fix
 
 Imported from [issue #394](https://github.com/Knatte18/loomyard/issues/394).
 
