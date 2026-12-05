@@ -23,6 +23,12 @@ This frees the name for the rename of `jacquard`, which waits on this task.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-05): Remove arras whole, with every path reached only through it
+
+Decision: Take the full removal: the recipe and its names, the split perch (loom.split.* keys, loomengine PerchSplit/SplitConfig, the Raddle-Review segment's rows), raddle perch mode (RaddleModePerch, loomrecipe.HoldsSplitPerch, the RaddleWrite SplitPerch seam, raddleparser's Perch flag and perch-outcome check, the raddle-approve and propose perch branches, the decision verbs' perch refusals), the family filing (convertRunEntry/endsAsFamilyProject, shedrun's filing mark and battencli's reads), the loom-rubric-raddle-review stencil, stopclass ActionSplitApproval with its row in the orch texts, and the hub profiles' arras blocks and defaults.arras through a reinterpretation that drops them. Land it in the separate commits planned: recipe, split perch and perch mode, family filing, profiles.
+
+Rationale: The operator wants arras gone from the whole repository because it is still in use while hidden (2026-12-05); machinery reached only through a retired recipe is the same hidden use, and nothing selects it today.
+
 ## Constraints
 
 ## Auto-mode assumptions
