@@ -1,6 +1,6 @@
 # Wait: quarry tags v0.5.0 with its Python glyph alphabet
 
-`quarry-v050-tagged` · Note · enhancement, quarry
+`quarry-v050-tagged` · Note · enhancement, quarry · done
 
 ## Wait
 
