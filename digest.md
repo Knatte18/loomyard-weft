@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:07:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:08:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 language-literal-sweep
+
+- 12-05 20:08 board-write by ly:orch: changed T14 language-literal-sweep: body, labels, title
+- 12-05 19:51 board-write by ly:orch: changed T14 language-literal-sweep: depends_on
+- 12-05 19:47 board-write by ly:orch: changed T14 language-literal-sweep: released, status draft → none
+- 12-05 19:46 board-write by ly:orch: changed T14 language-literal-sweep: depends_on, handle E3 → T14, kind note → task, status none → draft
+- 12-05 19:46 board-write by ly:orch: changed E3 language-literal-sweep: profile none → solid
+- 12-05 19:24 board-write by ly:orch: changed E3 language-literal-sweep: depends_on
+- 12-05 19:24 board-write by ly:orch: created E3 language-literal-sweep (note)
 
 ## csharp-seeds-by-plan-kind
 
@@ -29,15 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:15 board-write by ly:orch: changed E1 rename-jacquard-to-arras: depends_on
 - 12-05 19:07 board-write by ly:orch: changed E1 rename-jacquard-to-arras: triage_skip
 - 12-05 18:21 board-write by ly:orch: created E1 rename-jacquard-to-arras (note)
-
-## T14 language-literal-sweep
-
-- 12-05 19:51 board-write by ly:orch: changed T14 language-literal-sweep: depends_on
-- 12-05 19:47 board-write by ly:orch: changed T14 language-literal-sweep: released, status draft → none
-- 12-05 19:46 board-write by ly:orch: changed T14 language-literal-sweep: depends_on, handle E3 → T14, kind note → task, status none → draft
-- 12-05 19:46 board-write by ly:orch: changed E3 language-literal-sweep: profile none → solid
-- 12-05 19:24 board-write by ly:orch: changed E3 language-literal-sweep: depends_on
-- 12-05 19:24 board-write by ly:orch: created E3 language-literal-sweep (note)
 
 ## T7 orch-restart-reread-owed
 
