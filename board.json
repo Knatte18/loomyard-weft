@@ -738,6 +738,23 @@
       "body": "## Seen (2026-12-05, full-piecer Code-Review F8)\n\nThe piecer runs on the haiku alias, and the orch rules keep Haiku workers under 100k context.\nNo model-spec parameter or config bounds the piecer's context: `internal/modelspec` resolves haiku with no context parameter, and only the stencil's advice to read a few files bounds it.\n\n## Idea\n\nGive a launch a context cap that the piecer sets below 100k, so the bound holds without the stencil.",
       "created": "2026-12-05T15:32:48Z",
       "revised": "2026-12-05T15:32:48Z"
+    },
+    {
+      "id": 2363,
+      "handle": "E3",
+      "slug": "full-piecer-ruling-3cea67",
+      "title": "Decision for full-piecer: Keep the haiku default as built. The stencil's reading limit, the cold one-stop prompt and beam.piecer_timeout_min are the record's under-100k bound, and no context cap is built.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run full-piecer ruled finding F8 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Keep the haiku default as built. The stencil's reading limit, the cold one-stop prompt and beam.piecer_timeout_min are the record's under-100k bound, and no context cap is built.\n\nFollow-up, which the run does not wait on: A hard context cap for cold agents' launches, if wanted, is a new task, since internal/modelspec offers no context parameter today.\n",
+      "created": "2026-12-05T15:33:27Z",
+      "revised": "2026-12-05T15:33:27Z"
     }
   ],
   "prime_owner": "neve",
