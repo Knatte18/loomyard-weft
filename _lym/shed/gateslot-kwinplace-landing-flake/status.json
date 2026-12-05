@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-05T17:02:05Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/gateslot-kwinplace-landing-flake/_lym/landing/summary.md",
+      "at": "2026-12-05T17:10:29Z",
+      "started_at": "2026-12-05T17:02:05Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T17:07:38.94107748Z",
+          "end": "2026-12-05T17:07:38.978697258Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T17:07:39.319637742Z",
+          "end": "2026-12-05T17:08:32.048045528Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T17:08:32.396493925Z",
+          "end": "2026-12-05T17:10:27.128487153Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-05T17:10:27.469189421Z",
+          "end": "2026-12-05T17:10:27.644369758Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T17:10:27.718717978Z",
+          "end": "2026-12-05T17:10:27.718910358Z"
+        }
+      ]
     }
   ],
   "product": {
