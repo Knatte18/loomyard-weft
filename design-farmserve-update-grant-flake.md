@@ -1,6 +1,6 @@
 # farmserve TestUpdate active-run case fails now and then in a landing gate
 
-`farmserve-update-grant-flake` · Task · bug, farm · starting · Open-Window
+`farmserve-update-grant-flake` · Task · bug, farm · starting · Open-IDE
 
 ## Seen (board tidy 20261205T162940Z)
 
