@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-05T14:51:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## E1 finalize-uncommi-ruling-80cab0
+
+- 12-05 14:51 board-write by operator: created E1 finalize-uncommi-ruling-80cab0 (note)
+
 ## finalize-uncommitted-leftover
 
 - 12-05 14:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
