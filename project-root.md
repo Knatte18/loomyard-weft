@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Trial: a Landlock layout that keeps an area agent from changing what its next Claude session loads**<br>• Measure what Claude Code reads and writes in an account directory, and find the grant set or layout that stops an area agent swapping the settings.json and plugins links<br>• `darn: writer fable[high]` | [`area-account-dir-trial`](design-area-account-dir-trial.md) | darn · research | Code-Bouncer | neve | `B [2]` | 50m<br>50m | claude |
+| T1 | **Trial: a Landlock layout that keeps an area agent from changing what its next Claude session loads**<br>• Measure what Claude Code reads and writes in an account directory, and find the grant set or layout that stops an area agent swapping the settings.json and plugins links<br>• `darn: writer fable[high]` | [`area-account-dir-trial`](design-area-account-dir-trial.md) | darn · research | halted · Code-Bouncer | neve | `B [2]` | 50m<br>50m | claude |
 | T5 | **A rendered digest.md of important events, report counts of wakes and slow settles, and a skip flag on notes** | [`full-digest-skip`](design-full-digest-skip.md)<br>[Sketch](decision-full-digest-skip.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>1h | report, board, dobby, docs |
 | T6 | **At full the arbiter rules closed-scope decision findings and grants one extra round at the hard cap** | [`full-arbiter-rulings`](design-full-arbiter-rulings.md)<br>[Sketch](decision-full-arbiter-rulings.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | arbiter, burler, loom, shed, stencil, batten |
 
@@ -34,8 +34,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Reading a long gate target list still costs the second symptom of issue #394** | [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md) | darn · light | T20<br>T21 |  |  | 1h<br>38m | gate |
-| T12 | **A stop that waits for a human is a knock-off, and the orch takes the calls full gives it** | [`full-knock-off`](design-full-knock-off.md)<br>[Sketch](decision-full-knock-off.md) | darn · solid | T10<br>T11<br>T16<br>T20<br>T21 |  |  | 1h<br>38m | dobby, slack, creel, report, orch, heddle, shed, burler, config, stencil, docs |
+| T2 | **Reading a long gate target list still costs the second symptom of issue #394** | [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md) | darn · light | T20<br>T21 |  |  | 1h<br>39m | gate |
+| T12 | **A stop that waits for a human is a knock-off, and the orch takes the calls full gives it** | [`full-knock-off`](design-full-knock-off.md)<br>[Sketch](decision-full-knock-off.md) | darn · solid | T10<br>T11<br>T16<br>T20<br>T21 |  |  | 1h<br>39m | dobby, slack, creel, report, orch, heddle, shed, burler, config, stencil, docs |
 
 ## Layer G (3)
 
@@ -43,7 +43,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Slack carries only lines that ask the operator to act, never release or other status lines** | [`slack-action-lines-only`](design-slack-action-lines-only.md) | darn · light | T12 |  |  | 37m<br>37m | orch, slack, stencil |
 | T7 | **A cold triage agent turns a batch of covered notes into darn tasks under full autonomy**<br>• Under full autonomy, the dobby starts a cold one-shot agent with a fitted model, such as Sonnet for bug notes, to bundle a triage batch into darn tasks, instead of waking the orch. | [`full-triage-agent`](design-full-triage-agent.md) | motif | T12 |  |  | 1h<br>1h | dobby, board, orch |
-| T13 | **Measure farm run time before and after the shared build store** | [`farm-build-store-timing`](design-farm-build-store-timing.md) | darn · research | T20<br>T21<br>T2 |  |  | 1h<br>38m | farm, gate |
+| T13 | **Measure farm run time before and after the shared build store** | [`farm-build-store-timing`](design-farm-build-store-timing.md) | darn · research | T20<br>T21<br>T2 |  |  | 1h<br>39m | farm, gate |
 
 ## Draft (1)
 
