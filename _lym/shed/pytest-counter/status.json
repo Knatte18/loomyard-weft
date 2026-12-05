@@ -1,11 +1,12 @@
 {
   "current_producer": "Run-Shed",
-  "state": "running",
+  "state": "paused",
   "error": "",
   "pause_requested": false,
+  "pause_reason": "pause requested",
   "activity": {
     "now": "Run-Shed",
-    "last": "Open-IDE → skipped",
+    "last": "Run-Shed → bounced to Run-Shed",
     "wait": ""
   },
   "history": [
@@ -47,6 +48,16 @@
       "output": "",
       "at": "2026-12-05T13:12:18Z",
       "reason": "batten.open_ide = false",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "pause requested at 2026-12-05T15:35:37+01:00",
+      "at": "2026-12-05T14:35:37Z",
+      "started_at": "2026-12-05T14:35:37Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
       "machine": "neve"
     }
   ]
