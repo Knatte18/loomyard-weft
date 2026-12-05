@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:13:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:18:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## describe-undo-gate-test
+
+- 12-05 15:18 run-start by ly:DOBBY: started the run's first pass
+- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: released, status draft → none
+- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: profile none → light
+- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: handle E1 → T6, kind note → task, status none → draft
+- 12-05 15:05 board-write by ly:orch: changed E1 describe-undo-gate-test: body, labels, title
+- 12-05 15:05 board-write by ly:orch: renamed finalize-uncommi-ruling-80cab0 to describe-undo-gate-test
 
 ## farm-build-store-timing
 
@@ -47,14 +56,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: body, labels, profile none → research
 - 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: handle E17 → T28, kind note → task, status none → draft
 - 12-05 10:11 board-write by ly:orch: changed E17 machinecost-landlock-cost: body, because Bring the State section up to date: Neve now reports Landlock ABI 11 (kernel 7.3, 2026-12-05); the OSL-1046 half still waits outside lym, so the note stays a note.
-
-## T6 describe-undo-gate-test
-
-- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: released, status draft → none
-- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: profile none → light
-- 12-05 15:05 board-write by ly:orch: changed T6 describe-undo-gate-test: handle E1 → T6, kind note → task, status none → draft
-- 12-05 15:05 board-write by ly:orch: changed E1 describe-undo-gate-test: body, labels, title
-- 12-05 15:05 board-write by ly:orch: renamed finalize-uncommi-ruling-80cab0 to describe-undo-gate-test
 
 ## area-restrict-hygiene
 
