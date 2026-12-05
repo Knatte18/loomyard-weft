@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:50:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:50:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 spawn-fits-window
+
+- 12-05 16:50 board-write by ly:orch: changed T11 spawn-fits-window: depends_on, handle F2 → T11, kind note → task, status none → draft
+- 12-05 12:49 board-write by ly:orch: created F2 spawn-fits-window (note), because Operator idea in chat 2026-12-05: admit per spawned agent on its expected usage, so agents do not stop mid-work at a usage limit.
 
 ## T3 configcli-board-set-flake
 
@@ -542,10 +547,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:08 landing by ly:DOBBY: full-digest-skip: landed as 0aed03fdf0d9
 - 12-05 12:34 run-start by ly:DOBBY: started the run's first pass
 - 12-05 11:56 board-write by ly:orch: changed T5 full-digest-skip: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
-
-## F2 spawn-fits-window
-
-- 12-05 12:49 board-write by ly:orch: created F2 spawn-fits-window (note), because Operator idea in chat 2026-12-05: admit per spawned agent on its expected usage, so agents do not stop mid-work at a usage limit.
 
 ## full-wake-flush
 
