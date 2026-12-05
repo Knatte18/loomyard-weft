@@ -1677,3 +1677,4 @@
 {"time":"2026-12-05T20:10:30.022094918Z","id":"f64f49c6baa254cc","machine":"neve","actor":"ly:orch","handle":"T14","slug":"language-literal-sweep","kind":"board-write","what":"changed T14 language-literal-sweep: run_settings","why":""}
 {"time":"2026-12-05T20:10:52.049757825Z","id":"b92cc6072ab8d97b","machine":"neve","actor":"operator","handle":"T17","slug":"python-red-first","kind":"board-write","what":"changed T17 python-red-first: parked","why":""}
 {"time":"2026-12-05T20:10:52.996671647Z","id":"b7a669d755751418","machine":"neve","actor":"operator","handle":"T18","slug":"python-farm-toolchain","kind":"board-write","what":"changed T18 python-farm-toolchain: parked","why":""}
+{"time":"2026-12-05T20:10:53.838494741Z","id":"93f631f73cd7d5d3","machine":"neve","actor":"operator","handle":"T19","slug":"python-farm-deps","kind":"board-write","what":"changed T19 python-farm-deps: parked","why":""}
