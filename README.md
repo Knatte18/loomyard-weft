@@ -74,7 +74,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **A stop that waits for a human is a knock-off, and the orch takes the calls full gives it** | [`full-knock-off`](design-full-knock-off.md)<br>[Sketch](decision-full-knock-off.md) | darn · solid | T11<br>T16 |  |  | 3h<br>2h | dobby, slack, creel, report, orch, heddle, shed, burler, config, stencil, docs |
+| T12 | **A stop that waits for a human is a knock-off, and the orch takes the calls full gives it** | [`full-knock-off`](design-full-knock-off.md)<br>[Sketch](decision-full-knock-off.md) | darn · solid | T11 |  |  | 3h<br>2h | dobby, slack, creel, report, orch, heddle, shed, burler, config, stencil, docs |
 
 ### Layer B (2)
 
@@ -83,21 +83,21 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T4 | **Slack carries only lines that ask the operator to act, never release or other status lines** | [`slack-action-lines-only`](design-slack-action-lines-only.md) | darn · light | T12 |  |  | 3h<br>2h | orch, slack, stencil |
 | T7 | **A cold triage agent turns a batch of covered notes into darn tasks under full autonomy**<br>• Under full autonomy, the dobby starts a cold one-shot agent with a fitted model, such as Sonnet for bug notes, to bundle a triage batch into darn tasks, instead of waking the orch. | [`full-triage-agent`](design-full-triage-agent.md) | motif | T12 |  |  | 4h<br>2h | dobby, board, orch |
 
-## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (2)
+## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (1)
 
 [`closed-area`](design-closed-area.md) · Age 9d · Owner `neve`
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | Friction-Reflect | neve | `B [2]` | 9d<br>5h | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) | darn · light | T12 |  |  | 4h<br>3h | slack, creel, orch, dobby |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T16 | **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) |  | 9d<br>5h | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
 
 ## [P0 Root: entries under no project](project-root.md) (12)
 
@@ -107,7 +107,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **lym report landed --slug and --extract still take tens of seconds for older derived slugs** | [`report-landed-older-slugs-slow`](design-report-landed-older-slugs-slow.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>51m | report |
+| T1 | **lym report landed --slug and --extract still take tens of seconds for older derived slugs** | [`report-landed-older-slugs-slow`](design-report-landed-older-slugs-slow.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>52m | report |
 | T2 | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) | darn · light | landing · Finalize | neve | `B [2]` | 5h<br>33m | farm, gate, testkit, dotnet |
 | T3 | **Farm: a refused build rerun turns void after the build, and two hubs replace each other's farm server** | [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md) | darn · solid | Describe | neve | `B [2]` | 3h<br>2h | farm, gate |
 | T6 | **No test shows describeEntry swapping in the undo clean gate on a dirty worktree** | [`describe-undo-gate-test`](design-describe-undo-gate-test.md) | darn · light | landing · Finalize | neve | `B [2]` | 39m<br>26m | shed, loom |
