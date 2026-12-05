@@ -1,6 +1,6 @@
 # Farm: the shared build store gatecli-farm-shared-toolchain left unbuilt
 
-`farm-shared-build-store` · Task · enhancement, farm, gate
+`farm-shared-build-store` · Task · enhancement, farm, gate · starting · Worktree-Create
 
 Depends on: [`card-gate-tier0-only`](design-card-gate-tier0-only.md)
 
