@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 14:29 UTC; every age below is as of then.
+Rendered 2026-12-05 14:30 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -22,7 +22,7 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P1 Python support in lym, with a Python glyph alphabet from quarry](project-python.md) (10)
+## [P1 Python support in lym, with a Python glyph alphabet from quarry](project-python.md) (9)
 
 [`python`](design-python.md) · Age 4h · Owner `neve`
 
@@ -32,12 +32,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T15 | **The pytest counter reads JUnit XML results, on this machine and returned from the farm** | [`pytest-counter`](design-pytest-counter.md)<br>[Sketch](decision-pytest-counter.md) | jacquard · lean |  | 1 | `B [2]` | 2h<br>1h | gate, farm |
 
-### Draft (9)
+### Draft (8)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | `draft` **Language table, part 1: the table, and the gate, build cache, shell guard and landing reading it** | [`language-table-gate`](design-language-table-gate.md) | darn · solid | T2<br>T15 |  |  | 0m<br>0m | gate, config, landing, process, pattern, heddle, docs |
-| T9 | `draft` **Adding a language is one row of lym's shipped language table** | [`language-table`](design-language-table.md)<br>[Sketch](decision-language-table.md) | jacquard · solid | T2<br>T15 |  |  | 25m<br>2m | gate, farm, parsers, loom, config, process, landing, webster, dotnet, docs, pattern, heddle, stencil |
+| T5 | `draft` **Language table, part 1: the table, and the gate, build cache, shell guard and landing reading it** | [`language-table-gate`](design-language-table-gate.md) | darn · solid | T2<br>T15<br>T24<br>T23 |  |  | 25m<br>0m | gate, config, landing, process, pattern, heddle, docs |
 | T17 | `draft` **Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file** | [`python-red-first`](design-python-red-first.md)<br>[Sketch](decision-python-red-first.md) | jacquard · lean | T15 |  |  | 2h<br>1h | gate |
 | T18 | `draft` **The python farm toolchain, and a local run for any worktree toolchain the farm does not hold** | [`python-farm-toolchain`](design-python-farm-toolchain.md)<br>[Sketch](decision-python-farm-toolchain.md) | jacquard · lean | T17 |  |  | 2h<br>1h | farm, gate |
 | T19 | `draft` **A python hub's farm runs: uv.lock dependencies, wheel sends and the python farm language** | [`python-farm-deps`](design-python-farm-deps.md)<br>[Sketch](decision-python-farm-deps.md) | jacquard · lean | T18 |  |  | 2h<br>1h | farm, gate, docs |
@@ -115,14 +114,14 @@ Owner `neve`
 | T1 | **Shell guard denies rm -rf of a tmp path whole but allows rm -r** | [`shellguard-rm-rf-vs-rm-r`](design-shellguard-rm-rf-vs-rm-r.md) | darn · light | landing · Finalize | neve | `B [2]` | 22m<br>22m | process |
 | T2 | **Reading a long gate target list still costs the second symptom of issue #394** | [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md) | darn · light | halted · Finalize | neve | `B [2]` | 2h<br>1h | gate |
 | T6 | **Research entry leaves unclear who runs trial programs and from where** | [`research-entry-who-runs-trials`](design-research-entry-who-runs-trials.md) | darn · light | landing · Finalize | neve | `B [2]` | 22m<br>22m | stencil, shuttle, process |
-| T14 | **lym beam start relaunching the orch from the orch's own pane leaves the hub with no orch** | [`beam-start-kills-own-orch`](design-beam-start-kills-own-orch.md) | darn · solid | Darn-Write | neve | `B [2]` | 7m<br>5m | orch, reed |
+| T14 | **lym beam start relaunching the orch from the orch's own pane leaves the hub with no orch** | [`beam-start-kills-own-orch`](design-beam-start-kills-own-orch.md) | darn · solid | Darn-Write | neve | `B [2]` | 8m<br>5m | orch, reed |
 
 ### Layer A (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Measure farm run time before and after the shared build store** | [`farm-build-store-timing`](design-farm-build-store-timing.md) | darn · research | T2 |  |  | 2h<br>1h | farm, gate |
-| T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | T2 |  |  | 1h<br>9m | gate, burler |
+| T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | T2 |  |  | 1h<br>10m | gate, burler |
 | T25 | **Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it** | [`finalize-uncommitted-leftover`](design-finalize-uncommitted-leftover.md) | darn · solid | T10 |  |  | 59m<br>37m | landing, shed, burler |
 
 ### Layer B (1)
