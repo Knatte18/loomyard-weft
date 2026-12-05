@@ -1,8 +1,8 @@
 # Rename the jacquard recipe to arras
 
-`rename-jacquard-to-arras` · Note · enhancement, shed, loom, config, heddle, docs
+`rename-jacquard-to-arras` · Task · enhancement, shed, loom, config, heddle, docs · draft
 
-Depends on: [`arras-remove`](design-arras-remove.md)
+Depends on: [`orch-role-render-active`](design-orch-role-render-active.md), [`orch-can-park`](design-orch-can-park.md), [`arras-remove`](design-arras-remove.md), [`area-enabled-switch`](design-area-enabled-switch.md), [`csharp-seeds-by-plan-kind`](design-csharp-seeds-by-plan-kind.md), [`farm-ssh-without-root`](design-farm-ssh-without-root.md)
 
 ## Seen (operator, 2026-12-05)
 
