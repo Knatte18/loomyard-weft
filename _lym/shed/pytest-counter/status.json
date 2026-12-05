@@ -1,11 +1,11 @@
 {
-  "current_producer": "Ahead-Check",
+  "current_producer": "Ahead-Await",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Ahead-Check",
-    "last": "Record-Seed → done",
+    "now": "Ahead-Await",
+    "last": "Ahead-Check → done",
     "wait": ""
   },
   "history": [
@@ -22,6 +22,13 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/pytest-counter/_lym/discussion/decision-record.md",
       "at": "2026-12-05T13:12:22Z",
       "started_at": "2026-12-05T13:12:22Z"
+    },
+    {
+      "producer": "Ahead-Check",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-05T13:12:23Z",
+      "started_at": "2026-12-05T13:12:23Z"
     }
   ],
   "product": {
