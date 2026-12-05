@@ -1,0 +1,16 @@
+{
+  "slug": "full-tackler-arbiter",
+  "handle": "T9",
+  "title": "A tackler hand-back goes to the arbiter before the orch, with a recommended option first",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "56a9546b350a3c0441525f1f019eabe809214de9",
+  "landing_time": "2026-12-05T13:51:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
