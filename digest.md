@@ -1,0 +1,402 @@
+# Hub digest
+
+The important events of the 24 hours up to 2026-12-05T13:09:21Z UTC, newest first, grouped by entry.
+It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## full-digest-skip
+
+- 12-05 13:08 landing by ly:DOBBY: full-digest-skip: landed as 0aed03fdf0d9
+- 12-05 12:34 run-start by ly:DOBBY: started the run's first pass
+- 12-05 11:56 board-write by ly:orch: changed T5 full-digest-skip: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
+
+## T23 gateslot-kwinplace-landing-flake
+
+- 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
+- 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: profile none → light, because role-triage full: a single-note task takes profile light
+- 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: depends_on, handle B4 → T23, kind note → task, status none → draft, because dobby triage at full: due note B4 becomes a darn task; depends_on names the running and released gate tasks
+- 12-05 11:34 board-write by ly:orch: created B4 gateslot-kwinplace-landing-flake (note), because board tidy report item 3; one finding per note
+
+## T22 areacli-testarea-landing-flake
+
+- 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
+- 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: profile none → light, because role-triage full: a single-note task takes profile light
+- 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: depends_on, handle B3 → T22, kind note → task, status none → draft, because dobby triage at full: due note B3 becomes a darn task; depends_on names the running and released gate tasks
+- 12-05 11:34 board-write by ly:orch: created B3 areacli-testarea-landing-flake (note), because board tidy report item 3; one finding per note
+
+## T3 farm-rerun-void-skips-build
+
+- 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
+- 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: profile none → solid, because role-triage full: a bundle of two notes takes profile solid
+- 12-05 13:07 board-write by ly:orch: changed T3 farm-rerun-void-skips-build: depends_on, handle B5 → T3, kind note → task, status none → draft, because dobby triage at full: bundle of B5 and B6 becomes a darn task; depends_on names the running and released gate and farm tasks
+- 12-05 13:07 board-write by ly:orch: changed B5 farm-rerun-void-skips-build: body, labels, title; merged B6 farm-hubs-slots-replace-server into farm-rerun-void-skips-build, because dobby triage at full: bundle B5 farm-rerun-void-skips-build and B6 farm-hubs-slots-replace-server, both in the gate farm code (role-triage, full)
+- 12-05 12:08 board-write by ly:orch: created B5 farm-rerun-void-skips-build (note), because Board tidy 20261205T120105Z item 3: unfiled review observation from budget-finding-farm-draining
+
+## area-account-dir-trial
+
+- 12-05 13:03 settle by ly:orch: resume, because round 2 fixes F1 in scope; F4 settled by keeping f721560
+- 12-05 13:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-05 13:02 settle by ly:area-account-dir-trial:arbiter: circling continue: Code-Bouncer round 1, because F4 settled by the board's Cap: 'at most six' real sessions is a hard limit, so a second launch-flags session is out; commit f7215605f adds the one-run-per-layout statement under Runs. Another round re-reviews that commit and the round-1 fixes.
+- 12-05 12:11 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:11 board-write by ly:orch: changed T1 area-account-dir-trial: released, status draft → none, because Operator asked for a thorough Fable investigation of the account-directory link hole from Landlock trial 5; research task with an exact cap, writer fable[high]. No depends_on: it lands only standalone trial binaries and a report under docs/research, no lym package.
+- 12-05 12:11 board-write by ly:orch: created T1 area-account-dir-trial (task), because Operator asked for a thorough Fable investigation of the account-directory link hole from Landlock trial 5; research task with an exact cap, writer fable[high]. No depends_on: it lands only standalone trial binaries and a report under docs/research, no lym package.
+
+## F2 spawn-fits-window
+
+- 12-05 12:49 board-write by ly:orch: created F2 spawn-fits-window (note), because Operator idea in chat 2026-12-05: admit per spawned agent on its expected usage, so agents do not stop mid-work at a usage limit.
+
+## full-wake-flush
+
+- 12-05 12:35 landing by ly:DOBBY: full-wake-flush: landed as 8a1198f70f9c
+- 12-05 11:56 run-start by ly:DOBBY: started the run's first pass
+- 12-05 11:56 board-write by ly:orch: changed T3 full-wake-flush: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
+
+## full-arbiter-rulings
+
+- 12-05 12:34 run-start by ly:DOBBY: started the run's first pass
+- 12-05 11:56 board-write by ly:orch: changed T6 full-arbiter-rulings: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
+
+## B8 config-set-empty-string-quotes
+
+- 12-05 12:34 board-write by ly:orch: created B8 config-set-empty-string-quotes (note), because lym bug met while setting the lean profile; worked around with key= .
+
+## T21 python-plan-glyphs
+
+- 12-05 12:33 board-write by ly:orch: changed T21 python-plan-glyphs: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
+- 12-05 12:23 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on, because python-plan-glyphs waits on quarry v0.5.0 (D9), named by the note quarry-v050-tagged.
+
+## T19 python-farm-deps
+
+- 12-05 12:33 board-write by ly:orch: changed T19 python-farm-deps: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
+
+## T18 python-farm-toolchain
+
+- 12-05 12:33 board-write by ly:orch: changed T18 python-farm-toolchain: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
+
+## T17 python-red-first
+
+- 12-05 12:33 board-write by ly:orch: changed T17 python-red-first: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
+
+## T15 pytest-counter
+
+- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
+
+## python-scoper
+
+- 12-05 12:24 run-start by ly:DOBBY: started the run's first pass
+
+## T4 slack-action-lines-only
+
+- 12-05 12:24 board-write by ly:orch: changed T4 slack-action-lines-only: released, status draft → none, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone. Released on the operator's decision in chat.
+- 12-05 12:24 board-write by ly:orch: changed T4 slack-action-lines-only: profile none → light, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone.
+- 12-05 12:23 board-write by ly:orch: changed T4 slack-action-lines-only: depends_on, handle E3 → T4, kind note → task, status none → draft, because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone. Darn task; waits on full-knock-off, which changes the same orch, slack and stencil texts.
+- 12-05 12:23 board-write by ly:orch: created E3 slack-action-lines-only (note), because Operator 2026-12-05: Slack is for lines that need the operator to act only; status lines such as releases flood the phone.
+
+## python-support
+
+- 12-05 12:23 landing by ly:DOBBY: python-support: landed, commit unknown
+- 12-05 12:23 board-write by operator: removed T4 python-support
+- 12-05 12:22 board-write by operator: changed T4 python-support: status running · Raddle-File → done
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:14 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:14 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:14 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:14 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:14 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:14 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:14 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:14 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:14 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:14 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:14 board-write by ly:orch: changed T4 python-support: handle S1 → T4, kind note → task, recipe none → raddle, released, because Full autonomy: motif run landed and left the Sketch; promote to raddle. No depends_on: raddle files board entries only, and the record (D9) already has raddle file the plan-glyph part waiting on quarry v0.5.0.
+- 12-05 12:14 landing by ly:DOBBY: python-support: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get python-support shows it
+- 12-05 12:14 board-write by operator: changed S1 python-support: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-05 12:14 board-write by operator: changed T4 python-support: discussed, record_body_sha256
+- 12-05 11:21 run-start by ly:DOBBY: started the run's first pass
+- 12-05 11:21 board-write by ly:orch: changed T4 python-support: released, status draft → none, because full autonomy: release project python with its draft member python-support (motif); the glyph part is left for raddle to place behind quarry
+- 12-05 11:21 board-write by ly:orch: changed T4 python-support: handle F2 → T4, kind note → task, status none → draft, because full autonomy: motif task from note F2
+- 12-05 11:21 board-write by ly:orch: changed F2 python-support: recipe none → motif, because full autonomy: Python support needs a Discussion (interpreter, runners, scoper depth); only its glyph part waits on quarry, which raddle can split out behind a wait
+- 12-05 10:24 board-write by ly:orch: changed F2 python-support: project none → python, because Put the Python support note into the new python project.
+- 12-05 10:21 board-write by ly:orch: created F2 python-support (note), because Operator 2026-12-05: time to get Python support into lym.
+
+## E2 quarry-v050-tagged
+
+- 12-05 12:23 board-write by ly:orch: created E2 quarry-v050-tagged (note), because python-plan-glyphs waits on quarry tagging v0.5.0 (python-support record D9); no board entry held that wait, so a note of its own names it.
+
+## B7 report-landed-extract-hangs
+
+- 12-05 12:08 board-write by ly:orch: created B7 report-landed-extract-hangs (note), because Board tidy 20261205T120105Z item 6: lym report landed --extract hang
+
+## B6 farm-hubs-slots-replace-server
+
+- 12-05 12:08 board-write by ly:orch: created B6 farm-hubs-slots-replace-server (note), because Board tidy 20261205T120105Z item 3: unfiled review observation from budget-finding-farm-draining
+
+## budget-finding-farm-draining
+
+- 12-05 12:01 landing by ly:DOBBY: budget-finding-farm-draining: landed as 6d49b7196dbe
+- 12-05 11:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-05 11:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-05 11:40 settle by ly:budget-finding-farm-draining:arbiter: circling continue: Code-Bouncer round 1, because The board entry says never to let an unconfirmed farm time stand as a budget finding, so a re-run voided after a farm refusal must give a budget notice, not a finding.
+- 12-05 11:13 run-start by ly:DOBBY: started the run's first pass
+- 12-05 11:06 board-write by ly:orch: changed T1 budget-finding-farm-draining: released, status draft → none, because full autonomy: release triaged darn task
+- 12-05 11:06 board-write by ly:orch: changed T1 budget-finding-farm-draining: depends_on, because shares farm and gate with the running farm-shared-build-store
+- 12-05 11:06 board-write by ly:orch: changed T1 budget-finding-farm-draining: profile none → solid, because several bugs or lock/landing risk: solid
+- 12-05 11:06 board-write by ly:orch: changed T1 budget-finding-farm-draining: handle B4 → T1, kind note → task, status none → draft, because full autonomy: dobby triage note buildable on its own
+- 12-05 11:06 board-write by ly:orch: changed B4 budget-finding-farm-draining: body, labels, title; merged E2 farm-slots-reach-running-server into budget-finding-farm-draining, because full autonomy, dobby triage: bundle B4 and E2 (farm, gate) into one darn task
+- 12-05 10:40 board-write by ly:orch: created B4 budget-finding-farm-draining (note), because gocache-trim-auto Finalize halt 2026-12-05, settled by orch resume
+
+## T13 farm-build-store-timing
+
+- 12-05 11:59 board-write by ly:orch: changed T13 farm-build-store-timing: released, status draft → none, because Full autonomy release of the research task built from note farm-build-store-timing, capped in its body (Releasing notes).
+- 12-05 11:58 board-write by ly:orch: changed T13 farm-build-store-timing: profile none → research, because Full autonomy: note farm-build-store-timing (R1) is a research note with an exact cap (one input, one farm host, two commits, two repeats); darn research task, waits on running farm/gate tasks.
+- 12-05 11:58 board-write by ly:orch: changed T13 farm-build-store-timing: depends_on, handle R1 → T13, kind note → task, status none → draft, because Full autonomy: note farm-build-store-timing (R1) is a research note with an exact cap (one input, one farm host, two commits, two repeats); darn research task, waits on running farm/gate tasks.
+- 12-05 11:34 board-write by ly:orch: created R1 farm-build-store-timing (note), because board tidy report item 1
+
+## T2 gate-target-list-read-cost
+
+- 12-05 11:59 board-write by ly:orch: changed T2 gate-target-list-read-cost: released, status draft → none, because Full autonomy release of the task built from note gate-target-list-read-cost (Releasing notes).
+- 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: profile none → light, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
+- 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: depends_on, handle E2 → T2, kind note → task, status none → draft, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
+- 12-05 11:34 board-write by ly:orch: created E2 gate-target-list-read-cost (note), because board tidy report item 2
+
+## full-autonomy-real-rules
+
+- 12-05 11:57 landing by ly:DOBBY: full-autonomy-real-rules: landed, commit unknown
+- 12-05 11:57 board-write by operator: removed T2 full-autonomy-real-rules
+- 12-05 11:56 board-write by operator: changed T2 full-autonomy-real-rules: status running · Raddle-File → done
+- 12-05 11:47 settle by ly:orch: hold lift, because operator went through D1-D10 and recorded every decision; raddle may split the record
+- 12-05 11:47 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
+- 12-05 11:47 settle by ly:orch: decision add: D4's extra-round judgement is the arbiter's; D9 seats the calls by role, because Operator in chat, 2026-12-05: the D4 judgement weighs review findings, which is the arbiter's field; the piecer keeps the machinery running and may be upgraded by config when needed.
+- 12-05 11:45 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
+- 12-05 11:45 settle by ly:orch: decision add: D8: digest.md is rendered mechanically from the event record, as README.md is from board.json, because Operator in chat, 2026-12-05: README.md rendered mechanically from board.json works very well; the digest is to work the same way.
+- 12-05 11:44 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
+- 12-05 11:44 settle by ly:orch: decision add: D8: a rendered digest file in the Bolt root, important events only, last 24 hours, because Operator in chat, 2026-12-05: the event record is JSON lines the operator never sees, and lym report digest prints too much; coming back after a night, the operator wants one short readable list of what happened and who decided what.
+- 12-05 11:43 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
+- 12-05 11:43 settle by ly:orch: decision add: D7 stands as written, because Operator in chat, 2026-12-05, going through D1-D10.
+- 12-05 11:42 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
+- 12-05 11:42 settle by ly:orch: decision add: D6: an unnamed writer block goes tackler, then arbiter, then orch, because Operator in chat, 2026-12-05: the arbiter belongs between the tackler and the orch here; the parent-lock-grant-order stop that reached the orch today was a call within the entry the arbiter could have taken.
+- 12-05 11:41 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
+- 12-05 11:41 settle by ly:orch: decision add: D5 stands as written, because Operator in chat, 2026-12-05, going through D1-D10.
+- 12-05 11:40 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
+- 12-05 11:40 settle by ly:orch: decision add: A stop that waits for a human is a knock-off, replacing severe halt, because Operator in chat, 2026-12-05: a stop needing a human needs its own weaving name; knock-off is the loom motion that stops the loom on its own until the weaver comes.
+- 12-05 11:38 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
+- 12-05 11:38 settle by ly:orch: decision add: D4: a piecer judges the extra round at the hard cap; the orch decides when it says no, because Operator in chat, 2026-12-05: a cold piecer decides whether the extra round is fine; only when it is not does the orch look, and only the orch's no makes it a stop for a human.
+- 12-05 11:37 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
+- 12-05 11:37 settle by ly:orch: decision add: D3 stands; every call a cold agent takes names that agent in the event record, because Operator in chat, 2026-12-05: every such call must be recorded, showing that the arbiter took it, so the operator can see who decided what.
+- 12-05 11:35 board-write by operator: replaced the decision record of T2 full-autonomy-real-rules
+- 12-05 11:35 settle by ly:orch: decision add: D1: run notices and chases go to a cold piecer agent, one per stop, before the orch, because Operator in chat, 2026-12-05: most of these stops are quick fixes for a cold agent and need not disturb the orch; a cheap model per stop costs less than an orch wake. The name piecer: in spinning mills, piecers walked the machines joining broken threads while they ran; tackler belongs to shed.
+- 12-05 11:29 settle by ly:orch: hold: operator asks whether every rule is decided; held until the operator has gone through D1-D10, because operator question in chat on the record's rules
+- 12-05 11:28 run-start by ly:DOBBY: started the run's first pass
+- 12-05 11:28 board-write by ly:orch: changed T2 full-autonomy-real-rules: handle S1 → T2, kind note → task, recipe none → raddle, released, because full autonomy: promote the Sketch the motif run left to its raddle run; no running or released task changes a package its record names (stopclass, shedadapters, arbiterstop, landingshed, dobbyengine, hubevents)
+- 12-05 11:27 landing by ly:DOBBY: full-autonomy-real-rules: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get full-autonomy-real-rules shows it
+- 12-05 11:27 board-write by operator: changed S1 full-autonomy-real-rules: handle T5 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-05 11:27 board-write by operator: changed T5 full-autonomy-real-rules: discussed, record_body_sha256
+- 12-05 11:21 settle by ly:orch: decision add: Notes full autonomy skips, and who keeps the overview, because Operator in chat, 2026-12-05: many E and F notes end as not now, and repeated assessment by one-shot agents is waste.
+- 12-05 11:13 settle by ly:orch: resume, because F10 settled, continue granted
+- 12-05 11:13 settle by ly:orch: circling continue: Discussion-Bouncer round 1, because F10 settled: triage agent filed as note full-triage-agent; F1-F9 fixes need the second round the judge asked for
+- 12-05 11:13 settle by ly:orch: decision add: F10 (1): D9's triage agent is out of scope, because Full autonomy, narrower reading: the board entry is about stops at full and never names note triage; the operator's creel #5825 asked only to weigh cold agents, not to build one here.
+- 12-05 11:12 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-05 11:12 settle by ly:full-autonomy-real-rules:arbiter: decision add: D5 and D6 stand in place of entry rules 3 and 4, because Creel #5823 makes the entry's rules inputs, not the design. Rule 4's trigger never fires: a busy parent lock is no halt, since internal/parentlock waits for the lock; the archived landing halt (landing-lock-rerun-waste) was a budget-only failure, which D5's re-run covers, so D5 keeps rule 4's aim of a retry before the stop reaches the orch and changes only its trigger. Rule 3's one archived case (farm-dotnet-warm-tree) was a scope choice a fresh writer would ask again, and the driver already sends a blocked writer row to the tackler. Neither ruling widens the task's scope: D6 builds less than rule 3, and D5 builds what rule 4 asks with a trigger that fires.
+- 12-05 11:12 settle by ly:full-autonomy-real-rules:arbiter: decision add: The parent's directions frame the design, because Review finding F10 of Discussion round 1 found the frame recorded only in creel mail; the support log's Turns 1 and 3 already hold both mails, so this entry records them in the decision record.
+- 12-05 10:46 run-start by ly:DOBBY: started the run's first pass
+- 12-05 10:46 board-write by ly:orch: changed T5 full-autonomy-real-rules: released, status draft → none, because full autonomy: release the motif task from note E2
+- 12-05 10:46 board-write by ly:orch: changed T5 full-autonomy-real-rules: recipe none → motif, because design of the full-autonomy rules needs a Discussion
+- 12-05 10:46 board-write by ly:orch: changed T5 full-autonomy-real-rules: handle E2 → T5, kind note → task, status none → draft, because full autonomy: a note that needs a Discussion becomes a motif task
+- 12-05 10:45 board-write by ly:orch: changed E2 full-autonomy-real-rules: body, because operator 2026-12-05: the orch asking about its own calls is the weakness of full
+- 12-05 10:40 board-write by ly:orch: changed E2 full-autonomy-real-rules: body, because correction: the arbiter already settles some rounds itself (gocache-trim-auto, card-gate-tier0-only)
+- 12-05 10:38 board-write by ly:orch: created E2 full-autonomy-real-rules (note), because operator 2026-12-05: full auto is not full auto, too much halting; make real rules
+
+## T12 full-knock-off
+
+- 12-05 11:56 board-write by ly:orch: changed T12 full-knock-off: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
+
+## T10 full-landing-rerun
+
+- 12-05 11:56 board-write by ly:orch: changed T10 full-landing-rerun: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
+
+## T9 full-tackler-arbiter
+
+- 12-05 11:56 board-write by ly:orch: changed T9 full-tackler-arbiter: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
+
+## old-layout-hub-way-forward
+
+- 12-05 11:45 landing by ly:DOBBY: old-layout-hub-way-forward: landed as abbbcdda9de7
+- 12-05 11:45 board-write by operator: removed T3 old-layout-hub-way-forward
+- 12-05 11:06 run-start by ly:DOBBY: started the run's first pass
+- 12-05 11:06 board-write by ly:orch: changed T3 old-layout-hub-way-forward: released, status draft → none, because full autonomy: release triaged darn task
+- 12-05 11:06 board-write by ly:orch: changed T3 old-layout-hub-way-forward: profile none → solid, because several bugs or lock/landing risk: solid
+- 12-05 11:06 board-write by ly:orch: changed T3 old-layout-hub-way-forward: handle B1 → T3, kind note → task, status none → draft, because full autonomy: dobby triage note buildable on its own
+- 12-05 10:22 board-write by ly:orch: changed B1 old-layout-hub-way-forward: body, because Add the stale profiles.yaml shape seen on the same quarry re-clone.
+- 12-05 10:20 board-write by ly:orch: created B1 old-layout-hub-way-forward (note), because Found starting the quarry hub on 2026-12-05: the error named lym config reconcile, which cannot fix an old-layout hub.
+
+## area-host-exits
+
+- 12-05 11:34 settle by ly:orch: hold: closed-area's body: a difference the Landlock trial report shows from the decision record goes to the operator first; two results (account links replaceable, open descriptors keep rights) await the operator, because operator rule in project closed-area's body
+- 12-05 11:27 run-start by ly:DOBBY: started the run's first pass
+- 12-05 11:13 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: release project closed-area, members T16 area-host-exits (draft task, waits on landlock-trial-binaries) and E1 area-relay-daemon-start (promoted note); E17 stays a note, waits on OSL outside lym
+- 12-05 10:17 board-write by ly:orch: changed T16 area-host-exits: depends_on, because Operator 2026-12-05: no more area code into lym before the Landlock trial binaries give a full overview.
+- 12-05 10:14 board-write by ly:orch: changed T16 area-host-exits: status none → draft, because Operator word in chat 2026-12-05: Landlock is new on Neve; test it in a closed area with a small binary before more area code goes into lym. Back to draft so it does not start when area-abi9-proof lands.
+- 12-05 10:06 board-write by ly:orch: changed T16 area-host-exits: released, status draft → none, because full autonomy: releases after area-abi9-proof, which it depends on
+
+## E1 area-go-telemetry
+
+- 12-05 11:27 board-write by ly:orch: created E1 area-go-telemetry (note), because Finding of the landed landlock-trial-binaries report; one finding per note.
+
+## B1 area-open-fds-at-restrict
+
+- 12-05 11:27 board-write by ly:orch: created B1 area-open-fds-at-restrict (note), because Finding of the landed landlock-trial-binaries report; one finding per note.
+
+## landlock-trial-binaries
+
+- 12-05 11:27 landing by ly:DOBBY: landlock-trial-binaries: landed as 97b5317737cc
+- 12-05 11:02 settle by ly:orch: hold lift, because operator ran run.sh; all 16 data files exist
+- 12-05 11:02 settle by ly:orch: hold: Waits for the operator to run run.sh from a shell outside tmux; resume once the data files exist, because the trial runs need the operator's host shell; hold to stop idle chases
+- 12-05 10:45 run-start by ly:DOBBY: started the run's first pass
+- 12-05 10:45 board-write by ly:orch: changed T2 landlock-trial-binaries: released, status draft → none, because full autonomy: release a capped research task that waits on nothing outside lym
+- 12-05 10:45 board-write by ly:orch: changed T2 landlock-trial-binaries: profile none → research, because research profile: trial whose writer commits a report
+- 12-05 10:45 board-write by ly:orch: changed T2 landlock-trial-binaries: handle R1 → T2, kind note → task, status none → draft, because full autonomy: research note with an exact cap (one machine, seven binaries, each run twice)
+- 12-05 10:45 board-write by ly:orch: changed R1 landlock-trial-binaries: project closed-area → none, because full autonomy: the trial binaries run outside lym and need nothing from area-host-exits; out of P7 so they can be released alone
+- 12-05 10:17 board-write by ly:orch: created R1 landlock-trial-binaries (note), because Operator 2026-12-05: full overview of how Landlock behaves, through small test binaries in their own folders, before more area code goes into lym.
+
+## T7 full-triage-agent
+
+- 12-05 11:21 board-write by ly:orch: changed T7 full-triage-agent: body, because operator decision in chat: triage covers E and F notes, a skip flag on notes, assessing agents may set it
+- 12-05 11:14 board-write by ly:orch: changed T7 full-triage-agent: released, status draft → none, because full autonomy: motif task from note F3, in no project; waits on full-autonomy-real-rules
+- 12-05 11:13 board-write by ly:orch: changed T7 full-triage-agent: handle F3 → T7, kind note → task, status none → draft, because full autonomy: motif task from note F3 that needs a Discussion; waits on full-autonomy-real-rules, whose table it seats in
+- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
+- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
+- 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
+
+## parent-lock-grant-order
+
+- 12-05 11:18 landing by ly:DOBBY: parent-lock-grant-order: landed as 3bef79e21fd1
+- 12-05 11:18 board-write by operator: removed T6 parent-lock-grant-order
+- 12-05 11:12 settle by ly:orch: resume, because No bug fixed is recorded; the empty change with its stop report is the deliverable
+- 12-05 11:12 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
+- 12-05 11:11 settle by ly:orch: decision add: No bug fixed: the parent lock grants in queue order, because The entry read the first waiter's grant time as its queue time; the incident's real cost, the missed batch, was fixed by landing-batch-misses-waiter.
+- 12-05 11:06 run-start by ly:DOBBY: started the run's first pass
+- 12-05 11:06 board-write by ly:orch: changed T6 parent-lock-grant-order: released, status draft → none, because full autonomy: release triaged darn task
+- 12-05 11:06 board-write by ly:orch: changed T6 parent-lock-grant-order: profile none → solid, because several bugs or lock/landing risk: solid
+- 12-05 11:06 board-write by ly:orch: changed T6 parent-lock-grant-order: handle B3 → T6, kind note → task, status none → draft, because full autonomy: dobby triage note buildable on its own
+- 12-05 10:26 board-write by ly:orch: created B3 parent-lock-grant-order (note), because Board tidy 2026-12-05: landing-batch-misses-waiter left the grant order unchanged, and no note covered it.
+
+## farm-shared-build-store
+
+- 12-05 11:14 landing by ly:DOBBY: farm-shared-build-store: landed as 3bef79e21fd1
+- 12-05 11:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-05 11:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-05 11:09 settle by ly:farm-shared-build-store:arbiter: circling accept: Code-Bouncer round 1
+- 12-05 10:51 settle by ly:orch: decision add: Two farm measurement calls, because Same measurement leave as the earlier task's record; two calls bound the cost and show the gain.
+- 12-05 10:51 settle by ly:orch: decision add: Shared caches for test farms only, because The finding shared-build-store-not-built from gatecli-farm-shared-toolchain meant the test farms, whose own RAM roots make every own-farm test build cold; production already shares the caches, so the narrower reading is the right one under full autonomy.
+- 12-05 10:47 run-start by ly:DOBBY: started the run's first pass
+- 12-05 10:27 board-write by ly:orch: changed T4 farm-shared-build-store: released, status draft → none, because Full autonomy release: note farm-shared-build-store alone (enhancement, farm/gate), not covered by triage; waits on card-gate-tier0-only, which shares the gate label.
+- 12-05 10:27 board-write by ly:orch: changed T4 farm-shared-build-store: profile none → solid, because Full autonomy release: note farm-shared-build-store alone (enhancement, farm/gate), not covered by triage; waits on card-gate-tier0-only, which shares the gate label. Profile solid: a farm-wide change to build caching.
+- 12-05 10:27 board-write by ly:orch: changed T4 farm-shared-build-store: depends_on, handle E1 → T4, kind note → task, status none → draft, because Full autonomy release: note farm-shared-build-store alone (enhancement, farm/gate), not covered by triage; waits on card-gate-tier0-only, which shares the gate label.
+- 12-05 10:26 board-write by ly:orch: created E1 farm-shared-build-store (note), because Board tidy 2026-12-05: the landed run left its shared build store unbuilt, and no note covered it.
+
+## T8 area-relay-daemon-start
+
+- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: released, status draft → none, because full autonomy: release closed-area draft member area-relay-daemon-start (from note E1)
+- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: profile none → light, because small single-fix enhancement
+- 12-05 11:14 board-write by ly:orch: changed T8 area-relay-daemon-start: depends_on, handle E1 → T8, kind note → task, status none → draft, because full autonomy: enhancement note E1 builds on its own; waits on full-autonomy-real-rules for the shared orch label
+- 12-05 10:33 board-write by ly:orch: created E1 area-relay-daemon-start (note), because area-abi9-proof review F4, accepted as a gap 2026-12-05: the three other relay starts are left for a task of their own.
+
+## E2 farm-slots-reach-running-server
+
+- 12-05 10:59 board-write by ly:orch: created E2 farm-slots-reach-running-server (note), because seen while raising septim slots 2026-12-05
+
+## gocache-trim-auto
+
+- 12-05 10:51 landing by ly:DOBBY: gocache-trim-auto: landed as 85bfd4c7d176
+- 12-05 10:51 board-write by operator: removed T1 gocache-trim-auto
+- 12-05 10:40 settle by ly:orch: resume, because Landing gate failed only on budget findings that could not be re-judged: the farm listener was draining after the lym binary was replaced, and the farmserve watchdog test was killed on septim. Environmental, not the change; rerun Finalize.
+- 12-05 10:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-05 10:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-05 10:21 settle by ly:gocache-trim-auto:arbiter: circling continue: Code-Bouncer round 1, because F5 is settled by the board entry's design, which names the prime's dobby trimming once a day and after a landing batch: take option (a), noting in the build cache trim bullets of internal/dobbyengine/doc.go that only landings into the prime mark a trim due and the daily trim covers a beam's landings; option (b) needs a new cross-beam seam and widens the closed scope. Round 1 is below the hard cap, and round 2 re-reviews the F1-F4 fixes.
+- 12-05 10:06 run-start by ly:DOBBY: started the run's first pass
+- 12-05 10:06 board-write by ly:orch: changed T1 gocache-trim-auto: released, status draft → none, because full autonomy: release
+- 12-05 10:06 board-write by ly:orch: created T1 gocache-trim-auto (task), because operator agreed 2026-12-05 after the Go cache reached 306 GB; full autonomy releases
+
+## card-gate-tier0-only
+
+- 12-05 10:49 landing by ly:DOBBY: card-gate-tier0-only: landed as baec05fb562c
+- 12-05 10:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-05 10:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-05 10:33 settle by ly:card-gate-tier0-only:arbiter: circling continue: Code-Bouncer round 1, because The board entry asks the card gate to run the tier1 tests of the packages whose test files the card edits; F6's widening to every eligible tier above tier0 (a tier2 tmux-server run at a card gate) goes past it, so the fixer restricts withEditedTiers' eligible closure to tier1 and updates the header, doc comment, doc.go '# Edited tiers', the test-speed pattern row and the TestWithEditedTiers rows.
+- 12-05 10:11 run-start by ly:DOBBY: started the run's first pass
+- 12-05 10:10 board-write by ly:orch: changed T3 card-gate-tier0-only: released, status draft → none, because full autonomy release of triaged note
+- 12-05 10:09 board-write by ly:orch: changed T3 card-gate-tier0-only: profile none → light, because small gate change
+- 12-05 10:09 board-write by ly:orch: changed T3 card-gate-tier0-only: handle B1 → T3, kind note → task, status none → draft, because full autonomy: dobby triage note buildable on its own
+
+## area-abi9-proof
+
+- 12-05 10:41 landing by ly:DOBBY: area-abi9-proof: landed as 6c352c9ffa08
+- 12-05 10:33 settle by ly:orch: resume, because Round 1 accepted with F1 ruled within the decision and F4 accepted as a gap.
+- 12-05 10:33 settle by ly:orch: circling accept: Code-Bouncer round 1, because No BLOCKING. F1: the fix in slackcli/creelcli/creelengine applies no Landlock and acts only inside an area; the parent decision's package limit was about where Landlock is applied, so it stands. F4: the gap is accepted, since firstRead in slackengine retries until an in-area creel call starts the daemon.
+- 12-05 10:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-05 10:14 settle by ly:orch: decision add: Landlock only in a child process, because Operator 2026-12-05: Landlock is new on Neve (kernel 7.3) and its behaviour is not yet known; it is to be proven in a closed area with a small binary first, so a wrong ruleset cannot lock down lym.
+- 12-05 10:10 settle by ly:orch: decision add: Proof runs allowed, because Booting the live hub's server inside an area while orch and agents run on it risks the hub; the two package tests prove ABI 9 behaviour.
+- 12-05 10:06 run-start by ly:DOBBY: started the run's first pass
+- 12-05 10:06 board-write by ly:orch: changed T11 area-abi9-proof: released, status draft → none, because Neve now runs 7.3.0-1007-oem with Landlock ABI 11 (operator upgraded 2026-12-05); the kernel wait is over
+
+## orch-compact-interrupt-stuck
+
+- 12-05 10:35 landing by ly:DOBBY: orch-compact-interrupt-stuck: landed as 1900ea58f1bb
+- 12-05 10:35 board-write by operator: removed T2 orch-compact-interrupt-stuck
+- 12-05 10:11 run-start by ly:DOBBY: started the run's first pass
+- 12-05 10:08 board-write by ly:orch: changed T2 orch-compact-interrupt-stuck: released, status draft → none, because full autonomy: release
+- 12-05 10:08 board-write by ly:orch: changed T2 orch-compact-interrupt-stuck: profile none → light, because full autonomy: darn profile
+- 12-05 10:08 board-write by ly:orch: changed T2 orch-compact-interrupt-stuck: handle B2 → T2, kind note → task, status none → draft, because full autonomy: buildable bug
+- 12-05 10:08 board-write by ly:orch: created B2 orch-compact-interrupt-stuck (note), because seen 2026-12-05: the operator interrupted a compact and the queued refresh never ran
+
+## P1 python
+
+- 12-05 10:24 board-write by ly:orch: created P1 python (project), because Operator 2026-12-05: make a project for Python support, coordinated with the quarry orch, which builds a Python glyph alphabet.
+
+## P7 closed-area
+
+- 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
+
+## E17 machinecost-landlock-cost
+
+- 12-05 10:11 board-write by ly:orch: changed E17 machinecost-landlock-cost: body, because Bring the State section up to date: Neve now reports Landlock ABI 11 (kernel 7.3, 2026-12-05); the OSL-1046 half still waits outside lym, so the note stays a note.
+
+## autonomy-table
+
+- 12-04 13:20 landing by ly:DOBBY: autonomy-table: landed as 8564908b9583
+- 12-04 13:20 board-write by operator: removed T3 autonomy-table
+
+## landing-batch-misses-waiter
+
+- 12-04 13:12 landing by ly:DOBBY: landing-batch-misses-waiter: landed as 6c5160b934d7
+- 12-04 13:12 board-write by operator: removed T2 landing-batch-misses-waiter
+
+## Events with no entry
+
+- 12-05 13:08 board-write by operator: changed T11 full-piecer: depends_on; removed T5 full-digest-skip
+- 12-05 12:35 board-write by operator: changed T5 full-digest-skip: depends_on; changed T6 full-arbiter-rulings: depends_on; removed T3 full-wake-flush
+- 12-05 12:24 board-write by ly:orch: changed T14 python-scoper: released, status draft → none; changed T15 pytest-counter: released, status draft → none; changed T17 python-red-first: released, status draft → none; changed T18 python-farm-toolchain: released, status draft → none; changed T19 python-farm-deps: released, status draft → none; changed T20 python-hub-docs: released, status draft → none; changed T21 python-plan-glyphs: released, status draft → none, because Operator in chat: release everything in P1 python. python-plan-glyphs still waits on the note quarry-v050-tagged.
+- 12-05 12:22 board-write by operator: changed T2 gate-target-list-read-cost: depends_on; changed T13 farm-build-store-timing: depends_on; changed T12 full-knock-off: depends_on; created T14 python-scoper (task); created T15 pytest-counter (task); created T17 python-red-first (task); created T18 python-farm-toolchain (task); created T19 python-farm-deps (task); created T20 python-hub-docs (task); created T21 python-plan-glyphs (task)
+- 12-05 12:01 board-write by operator: changed T2 gate-target-list-read-cost: depends_on; changed T13 farm-build-store-timing: depends_on; changed T12 full-knock-off: depends_on; removed T1 budget-finding-farm-draining
+- 12-05 11:56 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T7 full-triage-agent: depends_on; created T3 full-wake-flush (task); created T5 full-digest-skip (task); created T6 full-arbiter-rulings (task); created T9 full-tackler-arbiter (task); created T10 full-landing-rerun (task); created T11 full-piecer (task); created T12 full-knock-off (task)
+- 12-05 11:27 board-write by operator: changed T16 area-host-exits: depends_on; removed T2 landlock-trial-binaries
+- 12-05 11:14 board-write by operator: changed T1 budget-finding-farm-draining: depends_on; removed T4 farm-shared-build-store
+- 12-05 10:49 board-write by operator: changed T4 farm-shared-build-store: depends_on; removed T3 card-gate-tier0-only
+- 12-05 10:41 board-write by operator: changed T16 area-host-exits: depends_on; removed T11 area-abi9-proof
+
