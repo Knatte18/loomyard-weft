@@ -1,0 +1,96 @@
+diff --git a/internal/gatecli/farmdotnetrootmode_integration_linux_test.go b/internal/gatecli/farmdotnetrootmode_integration_linux_test.go
+index 31057585a..7eeb8519c 100644
+--- a/internal/gatecli/farmdotnetrootmode_integration_linux_test.go
++++ b/internal/gatecli/farmdotnetrootmode_integration_linux_test.go
+@@ -64,6 +64,7 @@ func skipUnderHardCoreLimitBelowOne(t *testing.T) {
+ // The farm process keeps the umask of the test process that starts it, so the umask belongs to the process.
+ // This test does not run in parallel, and a parallel test of the package waits until it ends.
+ // It skips on a host that grants the user no subordinate range, and under a hard core file size limit below 1.
++// It also skips under no_new_privs, as inside a farm run.
+ //
+ //lym:only upkeep
+ func TestFarmRunOfADotnetFixtureOnARootModeFarmUnderUmask077PassesItsTests(t *testing.T) {
+diff --git a/internal/testkit/lymbin/farm_integration_linux_test.go b/internal/testkit/lymbin/farm_integration_linux_test.go
+new file mode 100644
+index 000000000..5afecedbe
+--- /dev/null
++++ b/internal/testkit/lymbin/farm_integration_linux_test.go
+@@ -0,0 +1,54 @@
++// farm_integration_linux_test.go holds the tests of starting a root-mode farm server.
++
++package lymbin_test
++
++import (
++	"fmt"
++	"io"
++	"runtime"
++	"testing"
++
++	"golang.org/x/sys/unix"
++
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// skipRecorder is a testing.TB that keeps the message of the skip it ends its test with.
++type skipRecorder struct {
++	testing.TB
++	skipMessage string
++}
++
++// Skipf records the formatted message and then skips the embedded test.
++func (recorder *skipRecorder) Skipf(format string, args ...any) {
++	recorder.skipMessage = fmt.Sprintf(format, args...)
++	recorder.TB.Skipf(format, args...)
++}
++
++// TestStartRootFarm_SkipsUnderNoNewPrivs starts a root-mode farm from a thread under no_new_privs.
++// The setuid map programs cannot write the namespace's maps there, so the start must skip its test.
++// The skip message must name no_new_privs, which tells it from the skips of a host that lacks the map programs.
++func TestStartRootFarm_SkipsUnderNoNewPrivs(t *testing.T) {
++	t.Parallel()
++	tiergate.Require(t, 1)
++	var started *testing.T
++	recorder := &skipRecorder{}
++	t.Run("UnderNoNewPrivs", func(t *testing.T) {
++		started = t
++		recorder.TB = t
++		// The thread keeps no_new_privs for good, so it stays locked and ends with this goroutine.
++		runtime.LockOSThread()
++		if err := unix.Prctl(unix.PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0); err != nil {
++			t.Fatalf("set no_new_privs: %v", err)
++		}
++		lymbin.StartRootFarm(recorder, []string{"true"}, nil, io.Discard)
++	})
++	if !started.Skipped() {
++		t.Errorf("StartRootFarm under no_new_privs did not skip its test; want a skip")
++	}
++	const want = "lymbin: a root-mode farm needs the setuid newuidmap and newgidmap, which run without privilege under no_new_privs"
++	if recorder.skipMessage != want {
++		t.Errorf("StartRootFarm skip message = %q; want %q", recorder.skipMessage, want)
++	}
++}
+diff --git a/internal/testkit/lymbin/farm_linux.go b/internal/testkit/lymbin/farm_linux.go
+index 2e6759f1c..5d6277896 100644
+--- a/internal/testkit/lymbin/farm_linux.go
++++ b/internal/testkit/lymbin/farm_linux.go
+@@ -115,9 +115,19 @@ func StartFarm(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *ex
+ // The process runs in a new session.
+ // The test may wait on the returned command; cleanup ends a process it did not wait on and checks that it exited.
+ // A host that grants the user no subordinate uid or gid range, or lacks newuidmap or newgidmap, skips the test.
++// So does a calling thread under no_new_privs, as inside a sandboxed test run.
++// There the kernel ignores the map programs' setuid bit and refuses their writes.
+ // A host that refuses the user namespace, or a map program that fails, fails it.
+ func StartRootFarm(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
+ 	tb.Helper()
++	noNewPrivs, err := unix.PrctlRetInt(unix.PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0)
++	if err != nil {
++		tb.Fatalf("lymbin: read the test's no_new_privs flag: %v", err)
++	}
++	if noNewPrivs == 1 {
++		tb.Skipf("lymbin: a root-mode farm needs the setuid %s and %s, which run without privilege under no_new_privs",
++			newuidmapProgram, newgidmapProgram)
++	}
+ 	uids, gids := subordinateRanges(tb)
+ 	runID := min(uids.size, gids.size)
+ 	dir := tb.TempDir()
