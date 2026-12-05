@@ -1654,3 +1654,4 @@
 {"time":"2026-12-05T19:47:08.169872591Z","id":"233aa9be3e5a8ef3","machine":"neve","actor":"ly:DOBBY","slug":"csharp-seeds-by-plan-kind","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T19:47:10.997536981Z","id":"bfbb222b1b84d579","machine":"neve","actor":"ly:orch","handle":"E5","slug":"language-table-p-ruling-ec18bf","kind":"board-write","what":"removed E5 language-table-p-ruling-ec18bf","why":""}
 {"time":"2026-12-05T19:49:52.752594648Z","id":"6b81d7ec23d7ee46","machine":"neve","actor":"ly:DOBBY","slug":"orch-role-render-active","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T19:50:27.635729221Z","id":"404354a45e013f08","machine":"neve","actor":"operator","kind":"board-write","what":"changed T1 orch-role-render-active: depends_on; removed T6 triage-agent-dobby","why":""}
