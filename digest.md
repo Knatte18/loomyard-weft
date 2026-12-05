@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:00:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:00:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-can-park
+
+- 12-05 20:00 landing by ly:DOBBY: orch-can-park: landed as 55a5a93f2dc2
+- 12-05 19:28 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:28 board-write by ly:orch: changed T2 orch-can-park: released, status draft → none
+- 12-05 19:28 board-write by ly:orch: created T2 orch-can-park (task)
 
 ## T6 rename-jacquard-to-arras
 
@@ -222,12 +229,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 18:26 board-write by ly:orch: changed T18 python-farm-toolchain: body, record_body_sha256; replaced the decision record of T18 python-farm-toolchain
 - 12-05 13:13 board-write by ly:orch: changed T18 python-farm-toolchain: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 - 12-05 12:33 board-write by ly:orch: changed T18 python-farm-toolchain: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
-
-## orch-can-park
-
-- 12-05 19:28 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:28 board-write by ly:orch: changed T2 orch-can-park: released, status draft → none
-- 12-05 19:28 board-write by ly:orch: created T2 orch-can-park (task)
 
 ## glossary-trim
 
