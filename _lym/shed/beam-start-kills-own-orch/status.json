@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-05T14:29:40Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/beam-start-kills-own-orch/_lym/landing/summary.md",
+      "at": "2026-12-05T14:35:38Z",
+      "started_at": "2026-12-05T14:29:40Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T14:34:08.740676726Z",
+          "end": "2026-12-05T14:34:08.765422399Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T14:34:08.907973783Z",
+          "end": "2026-12-05T14:35:21.684391595Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T14:35:21.918145352Z",
+          "end": "2026-12-05T14:35:36.788659088Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-05T14:35:37.289106329Z",
+          "end": "2026-12-05T14:35:37.547316398Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T14:35:37.659143689Z",
+          "end": "2026-12-05T14:35:37.659948374Z"
+        }
+      ]
     }
   ],
   "product": {
