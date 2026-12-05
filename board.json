@@ -502,7 +502,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T120105Z)\n\n`lym report landed --slug landlock-trial-binaries --extract .scratch/rec/landlock-trial-binaries` ran at 99% CPU for over two minutes without creating its directory, and was stopped.\nA retry for `old-layout-hub-way-forward`, with the resolved path of `.scratch`, was cut off after 110 seconds with nothing written.\nThe tidy agent read the archive tags in `loomyard-weft` with git instead.\n\n## Idea\n\nFind the loop or the slow walk in `--extract` and make it finish in seconds on a landed slug, with a test over an archive tag.",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-05T12:08:15Z",
       "revised": "2026-12-05T12:08:15Z",
       "released": "2026-12-05T13:52:31Z",
@@ -885,7 +885,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #397](https://github.com/Knatte18/loomyard/issues/397).\n\nThe shell guard denied a whole Bash command because it contained `rm -rf` of a directory under `/tmp` or under `~/.cache`.\nThe unrelated parts of the same command were denied with it.\n`rm -r` of the same path was allowed.\n\nThis is abnormal because the two forms remove the same thing, so the guard's verdict depends on a flag and not on the target,\nand a compound command loses its harmless parts to one refused part.\nMake the guard treat `rm -rf` and `rm -r` of the same literal path alike,\nand name the refused part in its refusal so the writer can resend the rest.\n\nProvenance: task `area-account-dir-trial`, note `Darn-Write.md`.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Describe",
       "created": "2026-12-05T14:07:24Z",
       "revised": "2026-12-05T14:07:24Z",
       "released": "2026-12-05T14:20:06Z",
@@ -918,10 +918,10 @@
     },
     {
       "id": 2354,
-      "handle": "B3",
+      "handle": "T14",
       "slug": "beam-start-kills-own-orch",
       "title": "lym beam start relaunching the orch from the orch's own pane leaves the hub with no orch",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "orch",
@@ -933,7 +933,26 @@
       "brief": "",
       "body": "## Seen (2026-12-05)\n\nThe orch ran `lym beam start` from its own pane while `beam.account` named B and the orch ran on account A.\n`lym beam start` relaunched the orch on account B and removed the old orch strand first.\nThat killed the pane and the `lym beam start` inside it (exit 137) before the new session launched; the watcher saw the strand gone and exited, so no orch was left.\nThe operator restarted the orch by hand from a terminal outside tmux.\n\n## Operator decision (2026-12-05)\n\nThe relaunch on the account `beam.account` names, and the old orch being ended for it, are fine.\nThe fault is that no new orch was started: a relaunch always ends with an orch running, whoever called it and from where.\n\n## Idea\n\nThe relaunch runs where its caller's death does not stop it, such as in the supervisor or a detached process, or it launches the new orch before it removes the old strand;\nthe watcher does not exit while a relaunch it belongs to is under way.",
       "created": "2026-12-05T14:22:00Z",
-      "revised": "2026-12-05T14:24:40Z"
+      "revised": "2026-12-05T14:24:40Z",
+      "released": "2026-12-05T14:24:46Z",
+      "profile": "solid"
+    },
+    {
+      "id": 2355,
+      "handle": "E3",
+      "slug": "report-landed-ex-ruling-d9ca91",
+      "title": "Decision for report-landed-extract-hangs: Accept the gap; the indexed slugs the board entry names now list and extract in under a second, and the tens of seconds left on older derived slugs is out of this task's fix.",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The arbiter of run report-landed-extract-hangs ruled finding F1 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the gap; the indexed slugs the board entry names now list and extract in under a second, and the tens of seconds left on older derived slugs is out of this task's fix.\n\nFollow-up, which the run does not wait on: New task — make `lym report landed --slug \u003cderived slug\u003e` and its --extract finish in seconds for older derived slugs (12.2 s for agent-builds-trimpath, 41.6 s for drift-child-error-in-halt), whose cost is parsing each board commit in the slug's span for the time join in readLandings (internal/reportengine/landings.go). Candidates are to skip the derived landing join on the --extract path, since ExtractLanded reads only LandedRun.TagCommit, or to bound the time join's board read while keeping the one-slug listing in agreement with the listing of every slug.\n",
+      "created": "2026-12-05T14:25:14Z",
+      "revised": "2026-12-05T14:25:14Z"
     }
   ],
   "prime_owner": "neve",
