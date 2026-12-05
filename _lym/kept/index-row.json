@@ -1,0 +1,16 @@
+{
+  "slug": "beam-start-kills-own-orch",
+  "handle": "T14",
+  "title": "lym beam start relaunching the orch from the orch's own pane leaves the hub with no orch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6b055ee6d6828c7907c4829839508fa836f77c34",
+  "landing_time": "2026-12-05T14:54:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
