@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:22:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:24:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 language-literal-sweep
+
+- 12-05 19:24 board-write by ly:orch: created E3 language-literal-sweep (note)
 
 ## R4 antigravity-engine-spike
 
