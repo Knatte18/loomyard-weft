@@ -10,7 +10,7 @@ lym supports Python repositories as it supports Go and C#/.NET: a Python hub get
 
 Adding a language is about one config entry plus quarry's glyph alphabet for it.
 The approved `language-as-config` design is built by `language-table-gate`, `language-table-farm` and `language-table-plan`, in that order.
-The remaining python drafts stay draft until the table lands; they are rewritten against its record's D9 and only then released.
+The python tasks were rewritten against its record's D9 once `language-table-gate` landed, and they run after the table's last part.
 `python-scoper`, `python-support` and `pytest-counter` have landed.
 
 ## Parts
