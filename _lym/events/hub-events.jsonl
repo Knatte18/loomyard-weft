@@ -1443,3 +1443,4 @@
 {"time":"2026-12-05T17:11:37.646618098Z","id":"2701f2b5167784b5","machine":"neve","actor":"ly:DOBBY","slug":"orch-resume-skips-role-inject","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T17:11:49.165097822Z","id":"3ca9af6beadc49f9","machine":"neve","actor":"operator","kind":"board-write","what":"changed T14 orch-resume-skips-role-inject: depends_on; removed T13 orch-exit-stops-or-relaunches","why":""}
 {"time":"2026-12-05T17:11:55.356028883Z","id":"a813b2b73b221914","machine":"neve","actor":"ly:DOBBY","slug":"orch-exit-stops-or-relaunches","kind":"landing","what":"orch-exit-stops-or-relaunches: landed as bb45fc229a30","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-05T17:12:15.982555983Z","id":"77e430901db14d3a","machine":"neve","actor":"ly:orch","kind":"slack-post","what":"[operator] Septim er klar på tailnet med adressen 100.106.191.82, og port 2222 svarer der.","why":""}
