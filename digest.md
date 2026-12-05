@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:42:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:42:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## full-knock-off
+
+- 12-05 17:42 landing by ly:DOBBY: full-knock-off: landed as 335cd71f25d8
+- 12-05 16:45 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:22 board-write by ly:orch: changed T12 full-knock-off: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
+- 12-05 13:13 board-write by ly:orch: changed T12 full-knock-off: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
+- 12-05 11:56 board-write by ly:orch: changed T12 full-knock-off: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## slack-action-lines-only
 
@@ -218,13 +226,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: released, status draft → none
 - 12-05 14:32 board-write by ly:orch: changed T11 full-piecer: body
 - 12-05 13:22 board-write by ly:orch: changed T11 full-piecer: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
-
-## full-knock-off
-
-- 12-05 16:45 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:22 board-write by ly:orch: changed T12 full-knock-off: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
-- 12-05 13:13 board-write by ly:orch: changed T12 full-knock-off: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
-- 12-05 11:56 board-write by ly:orch: changed T12 full-knock-off: released, status draft → none, because full autonomy: release draft task raddle filed from full-autonomy-real-rules after the operator went through D1-D10; its raddle depends_on chain orders it; full-piecer stays draft for the operator's open tackler/piecer question
 
 ## F4 area-net-gateway
 
