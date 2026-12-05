@@ -1,6 +1,6 @@
 # Research entry leaves unclear who runs trial programs and from where
 
-`research-entry-who-runs-trials` · Task · enhancement, stencil, shuttle, process
+`research-entry-who-runs-trials` · Task · enhancement, stencil, shuttle, process · starting · Worktree-Create
 
 Imported from [issue #396](https://github.com/Knatte18/loomyard/issues/396).
 
