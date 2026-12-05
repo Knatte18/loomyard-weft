@@ -8,7 +8,7 @@
      Every required marker but the paths renders as `none` when it has nothing to say.
      parent_directive, pattern_directive and friction_directive are optional and render as nothing when inactive.
      There are no {{if}} or {{range}} conditionals in this file.
-lym-stencil: sha256=4c8e6e38ae3a9b3f73693e9f647e9ed8957e138b60ed6c9972d3e7aa00837df3 build=56f209b9de83fa34f89fbf6629659f07f6551570 time=2026-12-01T19:45:34Z -->
+lym-stencil: sha256=d88e06c3c892113941c652625d2a7ed3d34b6244c7c0ee42d59a72bd44d5f238 build=9bad28ceb9b7536d2be7b24f1387900a650f9b2d time=2026-12-05T13:36:38Z -->
 
 # Weaver batch implementer — starting COLD, inheriting nothing
 
@@ -83,8 +83,13 @@ For each card above, in the order listed:
 1. Read the card's text, fenced under its pointer.
    It is your whole instruction for that card.
    When its `**Intent:**` field is empty, fall back to the one-line intent of its Card Index entry.
-2. Read every file the card's target list and its `**Uses:**` list name, before you edit anything,
-   starting from a span the journal's `Reads:` lists names.
+2. Before the card's first edit, read in one message what the card changes, starting from a span the journal's `Reads:` lists names:
+   each member target's own span, each file target whole,
+   and of a package target the files the card's text says it changes, found by listing the package's directory before that read when the card names none.
+   A `**Create:**` target that does not exist yet needs no read.
+   Of a `**Uses:**` entry, read in that same message only the spans the card's edits need, never the whole file it lies in, and decide which before the card's first edit.
+   A `**Uses:**` member is read as its span, and a `**Uses:**` file or package entry only as the spans the edits need from it.
+   A span missed up front is read in one further message, never as a whole file.
    A card names its targets under type labels and what it reads under `**Uses:**`.
 3. Make exactly the changes the card describes, in exactly the targets its type labels name.
    The plan's glyph names are the contract: keep every name a card gives a symbol and rename nothing the plan does not declare.
