@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:07:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:07:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## csharp-seeds-by-plan-kind
