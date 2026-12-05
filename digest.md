@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T21:12:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T21:19:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## areafile-dead-code
+## T1 areafile-dead-code
 
+- 12-05 21:19 board-write by operator: removed T1 areafile-dead-code
 - 12-05 21:12 settle by ly:orch: decision add: No test seam: the unchanged dead-code guard is the failing test, because The guard already reproduces the bug at tier 1; a new test that fails on the base could only duplicate it.
 - 12-05 21:09 run-start by ly:DOBBY: started the run's first pass
 - 12-05 21:05 board-write by ly:orch: changed T1 areafile-dead-code: released, status draft → none
