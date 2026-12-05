@@ -597,7 +597,7 @@
       "isolated": false,
       "brief": "one defining clause per term, rarely used terms out, about half the size",
       "body": "## Seen (operator, 2026-12-05)\n\nThe glossary, `internal/heddleengine/glossary.md`, has grown long, and the shipped heddle entry `lym-glossary` puts all of it into every orch prompt.\nSeveral lines run to three or four clauses, such as parked run, full autonomy and halts,\nand many terms come up only now and then, such as pusher, support log and triage cadence.\n\n## Decision (operator, 2026-12-05)\n\nThe overview is important and stays whole, but most of it is needed only on demand.\n\n## Idea\n\n- Split the glossary in two: a short core that the orch prompt carries, and the full glossary read on demand.\n- The core holds the terms the orch uses with the operator in most turns, such as board, entry, task, note, project, run, recipe,\n  decision record, Sketch and autonomy, each as one defining clause with its banned words.\n- The full glossary stays one file, with every term, and is reached on demand:\n  the core says where it is and when to read it, such as before naming a term the core lacks.\n- The rule that a word a line rules out is named, and that a new term is added to the glossary, stays in the core.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-IDE",
       "created": "2026-12-05T19:07:27Z",
       "revised": "2026-12-05T19:08:21Z",
       "released": "2026-12-05T19:08:25Z",
@@ -605,39 +605,23 @@
     },
     {
       "id": 2383,
-      "handle": "E3",
-      "slug": "langtable-toolchainkinds-dead",
-      "title": "langtable.ToolchainKinds is reached by no main package",
-      "kind": "note",
+      "handle": "T5",
+      "slug": "langtable-kinds-unreached",
+      "title": "langtable ToolchainKinds and DependencyKinds are reached by no main package, so tier1 fails on main",
+      "kind": "task",
       "labels": [
-        "enhancement",
+        "bug",
         "farm"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "Upkeep dead-code check: remove ToolchainKinds or give it a production caller",
-      "body": "## Seen (board tidy 20261205T190407Z)\n\nThe upkeep check `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) fails at `83bdab2c1`:\n`internal/langtable.ToolchainKinds` (`internal/langtable/langtable.go:143`) is reached by no main package of the module.\n`language-table-farm` (`83bdab2c1`) added it.\nIts callers are the registry coverage tests in `internal/farmserve/language_test.go` and `internal/farmlisten/language_test.go`.\n\n## Idea\n\nRemove the function, or give it its first production caller.\nThe two farm packages' registry tests still need the list of toolchain kinds to check that each has an entry (`PATTERN-test-only-code`, `PATTERN-language-table`).\n",
+      "brief": "the dead-code test fails on main since language-table-farm",
+      "body": "## Seen (board tidy 20261205T190407Z)\n\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (tier1, `cmd/lym`) fails on main since `language-table-farm` (`83bdab2c1`) landed:\n`langtable.ToolchainKinds` and `langtable.DependencyKinds` (`internal/langtable/langtable.go`) are reached by no main package.\nOnly the registry coverage tests in `internal/farmlisten`, `internal/farmserve` and `internal/farmwire` call them.\n\n## Idea\n\nGive those coverage tests their list of kinds without a production function no main reaches,\nfor instance from a test helper beside the tests, or by having a production path that does run use the lists,\nso the dead-code test passes on main again.\n",
       "created": "2026-12-05T19:07:47Z",
-      "revised": "2026-12-05T19:07:47Z"
-    },
-    {
-      "id": 2384,
-      "handle": "E4",
-      "slug": "langtable-dependencykinds-dead",
-      "title": "langtable.DependencyKinds is reached by no main package",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Upkeep dead-code check: remove DependencyKinds or give it a production caller",
-      "body": "## Seen (board tidy 20261205T190407Z)\n\nThe upkeep check `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) fails at `83bdab2c1`:\n`internal/langtable.DependencyKinds` (`internal/langtable/langtable.go:148`) is reached by no main package of the module.\n`language-table-farm` (`83bdab2c1`) added it.\nIts callers are the registry coverage tests in `internal/farmwire/dependency_test.go`, `internal/farmserve/language_test.go`\nand `internal/farmlisten/language_test.go`.\n\n## Idea\n\nRemove the function, or give it its first production caller.\nThe three farm packages' registry tests still need the list of dependency kinds to check that each has an entry (`PATTERN-test-only-code`, `PATTERN-language-table`).\n",
-      "created": "2026-12-05T19:07:48Z",
-      "revised": "2026-12-05T19:07:48Z"
+      "revised": "2026-12-05T19:08:41Z",
+      "released": "2026-12-05T19:08:42Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
