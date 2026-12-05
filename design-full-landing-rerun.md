@@ -1,6 +1,6 @@
 # At full lym re-runs once a landing halted on a transient kind
 
-`full-landing-rerun` · Task · feature, landing, shed · running · Darn-Write
+`full-landing-rerun` · Task · feature, landing, shed · running · Code-Bouncer
 
 Decision record: [Sketch](decision-full-landing-rerun.md)
 
