@@ -1,6 +1,6 @@
 # lym beam start relaunching the orch from the orch's own pane leaves the hub with no orch
 
-`beam-start-kills-own-orch` · Task · bug, orch, reed · running · Describe
+`beam-start-kills-own-orch` · Task · bug, orch, reed · running · PR-Review
 
 ## Seen (2026-12-05)
 
