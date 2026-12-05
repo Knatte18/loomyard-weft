@@ -1,6 +1,6 @@
 # An old-layout hub gets a wrong way forward, and clone --reset refuses rewritten tags
 
-`old-layout-hub-way-forward` · Note · bug, config, fabric
+`old-layout-hub-way-forward` · Task · bug, config, fabric · draft
 
 ## Seen (orch, 2026-12-05)
 
