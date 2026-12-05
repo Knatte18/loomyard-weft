@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:20:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:22:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B3 reed-agent-misses-creel-mail
+
+- 12-05 14:22 board-write by ly:orch: created B3 reed-agent-misses-creel-mail (note)
 
 ## research-entry-who-runs-trials
 
