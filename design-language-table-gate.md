@@ -2,6 +2,8 @@
 
 `language-table-gate` · Task · enhancement, gate, config, landing, process, pattern, heddle, docs · draft
 
+Depends on: [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md), [`pytest-counter`](design-pytest-counter.md)
+
 Part 1 of 3 of the language table, split from the Sketch `language-as-config` on the operator's word (2026-12-05).
 Parts 2 (farm) and 3 (plan) build on this one.
 
