@@ -1,6 +1,6 @@
 # Red-first for the python scoper: the base's code under the head's tests, judged from the JUnit file
 
-`python-red-first` · Task · feature, gate
+`python-red-first` · Task · feature, gate · draft
 
 Decision record: [Sketch](decision-python-red-first.md)
 
