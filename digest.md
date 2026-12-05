@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:33:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:33:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 area-contract-show
+
+- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: profile none → light
+- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: handle F7 → T11, kind note → task, status none → draft
+- 12-05 19:33 board-write by ly:orch: changed F7 area-contract-show: body, triage_skip
+- 12-05 17:07 board-write by ly:orch: changed F7 area-contract-show: triage_skip, because triage line #6049: closed-area design notes stay notes
+- 12-05 16:46 board-write by ly:orch: created F7 area-contract-show (note)
+- 12-05 16:38 board-write by ly:orch: created F3 area-contract-show (note)
 
 ## T10 area-web-hook-log
 
@@ -23,14 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: handle F1 → T12, kind note → task, status none → draft
 - 12-05 19:33 board-write by ly:orch: created F1 area-enabled-switch (note)
-
-## T11 area-contract-show
-
-- 12-05 19:33 board-write by ly:orch: changed T11 area-contract-show: handle F7 → T11, kind note → task, status none → draft
-- 12-05 19:33 board-write by ly:orch: changed F7 area-contract-show: body, triage_skip
-- 12-05 17:07 board-write by ly:orch: changed F7 area-contract-show: triage_skip, because triage line #6049: closed-area design notes stay notes
-- 12-05 16:46 board-write by ly:orch: created F7 area-contract-show (note)
-- 12-05 16:38 board-write by ly:orch: created F3 area-contract-show (note)
 
 ## F6 area-web-per-role
 
