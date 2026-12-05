@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,70 @@
       "output": "",
       "at": "2026-12-05T14:33:23Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/area-restrict-hygiene/_lym/landing/summary.md",
+      "at": "2026-12-05T14:41:32Z",
+      "started_at": "2026-12-05T14:33:23Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T14:38:31.060379942Z",
+          "end": "2026-12-05T14:38:31.170489471Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T14:40:42.48245368Z",
+          "end": "2026-12-05T14:40:42.526582606Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T14:38:31.348991751Z",
+          "end": "2026-12-05T14:39:31.190510032Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T14:40:42.659308088Z",
+          "end": "2026-12-05T14:41:23.663563149Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T14:39:31.531565618Z",
+          "end": "2026-12-05T14:39:38.500469325Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "rework",
+          "start": "2026-12-05T14:39:39.018998177Z",
+          "end": "2026-12-05T14:40:42.217590897Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T14:41:23.719110674Z",
+          "end": "2026-12-05T14:41:30.825213972Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-05T14:41:31.128972292Z",
+          "end": "2026-12-05T14:41:31.277468383Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T14:41:31.335522677Z",
+          "end": "2026-12-05T14:41:31.335665194Z"
+        }
+      ]
     }
   ],
   "product": {
