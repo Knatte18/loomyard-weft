@@ -1264,3 +1264,4 @@
 {"time":"2026-12-05T14:31:40.838389821Z","id":"eac87eaf903577a4","machine":"neve","actor":"ly:DOBBY","slug":"pytest-counter","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T14:31:42.885113498Z","id":"37f9d43d81749493","machine":"neve","actor":"ly:DOBBY","slug":"finalize-uncommitted-leftover","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T14:32:00.19260752Z","id":"107614af887fee44","machine":"neve","actor":"ly:DOBBY","slug":"area-restrict-hygiene","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T14:32:01.241072996Z","id":"ee04bae70878410d","machine":"neve","actor":"operator","kind":"board-write","what":"changed T12 full-knock-off: depends_on; changed T25 finalize-uncommitted-leftover: depends_on; removed T10 full-landing-rerun; removed T1 shellguard-rm-rf-vs-rm-r","why":""}
