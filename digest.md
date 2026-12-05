@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:58:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:58:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T14 window-spawns-on-active-desktop
+## window-spawns-on-active-desktop
 
+- 12-05 13:58 landing by ly:DOBBY: window-spawns-on-active-desktop: landed as db283643e6e0
 - 12-05 13:58 board-write by operator: removed T14 window-spawns-on-active-desktop
 - 12-05 13:37 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:36 run-start by ly:DOBBY: started the run's first pass
