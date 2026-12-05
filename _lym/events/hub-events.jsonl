@@ -1204,3 +1204,4 @@
 {"time":"2026-12-05T13:58:33.868369527Z","id":"fb264ac56f4b35a1","machine":"neve","actor":"ly:DOBBY","slug":"window-spawns-on-active-desktop","kind":"landing","what":"window-spawns-on-active-desktop: landed as db283643e6e0","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T13:58:36.779902738Z","id":"4f51ca71c1cf72d4","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 6 → 7 in the worktree layer","why":""}
 {"time":"2026-12-05T13:58:37.761369731Z","id":"c8396d29cc88feeb","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs 6 → 7 in the worktree layer","why":""}
+{"time":"2026-12-05T13:58:50.161018872Z","id":"31e0f339e0fc84db","machine":"neve","actor":"ly:DOBBY","slug":"config-set-empty-string-quotes","kind":"run-start","what":"started the run's first pass","why":""}
