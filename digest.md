@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:25:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:25:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 python-plan-glyphs
+
+- 12-05 19:25 board-write by ly:orch: changed T21 python-plan-glyphs: status none → draft
+- 12-05 19:15 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on
+- 12-05 18:27 board-write by ly:orch: changed T21 python-plan-glyphs: released, status draft → none
+- 12-05 18:26 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on
+- 12-05 18:26 board-write by ly:orch: changed T21 python-plan-glyphs: body, record_body_sha256; replaced the decision record of T21 python-plan-glyphs
+- 12-05 13:13 board-write by ly:orch: changed T21 python-plan-glyphs: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
+- 12-05 12:33 board-write by ly:orch: changed T21 python-plan-glyphs: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
+- 12-05 12:23 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on, because python-plan-glyphs waits on quarry v0.5.0 (D9), named by the note quarry-v050-tagged.
 
 ## T20 python-hub-docs
 
@@ -68,16 +79,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:15 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:15 board-write by ly:orch: changed T9 arras-remove: released, status draft → none
 - 12-05 19:15 board-write by ly:orch: created T9 arras-remove (task)
-
-## T21 python-plan-glyphs
-
-- 12-05 19:15 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on
-- 12-05 18:27 board-write by ly:orch: changed T21 python-plan-glyphs: released, status draft → none
-- 12-05 18:26 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on
-- 12-05 18:26 board-write by ly:orch: changed T21 python-plan-glyphs: body, record_body_sha256; replaced the decision record of T21 python-plan-glyphs
-- 12-05 13:13 board-write by ly:orch: changed T21 python-plan-glyphs: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-- 12-05 12:33 board-write by ly:orch: changed T21 python-plan-glyphs: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
-- 12-05 12:23 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on, because python-plan-glyphs waits on quarry v0.5.0 (D9), named by the note quarry-v050-tagged.
 
 ## E1 rename-jacquard-to-arras
 
