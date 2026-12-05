@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "fbb2ba2186d8ce849ddf740d5429b8af",
+    "sessionId": "3207b28a-499d-4d20-9447-ab91bd0551e4",
+    "engine": "claude",
+    "spawnedAt": "2026-12-05T21:20:12Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/gate-pass-reuse/.lym/shuttle/110dd2a8f2e7ac4ba279d916ccd9766e",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/gate-pass-reuse/.lym/shuttle/110dd2a8f2e7ac4ba279d916ccd9766e/events.jsonl",
+    "eventsOffset": 2071,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/gate-pass-reuse/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/gate-pass-reuse/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-05T21:24:41Z",
+    "verdict": "passed"
+  }
+]
