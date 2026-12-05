@@ -1600,3 +1600,4 @@
 {"time":"2026-12-05T19:28:19.404484544Z","id":"29da875b91b66187","machine":"neve","actor":"ly:orch","handle":"T2","slug":"orch-can-park","kind":"board-write","what":"created T2 orch-can-park (task)","why":""}
 {"time":"2026-12-05T19:28:20.932802123Z","id":"aba47e5ac9b42673","machine":"neve","actor":"ly:orch","handle":"T2","slug":"orch-can-park","kind":"board-write","what":"changed T2 orch-can-park: released, status draft → none","why":""}
 {"time":"2026-12-05T19:28:22.652454054Z","id":"5300f160576c3353","machine":"neve","actor":"ly:DOBBY","slug":"orch-can-park","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T19:29:04.105133455Z","id":"bd16bd3f61239caf","machine":"neve","actor":"operator","handle":"T17","slug":"python-red-first","kind":"board-write","what":"changed T17 python-red-first: parked","why":""}
