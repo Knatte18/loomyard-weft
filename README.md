@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-05 10:51 UTC; every age below is as of then.
+Rendered 2026-12-05 10:56 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -24,13 +24,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 Python support in lym, with a Python glyph alphabet from quarry](project-python.md) (1)
 
-[`python`](design-python.md) · Age 26m · Owner `neve`
+[`python`](design-python.md) · Age 32m · Owner `neve`
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md) |  | 30m<br>26m | gate, loom, farm |
+| F2 |  | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md) |  | 35m<br>32m | gate, loom, farm |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
@@ -40,14 +40,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T2 |  |  | 8d<br>33m | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
+| T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T2 |  |  | 8d<br>39m | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
 
 ### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) |  | 17m<br>17m | slack, creel, orch, dobby |
-| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 3d<br>39m | tools |
+| E1 |  | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) |  | 23m<br>23m | slack, creel, orch, dobby |
+| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 3d<br>45m | tools |
 
 ## [P0 Root: entries under no project](project-root.md) (10)
 
@@ -57,9 +57,9 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Try Landlock in small standalone binaries before more area code goes into lym** | [`landlock-trial-binaries`](design-landlock-trial-binaries.md) | darn · research | Darn-Write | neve | `B [2]` | 33m<br>5m | process, tools |
-| T4 | **Farm: the shared build store gatecli-farm-shared-toolchain left unbuilt** | [`farm-shared-build-store`](design-farm-shared-build-store.md) | darn · solid | Darn-Write | neve | `B [2]` | 24m<br>23m | farm, gate |
-| T5 | **Full autonomy stops too often: concrete rules for what full settles** | [`full-autonomy-real-rules`](design-full-autonomy-real-rules.md) | motif | Discussion-Write | neve | `B [2]` | 12m<br>4m | arbiter, loom, orch, heddle |
+| T2 | **Try Landlock in small standalone binaries before more area code goes into lym** | [`landlock-trial-binaries`](design-landlock-trial-binaries.md) | darn · research | Darn-Write | neve | `B [2]` | 39m<br>11m | process, tools |
+| T4 | **Farm: the shared build store gatecli-farm-shared-toolchain left unbuilt** | [`farm-shared-build-store`](design-farm-shared-build-store.md) | darn · solid | Darn-Write | neve | `B [2]` | 30m<br>29m | farm, gate |
+| T5 | **Full autonomy stops too often: concrete rules for what full settles** | [`full-autonomy-real-rules`](design-full-autonomy-real-rules.md) | motif | Discussion-Write | neve | `B [2]` | 18m<br>10m | arbiter, loom, orch, heddle |
 
 ### Research (2)
 
@@ -72,13 +72,13 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **An old-layout hub gets a wrong way forward, and clone --reset refuses rewritten tags** | [`old-layout-hub-way-forward`](design-old-layout-hub-way-forward.md) |  | 30m<br>28m | config, fabric |
-| B2 |  | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) |  | 25m<br>25m | farm, gate, testkit, dotnet |
-| B3 |  | **The parent lock grants a later waiter before the first one** | [`parent-lock-grant-order`](design-parent-lock-grant-order.md) |  | 24m<br>24m | batten, landing |
-| B4 |  | **A budget finding stands when its farm re-run cannot get a lease** | [`budget-finding-farm-draining`](design-budget-finding-farm-draining.md) |  | 10m<br>10m | gate, farm |
+| B1 |  | **An old-layout hub gets a wrong way forward, and clone --reset refuses rewritten tags** | [`old-layout-hub-way-forward`](design-old-layout-hub-way-forward.md) |  | 36m<br>34m | config, fabric |
+| B2 |  | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) |  | 31m<br>31m | farm, gate, testkit, dotnet |
+| B3 |  | **The parent lock grants a later waiter before the first one** | [`parent-lock-grant-order`](design-parent-lock-grant-order.md) |  | 30m<br>30m | batten, landing |
+| B4 |  | **A budget finding stands when its farm re-run cannot get a lease** | [`budget-finding-farm-draining`](design-budget-finding-farm-draining.md) |  | 16m<br>16m | gate, farm |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 22h<br>22h | farm, gate |
+| F1 |  | **Wake a sleeping farm machine before a farm call falls back** | [`farm-wake-on-lan`](design-farm-wake-on-lan.md) |  | 23h<br>22h | farm, gate |
