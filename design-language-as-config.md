@@ -1,6 +1,6 @@
 # Adding a language is one config entry plus quarry's glyph alphabet
 
-`language-as-config` · Task · feature, gate, farm, parsers, loom, quarry, config · running · Discussion-Write
+`language-as-config` · Task · feature, gate, farm, parsers, loom, quarry, config · running · Discussion-Bouncer
 
 ## Seen
 
