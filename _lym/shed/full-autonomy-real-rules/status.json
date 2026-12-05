@@ -87,7 +87,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/full-autonomy-real-rules/_lym/reviews/discussion/round-1-bouncer-ledger.md",
       "at": "2026-12-05T11:11:10Z",
-      "started_at": "2026-12-05T11:10:35Z"
+      "started_at": "2026-12-05T11:10:35Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Discussion-Bouncer/20261205T111110.549112790Z-1"
     }
   ],
   "product": {

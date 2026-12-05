@@ -1,0 +1,35 @@
+verdict: hand-on
+reason: |-
+  The escalation's cause is `decision`, with one decision finding, F10, and no BLOCKING finding or refusal.
+  F10 asks the run's parent two questions.
+  The files settle question (2), and I recorded it.
+  Creel #5823 in the support log's Turn 1 makes the entry's rules inputs, not the design.
+  Rule 4's lock trigger never fires, because internal/parentlock waits for a busy lock and does not halt.
+  The driver already sends a blocked writer row to the tackler.
+  D6 builds less than rule 3, and D5 builds rule 4's retry with a trigger that fires, so neither ruling widens scope.
+  I also recorded both creel mails as an arbiter decision, so later rows read the frame from the record.
+  Question (1) stays open: should the task build D9's triage agent?
+  The board entry is about stops at `full` and never names note triage or a new cold agent.
+  Creel #5825 asked the writer only to weigh cold agents, with note triage as an example.
+  Keeping the agent widens the task beyond its board entry.
+  Dropping it reverses a record decision that follows the parent's direction.
+  That is a scope change, and the escalation brief forbids me to settle it.
+  I ran no circling verb.
+verbs:
+  - |-
+    lym loom decision add full-autonomy-real-rules --by arbiter --title "The parent's directions frame the design" --decision "…" --rationale "…"
+  - |-
+    lym loom decision add full-autonomy-real-rules --by arbiter --title "D5 and D6 stand in place of entry rules 3 and 4" --decision "…" --rationale "…"
+question: |-
+  Review finding F10 of the Discussion round 1 escalation, part (1): should this task build D9's triage agent?
+  That means the cold agent the dobby starts at `full` to turn a batch of notes into darn tasks, with its board guard, the `triage-agent` row and the glossary lines.
+  The other choice is to keep only D9's seating table and file the triage agent as a board note.
+  The board entry is about stops at `full` and never names note triage.
+  Your creel #5825 asked the writer to weigh cold agents, with "Sonnet triaging bug notes into tasks" as an example.
+  Keeping the agent widens the task beyond its entry, so it is your call.
+  I already recorded part (2): D5 and D6 stand in place of entry rules 3 and 4, and the writer drops that Open risks bullet.
+  I also recorded both creel mails in the decision record.
+  Record your answer with `lym loom decision add full-autonomy-real-rules --by parent`.
+  The writer then drops the triage Open risks bullet, and D9 changes too if you file the agent as a note.
+  Then run `lym loom circling continue full-autonomy-real-rules`.
+  Round 1's design findings F1 to F9 were fixed in this round and still need a second review round, since the judge's verdict was CONTINUE.
