@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:15:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:18:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## arras-remove
+
+- 12-05 19:18 settle by ly:orch: decision add: Remove arras whole, with every path reached only through it, because The operator wants arras gone from the whole repository because it is still in use while hidden (2026-12-05); machinery reached only through a retired recipe is the same hidden use, and nothing selects it today.
+- 12-05 19:15 board-write by ly:orch: changed T9 arras-remove: depends_on
+- 12-05 19:15 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:15 board-write by ly:orch: changed T9 arras-remove: released, status draft → none
+- 12-05 19:15 board-write by ly:orch: created T9 arras-remove (task)
 
 ## T21 python-plan-glyphs
 
@@ -12,13 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:13 board-write by ly:orch: changed T21 python-plan-glyphs: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 - 12-05 12:33 board-write by ly:orch: changed T21 python-plan-glyphs: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 - 12-05 12:23 board-write by ly:orch: changed T21 python-plan-glyphs: depends_on, because python-plan-glyphs waits on quarry v0.5.0 (D9), named by the note quarry-v050-tagged.
-
-## T9 arras-remove
-
-- 12-05 19:15 board-write by ly:orch: changed T9 arras-remove: depends_on
-- 12-05 19:15 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:15 board-write by ly:orch: changed T9 arras-remove: released, status draft → none
-- 12-05 19:15 board-write by ly:orch: created T9 arras-remove (task)
 
 ## E1 rename-jacquard-to-arras
 
