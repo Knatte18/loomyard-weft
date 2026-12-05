@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-python-red-first.md)
 
-Depends on: [`language-table-plan`](design-language-table-plan.md), [`language-literal-sweep`](design-language-literal-sweep.md)
+Depends on: [`language-table-plan`](design-language-table-plan.md), [`language-literal-sweep`](design-language-literal-sweep.md), [`csharp-seeds-by-plan-kind`](design-csharp-seeds-by-plan-kind.md)
 
 Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).
 
