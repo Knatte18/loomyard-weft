@@ -1,0 +1,17 @@
+{
+  "slug": "full-landing-rerun",
+  "handle": "T10",
+  "title": "At full lym re-runs once a landing halted on a transient kind",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8406f56d1eb39de0a01d795c3faf824ec6b0241f",
+  "landing_time": "2026-12-05T14:31:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
