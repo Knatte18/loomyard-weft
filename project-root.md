@@ -10,20 +10,20 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (3)
+## Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **lym report landed --slug and --extract still take tens of seconds for older derived slugs** | [`report-landed-older-slugs-slow`](design-report-landed-older-slugs-slow.md) | darn · light | Darn-Write | neve | `B [2]` | 41m<br>27m | report |
+| T1 | **lym report landed --slug and --extract still take tens of seconds for older derived slugs** | [`report-landed-older-slugs-slow`](design-report-landed-older-slugs-slow.md) | darn · light | Darn-Write | neve | `B [2]` | 42m<br>28m | report |
+| T2 | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) | darn · light | starting · Worktree-Create | neve |  | 4h<br>9m | farm, gate, testkit, dotnet |
 | T13 | **Measure farm run time before and after the shared build store** | [`farm-build-store-timing`](design-farm-build-store-timing.md) | darn · research | Code-Burler-Fix | neve | `B [2]` | 3h<br>1h | farm, gate |
-| T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 2h<br>46m | gate, burler |
+| T24 | **lym gate test refuses every call when the hub declares no gate.tiers.tier0** | [`gate-test-refuses-without-tier0`](design-gate-test-refuses-without-tier0.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 2h<br>47m | gate, burler |
 
-## Ready (2)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) | darn · light |  | 1 |  | 4h<br>9m | farm, gate, testkit, dotnet |
-| T6 | **No test shows describeEntry swapping in the undo clean gate on a dirty worktree** | [`describe-undo-gate-test`](design-describe-undo-gate-test.md) | darn · light |  | 2 |  | 15m<br>1m | shed, loom |
+| T6 | **No test shows describeEntry swapping in the undo clean gate on a dirty worktree** | [`describe-undo-gate-test`](design-describe-undo-gate-test.md) | darn · light |  | 1 |  | 15m<br>2m | shed, loom |
 
 ## Layer A (1)
 
