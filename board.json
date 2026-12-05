@@ -795,19 +795,20 @@
     {
       "id": 2355,
       "handle": "E3",
-      "slug": "report-landed-ex-ruling-d9ca91",
-      "title": "Decision for report-landed-extract-hangs: Accept the gap; the indexed slugs the board entry names now list and extract in under a second, and the tens of seconds left on older derived slugs is out of this task's fix.",
+      "slug": "report-landed-older-slugs-slow",
+      "title": "lym report landed --slug and --extract still take tens of seconds for older derived slugs",
       "kind": "note",
       "labels": [
-        "enhancement"
+        "enhancement",
+        "report"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "The arbiter of run report-landed-extract-hangs ruled finding F1 of round 1 at Code-Bouncer on its own call, and closed the review segment on the ruling.\n\nRuling: Accept the gap; the indexed slugs the board entry names now list and extract in under a second, and the tens of seconds left on older derived slugs is out of this task's fix.\n\nFollow-up, which the run does not wait on: New task — make `lym report landed --slug \u003cderived slug\u003e` and its --extract finish in seconds for older derived slugs (12.2 s for agent-builds-trimpath, 41.6 s for drift-child-error-in-halt), whose cost is parsing each board commit in the slug's span for the time join in readLandings (internal/reportengine/landings.go). Candidates are to skip the derived landing join on the --extract path, since ExtractLanded reads only LandedRun.TagCommit, or to bound the time join's board read while keeping the one-slug listing in agreement with the listing of every slug.\n",
+      "body": "Follow-up the arbiter of `report-landed-extract-hangs` left open when it accepted that run's fix (`c5686f971`).\n\n## Seen\n\n`lym report landed --slug \u003cderived slug\u003e` and its `--extract` still take tens of seconds for older derived slugs:\n12.2 s for `agent-builds-trimpath`, 41.6 s for `drift-child-error-in-halt` (the arbiter's timings, not measured again).\nThe cost is parsing each board commit in the slug's span for the time join in `readLandings` (`internal/reportengine/landings.go`).\n\n## Work\n\nMake both finish in seconds for those slugs. Candidates:\n\n- skip the derived landing join on the `--extract` path, since `ExtractLanded` reads only `LandedRun.TagCommit`;\n- bound the time join's board read while keeping the one-slug listing in agreement with the listing of every slug.\n\nRead the `c5686f971` commit message first: a one-slug listing can already differ from the whole listing in two mis-join cases.\n",
       "created": "2026-12-05T14:25:14Z",
-      "revised": "2026-12-05T14:25:14Z"
+      "revised": "2026-12-05T14:39:35Z"
     },
     {
       "id": 2356,
