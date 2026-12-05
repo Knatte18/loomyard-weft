@@ -1,6 +1,6 @@
 # Eleven TestArea subtests in internal/areacli failed a landing gate and passed on a second run
 
-`areacli-testarea-landing-flake` · Task · bug, gate
+`areacli-testarea-landing-flake` · Task · bug, gate · starting · Worktree-Create
 
 Depends on: [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md)
 
