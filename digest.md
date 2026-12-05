@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:30:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:30:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B3 finalize-uncommitted-leftover
+
+- 12-05 13:30 board-write by ly:orch: created B3 finalize-uncommitted-leftover (note), because lym bug seen while settling a Finalize block at full autonomy
 
 ## gate-target-list-read-cost
 
