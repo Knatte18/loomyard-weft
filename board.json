@@ -786,9 +786,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nWhen an orch or beam is restarted and lym resumes the orch's recorded session, so the session keeps its context,\nthe session still gets the full start injection again: the role, the skill list, templates and the rest.\nThat repeats what the context already holds and spends tokens on every restart.\n\n## Idea\n\nOn a SessionStart whose source is `resume`, lym's hooks inject nothing the session already read:\nno order to read the role and the note, no skill loading line.\nAt most one short line says the session was resumed and what changed since, if anything, such as a new handoff note.\nA start whose source is `startup`, `clear` or `compact` keeps today's injection.\nPart of what a resume shows may come from Claude Code itself, such as its skill and tool listings;\nthe task finds which part is lym's and changes only that, and says which part lym cannot change.\n",
-      "status": "draft",
       "created": "2026-12-05T16:13:15Z",
       "revised": "2026-12-05T16:13:58Z",
+      "released": "2026-12-05T16:14:03Z",
       "profile": "light"
     }
   ],

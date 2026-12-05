@@ -1,6 +1,6 @@
 # A resumed orch session gets the role and note injection again
 
-`orch-resume-skips-role-inject` · Task · enhancement, orch, shuttle · draft
+`orch-resume-skips-role-inject` · Task · enhancement, orch, shuttle
 
 Depends on: [`orch-exit-stops-or-relaunches`](design-orch-exit-stops-or-relaunches.md)
 
