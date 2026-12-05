@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-full-knock-off.md)
 
-Depends on: [`full-landing-rerun`](design-full-landing-rerun.md), [`full-piecer`](design-full-piecer.md), [`area-host-exits`](design-area-host-exits.md), [`python-hub-docs`](design-python-hub-docs.md), [`python-plan-glyphs`](design-python-plan-glyphs.md)
+Depends on: [`full-landing-rerun`](design-full-landing-rerun.md), [`full-piecer`](design-full-piecer.md), [`area-host-exits`](design-area-host-exits.md)
 
 Filed from the Sketch `full-autonomy-real-rules`.
 

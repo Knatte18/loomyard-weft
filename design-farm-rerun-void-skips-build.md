@@ -2,7 +2,7 @@
 
 `farm-rerun-void-skips-build` · Task · bug, farm, gate
 
-Depends on: [`pytest-counter`](design-pytest-counter.md), [`python-red-first`](design-python-red-first.md), [`python-farm-toolchain`](design-python-farm-toolchain.md), [`python-farm-deps`](design-python-farm-deps.md), [`python-plan-glyphs`](design-python-plan-glyphs.md), [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md), [`farm-build-store-timing`](design-farm-build-store-timing.md)
+Depends on: [`gate-target-list-read-cost`](design-gate-target-list-read-cost.md), [`farm-build-store-timing`](design-farm-build-store-timing.md)
 
 ## Seen (budget-finding-farm-draining, Code-Review round 2, seen but not raised)
 

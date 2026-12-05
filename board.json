@@ -289,11 +289,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "pytest-counter",
-        "python-red-first",
-        "python-farm-toolchain",
-        "python-farm-deps",
-        "python-plan-glyphs",
         "gate-target-list-read-cost",
         "farm-build-store-timing",
         "farm-rerun-void-skips-build"
@@ -302,7 +297,7 @@
       "brief": "",
       "body": "## Seen (board tidy 20261205T111428Z)\n\nIn the `gocache-trim-auto` landing, eleven `TestArea` subtests in `internal/areacli` (tier2) failed the landing gate and passed on a second run of the same head, so no fixer ran.\n\n## Idea\n\nFind what makes them fail under the landing gate's load, such as a timeout, a shared resource or a race, and make them hold on the first run.",
       "created": "2026-12-05T11:34:19Z",
-      "revised": "2026-12-05T13:07:43Z",
+      "revised": "2026-12-05T13:13:52Z",
       "released": "2026-12-05T13:07:52Z",
       "profile": "light"
     },
@@ -516,15 +511,13 @@
       "depends_on": [
         "full-landing-rerun",
         "full-piecer",
-        "area-host-exits",
-        "python-hub-docs",
-        "python-plan-glyphs"
+        "area-host-exits"
       ],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: The operator's added entry of 2026-12-05 naming the knock-off: knock-off replaces severe halt at every level in code, stencils, the orch role files, docs and the glossary line in internal/heddleengine/glossary.md; the Slack and relay line opens [operator] knock-off \u003cslug\u003e:, with its producer and every parser (creelengine's slackpost, reportengine's digest) changed together; the closed classes stay as the classes that make a knock-off at full. Persisted names change only with their readers taking the old name too: the dobby's per-run state key severe and the hub event kind and action severe-post. D7 whole: the orch's autonomy text says an orch cell at full, and a board call no row names, is taken and reported afterwards, never proposed, and the profile-or-project row's text in stopclass covers taking an entry out of a project.\nDelivers: One name, knock-off, for every stop that waits for the operator, and an orch at full that acts and reports.\nExports: the renamed knock-off identifiers and line prefix in slackengine and dobbyengine\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 410 changed lines)\n- internal/slackengine (about 35 changed lines)\n- internal/slackcli (about 5 changed lines)\n- internal/creelengine (about 10 changed lines)\n- internal/stopclass (about 25 changed lines)\n- internal/beamcli (about 10 changed lines)\n- internal/reportengine (about 10 changed lines)\n- internal/reportcli (about 2 changed lines)\n- internal/sheddriver (about 6 changed lines)\n- internal/shedadapters (about 2 changed lines)\n- internal/hubevents (about 5 changed lines)\n- internal/beamsetting (about 2 changed lines)\n- internal/orchengine (about 2 changed lines)\n- internal/heddleengine (about 2 changed lines)\n- internal/retroengine (about 2 changed lines)\n- internal/retrocli (about 2 changed lines)\n- contracts/orchrole (about 40 changed lines)\n- contracts/stencils/retro (about 2 changed lines)\n- docs (about 5 changed lines)\n",
       "created": "2026-12-05T11:56:36Z",
-      "revised": "2026-12-05T12:22:52Z",
+      "revised": "2026-12-05T13:13:50Z",
       "released": "2026-12-05T11:56:57Z",
       "profile": "solid",
       "discussed": true,
@@ -543,11 +536,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "pytest-counter",
-        "python-red-first",
-        "python-farm-toolchain",
-        "python-farm-deps",
-        "python-plan-glyphs",
         "gate-target-list-read-cost",
         "farm-build-store-timing"
       ],
@@ -555,7 +543,7 @@
       "brief": "",
       "body": "## Seen (budget-finding-farm-draining, Code-Review round 2, seen but not raised)\n\n### A build refusal rerun turns void after the build\n\n`rerunOnLocalSlots` turns a build refusal into a void cause after `runBuild` has set `buildDone`.\nA later `SharedBuild` tier would then run without the build instead of being reported blocked.\nThe reviewer's reading, not re-checked.\n\n### Two hubs replace each other's farm server\n\nTwo hubs paired with one farm machine under different `gate.farm.slots` values replace each other's farm server on each explicit `lym gate farm start` or `pair`.\n\n## Idea\n\n- Confirm the rerun path with a test; when it holds, keep `buildDone` unset on a refused build, or report the later tier blocked.\n- Keep one server per farm machine whose slot count does not flip between hubs, such as the machine layer's value or the larger one, and say in `pair` output which value holds.\n",
       "created": "2026-12-05T12:08:14Z",
-      "revised": "2026-12-05T13:07:43Z",
+      "revised": "2026-12-05T13:13:51Z",
       "released": "2026-12-05T13:07:52Z",
       "profile": "solid"
     },
