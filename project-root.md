@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-05 21:44 UTC; every age below is as of then.
+Rendered 2026-12-05 21:45 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -39,10 +39,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Decision for language-literal-sweep: Accept the deferral: the goal's go-kind bullet ends at the check and its report in the change description, and the four sites reached outside their kind stay exempt in this change.** | [`language-literal-ruling-939346`](design-language-literal-ruling-939346.md) |  | 1m<br>1m |  |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T13 | **A gate pass recorded by tree hash spares a repeat run of the same gate** | [`gate-pass-reuse`](design-gate-pass-reuse.md) |  | 1h<br>1h | gate, landing |
+| E3 |  | **Decision for language-literal-sweep: Accept the deferral: the goal's go-kind bullet ends at the check and its report in the change description, and the four sites reached outside their kind stay exempt in this change.** | [`language-literal-ruling-939346`](design-language-literal-ruling-939346.md) |  | 2m<br>2m |  |
