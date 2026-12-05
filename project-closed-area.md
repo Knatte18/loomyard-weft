@@ -1,6 +1,6 @@
 # P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside
 
-Rendered 2026-12-05 20:20 UTC; every age below is as of then.
+Rendered 2026-12-05 20:21 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 9d · Owner `neve`
@@ -77,10 +77,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E7 |  | **lym config area works from a host shell on a stopped area hub** | [`area-config-from-host`](design-area-config-from-host.md) | T12 |  | 3m<br>3m | config |
+| E7 |  | **lym config area works from a host shell on a stopped area hub** | [`area-config-from-host`](design-area-config-from-host.md) | T12 |  | 4m<br>4m | config |
 
 ## Features (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **lym beam start from a host shell boots an area hub through the supervisor** | [`beam-start-boots-area`](design-beam-start-boots-area.md) | T12 |  | 4m<br>3m | reed, config |
+| F1 |  | **lym beam start from a host shell boots an area hub through the supervisor** | [`beam-start-boots-area`](design-beam-start-boots-area.md) | T12 |  | 4m<br>4m | reed, config |

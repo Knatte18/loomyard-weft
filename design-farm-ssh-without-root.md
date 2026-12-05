@@ -1,6 +1,6 @@
 # Pair and start the farm without root SSH on the farm machine
 
-`farm-ssh-without-root` · Task · enhancement, farm, gate · running · Code-Burler-Review
+`farm-ssh-without-root` · Task · enhancement, farm, gate · running · Code-Burler-Fix
 
 ## Seen (2026-12-05, on septim)
 
