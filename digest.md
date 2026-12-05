@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:07:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:07:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 notebook-strip-outputs
+
+- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: released, status draft → none
+- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: depends_on
+- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: profile none → solid
+- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: handle F4 → T9, kind note → task, status none → draft
+- 12-05 15:47 board-write by ly:orch: changed F4 notebook-strip-outputs: body, title
+- 12-05 15:46 board-write by ly:orch: created F4 notebook-strip-outputs (note)
 
 ## T6 piecer-context-cap
 
@@ -10,14 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:07 board-write by ly:orch: changed T6 piecer-context-cap: handle E2 → T6, kind note → task, status none → draft
 - 12-05 15:53 board-write by ly:orch: changed E2 piecer-context-cap: body; merged E3 full-piecer-ruling-3cea67 into piecer-context-cap
 - 12-05 15:32 board-write by ly:orch: created E2 piecer-context-cap (note)
-
-## T9 notebook-strip-outputs
-
-- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: depends_on
-- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: profile none → solid
-- 12-05 16:07 board-write by ly:orch: changed T9 notebook-strip-outputs: handle F4 → T9, kind note → task, status none → draft
-- 12-05 15:47 board-write by ly:orch: changed F4 notebook-strip-outputs: body, title
-- 12-05 15:46 board-write by ly:orch: created F4 notebook-strip-outputs (note)
 
 ## T10 area-window-placement-off
 
