@@ -590,6 +590,25 @@
       "released": "2026-12-05T20:24:21Z",
       "profile": "solid",
       "project": "closed-area"
+    },
+    {
+      "id": 2406,
+      "handle": "B1",
+      "slug": "areafile-dead-code",
+      "title": "areaengine.AreaFile is reached by no main and fails the dead-code guard",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (rename-jacquard-to-arras merge fixer, 2026-12-05)\n\nThe upkeep guard `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` fails on main since `bc2cee2e2` (`area-enabled-switch`):\n`internal/areaengine.AreaFile` (`area.go`) is reached by no main, only by tests in `internal/hubregistry` and `internal/creelcli`.\n\n## Idea\n\nMove `AreaFile` into the tests that use it, or route the production caller that should use it through it, so the guard passes.",
+      "created": "2026-12-05T21:05:00Z",
+      "revised": "2026-12-05T21:05:00Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
