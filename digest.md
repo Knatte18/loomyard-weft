@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:35:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:35:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## language-table-plan
+
+- 12-05 19:35 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: CardCSharpSeeds stays ungated by plan kind; its one caller is the dotnet-projects scope kind (internal/gatecli/scopekind.go:91) and it already reads the plan's row through ParseRef, while gating it would change a go or none plan's seeds on a dotnet hub against the goal's unchanged behaviour. No fixer work, no open BLOCKING finding, live gate not red.
+- 12-05 19:03 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:30 board-write by ly:orch: changed T27 language-table-plan: released, status draft → none
+- 12-05 14:29 board-write by ly:orch: changed T27 language-table-plan: depends_on
+- 12-05 14:29 board-write by ly:orch: created T27 language-table-plan (task)
 
 ## E4 csharp-seeds-by-plan-kind
 
@@ -218,13 +226,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:30 board-write by ly:orch: changed T26 language-table-farm: released, status draft → none
 - 12-05 14:29 board-write by ly:orch: changed T26 language-table-farm: depends_on
 - 12-05 14:29 board-write by ly:orch: created T26 language-table-farm (task)
-
-## language-table-plan
-
-- 12-05 19:03 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:30 board-write by ly:orch: changed T27 language-table-plan: released, status draft → none
-- 12-05 14:29 board-write by ly:orch: changed T27 language-table-plan: depends_on
-- 12-05 14:29 board-write by ly:orch: created T27 language-table-plan (task)
 
 ## triage-strand-guard
 
