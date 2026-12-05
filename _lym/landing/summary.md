@@ -1,7 +1,12 @@
 # Batch landings and lym settles at full autonomy into one report mail
 
-Under `beam.autonomy: full` every landing notice and every stop lym settles on its own costs the orch a wake and a turn, though none of them needs its judgement.
-This change classes every run event the dobby sends the orch, and lets a worktree batch the classes that need no judgement into one `[dobby report]` mail per interval.
+Under `beam.autonomy: full` every landing notice, and every stop lym settles on its own, would cost the orch a wake and a turn,
+though neither needs its judgement.
+This change gives the dobby's hand-backs, chases, run notices and landing notices an event class,
+adds the `lym-settle` class for such settles,
+and lets a worktree batch the classes that need no judgement into one `[dobby report]` mail per interval.
+With the default keys, a run at `full` no longer wakes the orch when it lands: its landing is listed in the next report.
+A motif run's Sketch line still goes at once.
 
 ## Settlement table
 
@@ -9,78 +14,92 @@ This change classes every run event the dobby sends the orch, and lets a worktre
 
 | Row | off | halts | full |
 |---|---|---|---|
-| `orch-wake`: deliver a run event of a batchable class to the orch | orch | orch | setting: `beam.orch_wake_batched` |
-| `arbiter-ruling`: the arbiter rules a decision finding after the scope closed | none | none | lym |
-| `hard-cap-extend`: one extra review round at the hard cap | none | none | lym |
+| `orch-wake`: how a run event of a batchable class reaches the orch | orch | orch | setting: `beam.orch_wake_batched` |
+| `arbiter-ruling`: the arbiter rules a decision finding the record does not settle, after the scope closed | none | none | lym |
+| `hard-cap-extend`: one extra review round at the hard cap with an open BLOCKING finding | none | none | lym |
 | `landing-rerun`: re-run a landing halted on transient failures only | none | none | lym |
 
-Only `orch-wake` has a caller here; the other three rows are declared for the arbiter, review and landing work that follows.
-The `set-triage-keys` row now also covers the two new keys.
+This change adds a caller for `orch-wake` alone; the other three rows declare answers that no code asks for yet.
+The `set-triage-keys` row now also covers the two new config keys.
 
 ## Event classes and delivery
 
-`hubevents.Event` and `hubevents.Draft` gain three optional fields, written as the JSON keys `class`, `beam` and `delivery`:
+`hubevents.Event` and `hubevents.Draft` gain three optional fields, with the JSON keys `class`, `beam` and `delivery`:
 
-- `Class` is one of `hand-back`, `chase`, `run-notice`, `landing` or `lym-settle`.
+- `Class` is `hand-back`, `chase`, `run-notice`, `landing` or `lym-settle`.
 - `Beam` is the worktree of the beam the event's run serves.
 - `Delivery` is `wake` or `batched`.
 
 A line without them reads with them empty.
 `hubevents.BatchableClasses` names `run-notice`, `landing` and `lym-settle`.
-A hand-back and a chase always wake the orch, since a chase is followed by a severe post that would reach the operator before the orch saw a batched one.
+A hand-back and a chase always wake the orch:
+a standing stall is posted as severe one `beam.halt_chase_min` after its chase,
+so a batched chase could reach the operator before the orch.
 
-The dobby now tags each event it records:
+The dobby tags its events as follows:
 
-- A halt it reads is a `hand-back`, and a `[dobby chase]` line a `chase`.
-- A run notice is a `run-notice`; run notices recorded no event before.
+- A halt it reads is a `hand-back`, and a `[dobby chase]` line is a `chase`.
+- A run notice is a `run-notice`, the parked resume-cap notice and the gate-hold notice included.
+  Run notices recorded no event before.
+  The gate-hold notice always wakes.
 - A landed run's notice is a `landing`.
-  A run that ended without landing is a `hand-back`, and a motif run's Sketch line is a `landing` that always wakes.
+  The line of a run that ended without landing and a motif run's Sketch line are each a `hand-back`.
+- Nothing records a `lym-settle` event yet.
 
-For an event of a batchable class, the dobby asks `stopclass.Decide(ActionOrchWake, ...)` at the run's own level.
-On the `setting` verdict, the event is batched when the dobby's own `beam.orch_wake_batched` lists its class.
-That key is read from the parent worktree's `beam.yaml`, never from the run's `run_settings`.
+For a batchable class the dobby asks `stopclass.Decide(stopclass.ActionOrchWake, ...)` at the run's own level.
+On the `setting` verdict the event is batched when the dobby's own `beam.orch_wake_batched` lists its class.
+The key comes from the `beam.yaml` of the run's parent worktree, never from the run's `run_settings`.
 A batched event is appended to the event record with `delivery: batched`, and no line goes.
-A batched landing's owed memory is dropped only once that append succeeded; a failed append posts the line at once.
-To let the dobby see that failure, `hubevents.Recorder.Append`, `boardengine.RecordEvents` and the dobby's `EventRecorder` return the append's error.
-Every other caller still drops it.
+If that append fails, the line is posted at once, and a landing notice stays owed until one of the two succeeds.
+To make the failure visible, `hubevents.Recorder.Append`, `boardengine.RecordEvents` and the dobby's `EventRecorder`
+now return the append's error; a caller that does not act on it drops it.
 
 ## The report flush
 
-Every dobby, whatever its own level, runs a flush on its scheduling ticks, at most once per `beam.report_batch_min`.
-Each flush reads the event record and lists the batched events in scope that its mark does not hold, oldest first.
-The scope is the events of runs whose board entry names the dobby's worktree as parent, or, for an event with no slug or a slug the board no longer holds, whose `beam` names it.
-The flush sends one mail with a line per event naming its run, class, actor and why, and sends nothing when there is none.
-The mark, `.lym/beam/report-mark.json` (named by `lymdirs.ReportMarkName`), is a never-tracked cache.
-It advances only after the post went out, so a failed post is retried on the next tick.
-It keeps only the ids the record still holds, so the record's retention pruning bounds it.
-Because the mark holds ids, not a time, a line another machine stamped earlier and that arrives by replay is listed exactly once.
-A fresh mark lists events from the dobby's start.
+Every dobby, whatever its own level, flushes on its scheduling ticks, at most once per `beam.report_batch_min`.
+It mails one line per unreported batched event in its scope, naming run, class, actor and why, and nothing when there is none.
+
+- **Scope.** An event belongs to the nearest open parent beam of its run on the board, the prime for a run under none.
+  `TaskView.BoardParent` is new and filled for every entry for this.
+  An event with no slug, or a slug the board no longer holds, belongs to the worktree its `beam` field names.
+  So does an event whose `beam` is a project the board holds as done,
+  so that no other dobby mails what that beam's mark already holds.
+- **Mark.** `.lym/beam/report-mark.json` (`lymdirs.ReportMarkName`) is a never-tracked cache of reported event ids.
+  It holds ids rather than a time, so a line another machine stamped earlier, arriving by replay, is still listed once.
+  It advances only after the post went out, and keeps only ids the record still holds.
+  A fresh mark lists events from the dobby's start.
+
+Two limits follow from a per-worktree mark and a board-looked-up scope:
+
+- Moving an entry to another project while its batched events are still in the record lists them again
+  in the new parent's report.
+- Events a beam's dobby had not flushed when the beam landed and was torn down are mailed by no dobby.
+  They stay in the event record.
 
 ## Config
 
-`beam.orch_wake_batched` defaults to `landing,lym-settle`; `beam.report_batch_min` defaults to 60.
-Both are worktree-wide keys in `beamsetting`.
-`dobbyengine.LoadConfig` refuses a class outside the batchable three, so `hand-back` or `chase` is refused when it is set, and refuses a `report_batch_min` below 1.
+`beam.orch_wake_batched` defaults to `landing,lym-settle`, and `beam.report_batch_min` to 60.
+Both are worktree-wide keys named in `beamsetting`.
+Loading `beam.yaml` refuses a class outside the batchable three and a `report_batch_min` below 1.
+Finalize's config-change notice never names either key, since only the operator sets them.
 
-## Design decisions
+## To check by hand
 
-- The flush runs inside the existing tick and adds no wait of its own.
-- A motif run's Sketch line carries class `landing`, so every event the dobby sends has a class, but it is never batched.
-- `parseTriageTypes` is renamed `splitCommaList`, since `beam.orch_wake_batched` reuses it.
-- The wiring in `internal/beamcli/dobbydeps.go` moved the run-notice post and the run-level read into `dobbyevents.go`, which shrinks the file, and its line-count entry drops to 1565.
-
-## Tests
-
-- `internal/stopclass`'s action-row test pins the four new rows, and the existing overview-block test holds the rendered table.
-- `internal/hubevents` pins the new keys' JSON form and round trip, and that `Append` returns the error of a lock it could not take.
-- `internal/dobbyengine`'s new `reportflush_test.go` runs a dobby against a real event record.
-  At full with the default keys, two landings and two lym-settle events inside one interval post no notice and produce one mail listing all four.
-  It also checks that events of another beam's run stay out of the mail, and that a line replayed from another machine, stamped before the last flush, appears in the next mail exactly once.
-  A second test covers the landing delivery cases: an empty key and the level `halts` each post every landing at once, and a run at full beside a run at halts is batched alone.
-  It also checks that a failed post is listed by the next flush.
-- `internal/dobbyengine`'s config test pins the new keys' defaults and refusals.
+- Batched landing fallbacks, `internal/dobbyengine/reportflush_test.go`:
+  a batched landing whose append fails, and at `full` a run that ended without landing or a motif run's Sketch line,
+  must each post at once.
+  Check that the rows of `TestReportFlush_LandingDelivery` pin all three.
+- Finalize's config-change notice, `internal/landingshed/finalize.go`:
+  naming either new key there would ask the orch to re-apply an operator-only key on the parent.
+  `unnamedBeamKeys` leaves both out, and no test in this change pins that.
+- Report scope, `internal/dobbyengine/reportflush.go`:
+  the scope by board parent works only if the parent is filled for running and landed entries, not released ones alone.
+  Check that `battencli.DobbyTasks` fills `BoardParent` for every entry and that the flush reads that field.
+- Class and delivery on the other notices, `internal/dobbyengine/parked.go` and `internal/dobbyengine/gatehold.go`:
+  the parked resume-cap notice and the gate-hold notice must each record a run-notice event.
+  No test added or changed here asserts either event.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** dobby
+**Blast radius:** hub
