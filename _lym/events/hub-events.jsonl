@@ -1845,3 +1845,4 @@
 {"time":"2026-12-05T21:10:32.217332405Z","id":"4c71c208b6e4a5d0","machine":"neve","actor":"ly:DOBBY","slug":"orch-restart-reread-owed","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T21:10:32.5993342Z","id":"024134ac4b099780","machine":"neve","actor":"ly:DOBBY","slug":"raddle-review-seat","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T21:11:31.394132435Z","id":"94c7c8602ec60b26","machine":"neve","actor":"ly:orch","handle":"E1","slug":"area-enabled-swi-ruling-4737cf","kind":"board-write","what":"removed E1 area-enabled-swi-ruling-4737cf","why":""}
+{"time":"2026-12-05T21:11:33.002190893Z","id":"9c07db82a2d7df89","machine":"neve","actor":"ly:orch","handle":"E4","slug":"area-enabled-swi-ruling-1237b4","kind":"board-write","what":"removed E4 area-enabled-swi-ruling-1237b4","why":""}

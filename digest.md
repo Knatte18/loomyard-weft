@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T21:11:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T21:11:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 area-enabled-swi-ruling-1237b4
+
+- 12-05 21:11 board-write by ly:orch: removed E4 area-enabled-swi-ruling-1237b4
+- 12-05 20:23 board-write by ly:triage: changed E4 area-enabled-swi-ruling-1237b4: triage_skip, because triage agent: note area-enabled-swi-ruling-1237b4 is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
+- 12-05 20:16 board-write by operator: created E4 area-enabled-swi-ruling-1237b4 (note)
 
 ## E1 area-enabled-swi-ruling-4737cf
 
@@ -189,11 +195,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 20:23 board-write by ly:triage: changed E5 area-enabled-swi-ruling-ced822: triage_skip, because triage agent: note area-enabled-swi-ruling-ced822 is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
 - 12-05 20:16 board-write by operator: created E5 area-enabled-swi-ruling-ced822 (note)
-
-## E4 area-enabled-swi-ruling-1237b4
-
-- 12-05 20:23 board-write by ly:triage: changed E4 area-enabled-swi-ruling-1237b4: triage_skip, because triage agent: note area-enabled-swi-ruling-1237b4 is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
-- 12-05 20:16 board-write by operator: created E4 area-enabled-swi-ruling-1237b4 (note)
 
 ## E12 area-enabled-swi-ruling-e75a71
 
