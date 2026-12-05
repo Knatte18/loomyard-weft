@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-05 12:22 UTC; every age below is as of then.
+Rendered 2026-12-05 12:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -70,9 +70,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B2 |  | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) |  | 1h<br>15m | farm, gate, testkit, dotnet |
 | B3 |  | **Eleven TestArea subtests in internal/areacli failed a landing gate and passed on a second run** | [`areacli-testarea-landing-flake`](design-areacli-testarea-landing-flake.md) |  | 48m<br>48m | gate |
 | B4 |  | **TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld and TestAcquireWithin failed a landing gate and passed on a second run** | [`gateslot-kwinplace-landing-flake`](design-gateslot-kwinplace-landing-flake.md) |  | 48m<br>48m | gate |
-| B5 |  | **A build refusal rerun on local slots turns void after buildDone, so a later SharedBuild tier runs without its build** | [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md) |  | 14m<br>14m | gate, farm |
-| B6 |  | **Two hubs paired with one farm under different gate.farm.slots replace each other's server** | [`farm-hubs-slots-replace-server`](design-farm-hubs-slots-replace-server.md) |  | 14m<br>14m | farm, gate |
-| B7 |  | **lym report landed --extract spins at full CPU and writes nothing** | [`report-landed-extract-hangs`](design-report-landed-extract-hangs.md) |  | 14m<br>14m | report |
+| B5 |  | **A build refusal rerun on local slots turns void after buildDone, so a later SharedBuild tier runs without its build** | [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md) |  | 15m<br>15m | gate, farm |
+| B6 |  | **Two hubs paired with one farm under different gate.farm.slots replace each other's server** | [`farm-hubs-slots-replace-server`](design-farm-hubs-slots-replace-server.md) |  | 15m<br>15m | farm, gate |
+| B7 |  | **lym report landed --extract spins at full CPU and writes nothing** | [`report-landed-extract-hangs`](design-report-landed-extract-hangs.md) |  | 15m<br>15m | report |
+
+## Enhancements (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| E2 |  | **Wait: quarry tags v0.5.0 with its Python glyph alphabet** | [`quarry-v050-tagged`](design-quarry-v050-tagged.md) |  | 0m<br>0m | quarry |
 
 ## Features (1)
 

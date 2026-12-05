@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-python-plan-glyphs.md)
 
-Depends on: [`python-farm-deps`](design-python-farm-deps.md)
+Depends on: [`python-farm-deps`](design-python-farm-deps.md), [`quarry-v050-tagged`](design-quarry-v050-tagged.md)
 
 Filed from the Sketch `python-support`.
 
