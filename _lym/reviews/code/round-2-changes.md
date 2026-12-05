@@ -1,0 +1,16 @@
+contracts/orchrole/orch-role.md
+contracts/orchrole/role-autonomy.md
+internal/driftengine/config.go
+internal/driftengine/config_test.go
+internal/driftengine/keynames.go
+internal/loomcli/parentseatwiring.go
+internal/loomcli/rownotice.go
+internal/loomengine/codeprofile.go
+internal/loomengine/config.go
+internal/loomengine/keys.go
+internal/loomengine/motif.go
+internal/loomengine/review.go
+internal/orchcli/rolerequests.go
+internal/orchcli/rolerequests_test.go
+internal/orchengine/prompt_test.go
+pattern/PATTERN-autonomy-table.md
