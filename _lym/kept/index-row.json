@@ -1,0 +1,17 @@
+{
+  "slug": "finalize-uncommitted-leftover",
+  "handle": "T25",
+  "title": "Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ecab34baeeb8afefa99785aaf780a02beb615a29",
+  "landing_time": "2026-12-05T14:54:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
