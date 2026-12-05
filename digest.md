@@ -1,21 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:19:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:19:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E9 orch-role-cut-further
-
-- 12-05 20:19 board-write by ly:orch: changed E9 orch-role-cut-further: depends_on
-- 12-05 20:19 board-write by ly:orch: created E9 orch-role-cut-further (note)
 
 ## orch-role-render-active
 
+- 12-05 20:19 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F1 (decision, carries round 1's F6): accept the reached role size (orch-role.md 44,672 to 36,553 bytes, role-autonomy.md 22,472 to 20,545 bytes before rows are left out), which the board entry's own rule to render a request pointer when its key may be set per task makes the most this change can cut; the Bounds give the halving as an aim, and further cuts go to a new task. The ruling leaves no fixer work; round 2 holds no open BLOCKING finding, its live gate is green, and the judge's verdict is CONVERGED.
 - 12-05 20:17 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 20:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 20:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F6 (decision): accept the reached role size as the board entry's own per-task pointer rule makes it; the half-the-bytes figure is an aim, and further cuts go to a new task. F6 leaves no fixer work. Continue because the round's BLOCKING F1, F2 and gating design F3, F4, F5 were fixed in commits after the review and need a fresh round to verify them; an accept now would be held over the open BLOCKING ledger entries.
 - 12-05 19:49 run-start by ly:DOBBY: started the run's first pass
 - 12-05 17:50 board-write by ly:orch: changed T1 orch-role-render-active: released, status draft → none, because operator said yes to the role trim note; full autonomy releases it
 - 12-05 17:50 board-write by ly:orch: created T1 orch-role-render-active (task), because operator asked 2026-12-05 for a role rendered from what is active; darn solid, waits on running orch tasks
+
+## E9 orch-role-cut-further
+
+- 12-05 20:19 board-write by ly:orch: changed E9 orch-role-cut-further: depends_on
+- 12-05 20:19 board-write by ly:orch: created E9 orch-role-cut-further (note)
 
 ## E8 orch-role-render-ruling-066a9e
 
