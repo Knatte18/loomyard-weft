@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-05 21:36 UTC; every age below is as of then.
+Rendered 2026-12-05 21:38 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -28,7 +28,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | `draft` **Tune the raddle stencil from the splits raddle has made**<br>• raddle is not good enough alone; tune its stencil first, the review seat waits | [`raddle-stencil-tune`](design-raddle-stencil-tune.md) | darn · light |  |  |  | 2h<br>14m | loom, stencil |
+| T9 | `draft` **Tune the raddle stencil from the splits raddle has made**<br>• raddle is not good enough alone; tune its stencil first, the review seat waits | [`raddle-stencil-tune`](design-raddle-stencil-tune.md) | darn · light |  |  |  | 2h<br>17m | loom, stencil |
 
 ## Research (1)
 
