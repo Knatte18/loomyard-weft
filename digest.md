@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:09:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:10:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## orch-exit-stops-or-relaunches
 
+- 12-05 16:10 settle by ly:orch: decision add: Ctrl+C twice relaunches every orch; the stop button ends a beam, because Ctrl+C twice is too easy to hit for an act that stops a beam's dobby and runs.
 - 12-05 16:09 run-start by ly:DOBBY: started the run's first pass
 - 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: released, status draft → none
 - 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: profile none → solid
