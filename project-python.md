@@ -1,6 +1,6 @@
 # P1 Python support in lym, with a Python glyph alphabet from quarry
 
-Rendered 2026-12-05 21:30 UTC; every age below is as of then.
+Rendered 2026-12-05 21:31 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`python`](design-python.md) · Age 11h · Owner `neve`
