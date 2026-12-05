@@ -1249,3 +1249,4 @@
 {"time":"2026-12-05T14:29:53.299735697Z","id":"4b744bc7e875a7a6","machine":"neve","actor":"ly:orch","handle":"T26","slug":"language-table-farm","kind":"board-write","what":"created T26 language-table-farm (task)","why":""}
 {"time":"2026-12-05T14:29:54.953184811Z","id":"35844617e632ef89","machine":"neve","actor":"ly:orch","handle":"T27","slug":"language-table-plan","kind":"board-write","what":"created T27 language-table-plan (task)","why":""}
 {"time":"2026-12-05T14:29:56.357754233Z","id":"8aee5c28eb3b912b","machine":"neve","actor":"ly:orch","handle":"T5","slug":"language-table-gate","kind":"board-write","what":"changed T5 language-table-gate: depends_on","why":""}
+{"time":"2026-12-05T14:29:57.600054019Z","id":"bb02c0df1cfcc564","machine":"neve","actor":"ly:orch","handle":"T26","slug":"language-table-farm","kind":"board-write","what":"changed T26 language-table-farm: depends_on","why":""}
