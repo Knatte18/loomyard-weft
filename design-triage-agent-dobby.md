@@ -1,10 +1,8 @@
 # The dobby starts, concludes and hands on a cold triage agent at full autonomy
 
-`triage-agent-dobby` · Task · feature, dobby, orch, config, shuttle, stencil, heddle, docs, landing · starting · Seed-Child
+`triage-agent-dobby` · Task · feature, dobby, orch, config, shuttle, stencil, heddle, docs, landing · starting · Open-IDE
 
 Decision record: [Sketch](decision-triage-agent-dobby.md)
-
-Depends on: [`triage-strand-guard`](design-triage-strand-guard.md)
 
 Filed from the Sketch `full-triage-agent`.
 

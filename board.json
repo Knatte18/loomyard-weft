@@ -531,33 +531,6 @@
       "revised": "2026-12-05T18:21:32Z"
     },
     {
-      "id": 2377,
-      "handle": "T5",
-      "slug": "triage-strand-guard",
-      "title": "The board guard of the triage strand, its record reader and the triage role name",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "board",
-        "cwd",
-        "reed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `full-triage-agent`.\n\nTakes: D5 whole, bar its clause that the dobby writes the triage record at the start and removes it at the conclusion, which the second part builds; and D2's clause that seats the role `triage` in `agentname`, the constant only, since `agentconfig` is the second part's. The guard follows the intake guard's shape: `checkIntakeStrand` in `internal/boardengine/intakeguard.go`, judged in the `Board` write path after `applyDraftRule` and `stampReleases`, with the listing handed in through `boardengine.Config` as `IntakeListing` is, and `internal/boardcli/cli.go` matching the strand's role and loading the record as it does for intake. `checkDiscussedPromotion` still applies to the triage strand. `store.go` is past the file-length cap and may only shrink, so the guard goes in its own file.\nDelivers: A board opened by a session of the `triage` role reads the triage record and lets that strand make only D5's create write and skip write, each judged on the net change under the write lock; every other change, and every write by a strand the record does not name, is refused with a way forward naming the two writes; `checkTaskCreation` passes the strand the record names and still refuses every run agent.\nExports: `agentname.RoleTriage` (`triage`); `lymdirs.TriageRecordName` and `hubgeom.TriageRecordPath`, the record's file in the dobby's geometry under `.lym`; `boardengine.TriageRecord`, JSON keys `strand` (the agent's full strand name) and `listing` (its listing's slugs), with `boardengine.ReadTriageRecord(path)`, which the second part's writer marshals the same type for.\n\nThe part changes these packages:\n\n- internal/boardengine (about 600 changed lines)\n- internal/boardcli (about 90 changed lines)\n- internal/agentname (about 6 changed lines)\n- internal/hubgeom (about 12 changed lines)\n- internal/lymdirs (about 4 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-05T18:28:35Z",
-      "revised": "2026-12-05T18:28:35Z",
-      "released": "2026-12-05T18:28:51Z",
-      "profile": "solid",
-      "project": "autonomy",
-      "discussed": true,
-      "record_body_sha256": "f84e9e703fa03de3632b1571a3b8082a5406a901a64317c6a9a09beab2cd2807"
-    },
-    {
       "id": 2378,
       "handle": "T6",
       "slug": "triage-agent-dobby",
@@ -576,13 +549,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "triage-strand-guard"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `full-triage-agent`.\n\nTakes: The first part's exports: `agentname.RoleTriage`, `hubgeom.TriageRecordPath`, and `boardengine.TriageRecord` with its JSON keys `strand` and `listing`, and the triage strand's board guard in force. D1, D3, D4, D6, D7 and D8 whole; D2 bar the `agentname` constant; and D5's clause that the dobby writes the triage record at the start and removes it at the conclusion. The code follows the piecer: its own file beside `internal/dobbyengine/piecer.go`, which with `triage.go` stays under the file-length cap; in-flight state in the dobby's state record; a conclusion step of its own each tick as `piecerStep` is; seams wired in `internal/beamcli` as `dobbyPiecerDeps` is; the keys declared in `internal/beamsetting`, defaulted in the dobby's config template, and left out of a run's settings and of the landing's config-change notice in `internal/landingshed/finalize.go` as the piecer's keys are; the role in `internal/agentconfig` and in the `internal/shuttleparity` producer table. No context cap on the launch.\nDelivers: At `full` a `[dobby triage]` line starts one cold triage agent in place of a post to the orch, at most one per dobby; its settle lands as one `lym-settle` event delivered by the line's level, and an escalate, an unreadable report or the deadline owes the orch the line, posted until it posts; the three `stopclass` rows; the two worktree-wide keys; `triage` strands among the deciding callers of `internal/hubevents`; the stencil; the orch texts, `docs/overview.md` and the glossary line.\nExports: `stopclass.ActionTriageAgentStart`, `ActionTriageAgentDarn` and `ActionTriageAgentSkip`; `beamsetting.TriageAgentKey` and `TriageAgentTimeoutMinKey`; `agentconfig.RoleTriage`; the stencil `contracts/stencils/beam/beam-template-triage-agent.md`.\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 1100 changed lines)\n- internal/beamcli (about 40 changed lines)\n- internal/beamsetting (about 10 changed lines)\n- internal/stopclass (about 30 changed lines)\n- internal/hubevents (about 8 changed lines)\n- internal/agentconfig (about 4 changed lines)\n- internal/landingshed (about 4 changed lines)\n- internal/shuttleparity (about 25 changed lines)\n- internal/hubgeom (about 4 changed lines)\n- internal/heddleengine (about 2 changed lines)\n- contracts/stencils/beam (about 85 changed lines)\n- contracts/orchrole (about 40 changed lines)\n- docs (about 30 changed lines)\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-IDE",
       "created": "2026-12-05T18:28:35Z",
       "revised": "2026-12-05T18:28:50Z",
       "released": "2026-12-05T18:28:53Z",
