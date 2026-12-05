@@ -1,32 +1,27 @@
-# Language table: parse kind names through the declared kind lists
+# langtable: parse kind names through the declared kind lists
 
-`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` in `cmd/lym` failed on main.
-`langtable.ToolchainKinds` and `langtable.DependencyKinds` had no production caller:
-only the farm registry coverage tests in `internal/farmlisten`, `internal/farmserve` and `internal/farmwire` called them,
-and the guard's allowlist did not hold them.
+`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym`) failed on main
+because `langtable.ToolchainKinds` and `langtable.DependencyKinds` were called only from registry coverage tests,
+so no main package reached them.
 
-## What changes
-
-- `kindNamed` in `internal/langtable/langtable.go` now takes a concern's kind list instead of its name list,
-  and returns the kind whose `String` matches the spelled name.
-  `parseRow` and `parseFarm` pass `ScopeKinds()`, `RedFirstKinds()`, `BuildCacheKinds()`, `ExtrasKinds()`, `ToolchainKinds()` and `DependencyKinds()`.
-  Parsing the shipped table now reaches all six lists from every main that loads it.
-  The refusal for an unknown kind name reads the same as before.
-- The guard's allowlist in `cmd/lym/testonlycode_linux_test.go` drops the entries for `ScopeKinds`, `RedFirstKinds`, `ExtrasKinds`, `BuildCacheKinds` and `kindsOf`.
-  Production reaches them now, and the guard fails on a stale entry.
-- The six lists' doc comments now say a list holds both the names a row may spell and the kinds a registry must cover.
+`parseRow` and `parseFarm` in `internal/langtable/langtable.go` now resolve a kind name through the exported lists
+(`ScopeKinds`, `RedFirstKinds`, `BuildCacheKinds`, `ExtrasKinds`, `ToolchainKinds`, `DependencyKinds`).
+Production code therefore reaches every list, and the tests keep using them as their oracle of which kinds a registry must cover.
+The allowlist entries in `cmd/lym/testonlycode_linux_test.go` for the four lists and for `kindsOf` that the tests alone used are removed,
+since the guard no longer needs them.
+No test is added: reachability from a main is observable only through that whole-module guard, which failed on main; that it passes after the change is left to the hand check below.
 
 ## Design decisions
 
-- The fix gives the lists a production caller rather than adding two more allowlist entries.
-  The parser already resolved kind names against the same data,
-  so a list now serves both the parser and the registry coverage tests.
-  That keeps every declared kind's set in one place and shrinks the allowlist.
-- The registry coverage tests are unchanged:
-  they still check each registry against the declared kinds.
-- No new test is added.
-  The regression test is the existing reachability guard, which fails on the base and passes with the fix;
-  reachability from a main is observable only through that whole-module guard, so a new test would duplicate it.
+- `kindNamed` takes the kind list instead of the name slice and matches on `String()`, so the list a row is parsed against is the list a registry is checked against.
+  Its type constraint is `~int` plus `fmt.Stringer`.
+- The refusal text for an unknown kind is unchanged in form: it names the key, the spelled kind and the declared names in order.
+  The names now come from each kind's `String()`, which indexes the same `*KindNames` slices as before.
+- The doc comments of the six list functions now state both uses: the names a row may spell, and the kinds a registry must cover.
+
+## To check by hand
+
+- Run the tests of `cmd/lym` and `internal/langtable` to confirm the guard passes; this description's author did not run them.
 
 ## Merge danger
 
