@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:28:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:28:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 orch-can-park
+## orch-can-park
 
+- 12-05 19:28 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:28 board-write by ly:orch: changed T2 orch-can-park: released, status draft → none
 - 12-05 19:28 board-write by ly:orch: created T2 orch-can-park (task)
 
