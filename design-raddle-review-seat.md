@@ -2,8 +2,6 @@
 
 `raddle-review-seat` · Note · enhancement, loom, shed, burler
 
-Depends on: [`arras-remove`](design-arras-remove.md)
-
 ## Seen (operator, 2026-12-05)
 
 Raddle is not good enough today to run alone after a motif: Raddle-Write's proposal passes only the mechanical raddle gate,

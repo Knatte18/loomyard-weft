@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-python-plan-glyphs.md)
 
-Depends on: [`python-hub-docs`](design-python-hub-docs.md), [`arras-remove`](design-arras-remove.md)
+Depends on: [`python-hub-docs`](design-python-hub-docs.md)
 
 Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).
 
