@@ -1,34 +1,45 @@
-# Run the clean gate on every Describe row before its description gate
+# Describe row: undo a stray edit before the turn ends
 
-A Describe session could end its turn with an edit to a source file left uncommitted in the task worktree.
-Finalize then refused the merge-in over that path, and no later row of the run may commit or drop a source edit,
-so the run stayed halted until someone outside it cleaned the tree by hand.
-In the case that showed it, the Describe session corrected one line of a package doc comment while it wrote the description, and left the edit uncommitted.
+Finalize refuses a worktree that holds an uncommitted or untracked path.
+A stray one-line edit of `internal/gatecli/doc.go`, left on top of the code-review fixer's commit, blocked Finalize,
+and no role of the run could commit or drop it.
+The Describe lead runs after code review and never commits, so a leftover edit of its own would block Finalize the same way.
 
-## What changes
+Every recipe's Describe row now runs a `clean` gate ahead of the `description` gate, three attempts each.
+The gate holds the lead's turn end while the worktree has any uncommitted or untracked path.
+Its findings name every path and tell the lead to put each changed file back as the task branch holds it,
+delete each file it created, and never commit.
 
-- The Describe row of the darn, jacquard, sampler and hardener recipes runs the `clean` gate before its `description` gate.
-  The tapestry recipe gets it through its jacquard block.
-  A Describe session that leaves an uncommitted or untracked path in the worktree is held at its turn end and re-prompted with the paths, as the writer and the code-review fixer already are.
-- The Describe prompt (`contracts/stencils/landing/landing-template-describe.md`) says the session changes no file but the description, and names a code defect it notices in the description instead.
-  When its turn end is held over worktree paths, it puts each changed file back as the task branch holds it and deletes each file it created.
-- `internal/landingshed`'s package doc states the Describe table's gate order.
+## Changes
+
+- `loomshed.NewUndoCleanGate` wraps `NewCleanGate` and fails on the same paths, but words the finding as an undo request instead of a commit request.
+- `shedrecipe.describeEntry` swaps the `clean` entry of the Describe row's gate list for `NewUndoCleanGate`.
+  The other rows keep `NewCleanGate`, since they may commit.
+- The darn, hardener, jacquard and sampler recipes list `clean` first in their Describe row's `gates`.
+- `landing-template-describe.md` tells the lead to change no file but the description and to name a wrong code comment in the description instead.
+  It also says how to undo a change when the clean gate holds the turn end.
+- `loomshed/doc.go` and `landingshed/doc.go` describe the new gate and the gate order.
+- `TestDarnVerifyBudget` expects the new gate set on the Describe row and checks that every recipe's Describe row runs `clean` before `description`.
+  The `tapestry-rows-before-motif.yaml` fixture carries the new entry.
+- `TestEscalation_PerchBudgetOneWithAutoAccept` replaces the Describe row with `fakeAlwaysDoneProducer`,
+  because the clean gate reads git status in the fixture root, which holds the run's own untracked files.
 
 ## Design decisions
 
-- The edit is undone at the row that made it, not committed by Finalize.
-  The Describe session runs after code review, so a source edit it commits would land unreviewed;
-  the Describe prompt already forbids it to commit or change anything but the description.
-- A Describe session that still leaves the tree dirty once its three clean-gate attempts are spent halts the run at Describe, before PR-Review and Finalize.
-  A resumed run re-spawns the session under the same gate.
+- The gate undoes rather than commits: an edit made at Describe lands after code review, so committing it would put unreviewed code into the landing.
+- Finalize still blocks on a leftover path.
+  The fix covers only the Describe lead's own edits.
+  An edit left by another row still reaches Finalize and blocks it; the code-review rows keep the commit-asking `clean` gate they had.
 
-## Tests
+## To check by hand
 
-- `TestRecipe_DescribeRunsTheCleanGateFirst` (`internal/loomrecipe/recipe_test.go`) parses every embedded recipe and checks that each Describe row's gates are `clean`, then `description`.
-  It fails on the code before this change, where the rows carry the description gate alone.
-- `TestDarnVerifyBudget`'s expected gate attempts for the darn and sampler Describe rows now include the clean gate.
+- The Describe lead's clean gate asks for an undo, never a commit.
+  Confirm that is the intended outcome for a leftover edit from a review agent, as against a fix commit named in the description.
+- Read the finding text of `NewUndoCleanGate` in `internal/loomshed/cleangate.go` and confirm it never asks for a commit.
+- The added tests cover the gate alone (`TestUndoCleanGate`) and the recipe shape;
+  none runs a real Describe session end to end.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** landing
+**Blast radius:** Describe
