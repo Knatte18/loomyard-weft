@@ -7,5 +7,6 @@
       "title": "No bug fixed: the parent lock grants in queue order",
       "digest": "3db06512457bfb8671fbe8d085a887f2a8d10957957506be305936d4bdcdaf0a"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
