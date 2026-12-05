@@ -1500,3 +1500,4 @@
 {"time":"2026-12-05T18:21:37.677892062Z","id":"5acb069adca2e32d","machine":"neve","actor":"ly:DOBBY","slug":"language-table-farm","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T18:21:38.005460389Z","id":"c25f00915ea9e07f","machine":"neve","actor":"ly:DOBBY","slug":"configcli-board-set-flake","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T18:21:58.24226577Z","id":"0941ed36afde14d1","machine":"neve","actor":"ly:orch","handle":"T4","slug":"full-triage-agent","kind":"board-write","what":"changed T4 full-triage-agent: handle S1 → T4, kind note → task, recipe none → raddle, released","why":""}
+{"time":"2026-12-05T18:21:59.470254395Z","id":"b44b4e07ccc9dd06","machine":"neve","actor":"ly:DOBBY","slug":"full-triage-agent","kind":"run-start","what":"started the run's first pass","why":""}

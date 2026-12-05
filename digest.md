@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:21:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:21:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 full-triage-agent
+## full-triage-agent
 
+- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
 - 12-05 18:21 board-write by ly:orch: changed T4 full-triage-agent: handle S1 → T4, kind note → task, recipe none → raddle, released
 - 12-05 18:18 landing by ly:DOBBY: full-triage-agent: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get full-triage-agent shows it
 - 12-05 18:17 board-write by operator: changed S1 full-triage-agent: handle T7 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
