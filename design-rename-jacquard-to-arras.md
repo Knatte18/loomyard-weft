@@ -1,6 +1,6 @@
 # Rename the jacquard recipe to arras
 
-`rename-jacquard-to-arras` · Task · enhancement, shed, loom, config, heddle, docs · starting · Worktree-Create
+`rename-jacquard-to-arras` · Task · enhancement, shed, loom, config, heddle, docs · starting · Open-Window
 
 Depends on: [`area-enabled-switch`](design-area-enabled-switch.md)
 
