@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:16:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:16:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 beam-start-boots-area
+
+- 12-05 20:16 board-write by ly:orch: changed F1 beam-start-boots-area: project none → closed-area
+- 12-05 20:16 board-write by ly:orch: changed F1 beam-start-boots-area: depends_on
+- 12-05 20:16 board-write by ly:orch: created F1 beam-start-boots-area (note)
 
 ## E7 area-config-from-host
 
@@ -14,11 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:49 run-start by ly:DOBBY: started the run's first pass
 - 12-05 17:50 board-write by ly:orch: changed T1 orch-role-render-active: released, status draft → none, because operator said yes to the role trim note; full autonomy releases it
 - 12-05 17:50 board-write by ly:orch: created T1 orch-role-render-active (task), because operator asked 2026-12-05 for a role rendered from what is active; darn solid, waits on running orch tasks
-
-## F1 beam-start-boots-area
-
-- 12-05 20:16 board-write by ly:orch: changed F1 beam-start-boots-area: depends_on
-- 12-05 20:16 board-write by ly:orch: created F1 beam-start-boots-area (note)
 
 ## area-enabled-switch
 
