@@ -1,0 +1,16 @@
+{
+  "slug": "slack-action-lines-only",
+  "handle": "T4",
+  "title": "Slack carries only lines that ask the operator to act, never release or other status lines",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8a28b6c4bb13793bfec720a57bccf9b00d722472",
+  "landing_time": "2026-12-05T17:53:39Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
