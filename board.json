@@ -450,7 +450,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nA run often runs the same gate twice on the same code.\nGitHub issue #401 is one case: a beam's landing runs the parent's finalize gate on a tree that its last member's landing had just passed.\nThe operator knows of several such repeats.\nOn a hub whose gates take half an hour, as the Models hub on OSL-1046, each repeat costs that half hour.\n\n## Idea\n\nA gate pass is recorded against the tree hash it tested, the gate key and the tiers it ran.\nBefore any row runs a gate, it looks for a pass of the same tree, key and tiers and records that pass in place of a new run.\nAny change of the tree, such as a parent commit the beam lacks, or any change of the tiers still runs the gate.\n\nThe task first lists every place in darn, jacquard and a beam's landing that runs a gate:\nthe writer's own run, Code-Review's fixer, Parent-Align, Finalize and the beam landing.\nFor each place it states whether the tree can equal one already gated, and the reuse covers each such place.\n",
-      "status": "running · PR-Review",
+      "status": "landing · Finalize",
       "created": "2026-12-05T19:46:28Z",
       "revised": "2026-12-05T20:24:15Z",
       "released": "2026-12-05T20:24:24Z",
