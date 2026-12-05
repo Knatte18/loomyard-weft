@@ -1,0 +1,377 @@
+diff --git a/internal/kwinplace/arm.go b/internal/kwinplace/arm.go
+index 32e2c80c7..1af3e6e10 100644
+--- a/internal/kwinplace/arm.go
++++ b/internal/kwinplace/arm.go
+@@ -15,13 +15,25 @@ import (
+ // armScriptLockWait bounds each wait for the script lock before a launch, which holds the window back while it lasts.
+ const armScriptLockWait = 5 * time.Second
+ 
++// The bounds of the wait before a launch for the parent window's place, which holds the window back while it lasts.
++// A parent with no entry in the places file is waited for only briefly, since a parent never placed never gets one.
++const (
++	armParentWait       = 3 * time.Second
++	armParentAbsentWait = time.Second
++)
++
++// armRequeryWait bounds the wait for the script lock of the query that follows the parent wait.
++// The plan can do without that query's snapshot, so it never holds the launch back for long.
++const armRequeryWait = time.Second
++
+ // ArmDesktop plans the desktop the window of req opens on, before the window is launched.
+ // It then loads the script that puts the window there as KWin adds it, before its first frame shows.
+ // req.PID is 0, since no window process runs yet; the script finds the window by its title.
+ // It returns the plugin name the script is loaded under, which the placement unloads should the script outlive its use.
+-// It returns "" when no script is loaded:
+-// the mode is off, the planned desktop is the current one, or the window counts from a parent whose place is not known.
+-// Such a window, and one whose arming fails, is placed once it shows.
++// It returns "" when no script is loaded: the mode is off, or the planned desktop is the current one.
++// A window that counts from its parent waits briefly for the parent's place.
++// When that place is still not known, the window counts from the stand-in anchor the placement would fall back to.
++// A window whose arming fails is placed once it shows, and the error says why.
+ // The plan takes no placement lock, so a placement that ends meanwhile may make it stale.
+ // The placement that follows the launch plans again under that lock and moves the window should the desktop differ.
+ func (f Flow) ArmDesktop(ctx context.Context, req Request) (string, error) {
+@@ -36,40 +48,91 @@ func (f Flow) ArmDesktop(ctx context.Context, req Request) (string, error) {
+ 	}
+ 	snap, _, err := f.Query(ctx, tilingOutput, f.now(), armScriptLockWait)
+ 	if err != nil {
+-		return "", err
++		return "", fmt.Errorf("kwinplace: query KWin before the launch: %w", err)
+ 	}
+ 	if !snap.PerDesktopTiling {
+ 		return "", errors.New("kwinplace: window placement is unsupported: KWin does not tile each desktop on its own")
+ 	}
+-	places := ReadPlaces(PlacesPath(req.BoltDir))
+-	anchor, anchorFrom := snap.CurrentDesktop, "the current desktop"
++	placesPath := PlacesPath(req.BoltDir)
++	places := ReadPlaces(placesPath)
++	anchor, anchorFrom, counted, fallback := snap.CurrentDesktop, "the current desktop", false, false
+ 	run := flowRun{req: req}
+ 	if run.needsAnchor(snap, places) {
+ 		parentDesktop, known := Anchor(snap, places, req.Parent)
+-		if !known || !snap.hasDesktop(parentDesktop) {
+-			logger.Info("kwinplace: the window's desktop is planned once it shows, as its parent's place is not known yet",
+-				"worktree", req.Worktree, "parent", req.Parent)
+-			return "", nil
++		if !known {
++			snap, places, err = f.awaitParentBeforeLaunch(ctx, req, placesPath, tilingOutput, snap)
++			if err != nil {
++				return "", err
++			}
++			parentDesktop, known = Anchor(snap, places, req.Parent)
++		}
++		if known && snap.hasDesktop(parentDesktop) {
++			anchor, anchorFrom = parentDesktop, "the parent's place"
++		} else {
++			standIn := StandInAnchor(snap, places, req.Parent, req.ParentTitle, req.homeIsCounted)
++			anchor, anchorFrom, counted, fallback = standIn.Desktop, standIn.From, standIn.Counted, true
+ 		}
+-		anchor, anchorFrom = parentDesktop, "the parent's place"
+ 	}
+ 	plan := Plan(PlanInput{
+-		Snapshot:     snap,
+-		Places:       places,
+-		Mode:         req.Mode,
+-		TilingOutput: tilingOutput,
+-		Worktree:     req.Worktree,
+-		Prime:        req.Prime,
+-		Anchor:       anchor,
++		Snapshot:       snap,
++		Places:         places,
++		Mode:           req.Mode,
++		TilingOutput:   tilingOutput,
++		Worktree:       req.Worktree,
++		Prime:          req.Prime,
++		Anchor:         anchor,
++		AnchorCounted:  counted,
++		AnchorFallback: fallback,
+ 	})
+ 	if plan.Target == "" {
+ 		return "", fmt.Errorf("kwinplace: no desktop planned before the launch: %s", plan.Warning)
+ 	}
+ 	logger.Info("kwinplace: planned the window's desktop before its launch",
+-		"worktree", req.Worktree, "mode", req.Mode, "mode_from", req.ModeFrom, "anchor_from", anchorFrom,
++		"worktree", req.Worktree, "mode", req.Mode, "mode_from", req.ModeFrom,
++		"anchor", snap.desktopLabel(anchor), "anchor_from", anchorFrom,
+ 		"target", snap.desktopLabel(plan.Target), "reason", plan.Reason)
+ 	if plan.Target == snap.CurrentDesktop {
+ 		return "", nil
+ 	}
+ 	return f.Arm(ctx, tilingOutput, plan.Target, req.Title, armScriptLockWait)
+ }
++
++// awaitParentBeforeLaunch waits, within the bounds a launch is held back for, until the parent's place is settled.
++// The wait ends early enough that the query after it and the arm that follows still fit the time ctx has left.
++// It returns the snapshot and places the plan reads next.
++// KWin is queried again once the wait has ended, whether the place settled or the wait gave up.
++// The parent's window may have shown or moved meanwhile.
++// A query that fails while ctx lasts leaves the snapshot from before the wait.
++// A wait that gives up, or that no time is left for, logs why, and the window then counts from a stand-in.
++func (f Flow) awaitParentBeforeLaunch(ctx context.Context, req Request, placesPath, tilingOutput string, snap Snapshot) (Snapshot, Places, error) {
++	const giveUpLog = "kwinplace: the parent window's place is not known before the launch, so the window counts from a stand-in"
++	deadline := f.now().Add(armParentWait)
++	if limit, bounded := ctx.Deadline(); bounded {
++		if room := limit.Add(-armRequeryWait - armScriptLockWait); room.Before(deadline) {
++			deadline = room
++		}
++	}
++	if !deadline.After(f.now()) {
++		logger.Info(giveUpLog, "worktree", req.Worktree, "parent", req.Parent, "reason", "too little time is left to wait for it")
++		return snap, ReadPlaces(placesPath), nil
++	}
++
++	waiter := f
++	waiter.parentWait, waiter.parentAbsentWait = deadline.Sub(f.now()), armParentAbsentWait
++	if err := waiter.awaitParent(ctx, placesPath, req.Parent, deadline); err != nil {
++		if ctx.Err() != nil {
++			return Snapshot{}, nil, fmt.Errorf("kwinplace: wait for the parent window's place before the launch: %w", err)
++		}
++		logger.Info(giveUpLog, "worktree", req.Worktree, "parent", req.Parent, "reason", err)
++	}
++	fresh, _, err := f.Query(ctx, tilingOutput, f.now(), armRequeryWait)
++	if err != nil {
++		if ctx.Err() != nil {
++			return Snapshot{}, nil, fmt.Errorf("kwinplace: query KWin again after the wait for the parent's place: %w", err)
++		}
++		logger.Warn("kwinplace: KWin not queried again after the wait for the parent's place, so the plan reads the earlier snapshot",
++			"worktree", req.Worktree, "parent", req.Parent, "error", err)
++		return snap, ReadPlaces(placesPath), nil
++	}
++	return fresh, ReadPlaces(placesPath), nil
++}
+diff --git a/internal/kwinplace/arm_test.go b/internal/kwinplace/arm_test.go
+index 148fb2124..e78714cb9 100644
+--- a/internal/kwinplace/arm_test.go
++++ b/internal/kwinplace/arm_test.go
+@@ -50,8 +50,42 @@ func TestFlow_ArmDesktop(t *testing.T) {
+ 			setup: func(h *flowHarness) { h.req.Prime, h.req.Parent = true, "" },
+ 		},
+ 		{
+-			name:  "AParentWhosePlaceIsNotKnownArmsNothing",
+-			setup: func(h *flowHarness) { h.reopen(parentName, 9) },
++			name: "AParentThatSettlesWhileTheLaunchWaitsAnchorsWhereItsWindowNowIs",
++			setup: func(h *flowHarness) {
++				h.reopen(parentName, 9)
++				h.onSleep = func(int) {
++					h.parentOn("d3")
++					h.windows = append(h.windows, planWindow(9, "d2"))
++				}
++			},
++			wantPlugin: "lym-kwinplace-armed",
++			wantArms:   []armCall{{tilingOutput: "DP", desktop: "d2", title: "T1!", within: armScriptLockWait}},
++		},
++		{
++			name: "AParentThatNeverSettlesCountsFromAStandInReadAfterTheWait",
++			setup: func(h *flowHarness) {
++				h.reopen(parentName, 9)
++				h.req.Mode = "next"
++				h.onSleep = func(n int) {
++					if n == 1 {
++						// The title reopen recorded for the parent's window.
++						parent := planWindow(9, "d3")
++						parent.Caption = "T!"
++						h.windows = append(h.windows, parent)
++					}
++				}
++			},
++			wantPlugin: "lym-kwinplace-armed",
++			wantArms:   []armCall{{tilingOutput: "DP", desktop: "d3", title: "T1!", within: armScriptLockWait}},
++		},
++		{
++			name: "AParentWithNoEntryIsFoundByItsTitle",
++			setup: func(h *flowHarness) {
++				h.req.ParentTitle = "T9!"
++				h.windows = append(h.windows, planWindow(9, "d2"))
++			},
++			wantPlugin: "lym-kwinplace-armed",
++			wantArms:   []armCall{{tilingOutput: "DP", desktop: "d2", title: "T1!", within: armScriptLockWait}},
+ 		},
+ 		{
+ 			name: "AFailedArmIsReturned",
+diff --git a/internal/kwinplace/doc.go b/internal/kwinplace/doc.go
+index 1369c83b1..bc2716c42 100644
+--- a/internal/kwinplace/doc.go
++++ b/internal/kwinplace/doc.go
+@@ -46,7 +46,9 @@
+ // The opener asks for that plan from the places file, the parent's place and each desktop's free tiles as they stand,
+ // and loads a script that waits on KWin's windowAdded signal.
+ // The script finds the new Konsole window by its title, sets its desktop and output as KWin adds it, and unloads itself.
+-// A window that counts from a parent with no place yet, or whose plan fails, is moved only once it shows.
++// A window that counts from a parent with no place yet is held back briefly for that place.
++// When it is still not known, the window counts from the stand-in anchor the placement would fall back to.
++// A window whose plan or script load fails is moved only once it shows, and the log names why.
+ // The placement that follows the launch plans again under the placement lock and snaps the window into its tile.
+ // It unloads the arm script once the window shows, should the script still be loaded.
+ //
+diff --git a/internal/kwinplace/flow.go b/internal/kwinplace/flow.go
+index 0a79f12ee..7973eae59 100644
+--- a/internal/kwinplace/flow.go
++++ b/internal/kwinplace/flow.go
+@@ -257,12 +257,18 @@ func (f Flow) placeWindow(ctx context.Context, run *flowRun) error {
+ // disarm unloads, once, the script loaded before the launch to put the window on its desktop.
+ // That script unloads itself once it has moved the window, so this unloads only one that never saw it.
+ // A failure is logged, since the script moves no window but the one it was loaded for.
++// So is a script that was still loaded, since it then has not moved the window it matches by title.
+ func (f Flow) disarm(ctx context.Context, run *flowRun) {
+ 	if run.req.Armed == "" || run.disarmed {
+ 		return
+ 	}
+ 	run.disarmed = true
+-	if err := f.Disarm(ctx, run.req.Armed); err != nil {
++	err := f.Disarm(ctx, run.req.Armed)
++	switch {
++	case errors.Is(err, ErrScriptMissedWindow):
++		logger.Warn("kwinplace: the script armed before the launch was still loaded when it was disarmed, so it did not move the window",
++			"worktree", run.req.Worktree, "title", run.req.Title, "error", err)
++	case err != nil:
+ 		logger.Warn("kwinplace: the script armed before the launch was not seen to unload", "worktree", run.req.Worktree, "error", err)
+ 	}
+ }
+diff --git a/internal/kwinplace/flow_test.go b/internal/kwinplace/flow_test.go
+index 45670650d..b03aa9b5e 100644
+--- a/internal/kwinplace/flow_test.go
++++ b/internal/kwinplace/flow_test.go
+@@ -1068,6 +1068,25 @@ func TestFlow_Place(t *testing.T) {
+ 	})
+ }
+ 
++// TestFlow_PlaceLogsAnArmedScriptThatNeverSawItsWindow is not parallel: it captures the process-wide logger.
++func TestFlow_PlaceLogsAnArmedScriptThatNeverSawItsWindow(t *testing.T) {
++	tiergate.Require(t, 0)
++
++	logs := logcapture.CaptureVerbose(t)
++	h := newFlowHarness(t)
++	h.parentOn("d2")
++	h.req.Armed, h.disarmErr = "lym-kwinplace-armed", errors.Join(ErrScriptMissedWindow, errors.New("unload broke"))
++	if err := h.place(); err != nil {
++		t.Fatalf("Place() error = %v", err)
++	}
++	got := logs.String()
++	for _, want := range []string{"still loaded when it was disarmed", "T1!", "unload broke"} {
++		if !strings.Contains(got, want) {
++			t.Errorf("logs = %q; want them to hold %q", got, want)
++		}
++	}
++}
++
+ func TestFlow_PlaceDisarmsTheArmedScript(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/kwinplace/prelaunch.go b/internal/kwinplace/prelaunch.go
+index ac1c407a1..a24715eda 100644
+--- a/internal/kwinplace/prelaunch.go
++++ b/internal/kwinplace/prelaunch.go
+@@ -108,7 +108,8 @@ func disarmUnlaunched(plugin string) {
+ 	if err == nil {
+ 		err = runner.Disarm(context.Background(), plugin)
+ 	}
+-	if err != nil {
++	// A script armed for a window that did not launch is still loaded by design, so that alone is no failure.
++	if err != nil && err != ErrScriptMissedWindow {
+ 		logger.Warn("kwinplace: the script armed for a window that did not launch was not unloaded", "plugin", plugin, "error", err)
+ 	}
+ }
+diff --git a/internal/kwinplace/runner.go b/internal/kwinplace/runner.go
+index 711c032db..0217d2020 100644
+--- a/internal/kwinplace/runner.go
++++ b/internal/kwinplace/runner.go
+@@ -52,6 +52,10 @@ const (
+ // ErrScriptTimeout reports that a script's end marker did not reach the journal in time.
+ var ErrScriptTimeout = errors.New("kwinplace: no end marker within the bound")
+ 
++// ErrScriptMissedWindow reports that a script armed before a launch was still loaded when it was disarmed.
++// Such a script unloads itself once it has moved its window, so it has not moved the window it was loaded for.
++var ErrScriptMissedWindow = errors.New("kwinplace: the script armed before the launch was still loaded when it was disarmed")
++
+ var errScriptLockBusy = errors.New("kwinplace: another script run holds the script lock")
+ 
+ // LeftoverScriptError reports a script an earlier run left in KWin that was not seen to unload.
+@@ -214,8 +218,37 @@ func (r *Runner) Arm(ctx context.Context, tilingOutput, desktop, title string, w
+ 
+ // Disarm unloads the script Arm left loaded under plugin, and returns nil once it has left KWin.
+ // A plugin already gone is left at once.
++// A plugin still loaded after a short grace has not moved its window.
++// The error then is ErrScriptMissedWindow itself, or holds it joined with the error of an unload that failed.
+ func (r *Runner) Disarm(ctx context.Context, plugin string) error {
+-	return r.unloadPlugin(ctx, plugin)
++	missed := r.stillLoadedAfterGrace(ctx, plugin)
++	err := r.unloadPlugin(ctx, plugin)
++	switch {
++	case !missed:
++		return err
++	case err == nil:
++		return ErrScriptMissedWindow
++	default:
++		return errors.Join(ErrScriptMissedWindow, err)
++	}
++}
++
++// stillLoadedAfterGrace reports whether KWin answers twice, one poll apart, that plugin is loaded.
++// The second read lets a script that is unloading itself finish.
++// A read that fails counts as no answer that it is loaded.
++// A cancelled ctx does not stop it, as it does not stop the unload that follows.
++func (r *Runner) stillLoadedAfterGrace(ctx context.Context, plugin string) bool {
++	ctx = context.WithoutCancel(ctx)
++	for read := 0; read < 2; read++ {
++		if read > 0 {
++			r.sleep(r.unloadPoll)
++		}
++		answer, err := r.call(ctx, qdbusProgram, kwinService, scriptingObject, "isScriptLoaded", plugin)
++		if err != nil || strings.TrimSpace(string(answer)) != "true" {
++			return false
++		}
++	}
++	return true
+ }
+ 
+ // ReadTilingOutput returns the name of the screen KDE ranks first.
+diff --git a/internal/kwinplace/runner_test.go b/internal/kwinplace/runner_test.go
+index aeeb25f89..85f5fdc65 100644
+--- a/internal/kwinplace/runner_test.go
++++ b/internal/kwinplace/runner_test.go
+@@ -474,8 +474,8 @@ func TestRunner_Arm(t *testing.T) {
+ 		if err := os.WriteFile(record, []byte("lym-kwinplace-other"), 0o600); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		if err := runner.Disarm(t.Context(), plugin); err != nil {
+-			t.Fatalf("Disarm() error = %v", err)
++		if err := runner.Disarm(t.Context(), plugin); !errors.Is(err, ErrScriptMissedWindow) {
++			t.Fatalf("Disarm() error = %v; want one holding ErrScriptMissedWindow", err)
+ 		}
+ 		if answers.isLoaded(plugin) {
+ 			t.Errorf("%s is still loaded after Disarm()", plugin)
+@@ -485,6 +485,34 @@ func TestRunner_Arm(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("DisarmOfAScriptThatUnloadedItselfIsNoMissedWindow", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name string
++			// lingers is how many reads after the script's own unload still answer that it is loaded.
++			lingers int
++		}{
++			{"AlreadyGone", 0},
++			{"StillUnloadingOnTheFirstRead", 1},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				_, answers, runner := setup(t, armed)
++				if _, err := runner.Arm(t.Context(), "DP-2", "d2", "T1!", time.Minute); err != nil {
++					t.Fatalf("Arm() error = %v", err)
++				}
++				answers.mu.Lock()
++				delete(answers.loaded, plugin)
++				answers.lingers = tt.lingers
++				answers.mu.Unlock()
++				if err := runner.Disarm(t.Context(), plugin); err != nil {
++					t.Errorf("Disarm() error = %v; want nil", err)
++				}
++			})
++		}
++	})
++
+ 	t.Run("ANonArmedReportUnloadsTheScript", func(t *testing.T) {
+ 		t.Parallel()
+ 		stateDir, answers, runner := setup(t, armJournal(kindNoDesktop, `{"desktop":"gone"}`))
