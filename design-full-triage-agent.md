@@ -2,7 +2,7 @@
 
 `full-triage-agent` · Task · feature, dobby, board, orch
 
-Depends on: [`full-autonomy-real-rules`](design-full-autonomy-real-rules.md)
+Depends on: [`full-knock-off`](design-full-knock-off.md)
 
 ## What was seen
 

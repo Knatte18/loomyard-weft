@@ -2,7 +2,7 @@
 
 `area-relay-daemon-start` · Task · enhancement, slack, creel, orch, dobby
 
-Depends on: [`full-autonomy-real-rules`](design-full-autonomy-real-rules.md)
+Depends on: [`full-knock-off`](design-full-knock-off.md)
 
 ## Seen (area-abi9-proof review, 2026-12-05)
 

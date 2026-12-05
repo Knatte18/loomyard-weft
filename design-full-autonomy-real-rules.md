@@ -1,6 +1,6 @@
 # Full autonomy stops too often: concrete rules for what full settles
 
-`full-autonomy-real-rules` · Task · sketch, arbiter, loom, orch, heddle · running · Raddle-Write
+`full-autonomy-real-rules` · Task · sketch, arbiter, loom, orch, heddle · running · Raddle-File
 
 Decision record: [Sketch](decision-full-autonomy-real-rules.md)
 

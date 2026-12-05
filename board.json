@@ -228,13 +228,13 @@
       ],
       "issues": [],
       "depends_on": [
-        "full-autonomy-real-rules"
+        "full-knock-off"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (area-abi9-proof review, 2026-12-05)\n\nInside an area, `lym slack start` and `lym slack away` now start the hub's creel daemon before they ask the supervisor for the relay (`startCreelForAreaRelay` in `internal/slackcli/wiring.go`).\nThree other relay starts skip that step:\norch start's `relayStarter` (`internal/orchcli/start.go`), the anchor change's `StartRelay` (`internal/fabriccli/anchordeps.go`) and the dobby tick's `EnsureRelayWhileAway` (`internal/beamcli/dobbydeps.go`).\nTheir relay's first read waits until some other in-area creel call starts the daemon; `firstRead` in `internal/slackengine/relay.go` retries meanwhile.\nNo run has shown a fault on these paths.\n\n## Idea\n\nGive the three callers the same daemon start, `creelcli.StartHubDaemon` when the process runs inside an area, with a test that starts the relay through one of them on a hub whose daemon is down.\n",
       "created": "2026-12-05T10:33:35Z",
-      "revised": "2026-12-05T11:14:01Z",
+      "revised": "2026-12-05T11:56:36Z",
       "released": "2026-12-05T11:14:05Z",
       "profile": "light",
       "project": "closed-area"
@@ -258,7 +258,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05: \"full auto is not full auto today\")\n\nThe event record for 2026-12-03 to 2026-12-05 shows most stops at `full` are review rounds at Code-Bouncer.\nThe arbiter settles some rounds and resumes the run itself, as for `gocache-trim-auto` and `card-gate-tier0-only` on 2026-12-05.\nFor others it rules the round and then hands the stop on, and the orch must still run `circling accept` or `continue` and `lym loom resume`.\nUntil the hand-on, the circling verbs refuse the orch, so the run waits on two sessions in turn.\n`lym report digest --since 48h` lists ten such hand-backs, among them `fabric-slug-and-broad-tests`, `gatecli-farm-shared-toolchain` (twice), `finalize-tiers-off-farm` and `area-abi9-proof`.\nThe other stops are a blocked writer row (`farm-dotnet-warm-tree`, Darn-Write, class unnamed) and a landing halt at Finalize (`landing-lock-rerun-waste`).\nThe settlement table in `.lym/orch/role-autonomy.md` also leaves rows to the operator at `full`, or holds them:\nan accept over an open BLOCKING finding or a red gate, a cancel, a project or profile `wide`, a queue move and a hub-wide config key.\n\n## Idea\n\nConcrete rules for `full`, to be settled with the operator in this note's Discussion:\n\n0. The orch never asks the operator about a call the table gives it at `full`, such as moving a note out of a project to release it alone.\n   It takes the call and reports it afterwards. On 2026-12-05 the orch asked about `landlock-trial-binaries` instead; the operator called that the weakness of `full`.\n\n1. The arbiter takes every round it rules at `full`, as it already does for some: it runs the circling verb and the resume itself.\n   It hands the stop on only when the table holds it or it finds no ruling; first find from the verdicts what made it hand on the others.\n2. At a review's hard cap with an open BLOCKING finding, `full` raises the cap by one round once, then makes the stop a severe halt, instead of holding it at once.\n3. A writer row blocked with class unnamed gets one fresh-agent retry from lym before it reaches the orch.\n4. A landing halt at Finalize is retried by lym once the parent lock frees, before it reaches the orch.\n5. At `full`, a run whose entry landed work has overtaken is held and reported, as today; every other operator-only row stays the operator's.\n6. A stop the orch takes longer than `beam.halt_chase_min` to settle is measured in `lym report convergence`, so the operator sees where `full` still stops.\n",
-      "status": "running · Raddle-Write",
+      "status": "running · Raddle-File",
       "created": "2026-12-05T10:38:40Z",
       "revised": "2026-12-05T11:28:03Z",
       "released": "2026-12-05T11:28:03Z",
@@ -302,13 +302,13 @@
       "issues": [],
       "recipe": "motif",
       "depends_on": [
-        "full-autonomy-real-rules"
+        "full-knock-off"
       ],
       "isolated": false,
       "brief": "Under full autonomy, the dobby starts a cold one-shot agent with a fitted model, such as Sonnet for bug notes, to bundle a triage batch into darn tasks, instead of waking the orch.",
       "body": "## What was seen\n\nThe Discussion of `full-autonomy-real-rules` drafted D9: a cold agent the dobby starts at `full` to turn a batch of notes into darn tasks, with a board guard, a `triage-agent` row in the settlement table and glossary lines.\nThat task was ruled to keep only D9's seating table, since its entry is about stops at `full`.\n\n## Idea\n\nThe operator asked (creel #5825) that cold one-shot agents with a fitted model may replace waking the orch for events such as bug triage.\nBuild that agent: the dobby starts it on a `[dobby triage]` batch at `full`, it bundles and releases darn tasks by the board policy's rules, and a board guard keeps it to its batch's notes.\nIt seats in the table `full-autonomy-real-rules` lands.\n\n## Operator decisions (2026-12-05)\n\n- Triage covers enhancement and feature notes as well as bugs.\n- Many enhancement and feature notes end as \"not now\".\n  So that one-shot agents do not each assess the same note again and reach the same answer, the board gets a flag on a note that full autonomy skips.\n- An agent that assesses a note may set that flag with its reason, such as \"needs much manual input from the operator\".\n- The orch keeps the overview: work across runs, overlap and `depends_on`, account pacing and scope.\n  The one-shot agents act within their row of the settlement table, write their why to the event record, and the orch reads a digest and may override.\n",
       "created": "2026-12-05T11:13:18Z",
-      "revised": "2026-12-05T11:21:33Z",
+      "revised": "2026-12-05T11:56:36Z",
       "released": "2026-12-05T11:14:06Z"
     },
     {
@@ -421,6 +421,214 @@
       "body": "## Seen (board tidy 20261205T111428Z)\n\n`farm-shared-build-store` (`3bef79e21`) landed without the before and after farm timing its record's added entry asked for, and without a check that the cache trim leaves linked caches alone.\n\n## Idea\n\nTime one tier2 run of one package set on septim at the commit before `3bef79e21` and at `3bef79e21`, two repeats each, from `_bolt/.lym/gate/runs/*.json` (host, placement, wall_seconds), and check once that the trim leaves a linked cache in place.\nCap: one input, one farm host, two commits, two repeats each.",
       "created": "2026-12-05T11:34:22Z",
       "revised": "2026-12-05T11:34:22Z"
+    },
+    {
+      "id": 2321,
+      "handle": "T3",
+      "slug": "full-wake-flush",
+      "title": "At full the dobby batches landings and lym settles into one report mail to the orch",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "dobby",
+        "orch",
+        "config",
+        "cwd",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: D1 whole but the piecer added entry, and D2 whole: the four D2 rows (orch-wake, arbiter-ruling, hard-cap-extend, landing-rerun) in internal/stopclass/actions.go, rendered into the orch's autonomy text and the overview's autonomy block; the keys beam.orch_wake_batched (batchable classes only, default landing and lym-settle) and beam.report_batch_min (default 60, at least 1) in beamsetting under the set-triage-keys row; the optional hub event fields class, beam and delivery beside the existing actor; the dobby's report flush with its mark under .lym named by lymdirs; class tags on every dobby event of the five classes, the hand-back halt event and run notices included; landnotice's owed line cleared only after the landing event's append succeeded. Per the added entry of 2026-12-05 on the piecer, a halted landing is a hand-back, never class landing.\nDelivers: Every run event the dobby sends carries a class and a delivery; at full, listed classes go out as one creel mail per beam.report_batch_min; the four new rows answer as D2's table gives them.\nExports: stopclass actions orch-wake, arbiter-ruling, hard-cap-extend and landing-rerun with the setting key beam.orch_wake_batched; hubevents.Event and Draft fields Class, Beam and Delivery with the class constants hand-back, chase, run-notice, landing and lym-settle and the delivery values batched and wake. A later part tags its own lym-settle events through these fields and the existing Actor field, naming arbiter, tackler, piecer or lym.\n\nThe part changes these packages:\n\n- internal/stopclass (about 90 changed lines)\n- internal/hubevents (about 150 changed lines)\n- internal/beamsetting (about 110 changed lines)\n- internal/configengine (about 20 changed lines)\n- internal/dobbyengine (about 750 changed lines)\n- internal/beamcli (about 120 changed lines)\n- internal/lymdirs (about 10 changed lines)\n- docs (about 50 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-05T11:56:36Z",
+      "revised": "2026-12-05T11:56:36Z",
+      "profile": "light",
+      "discussed": true,
+      "record_body_sha256": "5906347e1dd70668aac2c604dcd076e24c83d817637ec5ef03e56d8f42f0b03f"
+    },
+    {
+      "id": 2322,
+      "handle": "T5",
+      "slug": "full-digest-skip",
+      "title": "A rendered digest.md of important events, report counts of wakes and slow settles, and a skip flag on notes",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "report",
+        "board",
+        "dobby",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "full-wake-flush"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: D8 with its two added entries of 2026-12-05: lym report convergence's slow orch settles per stop class; lym report digest's wake and batched counts per class from the class and delivery fields, the actor of each lym-settle event, each flush's event naming its reported ids, and a flag showing important events alone; an importance mark derived in hubevents from an event's kind, class and actor, so no writer sets it; digest.md in the Bolt root rendered mechanically from hub-events.jsonl by the README render path, on every append and on replay, committed with the record, holding the last 24 hours newest first grouped by entry, important events only, each with actor and why. D10 with the operator's added entry on notes full autonomy skips: a board skip flag holding its reason, settable through lym board upsert; the dobby's triage batch at full leaves a flagged note out and takes enhancement and feature notes as well as bugs.\nDelivers: The operator reads digest.md after a night away; the orch reads wake against batched counts and slow settles; triage at full never reassesses a flagged note.\nExports: the board note field for the skip flag and its reason, the upsert payload key that sets it, and the hubevents importance function the digest and digest.md share\n\nThe part changes these packages:\n\n- internal/hubevents (about 80 changed lines)\n- internal/boardengine (about 300 changed lines)\n- internal/boardcli (about 60 changed lines)\n- internal/reportengine (about 350 changed lines)\n- internal/reportcli (about 60 changed lines)\n- internal/dobbyengine (about 150 changed lines)\n- docs (about 40 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-05T11:56:36Z",
+      "revised": "2026-12-05T11:56:36Z",
+      "profile": "light",
+      "discussed": true,
+      "record_body_sha256": "818c03c3d7e81beb33af555372a7b83f06889737b16b677f64e4aad02925ad79"
+    },
+    {
+      "id": 2323,
+      "handle": "T6",
+      "slug": "full-arbiter-rulings",
+      "title": "At full the arbiter rules closed-scope decision findings and grants one extra round at the hard cap",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "arbiter",
+        "burler",
+        "loom",
+        "shed",
+        "stencil",
+        "batten"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "full-wake-flush"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: D3 whole: the arbiter's ruling, its Decision for note naming the arbiter as the one who ruled, accept or continue --in-scope below the hard cap and accept at it, its hand-on cases. D4 as the added entry of 2026-12-05 on the arbiter's extra-round judgement replaces it: at the hard cap with an open BLOCKING finding the arbiter judges whether one extra round is worth it; yes records the grant once per review segment per run, read by every cap reader D4 names, and the arbiter runs continue below the raised cap; no goes to the orch, whose no makes the stop a knock-off (the term of the added entry, written here as the code's current severe halt until full-knock-off renames it). Every call the arbiter takes records a hub event with actor arbiter and class lym-settle, in loomcli's and battencli's settle wiring, per the added entry on naming the actor. The D4 and D5 criterion's raised-cap stop is the orch's knock-off, and its grant follows the arbiter's yes; full-landing-rerun carries that criterion.\nDelivers: At full the arbiter closes a review segment with its ruling, and a capped segment with an open BLOCKING finding gets one judged extra round before the orch sees it.\nExports: the per-segment grant record in shedadapters and its reader, which every cap reader and the arbiter's eligibility use\n\nThe part changes these packages:\n\n- internal/shedadapters (about 480 changed lines)\n- internal/loomcli (about 300 changed lines)\n- internal/arbiterstop (about 180 changed lines)\n- internal/shedarbiter (about 370 changed lines)\n- internal/sheddriver (about 250 changed lines)\n- internal/battencli (about 20 changed lines)\n- contracts/stencils/loom (about 70 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-05T11:56:36Z",
+      "revised": "2026-12-05T11:56:36Z",
+      "profile": "light",
+      "discussed": true,
+      "record_body_sha256": "facbe499a169fe8e67feff4864c7b797d2e87498ade778bfb7f96be8391e49b7"
+    },
+    {
+      "id": 2324,
+      "handle": "T9",
+      "slug": "full-tackler-arbiter",
+      "title": "A tackler hand-back goes to the arbiter before the orch, with a recommended option first",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "arbiter",
+        "shed",
+        "loom",
+        "stencil"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "full-arbiter-rulings"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: D6 with the operator's added entry of 2026-12-05: at full a writer row blocked with class unnamed goes to the tackler as today; a tackler hand-back goes to the arbiter before the orch; the arbiter takes the tackler's recommended option or its own when the call stays within the entry's goal and record, records it with lym loom decision add --by arbiter and resumes the run, and hands on to the orch for D3's hand-on cases or a call needing the view across runs; the tackler's hand-back names one recommended option first; each call records a hub event with its actor and class lym-settle. No fresh writer retry is added.\nDelivers: A tackler hand-back within the entry's scope settles without waking the orch.\nExports: the arbiter case for a tackler hand-back in shedarbiter and arbiterstop's eligibility for it\n\nThe part changes these packages:\n\n- internal/sheddriver (about 300 changed lines)\n- internal/shedarbiter (about 200 changed lines)\n- internal/arbiterstop (about 60 changed lines)\n- internal/loomcli (about 80 changed lines)\n- contracts/stencils/shed (about 30 changed lines)\n- contracts/stencils/loom (about 40 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-05T11:56:36Z",
+      "revised": "2026-12-05T11:56:36Z",
+      "profile": "light",
+      "discussed": true,
+      "record_body_sha256": "26f67e9a465b802c174fbb663fb90403e505049f09ebdf9ccf392796120e774e"
+    },
+    {
+      "id": 2325,
+      "handle": "T10",
+      "slug": "full-landing-rerun",
+      "title": "At full lym re-runs once a landing halted on a transient kind",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "landing",
+        "shed"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "full-tackler-arbiter"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: D5 whole: a typed landing-halt kind set at every halt landingshed.HandsBack admits, persisted beside the run's status; the two transient kinds; the driver's landing hand-back rule asking the landing-rerun row and re-running once per Finalize visit, kept across a driver restart; the re-run as a lym-settle event with actor lym. The D4 and D5 criterion stands as the later entries amend it: the grant follows the arbiter's yes (added entry on the arbiter's extra-round judgement), and the raised cap's stop is the orch's knock-off, written as the code's current severe halt until full-knock-off renames it.\nDelivers: A landing halted only by test packages over budget under load, or by memory pressure, lands on its one re-run without waking the orch.\nExports: the landing-halt kind type in landingshed and its field on shedengine.Status\n\nThe part changes these packages:\n\n- internal/landingshed (about 450 changed lines)\n- internal/shedengine (about 50 changed lines)\n- internal/shedrun (about 60 changed lines)\n- internal/sheddriver (about 300 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-05T11:56:36Z",
+      "revised": "2026-12-05T11:56:36Z",
+      "profile": "light",
+      "discussed": true,
+      "record_body_sha256": "389959f6ecd5d485cb45658246e1f082b85b550d2dd8d83e28221407cc69ef07"
+    },
+    {
+      "id": 2326,
+      "handle": "T11",
+      "slug": "full-piecer",
+      "title": "The piecer: a cold agent per run notice or chase at full, and the orch's seating of calls",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "dobby",
+        "orch",
+        "stencil",
+        "shuttle",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "full-digest-skip",
+        "full-tackler-arbiter"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: The operator's added entry of 2026-12-05 on D1's piecer, with the later entry seating calls by role: at full the dobby starts one cold piecer per run notice or chase, after dropping a stale stop whose run has moved on; its model is a config key read by the dobby, default Haiku 5.5 under 100k context, upgradable to Sonnet by config alone; its verbs are resume, respawn, creel nudge, goto and hold, each asking its settlement-table row; it never takes a content or design call, escalates to the orch on any doubt or for a stop needing the view across runs, and never takes a stop the arbiter could not settle; each call records a hub event with actor piecer and class lym-settle. D9's seating as that later entry gives it, written into contracts/orchrole/role-autonomy.md: tackler, arbiter (D3, the D4 extra round, D6 hand-backs), piecer, and the orch's own calls, note triage included until full-triage-agent seats it.\nDelivers: A run notice or chase at full settles through a cheap cold agent, and the orch's role text seats every call by role.\nExports: the piecer role, its stencil and its model key\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 500 changed lines)\n- internal/beamcli (about 150 changed lines)\n- internal/stopclass (about 60 changed lines)\n- internal/agentconfig (about 20 changed lines)\n- contracts/stencils (about 150 changed lines)\n- internal/shuttleparity (about 20 changed lines)\n- contracts/orchrole (about 60 changed lines)\n- docs (about 40 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-05T11:56:36Z",
+      "revised": "2026-12-05T11:56:36Z",
+      "profile": "light",
+      "discussed": true,
+      "record_body_sha256": "6c3adf42c24330fb4b8e16f0044a5ed40a8d020aa502536e9da4ce1d4a0e50a2"
+    },
+    {
+      "id": 2327,
+      "handle": "T12",
+      "slug": "full-knock-off",
+      "title": "A stop that waits for a human is a knock-off, and the orch takes the calls full gives it",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "dobby",
+        "slack",
+        "creel",
+        "report",
+        "orch",
+        "heddle",
+        "shed",
+        "burler",
+        "config",
+        "stencil",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "full-landing-rerun",
+        "full-piecer",
+        "budget-finding-farm-draining",
+        "area-host-exits",
+        "python-support"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `full-autonomy-real-rules`.\n\nTakes: The operator's added entry of 2026-12-05 naming the knock-off: knock-off replaces severe halt at every level in code, stencils, the orch role files, docs and the glossary line in internal/heddleengine/glossary.md; the Slack and relay line opens [operator] knock-off \u003cslug\u003e:, with its producer and every parser (creelengine's slackpost, reportengine's digest) changed together; the closed classes stay as the classes that make a knock-off at full. Persisted names change only with their readers taking the old name too: the dobby's per-run state key severe and the hub event kind and action severe-post. D7 whole: the orch's autonomy text says an orch cell at full, and a board call no row names, is taken and reported afterwards, never proposed, and the profile-or-project row's text in stopclass covers taking an entry out of a project.\nDelivers: One name, knock-off, for every stop that waits for the operator, and an orch at full that acts and reports.\nExports: the renamed knock-off identifiers and line prefix in slackengine and dobbyengine\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 410 changed lines)\n- internal/slackengine (about 35 changed lines)\n- internal/slackcli (about 5 changed lines)\n- internal/creelengine (about 10 changed lines)\n- internal/stopclass (about 25 changed lines)\n- internal/beamcli (about 10 changed lines)\n- internal/reportengine (about 10 changed lines)\n- internal/reportcli (about 2 changed lines)\n- internal/sheddriver (about 6 changed lines)\n- internal/shedadapters (about 2 changed lines)\n- internal/hubevents (about 5 changed lines)\n- internal/beamsetting (about 2 changed lines)\n- internal/orchengine (about 2 changed lines)\n- internal/heddleengine (about 2 changed lines)\n- internal/retroengine (about 2 changed lines)\n- internal/retrocli (about 2 changed lines)\n- contracts/orchrole (about 40 changed lines)\n- contracts/stencils/retro (about 2 changed lines)\n- docs (about 5 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-05T11:56:36Z",
+      "revised": "2026-12-05T11:56:36Z",
+      "profile": "solid",
+      "discussed": true,
+      "record_body_sha256": "567ad6b57f86f73911ce836c1d72961ee0c637ea9033bd408b0afb8dad76da4c"
     }
   ],
   "prime_owner": "neve",
