@@ -36,4 +36,12 @@ Rationale: Same measurement leave as the earlier task's record; two calls bound 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F2 (class decision, severity MEDIUM, open in rounds 1)
+  - lymtemp-production-remove-out-of-scope (class scope, severity MEDIUM, open in rounds 1)
+  - timing-figures-no-path-sign (class decision, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
