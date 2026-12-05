@@ -1,0 +1,16 @@
+{
+  "slug": "readme-shows-parked",
+  "handle": "T3",
+  "title": "The board README shows a parked entry and its reason",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5bdcb9b269d612bed4a9bb1d03910b47b7eff1cf",
+  "landing_time": "2026-12-05T20:21:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
