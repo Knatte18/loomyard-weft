@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "The escalation's cause is decision at round 1, with one decision finding, F6 (LOW), no BLOCKING findings, no refusal and a green live gate.\nF6 asks whether the edited-tier closure in withEditedTiers should stay wider than tier1. The board entry settles it: it asks the card gate to \"also run the tier1 tests of the packages whose test files the card edits\", and the decision record's Goal quotes that entry and adds no wider decision. Taking every eligible tier above tier0, which lets a card gate start a tier2 tmux-server run, goes past what the entry asks for.\nThe task's scope closed at its first Code-Review round, so no decision entry can be recorded; the record already asks for the tier1 behaviour, so F6 is ruled in scope and the next round's fixer narrows the eligible closure to tier1 and updates the file header, the withEditedTiers doc comment, doc.go's \"# Edited tiers\" section, the test-speed pattern's tier rows and the TestWithEditedTiers rows that expect tier2 or tier5 shares.\nThe round is below the hard cap and the judge's own verdict was CONTINUE (F1 and F3 gating, since fixed in commits on the branch), so another round re-reviews those fixes as well. No file was changed or committed by this attempt.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue card-gate-tier0-only --in-scope F6 --why \"The board entry asks the card gate to run the tier1 tests of the packages whose test files the card edits; F6's widening to every eligible tier above tier0 (a tier2 tmux-server run at a card gate) goes past it, so the fixer restricts withEditedTiers' eligible closure to tier1 and updates the header, doc comment, doc.go '# Edited tiers', the test-speed pattern row and the TestWithEditedTiers rows.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/card-gate-tier0-only/_lym/shed/card-gate-tier0-only/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/card-gate-tier0-only/_lym/shed/card-gate-tier0-only/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step card-gate-tier0-only --until-stop --arbiter-attempt 1"
+}
