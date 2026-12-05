@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:07:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:07:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 rename-jacquard-to-arras
+
+- 12-05 19:07 board-write by ly:orch: changed E1 rename-jacquard-to-arras: triage_skip
+- 12-05 18:21 board-write by ly:orch: created E1 rename-jacquard-to-arras (note)
 
 ## E2 glossary-trim
 
@@ -175,10 +180,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: depends_on
 - 12-05 14:29 board-write by ly:orch: changed T5 language-table-gate: depends_on
 - 12-05 14:29 board-write by ly:orch: created T5 language-table-gate (task)
-
-## E1 rename-jacquard-to-arras
-
-- 12-05 18:21 board-write by ly:orch: created E1 rename-jacquard-to-arras (note)
 
 ## termwindow-attachline-flake
 
