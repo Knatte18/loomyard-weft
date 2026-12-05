@@ -709,6 +709,24 @@
       "body": "## Seen (board tidy 20261205T162940Z)\n\n`TestUpdate/ACallerOfAnotherBuildUpdatesTheFarmOnceItsActiveRunEndsAndHoldsEveryNewGrantTillThen` (tier2, `internal/farmserve`) failed in the landing gate of `farm-rootmode-uidmap-refused` (`b2c5896f0`), and the landing went through on a rerun.\n\n## Idea\n\nFind what the case races with and make it hold, or say why it cannot.",
       "created": "2026-12-05T16:33:05Z",
       "revised": "2026-12-05T16:33:05Z"
+    },
+    {
+      "id": 2368,
+      "handle": "B2",
+      "slug": "configcli-board-set-flake",
+      "title": "TestConfigOverRealHub board --set case fails now and then in a landing gate",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (board tidy 20261205T162940Z)\n\n`TestConfigOverRealHub/hub-wide_board_--set_commits_in_the_Bolt_checkout` (tier2, `internal/configcli`) failed in the landing gate of `farm-rootmode-uidmap-refused` (`b2c5896f0`), and the landing went through on a rerun.\n\n## Idea\n\nFind what the case races with and make it hold, or say why it cannot.",
+      "created": "2026-12-05T16:33:13Z",
+      "revised": "2026-12-05T16:33:13Z"
     }
   ],
   "prime_owner": "neve",
