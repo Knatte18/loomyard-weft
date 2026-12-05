@@ -2,8 +2,6 @@
 
 `spawn-fits-window` · Task · feature, claude, shuttle · starting · Worktree-Create
 
-Depends on: [`orch-resume-skips-role-inject`](design-orch-resume-skips-role-inject.md)
-
 ## Seen (operator, 2026-12-05)
 
 Account admission judges a fresh launch by the account's forecast burn (`35219cbd2`, `6b4f13be9`), not by what the agent about to start will use.

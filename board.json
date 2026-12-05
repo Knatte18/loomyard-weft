@@ -295,9 +295,7 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "orch-resume-skips-role-inject"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nAccount admission judges a fresh launch by the account's forecast burn (`35219cbd2`, `6b4f13be9`), not by what the agent about to start will use.\nAn agent admitted late in a five-hour or weekly window can meet the usage limit partway through its work, and its run stops mid-row.\n\n## Idea\n\nJudge every spawned agent, not each task: before a launch, estimate the usage of the row's agent from the usage records of earlier runs of that row, recipe and profile, and admit it on an account only when the account's window has room for that estimate before its limit.\nWhen no account has room, the launch waits for room as a refused launch does today, so no agent starts work it cannot finish.\nA row with too few earlier runs falls back to today's forecast.",
@@ -436,28 +434,6 @@
       "revised": "2026-12-05T16:55:51Z",
       "released": "2026-12-05T16:55:56Z",
       "profile": "solid"
-    },
-    {
-      "id": 2366,
-      "handle": "T14",
-      "slug": "orch-resume-skips-role-inject",
-      "title": "A resumed orch session gets the role and note injection again",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "orch",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-12-05)\n\nWhen an orch or beam is restarted and lym resumes the orch's recorded session, so the session keeps its context,\nthe session still gets the full start injection again: the role, the skill list, templates and the rest.\nThat repeats what the context already holds and spends tokens on every restart.\n\n## Idea\n\nOn a SessionStart whose source is `resume`, lym's hooks inject nothing the session already read:\nno order to read the role and the note, no skill loading line.\nAt most one short line says the session was resumed and what changed since, if anything, such as a new handoff note.\nA start whose source is `startup`, `clear` or `compact` keeps today's injection.\nPart of what a resume shows may come from Claude Code itself, such as its skill and tool listings;\nthe task finds which part is lym's and changes only that, and says which part lym cannot change.\n",
-      "status": "done",
-      "created": "2026-12-05T16:13:15Z",
-      "revised": "2026-12-05T16:13:58Z",
-      "released": "2026-12-05T16:14:03Z",
-      "profile": "light"
     },
     {
       "id": 2367,
@@ -621,7 +597,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "orch-resume-skips-role-inject",
         "full-triage-agent"
       ],
       "isolated": false,
