@@ -1551,3 +1551,4 @@
 {"time":"2026-12-05T18:42:39.332433791Z","id":"e62aeff1262d855b","machine":"neve","actor":"operator","handle":"T3","slug":"tmuxrec-session-ends-flake","kind":"board-write","what":"removed T3 tmuxrec-session-ends-flake","why":""}
 {"time":"2026-12-05T18:42:40.959000861Z","id":"fde2af2785ec0ade","machine":"neve","actor":"ly:DOBBY","slug":"tmuxrec-session-ends-flake","kind":"landing","what":"tmuxrec-session-ends-flake: landed as 37e8864aa524","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T18:57:22.860839489Z","id":"1db6bf6fd57e37f0","machine":"neve","actor":"ly:DOBBY","slug":"triage-agent-dobby","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T18:57:50.756107797Z","id":"b487c9985660df7c","machine":"neve","actor":"operator","kind":"board-write","what":"changed T6 triage-agent-dobby: depends_on; removed T5 triage-strand-guard","why":""}
