@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:27:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:27:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T15 pytest-counter
+## pytest-counter
 
+- 12-05 14:27 settle by ly:orch: hold lift
 - 12-05 14:27 board-write by ly:orch: changed T15 pytest-counter: status running · Weave · Weaver → none
 - 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
 - 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
