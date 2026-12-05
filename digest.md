@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:16:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:22:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P2 autonomy
+
+- 12-05 13:22 board-write by ly:orch: created P2 autonomy (project), because operator 2026-12-05: group the root's autonomy work in one project
 
 ## language-as-config
 
@@ -412,11 +416,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E17 machinecost-landlock-cost
 
 - 12-05 10:11 board-write by ly:orch: changed E17 machinecost-landlock-cost: body, because Bring the State section up to date: Neve now reports Landlock ABI 11 (kernel 7.3, 2026-12-05); the OSL-1046 half still waits outside lym, so the note stays a note.
-
-## autonomy-table
-
-- 12-04 13:20 landing by ly:DOBBY: autonomy-table: landed as 8564908b9583
-- 12-04 13:20 board-write by operator: removed T3 autonomy-table
 
 ## Events with no entry
 
