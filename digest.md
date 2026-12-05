@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:11:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:16:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-enabled-switch
+
+- 12-05 20:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at round 1 (cause decision): F2 in scope, option (a): the board entry asks for area.enabled in the hub's config, set by lym config like any hub key, so the fixer rewrites PATTERN-config-layers' Local files bullet to admit the one hub-wide area.enabled switch, read by internal/areaengine with no symbolic link followed. F7 accepted, option (a): the hub's tmux server boots only through the supervisor inside its area, and from a host shell the refusal names lym area start and lym reed attach. F8 accepted, option (a), under the operator decision 'off by default now'. F14 accepted, option (a): the guard keeps host-shell writes out of an area hub's agent-written tree, and the area file's removal or a pane write turns the area off.
+- 12-05 19:33 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: released, status draft → none
+- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: profile none → light
+- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: handle F1 → T12, kind note → task, status none → draft
+- 12-05 19:33 board-write by ly:orch: created F1 area-enabled-switch (note)
 
 ## T6 rename-jacquard-to-arras
 
@@ -230,14 +239,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:32 board-write by ly:orch: changed F5 area-web-hook-log: body, triage_skip
 - 12-05 17:07 board-write by ly:orch: changed F5 area-web-hook-log: triage_skip, because triage line #6049: closed-area design notes stay notes
 - 12-05 16:46 board-write by ly:orch: created F5 area-web-hook-log (note)
-
-## area-enabled-switch
-
-- 12-05 19:33 run-start by ly:DOBBY: started the run's first pass
-- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: released, status draft → none
-- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: profile none → light
-- 12-05 19:33 board-write by ly:orch: changed T12 area-enabled-switch: handle F1 → T12, kind note → task, status none → draft
-- 12-05 19:33 board-write by ly:orch: created F1 area-enabled-switch (note)
 
 ## F6 area-web-per-role
 
