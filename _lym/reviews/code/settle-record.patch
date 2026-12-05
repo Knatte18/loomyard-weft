@@ -1,0 +1,548 @@
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 61375226d..e97c4b20d 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -249,6 +249,10 @@ Under a letter the session must run on the letter's number;
+ under `auto` on an account the hub's letters map to, registered, holding a login and blocked by no usage limit.
+ A session recorded on no account, or on `default`, fails.
+ A failed check relaunches the orch with a resume on the account the setting resolves to now, carrying the transcript there.
++Run from the orch's own pane, the bring-up hands that check and relaunch to a detached process that runs once the bring-up exits,
++and warns that it did; the outcome is in the orch's watch log.
++A bring-up still running when that process gives up waiting leaves the orch on its old account, and the log says so.
++Run `lym beam start` again from outside the orch's pane then.
+ An `auto` orch on a usable account is left alone, even when the pick's order would now take another account first.
+ A bring-up that finds the orch's recorded strand listed but dead checks it the same way before it resumes the session.
+ `lym orch refresh` and `lym orch distill` keep the session's process, so the account reaches the orch only at its next launch.
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index 630e26b5f..bda9b668c 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -345,6 +345,10 @@ The orch resumes the session it recorded, else starts from the last handoff note
+ from a fresh prompt. A dobby that is live already is left alone, and so is a live orch
+ whose account fits its setting, so the verb is idempotent. A live orch whose account no
+ longer fits is relaunched with a resume on the account the setting resolves to now.
++Run from the orch's own pane, the verb hands that check and relaunch to a detached
++process that runs once the verb exits, so the relaunch never ends its own caller.
++A verb still running when that process gives up waiting leaves the orch on its old
++account, and the watch log says so; run the verb again from outside the orch's pane.
+ Before anything starts it reconciles the hub's config once after a binary change and the
+ hub's branches against origin, claims a prime no owner is recorded for, and pauses the
+ runs another machine owns. A beam another machine owns, or one held by
+diff --git a/internal/claudecli/doc.go b/internal/claudecli/doc.go
+index d916025ef..81be1a0f7 100644
+--- a/internal/claudecli/doc.go
++++ b/internal/claudecli/doc.go
+@@ -13,7 +13,7 @@
+ // When that worktree's own files set no beam.task_account, it first writes there the account its tasks resolved to.
+ // It reads that account through dobbyengine's lookup, and writing it lets the tasks keep their account.
+ // It then starts the orch's relaunch through orchcli.StartAccountMove and returns.
+-// The relaunch outlives the calling session, which is the orch itself when the orch runs the verb.
++// The relaunch waits for the calling session to exit, which is the orch itself when the orch runs the verb.
+ // It refuses a session whose strand name carries a task's slug with a role other than orch.
+ // The name is read from agentname.StrandNameEnv.
+ // The refusal names the operator's or the hub orch's `env -C <worktree>` route.
+diff --git a/internal/orchcli/accountrenew_test.go b/internal/orchcli/accountrenew_test.go
+index af51eaaf4..71ec300bf 100644
+--- a/internal/orchcli/accountrenew_test.go
++++ b/internal/orchcli/accountrenew_test.go
+@@ -4,12 +4,15 @@
+ package orchcli
+ 
+ import (
++	"bytes"
+ 	"errors"
+ 	"os"
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+@@ -81,7 +84,9 @@ func TestStart_LiveOrchAccountCheck(t *testing.T) {
+ 		renewal     shuttleengine.RunAccountRenewal
+ 		renewErr    error
+ 		withdrawErr error
+-		wantAction  string
++		// inPane runs the bring-up below the orch strand's pane process.
++		inPane     bool
++		wantAction string
+ 		// wantResumed is the session the strand was relaunched on from the renewed run, empty for no relaunch.
+ 		wantResumed string
+ 		wantWarning string
+@@ -93,6 +98,14 @@ func TestStart_LiveOrchAccountCheck(t *testing.T) {
+ 		{name: "TheRelaunchResumesTheSessionTheStateRecordsOverTheRunsOwn", recorded: "sess-cleared", renewal: movedRenewal, wantAction: actionRelaunched, wantResumed: "sess-cleared"},
+ 		{name: "ARelaunchThatFailsBeforeTheStrandGoesRestoresTheRunsAccount", renewal: movedRenewal, withdrawErr: errors.New("creel is down"), wantFailed: true},
+ 		{name: "APassingCheckLeavesTheOrchAlone", watcher: true, wantAction: actionAlreadyRunning},
++		{
++			name: "ABringUpInTheOrchsOwnPaneHandsTheCheckToADetachedMove", watcher: true, inPane: true, renewal: movedRenewal,
++			wantAction: actionAlreadyRunning, wantWarning: "the orch's account is checked once it exits",
++		},
++		{
++			name: "ABringUpInTheOrchsOwnPaneWithADeadWatcherHandsTheCheckToADetachedMove", inPane: true, renewal: movedRenewal,
++			wantAction: actionSpawnedWatcher, wantWarning: "the orch's account is checked once it exits",
++		},
+ 		{
+ 			name: "ACheckThatCannotBeMadeWarnsAndLeavesTheOrchAlone", renewErr: errors.New("claude.yaml does not load"),
+ 			wantAction: actionSpawnedWatcher, wantWarning: "claude.yaml does not load",
+@@ -102,11 +115,14 @@ func TestStart_LiveOrchAccountCheck(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			h := newStartHarness(t, reedengine.StrandStatus{GUID: "g1", Name: "orch", Live: true})
++			h := newStartHarness(t, reedengine.StrandStatus{GUID: "g1", Name: "orch", Live: true, PanePID: 4242})
+ 			saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "g1", SessionID: tt.recorded})
+ 			if tt.watcher {
+ 				holdWatchLock(t, h)
+ 			}
++			h.cli.callerInPane = func(panePID int) bool { return tt.inPane && panePID == 4242 }
++			detachedChecks := 0
++			h.cli.startAccountCheck = func() error { detachedChecks++; return nil }
+ 			if tt.withdrawErr != nil {
+ 				h.creel.withdrawErrs = []error{tt.withdrawErr}
+ 			}
+@@ -119,9 +135,16 @@ func TestStart_LiveOrchAccountCheck(t *testing.T) {
+ 			if failed := code != 0; failed != tt.wantFailed || (!failed && env["action"] != tt.wantAction) {
+ 				t.Fatalf("exit = %d; env = %v; want action %q, a failure: %v", code, env, tt.wantAction, tt.wantFailed)
+ 			}
+-			if want := []renewCall{{guid: "g1"}}; !slices.Equal(*calls, want) {
++			want := []renewCall{{guid: "g1"}}
++			if tt.inPane {
++				want = nil
++			}
++			if !slices.Equal(*calls, want) {
+ 				t.Errorf("renewals = %+v; want %+v", *calls, want)
+ 			}
++			if (detachedChecks == 1) != tt.inPane {
++				t.Errorf("detached checks = %d; want one started: %v", detachedChecks, tt.inPane)
++			}
+ 			if (restored == 1) != tt.wantFailed {
+ 				t.Errorf("restores = %d; want the run's account put back: %v", restored, tt.wantFailed)
+ 			}
+@@ -137,24 +160,78 @@ func TestStart_LiveOrchAccountCheck(t *testing.T) {
+ 	}
+ }
+ 
++// TestMoveAccountVerb pins the move verb's wait and its relaunch, both run with --on-failed-check.
++// A starter that outlives the wait leaves the orch unmoved, since the removal would reap the move with its starter.
++// With no starter to wait for, the verb relaunches the orch and renews only an account that fails the check.
++func TestMoveAccountVerb(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name     string
++		afterPID int
++		// wantRelaunch reports that the verb succeeds and relaunches the orch; otherwise it fails and leaves the orch alone.
++		wantRelaunch bool
++	}{
++		{name: "AStartingProcessThatStillRunsLeavesTheOrchAlone", afterPID: os.Getpid()},
++		{name: "ANoStartingProcessRelaunchesTheOrchOnAFailedCheck", afterPID: 0, wantRelaunch: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			h := newStartHarness(t, reedengine.StrandStatus{GUID: "g1", Name: "orch", Live: true})
++			saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "g1"})
++			calls := fakeRenewal(h, movedRenewal, nil)
++
++			var out bytes.Buffer
++			code := clihelp.Execute(h.cli.moveAccountCmd(), &out, []string{"--" + afterPIDFlag, strconv.Itoa(tt.afterPID), "--" + onFailedCheckFlag})
++
++			if tt.wantRelaunch {
++				if code != 0 {
++					t.Fatalf("move-account exit = %d, output %s; want a relaunch", code, out.String())
++				}
++				if want := []renewCall{{guid: "g1"}}; !slices.Equal(*calls, want) {
++					t.Errorf("renewals = %+v; want %+v", *calls, want)
++				}
++				checkResumedOntoRenewedRun(t, h, "new-guid", "sess-1")
++				return
++			}
++			if code == 0 || !strings.Contains(out.String(), "still runs") {
++				t.Errorf("move-account exit = %d, output %s; want a failure naming the starter that still runs", code, out.String())
++			}
++			if len(*calls) != 0 || len(h.starter.specs) != 0 || len(h.strands.removed) != 0 || h.spawns != 0 {
++				t.Errorf("renewals = %v, starts = %d, removed = %v, spawns = %d; want the orch left alone", *calls, len(h.starter.specs), h.strands.removed, h.spawns)
++			}
++		})
++	}
++}
++
+ // TestMoveAccount pins the detached move's relaunch of the orch onto the account its setting resolves to now.
+ func TestMoveAccount(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+-		name       string
+-		strand     reedengine.StrandStatus
+-		renewal    shuttleengine.RunAccountRenewal
+-		wantAction string
+-		wantCalls  []renewCall
+-		wantResume bool
++		name   string
++		strand reedengine.StrandStatus
++		// onFailedCheck relaunches only an orch whose account fails the check.
++		onFailedCheck bool
++		renewal       shuttleengine.RunAccountRenewal
++		wantAction    string
++		wantCalls     []renewCall
++		wantResume    bool
+ 	}{
+ 		{
+ 			name:   "ALiveOrchIsRenewedWhateverItsCheckAndRelaunchedWithAResume",
+ 			strand: reedengine.StrandStatus{GUID: "g1", Name: "orch", Live: true}, renewal: movedRenewal,
+ 			wantAction: actionRelaunched, wantCalls: []renewCall{{guid: "g1", always: true}}, wantResume: true,
+ 		},
++		{
++			name:   "AMoveOnAFailedCheckRenewsOnlyAnAccountThatFailsTheCheck",
++			strand: reedengine.StrandStatus{GUID: "g1", Name: "orch", Live: true}, onFailedCheck: true, renewal: movedRenewal,
++			wantAction: actionRelaunched, wantCalls: []renewCall{{guid: "g1"}}, wantResume: true,
++		},
+ 		{
+ 			name:       "ALiveOrchOnTheAccountItsSettingResolvesToIsLeftAlone",
+ 			strand:     reedengine.StrandStatus{GUID: "g1", Name: "orch", Live: true},
+@@ -174,7 +251,7 @@ func TestMoveAccount(t *testing.T) {
+ 			saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "g1"})
+ 			calls := fakeRenewal(h, tt.renewal, nil)
+ 
+-			report, err := h.cli.moveAccount()
++			report, err := h.cli.moveAccount(!tt.onFailedCheck)
+ 			if err != nil || report.Action != tt.wantAction {
+ 				t.Fatalf("moveAccount() = %+v, %v; want action %q", report, err, tt.wantAction)
+ 			}
+diff --git a/internal/orchcli/cli.go b/internal/orchcli/cli.go
+index 0bbb80895..0886ee7d5 100644
+--- a/internal/orchcli/cli.go
++++ b/internal/orchcli/cli.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
++	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+@@ -156,6 +157,10 @@ type orchCLI struct {
+ 	// renewAccount moves the account record of the strand guid's run onto the account the orch's setting names now.
+ 	// Without always it moves only an account that fails the check against the setting; nil renews nothing.
+ 	renewAccount func(guid string, always bool) (shuttleengine.RunAccountRenewal, error)
++	// callerInPane reports whether this process runs below the pane process panePID; nil reads no pane as the caller's.
++	callerInPane func(panePID int) bool
++	// startAccountCheck starts the detached check of the orch's account, which waits for this process to exit.
++	startAccountCheck func() error
+ }
+ 
+ // Command returns the cobra command tree for the orch module.
+@@ -291,6 +296,8 @@ func wireCLI(c *orchCLI, location *lymcwd.Location) error {
+ 		return c.runner.AwaitRemoteControl(orchEngine, sessionID, checkpoint)
+ 	}
+ 	c.renewAccount = c.runner.RenewAccount
++	c.callerInPane = proc.IsAncestor
++	c.startAccountCheck = func() error { return startAccountMove(location, os.Getpid(), true) }
+ 	c.spawnWatcher = c.spawnWatcherProcess
+ 	c.startLockWait = stopStartLockWait
+ 	c.sleep = time.Sleep
+diff --git a/internal/orchcli/doc.go b/internal/orchcli/doc.go
+index 226ae7c77..c5f17388e 100644
+--- a/internal/orchcli/doc.go
++++ b/internal/orchcli/doc.go
+@@ -45,6 +45,9 @@
+ // Under a letter the launched number must be the letter's; under `auto` the account must be usable.
+ // A run that recorded no account, or `default`, fails.
+ // A failed check relaunches the orch with a resume on the account the setting resolves to now, carrying the transcript.
++// A `BeamUp` that runs below the orch strand's own pane makes no check itself, since removing the strand would end it.
++// It starts the hidden `move-account` verb detached with `--on-failed-check`, which checks and relaunches once it exits.
++// A `BeamUp` still running after the verb's wait leaves the orch unmoved, with the reason in the watch log.
+ // A relaunch that fails with the orch still running puts the run's account back.
+ // The run of a dead strand is checked the same way before the resume.
+ // That holds for a strand still listed and recorded in the orch state.
+@@ -53,6 +56,7 @@
+ // A refresh or distill keeps the session's process, so the account reaches the orch only at its next launch.
+ // `StartAccountMove` starts the hidden `move-account` verb detached, for a change of the orch's account setting.
+ // The verb waits for the process that started it to exit.
++// It leaves the orch unmoved when that process still runs after the wait.
+ // It then relaunches the live orch under `start.lock` whenever the orch's setting resolves to another account.
+ // An orch with no live strand is left to its next bring-up.
+ //
+diff --git a/internal/orchcli/moveaccount.go b/internal/orchcli/moveaccount.go
+index 7988303e5..0d70dd0da 100644
+--- a/internal/orchcli/moveaccount.go
++++ b/internal/orchcli/moveaccount.go
+@@ -1,6 +1,7 @@
+ // moveaccount.go implements the hidden `move-account` orch verb and its detached start.
+-// A change of the account setting of the prime or a beam starts it,
+-// so the orch's relaunch outlives the session that changed the setting, which may be the orch itself.
++// A change of the account setting of the prime or a beam starts it.
++// So does a bring-up run inside the orch's own pane that checks the orch's account.
++// The orch's relaunch then outlives the process that asked for it, which may be the orch itself.
+ 
+ package orchcli
+ 
+@@ -18,12 +19,16 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/spf13/cobra"
+ )
+ 
+ // afterPIDFlag names the process the move waits to exit before it relaunches anything.
+ const afterPIDFlag = "after-pid"
+ 
++// onFailedCheckFlag makes the move relaunch only an orch whose account fails the check against its setting.
++const onFailedCheckFlag = "on-failed-check"
++
+ // moveAccountWaitCap bounds the move's wait for the process that started it to exit.
+ const moveAccountWaitCap = 30 * time.Second
+ 
+@@ -34,12 +39,22 @@ const moveAccountWaitTick = 200 * time.Millisecond
+ const actionNotRunning = "not-running"
+ 
+ // StartAccountMove starts `<lym> orch move-account` detached in the worktree at location.
+-// The child's output is appended to the orch's watch log.
+ // The child waits for the process afterPID to exit.
+ // It then relaunches the orch with a resume when its setting resolves to another account than it runs on.
++// A process afterPID that still runs after the wait leaves the orch unmoved, with the reason in the log.
++// The child's output is appended to the orch's watch log.
+ // StartAccountMove returns once the child has started.
+-// It is a no-op under `go test`, since the running binary there is the test binary.
++// It is a no-op under go test, since the running binary there is the test binary.
+ func StartAccountMove(location *lymcwd.Location, afterPID int) error {
++	return startAccountMove(location, afterPID, false)
++}
++
++// startAccountMove starts `<lym> orch move-account` detached in the worktree at location.
++// The child's output is appended to the orch's watch log.
++// The child waits for the process afterPID to exit before it reads the orch.
++// With onFailedCheck it relaunches only an orch whose account fails the check against its setting.
++// It is a no-op under `go test`, since the running binary there is the test binary.
++func startAccountMove(location *lymcwd.Location, afterPID int, onFailedCheck bool) error {
+ 	if testing.Testing() {
+ 		return nil
+ 	}
+@@ -47,17 +62,22 @@ func StartAccountMove(location *lymcwd.Location, afterPID int) error {
+ 	if err := os.MkdirAll(paths.Dir, 0o755); err != nil {
+ 		return fmt.Errorf("orch: create %s: %w", paths.Dir, err)
+ 	}
+-	pid, err := startDetached(location.AnchorPath(), paths.WatchLogPath, "orch", "move-account", "--"+afterPIDFlag, strconv.Itoa(afterPID))
++	args := []string{"orch", "move-account", "--" + afterPIDFlag, strconv.Itoa(afterPID)}
++	if onFailedCheck {
++		args = append(args, "--"+onFailedCheckFlag)
++	}
++	pid, err := startDetached(location.AnchorPath(), paths.WatchLogPath, args...)
+ 	if err != nil {
+-		return fmt.Errorf("orch: start the orch's move to its new account: %w", err)
++		return fmt.Errorf("orch: start the orch's move to its account: %w", err)
+ 	}
+-	logger.Info("orch: spawned the detached move of the orch to its new account", "pid", pid, "log", paths.WatchLogPath)
++	logger.Info("orch: spawned the detached move of the orch to its account", "pid", pid, "onFailedCheck", onFailedCheck, "log", paths.WatchLogPath)
+ 	return nil
+ }
+ 
+-// moveAccountCmd builds the hidden `move-account` subcommand, which StartAccountMove launches detached.
++// moveAccountCmd builds the hidden `move-account` subcommand, which startAccountMove launches detached.
+ func (c *orchCLI) moveAccountCmd() *cobra.Command {
+ 	var afterPID int
++	var onFailedCheck bool
+ 	cmd := &cobra.Command{
+ 		Use:         "move-account",
+ 		Short:       "relaunch the orch with a resume on the account its setting resolves to now",
+@@ -66,7 +86,11 @@ func (c *orchCLI) moveAccountCmd() *cobra.Command {
+ 		Long: `move-account waits for the --after-pid process to exit, then relaunches the live
+ orch strand with a resume on the account the orch's beam.account resolves to now,
+ carrying the session's transcript there. An orch already on that account, or with
+-no live strand, is left alone. lym claude account set starts it detached.`,
++no live strand, is left alone, and so is an orch when the --after-pid process still
++runs after the wait, since removing the orch's strand from inside that process would
++end it before the relaunch. With --on-failed-check only an orch whose account
++fails the check against its setting is relaunched. lym claude account set starts
++it detached, and so does lym beam start run inside the orch's own pane.`,
+ 		Args: cobra.NoArgs,
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+@@ -74,7 +98,12 @@ no live strand, is left alone. lym claude account set starts it detached.`,
+ 			}
+ 			out := cmd.OutOrStdout()
+ 			awaitExit(afterPID, c.sleep)
+-			report, err := c.moveAccount()
++			// Removing the orch's strand reaps every process below its pane, this move included while its starter runs.
++			if afterPID > 0 && proc.IsRunning(afterPID) {
++				clihelp.SetExit(cmd.Context(), output.Err(out, fmt.Sprintf("orch: the orch was not moved: the process %d that started the move still runs; run `lym beam start` again once it has ended, from outside the orch's pane", afterPID)))
++				return nil
++			}
++			report, err := c.moveAccount(!onFailedCheck)
+ 			if err != nil {
+ 				clihelp.SetExit(cmd.Context(), output.Err(out, err.Error()))
+ 				return nil
+@@ -84,24 +113,27 @@ no live strand, is left alone. lym claude account set starts it detached.`,
+ 		},
+ 	}
+ 	cmd.Flags().IntVar(&afterPID, afterPIDFlag, 0, "the process to wait for before relaunching, the verb that started the move")
++	cmd.Flags().BoolVar(&onFailedCheck, onFailedCheckFlag, false, "relaunch only an orch whose account fails the check against its setting")
+ 	return cmd
+ }
+ 
+ // awaitExit waits until the process pid is gone, for at most moveAccountWaitCap; a pid of 0 waits for nothing.
+ func awaitExit(pid int, sleep func(time.Duration)) {
+-	for waited := time.Duration(0); pid > 0 && waited < moveAccountWaitCap && proc.IsAlive(pid); waited += moveAccountWaitTick {
++	for waited := time.Duration(0); pid > 0 && waited < moveAccountWaitCap && proc.IsRunning(pid); waited += moveAccountWaitTick {
+ 		sleep(moveAccountWaitTick)
+ 	}
+ }
+ 
+ // moveAccount relaunches the live orch with a resume on the account its setting resolves to now.
++// With always it relaunches whenever the setting resolves to another account;
++// without it, only when the orch's account fails the check against the setting.
+ // It holds start.lock while it does.
+ // An orch on that account already is left alone.
+ // An orch with no live strand is left to its next bring-up.
+ // That bring-up checks the run of the strand the orch state records, when still listed, before it resumes it;
+ // with no strand listed it resumes on the recorded account, and the bring-up after it checks it.
+ // A renewal that fails is an error.
+-func (c *orchCLI) moveAccount() (BeamUpReport, error) {
++func (c *orchCLI) moveAccount(always bool) (BeamUpReport, error) {
+ 	report := BeamUpReport{Worktree: c.location.WorktreeName}
+ 	if err := os.MkdirAll(c.paths.Dir, 0o755); err != nil {
+ 		return report, fmt.Errorf("orch: create %s: %w", c.paths.Dir, err)
+@@ -125,7 +157,7 @@ func (c *orchCLI) moveAccount() (BeamUpReport, error) {
+ 		return report, nil
+ 	}
+ 	report.Strand = strand.GUID
+-	source, err := c.renewOrchAccount(strand, true, &report)
++	source, err := c.renewOrchAccount(strand, always, &report)
+ 	if err != nil {
+ 		return report, err
+ 	}
+@@ -143,3 +175,23 @@ func (c *orchCLI) moveAccount() (BeamUpReport, error) {
+ 	report.Action, report.PromptSource = actionRelaunched, source
+ 	return report, nil
+ }
++
++// checkOrchAccount checks the account of the live orch strand for a bring-up, relaunching the orch when the check fails.
++// A bring-up that runs inside the strand's own pane checks nothing itself:
++// removing the strand would end the bring-up before the new orch launched, leaving no orch.
++// It starts a detached move instead, which waits for this process to exit, then checks and relaunches,
++// and it adds a warning to report that says so.
++// A process still running after the move's wait leaves the orch unmoved, which the warning names.
++// A move that does not start adds a warning naming the way forward, and the orch runs on.
++// It returns the prompt source of a relaunch made here, empty when it relaunched nothing.
++func (c *orchCLI) checkOrchAccount(strand reedengine.StrandStatus, report *BeamUpReport) (string, error) {
++	if c.callerInPane == nil || !c.callerInPane(strand.PanePID) {
++		return c.renewOrchAccount(strand, false, report)
++	}
++	if err := c.startAccountCheck(); err != nil {
++		report.Warnings = append(report.Warnings, fmt.Sprintf("the orch's account was not checked against its setting: this command runs in the orch's own pane, and the detached check did not start (%v); way forward: run `lym beam start` from a terminal outside the orch's pane", err))
++		return "", nil
++	}
++	report.Warnings = append(report.Warnings, "this command runs in the orch's own pane, so the orch's account is checked once it exits, by a detached process that relaunches the orch when the check fails; the check is dropped when this command still runs after the process's wait of 30s, so run `lym beam start` again from outside the orch's pane then; the outcome is in the orch's watch log")
++	return "", nil
++}
+diff --git a/internal/orchcli/spawn.go b/internal/orchcli/spawn.go
+index 2a2af78b4..ac421426f 100644
+--- a/internal/orchcli/spawn.go
++++ b/internal/orchcli/spawn.go
+@@ -1,6 +1,6 @@
+ // spawn.go starts the orch's detached lym children:
+ // the `lym orch watch` watcher that `start` launches,
+-// and the `lym orch move-account` relaunch an account change hands off.
++// and the `lym orch move-account` relaunch that an account change, or a bring-up in the orch's own pane, hands off.
+ // Each outlives the command that began it.
+ 
+ package orchcli
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index 11a8df165..885152f12 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -658,7 +658,7 @@ func relayStarter(location *lymcwd.Location, beam bool) func() (slackengine.Star
+ // The run's account of a live strand is checked against the orch's setting.
+ // A strand that passes is left running.
+ // It gets a watcher when its watcher is dead.
+-// A strand that fails is relaunched with a resume, whatever its watcher.
++// A failing strand is relaunched with a resume, whatever its watcher; for a caller in its pane, by a detached move.
+ // The resume runs on the account the setting resolves to now.
+ // A missing or dead strand is relaunched under a withdraw round on each side.
+ // The run of a dead strand is checked before the resume when the strand is still listed and recorded in the orch state.
+@@ -706,7 +706,7 @@ func (c *orchCLI) startOrch(note string) (BeamUpReport, error) {
+ 		if err := c.adoptListedStrand(st, strand); err != nil {
+ 			return report, err
+ 		}
+-		source, err := c.renewOrchAccount(strand, false, &report)
++		source, err := c.checkOrchAccount(strand, &report)
+ 		if err != nil {
+ 			return report, err
+ 		}
+@@ -722,7 +722,7 @@ func (c *orchCLI) startOrch(note string) (BeamUpReport, error) {
+ 		if err := c.adoptListedStrand(st, strand); err != nil {
+ 			return report, err
+ 		}
+-		source, err := c.renewOrchAccount(strand, false, &report)
++		source, err := c.checkOrchAccount(strand, &report)
+ 		if err != nil {
+ 			return report, err
+ 		}
+diff --git a/internal/proc/doc.go b/internal/proc/doc.go
+index 5a2301bf4..d42aa95b8 100644
+--- a/internal/proc/doc.go
++++ b/internal/proc/doc.go
+@@ -25,7 +25,8 @@
+ // ResidentInCgroup lists the processes of a cgroup and its descendants with the memory each holds resident.
+ // They, the signal senders and the cgroup readers read /proc or signal by pid, so they work on Linux only.
+ // On Windows TreeSample, ResidentInCgroup, ListProcesses, ListStats and PIDsWithEnv return errors.ErrUnsupported.
+-// ReadProcess and IsAncestor are false there.
++// ReadProcess is false there.
++// IsAncestor walks the parent pids of a process snapshot there instead of /proc.
+ // SignalProcess only kills, and SignalGroup returns ErrNoProcessGroup.
+ // SignalProcess and SignalGroup return the raw syscall error.
+ // CreationTime is the exception: it reads a process's creation time by pid on Windows, where StartTime is unreadable.
+diff --git a/internal/proc/proc_windows.go b/internal/proc/proc_windows.go
+index 3e376df28..c35232c01 100644
+--- a/internal/proc/proc_windows.go
++++ b/internal/proc/proc_windows.go
+@@ -10,6 +10,7 @@ import (
+ 	"os/exec"
+ 	"syscall"
+ 	"time"
++	"unsafe"
+ 
+ 	"golang.org/x/sys/windows"
+ )
+@@ -125,8 +126,33 @@ func SignalGroup(pgid int, kill bool) error {
+ 	return ErrNoProcessGroup
+ }
+ 
+-// IsAncestor is always false on Windows, where the ancestry walk is not implemented.
++// IsAncestor reports whether pid is a parent, grandparent or further ancestor of the calling process.
++// It walks the parent pids of a process snapshot, and stops at pid 0, at a pid the snapshot lacks and at a repeat.
++// The process itself, pid 0 and a pid that is not alive are never ancestors.
+ func IsAncestor(pid int) bool {
++	if pid <= 0 {
++		return false
++	}
++	snapshot, err := windows.CreateToolhelp32Snapshot(windows.TH32CS_SNAPPROCESS, 0)
++	if err != nil {
++		return false
++	}
++	defer windows.CloseHandle(snapshot)
++	parents := map[uint32]uint32{}
++	entry := windows.ProcessEntry32{Size: uint32(unsafe.Sizeof(windows.ProcessEntry32{}))}
++	for err := windows.Process32First(snapshot, &entry); err == nil; err = windows.Process32Next(snapshot, &entry) {
++		parents[entry.ProcessID] = entry.ParentProcessID
++	}
++	seen := map[uint32]bool{}
++	for current := uint32(os.Getppid()); current != 0 && !seen[current]; current = parents[current] {
++		if _, alive := parents[current]; !alive {
++			return false
++		}
++		if current == uint32(pid) {
++			return true
++		}
++		seen[current] = true
++	}
+ 	return false
+ }
+ 
