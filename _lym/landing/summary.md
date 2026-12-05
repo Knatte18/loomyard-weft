@@ -1,95 +1,49 @@
 # Run the gate farm as an unprivileged farm user, never root
 
-The hub used to log in to the farm machine's WSL distribution as root.
-Root in a WSL2 distribution can mount any Windows drive with drvfs and turn interop back on,
-so every process on the hub's machine that could read the SSH key could reach the Windows host's files.
-After this change the hub logs in only as an unprivileged farm user, `lymfarm`, and its key is never authorized for root.
+## What changes and why
 
-## What changes
+The farm setup authorized the hub machine's SSH key for root on the farm distribution's sshd.
+Root in a WSL2 distribution can mount any Windows drive and turn interop back on in `/etc/wsl.conf`,
+so that login reached the Windows host's files, and every process on the hub machine that can read the key got it.
 
-**Pairing and start (`internal/gatecli`).**
-`lym gate farm pair --ssh` and `lym gate farm start` accept only a destination that `ssh -G` resolves to the user `lymfarm`.
-Any other user, root above all, is refused, and the refusal names `ssh://lymfarm@<host>:<port>` as the way forward.
-Refusal texts and help that named `ssh://root@...` now name the farm user.
+The hub now reaches the farm machine only as the unprivileged farm user `lymfarm`, and its key is never authorized for root.
+`lymfarm` runs as that user, and everything that needs root happens once on the farm machine, in the operator's setup script.
 
-**The setup script.**
-`pair` still writes `lymfarm-setup.cmd`, and that script now does every root step of the farm, once, on the farm machine:
-
-- installs `openssh-server`, git, tmux, the packages `gate.farm.packages` names,
-  and the system packages of the hub's farm language and of `gate.farm.toolchains` (from the language table);
-- creates the user `lymfarm`, `/var/lib/lymfarm` (install directory, 0700) and `/var/lib/lymfarm-toolchains` (toolchain parent);
-- adds a tmpfs line for the RAM root `/srv/lf` (16 GB, mode 0700, owned by `lymfarm`) to `/etc/fstab` and mounts it;
-- stops a `lymfarm` still running as root and hands its install directory to the farm user;
-- writes `PermitRootLogin no`, removes the key an earlier setup authorized for root,
-  and authorizes the hub's key for `lymfarm` as `restrict <key> lymfarm`.
-
-The packages are rendered into the script, so `pair` refuses a name that is no Debian package name.
-The key carries no `from=`, because the Windows port proxy hands sshd every connection from the Windows host's own address.
-
-**The farm server (`internal/farmserve`, `cmd/lymfarm`).**
-
-- A new start probe refuses to start the server as root.
-- Runners always make their network, PID and mount namespaces inside a user namespace of their own, mapped to the server's uid and gid.
-  This used to happen only in the test mode.
-- The root mode is removed: the run user `lymfarm-run`, `useradd`, the chowns and the `-uid`/`-gid` runner flags.
-  The server no longer runs `apt-get` either, since an install needs root.
-  A provision that finds a package missing logs it and serves without it, and a git or tmux below lym's floor still refuses.
-  `farmwire.ProvisionState.Installed` is gone with the installer.
-- The server keeps a tmpfs it finds mounted at the RAM root as it is.
-  It mounts one itself only where it may, as test servers do in their own namespaces.
-  The old resize on restart is gone, because a server without root cannot change the fstab mount.
-- A run's commands now share the server's uid, so two things are added to keep them off the server's own files:
-  - every runner masks the install directory, which holds the pairings' tokens, and the RAM root's `trees` and `builds` stores;
-    the server creates those stores before any run, so a run cannot create them first;
-  - each runner clears its ambient capabilities after its mount steps, so the commands start with no capability and cannot unmount a mask.
-- `Options.NonRoot` is renamed `StandIns`, since it now marks only the test-only behaviour:
-  stand-in read-only binds and keeping a hard core limit below 1.
-
-**Every other place that needed root.**
-
-- The toolchain parent moves from `/var/lib`, whose lock files needed root, to `/var/lib/lymfarm-toolchains`.
-- Package installs, the RAM root mount and the user's directories are now setup-script steps.
-- Stopping the server is `kill` as the farm user, and the refusal texts say so.
-- The build store, tree store and kept builds live in the farm user's RAM root.
-- The farm uses no cgroups.
-
-None of these needed a stop.
-
-**Tests and kits.**
-The root-mode harness `lymbin.StartRootFarm`, the root-mode .NET umask test, the apt-get stand-in and its recordings,
-and the apt installer tests are removed.
-
-New tests and assertions cover:
-- the root refusal (`TestProbeNotRoot`, and a `pair --ssh ssh://root@...` refusal in `TestFarmPair`);
-- the runner's masks: a row in `TestRun`, plus an assertion in `TestRunnerNamespacesAndMounts` that a run sees the install directory empty;
-- the commands' capabilities: `TestRunnerNamespacesAndMounts` asserts `CapEff` and `CapAmb` are zero;
-- the setup script's content and its package list (`TestRenderFarmSetupScript`, `TestFarmSetupPackages`).
-
-**Docs.**
-`docs/gate-farm.md` describes the new setup and adds a section on moving a root-paired farm to the farm user.
-`docs/overview.md` and `PATTERN-gate-farm` gain the rule that the farm never runs as root.
+- `lym gate farm pair --ssh` and `lym gate farm start` take `ssh://lymfarm@<host>:<port>`
+  and refuse a destination that logs in as any other user, root above all, naming `ssh://lymfarm@...` as the way forward (`internal/gatecli/farmssh.go`, `pair.go`).
+- The setup script (`internal/gatecli/farmdoc.go` and the script it writes) now:
+  - installs `openssh-server`, git, tmux, the packages in `gate.farm.packages` and the libraries the farm languages' toolchains load;
+  - creates the farm user, `/var/lib/lymfarm` and `/var/lib/lymfarm-toolchains`;
+  - adds a 16 GB tmpfs at `/srv/lf` to `/etc/fstab`, owned by the farm user, mounted at every start of the distribution;
+  - runs sshd with root login off and authorizes the hub key for the farm user alone, under `restrict`;
+  - removes the key an earlier setup authorized for root, stops a root server from an earlier setup and drops its RAM root.
+- `lymfarm serve` refuses to start as root: `ProbeMachine` reports it as a failed start probe.
+  The server no longer raises its core file limit past a hard limit it cannot raise; a hard limit below 1 ends it with that cause.
+- Each run's namespaces come from a user namespace the farm user makes without root,
+  so the per-run proc, tmpfs and bind mounts in `internal/farmserve/namespace_linux.go` need none.
+  The probe that a runner can make its namespaces now also fails on a distribution that refuses unprivileged user namespaces.
+- The farm no longer installs OS packages, stages a root-owned run user or switches run users:
+  `apt-get` handling, the run-user flags of `lymfarm run`, the root-mode tests and their `apt-get` fixtures are removed.
+  A farm lacking a package serves without it and names it in its log.
+- `docs/gate-farm.md` describes the new setup and has a section for moving a root-paired farm to the farm user.
+  `PATTERN.md`, `pattern/PATTERN-gate-farm.md`, `pattern/PATTERN-test-isolation.md`, `docs/overview.md` and the package docs follow.
 
 ## Design decisions
 
-- **Only `lymfarm`.** The destination must log in as the farm user, not just as any user other than root,
-  because the setup script creates and authorizes that one user.
-- **The server no longer installs packages.** A narrow sudo rule for apt-get would still let the hub's key run root code
-  through package maintainer scripts, which the "never over the hub's SSH" rule excludes.
-  After a change of `gate.farm.packages` or `gate.farm.toolchains`, the operator runs `pair` and then the new script once more.
-- **The farm still serves when a package is missing.** It logs the lacking package and serves without it,
-  as the test mode did before, so a missing package skips the tests that need it rather than refusing every run.
-- **The masks are needed.** Runs and the server now share one uid, so without the masks a run could read the hub tokens in the pairings.
-  Without the cleared capabilities, a command could unmount those masks.
+- The key's `restrict` option stays, but no `from=` is set: the Windows port proxy hands sshd every connection from the host's own address,
+  so the hub machine's address never reaches sshd. `docs/gate-farm.md` says so.
+- Toolchains move to one directory, `/var/lib/lymfarm-toolchains`; the old per-language directories, their lock files and the old run user stay behind,
+  and the migration section tells the operator to remove them as root once every hub has moved.
+- No place in start, update or upkeep needed root once the setup script took the RAM root, the install directories and the package installs.
 
-## Open risks
+## To check or run by hand
 
-- A run can still read and write the server's log in the RAM root and the directories of the other runs in flight.
-  The old shared run user could do the same with the run directories.
-- Ubuntu releases that restrict unprivileged user namespaces through AppArmor make the namespace start probe fail.
-  The refusal names that probe, and the docs name the cause.
-- The namespace, RAM-root and pairing integration tests changed here were compile-checked when written, not run.
-- The setup script itself is held only by `TestRenderFarmSetupScript`'s content checks. It has not been run on a Windows farm.
-  Moving septim is the operator's step after the merge: run the new script there, then pair again from the hub.
+- Moving a farm already paired as root (septim): re-run `lym gate farm pair --ssh ssh://lymfarm@<host>:<port>` from the hub,
+  run the new setup script on the farm machine, then `lym gate farm start`.
+  The setup script stops the root server, which cuts the runs it holds, and drops its RAM root with the trees, builds and caches in it.
+  The script and this migration were not run against a real WSL2 distribution.
+- On the farm machine, confirm sshd refuses root login and `ssh lymfarm@<host>` works with the hub key under `restrict`.
+- Confirm the distribution's kernel allows unprivileged user namespaces, since the namespace probe now depends on it.
 
 ## Merge danger
 
