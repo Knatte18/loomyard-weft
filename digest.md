@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:24:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:24:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 gate-pass-reuse
+
+- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: released, status draft → none
+- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: profile none → solid
+- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: depends_on, handle E6 → T13, kind note → task, status none → draft
+- 12-05 19:46 board-write by ly:orch: created E6 gate-pass-reuse (note)
 
 ## T9 raddle-review-seat
 
@@ -22,12 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 20:24 board-write by ly:orch: changed T16 orch-role-cut-further: depends_on, handle E9 → T16, kind note → task, status none → draft
 - 12-05 20:19 board-write by ly:orch: changed E9 orch-role-cut-further: depends_on
 - 12-05 20:19 board-write by ly:orch: created E9 orch-role-cut-further (note)
-
-## T13 gate-pass-reuse
-
-- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: profile none → solid
-- 12-05 20:24 board-write by ly:orch: changed T13 gate-pass-reuse: depends_on, handle E6 → T13, kind note → task, status none → draft
-- 12-05 19:46 board-write by ly:orch: created E6 gate-pass-reuse (note)
 
 ## E10 orch-role-render-ruling-0594ea
 
