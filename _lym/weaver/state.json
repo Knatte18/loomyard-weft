@@ -74,7 +74,7 @@
         "04-pytest-counter"
       ],
       "profile": "dag",
-      "estimate": 182996,
+      "estimate": 183176,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -90,7 +90,7 @@
         },
         "position": 2,
         "startup": 78600,
-        "read_union": 20912,
+        "read_union": 21092,
         "cards": [
           {
             "card": 3,
@@ -109,6 +109,10 @@
             "card_text": 1020,
             "reads": {
               "file:internal/gatecli/doc.go": 11400,
+              "file:internal/gatecli/testdata/junit/collection-error.xml": 72,
+              "file:internal/gatecli/testdata/junit/failed.xml": 84,
+              "file:internal/gatecli/testdata/junit/no-tests.xml": 12,
+              "file:internal/gatecli/testdata/junit/passed.xml": 12,
               "package:internal/gatecli": 2000,
               "tests:internal/gatecli": 2000
             },
@@ -178,7 +182,7 @@
         "08-farm-junit-attempt"
       ],
       "profile": "dag",
-      "estimate": 196256,
+      "estimate": 196268,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -194,7 +198,7 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 26684,
+        "read_union": 26696,
         "cards": [
           {
             "card": 6,
@@ -213,6 +217,7 @@
             "reads": {
               "file:internal/gatecli/doc.go": 11400,
               "file:internal/gatecli/farmdoc.go": 2088,
+              "file:internal/gatecli/testdata/junit/passed.xml": 12,
               "package:internal/gatecli": 2000,
               "tests:internal/gatecli": 2000
             },
@@ -254,6 +259,23 @@
       "cardShas": [
         "e7289933657751c96eb6e107827dfb884afaac3a"
       ]
+    },
+    "3": {
+      "slug": "results-file-seam",
+      "cards": [
+        "03-results-file-seam",
+        "04-pytest-counter"
+      ],
+      "cardHashes": {
+        "03-results-file-seam": "9a50a020dc1c74961544ea0a1e3874b0472612aa1c28d936c4d9d3d9a5528714",
+        "04-pytest-counter": "ac528dd9104f8d256ec96e6b3a50e1e23483c4947c8fa245560d8dd8bfc5239b"
+      },
+      "startSha": "e7289933657751c96eb6e107827dfb884afaac3a",
+      "kind": "strand",
+      "spawnedAt": "2026-12-05T14:35:14Z",
+      "begunAt": "2026-12-05T14:35:14Z",
+      "terminal": false,
+      "status": ""
     }
   },
   "attempts": [
@@ -266,10 +288,21 @@
       "strandName": "ly:pytest-counter:weaver",
       "outcome": "done",
       "beganAt": "2026-12-05T13:24:38Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/pytest-counter/_lym/weaver/reports/03-results-file-seam-a1.yaml",
+      "inFlight": true,
+      "outcome": "lost",
+      "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "beganAt": "2026-12-05T14:35:14Z"
     }
   ],
   "batchEnds": {
-    "1": "e7289933657751c96eb6e107827dfb884afaac3a"
+    "1": "e7289933657751c96eb6e107827dfb884afaac3a",
+    "3": "e7289933657751c96eb6e107827dfb884afaac3a"
   },
   "lastEnd": "e7289933657751c96eb6e107827dfb884afaac3a"
 }
