@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:07:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:07:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 termwindow-attachline-flake
+## termwindow-attachline-flake
 
+- 12-05 18:07 landing by ly:DOBBY: termwindow-attachline-flake: landed as a61fd6f3aa52
 - 12-05 18:07 board-write by operator: removed T4 termwindow-attachline-flake
 - 12-05 18:01 settle by ly:orch: decision add: No test seam: the ETXTBSY race needs a concurrent fork during the stub write, because The flake is ETXTBSY: a sibling subtest's fork inherits the open write and the stub's exec fails with status 126 (gate logs 20261205T172758Z-tier2-1858383 and 20261205T174808Z-tier2-2266752). It needs another goroutine forking during the write, so no test fails deterministically on the merge base.
 - 12-05 17:59 run-start by ly:DOBBY: started the run's first pass
