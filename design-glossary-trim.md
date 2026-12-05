@@ -1,6 +1,6 @@
 # The orch prompt carries a short core glossary; the full glossary is read on demand
 
-`glossary-trim` · Task · enhancement, heddle, docs · landing · Finalize
+`glossary-trim` · Task · enhancement, heddle, docs · running · Friction-Reflect
 
 ## Seen (operator, 2026-12-05)
 
