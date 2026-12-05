@@ -1664,3 +1664,4 @@
 {"time":"2026-12-05T19:51:34.755279398Z","id":"71c1b066a58fbd49","machine":"neve","actor":"ly:orch","handle":"T5","slug":"area-session-folders","kind":"board-write","what":"changed T5 area-session-folders: depends_on","why":""}
 {"time":"2026-12-05T19:51:39.272371908Z","id":"65e0a9ae54cb9fd5","machine":"neve","actor":"ly:orch","handle":"T7","slug":"orch-restart-reread-owed","kind":"board-write","what":"changed T7 orch-restart-reread-owed: depends_on","why":""}
 {"time":"2026-12-05T19:51:42.156235793Z","id":"7ac84442db08d65c","machine":"neve","actor":"ly:orch","handle":"T14","slug":"language-literal-sweep","kind":"board-write","what":"changed T14 language-literal-sweep: depends_on","why":""}
+{"time":"2026-12-05T19:51:44.366309542Z","id":"e559c51c44030e13","machine":"neve","actor":"ly:orch","handle":"T6","slug":"rename-jacquard-to-arras","kind":"board-write","what":"changed T6 rename-jacquard-to-arras: released, status draft → none","why":""}
