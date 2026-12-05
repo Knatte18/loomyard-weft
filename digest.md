@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:51:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:51:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 orch-restart-reread-owed
+
+- 12-05 19:51 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on
+- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: released, status draft → none
+- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: profile none → light
+- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on, handle B3 → T7, kind note → task, status none → draft
+- 12-05 18:32 board-write by ly:orch: created B3 orch-restart-reread-owed (note)
 
 ## T5 area-session-folders
 
@@ -298,13 +306,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:51 board-write by ly:orch: changed T11 spawn-fits-window: profile none → solid, because operator go-ahead 2026-12-05: F2 to be built now; after the running shuttle tasks
 - 12-05 16:50 board-write by ly:orch: changed T11 spawn-fits-window: depends_on, handle F2 → T11, kind note → task, status none → draft
 - 12-05 12:49 board-write by ly:orch: created F2 spawn-fits-window (note), because Operator idea in chat 2026-12-05: admit per spawned agent on its expected usage, so agents do not stop mid-work at a usage limit.
-
-## T7 orch-restart-reread-owed
-
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: released, status draft → none
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: profile none → light
-- 12-05 18:32 board-write by ly:orch: changed T7 orch-restart-reread-owed: depends_on, handle B3 → T7, kind note → task, status none → draft
-- 12-05 18:32 board-write by ly:orch: created B3 orch-restart-reread-owed (note)
 
 ## P1 python
 
