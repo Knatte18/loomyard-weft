@@ -1,0 +1,1022 @@
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index f803963a5..2e53bde78 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -9,7 +9,9 @@
+ // Holding it, it runs every start probe of the machine and refuses to start on one that fails, naming each cause.
+ // Once its RAM root is ready it logs to a file there, and before that to its standard error.
+ // A start that finds the lock held hands its pairing to the running server and exits 0 once that server serves it.
+-// When that server speaks another handshake version, it drains, and the start waits for it to exit and then serves.
++// That server drains when it speaks another handshake version.
++// It drains too when the start's -slots names another count than it offers.
++// The start then waits for it to exit and serves.
+ // It exits 3 when the running server's handoff socket does not answer.
+ // It exits 4 when the machine fails a start probe, and 1 on any other failure.
+ // It also exits 0 once it has drained for a later start.
+@@ -249,7 +251,7 @@ func serveOptions(args []string) (farmserve.Options, string) {
+ 		Backoff:          farmserve.DefaultBackoff(),
+ 	}
+ 	if *slots > 0 {
+-		opts.Slots = *slots
++		opts.Slots, opts.NamedSlots = *slots, *slots
+ 	}
+ 	if *testBackoff > 0 {
+ 		if *testBackoff < testBackoffFloor {
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 5262fd27f..ac4e48c50 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -125,6 +125,11 @@ A worktree whose commit or changes git cannot read, such as one with no commit y
+ 
+ A farm run whose packages ran over the package budget is run once more alone under the same lease, on the farm,
+ before the lease is released.
++A re-run the farm cannot start, such as one a draining listener refuses, gives the lease up and runs on this machine in slots of its own.
++So does one that ends with no verdict on the farm.
++When it cannot run on this machine either, the farm time is unconfirmed:
++the package gets a notice naming both causes instead of a budget finding, and the run's pass is not carried to a later call.
++A build that fails on this machine for the re-run still fails the run.
+ 
+ ## What the farm installs itself
+ 
+@@ -189,8 +194,9 @@ The farm's server offers two run slots per 16 hardware threads, and at least one
+ lym config gate --layer machine --set farm.slots=4
+ ```
+ 
+-A server that already runs keeps its count, so a new count takes effect at the server's next start;
+-the restart after an update keeps the count the server started with.
++`lym gate farm start` starts the farm's server while the connected farm offers another count than a `gate.farm.slots` above 0 names;
++the running server then drains, ending once its active runs have, and the new server serves with the new count.
++The restart after an update keeps the count the server started with.
+ 
+ ## When the server refuses to start
+ 
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 1365b9c70..c40ec3c3d 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -29,7 +29,7 @@
+ // A start that finds the lock held reads its pairing and hands it to the running server over that socket, and then ends.
+ // The running server stores the pairing and serves it beside its others, so none of its live runs is cut;
+ // a pairing of a hub it serves already replaces that hub's for the next dial.
+-// A handoff of another handshake version makes the running server drain instead:
++// A handoff of another handshake version, or one that names another slot count, makes the running server drain instead:
+ // it refuses every queued and later lease, and ends once no run holds slots.
+ // The handing start waits for the lock meanwhile, and then serves as any start does.
+ // A start whose handoff the socket answers on none of its tries, a second apart, returns ErrRunning.
+diff --git a/internal/farmserve/handoff.go b/internal/farmserve/handoff.go
+index 995a99366..847d01a3e 100644
+--- a/internal/farmserve/handoff.go
++++ b/internal/farmserve/handoff.go
+@@ -1,6 +1,6 @@
+ // handoff.go holds both ends of the handoff socket.
+ // A start that finds the server lock held hands its pairing to the running server.
+-// The running server joins the pairing or drains for a server of another handshake version.
++// The running server joins the pairing or drains for a server of another handshake version or slot count.
+ 
+ package farmserve
+ 
+@@ -42,6 +42,8 @@ func handoffSocket(installDir string) string {
+ }
+ 
+ // handOff hands pairing to the server that holds the lock at lockPath, over its handoff socket.
++// The handoff names the slot count opts says this start named, so a server that offers another count drains for it.
++// A start that named none sends none.
+ // It returns no lock and no error once that server has joined the pairing.
+ // When that server drains instead, it keeps handing over and waits longer between tries.
+ // It returns the lock held once the lock is free, so this start serves.
+@@ -49,7 +51,7 @@ func handoffSocket(installDir string) string {
+ // It returns ErrRunning, naming the holder, when the socket answers none of handoffAttempts tries.
+ // It takes the lock at once when the holder has ended meanwhile.
+ func handOff(ctx context.Context, opts Options, pairing farmwire.Pairing, lockPath, pidPath string) (*lock.FileLock, error) {
+-	handoff := farmwire.Handoff{HandshakeVersion: pairing.HandshakeVersion, Pairing: pairing}
++	handoff := farmwire.Handoff{HandshakeVersion: pairing.HandshakeVersion, Pairing: pairing, Slots: opts.NamedSlots}
+ 	var last error
+ 	wait := handoffRetry
+ 	draining := false
+@@ -81,8 +83,8 @@ func handOff(ctx context.Context, opts Options, pairing farmwire.Pairing, lockPa
+ 			return nil, nil
+ 		case answer.Draining:
+ 			if !draining {
+-				fmt.Fprintf(opts.Notices, "lymfarm: the farm server already running here, %s, speaks another handshake version; "+
+-					"this server starts once that one has ended its active runs and exited\n", holder)
++				fmt.Fprintf(opts.Notices, "lymfarm: the farm server already running here, %s, speaks another handshake version "+
++					"or offers another slot count, so it drains; this server starts once that one has ended its active runs and exited\n", holder)
+ 				draining = true
+ 			} else {
+ 				wait = min(2*wait, handoffDrainCeiling)
+@@ -164,15 +166,21 @@ func (s *server) takeHandoff(conn net.Conn) {
+ }
+ 
+ // answerHandoff reads one handoff from r and acts on it.
+-// A pairing of this server's handshake version joins the server, which serves it from now on.
+-// A handoff of another version makes the server drain, so the handing start runs once this server has exited.
++// A pairing of this server's handshake version and slot count joins the server, which serves it from now on.
++// A handoff that names no slot count joins on the version alone.
++// A handoff of another version or slot count makes the server drain.
++// The handing start then runs once this server has exited.
+ func (s *server) answerHandoff(r io.Reader) farmwire.HandoffAnswer {
+ 	handoff, err := farmwire.DecodeHandoff(r)
+ 	if err != nil {
+ 		return farmwire.HandoffAnswer{Refusal: err.Error() + "; way forward: run `lym gate farm pair` on the hub's machine, which hands the farm a fresh pairing over SSH"}
+ 	}
+-	if handoff.HandshakeVersion != s.opts.HandshakeVersion {
+-		s.drain(handoff.HandshakeVersion)
++	switch {
++	case handoff.HandshakeVersion != s.opts.HandshakeVersion:
++		s.drain(fmt.Sprintf("a server of handshake version %d", handoff.HandshakeVersion))
++		return farmwire.HandoffAnswer{Draining: true}
++	case handoff.Slots > 0 && handoff.Slots != s.opts.Slots:
++		s.drain(fmt.Sprintf("a server of %d slots, where this one offers %d", handoff.Slots, s.opts.Slots))
+ 		return farmwire.HandoffAnswer{Draining: true}
+ 	}
+ 	if err := checkServable(handoff.Pairing, s.opts.HandshakeVersion); err != nil {
+@@ -186,8 +194,8 @@ func (s *server) answerHandoff(r io.Reader) farmwire.HandoffAnswer {
+ }
+ 
+ // drain makes the server grant nothing new and end once no run holds slots.
+-// version is the handshake version of the server that waits to start.
+-func (s *server) drain(version int) {
++// waiting describes the server that waits to start, for the log.
++func (s *server) drain(waiting string) {
+ 	s.mu.Lock()
+ 	if s.draining {
+ 		s.mu.Unlock()
+@@ -196,7 +204,7 @@ func (s *server) drain(version int) {
+ 	s.draining = true
+ 	s.mu.Unlock()
+ 	// Outside mu, since the scheduler sends each queued lease its refusal over that caller's connection.
+-	logger.Info("farmserve: draining for a server of another handshake version", "version", version)
++	logger.Info("farmserve: draining for a server that waits to start", "server", waiting)
+ 	idle := s.sched.drain()
+ 	s.loops.Go(func() {
+ 		select {
+diff --git a/internal/farmserve/handoff_integration_linux_test.go b/internal/farmserve/handoff_integration_linux_test.go
+index a66846144..c95afaece 100644
+--- a/internal/farmserve/handoff_integration_linux_test.go
++++ b/internal/farmserve/handoff_integration_linux_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"runtime"
+ 	"strconv"
+ 	"strings"
+ 	"syscall"
+@@ -81,7 +82,8 @@ func TestHandoff(t *testing.T) {
+ 	t.Run("ASecondStartJoinsItsPairingToTheRunningServerAndExitsLeavingItsLiveRun", func(t *testing.T) {
+ 		t.Parallel()
+ 		binary := lymbin.InstallFarm(t, bin)
+-		first := farmkit.ConnectFarm(t, binary, 1, lymbin.StartFarm)
++		// A count other than the default a start naming none resolves, so a handoff that sent it would drain.
++		first := farmkit.ConnectFarm(t, binary, DefaultSlots(runtime.NumCPU())+1, lymbin.StartFarm)
+ 		lease := leaseOn(t, first)
+ 		runDir := filepath.Dir(lease.Answer().Tree)
+ 		marker := filepath.Join(t.TempDir(), "live")
+@@ -109,37 +111,57 @@ func TestHandoff(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("AHandoffOfAnotherHandshakeVersionDrainsTheRunningServerAndStartsOnceItExits", func(t *testing.T) {
+-		t.Parallel()
+-		binary := lymbin.InstallFarm(t, bin)
+-		first := farmkit.ConnectFarm(t, binary, 1, lymbin.StartFarm)
+-		lease := leaseOn(t, first)
++	// The first server offers 1 slot, so the version row's second start names that count and the slot row's another.
++	drains := []struct {
++		name    string
++		version int
++		flags   []string
++		// wantSlots is the slot count the second server offers its listener once it serves.
++		wantSlots int
++	}{
++		{
++			"AHandoffOfAnotherHandshakeVersionDrainsTheRunningServerAndStartsOnceItExits", farmwire.HandshakeVersion + 1,
++			[]string{"-test-handshake-version", strconv.Itoa(farmwire.HandshakeVersion + 1), farmwire.SlotsFlag, "1"}, 1,
++		},
++		{
++			"AHandoffOfAnotherSlotCountDrainsTheRunningServerAndStartsOnceItExitsOfferingTheNewCount", farmwire.HandshakeVersion,
++			[]string{farmwire.SlotsFlag, "2"}, 2,
++		},
++	}
++	for _, tt := range drains {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			binary := lymbin.InstallFarm(t, bin)
++			first := farmkit.ConnectFarm(t, binary, 1, lymbin.StartFarm)
++			lease := leaseOn(t, first)
+ 
+-		secondPaths, second, read := startSecond(t, binary, farmwire.HandshakeVersion+1,
+-			"-test-handshake-version", strconv.Itoa(farmwire.HandshakeVersion+1))
++			secondPaths, second, read := startSecond(t, binary, tt.version, tt.flags...)
+ 
+-		waitUntil(t, "the second start's wait for the drain", func() bool {
+-			return strings.Contains(read(), "speaks another handshake version")
++			waitUntil(t, "the second start's wait for the drain", func() bool {
++				return strings.Contains(read(), "so it drains")
++			})
++			// The running server's granted lease holds a slot, so it goes on and the second start waits.
++			if record, _, err := farmlisten.ReadState(secondPaths); err != nil || len(record.Farms) != 0 || !running(first.Server) {
++				t.Errorf("second listener state = %+v, %v, first server running %v; want no farm while the first server drains",
++					record, err, running(first.Server))
++			}
++			// A draining server turns a start of its own handshake version and slot count away as well.
++			_, third, readThird := startSecond(t, binary, farmwire.HandshakeVersion, farmwire.SlotsFlag, "1")
++			if code := exitCode(t, third); code != 1 || !strings.Contains(readThird(), "the farm server is ending") {
++				t.Errorf("third start = exit %d, stderr %q; want exit 1 naming that the farm server is ending", code, readThird())
++			}
++			if err := lease.Release(); err != nil {
++				t.Fatalf("Release() error = %v", err)
++			}
++			if code := exitCode(t, first.Server); code != 0 {
++				t.Errorf("drained server = exit %d; want 0", code)
++			}
++			if record := farmkit.WaitState(t, secondPaths, connected); record.Farms[0].Slots != tt.wantSlots {
++				t.Errorf("second listener's farm slots = %d; want %d", record.Farms[0].Slots, tt.wantSlots)
++			}
++			if !running(second) {
++				t.Errorf("second server ended; stderr %q", read())
++			}
+ 		})
+-		// The running server's granted lease holds a slot, so it goes on and the second start waits.
+-		if record, _, err := farmlisten.ReadState(secondPaths); err != nil || len(record.Farms) != 0 || !running(first.Server) {
+-			t.Errorf("second listener state = %+v, %v, first server running %v; want no farm while the first server drains",
+-				record, err, running(first.Server))
+-		}
+-		// A draining server turns a start of its own handshake version away as well.
+-		_, third, readThird := startSecond(t, binary, farmwire.HandshakeVersion)
+-		if code := exitCode(t, third); code != 1 || !strings.Contains(readThird(), "the farm server is ending") {
+-			t.Errorf("third start = exit %d, stderr %q; want exit 1 naming that the farm server is ending", code, readThird())
+-		}
+-		if err := lease.Release(); err != nil {
+-			t.Fatalf("Release() error = %v", err)
+-		}
+-		if code := exitCode(t, first.Server); code != 0 {
+-			t.Errorf("drained server = exit %d; want 0", code)
+-		}
+-		farmkit.WaitState(t, secondPaths, connected)
+-		if !running(second) {
+-			t.Errorf("second server ended; stderr %q", read())
+-		}
+-	})
++	}
+ }
+diff --git a/internal/farmserve/scheduler.go b/internal/farmserve/scheduler.go
+index ce0b9c42a..d6a247542 100644
+--- a/internal/farmserve/scheduler.go
++++ b/internal/farmserve/scheduler.go
+@@ -76,7 +76,7 @@ type scheduler struct {
+ 
+ // drainRefusal is the refusal of every request a draining scheduler answers.
+ const drainRefusal = "the farm server is draining: it ends once its active runs do, " +
+-	"since a farm server of another handshake version starts on the farm machine; " +
++	"since a farm server of another handshake version or slot count starts on the farm machine; " +
+ 	"way forward: a later run takes the new server once it has connected"
+ 
+ // newScheduler returns a scheduler of slots slots, which weighs root before a grant.
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index 0d3669b4b..ac435a9b9 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -62,6 +62,9 @@ type Options struct {
+ 	Slots   int
+ 	// Threads is the machine's hardware thread count, by which a caller sizes the parallelism of its runs.
+ 	Threads int
++	// NamedSlots is the run slot count the server's start named, 0 when it named none.
++	// A handoff carries it, so a start that names no count joins a running server whatever count that server offers.
++	NamedSlots int
+ 	// RunnerBinary is the farm server binary whose runner mode runs each run.
+ 	RunnerBinary string
+ 	// NonRoot selects the mode tests run the server in, as a user other than root.
+@@ -310,7 +313,7 @@ type server struct {
+ 	// mu guards dialers, draining, closed and restart.
+ 	mu      sync.Mutex
+ 	dialers map[string]*dialer
+-	// draining is set once the server drains for a server of another handshake version.
++	// draining is set once the server drains for a server of another handshake version or slot count.
+ 	draining bool
+ 	// closed is set once ctx has ended, after which no dial loop starts.
+ 	closed bool
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index 11482385e..a41f2fa5c 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -110,7 +110,8 @@
+ // Hello is the farm's first frame after the proofs, and Candidates is the caller's address list, sent on every connect.
+ // UpdateRequest names a farm server binary by its SHA-256, and UpdateChunk carries one piece of it.
+ // Pairing is what a farm stores of one hub, and Handoff hands a pairing to a server that already runs.
+-// HandoffAnswer says whether that server joined the pairing or drains for a server of another handshake version.
++// HandoffAnswer says whether that server joined the pairing or drains.
++// It drains for a server of another handshake version or slot count.
+ // DecodePairing is the one parser of a stored pairing, and DecodeHandoff checks a handoff's pairing the same way.
+ //
+ // # Start script
+@@ -121,8 +122,8 @@
+ // and its answer is the raw bytes of the farm server binary it names by SHA-256.
+ //
+ // The handshake, Pairing, Handoff, HandoffAnswer and the start script's part are frozen, as are these messages.
+-// Their shape never changes in a later build, but for fields a later build appends to Hello.
+-// An earlier end ignores those fields.
++// Their shape never changes in a later build, but for fields a later build appends to Hello or Handoff.
++// An earlier end ignores those fields, and a Handoff field it omits reads as its zero value.
+ // HandshakeVersion is the version of the frozen part, carried by Pairing and Handoff.
+ // Hello carries ProtocolVersion alone,
+ // so a protocol bump leaves every stored pairing and every handoff decodable.
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index 708863e88..03f88d5dd 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -84,13 +84,15 @@ type UpdateChunk struct {
+ type Handoff struct {
+ 	HandshakeVersion int     `json:"handshake_version"`
+ 	Pairing          Pairing `json:"pairing"`
++	// Slots is the run slot count the new server would offer; 0, as a server that predates the field sends, names none.
++	Slots int `json:"slots,omitempty"`
+ }
+ 
+ // HandoffAnswer is the running farm server's answer to a Handoff.
+ type HandoffAnswer struct {
+ 	// Joined says the running server stored the pairing and serves it from now on.
+ 	Joined bool `json:"joined"`
+-	// Draining says the running server speaks another handshake version:
++	// Draining says the running server speaks another handshake version or offers another slot count:
+ 	// it grants nothing new and exits once its active runs end.
+ 	Draining bool `json:"draining"`
+ 	// Refusal says why the running server took neither step, with the way forward.
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index 07ba230cf..6e60a4e61 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -179,7 +179,7 @@ func TestDecodePairing(t *testing.T) {
+ 			{farmwire.Candidates{}, []string{"addresses"}},
+ 			{farmwire.UpdateRequest{}, []string{"sha256"}},
+ 			{farmwire.UpdateChunk{}, []string{"offset", "data", "last"}},
+-			{farmwire.Handoff{}, []string{"handshake_version", "pairing"}},
++			{farmwire.Handoff{}, []string{"handshake_version", "pairing", "slots,omitempty"}},
+ 			{farmwire.HandoffAnswer{}, []string{"joined", "draining", "refusal,omitempty"}},
+ 			{farmwire.LeaseRequest{}, []string{
+ 				"run_id", "slots", "priority", "expected_seconds", "worktree", "tier", "language", "dependencies",
+diff --git a/internal/gatecli/budget.go b/internal/gatecli/budget.go
+index b0936b738..dddd19a71 100644
+--- a/internal/gatecli/budget.go
++++ b/internal/gatecli/budget.go
+@@ -87,6 +87,8 @@ type measurement struct {
+ 	host  string
+ 	// void says why the run judged no package's time, such as a kill; empty when it judged them.
+ 	void string
++	// farmUnconfirmed is set on a void re-run of a farm run that neither the farm nor this machine could run.
++	farmUnconfirmed bool
+ }
+ 
+ // judgeBudget judges the packages of first, a tier run's measurement, against policy.
+@@ -96,6 +98,7 @@ type measurement struct {
+ // An untouched package over its budget gets a notice, and so does a touched one whose re-run came in within it.
+ // A touched package whose lower time is over its budget is a finding;
+ // a re-run that judged no time of it leaves the first time standing.
++// A farm time whose re-run neither machine could run is unconfirmed, and gets a notice instead.
+ // An exempt package a droppable policy measured within the default budget gets a notice that its exemption can go.
+ // Both lists come sorted by package.
+ func judgeBudget(policy budgetPolicy, first measurement, touched map[string]bool, rerun *measurement) ([]gateslot.BudgetFinding, []gateslot.BudgetNotice) {
+@@ -126,6 +129,11 @@ func judgeBudget(policy budgetPolicy, first measurement, touched map[string]bool
+ 		}
+ 		again, void := rerunTime(rerun, pkg)
+ 		if void != "" {
++			if rerun != nil && rerun.farmUnconfirmed {
++				notice.Kind, notice.RerunVoid = gateslot.BudgetNoticeRerunVoid, void
++				notices = append(notices, notice)
++				continue
++			}
+ 			finding.RerunVoid = void
+ 			findings = append(findings, finding)
+ 			continue
+@@ -188,11 +196,15 @@ func (p budgetPolicy) noticeLine(run string, notice gateslot.BudgetNotice) strin
+ 	case gateslot.BudgetNoticeRerunUnder:
+ 		return fmt.Sprintf("%s, over its budget of %ds, %s, and %.1fs on %s in its re-run, within it, so it passes",
+ 			took, notice.BudgetSec, source, notice.RerunSeconds, notice.RerunHost)
++	case gateslot.BudgetNoticeRerunVoid:
++		return fmt.Sprintf("%s, over its budget of %ds, %s, and its re-run judged no time, since %s, so that time is unconfirmed and is no finding",
++			took, notice.BudgetSec, source, notice.RerunVoid)
+ 	}
+ 	return fmt.Sprintf("%s, over its budget of %ds, %s; the change touches no file of it, so it passes", took, notice.BudgetSec, source)
+ }
+ 
+ // budgetRerunner runs a tier run narrowed to the touched packages once, and returns its result or why it could not run.
++// A result with buildFailed set beside a cause says the build the re-run needed failed.
+ type budgetRerunner func(run tierRun) (tierResult, string)
+ 
+ // checkBudget judges the package times of result, the run of run whose verdict stands, against the call's budget.
+@@ -243,6 +255,7 @@ func (e *execution) checkBudget(run tierRun, result tierResult, rerunner budgetR
+ // It returns their measurement, which names why it judged no time when the re-run could not run or was stopped.
+ // The re-run's log and launches join result's.
+ // A re-run that failed, or any re-run that left a file, fails result as a failure of its own.
++// So does a failed build the re-run needed, with the build's exit code.
+ func (e *execution) budgetRerun(run tierRun, packages []string, rerunner budgetRerunner, result *tierResult) measurement {
+ 	narrowed, ok := narrowToPackages(run, e.request.root, packages)
+ 	if !ok {
+@@ -254,7 +267,13 @@ func (e *execution) budgetRerun(run tierRun, packages []string, rerunner budgetR
+ 	result.log = append(result.log, line+"\n"...)
+ 	again, cause := rerunner(narrowed)
+ 	if cause != "" {
+-		return measurement{void: cause}
++		if again.buildFailed {
++			result.causes = append(result.causes, fmt.Sprintf("gate test: %s's budget re-run did not run, since the build failed; see %s", runLabel(run), e.buildFailure))
++			if result.record.ExitCode == 0 {
++				result.record.ExitCode, result.record.Outcome = e.buildExit, "failed"
++			}
++		}
++		return measurement{void: cause, farmUnconfirmed: strings.HasPrefix(cause, farmUnconfirmedCause)}
+ 	}
+ 	result.log = append(result.log, again.log...)
+ 	result.record.BudgetRerun = again.record.Launches
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 1daad3620..3d4fc6fdd 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -481,6 +481,7 @@
+ // A pass is recorded only when HEAD's tree is unchanged and the worktree still clean at that point.
+ // A pass in which a test skipped for a program not on its host's PATH is not recorded,
+ // and a line after its summary line names the first such test and the way to run it.
++// Nor is a pass whose package budget re-run neither machine could run, so a later call measures the package again.
+ // A tier writes a whole entry when its carried part and passed remainder cover every package of its `all_targets`;
+ // else the packages it ran.
+ // Each write keeps the current tree's entries and each fingerprint's 20 newest whole-green commits;
+@@ -562,6 +563,12 @@
+ // the budget re-run keeps the run's args, filter and skips, and has its own tier timeout inside the run's slots.
+ // A farm run's budget re-run runs on the farm under the attempt's own lease, as a follow-up run,
+ // so it adds no slot holder on either machine.
++// A follow-up run the farm cannot start, such as one a draining listener refuses, gives the lease up.
++// So does one that ends with no verdict on the farm.
++// The budget re-run then runs on local slots of its own instead.
++// When it cannot run there either, the farm time is unconfirmed:
++// the package gets a notice naming both causes, and no finding.
++// A build that fails there still fails the run, with the build's exit code.
+ // A package's time is the lower of its two;
+ // a re-run that was stopped or killed judged no time, so the first time stands.
+ // A re-run that fails, or any re-run that leaves a stray file, fails the call as a failure of its own.
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index b26ab8fe9..49333458b 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -573,6 +573,29 @@ func TestFarmStartDue(t *testing.T) {
+ 	}
+ }
+ 
++func TestOffersSlots(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name  string
++		farm  farmlisten.Farm
++		slots int
++		want  bool
++	}{
++		{"TheConfiguredCount", farmlisten.Farm{Slots: 3}, 3, true},
++		{"AnotherCount", farmlisten.Farm{Slots: 2}, 3, false},
++		{"NoConfiguredCount", farmlisten.Farm{Slots: 2}, 0, true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := offersSlots(tt.farm, tt.slots); got != tt.want {
++				t.Errorf("offersSlots(%+v, %d) = %v; want %v", tt.farm, tt.slots, got, tt.want)
++			}
++		})
++	}
++}
++
+ // interfaceAddrs returns the interface addresses of the IP texts.
+ func interfaceAddrs(ips ...string) []net.Addr {
+ 	addrs := make([]net.Addr, len(ips))
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index c8eda8940..9240ff0a5 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -40,12 +40,14 @@
+ // It runs the installed server, or else the kept previous one, once its probe passes.
+ // Otherwise it fetches the server from a candidate by its SHA-256, and runs it once its digest and probe check out.
+ // A farm server already running takes a handed pairing beside its others.
+-// It drains instead for a server of another handshake version.
++// It drains instead for a server of another handshake version or slot count.
+ // Bound: pair writes the machine layer's address and SSH destination, the token, the kept binary and the setup script.
+ // It starts only the listener on this machine.
+ // Bound: the setup script holds the public key alone, never the token.
+ //
+ // `lym gate farm start` starts the farm's server over SSH at `gate.farm.ssh` while no farm is connected.
++// It also starts one while the connected farm offers another slot count than a `gate.farm.slots` above 0 names,
++// and the running server drains for it.
+ // It refuses outside every hub, with `gate.farm.enabled` false and while `gate.farm.listen` or `gate.farm.ssh` is empty.
+ // It starts the hub's listener first when none runs.
+ // It holds the farm directory's start lock, registered as the hub's farm starter.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 6db042f26..c3d548cf1 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -4,7 +4,9 @@
+ package gatecli
+ 
+ import (
++	"bytes"
+ 	"context"
++	"encoding/json"
+ 	"errors"
+ 	"fmt"
+ 	"slices"
+@@ -335,6 +337,8 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ // There such a pass stands, unless a test skipped for a program the farm run carries, which fails it.
+ // The budget re-run of an attempt whose verdict stands runs on the farm under the same lease, as a follow-up run,
+ // so it adds no slot holder on either machine.
++// A budget re-run the farm cannot start runs on local slots of its own once the lease is released.
++// So does one that ends with no verdict on the farm.
+ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine string, threads int) runEnd {
+ 	release := sync.OnceFunc(func() {
+ 		if err := lease.Release(); err != nil {
+@@ -371,7 +375,7 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 		if result, line = failOnCarriedToolSkips(result, farmPrograms(e.cfg), runLabel(run)); line != "" {
+ 			printLine(e.request.stderr, line)
+ 		}
+-		checked := e.checkBudget(run, result, e.rerunOnFarm(followUpLease{farmLease: lease, sentBase: result.sentBase}, tree, machine, threads))
++		checked := e.checkBudget(run, result, e.rerunOnFarm(followUpLease{farmLease: lease, sentBase: result.sentBase}, tree, machine, threads, release))
+ 		release()
+ 		return e.report(run, checked, wait)
+ 	}
+@@ -394,15 +398,72 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ // lease answers as the attempt left the farm.
+ // So the re-run neither resends dependencies nor packs against a stale held list.
+ // machine and threads size the re-run as they sized the attempt.
+-// A re-run the farm could not start says why.
+-func (e *execution) rerunOnFarm(lease farmLease, tree farmTree, machine string, threads int) budgetRerunner {
++// A re-run the farm could not start, such as one whose lease a draining listener withdrew, runs on this machine instead.
++// So does one that ends with no verdict on the farm, unless the call was cancelled.
++// It runs there once release has given the lease up.
++// So a farm time over its budget never stands unmeasured for want of a farm.
++// A re-run that could run on neither machine returns a cause that opens with farmUnconfirmedCause and says why.
++func (e *execution) rerunOnFarm(lease farmLease, tree farmTree, machine string, threads int, release func()) budgetRerunner {
+ 	return func(run tierRun) (tierResult, string) {
+ 		again := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, machine, threads), e.env, e.request, e.farmBuild(run), lease, tree)
+-		if again.fallback != "" {
+-			return tierResult{}, "it could not run on the farm: " + again.fallback
++		why := again.fallback
++		if why == "" && e.ctx.Err() == nil {
++			why = strings.TrimPrefix(again.noVerdict, "gate test: ")
+ 		}
+-		return again, ""
++		if why == "" {
++			return again, ""
++		}
++		release()
++		line := fmt.Sprintf("gate test: %s's budget re-run could not run on the farm: %s; running it on this machine", runLabel(run), why)
++		printLine(e.request.stderr, line)
++		local, cause := e.rerunOnLocalSlots(run)
++		if cause != "" {
++			return local, farmUnconfirmedCause + why + ", and " + cause
++		}
++		local.log = append([]byte(line+"\n"), local.log...)
++		return local, ""
++	}
++}
++
++// farmUnconfirmedCause opens the cause of a budget re-run that neither the farm nor this machine could run.
++const farmUnconfirmedCause = "it could not run on the farm: "
++
++// rerunOnLocalSlots runs run, a budget re-run, on local slots of its own, and returns its result or why it could not run.
++// A run that opts into the hub's build first runs the call's build in those slots, unless the call already ran it.
++func (e *execution) rerunOnLocalSlots(run tierRun) (tierResult, string) {
++	var refusal bytes.Buffer
++	lease, _ := acquireSlot(e.ctx, &refusal, e.pool, e.location, e.request, tierName(run.number), run.tier.Slots, e.priority)
++	if lease == nil {
++		if e.ctx.Err() != nil {
++			return tierResult{}, "it took no slots on this machine"
++		}
++		reason := strings.TrimSpace(refusal.String())
++		var envelope struct {
++			Error string `json:"error"`
++		}
++		if json.Unmarshal([]byte(reason), &envelope) == nil && envelope.Error != "" {
++			reason = envelope.Error
++		}
++		return tierResult{}, "it took no slots on this machine: " + reason
++	}
++	defer releaseSlot(lease, e.request.root)
++	if e.request.phase != nil {
++		e.request.phase(runPhase{State: phaseRunning, Tier: tierName(run.number)})
++	}
++	env := lease.InheritEnv(e.env)
++	if buildsFirst(run) && !e.buildDone {
++		if built, ok := e.runBuild(run, env); !ok {
++			if built.refusal != "" {
++				return tierResult{}, "the build on this machine could not run: " + built.refusal
++			}
++			return built, "the build on this machine failed"
++		}
++	}
++	result, cause := e.rerunInSlots(env)(run)
++	if result.refusal != "" {
++		return tierResult{}, "the run on this machine could not start: " + result.refusal
+ 	}
++	return result, cause
+ }
+ 
+ // farmBuild returns the build a farm run of run runs before its commands, and the zero farmBuildStep when it runs none.
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 4f86aa5eb..2476ebf7f 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -7,6 +7,7 @@ package gatecli
+ import (
+ 	"bytes"
+ 	"context"
++	"errors"
+ 	"io"
+ 	"os"
+ 	"path/filepath"
+@@ -20,15 +21,22 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ )
+ 
+ // recordingLeaser passes every call to the real leaser, and records what was asked and what the lease did.
+ type recordingLeaser struct {
+ 	farmLeaser
+ 	// waiting is called as a request is made.
+-	waiting       func()
+-	requested     farmwire.LeaseRequest
+-	ran, released bool
++	waiting func()
++	// refuseFollowUp, when set, is the reason every run under a lease after its first is refused for.
++	// A listener that starts to drain between them refuses them so.
++	refuseFollowUp string
++	// followUpNoVerdict, when set, is the refusal every run under a lease after its first ends with as its result,
++	// so it has no verdict.
++	followUpNoVerdict string
++	requested         farmwire.LeaseRequest
++	ran, released     bool
+ 	// runs counts the runs under the lease, and ranAfterRelease says one started once the lease was released.
+ 	runs            int
+ 	ranAfterRelease bool
+@@ -56,6 +64,12 @@ func (l recordingLease) Run(ctx context.Context, request farmwire.RunRequest, tr
+ 	l.leaser.ran = true
+ 	l.leaser.runs++
+ 	l.leaser.ranAfterRelease = l.leaser.ranAfterRelease || l.leaser.released
++	if l.leaser.refuseFollowUp != "" && l.leaser.runs > 1 {
++		return farmwire.RunResult{}, false, &gateslot.FarmRefusal{Reason: l.leaser.refuseFollowUp}
++	}
++	if l.leaser.followUpNoVerdict != "" && l.leaser.runs > 1 {
++		return farmwire.RunResult{Refusal: l.leaser.followUpNoVerdict}, true, nil
++	}
+ 	return l.farmLease.Run(ctx, request, tree, output)
+ }
+ 
+@@ -69,11 +83,16 @@ func (l recordingLease) Release() error {
+ type observingExecutor struct {
+ 	attempts int
+ 	observe  func()
++	// refusal, when set, refuses every attempt for it, so none reaches the real executor.
++	refusal string
+ }
+ 
+ func (o *observingExecutor) attempt(ctx context.Context, out io.Writer, run tierRun, env []string, request testRequest, before map[string]bool, listed bool) tierResult {
+ 	o.attempts++
+ 	o.observe()
++	if o.refusal != "" {
++		return tierResult{refusal: o.refusal}
++	}
+ 	return localExecutor{}.attempt(ctx, out, run, env, request, before, listed)
+ }
+ 
+@@ -101,6 +120,18 @@ type fallbackCase struct {
+ 	wantShortage   string
+ 	// overBudget gives the call a package budget of 1 s and counts the fixture package as touched.
+ 	overBudget bool
++	// refusedRerun refuses the budget re-run's farm run, as a listener that drains after the attempt does.
++	refusedRerun bool
++	// noVerdictRerun ends the budget re-run's farm run with no verdict.
++	noVerdictRerun bool
++	// rerunBuildFails says the build the local budget re-run needs fails.
++	rerunBuildFails bool
++	// noLocalSlots fails every acquire of local slots once the farm lease is released.
++	noLocalSlots bool
++	// localRefusal, when set, refuses the local attempt for it.
++	localRefusal string
++	// wantRerunVoid, when set, is a part of the cause the notice of a budget re-run neither machine could run must hold.
++	wantRerunVoid string
+ 	// placeOn is where the call's beam.gate_host places its tier runs.
+ 	placeOn string
+ 	// noFarmTier sets the tier's farm key to false, which keeps its run off the farm.
+@@ -121,6 +152,15 @@ type fallbackCase struct {
+ func fallbackCases() []fallbackCase {
+ 	farmed := wantPlacement{machine: "farm"}
+ 	const shortage = `echo 'fork: Resource temporarily unavailable'; exit 1`
++	// The package takes 5 s on the farm and 0.5 s in the prime, so only a re-run on this machine comes in within the budget.
++	slowOnTheFarm := func(_ *testing.T, rig *farmRig) string {
++		return `elapsed=5; if [ "$(pwd -P)" = "$(cd '` + rig.prime + `' && pwd -P)" ]; then elapsed=0.5; fi; ` +
++			`echo '{"Action":"start","Package":"` + farmFixturePackage + `"}'; ` +
++			// A passing run in which the package ran no test fails, so the fixture reports its test.
++			`echo '{"Action":"run","Package":"` + farmFixturePackage + `","Test":"TestPasses"}'; ` +
++			`echo '{"Action":"pass","Package":"` + farmFixturePackage + `","Test":"TestPasses"}'; ` +
++			`echo '{"Action":"pass","Package":"` + farmFixturePackage + `","Elapsed":'"$elapsed"'}'`
++	}
+ 	return []fallbackCase{
+ 		{
+ 			name: "a rerun of a shared-build tier builds locally before it runs", piece: func(*testing.T, *farmRig) string { return "exit 134" },
+@@ -183,6 +223,37 @@ func fallbackCases() []fallbackCase {
+ 			},
+ 			wantLine: "running it once more alone with the test cache off", wantRecords: []string{"failed"},
+ 		},
++		{
++			name: "a farm run over the package budget whose re-run the farm refuses, re-run on this machine within it", overBudget: true, refusedRerun: true,
++			wantPlacements: []wantPlacement{farmed}, piece: slowOnTheFarm,
++			wantLine: "budget re-run could not run on the farm", wantLocal: 1, wantRecords: []string{"passed"},
++		},
++		{
++			name: "a refused budget re-run that gets no local slots files no finding", overBudget: true, refusedRerun: true, noLocalSlots: true,
++			wantPlacements: []wantPlacement{farmed}, piece: slowOnTheFarm,
++			wantLine: "so that time is unconfirmed and is no finding", wantRecords: []string{"passed"},
++			wantRerunVoid: "it took no slots on this machine",
++		},
++		{
++			name: "a refused budget re-run that cannot start locally files no finding", overBudget: true, refusedRerun: true,
++			localRefusal: "the shell did not start", wantPlacements: []wantPlacement{farmed}, piece: slowOnTheFarm,
++			wantLine: "so that time is unconfirmed and is no finding", wantLocal: 1, wantRecords: []string{"passed"},
++			wantRerunVoid: "the run on this machine could not start: the shell did not start",
++		},
++		{
++			name: "a refused budget re-run whose local build fails fails the run and files no finding", overBudget: true, refusedRerun: true,
++			rerunBuildFails: true, wantPlacements: []wantPlacement{farmed, farmed}, piece: slowOnTheFarm,
++			build: func(prime string) string {
++				return `[ "$(pwd -P)" != "$(cd '` + prime + `' && pwd -P)" ]`
++			},
++			wantLine: "so that time is unconfirmed and is no finding", wantRecords: []string{"failed", "failed"},
++			wantRerunVoid: "the build on this machine failed",
++		},
++		{
++			name: "a farm run over the package budget whose re-run has no verdict on the farm, re-run on this machine", overBudget: true,
++			noVerdictRerun: true, wantPlacements: []wantPlacement{farmed}, piece: slowOnTheFarm,
++			wantLine: "budget re-run could not run on the farm: tier6 on the farm has no verdict", wantLocal: 1, wantRecords: []string{"passed"},
++		},
+ 	}
+ }
+ 
+@@ -196,14 +267,20 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		piece = tt.piece(t, r)
+ 	}
+ 	location := r.hub.Location
+-	pool := &gateslot.Pool{Dir: t.TempDir(), Limits: func() (gateslot.Limits, error) { return gateslot.Limits{Slots: 1}, nil }}
++	var leaser *recordingLeaser
++	pool := &gateslot.Pool{Dir: t.TempDir(), Limits: func() (gateslot.Limits, error) {
++		if tt.noLocalSlots && leaser.released {
++			return gateslot.Limits{}, errors.New("the slot limits do not read")
++		}
++		return gateslot.Limits{Slots: 1}, nil
++	}}
+ 	requireHeldSlot := func(when string) {
+ 		if holders, err := pool.Holders(); err != nil || len(holders) != 1 {
+ 			t.Errorf("Holders() during %s = %+v, %v; want one", when, holders, err)
+ 		}
+ 	}
+ 	var waitHost string
+-	leaser := &recordingLeaser{farmLeaser: listenerLeaser{location: location, now: time.Now}, waiting: func() {
++	leaser = &recordingLeaser{farmLeaser: listenerLeaser{location: location, now: time.Now}, waiting: func() {
+ 		waits, err := gateslot.ReadWaits(gateslot.WaitDir(location.AnchorPath()))
+ 		if err != nil || len(waits) != 1 {
+ 			t.Errorf("ReadWaits() while the lease waits = %+v, %v; want one record", waits, err)
+@@ -211,7 +288,13 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		}
+ 		waitHost = waits[0].Host
+ 	}}
+-	executor := &observingExecutor{}
++	if tt.refusedRerun {
++		leaser.refuseFollowUp = "the farm listener is draining: the lym binary was replaced"
++	}
++	if tt.noVerdictRerun {
++		leaser.followUpNoVerdict = "the farm's store is gone"
++	}
++	executor := &observingExecutor{refusal: tt.localRefusal}
+ 	executor.observe = func() {
+ 		requireHeldSlot("the local attempt")
+ 		if !tt.noFarm && !leaser.released {
+@@ -264,6 +347,15 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		exe.budget = newBudgetPolicy(gateslot.Config{PackageBudgetSec: 1}, exe.request)
+ 		exe.touched = map[string]bool{filepath.Join(r.prime, "pkg"): true}
+ 	}
++	greenDir := t.TempDir()
++	if tt.overBudget {
++		// The prime's fixture files are uncommitted, and a dirty tree keeps no green record.
++		// The record therefore stands on a clean repository.
++		clean := t.TempDir()
++		gitkit.Git(t, clean, "init", "-q")
++		gitkit.CommitFile(t, clean, "a.txt", "one\n", "first")
++		exe.green = openGreen(greenDir, clean, "go", exe.cfg, "")
++	}
+ 	if tt.build != nil {
+ 		exe.cfg.Build = gateslot.BuildStep{Command: tt.build(r.prime), TimeoutMin: 1}
+ 		// The rows share the prime worktree, so the marker a passing build leaves must not reach the next row.
+@@ -276,7 +368,7 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 	slots := max(tt.slots, 1)
+ 	run := tierRun{
+ 		number:      6,
+-		tier:        gateslot.Tier{Command: piece + "; : {targets}", TimeoutMin: 1, Counter: counterGoJSON, Slots: slots, NoFarm: tt.noFarmTier, SharedBuild: tt.build != nil},
++		tier:        gateslot.Tier{Command: piece + "; : {targets}", AllTargets: "./pkg", TimeoutMin: 1, Counter: counterGoJSON, Slots: slots, NoFarm: tt.noFarmTier, SharedBuild: tt.build != nil},
+ 		invocations: []invocation{{targets: []string{"./pkg"}}},
+ 	}
+ 
+@@ -304,7 +396,7 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		t.Error("the farm lease was never released")
+ 	}
+ 	// Two records are the farm attempt's and the rerun's.
+-	if len(tt.wantRecords) == 2 && !listedAfterFarm {
++	if len(tt.wantRecords) == 2 && !tt.rerunBuildFails && !listedAfterFarm {
+ 		t.Error("the rerun's untracked listing was not taken after the farm attempt")
+ 	}
+ 	if end.crash != tt.wantCrash || end.shortage != tt.wantShortage || end.pressureStop || end.halt || !end.ran {
+@@ -314,7 +406,8 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 	if starts != 1 || !slices.Equal(ended, []string{tt.wantRecords[len(tt.wantRecords)-1]}) {
+ 		t.Errorf("observer heard %d starts and the ends %q; want one start and the last record's end", starts, ended)
+ 	}
+-	if tt.wantLocal == 0 && !tt.wantBuildBlock {
++	// A budget re-run that reaches for local slots reports its wait for them, whether or not it then runs.
++	if tt.wantLocal == 0 && !tt.wantBuildBlock && !tt.noLocalSlots && !tt.rerunBuildFails {
+ 		if want := []string{"slots tier6 " + r.machine, "running tier6"}; !slices.Equal(phases, want) {
+ 			t.Errorf("phases = %q; want %q; stderr %s", phases, want, stderr.String())
+ 		}
+@@ -328,10 +421,31 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 			t.Errorf("farm runs = %d, one after the release %v; want the attempt and its budget re-run under the held lease",
+ 				leaser.runs, leaser.ranAfterRelease)
+ 		}
+-		findings := records[0].BudgetFindings
+-		if len(findings) != 1 || findings[0].Package != farmFixturePackage || findings[0].FirstHost != r.machine ||
++		// The tier run's record is the last; a local build for its re-run writes one before it.
++		findings, notices := records[len(records)-1].BudgetFindings, records[len(records)-1].BudgetNotices
++		_, greenErr := os.Stat(filepath.Join(greenDir, greenFileName))
++		if recorded, want := greenErr == nil, end.code == 0 && tt.wantRerunVoid == ""; recorded != want {
++			t.Errorf("green record written = %v (%v); want %v", recorded, greenErr, want)
++		}
++		if tt.rerunBuildFails && (end.code == 0 || !records[0].Build) {
++			t.Errorf("runGreenAware() code = %d, record 0 = %+v; want a failed run after the local build's record", end.code, records[0])
++		}
++		switch {
++		case tt.wantRerunVoid != "":
++			if len(findings) != 0 || len(notices) != 1 || notices[0].Kind != gateslot.BudgetNoticeRerunVoid || notices[0].Seconds != 5 ||
++				!strings.Contains(notices[0].RerunVoid, leaser.refuseFollowUp) || !strings.Contains(notices[0].RerunVoid, tt.wantRerunVoid) {
++				t.Errorf("BudgetFindings = %+v, BudgetNotices = %+v; want no finding and a notice of %s, 5 s on the farm, whose void holds %q and %q",
++					findings, notices, gateslot.BudgetNoticeRerunVoid, leaser.refuseFollowUp, tt.wantRerunVoid)
++			}
++		case tt.refusedRerun, tt.noVerdictRerun:
++			if len(findings) != 0 || len(notices) != 1 || notices[0].Kind != gateslot.BudgetNoticeRerunUnder ||
++				notices[0].Seconds != 5 || notices[0].RerunSeconds != 0.5 {
++				t.Errorf("BudgetFindings = %+v, BudgetNotices = %+v; want no finding and a notice of %s, 5 s on the farm and 0.5 s in the local re-run",
++					findings, notices, farmFixturePackage)
++			}
++		case len(findings) != 1 || findings[0].Package != farmFixturePackage || findings[0].FirstHost != r.machine ||
+ 			findings[0].FirstSeconds != 5 || findings[0].RerunSeconds != 5 || findings[0].RerunHost != r.machine ||
+-			findings[0].RerunVoid != "" {
++			findings[0].RerunVoid != "":
+ 			t.Errorf("BudgetFindings = %+v; want one for %s, 5 s on %s first and in the re-run", findings, farmFixturePackage, r.machine)
+ 		}
+ 	}
+@@ -344,7 +458,7 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 			t.Errorf("record %d placement = %+v; want machine %s and cause %q", i, got, want.machine, want.cause)
+ 		}
+ 	}
+-	if tt.build != nil {
++	if tt.build != nil && !tt.rerunBuildFails {
+ 		// The farm attempt's own build ran in the farm's tree, so the build record is the rerun's, before its record.
+ 		if !records[1].Build || records[1].Host != "" {
+ 			t.Errorf("record 1 = %+v; want the local build's record, written before the rerun", records[1])
+@@ -358,7 +472,7 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 			t.Errorf("marker error %v, record 2 = %+v; want the build to have run in %s before the rerun", markerErr, records[2], r.prime)
+ 		}
+ 	}
+-	if len(records) == 2 {
++	if len(records) == 2 && !tt.rerunBuildFails {
+ 		if records[0].Host != r.machine || records[0].RunnerCrash != tt.wantCrash || !records[1].Rerun || records[1].RunnerCrash != tt.wantCrash {
+ 			t.Errorf("records = %+v; want the farm's on %s and a rerun, with runner crash %q; stderr %s", records, r.machine, tt.wantCrash, stderr.String())
+ 		}
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index 696e881b9..970fa926d 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -254,8 +254,9 @@ func sshRefusal(destination string, target sshTarget, printed string) error {
+ // The script runs the installed farm server, or fetches this hub's from the listener, and that server dials the listener.
+ // A farm server already running there takes the pairing instead, and the started script ends.
+ // It starts the hub's listener first when none runs.
+-// Unless evenIfConnected is set, it starts nothing while a farm is connected to the listener;
++// Unless evenIfConnected is set, it starts nothing while a connected farm offers cfg's slot count;
+ // set, it hands a connected farm's server the pairing again.
++// A connected farm that offers another count than cfg names gets a start, so its server drains for the one started.
+ // It returns a line saying what it did.
+ // An error wrapping errFarmUnreachable says the farm machine did not answer over SSH.
+ // A caller holds the farm directory's start lock, so two starts never write the farm's start script at once.
+@@ -269,7 +270,7 @@ func startFarmOverSSH(ctx context.Context, location *lymcwd.Location, cfg gatesl
+ 	if err != nil {
+ 		return "", fmt.Errorf("read the farm listener's state: %w; way forward: re-run the same command", err)
+ 	}
+-	if live && len(record.Farms) > 0 && !evenIfConnected {
++	if live && len(record.Farms) > 0 && !evenIfConnected && offersSlots(record.Farms[0], cfg.Farm.Slots) {
+ 		return fmt.Sprintf("the farm on %s is connected, so nothing was started", record.Farms[0].Machine), nil
+ 	}
+ 	hubName, found := fabricengine.ReadShortname(configDirs(location, true).Board)
+@@ -320,6 +321,12 @@ func startFarmOverSSH(ctx context.Context, location *lymcwd.Location, cfg gatesl
+ 		cfg.Farm.SSH, logPath), nil
+ }
+ 
++// offersSlots reports whether farm, a connected farm, offers slots, the run slot count the hub's config names.
++// A count of 0 keeps the farm's own count, which every farm offers.
++func offersSlots(farm farmlisten.Farm, slots int) bool {
++	return slots == 0 || farm.Slots == slots
++}
++
+ // farmStartCmd builds `lym gate farm start`.
+ func farmStartCmd() *cobra.Command {
+ 	return &cobra.Command{
+@@ -329,7 +336,9 @@ func farmStartCmd() *cobra.Command {
+ 		Long: `start reaches the farm machine at ` + keyName(gateslot.FarmSSHKey) + ` over SSH as root, writes this hub's start script there and starts it.
+ The script runs the installed lymfarm once its probe passes, and otherwise fetches this hub's from the listener by its SHA-256.
+ A farm server already running there takes the pairing beside the ones it serves.
+-start first starts the hub's listener when none runs, and starts nothing while a farm is connected.
++start first starts the hub's listener when none runs, and starts nothing while a farm is connected,
++unless that farm offers another slot count than ` + keyName(gateslot.FarmSlotsKey) + ` names:
++its server then drains, ending once its active runs have, and the server started serves with the new count.
+ Concurrent starts run one, and a later one answers that a start runs.
+ A gate call that may send tier runs to the farm runs start in the background while no farm is connected, at most once a minute.`,
+ 		Args: cobra.NoArgs,
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 88b39f973..2ce22a5b4 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -312,6 +312,8 @@ type runEnd struct {
+ 	budgetOnly bool
+ 	// toolSkipped is set when a test of the run skipped for a program its host's PATH lacks, so its pass is not carried.
+ 	toolSkipped bool
++	// budgetUnconfirmed is set when neither machine could run the run's budget re-run, so its pass is not carried.
++	budgetUnconfirmed bool
+ }
+ 
+ // runLabel names a run in the closing line of failed runs: its tier.
+@@ -631,6 +633,7 @@ func (e *execution) runGuard(planned tierRun) runEnd {
+ // A module carried over an inert-only diff gets its whole entry for the current tree before the run goes on.
+ // The first slotted tier that opts into the build runs the call's build step inside its slots, before its own command.
+ // A pass in which a test skipped for a program its host's PATH lacks is not recorded.
++// Nor is one whose budget re-run neither machine could run, so a later call measures its packages again.
+ func (e *execution) runGreenAware(run tierRun) runEnd {
+ 	defer func() { e.placement = nil }()
+ 	var plan greenPlan
+@@ -662,7 +665,7 @@ func (e *execution) runGreenAware(run tierRun) runEnd {
+ 			return e.checkBudget(run, result, e.rerunInSlots(env))
+ 		})
+ 	}
+-	if end.code == 0 && !end.halt && !end.toolSkipped && e.green != nil {
++	if end.code == 0 && !end.halt && !end.toolSkipped && !end.budgetUnconfirmed && e.green != nil {
+ 		e.green.recordPass(e.ctx, run, run.invocations, plan, e.env, end.log, time.Now())
+ 	}
+ 	return end
+@@ -809,6 +812,9 @@ func (e *execution) report(run tierRun, result tierResult, wait slotWait) runEnd
+ 		code: record.ExitCode, halt: e.ctx.Err() != nil, ran: true, shortage: result.shortage, crash: result.crash, pressureStop: result.pressureStop, log: endLog,
+ 		restoreError: nugetRestoreError(result.log), restoreOnFarm: record.Host != "",
+ 		budget: budget, budgetOnly: result.budgetOnly, toolSkipped: len(result.toolSkips) > 0,
++		budgetUnconfirmed: slices.ContainsFunc(record.BudgetNotices, func(notice gateslot.BudgetNotice) bool {
++			return notice.Kind == gateslot.BudgetNoticeRerunVoid
++		}),
+ 	}
+ }
+ 
+diff --git a/internal/gateslot/budgetrecord.go b/internal/gateslot/budgetrecord.go
+index 828273157..0b1b7a436 100644
+--- a/internal/gateslot/budgetrecord.go
++++ b/internal/gateslot/budgetrecord.go
+@@ -4,6 +4,7 @@ package gateslot
+ 
+ // BudgetFinding is one Go test package that ran over its time budget in a tier run and in that run's budget re-run.
+ // A re-run that judged no time leaves the first run's time standing.
++// A farm run's re-run that neither the farm nor this machine could run is the exception: it makes no finding.
+ type BudgetFinding struct {
+ 	Package string `json:"package"`
+ 	// BudgetSec is the budget the package was judged against.
+@@ -34,6 +35,9 @@ const (
+ 	BudgetNoticeUntouched = "untouched"
+ 	// BudgetNoticeRerunUnder is a touched package over its budget whose re-run came in within it, so it passes.
+ 	BudgetNoticeRerunUnder = "rerun-under"
++	// BudgetNoticeRerunVoid is a touched package over its budget on the farm whose re-run neither machine could run,
++	// so its time is unconfirmed and makes no finding.
++	BudgetNoticeRerunVoid = "rerun-void"
+ 	// BudgetNoticeDroppable is an exempt package a whole Finalize call measured within the default budget,
+ 	// so its exemption can go.
+ 	BudgetNoticeDroppable = "droppable"
+@@ -42,7 +46,7 @@ const (
+ // BudgetNotice is one Go test package whose time a tier run reports without failing on it.
+ type BudgetNotice struct {
+ 	Package string `json:"package"`
+-	// Kind is BudgetNoticeUntouched, BudgetNoticeRerunUnder or BudgetNoticeDroppable.
++	// Kind is BudgetNoticeUntouched, BudgetNoticeRerunUnder, BudgetNoticeRerunVoid or BudgetNoticeDroppable.
+ 	Kind string `json:"kind"`
+ 	// Seconds is the package's time in the tier run, and Host the machine it ran on.
+ 	Seconds float64 `json:"seconds"`
+@@ -50,6 +54,8 @@ type BudgetNotice struct {
+ 	// RerunSeconds and RerunHost are its time in the budget re-run and that machine, set for BudgetNoticeRerunUnder alone.
+ 	RerunSeconds float64 `json:"rerun_seconds,omitempty"`
+ 	RerunHost    string  `json:"rerun_host,omitempty"`
++	// RerunVoid says why the budget re-run judged no time of it, set for BudgetNoticeRerunVoid alone.
++	RerunVoid string `json:"rerun_void,omitempty"`
+ 	// BudgetSec is the budget the package was judged against, its exemption's for BudgetNoticeDroppable.
+ 	BudgetSec int `json:"budget_sec"`
+ 	// Exempt says BudgetSec is the package's own gate.package_budget_exempt entry.
