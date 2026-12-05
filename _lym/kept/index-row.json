@@ -1,0 +1,18 @@
+{
+  "slug": "area-host-exits",
+  "handle": "T16",
+  "title": "Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9f648015668c0942afad42c424f294fc1e5e1909",
+  "landing_time": "2026-12-05T15:31:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
