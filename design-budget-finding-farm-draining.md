@@ -1,6 +1,8 @@
 # Farm: budget re-runs without a lease, and slot changes on a running server
 
-`budget-finding-farm-draining` · Task · bug, farm, gate · draft
+`budget-finding-farm-draining` · Task · bug, farm, gate
+
+Depends on: [`farm-shared-build-store`](design-farm-shared-build-store.md)
 
 Two farm findings from 2026-12-05, bundled because both change the farm's gate and server code.
 
