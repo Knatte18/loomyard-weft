@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:11:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:12:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## python-scoper
+
+- 12-05 13:12 landing by ly:DOBBY: python-scoper: landed as 29a4921422ed
+- 12-05 12:24 run-start by ly:DOBBY: started the run's first pass
 
 ## pytest-counter
 
@@ -83,10 +88,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T17 python-red-first
 
 - 12-05 12:33 board-write by ly:orch: changed T17 python-red-first: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
-
-## python-scoper
-
-- 12-05 12:24 run-start by ly:DOBBY: started the run's first pass
 
 ## T4 slack-action-lines-only
 
