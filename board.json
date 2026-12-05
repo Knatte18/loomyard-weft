@@ -539,7 +539,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-05, full-piecer Code-Review F8)\n\nThe piecer runs on the haiku alias, and the orch rules keep Haiku workers under 100k context.\nNo model-spec parameter or config bounds the piecer's context: `internal/modelspec` resolves haiku with no context parameter.\nThe arbiter of `full-piecer` kept the haiku default as built:\nthe stencil's reading limit, the cold one-stop prompt and `beam.piecer_timeout_min` stand for the under-100k bound.\n\n## Idea\n\nGive a cold agent's launch a hard context cap, which the piecer sets below 100k, so the bound holds without the stencil.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-05T15:32:48Z",
       "revised": "2026-12-05T15:53:36Z",
       "released": "2026-12-05T16:07:31Z",

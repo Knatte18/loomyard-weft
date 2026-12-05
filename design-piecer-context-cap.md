@@ -1,6 +1,6 @@
 # Cap the piecer session's context at its launch
 
-`piecer-context-cap` · Task · enhancement, dobby, shuttle · running · Friction-Reflect
+`piecer-context-cap` · Task · enhancement, dobby, shuttle · done
 
 ## Seen (2026-12-05, full-piecer Code-Review F8)
 
