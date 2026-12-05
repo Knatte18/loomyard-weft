@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:15:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:15:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 webster-card-target-read-cost
+
+- 12-05 13:15 board-write by ly:orch: created E3 webster-card-target-read-cost (note), because scope split at full autonomy: the darn agent of gate-target-list-read-cost raised (A), the plan card read rule, outside its entry; filed as its own note
 
 ## gate-target-list-read-cost
 
