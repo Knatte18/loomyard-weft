@@ -19,9 +19,9 @@
 - `internal/gatecli/doc.go`
 
 **Uses:**
-- `plan:internal/gateslot#CounterPytest`
-- `plan:internal/gateslot#ResultsJUnit`
-- `plan:internal/gatecli#readJUnitResults`
+- `internal/gateslot#CounterPytest`
+- `internal/gateslot#ResultsJUnit`
+- `internal/gatecli#readJUnitResults`
 - `internal/gatecli#lineReader`
 - `internal/gatecli/testdata/junit/passed.xml`
 - `internal/gatecli/testdata/junit/failed.xml`

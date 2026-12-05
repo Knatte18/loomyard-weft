@@ -1,11 +1,11 @@
 # Card 2 — junit-reader
 
 **Create:**
-- `plan:internal/gatecli#junitResults` -> `type junitResults struct`
-- `plan:internal/gatecli#junitTestCase` -> `type junitTestCase struct`
-- `plan:internal/gatecli#readJUnitResults` -> `func readJUnitResults(path string) (junitResults, error)`
-- `plan:internal/gatecli#TestReadJUnitResults` -> `func TestReadJUnitResults(t *testing.T)`
-- `plan:internal/gatecli#TestPytestJUnitContract` -> `func TestPytestJUnitContract(t *testing.T)`
+- `internal/gatecli#junitResults`
+- `internal/gatecli#junitTestCase`
+- `internal/gatecli#readJUnitResults`
+- `internal/gatecli#TestReadJUnitResults`
+- `internal/gatecli#TestPytestJUnitContract`
 - `internal/gatecli/junit_test.go`
 - `internal/gatecli/junit_integration_test.go`
 - `internal/gatecli/testdata/junit/passed.xml`

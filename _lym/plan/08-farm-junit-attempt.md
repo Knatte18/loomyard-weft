@@ -23,7 +23,7 @@
 - `plan:internal/farmwire#ResultsChunk`
 - `plan:internal/farmwire#MaxResultsFileBytes`
 - `plan:internal/gateslot#FarmResultsReceiver`
-- `plan:internal/gateslot#ResultsJUnit`
+- `internal/gateslot#ResultsJUnit`
 - `plan:internal/gatecli#pytestCounter.readInvocation`
 - `internal/gatecli#noVerdictResult`
 - `internal/gatecli/testdata/junit/passed.xml`

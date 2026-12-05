@@ -1,8 +1,8 @@
 # Card 1 — pytest-tier-config
 
 **Create:**
-- `plan:internal/gateslot#CounterPytest` -> `const CounterPytest = "pytest"`
-- `plan:internal/gateslot#ResultsJUnit` -> `const ResultsJUnit = "junit"`
+- `internal/gateslot#CounterPytest`
+- `internal/gateslot#ResultsJUnit`
 
 **Edit:**
 - `internal/gateslot#Tier`

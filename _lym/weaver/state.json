@@ -1,0 +1,275 @@
+{
+  "runGuid": "cce85c7cba93a3e9b82e4ab1722bf510",
+  "planRecordsCommit": "f4b438a1f79ce445cbe84e0e18f98fdc177ee0a6",
+  "planFingerprint": "66e736d0b6fdc00b49bfb1d94022e979aec0ea27075606fbc152e92d5c1d6c01",
+  "planFileHashes": {
+    "00-overview.md": "ca58366d9ab4d6ebce92258c99e721cc01345038e5a22ce5aa42fcd4ad464a9f",
+    "01-pytest-tier-config.md": "b3a4aca78eb09a5bf26a43d6d2864c76b8e173eca7e3ac1b003bdb3315a9ba23",
+    "02-junit-reader.md": "b132dab45729e4b18861a5d91b660ae3424bd2ed04de12d6a63a0ede4a683f3f",
+    "03-results-file-seam.md": "9a50a020dc1c74961544ea0a1e3874b0472612aa1c28d936c4d9d3d9a5528714",
+    "04-pytest-counter.md": "ac528dd9104f8d256ec96e6b3a50e1e23483c4947c8fa245560d8dd8bfc5239b",
+    "05-farm-results-wire.md": "5cac7d1576f16b1bd6868b92a5c5ca6f58a411113cbfa5cedf781fe6f2ddede6",
+    "06-farm-results-send.md": "0528ed88bb8697175a10eb27b1767448a094e2a90561c2c68cdd774014a8728c",
+    "07-farm-results-relay.md": "8d61bb35d5fce01ed33a9456b513fcaef9610d885cdf94157ab3448d608a84f9",
+    "08-farm-junit-attempt.md": "79b427736266f43f0b28469ef797d40a73bab4d8b7491e2db948fd6cc586b9c1"
+  },
+  "planOverviewFrameHash": "c9251ba4e588abbbf3e08f471bd8ac3aa326cbec9867819ad8b03ce1f0125f0f",
+  "partition": [
+    {
+      "cards": [
+        "01-pytest-tier-config",
+        "02-junit-reader"
+      ],
+      "profile": "dag",
+      "estimate": 179422,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 21232,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 432,
+            "reads": {
+              "file:internal/gateslot/doc.go": 2832,
+              "file:internal/gateslot/template.yaml": 1056,
+              "package:internal/gateslot": 2000,
+              "tests:internal/gateslot": 2000
+            },
+            "messages": 3.24,
+            "written": 22788
+          },
+          {
+            "card": 2,
+            "card_text": 912,
+            "reads": {
+              "package:internal/gatecli": 2000,
+              "package:internal/gatecli/testdata/junit": 2000,
+              "package:internal/gatecli/testdata/pytestsuite": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/gatecli/testdata/junit": 2000,
+              "tests:internal/gatecli/testdata/pytestsuite": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56802.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-results-file-seam",
+        "04-pytest-counter"
+      ],
+      "profile": "dag",
+      "estimate": 182996,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 20912,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 492,
+            "reads": {
+              "package:cmd/lym": 2000,
+              "package:internal/gatecli": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 4.32,
+            "written": 30300.000000000004
+          },
+          {
+            "card": 4,
+            "card_text": 1020,
+            "reads": {
+              "file:internal/gatecli/doc.go": 11400,
+              "package:internal/gatecli": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 7.5600000000000005,
+            "written": 53184
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-farm-results-wire",
+        "07-farm-results-relay"
+      ],
+      "profile": "dag",
+      "estimate": 192006,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 19032,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 576,
+            "reads": {
+              "file:internal/farmwire/doc.go": 1560,
+              "package:internal/farmlisten": 2000,
+              "package:internal/farmwire": 2000,
+              "tests:internal/farmlisten": 2000,
+              "tests:internal/farmwire": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56466.00000000001
+          },
+          {
+            "card": 7,
+            "card_text": 648,
+            "reads": {
+              "file:internal/farmlisten/doc.go": 1416,
+              "file:internal/gateslot/doc.go": 2832,
+              "package:internal/farmlisten": 2000,
+              "package:internal/gateslot": 2000,
+              "tests:internal/farmlisten": 2000,
+              "tests:internal/gateslot": 2000
+            },
+            "messages": 5.4,
+            "written": 37908
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-farm-results-send",
+        "08-farm-junit-attempt"
+      ],
+      "profile": "dag",
+      "estimate": 196256,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 26684,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 696,
+            "reads": {
+              "file:internal/farmserve/doc.go": 3648,
+              "package:internal/farmserve": 2000,
+              "tests:internal/farmserve": 2000
+            },
+            "messages": 5.4,
+            "written": 37956
+          },
+          {
+            "card": 8,
+            "card_text": 852,
+            "reads": {
+              "file:internal/gatecli/doc.go": 11400,
+              "file:internal/gatecli/farmdoc.go": 2088,
+              "package:internal/gatecli": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 7.5600000000000005,
+            "written": 53016
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "pytest-tier-config",
+      "cards": [
+        "01-pytest-tier-config",
+        "02-junit-reader"
+      ],
+      "cardHashes": {
+        "01-pytest-tier-config": "b3a4aca78eb09a5bf26a43d6d2864c76b8e173eca7e3ac1b003bdb3315a9ba23",
+        "02-junit-reader": "b132dab45729e4b18861a5d91b660ae3424bd2ed04de12d6a63a0ede4a683f3f"
+      },
+      "startSha": "07a2b723b0475265d394b78c6c0c211cfa79773b",
+      "kind": "strand",
+      "spawnedAt": "2026-12-05T13:24:38Z",
+      "begunAt": "2026-12-05T13:24:38Z",
+      "endedAt": "2026-12-05T14:35:10Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-pytest-tier-config",
+        "status": "done",
+        "head_sha": "e7289933657751c96eb6e107827dfb884afaac3a",
+        "deviations": [
+          "internal/fslink/linkcalls_enforcement_test.go",
+          "internal/gatecli/junit.go",
+          "internal/lymcwd/enforcement_test.go"
+        ]
+      },
+      "cardShas": [
+        "e7289933657751c96eb6e107827dfb884afaac3a"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/pytest-counter/_lym/weaver/reports/01-pytest-tier-config-a1.yaml",
+      "strandGuid": "abc468d56342e2598f032e1b60100a63",
+      "strandName": "ly:pytest-counter:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-05T13:24:38Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "e7289933657751c96eb6e107827dfb884afaac3a"
+  },
+  "lastEnd": "e7289933657751c96eb6e107827dfb884afaac3a"
+}
