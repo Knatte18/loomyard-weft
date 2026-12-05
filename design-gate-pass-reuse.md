@@ -1,6 +1,8 @@
 # A gate pass recorded by tree hash spares a repeat run of the same gate
 
-`gate-pass-reuse` · Note · enhancement, gate, landing
+`gate-pass-reuse` · Task · enhancement, gate, landing · draft
+
+Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md), [`farm-ssh-without-root`](design-farm-ssh-without-root.md)
 
 ## Seen (operator, 2026-12-05)
 
