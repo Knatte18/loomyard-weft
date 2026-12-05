@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-05T17:59:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 termwindow-attachline-flake
+## termwindow-attachline-flake
 
+- 12-05 17:59 run-start by ly:DOBBY: started the run's first pass
 - 12-05 17:59 board-write by ly:orch: changed T4 termwindow-attachline-flake: released, status draft → none, because full autonomy: a bug task built alone, no running termwindow task
 - 12-05 17:59 board-write by ly:orch: created T4 termwindow-attachline-flake (task), because board tidy 20261205T175408Z: landing-gate flake, full autonomy files and releases it
 
