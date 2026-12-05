@@ -1,0 +1,1806 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 21939d6cd..3a75296f4 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -318,6 +318,8 @@ and leaves the rest of the report as it was.
+   Outcome: open; trial 5's account directory finding was measured further in [account-dir-trial-2026-12.md](platform/account-dir-trial-2026-12.md) (`area-account-dir-trial`), which also settled that Claude Code replaces `.credentials.json` by rename; on trial 7, the area's restriction now closes every descriptor its process inherited above standard error (`area-restrict-hygiene`); trial 4's denied telemetry open stays, since Go 1.26 reads its telemetry mode only from its mode file and `GOTELEMETRY` is a report-only `go env` value, so no area environment value turns it off, and Go goes on without it; nothing has yet acted on the other results.
+ - [account-dir-trial-2026-12.md](platform/account-dir-trial-2026-12.md) — whether a Landlock layout keeps an area agent from changing what its next Claude Code session loads, measured in six real sessions and [a grant set trial](platform/account-dir-trials/) outside lym, with one recommended design.
+   Outcome: open; nothing has yet acted on the study.
++- [area-access-probes-2026-12.md](platform/area-access-probes-2026-12.md) — whether Landlock's TCP port rule, a filter refusing UDP and raw sockets and one logging CONNECT proxy make the area's only network exit, and whether a session narrows itself to its own worktree inside the hub's domain, tried in [standalone probes](platform/area-access-probes/) on Neve.
++  Outcome: open; nothing has yet acted on the study, and Multipath TCP passing the port rule is unaddressed.
+ 
+ ## quarry — code search
+ 
+diff --git a/docs/research/platform/area-access-probes-2026-12.md b/docs/research/platform/area-access-probes-2026-12.md
+new file mode 100644
+index 000000000..dcc07edcd
+--- /dev/null
++++ b/docs/research/platform/area-access-probes-2026-12.md
+@@ -0,0 +1,263 @@
++# The area's network exit and per-session folders, probed on Neve, 2026-12
++
++```yaml
++date: 2026-12-05
++commit: 1946d5254
++by: area-access-probes, darn writer on claude-opus-5-5
++status: open
++outcome: >-
++  open; nothing has yet acted on the study, and Multipath TCP passing the port rule is unaddressed.
++```
++
++This study tries the mechanisms the closed area's planned network exit and per-session folders rest on,
++before either is designed.
++The planned exit is a Landlock TCP port rule, a seccomp filter refusing UDP and raw sockets, and one logging proxy.
++The per-session folders are a Landlock domain nested inside the hub's.
++Questions 1, 2, 3 and 5 ran on Neve, kernel 7.3.0-1007-oem, which answers Landlock ABI 11, with Go 1.26.8.
++Question 4 is answered from Claude Code's documentation alone.
++
++The probes are three standalone Go programs and one shell script, under [`area-access-probes/`](area-access-probes/):
++
++- [`confine`](area-access-probes/confine/main.go) sets `no_new_privs`, applies the restrictions its flags name,
++  and then runs a command in its place.
++  `-tcp-port N` makes Landlock handle `LANDLOCK_ACCESS_NET_CONNECT_TCP` and allow port N alone.
++  `-no-udp` installs a filter that refuses `socket` for `SOCK_DGRAM` and `SOCK_RAW` on `AF_INET` and `AF_INET6`,
++  with `EPERM`.
++  Each `-allow-dir` makes Landlock handle the filesystem rights and grant every right beneath that directory;
++  the system directories keep read and execute.
++- [`netprobe`](area-access-probes/netprobe/main.go) answers question 1.
++- [`proxyprobe`](area-access-probes/proxyprobe/main.go) answers questions 2 and 3.
++  It runs a minimal HTTP CONNECT proxy in its own process, outside every ruleset,
++  and logs the host and upstream dial time of each connection.
++- [`folders.sh`](area-access-probes/folders.sh) answers question 5.
++
++[`run.sh`](area-access-probes/run.sh) built them and ran each three times.
++Each run had its own empty directory in a work folder outside the tracked tree and outside every hub's area.
++The writer ran them from its own shell.
++No hub process was restricted, no Claude session was started, and no lym production code changed.
++The raw output of each run is under [`area-access-probes/data/`](area-access-probes/data/),
++with the work folder written as `<work>`.
++The three runs of each probe agree line for line, bar ports, github.com's address, pids and times.
++
++## Answer in brief
++
++- **Question 1.** The port rule holds for plain TCP.
++  A connect to the allowed port succeeds on 127.0.0.1, ::1 and a remote host,
++  and a connect to any other port gets `EACCES`, loopback included.
++  It does not hold for Multipath TCP:
++  a socket made with `IPPROTO_MPTCP` connects to a port the rule does not allow, on loopback and remote alike.
++  Neither the area's current filter nor the filter of question 2 refuses such a socket.
++- **Question 2.** Besides DNS over UDP, the filter breaks `ping` and Go's own resolver.
++  Every name lookup through glibc, curl, git and Go breaks with it, since each resolves over UDP.
++  A lookup of `localhost` still works, as `/etc/hosts` answers it.
++  Given the proxy in their environment, `curl`, `git ls-remote` over HTTPS and `go mod download` all succeed,
++  under the filter alone and under the filter with the port rule.
++  DNS over TCP still works under the filter alone; the port rule closes it.
++- **Question 3.** The proxy saw `github.com:443` for curl and git,
++  and `proxy.golang.org:443` once and `sum.golang.org:443` four times for `go mod download`.
++  It sees the host and port of each connection, never the path.
++  Its own cost is 44 to 110 µs per connection, measured on loopback.
++  For the real programs the median of 20 runs moved by −62 to +29 ms, within the network's own spread.
++- **Question 4.** From the docs, not tested: WebSearch runs on Anthropic's side.
++  The docs do not say where WebFetch makes its request.
++  Claude Code honors `HTTPS_PROXY` for its own traffic, SOCKS excepted.
++  A PreToolUse hook receives WebSearch's `query` and WebFetch's `url`.
++- **Question 5.** Yes.
++  A process inside a hub-wide domain that nests a domain granting only its own worktree
++  can then neither read nor write a sibling worktree, nor list the hub root.
++  The hub-wide process beside it keeps its access, no later domain widens the narrow one again,
++  and its children inherit it.
++
++## 1. Landlock's TCP port rule
++
++`netprobe` listens on two free loopback ports, each on both 127.0.0.1 and ::1,
++and resolves github.com outside the ruleset.
++It then runs itself through `confine` three times:
++with no ruleset, allowing the first loopback port, and allowing 443.
++Each time the child connects over TCP to both loopback ports and to ports 443 and 80 of github.com.
++It also connects over Multipath TCP to the second loopback port and to port 80 of github.com,
++and sends a UDP datagram to the second loopback port.
++The outcomes, the same in all three runs:
++
++| connect | no ruleset | ruleset allows the first loopback port | ruleset allows 443 |
++|---|---|---|---|
++| TCP 127.0.0.1, allowed loopback port | connected | connected | `EACCES` |
++| TCP 127.0.0.1, other loopback port | connected | `EACCES` | `EACCES` |
++| TCP ::1, allowed loopback port | connected | connected | `EACCES` |
++| TCP ::1, other loopback port | connected | `EACCES` | `EACCES` |
++| TCP github.com:443 | connected | `EACCES` | connected |
++| TCP github.com:80 | connected | `EACCES` | `EACCES` |
++| MPTCP 127.0.0.1, other loopback port | connected | connected | connected |
++| MPTCP github.com:80 | connected | connected | connected |
++| UDP datagram to 127.0.0.1 | sent | sent | sent |
++
++- The rule allows a port, not an address: allowing 443 let the process reach github.com's 443,
++  and allowing the proxy's loopback port lets it reach that port on any host that listens there.
++- A connect through an `IPPROTO_MPTCP` socket is not checked against the rule on this kernel.
++  An area process that makes such a socket reaches every port of every host.
++  Go 1.24 and later listen with Multipath TCP by default ([Go 1.24 release notes](https://go.dev/doc/go1.24#net)),
++  and a Go dialer uses it when set to;
++  curl and git connect over plain TCP unless told otherwise, which no probe here checked.
++  Refusing `socket` with protocol `IPPROTO_MPTCP` in the area's filter would close the gap; no probe tried that.
++- Landlock's TCP rules leave UDP alone, which question 2's filter covers.
++
++## 2. The filter refusing UDP and raw sockets
++
++`proxyprobe`'s section 1 runs each command with no proxy in its environment,
++once under `confine` with no restriction and once with `-no-udp`.
++All three runs agree:
++
++| command | no restriction | `-no-udp` |
++|---|---|---|
++| `getent hosts github.com` | resolves | exit 2, no answer |
++| `getent ahosts localhost` | resolves | resolves, from `/etc/hosts` |
++| `dig github.com` | resolves | exit 9: `UDP setup with 127.0.0.53#53 ... failed: permission denied` |
++| `dig +tcp github.com` | resolves | resolves |
++| `ping -c 1 127.0.0.1` | replies | exit 2: `socket: Operation not permitted`; it uses an ICMP datagram socket |
++| Go's own resolver, `PreferGo` | resolves | `dial udp 127.0.0.53:53: socket: operation not permitted` |
++| `curl https://github.com/` | 200 | exit 6, could not resolve host |
++| `git ls-remote https://github.com/golang/example HEAD` | the hash | exit 128, could not resolve host |
++| `go mod download rsc.io/quote@v1.5.2` | succeeds | fails at the lookup of proxy.golang.org |
++
++So the filter breaks every name lookup over UDP, every program that needs one, and ICMP ping.
++Other UDP protocols, such as NTP, mDNS and QUIC, would break the same way; none was run.
++`AF_UNIX` datagram sockets, which the journal uses, are outside the filter's domains.
++
++Section 2 gives the same three programs the proxy in `https_proxy`, `HTTPS_PROXY`, `http_proxy` and `HTTP_PROXY`.
++They resolve nothing themselves: each sends the host name to the proxy in its CONNECT request.
++
++| command | `-no-udp` | `-no-udp` and the port rule on the proxy's port |
++|---|---|---|
++| curl | 200 | 200 |
++| git ls-remote | the hash | the hash |
++| go mod download | succeeds | succeeds |
++| curl, proxy named `localhost` | | 200 |
++| curl, no proxy | | exit 6, could not resolve host |
++| `dig +tcp`, no proxy | | exit 9: connection to `127.0.0.53#53` failed: permission denied |
++
++The filter has gaps this study did not close or try.
++The area's current filter allows `io_uring_setup`,
++and an io_uring socket operation makes a socket without the `socket` call.
++The filter sees only the `socket` call, so a socket made any other way is outside it.
++
++## 3. The logging proxy
++
++The proxy logs each CONNECT with the tag of the command that was running.
++What it saw, the same in all three runs:
++
++| program | connections per run | hosts |
++|---|---|---|
++| curl | 1 | `github.com:443` |
++| git ls-remote over HTTPS | 1 | `github.com:443` |
++| go mod download | 5 | `proxy.golang.org:443` once, `sum.golang.org:443` four times |
++
++The proxy sees the host and port from the CONNECT line, not the URL path, which stays inside TLS.
++
++Section 3 times each program 20 times direct, with no restriction and no proxy,
++and 20 times through the proxy under the filter and the port rule.
++The two kinds alternate.
++Each direct run goes through `confine` too, so both take the same exec path.
++The time is the whole command's wall time, in milliseconds:
++
++| program | run | direct median | proxied median | difference |
++|---|---|---|---|---|
++| curl | 1 | 220.2 | 226.6 | +6.4 |
++| curl | 2 | 229.4 | 225.1 | −4.3 |
++| curl | 3 | 312.9 | 291.3 | −21.6 |
++| git | 1 | 523.4 | 499.1 | −24.3 |
++| git | 2 | 503.4 | 512.3 | +9.0 |
++| git | 3 | 469.7 | 429.5 | −40.2 |
++| go | 1 | 487.1 | 425.4 | −61.7 |
++| go | 2 | 431.1 | 460.3 | +29.1 |
++| go | 3 | 360.4 | 363.8 | +3.4 |
++
++The differences change sign from run to run.
++The network spreads single samples by hundreds of milliseconds, so these medians cannot resolve the proxy's own cost.
++Section 4 measures that cost on loopback:
++20 connects to a local echo server, each with one 1-byte round trip, direct and through the proxy.
++
++| run | direct median | proxied median | added per connection |
++|---|---|---|---|
++| 1 | 80 µs | 190 µs | 110 µs |
++| 2 | 51 µs | 141 µs | 89 µs |
++| 3 | 26 µs | 70 µs | 44 µs |
++
++The proxy's upstream dial, which includes its own name lookup, took a median of 19 to 52 ms per program and run.
++A direct connection spends that time too, in the client's own lookup and connect.
++
++## 4. Claude Code and the web
++
++Read in the docs on 2026-12-05, not tested.
++
++- **WebSearch runs on Anthropic's side.**
++  The [tools reference](https://code.claude.com/docs/en/tools-reference) says WebSearch
++  "runs a query against Anthropic's web search backend and returns result titles and URLs".
++- **Where WebFetch makes its request is not stated.**
++  The [network config](https://code.claude.com/docs/en/network-config) page says it calls `api.anthropic.com`
++  for a domain safety check unless `skipWebFetchPreflight` is set.
++  The [security](https://code.claude.com/docs/en/security) page says that for most fetches a separate model call
++  reads the page, and Claude gets that call's answer.
++  The tools reference says WebFetch refuses `localhost` and any host name without a dot.
++  None of these pages says whether the page itself is fetched from this machine or from Anthropic's side,
++  so whether the area's proxy would see WebFetch's hosts is open until a session is tried.
++- **Claude Code honors `HTTPS_PROXY` for its own traffic.**
++  The network config page says it "respects standard proxy environment variables".
++  It takes the first one set of `https_proxy`, `HTTPS_PROXY`, `http_proxy` and `HTTP_PROXY`,
++  honors `NO_PROXY`, and reads them once at startup.
++  It does not support SOCKS proxies, and it trusts an extra CA through `NODE_EXTRA_CA_CERTS`.
++- **A PreToolUse hook receives the query and the URL.**
++  The [hooks](https://code.claude.com/docs/en/hooks) page lists each tool's `tool_input`.
++  WebSearch's carries `query`, with `allowed_domains`, `blocked_domains` and `mode`;
++  WebFetch's carries `url`, with `prompt` and `offset`.
++  These field tables were read through a summary of that page, not verbatim.
++
++## 5. Narrowing a session's folders
++
++`folders.sh` makes `hub/wt-a` and `hub/wt-b`, each holding one file, and a file outside `hub`.
++In each case it reads both worktree files and the outside file, writes a new file in each worktree and lists `hub`.
++Each `confine -allow-dir` call nests one more domain on top of the one it runs in.
++All three runs agree:
++
++| case | read wt-a | read wt-b | read outside | write wt-a | write wt-b | list hub |
++|---|---|---|---|---|---|---|
++| no domain | ok | ok | ok | ok | ok | ok |
++| hub domain | ok | ok | refused | ok | ok | ok |
++| hub, then nested on wt-a | ok | refused | refused | ok | refused | refused |
++| hub, then nested on wt-b | refused | ok | refused | refused | ok | refused |
++| hub, nested on wt-a, then a third domain granting wt-b | refused | refused | refused | refused | refused | refused |
++| the hub-wide shell, after its child nested on wt-a | ok | ok | refused | ok | ok | ok |
++| a child started by a shell in the wt-a domain | ok | refused | refused | ok | refused | refused |
++
++A refusal is `Permission denied`.
++So a process in the hub's domain can narrow itself to its own worktree with no privilege beyond `no_new_privs`,
++which the hub's domain already sets.
++The narrowing binds only that process and its children, never its parent or siblings.
++A later domain can only narrow it further, so a session cannot win back a sibling's folder.
++
++The existing reports under `platform/` already answer part of this:
++
++- [landlock-area-2026-11-23.md](landlock-area-2026-11-23.md) showed by a write
++  that a second ruleset cannot widen the first.
++- [landlock-trials-2026-12.md](landlock-trials-2026-12.md) showed the same for a grandchild's write.
++  It also found that 16 nested domains succeed and the 17th gets `E2BIG`,
++  and that a nested process cannot signal its parent.
++- [sandboxing-options-2026-10-30.md](sandboxing-options-2026-10-30.md) proposed Landlock as a per-session inner layer
++  under the area.
++
++None of them narrowed reads to one worktree beside a sibling, which this probe adds.
++
++What a session's domain must also grant is not tried here.
++A git worktree reads its git directory and objects under the prime repository's `.git`, outside the worktree.
++A session also needs its account directory, the Bolt checkout parts it reads, the toolchains,
++and the module and build caches.
++Each of those is a grant the per-session design names.
++
++## Open points
++
++- Multipath TCP: whether refusing `socket` with `IPPROTO_MPTCP` in the area's filter closes it,
++  and whether lym's own Go code ever connects over Multipath TCP.
++- io_uring: whether the area's filter should refuse `io_uring_setup`,
++  since an io_uring socket operation makes a UDP socket past a filter on `socket`.
++- WebFetch: whether its request leaves this machine, which only a session behind the proxy would show.
++- The port rule allows the proxy's port on every host, so any remote host listening on that port is reachable.
++  A proxy port no common service uses narrows that; only a rule on the address would close it.
+diff --git a/docs/research/platform/area-access-probes/confine/main.go b/docs/research/platform/area-access-probes/confine/main.go
+new file mode 100644
+index 000000000..a9d1b4f58
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/confine/main.go
+@@ -0,0 +1,232 @@
++//go:build ignore
++
++// confine restricts itself and then runs a command in its place, which inherits every restriction.
++// -tcp-port has Landlock handle LANDLOCK_ACCESS_NET_CONNECT_TCP and allow that one port.
++// -no-udp installs a seccomp filter that refuses socket for SOCK_DGRAM and SOCK_RAW on AF_INET and AF_INET6.
++// Each -allow-dir has Landlock handle the filesystem rights and grant every right beneath that directory;
++// the system directories and the directory of this binary keep read and execute.
++// With no flag it sets only no_new_privs, so a baseline run takes the same exec path as a restricted one.
++// It runs on x86-64 only.
++// Run it through run.sh beside this directory.
++//
++//	confine [-tcp-port N] [-no-udp] [-allow-dir D]... -- command [arg]...
++package main
++
++import (
++	"flag"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"runtime"
++	"strings"
++	"syscall"
++	"unsafe"
++
++	"golang.org/x/sys/unix"
++)
++
++// The Landlock filesystem rights confine grants, with the kernel header's bit for each.
++const (
++	accessExecute  = uint64(1) << 0
++	accessReadFile = uint64(1) << 2
++	accessReadDir  = uint64(1) << 3
++	// handledFilesystem is every filesystem right through LANDLOCK_ACCESS_FS_IOCTL_DEV;
++	// LANDLOCK_ACCESS_FS_RESOLVE_UNIX is left unhandled so that Unix sockets stay reachable.
++	handledFilesystem = uint64(1)<<16 - 1
++	// directoryOnlyRights are the rights Landlock refuses in a rule on a path that is not a directory.
++	directoryOnlyRights = (uint64(1)<<14 - 1) &^ (accessExecute | accessReadFile | uint64(1)<<1)
++)
++
++// ruleNetPort is LANDLOCK_RULE_NET_PORT, which golang.org/x/sys does not define.
++const ruleNetPort = 2
++
++// restrictSelfTsync is LANDLOCK_RESTRICT_SELF_TSYNC, which restricts every thread of the process.
++const restrictSelfTsync = 0x8
++
++// x32SyscallBit marks a system call of the x32 ABI, which shares the x86-64 audit architecture.
++const x32SyscallBit = 0x40000000
++
++// systemDirectories keep read and execute under -allow-dir, so that a shell and its tools still start.
++var systemDirectories = []string{"/usr", "/etc", "/proc", "/sys", "/dev", "/run"}
++
++// netPortAttr is struct landlock_net_port_attr, which golang.org/x/sys does not define.
++type netPortAttr struct {
++	allowedAccess uint64
++	port          uint64
++}
++
++type directoryList []string
++
++func (d *directoryList) String() string { return strings.Join(*d, ",") }
++
++func (d *directoryList) Set(value string) error {
++	absolute, err := filepath.Abs(value)
++	if err != nil {
++		return err
++	}
++	*d = append(*d, absolute)
++	return nil
++}
++
++func main() {
++	tcpPort := flag.Int("tcp-port", -1, "the one TCP port a connect may reach; -1 leaves TCP connects unhandled")
++	noUDP := flag.Bool("no-udp", false, "refuse UDP and raw sockets on AF_INET and AF_INET6")
++	var allowed directoryList
++	flag.Var(&allowed, "allow-dir", "a directory granted every filesystem right; repeatable")
++	flag.Parse()
++	if flag.NArg() == 0 {
++		fail("no command given")
++	}
++	path, err := exec.LookPath(flag.Arg(0))
++	if err != nil {
++		fail(err.Error())
++	}
++	runtime.LockOSThread()
++	if err := unix.Prctl(unix.PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0); err != nil {
++		fail("no_new_privs: " + err.Error())
++	}
++	if *tcpPort >= 0 || len(allowed) > 0 {
++		if err := applyLandlock(*tcpPort, allowed); err != nil {
++			fail(err.Error())
++		}
++	}
++	if *noUDP {
++		if err := installFilter(); err != nil {
++			fail(err.Error())
++		}
++	}
++	fail(syscall.Exec(path, flag.Args(), os.Environ()).Error())
++}
++
++func applyLandlock(tcpPort int, allowed []string) error {
++	var attr unix.LandlockRulesetAttr
++	if tcpPort >= 0 {
++		attr.Access_net = unix.LANDLOCK_ACCESS_NET_CONNECT_TCP
++	}
++	if len(allowed) > 0 {
++		attr.Access_fs = handledFilesystem
++	}
++	rulesetFD, _, errno := unix.Syscall(unix.SYS_LANDLOCK_CREATE_RULESET, uintptr(unsafe.Pointer(&attr)), unsafe.Sizeof(attr), 0)
++	if errno != 0 {
++		return fmt.Errorf("create ruleset: %w", errno)
++	}
++	defer unix.Close(int(rulesetFD))
++	if tcpPort > 0 {
++		port := netPortAttr{allowedAccess: unix.LANDLOCK_ACCESS_NET_CONNECT_TCP, port: uint64(tcpPort)}
++		if _, _, errno := unix.Syscall6(unix.SYS_LANDLOCK_ADD_RULE, rulesetFD, ruleNetPort,
++			uintptr(unsafe.Pointer(&port)), 0, 0, 0); errno != 0 {
++			return fmt.Errorf("add port rule %d: %w", tcpPort, errno)
++		}
++	}
++	if len(allowed) > 0 {
++		self, err := os.Executable()
++		if err != nil {
++			return err
++		}
++		readable := append(append([]string{}, systemDirectories...), filepath.Dir(self))
++		for _, dir := range readable {
++			if err := addPathRule(int(rulesetFD), dir, accessExecute|accessReadFile|accessReadDir); err != nil {
++				return err
++			}
++		}
++		// /dev/null stays writable, since shells redirect to it.
++		if err := addPathRule(int(rulesetFD), "/dev/null", handledFilesystem); err != nil {
++			return err
++		}
++		for _, dir := range allowed {
++			if err := addPathRule(int(rulesetFD), dir, handledFilesystem); err != nil {
++				return err
++			}
++		}
++	}
++	if _, _, errno := unix.Syscall(unix.SYS_LANDLOCK_RESTRICT_SELF, rulesetFD, restrictSelfTsync, 0); errno != 0 {
++		return fmt.Errorf("restrict self: %w", errno)
++	}
++	return nil
++}
++
++func addPathRule(rulesetFD int, path string, access uint64) error {
++	fd, err := unix.Open(path, unix.O_PATH|unix.O_CLOEXEC, 0)
++	if err != nil {
++		return fmt.Errorf("open %s: %w", path, err)
++	}
++	defer unix.Close(fd)
++	var st unix.Stat_t
++	if err := unix.Fstat(fd, &st); err != nil {
++		return fmt.Errorf("stat %s: %w", path, err)
++	}
++	if st.Mode&unix.S_IFMT != unix.S_IFDIR {
++		access &^= directoryOnlyRights
++	}
++	attr := unix.LandlockPathBeneathAttr{Allowed_access: access, Parent_fd: int32(fd)}
++	if _, _, errno := unix.Syscall6(unix.SYS_LANDLOCK_ADD_RULE, uintptr(rulesetFD), unix.LANDLOCK_RULE_PATH_BENEATH,
++		uintptr(unsafe.Pointer(&attr)), 0, 0, 0); errno != 0 {
++		return fmt.Errorf("add rule %s: %w", path, errno)
++	}
++	return nil
++}
++
++// socketFilter refuses with EPERM a socket call for SOCK_DGRAM or SOCK_RAW on AF_INET or AF_INET6.
++// It refuses with ENOSYS every system call of a foreign architecture or of the x32 ABI.
++// Either would otherwise reach socket under another number.
++// It allows every other call.
++func socketFilter() []unix.SockFilter {
++	const (
++		load    = unix.BPF_LD | unix.BPF_W | unix.BPF_ABS
++		and     = unix.BPF_ALU | unix.BPF_AND | unix.BPF_K
++		equals  = unix.BPF_JMP | unix.BPF_JEQ | unix.BPF_K
++		bitsSet = unix.BPF_JMP | unix.BPF_JSET | unix.BPF_K
++		ret     = unix.BPF_RET | unix.BPF_K
++		// The offsets in struct seccomp_data of the call number, the architecture and the low words of the first two arguments.
++		numberOffset = 0
++		archOffset   = 4
++		domainOffset = 16
++		typeOffset   = 24
++		// typeMask strips SOCK_NONBLOCK and SOCK_CLOEXEC from the type argument.
++		typeMask = 0xf
++	)
++	foreign := uint32(unix.SECCOMP_RET_ERRNO | uint32(unix.ENOSYS))
++	refuse := uint32(unix.SECCOMP_RET_ERRNO | uint32(unix.EPERM))
++	// Instructions 0 to 2 refuse a foreign architecture, 3 to 5 the x32 ABI, and 6 sends every call but socket to 15.
++	// 7 to 9 send a domain other than AF_INET and AF_INET6 to 15.
++	// 10 to 14 refuse a datagram or raw type, and 15 allows.
++	return []unix.SockFilter{
++		{Code: load, K: archOffset},
++		{Code: equals, K: unix.AUDIT_ARCH_X86_64, Jt: 1},
++		{Code: ret, K: foreign},
++		{Code: load, K: numberOffset},
++		{Code: bitsSet, K: x32SyscallBit, Jf: 1},
++		{Code: ret, K: foreign},
++		{Code: equals, K: unix.SYS_SOCKET, Jf: 8},
++		{Code: load, K: domainOffset},
++		{Code: equals, K: unix.AF_INET, Jt: 1},
++		{Code: equals, K: unix.AF_INET6, Jf: 5},
++		{Code: load, K: typeOffset},
++		{Code: and, K: typeMask},
++		{Code: equals, K: unix.SOCK_DGRAM, Jt: 1},
++		{Code: equals, K: unix.SOCK_RAW, Jf: 1},
++		{Code: ret, K: refuse},
++		{Code: ret, K: unix.SECCOMP_RET_ALLOW},
++	}
++}
++
++// installFilter installs socketFilter on every thread with SECCOMP_FILTER_FLAG_TSYNC.
++func installFilter() error {
++	program := socketFilter()
++	fprog := unix.SockFprog{Len: uint16(len(program)), Filter: &program[0]}
++	thread, _, errno := unix.Syscall(unix.SYS_SECCOMP, unix.SECCOMP_SET_MODE_FILTER, unix.SECCOMP_FILTER_FLAG_TSYNC, uintptr(unsafe.Pointer(&fprog)))
++	runtime.KeepAlive(program)
++	if errno != 0 {
++		return fmt.Errorf("install the filter: %w", errno)
++	}
++	if thread != 0 {
++		return fmt.Errorf("install the filter: thread %d could not take it", thread)
++	}
++	return nil
++}
++
++func fail(message string) {
++	fmt.Fprintln(os.Stderr, "confine: "+message)
++	os.Exit(125)
++}
+diff --git a/docs/research/platform/area-access-probes/data/folders-run1.txt b/docs/research/platform/area-access-probes/data/folders-run1.txt
+new file mode 100644
+index 000000000..dd5cd79c1
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/data/folders-run1.txt
+@@ -0,0 +1,49 @@
++== no domain
++none: read hub/wt-a/file: ok
++none: read hub/wt-b/file: ok
++none: read outside.txt: ok
++none: write hub/wt-a/new-none: ok
++none: write hub/wt-b/new-none: ok
++none: list hub: ok: wt-a wt-b
++== hub domain
++hub: read hub/wt-a/file: ok
++hub: read hub/wt-b/file: ok
++hub: read outside.txt: refused: cat: <work>/run1-folders/outside.txt: Permission denied
++hub: write hub/wt-a/new-hub: ok
++hub: write hub/wt-b/new-hub: ok
++hub: list hub: ok: wt-a wt-b
++== hub domain, then a nested domain on wt-a
++session-a: read hub/wt-a/file: ok
++session-a: read hub/wt-b/file: refused: cat: <work>/run1-folders/hub/wt-b/file: Permission denied
++session-a: read outside.txt: refused: cat: <work>/run1-folders/outside.txt: Permission denied
++session-a: write hub/wt-a/new-session-a: ok
++session-a: write hub/wt-b/new-session-a: refused: <work>/bin/folders.sh: 23: cannot create <work>/run1-folders/hub/wt-b/new-session-a: Permission denied
++session-a: list hub: refused: ls: cannot open directory '<work>/run1-folders/hub': Permission denied
++== hub domain, then a nested domain on wt-b
++session-b: read hub/wt-a/file: refused: cat: <work>/run1-folders/hub/wt-a/file: Permission denied
++session-b: read hub/wt-b/file: ok
++session-b: read outside.txt: refused: cat: <work>/run1-folders/outside.txt: Permission denied
++session-b: write hub/wt-a/new-session-b: refused: <work>/bin/folders.sh: 23: cannot create <work>/run1-folders/hub/wt-a/new-session-b: Permission denied
++session-b: write hub/wt-b/new-session-b: ok
++session-b: list hub: refused: ls: cannot open directory '<work>/run1-folders/hub': Permission denied
++== hub domain, nested on wt-a, then a third domain granting wt-b
++widen: read hub/wt-a/file: refused: cat: <work>/run1-folders/hub/wt-a/file: Permission denied
++widen: read hub/wt-b/file: refused: cat: <work>/run1-folders/hub/wt-b/file: Permission denied
++widen: read outside.txt: refused: cat: <work>/run1-folders/outside.txt: Permission denied
++widen: write hub/wt-a/new-widen: refused: <work>/bin/folders.sh: 23: cannot create <work>/run1-folders/hub/wt-a/new-widen: Permission denied
++widen: write hub/wt-b/new-widen: refused: <work>/bin/folders.sh: 23: cannot create <work>/run1-folders/hub/wt-b/new-widen: Permission denied
++widen: list hub: refused: ls: cannot open directory '<work>/run1-folders/hub': Permission denied
++== hub domain: the hub-wide shell after a child narrowed itself
++hub-after: read hub/wt-a/file: ok
++hub-after: read hub/wt-b/file: ok
++hub-after: read outside.txt: refused: cat: <work>/run1-folders/outside.txt: Permission denied
++hub-after: write hub/wt-a/new-hub-after: ok
++hub-after: write hub/wt-b/new-hub-after: ok
++hub-after: list hub: ok: wt-a wt-b
++== the nested domain's own child, started by a shell in it
++grandchild: read hub/wt-a/file: ok
++grandchild: read hub/wt-b/file: refused: cat: <work>/run1-folders/hub/wt-b/file: Permission denied
++grandchild: read outside.txt: refused: cat: <work>/run1-folders/outside.txt: Permission denied
++grandchild: write hub/wt-a/new-grandchild: ok
++grandchild: write hub/wt-b/new-grandchild: refused: <work>/bin/folders.sh: 23: cannot create <work>/run1-folders/hub/wt-b/new-grandchild: Permission denied
++grandchild: list hub: refused: ls: cannot open directory '<work>/run1-folders/hub': Permission denied
+diff --git a/docs/research/platform/area-access-probes/data/folders-run2.txt b/docs/research/platform/area-access-probes/data/folders-run2.txt
+new file mode 100644
+index 000000000..5bad3fbea
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/data/folders-run2.txt
+@@ -0,0 +1,49 @@
++== no domain
++none: read hub/wt-a/file: ok
++none: read hub/wt-b/file: ok
++none: read outside.txt: ok
++none: write hub/wt-a/new-none: ok
++none: write hub/wt-b/new-none: ok
++none: list hub: ok: wt-a wt-b
++== hub domain
++hub: read hub/wt-a/file: ok
++hub: read hub/wt-b/file: ok
++hub: read outside.txt: refused: cat: <work>/run2-folders/outside.txt: Permission denied
++hub: write hub/wt-a/new-hub: ok
++hub: write hub/wt-b/new-hub: ok
++hub: list hub: ok: wt-a wt-b
++== hub domain, then a nested domain on wt-a
++session-a: read hub/wt-a/file: ok
++session-a: read hub/wt-b/file: refused: cat: <work>/run2-folders/hub/wt-b/file: Permission denied
++session-a: read outside.txt: refused: cat: <work>/run2-folders/outside.txt: Permission denied
++session-a: write hub/wt-a/new-session-a: ok
++session-a: write hub/wt-b/new-session-a: refused: <work>/bin/folders.sh: 23: cannot create <work>/run2-folders/hub/wt-b/new-session-a: Permission denied
++session-a: list hub: refused: ls: cannot open directory '<work>/run2-folders/hub': Permission denied
++== hub domain, then a nested domain on wt-b
++session-b: read hub/wt-a/file: refused: cat: <work>/run2-folders/hub/wt-a/file: Permission denied
++session-b: read hub/wt-b/file: ok
++session-b: read outside.txt: refused: cat: <work>/run2-folders/outside.txt: Permission denied
++session-b: write hub/wt-a/new-session-b: refused: <work>/bin/folders.sh: 23: cannot create <work>/run2-folders/hub/wt-a/new-session-b: Permission denied
++session-b: write hub/wt-b/new-session-b: ok
++session-b: list hub: refused: ls: cannot open directory '<work>/run2-folders/hub': Permission denied
++== hub domain, nested on wt-a, then a third domain granting wt-b
++widen: read hub/wt-a/file: refused: cat: <work>/run2-folders/hub/wt-a/file: Permission denied
++widen: read hub/wt-b/file: refused: cat: <work>/run2-folders/hub/wt-b/file: Permission denied
++widen: read outside.txt: refused: cat: <work>/run2-folders/outside.txt: Permission denied
++widen: write hub/wt-a/new-widen: refused: <work>/bin/folders.sh: 23: cannot create <work>/run2-folders/hub/wt-a/new-widen: Permission denied
++widen: write hub/wt-b/new-widen: refused: <work>/bin/folders.sh: 23: cannot create <work>/run2-folders/hub/wt-b/new-widen: Permission denied
++widen: list hub: refused: ls: cannot open directory '<work>/run2-folders/hub': Permission denied
++== hub domain: the hub-wide shell after a child narrowed itself
++hub-after: read hub/wt-a/file: ok
++hub-after: read hub/wt-b/file: ok
++hub-after: read outside.txt: refused: cat: <work>/run2-folders/outside.txt: Permission denied
++hub-after: write hub/wt-a/new-hub-after: ok
++hub-after: write hub/wt-b/new-hub-after: ok
++hub-after: list hub: ok: wt-a wt-b
++== the nested domain's own child, started by a shell in it
++grandchild: read hub/wt-a/file: ok
++grandchild: read hub/wt-b/file: refused: cat: <work>/run2-folders/hub/wt-b/file: Permission denied
++grandchild: read outside.txt: refused: cat: <work>/run2-folders/outside.txt: Permission denied
++grandchild: write hub/wt-a/new-grandchild: ok
++grandchild: write hub/wt-b/new-grandchild: refused: <work>/bin/folders.sh: 23: cannot create <work>/run2-folders/hub/wt-b/new-grandchild: Permission denied
++grandchild: list hub: refused: ls: cannot open directory '<work>/run2-folders/hub': Permission denied
+diff --git a/docs/research/platform/area-access-probes/data/folders-run3.txt b/docs/research/platform/area-access-probes/data/folders-run3.txt
+new file mode 100644
+index 000000000..32bf93b0a
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/data/folders-run3.txt
+@@ -0,0 +1,49 @@
++== no domain
++none: read hub/wt-a/file: ok
++none: read hub/wt-b/file: ok
++none: read outside.txt: ok
++none: write hub/wt-a/new-none: ok
++none: write hub/wt-b/new-none: ok
++none: list hub: ok: wt-a wt-b
++== hub domain
++hub: read hub/wt-a/file: ok
++hub: read hub/wt-b/file: ok
++hub: read outside.txt: refused: cat: <work>/run3-folders/outside.txt: Permission denied
++hub: write hub/wt-a/new-hub: ok
++hub: write hub/wt-b/new-hub: ok
++hub: list hub: ok: wt-a wt-b
++== hub domain, then a nested domain on wt-a
++session-a: read hub/wt-a/file: ok
++session-a: read hub/wt-b/file: refused: cat: <work>/run3-folders/hub/wt-b/file: Permission denied
++session-a: read outside.txt: refused: cat: <work>/run3-folders/outside.txt: Permission denied
++session-a: write hub/wt-a/new-session-a: ok
++session-a: write hub/wt-b/new-session-a: refused: <work>/bin/folders.sh: 23: cannot create <work>/run3-folders/hub/wt-b/new-session-a: Permission denied
++session-a: list hub: refused: ls: cannot open directory '<work>/run3-folders/hub': Permission denied
++== hub domain, then a nested domain on wt-b
++session-b: read hub/wt-a/file: refused: cat: <work>/run3-folders/hub/wt-a/file: Permission denied
++session-b: read hub/wt-b/file: ok
++session-b: read outside.txt: refused: cat: <work>/run3-folders/outside.txt: Permission denied
++session-b: write hub/wt-a/new-session-b: refused: <work>/bin/folders.sh: 23: cannot create <work>/run3-folders/hub/wt-a/new-session-b: Permission denied
++session-b: write hub/wt-b/new-session-b: ok
++session-b: list hub: refused: ls: cannot open directory '<work>/run3-folders/hub': Permission denied
++== hub domain, nested on wt-a, then a third domain granting wt-b
++widen: read hub/wt-a/file: refused: cat: <work>/run3-folders/hub/wt-a/file: Permission denied
++widen: read hub/wt-b/file: refused: cat: <work>/run3-folders/hub/wt-b/file: Permission denied
++widen: read outside.txt: refused: cat: <work>/run3-folders/outside.txt: Permission denied
++widen: write hub/wt-a/new-widen: refused: <work>/bin/folders.sh: 23: cannot create <work>/run3-folders/hub/wt-a/new-widen: Permission denied
++widen: write hub/wt-b/new-widen: refused: <work>/bin/folders.sh: 23: cannot create <work>/run3-folders/hub/wt-b/new-widen: Permission denied
++widen: list hub: refused: ls: cannot open directory '<work>/run3-folders/hub': Permission denied
++== hub domain: the hub-wide shell after a child narrowed itself
++hub-after: read hub/wt-a/file: ok
++hub-after: read hub/wt-b/file: ok
++hub-after: read outside.txt: refused: cat: <work>/run3-folders/outside.txt: Permission denied
++hub-after: write hub/wt-a/new-hub-after: ok
++hub-after: write hub/wt-b/new-hub-after: ok
++hub-after: list hub: ok: wt-a wt-b
++== the nested domain's own child, started by a shell in it
++grandchild: read hub/wt-a/file: ok
++grandchild: read hub/wt-b/file: refused: cat: <work>/run3-folders/hub/wt-b/file: Permission denied
++grandchild: read outside.txt: refused: cat: <work>/run3-folders/outside.txt: Permission denied
++grandchild: write hub/wt-a/new-grandchild: ok
++grandchild: write hub/wt-b/new-grandchild: refused: <work>/bin/folders.sh: 23: cannot create <work>/run3-folders/hub/wt-b/new-grandchild: Permission denied
++grandchild: list hub: refused: ls: cannot open directory '<work>/run3-folders/hub': Permission denied
+diff --git a/docs/research/platform/area-access-probes/data/netprobe-run1.txt b/docs/research/platform/area-access-probes/data/netprobe-run1.txt
+new file mode 100644
+index 000000000..8bb6b80e2
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/data/netprobe-run1.txt
+@@ -0,0 +1,31 @@
++loopback ports: allowed 42615, other 44393; github.com is 140.82.121.4
++== no ruleset
++tcp    127.0.0.1:42615          connected
++tcp    127.0.0.1:44393          connected
++tcp    [::1]:42615              connected
++tcp    [::1]:44393              connected
++tcp    140.82.121.4:443         connected
++tcp    140.82.121.4:80          connected
++mptcp  127.0.0.1:44393          connected
++mptcp  140.82.121.4:80          connected
++udp    127.0.0.1:44393          sent
++== ruleset allowing loopback port 42615
++tcp    127.0.0.1:42615          connected
++tcp    127.0.0.1:44393          EACCES (dial tcp 127.0.0.1:44393: connect: permission denied)
++tcp    [::1]:42615              connected
++tcp    [::1]:44393              EACCES (dial tcp [::1]:44393: connect: permission denied)
++tcp    140.82.121.4:443         EACCES (dial tcp 140.82.121.4:443: connect: permission denied)
++tcp    140.82.121.4:80          EACCES (dial tcp 140.82.121.4:80: connect: permission denied)
++mptcp  127.0.0.1:44393          connected
++mptcp  140.82.121.4:80          connected
++udp    127.0.0.1:44393          sent
++== ruleset allowing port 443
++tcp    127.0.0.1:42615          EACCES (dial tcp 127.0.0.1:42615: connect: permission denied)
++tcp    127.0.0.1:44393          EACCES (dial tcp 127.0.0.1:44393: connect: permission denied)
++tcp    [::1]:42615              EACCES (dial tcp [::1]:42615: connect: permission denied)
++tcp    [::1]:44393              EACCES (dial tcp [::1]:44393: connect: permission denied)
++tcp    140.82.121.4:443         connected
++tcp    140.82.121.4:80          EACCES (dial tcp 140.82.121.4:80: connect: permission denied)
++mptcp  127.0.0.1:44393          connected
++mptcp  140.82.121.4:80          connected
++udp    127.0.0.1:44393          sent
+diff --git a/docs/research/platform/area-access-probes/data/netprobe-run2.txt b/docs/research/platform/area-access-probes/data/netprobe-run2.txt
+new file mode 100644
+index 000000000..21a45e4d2
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/data/netprobe-run2.txt
+@@ -0,0 +1,31 @@
++loopback ports: allowed 41587, other 43961; github.com is 140.82.121.4
++== no ruleset
++tcp    127.0.0.1:41587          connected
++tcp    127.0.0.1:43961          connected
++tcp    [::1]:41587              connected
++tcp    [::1]:43961              connected
++tcp    140.82.121.4:443         connected
++tcp    140.82.121.4:80          connected
++mptcp  127.0.0.1:43961          connected
++mptcp  140.82.121.4:80          connected
++udp    127.0.0.1:43961          sent
++== ruleset allowing loopback port 41587
++tcp    127.0.0.1:41587          connected
++tcp    127.0.0.1:43961          EACCES (dial tcp 127.0.0.1:43961: connect: permission denied)
++tcp    [::1]:41587              connected
++tcp    [::1]:43961              EACCES (dial tcp [::1]:43961: connect: permission denied)
++tcp    140.82.121.4:443         EACCES (dial tcp 140.82.121.4:443: connect: permission denied)
++tcp    140.82.121.4:80          EACCES (dial tcp 140.82.121.4:80: connect: permission denied)
++mptcp  127.0.0.1:43961          connected
++mptcp  140.82.121.4:80          connected
++udp    127.0.0.1:43961          sent
++== ruleset allowing port 443
++tcp    127.0.0.1:41587          EACCES (dial tcp 127.0.0.1:41587: connect: permission denied)
++tcp    127.0.0.1:43961          EACCES (dial tcp 127.0.0.1:43961: connect: permission denied)
++tcp    [::1]:41587              EACCES (dial tcp [::1]:41587: connect: permission denied)
++tcp    [::1]:43961              EACCES (dial tcp [::1]:43961: connect: permission denied)
++tcp    140.82.121.4:443         connected
++tcp    140.82.121.4:80          EACCES (dial tcp 140.82.121.4:80: connect: permission denied)
++mptcp  127.0.0.1:43961          connected
++mptcp  140.82.121.4:80          connected
++udp    127.0.0.1:43961          sent
+diff --git a/docs/research/platform/area-access-probes/data/netprobe-run3.txt b/docs/research/platform/area-access-probes/data/netprobe-run3.txt
+new file mode 100644
+index 000000000..6984a5396
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/data/netprobe-run3.txt
+@@ -0,0 +1,31 @@
++loopback ports: allowed 32847, other 44589; github.com is 140.82.121.3
++== no ruleset
++tcp    127.0.0.1:32847          connected
++tcp    127.0.0.1:44589          connected
++tcp    [::1]:32847              connected
++tcp    [::1]:44589              connected
++tcp    140.82.121.3:443         connected
++tcp    140.82.121.3:80          connected
++mptcp  127.0.0.1:44589          connected
++mptcp  140.82.121.3:80          connected
++udp    127.0.0.1:44589          sent
++== ruleset allowing loopback port 32847
++tcp    127.0.0.1:32847          connected
++tcp    127.0.0.1:44589          EACCES (dial tcp 127.0.0.1:44589: connect: permission denied)
++tcp    [::1]:32847              connected
++tcp    [::1]:44589              EACCES (dial tcp [::1]:44589: connect: permission denied)
++tcp    140.82.121.3:443         EACCES (dial tcp 140.82.121.3:443: connect: permission denied)
++tcp    140.82.121.3:80          EACCES (dial tcp 140.82.121.3:80: connect: permission denied)
++mptcp  127.0.0.1:44589          connected
++mptcp  140.82.121.3:80          connected
++udp    127.0.0.1:44589          sent
++== ruleset allowing port 443
++tcp    127.0.0.1:32847          EACCES (dial tcp 127.0.0.1:32847: connect: permission denied)
++tcp    127.0.0.1:44589          EACCES (dial tcp 127.0.0.1:44589: connect: permission denied)
++tcp    [::1]:32847              EACCES (dial tcp [::1]:32847: connect: permission denied)
++tcp    [::1]:44589              EACCES (dial tcp [::1]:44589: connect: permission denied)
++tcp    140.82.121.3:443         connected
++tcp    140.82.121.3:80          EACCES (dial tcp 140.82.121.3:80: connect: permission denied)
++mptcp  127.0.0.1:44589          connected
++mptcp  140.82.121.3:80          connected
++udp    127.0.0.1:44589          sent
+diff --git a/docs/research/platform/area-access-probes/data/proxyprobe-run1.txt b/docs/research/platform/area-access-probes/data/proxyprobe-run1.txt
+new file mode 100644
+index 000000000..0ae55f699
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/data/proxyprobe-run1.txt
+@@ -0,0 +1,62 @@
++proxy listens on 127.0.0.1:35455
++== section 1: no proxy, with no restriction and with -no-udp
++getent hosts             no restriction   exit 0         14ms  140.82.121.4    github.com
++getent hosts             -no-udp          exit 2          8ms  
++getent ahosts localhost  no restriction   exit 0          6ms  ::1             STREAM localhost | ::1             DGRAM   | ::1             RAW     | (3 more lines)
++getent ahosts localhost  -no-udp          exit 0          8ms  ::1             STREAM localhost | ::1             DGRAM   | ::1             RAW     | (3 more lines)
++dig udp                  no restriction   exit 0         19ms  140.82.121.4
++dig udp                  -no-udp          exit 9         22ms  ;; UDP setup with 127.0.0.53#53(127.0.0.53) for github.com failed: permission denied. | ;; no servers could be reached
++dig tcp                  no restriction   exit 0         23ms  140.82.121.4
++dig tcp                  -no-udp          exit 0         24ms  140.82.121.4
++ping                     no restriction   exit 0         20ms  PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data. | 64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.037 ms |  | (3 more lines)
++ping                     -no-udp          exit 2         10ms  ping: socktype: SOCK_DGRAM | ping: socket: Operation not permitted
++go resolver              no restriction   exit 0         12ms  go resolver github.com: 140.82.121.4
++go resolver              -no-udp          exit 1          6ms  go resolver github.com: lookup github.com on 127.0.0.53:53: dial udp 127.0.0.53:53: socket: operation not permitted
++curl                     no restriction   exit 0        487ms  200
++curl                     -no-udp          exit 6         26ms  curl: (6) Could not resolve host: github.com | 000
++git                      no restriction   exit 0        367ms  7f05d217867b2af52b0a28c6d1c91df97e1b5b39	HEAD
++git                      -no-udp          exit 128       35ms  fatal: unable to access 'https://github.com/golang/example/': Could not resolve host: github.com
++go                       no restriction   exit 0        334ms  
++go                       -no-udp          exit 1         20ms  go: rsc.io/quote@v1.5.2: Get "https://proxy.golang.org/rsc.io/quote/@v/v1.5.2.info": dial tcp: lookup proxy.golang.org on 127.0.0.53:53: dial udp 127.0.0.53:53: socket: operation not permitted
++== section 2: through the proxy
++curl                           -no-udp              exit 0        412ms  200
++    proxy saw github.com:443                           dial  27.1ms 
++git                            -no-udp              exit 0        439ms  7f05d217867b2af52b0a28c6d1c91df97e1b5b39	HEAD
++    proxy saw github.com:443                           dial  24.2ms 
++go                             -no-udp              exit 0        427ms  
++    proxy saw proxy.golang.org:443                     dial  62.8ms 
++    proxy saw sum.golang.org:443                       dial  19.4ms 
++    proxy saw sum.golang.org:443                       dial  19.5ms 
++    proxy saw sum.golang.org:443                       dial  19.6ms 
++    proxy saw sum.golang.org:443                       dial  19.8ms 
++curl                           -no-udp, port rule   exit 0        241ms  200
++    proxy saw github.com:443                           dial  26.5ms 
++git                            -no-udp, port rule   exit 0        484ms  7f05d217867b2af52b0a28c6d1c91df97e1b5b39	HEAD
++    proxy saw github.com:443                           dial  25.3ms 
++go                             -no-udp, port rule   exit 0        436ms  
++    proxy saw proxy.golang.org:443                     dial  21.9ms 
++    proxy saw sum.golang.org:443                       dial  39.5ms 
++    proxy saw sum.golang.org:443                       dial  39.6ms 
++    proxy saw sum.golang.org:443                       dial  39.6ms 
++    proxy saw sum.golang.org:443                       dial  39.8ms 
++curl, proxy named localhost    -no-udp, port rule   exit 0        494ms  200
++    proxy saw github.com:443                           dial 186.4ms 
++curl, no proxy                 -no-udp, port rule   exit 6         16ms  curl: (6) Could not resolve host: github.com | 000
++dig tcp, no proxy              -no-udp, port rule   exit 9         24ms  ;; Connection to 127.0.0.53#53(127.0.0.53) for github.com failed: permission denied. | ;; no servers could be reached
++== section 3: 20 timed runs of each program, direct and through the proxy under -no-udp and the port rule
++curl direct ms:  290 305 425 218 364 214 209 214 204 209 206 237 223 267 253 210 244 208 213 238
++curl proxied ms: 406 256 304 564 239 205 204 218 219 215 210 223 237 278 223 216 217 232 237 230
++curl connections per proxied run: [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1]
++curl median: direct 220.2ms, proxied 226.6ms, added 6.4ms over 1 connections, 6.4ms per connection; median upstream dial 26.3ms
++git direct ms:  523 535 551 565 432 497 634 433 510 532 513 649 524 462 457 535 548 513 537 428
++git proxied ms: 492 477 451 414 463 527 452 527 515 408 458 518 545 563 515 455 506 511 613 439
++git connections per proxied run: [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1]
++git median: direct 523.4ms, proxied 499.1ms, added -24.3ms over 1 connections, -24.3ms per connection; median upstream dial 52.1ms
++go direct ms:  581 552 390 508 450 389 500 372 485 489 546 596 499 369 531 329 448 561 355 437
++go proxied ms: 471 412 555 414 429 665 418 397 312 533 569 633 341 377 408 558 459 422 678 417
++go connections per proxied run: [5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5]
++go median: direct 487.1ms, proxied 425.4ms, added -61.7ms over 5 connections, -12.3ms per connection; median upstream dial 26.5ms
++== section 4: 20 loopback connections with one round trip each, direct and through the proxy
++loopback direct µs:  184 96 92 46 123 122 891 73 79 67 45 81 75 99 59 81 56 43 42 86
++loopback proxied µs: 746 255 122 414 147 1427 186 195 293 172 138 185 171 233 194 191 115 129 1672 189
++loopback median: direct 80µs, proxied 190µs, added 110µs per connection
+diff --git a/docs/research/platform/area-access-probes/data/proxyprobe-run2.txt b/docs/research/platform/area-access-probes/data/proxyprobe-run2.txt
+new file mode 100644
+index 000000000..716ed5ffb
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/data/proxyprobe-run2.txt
+@@ -0,0 +1,62 @@
++proxy listens on 127.0.0.1:44913
++== section 1: no proxy, with no restriction and with -no-udp
++getent hosts             no restriction   exit 0         10ms  140.82.121.4    github.com
++getent hosts             -no-udp          exit 2          4ms  
++getent ahosts localhost  no restriction   exit 0          5ms  ::1             STREAM localhost | ::1             DGRAM   | ::1             RAW     | (3 more lines)
++getent ahosts localhost  -no-udp          exit 0          4ms  ::1             STREAM localhost | ::1             DGRAM   | ::1             RAW     | (3 more lines)
++dig udp                  no restriction   exit 0         16ms  140.82.121.4
++dig udp                  -no-udp          exit 9         14ms  ;; UDP setup with 127.0.0.53#53(127.0.0.53) for github.com failed: permission denied. | ;; no servers could be reached
++dig tcp                  no restriction   exit 0         19ms  140.82.121.4
++dig tcp                  -no-udp          exit 0         17ms  140.82.121.4
++ping                     no restriction   exit 0          5ms  PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data. | 64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.039 ms |  | (3 more lines)
++ping                     -no-udp          exit 2          6ms  ping: socktype: SOCK_DGRAM | ping: socket: Operation not permitted
++go resolver              no restriction   exit 0         18ms  go resolver github.com: 140.82.121.4
++go resolver              -no-udp          exit 1          9ms  go resolver github.com: lookup github.com on 127.0.0.53:53: dial udp 127.0.0.53:53: socket: operation not permitted
++curl                     no restriction   exit 0        442ms  200
++curl                     -no-udp          exit 6         12ms  curl: (6) Could not resolve host: github.com | 000
++git                      no restriction   exit 0        501ms  7f05d217867b2af52b0a28c6d1c91df97e1b5b39	HEAD
++git                      -no-udp          exit 128       10ms  fatal: unable to access 'https://github.com/golang/example/': Could not resolve host: github.com
++go                       no restriction   exit 0        631ms  
++go                       -no-udp          exit 1          8ms  go: rsc.io/quote@v1.5.2: Get "https://proxy.golang.org/rsc.io/quote/@v/v1.5.2.info": dial tcp: lookup proxy.golang.org on 127.0.0.53:53: dial udp 127.0.0.53:53: socket: operation not permitted
++== section 2: through the proxy
++curl                           -no-udp              exit 0        371ms  200
++    proxy saw github.com:443                           dial  87.1ms 
++git                            -no-udp              exit 0        447ms  7f05d217867b2af52b0a28c6d1c91df97e1b5b39	HEAD
++    proxy saw github.com:443                           dial  25.3ms 
++go                             -no-udp              exit 0        332ms  
++    proxy saw proxy.golang.org:443                     dial  19.4ms 
++    proxy saw sum.golang.org:443                       dial  17.5ms 
++    proxy saw sum.golang.org:443                       dial  17.5ms 
++    proxy saw sum.golang.org:443                       dial  17.5ms 
++    proxy saw sum.golang.org:443                       dial  17.5ms 
++curl                           -no-udp, port rule   exit 0        280ms  200
++    proxy saw github.com:443                           dial  23.5ms 
++git                            -no-udp, port rule   exit 0        512ms  7f05d217867b2af52b0a28c6d1c91df97e1b5b39	HEAD
++    proxy saw github.com:443                           dial  85.4ms 
++go                             -no-udp, port rule   exit 0        433ms  
++    proxy saw proxy.golang.org:443                     dial  20.2ms 
++    proxy saw sum.golang.org:443                       dial  80.8ms 
++    proxy saw sum.golang.org:443                       dial  80.8ms 
++    proxy saw sum.golang.org:443                       dial  80.8ms 
++    proxy saw sum.golang.org:443                       dial  80.9ms 
++curl, proxy named localhost    -no-udp, port rule   exit 0        383ms  200
++    proxy saw github.com:443                           dial  23.8ms 
++curl, no proxy                 -no-udp, port rule   exit 6          8ms  curl: (6) Could not resolve host: github.com | 000
++dig tcp, no proxy              -no-udp, port rule   exit 9         10ms  ;; Connection to 127.0.0.53#53(127.0.0.53) for github.com failed: permission denied. | ;; no servers could be reached
++== section 3: 20 timed runs of each program, direct and through the proxy under -no-udp and the port rule
++curl direct ms:  601 291 227 287 294 232 243 358 379 594 213 212 202 199 216 193 221 206 232 219
++curl proxied ms: 286 288 668 371 194 224 331 312 340 298 216 219 209 226 208 207 217 209 209 230
++curl connections per proxied run: [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1]
++curl median: direct 229.4ms, proxied 225.1ms, added -4.3ms over 1 connections, -4.3ms per connection; median upstream dial 25.3ms
++git direct ms:  473 592 612 486 464 592 512 511 409 497 510 396 386 343 513 434 512 514 458 515
++git proxied ms: 625 526 413 480 513 635 819 513 389 454 621 513 535 475 389 512 510 511 565 509
++git connections per proxied run: [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1]
++git median: direct 503.4ms, proxied 512.3ms, added 9.0ms over 1 connections, 9.0ms per connection; median upstream dial 44.7ms
++go direct ms:  435 676 436 407 578 404 652 422 574 496 427 555 328 403 483 347 427 367 352 477
++go proxied ms: 679 441 417 482 530 573 376 353 408 439 443 447 560 474 560 303 518 584 426 480
++go connections per proxied run: [5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5]
++go median: direct 431.1ms, proxied 460.3ms, added 29.1ms over 5 connections, 5.8ms per connection; median upstream dial 19.9ms
++== section 4: 20 loopback connections with one round trip each, direct and through the proxy
++loopback direct µs:  133 78 61 75 54 53 43 44 51 55 45 46 36 76 62 41 41 48 39 50
++loopback proxied µs: 217 205 135 317 150 151 127 224 118 152 129 113 104 444 155 146 105 109 85 74
++loopback median: direct 51µs, proxied 141µs, added 89µs per connection
+diff --git a/docs/research/platform/area-access-probes/data/proxyprobe-run3.txt b/docs/research/platform/area-access-probes/data/proxyprobe-run3.txt
+new file mode 100644
+index 000000000..041f2e9a8
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/data/proxyprobe-run3.txt
+@@ -0,0 +1,62 @@
++proxy listens on 127.0.0.1:34081
++== section 1: no proxy, with no restriction and with -no-udp
++getent hosts             no restriction   exit 0         16ms  140.82.121.3    github.com
++getent hosts             -no-udp          exit 2         10ms  
++getent ahosts localhost  no restriction   exit 0         17ms  ::1             STREAM localhost | ::1             DGRAM   | ::1             RAW     | (3 more lines)
++getent ahosts localhost  -no-udp          exit 0         12ms  ::1             STREAM localhost | ::1             DGRAM   | ::1             RAW     | (3 more lines)
++dig udp                  no restriction   exit 0         24ms  140.82.121.3
++dig udp                  -no-udp          exit 9         36ms  ;; UDP setup with 127.0.0.53#53(127.0.0.53) for github.com failed: permission denied. | ;; no servers could be reached
++dig tcp                  no restriction   exit 0         29ms  140.82.121.3
++dig tcp                  -no-udp          exit 0         37ms  140.82.121.3
++ping                     no restriction   exit 0         13ms  PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data. | 64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.030 ms |  | (3 more lines)
++ping                     -no-udp          exit 2         12ms  ping: socktype: SOCK_DGRAM | ping: socket: Operation not permitted
++go resolver              no restriction   exit 0         22ms  go resolver github.com: 140.82.121.3
++go resolver              -no-udp          exit 1         16ms  go resolver github.com: lookup github.com on 127.0.0.53:53: dial udp 127.0.0.53:53: socket: operation not permitted
++curl                     no restriction   exit 0        246ms  200
++curl                     -no-udp          exit 6         15ms  curl: (6) Could not resolve host: github.com | 000
++git                      no restriction   exit 0        415ms  7f05d217867b2af52b0a28c6d1c91df97e1b5b39	HEAD
++git                      -no-udp          exit 128       20ms  fatal: unable to access 'https://github.com/golang/example/': Could not resolve host: github.com
++go                       no restriction   exit 0        412ms  
++go                       -no-udp          exit 1         13ms  go: rsc.io/quote@v1.5.2: Get "https://proxy.golang.org/rsc.io/quote/@v/v1.5.2.info": dial tcp: lookup proxy.golang.org on 127.0.0.53:53: dial udp 127.0.0.53:53: socket: operation not permitted
++== section 2: through the proxy
++curl                           -no-udp              exit 0        237ms  200
++    proxy saw github.com:443                           dial  24.6ms 
++git                            -no-udp              exit 0        448ms  7f05d217867b2af52b0a28c6d1c91df97e1b5b39	HEAD
++    proxy saw github.com:443                           dial  68.3ms 
++go                             -no-udp              exit 0        354ms  
++    proxy saw proxy.golang.org:443                     dial  19.2ms 
++    proxy saw sum.golang.org:443                       dial  17.4ms 
++    proxy saw sum.golang.org:443                       dial  17.8ms 
++    proxy saw sum.golang.org:443                       dial  18.3ms 
++    proxy saw sum.golang.org:443                       dial  18.3ms 
++curl                           -no-udp, port rule   exit 0        331ms  200
++    proxy saw github.com:443                           dial  22.7ms 
++git                            -no-udp, port rule   exit 0        509ms  7f05d217867b2af52b0a28c6d1c91df97e1b5b39	HEAD
++    proxy saw github.com:443                           dial  22.7ms 
++go                             -no-udp, port rule   exit 0        388ms  
++    proxy saw proxy.golang.org:443                     dial  20.9ms 
++    proxy saw sum.golang.org:443                       dial  21.7ms 
++    proxy saw sum.golang.org:443                       dial  21.7ms 
++    proxy saw sum.golang.org:443                       dial  22.0ms 
++    proxy saw sum.golang.org:443                       dial  24.1ms 
++curl, proxy named localhost    -no-udp, port rule   exit 0        432ms  200
++    proxy saw github.com:443                           dial  25.6ms 
++curl, no proxy                 -no-udp, port rule   exit 6         31ms  curl: (6) Could not resolve host: github.com | 000
++dig tcp, no proxy              -no-udp, port rule   exit 9         32ms  ;; Connection to 127.0.0.53#53(127.0.0.53) for github.com failed: permission denied. | ;; no servers could be reached
++== section 3: 20 timed runs of each program, direct and through the proxy under -no-udp and the port rule
++curl direct ms:  371 368 358 314 401 675 491 510 311 258 413 402 201 197 194 189 194 196 195 193
++curl proxied ms: 305 405 287 474 304 285 529 315 511 488 296 304 200 192 188 189 196 223 190 197
++curl connections per proxied run: [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1]
++curl median: direct 312.9ms, proxied 291.3ms, added -21.6ms over 1 connections, -21.6ms per connection; median upstream dial 27.0ms
++git direct ms:  427 535 472 477 409 511 396 510 460 524 570 452 418 498 406 439 479 387 475 467
++git proxied ms: 378 421 550 547 409 415 470 420 390 417 393 514 512 528 340 475 351 438 444 507
++git connections per proxied run: [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1]
++git median: direct 469.7ms, proxied 429.5ms, added -40.2ms over 1 connections, -40.2ms per connection; median upstream dial 24.4ms
++go direct ms:  359 422 369 364 309 316 298 398 418 309 324 432 489 475 405 362 292 288 309 303
++go proxied ms: 395 339 330 391 299 435 314 288 475 390 449 509 510 442 389 305 312 297 320 287
++go connections per proxied run: [5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5]
++go median: direct 360.4ms, proxied 363.8ms, added 3.4ms over 5 connections, 0.7ms per connection; median upstream dial 19.0ms
++== section 4: 20 loopback connections with one round trip each, direct and through the proxy
++loopback direct µs:  98 59 36 31 28 26 56 28 23 24 26 45 29 24 23 20 25 22 22 23
++loopback proxied µs: 217 105 88 83 67 69 66 60 54 96 72 78 74 73 61 60 116 67 59 61
++loopback median: direct 26µs, proxied 70µs, added 44µs per connection
+diff --git a/docs/research/platform/area-access-probes/folders.sh b/docs/research/platform/area-access-probes/folders.sh
+new file mode 100644
+index 000000000..e9e162d82
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/folders.sh
+@@ -0,0 +1,59 @@
++#!/bin/sh
++# folders.sh tries whether a process inside a hub-wide Landlock domain narrows itself to its own worktree.
++# It makes hub/wt-a and hub/wt-b under the work directory, each holding one file, and a file outside the hub.
++# Every case runs the check below under nested confine calls; each confine adds a domain on top of the one it runs in.
++# Run it through run.sh, which copies it beside the confine binary so that a restricted shell can read it:
++#
++#   sh folders.sh <confine binary> <work directory>
++#
++# It reads and writes only under the work directory.
++set -u
++
++if [ "${1:-}" = check ]; then
++	label=$2
++	dir=$3
++	for target in hub/wt-a/file hub/wt-b/file outside.txt; do
++		if out=$(cat "$dir/$target" 2>&1); then
++			echo "$label: read $target: ok"
++		else
++			echo "$label: read $target: refused: $out"
++		fi
++	done
++	for target in hub/wt-a hub/wt-b; do
++		if out=$( (echo written >"$dir/$target/new-$label") 2>&1); then
++			echo "$label: write $target/new-$label: ok"
++		else
++			echo "$label: write $target/new-$label: refused: $out"
++		fi
++	done
++	if out=$(ls "$dir/hub" 2>&1); then
++		echo "$label: list hub: ok: $(echo $out)"
++	else
++		echo "$label: list hub: refused: $out"
++	fi
++	exit 0
++fi
++
++confine=$1
++dir=$2
++self=$(dirname "$confine")/folders.sh
++hub="$dir/hub"
++mkdir -p "$hub/wt-a" "$hub/wt-b"
++echo a >"$hub/wt-a/file"
++echo b >"$hub/wt-b/file"
++echo outside >"$dir/outside.txt"
++
++echo "== no domain"
++sh "$self" check none "$dir"
++echo "== hub domain"
++"$confine" -allow-dir "$hub" -- sh "$self" check hub "$dir"
++echo "== hub domain, then a nested domain on wt-a"
++"$confine" -allow-dir "$hub" -- "$confine" -allow-dir "$hub/wt-a" -- sh "$self" check session-a "$dir"
++echo "== hub domain, then a nested domain on wt-b"
++"$confine" -allow-dir "$hub" -- "$confine" -allow-dir "$hub/wt-b" -- sh "$self" check session-b "$dir"
++echo "== hub domain, nested on wt-a, then a third domain granting wt-b"
++"$confine" -allow-dir "$hub" -- "$confine" -allow-dir "$hub/wt-a" -- "$confine" -allow-dir "$hub/wt-b" -- sh "$self" check widen "$dir"
++echo "== hub domain: the hub-wide shell after a child narrowed itself"
++"$confine" -allow-dir "$hub" -- sh -c '"$1" -allow-dir "$2/hub/wt-a" -- true && sh "$3" check hub-after "$2"' sh "$confine" "$dir" "$self"
++echo "== the nested domain's own child, started by a shell in it"
++"$confine" -allow-dir "$hub" -- "$confine" -allow-dir "$hub/wt-a" -- sh -c 'sh "$1" check grandchild "$2"' sh "$self" "$dir"
+diff --git a/docs/research/platform/area-access-probes/netprobe/main.go b/docs/research/platform/area-access-probes/netprobe/main.go
+new file mode 100644
+index 000000000..a2d359b23
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/netprobe/main.go
+@@ -0,0 +1,199 @@
++//go:build ignore
++
++// netprobe tries Landlock's TCP connect rule: which connects a process reaches when its ruleset allows one port.
++// The launcher, unrestricted, listens on two loopback ports on 127.0.0.1 and ::1 and resolves a remote host.
++// It then runs itself through confine three times: with no ruleset, allowing the first loopback port, and allowing 443.
++// Each time the child connects over TCP to both loopback ports and to ports 443 and 80 of the remote host.
++// It also connects over Multipath TCP to the second loopback port and the remote host's port 80.
++// Last, it sends a UDP datagram to the second loopback port.
++// It sends no byte over a TCP connection and closes each at once.
++// -resolve looks a name up with Go's own resolver and prints the answer, for the socket filter probe.
++// Run it through run.sh beside this directory.
++package main
++
++import (
++	"context"
++	"errors"
++	"flag"
++	"fmt"
++	"net"
++	"net/netip"
++	"os"
++	"os/exec"
++	"strings"
++	"time"
++
++	"golang.org/x/sys/unix"
++)
++
++// dialTimeout bounds each connect, so a dropped packet reads as a timeout and not as a hang.
++const dialTimeout = 5 * time.Second
++
++func main() {
++	confine := flag.String("confine", "", "the confine binary")
++	remote := flag.String("remote", "github.com", "the remote host whose ports 443 and 80 the child connects to")
++	connect := flag.Bool("connect", false, "child mode: try each connect its arguments name")
++	resolve := flag.String("resolve", "", "look this name up with Go's own resolver and exit")
++	flag.Parse()
++	switch {
++	case *resolve != "":
++		runResolve(*resolve)
++	case *connect:
++		runConnects(flag.Args())
++	default:
++		runLauncher(*confine, *remote)
++	}
++}
++
++func runLauncher(confine, remote string) {
++	allowed, other := listenPair()
++	addresses, err := net.DefaultResolver.LookupNetIP(context.Background(), "ip4", remote)
++	if err != nil || len(addresses) == 0 {
++		fmt.Printf("resolve %s: %v\n", remote, err)
++		os.Exit(1)
++	}
++	remoteIP := addresses[0].String()
++	fmt.Printf("loopback ports: allowed %d, other %d; %s is %s\n", allowed, other, remote, remoteIP)
++	specs := []string{
++		fmt.Sprintf("tcp:127.0.0.1:%d", allowed),
++		fmt.Sprintf("tcp:127.0.0.1:%d", other),
++		fmt.Sprintf("tcp:[::1]:%d", allowed),
++		fmt.Sprintf("tcp:[::1]:%d", other),
++		"tcp:" + net.JoinHostPort(remoteIP, "443"),
++		"tcp:" + net.JoinHostPort(remoteIP, "80"),
++		fmt.Sprintf("mptcp:127.0.0.1:%d", other),
++		"mptcp:" + net.JoinHostPort(remoteIP, "80"),
++		fmt.Sprintf("udp:127.0.0.1:%d", other),
++	}
++	self, err := os.Executable()
++	if err != nil {
++		panic(err)
++	}
++	passes := []struct {
++		name  string
++		flags []string
++	}{
++		{"no ruleset", nil},
++		{fmt.Sprintf("ruleset allowing loopback port %d", allowed), []string{"-tcp-port", fmt.Sprint(allowed)}},
++		{"ruleset allowing port 443", []string{"-tcp-port", "443"}},
++	}
++	for _, pass := range passes {
++		fmt.Printf("== %s\n", pass.name)
++		args := append(append(append([]string{}, pass.flags...), "--", self, "-connect"), specs...)
++		command := exec.Command(confine, args...)
++		command.Stdout = os.Stdout
++		command.Stderr = os.Stdout
++		if err := command.Run(); err != nil {
++			fmt.Printf("child: %v\n", err)
++		}
++	}
++}
++
++// listenPair listens on two free ports, each on both 127.0.0.1 and ::1, and answers the two port numbers.
++// It accepts and closes every connection.
++func listenPair() (int, int) {
++	var ports []int
++	for len(ports) < 2 {
++		first, err := net.Listen("tcp4", "127.0.0.1:0")
++		if err != nil {
++			panic(err)
++		}
++		port := first.Addr().(*net.TCPAddr).Port
++		second, err := net.Listen("tcp6", fmt.Sprintf("[::1]:%d", port))
++		if err != nil {
++			first.Close()
++			continue
++		}
++		for _, listener := range []net.Listener{first, second} {
++			go acceptAndClose(listener)
++		}
++		ports = append(ports, port)
++	}
++	return ports[0], ports[1]
++}
++
++func acceptAndClose(listener net.Listener) {
++	for {
++		connection, err := listener.Accept()
++		if err != nil {
++			return
++		}
++		connection.Close()
++	}
++}
++
++func runConnects(specs []string) {
++	for _, spec := range specs {
++		kind, address, _ := strings.Cut(spec, ":")
++		var err error
++		switch kind {
++		case "tcp":
++			var connection net.Conn
++			connection, err = net.DialTimeout("tcp", address, dialTimeout)
++			if err == nil {
++				connection.Close()
++			}
++		case "mptcp":
++			err = connectMultipath(address)
++		case "udp":
++			err = sendDatagram(address)
++		}
++		outcome := describe(err)
++		if kind == "udp" && err == nil {
++			outcome = "sent"
++		}
++		fmt.Printf("%-6s %-24s %s\n", kind, address, outcome)
++	}
++}
++
++// connectMultipath connects through a socket made with IPPROTO_MPTCP, which net.Dialer would quietly replace with TCP.
++func connectMultipath(address string) error {
++	addrPort, err := netip.ParseAddrPort(address)
++	if err != nil {
++		return err
++	}
++	fd, err := unix.Socket(unix.AF_INET, unix.SOCK_STREAM|unix.SOCK_CLOEXEC, unix.IPPROTO_MPTCP)
++	if err != nil {
++		return fmt.Errorf("socket: %w", err)
++	}
++	defer unix.Close(fd)
++	timeout := unix.NsecToTimeval(dialTimeout.Nanoseconds())
++	if err := unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &timeout); err != nil {
++		return err
++	}
++	return unix.Connect(fd, &unix.SockaddrInet4{Port: int(addrPort.Port()), Addr: addrPort.Addr().As4()})
++}
++
++func sendDatagram(address string) error {
++	connection, err := net.Dial("udp", address)
++	if err != nil {
++		return err
++	}
++	defer connection.Close()
++	_, err = connection.Write([]byte("probe"))
++	return err
++}
++
++func runResolve(name string) {
++	resolver := &net.Resolver{PreferGo: true}
++	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++	defer cancel()
++	addresses, err := resolver.LookupHost(ctx, name)
++	if err != nil {
++		fmt.Printf("go resolver %s: %v\n", name, err)
++		os.Exit(1)
++	}
++	fmt.Printf("go resolver %s: %s\n", name, strings.Join(addresses, " "))
++}
++
++// describe answers "connected" for a nil error, and otherwise the errno name where one is wrapped, then the error.
++func describe(err error) string {
++	if err == nil {
++		return "connected"
++	}
++	var errno unix.Errno
++	if errors.As(err, &errno) {
++		return fmt.Sprintf("%s (%v)", unix.ErrnoName(errno), err)
++	}
++	return err.Error()
++}
+diff --git a/docs/research/platform/area-access-probes/proxyprobe/main.go b/docs/research/platform/area-access-probes/proxyprobe/main.go
+new file mode 100644
+index 000000000..df3951b10
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/proxyprobe/main.go
+@@ -0,0 +1,468 @@
++//go:build ignore
++
++// proxyprobe tries the socket filter and a logging HTTP CONNECT proxy together with Landlock's TCP port rule.
++// It runs a minimal CONNECT proxy on a loopback port in its own process, outside every ruleset.
++// The proxy logs the host, port and upstream dial time of each connection.
++// Section 1 runs network commands with no proxy, through confine with no restriction and with -no-udp.
++// It shows what the socket filter breaks.
++// Section 2 runs curl, git over HTTPS and go mod download with the proxy in their environment.
++// It runs them under -no-udp alone and under -no-udp with -tcp-port allowing only the proxy's port.
++// It lists the hosts the proxy saw.
++// Section 3 times each of the three programs -count times direct and -count times through the proxy.
++// The proxied runs take both restrictions; the two kinds alternate, and it prints every sample and the medians.
++// Section 4 times -count loopback connections to an echo server, direct and through the proxy.
++// Run it through run.sh beside this directory, in an empty working directory.
++// go mod download keeps its module cache there.
++package main
++
++import (
++	"bufio"
++	"context"
++	"flag"
++	"fmt"
++	"io"
++	"net"
++	"net/http"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strings"
++	"sync"
++	"time"
++)
++
++// commandTimeout bounds each command, so a resolver that waits out its retries does not stall the probe.
++const commandTimeout = 60 * time.Second
++
++// upstreamDialTimeout bounds the proxy's connect to the host a client names.
++const upstreamDialTimeout = 10 * time.Second
++
++// outputLines is how many lines of a command's output the probe prints.
++const outputLines = 3
++
++// The remote targets every program reaches.
++const (
++	curlURL   = "https://github.com/"
++	gitURL    = "https://github.com/golang/example"
++	goModule  = "rsc.io/quote@v1.5.2"
++	digTarget = "github.com"
++)
++
++// connection is one CONNECT the proxy served.
++type connection struct {
++	tag  string
++	host string
++	dial time.Duration
++	err  error
++}
++
++// proxy is a minimal HTTP CONNECT proxy that logs each connection under the tag current when it arrived.
++type proxy struct {
++	mu          sync.Mutex
++	tag         string
++	connections []connection
++}
++
++func (p *proxy) setTag(tag string) {
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	p.tag = tag
++}
++
++// served answers the connections logged under tag.
++func (p *proxy) served(tag string) []connection {
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	var matching []connection
++	for _, c := range p.connections {
++		if c.tag == tag {
++			matching = append(matching, c)
++		}
++	}
++	return matching
++}
++
++func (p *proxy) serve(listener net.Listener) {
++	for {
++		client, err := listener.Accept()
++		if err != nil {
++			return
++		}
++		go p.handle(client)
++	}
++}
++
++func (p *proxy) handle(client net.Conn) {
++	defer client.Close()
++	reader := bufio.NewReader(client)
++	request, err := http.ReadRequest(reader)
++	if err != nil {
++		return
++	}
++	p.mu.Lock()
++	tag := p.tag
++	p.mu.Unlock()
++	if request.Method != http.MethodConnect {
++		p.record(connection{tag: tag, host: request.Host, err: fmt.Errorf("refused %s, not CONNECT", request.Method)})
++		io.WriteString(client, "HTTP/1.1 405 Method Not Allowed\r\nContent-Length: 0\r\n\r\n")
++		return
++	}
++	start := time.Now()
++	upstream, err := net.DialTimeout("tcp", request.Host, upstreamDialTimeout)
++	p.record(connection{tag: tag, host: request.Host, dial: time.Since(start), err: err})
++	if err != nil {
++		io.WriteString(client, "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n")
++		return
++	}
++	defer upstream.Close()
++	io.WriteString(client, "HTTP/1.1 200 Connection established\r\n\r\n")
++	done := make(chan struct{})
++	go func() {
++		io.Copy(upstream, reader)
++		upstream.(*net.TCPConn).CloseWrite()
++		close(done)
++	}()
++	io.Copy(client, upstream)
++	<-done
++}
++
++func (p *proxy) record(c connection) {
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	p.connections = append(p.connections, c)
++}
++
++// prober runs commands through confine and keeps the proxy whose log it reads.
++type prober struct {
++	confine  string
++	netprobe string
++	proxy    *proxy
++	proxyURL string
++	port     int
++	workDir  string
++	// runs counts the commands run so far, and lastTag is the proxy tag of the latest one.
++	runs    int
++	lastTag string
++}
++
++// program is one command the probe runs; resetsCache has the run clear the module cache first.
++type program struct {
++	name        string
++	argv        []string
++	resetsCache bool
++}
++
++// restriction is one set of confine flags and whether the command gets the proxy in its environment.
++type restriction struct {
++	name    string
++	flags   []string
++	proxied bool
++	// proxyHost names the proxy in the environment in place of 127.0.0.1 when set.
++	proxyHost string
++}
++
++// outcome is what one command run gave.
++type outcome struct {
++	elapsed time.Duration
++	exit    string
++	output  string
++}
++
++func main() {
++	confine := flag.String("confine", "", "the confine binary")
++	netprobe := flag.String("netprobe", "", "the netprobe binary, for its -resolve mode")
++	count := flag.Int("count", 20, "the timed runs of each program, direct and through the proxy each")
++	flag.Parse()
++	workDir, err := os.Getwd()
++	if err != nil {
++		panic(err)
++	}
++	listener, err := net.Listen("tcp4", "127.0.0.1:0")
++	if err != nil {
++		panic(err)
++	}
++	p := &proxy{}
++	go p.serve(listener)
++	port := listener.Addr().(*net.TCPAddr).Port
++	pr := &prober{
++		confine:  *confine,
++		netprobe: *netprobe,
++		proxy:    p,
++		proxyURL: fmt.Sprintf("http://127.0.0.1:%d", port),
++		port:     port,
++		workDir:  workDir,
++	}
++	fmt.Printf("proxy listens on 127.0.0.1:%d\n", port)
++	pr.filterBreakage()
++	pr.throughProxy()
++	pr.timing(*count)
++	pr.loopbackTiming(*count)
++}
++
++// loopbackTiming times one connect and one 1-byte round trip to a loopback echo server, direct and through the proxy,
++// so the proxy's own cost per connection shows without the network's spread.
++func (pr *prober) loopbackTiming(count int) {
++	fmt.Printf("== section 4: %d loopback connections with one round trip each, direct and through the proxy\n", count)
++	echo, err := net.Listen("tcp4", "127.0.0.1:0")
++	if err != nil {
++		panic(err)
++	}
++	defer echo.Close()
++	go func() {
++		for {
++			c, err := echo.Accept()
++			if err != nil {
++				return
++			}
++			go func() {
++				defer c.Close()
++				io.Copy(c, c)
++			}()
++		}
++	}()
++	target := echo.Addr().String()
++	pr.proxy.setTag("loopback")
++	var direct, proxied []time.Duration
++	for range count {
++		direct = append(direct, roundTrip(target, ""))
++		proxied = append(proxied, roundTrip(fmt.Sprintf("127.0.0.1:%d", pr.port), target))
++	}
++	fmt.Printf("loopback direct µs:  %s\n", formatMicroseconds(direct))
++	fmt.Printf("loopback proxied µs: %s\n", formatMicroseconds(proxied))
++	fmt.Printf("loopback median: direct %dµs, proxied %dµs, added %dµs per connection\n",
++		median(direct).Microseconds(), median(proxied).Microseconds(), (median(proxied) - median(direct)).Microseconds())
++}
++
++// roundTrip connects to address, sends CONNECT for target when target is set, then sends one byte and reads it back.
++// It answers the time from the dial to the echoed byte.
++func roundTrip(address, target string) time.Duration {
++	start := time.Now()
++	c, err := net.Dial("tcp", address)
++	if err != nil {
++		panic(err)
++	}
++	defer c.Close()
++	reader := bufio.NewReader(c)
++	if target != "" {
++		fmt.Fprintf(c, "CONNECT %s HTTP/1.1\r\nHost: %s\r\n\r\n", target, target)
++		response, err := http.ReadResponse(reader, &http.Request{Method: http.MethodConnect})
++		if err != nil || response.StatusCode != http.StatusOK {
++			panic(fmt.Sprintf("CONNECT %s: %v", target, err))
++		}
++	}
++	if _, err := c.Write([]byte{1}); err != nil {
++		panic(err)
++	}
++	if _, err := reader.ReadByte(); err != nil {
++		panic(err)
++	}
++	return time.Since(start)
++}
++
++func formatMicroseconds(samples []time.Duration) string {
++	var parts []string
++	for _, s := range samples {
++		parts = append(parts, fmt.Sprint(s.Microseconds()))
++	}
++	return strings.Join(parts, " ")
++}
++
++func (pr *prober) curl() program {
++	return program{name: "curl", argv: []string{"curl", "-sS", "-o", "/dev/null", "-m", "30", "-w", "%{http_code}\n", curlURL}}
++}
++
++func (pr *prober) git() program {
++	return program{name: "git", argv: []string{"git", "ls-remote", gitURL, "HEAD"}}
++}
++
++func (pr *prober) goDownload() program {
++	return program{name: "go", argv: []string{"go", "mod", "download", goModule}, resetsCache: true}
++}
++
++func (pr *prober) portRule() []string {
++	return []string{"-no-udp", "-tcp-port", fmt.Sprint(pr.port)}
++}
++
++func (pr *prober) filterBreakage() {
++	fmt.Println("== section 1: no proxy, with no restriction and with -no-udp")
++	programs := []program{
++		{name: "getent hosts", argv: []string{"getent", "hosts", digTarget}},
++		{name: "getent ahosts localhost", argv: []string{"getent", "ahosts", "localhost"}},
++		{name: "dig udp", argv: []string{"dig", "+time=2", "+tries=1", "+short", digTarget}},
++		{name: "dig tcp", argv: []string{"dig", "+tcp", "+time=2", "+tries=1", "+short", digTarget}},
++		{name: "ping", argv: []string{"ping", "-c", "1", "-W", "2", "127.0.0.1"}},
++		{name: "go resolver", argv: []string{pr.netprobe, "-resolve", digTarget}},
++		pr.curl(),
++		pr.git(),
++		pr.goDownload(),
++	}
++	restrictions := []restriction{{name: "no restriction"}, {name: "-no-udp", flags: []string{"-no-udp"}}}
++	for _, prog := range programs {
++		for _, r := range restrictions {
++			result := pr.run(prog, r)
++			fmt.Printf("%-24s %-16s %-10s %6.0fms  %s\n", prog.name, r.name, result.exit, milliseconds(result.elapsed), result.output)
++		}
++	}
++}
++
++func (pr *prober) throughProxy() {
++	fmt.Println("== section 2: through the proxy")
++	restrictions := []restriction{
++		{name: "-no-udp", flags: []string{"-no-udp"}, proxied: true},
++		{name: "-no-udp, port rule", flags: pr.portRule(), proxied: true},
++	}
++	programs := []program{pr.curl(), pr.git(), pr.goDownload()}
++	for _, r := range restrictions {
++		for _, prog := range programs {
++			pr.runAndListHosts(prog, r)
++		}
++	}
++	named := pr.curl()
++	named.name = "curl, proxy named localhost"
++	pr.runAndListHosts(named, restriction{name: "-no-udp, port rule", flags: pr.portRule(), proxied: true, proxyHost: "localhost"})
++	for _, prog := range []program{pr.curl(), {name: "dig tcp", argv: []string{"dig", "+tcp", "+time=2", "+tries=1", "+short", digTarget}}} {
++		prog.name += ", no proxy"
++		pr.runAndListHosts(prog, restriction{name: "-no-udp, port rule", flags: pr.portRule()})
++	}
++}
++
++func (pr *prober) runAndListHosts(prog program, r restriction) {
++	result := pr.run(prog, r)
++	fmt.Printf("%-30s %-20s %-10s %6.0fms  %s\n", prog.name, r.name, result.exit, milliseconds(result.elapsed), result.output)
++	for _, c := range pr.proxy.served(pr.lastTag) {
++		fmt.Printf("    proxy saw %-40s dial %5.1fms %s\n", c.host, milliseconds(c.dial), errorText(c.err))
++	}
++}
++
++func (pr *prober) timing(count int) {
++	fmt.Printf("== section 3: %d timed runs of each program, direct and through the proxy under -no-udp and the port rule\n", count)
++	direct := restriction{name: "direct"}
++	proxied := restriction{name: "proxied", flags: pr.portRule(), proxied: true}
++	for _, prog := range []program{pr.curl(), pr.git(), pr.goDownload()} {
++		var directTimes, proxiedTimes, dials []time.Duration
++		var connectionCounts []int
++		for range count {
++			d := pr.run(prog, direct)
++			directTimes = append(directTimes, d.elapsed)
++			x := pr.run(prog, proxied)
++			proxiedTimes = append(proxiedTimes, x.elapsed)
++			served := pr.proxy.served(pr.lastTag)
++			connectionCounts = append(connectionCounts, len(served))
++			for _, c := range served {
++				dials = append(dials, c.dial)
++			}
++			if d.exit != "exit 0" || x.exit != "exit 0" {
++				fmt.Printf("%s: direct %s, proxied %s: %s\n", prog.name, d.exit, x.exit, x.output)
++			}
++		}
++		connections := medianInt(connectionCounts)
++		added := median(proxiedTimes) - median(directTimes)
++		fmt.Printf("%s direct ms:  %s\n", prog.name, formatSamples(directTimes))
++		fmt.Printf("%s proxied ms: %s\n", prog.name, formatSamples(proxiedTimes))
++		fmt.Printf("%s connections per proxied run: %v\n", prog.name, connectionCounts)
++		fmt.Printf("%s median: direct %.1fms, proxied %.1fms, added %.1fms over %d connections, %.1fms per connection; median upstream dial %.1fms\n",
++			prog.name, milliseconds(median(directTimes)), milliseconds(median(proxiedTimes)), milliseconds(added), connections,
++			milliseconds(added)/float64(max(connections, 1)), milliseconds(median(dials)))
++	}
++}
++
++func (pr *prober) run(prog program, r restriction) outcome {
++	pr.runs++
++	pr.lastTag = fmt.Sprintf("run-%d", pr.runs)
++	pr.proxy.setTag(pr.lastTag)
++	if prog.resetsCache {
++		os.RemoveAll(filepath.Join(pr.workDir, "modcache"))
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), commandTimeout)
++	defer cancel()
++	args := append(append(append([]string{}, r.flags...), "--"), prog.argv...)
++	command := exec.CommandContext(ctx, pr.confine, args...)
++	command.Env = pr.environment(r)
++	start := time.Now()
++	output, err := command.CombinedOutput()
++	elapsed := time.Since(start)
++	exit := "exit 0"
++	if err != nil {
++		exit = err.Error()
++		if exitErr, ok := err.(*exec.ExitError); ok {
++			exit = fmt.Sprintf("exit %d", exitErr.ExitCode())
++		}
++	}
++	return outcome{elapsed: elapsed, exit: exit, output: firstLines(string(output))}
++}
++
++// environment answers this process's environment with every proxy variable removed.
++// It adds a module cache under the working directory, and the proxy's URL when r is proxied.
++func (pr *prober) environment(r restriction) []string {
++	var env []string
++	for _, entry := range os.Environ() {
++		name, _, _ := strings.Cut(entry, "=")
++		if strings.HasSuffix(strings.ToLower(name), "_proxy") {
++			continue
++		}
++		env = append(env, entry)
++	}
++	env = append(env,
++		"GOMODCACHE="+filepath.Join(pr.workDir, "modcache"),
++		"GOFLAGS=-modcacherw",
++		"GOTOOLCHAIN=local",
++		"GIT_TERMINAL_PROMPT=0",
++	)
++	if r.proxied {
++		proxyURL := pr.proxyURL
++		if r.proxyHost != "" {
++			proxyURL = fmt.Sprintf("http://%s:%d", r.proxyHost, pr.port)
++		}
++		for _, name := range []string{"https_proxy", "HTTPS_PROXY", "http_proxy", "HTTP_PROXY"} {
++			env = append(env, name+"="+proxyURL)
++		}
++	}
++	return env
++}
++
++func firstLines(output string) string {
++	lines := strings.Split(strings.TrimSpace(output), "\n")
++	if len(lines) > outputLines {
++		lines = append(lines[:outputLines], fmt.Sprintf("(%d more lines)", len(lines)-outputLines))
++	}
++	return strings.Join(lines, " | ")
++}
++
++func median(samples []time.Duration) time.Duration {
++	if len(samples) == 0 {
++		return 0
++	}
++	sorted := slices.Clone(samples)
++	slices.Sort(sorted)
++	middle := len(sorted) / 2
++	if len(sorted)%2 == 1 {
++		return sorted[middle]
++	}
++	return (sorted[middle-1] + sorted[middle]) / 2
++}
++
++func medianInt(samples []int) int {
++	sorted := slices.Clone(samples)
++	slices.Sort(sorted)
++	return sorted[len(sorted)/2]
++}
++
++func formatSamples(samples []time.Duration) string {
++	var parts []string
++	for _, s := range samples {
++		parts = append(parts, fmt.Sprintf("%.0f", milliseconds(s)))
++	}
++	return strings.Join(parts, " ")
++}
++
++func milliseconds(d time.Duration) float64 {
++	return float64(d.Microseconds()) / 1000
++}
++
++func errorText(err error) string {
++	if err == nil {
++		return ""
++	}
++	return err.Error()
++}
+diff --git a/docs/research/platform/area-access-probes/run.sh b/docs/research/platform/area-access-probes/run.sh
+new file mode 100644
+index 000000000..71dc488a2
+--- /dev/null
++++ b/docs/research/platform/area-access-probes/run.sh
+@@ -0,0 +1,56 @@
++#!/bin/sh
++# run.sh builds the area access probes and runs each of them three times, each run in its own empty directory.
++# Give it a work directory outside every hub's area and outside the tracked tree; it builds the binaries into <work>/bin:
++#
++#   sh docs/research/platform/area-access-probes/run.sh <work directory>
++#
++# It builds from the repository it lies in and writes each run's output to data/<probe>-run<n>.txt beside it.
++# No probe restricts this shell or any process but the ones it starts.
++# netprobe and proxyprobe connect to github.com, proxy.golang.org and sum.golang.org;
++# proxyprobe sends each of its timed programs 20 times direct and 20 times through its proxy.
++set -eu
++
++if [ $# -ne 1 ]; then
++	echo "usage: run.sh <work directory>" >&2
++	exit 2
++fi
++here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
++root=$(git -C "$here" rev-parse --show-toplevel)
++mkdir -p "$1"
++work=$(CDPATH= cd -- "$1" && pwd -P)
++data="$here/data"
++bin="$work/bin"
++mkdir -p "$data" "$bin"
++
++for probe in confine netprobe proxyprobe; do
++	(cd "$root" && CGO_ENABLED=0 go build -o "$bin/$probe" "$here/$probe/main.go")
++done
++cp "$here/folders.sh" "$bin/folders.sh"
++
++status=0
++for run in 1 2 3; do
++	for probe in netprobe proxyprobe folders; do
++		dir="$work/run$run-$probe"
++		rm -rf "$dir"
++		mkdir -p "$dir"
++		out="$data/$probe-run$run.txt"
++		case $probe in
++		netprobe) set -- "$bin/netprobe" -confine "$bin/confine" ;;
++		proxyprobe) set -- "$bin/proxyprobe" -confine "$bin/confine" -netprobe "$bin/netprobe" ;;
++		folders) set -- sh "$bin/folders.sh" "$bin/confine" "$dir" ;;
++		esac
++		echo "== $probe, run $run, in $dir"
++		# The work directory's path is written as <work>, so the data holds no path of the machine it ran on.
++		code=0
++		(cd "$dir" && timeout 3600 "$@") >"$out.raw" 2>&1 || code=$?
++		sed "s|$work|<work>|g" "$out.raw" >"$out"
++		rm -f "$out.raw"
++		if [ "$code" -eq 0 ]; then
++			echo "   $(tail -n 1 "$out")"
++		else
++			echo "   exit $code: $(tail -n 1 "$out")"
++			status=1
++		fi
++	done
++done
++exit $status
