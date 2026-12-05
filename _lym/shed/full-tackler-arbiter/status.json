@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -166,6 +166,52 @@
       "output": "",
       "at": "2026-12-05T13:47:06Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/full-tackler-arbiter/_lym/landing/summary.md",
+      "at": "2026-12-05T13:48:13Z",
+      "started_at": "2026-12-05T13:47:06Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T13:47:31.909637749Z",
+          "end": "2026-12-05T13:47:31.90968138Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T13:48:12.230705472Z",
+          "end": "2026-12-05T13:48:12.230754183Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-05T13:47:32.156699575Z",
+          "end": "2026-12-05T13:47:32.156795194Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-05T13:47:32.185053894Z",
+          "end": "2026-12-05T13:47:58.597241705Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-05T13:47:58.970770896Z",
+          "end": "2026-12-05T13:48:12.008174294Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-05T13:48:12.403448514Z",
+          "end": "2026-12-05T13:48:12.40346806Z"
+        }
+      ]
     }
   ],
   "product": {
