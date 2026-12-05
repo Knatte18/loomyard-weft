@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:29:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:30:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## pytest-counter
-
-- 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
-- 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
-- 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## gate-target-list-read-cost
 
+- 12-05 13:30 settle by tackler: driver spawn at blocked of Finalize: tackler spawned, to attempt-1
 - 12-05 13:28 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 13:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 13:28 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 settled: main's 3229d5a47 already carries the same account-dir-trials allowlist entries in both guard tests, so the split F1 offers has happened and keeping 677b97b22 on this branch lands nothing beyond main; removing it would turn the branch's guard tests red, since its base 07a2b723b lacks the entries. F2 and F3 are fixed in 27dd384e8; no BLOCKING finding, live gate green.
@@ -22,6 +16,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: profile none → light, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
 - 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: depends_on, handle E2 → T2, kind note → task, status none → draft, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
 - 12-05 11:34 board-write by ly:orch: created E2 gate-target-list-read-cost (note), because board tidy report item 2
+
+## pytest-counter
+
+- 12-05 13:28 settle by ly:orch: hold: operator 2026-12-05 stopped the python project until the language-as-config design lands; this run had already started when its task went back to draft, because operator stopped P1 python work until language-as-config lands
+- 12-05 13:13 board-write by ly:orch: changed T15 pytest-counter: status running · Plan-Write → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
+- 12-05 13:11 run-start by ly:DOBBY: started the run's first pass
+- 12-05 12:33 board-write by ly:orch: changed T15 pytest-counter: profile light → lean, recipe darn → jacquard, because Operator 2026-12-05: trial lean jacquard on a serial darn chain, expecting faster wall time through plan-ahead; python chain's unstarted code tasks switch from darn to jacquard lean.
 
 ## full-arbiter-rulings
 
