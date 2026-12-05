@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:14:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:18:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## areacli-testarea-landing-flake
+
+- 12-05 16:18 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:13 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
+- 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
+- 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: profile none → light, because role-triage full: a single-note task takes profile light
+- 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: depends_on, handle B3 → T22, kind note → task, status none → draft, because dobby triage at full: due note B3 becomes a darn task; depends_on names the running and released gate tasks
+- 12-05 11:34 board-write by ly:orch: created B3 areacli-testarea-landing-flake (note), because board tidy report item 3; one finding per note
 
 ## T14 orch-resume-skips-role-inject
 
@@ -407,14 +416,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: profile none → light, because role-triage full: a single-note task takes profile light
 - 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: depends_on, handle B4 → T23, kind note → task, status none → draft, because dobby triage at full: due note B4 becomes a darn task; depends_on names the running and released gate tasks
 - 12-05 11:34 board-write by ly:orch: created B4 gateslot-kwinplace-landing-flake (note), because board tidy report item 3; one finding per note
-
-## T22 areacli-testarea-landing-flake
-
-- 12-05 13:13 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: depends_on, because operator 2026-12-05 stopped the python project; drop waits on its drafted tasks so this work does not stall
-- 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: released, status draft → none, because dobby triage at full: release the darn task made from triaged notes (settlement table, darn-from-triage row)
-- 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: profile none → light, because role-triage full: a single-note task takes profile light
-- 12-05 13:07 board-write by ly:orch: changed T22 areacli-testarea-landing-flake: depends_on, handle B3 → T22, kind note → task, status none → draft, because dobby triage at full: due note B3 becomes a darn task; depends_on names the running and released gate tasks
-- 12-05 11:34 board-write by ly:orch: created B3 areacli-testarea-landing-flake (note), because board tidy report item 3; one finding per note
 
 ## T21 python-plan-glyphs
 
