@@ -557,8 +557,7 @@
       "issues": [],
       "recipe": "jacquard",
       "depends_on": [
-        "python-farm-deps",
-        "quarry-v050-tagged"
+        "python-farm-deps"
       ],
       "isolated": false,
       "brief": "",
@@ -571,25 +570,6 @@
       "project": "python",
       "discussed": true,
       "record_body_sha256": "459b59ec2a6e1e88546b5fc1c930ecc4e042b6d5926d567bad2e6d37b026f69f"
-    },
-    {
-      "id": 2339,
-      "handle": "E2",
-      "slug": "quarry-v050-tagged",
-      "title": "Wait: quarry tags v0.5.0 with its Python glyph alphabet",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "quarry"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Wait\n\nThe quarry hub (`qry:orch`) is building the Python glyph alphabet (`py-glyph-alphabet`) and tags `v0.5.0` when it lands; `qry:orch` tells the ly orch then.\nOn that word, remove this note, which frees `python-plan-glyphs`.\nThis note waits on another hub and is never built.",
-      "status": "done",
-      "created": "2026-12-05T12:23:16Z",
-      "revised": "2026-12-05T12:23:16Z"
     },
     {
       "id": 2340,
@@ -683,29 +663,6 @@
       "revised": "2026-12-05T13:22:33Z"
     },
     {
-      "id": 2348,
-      "handle": "T25",
-      "slug": "finalize-uncommitted-leftover",
-      "title": "Finalize blocks on an uncommitted edit a review agent left, and no role of the run may commit or drop it",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "landing",
-        "shed",
-        "burler"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (gate-target-list-read-cost, 2026-12-05)\n\nAfter the arbiter settled Code-Review round 1, Finalize blocked: `internal/gatecli/doc.go` held one uncommitted line on top of the fixer's commit `27dd384e8`.\nThe tackler handed it back, since its role runs no git command that changes anything; the orch may not edit or commit in a task pair either.\nThe only route left was asking the shed driver to commit it.\n\n## Idea\n\nThe row that made the edit commits it before it ends, enforced by its gate, or Finalize commits a leftover edit of the run's own agents as a fix commit and names it in the change description, instead of blocking.",
-      "status": "done",
-      "created": "2026-12-05T13:30:41Z",
-      "revised": "2026-12-05T13:52:23Z",
-      "released": "2026-12-05T13:52:34Z",
-      "profile": "solid"
-    },
-    {
       "id": 2349,
       "handle": "F3",
       "slug": "orch-exit-stops-or-relaunches",
@@ -723,28 +680,6 @@
       "body": "## Seen (operator, 2026-12-05)\n\nTo end a hub the operator typically leaves the orch session with Ctrl+C twice.\nThat ends the orch alone: the tmux server, dobby and every other strand of the hub keep running, and getting the orch going again is awkward.\n\n## Idea\n\nThe orch watcher sees the orch session end and acts on it, one of:\n\n1. Ending the orch ends the whole hub, as `lym area stop` does: tmux server, dobby, runs and every other process.\n2. Ending the orch is refused or undone: lym cannot block Claude Code's own Ctrl+C, so the watcher relaunches the orch at once from its last handoff and tells the operator how to stop the hub.\n\nThe operator chooses which.",
       "created": "2026-12-05T13:36:39Z",
       "revised": "2026-12-05T13:36:39Z"
-    },
-    {
-      "id": 2354,
-      "handle": "T14",
-      "slug": "beam-start-kills-own-orch",
-      "title": "lym beam start relaunching the orch from the orch's own pane leaves the hub with no orch",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "orch",
-        "reed"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-05)\n\nThe orch ran `lym beam start` from its own pane while `beam.account` named B and the orch ran on account A.\n`lym beam start` relaunched the orch on account B and removed the old orch strand first.\nThat killed the pane and the `lym beam start` inside it (exit 137) before the new session launched; the watcher saw the strand gone and exited, so no orch was left.\nThe operator restarted the orch by hand from a terminal outside tmux.\n\n## Operator decision (2026-12-05)\n\nThe relaunch on the account `beam.account` names, and the old orch being ended for it, are fine.\nThe fault is that no new orch was started: a relaunch always ends with an orch running, whoever called it and from where.\n\n## Idea\n\nThe relaunch runs where its caller's death does not stop it, such as in the supervisor or a detached process, or it launches the new orch before it removes the old strand;\nthe watcher does not exit while a relaunch it belongs to is under way.",
-      "status": "done",
-      "created": "2026-12-05T14:22:00Z",
-      "revised": "2026-12-05T14:24:40Z",
-      "released": "2026-12-05T14:24:46Z",
-      "profile": "solid"
     },
     {
       "id": 2355,
