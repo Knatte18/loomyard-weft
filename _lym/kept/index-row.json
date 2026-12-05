@@ -1,0 +1,16 @@
+{
+  "slug": "card-gate-tier0-only",
+  "handle": "T3",
+  "title": "Card gate runs tier0 only and passes over a broken integration test",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "baec05fb562cc09f952218cfcb7d19d7c237c5d8",
+  "landing_time": "2026-12-05T10:47:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
