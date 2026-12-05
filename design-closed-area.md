@@ -23,11 +23,10 @@ The parts follow D14's build order:
 - area-seccomp-core: Stage 1, D1 to D7, D9 to D12, D16 and D17.
 - area-host-exits: Stage 2, D13, after the operator's stop of D14 step 3.
 
-## Parked
+## Landlock proven outside lym first (operator, 2026-12-05)
 
-Not to be released or worked yet (operator, 2026-11-26).
-Before any task, the operator boots a kernel with Landlock ABI 9 on Neve and runs the probe `docs/research/platform/landlock-resolve-unix-probe/main.go` there;
-the build starts only once it passes (D14 step 1).
-Its tasks stay draft until the operator takes it up again.
-The closed area is built last of all, with no other run in flight (operator, 2026-11-26);
-this holds for every member, area-creel-identity included, though it has no blocker on the board.
+Lym is to get the closed area, but no more area code goes into lym until we know in full how Landlock behaves.
+That overview comes from small standalone test binaries, each run in its own folder or repository outside every hub:
+landlock-trial-binaries holds them.
+area-host-exits and every later area task wait for its report, and a difference it shows from the decision record goes to the operator first.
+The closed area is built last of all, with no other run in flight (operator, 2026-11-26).
