@@ -113,7 +113,7 @@
         "gate"
       ],
       "issues": [],
-      "recipe": "jacquard",
+      "recipe": "arras",
       "depends_on": [
         "language-literal-sweep"
       ],
@@ -141,7 +141,7 @@
         "gate"
       ],
       "issues": [],
-      "recipe": "jacquard",
+      "recipe": "arras",
       "depends_on": [
         "python-red-first",
         "farm-dotnet-shm-skip"
@@ -171,7 +171,7 @@
         "docs"
       ],
       "issues": [],
-      "recipe": "jacquard",
+      "recipe": "arras",
       "depends_on": [
         "python-farm-toolchain"
       ],
@@ -229,7 +229,7 @@
         "gate"
       ],
       "issues": [],
-      "recipe": "jacquard",
+      "recipe": "arras",
       "depends_on": [
         "python-hub-docs"
       ],
@@ -283,6 +283,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nIn time every lym session runs inside Landlock.\nThe point is the filesystem: an agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.\nThe `closed-area` record has one domain per hub (D1), so every agent of a hub can read every worktree of that hub.\n\n## Decision (operator, 2026-12-05)\n\nEach session gets only the folders its role needs, in a domain nested below the hub's.\n\n## Design\n\nNarrow each session below the hub's domain to the folders its role needs:\nits own pair, the Bolt checkout parts it reads, its account directory, and the toolchains.\nThe design names each folder per role, and how a narrower domain per session sits with D1's one domain per hub.\nA hub without an area runs as it does today.\n\n## Probed (area-access-probes, 2026-12-05)\n\n`docs/research/platform/area-access-probes-2026-12.md`, question 5, shows on Neve that a process in a hub-wide domain\ncan nest a domain granting only its own worktree, with no privilege beyond `no_new_privs`.\nIt can then neither read nor write a sibling worktree nor list the hub root,\nthe hub-wide process beside it keeps its access, its children inherit the narrowing, and no later domain widens it.\nNot tried: what a session's domain must also grant (the git directory under the prime's `.git`, the account directory,\nthe Bolt checkout parts it reads, the toolchains, and the module and build caches); the run finds each and names it.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-05T16:46:01Z",
       "revised": "2026-12-05T19:51:34Z",
       "released": "2026-12-05T19:33:41Z",
@@ -353,6 +354,7 @@
       "isolated": false,
       "brief": "dotnet nuget locals fails with ENOENT on the farm, and the test skips instead of failing",
       "body": "## Seen (board tidy 20261205T182936Z)\n\nThe upkeep gate's tier1 run on the farm (septim) skipped `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks`.\n`dotnet nuget locals` exited 1 there: creating the `NuGet-Migrations` mutex, `mkdirat` on\n`/srv/lf/v8fg/home/.dotnet/corefx/Runtime/SharedMemory/.dotnet/shm/session0` returned `ENOENT` (`farmdotnet_integration_linux_test.go:245`).\nThe program ran and failed, yet the test skipped and the gate reported no failure.\n\n## Idea\n\nMake the farm's dotnet home hold what `dotnet` needs to create its shared-memory folders, so the test runs on the farm.\nAnd let a skip cover only a missing program: a program that runs and errors fails the test.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-05T18:32:20Z",
       "revised": "2026-12-05T19:51:31Z",
       "released": "2026-12-05T18:32:35Z",
@@ -417,7 +419,7 @@
       "isolated": false,
       "brief": "webster, weaver, gatecli, failuretrace and testcover still assume go.mod",
       "body": "## Seen (orch, 2026-12-05)\n\nThe language table moves the gate, shell guard, landing, farm and plan checks onto table rows,\nand the tier0 literal scan in `internal/langtable/literalscan_enforcement_test.go` catches a new language literal outside them.\nIts `literalExemptions` list lets several places keep a Go literal as \"lym's own Go tooling\":\n`internal/commentlint/`, `internal/testcover/`, `internal/failuretrace/`, `internal/weaverengine/verify.go`,\n`internal/websterengine/verifygate.go` and `modulePathOf` in `internal/gatecli/tierrun.go`.\nSeveral of them may run on any hub's worktree, not only on lym's own code:\nthe implementers' verify runs in every run of every hub, and a failure trace reads whatever a gate run failed on.\nOn a python or C# hub, a `go.mod` read there is a Go assumption the scan lets through.\n\n## Decision (orch under full autonomy, 2026-12-05)\n\nThis task decides whether lym is language-agnostic enough for P1's python tasks.\n\n- For each exemption named \"lym's own Go tooling\", find where the code runs:\n  only on lym's own repository, or on any hub's worktree.\n- One that runs on any hub's worktree reads its language through the language table's row, and its exemption goes.\n- One that runs only on lym's own repository keeps its exemption, with a `Why` that says where it runs.\n- Check the rest of `internal/gatecli/tierrun.go` for a `go.mod` read outside `modulePathOf`.\n- Check that each exemption for a go kind (scope, red-first, plan or gate extras) is reached only when that kind is chosen,\n  so a python or C# hub never reaches it.\n- Report in the change description which exemptions stay and why.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-Window",
       "created": "2026-12-05T19:24:33Z",
       "revised": "2026-12-05T20:08:15Z",
       "released": "2026-12-05T19:47:05Z",
@@ -569,7 +571,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (rename-jacquard-to-arras merge fixer, 2026-12-05)\n\nThe upkeep guard `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` fails on main since `bc2cee2e2` (`area-enabled-switch`):\n`internal/areaengine.AreaFile` (`area.go`) is reached by no main, only by tests in `internal/hubregistry` and `internal/creelcli`.\n\n## Idea\n\nMove `AreaFile` into the tests that use it, or route the production caller that should use it through it, so the guard passes.",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-05T21:05:00Z",
       "revised": "2026-12-05T21:05:04Z",
       "released": "2026-12-05T21:05:06Z",

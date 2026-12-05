@@ -1,6 +1,6 @@
 # The literal scan exempts only code that runs on lym alone; the rest reads the language table
 
-`language-literal-sweep` · Task · enhancement, gate, webster, weaver · starting · Worktree-Create
+`language-literal-sweep` · Task · enhancement, gate, webster, weaver · starting · Open-Window
 
 ## Seen (orch, 2026-12-05)
 
