@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-05T14:25:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E3 report-landed-ex-ruling-d9ca91
-
-- 12-05 14:25 board-write by operator: created E3 report-landed-ex-ruling-d9ca91 (note)
-
 ## report-landed-extract-hangs
 
+- 12-05 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 14:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: accept the gap. Both slugs the board entry names are indexed and now list in 0.22 s and extract in 0.31 s, down from over two minutes; the tens of seconds an older derived slug still costs in the time join's board parse goes to a follow-up task. F2, F3 and F4 are fixed in fa3a72157 and 65d61e596; no BLOCKING finding is open and the live gate is green.
 - 12-05 13:54 run-start by ly:DOBBY: started the run's first pass
@@ -16,6 +13,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: profile none → light
 - 12-05 13:52 board-write by ly:orch: changed T5 report-landed-extract-hangs: handle B7 → T5, kind note → task, status none → draft
 - 12-05 12:08 board-write by ly:orch: created B7 report-landed-extract-hangs (note), because Board tidy 20261205T120105Z item 6: lym report landed --extract hang
+
+## E3 report-landed-ex-ruling-d9ca91
+
+- 12-05 14:25 board-write by operator: created E3 report-landed-ex-ruling-d9ca91 (note)
 
 ## T14 beam-start-kills-own-orch
 
