@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:11:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:11:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## pytest-counter
@@ -393,6 +393,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-05 13:11 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; changed T15 pytest-counter: depends_on; removed T1 area-account-dir-trial; removed T14 python-scoper
 - 12-05 13:08 board-write by operator: changed T11 full-piecer: depends_on; removed T5 full-digest-skip
 - 12-05 12:35 board-write by operator: changed T5 full-digest-skip: depends_on; changed T6 full-arbiter-rulings: depends_on; removed T3 full-wake-flush
 - 12-05 12:24 board-write by ly:orch: changed T14 python-scoper: released, status draft → none; changed T15 pytest-counter: released, status draft → none; changed T17 python-red-first: released, status draft → none; changed T18 python-farm-toolchain: released, status draft → none; changed T19 python-farm-deps: released, status draft → none; changed T20 python-hub-docs: released, status draft → none; changed T21 python-plan-glyphs: released, status draft → none, because Operator in chat: release everything in P1 python. python-plan-glyphs still waits on the note quarry-v050-tagged.
