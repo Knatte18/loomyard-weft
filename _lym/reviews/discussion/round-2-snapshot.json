@@ -1,0 +1,22 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "cd02dc0f75110ef8faf1b8191814c2c559cb5e35cdadc14a52f544421f1b8503",
+  "added_decisions": [
+    {
+      "title": "The triage agent leaves its tasks draft; the orch sets depends_on and releases",
+      "digest": "9a0919a8f1d23c203ffaeb112d7e65244d3a9fb231b88e8ba2884ba55b2c154b"
+    },
+    {
+      "title": "A create write refuses a removed note carrying outsider_text",
+      "digest": "1a059f574566a7d4062da0c6a589f493dc61fe4b83c60b57d8118f60ddd9631a"
+    },
+    {
+      "title": "The orch keeps depends_on; the triage agent releases only a task that needs none",
+      "digest": "ba275ab7a3d10e079704d0009450287e102dc8b3c4168f1b2382f9e6b4036284"
+    }
+  ]
+}
