@@ -7,5 +7,6 @@
       "title": "The writer runs the 2x3 probes itself, and the report goes under docs/research",
       "digest": "878f8d6f8e9853bafe0b2f3824848b9dec80c4fc9cc1d1b78c28c35b16567d2b"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
