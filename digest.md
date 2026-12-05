@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:07:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:11:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-resume-skips-role-inject
+
+- 12-05 17:11 run-start by ly:DOBBY: started the run's first pass
+- 12-05 16:14 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: released, status draft → none
+- 12-05 16:14 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: profile none → light
+- 12-05 16:13 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: depends_on, handle E2 → T14, kind note → task, status none → draft
+- 12-05 16:13 board-write by ly:orch: created E2 orch-resume-skips-role-inject (note)
 
 ## F7 area-contract-show
 
@@ -213,13 +221,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:58 board-write by ly:orch: changed T2 farm-rootmode-uidmap-refused: profile none → light
 - 12-05 14:58 board-write by ly:orch: changed T2 farm-rootmode-uidmap-refused: handle B2 → T2, kind note → task, status none → draft
 - 12-05 14:57 board-write by ly:orch: changed B2 farm-rootmode-uidmap-refused: body
-
-## T14 orch-resume-skips-role-inject
-
-- 12-05 16:14 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: released, status draft → none
-- 12-05 16:14 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: profile none → light
-- 12-05 16:13 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: depends_on, handle E2 → T14, kind note → task, status none → draft
-- 12-05 16:13 board-write by ly:orch: created E2 orch-resume-skips-role-inject (note)
 
 ## orch-exit-stops-or-relaunches
 
