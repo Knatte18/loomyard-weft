@@ -1,0 +1,14 @@
+{
+  "subject": {
+    "kind": "code",
+    "merge_base": "396fd1e3e54e147579d43c4c696edc3bf3f887e1",
+    "head": "396fd1e3e54e147579d43c4c696edc3bf3f887e1",
+    "full_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "base": "396fd1e3e54e147579d43c4c696edc3bf3f887e1",
+  "generation": 1,
+  "round": 1,
+  "settled_at": "2026-12-05T18:28:47Z",
+  "round_started_at": "2026-12-05T18:26:38Z",
+  "settled": true
+}
