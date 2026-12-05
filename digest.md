@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:29:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:29:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 readme-shows-parked
 
+- 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: released, status draft → none
 - 12-05 19:29 board-write by ly:orch: changed T3 readme-shows-parked: depends_on
 - 12-05 19:29 board-write by ly:orch: created T3 readme-shows-parked (task)
 
