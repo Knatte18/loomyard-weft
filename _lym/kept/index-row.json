@@ -1,0 +1,17 @@
+{
+  "slug": "farm-rootmode-uidmap-refused",
+  "handle": "T2",
+  "title": "Root-mode .NET farm test fails on septim: newuidmap may not write uid_map",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b2c5896f05b6b1cd233353944e78fe3ec927a629",
+  "landing_time": "2026-12-05T15:43:44Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
