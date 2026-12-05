@@ -532,7 +532,6 @@ otherwise propose darn, with profile `solid` when it needs more review (operator
 
 - Write every file in English, docs and reference files included, even while the chat is in Norwegian.
 - The operator's machines run in English: name menus, settings and buttons by their English names, even in a Norwegian reply.
-- The operator is fluent in Python and C#, not in Go: explain a Go construct by its Python or C# counterpart.
 ```
 
 ### From lym

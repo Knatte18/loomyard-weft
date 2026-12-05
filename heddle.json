@@ -35,7 +35,7 @@
     },
     {
       "slug": "operator-profile",
-      "text": "## The operator\n\n- Write every file in English, docs and reference files included, even while the chat is in Norwegian.\n- The operator's machines run in English: name menus, settings and buttons by their English names, even in a Norwegian reply.\n- The operator is fluent in Python and C#, not in Go: explain a Go construct by its Python or C# counterpart.\n",
+      "text": "## The operator\n\n- Write every file in English, docs and reference files included, even while the chat is in Norwegian.\n- The operator's machines run in English: name menus, settings and buttons by their English names, even in a Norwegian reply.\n",
       "order": 1020,
       "targets": [
         "orch-prompt"
