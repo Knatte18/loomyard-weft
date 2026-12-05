@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:28:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:28:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E8 orch-role-render-ruling-066a9e
+
+- 12-05 20:28 board-write by ly:orch: removed E8 orch-role-render-ruling-066a9e
+- 12-05 20:23 board-write by ly:triage: changed E8 orch-role-render-ruling-066a9e: triage_skip, because triage agent: note orch-role-render-ruling-066a9e is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
+- 12-05 20:17 board-write by operator: created E8 orch-role-render-ruling-066a9e (note)
 
 ## E3 area-enabled-swi-ruling-98bf44
 
@@ -86,11 +92,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 20:23 board-write by ly:triage: changed E10 orch-role-render-ruling-0594ea: triage_skip, because triage agent: note orch-role-render-ruling-0594ea is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
 - 12-05 20:19 board-write by operator: created E10 orch-role-render-ruling-0594ea (note)
-
-## E8 orch-role-render-ruling-066a9e
-
-- 12-05 20:23 board-write by ly:triage: changed E8 orch-role-render-ruling-066a9e: triage_skip, because triage agent: note orch-role-render-ruling-066a9e is an arbiter ruling record with nothing of its own for a darn run; skip rule for a note that is not for now or needs the operator
-- 12-05 20:17 board-write by operator: created E8 orch-role-render-ruling-066a9e (note)
 
 ## E13 area-enabled-swi-ruling-e9c548
 
