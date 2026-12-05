@@ -1,0 +1,10 @@
+docs/reference/claude-accounts.md
+internal/lymdirs/doc.go
+internal/shedrun/usagehistory.go
+internal/shedrun/usagehistory_test.go
+internal/shuttleengine/claudeengine/doc.go
+internal/shuttleengine/claudeengine/forecast.go
+internal/shuttleengine/claudeengine/forecast_test.go
+internal/shuttleengine/claudeengine/launchroom.go
+internal/shuttleengine/claudeengine/launchroom_test.go
+internal/shuttleengine/claudeengine/template.yaml
