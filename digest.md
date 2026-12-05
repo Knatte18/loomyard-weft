@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:13:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:13:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 python-hub-docs
+
+- 12-05 13:13 board-write by ly:orch: changed T20 python-hub-docs: status none → draft, because operator 2026-12-05: stop P1 until a design makes adding a language about one config entry
 
 ## T19 python-farm-deps
 
