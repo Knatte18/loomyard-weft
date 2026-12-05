@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "Cause `decision`, round 1, below the hard cap. The one decision finding, F6, says the role does not reach the\nboard entry's aim of about half the bytes. The decision record holds the Goal only. The board entry's own rule\nsays to render each request pointer when its key is on or may be set per task. All four request keys may be set\nper task, so every pointer renders on every hub, and the diff cannot reach the aim without breaking that rule.\nThe Bounds give the halving as an aim (\"about half\"). Their binding rule is that nothing an orch must do is lost.\nI ruled to accept the size the diff reaches. That keeps the task within the entry's goal and leaves no fixer work.\nThe scope is closed, so `lym loom decision add` would refuse. I ruled F6 under my open rulings and did not record a decision.\nI closed the segment with a continue, not an accept. The round's ledger still holds BLOCKING F1 and F2 and the\ngating design findings F3, F4 and F5, and the judge's verdict was CONTINUE. The fixer's commits after the review\n(1dc6ff02e..efcaf712a) report all of them fixed. A fresh round has to verify those fixes, and at `full` an\naccept would be held over the open BLOCKING entries.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue orch-role-render-active --why \"Arbiter ruling on F6 (decision): accept the reached role size as the board entry's own per-task pointer rule makes it; the half-the-bytes figure is an aim, and further cuts go to a new task. F6 leaves no fixer work. Continue because the round's BLOCKING F1, F2 and gating design F3, F4, F5 were fixed in commits after the review and need a fresh round to verify them; an accept now would be held over the open BLOCKING ledger entries.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/orch-role-render-active/_lym/shed/orch-role-render-active/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/orch-role-render-active/_lym/shed/orch-role-render-active/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step orch-role-render-active --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F6",
+      "call": "Accept the reached size (orch-role.md 44,672 to 36,553 bytes, plus the autonomy column cut) as the board entry's own per-task pointer rule makes it; the half-the-bytes figure is an aim, not a requirement.",
+      "follow_up": "File a board note for a new task that cuts the role further, such as a per-task signal that renders a request pointer only for a run that sets its key."
+    }
+  ]
+}
