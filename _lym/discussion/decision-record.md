@@ -22,6 +22,12 @@ Set `GOTELEMETRY=off` in the area's environment so Go makes no denied access, ra
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-05): Drop the Go telemetry half
+
+Decision: GOTELEMETRY is report-only on Go 1.26 and no environment value turns telemetry off, so the run sets nothing for Go telemetry; it records the finding in docs/research/platform/landlock-trials-2026-12.md (trial 4 and its preamble): the denied open of the telemetry file is harmless, since Go goes on without it. The descriptor half stands as the entry says.
+
+Rationale: The writer found that cmd/go reads the telemetry mode only from its mode file; TEST_TELEMETRY_DIR leans on a test hook and 'go telemetry off' rewrites the operator's host file, so neither fits.
+
 ## Constraints
 
 ## Auto-mode assumptions
