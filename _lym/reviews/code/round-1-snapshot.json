@@ -7,5 +7,6 @@
       "title": "Wait for full-piecer, then build the whole entry",
       "digest": "512c87b36d73815753fa9a4135ed73f6155d41e6d4f9e36cdbee57672f9caff6"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
