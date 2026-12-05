@@ -310,13 +310,14 @@
       ],
       "issues": [],
       "depends_on": [
-        "area-enabled-switch"
+        "area-enabled-switch",
+        "rename-jacquard-to-arras"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nIn time every lym session runs inside Landlock.\nThe point is the filesystem: an agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.\nThe `closed-area` record has one domain per hub (D1), so every agent of a hub can read every worktree of that hub.\n\n## Decision (operator, 2026-12-05)\n\nEach session gets only the folders its role needs, in a domain nested below the hub's.\n\n## Design\n\nNarrow each session below the hub's domain to the folders its role needs:\nits own pair, the Bolt checkout parts it reads, its account directory, and the toolchains.\nThe design names each folder per role, and how a narrower domain per session sits with D1's one domain per hub.\nA hub without an area runs as it does today.\n\n## Probed (area-access-probes, 2026-12-05)\n\n`docs/research/platform/area-access-probes-2026-12.md`, question 5, shows on Neve that a process in a hub-wide domain\ncan nest a domain granting only its own worktree, with no privilege beyond `no_new_privs`.\nIt can then neither read nor write a sibling worktree nor list the hub root,\nthe hub-wide process beside it keeps its access, its children inherit the narrowing, and no later domain widens it.\nNot tried: what a session's domain must also grant (the git directory under the prime's `.git`, the account directory,\nthe Bolt checkout parts it reads, the toolchains, and the module and build caches); the run finds each and names it.\n",
       "created": "2026-12-05T16:46:01Z",
-      "revised": "2026-12-05T19:33:32Z",
+      "revised": "2026-12-05T19:51:34Z",
       "released": "2026-12-05T19:33:41Z",
       "profile": "solid",
       "project": "closed-area"
@@ -421,7 +422,7 @@
       "status": "draft",
       "created": "2026-12-05T18:21:32Z",
       "revised": "2026-12-05T19:51:24Z",
-      "triage_skip": "operator 2026-12-05: the rename runs alone with no run in flight, and its direction (jacquard to arras) waits for the operator to confirm and pick the time"
+      "profile": "speed"
     },
     {
       "id": 2380,
@@ -436,13 +437,14 @@
       ],
       "issues": [],
       "depends_on": [
-        "farm-ssh-without-root"
+        "farm-ssh-without-root",
+        "rename-jacquard-to-arras"
       ],
       "isolated": false,
       "brief": "dotnet nuget locals fails with ENOENT on the farm, and the test skips instead of failing",
       "body": "## Seen (board tidy 20261205T182936Z)\n\nThe upkeep gate's tier1 run on the farm (septim) skipped `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks`.\n`dotnet nuget locals` exited 1 there: creating the `NuGet-Migrations` mutex, `mkdirat` on\n`/srv/lf/v8fg/home/.dotnet/corefx/Runtime/SharedMemory/.dotnet/shm/session0` returned `ENOENT` (`farmdotnet_integration_linux_test.go:245`).\nThe program ran and failed, yet the test skipped and the gate reported no failure.\n\n## Idea\n\nMake the farm's dotnet home hold what `dotnet` needs to create its shared-memory folders, so the test runs on the farm.\nAnd let a skip cover only a missing program: a program that runs and errors fails the test.\n",
       "created": "2026-12-05T18:32:20Z",
-      "revised": "2026-12-05T18:32:30Z",
+      "revised": "2026-12-05T19:51:31Z",
       "released": "2026-12-05T18:32:35Z",
       "profile": "light"
     },
@@ -576,13 +578,14 @@
       ],
       "issues": [],
       "depends_on": [
-        "orch-can-park"
+        "orch-can-park",
+        "rename-jacquard-to-arras"
       ],
       "isolated": false,
       "brief": "list --text shows parked; the Bolt README does not",
       "body": "## Seen (operator, 2026-12-05)\n\nFive python tasks carry `parked`, and `lym board list --text` shows it on each row, yet the board README rendered in Bolt shows nothing of it.\nReading the README, a parked task looks like any other draft or released task.\n\n## Idea\n\nThe README shows a park on the entry's own row, with its reason, as `list --text` does,\nand marks an entry parked by its project with that project's name.\n",
       "created": "2026-12-05T19:29:46Z",
-      "revised": "2026-12-05T19:29:48Z",
+      "revised": "2026-12-05T19:51:29Z",
       "released": "2026-12-05T19:29:50Z",
       "profile": "light"
     },

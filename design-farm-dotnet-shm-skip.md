@@ -2,7 +2,7 @@
 
 `farm-dotnet-shm-skip` · Task · bug, farm, dotnet
 
-Depends on: [`farm-ssh-without-root`](design-farm-ssh-without-root.md)
+Depends on: [`farm-ssh-without-root`](design-farm-ssh-without-root.md), [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
 
 ## Seen (board tidy 20261205T182936Z)
 
