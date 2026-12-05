@@ -1,0 +1,613 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index a22db8e8b..891563bdc 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -310,6 +310,8 @@ and leaves the rest of the report as it was.
+   Outcome: the shell-guard rows landed (`2ed54e596`). The seccomp supervisor was dropped for Landlock ABI 9 (`42dbd22ee`, `landlock-abi9-kernel-study`); the closed area itself is still open.
+ - [landlock-abi9-kernel-2026-11-30.md](platform/landlock-abi9-kernel-2026-11-30.md) — which kernel brings Landlock ABI 9, how Neve installs and rolls it back, and what the closed-area design loses, with [its probe](platform/landlock-resolve-unix-probe/main.go).
+   Outcome: creel's area groundwork landed with a socket directory per hub and no `SCM_CREDENTIALS` sender (`12d67a1ed`, `area-creel-identity`); the closed area's Stage 1 is built on this study: its supervisor, its ABI 9 ruleset and socket grants and its attach client. Neve now runs 7.3.0-1007-oem, which answers Landlock ABI 11; the probe passed there on 2026-12-05, and the area's boot test ran there in full for the first time (`area-abi9-proof`).
++- [landlock-cost-2026-12.md](platform/landlock-cost-2026-12.md) — what the closed area's Landlock ruleset and seccomp filter cost per process start, file operation and git step on Neve, measured with `tools/machinecost probe -landlock`.
++  Outcome: open; nothing has yet acted on the study, and the OSL-1046 half waits on that machine's kernel.
+ - [landlock-trials-2026-12.md](platform/landlock-trials-2026-12.md) — how Landlock behaves on Neve's ABI 11 kernel for each assumption the closed area rests on, tried in [seven standalone programs](platform/landlock-trials/) outside lym.
+   Outcome: open; trial 5's account directory finding was measured further in [account-dir-trial-2026-12.md](platform/account-dir-trial-2026-12.md) (`area-account-dir-trial`), which also settled that Claude Code replaces `.credentials.json` by rename; nothing has yet acted on the other results.
+ - [account-dir-trial-2026-12.md](platform/account-dir-trial-2026-12.md) — whether a Landlock layout keeps an area agent from changing what its next Claude Code session loads, measured in six real sessions and [a grant set trial](platform/account-dir-trials/) outside lym, with one recommended design.
+diff --git a/docs/research/platform/landlock-cost-2026-12.md b/docs/research/platform/landlock-cost-2026-12.md
+new file mode 100644
+index 000000000..1f3a0992a
+--- /dev/null
++++ b/docs/research/platform/landlock-cost-2026-12.md
+@@ -0,0 +1,109 @@
++# What the closed area's restriction costs per process start and file access on Neve, 2026-12
++
++```yaml
++date: 2026-12-05
++commit: d6e8432b9
++by: machinecost-landlock-cost, darn writer on claude-opus-5-5
++status: open
++outcome: >-
++  open; nothing has yet acted on the study, and the OSL-1046 half waits on that machine's kernel.
++```
++
++Whether the closed area's restriction makes a test run's process starts, file operations and git steps slower on Neve.
++The restriction is the area's Landlock ruleset and its seccomp filter, applied the way an area's launcher applies them.
++`tools/machinecost probe -landlock` applies both to the probe's own process before its first measurement,
++so every process it times starts restricted.
++The unrestricted figures come from the same probe without the flag.
++OSL-1046 pays about 3 ms per process start that Neve does not, by that machine's `machinecost probe` figure;
++[gate-test-xdr.md](../../benchmarks/gate-test-xdr.md) holds that machine's gate test timings;
++its kernel cannot run Landlock ABI 9 yet, so this report holds Neve's half only.
++
++## Machine
++
++```yaml
++host: Neve
++cpu: AMD Ryzen AI 7 445 w/ Radeon 840M, 12 cores
++kernel: 7.3.0-1007-oem
++landlock_abi: 11
++governor: powersave
++go: go1.26.8
++git: 2.53.0
++endpoint_agent: none (/opt/traps absent)
++```
++
++## Method
++
++The probe was built with `go build -o` from this repository at the commit above, with the `-landlock` mode added,
++and run from the worktree root, where the hub's worktrees live.
++Each run measured in one `-dir` folder inside that worktree and timed the `lym` on PATH, with the probe's default counts:
++200 starts per command, 200 repetitions of each file operation, 3 freshly linked binaries and 20 git rounds.
++Six runs went one after another, alternating unrestricted and restricted, starting with an unrestricted one.
++
++The hub has no area file, so the restricted runs took the ruleset of the file `lym area init` would write on this machine:
++read and execute on `/usr`, `/bin`, `/lib`, `/lib64`, `/etc`, `/opt`, the Go toolchain, the engines' programs and lym's folder,
++write on the hub root, the area's temp root and the area's Go caches, and the area's derived read and socket rules.
++31 rules of that ruleset name a path that exists here, and those 31 were applied; a rule on a missing path covers no access.
++The seccomp filter is applied with the ruleset in one step, so the figures are of the two together.
++The process ran under one Landlock domain; a nested role domain is not measured.
++
++The machine was busy throughout: the 1-minute load average read between 26.8 and 34.4 on 12 cores,
++and the CPU pressure `some` avg10 between 29 and 73.
++Every wall figure below carries that contention; the children's user and system times carry less of it.
++An earlier restricted attempt stopped before its first measurement, on the plugin marketplace that lies inside this hub;
++the probe was changed to skip that start check, and the attempt is not counted.
++
++## Results
++
++Each cell is one run's figure, the median over that run's repetitions unless the name says otherwise.
++Starts are in microseconds per start; `cpu` is the started children's user plus system time per start.
++
++| Measurement | Plain 1 | Plain 2 | Plain 3 | Restricted 1 | Restricted 2 | Restricted 3 |
++|---|---|---|---|---|---|---|
++| `/bin/true` start, wall µs | 668.6 | 612.1 | 1585.8 | 3048.2 | 2463.5 | 524.9 |
++| `/bin/true` start, cpu µs | 507.7 | 501.2 | 699.0 | 771.4 | 783.1 | 414.0 |
++| `git --version` start, wall µs | 1867.3 | 1373.7 | 2425.8 | 2873.3 | 4105.6 | 1357.0 |
++| `git --version` start, cpu µs | 1297.6 | 1183.7 | 1319.9 | 1347.6 | 1416.3 | 1145.5 |
++| `lym --help` start, wall µs | 11457.2 | 24749.8 | 13551.9 | 14058.5 | 35535.8 | 14707.9 |
++| `lym --help` start, cpu µs | 12750.9 | 15913.9 | 14123.6 | 13889.0 | 16910.6 | 14270.0 |
++| new binary, first run ms | 1.1 | 1.8 | 1.3 | 8.3 | 8.4 | 2.2 |
++| new binary, second run ms | 1.5 | 3.8 | 1.6 | 5.1 | 6.7 | 1.4 |
++| create, write, close, delete µs | 12.8 | 17.1 | 13.4 | 16.6 | 17.4 | 18.5 |
++| stat µs | 0.7 | 0.9 | 0.7 | 1.1 | 1.0 | 1.1 |
++| mkdir and rmdir µs | 17.3 | 19.1 | 15.8 | 28.2 | 20.1 | 19.9 |
++| 4 KiB write µs | 1.3 | 1.0 | 0.8 | 1.1 | 1.0 | 1.4 |
++| 4 KiB write and fsync µs | 1213.8 | 1657.9 | 1196.1 | 2046.1 | 1972.2 | 1203.0 |
++| git init, wall ms | 1.7 | 3.2 | 2.1 | 3.8 | 4.3 | 2.3 |
++| git clone, wall ms | 4.6 | 9.9 | 5.4 | 10.4 | 10.5 | 5.2 |
++| git add, wall ms | 1.4 | 3.6 | 2.0 | 2.8 | 3.5 | 1.8 |
++| git commit, wall ms | 1.9 | 3.9 | 2.5 | 4.4 | 4.7 | 2.0 |
++| git push, wall ms | 10.4 | 23.9 | 13.0 | 28.0 | 31.0 | 11.6 |
++
++Each git step started the same number of git processes in both modes: init 1, clone 2, add 1, commit 1, push 6.
++
++## Findings
++
++1. **A path lookup costs a little more under the restriction, and a write on an open file costs nothing more.**
++   Every restricted `stat` (1.0 to 1.1 µs) is slower than every unrestricted one (0.7 to 0.9 µs),
++   and every restricted mkdir and rmdir pair (19.9 to 28.2 µs) is slower than every unrestricted one (15.8 to 19.1 µs).
++   A 4 KiB write on an open file reads the same in both modes, 0.8 to 1.4 µs:
++   Landlock checks a file when it is opened, not on each write.
++   The rise is about 0.1 to 0.4 µs per `stat` and about 1 to 12 µs per mkdir and rmdir pair;
++   3000 `stat` calls at 0.4 µs come to 1.2 ms.
++2. **No fixed per-start cost shows on Neve.**
++   The first two restricted runs started `/bin/true` at 3.0 and 2.5 ms, four times the plain runs,
++   but the third restricted run started it at 0.52 ms, faster than every plain run.
++   A restriction that added a millisecond to each start could not produce that run,
++   so the spread of the first two is the machine's load, not the restriction.
++   The children's CPU per start overlaps between the modes for all three commands.
++3. **The first run of a new binary separates; the git workload matches the plain runs only in the quiet third run.**
++   The first run of a freshly linked binary read 8.3, 8.4 and 2.2 ms restricted against 1.1, 1.8 and 1.3 ms plain:
++   every restricted run is slower than every plain run, the third by 0.4 ms over the slowest plain one.
++   It is the one start-side measurement where the restricted runs separate from the plain ones.
++   Three runs of each mode cannot tell whether the restriction or the load caused the third run's 0.4 ms.
++   On git, the first two restricted runs are slower than the slowest plain run on init (3.8 and 4.3 against 3.2 ms),
++   clone (10.4 and 10.5 against 9.9), commit (4.4 and 4.7 against 3.9) and push (28.0 and 31.0 against 23.9),
++   and within the plain spread on add.
++   The third restricted run matches the plain runs on every git step.
++4. **The figures cannot rank Neve against OSL-1046's 3 ms per start yet.**
++   Under this load, a cost per start below about 1 ms cannot be told from noise.
++   A repeat on a quiet Neve would narrow it, and OSL-1046's half needs a kernel with Landlock ABI 9 or later.
+diff --git a/internal/areacli/doc.go b/internal/areacli/doc.go
+index 5345b60db..dde1c68c2 100644
+--- a/internal/areacli/doc.go
++++ b/internal/areacli/doc.go
+@@ -53,4 +53,8 @@
+ // attach-client enters an attach scope and restricts itself to the area.
+ // Only then does it become the tmux client, with an environment built from an allow list.
+ // Attach returns only once that scope holds no process, and ends the scope itself when the supervisor is gone.
++//
++// RestrictionToMeasure gathers the ruleset of the area of the working directory's hub, for a process measuring its cost.
++// A hub with no area file gets the ruleset of the file init would write, and that file is not written.
++// It writes only the area root and the lym temp root, and does not restrict the caller.
+ package areacli
+diff --git a/internal/areacli/geometry.go b/internal/areacli/geometry.go
+index d0369f437..d68619f64 100644
+--- a/internal/areacli/geometry.go
++++ b/internal/areacli/geometry.go
+@@ -65,7 +65,7 @@ type machine struct {
+ 	// marketplaces are the local directories and install locations the user's plugin marketplaces name.
+ 	marketplaces []string
+ 	toolchain    goInstall
+-	// lymDir is the directory of the running lym binary, links resolved.
++	// lymDir is the directory of the lym binary the area executes, links resolved, and empty for none.
+ 	lymDir string
+ 	// gitConfigFile, gitConfigDir and machineRecord are each empty when the file or directory does not exist.
+ 	gitConfigFile string
+@@ -73,8 +73,18 @@ type machine struct {
+ 	machineRecord string
+ }
+ 
+-// gatherMachine reads what this machine holds that an area is told about.
++// gatherMachine reads what this machine holds that an area is told about, the running lym binary included.
+ func gatherMachine() (machine, error) {
++	binary, err := selfexec.LymBinary()
++	if err != nil {
++		return machine{}, fmt.Errorf("area: find the running lym binary: %w", err)
++	}
++	return gatherMachineFor(binary)
++}
++
++// gatherMachineFor reads what this machine holds that an area is told about, with lymBinary as the lym the area executes.
++// An empty lymBinary names no lym.
++func gatherMachineFor(lymBinary string) (machine, error) {
+ 	home, err := os.UserHomeDir()
+ 	if err != nil {
+ 		return machine{}, fmt.Errorf("area: the home directory does not resolve: %w; way forward: set HOME", err)
+@@ -86,14 +96,13 @@ func gatherMachine() (machine, error) {
+ 	if m.toolchain, err = findGoInstall(); err != nil {
+ 		return machine{}, err
+ 	}
+-	binary, err := selfexec.LymBinary()
+-	if err != nil {
+-		return machine{}, fmt.Errorf("area: find the running lym binary: %w", err)
+-	}
+-	if binary, err = filepath.EvalSymlinks(binary); err != nil {
+-		return machine{}, fmt.Errorf("area: resolve the running lym binary: %w", err)
++	if lymBinary != "" {
++		resolved, err := filepath.EvalSymlinks(lymBinary)
++		if err != nil {
++			return machine{}, fmt.Errorf("area: resolve the lym binary %s: %w", lymBinary, err)
++		}
++		m.lymDir = filepath.Dir(resolved)
+ 	}
+-	m.lymDir = filepath.Dir(binary)
+ 	m.gitConfigFile = ifExists(filepath.Join(home, gitConfigFileName))
+ 	m.gitConfigDir = ifExists(filepath.Join(home, filepath.FromSlash(gitConfigDirPath)))
+ 	record, _, ok, err := machinename.FilePath()
+@@ -177,11 +186,17 @@ func hostTmuxDir() string {
+ // A git configuration file, git configuration directory or machine record that does not exist is left empty.
+ // It creates the lym temp root when absent, and nothing in the hub.
+ func hostGeometry(hubPath string, file areaengine.File) (areaengine.Geometry, error) {
+-	p, err := placesOf(hubPath)
++	m, err := gatherMachine()
+ 	if err != nil {
+ 		return areaengine.Geometry{}, err
+ 	}
+-	m, err := gatherMachine()
++	return hostGeometryOf(hubPath, file, m)
++}
++
++// hostGeometryOf gathers the geometry of the area of the hub at hubPath, a canonical path, on the machine m.
++// It creates the lym temp root when absent, and nothing in the hub.
++func hostGeometryOf(hubPath string, file areaengine.File, m machine) (areaengine.Geometry, error) {
++	p, err := placesOf(hubPath)
+ 	if err != nil {
+ 		return areaengine.Geometry{}, err
+ 	}
+diff --git a/internal/areacli/init.go b/internal/areacli/init.go
+index fb02ba7ed..187f52126 100644
+--- a/internal/areacli/init.go
++++ b/internal/areacli/init.go
+@@ -88,23 +88,39 @@ func writeInitialAreaFile(hubPath string) (string, error) {
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	boltDir := fabriclayout.BoltDir(hubPath)
+-	shortname, found := fabricengine.ReadShortname(boltDir)
+-	if !found {
+-		return "", fmt.Errorf("area: the hub %s has no usable shortname record %s; way forward: restore the record, then run `lym area init`",
+-			hubPath, filepath.Join(boltDir, fabriclayout.ShortnameFileName))
+-	}
+-	repository, err := hubregistry.RepositoryName(hubPath)
+-	if err != nil && !errors.Is(err, hubregistry.ErrNoRepository) {
++	m, err := gatherMachine()
++	if err != nil {
+ 		return "", err
+ 	}
+-	m, err := gatherMachine()
++	file, err := initialAreaFile(hubPath, m)
+ 	if err != nil {
+ 		return "", err
+ 	}
+ 	if err := areaengine.CheckMarketplaces(hubPath, m.marketplaces); err != nil {
+ 		return "", err
+ 	}
++	if err := os.MkdirAll(p.configDir, configDirMode); err != nil {
++		return "", fmt.Errorf("area: create the lym config directory %s: %w", p.configDir, err)
++	}
++	if err := areaengine.WriteFile(p.areaFile(), file); err != nil {
++		return "", err
++	}
++	return p.areaFile(), nil
++}
++
++// initialAreaFile answers the first area file of the hub at hubPath on the machine m.
++// It refuses a hub with no usable shortname record.
++func initialAreaFile(hubPath string, m machine) (areaengine.File, error) {
++	boltDir := fabriclayout.BoltDir(hubPath)
++	shortname, found := fabricengine.ReadShortname(boltDir)
++	if !found {
++		return areaengine.File{}, fmt.Errorf("area: the hub %s has no usable shortname record %s; way forward: restore the record, then run `lym area init`",
++			hubPath, filepath.Join(boltDir, fabriclayout.ShortnameFileName))
++	}
++	repository, err := hubregistry.RepositoryName(hubPath)
++	if err != nil && !errors.Is(err, hubregistry.ErrNoRepository) {
++		return areaengine.File{}, err
++	}
+ 	exec := slices.Clone(systemDirs)
+ 	exec = append(exec, m.toolchain.Root)
+ 	for _, install := range m.installs {
+@@ -119,10 +135,7 @@ func writeInitialAreaFile(hubPath string) (string, error) {
+ 			read = append(read, dir)
+ 		}
+ 	}
+-	if err := os.MkdirAll(p.configDir, configDirMode); err != nil {
+-		return "", fmt.Errorf("area: create the lym config directory %s: %w", p.configDir, err)
+-	}
+-	file := areaengine.File{
++	return areaengine.File{
+ 		Read:         existing(read),
+ 		Exec:         existing(exec),
+ 		Write:        []string{},
+@@ -130,11 +143,7 @@ func writeInitialAreaFile(hubPath string) (string, error) {
+ 		Shortname:    shortname,
+ 		Repository:   repository,
+ 		DeployBranch: initialDeployBranch,
+-	}
+-	if err := areaengine.WriteFile(p.areaFile(), file); err != nil {
+-		return "", err
+-	}
+-	return p.areaFile(), nil
++	}, nil
+ }
+ 
+ // existing answers the paths that exist, each cleaned, sorted and listed once.
+diff --git a/internal/areacli/measure.go b/internal/areacli/measure.go
+new file mode 100644
+index 000000000..af9de83dc
+--- /dev/null
++++ b/internal/areacli/measure.go
+@@ -0,0 +1,81 @@
++// measure.go gathers the restriction a hub's area puts on its processes, for a process that measures what it costs.
++
++package areacli
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++
++	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
++)
++
++// MeasuredRestriction is the restriction of one hub's area, gathered so a measuring process can apply it to itself.
++type MeasuredRestriction struct {
++	// HubPath is the canonical path of the hub whose area it is.
++	HubPath string
++	// AreaRoot is the area's temp root, the one temp directory the rules grant writes in.
++	AreaRoot string
++	// Rules are the area's Landlock rules whose paths exist on this machine.
++	Rules []areaengine.Rule
++}
++
++// RestrictionToMeasure gathers the restriction of the area of the hub whose worktree holds the working directory.
++// The rules come from the hub's area file or, for a hub with none, from the file `lym area init` would write.
++// lymBinary is the lym the area executes, and empty for none.
++// It skips the checks that refuse to start an area, such as a local plugin marketplace inside the hub.
++// A rule whose path does not exist is left out: Landlock refuses it, and no access falls under it.
++// It creates the area's temp root and the lym temp root when absent, and writes nothing else.
++func RestrictionToMeasure(lymBinary string) (MeasuredRestriction, error) {
++	workingDir, err := lymcwd.Getwd()
++	if err != nil {
++		return MeasuredRestriction{}, fmt.Errorf("area: read the working directory: %w", err)
++	}
++	canonical, err := canonicalDir(workingDir)
++	if err != nil {
++		return MeasuredRestriction{}, err
++	}
++	location, err := lymcwd.ResolveWorktree(canonical)
++	if err != nil {
++		return MeasuredRestriction{}, fmt.Errorf("area: %w; way forward: run it from a worktree of the hub", err)
++	}
++	hubPath := location.HubPath
++	p, err := placesOf(hubPath)
++	if err != nil {
++		return MeasuredRestriction{}, err
++	}
++	m, err := gatherMachineFor(lymBinary)
++	if err != nil {
++		return MeasuredRestriction{}, err
++	}
++	file, err := measuredAreaFile(hubPath, p, m)
++	if err != nil {
++		return MeasuredRestriction{}, err
++	}
++	geom, err := hostGeometryOf(hubPath, file, m)
++	if err != nil {
++		return MeasuredRestriction{}, err
++	}
++	areaRoot, err := lymtemp.OpenAreaRoot(hubPath)
++	if err != nil {
++		return MeasuredRestriction{}, fmt.Errorf("area: open the area root: %w", err)
++	}
++	var rules []areaengine.Rule
++	for _, rule := range areaengine.Ruleset(geom, file) {
++		if ifExists(rule.Path) != "" {
++			rules = append(rules, rule)
++		}
++	}
++	return MeasuredRestriction{HubPath: hubPath, AreaRoot: areaRoot.Path(), Rules: rules}, nil
++}
++
++// measuredAreaFile answers the area file of the hub at hubPath, or the one init would write on m when the hub has none.
++func measuredAreaFile(hubPath string, p places, m machine) (areaengine.File, error) {
++	if _, err := os.Stat(p.areaFile()); errors.Is(err, fs.ErrNotExist) {
++		return initialAreaFile(hubPath, m)
++	}
++	return areaengine.LoadFile(p.areaFile())
++}
+diff --git a/tools/machinecost/cli_test.go b/tools/machinecost/cli_test.go
+index fcc7cfaef..92617b2e7 100644
+--- a/tools/machinecost/cli_test.go
++++ b/tools/machinecost/cli_test.go
+@@ -19,10 +19,11 @@ func TestWriteReport_ReadsBackUnchanged(t *testing.T) {
+ 	path := filepath.Join(t.TempDir(), "report.json")
+ 	want := Report{
+ 		GeneratedAt: "2026-11-26T12:00:00Z",
+-		Machine:     Machine{Hostname: "laptop", Cores: 16, TrapsPresent: true},
++		Machine:     Machine{Hostname: "laptop", Cores: 16, TrapsPresent: true, LandlockABI: 11},
+ 		Before:      Snapshot{Load1: ptr(2.93)},
+-		Config:      ProbeConfig{Dirs: []NamedDir{{Name: "zz", Path: "/tmp/zz-probe"}}, Starts: 200},
+-		Skipped:     []string{"start/lym_help: no lym on PATH and no -lym flag"},
++		Config: ProbeConfig{Dirs: []NamedDir{{Name: "zz", Path: "/tmp/zz-probe"}}, Starts: 200,
++			Landlock: true, LandlockRules: 23},
++		Skipped: []string{"start/lym_help: no lym on PATH and no -lym flag"},
+ 		Measurements: []Measurement{
+ 			{Name: "newbinary/zz/first_run_ms", Unit: unitMilliseconds, Value: 3012.5},
+ 		},
+@@ -67,6 +68,8 @@ func TestRun_ExitCodes(t *testing.T) {
+ 			`folder name "a" given twice`},
+ 		{"ProbeDirIsAccepted", []string{"probe", "-dir", "a=/x", "-starts", "0"}, exitUsage,
+ 			"every count must be at least 1"},
++		{"ProbeLandlockIsAccepted", []string{"probe", "-landlock", "-starts", "0"}, exitUsage,
++			"every count must be at least 1"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/tools/machinecost/landlock.go b/tools/machinecost/landlock.go
+new file mode 100644
+index 000000000..1518a646f
+--- /dev/null
++++ b/tools/machinecost/landlock.go
+@@ -0,0 +1,34 @@
++// landlock.go puts the probe's own process under a closed area's restriction, so a report shows its cost.
++
++package main
++
++import (
++	"fmt"
++	"os"
++
++	"github.com/Knatte18/loomyard/internal/areacli"
++	"github.com/Knatte18/loomyard/internal/areaengine"
++)
++
++// tempDirEnv names the system temp folder, under which the probe makes its own temp folder.
++const tempDirEnv = "TMPDIR"
++
++// restrictToArea puts this process, and every process it starts later, under a closed area's restriction.
++// The area is that of the hub whose worktree holds the working directory.
++// The restriction is the area's Landlock ruleset, then its seccomp filter.
++// It first points the system temp folder at the area's temp root, the one temp folder the ruleset lets the probe write.
++// lymBinary is the lym the probe starts, which the ruleset lets it execute; empty names none.
++// It answers the number of Landlock rules applied.
++func restrictToArea(lymBinary string) (int, error) {
++	restriction, err := areacli.RestrictionToMeasure(lymBinary)
++	if err != nil {
++		return 0, err
++	}
++	if err := os.Setenv(tempDirEnv, restriction.AreaRoot); err != nil {
++		return 0, fmt.Errorf("point %s at %s: %w", tempDirEnv, restriction.AreaRoot, err)
++	}
++	if err := areaengine.Restrict(restriction.Rules); err != nil {
++		return 0, err
++	}
++	return len(restriction.Rules), nil
++}
+diff --git a/tools/machinecost/machine.go b/tools/machinecost/machine.go
+index 375d5ca46..7fb12ed8b 100644
+--- a/tools/machinecost/machine.go
++++ b/tools/machinecost/machine.go
+@@ -1,5 +1,5 @@
+ // machine.go reads the machine descriptor and the load snapshots a report carries.
+-// Its sources are /proc, /sys and the tools' versions.
++// Its sources are /proc, /sys, the kernel's Landlock ABI and the tools' versions.
+ // A figure the machine does not expose, such as CPU pressure on an older kernel, is left absent.
+ 
+ package main
+@@ -12,6 +12,8 @@ import (
+ 	"runtime"
+ 	"strconv"
+ 	"strings"
++
++	"github.com/Knatte18/loomyard/internal/areaengine"
+ )
+ 
+ // Files the descriptor and the snapshots read.
+@@ -42,6 +44,8 @@ type Machine struct {
+ 	GoVersion    string `json:"go_version"`
+ 	GitVersion   string `json:"git_version"`
+ 	TrapsPresent bool   `json:"traps_present"`
++	// LandlockABI is the kernel's Landlock ABI version, and 0 where Landlock is disabled or absent.
++	LandlockABI int `json:"landlock_abi"`
+ }
+ 
+ // Snapshot is the machine's load and CPU state at one instant; a nil field is one the machine does not expose.
+@@ -83,7 +87,10 @@ func readMachine(tempDir string) (Machine, error) {
+ 	}
+ 	model, _ := parseCPUInfo(readOptionalFile(cpuinfoPath))
+ 	_, trapsErr := os.Stat(trapsPath)
++	// An error leaves the ABI at 0, which no kernel with Landlock reports.
++	landlockABI, _ := areaengine.LandlockABI()
+ 	return Machine{
++		LandlockABI:  landlockABI,
+ 		Hostname:     hostname,
+ 		CPUModel:     model,
+ 		Cores:        runtime.NumCPU(),
+diff --git a/tools/machinecost/main.go b/tools/machinecost/main.go
+index aa40106a2..0053b7c43 100644
+--- a/tools/machinecost/main.go
++++ b/tools/machinecost/main.go
+@@ -26,12 +26,23 @@
+ // The git workload runs under a config file of the probe's own.
+ // It ignores the machine's global and system git config, so each machine runs the same git commands.
+ //
++// probe -landlock takes every measurement under the restriction of a closed area.
++// The area is that of the hub whose worktree holds the working directory.
++// The restriction is the area's Landlock ruleset, then its seccomp filter.
++// The ruleset comes from the hub's area file, or from the file `lym area init` would write.
++// The probe applies it to its own process before the first measurement, so every process it starts inherits it.
++// Its temp folder moves into the area's temp root, the one temp folder the ruleset lets it write,
++// so each -dir folder and the -out file must lie under the hub or that root.
++// A report taken with -landlock compared with one taken without shows what the restriction costs.
++//
+ // probe writes the JSON report to -out and prints the same figures as text.
+ // The default report file is machinecost-<host>-<UTC time>.json in the current directory.
+ // compare reads two reports and prints each measurement of both with the ratio of the second to the first.
+ //
+ // probe creates folders only inside each -dir folder and in its own temp folder under the lym temp root.
+ // It deletes every one of them before it exits, also when an interrupt, SIGTERM or hangup ends the run early.
++// With -landlock it also creates the area's temp root when absent.
++// The probe's temp folder then lies under a lym temp root inside that area root, and the probe leaves both roots.
+ // A process ended any other way, such as by SIGKILL, leaves the folders inside the -dir folders behind.
+ package main
+ 
+@@ -77,7 +88,7 @@ const (
+ )
+ 
+ const usageText = `usage:
+-  machinecost probe [-dir name=path]... [-lym path] [-starts n] [-fileops n] [-binaries n] [-git-rounds n] [-out file]
++  machinecost probe [-landlock] [-dir name=path]... [-lym path] [-starts n] [-fileops n] [-binaries n] [-git-rounds n] [-out file]
+   machinecost compare <base.json> <other.json>
+ `
+ 
+@@ -119,6 +130,7 @@ func runProbeCommand(args []string, stdout, stderr io.Writer) int {
+ 	binaries := flags.Int("binaries", defaultBinaries, "freshly linked programs per folder")
+ 	gitRounds := flags.Int("git-rounds", defaultGitRounds, "rounds of the git workload")
+ 	out := flags.String("out", "", "report file; defaults to "+fmt.Sprintf(reportNameFormat, "<host>", "<UTC time>"))
++	landlock := flags.Bool("landlock", false, "measure under the Landlock ruleset and seccomp filter of the hub's closed area")
+ 	if err := flags.Parse(args); err != nil {
+ 		return exitUsage
+ 	}
+@@ -138,7 +150,6 @@ func runProbeCommand(args []string, stdout, stderr io.Writer) int {
+ 		}
+ 	}
+ 
+-	startedAt := time.Now()
+ 	config := ProbeConfig{
+ 		Dirs:      dirs,
+ 		LymBinary: *lymBinary,
+@@ -146,7 +157,18 @@ func runProbeCommand(args []string, stdout, stderr io.Writer) int {
+ 		FileOps:   *fileOps,
+ 		Binaries:  *binaries,
+ 		GitRounds: *gitRounds,
++		Landlock:  *landlock,
++	}
++	if *landlock {
++		rules, err := restrictToArea(*lymBinary)
++		if err != nil {
++			fmt.Fprintf(stderr, "machinecost probe: %v\n", err)
++			return exitError
++		}
++		config.LandlockRules = rules
+ 	}
++
++	startedAt := time.Now()
+ 	// Catching the signals lets an interrupted probe return and delete its folders.
+ 	signals := []os.Signal{os.Interrupt, syscall.SIGTERM}
+ 	// Catching a hangup that nohup ignores would end a run meant to outlive its terminal.
+diff --git a/tools/machinecost/report.go b/tools/machinecost/report.go
+index 5f964ca2e..8971ac74c 100644
+--- a/tools/machinecost/report.go
++++ b/tools/machinecost/report.go
+@@ -43,6 +43,10 @@ type ProbeConfig struct {
+ 	FileOps   int        `json:"file_ops"`
+ 	Binaries  int        `json:"binaries"`
+ 	GitRounds int        `json:"git_rounds"`
++	// Landlock reports whether every measurement ran under a closed area's restriction.
++	Landlock bool `json:"landlock"`
++	// LandlockRules is the number of Landlock rules that restriction applied.
++	LandlockRules int `json:"landlock_rules"`
+ }
+ 
+ // Measurement is one figure of a report, keyed by a slash-separated name such as `start/true/median_us`.
+@@ -162,6 +166,7 @@ func compareMeasurements(base, other []Measurement) []ComparisonRow {
+ func renderReport(w io.Writer, report Report) {
+ 	fmt.Fprintf(w, "Generated: %s\n", report.GeneratedAt)
+ 	renderMachine(w, report.Machine)
++	fmt.Fprintf(w, "Restriction: %s\n", formatRestriction(report.Config))
+ 	fmt.Fprintf(w, "Load before: %s\n", formatSnapshot(report.Before))
+ 	fmt.Fprintf(w, "Load after:  %s\n", formatSnapshot(report.After))
+ 	fmt.Fprintf(w, "Temp folder: %s\n", report.TempDir)
+@@ -185,6 +190,7 @@ func renderComparison(w io.Writer, base, other Report) {
+ 	}{{"Base", base}, {"Other", other}} {
+ 		fmt.Fprintf(w, "%s (%s):\n", side.label, side.report.GeneratedAt)
+ 		renderMachine(w, side.report.Machine)
++		fmt.Fprintf(w, "Restriction: %s\n", formatRestriction(side.report.Config))
+ 		fmt.Fprintf(w, "Load before: %s\n", formatSnapshot(side.report.Before))
+ 		fmt.Fprintf(w, "Load after:  %s\n", formatSnapshot(side.report.After))
+ 		fmt.Fprintln(w)
+@@ -204,11 +210,19 @@ func renderComparison(w io.Writer, base, other Report) {
+ }
+ 
+ func renderMachine(w io.Writer, machine Machine) {
+-	fmt.Fprintf(w, "Machine: %s, %s, %d cores, kernel %s, governor %s\n",
+-		machine.Hostname, machine.CPUModel, machine.Cores, machine.Kernel, machine.Governor)
++	fmt.Fprintf(w, "Machine: %s, %s, %d cores, kernel %s, Landlock ABI %d, governor %s\n",
++		machine.Hostname, machine.CPUModel, machine.Cores, machine.Kernel, machine.LandlockABI, machine.Governor)
+ 	fmt.Fprintf(w, "Tools: %s, %s, %s present: %t\n", machine.GoVersion, machine.GitVersion, trapsPath, machine.TrapsPresent)
+ }
+ 
++// formatRestriction names the restriction a run's measurements were taken under.
++func formatRestriction(config ProbeConfig) string {
++	if !config.Landlock {
++		return "none"
++	}
++	return fmt.Sprintf("closed area, %d Landlock rules and the seccomp filter", config.LandlockRules)
++}
++
+ func formatSnapshot(s Snapshot) string {
+ 	return fmt.Sprintf("load %s %s %s, cpu pressure avg10 %s avg60 %s, mean %s MHz, throttle count %s",
+ 		formatOptional(s.Load1, "%.2f"), formatOptional(s.Load5, "%.2f"), formatOptional(s.Load15, "%.2f"),
