@@ -207,6 +207,15 @@ Rationale: Operator in chat, 2026-12-05: the D4 judgement weighs review findings
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - batched-landing-fallbacks-untested (class design, severity MEDIUM, open in rounds 1)
+  - finalize-notice-names-operator-only-keys (class design, severity MEDIUM, open in rounds 1)
+  - report-scope-board-parent-unfilled (class design, severity MEDIUM, open in rounds 1)
+  - run-notices-carry-no-class-or-delivery (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: a dobby test at `full` with the default keys takes, inside one interval,
