@@ -11,9 +11,12 @@ Under today's lym, `lym s` in its prime failed with `config file .../_lym/config
 The way out was `lym fabric clone --reset`.
 It refused on 38 local `archive/*` tags whose commits origin lacks, though origin holds the same tags with the same trees after a history rewrite.
 The hub was then moved aside and cloned afresh.
+The fresh clone kept the weft's October `profiles.yaml`, whose `light`, `budget` and `docs` profiles had the old flat shape.
+`lym s` then warned that the default run profiles did not read; the orch rewrote them to the template's shape with `lym config profiles`.
 
 ## Idea
 
 - When no board directory is found, tell an old-layout hub (a `_board` directory, no `_bolt`) apart from other cases.
   Name its way forward: `lym fabric clone --reset <weft-url>`, or moving the hub aside and cloning again.
+- Have the hub reconcile carry an old-shape profile in `profiles.yaml` over to the per-recipe shape, or flag it with its fix, as it does for other reinterpreted values.
 - In the dirtiness check of `lym fabric clone --reset`, count a local tag as pushed when origin holds a tag of the same name and the same tree.
