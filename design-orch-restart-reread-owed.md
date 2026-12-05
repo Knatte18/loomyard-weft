@@ -2,7 +2,7 @@
 
 `orch-restart-reread-owed` · Task · bug, orch
 
-Depends on: [`orch-role-render-active`](design-orch-role-render-active.md)
+Depends on: [`orch-role-render-active`](design-orch-role-render-active.md), [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
 
 ## Seen (board tidy 20261205T182936Z)
 

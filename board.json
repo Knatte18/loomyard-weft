@@ -460,13 +460,14 @@
       ],
       "issues": [],
       "depends_on": [
-        "orch-role-render-active"
+        "orch-role-render-active",
+        "rename-jacquard-to-arras"
       ],
       "isolated": false,
       "brief": "the reread notice lives only in file times against LaunchedAt; keep it owed until handed",
       "body": "## Seen (board tidy 20261205T182936Z)\n\n`orch-resume-skips-role-inject` (`0312ee037`) closed Code-Review by an automatic accept on budget, and its record keeps two MEDIUM findings as open risks.\n`role-change-report-consumed-by-unread-renders`: the reread notice has no state of its own.\nIt exists only while a role file is newer than `State.LaunchedAt` (`RoleFilesChangedSince`, `internal/orchcli/start.go`).\nIf a restart line is lost before the session reads it, and a later launch moves `State.LaunchedAt` past the change, the role change is never reread.\n`resume-mid-clear-cycle-skips-role`: the phase list that forces a reread inside a clear cycle may be wrong at its edges.\n\n## Idea\n\nCheck which launch updates `State.LaunchedAt`; if a lost restart line can drop a role change, keep the reread owed in the orch's state until a session has been handed it.\nCheck the phase list against the clear cycle's steps.\n",
       "created": "2026-12-05T18:32:21Z",
-      "revised": "2026-12-05T18:32:31Z",
+      "revised": "2026-12-05T19:51:39Z",
       "released": "2026-12-05T18:32:36Z",
       "profile": "light"
     },
