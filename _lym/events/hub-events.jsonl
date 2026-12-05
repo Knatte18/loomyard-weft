@@ -1554,3 +1554,4 @@
 {"time":"2026-12-05T18:57:50.756107797Z","id":"b487c9985660df7c","machine":"neve","actor":"operator","kind":"board-write","what":"changed T6 triage-agent-dobby: depends_on; removed T5 triage-strand-guard","why":""}
 {"time":"2026-12-05T18:57:51.259723874Z","id":"c563da22e2b1542c","machine":"neve","actor":"ly:DOBBY","slug":"triage-strand-guard","kind":"landing","what":"triage-strand-guard: landed as 45541eb6a845","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T19:03:56.11128241Z","id":"337d4d045ff6dcd2","machine":"neve","actor":"ly:DOBBY","slug":"language-table-plan","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T19:03:56.423581628Z","id":"72f600fce36d0a7d","machine":"neve","actor":"ly:DOBBY","slug":"farmserve-update-grant-flake","kind":"run-start","what":"started the run's first pass","why":""}
