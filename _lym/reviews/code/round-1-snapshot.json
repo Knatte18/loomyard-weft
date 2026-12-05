@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "85f5548022524103b1132bafbdc7c197725fba84",
+  "added_decisions": [
+    {
+      "title": "No test seam: the regression test is the existing reachability guard, changed through its allowlist only",
+      "digest": "8b9d158225c4ac5ccc508ef8d732c1f338ece48be41a68100b25bd2415b19e07"
+    }
+  ]
+}
