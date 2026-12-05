@@ -1499,3 +1499,4 @@
 {"time":"2026-12-05T18:21:32.283258989Z","id":"f1685b3885fcb6d6","machine":"neve","actor":"ly:orch","handle":"E1","slug":"rename-jacquard-to-arras","kind":"board-write","what":"created E1 rename-jacquard-to-arras (note)","why":""}
 {"time":"2026-12-05T18:21:37.677892062Z","id":"5acb069adca2e32d","machine":"neve","actor":"ly:DOBBY","slug":"language-table-farm","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T18:21:38.005460389Z","id":"c25f00915ea9e07f","machine":"neve","actor":"ly:DOBBY","slug":"configcli-board-set-flake","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T18:21:58.24226577Z","id":"0941ed36afde14d1","machine":"neve","actor":"ly:orch","handle":"T4","slug":"full-triage-agent","kind":"board-write","what":"changed T4 full-triage-agent: handle S1 → T4, kind note → task, recipe none → raddle, released","why":""}

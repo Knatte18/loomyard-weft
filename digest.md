@@ -1,30 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:21:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:21:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## configcli-board-set-flake
+## T4 full-triage-agent
 
-- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
-- 12-05 17:59 board-write by ly:orch: changed T3 configcli-board-set-flake: body, because board tidy 20261205T175408Z: the fabric --set case of the same test folded in
-- 12-05 16:51 board-write by ly:orch: changed T3 configcli-board-set-flake: released, status draft → none
-- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: profile none → light, because triage on operator request: B2 alone in the config group, after language-table-gate which carries config
-- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: depends_on, handle B2 → T3, kind note → task, status none → draft
-- 12-05 16:33 board-write by ly:orch: created B2 configcli-board-set-flake (note)
-
-## language-table-farm
-
-- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:30 board-write by ly:orch: changed T26 language-table-farm: released, status draft → none
-- 12-05 14:29 board-write by ly:orch: changed T26 language-table-farm: depends_on
-- 12-05 14:29 board-write by ly:orch: created T26 language-table-farm (task)
-
-## E1 rename-jacquard-to-arras
-
-- 12-05 18:21 board-write by ly:orch: created E1 rename-jacquard-to-arras (note)
-
-## full-triage-agent
-
+- 12-05 18:21 board-write by ly:orch: changed T4 full-triage-agent: handle S1 → T4, kind note → task, recipe none → raddle, released
 - 12-05 18:18 landing by ly:DOBBY: full-triage-agent: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get full-triage-agent shows it
 - 12-05 18:17 board-write by operator: changed S1 full-triage-agent: handle T7 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-05 18:17 board-write by operator: changed T7 full-triage-agent: discussed, record_body_sha256
@@ -45,6 +26,26 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
 - 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
 - 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
+
+## configcli-board-set-flake
+
+- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
+- 12-05 17:59 board-write by ly:orch: changed T3 configcli-board-set-flake: body, because board tidy 20261205T175408Z: the fabric --set case of the same test folded in
+- 12-05 16:51 board-write by ly:orch: changed T3 configcli-board-set-flake: released, status draft → none
+- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: profile none → light, because triage on operator request: B2 alone in the config group, after language-table-gate which carries config
+- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: depends_on, handle B2 → T3, kind note → task, status none → draft
+- 12-05 16:33 board-write by ly:orch: created B2 configcli-board-set-flake (note)
+
+## language-table-farm
+
+- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:30 board-write by ly:orch: changed T26 language-table-farm: released, status draft → none
+- 12-05 14:29 board-write by ly:orch: changed T26 language-table-farm: depends_on
+- 12-05 14:29 board-write by ly:orch: created T26 language-table-farm (task)
+
+## E1 rename-jacquard-to-arras
+
+- 12-05 18:21 board-write by ly:orch: created E1 rename-jacquard-to-arras (note)
 
 ## termwindow-attachline-flake
 
