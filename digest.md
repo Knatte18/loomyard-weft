@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T14:15:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T14:15:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 config-set-empty-string-quotes
+## config-set-empty-string-quotes
 
+- 12-05 14:15 landing by ly:DOBBY: config-set-empty-string-quotes: landed as 94961d2fd4a4
 - 12-05 14:15 board-write by operator: removed T6 config-set-empty-string-quotes
 - 12-05 13:58 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:52 board-write by ly:orch: changed T6 config-set-empty-string-quotes: released, status draft → none
