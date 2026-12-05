@@ -1,24 +1,29 @@
-# Sweep the Go literals left outside the language table
+# The literal scan exempts only code that runs on lym alone; the rest reads the language table
 
-`language-literal-sweep` · Task · enhancement, gate, webster, weaver, friction
+`language-literal-sweep` · Task · enhancement, gate, webster, weaver
 
 Depends on: [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md)
 
 ## Seen (orch, 2026-12-05)
 
-The language table (`language-table-gate` and `language-table-farm` landed, `language-table-plan` running) moves the gate, shell guard, landing,
-farm and plan checks onto table rows.
-Production code outside the table and outside the per-language adapters still assumes Go by literal `go.mod` or `"go"`:
+The language table moves the gate, shell guard, landing, farm and plan checks onto table rows,
+and the tier0 literal scan in `internal/langtable/literalscan_enforcement_test.go` catches a new language literal outside them.
+Its `literalExemptions` list lets several places keep a Go literal as "lym's own Go tooling":
+`internal/commentlint/`, `internal/testcover/`, `internal/failuretrace/`, `internal/weaverengine/verify.go`,
+`internal/websterengine/verifygate.go` and `modulePathOf` in `internal/gatecli/tierrun.go`.
+Several of them may run on any hub's worktree, not only on lym's own code:
+the implementers' verify runs in every run of every hub, and a failure trace reads whatever a gate run failed on.
+On a python or C# hub, a `go.mod` read there is a Go assumption the scan lets through.
 
-- `internal/websterengine/verifygate.go` and `internal/weaverengine/verify.go` open `go.mod` in the worktree;
-- `internal/gatecli/only.go` and `internal/gatecli/tierrun.go` stat or read `go.mod`;
-- `internal/failuretrace/trace.go` reads `go.mod`;
-- `internal/testcover/spawnscan.go` compares a value to `"go"`.
+## Decision (orch under full autonomy, 2026-12-05)
 
-The adapters themselves, such as `internal/dotnetimpact`, `internal/gatecli/redfirstdotnet.go` and the go scoper in `internal/impactset`, are meant to be language-specific.
+This task decides whether lym is language-agnostic enough for P1's python tasks.
 
-## Idea
-
-Once `language-table-plan` lands, sweep production code for language literals outside the table and its adapters,
-and route each through the language table's row, or say why it is Go-only by design, such as lym's own tooling.
-Extend the tier0 literal scan `language-table-plan` adds so a new one is caught.
+- For each exemption named "lym's own Go tooling", find where the code runs:
+  only on lym's own repository, or on any hub's worktree.
+- One that runs on any hub's worktree reads its language through the language table's row, and its exemption goes.
+- One that runs only on lym's own repository keeps its exemption, with a `Why` that says where it runs.
+- Check the rest of `internal/gatecli/tierrun.go` for a `go.mod` read outside `modulePathOf`.
+- Check that each exemption for a go kind (scope, red-first, plan or gate extras) is reached only when that kind is chosen,
+  so a python or C# hub never reaches it.
+- Report in the change description which exemptions stay and why.
