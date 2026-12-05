@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:39:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:42:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## slack-action-lines-only
@@ -816,6 +816,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-05 17:42 board-write by operator: changed T8 area-relay-daemon-start: depends_on; changed T7 full-triage-agent: depends_on; changed T4 slack-action-lines-only: depends_on; removed T12 full-knock-off; removed T1 area-access-probes
 - 12-05 17:35 board-write by operator: changed T11 spawn-fits-window: depends_on; changed T5 language-table-gate: depends_on; changed T15 farm-ssh-without-root: depends_on; removed T23 gateslot-kwinplace-landing-flake; removed T6 piecer-context-cap
 - 12-05 17:11 board-write by operator: changed T14 orch-resume-skips-role-inject: depends_on; removed T13 orch-exit-stops-or-relaunches
 - 12-05 17:01 board-write by operator: changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T15 farm-ssh-without-root: depends_on; removed T22 areacli-testarea-landing-flake
