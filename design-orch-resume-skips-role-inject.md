@@ -2,8 +2,6 @@
 
 `orch-resume-skips-role-inject` · Task · enhancement, orch, shuttle · starting · Worktree-Create
 
-Depends on: [`orch-exit-stops-or-relaunches`](design-orch-exit-stops-or-relaunches.md)
-
 ## Seen (operator, 2026-12-05)
 
 When an orch or beam is restarted and lym resumes the orch's recorded session, so the session keeps its context,

@@ -414,28 +414,6 @@
       "revised": "2026-12-05T13:22:33Z"
     },
     {
-      "id": 2349,
-      "handle": "T13",
-      "slug": "orch-exit-stops-or-relaunches",
-      "title": "Leaving the orch with Ctrl+C twice ends only the orch, and bringing it back is awkward",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "orch",
-        "reed"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-12-05)\n\nTo end a hub the operator typically leaves the orch session with Ctrl+C twice.\nThat ends the orch alone: the tmux server, dobby and every other strand of the hub keep running, and getting the orch going again is awkward.\n\n## Operator decision (2026-12-05)\n\nThe orch watcher sees the orch session end and acts on which orch it was.\n\n- **A beam's orch:** ending it ends the beam: the beam's dobby stops, and so does every strand and process of that beam.\n- **The prime's orch (P0):** ending it must not take the prime's dobby down by accident, but it must be possible.\n  The watcher relaunches the prime's orch from its last handoff,\n  and that relaunched orch tells the operator how to stop the whole hub, as `lym area stop` does, should that be the aim.\n",
-      "status": "done",
-      "created": "2026-12-05T13:36:39Z",
-      "revised": "2026-12-05T16:09:00Z",
-      "released": "2026-12-05T16:09:15Z",
-      "profile": "solid"
-    },
-    {
       "id": 2356,
       "handle": "T5",
       "slug": "language-table-gate",
@@ -602,9 +580,7 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "orch-exit-stops-or-relaunches"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-05)\n\nWhen an orch or beam is restarted and lym resumes the orch's recorded session, so the session keeps its context,\nthe session still gets the full start injection again: the role, the skill list, templates and the rest.\nThat repeats what the context already holds and spends tokens on every restart.\n\n## Idea\n\nOn a SessionStart whose source is `resume`, lym's hooks inject nothing the session already read:\nno order to read the role and the note, no skill loading line.\nAt most one short line says the session was resumed and what changed since, if anything, such as a new handoff note.\nA start whose source is `startup`, `clear` or `compact` keeps today's injection.\nPart of what a resume shows may come from Claude Code itself, such as its skill and tool listings;\nthe task finds which part is lym's and changes only that, and says which part lym cannot change.\n",
