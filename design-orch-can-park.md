@@ -1,6 +1,6 @@
 # The orch sets and lifts parked on the operator's word
 
-`orch-can-park` · Task · bug, board, orch · landing · Finalize
+`orch-can-park` · Task · bug, board, orch · running · Friction-Reflect
 
 ## Seen (operator, 2026-12-05)
 
