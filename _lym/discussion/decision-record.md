@@ -22,6 +22,12 @@ Where the probe shows ABI 9 behaving other than the decision record assumes, sto
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-05): Proof runs allowed
+
+Decision: The writer runs the tier2 TestArea and tier3 TestAreaEngineSessions tests in ./internal/areacli; the by-hand area start on the live LYMHUB hub is skipped and left to the operator.
+
+Rationale: Booting the live hub's server inside an area while orch and agents run on it risks the hub; the two package tests prove ABI 9 behaviour.
+
 ## Constraints
 
 ## Auto-mode assumptions
