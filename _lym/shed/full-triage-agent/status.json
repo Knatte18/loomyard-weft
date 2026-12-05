@@ -1,12 +1,13 @@
 {
   "current_producer": "Discussion-Bouncer",
-  "state": "running",
-  "error": "",
+  "state": "awaiting",
+  "error": "bouncer Discussion-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/full-triage-agent/_lym/reviews/discussion/round-2-escalation.md; record the answer with `lym loom decision add full-triage-agent`, then decide with `lym loom circling accept full-triage-agent` or `lym loom circling continue full-triage-agent`, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `full-triage-agent` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/full-triage-agent/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: record each answer with \"lym loom decision add full-triage-agent --by parent\", one entry per answered finding, then decide with \"lym loom circling accept full-triage-agent\" or \"lym loom circling continue full-triage-agent\".",
   "pause_requested": false,
   "activity": {
     "now": "Discussion-Bouncer",
-    "last": "Discussion-Burler-Fix → bounced to Discussion-Bouncer",
-    "wait": ""
+    "last": "Discussion-Bouncer → awaiting",
+    "wait": "bouncer Discussion-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/full-triage-agent/_lym/reviews/discussion/round-2-escalation.md; record the answer with `lym loom decision add full-triage-agent`, then decide with `lym loom circling accept full-triage-agent` or `lym loom circling continue full-triage-agent`, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -156,6 +157,13 @@
       ],
       "budget_exempt": true,
       "routed_to": "Discussion-Bouncer"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/full-triage-agent/_lym/reviews/discussion/round-2-bouncer-ledger.md",
+      "at": "2026-12-05T18:11:29Z",
+      "started_at": "2026-12-05T18:10:43Z"
     }
   ],
   "product": {

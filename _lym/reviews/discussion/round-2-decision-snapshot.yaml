@@ -1,0 +1,4 @@
+titles:
+    - The triage agent leaves its tasks draft; the orch sets depends_on and releases
+    - A create write refuses a removed note carrying outsider_text
+    - The orch keeps depends_on; the triage agent releases only a task that needs none
