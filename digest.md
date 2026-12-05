@@ -1,7 +1,33 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:28:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:28:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 full-triage-agent
+
+- 12-05 18:28 board-write by operator: changed T4 full-triage-agent: status running · Raddle-File → done
+- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
+- 12-05 18:21 board-write by ly:orch: changed T4 full-triage-agent: handle S1 → T4, kind note → task, recipe none → raddle, released
+- 12-05 18:18 landing by ly:DOBBY: full-triage-agent: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get full-triage-agent shows it
+- 12-05 18:17 board-write by operator: changed S1 full-triage-agent: handle T7 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-05 18:17 board-write by operator: changed T7 full-triage-agent: discussed, record_body_sha256
+- 12-05 18:12 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-05 18:12 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
+- 12-05 18:12 settle by arbiter: circling continue: Discussion-Bouncer round 2, because F12 settled by the parent's recorded entry 'Path (c) stands: the arbiter's one-write release is withdrawn' (committed f0a28cfd69): the agent releases nothing and sets no depends_on. F10 lapses with the release; F11's alignment to the withdrawn entry is superseded by the alignment to path (c). The record still reads path (a) in the Goal, D3, D4, D5, Constraints, D8 and the boardengine acceptance rows, so a round over the record realigns it; round 2 is below the hard cap.
+- 12-05 18:12 settle by ly:orch: decision add: Path (c) stands: the arbiter's one-write release is withdrawn, because Two added entries conflict and only the parent withdraws one. Path (c) is the narrower reading at full autonomy, needs no board status signal for a release, and keeps depends_on and release with the orch as the entry's operator decisions (2026-12-05) say.
+- 12-05 18:01 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-05 18:01 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-05 18:01 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F6 settled by an arbiter decision from the board entry's dated operator decision (orch keeps depends_on; the agent releases only a task the depends_on rule leaves empty). F1 and F2 are BLOCKING and open in the ledger, fixed by the round-1 fixer but not yet re-reviewed, so an accept is held at full; round 2 re-reviews the fixes and the record's alignment with the decision.
+- 12-05 18:01 settle by arbiter: decision add: The orch keeps depends_on; the triage agent releases only a task that needs none, because The entry's dated operator decision names overlap and depends_on as the orch's, so the agent setting them under the orch's later override contradicts it; the Idea, which is not an operator decision but is the entry's design, has the agent release. Releasing only tasks the depends_on rule leaves empty keeps both: the agent makes no depends_on call, the orch's existing pass releases every draft task with its depends_on, and a line of independent notes still settles without waking the orch. This narrows D4 and widens nothing.
+- 12-05 18:01 settle by ly:orch: decision add: The triage agent leaves its tasks draft; the orch sets depends_on and releases; A create write refuses a removed note carrying outsider_text, because The entry's operator decisions (2026-12-05) keep overlap and depends_on with the orch, and F1 shows the board drafts a task made from a note even when the same write sets a null status, so the agent cannot release without a board change. Path (c) needs no board change and is the narrower reading at full autonomy.; Store.MergeTasks carries a removed entry's outsider_text onto the kept entry, so checking the kept note alone lets an outsider-marked task through. The fix keeps the guard whole within the entry's scope.
+- 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:22 board-write by ly:orch: changed T7 full-triage-agent: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
+- 12-05 11:21 board-write by ly:orch: changed T7 full-triage-agent: body, because operator decision in chat: triage covers E and F notes, a skip flag on notes, assessing agents may set it
+- 12-05 11:14 board-write by ly:orch: changed T7 full-triage-agent: released, status draft → none, because full autonomy: motif task from note F3, in no project; waits on full-autonomy-real-rules
+- 12-05 11:13 board-write by ly:orch: changed T7 full-triage-agent: handle F3 → T7, kind note → task, status none → draft, because full autonomy: motif task from note F3 that needs a Discussion; waits on full-autonomy-real-rules, whose table it seats in
+- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
+- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
+- 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
 
 ## T21 python-plan-glyphs
 
@@ -61,31 +87,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:30 board-write by ly:orch: changed T5 language-table-gate: depends_on
 - 12-05 14:29 board-write by ly:orch: changed T5 language-table-gate: depends_on
 - 12-05 14:29 board-write by ly:orch: created T5 language-table-gate (task)
-
-## full-triage-agent
-
-- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
-- 12-05 18:21 board-write by ly:orch: changed T4 full-triage-agent: handle S1 → T4, kind note → task, recipe none → raddle, released
-- 12-05 18:18 landing by ly:DOBBY: full-triage-agent: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get full-triage-agent shows it
-- 12-05 18:17 board-write by operator: changed S1 full-triage-agent: handle T7 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-05 18:17 board-write by operator: changed T7 full-triage-agent: discussed, record_body_sha256
-- 12-05 18:12 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-05 18:12 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-05 18:12 settle by arbiter: circling continue: Discussion-Bouncer round 2, because F12 settled by the parent's recorded entry 'Path (c) stands: the arbiter's one-write release is withdrawn' (committed f0a28cfd69): the agent releases nothing and sets no depends_on. F10 lapses with the release; F11's alignment to the withdrawn entry is superseded by the alignment to path (c). The record still reads path (a) in the Goal, D3, D4, D5, Constraints, D8 and the boardengine acceptance rows, so a round over the record realigns it; round 2 is below the hard cap.
-- 12-05 18:12 settle by ly:orch: decision add: Path (c) stands: the arbiter's one-write release is withdrawn, because Two added entries conflict and only the parent withdraws one. Path (c) is the narrower reading at full autonomy, needs no board status signal for a release, and keeps depends_on and release with the orch as the entry's operator decisions (2026-12-05) say.
-- 12-05 18:01 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-05 18:01 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-05 18:01 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F6 settled by an arbiter decision from the board entry's dated operator decision (orch keeps depends_on; the agent releases only a task the depends_on rule leaves empty). F1 and F2 are BLOCKING and open in the ledger, fixed by the round-1 fixer but not yet re-reviewed, so an accept is held at full; round 2 re-reviews the fixes and the record's alignment with the decision.
-- 12-05 18:01 settle by arbiter: decision add: The orch keeps depends_on; the triage agent releases only a task that needs none, because The entry's dated operator decision names overlap and depends_on as the orch's, so the agent setting them under the orch's later override contradicts it; the Idea, which is not an operator decision but is the entry's design, has the agent release. Releasing only tasks the depends_on rule leaves empty keeps both: the agent makes no depends_on call, the orch's existing pass releases every draft task with its depends_on, and a line of independent notes still settles without waking the orch. This narrows D4 and widens nothing.
-- 12-05 18:01 settle by ly:orch: decision add: The triage agent leaves its tasks draft; the orch sets depends_on and releases; A create write refuses a removed note carrying outsider_text, because The entry's operator decisions (2026-12-05) keep overlap and depends_on with the orch, and F1 shows the board drafts a task made from a note even when the same write sets a null status, so the agent cannot release without a board change. Path (c) needs no board change and is the narrower reading at full autonomy.; Store.MergeTasks carries a removed entry's outsider_text onto the kept entry, so checking the kept note alone lets an outsider-marked task through. The fix keeps the guard whole within the entry's scope.
-- 12-05 17:39 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:22 board-write by ly:orch: changed T7 full-triage-agent: project none → autonomy, because operator 2026-12-05: move autonomy work into the autonomy project
-- 12-05 11:21 board-write by ly:orch: changed T7 full-triage-agent: body, because operator decision in chat: triage covers E and F notes, a skip flag on notes, assessing agents may set it
-- 12-05 11:14 board-write by ly:orch: changed T7 full-triage-agent: released, status draft → none, because full autonomy: motif task from note F3, in no project; waits on full-autonomy-real-rules
-- 12-05 11:13 board-write by ly:orch: changed T7 full-triage-agent: handle F3 → T7, kind note → task, status none → draft, because full autonomy: motif task from note F3 that needs a Discussion; waits on full-autonomy-real-rules, whose table it seats in
-- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: recipe none → motif, because full autonomy: the triage agent design (board guard, model choice, batch hand-off) needs a Discussion
-- 12-05 11:13 board-write by ly:orch: changed F3 full-triage-agent: depends_on, because seats in the table that task lands
-- 12-05 11:13 board-write by ly:orch: created F3 full-triage-agent (note), because Split out of full-autonomy-real-rules at its F10 ruling (narrower reading under full autonomy).
 
 ## language-table-farm
 
