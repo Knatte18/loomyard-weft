@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-05T14:51:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E1 finalize-uncommi-ruling-80cab0
-
-- 12-05 14:51 board-write by operator: created E1 finalize-uncommi-ruling-80cab0 (note)
-
 ## finalize-uncommitted-leftover
 
+- 12-05 14:51 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 14:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-05 14:51 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: keep the diff's undo route. The board title names the defect as no role being able to commit or drop the leftover, and the Idea's first route is the row that made the edit settling it before it ends under its gate; Describe never commits because its commit would land after Code-Review unreviewed, so undoing the edit and naming the defect in the description keeps the task within the entry's goal. F1 and F3 were fixed by the round-1 fixer (NewUndoCleanGate with TestUndoCleanGate; test folded into TestDarnVerifyBudget); no BLOCKING finding is open and the live gate is green.
 - 12-05 14:31 run-start by ly:DOBBY: started the run's first pass
@@ -16,6 +13,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: profile none → solid
 - 12-05 13:52 board-write by ly:orch: changed T25 finalize-uncommitted-leftover: depends_on, handle B3 → T25, kind note → task, status none → draft
 - 12-05 13:30 board-write by ly:orch: created B3 finalize-uncommitted-leftover (note), because lym bug seen while settling a Finalize block at full autonomy
+
+## E1 finalize-uncommi-ruling-80cab0
+
+- 12-05 14:51 board-write by operator: created E1 finalize-uncommi-ruling-80cab0 (note)
 
 ## E2 quarry-v050-tagged
 
