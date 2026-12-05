@@ -590,6 +590,44 @@
       "profile": "solid",
       "discussed": true,
       "record_body_sha256": "567ad6b57f86f73911ce836c1d72961ee0c637ea9033bd408b0afb8dad76da4c"
+    },
+    {
+      "id": 2328,
+      "handle": "B5",
+      "slug": "farm-rerun-void-skips-build",
+      "title": "A build refusal rerun on local slots turns void after buildDone, so a later SharedBuild tier runs without its build",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (budget-finding-farm-draining, Code-Review round 2, seen but not raised)\n\n`rerunOnLocalSlots` turns a build refusal into a void cause after `runBuild` has set `buildDone`.\nA later `SharedBuild` tier would then run without the build instead of being reported blocked.\nThe reviewer's reading, not re-checked.\n\n## Idea\n\nConfirm the path with a test; when it holds, keep `buildDone` unset on a refused build, or report the later tier blocked.",
+      "created": "2026-12-05T12:08:14Z",
+      "revised": "2026-12-05T12:08:14Z"
+    },
+    {
+      "id": 2329,
+      "handle": "B6",
+      "slug": "farm-hubs-slots-replace-server",
+      "title": "Two hubs paired with one farm under different gate.farm.slots replace each other's server",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (budget-finding-farm-draining, Code-Review round 2, seen but not raised)\n\nTwo hubs paired with one farm machine under different `gate.farm.slots` values replace each other's farm server on each explicit `lym gate farm start` or `pair`.\n\n## Idea\n\nKeep one server per farm machine whose slot count does not flip between hubs, such as the machine layer's value or the larger one, and say in `pair` output which value holds.",
+      "created": "2026-12-05T12:08:15Z",
+      "revised": "2026-12-05T12:08:15Z"
     }
   ],
   "prime_owner": "neve",
