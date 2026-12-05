@@ -190,7 +190,8 @@
       "body": "## Seen (orch, 2026-12-05)\n\nThe quarry hub on Neve was cloned on 2026-10-27, with the old layout: `_board` beside the pairs, no `_bolt`.\nUnder today's lym, `lym s` in its prime failed with `config file .../_lym/config/fabric.yaml not found; run \"lym config reconcile\"`.\n`lym config reconcile` reported success and wrote nothing that helped, so `lym s` failed the same way again.\n`missingBaseError` in `internal/configengine/config.go` names `lym config reconcile` whenever no board directory is found, which is the case for a hub with the old layout.\nThe way out was `lym fabric clone --reset`.\nIt refused on 38 local `archive/*` tags whose commits origin lacks, though origin holds the same tags with the same trees after a history rewrite.\nThe hub was then moved aside and cloned afresh.\nThe fresh clone kept the weft's October `profiles.yaml`, whose `light`, `budget` and `docs` profiles had the old flat shape.\n`lym s` then warned that the default run profiles did not read; the orch rewrote them to the template's shape with `lym config profiles`.\n\n## Idea\n\n- When no board directory is found, tell an old-layout hub (a `_board` directory, no `_bolt`) apart from other cases.\n  Name its way forward: `lym fabric clone --reset \u003cweft-url\u003e`, or moving the hub aside and cloning again.\n- Have the hub reconcile carry an old-shape profile in `profiles.yaml` over to the per-recipe shape, or flag it with its fix, as it does for other reinterpreted values.\n- In the dirtiness check of `lym fabric clone --reset`, count a local tag as pushed when origin holds a tag of the same name and the same tree.\n",
       "status": "draft",
       "created": "2026-12-05T10:20:53Z",
-      "revised": "2026-12-05T10:22:30Z"
+      "revised": "2026-12-05T10:22:30Z",
+      "profile": "solid"
     },
     {
       "id": 2306,
@@ -278,10 +279,10 @@
     },
     {
       "id": 2310,
-      "handle": "B3",
+      "handle": "T6",
       "slug": "parent-lock-grant-order",
       "title": "The parent lock grants a later waiter before the first one",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "batten",
@@ -292,8 +293,10 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy, 2026-12-05)\n\n`landing-batch-misses-waiter` (`6c5160b93`) let a run with a verified fixer change lead a landing batch.\nThe incident's cause is not confirmed, and the parent lock's grant order is unchanged:\na waiter queued first got the lock second.\n`lym report landed --slug landing-batch-misses-waiter --extract` prints its record and landing summary.\n\n## Idea\n\nGrant the parent lock in queue order, so the first waiter gets it first, with a test that queues two waiters and shows the order.\nConfirm the incident's cause from its logs before the fix, and name it in the change.\n",
+      "status": "draft",
       "created": "2026-12-05T10:26:14Z",
-      "revised": "2026-12-05T10:26:14Z"
+      "revised": "2026-12-05T10:26:14Z",
+      "profile": "solid"
     },
     {
       "id": 2311,
