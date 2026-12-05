@@ -19,10 +19,10 @@
 - `internal/gatecli/farmdoc.go`
 
 **Uses:**
-- `plan:internal/farmwire#JUnitFileEnv`
-- `plan:internal/farmwire#ResultsChunk`
-- `plan:internal/farmwire#MaxResultsFileBytes`
-- `plan:internal/gateslot#FarmResultsReceiver`
+- `internal/farmwire#JUnitFileEnv`
+- `internal/farmwire#ResultsChunk`
+- `internal/farmwire#MaxResultsFileBytes`
+- `internal/gateslot#FarmResultsReceiver`
 - `internal/gateslot#ResultsJUnit`
 - `internal/gatecli#pytestCounter.readInvocation`
 - `internal/gatecli#noVerdictResult`

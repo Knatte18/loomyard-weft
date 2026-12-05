@@ -29,3 +29,20 @@ Reads:
 - `internal/gatecli/trx.go` lines 48-90: resultsArgsRefusal and conflictingResultsWord
 - `internal/gatecli/counters.go` lines 632-720: vstestCounter, the counter pytestCounter mirrors
 - `internal/gatecli/tierrun_test.go` lines 563-652: TestRunTierNoTestNotice, the sh-command tier test TestRunTierReadsTheJUnitFile follows
+
+## Batch 05-farm-results-wire, attempt 1
+
+Cards 5 and 7 are committed, and the parent had this batch build card 6's farm side too, since card 7's live-farm subtest needs it.
+Card 6 is built to its own card text in the fix commit on top of card 7: junitFileName, junitFilePath and resultsFileChunks in runsession.go,
+runSession.sendResults, the JUnitFileEnv entry in runRequest's final env, connection.startRun's chunk sender,
+TestResultsFileChunks in results_test.go, the widened TestRunnerMode subtest and farmserve's doc.go.
+Batch 06 checks card 6 against its card and does only what is left of it and card 8.
+The gate for cards 5, 6 and 7 together passed, tier0, tier1 and the tier0 guards.
+Cold fixers only split comment lines.
+
+Reads:
+- `internal/farmserve/runsession.go`: runSession and run, where the results file is sent after the runner's result
+- `internal/farmserve/runner.go` lines 96-205: runRequest and its final env, where JUnitFileEnv is set
+- `internal/farmserve/connection.go` lines 376-425: startRun, which builds the runSession and sends the run end
+- `internal/farmlisten/relay.go`: runRelay, its buffer of relayFrame, receive, drain and next
+- `internal/gateslot/farmlease.go` lines 97-200: FarmLease.Run and readRun, which hand results chunks to a FarmResultsReceiver output

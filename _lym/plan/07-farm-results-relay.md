@@ -1,8 +1,8 @@
 # Card 7 — farm-results-relay
 
 **Create:**
-- `plan:internal/gateslot#FarmResultsReceiver` -> `type FarmResultsReceiver interface`
-- `plan:internal/farmlisten#socketClient.sendResultsChunk` -> `func (c *socketClient) sendResultsChunk(body []byte) error`
+- `internal/gateslot#FarmResultsReceiver`
+- `internal/farmlisten#socketClient.sendResultsChunk`
 
 **Edit:**
 - `internal/gateslot#FarmLease.Run`
@@ -17,9 +17,9 @@
 - `internal/farmlisten/doc.go`
 
 **Uses:**
-- `plan:internal/farmwire#FrameResultsChunk`
-- `plan:internal/farmwire#ResultsChunk`
-- `plan:internal/farmwire#JUnitFileEnv`
+- `internal/farmwire#FrameResultsChunk`
+- `internal/farmwire#ResultsChunk`
+- `internal/farmwire#JUnitFileEnv`
 - `internal/farmlisten_test#startFarm`
 - `internal/gateslot/doc.go`
 

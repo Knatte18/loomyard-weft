@@ -17,10 +17,10 @@
 - `internal/farmserve/doc.go`
 
 **Uses:**
-- `plan:internal/farmwire#JUnitFileEnv`
-- `plan:internal/farmwire#ResultsChunk`
-- `plan:internal/farmwire#FrameResultsChunk`
-- `plan:internal/farmwire#MaxResultsFileBytes`
+- `internal/farmwire#JUnitFileEnv`
+- `internal/farmwire#ResultsChunk`
+- `internal/farmwire#FrameResultsChunk`
+- `internal/farmwire#MaxResultsFileBytes`
 - `internal/farmwire#MaxChunkBytes`
 - `internal/farmserve#connection.send`
 

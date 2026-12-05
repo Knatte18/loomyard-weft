@@ -1,10 +1,10 @@
 # Card 5 — farm-results-wire
 
 **Create:**
-- `plan:internal/farmwire#JUnitFileEnv` -> `const JUnitFileEnv = "LYM_JUNIT_FILE"`
-- `plan:internal/farmwire#FrameResultsChunk` -> `const FrameResultsChunk FrameType = 17`
-- `plan:internal/farmwire#ResultsChunk` -> `type ResultsChunk struct`
-- `plan:internal/farmwire#MaxResultsFileBytes` -> `const MaxResultsFileBytes = 32 << 20`
+- `internal/farmwire#JUnitFileEnv`
+- `internal/farmwire#FrameResultsChunk`
+- `internal/farmwire#ResultsChunk`
+- `internal/farmwire#MaxResultsFileBytes`
 
 **Edit:**
 - `internal/farmwire#ProtocolVersion`
