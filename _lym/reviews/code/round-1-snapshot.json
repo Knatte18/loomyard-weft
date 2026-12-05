@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "86497a5e4d7a0be69b8aab2f34cd1861a652e3d9",
+  "added_decisions": [
+    {
+      "title": "Shared caches for test farms only",
+      "digest": "1f7be52a25c2d5bfd40b30c93e588b4d062b71da1f42980e4ce2a449c53a1c7b"
+    },
+    {
+      "title": "Two farm measurement calls",
+      "digest": "916ee9c2d3262251e5b379531557841d2f21b10720a1dfe3f29eb5b56955dec9"
+    }
+  ]
+}
