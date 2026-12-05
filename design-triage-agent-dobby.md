@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-triage-agent-dobby.md)
 
-Depends on: [`triage-strand-guard`](design-triage-strand-guard.md), [`spawn-fits-window`](design-spawn-fits-window.md)
+Depends on: [`triage-strand-guard`](design-triage-strand-guard.md)
 
 Filed from the Sketch `full-triage-agent`.
 
