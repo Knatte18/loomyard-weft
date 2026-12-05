@@ -85,6 +85,12 @@ taken from hub records, an agent would choose both the URL and the branch, and t
 The Sketch is split into tasks only when the operator takes P7 up.
 Rationale: the probe's ABI 9 half has never run, and the registry and socket placement are what the core's grants and receivers take.
 
+### Added after Discussion (parent, 2026-12-05): Account links an agent can replace stay inside the area
+
+Decision: Accept trial 5's result as it stands: an agent with a write grant on an area account directory can replace its settings.json link or remove its plugins link, but reaches no link target. Under D10 the area's account directories are the area's own and their hooks and plugins load only in its sessions, so the swap stays inside the area. Build no guard against it in this task.
+
+Rationale: Operator go-ahead (2026-12-05, 'fiks det') on the recommended ruling; the open-descriptor result is handled by area-restrict-hygiene.
+
 ## Constraints
 
 - Neve runs 7.0.0-31 with Landlock ABI 8 (the probe's one run).
