@@ -2,7 +2,7 @@
 
 `orch-role-render-active` · Task · enhancement, orch, config
 
-Depends on: [`full-triage-agent`](design-full-triage-agent.md)
+Depends on: [`triage-agent-dobby`](design-triage-agent-dobby.md)
 
 ## What was seen
 
