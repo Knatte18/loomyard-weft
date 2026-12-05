@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-area-host-exits.md)
 
-Depends on: [`area-abi9-proof`](design-area-abi9-proof.md)
+Depends on: [`area-abi9-proof`](design-area-abi9-proof.md), [`landlock-trial-binaries`](design-landlock-trial-binaries.md)
 
 Builds Stage 2 of P7's decision record: D13.
 It starts only after the operator's stop of D14 step 3, at which the operator decides whether the Stage 1 area works well enough to go on.
