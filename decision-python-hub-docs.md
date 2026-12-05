@@ -2,7 +2,7 @@
 
 docs/python-hub.md and the python lines of docs/gate-farm.md
 
-Takes: D8 whole, completing the docs/python-hub.md that python-farm-deps creates with its gate.build section, and D5's documented setup: one .venv per worktree made by gate.build with uv venv --relocatable and the lock's export without the project, pytest's pythonpath, tiers running .venv/bin/python -m pytest with shared_build: true, pytest as the one runner; docs/gate-farm.md's python language, toolchain, wheel dependencies and what keeps a run local.
+Takes: D8 whole, completing the docs/python-hub.md that python-farm-deps creates with its gate.build section, and D5's documented setup: one .venv per worktree made by gate.build with uv venv --relocatable and the lock's export without the project, pytest's pythonpath, tiers running .venv/bin/python -m pytest with shared_build: true, pytest as the one runner; docs/gate-farm.md's python language, toolchain, wheel dependencies and what keeps a run local; the language table's python row named wherever the docs describe python's settings, and python's line in docs/languages.md.
 Delivers: An operator can set up a python hub, its gate, red-first and farm, from docs/python-hub.md.
 Exports: docs/python-hub.md
 
@@ -32,7 +32,7 @@ and it needs no build backend, which the farm could not install offline.
 
 `docs/python-hub.md` (new) sits beside `docs/dotnet-hub.md` and describes a Python hub's setup:
 
-- `gate.scoper: python` and what D2 narrows and when it runs whole, with its bound.
+- `gate.scoper: python`, which names the language table's python row (`docs/languages.md`), and what D2 narrows and when it runs whole, with its bound.
 - `gate.build` making `.venv` from the lock's export without the project, pytest's `pythonpath`, and tiers running `.venv/bin/python -m pytest {targets} {args}` with `counter: pytest`, `results: junit` and `shared_build: true`, a tier choosing its tests by pytest markers in its command (D5).
 - `.venv`, `__pycache__` and `.pytest_cache` in `.gitignore`.
 - Red-first's linked `.venv` and its bounds (D4).
@@ -44,12 +44,14 @@ and it needs no build backend, which the farm could not install offline.
   Among them, how a CPython that does not run from the farm's directory shows and the settings that keep the tiers on this machine (D6's bound).
 
 `docs/gate-farm.md` names the python language and its toolchain and dependencies beside Go's and .NET's.
+Where either doc describes a setting the python row holds, such as its red-first, toolchain or dependency kind, it names the row rather than restating its facts,
+and `docs/languages.md` gains python's line pointing to `docs/python-hub.md`.
 
 Rationale: the operator asked for a documented setup; the hub's config stays the operator's to apply.
 
 ## Constraints
 
-- `PATTERN-code-conventions`: no new branch on a language literal; D1's table holds every scoper-dependent choice, and D9's plan checks read a language row.
+- `PATTERN-code-conventions` and `PATTERN-language-table`: no new branch on a language literal; the language table (`internal/langtable`, `docs/languages.md`) holds every language-dependent choice, and code sits only behind a kind a row names, one registry per concern.
 - `PATTERN-gate-farm`: only the tree, builds, toolchain and dependencies travel, and a run stays off the network (D6, D7).
 - `PATTERN-lym-files`: the checkout's `.venv` link goes through `fslink` (D4).
 - `PATTERN-test-stand-ins`: pytest, uv and CPython are outside the repository.

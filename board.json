@@ -244,15 +244,15 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "Filed from the Sketch `python-support`.\n\nTakes: D8 whole, completing the docs/python-hub.md that python-farm-deps creates with its gate.build section, and D5's documented setup: one .venv per worktree made by gate.build with uv venv --relocatable and the lock's export without the project, pytest's pythonpath, tiers running .venv/bin/python -m pytest with shared_build: true, pytest as the one runner; docs/gate-farm.md's python language, toolchain, wheel dependencies and what keeps a run local.\nDelivers: An operator can set up a python hub, its gate, red-first and farm, from docs/python-hub.md.\nExports: docs/python-hub.md\n\nThe part changes these packages:\n\n- docs (about 320 changed lines)\n",
+      "body": "Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).\n\nTakes: D8 whole, completing the `docs/python-hub.md` that python-farm-deps creates with its gate.build section, and D5's documented setup:\none `.venv` per worktree made by gate.build with `uv venv --relocatable` and the lock's export without the project, pytest's pythonpath,\ntiers running `.venv/bin/python -m pytest` with `shared_build: true`, pytest as the one runner;\n`docs/gate-farm.md`'s python language, toolchain, wheel dependencies and what keeps a run local;\nthe language table's python row named wherever the docs describe python's settings, and python's line in `docs/languages.md`.\n\nDelivers: An operator can set up a python hub, its gate, red-first and farm, from `docs/python-hub.md`.\n\nExports: `docs/python-hub.md`.\n\nThe part changes these packages:\n\n- docs (about 320 changed lines)\n",
       "status": "draft",
       "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T12:22:52Z",
+      "revised": "2026-12-05T18:26:17Z",
       "released": "2026-12-05T12:24:07Z",
       "profile": "docs",
       "project": "python",
       "discussed": true,
-      "record_body_sha256": "9ec2d46ac18a5de8647986f22247fad2669fb99d301594d1fce188f99bce977b"
+      "record_body_sha256": "f4935ab6eb3f7ee62594c759ca4123cb03676cc550be985bef2ec2b845f83f33"
     },
     {
       "id": 2338,
@@ -443,7 +443,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T162940Z)\n\n`TestConfigOverRealHub/hub-wide_board_--set_commits_in_the_Bolt_checkout` (tier2, `internal/configcli`) failed in the landing gate of `farm-rootmode-uidmap-refused` (`b2c5896f0`), and the landing went through on a rerun.\n\n## Seen (board tidy 20261205T175408Z)\n\n`TestConfigOverRealHub/hub-wide_fabric_--set_commits_in_the_Bolt_checkout` (`internal/configcli`) failed in the landing gate of `full-knock-off` (`335cd71f2`), and passed on a second run of the same head.\nThe later `area-access-probes` landing changed `internal/configcli/configcli_integration_test.go`.\n\n## Idea\n\nFind what the hub-wide `--set` cases race with and make them hold, or say why they cannot.\n",
-      "status": "running · Drift-Verify",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-05T16:33:13Z",
       "revised": "2026-12-05T17:59:06Z",
       "released": "2026-12-05T16:51:05Z",
