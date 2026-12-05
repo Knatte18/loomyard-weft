@@ -3,7 +3,7 @@
 Rendered 2026-12-05 11:08 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`python`](design-python.md) · Age 43m · Owner `neve`
+[`python`](design-python.md) · Age 44m · Owner `neve`
 
 ## Aim (operator, 2026-12-05)
 
@@ -29,4 +29,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md) |  | 47m<br>43m | gate, loom, farm |
+| F2 |  | **Python support: a python scoper and the gate, plan and farm parts that hang on it** | [`python-support`](design-python-support.md) |  | 47m<br>44m | gate, loom, farm |

@@ -1,6 +1,6 @@
 # Farm: the shared build store gatecli-farm-shared-toolchain left unbuilt
 
-`farm-shared-build-store` · Task · enhancement, farm, gate · running · Code-Bouncer
+`farm-shared-build-store` · Task · enhancement, farm, gate · halted · Code-Bouncer
 
 ## Seen (board tidy, 2026-12-05)
 
