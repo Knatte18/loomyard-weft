@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:21:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:21:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## configcli-board-set-flake
+
+- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
+- 12-05 17:59 board-write by ly:orch: changed T3 configcli-board-set-flake: body, because board tidy 20261205T175408Z: the fabric --set case of the same test folded in
+- 12-05 16:51 board-write by ly:orch: changed T3 configcli-board-set-flake: released, status draft → none
+- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: profile none → light, because triage on operator request: B2 alone in the config group, after language-table-gate which carries config
+- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: depends_on, handle B2 → T3, kind note → task, status none → draft
+- 12-05 16:33 board-write by ly:orch: created B2 configcli-board-set-flake (note)
 
 ## language-table-farm
 
@@ -54,14 +63,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:38 board-write by ly:orch: changed P7 closed-area: body
 - 12-05 16:37 board-write by ly:orch: changed P7 closed-area: body
 - 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
-
-## T3 configcli-board-set-flake
-
-- 12-05 17:59 board-write by ly:orch: changed T3 configcli-board-set-flake: body, because board tidy 20261205T175408Z: the fabric --set case of the same test folded in
-- 12-05 16:51 board-write by ly:orch: changed T3 configcli-board-set-flake: released, status draft → none
-- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: profile none → light, because triage on operator request: B2 alone in the config group, after language-table-gate which carries config
-- 12-05 16:50 board-write by ly:orch: changed T3 configcli-board-set-flake: depends_on, handle B2 → T3, kind note → task, status none → draft
-- 12-05 16:33 board-write by ly:orch: created B2 configcli-board-set-flake (note)
 
 ## T2 farmserve-update-grant-flake
 
