@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:07:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:07:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-rootmode-uidmap-refused
+
+- 12-05 15:07 run-start by ly:DOBBY: started the run's first pass
+- 12-05 15:07 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:58 board-write by ly:orch: changed T2 farm-rootmode-uidmap-refused: released, status draft → none
+- 12-05 14:58 board-write by ly:orch: changed T2 farm-rootmode-uidmap-refused: profile none → light
+- 12-05 14:58 board-write by ly:orch: changed T2 farm-rootmode-uidmap-refused: handle B2 → T2, kind note → task, status none → draft
+- 12-05 14:57 board-write by ly:orch: changed B2 farm-rootmode-uidmap-refused: body
 
 ## machinecost-landlock-cost
 
@@ -13,14 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: body, labels, profile none → research
 - 12-05 14:30 board-write by ly:orch: changed T28 machinecost-landlock-cost: handle E17 → T28, kind note → task, status none → draft
 - 12-05 10:11 board-write by ly:orch: changed E17 machinecost-landlock-cost: body, because Bring the State section up to date: Neve now reports Landlock ABI 11 (kernel 7.3, 2026-12-05); the OSL-1046 half still waits outside lym, so the note stays a note.
-
-## farm-rootmode-uidmap-refused
-
-- 12-05 15:07 run-start by ly:DOBBY: started the run's first pass
-- 12-05 14:58 board-write by ly:orch: changed T2 farm-rootmode-uidmap-refused: released, status draft → none
-- 12-05 14:58 board-write by ly:orch: changed T2 farm-rootmode-uidmap-refused: profile none → light
-- 12-05 14:58 board-write by ly:orch: changed T2 farm-rootmode-uidmap-refused: handle B2 → T2, kind note → task, status none → draft
-- 12-05 14:57 board-write by ly:orch: changed B2 farm-rootmode-uidmap-refused: body
 
 ## T6 describe-undo-gate-test
 

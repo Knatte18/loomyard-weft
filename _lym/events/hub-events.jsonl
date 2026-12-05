@@ -1323,3 +1323,4 @@
 {"time":"2026-12-05T15:07:10.366736592Z","id":"2c3e81c0cbe99d18","machine":"neve","actor":"operator","handle":"T28","slug":"machinecost-landlock-cost","kind":"board-write","what":"removed T28 machinecost-landlock-cost","why":""}
 {"time":"2026-12-05T15:07:13.413320958Z","id":"6b4e65e305712a99","machine":"neve","actor":"ly:DOBBY","slug":"machinecost-landlock-cost","kind":"landing","what":"machinecost-landlock-cost: landed as bbf0676138ff","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T15:07:19.422671157Z","id":"7736d90553416379","machine":"neve","actor":"ly:intake","handle":"B1","slug":"finalize-halts-leftover-file","kind":"intake-import","what":"imported issue #399 as note B1 finalize-halts-leftover-file","why":""}
+{"time":"2026-12-05T15:07:33.784487468Z","id":"db3e4d7decef2ca1","machine":"neve","actor":"ly:DOBBY","slug":"farm-rootmode-uidmap-refused","kind":"run-start","what":"started the run's first pass","why":""}
