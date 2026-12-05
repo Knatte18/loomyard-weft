@@ -1,65 +1,60 @@
-# Share gate tier passes across a hub's worktrees by tree hash
+# Share passed test tiers across a hub's worktrees by tree hash
 
-`lym gate test` already carries a passed tier forward over an unchanged tree, but only from the record of the worktree it runs in.
-A gate whose tree another worktree already passed therefore ran again in full.
-Issue #401 is the plain case: a beam's landing ran the parent's `finalize` gate on a merged tree that its last member's landing gate had just passed in the member's worktree.
+`lym gate test` carried a passed tier forward only within one worktree's `green.json`.
+A pass in one worktree never spared the same run in another, though both tested the same tree.
+A beam's landing, for one, runs the parent's finalize gate on a merged tree that its last member's landing gate had just passed in another worktree.
+On a hub whose gates take half an hour, each such repeat costs that half hour.
 
-## What changes
+Now a call inside a hub also reads a hub green record, `green-hub.json` in the hub's gate directory, for HEAD's tree.
+Every pass the call records goes to both the worktree's record and the hub's.
+A tier carries when either record holds a pass of the same tree, tier fingerprint and args.
+Any change of the tree, such as a parent commit the beam lacks, or of the tier declaration or args, still runs the tier.
 
-- Every tier pass a call in a hub records now also goes to a hub-wide record, `green-hub.json` in the hub's gate directory, the one that holds the slot pool.
-- Every call in a hub reads that record's entries for HEAD's tree beside its own worktree's `green.json`.
-  A tier the hub record holds green for the tree carries as it would on the worktree record: it takes no slot, runs nothing and names the earlier run it reuses.
-- The key is unchanged: the tree hash, the tier's fingerprint (its whole declaration, so a changed tier never carries), the module directory, the args and the held-back tests.
-  Any tree difference, such as a parent commit the beam lacks, finds no entry and runs the tier.
-- The hub record holds only passes that ran on their tree, never an inert-history carry.
-  So a `finalize` call, which stands only on a pass of its own exact tree, can use every entry it finds there.
-- A hub write joins entries as a worktree write does and keeps the entries of the 50 trees written last.
-- `hubgeom.GateDir` names the hub's gate directory, and `GateSlots` now takes its pool directory from it.
+Closes #401
 
-## Where a gate runs, and whether its tree can equal one already gated
+## Where a gate can meet an already-gated tree
 
-- **Writer's own gate** (`darn-write`), in the task worktree.
-  An arrival on an unchanged tree skips on the worktree's verify record.
-  A tier an earlier call passed on the tree carries on the worktree's green record.
-  No other worktree gates that tree first.
-- **Code-Review's fixer gate** (`code-burler-fix`), in the task worktree.
-  When the fixer made no commit, the tree is the one the writer's gate passed.
-  Its tiers carry on the worktree record, which is keyed by tier and not by gate key.
-- **Arras batch gates and plan-level verify** (`card`, `batch` and the verify key), in the task worktree.
-  These gates are covered by the worktree record, as above.
-- **Parent-Align** (`landing`), in the task worktree after merging the parent's tip.
-  A merge that brought nothing leaves a tree that was already gated there, and the worktree record covers it.
-- **Finalize**, in the task worktree: the lock-free pre-verify and the gate under the lock.
-  A gate under the lock on the tree the pre-verify passed was already skipped.
-- **Landing batch chain gate**, in the leader's worktree detached at the chain's tip.
-  A chain whose tree equals a member's pre-verified tree, such as one member on an unmoved parent, was gated in another worktree.
-  This change covers that case.
-- **Beam landing**, in the beam's worktree.
-  When the parent holds no commit the beam lacks, the tree is the one the last member's landing gate passed in the member's worktree.
-  This change covers that case.
+The reuse sits in `lym gate test` (`runTest` calls `openGreen`), so it covers each site that runs a gate through that command from inside a hub.
+A call from a plain worktree outside a hub reads no record.
+The sites, and whether their tree can equal one gated before:
+
+- The writer's own run: the tree can equal one gated before only when the run repeats on unchanged code, which the worktree's own record already served.
+  It gains from the hub record only when another worktree passed the same tree.
+- Code-Review's fixer: the same; a fix changes the tree, so a pass is reused only when the fixed tree matches one already passed.
+- Parent-Align: the tree after the parent's commits differs from every tree gated before unless the parent added nothing to it, so it normally reruns.
+- Finalize: its gate key carries only a pass of the exact tree.
+- A beam's landing: the merged tree can be the one its last member's landing gate passed in its own worktree, which is the case behind #401.
+- A landing batch's chain gate: its tree can be one a member's pre-verify passed.
+
+Each site reuses a pass only when its tree, tier fingerprint and args match one recorded.
+The diff changes only `gatecli` and its hub record; it adds no per-site code, so this list is the reading of those sites, not a change to each.
 
 ## Design decisions
 
-- The pass record stays per tier inside `lym gate test` rather than a new record per gate key and tier list at each verify site.
-  The tier fingerprint already catches any change to a tier, not only a change in the list of tiers.
-  Every site, and a manual run, gets the reuse through the one call every site makes.
-- Each worktree keeps its own record unchanged.
-  Moving every worktree onto one shared file would let one worktree's writes prune another worktree's current entries.
-- A member's landing gate may have narrowed tier0 to its change (`--tier0-base` or `--diff`).
-  Such a pass is recorded per package, so under the Go scoper a beam's tier0 then runs only the packages that pass left out.
-  The tiers the member ran whole carry entirely.
-  A narrowed pass never stands in for a whole one.
-- The run logs an entry names may sit in another worktree, and that worktree can be gone by the time a later call reuses the pass.
-  The reuse line then names a log that no longer exists.
+- The hub record is a separate file with the worktree record's entry format and join rules, so the existing record code serves both.
+  `green-hub.json` is not `green.json`, since the prime worktree's gate directory is the hub's.
+- The hub record holds only passes that ran on their tree, never an inert carry, so it never vouches for a tier nobody ran.
+- It keeps the entries of the 50 trees written last (`hubGreenTreesKept`), so it stays bounded across worktrees.
+- A call outside a hub reads and writes no hub record.
+- A failure to write either record is logged and decides nothing: every tier runs.
+- A call reads the hub record's entries for HEAD's tree only, and the log of one pass named by both records is listed once in a carried tier's report.
+- `hubgeom.GateDir` is new and names the hub's gate directory, which `GateSlots` now uses too.
 
-## Tests
+The bound on a carried tier widens: it trusts a pass over the same tree, tier declaration and args on any worktree of the hub, so a flaky test that passed once is not rerun anywhere in the hub.
+The record never leaves the machine.
+`doc.go` and `PATTERN-gate-slot.md` state this.
 
-- `TestGreenRecord` adds a row for the hub write's pruning: the trees written last are kept, older trees dropped, and each kept tree keeps all its entries.
-- `TestGreenRunRecordPass` now checks that every recorded pass also reaches the hub record.
-  It also records a pass in one repository and opens a second repository with the same content against the same hub record.
-  That second call's exact-tree lookup finds the pass.
+## To check by hand
+
+No hand run was made.
+Tests added: `TestGreenRecord` covers a hub write keeping the 50 trees written last, and `TestGreenRunRecordPass` has a row for a pass carrying across worktrees.
+A reviewer may land a beam whose last member's landing gate passed and confirm the beam's finalize gate reports the carried tier and the run it reuses.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** gate
+**Blast radius:** gatecli
+
+The change lives in `gatecli` and `hubgeom` (`GateSlots` now calls the new `GateDir`).
+At run time it reaches every worktree of a hub, since one worktree's pass now spares another's run.
+A wrong tree match would skip a tier that should have run.
