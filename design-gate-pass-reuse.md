@@ -1,6 +1,6 @@
 # A gate pass recorded by tree hash spares a repeat run of the same gate
 
-`gate-pass-reuse` · Task · enhancement, gate, landing · starting · Open-IDE
+`gate-pass-reuse` · Task · enhancement, gate, landing · running · Darn-Write
 
 ## Seen (operator, 2026-12-05)
 
