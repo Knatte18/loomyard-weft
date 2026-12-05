@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T20:22:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T20:22:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-enabled-switch
 
+- 12-05 20:22 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-05 20:22 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at round 2 (cause decision, hard cap): F1 closed by the verifier (commit 0b6d56a41); F2 accepted, option (a), beam start from a host shell keeps refusing and names lym area start and lym reed attach; F3 accepted, option (a), under the operator decision off by default now; F4 accepted, option (a), the cost the change description records. No fixer work, no open BLOCKING finding, live gate not red.
 - 12-05 20:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-05 20:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
