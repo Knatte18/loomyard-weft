@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T15:02:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T15:05:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 describe-undo-gate-test
+
+- 12-05 15:05 board-write by ly:orch: renamed finalize-uncommi-ruling-80cab0 to describe-undo-gate-test
 
 ## area-restrict-hygiene
 

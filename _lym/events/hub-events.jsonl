@@ -1313,3 +1313,4 @@
 {"time":"2026-12-05T15:01:23.761135199Z","id":"fec56fe188926717","machine":"neve","actor":"ly:DOBBY","slug":"report-landed-older-slugs-slow","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-05T15:01:48.795375671Z","id":"c165029287e47402","machine":"neve","actor":"operator","handle":"T9","slug":"area-restrict-hygiene","kind":"board-write","what":"removed T9 area-restrict-hygiene","why":""}
 {"time":"2026-12-05T15:02:00.813433177Z","id":"8355cc860c5366de","machine":"neve","actor":"ly:DOBBY","slug":"area-restrict-hygiene","kind":"landing","what":"area-restrict-hygiene: landed as f5da785ec7dd","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-05T15:05:32.392855759Z","id":"6998918e44d2b4e1","machine":"neve","actor":"ly:orch","handle":"E1","slug":"describe-undo-gate-test","kind":"board-write","what":"renamed finalize-uncommi-ruling-80cab0 to describe-undo-gate-test","why":""}
