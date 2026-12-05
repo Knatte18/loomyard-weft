@@ -1,0 +1,63 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "cf0a13b406fd05effd51c3d99c06df20f7f68d6e",
+  "added_decisions": [
+    {
+      "title": "The parent's directions frame the design",
+      "digest": "cea3e3e4f963dbfdbe14c88d819f2981fdc3a8cfb77fd1b3cc2939cb7f81b56f"
+    },
+    {
+      "title": "D5 and D6 stand in place of entry rules 3 and 4",
+      "digest": "5b20462347dac4a0ab68a8be432a338c53f3751ae011ba7b0386ef55530f640b"
+    },
+    {
+      "title": "F10 (1): D9's triage agent is out of scope",
+      "digest": "a880f9105dc0b48b56e26f690a7d18f440abe8280364df6aad2b933564a01e24"
+    },
+    {
+      "title": "Notes full autonomy skips, and who keeps the overview",
+      "digest": "00ced70b3dad96e95c51f42df13f591390926641cfcea2bdfd24b0470031cb22"
+    },
+    {
+      "title": "D1: run notices and chases go to a cold piecer agent, one per stop, before the orch",
+      "digest": "e420b4e3aa25962b00daf8b2586570f8c67637b105fe19a399f8bbd787a1cbf1"
+    },
+    {
+      "title": "D3 stands; every call a cold agent takes names that agent in the event record",
+      "digest": "44c153ee70472681127038e2e563103688ecca9d5a9a773bb458476cd32ff19a"
+    },
+    {
+      "title": "D4: a piecer judges the extra round at the hard cap; the orch decides when it says no",
+      "digest": "7687dbdb5d98f4db80e0776e33562910eff2f908107ae48009e9b50c5ca70236"
+    },
+    {
+      "title": "A stop that waits for a human is a knock-off, replacing severe halt",
+      "digest": "94028d6798c834b79d1b736b712c8d4aed58272be95d649fa13ae77028df1f3c"
+    },
+    {
+      "title": "D5 stands as written",
+      "digest": "bc4bd91247da0a6624a54594fb711638779354bad17c495c5cb00645f1eaafd4"
+    },
+    {
+      "title": "D6: an unnamed writer block goes tackler, then arbiter, then orch",
+      "digest": "fd785f84df8ffafff35cbcc80e6fa675524163f7b8d76c574e4a79170804d23e"
+    },
+    {
+      "title": "D7 stands as written",
+      "digest": "ca20a1b96070af3473c9b912eef44f44e258d1686dc53b230e904bebb43b98b8"
+    },
+    {
+      "title": "D8: a rendered digest file in the Bolt root, important events only, last 24 hours",
+      "digest": "b632e2256e2410b2d8e0f2af19e5c7491fcdae0fd59350bd216bd1829329a995"
+    },
+    {
+      "title": "D8: digest.md is rendered mechanically from the event record, as README.md is from board.json",
+      "digest": "8cec2a4aa729c162db05b48653b52f0a8a9310f85c01fa0402ca93454835a3c8"
+    },
+    {
+      "title": "D4's extra-round judgement is the arbiter's; D9 seats the calls by role",
+      "digest": "b7745a7360cc57d5250f2e28953a7c12e11a2f0efc2a043e0eaea434cf634c73"
+    }
+  ]
+}
