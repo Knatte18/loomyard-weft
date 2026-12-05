@@ -18,6 +18,12 @@ and record the before and after time of one farm tier run beside it.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-05): Shared caches for test farms only
+
+Decision: Production already shares GOCACHE and GOMODCACHE in the farm's RAM root, and the per-call kept build stays per tree. The change adds a test flag -test-caches <dir> beside -test-toolchains, through which the non-root farm servers one gatecli test binary starts share one directory per language's caches (Go build and module cache, NuGet folder), made once per binary as sharedFarmToolchains is. Production code is unchanged.
+
+Rationale: The finding shared-build-store-not-built from gatecli-farm-shared-toolchain meant the test farms, whose own RAM roots make every own-farm test build cold; production already shares the caches, so the narrower reading is the right one under full autonomy.
+
 ## Constraints
 
 ## Auto-mode assumptions
