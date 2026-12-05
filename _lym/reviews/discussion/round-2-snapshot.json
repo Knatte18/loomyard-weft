@@ -1,0 +1,22 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "4c101a0a9ce7b58e04bd3a8d1ebe087dd5b6ea7f6e5bc84b342af50a39f6306a",
+  "added_decisions": [
+    {
+      "title": "The parent's directions frame the design",
+      "digest": "cea3e3e4f963dbfdbe14c88d819f2981fdc3a8cfb77fd1b3cc2939cb7f81b56f"
+    },
+    {
+      "title": "D5 and D6 stand in place of entry rules 3 and 4",
+      "digest": "5b20462347dac4a0ab68a8be432a338c53f3751ae011ba7b0386ef55530f640b"
+    },
+    {
+      "title": "F10 (1): D9's triage agent is out of scope",
+      "digest": "a880f9105dc0b48b56e26f690a7d18f440abe8280364df6aad2b933564a01e24"
+    }
+  ]
+}
