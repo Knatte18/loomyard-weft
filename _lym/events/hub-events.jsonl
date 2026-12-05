@@ -938,3 +938,4 @@
 {"time":"2026-12-05T11:14:28.269199406Z","id":"8058247995397f6c","machine":"neve","actor":"operator","kind":"board-write","what":"changed T1 budget-finding-farm-draining: depends_on; removed T4 farm-shared-build-store","why":""}
 {"time":"2026-12-05T11:14:37.794376645Z","id":"225d9b196ef86ce5","machine":"neve","actor":"ly:DOBBY","slug":"farm-shared-build-store","kind":"landing","what":"farm-shared-build-store: landed as 3bef79e21fd1","why":""}
 {"time":"2026-12-05T11:18:54.361287358Z","id":"d753b9733094da24","machine":"neve","actor":"operator","handle":"T6","slug":"parent-lock-grant-order","kind":"board-write","what":"removed T6 parent-lock-grant-order","why":""}
+{"time":"2026-12-05T11:18:58.557981559Z","id":"ac588d6a75a80422","machine":"neve","actor":"ly:DOBBY","slug":"parent-lock-grant-order","kind":"landing","what":"parent-lock-grant-order: landed as 3bef79e21fd1","why":""}
