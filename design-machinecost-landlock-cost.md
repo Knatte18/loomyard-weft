@@ -1,6 +1,6 @@
 # machinecost: measure the cost of a Landlock ruleset per process start and file access
 
-`machinecost-landlock-cost` · Task · research, tools · running · Darn-Write
+`machinecost-landlock-cost` · Task · research, tools · running · Drift-Verify
 
 Imported from [issue #357](https://github.com/Knatte18/loomyard/issues/357).
 
