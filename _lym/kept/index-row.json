@@ -1,0 +1,16 @@
+{
+  "slug": "orch-compact-interrupt-stuck",
+  "handle": "T2",
+  "title": "An interrupted compact leaves the orch watcher stuck in compacting",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1900ea58f1bbaf9fdaa9a31587256ef1b3fe0955",
+  "landing_time": "2026-12-05T10:34:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
