@@ -1,10 +1,10 @@
 # Card 3 — results-file-seam
 
 **Create:**
-- `plan:internal/gatecli#invocationResults` -> `type invocationResults struct`
-- `plan:internal/gatecli#startInvocationResults` -> `func startInvocationResults(run tierRun, counter counter) (invocationResults, []string)`
-- `plan:internal/gatecli#invocationResults.finish` -> `func (r invocationResults) finish(counter counter, exit int) int`
-- `plan:internal/gatecli#invocationResults.discard` -> `func (r invocationResults) discard()`
+- `internal/gatecli#invocationResults`
+- `internal/gatecli#startInvocationResults`
+- `internal/gatecli#invocationResults.finish`
+- `internal/gatecli#invocationResults.discard`
 
 **Edit:**
 - `internal/gatecli#runCommandStep`

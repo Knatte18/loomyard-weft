@@ -1,0 +1,25 @@
+status: OK
+head_sha: a46204e728b0a5ad50c9ae7d53033d06dfbc4f64
+journal: |
+  Cards 3 and 4 are committed; each card gate and the batch gate passed.
+  Card 3 moved the per-invocation results handling into internal/gatecli/invocationresults.go and lowered tierrun.go's ratchet entry to 1103.
+  Card 4 added pytestcounter.go (pytestCounter, judgedPytestExit) and the invocationResults pytest and junitFile fields.
+  finish returns pytestCounter.readInvocation's judged exit for a pytest tier, and runCommandStep assigns it to exit before finishTierRun reads it.
+  judgedPytestExit reads exit 5 as 0 only when the file holds no test; a file that is unread keeps the code, or turns 0 and 5 into 1.
+  resultsFileLines returns pytestCounter.RunMessages(tier) for a pytest counter: one line per failing exit code, then one per unread file.
+  tierRun.junitFile names a file the caller keeps; empty means the gate writes gate.xml in a temp directory it removes.
+  conflictingResultsWord now takes the tier's results value as its first parameter.
+  The card gates' cold fixers only split comment lines to one sentence per line.
+reads:
+  - path: internal/gatecli/tierrun.go
+    lines: 721-860
+    holds: runInvocations and runCommandStep, where the results handling is called
+  - path: internal/gatecli/trx.go
+    lines: 48-90
+    holds: resultsArgsRefusal and conflictingResultsWord
+  - path: internal/gatecli/counters.go
+    lines: 632-720
+    holds: vstestCounter, the counter pytestCounter mirrors
+  - path: internal/gatecli/tierrun_test.go
+    lines: 563-652
+    holds: TestRunTierNoTestNotice, the sh-command tier test TestRunTierReadsTheJUnitFile follows

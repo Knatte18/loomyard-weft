@@ -1,17 +1,17 @@
 {
   "runGuid": "cce85c7cba93a3e9b82e4ab1722bf510",
   "planRecordsCommit": "f4b438a1f79ce445cbe84e0e18f98fdc177ee0a6",
-  "planFingerprint": "66e736d0b6fdc00b49bfb1d94022e979aec0ea27075606fbc152e92d5c1d6c01",
+  "planFingerprint": "b9f7df3403affae5de9bcd0761f15c0aac83ea380955b0ed96d5970305c6db96",
   "planFileHashes": {
     "00-overview.md": "ca58366d9ab4d6ebce92258c99e721cc01345038e5a22ce5aa42fcd4ad464a9f",
     "01-pytest-tier-config.md": "b3a4aca78eb09a5bf26a43d6d2864c76b8e173eca7e3ac1b003bdb3315a9ba23",
     "02-junit-reader.md": "b132dab45729e4b18861a5d91b660ae3424bd2ed04de12d6a63a0ede4a683f3f",
-    "03-results-file-seam.md": "9a50a020dc1c74961544ea0a1e3874b0472612aa1c28d936c4d9d3d9a5528714",
-    "04-pytest-counter.md": "ac528dd9104f8d256ec96e6b3a50e1e23483c4947c8fa245560d8dd8bfc5239b",
+    "03-results-file-seam.md": "30e7376090085dfba9ce4a29606cf279074eb15f9b581f4b0e0c287fe0268940",
+    "04-pytest-counter.md": "eefb2ca53c7b7078e995e73930c35dbc66d63b1e54612d0562fff7c529f41f49",
     "05-farm-results-wire.md": "5cac7d1576f16b1bd6868b92a5c5ca6f58a411113cbfa5cedf781fe6f2ddede6",
     "06-farm-results-send.md": "0528ed88bb8697175a10eb27b1767448a094e2a90561c2c68cdd774014a8728c",
     "07-farm-results-relay.md": "8d61bb35d5fce01ed33a9456b513fcaef9610d885cdf94157ab3448d608a84f9",
-    "08-farm-junit-attempt.md": "79b427736266f43f0b28469ef797d40a73bab4d8b7491e2db948fd6cc586b9c1"
+    "08-farm-junit-attempt.md": "6618d115ad4ec84619c83c3f1667d136c6044a98ea11faf8af126a1ff399074c"
   },
   "planOverviewFrameHash": "c9251ba4e588abbbf3e08f471bd8ac3aa326cbec9867819ad8b03ce1f0125f0f",
   "partition": [
@@ -267,15 +267,28 @@
         "04-pytest-counter"
       ],
       "cardHashes": {
-        "03-results-file-seam": "9a50a020dc1c74961544ea0a1e3874b0472612aa1c28d936c4d9d3d9a5528714",
-        "04-pytest-counter": "ac528dd9104f8d256ec96e6b3a50e1e23483c4947c8fa245560d8dd8bfc5239b"
+        "03-results-file-seam": "30e7376090085dfba9ce4a29606cf279074eb15f9b581f4b0e0c287fe0268940",
+        "04-pytest-counter": "eefb2ca53c7b7078e995e73930c35dbc66d63b1e54612d0562fff7c529f41f49"
       },
       "startSha": "e7289933657751c96eb6e107827dfb884afaac3a",
       "kind": "strand",
       "spawnedAt": "2026-12-05T14:35:14Z",
       "begunAt": "2026-12-05T14:35:14Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-05T14:48:23Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-results-file-seam",
+        "status": "done",
+        "head_sha": "a46204e728b0a5ad50c9ae7d53033d06dfbc4f64",
+        "deviations": [
+          "internal/gatecli/invocationresults.go",
+          "internal/gatecli/pytestcounter.go"
+        ]
+      },
+      "cardShas": [
+        "a46204e728b0a5ad50c9ae7d53033d06dfbc4f64"
+      ]
     }
   },
   "attempts": [
@@ -294,15 +307,24 @@
       "number": 1,
       "rung": 0,
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/pytest-counter/_lym/weaver/reports/03-results-file-seam-a1.yaml",
-      "inFlight": true,
       "outcome": "lost",
       "cause": "no live run holds the attempt's report path, so its strand was lost",
       "beganAt": "2026-12-05T14:35:14Z"
+    },
+    {
+      "batch": 3,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/pytest-counter/_lym/weaver/reports/03-results-file-seam-a2.yaml",
+      "strandGuid": "bc415d62013567036273f36b3d3217bf",
+      "strandName": "ly:pytest-counter:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-05T14:35:20Z"
     }
   ],
   "batchEnds": {
     "1": "e7289933657751c96eb6e107827dfb884afaac3a",
-    "3": "e7289933657751c96eb6e107827dfb884afaac3a"
+    "3": "a46204e728b0a5ad50c9ae7d53033d06dfbc4f64"
   },
-  "lastEnd": "e7289933657751c96eb6e107827dfb884afaac3a"
+  "lastEnd": "a46204e728b0a5ad50c9ae7d53033d06dfbc4f64"
 }

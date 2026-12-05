@@ -1,17 +1,17 @@
 # Card 4 — pytest-counter
 
 **Create:**
-- `plan:internal/gatecli#pytestCounter` -> `type pytestCounter struct`
-- `plan:internal/gatecli#pytestCounter.readInvocation` -> `func (c *pytestCounter) readInvocation(path string, exit int) int`
-- `plan:internal/gatecli#judgedPytestExit` -> `func judgedPytestExit(exit int, results junitResults) int`
-- `plan:internal/gatecli#TestRunTierReadsTheJUnitFile` -> `func TestRunTierReadsTheJUnitFile(t *testing.T)`
+- `internal/gatecli#pytestCounter`
+- `internal/gatecli#pytestCounter.readInvocation`
+- `internal/gatecli#judgedPytestExit`
+- `internal/gatecli#TestRunTierReadsTheJUnitFile`
 
 **Edit:**
 - `internal/gatecli#newCounter`
 - `internal/gatecli#tierRun`
-- `plan:internal/gatecli#startInvocationResults`
-- `plan:internal/gatecli#invocationResults`
-- `plan:internal/gatecli#invocationResults.finish`
+- `internal/gatecli#startInvocationResults`
+- `internal/gatecli#invocationResults`
+- `internal/gatecli#invocationResults.finish`
 - `internal/gatecli#resultsArgsRefusal`
 - `internal/gatecli#conflictingResultsWord`
 - `internal/gatecli#resultsFileLines`
