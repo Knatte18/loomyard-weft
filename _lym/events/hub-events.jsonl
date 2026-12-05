@@ -1389,3 +1389,4 @@
 {"time":"2026-12-05T16:38:44.106963482Z","id":"bd3d66ed591193fa","machine":"neve","actor":"ly:orch","handle":"P7","slug":"closed-area","kind":"board-write","what":"changed P7 closed-area: body","why":""}
 {"time":"2026-12-05T16:38:46.06016763Z","id":"afbdcc815d1f3106","machine":"neve","actor":"ly:orch","handle":"F3","slug":"area-contract-show","kind":"board-write","what":"created F3 area-contract-show (note)","why":""}
 {"time":"2026-12-05T16:40:52.727259795Z","id":"5949e1b4f3014a26","machine":"neve","actor":"ly:orch","handle":"F4","slug":"area-net-gateway","kind":"board-write","what":"created F4 area-net-gateway (note)","why":""}
+{"time":"2026-12-05T16:41:04.329428921Z","id":"4c8a9fb996628102","machine":"neve","actor":"ly:orch","handle":"F4","slug":"area-net-gateway","kind":"board-write","what":"changed F4 area-net-gateway: body","why":""}
