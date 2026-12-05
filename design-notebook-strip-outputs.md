@@ -2,6 +2,8 @@
 
 `notebook-strip-outputs` · Task · feature, gate, landing · draft
 
+Depends on: [`pytest-counter`](design-pytest-counter.md)
+
 ## Operator decision (2026-12-05)
 
 A Jupyter notebook is made lean only when the operator asks for that notebook to be edited:
