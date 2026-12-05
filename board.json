@@ -366,27 +366,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2373,
-      "handle": "F6",
-      "slug": "area-web-per-role",
-      "title": "Only the roles that need it get web search and fetch",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "shuttle",
-        "claude"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-12-05)\n\nNot every role needs the web; the operator asked whether only darn research runs should be allowed to search.\n\n## Idea\n\nlym launches each role with its own settings, so WebSearch and WebFetch can be left out for the roles that do not need them,\nand the proxy exit enforces the same at the network.\nOptions for the operator:\n\n1. Research runs, Discussion and the orch get the web, and every other role none (orch's recommendation).\n2. Only darn research runs get the web.\n3. Every role gets the web, and all of it is logged.\n\n## Probed (area-access-probes, 2026-12-05)\n\nRead in Claude Code's docs, not tested (`docs/research/platform/area-access-probes-2026-12.md`, question 4):\nWebSearch runs on Anthropic's side, so a proxy on this machine cannot enforce which roles search.\nThe docs do not say where WebFetch makes its request, so whether the proxy would see it is open until a session behind the proxy is tried.\n",
-      "created": "2026-12-05T16:46:04Z",
-      "revised": "2026-12-05T17:56:30Z",
-      "project": "closed-area",
-      "triage_skip": "operator 2026-12-05: the closed area's access is designed in full first; waits on area-access-probes' report and the operator's design calls"
-    },
-    {
       "id": 2374,
       "handle": "F7",
       "slug": "area-contract-show",
