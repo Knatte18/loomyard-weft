@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=32346473c2e29d66853867b0c7bf59a02f1ef0b2cc083eb3fafbe65810c20a99 build=039e596dafa9a5e45ab12174d90d5d1baf4fea93 time=2026-12-02T12:11:52Z -->
+<!-- lym-stencil: sha256=9c0909bb7ea1fb8c12e199fa9f06c7be25f4220802b23533c0d2aeda978a6440 build=baec05fb562cc09f952218cfcb7d19d7c237c5d8 time=2026-12-05T10:47:41Z -->
 
 # Loom plan-spec — flat card list
 
@@ -340,9 +340,11 @@ so a plan names no gate, tier list or target list.
 
 - **Per card.** The fork runs `lym gate test --gate card --card <card id>`.
   The call computes the card's packages from the plan and runs every tier the key lists over them alone.
+  It also runs tier1 over the packages where the change edits a test file and that hold tier1 tests, unless the key lists tier1 or a tier that covers it.
   It then runs the `//lym:guard` tests of the tiers the key lists, and the lints the key lists.
   A higher tier's `//lym:guard` tests wait for the batch gate.
-  It does not test the rest of the module or the tiers the key leaves out,
+  It does not test the rest of the module,
+  or the tiers the key leaves out, tier1 aside over those packages,
   and a passing call names the declared tiers it did not run.
 - **Per batch.** The fork runs `lym gate test --gate batch` after its last card.
   The call carries one `--card <card id>` per card of the batch.
