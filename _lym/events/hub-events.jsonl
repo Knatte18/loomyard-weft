@@ -1588,3 +1588,4 @@
 {"time":"2026-12-05T19:22:53.829898409Z","id":"7e1140cab057a2b4","machine":"neve","actor":"ly:orch","handle":"R4","slug":"antigravity-engine-spike","kind":"board-write","what":"removed R4 antigravity-engine-spike","why":""}
 {"time":"2026-12-05T19:24:33.984927472Z","id":"eebafe22eb1943b4","machine":"neve","actor":"ly:orch","handle":"E3","slug":"language-literal-sweep","kind":"board-write","what":"created E3 language-literal-sweep (note)","why":""}
 {"time":"2026-12-05T19:24:36.427730059Z","id":"d09b638fa76c33f2","machine":"neve","actor":"ly:orch","handle":"E3","slug":"language-literal-sweep","kind":"board-write","what":"changed E3 language-literal-sweep: depends_on","why":""}
+{"time":"2026-12-05T19:24:41.365880815Z","id":"9e99899dc57f2693","machine":"neve","actor":"ly:orch","handle":"T17","slug":"python-red-first","kind":"board-write","what":"changed T17 python-red-first: depends_on","why":""}
