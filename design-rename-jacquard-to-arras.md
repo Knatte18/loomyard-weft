@@ -2,7 +2,7 @@
 
 `rename-jacquard-to-arras` · Task · enhancement, shed, loom, config, heddle, docs
 
-Depends on: [`orch-role-render-active`](design-orch-role-render-active.md), [`area-enabled-switch`](design-area-enabled-switch.md), [`farm-ssh-without-root`](design-farm-ssh-without-root.md), [`readme-shows-parked`](design-readme-shows-parked.md)
+Depends on: [`area-enabled-switch`](design-area-enabled-switch.md), [`farm-ssh-without-root`](design-farm-ssh-without-root.md)
 
 ## Seen (operator, 2026-12-05)
 
