@@ -1627,3 +1627,4 @@
 {"time":"2026-12-05T19:33:36.133233685Z","id":"ebe13644a63bb4c1","machine":"neve","actor":"ly:orch","handle":"T11","slug":"area-contract-show","kind":"board-write","what":"changed T11 area-contract-show: depends_on","why":""}
 {"time":"2026-12-05T19:33:38.177801573Z","id":"6d5e16f1c6264387","machine":"neve","actor":"ly:orch","handle":"T8","slug":"area-relay-daemon-start","kind":"board-write","what":"changed T8 area-relay-daemon-start: depends_on","why":""}
 {"time":"2026-12-05T19:33:40.026319108Z","id":"c712a55515d72055","machine":"neve","actor":"ly:orch","handle":"T12","slug":"area-enabled-switch","kind":"board-write","what":"changed T12 area-enabled-switch: released, status draft → none","why":""}
+{"time":"2026-12-05T19:33:41.848085389Z","id":"0a6af7c5751efd05","machine":"neve","actor":"ly:orch","handle":"T5","slug":"area-session-folders","kind":"board-write","what":"changed T5 area-session-folders: released, status draft → none","why":""}
