@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:57:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:57:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-resume-skips-role-inject
+
+- 12-05 17:57 landing by ly:DOBBY: orch-resume-skips-role-inject: landed as 0312ee037d08
+- 12-05 17:11 run-start by ly:DOBBY: started the run's first pass
+- 12-05 16:14 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: released, status draft → none
+- 12-05 16:14 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: profile none → light
+- 12-05 16:13 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: depends_on, handle E2 → T14, kind note → task, status none → draft
+- 12-05 16:13 board-write by ly:orch: created E2 orch-resume-skips-role-inject (note)
 
 ## spawn-fits-window
 
@@ -114,14 +123,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 16:09 board-write by ly:orch: changed T13 orch-exit-stops-or-relaunches: handle F3 → T13, kind note → task, status none → draft
 - 12-05 16:09 board-write by ly:orch: changed F3 orch-exit-stops-or-relaunches: body
 - 12-05 13:36 board-write by ly:orch: created F3 orch-exit-stops-or-relaunches (note), because operator request 2026-12-05
-
-## orch-resume-skips-role-inject
-
-- 12-05 17:11 run-start by ly:DOBBY: started the run's first pass
-- 12-05 16:14 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: released, status draft → none
-- 12-05 16:14 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: profile none → light
-- 12-05 16:13 board-write by ly:orch: changed T14 orch-resume-skips-role-inject: depends_on, handle E2 → T14, kind note → task, status none → draft
-- 12-05 16:13 board-write by ly:orch: created E2 orch-resume-skips-role-inject (note)
 
 ## F7 area-contract-show
 
