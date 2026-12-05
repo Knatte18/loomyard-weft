@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:58:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:58:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 window-spawns-on-active-desktop
+
+- 12-05 13:58 board-write by operator: removed T14 window-spawns-on-active-desktop
+- 12-05 13:37 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:36 run-start by ly:DOBBY: started the run's first pass
+- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: released, status draft → none, because operator 2026-12-05: release the window placement bug
+- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: profile none → solid, because cause unknown across the KWin script, the planner and the launch checks: profile solid
+- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: handle B3 → T14, kind note → task, status none → draft, because operator 2026-12-05: release the window placement bug
+- 12-05 13:24 board-write by ly:orch: created B3 window-spawns-on-active-desktop (note), because operator report 2026-12-05: windows spawn on the active desktop
 
 ## language-as-config
 
@@ -81,15 +91,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: profile none → light, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
 - 12-05 11:58 board-write by ly:orch: changed T2 gate-target-list-read-cost: depends_on, handle E2 → T2, kind note → task, status none → draft, because Full autonomy: note gate-target-list-read-cost (E2) is buildable alone and outside triage types (bug); darn task, profile light, waits on running gate tasks.
 - 12-05 11:34 board-write by ly:orch: created E2 gate-target-list-read-cost (note), because board tidy report item 2
-
-## window-spawns-on-active-desktop
-
-- 12-05 13:37 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:36 run-start by ly:DOBBY: started the run's first pass
-- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: released, status draft → none, because operator 2026-12-05: release the window placement bug
-- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: profile none → solid, because cause unknown across the KWin script, the planner and the launch checks: profile solid
-- 12-05 13:25 board-write by ly:orch: changed T14 window-spawns-on-active-desktop: handle B3 → T14, kind note → task, status none → draft, because operator 2026-12-05: release the window placement bug
-- 12-05 13:24 board-write by ly:orch: created B3 window-spawns-on-active-desktop (note), because operator report 2026-12-05: windows spawn on the active desktop
 
 ## webster-card-target-read-cost
 
