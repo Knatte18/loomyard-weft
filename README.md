@@ -68,8 +68,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Dobby trims the Go build cache by itself** | [`gocache-trim-auto`](design-gocache-trim-auto.md) | darn · light | Describe | neve | `B [2]` | 22m<br>22m | dobby, cleanup |
-| T2 | **An interrupted compact leaves the orch watcher stuck in compacting** | [`orch-compact-interrupt-stuck`](design-orch-compact-interrupt-stuck.md) | darn · light | Describe | neve | `A [1]` | 19m<br>19m | orch |
+| T1 | **Dobby trims the Go build cache by itself** | [`gocache-trim-auto`](design-gocache-trim-auto.md) | darn · light | Describe | neve | `A [1]` | 22m<br>22m | dobby, cleanup |
+| T2 | **An interrupted compact leaves the orch watcher stuck in compacting** | [`orch-compact-interrupt-stuck`](design-orch-compact-interrupt-stuck.md) | darn · light | landing · Finalize | neve | `A [1]` | 20m<br>20m | orch |
 | T3 | **Card gate runs tier0 only and passes over a broken integration test** | [`card-gate-tier0-only`](design-card-gate-tier0-only.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 22m<br>22m | webster, gate, loom |
 
 ### Layer A (1)
@@ -89,7 +89,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **An old-layout hub gets a wrong way forward, and clone --reset refuses rewritten tags** | [`old-layout-hub-way-forward`](design-old-layout-hub-way-forward.md) |  | 7m<br>6m | config, fabric |
+| B1 |  | **An old-layout hub gets a wrong way forward, and clone --reset refuses rewritten tags** | [`old-layout-hub-way-forward`](design-old-layout-hub-way-forward.md) |  | 8m<br>6m | config, fabric |
 | B2 |  | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) |  | 3m<br>3m | farm, gate, testkit, dotnet |
 | B3 |  | **The parent lock grants a later waiter before the first one** | [`parent-lock-grant-order`](design-parent-lock-grant-order.md) |  | 2m<br>2m | batten, landing |
 
