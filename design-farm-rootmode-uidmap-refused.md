@@ -16,10 +16,12 @@ farmrun_integration_linux_test.go:249: farm server stderr:
 Gate log on Neve: `20261205T101006Z-tier2-34991.log`.
 The log `20261204T131533Z-tier2-546919.log` holds the same two `newuidmap` lines for this test.
 
-## Earlier runs
+## Other runs
 
 - `20261204T114804Z-tier2-1594278.log` shows the test passing.
 - `20261204T114948Z-tier2-1672587.log` shows a farm run skipping it because `newuidmap` was not on `PATH`.
+- `20261205T112859Z-tier2-1468289.log` shows it passing on Neve, in an upkeep run whose guard tier2 stayed local because no farm listener was running.
+  That run does not retest septim.
 
 ## To find out
 
