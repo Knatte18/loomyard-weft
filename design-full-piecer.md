@@ -1,6 +1,6 @@
 # The piecer: a cold agent per run notice or chase at full, and the orch's seating of calls
 
-`full-piecer` · Task · feature, dobby, orch, stencil, shuttle, docs · landing · Finalize
+`full-piecer` · Task · feature, dobby, orch, stencil, shuttle, docs · running · Friction-Reflect
 
 Decision record: [Sketch](decision-full-piecer.md)
 
