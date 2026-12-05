@@ -1402,3 +1402,4 @@
 {"time":"2026-12-05T16:45:30.776624186Z","id":"e6133788b8218c85","machine":"neve","actor":"ly:DOBBY","slug":"full-piecer","kind":"landing","what":"full-piecer: landed as 1946d5254a78","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-05T16:46:00.12788922Z","id":"3b006eb71e32dd65","machine":"neve","actor":"ly:orch","handle":"T8","slug":"area-relay-daemon-start","kind":"board-write","what":"changed T8 area-relay-daemon-start: status none → draft","why":""}
 {"time":"2026-12-05T16:46:01.293912694Z","id":"ebe7aae0e5d4ed5c","machine":"neve","actor":"ly:orch","handle":"F3","slug":"area-session-folders","kind":"board-write","what":"created F3 area-session-folders (note)","why":""}
+{"time":"2026-12-05T16:46:02.475132133Z","id":"b7d464b9cd490a32","machine":"neve","actor":"ly:orch","handle":"F4","slug":"area-net-proxy-exit","kind":"board-write","what":"created F4 area-net-proxy-exit (note)","why":""}

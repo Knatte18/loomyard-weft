@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T16:46:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T16:46:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F4 area-net-proxy-exit
+
+- 12-05 16:46 board-write by ly:orch: created F4 area-net-proxy-exit (note)
 
 ## F3 area-session-folders
 
