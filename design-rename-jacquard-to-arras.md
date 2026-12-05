@@ -2,6 +2,8 @@
 
 `rename-jacquard-to-arras` · Note · enhancement, shed, loom, config, heddle, docs
 
+Depends on: [`arras-remove`](design-arras-remove.md)
+
 ## Seen (operator, 2026-12-05)
 
 The recipe name `jacquard` is heavy to type, in chat, on the board and in verbs.

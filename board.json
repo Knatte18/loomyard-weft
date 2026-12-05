@@ -246,13 +246,14 @@
       "recipe": "jacquard",
       "depends_on": [
         "python-hub-docs",
-        "language-table-plan"
+        "language-table-plan",
+        "arras-remove"
       ],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `python-support`; rewritten against the language table (`language-as-config` D9, 2026-12-05).\n\nTakes: D9 whole, on the plan checks `language-table-plan` moves onto the language table:\ngo.mod takes quarry v0.5.0, which ships the Python alphabet;\nthe python row's plan group in `internal/langtable/languages.yaml` gains its glyph alphabet name as quarry spells it, its test-file patterns and a plan kind `python` (new);\nthe `python` plan kind, declared in `internal/langtable` and registered in the plan kind registry, gives a Python plan its card seeds;\nthe python row's `card_as_diff` turns false, and the `python-test-files` scope kind derives scope card from those seeds with pythonimpact's closure.\nThe table-driven plan checks themselves are language-table-plan's, not this task's.\n\nDelivers: A python plan's cards cite Python code by quarry's glyphs, pass the plan gate, and scope their gate runs by card.\n\nExports: the python row's plan group, the `python` plan kind and its registry entry, the `python-test-files` scope kind's card derivation.\n\nThe part changes these packages:\n\n- go.mod (about 5 changed lines)\n- internal/langtable (about 20 changed lines)\n- the plan kind registry's package, internal/planparser or internal/planglyph as language-table-plan leaves it (about 150 changed lines)\n- internal/gatecli (about 150 changed lines)\n- docs (about 5 changed lines)\n",
       "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T18:26:39Z",
+      "revised": "2026-12-05T19:15:38Z",
       "released": "2026-12-05T18:27:07Z",
       "profile": "lean",
       "project": "python",
@@ -496,12 +497,14 @@
         "docs"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "arras-remove"
+      ],
       "isolated": false,
       "brief": "jacquard is heavy to type; arras is retired and free",
       "body": "## Seen (operator, 2026-12-05)\n\nThe recipe name `jacquard` is heavy to type, in chat, on the board and in verbs.\nThe name `arras` is free: that recipe is retired.\n\n## Idea\n\nRename the `jacquard` recipe to `arras`: the recipe name, its config keys such as `jacquard.implementer`,\nits code identifiers, files, specs, docs, the heddle glossary and the nickname \"jacq\".\nFind first whether anything still reads `arras` for the retired recipe, such as old run records or config,\nand how a stored `recipe: jacquard` on a board entry carries over.\n\nAs board-policy says, the rename runs as a task of its own: mechanical, by script, nothing else in it,\nand alone, with no other run in flight.\n",
       "created": "2026-12-05T18:21:32Z",
-      "revised": "2026-12-05T18:21:32Z",
+      "revised": "2026-12-05T19:15:24Z",
       "triage_skip": "operator 2026-12-05: the rename runs alone with no run in flight, and its direction (jacquard to arras) waits for the operator to confirm and pick the time"
     },
     {
@@ -640,13 +643,15 @@
         "docs"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "language-table-plan"
+      ],
       "isolated": false,
       "brief": "arras is retired yet still in use, hidden; remove it before jacquard takes its name",
       "body": "## Seen (operator, 2026-12-05)\n\nThe `arras` recipe is retired, yet it is still in use, only not visible.\nOutside the research reports, `arras` still appears in `internal/loomrecipe`, `internal/boardengine`, `internal/battencli`,\n`internal/runprofile`, `internal/shedcli`, `internal/loomcli`, `internal/shedrun`, `internal/configsync`, `internal/configreg`,\n`internal/loomshed`, `internal/beamcli`, `contracts/recipes`, `docs/reference` and `docs/overview.md`.\n\n## Idea\n\nRemove the `arras` recipe from the whole repository: its recipe file, its registration, its profiles,\nevery code path that reads or names it, its config keys, and its lines in the docs and contracts.\nFind what still selects it today, and say in the change description what took its place.\nA board entry or stored record that names `recipe: arras` is refused or read as an unknown recipe, as any other unknown name is.\nResearch reports under `docs/research` stay as they are: they record past runs.\n\nThis frees the name for the rename of `jacquard`, which waits on this task.\n",
-      "status": "draft",
       "created": "2026-12-05T19:15:22Z",
-      "revised": "2026-12-05T19:15:22Z",
+      "revised": "2026-12-05T19:15:33Z",
+      "released": "2026-12-05T19:15:26Z",
       "profile": "solid"
     }
   ],

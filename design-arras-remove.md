@@ -1,6 +1,8 @@
 # Remove the retired arras recipe from the whole repository
 
-`arras-remove` · Task · enhancement, shed, loom, board, profiles, config, docs · draft
+`arras-remove` · Task · enhancement, shed, loom, board, profiles, config, docs
+
+Depends on: [`language-table-plan`](design-language-table-plan.md)
 
 ## Seen (operator, 2026-12-05)
 
