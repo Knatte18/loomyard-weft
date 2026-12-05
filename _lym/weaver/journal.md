@@ -46,3 +46,13 @@ Reads:
 - `internal/farmserve/connection.go` lines 376-425: startRun, which builds the runSession and sends the run end
 - `internal/farmlisten/relay.go`: runRelay, its buffer of relayFrame, receive, drain and next
 - `internal/gateslot/farmlease.go` lines 97-200: FarmLease.Run and readRun, which hand results chunks to a FarmResultsReceiver output
+
+## Batch 06-farm-results-send, attempt 1
+
+Card 6 was built in batch 05 and matches its card text, so this batch changed and committed nothing.
+The card gate passed: tier0, tier1 over internal/farmserve, and the tier0 guards.
+
+Reads:
+- `internal/farmserve/runsession.go` lines 25-175: junitFileName, junitFilePath, resultsFileChunks, the runSession.sendResults field and its call in run
+- `internal/farmserve/connection.go` lines 400-430: startRun, whose sendResults sends each chunk as a FrameResultsChunk ahead of sendRunEnd
+- `internal/farmserve/doc.go` lines 225-254: the Runs and Runner sections' lines on the JUnit file and farmwire.JUnitFileEnv

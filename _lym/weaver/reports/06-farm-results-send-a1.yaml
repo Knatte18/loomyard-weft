@@ -1,0 +1,15 @@
+status: OK
+head_sha: 0281540f4533b87cb191f4921b33cbad8896e185
+journal: |
+  Card 6 was built in batch 05 and matches its card text, so this batch changed and committed nothing.
+  The card gate passed: tier0, tier1 over internal/farmserve, and the tier0 guards.
+reads:
+  - path: internal/farmserve/runsession.go
+    lines: 25-175
+    holds: "junitFileName, junitFilePath, resultsFileChunks, the runSession.sendResults field and its call in run"
+  - path: internal/farmserve/connection.go
+    lines: 400-430
+    holds: "startRun, whose sendResults sends each chunk as a FrameResultsChunk ahead of sendRunEnd"
+  - path: internal/farmserve/doc.go
+    lines: 225-254
+    holds: "the Runs and Runner sections' lines on the JUnit file and farmwire.JUnitFileEnv"

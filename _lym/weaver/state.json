@@ -1,7 +1,7 @@
 {
   "runGuid": "cce85c7cba93a3e9b82e4ab1722bf510",
   "planRecordsCommit": "f4b438a1f79ce445cbe84e0e18f98fdc177ee0a6",
-  "planFingerprint": "5308d72d7b50be67a9f5146dae232f3c04d25ce9880a478bf156055e50ef1ce3",
+  "planFingerprint": "c4bccc19957790ec6667b7b4b1e5c2c0d8089a53e7f0d7b950766ebbe45e4065",
   "planFileHashes": {
     "00-overview.md": "ca58366d9ab4d6ebce92258c99e721cc01345038e5a22ce5aa42fcd4ad464a9f",
     "01-pytest-tier-config.md": "b3a4aca78eb09a5bf26a43d6d2864c76b8e173eca7e3ac1b003bdb3315a9ba23",
@@ -9,9 +9,9 @@
     "03-results-file-seam.md": "30e7376090085dfba9ce4a29606cf279074eb15f9b581f4b0e0c287fe0268940",
     "04-pytest-counter.md": "eefb2ca53c7b7078e995e73930c35dbc66d63b1e54612d0562fff7c529f41f49",
     "05-farm-results-wire.md": "41d5db3521e00c8a1cab5d34d49235a8195f12f17b82f136c56e78aa5dad0512",
-    "06-farm-results-send.md": "5b218de3a3b6ca8be91c2050251fc1a960487a94a7b3786987714f197f7f5c96",
+    "06-farm-results-send.md": "457a8abbe752c72be9a8cf4ddbe9364925e637f0dd0192fd37a4e93830e9d9df",
     "07-farm-results-relay.md": "86cf4a6199fb6f3a77895f82d1e2d09c1b063b2072193b6eb608edaf88e99fa3",
-    "08-farm-junit-attempt.md": "5f1b363c70dddd58417f2c463a8dc3c595364cf1cb62fe3f4719c2d1086b4b48"
+    "08-farm-junit-attempt.md": "409fc9fcae87e54a1a5b1aa25e0e5f58780bd4f3f8bbf59e6fe73b629b642c29"
   },
   "planOverviewFrameHash": "c9251ba4e588abbbf3e08f471bd8ac3aa326cbec9867819ad8b03ce1f0125f0f",
   "partition": [
@@ -178,11 +178,10 @@
     },
     {
       "cards": [
-        "06-farm-results-send",
-        "08-farm-junit-attempt"
+        "06-farm-results-send"
       ],
       "profile": "dag",
-      "estimate": 196388,
+      "estimate": 124972,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -198,31 +197,60 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 26816,
+        "read_union": 8416,
         "cards": [
           {
             "card": 6,
             "card_text": 696,
             "reads": {
-              "file:internal/farmserve/doc.go": 3648,
+              "file:internal/farmserve/doc.go": 3720,
               "package:internal/farmserve": 2000,
               "tests:internal/farmserve": 2000
             },
             "messages": 5.4,
             "written": 37956
-          },
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-farm-junit-attempt"
+      ],
+      "profile": "dag",
+      "estimate": 164360,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 25160,
+        "cards": [
           {
             "card": 8,
-            "card_text": 852,
+            "card_text": 984,
             "reads": {
+              "file:docs/gate-farm.md": 2556,
               "file:internal/gatecli/doc.go": 11520,
               "file:internal/gatecli/farmdoc.go": 2088,
               "file:internal/gatecli/testdata/junit/passed.xml": 12,
+              "package:docs": 2000,
               "package:internal/gatecli": 2000,
+              "tests:docs": 2000,
               "tests:internal/gatecli": 2000
             },
-            "messages": 7.5600000000000005,
-            "written": 53016
+            "messages": 8.64,
+            "written": 60600.00000000001
           }
         ]
       }
@@ -326,6 +354,30 @@
       "cardShas": [
         "0281540f4533b87cb191f4921b33cbad8896e185"
       ]
+    },
+    "6": {
+      "slug": "farm-results-send",
+      "cards": [
+        "06-farm-results-send"
+      ],
+      "cardHashes": {
+        "06-farm-results-send": "457a8abbe752c72be9a8cf4ddbe9364925e637f0dd0192fd37a4e93830e9d9df"
+      },
+      "startSha": "0281540f4533b87cb191f4921b33cbad8896e185",
+      "kind": "strand",
+      "spawnedAt": "2026-12-05T15:10:56Z",
+      "begunAt": "2026-12-05T15:10:56Z",
+      "endedAt": "2026-12-05T15:11:56Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-farm-results-send",
+        "status": "done",
+        "head_sha": "0281540f4533b87cb191f4921b33cbad8896e185"
+      },
+      "cardShas": [
+        "0281540f4533b87cb191f4921b33cbad8896e185"
+      ]
     }
   },
   "attempts": [
@@ -376,12 +428,23 @@
         "Added after Discussion (parent, 2026-12-05): Batch 05 builds card 6's farm side, since card 7's test needs it"
       ],
       "beganAt": "2026-12-05T14:48:25Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/pytest-counter/_lym/weaver/reports/06-farm-results-send-a1.yaml",
+      "strandGuid": "20c498183de90c680ee101ac7bea409a",
+      "strandName": "ly:pytest-counter:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-05T15:10:56Z"
     }
   ],
   "batchEnds": {
     "1": "e7289933657751c96eb6e107827dfb884afaac3a",
     "3": "a46204e728b0a5ad50c9ae7d53033d06dfbc4f64",
-    "5": "0281540f4533b87cb191f4921b33cbad8896e185"
+    "5": "0281540f4533b87cb191f4921b33cbad8896e185",
+    "6": "0281540f4533b87cb191f4921b33cbad8896e185"
   },
   "lastEnd": "0281540f4533b87cb191f4921b33cbad8896e185"
 }
