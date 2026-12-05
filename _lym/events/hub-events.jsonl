@@ -1441,3 +1441,4 @@
 {"time":"2026-12-05T17:07:34.40283737Z","id":"5fa1917fa9397dcb","machine":"neve","actor":"ly:orch","handle":"F7","slug":"area-contract-show","kind":"board-write","what":"changed F7 area-contract-show: triage_skip","why":"triage line #6049: closed-area design notes stay notes"}
 {"time":"2026-12-05T17:07:59.979421719Z","id":"845b1f7382cae689","machine":"neve","actor":"ly:orch","kind":"slack-post","what":"Prompt for the agent on septim (paste as is):","why":""}
 {"time":"2026-12-05T17:11:37.646618098Z","id":"2701f2b5167784b5","machine":"neve","actor":"ly:DOBBY","slug":"orch-resume-skips-role-inject","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T17:11:49.165097822Z","id":"3ca9af6beadc49f9","machine":"neve","actor":"operator","kind":"board-write","what":"changed T14 orch-resume-skips-role-inject: depends_on; removed T13 orch-exit-stops-or-relaunches","why":""}
