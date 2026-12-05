@@ -24,6 +24,12 @@ Decision: Production already shares GOCACHE and GOMODCACHE in the farm's RAM roo
 
 Rationale: The finding shared-build-store-not-built from gatecli-farm-shared-toolchain meant the test farms, whose own RAM roots make every own-farm test build cold; production already shares the caches, so the narrower reading is the right one under full autonomy.
 
+### Added after Discussion (parent, 2026-12-05): Two farm measurement calls
+
+Decision: Two calls, one at a time in the foreground: lym gate test --tier 2 --host farm ./internal/gatecli, once on the base before any edit and once after the change is committed; read the own-farm tests' times from each report. If either falls back off the farm, report the hosts beside the figures and make no further call.
+
+Rationale: Same measurement leave as the earlier task's record; two calls bound the cost and show the gain.
+
 ## Constraints
 
 ## Auto-mode assumptions
