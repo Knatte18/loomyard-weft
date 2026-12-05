@@ -563,9 +563,9 @@
       "isolated": false,
       "brief": "webster, weaver, gatecli, failuretrace and testcover still assume go.mod",
       "body": "## Seen (orch, 2026-12-05)\n\nThe language table (`language-table-gate` and `language-table-farm` landed, `language-table-plan` running) moves the gate, shell guard, landing,\nfarm and plan checks onto table rows.\nProduction code outside the table and outside the per-language adapters still assumes Go by literal `go.mod` or `\"go\"`:\n\n- `internal/websterengine/verifygate.go` and `internal/weaverengine/verify.go` open `go.mod` in the worktree;\n- `internal/gatecli/only.go` and `internal/gatecli/tierrun.go` stat or read `go.mod`;\n- `internal/failuretrace/trace.go` reads `go.mod`;\n- `internal/testcover/spawnscan.go` compares a value to `\"go\"`.\n\nThe adapters themselves, such as `internal/dotnetimpact`, `internal/gatecli/redfirstdotnet.go` and the go scoper in `internal/impactset`, are meant to be language-specific.\n\n## Idea\n\nOnce `language-table-plan` lands, sweep production code for language literals outside the table and its adapters,\nand route each through the language table's row, or say why it is Go-only by design, such as lym's own tooling.\nExtend the tier0 literal scan `language-table-plan` adds so a new one is caught.\n",
-      "status": "draft",
       "created": "2026-12-05T19:24:33Z",
       "revised": "2026-12-05T19:46:59Z",
+      "released": "2026-12-05T19:47:05Z",
       "profile": "solid",
       "project": "python"
     },

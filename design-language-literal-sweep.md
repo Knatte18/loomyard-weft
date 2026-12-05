@@ -1,6 +1,6 @@
 # Sweep the Go literals left outside the language table
 
-`language-literal-sweep` · Task · enhancement, gate, webster, weaver, friction · draft
+`language-literal-sweep` · Task · enhancement, gate, webster, weaver, friction
 
 Depends on: [`csharp-seeds-by-plan-kind`](design-csharp-seeds-by-plan-kind.md)
 
