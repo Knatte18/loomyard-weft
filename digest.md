@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:33:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:34:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P7 closed-area
+
+- 12-05 19:34 board-write by ly:orch: changed P7 closed-area: body
+- 12-05 18:04 board-write by ly:orch: changed P7 closed-area: body, because operator 2026-12-05: with or without an area per hub, the choice easy and its build open, in time all of lym inside Landlock
+- 12-05 17:59 board-write by ly:orch: changed P7 closed-area: body, because board tidy 20261205T175408Z: area-access-probes landed; body no longer words it as the run to come
+- 12-05 16:46 board-write by ly:orch: changed P7 closed-area: body
+- 12-05 16:38 board-write by ly:orch: changed P7 closed-area: body
+- 12-05 16:37 board-write by ly:orch: changed P7 closed-area: body
+- 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
 
 ## T8 area-relay-daemon-start
 
@@ -324,15 +334,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 17:59 run-start by ly:DOBBY: started the run's first pass
 - 12-05 17:59 board-write by ly:orch: changed T4 termwindow-attachline-flake: released, status draft → none, because full autonomy: a bug task built alone, no running termwindow task
 - 12-05 17:59 board-write by ly:orch: created T4 termwindow-attachline-flake (task), because board tidy 20261205T175408Z: landing-gate flake, full autonomy files and releases it
-
-## P7 closed-area
-
-- 12-05 18:04 board-write by ly:orch: changed P7 closed-area: body, because operator 2026-12-05: with or without an area per hub, the choice easy and its build open, in time all of lym inside Landlock
-- 12-05 17:59 board-write by ly:orch: changed P7 closed-area: body, because board tidy 20261205T175408Z: area-access-probes landed; body no longer words it as the run to come
-- 12-05 16:46 board-write by ly:orch: changed P7 closed-area: body
-- 12-05 16:38 board-write by ly:orch: changed P7 closed-area: body
-- 12-05 16:37 board-write by ly:orch: changed P7 closed-area: body
-- 12-05 10:17 board-write by ly:orch: changed P7 closed-area: body, because Operator decision 2026-12-05: Landlock proven in small standalone binaries outside lym before more area code; replaces the stale Parked section.
 
 ## orch-resume-skips-role-inject
 
