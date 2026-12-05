@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:25:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:27:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-ssh-without-root
+
+- 12-05 19:27 run-start by ly:DOBBY: started the run's first pass
+- 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: released, status draft → none
+- 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: profile none → solid, because wide farm change; after the tasks carrying farm and gate
+- 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: depends_on, handle E1 → T15, kind note → task, status none → draft
+- 12-05 16:55 board-write by ly:orch: changed E1 farm-ssh-without-root: body, because operator decision 2026-12-05: the farm must not need a root login from the hub
+- 12-05 15:28 board-write by ly:orch: created E1 farm-ssh-without-root (note)
 
 ## T21 python-plan-glyphs
 
@@ -392,14 +401,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 farm-wake-on-lan
 
 - 12-05 17:01 board-write by ly:orch: removed F1 farm-wake-on-lan, because operator 2026-12-05: septim is trusted to stay awake; no wake needed
-
-## T15 farm-ssh-without-root
-
-- 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: released, status draft → none
-- 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: profile none → solid, because wide farm change; after the tasks carrying farm and gate
-- 12-05 16:55 board-write by ly:orch: changed T15 farm-ssh-without-root: depends_on, handle E1 → T15, kind note → task, status none → draft
-- 12-05 16:55 board-write by ly:orch: changed E1 farm-ssh-without-root: body, because operator decision 2026-12-05: the farm must not need a root login from the hub
-- 12-05 15:28 board-write by ly:orch: created E1 farm-ssh-without-root (note)
 
 ## T1 area-access-design
 
