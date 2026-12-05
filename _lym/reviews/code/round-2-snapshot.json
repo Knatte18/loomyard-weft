@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "835144967df90693f1a1a93dee638bcea95c7c32",
+  "added_decisions": [
+    {
+      "title": "Ctrl+C twice relaunches every orch; the stop button ends a beam",
+      "digest": "45ef804bab15bd59132857d991c6ff70199cb8dcdd61a88ff52b639a942ca8be"
+    }
+  ]
+}
