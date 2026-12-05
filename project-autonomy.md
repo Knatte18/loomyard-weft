@@ -3,7 +3,7 @@
 Rendered 2026-12-05 14:20 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`autonomy`](design-autonomy.md) · Age 57m · Owner `neve`
+[`autonomy`](design-autonomy.md) · Age 58m · Owner `neve`
 
 ## Aim (operator, 2026-12-05)
 
@@ -16,13 +16,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **At full lym re-runs once a landing halted on a transient kind** | [`full-landing-rerun`](design-full-landing-rerun.md)<br>[Sketch](decision-full-landing-rerun.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>57m | landing, shed |
+| T10 | **At full lym re-runs once a landing halted on a transient kind** | [`full-landing-rerun`](design-full-landing-rerun.md)<br>[Sketch](decision-full-landing-rerun.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>58m | landing, shed |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **A stop that waits for a human is a knock-off, and the orch takes the calls full gives it** | [`full-knock-off`](design-full-knock-off.md)<br>[Sketch](decision-full-knock-off.md) | darn · solid | T10<br>T11<br>T16 |  |  | 2h<br>57m | dobby, slack, creel, report, orch, heddle, shed, burler, config, stencil, docs |
+| T12 | **A stop that waits for a human is a knock-off, and the orch takes the calls full gives it** | [`full-knock-off`](design-full-knock-off.md)<br>[Sketch](decision-full-knock-off.md) | darn · solid | T10<br>T11<br>T16 |  |  | 2h<br>58m | dobby, slack, creel, report, orch, heddle, shed, burler, config, stencil, docs |
 
 ## Layer B (2)
 
