@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-05 16:00 UTC; every age below is as of then.
+Rendered 2026-12-05 16:01 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **lym report landed --slug and --extract still take tens of seconds for older derived slugs** | [`report-landed-older-slugs-slow`](design-report-landed-older-slugs-slow.md) | darn · light | Describe | neve | `B [2]` | 1h<br>1h | report |
+| T1 | **lym report landed --slug and --extract still take tens of seconds for older derived slugs** | [`report-landed-older-slugs-slow`](design-report-landed-older-slugs-slow.md) | darn · light | PR-Review | neve | `B [2]` | 1h<br>1h | report |
 | T2 | **Root-mode .NET farm test fails on septim: newuidmap may not write uid_map** | [`farm-rootmode-uidmap-refused`](design-farm-rootmode-uidmap-refused.md) | darn · light | landing · Finalize | neve | `B [2]` | 5h<br>1h | farm, gate, testkit, dotnet |
 | T3 | **Farm: a refused build rerun turns void after the build, and two hubs replace each other's farm server** | [`farm-rerun-void-skips-build`](design-farm-rerun-void-skips-build.md) | darn · solid | landing · Finalize | neve | `B [2]` | 3h<br>2h | farm, gate |
 
@@ -41,14 +41,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A window placed inside an area does not move** | [`area-window-placement-off`](design-area-window-placement-off.md) |  | 6m<br>6m | termwindow |
+| B1 |  | **A window placed inside an area does not move** | [`area-window-placement-off`](design-area-window-placement-off.md) |  | 7m<br>7m | termwindow |
 
 ## Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) |  | 31m<br>31m | farm, gate |
-| E2 |  | **Cap the piecer session's context at its launch** | [`piecer-context-cap`](design-piecer-context-cap.md) |  | 27m<br>6m | dobby, shuttle |
+| E1 |  | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) |  | 32m<br>32m | farm, gate |
+| E2 |  | **Cap the piecer session's context at its launch** | [`piecer-context-cap`](design-piecer-context-cap.md) |  | 28m<br>7m | dobby, shuttle |
 
 ## Features (3)
 
