@@ -1,0 +1,17 @@
+{
+  "slug": "python-scoper",
+  "handle": "T14",
+  "title": "One scoper table with a python row, the python impact derivation and .py in the shell guard",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "29a4921422ed212d7b8f64e4fd6b5ac267d16f67",
+  "landing_time": "2026-12-05T13:11:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
