@@ -7,5 +7,6 @@
       "title": "Batch 05 builds card 6's farm side, since card 7's test needs it",
       "digest": "919c9b7fa0e176a7d8b77097a704b6f4fbd4433b5094ff2ddf97e6d178b6571a"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
