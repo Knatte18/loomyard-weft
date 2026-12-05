@@ -1,6 +1,6 @@
 # A cold triage agent turns a batch of covered notes into darn tasks under full autonomy
 
-`full-triage-agent` · Task · feature, dobby, board, orch · halted · Discussion-Bouncer
+`full-triage-agent` · Task · feature, dobby, board, orch · running · Discussion-Burler-Review
 
 ## What was seen
 
