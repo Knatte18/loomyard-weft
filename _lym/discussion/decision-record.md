@@ -36,4 +36,13 @@ This task decides whether lym is language-agnostic enough for P1's python tasks.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F2 (class decision, severity MEDIUM, open in rounds 1)
+  - comment-lint-silent-no-read (class design, severity MEDIUM, open in rounds 1)
+  - go-kind-sites-reached-outside-kind (class decision, severity MEDIUM, open in rounds 1)
+  - merge-danger-door-two-way (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
