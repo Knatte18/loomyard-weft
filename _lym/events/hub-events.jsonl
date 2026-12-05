@@ -828,3 +828,4 @@
 {"time":"2026-12-05T10:15:09.260396597Z","id":"af63dc5c3fa731ae","machine":"neve","actor":"operator","kind":"config-change","what":"beam.autonomy full → off in the worktree layer","why":"the autonomy toggle on reed's status bar"}
 {"time":"2026-12-05T10:15:12.182756059Z","id":"6f600ada62396f63","machine":"neve","actor":"operator","kind":"config-change","what":"beam.autonomy off → halts in the worktree layer","why":"the autonomy toggle on reed's status bar"}
 {"time":"2026-12-05T10:15:13.170360579Z","id":"005476e579382eb6","machine":"neve","actor":"operator","kind":"config-change","what":"beam.autonomy halts → full in the worktree layer","why":"the autonomy toggle on reed's status bar"}
+{"time":"2026-12-05T10:15:14.975215613Z","id":"d9cea7e451afe2f8","machine":"neve","actor":"operator","kind":"config-change","what":"beam.autonomy full → off in the worktree layer","why":"the autonomy toggle on reed's status bar"}
