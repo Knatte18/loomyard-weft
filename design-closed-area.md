@@ -26,8 +26,9 @@ Every machine that runs an area needs Linux 7.1 or later, and no barrier is buil
   the set of folders a lym process may work in inside,
   and a strict, short and plainly listed set of what it can reach outside, each host exit and the network named.
 - The area's access is thought through in full before anything more is built, so no chain of tasks rewrites itself.
-  It starts with one darn research run, `area-access-probes`, that proves on Neve the mechanisms this project's notes rest on:
-  folders per session, the network's one proxy exit, the hooks' web log, the web per role and the plain contract.
+  The research run `area-access-probes` has landed its report, `docs/research/platform/area-access-probes-2026-12.md`,
+  on folders per session, the network's one proxy exit, the hooks' web log and the web per role.
+  The operator's design calls on this project's notes come next.
 
 ## Parts
 

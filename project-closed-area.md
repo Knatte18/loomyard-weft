@@ -1,6 +1,6 @@
 # P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside
 
-Rendered 2026-12-05 17:59 UTC; every age below is as of then.
+Rendered 2026-12-05 18:00 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 9d · Owner `neve`
@@ -27,8 +27,9 @@ Every machine that runs an area needs Linux 7.1 or later, and no barrier is buil
   the set of folders a lym process may work in inside,
   and a strict, short and plainly listed set of what it can reach outside, each host exit and the network named.
 - The area's access is thought through in full before anything more is built, so no chain of tasks rewrites itself.
-  It starts with one darn research run, `area-access-probes`, that proves on Neve the mechanisms this project's notes rest on:
-  folders per session, the network's one proxy exit, the hooks' web log, the web per role and the plain contract.
+  The research run `area-access-probes` has landed its report, `docs/research/platform/area-access-probes-2026-12.md`,
+  on folders per session, the network's one proxy exit, the hooks' web log and the web per role.
+  The operator's design calls on this project's notes come next.
 
 ## Parts
 
@@ -59,8 +60,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F3 |  | **Each session reads and writes only the folders its role needs** | [`area-session-folders`](design-area-session-folders.md) |  | 1h<br>2m | cwd, shuttle |
-| F4 |  | **An area's only way to the network is one logging local proxy** | [`area-net-proxy-exit`](design-area-net-proxy-exit.md) |  | 1h<br>2m | cwd, process |
-| F5 |  | **Hooks log every web search and fetch with its session and run** | [`area-web-hook-log`](design-area-web-hook-log.md) |  | 1h<br>2m | shuttle, claude |
-| F6 |  | **Only the roles that need it get web search and fetch** | [`area-web-per-role`](design-area-web-per-role.md) |  | 1h<br>2m | shuttle, claude |
+| F3 |  | **Each session reads and writes only the folders its role needs** | [`area-session-folders`](design-area-session-folders.md) |  | 1h<br>3m | cwd, shuttle |
+| F4 |  | **An area's only way to the network is one logging local proxy** | [`area-net-proxy-exit`](design-area-net-proxy-exit.md) |  | 1h<br>3m | cwd, process |
+| F5 |  | **Hooks log every web search and fetch with its session and run** | [`area-web-hook-log`](design-area-web-hook-log.md) |  | 1h<br>3m | shuttle, claude |
+| F6 |  | **Only the roles that need it get web search and fetch** | [`area-web-per-role`](design-area-web-per-role.md) |  | 1h<br>3m | shuttle, claude |
 | F7 |  | **An area states its inside folders and outside reach in one plain contract** | [`area-contract-show`](design-area-contract-show.md) |  | 1h<br>1h | cwd, docs |
