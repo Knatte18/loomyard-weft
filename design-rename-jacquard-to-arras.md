@@ -7,14 +7,20 @@ Depends on: [`arras-remove`](design-arras-remove.md)
 ## Seen (operator, 2026-12-05)
 
 The recipe name `jacquard` is heavy to type, in chat, on the board and in verbs.
-The name `arras` is free: that recipe is retired.
+The name `arras` is free: the retired arras recipe is removed from the repository.
 
-## Idea
+## Decision (operator, 2026-12-05)
 
-Rename the `jacquard` recipe to `arras`: the recipe name, its config keys such as `jacquard.implementer`,
-its code identifiers, files, specs, docs, the heddle glossary and the nickname "jacq".
-Find first whether anything still reads `arras` for the retired recipe, such as old run records or config,
-and how a stored `recipe: jacquard` on a board entry carries over.
+- Rename the `jacquard` recipe to `arras`: the recipe name, its config keys such as `jacquard.implementer`,
+  its code identifiers, files, specs, stencils, skills, docs and the heddle glossary.
+- The rename is mechanical and nothing else: identifiers through `gopls rename`, files through `git mv`,
+  and text through a plain replace of the whole word in each file.
+  No logic changes, no rewording beyond the name, no cleanup on the way.
+- The tests pass after the rename: run `lym gate test --upto 2` before the change is done.
+- It runs alone: it waits on every run in flight, and every task released after it waits on it.
 
-As board-policy says, the rename runs as a task of its own: mechanical, by script, nothing else in it,
-and alone, with no other run in flight.
+## Before the rename
+
+Find whether anything still reads `arras` for the retired recipe, such as old run records or config,
+and how a stored `recipe: jacquard` on a board entry or in a hub's config carries over;
+a stored value is read under both names until the next release, or migrated by the same change.
