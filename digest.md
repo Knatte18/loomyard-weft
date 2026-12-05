@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## T1 shellguard-rm-rf-vs-rm-r
 
+- 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: released, status draft → none
 - 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: profile none → light
 - 12-05 14:20 board-write by ly:orch: changed T1 shellguard-rm-rf-vs-rm-r: handle B4 → T1, kind note → task, status none → draft
 
