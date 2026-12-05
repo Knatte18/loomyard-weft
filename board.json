@@ -622,7 +622,7 @@
       "isolated": false,
       "brief": "Make the a_stub_exiting_0 case of TestAttachLine_EndsOrKeepsTheShellByAttachStatus hold",
       "body": "## Seen (board tidy 20261205T175408Z)\n\n`TestAttachLine_EndsOrKeepsTheShellByAttachStatus/a_stub_exiting_0_ends_without_the_shell` (tier2, `internal/termwindow`) failed in the landing gate of `area-access-probes` (`bbfccc5a6`), and passed on a second run of the same head.\n\n## Idea\n\nFind what the case races with and make it hold, or say why it cannot.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-05T17:59:07Z",
       "revised": "2026-12-05T17:59:07Z",
       "released": "2026-12-05T17:59:09Z",
