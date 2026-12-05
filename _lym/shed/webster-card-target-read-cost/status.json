@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-05T13:24:10Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/webster-card-target-read-cost/_lym/landing/summary.md",
+      "at": "2026-12-05T13:27:08Z",
+      "started_at": "2026-12-05T13:24:10Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T13:25:32.796623379Z",
+          "end": "2026-12-05T13:25:32.825749772Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T13:25:33.233843822Z",
+          "end": "2026-12-05T13:27:07.058861722Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T13:27:07.251990846Z",
+          "end": "2026-12-05T13:27:07.262875455Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-05T13:27:07.390221003Z",
+          "end": "2026-12-05T13:27:07.546509962Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T13:27:07.636951777Z",
+          "end": "2026-12-05T13:27:07.637138576Z"
+        }
+      ]
     }
   ],
   "product": {

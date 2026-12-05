@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "90f311fb825db3b5a05428cd375dc0a5",
+    "sessionId": "f852e44c-8dcb-40ac-b00f-08cbb9d2718f",
+    "engine": "claude",
+    "spawnedAt": "2026-12-05T13:26:11Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/webster-card-target-read-cost/.lym/shuttle/f8bc7958e2a8533851f9aad1cb2caef6",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/webster-card-target-read-cost/.lym/shuttle/f8bc7958e2a8533851f9aad1cb2caef6/events.jsonl",
+    "eventsOffset": 2183,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/webster-card-target-read-cost/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/webster-card-target-read-cost/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-05T13:26:51Z",
+    "verdict": "passed"
+  }
+]
