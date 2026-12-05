@@ -1,0 +1,16 @@
+{
+  "slug": "gateslot-kwinplace-landing-flake",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4c73905ac412336c60f725c1bc8081ba06f76c35",
+  "landing_time": "2026-12-05T17:30:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
