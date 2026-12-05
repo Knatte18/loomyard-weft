@@ -1,0 +1,29 @@
+# Root-mode .NET farm test fails on septim: newuidmap may not write uid_map
+
+`farm-rootmode-uidmap-refused` · Note · bug, farm, gate, testkit, dotnet
+
+## Seen (2026-12-05, board tidy upkeep run)
+
+`lym gate test --gate upkeep` failed one test in guard tier2 on the farm machine septim:
+`TestFarmRunOfADotnetFixtureOnARootModeFarmUnderUmask077PassesItsTests` in `internal/gatecli/farmdotnetrootmode_integration_linux_test.go`.
+
+```
+farmdotnetrootmode_integration_linux_test.go:76: lymbin: [newuidmap 587 0 999 1 1 100000 65536]: exit status 1
+    newuidmap: write to uid_map failed: Operation not permitted
+farmrun_integration_linux_test.go:249: farm server stderr:
+```
+
+Gate log on Neve: `20261205T101006Z-tier2-34991.log`.
+The log `20261204T131533Z-tier2-546919.log` holds the same two `newuidmap` lines for this test.
+
+## Earlier runs
+
+- `20261204T114804Z-tier2-1594278.log` shows the test passing.
+- `20261204T114948Z-tier2-1672587.log` shows a farm run skipping it because `newuidmap` was not on `PATH`.
+
+## To find out
+
+`lymbin.StartRootFarm` (`internal/testkit/lymbin/farm_linux.go`) skips the test on a host that lacks `newuidmap` or grants no subordinate range.
+It does not skip when `newuidmap` is there and the kernel refuses the write.
+Why septim refuses it was not investigated.
+Either the machine needs a setting, or the helper should detect such a host and skip with a reason.

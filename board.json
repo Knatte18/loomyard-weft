@@ -322,6 +322,27 @@
       "body": "## Aim (operator, 2026-12-05)\n\nlym supports Python repositories as it supports Go and C#/.NET: a Python hub gets gated runs, plans whose cards cite Python code by glyph, and farm runs.\n\n## Parts\n\n- **Quarry's Python glyph alphabet**: built in the quarry repository by the quarry hub's orch (`qry:orch`), beside its Go and C# alphabets (quarry `7fb89f3`, \"Add a C# glyph alphabet beside Go, chosen by extension\").\n  It ships as a quarry release; lym depends on quarry through `go.mod` (`github.com/Knatte18/quarry`).\n- **lym's side**: python-support holds it: a `python` scoper, the red-first gate, plan glyphs and card seeds for Python files, the hub setup docs and a `python` farm toolchain.\n  Its plan-glyph part takes the quarry release with the Python alphabet.\n\n## Coordination with quarry\n\nThe two orchs coordinate through creel, `ly:orch` with `qry:orch`.\nquarry owns the glyph grammar for Python; lym takes it as quarry exposes it and asks quarry for any change to it, never working around it in lym.\nEach side tells the other when a release or a change of the alphabet's shape lands.\n",
       "created": "2026-12-05T10:24:28Z",
       "revised": "2026-12-05T10:24:28Z"
+    },
+    {
+      "id": 2308,
+      "handle": "B2",
+      "slug": "farm-rootmode-uidmap-refused",
+      "title": "Root-mode .NET farm test fails on septim: newuidmap may not write uid_map",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "gate",
+        "testkit",
+        "dotnet"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-05, board tidy upkeep run)\n\n`lym gate test --gate upkeep` failed one test in guard tier2 on the farm machine septim:\n`TestFarmRunOfADotnetFixtureOnARootModeFarmUnderUmask077PassesItsTests` in `internal/gatecli/farmdotnetrootmode_integration_linux_test.go`.\n\n```\nfarmdotnetrootmode_integration_linux_test.go:76: lymbin: [newuidmap 587 0 999 1 1 100000 65536]: exit status 1\n    newuidmap: write to uid_map failed: Operation not permitted\nfarmrun_integration_linux_test.go:249: farm server stderr:\n```\n\nGate log on Neve: `20261205T101006Z-tier2-34991.log`.\nThe log `20261204T131533Z-tier2-546919.log` holds the same two `newuidmap` lines for this test.\n\n## Earlier runs\n\n- `20261204T114804Z-tier2-1594278.log` shows the test passing.\n- `20261204T114948Z-tier2-1672587.log` shows a farm run skipping it because `newuidmap` was not on `PATH`.\n\n## To find out\n\n`lymbin.StartRootFarm` (`internal/testkit/lymbin/farm_linux.go`) skips the test on a host that lacks `newuidmap` or grants no subordinate range.\nIt does not skip when `newuidmap` is there and the kernel refuses the write.\nWhy septim refuses it was not investigated.\nEither the machine needs a setting, or the helper should detect such a host and skip with a reason.\n",
+      "created": "2026-12-05T10:25:23Z",
+      "revised": "2026-12-05T10:25:23Z"
     }
   ],
   "prime_owner": "neve",
