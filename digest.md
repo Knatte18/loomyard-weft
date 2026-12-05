@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:47:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:47:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## csharp-seeds-by-plan-kind
+
+- 12-05 19:47 run-start by ly:DOBBY: started the run's first pass
+- 12-05 19:47 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: released, status draft → none
+- 12-05 19:46 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: handle E4 → T13, kind note → task, status none → draft
+- 12-05 19:46 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: profile none → light
+- 12-05 19:35 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: depends_on
+- 12-05 19:35 board-write by ly:orch: created E4 csharp-seeds-by-plan-kind (note)
 
 ## T14 language-literal-sweep
 
@@ -10,14 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 19:46 board-write by ly:orch: changed E3 language-literal-sweep: profile none → solid
 - 12-05 19:24 board-write by ly:orch: changed E3 language-literal-sweep: depends_on
 - 12-05 19:24 board-write by ly:orch: created E3 language-literal-sweep (note)
-
-## T13 csharp-seeds-by-plan-kind
-
-- 12-05 19:47 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: released, status draft → none
-- 12-05 19:46 board-write by ly:orch: changed T13 csharp-seeds-by-plan-kind: handle E4 → T13, kind note → task, status none → draft
-- 12-05 19:46 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: profile none → light
-- 12-05 19:35 board-write by ly:orch: changed E4 csharp-seeds-by-plan-kind: depends_on
-- 12-05 19:35 board-write by ly:orch: created E4 csharp-seeds-by-plan-kind (note)
 
 ## E6 gate-pass-reuse
 
