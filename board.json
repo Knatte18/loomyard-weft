@@ -747,19 +747,21 @@
       "kind": "task",
       "labels": [
         "bug",
-        "gate"
+        "gate",
+        "burler"
       ],
       "issues": [
-        395
+        395,
+        398
       ],
       "depends_on": [
         "gate-target-list-read-cost"
       ],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #395](https://github.com/Knatte18/loomyard/issues/395).\n\nTwo agents in one task (a write step and code-review round 1 fixes) could not run any test through `lym gate test`.\nEach call, including `lym gate test --gate darn-write ./internal/engine -- -run TestPython`, answered that the hub declares no tier (`gate.tiers.tier0`) and ran no test.\nRaw `go test` is refused in these sessions, so the only remaining check was `go vet`.\nThe change landed with its tests compiled but never run, and no changed test was red-checked.\nThe fixture test's expected spans depended on a value only a test run shows, so the agent derived them by reading a grammar's external scanner.\n\nThis is abnormal: the only sanctioned test path refused outright, leaving agents with no way to run tests.\nEither the hub's gate config should be validated or defaulted when the run starts, so a missing tier fails early instead of at each agent's first test call,\nor the refusal should name the config key to add and the way forward for an agent that cannot edit hub config.\n\nProvenance: task py-extract; notes Darn-Write.md, burler-code-r1.md.",
+      "body": "Imported from [issue #395](https://github.com/Knatte18/loomyard/issues/395) and [issue #398](https://github.com/Knatte18/loomyard/issues/398).\n\n## Seen\n\nTwo agents in one task (a write step and code-review round 1 fixes) could not run any test through `lym gate test`.\nEach call, including `lym gate test --gate darn-write ./internal/engine -- -run TestPython`, answered that the hub declares no tier (`gate.tiers.tier0`) and ran no test.\nRaw `go test` is refused in these sessions, so the only remaining check was `go vet`.\nThe change landed with its tests compiled but never run, and no changed test was red-checked.\nProvenance: task py-extract; notes Darn-Write.md, burler-code-r1.md.\n\nA burler code-round-1 fix agent hit the same refusal on every tier.\nIt could neither run a trial of candidate heads against tree-sitter-python nor red-check anything,\nand its instructions give no route for an experiment when the gate is unavailable.\nProvenance: task py-enclose-name, note burler-code-r1.md.\n\n## Idea\n\nValidate at run start that the hub declares the tiers the gate needs, and fail early with a clear message naming the config key,\ninstead of failing at each agent's first test call.\nWhere a run still meets the refusal, it names the config key to add and the way forward for an agent that cannot edit hub config.\n",
       "created": "2026-12-05T13:06:44Z",
-      "revised": "2026-12-05T13:52:22Z",
+      "revised": "2026-12-05T14:20:04Z",
       "released": "2026-12-05T13:52:33Z",
       "profile": "light"
     },
@@ -867,32 +869,11 @@
       "record_body_sha256": "d31c5f59eb421903555b09f5a9aa276675546aedd4a0d9eee2fda59a7a21fbd6"
     },
     {
-      "id": 2351,
-      "handle": "B3",
-      "slug": "fix-step-gate-no-tier0-fallback",
-      "title": "Fix step runs gate with no tier0 declared; every tier refused and no fallback route",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate",
-        "burler"
-      ],
-      "issues": [
-        398
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #398](https://github.com/Knatte18/loomyard/issues/398).\n\nA burler code-round-1 fix agent ran `lym gate test` and the gate refused every tier, because the hub declares no tier0.\n\nThis is abnormal: the fix instructions tell the agent to run the gate, yet the run was started on a hub whose config makes every gate call fail. The agent was blocked from running a trial of candidate heads against tree-sitter-python and from every red-check. The instructions give no route for finding an answer by experiment when the gate is unavailable.\n\nWhat to do: validate at run start that the hub declares the tier the gate needs, and fail early with a clear message; or give fix agents a documented fallback when the gate is unavailable.\n\nProvenance: task py-enclose-name, note burler-code-r1.md.",
-      "created": "2026-12-05T14:07:14Z",
-      "revised": "2026-12-05T14:07:14Z"
-    },
-    {
       "id": 2352,
-      "handle": "B4",
+      "handle": "T1",
       "slug": "shellguard-rm-rf-vs-rm-r",
       "title": "Shell guard denies rm -rf of a tmp path whole but allows rm -r",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "process"
@@ -904,6 +885,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #397](https://github.com/Knatte18/loomyard/issues/397).\n\nThe shell guard denied a whole Bash command because it contained `rm -rf` of a directory under `/tmp` or under `~/.cache`.\nThe unrelated parts of the same command were denied with it.\n`rm -r` of the same path was allowed.\n\nThis is abnormal because the two forms remove the same thing, so the guard's verdict depends on a flag and not on the target,\nand a compound command loses its harmless parts to one refused part.\nMake the guard treat `rm -rf` and `rm -r` of the same literal path alike,\nand name the refused part in its refusal so the writer can resend the rest.\n\nProvenance: task `area-account-dir-trial`, note `Darn-Write.md`.\n",
+      "status": "draft",
       "created": "2026-12-05T14:07:24Z",
       "revised": "2026-12-05T14:07:24Z"
     },
