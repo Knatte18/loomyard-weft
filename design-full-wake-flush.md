@@ -1,6 +1,6 @@
 # At full the dobby batches landings and lym settles into one report mail to the orch
 
-`full-wake-flush` · Task · feature, dobby, orch, config, cwd, docs · landing · Finalize
+`full-wake-flush` · Task · feature, dobby, orch, config, cwd, docs · running · Friction-Reflect
 
 Decision record: [Sketch](decision-full-wake-flush.md)
 
