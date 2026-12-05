@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:07:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:07:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F6 area-web-per-role
+
+- 12-05 17:07 board-write by ly:orch: changed F6 area-web-per-role: triage_skip, because triage line #6049: closed-area design notes stay notes
+- 12-05 16:46 board-write by ly:orch: created F6 area-web-per-role (note)
 
 ## F5 area-web-hook-log
 
@@ -111,10 +116,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-05 16:46 board-write by ly:orch: created F7 area-contract-show (note)
 - 12-05 16:38 board-write by ly:orch: created F3 area-contract-show (note)
-
-## F6 area-web-per-role
-
-- 12-05 16:46 board-write by ly:orch: created F6 area-web-per-role (note)
 
 ## T8 area-relay-daemon-start
 
