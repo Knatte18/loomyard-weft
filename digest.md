@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:41:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:41:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## language-as-config
 
+- 12-05 13:41 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F10 settled by the arbiter decision 'pytest-counter is a running peer; neither run waits on the other' (D4 and D9 settle it). BLOCKING F1 and F2 are open in the ledger, fixed in the record by the round-1 fixer; round 2 re-reviews the amended record.
 - 12-05 13:41 settle by arbiter: decision add: pytest-counter is a running peer; neither run waits on the other, because D4 already settles that a test counter and results format are tier keys no row names, and pytest-counter's plan (cards 01 to 08) adds only tier-keyed counting and language-neutral farm results wire, so the two designs do not conflict and only their edits overlap in shared files, which the later landing's merge resolves. D9 says this run changes no other entry, so it neither holds nor re-orders the running peer; pytest-counter was released before the board entry's operator decision stopped further python work.
 - 12-05 13:16 run-start by ly:DOBBY: started the run's first pass
 - 12-05 13:16 board-write by ly:orch: changed T1 language-as-config: released, status draft → none, because operator chose option 1: release the language-as-config motif
