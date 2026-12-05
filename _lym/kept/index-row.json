@@ -1,0 +1,17 @@
+{
+  "slug": "arras-remove",
+  "handle": "T9",
+  "title": "Remove the retired arras recipe from the whole repository",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "28130794a10ff0f8e85ee5fac05d2c5f38b8869f",
+  "landing_time": "2026-12-05T20:08:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
