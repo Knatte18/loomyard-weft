@@ -54,7 +54,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **One per-hub switch, area.enabled, chooses area or no area**<br>• off by default now, on once the area is ready | [`area-enabled-switch`](design-area-enabled-switch.md) | darn · light | Describe | neve | `B [2]` | 50m<br>50m | config, reed, cwd |
+| T12 | **One per-hub switch, area.enabled, chooses area or no area**<br>• off by default now, on once the area is ready | [`area-enabled-switch`](design-area-enabled-switch.md) | darn · light | PR-Review | neve | `B [2]` | 50m<br>50m | config, reed, cwd |
 
 ### Layer B (1)
 
@@ -74,13 +74,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E7 |  | **lym config area works from a host shell on a stopped area hub** | [`area-config-from-host`](design-area-config-from-host.md) | T12 |  | 6m<br>6m | config |
+| E7 |  | **lym config area works from a host shell on a stopped area hub** | [`area-config-from-host`](design-area-config-from-host.md) | T12 |  | 7m<br>7m | config |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **lym beam start from a host shell boots an area hub through the supervisor** | [`beam-start-boots-area`](design-beam-start-boots-area.md) | T12 |  | 7m<br>6m | reed, config |
+| F1 |  | **lym beam start from a host shell boots an area hub through the supervisor** | [`beam-start-boots-area`](design-beam-start-boots-area.md) | T12 |  | 7m<br>7m | reed, config |
 
 ## [P0 Root: entries under no project](project-root.md) (19)
 
@@ -91,14 +91,14 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Render the orch role per worktree with only the sections its config has active**<br>• role.md and role-autonomy.md render from the resolved config: request-mail sections on demand, one autonomy column, duplicates out | [`orch-role-render-active`](design-orch-role-render-active.md) | darn · solid | landing · Finalize | neve | `B [2]` | 2h<br>1h | orch, config |
-| T3 | **The board README shows a parked entry and its reason**<br>• list --text shows parked; the Bolt README does not | [`readme-shows-parked`](design-readme-shows-parked.md) | darn · light | landing · Finalize | neve | `B [2]` | 53m<br>12m | board |
+| T3 | **The board README shows a parked entry and its reason**<br>• list --text shows parked; the Bolt README does not | [`readme-shows-parked`](design-readme-shows-parked.md) | darn · light | landing · Finalize | neve | `B [2]` | 54m<br>12m | board |
 | T15 | **Pair and start the farm without root SSH on the farm machine** | [`farm-ssh-without-root`](design-farm-ssh-without-root.md) | darn · solid | landing · Finalize | neve | `B [2]` | 4h<br>3h | farm, gate |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) | darn · speed | T1<br>T12<br>T15<br>T3 |  |  | 2h<br>11m | shed, loom, config, heddle, docs |
+| T6 | **Rename the jacquard recipe to arras**<br>• jacquard is heavy to type; arras is retired and free | [`rename-jacquard-to-arras`](design-rename-jacquard-to-arras.md) | darn · speed | T1<br>T12<br>T15<br>T3 |  |  | 2h<br>12m | shed, loom, config, heddle, docs |
 
 ### Layer B (2)
 
@@ -126,6 +126,6 @@ Owner `neve`
 | E8 |  | **Decision for orch-role-render-active: Accept the reached size (orch-role.md 44,672 to 36,553 bytes, plus the autonomy column cut) as the board entry's own per-task pointer rule makes it; the half-the-bytes figure is an aim, not a requirement.** | [`orch-role-render-ruling-066a9e`](design-orch-role-render-ruling-066a9e.md) |  |  | 6m<br>6m |  |
 | E9 |  | **The orch role reaches half its start bytes: request pointers only where a run sets the key** | [`orch-role-cut-further`](design-orch-role-cut-further.md) | T1 |  | 4m<br>4m | orch, heddle |
 | E10 |  | **Decision for orch-role-render-active: Accept the reached size (orch-role.md 44,672 to 36,553 bytes, role-autonomy.md 22,472 to 20,545 bytes before rows are left out), which the board entry's own per-task pointer rule caps; the half-the-bytes figure is an aim, not a requirement.** | [`orch-role-render-ruling-0594ea`](design-orch-role-render-ruling-0594ea.md) |  |  | 4m<br>4m |  |
-| E11 |  | **Decision for area-enabled-switch: Accepted, option (a): with the switch on, the hub's tmux server boots only through the supervisor inside its area; from a host shell lym beam start keeps refusing and names lym area start and lym reed attach, which meets the entry's "boots inside its area through the supervisor".** | [`area-enabled-swi-ruling-da9cef`](design-area-enabled-swi-ruling-da9cef.md) |  |  | 0m<br>0m |  |
-| E12 |  | **Decision for area-enabled-switch: Accepted, option (a), under the operator decision "off by default now": a hub with an area file runs with no area from its next start until its switch is on.** | [`area-enabled-swi-ruling-e75a71`](design-area-enabled-swi-ruling-e75a71.md) |  |  | 0m<br>0m |  |
-| E13 |  | **Decision for area-enabled-switch: Accepted, option (a): the guard keeps host-shell lym writes out of an area hub's tree, and the area can still be turned off by removing the area file from a host shell or by a write from a pane of the hub's server, as the change description records.** | [`area-enabled-swi-ruling-e9c548`](design-area-enabled-swi-ruling-e9c548.md) |  |  | 0m<br>0m |  |
+| E11 |  | **Decision for area-enabled-switch: Accepted, option (a): with the switch on, the hub's tmux server boots only through the supervisor inside its area; from a host shell lym beam start keeps refusing and names lym area start and lym reed attach, which meets the entry's "boots inside its area through the supervisor".** | [`area-enabled-swi-ruling-da9cef`](design-area-enabled-swi-ruling-da9cef.md) |  |  | 1m<br>1m |  |
+| E12 |  | **Decision for area-enabled-switch: Accepted, option (a), under the operator decision "off by default now": a hub with an area file runs with no area from its next start until its switch is on.** | [`area-enabled-swi-ruling-e75a71`](design-area-enabled-swi-ruling-e75a71.md) |  |  | 1m<br>1m |  |
+| E13 |  | **Decision for area-enabled-switch: Accepted, option (a): the guard keeps host-shell lym writes out of an area hub's tree, and the area can still be turned off by removing the area file from a host shell or by a write from a pane of the hub's server, as the change description records.** | [`area-enabled-swi-ruling-e9c548`](design-area-enabled-swi-ruling-e9c548.md) |  |  | 1m<br>1m |  |

@@ -1,6 +1,6 @@
 # One per-hub switch, area.enabled, chooses area or no area
 
-`area-enabled-switch` · Task · feature, config, reed, cwd · running · Describe
+`area-enabled-switch` · Task · feature, config, reed, cwd · running · PR-Review
 
 ## Seen (operator, 2026-12-05)
 
