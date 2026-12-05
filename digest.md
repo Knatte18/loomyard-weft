@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T17:31:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T17:33:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 gateslot-kwinpla-ruling-207d86
+
+- 12-05 17:33 board-write by ly:orch: removed E1 gateslot-kwinpla-ruling-207d86, because arbiter ruling matches the parent No test seam entry already in the run record; nothing left to build
+- 12-05 17:24 board-write by operator: created E1 gateslot-kwinpla-ruling-207d86 (note)
 
 ## notebook-strip-outputs
 
@@ -28,10 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: profile none → light, because role-triage full: a single-note task takes profile light
 - 12-05 13:07 board-write by ly:orch: changed T23 gateslot-kwinplace-landing-flake: depends_on, handle B4 → T23, kind note → task, status none → draft, because dobby triage at full: due note B4 becomes a darn task; depends_on names the running and released gate tasks
 - 12-05 11:34 board-write by ly:orch: created B4 gateslot-kwinplace-landing-flake (note), because board tidy report item 3; one finding per note
-
-## E1 gateslot-kwinpla-ruling-207d86
-
-- 12-05 17:24 board-write by operator: created E1 gateslot-kwinpla-ruling-207d86 (note)
 
 ## orch-exit-stops-or-relaunches
 
