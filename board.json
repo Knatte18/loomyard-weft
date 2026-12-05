@@ -685,9 +685,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T162940Z)\n\n`TestUpdate/ACallerOfAnotherBuildUpdatesTheFarmOnceItsActiveRunEndsAndHoldsEveryNewGrantTillThen` (tier2, `internal/farmserve`) failed in the landing gate of `farm-rootmode-uidmap-refused` (`b2c5896f0`), and the landing went through on a rerun.\n\n## Idea\n\nFind what the case races with and make it hold, or say why it cannot.",
-      "status": "draft",
       "created": "2026-12-05T16:33:05Z",
       "revised": "2026-12-05T16:50:52Z",
+      "released": "2026-12-05T16:51:03Z",
       "profile": "light"
     },
     {
@@ -707,9 +707,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (board tidy 20261205T162940Z)\n\n`TestConfigOverRealHub/hub-wide_board_--set_commits_in_the_Bolt_checkout` (tier2, `internal/configcli`) failed in the landing gate of `farm-rootmode-uidmap-refused` (`b2c5896f0`), and the landing went through on a rerun.\n\n## Idea\n\nFind what the case races with and make it hold, or say why it cannot.",
-      "status": "draft",
       "created": "2026-12-05T16:33:13Z",
       "revised": "2026-12-05T16:50:54Z",
+      "released": "2026-12-05T16:51:05Z",
       "profile": "light"
     },
     {
