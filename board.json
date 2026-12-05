@@ -633,6 +633,28 @@
       "revised": "2026-12-05T19:15:33Z",
       "released": "2026-12-05T19:15:26Z",
       "profile": "solid"
+    },
+    {
+      "id": 2385,
+      "handle": "E2",
+      "slug": "raddle-review-seat",
+      "title": "Raddle-Write gets one review seat, as Describe has",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "loom",
+        "shed",
+        "burler"
+      ],
+      "issues": [],
+      "depends_on": [
+        "arras-remove"
+      ],
+      "isolated": false,
+      "brief": "raddle alone is not good enough; tune it with one review seat, not a perch",
+      "body": "## Seen (operator, 2026-12-05)\n\nRaddle is not good enough today to run alone after a motif: Raddle-Write's proposal passes only the mechanical raddle gate,\nand Raddle-File files it with no review.\nThe split perch that reviewed a split lived only in the retired arras recipe, which `arras-remove` takes out.\n\n## Idea\n\nThis is tuning, not a perch: give Raddle-Write one extra review seat, as Describe has its Describe-Review seat.\nThe seat reads the proposal against the stored decision record and the code, and its findings go back to the writer\nbefore Raddle-File files the entries.\n",
+      "created": "2026-12-05T19:20:53Z",
+      "revised": "2026-12-05T19:20:54Z"
     }
   ],
   "prime_owner": "neve",
