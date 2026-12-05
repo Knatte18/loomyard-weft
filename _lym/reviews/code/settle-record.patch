@@ -1,0 +1,2522 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index e3b6e133f..3bb7e5fea 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -53,7 +53,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/planparser/validate.go":         1461,
+ 	"internal/reedengine/lifecycle.go":        1299,
+ 	"internal/shedadapters/bouncer.go":        2412,
+-	"internal/sheddriver/drive.go":            1393,
++	"internal/sheddriver/drive.go":            1374,
+ 	"internal/shellguard/rows.go":             1044,
+ 	"internal/shuttleengine/run.go":           1983,
+ 	"internal/shuttleengine/send.go":          1088,
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 7619edd0b..2e273aba5 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -163,7 +163,9 @@ so its escalation arrives only when the arbiter handed on,
+ and its stop report carries the arbiter's verdict path and question:
+ read the verdict first and act on its question instead of re-deriving the stop.
+ A review escalation that the arbiter settled itself records its calls with `--by arbiter`.
+-It arrives as one line naming the run and the verdict file; take no action on it.
++It arrives as one line naming the run and the verdict file; the settle itself needs no action.
++Such a settle may also file `Decision for <slug>:` board notes that name the arbiter as the one who ruled,
++which you read in the report and may act on.
+ 
+ You settle every run-level call yourself and record it with `lym loom decision add <slug> --by parent`.
+ A run-level call decides how a run goes on within its board entry's scope:
+@@ -218,6 +220,8 @@ is a board note for a new task like any other late call.
+   After a `continue` the Bouncer's count restarts.
+ - **A review loop out of rounds:**
+   `lym loom circling continue <slug>` grants one more round only below the perch's hard cap.
++  At `full` the arbiter may grant one extra round past the hard cap with `lym loom circling continue <slug> --extra-round`,
++  once per segment per run.
+   At or past it, or at a `hard-cap` escalation, take the work as it stands with `lym loom circling accept <slug>`.
+   Or raise the hard cap by the command the refusal names for the layer its value comes from.
+   A new round is expensive:
+diff --git a/contracts/stencils/darn/darn-fragment-make-change-gated.md b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+index 867a42c37..66a4679c2 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change-gated.md
++++ b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+@@ -64,7 +64,8 @@
+    within its limits, one at a time in the foreground.
+    With no such entry, on a task a Code-Review round has run on,
+    a `Decision for <slug>:` board note, `<slug>` being this task's, that says the scope is closed
+-   and files the measurements for a new task settles the point:
++   and files the measurements for a new task settles the point
++   (a note whose body opens `The arbiter of run` records an arbiter's ruling for one review segment and never does):
+    run none of them, do not stop, make what the record asks without them,
+    and name the note in the change description's design decisions.
+    With no such entry or note, run none of them and stop.
+diff --git a/contracts/stencils/darn/darn-fragment-make-change.md b/contracts/stencils/darn/darn-fragment-make-change.md
+index 1444aea74..f957da75d 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change.md
++++ b/contracts/stencils/darn/darn-fragment-make-change.md
+@@ -37,7 +37,8 @@
+    within its limits, one at a time in the foreground.
+    With no such entry, on a task a Code-Review round has run on,
+    a `Decision for <slug>:` board note, `<slug>` being this task's, that says the scope is closed
+-   and files the measurements for a new task settles the point:
++   and files the measurements for a new task settles the point
++   (a note whose body opens `The arbiter of run` records an arbiter's ruling for one review segment and never does):
+    run none of them, do not stop, make what the record asks without them,
+    and name the note in the change description's design decisions.
+    With no such entry or note, run none of them and stop.
+diff --git a/contracts/stencils/darn/darn-template-write.md b/contracts/stencils/darn/darn-template-write.md
+index f13106687..815b5ffbe 100644
+--- a/contracts/stencils/darn/darn-template-write.md
++++ b/contracts/stencils/darn/darn-template-write.md
+@@ -48,6 +48,8 @@ When it is `(none)`, this is the first spawn and the branch holds no work of you
+ Check whether landed work, another board entry or another run overtook or contradicts the record:
+ 
+ - Read `lym board list`, every entry that touches the task and every board note titled `Decision for {{.slug}}:` for it, and `lym loom peers` for the runs in flight and the parent's commits since the fork.
++- A `Decision for {{.slug}}:` note whose body, read with `lym board get`, opens `The arbiter of run` is the arbiter's ruling for one review segment, not a parent decision:
++  it records how that segment closed, and it never settles a point below.
+ - An ordinary misalignment you settle yourself.
+ - When the entry is plainly outdated, and no `Added after Discussion` entry in the record answers it, you stop:
+   - The exception: once a Code-Review round has run on this task, its scope is closed and the record takes no correction of the entry.
+diff --git a/contracts/stencils/loom/loom-rubric-discussion-review.md b/contracts/stencils/loom/loom-rubric-discussion-review.md
+index c446a48e8..30c21192f 100644
+--- a/contracts/stencils/loom/loom-rubric-discussion-review.md
++++ b/contracts/stencils/loom/loom-rubric-discussion-review.md
+@@ -98,4 +98,5 @@ the board entry plainly outdated by landed work or contradicted by another entry
+ A choice the writer can make is never `decision`.
+ Neither is a question an `Added after Discussion` entry or a board note titled `Decision for <slug>:` already answers;
+ a writer's `## Open risks` line that such an answer settles is a `consistency` finding whose fix drops the line.
++A note whose body opens `The arbiter of run` is an arbiter's ruling for one review segment and answers no question.
+ Every class is fixed by the fixer except `decision`, which goes to the run's parent and never to the fixer.
+diff --git a/contracts/stencils/loom/loom-template-arbiter.md b/contracts/stencils/loom/loom-template-arbiter.md
+index f79c1895f..cdfaeb8d0 100644
+--- a/contracts/stencils/loom/loom-template-arbiter.md
++++ b/contracts/stencils/loom/loom-template-arbiter.md
+@@ -15,6 +15,9 @@
+      {{.amendment_target}} is the row a plan amendment routes to, or the literal `none`.
+      {{.autonomy}} is the run's autonomy level: `off`, `halts` or `full`.
+      {{.budget_facts}} is the list of a `budget` escalation's facts and the options its rules leave open, or the literal `none`.
++     {{.rulings}} says whether the settlement table gives the arbiter its rulings at the run's level: `open: …` or `closed: …`.
++     {{.extra_round}} says whether the segment's extra round past the hard cap is open, closed or granted at this round,
++     or is the literal `none` at a stop that awaits no review escalation.
+      {{.parent_directive}} is the hand-back variant of the parent directive rendered by internal/parentdirective.
+      {{.edit_directive}} is the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
+      {{.edit_scope}} is what the arbiter may edit: loom-fragment-arbiter-fix when its driver lets it fix the stop itself,
+@@ -78,7 +81,8 @@ When the run's repair verbs include `lym loom decision add`, you settle every ca
+   That is the one decision edit you make; the edit rules below govern any other.
+ - Anything wider than the edit rules below let you make, such as a change across several cards, you record as a decision for the run's own agents to carry out, and never make yourself.
+ - Once the run's first Code-Review round has started, the task's scope is closed and `lym loom decision add` refuses.
+-  There a decision finding the board entry and the record already ask for is ruled in scope with `lym loom circling continue {{.slug}} --in-scope <finding-id>` below the hard cap, and every other call is handed on.
++  There a decision finding the board entry and the record already ask for is ruled in scope with `lym loom circling continue {{.slug}} --in-scope <finding-id>` below the hard cap.
++  Every other call is ruled as `## Your rulings` below lets you, or handed on.
+   Wherever a rule below says to record a ruling or an amendment as a decision, once the scope is closed you rule in scope or hand on instead.
+   The one entry the verb still takes then is a `bug` entry's, titled `No test seam` or `No bug fixed`, which changes no scope.
+ 
+@@ -95,6 +99,52 @@ A refusal from any repair verb makes you hand on, quoting the refusal.
+ 
+ {{.edit_scope}}
+ 
++## Your rulings
++
++Your rulings are {{.rulings}}.
++
++Where they are open and the task's scope is closed, you rule at a `decision` escalation, or at a round whose extra round was granted,
++every decision finding the board entry and the decision record do not settle, in place of handing it on.
++You rule only where your ruling keeps the task within the board entry's goal: keep or revert a change in the diff, accept a gap, or read how far a record decision reaches.
++List each ruling under the verdict's `rulings` key, with the finding's id and your call in one line.
++lym files a board note titled `Decision for {{.slug}}: <call>` for each ruling, naming you as the one who ruled; it records no decision and changes no board entry.
++Name under the ruling's `follow_up` any outside action independent of the ruling, such as a hub-wide key a later task sets: the note carries it, and the run waits on no such action.
++Then close the segment with the verb below, naming your rulings in its `--why`:
++
++- Below the hard cap, when a ruling leaves the fixer work: `lym loom circling continue {{.slug}} --in-scope <finding-id>`, the flag once per such finding.
++- Below the hard cap, when the rulings leave no fixer work and the round has no open BLOCKING finding and a green gate: `lym loom circling accept {{.slug}}`.
++  A continue would re-run the round, whose reviewer reads no `Decision for` note and raises the same finding again.
++- At the hard cap: `lym loom circling accept {{.slug}}`, and a ruling that leaves fixer work names that work in its `follow_up`.
++
++Then write a `resume` verdict.
++You still hand on, and list no rulings, when:
++
++- the closing verb refuses, or answers that the settlement table holds it, as an accept over an open BLOCKING finding does at `full`;
++- a ruling leaves no fixer work over an open BLOCKING finding or a red gate, since its accept is held;
++- an input you rely on does not read;
++- the ruling would add work outside the board entry's goal, a change of the task's scope;
++- the ruling's correctness rests on an action no run agent can take, such as a measurement from the prime or a hub-wide key the change needs to be right.
++
++Where your rulings are closed, you list none: a resume that carries rulings is handed on.
++
++## The extra round at the hard cap
++
++The segment's extra round is {{.extra_round}}.
++
++Where it is open, the round stands at its perch's hard cap with a BLOCKING finding open, and it goes to the operator unless you grant the segment one more round.
++The escalation brief's decide step and the parent notice name the round as the operator's alone, because the Bouncer writes them before any grant.
++Where the extra round is open, you run the verb below in their place; their way forward stands only once you hand on.
++Judge whether that round is worth it: whether the open BLOCKING findings look one fixer round short of closing.
++
++- When it is: run `lym loom circling continue {{.slug}} --extra-round`, adding `--in-scope <finding-id>` for each open decision-class finding your ruling leaves to the fixer, and write a `resume` verdict.
++  The verb records the segment's one grant, raises its hard cap by one and continues below the raised cap, whatever the escalation's cause.
++- When it is not: hand on, saying why another round would not close the findings.
++  The run's parent then decides whether the run goes on; its no stops the run for the operator.
++
++Where it reads granted at this round, the grant stands and its continue is still to be recorded: run `lym loom circling continue {{.slug}}`, with `--in-scope` as above.
++Once the reading says the continue is recorded, you write the `resume` verdict and run no verb.
++Where it is closed or `none`, no extra round opens, and a round at the hard cap is accepted or handed on by the rules above.
++
+ ## What you never do
+ 
+ - Move or resume the run.
+@@ -115,7 +165,8 @@ Before you hand on, record every call of the stop you could settle, so the paren
+   What a ledger entry's `design-wrong` and `mechanical` tags mean is the judge stencil's, which the brief names.
+   - `hard-cap`: read the open design-wrong findings against the code.
+     Accept only when a finding is wrong or the fix in place already answers it, and record a decision there only to leave the ruling in the record.
+-    A fix that still has to be made goes to the parent as a hand-on question, since an accept ends the review segment and no run agent follows to carry a decision out.
++    A fix that still has to be made goes to the parent as a hand-on question, since an accept ends the review segment and no run agent follows to carry a decision out,
++    unless `## The extra round at the hard cap` lets you grant the round that makes it.
+   - `circling`: accept when the returned finding is wrong; continue when the fix is converging and the round is below the hard cap.
+     When the board entry and the record settle the returned finding, record the ruling as a decision, then continue below the hard cap.
+     At the hard cap accept only when the finding is wrong or the fix in place already answers it.
+@@ -129,7 +180,7 @@ Before you hand on, record every call of the stop you could settle, so the paren
+     Before choosing accept, read the brief's Refusal section;
+     when a refusal is named, a held accept meets the same refusal again, so record the answers and continue below the hard cap, and hand on at or past it.
+     When the board entry and the record answer every one, record each answer as a decision, then accept, or continue when an answer needs another round's fix and the round is below the hard cap.
+-    Otherwise hand on with the questions they leave open.
++    Otherwise rule the ones they leave open where `## Your rulings` lets you, and hand on with the questions it does not.
+   - `budget`: the review budget is spent and the round could not settle as an accept by itself.
+     Settle it from the budget facts below, by these rules in order:
+     - When the facts name an input that could not be read, or a file they point at does not read for you, hand on with neither accept nor continue, naming the input.
+@@ -137,7 +188,8 @@ Before you hand on, record every call of the stop you could settle, so the paren
+       When every one is a finding the facts list as deferred and the accept is open, accept with `lym loom circling accept {{.slug}}`.
+       When every one is deferred and the accept is closed, hand on, naming the findings.
+     - Otherwise, when the continue is open, continue with `lym loom circling continue {{.slug}}`, which buys the segment's one more round.
+-      When the continue is closed, or the verb refuses at the hard cap, hand on, naming the open findings or the red gate.
++      When the continue is closed, or the verb refuses at the hard cap, hand on, naming the open findings or the red gate,
++      unless `## The extra round at the hard cap` lets you grant one more round.
+     A decision the facts list as closed is refused when the run goes on, so never record one.
+ - At an error stop you have no repair verbs.
+   You may judge a plain re-launch safe, name a goto target, or hand on.
+@@ -158,6 +210,8 @@ Write `{{.verdict_path}}` last, as YAML with these keys:
+ - `verbs`: the commands you ran.
+ - `goto`: only on a `resume` that moves the run back.
+ - `question`: required on a `hand-on`; the question for the driver's stop report, addressed to the run's parent, never to an operator.
++- `rulings`: only on a `resume` whose rulings are open, as `## Your rulings` says;
++  a list whose items each carry `finding`, the finding's id, `call`, your ruling, and an optional `follow_up`.
+ 
+ Write `reason`, `question` and each `verbs` item as a literal block scalar, so a `: ` or ` #` inside a sentence or command keeps its meaning:
+ 
+diff --git a/contracts/stencils/loom/loom-template-discussion.md b/contracts/stencils/loom/loom-template-discussion.md
+index ef3fe4bef..84a0dab6f 100644
+--- a/contracts/stencils/loom/loom-template-discussion.md
++++ b/contracts/stencils/loom/loom-template-discussion.md
+@@ -58,6 +58,8 @@ The design must fit it without duplicating or contradicting it.
+ 
+ A board note titled `Decision for {{.slug}}:` for this task is a parent decision, which wins over the entry body.
+ Read each such note `lym board list` shows.
++A note whose body, read with `lym board get`, opens `The arbiter of run` is the arbiter's ruling for one review segment, not a parent decision:
++it records how that segment closed, and it never wins over the entry body.
+ 
+ ## Step 2 — Explore before asking
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index bbc2a072e..690e8dbd6 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1480,6 +1480,9 @@ User-facing modules each get one `lym <module>` namespace:
+   `accept` also settles a run halted at Finalize after its fix reviews ran out of rounds.
+   A `continue` past the soft cap runs one more round without spending budget;
+   no round at or past the hard cap is continued.
++  At full autonomy the arbiter may grant a segment one extra round past its hard cap with `lym loom circling continue --extra-round`,
++  once per segment per run; the grant raises the cap by one for every reader of it,
++  and admits `--in-scope` at an escalation of any cause.
+   Batten does not resume a batten-driven run on such a decision.
+   The run is resumed the same way, with `lym loom resume` in the task worktree.
+   `Plan-Bouncer` skips its judge only for an exempt generation:
+diff --git a/internal/arbiterstop/arbiterstop.go b/internal/arbiterstop/arbiterstop.go
+index bac4e6199..050fb1139 100644
+--- a/internal/arbiterstop/arbiterstop.go
++++ b/internal/arbiterstop/arbiterstop.go
+@@ -48,6 +48,8 @@ type Stop struct {
+ 	EscalationCause shedadapters.EscalationCause
+ 	// EscalationErr is the error the escalation read returned; a non-nil value makes the stop not eligible.
+ 	EscalationErr error
++	// AwaitsOperator reports whether the pending escalation goes to the operator alone, as AwaitsOperator reads its facts.
++	AwaitsOperator bool
+ 	// LandingHalt reports whether the stop is a blocked landing halt that only the run's parent lifts.
+ 	LandingHalt bool
+ 	// DecisionHalt reports whether the stop is a blocked decision halt that only the run's parent lifts.
+@@ -78,6 +80,7 @@ func HandsBack(producer, reason string) bool {
+ // It is also settled when it awaits with a pending review escalation of a known cause.
+ // The known causes are `hard-cap`, `circling`, `decision`, `stalemate` and `budget`.
+ // Every other loom stop is refused, including a landing halt, a decision halt and an escalation of unknown cause.
++// So is an escalation only the operator settles, past its perch's hard cap with no extra round open.
+ // Only the run's parent lifts those.
+ // A batten stop is settled unless its bounce budget is spent or a precondition is unmet.
+ // A Land stop that honours a pause is refused too.
+@@ -115,6 +118,8 @@ func Eligibility(stop Stop) error {
+ 			return refuse(fmt.Sprintf("the review escalation at %q is unreadable: %v", stop.Producer, stop.EscalationErr))
+ 		case !stop.EscalationPending:
+ 			return refuse(fmt.Sprintf("the run awaits at %q with no pending review escalation", stop.Producer))
++		case stop.AwaitsOperator:
++			return refuse(fmt.Sprintf("the review escalation at %q is past its perch's hard cap with no extra round open, so only the operator settles it", stop.Producer))
+ 		case stop.EscalationCause == shedadapters.EscalationHardCap, stop.EscalationCause == shedadapters.EscalationCircling, stop.EscalationCause == shedadapters.EscalationDecision,
+ 			stop.EscalationCause == shedadapters.EscalationStalemate, stop.EscalationCause == shedadapters.EscalationBudget:
+ 			return nil
+@@ -208,6 +213,11 @@ func CheckStop(status shedengine.Status, kind, transient string, readers Readers
+ 	if status.State == shedengine.StateAwaiting && readers.PendingEscalation != nil {
+ 		stop.EscalationCause, escalationBrief, stop.EscalationPending, stop.EscalationErr = readers.PendingEscalation(status.CurrentProducer)
+ 	}
++	if stop.EscalationPending && readers.EscalationFacts != nil {
++		// Facts that do not read leave the stop to the arbiter, whose own reads name the input.
++		facts, found, err := readers.EscalationFacts(status.CurrentProducer)
++		stop.AwaitsOperator = err == nil && found && AwaitsOperator(stop.Autonomy, facts)
++	}
+ 	if err := Eligibility(stop); err != nil {
+ 		return stop, "", err
+ 	}
+diff --git a/internal/arbiterstop/arbiterstop_test.go b/internal/arbiterstop/arbiterstop_test.go
+index e3f14cebe..432be8904 100644
+--- a/internal/arbiterstop/arbiterstop_test.go
++++ b/internal/arbiterstop/arbiterstop_test.go
+@@ -169,10 +169,15 @@ func TestCheckStop_CarriesAutonomy(t *testing.T) {
+ 
+ // TestEscalationEligible pins EscalationEligible over fake readers:
+ // only a pending hard-cap, circling, budget, decision or stalemate escalation is eligible.
++// An escalation only the operator settles is not, unless its segment's extra round is open or granted at it.
+ // Every refused row also runs Check over an awaiting status and wants the refusal to end with HandBackWayForward.
+ func TestEscalationEligible(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
++	// operatorAlone is a round at full autonomy the Bouncer left to the operator at the hard cap, its grant at grantRound.
++	operatorAlone := func(grantRound int) *shedadapters.EscalationFacts {
++		return &shedadapters.EscalationFacts{Round: 4, Cause: shedadapters.EscalationBudget, AwaitsOperator: true, OpenBlocking: []string{"F1"}, GrantRound: grantRound}
++	}
+ 	tests := []struct {
+ 		name string
+ 		// producer is the awaiting row; empty means a Bouncer row.
+@@ -180,8 +185,17 @@ func TestEscalationEligible(t *testing.T) {
+ 		cause    shedadapters.EscalationCause
+ 		pending  bool
+ 		err      error
+-		want     bool
++		// facts is what the facts reader finds, at autonomy full; nil leaves the reader unset.
++		facts *shedadapters.EscalationFacts
++		want  bool
+ 	}{
++		{name: "pending budget at the hard cap with the extra round open", cause: shedadapters.EscalationBudget, pending: true, facts: operatorAlone(0), want: true},
++		{name: "pending budget at the hard cap granted at this round", cause: shedadapters.EscalationBudget, pending: true, facts: operatorAlone(4), want: true},
++		{name: "pending budget at the raised hard cap after the grant", cause: shedadapters.EscalationBudget, pending: true, facts: operatorAlone(3)},
++		{
++			name: "pending budget whose grant at the same round number was carried from an earlier generation", cause: shedadapters.EscalationBudget, pending: true,
++			facts: &shedadapters.EscalationFacts{Round: 4, Cause: shedadapters.EscalationBudget, AwaitsOperator: true, OpenBlocking: []string{"F1"}, GrantRound: 4, GrantCarried: true},
++		},
+ 		{name: "pending hard-cap", cause: shedadapters.EscalationHardCap, pending: true, want: true},
+ 		{name: "pending circling", cause: shedadapters.EscalationCircling, pending: true, want: true},
+ 		{name: "pending budget", cause: shedadapters.EscalationBudget, pending: true, want: true},
+@@ -201,6 +215,10 @@ func TestEscalationEligible(t *testing.T) {
+ 				},
+ 				InterruptPolicy: func(string) string { return "" },
+ 			}
++			if tt.facts != nil {
++				readers.Autonomy = func() dobbyengine.AutonomyLevel { return dobbyengine.AutonomyFull }
++				readers.EscalationFacts = func(string) (shedadapters.EscalationFacts, bool, error) { return *tt.facts, true, nil }
++			}
+ 			producer := tt.producer
+ 			if producer == "" {
+ 				producer = "Plan-Bouncer"
+diff --git a/internal/arbiterstop/budget.go b/internal/arbiterstop/budget.go
+index 00085cbb3..3fd42452b 100644
+--- a/internal/arbiterstop/budget.go
++++ b/internal/arbiterstop/budget.go
+@@ -18,7 +18,7 @@ type BudgetRuling struct {
+ 	// The arbiter then still accepts only when every open BLOCKING finding is one the fixer report defers.
+ 	MayAccept bool
+ 	// MayContinue reports that the segment's one continue is open.
+-	// The continue verb still refuses it at or past the perch's hard cap.
++	// The continue verb still refuses it at or past the perch's hard cap, raised by one where the segment holds a grant.
+ 	MayContinue bool
+ 	// Closed says why each closed option is closed, in the order accept, continue.
+ 	Closed []string
+@@ -31,6 +31,7 @@ type BudgetRuling struct {
+ // It also needs either no open BLOCKING finding,
+ // or a current fixer report that defers at least as many BLOCKING findings as BLOCKING ledger entries are open.
+ // The continue is closed when the segment's continue is spent.
++// A grant of the segment's extra round past the hard cap at the escalated round opens it again.
+ // It is also closed over a green gate with no open BLOCKING finding, which leaves another round nothing to fix.
+ func RuleBudget(level stopclass.Level, facts shedadapters.EscalationFacts) BudgetRuling {
+ 	if facts.Unreadable != "" {
+@@ -54,7 +55,7 @@ func RuleBudget(level stopclass.Level, facts shedadapters.EscalationFacts) Budge
+ 	switch {
+ 	case nothingToFix:
+ 		ruling.Closed = append(ruling.Closed, "the continue is closed: no BLOCKING finding is open and the live gate is green, so another round has nothing to fix")
+-	case facts.ContinueSpent:
++	case facts.ContinueSpent && !facts.GrantedHere():
+ 		ruling.Closed = append(ruling.Closed, "the continue is closed: the segment's one continue past a spent budget is spent")
+ 	default:
+ 		ruling.MayContinue = true
+diff --git a/internal/arbiterstop/budget_test.go b/internal/arbiterstop/budget_test.go
+index 5fb38f58c..319174d27 100644
+--- a/internal/arbiterstop/budget_test.go
++++ b/internal/arbiterstop/budget_test.go
+@@ -46,6 +46,9 @@ func TestRuleBudget(t *testing.T) {
+ 		{name: "live red with no open blocking leaves the continue open", level: dobbyengine.AutonomyHalts, facts: shedadapters.EscalationFacts{LiveRed: true}, wantContinue: true, wantClosed: 1},
+ 		{name: "spent continue closes only the continue at halts", level: dobbyengine.AutonomyHalts, facts: shedadapters.EscalationFacts{OpenBlocking: blocking, Deferred: deferred, ContinueSpent: true}, wantAccept: true, wantClosed: 1},
+ 		{name: "spent continue with an undeferred blocking closes both", level: dobbyengine.AutonomyHalts, facts: shedadapters.EscalationFacts{OpenBlocking: blocking, ContinueSpent: true}, wantClosed: 2},
++		{name: "a grant at the escalated round opens a spent continue at full", level: dobbyengine.AutonomyFull, facts: shedadapters.EscalationFacts{Round: 4, GrantRound: 4, OpenBlocking: blocking, ContinueSpent: true}, wantContinue: true, wantClosed: 1},
++		{name: "a grant at an earlier round leaves a spent continue closed", level: dobbyengine.AutonomyFull, facts: shedadapters.EscalationFacts{Round: 5, GrantRound: 4, OpenBlocking: blocking, ContinueSpent: true}, wantClosed: 2},
++		{name: "a grant carried into a later generation's round of the same number leaves a spent continue closed", level: dobbyengine.AutonomyFull, facts: shedadapters.EscalationFacts{Round: 4, GrantRound: 4, GrantCarried: true, OpenBlocking: blocking, ContinueSpent: true}, wantClosed: 2},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/arbiterstop/doc.go b/internal/arbiterstop/doc.go
+index bb841a068..881d9e6f2 100644
+--- a/internal/arbiterstop/doc.go
++++ b/internal/arbiterstop/doc.go
+@@ -12,6 +12,10 @@
+ // An awaiting stop is eligible only with a pending review escalation.
+ // The cause must be `hard-cap`, `circling`, `decision`, `stalemate` or `budget`.
+ // An unknown cause and an unreadable record go to the run's parent.
++// An escalation the Bouncer recorded as the operator's alone goes to the operator, read through AwaitsOperator.
++// ExtraRoundOpen narrows that reading.
++// Where it leaves the segment's one extra round past the hard cap open, the arbiter judges whether to grant it.
++// RuleBudget then opens the continue at the round the grant was recorded at.
+ // RuleBudget holds the arbiter's rules for a `budget` escalation.
+ // It says whether the accept and the segment's one continue are open.
+ // It decides from the run's autonomy level and the facts shedadapters reads off the escalated round.
+diff --git a/internal/arbiterstop/extraround.go b/internal/arbiterstop/extraround.go
+new file mode 100644
+index 000000000..cb30f4b7b
+--- /dev/null
++++ b/internal/arbiterstop/extraround.go
+@@ -0,0 +1,47 @@
++// extraround.go holds the arbiter's rule for a review segment's one extra round past its perch's hard cap,
++// and the reading of an escalation only the operator settles, which that rule narrows.
++
++package arbiterstop
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/shedadapters"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// ExtraRoundOpen reports whether the escalated round facts describe may take its segment's extra round past the hard cap.
++// When it may not, closed says why.
++// It may where the settlement table has lym grant the round at level, the round awaits a decision,
++// and the Bouncer recorded it as the operator's alone, at or past the perch's hard cap.
++// Every input must also have read, a BLOCKING finding must be open, and the segment must hold no grant yet.
++func ExtraRoundOpen(level stopclass.Level, facts shedadapters.EscalationFacts) (open bool, closed string) {
++	verdict := stopclass.Decide(stopclass.ActionHardCapExtend, level, true)
++	switch {
++	case verdict != stopclass.VerdictLym:
++		return false, fmt.Sprintf("the settlement table's verdict for an extra review round at the hard cap at autonomy level `%s` is %s", level, verdict)
++	case facts.GrantRound != 0:
++		return false, fmt.Sprintf("the segment's one extra round was granted at round %d", facts.GrantRound)
++	case facts.Decision != "":
++		return false, fmt.Sprintf("round %d already carries a recorded %s", facts.Round, facts.Decision)
++	case !facts.AwaitsOperator:
++		return false, fmt.Sprintf("round %d is not one the Bouncer left to the operator at its perch's hard cap", facts.Round)
++	case facts.Unreadable != "":
++		return false, fmt.Sprintf("an input of round %d could not be read (%s)", facts.Round, facts.Unreadable)
++	case len(facts.OpenBlocking) == 0:
++		return false, fmt.Sprintf("round %d holds no open BLOCKING finding", facts.Round)
++	}
++	return true, ""
++}
++
++// AwaitsOperator reports whether the escalated round facts describe goes to the operator alone, with no arbiter.
++// It does when no decision answers the round and the Bouncer recorded it as the operator's alone.
++// It does not when the segment's extra round is open at level or was granted at this round.
++// The Bouncer writes its mark at the perch's hard cap before any grant, so the grant read here overrides the mark.
++func AwaitsOperator(level stopclass.Level, facts shedadapters.EscalationFacts) bool {
++	if facts.Decision != "" || !facts.AwaitsOperator || facts.GrantedHere() {
++		return false
++	}
++	open, _ := ExtraRoundOpen(level, facts)
++	return !open
++}
+diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
+index d39e50f38..6bb507e22 100644
+--- a/internal/battencli/drive.go
++++ b/internal/battencli/drive.go
+@@ -27,7 +27,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+@@ -265,10 +264,7 @@ func (c *battenCLI) driverDepsFor() (sheddriver.Deps, error) {
+ 	runID := shedrun.ResolveRunID(location, slug)
+ 	pauseGeometry := func() (pauserecord.Geometry, error) { return hubgeom.PauseGeometry(location) }
+ 	recordSettlement := func(record sheddriver.SettleRecord) {
+-		boardengine.RecordEvents(fabriclayout.BoardDir(location.HubPath), hubevents.Draft{
+-			Actor: record.Settler, Entry: hubevents.Entry{Slug: slug},
+-			Kind: hubevents.KindSettle, What: sheddriver.SettlementText(record),
+-		})
++		boardengine.RecordEvents(fabriclayout.BoardDir(location.HubPath), loomengine.SettlementEventDraft(slug, record))
+ 	}
+ 	var reportPath string
+ 	fabricConfig, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(location))
+diff --git a/internal/battencli/events.go b/internal/battencli/events.go
+index 0a647061a..4e9444e38 100644
+--- a/internal/battencli/events.go
++++ b/internal/battencli/events.go
+@@ -6,7 +6,7 @@ package battencli
+ import (
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/spf13/cobra"
+ )
+@@ -19,18 +19,13 @@ const (
+ )
+ 
+ // recordSettle records that the calling session settled the stop of the run slug in the hub of location.
++// An arbiter's call is recorded as the arbiter's own lym-settle.
+ // A failed append is logged by the record and never fails the verb.
+ func recordSettle(location *lymcwd.Location, slug, what, why string) {
+ 	if location == nil || location.HubPath == "" {
+ 		return
+ 	}
+-	boardengine.RecordEvents(fabriclayout.BoardDir(location.HubPath), hubevents.Draft{
+-		Actor: hubevents.ActorFromEnv(),
+-		Entry: hubevents.Entry{Slug: slug},
+-		Kind:  hubevents.KindSettle,
+-		What:  what,
+-		Why:   why,
+-	})
++	boardengine.RecordEvents(fabriclayout.BoardDir(location.HubPath), loomengine.SettleEventDraft(slug, what, why))
+ }
+ 
+ // addGotoWhy gives a goto verb the --why flag and has each move the verb writes record an event.
+diff --git a/internal/hubevents/doc.go b/internal/hubevents/doc.go
+index 4e3cf69e1..ea5d9fe94 100644
+--- a/internal/hubevents/doc.go
++++ b/internal/hubevents/doc.go
+@@ -6,7 +6,7 @@
+ // It holds the time in UTC, a unique id, the machine and the actor.
+ // It also holds the event kind, what was done, why, and the entry's handle and slug when the event concerns one.
+ // The actor is a strand's full name or a lym program's name such as `<shortname>:DOBBY`.
+-// A call with no strand has the actor `operator`.
++// A call with no strand has the actor `operator`, and a run arbiter's own call the actor `arbiter`.
+ // A read keeps the keys of a line this binary does not know, and a rewrite writes them back.
+ //
+ // A run event the dobby or the driver sends the orch also carries three optional keys.
+diff --git a/internal/loomcli/arbiter.go b/internal/loomcli/arbiter.go
+index 8ee502e21..9cf2cd430 100644
+--- a/internal/loomcli/arbiter.go
++++ b/internal/loomcli/arbiter.go
+@@ -19,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomrecipe"
++	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedarbiter"
+@@ -194,6 +195,7 @@ func (c *loomCLI) arbiterDepsFor() (shedarbiter.Deps, error) {
+ 		ScopeClosed: func(producer string) (bool, error) {
+ 			return scopeClosedAt(location, c.recipe, producer)
+ 		},
++		DecisionNoteTitle: orchengine.DecisionNoteTitle,
+ 		Prompt: shedarbiter.PromptInput{
+ 			Recipe:             arbiterRecipeDescription(c.recipe, weaverengine.ArbiterNote(implementer, location.AnchorPath())),
+ 			ParentName:         c.parentName,
+diff --git a/internal/loomcli/circling.go b/internal/loomcli/circling.go
+index c2c9e8998..abb7e7fdd 100644
+--- a/internal/loomcli/circling.go
++++ b/internal/loomcli/circling.go
+@@ -14,6 +14,9 @@
+ // That is the verdict at `full` and at a level that does not read.
+ // There it refuses a round with an open BLOCKING finding, a red live gate or an unread input,
+ // and a Finalize halt whose fix reviews left findings open.
++// `continue --extra-round` first grants the segment its one extra round past the hard cap.
++// It does so where the settlement table's hard-cap-extend row and the round's facts leave that round open.
++// The continue verb's cap check reads the grant.
+ 
+ package loomcli
+ 
+@@ -28,6 +31,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/arbiterstop"
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -60,7 +64,9 @@ const (
+ 	circlingWayRetry     = `way forward: re-run the verb; if the failure persists, fix the file or directory the message names`
+ 	circlingWayRecipe    = `way forward: the embedded tapestry recipe failed to parse, so this lym build is broken; rebuild or reinstall lym, then re-run the verb`
+ 	circlingWayFinalize  = `way forward: fix the findings on the task branch, then run "lym loom resume", which runs the fix reviews afresh; or run "lym loom circling accept %s" to land the change as it stands`
+-	circlingWayInScope   = `way forward: "--in-scope" answers a decision escalation only; run "lym loom circling continue %s" without it, or read the brief's decision findings and name only their ids`
++	circlingWayInScope   = `way forward: "--in-scope" answers a decision escalation, or one whose segment holds its extra round past the hard cap; run "lym loom circling continue %s" without it, or read the brief's decision findings and name only their ids`
++	// circlingWayExtraRound takes the slug.
++	circlingWayExtraRound = `way forward: without an open extra round the round at the hard cap is the operator's, so hand the stop on; below the hard cap run "lym loom circling continue %s" without "--extra-round"`
+ 	// circlingWayArbiterDone answers the arbiter when another caller holds the stop.
+ 	// circlingWayArbiterHolds answers every other caller when the arbiter holds it.
+ 	circlingWayArbiterDone  = `way forward: hand the stop on in your verdict, quoting this refusal`
+@@ -103,6 +109,12 @@ type circlingDeps struct {
+ 	escalationPending func(subdir string) (bool, error)
+ 	// hardCap returns the row's resolved hard cap, 0 meaning none, and the way forward that raises it.
+ 	hardCap func(row string) (hardCap int, raise string, err error)
++	// grantedRounds returns the rounds the segment's hard-cap grant at subdir adds to its cap, 0 without a grant.
++	grantedRounds func(subdir string) (int, error)
++	// grantExtraRound records the segment's hard-cap grant at subdir's latest round and returns that round.
++	grantExtraRound func(subdir string) (int, error)
++	// extraRound, set only on `continue`, grants the segment's extra round past the hard cap before the continue.
++	extraRound bool
+ 	// acceptFinalize records the fixer change as accepted from history index entry on, and commits the change description.
+ 	acceptFinalize func(entry int) error
+ 	// autonomy reads the run's beam.autonomy level, the refusal of a value that does not read, and whether the level read.
+@@ -138,11 +150,20 @@ type circlingDeps struct {
+ // the run's arbiter while its attempt holds the stop, any other caller once that hold has ended.
+ // The decision file in the committed run directory records the decision and the escalation's cause for that round.
+ // inScope, set only on `continue`, names the round's decision-class findings the task's record already asks for.
+-// The next round carries them as fixer work; a round whose cause is not decision, or an id that names none, is refused.
++// The next round carries them as fixer work.
++// A round whose cause is not decision is refused unless its segment holds a hard-cap grant; so is an id that names none.
++// deps.extraRound grants the segment its extra round past the hard cap first, where grantExtraRound leaves it open.
++// A grant the round already holds stands, so a retry with it goes on to the continue.
++// A refusal after this call recorded the grant says the grant stands.
+ func circlingVerb(out io.Writer, slug string, deps circlingDeps, decision shedadapters.CirclingDecision, inScope []string) int {
+ 	verb := string(decision)
++	grantStands := ""
+ 	refuse := func(format string, args ...any) int {
+-		return output.Err(out, fmt.Sprintf("loom: %s %s: ", circlingGroup, verb)+fmt.Sprintf(format, args...))
++		message := fmt.Sprintf("loom: %s %s: ", circlingGroup, verb) + fmt.Sprintf(format, args...)
++		if grantStands != "" {
++			message += "; " + grantStands
++		}
++		return output.Err(out, message)
+ 	}
+ 
+ 	st, found, err := deps.readStatus()
+@@ -168,6 +189,17 @@ func circlingVerb(out io.Writer, slug string, deps circlingDeps, decision shedad
+ 	if refusal := settlerRefusal(deps, st.CurrentProducer); refusal != "" {
+ 		return refuse("%s", refusal)
+ 	}
++	grantedNow := false
++	if deps.extraRound {
++		grantRound, recorded, refusal := grantExtraRound(deps, subdir, st.CurrentProducer, slug)
++		if refusal != "" {
++			return refuse("%s", refusal)
++		}
++		if recorded {
++			grantedNow = true
++			grantStands = fmt.Sprintf(`the segment's extra round past the hard cap was granted at round %d and stands; re-run "lym loom circling continue %s" without "--extra-round"`, grantRound, slug)
++		}
++	}
+ 
+ 	if decision == shedadapters.CirclingAccept {
+ 		if isHeld, reading := acceptHeld(deps); isHeld {
+@@ -194,14 +226,18 @@ func circlingVerb(out io.Writer, slug string, deps circlingDeps, decision shedad
+ 		if err != nil {
+ 			return refuse("%s; %s", err, fmt.Sprintf(circlingWayHardCap, slug))
+ 		}
+-		if hardCap > 0 && latest >= hardCap {
++		granted, err := deps.grantedRounds(subdir)
++		if err != nil {
++			return refuse("%s; %s", err, circlingWayRetry)
++		}
++		if hardCap > 0 && latest >= hardCap+granted {
+ 			pending, err := deps.escalationPending(subdir)
+ 			if err != nil && !errors.Is(err, shedadapters.ErrEscalationMalformed) {
+ 				return refuse("%s; %s", err, circlingWayRetry)
+ 			}
+ 			// A round with no open escalation, or a malformed one, falls through to record, whose refusal names the way forward.
+ 			if pending {
+-				return refuse("round %d at %s is at or past its perch's hard cap %d, so no review round runs past it; way forward: run `lym loom circling accept %s`, or raise the hard cap: %s, then run `lym loom circling continue %s`", latest, st.CurrentProducer, hardCap, slug, raise, slug)
++				return refuse("round %d at %s is at or past its perch's hard cap %d, so no review round runs past it; way forward: run `lym loom circling accept %s`, or raise the hard cap: %s, then run `lym loom circling continue %s`", latest, st.CurrentProducer, hardCap+granted, slug, raise, slug)
+ 			}
+ 		}
+ 	}
+@@ -219,7 +255,11 @@ func circlingVerb(out io.Writer, slug string, deps circlingDeps, decision shedad
+ 	case err != nil:
+ 		return refuse("%s; %s", err, circlingWayRetry)
+ 	}
+-	deps.recordEvent.settle(slug, fmt.Sprintf("circling %s: %s round %d", verb, st.CurrentProducer, round), deps.why)
++	what := fmt.Sprintf("circling %s: %s round %d", verb, st.CurrentProducer, round)
++	if grantedNow {
++		what += ", its segment's extra round past the hard cap granted"
++	}
++	deps.recordEvent.settle(slug, what, deps.why)
+ 	result := map[string]any{
+ 		"slug":     slug,
+ 		"decision": verb,
+@@ -230,9 +270,45 @@ func circlingVerb(out io.Writer, slug string, deps circlingDeps, decision shedad
+ 	if len(inScope) > 0 {
+ 		result["in_scope"] = inScope
+ 	}
++	if grantedNow {
++		result["extra_round"] = true
++	}
+ 	return output.Ok(out, result)
+ }
+ 
++// grantExtraRound records the segment's extra round past the hard cap for the escalated round at subdir of row.
++// It returns the round the grant was recorded at and recorded true once it records it, and the refusal otherwise:
++// where the run's autonomy level does not read, or ExtraRoundOpen leaves the round closed at that level.
++// A grant the escalated round already holds stands where no decision is recorded for it,
++// and the level still grants the round:
++// nothing is recorded and no refusal returns, so the continue goes on under it.
++func grantExtraRound(deps circlingDeps, subdir, row, slug string) (round int, recorded bool, refusal string) {
++	level, _, read := deps.autonomy()
++	if !read {
++		return 0, false, fmt.Sprintf("the run's %s does not read, so no extra round past the hard cap opens at %s; %s", autonomyKeyName, row, fmt.Sprintf(circlingWayExtraRound, slug))
++	}
++	facts, found, err := deps.escalationFacts(subdir)
++	switch {
++	case errors.Is(err, shedadapters.ErrEscalationMalformed):
++		return 0, false, fmt.Sprintf("%s; %s", err, circlingWayMalformed)
++	case err != nil:
++		return 0, false, fmt.Sprintf("%s; %s", err, circlingWayRetry)
++	case !found:
++		return 0, false, fmt.Sprintf("the latest judged round at %s is not escalated; %s", row, circlingWayNot)
++	}
++	if facts.GrantedHere() && facts.Decision == "" && stopclass.Decide(stopclass.ActionHardCapExtend, level, true) == stopclass.VerdictLym {
++		return 0, false, ""
++	}
++	if open, closed := arbiterstop.ExtraRoundOpen(level, facts); !open {
++		return 0, false, fmt.Sprintf("no extra round past the hard cap is open at %s: %s; %s", row, closed, fmt.Sprintf(circlingWayExtraRound, slug))
++	}
++	round, err = deps.grantExtraRound(subdir)
++	if err != nil {
++		return 0, false, fmt.Sprintf("%s; %s", err, circlingWayRetry)
++	}
++	return round, true, ""
++}
++
+ // finalizeCirclingVerb settles a run halted at Finalize after its fix reviews ran out of rounds.
+ // accept marks the fixer's change accepted in Finalize's attempt record;
+ // it commits the change description with the open findings appended, and the resume lands the change as it stands.
+@@ -324,8 +400,7 @@ func recordCircling(reviewsDir string) func(subdir string, decision shedadapters
+ 		if len(inScope) == 0 {
+ 			return shedadapters.RecordCirclingDecision(filepath.Join(reviewsDir, subdir), decision)
+ 		}
+-		round, err := shedadapters.RecordInScopeContinue(filepath.Join(reviewsDir, subdir), inScope)
+-		return round, shedadapters.EscalationDecision, err
++		return shedadapters.RecordInScopeContinue(filepath.Join(reviewsDir, subdir), inScope)
+ 	}
+ }
+ 
+@@ -392,6 +467,12 @@ func (s *circlingState) preRun(cmd *cobra.Command, args []string) error {
+ 			}
+ 			return perchHardCap(target, resolveSeedRecipe(seed, found), row)
+ 		},
++		grantedRounds: func(subdir string) (int, error) {
++			return shedadapters.GrantedRounds(filepath.Join(reviewsDir, subdir))
++		},
++		grantExtraRound: func(subdir string) (int, error) {
++			return shedadapters.RecordHardCapGrant(filepath.Join(reviewsDir, subdir), time.Now())
++		},
+ 		acceptFinalize: func(entry int) error {
+ 			taskHead := func() (string, error) {
+ 				f, err := fabricengine.Open(target)
+@@ -531,6 +612,7 @@ Example:
+ 
+ 	var inScope []string
+ 	var why string
++	var extraRound bool
+ 	verb := func(decision shedadapters.CirclingDecision, short, long string) *cobra.Command {
+ 		cmd := &cobra.Command{
+ 			Use:         string(decision) + " [<slug>]",
+@@ -544,6 +626,7 @@ Example:
+ 				}
+ 				deps := st.deps
+ 				deps.why = why
++				deps.extraRound = extraRound
+ 				clihelp.SetExit(cmd.Context(), circlingVerb(cmd.OutOrStdout(), st.slug, deps, decision, inScope))
+ 				return nil
+ 			},
+@@ -571,20 +654,29 @@ Example:
+ 	cont := verb(shedadapters.CirclingContinue, "run another review round after an escalation", `continue records the operator's decision to keep reviewing after the Bouncer
+ escalated a round, whether a circling, hard-cap, budget, decision or stalemate
+ escalation. On resume the Bouncer sends the segment back for another round. It runs one more
+-round only below the perch's hard cap and is refused at or past it, where
++round only below the perch's hard cap, which a granted extra round raises by one, and is refused at or past it, where
+ "accept" or raising the hard cap is the way forward. It resumes nothing
+ itself: run "lym loom resume" in the task worktree.
+ 
+ --in-scope <finding-id> (repeatable) answers a decision escalation by ruling
+ that decision-class finding of the round's review in scope: the task's record
+ already asks for it, so the next round carries it as fixer work. It is
+-refused on any other cause and for an id the review holds no such finding
+-under.
++refused on any other cause, unless the segment holds its extra round past
++the hard cap, and for an id the review holds no such finding under.
++
++--extra-round grants the segment its one extra round past the perch's hard
++cap before the continue, which then runs below the raised cap. It is open
++only where the settlement table's hard-cap-extend row answers lym at the
++run's beam.autonomy, on a round the Bouncer left to the operator at the hard
++cap with an open BLOCKING finding, in a segment that holds no grant yet.
++A grant the round already holds stands, and the flag then goes on to the continue.
+ 
+ Example:
+   lym loom circling continue <slug>
+-  lym loom circling continue <slug> --in-scope f2`)
++  lym loom circling continue <slug> --in-scope f2
++  lym loom circling continue <slug> --extra-round`)
+ 	cont.Flags().StringArrayVar(&inScope, "in-scope", nil, "a decision-class finding of the escalated round that the task's record already asks for, which the next round's fixer takes")
++	cont.Flags().BoolVar(&extraRound, "extra-round", false, "grant the segment its one extra round past the perch's hard cap, then continue below the raised cap")
+ 
+ 	group.AddCommand(accept, cont)
+ 	return group
+diff --git a/internal/loomcli/circling_test.go b/internal/loomcli/circling_test.go
+index 31cf4255f..2cbee2ed0 100644
+--- a/internal/loomcli/circling_test.go
++++ b/internal/loomcli/circling_test.go
+@@ -69,6 +69,13 @@ type circlingFake struct {
+ 	arbiterMarker       bool
+ 	arbiterPastDeadline bool
+ 	arbiterErr          error
++	// extraRound asks the verb for the segment's extra round; granted is the grant the segment already holds.
++	// grants counts the grants the verb records, each of which raises the cap by one more round.
++	extraRound bool
++	granted    int
++	grants     int
++	// wantGrants is the grants a refused verb must have recorded, none unless a row sets it.
++	wantGrants int
+ }
+ 
+ // arbiterDeadline is the deadline of the marker circlingFake stands when arbiterMarker is set.
+@@ -96,6 +103,12 @@ func (f *circlingFake) deps() circlingDeps {
+ 		latestRound:       func(string) (int, error) { return f.latest, f.latestErr },
+ 		escalationPending: func(string) (bool, error) { return f.pending, f.pendingErr },
+ 		hardCap:           func(string) (int, string, error) { return f.hardCap, f.raise, f.hardCapErr },
++		grantedRounds:     func(string) (int, error) { return f.granted + f.grants, nil },
++		grantExtraRound: func(string) (int, error) {
++			f.grants++
++			return f.round, nil
++		},
++		extraRound: f.extraRound,
+ 		acceptFinalize: func(entry int) error {
+ 			if f.acceptErr != nil {
+ 				return f.acceptErr
+@@ -152,6 +165,11 @@ func TestCirclingVerb_Records(t *testing.T) {
+ 	arbiterHolding.arbiterCaller, arbiterHolding.arbiterMarker = true, true
+ 	arbiterExpired := escalated(2, shedadapters.EscalationDecision)
+ 	arbiterExpired.arbiterMarker, arbiterExpired.arbiterPastDeadline = true, true
++	// extraRoundAtCap is a round at full autonomy the Bouncer left to the operator at the hard cap.
++	// The verb is asked for the segment's extra round.
++	extraRoundAtCap := withFacts(escalated(4, shedadapters.EscalationBudget), dobbyengine.AutonomyFull,
++		shedadapters.EscalationFacts{Round: 4, Cause: shedadapters.EscalationBudget, AwaitsOperator: true, OpenBlocking: []string{"F1"}})
++	extraRoundAtCap.latest, extraRoundAtCap.hardCap, extraRoundAtCap.pending, extraRoundAtCap.extraRound = 4, 4, true, true
+ 	tests := []struct {
+ 		name      string
+ 		decision  shedadapters.CirclingDecision
+@@ -173,6 +191,7 @@ func TestCirclingVerb_Records(t *testing.T) {
+ 		{"full-autonomy continue over open BLOCKING findings", shedadapters.CirclingContinue, nil, fullContinue, 3, "budget", "continue"},
+ 		{"the arbiter ruling in scope while it holds the stop", shedadapters.CirclingContinue, []string{"F4"}, arbiterHolding, 2, "decision", "continue:F4"},
+ 		{"another caller once the arbiter's marker is past its deadline", shedadapters.CirclingAccept, nil, arbiterExpired, 2, "decision", "accept"},
++		{"the extra round past the hard cap, ruling a finding in scope", shedadapters.CirclingContinue, []string{"F1"}, extraRoundAtCap, 4, "budget", "continue:F1"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -181,6 +200,13 @@ func TestCirclingVerb_Records(t *testing.T) {
+ 			if code := circlingVerb(&out, "task-a", f.deps(), tt.decision, tt.inScope); code != 0 {
+ 				t.Fatalf("exit = %d, out %s; want 0", code, out.String())
+ 			}
++			wantGrants := 0
++			if tt.fake.extraRound {
++				wantGrants = 1
++			}
++			if f.grants != wantGrants {
++				t.Errorf("grants = %d; want %d", f.grants, wantGrants)
++			}
+ 			data := envelope.RequireOK(t, out.String()).Raw
+ 			if data["slug"] != "task-a" || data["decision"] != string(tt.decision) || data["round"] != tt.wantRound || data["cause"] != tt.wantCause || data["resume"] != "lym loom resume" {
+ 				t.Fatalf("envelope = %v; want slug, decision, round %v, cause %s and the resume hint", data, tt.wantRound, tt.wantCause)
+@@ -196,15 +222,22 @@ func TestCirclingVerb_Records(t *testing.T) {
+ }
+ 
+ // TestRecordCircling asserts that a continue records the findings it names as ruled in scope, and no others.
++// A budget escalation at the hard cap admits the ruling only in a segment that holds its extra round.
+ func TestRecordCircling(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tests := []struct {
+ 		name    string
++		cause   shedadapters.EscalationCause
+ 		inScope []string
++		// grant records the segment's extra round past the hard cap before the continue.
++		grant   bool
++		wantErr error
+ 	}{
+-		{name: "RulingFindingsInScope", inScope: []string{"D1"}},
+-		{name: "WithoutARuling"},
++		{name: "RulingFindingsInScope", cause: shedadapters.EscalationDecision, inScope: []string{"D1"}},
++		{name: "WithoutARuling", cause: shedadapters.EscalationDecision},
++		{name: "RulingFindingsInScopeAtABudgetEscalationWhoseSegmentHoldsAGrant", cause: shedadapters.EscalationBudget, grant: true, inScope: []string{"D1"}},
++		{name: "RulingFindingsInScopeAtABudgetEscalationWithNoGrantIsRefused", cause: shedadapters.EscalationBudget, inScope: []string{"D1"}, wantErr: shedadapters.ErrInScopeCause},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -216,18 +249,32 @@ func TestRecordCircling(t *testing.T) {
+ 			}
+ 			files := map[string]string{
+ 				"round-1-review.md":     "---\nverdict: APPROVED\nfindings:\n  - id: D1\n    severity: LOW\n    class: decision\n    location: plan.md:4\n    summary: open question\n    fix: settle it\n---\n",
+-				"round-1-escalation.md": "---\nround: 1\ncause: decision\n---\n",
++				"round-1-escalation.md": fmt.Sprintf("---\nround: 1\ncause: %s\n---\n", tt.cause),
+ 			}
+ 			for name, content := range files {
+ 				if err := os.WriteFile(filepath.Join(runDir, name), []byte(content), 0o644); err != nil {
+ 					t.Fatalf("WriteFile(%s) = %v; want nil", name, err)
+ 				}
+ 			}
++			if tt.grant {
++				if _, err := shedadapters.RecordHardCapGrant(runDir, time.Now()); err != nil {
++					t.Fatalf("RecordHardCapGrant() = %v; want nil", err)
++				}
++			}
+ 
+ 			round, cause, err := recordCircling(reviewsDir)("code", shedadapters.CirclingContinue, tt.inScope)
+ 
+-			if err != nil || round != 1 || cause != shedadapters.EscalationDecision {
+-				t.Fatalf("record(code, continue, %v) = %d, %q, %v; want 1, decision, nil", tt.inScope, round, cause, err)
++			if tt.wantErr != nil {
++				if !errors.Is(err, tt.wantErr) {
++					t.Fatalf("record(code, continue, %v) error = %v; want %v", tt.inScope, err, tt.wantErr)
++				}
++				if got, err := shedadapters.InScopeFindings(runDir, 1); err != nil || got != nil {
++					t.Errorf("InScopeFindings() = %v, %v; want no ruling recorded", got, err)
++				}
++				return
++			}
++			if err != nil || round != 1 || cause != tt.cause {
++				t.Fatalf("record(code, continue, %v) = %d, %q, %v; want 1, %q, nil", tt.inScope, round, cause, err, tt.cause)
+ 			}
+ 			if got, err := shedadapters.InScopeFindings(runDir, 1); err != nil || !slices.Equal(got, tt.inScope) {
+ 				t.Errorf("InScopeFindings() = %v, %v; want %v", got, err, tt.inScope)
+@@ -294,6 +341,16 @@ func TestCirclingVerb_Refusals(t *testing.T) {
+ 	}
+ 	const fullWay = `lym loom circling continue task-a`
+ 	const holdWay = `lym tender pause task-a --hold`
++	// extraRoundAt asks for the extra round at the hard cap 4 of a round at level the Bouncer left to the operator.
++	// The segment's grant, when grantRound is set, was recorded at grantRound.
++	extraRoundAt := func(level dobbyengine.AutonomyLevel, grantRound int) circlingFake {
++		facts := shedadapters.EscalationFacts{Round: 4, Cause: shedadapters.EscalationBudget, AwaitsOperator: true, OpenBlocking: []string{"F1"}, GrantRound: grantRound}
++		return circlingFake{status: atPlanBouncer, found: true, autonomy: level, facts: facts, factsFound: true, latest: 4, hardCap: 4, pending: true, extraRound: true}
++	}
++	// grantThenRefused is an open extra round granted at round 4, whose continue is then refused over an in-scope id.
++	grantThenRefused := extraRoundAt(dobbyengine.AutonomyFull, 0)
++	grantThenRefused.round, grantThenRefused.wantGrants = 4, 1
++	grantThenRefused.recordErr = fmt.Errorf("%w: f9, while round 4's decision-class findings are f1", shedadapters.ErrInScopeFinding)
+ 	tests := []struct {
+ 		name string
+ 		// decision defaults to accept.
+@@ -356,6 +413,23 @@ func TestCirclingVerb_Refusals(t *testing.T) {
+ 			circlingFake{status: atPlanBouncer, found: true, latest: 4, hardCap: 4, raise: loomRaise, recordErr: shedadapters.ErrCirclingDecided},
+ 			[]string{"already recorded for the escalated round"},
+ 		},
++		{
++			"continue at the hard cap raised by the segment's grant", shedadapters.CirclingContinue,
++			circlingFake{status: atPlanBouncer, found: true, latest: 5, hardCap: 4, granted: 1, pending: true, raise: loomRaise},
++			[]string{"at or past its perch's hard cap 5", "lym loom circling accept task-a"},
++		},
++		{
++			"the extra round at level halts", shedadapters.CirclingContinue, extraRoundAt(dobbyengine.AutonomyHalts, 0),
++			[]string{"no extra round past the hard cap is open", "verdict for an extra review round at the hard cap at autonomy level `halts` is none", "hand the stop on"},
++		},
++		{
++			"a refused continue after the extra round was granted says the grant stands", shedadapters.CirclingContinue, grantThenRefused,
++			[]string{"f9, while round 4's decision-class findings are f1", "granted at round 4 and stands", `re-run "lym loom circling continue task-a" without "--extra-round"`},
++		},
++		{
++			"the extra round in a segment that already took it", shedadapters.CirclingContinue, extraRoundAt(dobbyengine.AutonomyFull, 3),
++			[]string{"the segment's one extra round was granted at round 3", "hand the stop on"},
++		},
+ 		{
+ 			"continue whose hard cap comes from run_settings", shedadapters.CirclingContinue,
+ 			circlingFake{status: atPlanBouncer, found: true, latest: 5, hardCap: 4, pending: true, raise: localRaise},
+@@ -456,8 +530,8 @@ func TestCirclingVerb_Refusals(t *testing.T) {
+ 					t.Errorf("message = %q; want it to contain %q", msg, want)
+ 				}
+ 			}
+-			if len(f.records) != 0 || len(f.accepted) != 0 {
+-				t.Fatalf("records = %v, Finalize acceptances = %v; want none", f.records, f.accepted)
++			if len(f.records) != 0 || len(f.accepted) != 0 || f.grants != f.wantGrants {
++				t.Fatalf("records = %v, Finalize acceptances = %v, grants = %d; want no record, no acceptance and %d grants", f.records, f.accepted, f.grants, f.wantGrants)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/loomcli/drivewiring.go b/internal/loomcli/drivewiring.go
+index d9ada1eac..2a24f0b83 100644
+--- a/internal/loomcli/drivewiring.go
++++ b/internal/loomcli/drivewiring.go
+@@ -7,6 +7,7 @@ package loomcli
+ 
+ import (
+ 	"bytes"
++	"cmp"
+ 	"context"
+ 	"errors"
+ 	"fmt"
+@@ -26,7 +27,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/friction"
+-	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -150,6 +150,7 @@ func tacklerFor(dirs configengine.Dirs, recipe string, reg modelspec.Registry) (
+ // a blocked stop at the weave row and a landing escalate, before either reaches the parent.
+ // No other stop is marked.
+ // An undecided review escalation its Bouncer recorded as the operator's alone is marked for the driver to relay at once.
++// One whose segment's extra round past the hard cap is open, or was granted at it, is left to the arbiter.
+ func loomArbiterSeam(arbiterDeps shedarbiter.Deps, runID string) *sheddriver.ArbiterSeam {
+ 	seam := shedarbiter.Seam(arbiterDeps, runID, func(producer string) bool {
+ 		return arbiterstop.EscalationEligible(producer, arbiterDeps.Stop)
+@@ -169,12 +170,12 @@ func loomArbiterSeam(arbiterDeps shedarbiter.Deps, runID string) *sheddriver.Arb
+ 			return false, nil
+ 		}
+ 		facts, found, err := arbiterDeps.Stop.EscalationFacts(producer)
+-		return found && facts.Decision == "" && facts.AwaitsOperator, err
++		return found && arbiterstop.AwaitsOperator(arbiterDeps.Stop.AutonomyLevel(), facts), err
+ 	}
+ 	return seam
+ }
+ 
+-// arbiterNoteLabel is the type label of an arbiter's board note, which lists defects left open.
++// arbiterNoteLabel is the type label of an arbiter's board note that names none, one that lists defects left open.
+ // The board refuses a note that carries no type label.
+ const arbiterNoteLabel = "bug"
+ 
+@@ -186,7 +187,7 @@ func boardNoteFiler(hubPath string) func(sheddriver.ArbiterNote) error {
+ 		if err != nil {
+ 			return err
+ 		}
+-		_, err = board.UpsertTask(map[string]any{"slug": note.Slug, "title": note.Title, "kind": boardengine.KindNote, "labels": []string{arbiterNoteLabel}, "body": note.Body})
++		_, err = board.UpsertTask(map[string]any{"slug": note.Slug, "title": note.Title, "kind": boardengine.KindNote, "labels": []string{cmp.Or(note.Label, arbiterNoteLabel)}, "body": note.Body})
+ 		return err
+ 	}
+ }
+@@ -245,10 +246,7 @@ func (c *loomCLI) goDriverDepsFor(release func() error) (sheddriver.Deps, error)
+ 	arbiterSeam := loomArbiterSeam(arbiterDeps, runID)
+ 	arbiterSeam.FileNote = boardNoteFiler(location.HubPath)
+ 	recordSettlement := func(record sheddriver.SettleRecord) {
+-		boardengine.RecordEvents(fabriclayout.BoardDir(location.HubPath), hubevents.Draft{
+-			Actor: record.Settler, Entry: hubevents.Entry{Slug: runID},
+-			Kind: hubevents.KindSettle, What: sheddriver.SettlementText(record),
+-		})
++		boardengine.RecordEvents(fabriclayout.BoardDir(location.HubPath), loomengine.SettlementEventDraft(runID, record))
+ 	}
+ 
+ 	tacklerDeps := sheddriver.TacklerDeps{
+diff --git a/internal/loomcli/drivewiring_test.go b/internal/loomcli/drivewiring_test.go
+index a9b31076d..10ca7851e 100644
+--- a/internal/loomcli/drivewiring_test.go
++++ b/internal/loomcli/drivewiring_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/arbiterstop"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+@@ -143,7 +144,8 @@ func TestLoomArbiterSeam_BudgetEscalation(t *testing.T) {
+ 	}
+ }
+ 
+-// TestLoomArbiterSeam_AwaitsOperator pins that only a marked escalation with no recorded decision awaits the operator.
++// TestLoomArbiterSeam_AwaitsOperator pins that only a marked escalation with no recorded decision awaits the operator,
++// and that a marked round whose extra round is open at the run's level goes to the arbiter instead.
+ func TestLoomArbiterSeam_AwaitsOperator(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -156,9 +158,16 @@ func TestLoomArbiterSeam_AwaitsOperator(t *testing.T) {
+ 	tests := []struct {
+ 		name    string
+ 		reading func(string) (shedadapters.EscalationFacts, bool, error)
+-		want    bool
++		// autonomy is the run's level, unset reading off.
++		autonomy dobbyengine.AutonomyLevel
++		want     bool
+ 	}{
+ 		{name: "a marked round with no decision", reading: reading(marked, true), want: true},
++		{
++			name:     "a marked round at full with an open BLOCKING finding and no grant has its extra round open",
++			reading:  reading(shedadapters.EscalationFacts{AwaitsOperator: true, OpenBlocking: []string{"F1"}}, true),
++			autonomy: dobbyengine.AutonomyFull,
++		},
+ 		{name: "a marked round with a recorded decision", reading: reading(decided, true)},
+ 		{name: "no escalation found", reading: reading(marked, false)},
+ 		{name: "no facts reader"},
+@@ -166,7 +175,11 @@ func TestLoomArbiterSeam_AwaitsOperator(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			seam := loomArbiterSeam(shedarbiter.Deps{Stop: arbiterstop.Readers{EscalationFacts: tt.reading}}, "run-1")
++			readers := arbiterstop.Readers{EscalationFacts: tt.reading}
++			if tt.autonomy != "" {
++				readers.Autonomy = func() dobbyengine.AutonomyLevel { return tt.autonomy }
++			}
++			seam := loomArbiterSeam(shedarbiter.Deps{Stop: readers}, "run-1")
+ 			if got, err := seam.AwaitsOperator(loomshed.NameWeave); got != tt.want || err != nil {
+ 				t.Errorf("AwaitsOperator() = (%t, %v); want (%t, nil)", got, err, tt.want)
+ 			}
+diff --git a/internal/loomcli/events.go b/internal/loomcli/events.go
+index b8498f679..34183cf02 100644
+--- a/internal/loomcli/events.go
++++ b/internal/loomcli/events.go
+@@ -9,6 +9,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/spf13/cobra"
+ )
+ 
+@@ -31,17 +32,12 @@ func hubEventWriter(hubPath string) eventWriter {
+ }
+ 
+ // settle records that the calling session settled the stop of the run slug, with what it did and why.
++// An arbiter's call is recorded as the arbiter's own lym-settle.
+ func (write eventWriter) settle(slug, what, why string) {
+ 	if write == nil {
+ 		return
+ 	}
+-	write(hubevents.Draft{
+-		Actor: hubevents.ActorFromEnv(),
+-		Entry: hubevents.Entry{Slug: slug},
+-		Kind:  hubevents.KindSettle,
+-		What:  what,
+-		Why:   why,
+-	})
++	write(loomengine.SettleEventDraft(slug, what, why))
+ }
+ 
+ // recordSettle records a settling call on this worktree's run, and records nothing before the hub is resolved.
+diff --git a/internal/loomengine/arbiter.go b/internal/loomengine/arbiter.go
+index 0e1f5cc33..fcdc23cd1 100644
+--- a/internal/loomengine/arbiter.go
++++ b/internal/loomengine/arbiter.go
+@@ -21,7 +21,9 @@ import (
+ 	"gopkg.in/yaml.v3"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+ 
+ // ArbiterRole is the agent-name role of an arbiter strand; a second arbiter of a run takes the numbered form.
+@@ -47,6 +49,29 @@ func IsArbiterStrand(name string) bool {
+ 	return err == nil && agentname.MatchesRole(parsed.Role, ArbiterRole)
+ }
+ 
++// SettleEventDraft returns the hub event of a stop-settling verb's call on the run slug, with what it did and why.
++// A call from an arbiter strand is a call the arbiter takes on its own:
++// its actor is ArbiterRole and its class hubevents.ClassLymSettle.
++// Any other call's actor is hubevents.ActorFromEnv, and it carries no class.
++func SettleEventDraft(slug, what, why string) hubevents.Draft {
++	draft := hubevents.Draft{Actor: hubevents.ActorFromEnv(), Entry: hubevents.Entry{Slug: slug}, Kind: hubevents.KindSettle, What: what, Why: why}
++	if IsArbiterStrand(draft.Actor) {
++		draft.Actor, draft.Class = ArbiterRole, hubevents.ClassLymSettle
++	}
++	return draft
++}
++
++// SettlementEventDraft returns the hub event of the driver's settle record on the run slug.
++// The arbiter's resume is a call the arbiter takes on its own, so it carries class hubevents.ClassLymSettle;
++// any other settle carries no class.
++func SettlementEventDraft(slug string, record sheddriver.SettleRecord) hubevents.Draft {
++	draft := hubevents.Draft{Actor: record.Settler, Entry: hubevents.Entry{Slug: slug}, Kind: hubevents.KindSettle, What: sheddriver.SettlementText(record)}
++	if record.Settler == shedrun.SettlerArbiter && record.Action == shedrun.SettleRestep {
++		draft.Class = hubevents.ClassLymSettle
++	}
++	return draft
++}
++
+ // ArbiterAttempt is attempt.json: the record the arbiter verb writes before it spawns;
+ // the attempt counts against the spawn budget whatever happens next.
+ type ArbiterAttempt struct {
+@@ -169,11 +194,24 @@ type ArbiterVerdict struct {
+ 	Verbs    []string `yaml:"verbs"`
+ 	Goto     string   `yaml:"goto"`
+ 	Question string   `yaml:"question"`
++	// Rulings lists the decision findings a resume ruled on the arbiter's own call; a hand-on carries none.
++	Rulings []ArbiterRuling `yaml:"rulings"`
++}
++
++// ArbiterRuling is one decision finding the arbiter ruled on its own.
++// Each ruling leaves a board note naming the arbiter as the one who ruled.
++type ArbiterRuling struct {
++	// Finding is the id of the ruled finding in the escalated round's review.
++	Finding string `yaml:"finding" json:"finding"`
++	// Call is the ruling, the note's title after its decision prefix.
++	Call string `yaml:"call" json:"call"`
++	// FollowUp is an outside action the run does not wait on, named in the note; empty when there is none.
++	FollowUp string `yaml:"follow_up" json:"follow_up,omitempty"`
+ }
+ 
+ // ReadArbiterVerdict reads and validates the verdict file at path; an absent file returns found false.
+ // It refuses a file that does not parse, has an unknown key, has an unknown verdict word, or has an empty reason;
+-// it also refuses a hand-on without a question and a goto on a hand-on.
++// it also refuses a hand-on without a question, a goto or a ruling on a hand-on, and a ruling with no finding or call.
+ func ReadArbiterVerdict(path string) (ArbiterVerdict, bool, error) {
+ 	data, err := os.ReadFile(path)
+ 	if errors.Is(err, fs.ErrNotExist) {
+@@ -197,6 +235,13 @@ func ReadArbiterVerdict(path string) (ArbiterVerdict, bool, error) {
+ 		return ArbiterVerdict{}, false, fmt.Errorf("loom: arbiter verdict %q: a %s needs a question for the parent", path, ArbiterVerdictHandOn)
+ 	case v.Verdict == ArbiterVerdictHandOn && v.Goto != "":
+ 		return ArbiterVerdict{}, false, fmt.Errorf("loom: arbiter verdict %q: a %s moves no run, so it carries no goto", path, ArbiterVerdictHandOn)
++	case v.Verdict == ArbiterVerdictHandOn && len(v.Rulings) > 0:
++		return ArbiterVerdict{}, false, fmt.Errorf("loom: arbiter verdict %q: a %s closes no segment, so it carries no rulings", path, ArbiterVerdictHandOn)
++	}
++	for i, ruling := range v.Rulings {
++		if strings.TrimSpace(ruling.Finding) == "" || strings.TrimSpace(ruling.Call) == "" {
++			return ArbiterVerdict{}, false, fmt.Errorf("loom: arbiter verdict %q: ruling %d needs both a finding and a call", path, i+1)
++		}
+ 	}
+ 	return v, true, nil
+ }
+@@ -205,18 +250,20 @@ func ReadArbiterVerdict(path string) (ArbiterVerdict, bool, error) {
+ // Cause is empty for the agent's own verdict and names the failure that made the verb hand on otherwise.
+ // Relaunch is the full re-launch line a resume carries.
+ // Commits lists the commits the arbiter made on the task branch, newest first, each a short SHA and its subject.
++// Rulings lists the rulings of a resume, each of which leaves a board note.
+ type ArbiterEnvelope struct {
+-	Verdict     string   `json:"verdict"`
+-	Reason      string   `json:"reason"`
+-	Question    string   `json:"question"`
+-	Goto        string   `json:"goto"`
+-	Verbs       []string `json:"verbs"`
+-	Cause       string   `json:"cause"`
+-	Attempt     int      `json:"attempt"`
+-	AttemptDir  string   `json:"attempt_dir"`
+-	VerdictPath string   `json:"verdict_path"`
+-	Relaunch    string   `json:"relaunch"`
+-	Commits     []string `json:"commits,omitempty"`
++	Verdict     string          `json:"verdict"`
++	Reason      string          `json:"reason"`
++	Question    string          `json:"question"`
++	Goto        string          `json:"goto"`
++	Verbs       []string        `json:"verbs"`
++	Cause       string          `json:"cause"`
++	Attempt     int             `json:"attempt"`
++	AttemptDir  string          `json:"attempt_dir"`
++	VerdictPath string          `json:"verdict_path"`
++	Relaunch    string          `json:"relaunch"`
++	Commits     []string        `json:"commits,omitempty"`
++	Rulings     []ArbiterRuling `json:"rulings,omitempty"`
+ }
+ 
+ // WriteArbiterEnvelope writes e at path, creating its directory.
+diff --git a/internal/loomengine/arbiter_test.go b/internal/loomengine/arbiter_test.go
+index 911d3454c..1b04584e4 100644
+--- a/internal/loomengine/arbiter_test.go
++++ b/internal/loomengine/arbiter_test.go
+@@ -11,7 +11,10 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -40,6 +43,70 @@ func TestIsArbiterStrand(t *testing.T) {
+ 	}
+ }
+ 
++// TestSettlementEventDraft pins that only the arbiter's own re-step carries the lym-settle class.
++func TestSettlementEventDraft(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name          string
++		record        sheddriver.SettleRecord
++		wantActor     string
++		wantLymSettle bool
++	}{
++		{"ArbiterRestep", sheddriver.SettleRecord{Settler: shedrun.SettlerArbiter, Action: shedrun.SettleRestep}, "arbiter", true},
++		{"ArbiterSpawn", sheddriver.SettleRecord{Settler: shedrun.SettlerArbiter, Action: shedrun.SettleSpawn}, "arbiter", false},
++		{"TacklerRestep", sheddriver.SettleRecord{Settler: shedrun.SettlerTackler, Action: shedrun.SettleRestep}, "tackler", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			draft := SettlementEventDraft("task-a", tt.record)
++			if draft.Actor != tt.wantActor {
++				t.Errorf("SettlementEventDraft().Actor = %q; want %q", draft.Actor, tt.wantActor)
++			}
++			if tt.wantLymSettle && draft.Class != hubevents.ClassLymSettle {
++				t.Errorf("SettlementEventDraft().Class = %q; want %q", draft.Class, hubevents.ClassLymSettle)
++			}
++			if !tt.wantLymSettle && draft.Class != "" {
++				t.Errorf("SettlementEventDraft().Class = %q; want none", draft.Class)
++			}
++		})
++	}
++}
++
++// TestSettleEventDraft pins that a call from an arbiter strand names the arbiter as its actor with the lym-settle class.
++// Any other caller keeps its own name and takes no class.
++// It sets the strand name in the process environment, so it does not run in parallel.
++func TestSettleEventDraft(t *testing.T) {
++	tiergate.Require(t, 0)
++	tests := []struct {
++		name          string
++		strand        string
++		wantActor     string
++		wantLymSettle bool
++	}{
++		{"ArbiterStrand", "lym:slug:arbiter", ArbiterRole, true},
++		{"NumberedArbiterStrand", "lym:slug:arbiter-2", ArbiterRole, true},
++		{"DriverStrand", "lym:slug:driver", "lym:slug:driver", false},
++		{"NoStrand", "", hubevents.ActorOperator, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Setenv(agentname.StrandNameEnv, tt.strand)
++			draft := SettleEventDraft("task-a", "circling accept", "the finding is wrong")
++			if draft.Actor != tt.wantActor {
++				t.Errorf("SettleEventDraft().Actor = %q; want %q", draft.Actor, tt.wantActor)
++			}
++			if tt.wantLymSettle && draft.Class != hubevents.ClassLymSettle {
++				t.Errorf("SettleEventDraft().Class = %q; want %q", draft.Class, hubevents.ClassLymSettle)
++			}
++			if !tt.wantLymSettle && draft.Class != "" {
++				t.Errorf("SettleEventDraft().Class = %q; want none", draft.Class)
++			}
++		})
++	}
++}
++
+ // TestArbiterAttempts pins attempt write and read, where the directory is filled in and never serialized.
+ // It also pins listing in attempt order and that an absent directory lists none.
+ // A subdirectory with no attempt.json is refused by name.
+@@ -209,6 +276,13 @@ func TestReadArbiterVerdict(t *testing.T) {
+ 		{name: "empty reason", content: "verdict: resume\nreason: \"\"\n", wantErr: "reason is empty"},
+ 		{name: "hand-on without a question", content: "verdict: hand-on\nreason: r\n", wantErr: "needs a question"},
+ 		{name: "goto on a hand-on", content: "verdict: hand-on\nreason: r\nquestion: q\ngoto: B\n", wantErr: "carries no goto"},
++		{
++			name:    "resume with rulings",
++			content: "verdict: resume\nreason: r\nrulings:\n  - finding: D1\n    call: keep the guard\n    follow_up: set the hub key\n",
++			want:    ArbiterVerdict{Verdict: "resume", Reason: "r", Rulings: []ArbiterRuling{{Finding: "D1", Call: "keep the guard", FollowUp: "set the hub key"}}},
++		},
++		{name: "rulings on a hand-on", content: "verdict: hand-on\nreason: r\nquestion: q\nrulings:\n  - finding: D1\n    call: keep\n", wantErr: "carries no rulings"},
++		{name: "a ruling with no call", content: "verdict: resume\nreason: r\nrulings:\n  - finding: D1\n", wantErr: "ruling 1 needs both a finding and a call"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/shedadapters/bouncer.go b/internal/shedadapters/bouncer.go
+index 17f2a34a6..126cbb301 100644
+--- a/internal/shedadapters/bouncer.go
++++ b/internal/shedadapters/bouncer.go
+@@ -1405,7 +1405,7 @@ func (b *Bouncer) retireContinue(round int) error {
+ 	}, b.cfg.Now)
+ }
+ 
+-// atHardCap reports whether round is at or past the hard cap.
++// atHardCap reports whether round is at or past the hard cap, raised by one when the segment holds a hard-cap grant.
+ // It reads the round number alone, never Shed's count.
+ // A new generation resets that count, while round numbers carry on.
+ // In an amendment the cap is AmendAllowance + 1, clamped to HardCap when HardCap is set.
+@@ -1418,7 +1418,7 @@ func (b *Bouncer) atHardCap(round int) bool {
+ 			hardCap = min(hardCap, b.cfg.HardCap)
+ 		}
+ 	}
+-	return hardCap > 0 && round >= hardCap
++	return hardCap > 0 && round >= hardCap+grantedRounds(b.cfg.RunDir)
+ }
+ 
+ // acceptRound passes round on a recorded accept decision, a parent's or an automatic one.
+diff --git a/internal/shedadapters/bouncer_escalation_test.go b/internal/shedadapters/bouncer_escalation_test.go
+index c034305f6..32953a7d6 100644
+--- a/internal/shedadapters/bouncer_escalation_test.go
++++ b/internal/shedadapters/bouncer_escalation_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"reflect"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -248,17 +249,20 @@ func TestBouncer_Escalation_NoBudgetEscalationReturnsAPlainStuck(t *testing.T) {
+ func TestBouncer_Escalation_RecordedDecision(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	tests := []struct {
+-		name           string
+-		verdict        string
+-		bounces        func() (int, int, bool, error)
+-		hardCap        int
+-		preRecord      EscalationCause
+-		decision       CirclingDecision
++		name      string
++		verdict   string
++		bounces   func() (int, int, bool, error)
++		hardCap   int
++		preRecord EscalationCause
++		decision  CirclingDecision
++		// grant records the segment's hard-cap grant before the decision.
++		grant          bool
+ 		wantCause      EscalationCause
+ 		wantExempt     bool
+ 		wantReEscalate bool
+ 	}{
+ 		{name: "continue over a budget escalation", verdict: "CONTINUE", bounces: spentBounces, decision: CirclingContinue, wantCause: EscalationBudget, wantExempt: true},
++		{name: "continue over a budget escalation at the hard cap in a segment holding a grant runs another round", verdict: "CONTINUE", bounces: spentBounces, hardCap: 2, grant: true, decision: CirclingContinue, wantCause: EscalationBudget, wantExempt: true},
+ 		{name: "continue over a circling escalation", verdict: "CIRCLING", bounces: belowBounces, decision: CirclingContinue, wantCause: EscalationCircling},
+ 		{name: "continue over a circling escalation at a spent budget is exempt", verdict: "CIRCLING", bounces: spentBounces, preRecord: EscalationCircling, decision: CirclingContinue, wantCause: EscalationCircling, wantExempt: true},
+ 		{name: "continue over a budget escalation at the hard cap re-escalates hard-cap", verdict: "CONTINUE", bounces: spentBounces, hardCap: 2, decision: CirclingContinue, wantCause: EscalationBudget, wantReEscalate: true},
+@@ -276,6 +280,11 @@ func TestBouncer_Escalation_RecordedDecision(t *testing.T) {
+ 				}
+ 			}
+ 			shedfake.RequireOutcome(t, b, shedengine.Awaiting)
++			if tt.grant {
++				if round, err := RecordHardCapGrant(cfg.RunDir, time.Now()); err != nil || round != 2 {
++					t.Fatalf("RecordHardCapGrant() = %d, %v; want 2, nil", round, err)
++				}
++			}
+ 			if round, cause, err := RecordCirclingDecision(cfg.RunDir, tt.decision); err != nil || round != 2 || cause != tt.wantCause {
+ 				t.Fatalf("RecordCirclingDecision(%s) = (%d, %q, %v); want (2, %q, nil)", tt.decision, round, cause, err, tt.wantCause)
+ 			}
+diff --git a/internal/shedadapters/capgrant.go b/internal/shedadapters/capgrant.go
+new file mode 100644
+index 000000000..bf6d67e8b
+--- /dev/null
++++ b/internal/shedadapters/capgrant.go
+@@ -0,0 +1,132 @@
++// capgrant.go defines a review segment's hard-cap grant: the record of its one extra round past its perch's hard cap.
++// The grant raises the segment's effective hard cap by one, and every reader of the cap adds it.
++// The record lives in the segment's run directory and is carried into each new generation,
++// so a segment holds at most one grant per run.
++
++package shedadapters
++
++import (
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"time"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// hardCapGrantFile is the name of a segment's grant record in its run directory.
++const hardCapGrantFile = "hard-cap-grant.yaml"
++
++// ErrHardCapGranted reports that the segment already holds its one extra round past the hard cap.
++var ErrHardCapGranted = errors.New("shedadapters: the segment's extra round past its hard cap is already granted")
++
++// HardCapGrant is a review segment's grant of one extra round past its perch's hard cap.
++type HardCapGrant struct {
++	// Round is the escalated round the grant was recorded at, the round the extra round follows.
++	Round int `yaml:"round"`
++	// At is when the grant was recorded, in UTC.
++	At time.Time `yaml:"at"`
++	// Escalation is the hex SHA-256 of the escalation record the grant was recorded over.
++	// A later generation's escalation at the same round number differs, which tells a carried grant from a fresh one.
++	Escalation string `yaml:"escalation"`
++}
++
++// escalationDigest returns the hex SHA-256 of the escalation record at path.
++func escalationDigest(path string) (string, error) {
++	raw, err := os.ReadFile(path)
++	if err != nil {
++		return "", fmt.Errorf("shedadapters: read escalation %s: %w", path, err)
++	}
++	sum := sha256.Sum256(raw)
++	return hex.EncodeToString(sum[:]), nil
++}
++
++// hardCapGrantPath returns the grant record's path in runDir.
++func hardCapGrantPath(runDir string) string {
++	return filepath.Join(runDir, hardCapGrantFile)
++}
++
++// ReadHardCapGrant reads the grant of the segment whose run directory is runDir; found is false when it holds none.
++// A record that does not parse, or names no positive round, is an error naming its path.
++func ReadHardCapGrant(runDir string) (grant HardCapGrant, found bool, err error) {
++	path := hardCapGrantPath(runDir)
++	raw, err := os.ReadFile(path)
++	if errors.Is(err, fs.ErrNotExist) {
++		return HardCapGrant{}, false, nil
++	}
++	if err != nil {
++		return HardCapGrant{}, false, fmt.Errorf("shedadapters: read hard-cap grant %s: %w", path, err)
++	}
++	if err := yaml.Unmarshal(raw, &grant); err != nil {
++		return HardCapGrant{}, false, fmt.Errorf("shedadapters: hard-cap grant %s is not valid YAML: %w", path, err)
++	}
++	if grant.Round < 1 {
++		return HardCapGrant{}, false, fmt.Errorf("shedadapters: hard-cap grant %s names round %d; want a positive round", path, grant.Round)
++	}
++	return grant, true, nil
++}
++
++// GrantedRounds returns how many rounds the segment's grant adds to its perch's hard cap: 1 with a grant, 0 without.
++func GrantedRounds(runDir string) (int, error) {
++	_, found, err := ReadHardCapGrant(runDir)
++	if err != nil || !found {
++		return 0, err
++	}
++	return 1, nil
++}
++
++// RecordHardCapGrant records the segment's grant at the run directory's latest round, stamped now.
++// It returns that round.
++// It returns ErrNotEscalated unless that round is escalated and awaits a circling decision.
++// It returns ErrHardCapGranted when the segment already holds a grant, which is left untouched.
++func RecordHardCapGrant(runDir string, now time.Time) (int, error) {
++	round, _, _, pending, err := pendingEscalation(runDir)
++	if err != nil {
++		return 0, err
++	}
++	if !pending {
++		return 0, ErrNotEscalated
++	}
++	digest, err := escalationDigest(escalationPath(runDir, round))
++	if err != nil {
++		return 0, err
++	}
++	content, err := yaml.Marshal(HardCapGrant{Round: round, At: now.UTC(), Escalation: digest})
++	if err != nil {
++		return 0, fmt.Errorf("shedadapters: render hard-cap grant: %w", err)
++	}
++	path := hardCapGrantPath(runDir)
++	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
++	if errors.Is(err, fs.ErrExist) {
++		return 0, ErrHardCapGranted
++	}
++	if err != nil {
++		return 0, fmt.Errorf("shedadapters: create hard-cap grant %s: %w", path, err)
++	}
++	_, err = f.Write(content)
++	if closeErr := f.Close(); err == nil {
++		err = closeErr
++	}
++	if err != nil {
++		// A partial record fails every later read of the segment, so a failed write leaves no file and a retry can grant.
++		_ = os.Remove(path)
++		return 0, fmt.Errorf("shedadapters: write hard-cap grant %s: %w", path, err)
++	}
++	return round, nil
++}
++
++// grantedRounds returns the rounds the segment's grant adds to its hard cap, for a cap reader that returns no error.
++// A grant that does not read adds none, after a Warn, so the cap stays where the perch sets it.
++func grantedRounds(runDir string) int {
++	granted, err := GrantedRounds(runDir)
++	if err != nil {
++		logger.Warn("shedadapters: the hard-cap grant is unreadable; reading the perch's hard cap unraised", "runDir", runDir, "cause", err)
++	}
++	return granted
++}
+diff --git a/internal/shedadapters/circling.go b/internal/shedadapters/circling.go
+index 6cad03f84..bdd7f645c 100644
+--- a/internal/shedadapters/circling.go
++++ b/internal/shedadapters/circling.go
+@@ -38,7 +38,8 @@ var (
+ 	// ErrCirclingDecided reports that a decision is already recorded for the escalated round.
+ 	ErrCirclingDecided = errors.New("shedadapters: a circling decision is already recorded for this round")
+ 	// ErrInScopeCause reports an in-scope ruling on a round whose escalation cause is not decision.
+-	ErrInScopeCause = errors.New("shedadapters: an in-scope ruling answers only a decision escalation")
++	// A segment that holds a grant of an extra round past its hard cap admits any cause.
++	ErrInScopeCause = errors.New("shedadapters: an in-scope ruling answers only a decision escalation, or one whose segment holds an extra round past its hard cap")
+ 	// ErrInScopeFinding reports an in-scope ruling naming an id that is no decision-class finding of the round's review.
+ 	ErrInScopeFinding = errors.New("shedadapters: an in-scope ruling names no decision-class finding of the round's review")
+ )
+@@ -96,36 +97,42 @@ func RecordCirclingDecision(runDir string, d CirclingDecision) (int, EscalationC
+ // RecordInScopeContinue records a pending continue for the run directory's latest round that rules ids in scope.
+ // Each id is a decision-class finding of that round's review the task's record already asks for,
+ // so the next round carries it as fixer work instead of a question for the parent.
+-// On success it returns that round.
++// On success it returns that round and its escalation cause.
+ // It returns ErrNotEscalated unless that round carries an escalation record.
+-// It returns ErrInScopeCause unless that record's cause is decision.
++// It returns ErrInScopeCause unless that record's cause is decision or the segment holds a hard-cap grant.
+ // It returns ErrInScopeFinding, naming the ids, when an id is no decision-class finding of the round's review.
+ // It returns ErrCirclingDecided when a decision file for the round already exists, leaving it untouched.
+-func RecordInScopeContinue(runDir string, ids []string) (int, error) {
++func RecordInScopeContinue(runDir string, ids []string) (int, EscalationCause, error) {
+ 	round, err := LatestRound(runDir)
+ 	if err != nil {
+-		return 0, err
++		return 0, "", err
+ 	}
+ 	if round == 0 {
+-		return 0, ErrNotEscalated
++		return 0, "", ErrNotEscalated
+ 	}
+ 	cause, _, escalated, err := readEscalation(runDir, round)
+ 	if err != nil {
+-		return 0, err
++		return 0, "", err
+ 	}
+ 	if !escalated {
+-		return 0, ErrNotEscalated
++		return 0, "", ErrNotEscalated
+ 	}
+ 	if cause != EscalationDecision {
+-		return 0, fmt.Errorf("%w: round %d's escalation cause is %s", ErrInScopeCause, round, cause)
++		granted, err := GrantedRounds(runDir)
++		if err != nil {
++			return 0, "", err
++		}
++		if granted == 0 {
++			return 0, "", fmt.Errorf("%w: round %d's escalation cause is %s", ErrInScopeCause, round, cause)
++		}
+ 	}
+ 	raw, err := os.ReadFile(roundReviewPath(runDir, round))
+ 	if err != nil {
+-		return 0, fmt.Errorf("shedadapters: read round %d's review: %w", round, err)
++		return 0, "", fmt.Errorf("shedadapters: read round %d's review: %w", round, err)
+ 	}
+ 	_, findings, err := burlerengine.ParseReview(raw)
+ 	if err != nil {
+-		return 0, fmt.Errorf("shedadapters: parse round %d's review: %w", round, err)
++		return 0, "", fmt.Errorf("shedadapters: parse round %d's review: %w", round, err)
+ 	}
+ 	var decisions, unknown []string
+ 	for _, finding := range findings {
+@@ -139,12 +146,12 @@ func RecordInScopeContinue(runDir string, ids []string) (int, error) {
+ 		}
+ 	}
+ 	if len(unknown) > 0 {
+-		return 0, fmt.Errorf("%w: %s, while round %d's decision-class findings are %s", ErrInScopeFinding, strings.Join(unknown, ", "), round, cmp.Or(strings.Join(decisions, ", "), "none"))
++		return 0, "", fmt.Errorf("%w: %s, while round %d's decision-class findings are %s", ErrInScopeFinding, strings.Join(unknown, ", "), round, cmp.Or(strings.Join(decisions, ", "), "none"))
+ 	}
+ 	if err := createCirclingDecision(runDir, round, CirclingContinue, cause, false, ids); err != nil {
+-		return 0, err
++		return 0, "", err
+ 	}
+-	return round, nil
++	return round, cause, nil
+ }
+ 
+ // InScopeFindings returns the ids round's circling decision rules in scope, none when the round holds no such ruling.
+diff --git a/internal/shedadapters/circling_test.go b/internal/shedadapters/circling_test.go
+index ee278dbd2..7aa1151a6 100644
+--- a/internal/shedadapters/circling_test.go
++++ b/internal/shedadapters/circling_test.go
+@@ -184,6 +184,77 @@ func TestWithdrawCirclingDecision(t *testing.T) {
+ 	}
+ }
+ 
++// TestRecordHardCapGrant pins the one grant a segment takes at a pending escalation, its refusals,
++// and that a new generation carries it.
++func TestRecordHardCapGrant(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// escalate escalates round 1 before the grant, and decide records a decision on it.
++		escalate bool
++		decide   bool
++		// granted records a grant before the one under test.
++		granted bool
++		wantErr error
++	}{
++		{name: "a pending escalation takes the grant", escalate: true},
++		{name: "a second grant is refused", escalate: true, granted: true, wantErr: ErrHardCapGranted},
++		{name: "a round not escalated is refused", wantErr: ErrNotEscalated},
++		{name: "a decided escalation is refused", escalate: true, decide: true, wantErr: ErrNotEscalated},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir := t.TempDir()
++			layoutCirclingRun(t, dir, 1, "CONTINUE")
++			if tt.escalate {
++				writeEscalationRecord(t, dir, EscalationBudget)
++			}
++			if tt.granted {
++				if _, err := RecordHardCapGrant(dir, time.Now()); err != nil {
++					t.Fatalf("first RecordHardCapGrant() = %v; want nil", err)
++				}
++			}
++			if tt.decide {
++				if _, _, err := RecordCirclingDecision(dir, CirclingAccept); err != nil {
++					t.Fatalf("RecordCirclingDecision() = %v; want nil", err)
++				}
++			}
++			at := time.Date(2026, 12, 5, 12, 0, 0, 0, time.UTC)
++
++			round, err := RecordHardCapGrant(dir, at)
++
++			if tt.wantErr != nil {
++				if !errors.Is(err, tt.wantErr) {
++					t.Fatalf("RecordHardCapGrant() = %d, %v; want %v", round, err, tt.wantErr)
++				}
++				wantGranted := 0
++				if tt.granted {
++					wantGranted = 1
++				}
++				if granted, err := GrantedRounds(dir); err != nil || granted != wantGranted {
++					t.Errorf("GrantedRounds() = %d, %v; want %d, the earlier grant alone", granted, err, wantGranted)
++				}
++				return
++			}
++			if err != nil || round != 1 {
++				t.Fatalf("RecordHardCapGrant() = %d, %v; want 1, nil", round, err)
++			}
++			nextGeneration := t.TempDir()
++			if err := CarryRecords(dir, nextGeneration); err != nil {
++				t.Fatalf("CarryRecords() = %v; want nil", err)
++			}
++			for _, runDir := range []string{dir, nextGeneration} {
++				grant, found, err := ReadHardCapGrant(runDir)
++				if err != nil || !found || grant.Round != 1 || grant.At != at || grant.Escalation == "" {
++					t.Errorf("ReadHardCapGrant(%s) = %+v, %v, %v; want round 1 at %v over an escalation digest", runDir, grant, found, err, at)
++				}
++			}
++		})
++	}
++}
++
+ // TestRecordInScopeContinue pins the pending continue an in-scope ruling records, and its refusals, which write nothing.
+ func TestRecordInScopeContinue(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -234,7 +305,7 @@ func TestRecordInScopeContinue(t *testing.T) {
+ 				}
+ 			}
+ 
+-			round, err := RecordInScopeContinue(dir, tt.ids)
++			round, recordedCause, err := RecordInScopeContinue(dir, tt.ids)
+ 			if tt.wantErr != nil || tt.wantMsg != "" {
+ 				if err == nil || (tt.wantErr != nil && !errors.Is(err, tt.wantErr)) || !strings.Contains(err.Error(), tt.wantMsg) {
+ 					t.Errorf("RecordInScopeContinue(%v) error = %v; want %v %q", tt.ids, err, tt.wantErr, tt.wantMsg)
+@@ -245,12 +316,12 @@ func TestRecordInScopeContinue(t *testing.T) {
+ 				}
+ 				return
+ 			}
+-			if err != nil || round != 1 {
+-				t.Fatalf("RecordInScopeContinue(%v) = %d, %v; want 1, nil", tt.ids, round, err)
++			if err != nil || round != 1 || recordedCause != tt.cause {
++				t.Fatalf("RecordInScopeContinue(%v) = %d, %q, %v; want 1, %q, nil", tt.ids, round, recordedCause, err, tt.cause)
+ 			}
+ 			decision, cause, settled, exists, err := readCirclingDecision(dir, 1)
+-			if err != nil || !exists || settled || decision != CirclingContinue || cause != EscalationDecision {
+-				t.Errorf("decision file = %q, %q, settled %v, exists %v, %v; want a pending continue with cause decision", decision, cause, settled, exists, err)
++			if err != nil || !exists || settled || decision != CirclingContinue || cause != tt.cause {
++				t.Errorf("decision file = %q, %q, settled %v, exists %v, %v; want a pending continue with cause %q", decision, cause, settled, exists, err, tt.cause)
+ 			}
+ 			if got, err := InScopeFindings(dir, 1); err != nil || !slices.Equal(got, []string{"D1"}) {
+ 				t.Errorf("InScopeFindings() = %v, %v; want [D1]", got, err)
+diff --git a/internal/shedadapters/doc.go b/internal/shedadapters/doc.go
+index 8e07ec38f..ae5c05380 100644
+--- a/internal/shedadapters/doc.go
++++ b/internal/shedadapters/doc.go
+@@ -200,6 +200,9 @@
+ // it approves nothing, and a failure is the settle's own error, so neither Approve nor Commit runs.
+ // A continue recorded through RecordInScopeContinue names decision-class findings the parent ruled in scope;
+ // BuildRoundContext marks them on the next round's prior findings, so that round's fixer takes them.
++// A segment holds at most one hard-cap grant, recorded through RecordHardCapGrant at an escalated round.
++// It raises the segment's hard cap by one for every reader of the cap, and a new generation carries it.
++// While it stands, RecordInScopeContinue rules findings in scope at an escalation of any cause.
+ // BouncerConfig.ScopeClosed marks a segment after the task's scope closed.
+ // Its decision escalation names that ruling and a board note in place of a decision-record entry.
+ // The exception is a bug entry's no-test-seam or no-bug-fixed entry, which the record still takes.
+diff --git a/internal/shedadapters/escalationfacts.go b/internal/shedadapters/escalationfacts.go
+index a5c51666c..410c77794 100644
+--- a/internal/shedadapters/escalationfacts.go
++++ b/internal/shedadapters/escalationfacts.go
+@@ -37,12 +37,22 @@ type EscalationFacts struct {
+ 	// ContinueSpent reports that the segment's one continue past a spent budget is spent.
+ 	// That is a continue with cause budget, held by an earlier round, that no Bouncer recorded itself.
+ 	ContinueSpent bool
++	// GrantRound is the round the segment's extra round past its hard cap was granted at, 0 while it holds no grant.
++	GrantRound int
++	// GrantCarried reports that the grant was recorded over an escalation record other than this round's.
++	// A grant carried into a later generation has that history, and it is no grant of this round.
++	GrantCarried bool
+ 	// ReviewPath, LedgerPath and FixerReportPath are the round's files the facts were read from.
+ 	ReviewPath      string
+ 	LedgerPath      string
+ 	FixerReportPath string
+ }
+ 
++// GrantedHere reports that the segment's extra round was granted at this escalated round, in this generation.
++func (f EscalationFacts) GrantedHere() bool {
++	return f.GrantRound != 0 && f.GrantRound == f.Round && !f.GrantCarried
++}
++
+ // DeferredFinding is one BLOCKING review finding a fixer report marks deferred.
+ type DeferredFinding struct {
+ 	// ID is the finding's id in the review.
+@@ -102,6 +112,16 @@ func ReadEscalationFacts(runDir string) (facts EscalationFacts, found bool, err
+ 		unreadable = append(unreadable, err)
+ 	}
+ 	facts.ContinueSpent = spent
++	if grant, granted, err := ReadHardCapGrant(runDir); err != nil {
++		unreadable = append(unreadable, err)
++	} else if granted {
++		facts.GrantRound = grant.Round
++		if digest, err := escalationDigest(escalationPath(runDir, round)); err != nil {
++			unreadable = append(unreadable, err)
++		} else {
++			facts.GrantCarried = grant.Escalation != digest
++		}
++	}
+ 	if joined := errors.Join(unreadable...); joined != nil {
+ 		facts.Unreadable = joined.Error()
+ 	}
+diff --git a/internal/shedadapters/escalationfacts_test.go b/internal/shedadapters/escalationfacts_test.go
+index ccd296999..cc61d4954 100644
+--- a/internal/shedadapters/escalationfacts_test.go
++++ b/internal/shedadapters/escalationfacts_test.go
+@@ -249,6 +249,31 @@ func TestReadEscalationFacts(t *testing.T) {
+ 			wantFound: true,
+ 			want:      standard(func(f *EscalationFacts) { f.AwaitsOperator = true }),
+ 		},
++		{
++			name: "a grant recorded over the round's escalation is granted here",
++			layout: func(t *testing.T, dir string) {
++				writeFactsRound(t, dir, 1, EscalationBudget, escalationState{})
++				if _, err := RecordHardCapGrant(dir, time.Now()); err != nil {
++					t.Fatalf("RecordHardCapGrant() = %v; want nil", err)
++				}
++			},
++			wantFound: true,
++			want:      standard(func(f *EscalationFacts) { f.GrantRound = 1 }),
++		},
++		{
++			name: "a grant recorded over an escalation since rewritten is carried",
++			layout: func(t *testing.T, dir string) {
++				writeFactsRound(t, dir, 1, EscalationBudget, escalationState{})
++				if _, err := RecordHardCapGrant(dir, time.Now()); err != nil {
++					t.Fatalf("RecordHardCapGrant() = %v; want nil", err)
++				}
++				if err := writeEscalation(dir, 1, EscalationBudget, "another brief\n", "notice", escalationState{}); err != nil {
++					t.Fatalf("writeEscalation(round 1) = %v; want nil", err)
++				}
++			},
++			wantFound: true,
++			want:      standard(func(f *EscalationFacts) { f.GrantRound = 1; f.GrantCarried = true }),
++		},
+ 		{
+ 			name: "a record without the input marks reads as unread",
+ 			layout: func(t *testing.T, dir string) {
+diff --git a/internal/shedadapters/settlerecord.go b/internal/shedadapters/settlerecord.go
+index 02153b80d..4b9d0750a 100644
+--- a/internal/shedadapters/settlerecord.go
++++ b/internal/shedadapters/settlerecord.go
+@@ -259,7 +259,8 @@ func SettleRoundStart(runDir string) (time.Time, bool, error) {
+ 	return start.UTC(), true, nil
+ }
+ 
+-// CarryRecords copies the settle record, its patch, and the generation record from fromDir into toDir, byte for byte.
++// CarryRecords copies the records a new generation keeps from fromDir into toDir, byte for byte.
++// They are the settle record, its patch, the hard-cap grant and the generation record.
+ // An absent file is skipped, and an absent fromDir holds none.
+ // It copies nothing when toDir already holds a generation record, which every seed and settle with a subject writes.
+ // The generation record is copied last, so a carry that failed part way leaves none and a repeat completes it.
+@@ -271,7 +272,7 @@ func CarryRecords(fromDir, toDir string) error {
+ 		return fmt.Errorf("shedadapters: stat %s: %w", generationPath, err)
+ 	}
+ 
+-	for _, name := range []string{settleRecordFile, settlePatchFile, generationRecordFile} {
++	for _, name := range []string{settleRecordFile, settlePatchFile, hardCapGrantFile, generationRecordFile} {
+ 		data, err := os.ReadFile(filepath.Join(fromDir, name))
+ 		if errors.Is(err, os.ErrNotExist) {
+ 			continue
+diff --git a/internal/shedarbiter/budget.go b/internal/shedarbiter/budget.go
+index 1e2cc9e3e..70ba4ed02 100644
+--- a/internal/shedarbiter/budget.go
++++ b/internal/shedarbiter/budget.go
+@@ -17,17 +17,14 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ )
+ 
+-// deferredNoteSlugPrefix caps how much of the task slug opens a deferred-findings note's slug.
++// noteSlugPrefix caps how much of the task slug opens the slug of a note an arbiter's settle leaves.
+ // The cap keeps the prefix, the marker and the hash within the board's slug length.
+-const deferredNoteSlugPrefix = 16
++const noteSlugPrefix = 16
+ 
+ // budgetFacts returns the escalation facts of the call's stop, and whether the stop awaits an escalation of cause budget.
+ // An error is a malformed escalation record or a circling decision that does not read.
+ func (c *Call) budgetFacts() (shedadapters.EscalationFacts, bool, error) {
+-	if c.status.State != shedengine.StateAwaiting || c.deps.Stop.EscalationFacts == nil {
+-		return shedadapters.EscalationFacts{}, false, nil
+-	}
+-	facts, found, err := c.deps.Stop.EscalationFacts(c.status.CurrentProducer)
++	facts, found, err := c.escalationFacts()
+ 	if err != nil || !found || facts.Cause != shedadapters.EscalationBudget {
+ 		return shedadapters.EscalationFacts{}, false, err
+ 	}
+@@ -151,21 +148,21 @@ func (c *Call) DeferredNote() (*sheddriver.ArbiterNote, error) {
+ 		fmt.Fprintf(&body, "- %s: %s Deferred because: %s\n", finding.ID, finding.Summary, finding.Reason)
+ 	}
+ 	return &sheddriver.ArbiterNote{
+-		Slug:  deferredNoteSlug(slug, producer, facts.Round),
++		Slug:  noteSlug(slug, "deferred", fmt.Appendf(nil, "%s\x00%s\x00%d", slug, producer, facts.Round)),
+ 		Title: fmt.Sprintf("%s: BLOCKING findings deferred at %s round %d", slug, producer, facts.Round),
+ 		Body:  body.String(),
+ 	}, nil
+ }
+ 
+-// deferredNoteSlug returns the board slug of the deferred-findings note of round at producer in task slug.
+-// It is the same for every filing of one settle, so a second filing rewrites the first.
+-func deferredNoteSlug(slug, producer string, round int) string {
+-	sum := sha256.Sum256(fmt.Appendf(nil, "%s\x00%s\x00%d", slug, producer, round))
++// noteSlug returns the board slug of a note of kind in task slug, hashed from key.
++// It is the same for every filing of one key, so a second filing rewrites the first.
++func noteSlug(slug, kind string, key []byte) string {
++	sum := sha256.Sum256(key)
+ 	prefix := slug
+-	if len(prefix) > deferredNoteSlugPrefix {
+-		prefix = strings.TrimRight(prefix[:deferredNoteSlugPrefix], "-")
++	if len(prefix) > noteSlugPrefix {
++		prefix = strings.TrimRight(prefix[:noteSlugPrefix], "-")
+ 	}
+-	return fmt.Sprintf("%s-deferred-%x", prefix, sum[:3])
++	return fmt.Sprintf("%s-%s-%x", prefix, kind, sum[:3])
+ }
+ 
+ // joinOrNone joins items with sep, or returns "none" for no items.
+diff --git a/internal/shedarbiter/call.go b/internal/shedarbiter/call.go
+index 93f04582f..e375485e1 100644
+--- a/internal/shedarbiter/call.go
++++ b/internal/shedarbiter/call.go
+@@ -60,6 +60,9 @@ type Deps struct {
+ 	// It is closed when the row runs at or past the first Code-Review round.
+ 	// It is read only for an accepted budget escalation that leaves BLOCKING findings open.
+ 	ScopeClosed func(producer string) (bool, error)
++	// DecisionNoteTitle returns the title prefix of a board note that records a decision for the task slug.
++	// Each ruling's note opens with it; it is called only for a resume that carries rulings.
++	DecisionNoteTitle func(slug string) string
+ 	// Prompt holds the prompt inputs that do not vary per attempt; StencilsDir is where the arbiter stencil is read from.
+ 	Prompt      PromptInput
+ 	StencilsDir string
+@@ -314,6 +317,8 @@ func (c *Call) settleFresh(attempts []loomengine.ArbiterAttempt) (loomengine.Arb
+ 	if stop.EscalationCause == shedadapters.EscalationBudget {
+ 		promptInput.BudgetFacts = c.budgetPromptFacts(stop.Autonomy)
+ 	}
++	promptInput.Rulings = rulingsReading(stop.Autonomy)
++	promptInput.ExtraRound = c.extraRoundReading(stop.Autonomy)
+ 	engine := c.deps.Shuttle.EngineName(settings.ModelChoice)
+ 	prompt, err := Prompt(c.deps.StencilsDir, engine, promptInput)
+ 	if err != nil {
+@@ -472,16 +477,21 @@ func (c *Call) conclude(attempt loomengine.ArbiterAttempt) (loomengine.ArbiterEn
+ 	}
+ 	if verdict.Verdict == loomengine.ArbiterVerdictResume {
+ 		envelope.Relaunch = fmt.Sprintf("lym shed step %s --until-stop --arbiter-attempt %d", c.deps.RelaunchRunID, attempt.Number)
++		envelope.Rulings = verdict.Rulings
+ 	}
+ 	return c.finish(envelope)
+ }
+ 
+ // resumePrecondition returns what stops a resume from being sound at the call's stop, or empty when nothing does.
+ // commits are the arbiter's own commits: a resume after any needs a goto, so the run's own rows check them.
++// Rulings the settlement table does not give the arbiter at the run's level are not sound either.
+ func (c *Call) resumePrecondition(verdict loomengine.ArbiterVerdict, commits []string) string {
+ 	if len(commits) > 0 && verdict.Goto == "" {
+ 		return "a resume after the arbiter's commits needs a goto target, so the run's own rows check them, and the verdict names none"
+ 	}
++	if problem := c.rulingPrecondition(verdict.Rulings); problem != "" {
++		return problem
++	}
+ 	switch c.status.State {
+ 	case shedengine.StateAwaiting:
+ 		pending, err := c.deps.PendingCirclingDecision(c.status.CurrentProducer)
+diff --git a/internal/shedarbiter/call_test.go b/internal/shedarbiter/call_test.go
+index b029577e6..091c830a3 100644
+--- a/internal/shedarbiter/call_test.go
++++ b/internal/shedarbiter/call_test.go
+@@ -498,6 +498,13 @@ func TestCall_SpawnPath(t *testing.T) {
+ 			},
+ 			wantPromptHas: []string{"the escalation's facts could not be read: ledger torn", "- Accept: closed.", "- Continue: closed."},
+ 		},
++		{
++			name: "awaiting at a budget escalation whose extra round was granted and continue recorded says so", producer: "Plan-Bouncer", state: shedengine.StateAwaiting,
++			setup: func(f *callFixture) {
++				f.escalateOverBudget(dobbyengine.AutonomyFull, shedadapters.EscalationFacts{Round: 4, Decision: shedadapters.CirclingContinue, AwaitsOperator: true, OpenBlocking: []string{"k1"}, GrantRound: 4})
++			},
++			wantPromptHas: []string{"granted at round 4, this round, and its continue is recorded"},
++		},
+ 		{
+ 			name: "awaiting with an unreadable escalation record refused", producer: "Plan-Bouncer", state: shedengine.StateAwaiting,
+ 			setup: func(f *callFixture) {
+@@ -1307,26 +1314,27 @@ func TestSeam_JudgeDeferredNote(t *testing.T) {
+ 				t.Errorf("Judge() resume = %v; want %v", outcome.Resume, tt.wantResume)
+ 			}
+ 			if !tt.wantNote {
+-				if outcome.Note != nil {
+-					t.Errorf("Judge() note = %+v; want none", outcome.Note)
++				if len(outcome.Notes) != 0 {
++					t.Errorf("Judge() notes = %+v; want none", outcome.Notes)
+ 				}
+ 				return
+ 			}
+-			if outcome.Note == nil {
+-				t.Fatal("Judge() note = nil; want the deferred-findings note")
++			if len(outcome.Notes) != 1 {
++				t.Fatalf("Judge() notes = %+v; want the deferred-findings note alone", outcome.Notes)
+ 			}
+-			if outcome.Note.Slug == "" || len(outcome.Note.Slug) > boardSlugLimit {
+-				t.Errorf("note slug = %q; want 1 to %d characters", outcome.Note.Slug, boardSlugLimit)
++			note := outcome.Notes[0]
++			if note.Slug == "" || len(note.Slug) > boardSlugLimit {
++				t.Errorf("note slug = %q; want 1 to %d characters", note.Slug, boardSlugLimit)
+ 			}
+ 			for _, want := range []string{"k1, k2", "F1", "needs a design change", "F2", "out of scope"} {
+-				if !strings.Contains(outcome.Note.Body, want) {
+-					t.Errorf("note body = %q; want it to contain %q", outcome.Note.Body, want)
++				if !strings.Contains(note.Body, want) {
++					t.Errorf("note body = %q; want it to contain %q", note.Body, want)
+ 				}
+ 			}
+ 			// The attempt is settled, so the second call returns its envelope without spawning.
+ 			again, err := seam.Judge(f.envelopePath, f.reportPath, f.caseBriefPath)
+-			if err != nil || again.Note == nil || again.Note.Slug != outcome.Note.Slug {
+-				t.Errorf("second Judge() note = %+v, err %v; want the slug %q again", again.Note, err, outcome.Note.Slug)
++			if err != nil || len(again.Notes) != 1 || again.Notes[0].Slug != note.Slug {
++				t.Errorf("second Judge() notes = %+v, err %v; want the slug %q again", again.Notes, err, note.Slug)
+ 			}
+ 			if len(f.fake.starts) != 1 {
+ 				t.Errorf("starts = %d; want the one spawn", len(f.fake.starts))
+@@ -1335,6 +1343,133 @@ func TestSeam_JudgeDeferredNote(t *testing.T) {
+ 	}
+ }
+ 
++// TestSeam_JudgeRulings covers the arbiter's own rulings at a review escalation.
++// Where the settlement table gives them at the run's level, a resume that closed the segment carries a note per ruling.
++// The note names the arbiter and the follow-up, and a second call yields the same slug.
++// Where the table does not, the call hands the same resume on.
++func TestSeam_JudgeRulings(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const boardSlugLimit = 32
++	// rulingVerdict is a resume that ruled finding D1 and closed the segment with the circling verb args.
++	rulingVerdict := func(args string) string {
++		return "verdict: resume\nreason: the record leaves D1 open, and keeping the guard stays within the entry's goal\n" +
++			"verbs:\n  - lym loom circling " + args + "\n" +
++			"rulings:\n  - finding: D1\n    call: keep the guard the diff adds\n    follow_up: set the hub key in a later task\n" +
++			"  - finding: D2\n    call: drop the retry\n"
++	}
++	decisionRound := func(decision shedadapters.CirclingDecision) shedadapters.EscalationFacts {
++		return shedadapters.EscalationFacts{Round: 2, Cause: shedadapters.EscalationDecision, Decision: decision}
++	}
++	tests := []struct {
++		name    string
++		level   dobbyengine.AutonomyLevel
++		facts   shedadapters.EscalationFacts
++		verdict string
++		// scopeOpen leaves the task's scope open, where the default is a closed one.
++		scopeOpen bool
++		// wantCause is the cause of a hand-on the call makes itself, empty for a resume.
++		wantCause string
++		// wantReason is the text a hand-on's reason must contain.
++		wantReason string
++	}{
++		{
++			name: "at full a ruling that leaves no fixer work closes the segment with an accept", level: dobbyengine.AutonomyFull,
++			facts: decisionRound(shedadapters.CirclingAccept), verdict: rulingVerdict("accept operator-surface-task"),
++		},
++		{
++			name: "at full a ruling that leaves fixer work closes the segment with an in-scope continue", level: dobbyengine.AutonomyFull,
++			facts: decisionRound(shedadapters.CirclingContinue), verdict: rulingVerdict("continue operator-surface-task --in-scope D1"),
++		},
++		{
++			name: "at halts the same ruling hands on", level: dobbyengine.AutonomyHalts,
++			facts: decisionRound(shedadapters.CirclingAccept), verdict: rulingVerdict("accept operator-surface-task"), wantCause: sheddriver.CausePrecondition,
++			wantReason: "verdict for an arbiter's ruling at autonomy level `halts` is none",
++		},
++		{
++			name: "at full the same ruling with the task's scope still open hands on", level: dobbyengine.AutonomyFull,
++			facts: decisionRound(shedadapters.CirclingAccept), verdict: rulingVerdict("accept operator-surface-task"), scopeOpen: true,
++			wantCause: sheddriver.CausePrecondition, wantReason: "the task's scope is still open",
++		},
++		{
++			name: "at full a ruling at a hard-cap escalation holding no grant hands on", level: dobbyengine.AutonomyFull,
++			facts:   shedadapters.EscalationFacts{Round: 2, Cause: shedadapters.EscalationHardCap, Decision: shedadapters.CirclingAccept},
++			verdict: rulingVerdict("accept operator-surface-task"), wantCause: sheddriver.CausePrecondition, wantReason: "the escalation's cause is hard-cap with no extra round granted",
++		},
++		{
++			name: "at full a budget escalation at the hard cap whose segment holds a grant continues below the raised cap", level: dobbyengine.AutonomyFull,
++			facts: shedadapters.EscalationFacts{
++				Round: 4, Cause: shedadapters.EscalationBudget, Decision: shedadapters.CirclingContinue,
++				AwaitsOperator: true, OpenBlocking: []string{"k1"}, ContinueSpent: true, GrantRound: 4,
++			},
++			verdict: rulingVerdict("continue operator-surface-task --extra-round --in-scope D1"),
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			f := newCallFixture(t, "Code-Bouncer", shedengine.StateAwaiting)
++			f.producerRowNames = append(f.producerRowNames, "Code-Bouncer")
++			f.escalationOpen, f.escalationCause, f.circlingPending = true, tt.facts.Cause, true
++			f.autonomy, f.escalationFacts = tt.level, &tt.facts
++			f.scopeClosed = !tt.scopeOpen
++			f.fake.onWait = func(shuttleengine.Spec) { writeVerdictFile(t, f.attemptDir(1), tt.verdict) }
++			if err := os.WriteFile(f.envelopePath, []byte(f.stopEnvelope), 0o644); err != nil {
++				t.Fatal(err)
++			}
++			deps := f.deps()
++			deps.DecisionNoteTitle = func(slug string) string { return "Decision for " + slug + ":" }
++			seam := Seam(deps, testRun, func(string) bool { return true })
++
++			outcome, err := seam.Judge(f.envelopePath, f.reportPath, f.caseBriefPath)
++
++			if err != nil {
++				t.Fatalf("Judge() error = %v; want nil", err)
++			}
++			if tt.wantCause != "" {
++				if outcome.Resume || outcome.Cause != tt.wantCause || len(outcome.Notes) != 0 {
++					t.Errorf("Judge() resume, cause, notes = %v, %q, %+v; want a %s hand-on with no note", outcome.Resume, outcome.Cause, outcome.Notes, tt.wantCause)
++				}
++				if !strings.Contains(outcome.Reason, tt.wantReason) {
++					t.Errorf("Judge() reason = %q; want it to contain %q", outcome.Reason, tt.wantReason)
++				}
++				return
++			}
++			if !outcome.Resume || outcome.Cause != "" {
++				t.Fatalf("Judge() resume, cause = %v, %q; want the arbiter's own resume", outcome.Resume, outcome.Cause)
++			}
++			saved, _, err := loomengine.ReadArbiterEnvelope(loomengine.ArbiterEnvelopePath(f.attemptDir(1)))
++			if wantRelaunch := "lym shed step " + testRun + " --until-stop --arbiter-attempt 1"; err != nil || saved.Relaunch != wantRelaunch {
++				t.Errorf("envelope.json relaunch = %q, %v; want %q", saved.Relaunch, err, wantRelaunch)
++			}
++			if len(outcome.Notes) != 2 {
++				t.Fatalf("Judge() notes = %+v; want one note for each of the two rulings", outcome.Notes)
++			}
++			if outcome.Notes[0].Slug == outcome.Notes[1].Slug {
++				t.Errorf("note slugs = %q and %q; want one distinct slug for each ruling", outcome.Notes[0].Slug, outcome.Notes[1].Slug)
++			}
++			note := outcome.Notes[0]
++			if want := "Decision for operator-surface-task: keep the guard the diff adds"; note.Title != want || note.Label != rulingNoteLabel {
++				t.Errorf("note title, label = %q, %q; want %q, %q", note.Title, note.Label, want, rulingNoteLabel)
++			}
++			if note.Slug == "" || len(note.Slug) > boardSlugLimit {
++				t.Errorf("note slug = %q; want 1 to %d characters", note.Slug, boardSlugLimit)
++			}
++			for _, want := range []string{"The arbiter of run " + testRun, fmt.Sprintf("finding D1 of round %d at Code-Bouncer", tt.facts.Round), "set the hub key in a later task"} {
++				if !strings.Contains(note.Body, want) {
++					t.Errorf("note body = %q; want it to contain %q", note.Body, want)
++				}
++			}
++			// A relaunched arbiter's call over the same attempt rewrites the same notes.
++			again, err := seam.Judge(f.envelopePath, f.reportPath, f.caseBriefPath)
++			if err != nil || len(again.Notes) != 2 || again.Notes[0].Slug != note.Slug || again.Notes[1].Slug != outcome.Notes[1].Slug {
++				t.Errorf("second Judge() notes = %+v, err %v; want the slugs %q and %q again", again.Notes, err, note.Slug, outcome.Notes[1].Slug)
++			}
++		})
++	}
++}
++
+ // TestCall_VerdictOutcomes covers how a spawned arbiter's end becomes the settled envelope.
+ func TestCall_VerdictOutcomes(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/shedarbiter/doc.go b/internal/shedarbiter/doc.go
+index bff63b9f8..ceefacc76 100644
+--- a/internal/shedarbiter/doc.go
++++ b/internal/shedarbiter/doc.go
+@@ -60,6 +60,13 @@
+ // An accepted `budget` round may leave BLOCKING findings open at a row where the task's scope is closed.
+ // A resume over that round carries a board note listing them, which the driver files before the run goes on.
+ //
++// # Rulings and the extra round
++//
++// Where the settlement table gives the arbiter its rulings, its resume may list the findings it ruled on its own.
++// The prompt names whether the rulings are open, and a resume carrying rulings the table does not give it is handed on.
++// Each ruling leaves a board note titled as a decision for the task, which the driver files before the run goes on.
++// The prompt also names whether the segment's one extra round past the hard cap is open, which the arbiter grants itself.
++//
+ // # The resume
+ //
+ // ConsumeAttempt applies a resume verdict when the driver re-launches the loop naming its attempt:
+diff --git a/internal/shedarbiter/prompt.go b/internal/shedarbiter/prompt.go
+index 46df2c51f..fe891b029 100644
+--- a/internal/shedarbiter/prompt.go
++++ b/internal/shedarbiter/prompt.go
+@@ -50,10 +50,14 @@ const editScopeMarker = "edit_scope"
+ // MayEdit lets the arbiter make one fix of its own and commit it in Worktree; false keeps it to a verdict.
+ // Autonomy is the run's autonomy level, empty reading dobbyengine.AutonomyOff.
+ // BudgetFacts is the rendered facts of a budget escalation, empty for any other stop.
++// Rulings says whether the settlement table gives the arbiter its rulings, empty reading none.
++// ExtraRound says whether the segment's extra round past the hard cap is open, empty for a stop with no escalation.
+ type PromptInput struct {
+ 	MayEdit     bool
+ 	Autonomy    dobbyengine.AutonomyLevel
+ 	BudgetFacts string
++	Rulings     string
++	ExtraRound  string
+ 	Recipe      string
+ 	// ParentName is the run's parent orch, empty for a run with no parent.
+ 	ParentName         string
+@@ -77,7 +81,7 @@ type PromptInput struct {
+ // Its edit rules are the one-shot fix fragment when in.MayEdit is set, and the no-fix fragment otherwise.
+ // Some inputs are filled as the literal "none" when empty.
+ // They are the recipe description, report, brief and case brief.
+-// They are also the decision record, support log, amendment target and budget facts.
++// They are also the decision record, support log, amendment target, budget facts, rulings and extra round.
+ // It returns the read or fill error wrapped with the stencil's name.
+ func Prompt(stencilsDir, engine string, in PromptInput) (string, error) {
+ 	directive, err := parentdirective.HandBack(stencilsDir, in.ParentName)
+@@ -111,6 +115,8 @@ func Prompt(stencilsDir, engine string, in PromptInput) (string, error) {
+ 		"amendment_target":         pathOrNone(in.AmendmentTarget),
+ 		"autonomy":                 string(cmp.Or(in.Autonomy, dobbyengine.AutonomyOff)),
+ 		"budget_facts":             pathOrNone(in.BudgetFacts),
++		"rulings":                  pathOrNone(in.Rulings),
++		"extra_round":              pathOrNone(in.ExtraRound),
+ 		parentdirective.MarkerName: directive,
+ 		editdirective.MarkerName:   editDirective,
+ 		editScopeMarker:            editScope,
+diff --git a/internal/shedarbiter/prompt_test.go b/internal/shedarbiter/prompt_test.go
+index de46e5f00..535097c84 100644
+--- a/internal/shedarbiter/prompt_test.go
++++ b/internal/shedarbiter/prompt_test.go
+@@ -56,6 +56,8 @@ func TestPrompt(t *testing.T) {
+ 		MayEdit:            true,
+ 		Autonomy:           dobbyengine.AutonomyFull,
+ 		BudgetFacts:        "- Accept: closed.\n- Continue: open.",
++		Rulings:            "open: the settlement table's verdict for an arbiter's ruling at autonomy level `full` is lym",
++		ExtraRound:         "closed: the segment's one extra round was granted at round 3",
+ 	}
+ 	batten := in
+ 	batten.Recipe = battenRecipe
+@@ -80,6 +82,7 @@ func TestPrompt(t *testing.T) {
+ 				in.Recipe, in.RunID, in.Slug, in.Worktree, in.EnvelopePath, in.ReportPath, in.BriefPath, in.CaseBriefPath, in.DecisionRecordPath, in.SupportLogPath, in.VerdictPath,
+ 				"amendment target `" + in.AmendmentTarget + "`", fixHeading, "committed in `" + in.Worktree + "`", "`Arbiter-Attempt: " + in.RunID + "`",
+ 				"Your run's parent is `" + in.ParentName + "`", "autonomy level is `full`", "## Budget facts\n\n" + in.BudgetFacts + "\n",
++				"Your rulings are " + in.Rulings + ".", "The segment's extra round is " + in.ExtraRound + ".",
+ 			},
+ 			wantNot: []string{noFixHeading, "No parent is recorded"},
+ 		},
+@@ -96,6 +99,7 @@ func TestPrompt(t *testing.T) {
+ 			absent: []string{
+ 				"driver's stop or fork report `none`", "escalation brief `none`", "case brief `none`", "amendment target `none`",
+ 				"decision record `none`", "support log `none`", "autonomy level is `off`", "## Budget facts\n\nnone\n",
++				"Your rulings are none.", "The segment's extra round is none.",
+ 			},
+ 		},
+ 		{
+diff --git a/internal/shedarbiter/rulings.go b/internal/shedarbiter/rulings.go
+new file mode 100644
+index 000000000..ce54cf254
+--- /dev/null
++++ b/internal/shedarbiter/rulings.go
+@@ -0,0 +1,130 @@
++// rulings.go holds the arbiter call's side of the calls an arbiter takes on its own at a review escalation.
++// That is what its prompt says of its rulings and of the segment's extra round past the hard cap.
++// It is also the check that the settlement table gives it its rulings, and the board note each ruling leaves.
++
++package shedarbiter
++
++import (
++	"cmp"
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/arbiterstop"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/shedadapters"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// rulingNoteLabel is the type label of a ruling's board note, which records a call rather than a defect.
++const rulingNoteLabel = "enhancement"
++
++// escalationFacts returns the facts of the review escalation the call's stop awaits, of any cause.
++// found is false for a stop that awaits none, or where no facts reader is wired.
++func (c *Call) escalationFacts() (shedadapters.EscalationFacts, bool, error) {
++	if c.status.State != shedengine.StateAwaiting || c.deps.Stop.EscalationFacts == nil {
++		return shedadapters.EscalationFacts{}, false, nil
++	}
++	return c.deps.Stop.EscalationFacts(c.status.CurrentProducer)
++}
++
++// rulingsReading renders what the arbiter's prompt says of its rulings at level:
++// open where the settlement table has lym rule a decision finding, closed otherwise, with the table's verdict.
++// An empty level reads as off.
++func rulingsReading(level dobbyengine.AutonomyLevel) string {
++	level = cmp.Or(level, dobbyengine.AutonomyOff)
++	verdict := stopclass.Decide(stopclass.ActionArbiterRuling, level, true)
++	state := "closed"
++	if verdict == stopclass.VerdictLym {
++		state = "open"
++	}
++	return fmt.Sprintf("%s: the settlement table's verdict for an arbiter's ruling at autonomy level `%s` is %s", state, level, verdict)
++}
++
++// extraRoundReading renders what the arbiter's prompt says of the segment's extra round past the hard cap at level.
++// It is the literal none for a stop that awaits no review escalation whose facts read.
++// A grant recorded at the escalated round reads as granted:
++// the continue below the raised cap is still to be recorded, unless the round already holds it.
++func (c *Call) extraRoundReading(level dobbyengine.AutonomyLevel) string {
++	facts, found, err := c.escalationFacts()
++	if err != nil || !found {
++		return AbsentPath
++	}
++	if facts.GrantedHere() {
++		if facts.Decision != "" {
++			return fmt.Sprintf("granted at round %d, this round, and its continue is recorded: write the resume verdict", facts.Round)
++		}
++		return fmt.Sprintf("granted at round %d, this round: the segment's hard cap is raised by one, so `lym loom circling continue %s` runs below it", facts.Round, c.deps.Prompt.Slug)
++	}
++	open, closed := arbiterstop.ExtraRoundOpen(cmp.Or(level, dobbyengine.AutonomyOff), facts)
++	if !open {
++		return "closed: " + closed
++	}
++	return fmt.Sprintf("open: round %d is at its perch's hard cap with BLOCKING findings open (%s), and the segment holds no grant", facts.Round, strings.Join(facts.OpenBlocking, ", "))
++}
++
++// rulingPrecondition returns why rulings are not the arbiter's to make at the call's stop, or "" when they are.
++// They are where the settlement table has lym rule a decision finding at the run's level.
++// The stop must also await a review escalation whose facts read, of cause decision or with its extra round granted at it.
++// The task's scope must be closed too, since an open scope records such a call as a decision instead.
++// A verdict with no rulings needs none of these.
++func (c *Call) rulingPrecondition(rulings []loomengine.ArbiterRuling) string {
++	if len(rulings) == 0 {
++		return ""
++	}
++	level := cmp.Or(c.deps.Stop.AutonomyLevel(), dobbyengine.AutonomyOff)
++	if verdict := stopclass.Decide(stopclass.ActionArbiterRuling, level, true); verdict != stopclass.VerdictLym {
++		return fmt.Sprintf("the verdict carries rulings, and the settlement table's verdict for an arbiter's ruling at autonomy level `%s` is %s", level, verdict)
++	}
++	facts, found, err := c.escalationFacts()
++	if err != nil {
++		return fmt.Sprintf("the verdict carries rulings, and the escalation's facts could not be read: %v", err)
++	}
++	if !found {
++		return "the verdict carries rulings, and the stop awaits no review escalation whose findings they could answer"
++	}
++	if facts.Cause != shedadapters.EscalationDecision && !facts.GrantedHere() {
++		return fmt.Sprintf("the verdict carries rulings, and the escalation's cause is %s with no extra round granted at round %d, so it holds no decision finding for the arbiter to rule", facts.Cause, facts.Round)
++	}
++	closed, err := c.deps.ScopeClosed(c.status.CurrentProducer)
++	if err != nil {
++		return fmt.Sprintf("the verdict carries rulings, and the task's scope could not be read: %v", err)
++	}
++	if !closed {
++		return "the verdict carries rulings, and the task's scope is still open, so each call is recorded as a decision instead"
++	}
++	return ""
++}
++
++// RulingNotes returns the board note each of rulings leaves, titled as a decision for the task and naming the arbiter.
++// A note's slug is made from the task's slug, the row, the escalated round and the finding's id,
++// so a relaunched arbiter rewrites the same note and a later round's finding gets its own.
++// An error is a facts read that failed.
++func (c *Call) RulingNotes(rulings []loomengine.ArbiterRuling) ([]sheddriver.ArbiterNote, error) {
++	if len(rulings) == 0 {
++		return nil, nil
++	}
++	facts, _, err := c.escalationFacts()
++	if err != nil {
++		return nil, err
++	}
++	slug, producer := c.deps.Prompt.Slug, c.status.CurrentProducer
++	notes := make([]sheddriver.ArbiterNote, 0, len(rulings))
++	for _, ruling := range rulings {
++		var body strings.Builder
++		fmt.Fprintf(&body, "The arbiter of run %s ruled finding %s of round %d at %s on its own call, and closed the review segment on the ruling.\n\n", c.in.RunID, ruling.Finding, facts.Round, producer)
++		fmt.Fprintf(&body, "Ruling: %s\n", strings.TrimSpace(ruling.Call))
++		if followUp := strings.TrimSpace(ruling.FollowUp); followUp != "" {
++			fmt.Fprintf(&body, "\nFollow-up, which the run does not wait on: %s\n", followUp)
++		}
++		notes = append(notes, sheddriver.ArbiterNote{
++			Slug:  noteSlug(slug, "ruling", fmt.Appendf(nil, "%s\x00%s\x00%d\x00%s", slug, producer, facts.Round, ruling.Finding)),
++			Title: c.deps.DecisionNoteTitle(slug) + " " + strings.Join(strings.Fields(ruling.Call), " "),
++			Body:  body.String(),
++			Label: rulingNoteLabel,
++		})
++	}
++	return notes, nil
++}
+diff --git a/internal/shedarbiter/seam.go b/internal/shedarbiter/seam.go
+index f461c86be..728012f86 100644
+--- a/internal/shedarbiter/seam.go
++++ b/internal/shedarbiter/seam.go
+@@ -11,7 +11,7 @@ import (
+ // EscalationPending reports whether escalationEligible, the recipe's own reading, admits an awaiting stop at a producer.
+ // Judge runs the arbiter call on the stop envelope it is given;
+ // it maps the settled envelope onto the outcome the driver reads, with role loomengine.ArbiterRole.
+-// A resume carries the call's deferred-findings note, when the call leaves one.
++// A resume carries the call's deferred-findings note, when the call leaves one, then the note of each of its rulings.
+ // AttemptEnvelope reads the stop envelope path an attempt directory recorded.
+ func Seam(deps Deps, runID string, escalationEligible func(producer string) bool) *sheddriver.ArbiterSeam {
+ 	return &sheddriver.ArbiterSeam{
+@@ -41,9 +41,18 @@ func Seam(deps Deps, runID string, escalationEligible func(producer string) bool
+ 				Commits:     envelope.Commits,
+ 			}
+ 			if outcome.Resume {
+-				if outcome.Note, err = call.DeferredNote(); err != nil {
++				deferred, err := call.DeferredNote()
++				if err != nil {
+ 					return sheddriver.ArbiterOutcome{}, err
+ 				}
++				if deferred != nil {
++					outcome.Notes = append(outcome.Notes, *deferred)
++				}
++				rulings, err := call.RulingNotes(envelope.Rulings)
++				if err != nil {
++					return sheddriver.ArbiterOutcome{}, err
++				}
++				outcome.Notes = append(outcome.Notes, rulings...)
+ 			}
+ 			return outcome, nil
+ 		},
+diff --git a/internal/shedarbiter/seam_enforcement_test.go b/internal/shedarbiter/seam_enforcement_test.go
+index 61a03e1db..08df9d614 100644
+--- a/internal/shedarbiter/seam_enforcement_test.go
++++ b/internal/shedarbiter/seam_enforcement_test.go
+@@ -30,6 +30,7 @@ var shedarbiterAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine",
+ 	"github.com/Knatte18/loomyard/internal/stencil",
+ 	"github.com/Knatte18/loomyard/internal/stencilstore",
++	"github.com/Knatte18/loomyard/internal/stopclass",
+ }
+ 
+ // shedarbiterDeniedImport reports whether importPath is one of the imports the package never makes:
+diff --git a/internal/sheddriver/arbiternote.go b/internal/sheddriver/arbiternote.go
+new file mode 100644
+index 000000000..8827955eb
+--- /dev/null
++++ b/internal/sheddriver/arbiternote.go
+@@ -0,0 +1,30 @@
++// arbiternote.go defines the board note an arbiter's settle leaves for the driver to file.
++// It also words what the run's parent is told when the filing fails.
++
++package sheddriver
++
++import (
++	"fmt"
++	"strings"
++)
++
++// ArbiterNote is a board note an arbiter's settle leaves for the driver to file.
++type ArbiterNote struct {
++	// Slug names the note's board entry, the same for every filing of one settle.
++	Slug  string
++	Title string
++	Body  string
++	// Label is the note's one type label; empty takes the filer's own.
++	Label string
++}
++
++// FilingFailure returns what the run's parent is told when the note could not be filed for cause.
++// The first entry names the failure and its way forward;
++// the others carry the title and body that filing the note by hand needs.
++func (n ArbiterNote) FilingFailure(cause error) []string {
++	return []string{
++		fmt.Sprintf("the board note %s of the arbiter's settle could not be filed: %v; way forward: file it with `lym board upsert`, kind note and one type label, then run `lym loom resume`", n.Slug, cause),
++		"the note's title: " + n.Title,
++		"the note's body:\n\n      " + strings.ReplaceAll(strings.TrimRight(n.Body, "\n"), "\n", "\n      "),
++	}
++}
+diff --git a/internal/sheddriver/drive.go b/internal/sheddriver/drive.go
+index 1f089f41b..7596e28ca 100644
+--- a/internal/sheddriver/drive.go
++++ b/internal/sheddriver/drive.go
+@@ -206,33 +206,14 @@ type ArbiterSeam struct {
+ 	// The stop's class names such an escalation; nil marks none.
+ 	BudgetEscalation func(producer string) (bool, error)
+ 	// AwaitsOperator reports whether the awaiting stop at producer is a review escalation recorded as the operator's alone.
+-	// Such a round is at or past its perch's hard cap and holds what no accept passes at full autonomy.
++	// Such a round is past its perch's hard cap with no extra round open, and holds what no accept passes at full.
+ 	// The driver reads it only at full autonomy, and nil marks none.
+ 	AwaitsOperator func(producer string) (bool, error)
+ 	// FileNote files note on the board, creating it or rewriting the entry of the same slug.
+-	// The driver calls it for an arbiter resume whose outcome carries a note, before the run goes on.
++	// The driver calls it for each note an arbiter resume's outcome carries, before the run goes on.
+ 	FileNote func(note ArbiterNote) error
+ }
+ 
+-// ArbiterNote is a board note an arbiter's settle leaves for the driver to file.
+-type ArbiterNote struct {
+-	// Slug names the note's board entry, the same for every filing of one settle.
+-	Slug  string
+-	Title string
+-	Body  string
+-}
+-
+-// FilingFailure returns what the run's parent is told when the note could not be filed for cause.
+-// The first entry names the failure and its way forward;
+-// the others carry the title and body that filing the note by hand needs.
+-func (n ArbiterNote) FilingFailure(cause error) []string {
+-	return []string{
+-		fmt.Sprintf("the board note %s of the arbiter's settle could not be filed: %v; way forward: file it with `lym board upsert`, kind note and one type label, then run `lym loom resume`", n.Slug, cause),
+-		"the note's title: " + n.Title,
+-		"the note's body:\n\n      " + strings.ReplaceAll(strings.TrimRight(n.Body, "\n"), "\n", "\n      "),
+-	}
+-}
+-
+ // ArbiterOutcome is what the driver reads off the arbiter's verdict envelope.
+ type ArbiterOutcome struct {
+ 	// Resume is true when the arbiter's verdict is to resume the run.
+@@ -252,8 +233,8 @@ type ArbiterOutcome struct {
+ 	// Commits lists the commits the arbiter made on the task branch, each a short SHA and its subject.
+ 	// It is empty when the arbiter made none.
+ 	Commits []string
+-	// Note is the board note a resume leaves for the driver to file; nil when it leaves none.
+-	Note *ArbiterNote
++	// Notes are the board notes a resume leaves for the driver to file, in filing order; empty when it leaves none.
++	Notes []ArbiterNote
+ }
+ 
+ // HandOverSeam hands the run to a fresh driver of a newer build.
+@@ -854,9 +835,9 @@ func (d *goDriver) arbitrate(ctx context.Context, stop Stop, caseBriefPath strin
+ 	}
+ 
+ 	if outcome.Resume {
+-		if outcome.Note != nil {
+-			if err := d.deps.Arbiter.FileNote(*outcome.Note); err != nil {
+-				h := driveHandBack{Relay: relay, Rules: outcome.Note.FilingFailure(err)}
++		for _, note := range outcome.Notes {
++			if err := d.deps.Arbiter.FileNote(note); err != nil {
++				h := driveHandBack{Relay: relay, Rules: note.FilingFailure(err)}
+ 				return Stop{}, true, d.handBackAs(stop, h, "the arbiter's board note could not be filed")
+ 			}
+ 		}
+diff --git a/internal/sheddriver/drive_test.go b/internal/sheddriver/drive_test.go
+index f606e1f15..1ae9e54ae 100644
+--- a/internal/sheddriver/drive_test.go
++++ b/internal/sheddriver/drive_test.go
+@@ -156,9 +156,9 @@ func TestGoDriver_Settle(t *testing.T) {
+ 		return ArbiterOutcome{Resume: verdict == "resume", Verdict: verdict, Role: arbiterTestRole, Reason: "because", Question: "which way?", Attempt: attempt, AttemptDir: dir, VerdictPath: dir + "/verdict.yaml"}
+ 	}
+ 	budgetNote := ArbiterNote{Slug: "deferred-findings", Title: "Deferred findings at the review budget", Body: "Two BLOCKING findings stay open."}
++	rulingNote := ArbiterNote{Slug: "ruling-d2", Title: "Decision for the task: drop the retry", Body: "The arbiter ruled finding D2."}
+ 	withNote := func(outcome ArbiterOutcome) ArbiterOutcome {
+-		note := budgetNote
+-		outcome.Note = &note
++		outcome.Notes = []ArbiterNote{budgetNote, rulingNote}
+ 		return outcome
+ 	}
+ 	const arbiterCommit = "bbb1234 fix the gate"
+@@ -627,9 +627,9 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			name:  "an arbiter resume carrying a note files that note once before the run goes on",
+ 			steps: []func(*testing.T) []byte{awaiting("review is ready"), done}, escalation: true,
+ 			arbiterReturns: withNote(arbiterOutcome("resume", 1)),
+-			wantCalls:      []string{"step", "arbiter:", "file-note:deferred-findings", "step:1", "commit-records"},
++			wantCalls:      []string{"step", "arbiter:", "file-note:deferred-findings", "file-note:ruling-d2", "step:1", "commit-records"},
+ 			wantActions:    []string{shedrun.SettleSpawn, shedrun.SettleRestep}, wantSettlers: []string{shedrun.SettlerArbiter, shedrun.SettlerArbiter},
+-			wantFiledNotes: []ArbiterNote{budgetNote},
++			wantFiledNotes: []ArbiterNote{budgetNote, rulingNote},
+ 			wantReports:    1, wantExit: ExitDone,
+ 		},
+ 		{
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index a34b078f9..20a61cc85 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -16,6 +16,7 @@ Each on-disk format has one parser; consumers read only its model.
+ - The burler review file and the fixer-report frontmatter: `internal/burlerengine`.
+ - Bridge envelope: `internal/slackengine`.
+ - The Bouncer's verification file: `internal/shedadapters`, through `parseVerification`.
++- A review segment's hard-cap grant: `internal/shedadapters`, through `ReadHardCapGrant`, with `RecordHardCapGrant` its one writer.
+ - The plan-ahead record and the Ahead-Check verdict file: `internal/loomshed`.
+ - The farm server's stored pairing: `internal/farmwire`, through `DecodePairing`.
+ - The farm listener's state record: `internal/farmlisten`, through `ReadState`.
