@@ -1,0 +1,17 @@
+{
+  "slug": "area-enabled-switch",
+  "handle": "T12",
+  "title": "One per-hub switch, area.enabled, chooses area or no area",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bc2cee2e2cfed95b0088533e2253c34f5091412b",
+  "landing_time": "2026-12-05T20:32:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
