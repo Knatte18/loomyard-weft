@@ -53,18 +53,18 @@ The closed area is built last of all, with no other run in flight (operator, 202
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Layer A (2)
+## Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **areaengine.AreaFile is reached by no main and fails the dead-code guard** | [`areafile-dead-code`](design-areafile-dead-code.md) | darn · speed | T6 |  |  | 4m<br>4m | config |
-| T5 | **Each session reads and writes only the folders its role needs** | [`area-session-folders`](design-area-session-folders.md) | darn · solid | T6 |  |  | 4h<br>1h | cwd, shuttle |
+| T1 | **areaengine.AreaFile is reached by no main and fails the dead-code guard** | [`areafile-dead-code`](design-areafile-dead-code.md) | darn · speed |  | 7 |  | 4m<br>4m | config |
+| T5 | **Each session reads and writes only the folders its role needs** | [`area-session-folders`](design-area-session-folders.md) | darn · solid |  | 3 |  | 4h<br>1h | cwd, shuttle |
 
-## Layer B (4)
+## Layer A (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Choosing area or no area is easy: one start verb, a host-shell switch and a warning** | [`area-switch-ease`](design-area-switch-ease.md) | darn · solid | T5<br>T6 |  |  | 52m<br>45m | reed, config |
+| T2 | **Choosing area or no area is easy: one start verb, a host-shell switch and a warning** | [`area-switch-ease`](design-area-switch-ease.md) | darn · solid | T5 |  |  | 52m<br>45m | reed, config |
 | T8 | **Inside an area, three relay starts skip the creel daemon start** | [`area-relay-daemon-start`](design-area-relay-daemon-start.md) | darn · light | T7 |  |  | 10h<br>1h | slack, creel, orch, dobby |
 | T10 | **Hooks log every web search and fetch with its session and run** | [`area-web-hook-log`](design-area-web-hook-log.md) | darn · light | T5 |  |  | 4h<br>1h | shuttle, claude |
 | T11 | **An area states its inside folders and outside reach in one plain contract** | [`area-contract-show`](design-area-contract-show.md) | darn · light | T5 |  |  | 4h<br>1h | cwd, docs |

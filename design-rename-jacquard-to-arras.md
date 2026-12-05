@@ -1,6 +1,6 @@
 # Rename the jacquard recipe to arras
 
-`rename-jacquard-to-arras` · Task · enhancement, shed, loom, config, heddle, docs · running · Friction-Reflect
+`rename-jacquard-to-arras` · Task · enhancement, shed, loom, config, heddle, docs · done
 
 ## Seen (operator, 2026-12-05)
 
