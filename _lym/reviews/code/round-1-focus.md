@@ -1,0 +1,12 @@
+---
+round: 1
+focus:
+  - "Scope against the Goal in `_lym/discussion/decision-record.md`: it asks for a list of every place in darn, jacquard and a beam's landing that runs a gate, with a verdict per place on whether the tree can equal one already gated, and reuse covering each such place. The diff touches only `internal/gatecli` and `internal/hubgeom`. Settle whether every such place reaches `lym gate test` through `runTest` and so gets the hub record, or whether some place runs a gate by another path that the diff leaves out, and whether the change description or commits state that list."
+  - "`openGreen` and `recordPass` in `internal/gatecli/green.go`: settle whether a hub-record entry can be reused by a call whose gate key, tiers, args, held set or fingerprint differ from the pass that wrote it, and whether `noReuse` (`gate.gates.<key>.reuse` false) and `exactTreeOnly` (Finalize's key) still hold when the entry came from the hub record."
+  - "`withOnHub`, `joined`, `updateGreen` in `internal/gatecli/green.go`: settle whether the refactor of `with` into `joined` changed the worktree record's join and prune behaviour, whether `withOnHub`'s keep-last-trees pruning can drop the entries of the tree just written, and whether concurrent writers from several worktrees stay correct under the record's lock."
+  - "Hub path wiring in `internal/gatecli/run.go` and `hubgeom.GateDir`: settle whether `hubGateDirOf` resolves the same directory for every worktree of a hub, whether a call outside a hub, or a plain-worktree call, still neither reads nor writes the hub record, and whether `greenFileName` and `hubGreenFileName` can collide in the prime worktree's gate directory."
+  - "The two fix commits (`ac7bc08f9`, `407f7c13e`) and the `internal/gatecli` tests: settle whether the scopes-flow reset and the once-only run listing are each pinned by a test that would catch its break, whether any new test duplicates one in `green_test.go`, `green_integration_test.go` or `scopes_integration_test.go`, and whether any existing assertion was loosened."
+  - "`pattern/PATTERN-gate-slot.md` Gate carry text and the doc comments in `internal/gatecli/doc.go` and `green.go`: settle whether each claim (the hub record holds only passes run on their tree, carries across worktrees of the same tree) is borne out by the code, and whether any added text names the tooling that wrote the change."
+---
+
+Seed focus drawn from the decision record's Goal and the diff stat over the review range.
