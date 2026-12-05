@@ -1,6 +1,6 @@
 # Each session reads and writes only the folders its role needs
 
-`area-session-folders` · Task · feature, cwd, shuttle · draft
+`area-session-folders` · Task · feature, cwd, shuttle
 
 Depends on: [`area-enabled-switch`](design-area-enabled-switch.md)
 
