@@ -1,6 +1,6 @@
 # Farm: budget re-runs without a lease, and slot changes on a running server
 
-`budget-finding-farm-draining` · Task · bug, farm, gate · starting · Open-Window
+`budget-finding-farm-draining` · Task · bug, farm, gate · starting · Seed-IDE
 
 Depends on: [`farm-shared-build-store`](design-farm-shared-build-store.md)
 
