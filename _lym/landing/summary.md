@@ -1,68 +1,42 @@
-# Farm test servers of one test binary share their language caches
+# Share language caches between the test farms of one gatecli test binary
 
-The farm servers that one `internal/gatecli` test binary starts now keep every language's caches in one directory per binary.
-Before this change, each test that ran its own farm (life cycle, authentication, stalled client, farm status, .NET) started a server with empty caches in its own RAM root.
-So every such test began with a cold Go build cache, an empty module cache and, for .NET, an empty NuGet folder.
-The toolchain parent was already shared per binary; the caches are now shared beside it.
-
-Production farm servers are unchanged.
-Their Go build cache, module cache and NuGet folder already sit in the RAM root, and every run of every hub shares them.
-The per-call kept build stays keyed by the gate call, since it holds one tree and another task's tree cannot reuse it.
+The farm servers that one `internal/gatecli` test binary starts each had a RAM root of their own, so every own-farm test build started with cold Go build, Go module and NuGet caches.
+They now share one directory per language's caches, made once per binary the way the shared toolchain parent already is, and later servers reuse the builds, modules and packages earlier servers' runs left.
+Production already shares `GOCACHE` and `GOMODCACHE` in the farm's RAM root, and the per-call kept build stays per tree, so production behaviour is unchanged.
 
 ## What changes
 
-- `lymfarm serve` takes a test flag, `-test-caches <dir>` (`farmwire.TestCachesFlag`), which takes effect only beside `-test-root`.
-- `farmserve.Options.SharedCaches`: after the start's sweep, a non-root server replaces each language's cache directory in its RAM root with a link to the directory of the same name under `SharedCaches`, creating that directory if needed.
-  The runs' settings, the dependency keep and the lacking-dependency check reach the shared caches through those links.
-- A trim walks each cache from its path in the root and follows no link.
-  So a server never removes a cache file that another server's run may be reading, and the shared caches do not count against a server's bound.
-- `internal/gatecli` test rigs pass the flag through `sharedFarmFlags`, beside the shared toolchain parent.
-  `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` sets `ownCaches` and keeps its caches in its own RAM root, because it checks what a farm with empty caches lacks.
-- `lymtemp`'s `Remove` now makes every directory under the run directory writable by its owner before removing it, as the sweep already did.
-  The shared Go module cache now lives in the test binary's run directory, and Go extracts modules read-only, so a plain `RemoveAll` would fail on it.
+- `farmwire` gains the serve flag `-test-caches <dir>`, beside `-test-toolchains`.
+  It takes effect only with `-test-root`, and `cmd/lymfarm` passes it to `farmserve.Options.SharedCaches`.
+- In the non-root mode, `farmserve` replaces each language's cache directory in the RAM root with a link to its namesake in the shared directory, creating the target when missing.
+  A link that fails is warned about.
+  A failure at the directory's creation or removal leaves that cache in the root; one at the link's creation leaves the root without it.
+- The documentation states that the root's trim does not follow those links, so no server removes a cache file another server's run may read.
+  No test or code in this change checks that; it rests on the existing trim.
+- The `internal/gatecli` farm integration tests start every non-root server with `sharedFarmFlags`, which also hands out the shared toolchain parent.
+  A rig can set `ownCaches` to keep its caches unshared.
+  `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` sets it, since it reads which packages the farm lacks, and packages another server left in a shared cache would hide that.
+- `tmuxkit.Main` now gives every directory in the run directory owner write permission before removing it.
+  The shared caches hold extracted Go modules, which are read-only and would otherwise bar the removal.
 
 ## Design decisions
 
-- The cache directories are links in the RAM root rather than a second cache path passed through `farmserve`.
-  Every cache path is derived from the root, so links share the caches without changing any of those paths, and the start's sweep already keeps entries with the cache names.
-- A link that cannot be made is logged as a warning, and that cache stays in the root, unshared.
-  This mode exists only for tests, and an unshared cache is slower but still correct.
-- The root-mode .NET test still starts its own farm through `lymbin.StartRootFarm` and keeps its caches.
+- The shared directories are test-only.
+  `Options.SharedCaches` is read only in the non-root mode, and production servers never set it.
+- Links in the RAM root, rather than a per-language setting, keep the cache paths the runners already use unchanged.
 
-## Timing
+## To check by hand
 
-One run of the package's integration tests on the farm machine (septim) before the change and one after, with the same flags.
-The figures are the `--- PASS` and package lines of the test output.
-Each test's time includes its wait for the binary's semaphore on heavy process trees, so it depends on the order in which the parallel tests got that semaphore as much as on the work the test did.
-
-| Test | Before | After |
-|---|---|---|
-| `internal/gatecli` test binary | 53.77 s | 50.61 s |
-| `TestFarmListenerLifeCycle` | 6.56 s | 21.55 s |
-| `TestFarmListenAuthenticatesTheFarm` | 9.71 s | 16.54 s |
-| `TestFarmRunSurvivesAStalledClientACutServerAndALostListener` | 6.61 s | 14.90 s |
-| `TestFarmStatusShowsAWaitThatMovesToThisMachineAndTheDownReason` | 3.08 s | 9.80 s |
-| `TestFarmFlowsOnOneLiveFarm` | 16.66 s | 21.56 s |
-| `TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests` | 10.80 s | 11.02 s |
-| `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` (own caches) | 29.87 s | 30.52 s |
-
-The binary as a whole finished 3.16 s sooner, but the own-farm tests each took longer, so these two runs do not show that sharing the caches saves time.
-With one sample on each side, the numbers cannot separate the cache's effect from the order in which the parallel tests ran.
-Both runs had the same one failure, `TestFarmRunOfADotnetFixtureOnARootModeFarmUnderUmask077PassesItsTests`: `newuidmap` may not write `uid_map` on that machine.
-That fault exists without this change and is tracked separately.
-
-## To check
-
-- Whether shared caches save time for the own-farm tests is still open.
-  Several runs of the package on each side would separate the cache's effect from scheduling noise.
-- The shared caches lie in the test binary's run directory, and so on the filesystem that directory is on.
-  Each server's own caches lived in its tmpfs RAM root.
-  On a machine whose temp directory is on disk, cache reads and writes in these tests go to disk.
-
+- No before and after timing of a farm tier run was taken, so this change makes no speed claim.
+  Run `lym gate test --tier 2 --host farm ./internal/gatecli` on the base and on this branch, and compare the own-farm tests' times.
+  If either run falls back off the farm, compare the hosts as well.
+- Check that the trim leaves linked caches alone, as the documentation says.
+- `removeRunDirectory` in `internal/testkit/tmuxkit/tmuxkit.go` is a test-kit change in support of the shared caches.
+  Check that it belongs here, and that its permission pass is the right fix for read-only module directories rather than a change to `lymtemp.Remove`.
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** lymtemp
+The `tmuxkit.Main` change runs after every test binary that uses the kit, so a mistake there reaches every package's test run.
+The `farmserve` change reaches only non-root servers that name the new flag.
 
-The only change on a production path is `lymtemp`'s removal of a process's run directory, which now opens read-only directories before it removes them.
-`farmserve`'s new option has an effect only in the non-root test mode, and only when the test flag names a directory.
+**Door:** two-way
+**Blast radius:** tmuxkit
