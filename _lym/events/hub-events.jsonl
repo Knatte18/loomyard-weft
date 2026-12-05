@@ -1682,3 +1682,4 @@
 {"time":"2026-12-05T20:10:55.516643135Z","id":"25f6a331d1fd3359","machine":"neve","actor":"operator","handle":"T21","slug":"python-plan-glyphs","kind":"board-write","what":"changed T21 python-plan-glyphs: parked","why":""}
 {"time":"2026-12-05T20:11:35.984718609Z","id":"c91bb8f8d78e7d9e","machine":"neve","actor":"ly:orch","handle":"T3","slug":"readme-shows-parked","kind":"board-write","what":"changed T3 readme-shows-parked: depends_on","why":""}
 {"time":"2026-12-05T20:11:36.771050063Z","id":"ace102230858a4cd","machine":"neve","actor":"ly:DOBBY","slug":"readme-shows-parked","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-05T20:11:37.846735759Z","id":"18416b7c151cdef3","machine":"neve","actor":"ly:orch","handle":"T3","slug":"readme-shows-parked","kind":"board-write","what":"changed T3 readme-shows-parked: released","why":""}
