@@ -691,7 +691,7 @@
         "farm"
       ],
       "issues": [],
-      "recipe": "darn",
+      "recipe": "jacquard",
       "depends_on": [
         "python-scoper"
       ],
@@ -699,9 +699,9 @@
       "brief": "",
       "body": "Filed from the Sketch `python-support`.\n\nTakes: D3 whole: counter pytest with results junit and {args} in gateslot's tier validation; the gate's --junit-xml word at the front of {args} and the refusal of the call's own --junit-xml/--junitxml (beside trx.go's vstest handling in gatecli); exit 5 judged as 0 with zero tests; the farm request field asking for the file, the hub-rendered --junit-xml=\"$LYM_JUNIT_FILE\" word with the variable's name one farmwire constant, the farm setting it in the run's final env, results-chunk frames of at most MaxChunkBytes ahead of the RunResult, the 32 MiB cap, farmBar keeping a multi-invocation junit tier local, and no verdict for a missing or oversize file.\nDelivers: A tier with counter: pytest and results: junit counts pytest runs from the JUnit file, on this machine or on the farm.\nExports: the JUnit XML reader and the pytest counter in gatecli, a way for a caller to give the gate's --junit-xml its own file and keep it after counting (python-red-first uses it), farmwire's JUnit variable constant, results-chunk frame and request field\n\nThe part changes these packages:\n\n- internal/gateslot (about 60 changed lines)\n- internal/gatecli (about 750 changed lines)\n- internal/farmwire (about 200 changed lines)\n- internal/farmserve (about 300 changed lines)\n",
       "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T12:22:52Z",
+      "revised": "2026-12-05T12:33:51Z",
       "released": "2026-12-05T12:24:07Z",
-      "profile": "light",
+      "profile": "lean",
       "project": "python",
       "discussed": true,
       "record_body_sha256": "3bd5f4564da7022ff03c7b76ad83261d15152565200a213eb44ba45740b21062"
@@ -717,7 +717,7 @@
         "gate"
       ],
       "issues": [],
-      "recipe": "darn",
+      "recipe": "jacquard",
       "depends_on": [
         "pytest-counter"
       ],
@@ -725,9 +725,9 @@
       "brief": "",
       "body": "Filed from the Sketch `python-support`.\n\nTakes: D4 whole: the python row's red-first mode set to checkout (updating the D1 test's python row), test-side directories and the kept files, the worktree's .venv linked into the checkout through fslink, no shared build in red-first, pythonimpact's changed-test names and node ids, a JUnit file per invocation kept after counting, and the python judge's verdicts read from that file at any exit code. D5's steps for a gate run: lym finds and runs no interpreter, and red-first reaches the .venv through its link; the documented setup is python-hub-docs' part of D5.\nDelivers: lym gate red-first judges a bug run on a python hub red or green from the base's code under the head's changed tests.\nExports: pythonimpact.ChangedTests and the python red-first mode in gatecli (redfirstpython.go beside redfirstdotnet.go)\n\nThe part changes these packages:\n\n- internal/pythonimpact (about 450 changed lines)\n- internal/gatecli (about 650 changed lines)\n- internal/gateslot (about 10 changed lines)\n",
       "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T12:22:52Z",
+      "revised": "2026-12-05T12:33:52Z",
       "released": "2026-12-05T12:24:07Z",
-      "profile": "light",
+      "profile": "lean",
       "project": "python",
       "discussed": true,
       "record_body_sha256": "c35263739ea87c33dfc5959c65c0807ccd41fa2936e2373249d9be8c5675f1b8"
@@ -744,7 +744,7 @@
         "gate"
       ],
       "issues": [],
-      "recipe": "darn",
+      "recipe": "jacquard",
       "depends_on": [
         "python-red-first"
       ],
@@ -752,9 +752,9 @@
       "brief": "",
       "body": "Filed from the Sketch `python-support`.\n\nTakes: D6 but its sentence that a hub whose scoper is python runs that language, which python-farm-deps builds with D7: farmwire's python language with the program list python3 and uv read whole by farmPrograms and the tool-skip check; the python hub row resolving uv python find through uv python dir, the hub-side seam for extra files carrying uv into the distribution's bin, the version form \u003cCPython\u003e+uv\u003cuv\u003e; the farm-side python row with UV_OFFLINE, UV_FIND_LINKS at the python dependency root's wheel directory (filled by python-farm-deps), UV_PYTHON and UV_CACHE_DIR; for every language, the listener's state record of provisioned and farm-held toolchains rewritten on each hello, the local run before sending when the worktree toolchain is none of them with both versions and the way forward, the missing .venv line, and the listener drain on a changed anchor toolchain. Until python-farm-deps lands, python reaches the farm only through gate.farm.toolchains, which D6 sends with no dependencies.\nDelivers: gate.farm.toolchains may name python; any language's worktree toolchain that the farm neither holds nor is provisioned runs on this machine with a named way forward; a rebuilt anchor toolchain drains the listener.\nExports: farmwire.LanguagePython, the python hub and farm rows, the provisioned-toolchain fields of farmlisten.State\n\nThe part changes these packages:\n\n- internal/farmwire (about 80 changed lines)\n- internal/farmlisten (about 450 changed lines)\n- internal/farmserve (about 200 changed lines)\n- internal/gatecli (about 450 changed lines)\n",
       "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T12:22:52Z",
+      "revised": "2026-12-05T12:33:53Z",
       "released": "2026-12-05T12:24:07Z",
-      "profile": "light",
+      "profile": "lean",
       "project": "python",
       "discussed": true,
       "record_body_sha256": "3a126f035595a7ba00c2073b428f0e6535ace1f3015f718131532a049174fb69"
@@ -772,7 +772,7 @@
         "docs"
       ],
       "issues": [],
-      "recipe": "darn",
+      "recipe": "jacquard",
       "depends_on": [
         "python-farm-toolchain"
       ],
@@ -780,9 +780,9 @@
       "brief": "",
       "body": "Filed from the Sketch `python-support`.\n\nTakes: D7 whole: a TOML library in go.mod, the uv.lock reader of version 1, marker evaluation for Linux, the hub's architecture and the toolchain's CPython, registry dependencies reachable over true edges, the farm's flat wheel directory with one marker file per held name and version written after its wheels, wheel fetch from the lock's URLs checked against sha256, the three-tag wheel filter, and the farm route keeping python tiers local naming a git source, an unsendable dependency, a lock version other than 1 or no readable uv.lock. D6's remaining sentence: a hub whose scoper is python runs the python farm language, set in the python row's farm language (updating the D1 test's python row). docs/python-hub.md (new) is created with its gate.build section holding the build command D7 names, which the tier1 farm test runs; python-hub-docs writes the rest.\nDelivers: A python hub's tiers run on the farm with its toolchain and wheels sent, offline, and stay on this machine with a named reason when the lock cannot be sent.\nExports: the uv.lock reader and wheel filter in farmlisten, python's dependency layout in farmwire, the gate.build command line in docs/python-hub.md\n\nThe part changes these packages:\n\n- go.mod (about 5 changed lines)\n- internal/farmlisten (about 900 changed lines)\n- internal/farmwire (about 60 changed lines)\n- internal/farmserve (about 150 changed lines)\n- internal/gatecli (about 450 changed lines)\n- docs (about 30 changed lines)\n",
       "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T12:22:52Z",
+      "revised": "2026-12-05T12:33:54Z",
       "released": "2026-12-05T12:24:07Z",
-      "profile": "light",
+      "profile": "lean",
       "project": "python",
       "discussed": true,
       "record_body_sha256": "1a8735ea99f1abd1e2bc88d0633144abf42f3bf32ab20fd3e59dab890ab8cd04"
@@ -828,7 +828,7 @@
         "gate"
       ],
       "issues": [],
-      "recipe": "darn",
+      "recipe": "jacquard",
       "depends_on": [
         "python-farm-deps",
         "quarry-v050-tagged"
@@ -837,9 +837,9 @@
       "brief": "",
       "body": "Filed from the Sketch `python-support`.\n\nTakes: D9 whole, built only once quarry tags v0.5.0 with the Python alphabet: go.mod takes quarry v0.5.0; plan language python and .py evidence in planparser's language-mismatch check; planglyph's method check for func ( limited to Go; loomshed's citation check testing .py paths and Python glyphs; Python card seeds; scope card under the python scoper deriving from the seeds with pythonimpact's closure in place of python-scoper's diff fallback; every .go- or .cs-keyed plan check it touches (planglyph's plangate, languagemismatch and resign, planparser's glyphref and validate, batcher's boundary, runplan's postbatch) reading a language table row. The record's D9 criterion describes the Sketch's run; this task's acceptance criteria are the ones D9's text names: a tier0 plan-validation test accepting a python plan whose cards cite .py files and Python glyphs and flagging a .py card under a go plan as a language mismatch; tests that the record citation check resolves a Python glyph and that card scope under the python scoper derives from the card seeds; a test that no Go func ( check fires on a Python method.\nDelivers: A python plan's cards cite Python code by quarry's glyphs, pass the plan gate, and scope their gate runs by card.\nExports: the plan language table row for python\n\nThe part changes these packages:\n\n- go.mod (about 5 changed lines)\n- internal/planglyph (about 250 changed lines)\n- internal/planparser (about 250 changed lines)\n- internal/loomshed (about 40 changed lines)\n- internal/batcher (about 20 changed lines)\n- internal/runplan (about 20 changed lines)\n- internal/gatecli (about 150 changed lines)\n",
       "created": "2026-12-05T12:22:52Z",
-      "revised": "2026-12-05T12:23:17Z",
+      "revised": "2026-12-05T12:33:55Z",
       "released": "2026-12-05T12:24:07Z",
-      "profile": "light",
+      "profile": "lean",
       "project": "python",
       "discussed": true,
       "record_body_sha256": "459b59ec2a6e1e88546b5fc1c930ecc4e042b6d5926d567bad2e6d37b026f69f"
@@ -885,6 +885,24 @@
       "revised": "2026-12-05T12:23:59Z",
       "released": "2026-12-05T12:24:01Z",
       "profile": "light"
+    },
+    {
+      "id": 2341,
+      "handle": "B8",
+      "slug": "config-set-empty-string-quotes",
+      "title": "lym config --set key=\"\" stores two quote characters instead of an empty value",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "cli"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (orch, 2026-12-05)\n\n`lym config profiles --set 'lean.jacquard.jacquard.plan.lenses=\"\"'` stored the value as the two-character string `\"\"`, which `--resolved` shows as `lenses: '\"\"'`.\n`--set lean.jacquard.jacquard.plan.lenses=` stored the empty value.\n\n## Idea\n\nRead `=\"\"` as the empty string, or refuse it naming `key=` as the way to set an empty value.",
+      "created": "2026-12-05T12:34:01Z",
+      "revised": "2026-12-05T12:34:01Z"
     }
   ],
   "prime_owner": "neve",
