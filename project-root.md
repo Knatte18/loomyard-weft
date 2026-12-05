@@ -10,17 +10,12 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Farm: budget re-runs without a lease, and slot changes on a running server** | [`budget-finding-farm-draining`](design-budget-finding-farm-draining.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>50m | farm, gate |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **At full the dobby batches landings and lym settles into one report mail to the orch** | [`full-wake-flush`](design-full-wake-flush.md)<br>[Sketch](decision-full-wake-flush.md) | darn · light |  | 1 |  | 0m<br>0m | dobby, orch, config, cwd, docs |
+| T3 | **At full the dobby batches landings and lym settles into one report mail to the orch** | [`full-wake-flush`](design-full-wake-flush.md)<br>[Sketch](decision-full-wake-flush.md) | darn · light | starting · Worktree-Create | neve |  | 0m<br>0m | dobby, orch, config, cwd, docs |
 
 ## Layer A (2)
 
@@ -91,4 +86,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| T2 | **Full autonomy stops too often: concrete rules for what full settles** | [`full-autonomy-real-rules`](design-full-autonomy-real-rules.md)<br>[Sketch](decision-full-autonomy-real-rules.md) |  | 1h<br>28m | arbiter, loom, orch, heddle |
+| T2 | **Full autonomy stops too often: concrete rules for what full settles** | [`full-autonomy-real-rules`](design-full-autonomy-real-rules.md)<br>[Sketch](decision-full-autonomy-real-rules.md) |  | 1h<br>29m | arbiter, loom, orch, heddle |
