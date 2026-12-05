@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T18:21:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T18:21:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## language-table-farm
+
+- 12-05 18:21 run-start by ly:DOBBY: started the run's first pass
+- 12-05 14:30 board-write by ly:orch: changed T26 language-table-farm: released, status draft → none
+- 12-05 14:29 board-write by ly:orch: changed T26 language-table-farm: depends_on
+- 12-05 14:29 board-write by ly:orch: created T26 language-table-farm (task)
 
 ## E1 rename-jacquard-to-arras
 
@@ -477,12 +484,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-05 14:30 board-write by ly:orch: changed T27 language-table-plan: released, status draft → none
 - 12-05 14:29 board-write by ly:orch: changed T27 language-table-plan: depends_on
 - 12-05 14:29 board-write by ly:orch: created T27 language-table-plan (task)
-
-## T26 language-table-farm
-
-- 12-05 14:30 board-write by ly:orch: changed T26 language-table-farm: released, status draft → none
-- 12-05 14:29 board-write by ly:orch: changed T26 language-table-farm: depends_on
-- 12-05 14:29 board-write by ly:orch: created T26 language-table-farm (task)
 
 ## report-landed-extract-hangs
 
