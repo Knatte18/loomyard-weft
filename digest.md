@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T19:08:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T19:08:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 glossary-trim
+## glossary-trim
 
+- 12-05 19:08 run-start by ly:DOBBY: started the run's first pass
 - 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: released, status draft → none
 - 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: profile none → light
 - 12-05 19:08 board-write by ly:orch: changed T3 glossary-trim: handle E2 → T3, kind note → task, status none → draft

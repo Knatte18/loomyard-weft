@@ -1568,3 +1568,4 @@
 {"time":"2026-12-05T19:08:22.904213236Z","id":"da6bdfba90b3d598","machine":"neve","actor":"ly:orch","handle":"T3","slug":"glossary-trim","kind":"board-write","what":"changed T3 glossary-trim: handle E2 → T3, kind note → task, status none → draft","why":""}
 {"time":"2026-12-05T19:08:24.159580618Z","id":"42215331902fce74","machine":"neve","actor":"ly:orch","handle":"T3","slug":"glossary-trim","kind":"board-write","what":"changed T3 glossary-trim: profile none → light","why":""}
 {"time":"2026-12-05T19:08:25.295277255Z","id":"01f192679ac78acd","machine":"neve","actor":"ly:orch","handle":"T3","slug":"glossary-trim","kind":"board-write","what":"changed T3 glossary-trim: released, status draft → none","why":""}
+{"time":"2026-12-05T19:08:26.136552045Z","id":"84dbdbab9bd76cf3","machine":"neve","actor":"ly:DOBBY","slug":"glossary-trim","kind":"run-start","what":"started the run's first pass","why":""}
