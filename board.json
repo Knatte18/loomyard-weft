@@ -186,8 +186,7 @@
       "profile": "lean",
       "project": "python",
       "discussed": true,
-      "record_body_sha256": "47f6ccb9ab80f40a5b84cbafe9cce588338e6ebfa03784263f9e962d3e616d4c",
-      "parked": "operator 2026-12-05: waits until lym is language-agnostic enough"
+      "record_body_sha256": "47f6ccb9ab80f40a5b84cbafe9cce588338e6ebfa03784263f9e962d3e616d4c"
     },
     {
       "id": 2337,
@@ -214,8 +213,7 @@
       "profile": "docs",
       "project": "python",
       "discussed": true,
-      "record_body_sha256": "f4935ab6eb3f7ee62594c759ca4123cb03676cc550be985bef2ec2b845f83f33",
-      "parked": "operator 2026-12-05: waits until lym is language-agnostic enough"
+      "record_body_sha256": "f4935ab6eb3f7ee62594c759ca4123cb03676cc550be985bef2ec2b845f83f33"
     },
     {
       "id": 2338,
