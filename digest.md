@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-05T13:27:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-05T13:28:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## full-tackler-arbiter
@@ -441,6 +441,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-05 13:28 board-write by operator: changed T9 full-tackler-arbiter: depends_on; removed T6 full-arbiter-rulings
 - 12-05 13:11 board-write by operator: changed T22 areacli-testarea-landing-flake: depends_on; changed T23 gateslot-kwinplace-landing-flake: depends_on; changed T3 farm-rerun-void-skips-build: depends_on; changed T15 pytest-counter: depends_on; removed T1 area-account-dir-trial; removed T14 python-scoper
 - 12-05 13:08 board-write by operator: changed T11 full-piecer: depends_on; removed T5 full-digest-skip
 - 12-05 12:35 board-write by operator: changed T5 full-digest-skip: depends_on; changed T6 full-arbiter-rulings: depends_on; removed T3 full-wake-flush
