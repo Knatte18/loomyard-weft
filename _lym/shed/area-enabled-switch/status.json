@@ -3,6 +3,7 @@
   "state": "awaiting",
   "error": "bouncer Code-Bouncer: round 1 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/area-enabled-switch/_lym/reviews/code/round-1-escalation.md; record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add area-enabled-switch --by parent`, file every other call the record does not ask for as a board note for a new task, since the task's scope is closed, then decide with `lym loom circling accept area-enabled-switch` or `lym loom circling continue area-enabled-switch`, then run `lym loom resume` in the task worktree to resume",
   "parent_notice": "Review segment of task `area-enabled-switch` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/area-enabled-switch/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: the task's scope is closed, so only a bug entry's \"No test seam\" or \"No bug fixed\" entry is still recorded, with \"lym loom decision add area-enabled-switch --by parent\": rule each finding the record already asks for in scope with \"lym loom circling continue area-enabled-switch --in-scope \u003cfinding-id\u003e\", which hands it to the next round's fixer, file every other call as a board note for a new task, and decide with \"lym loom circling accept area-enabled-switch\" or \"lym loom circling continue area-enabled-switch\".",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
